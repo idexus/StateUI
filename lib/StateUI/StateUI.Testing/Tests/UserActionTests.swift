@@ -47,6 +47,46 @@ final class UserActionTests: XCTestCase {
         }
     }
 
+    func testEveryInputReportsTheUserRangeWithoutASelectionBinding() async throws {
+        var received: [TextSelection] = []
+        let gate = Gate(.runConcurrently)
+        let window = try await TestWindow(motionLaw: .none) {
+            VStack {
+                TextField("A👩🏽‍💻B").onSelectionChanged { received.append($0) }.accessibilityIdentifier("field")
+                TextEditor("A👩🏽‍💻B").onSelectionChanged(policy: .cancelPrevious) { received.append($0) }
+                    .accessibilityIdentifier("editor")
+                SearchField("A👩🏽‍💻B").onSelectionChanged(gate: gate) { received.append($0) }
+                    .accessibilityIdentifier("search")
+            }
+        }
+        let emoji = TextSelection(start: 1, count: 1)
+        for id in ["field", "editor", "search"] {
+            try await window.element(id).perform(.selectText(emoji))
+        }
+        XCTAssertEqual(received, [emoji, emoji, emoji])
+        try await window.close()
+    }
+
+    func testEachSelectionListenerReadsTheWrittenRangeOnce() async throws {
+        let selection = State(wrappedValue: TextSelection())
+        var first: [TextSelection] = []
+        var second: [TextSelection] = []
+        let window = try await TestWindow(motionLaw: .none) {
+            TextEditor("A👩🏽‍💻B")
+                .selection(selection.projectedValue)
+                .onSelectionChanged { first.append($0) }
+                .onSelectionChanged { _ in second.append(selection.wrappedValue) }
+                .accessibilityIdentifier("editor")
+        }
+        let emoji = TextSelection(start: 1, count: 1)
+        try await window.element("editor").perform(.selectText(emoji))
+        selection.wrappedValue = TextSelection(start: 3)
+        try await window.flush()
+        XCTAssertEqual(first, [emoji])
+        XCTAssertEqual(second, [emoji])
+        try await window.close()
+    }
+
     /// A selection is made as a field holding its words holds it - no further than their end, in the characters a
     /// reader counts - written to the state bound to it and read back off the field.
     func testASelectionIsHeldToTheFieldsWords() async throws {

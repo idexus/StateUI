@@ -7,6 +7,7 @@ struct TextFieldSample: SampleContent, ExampleContent {
     @State private var editing = false
     @State private var code = ""
     @State private var selection = TextSelection()
+    @State private var userSelections = 0
     @State private var email = ""
     @State private var done = 0
     @State private var hidden = true
@@ -65,8 +66,9 @@ struct TextFieldSample: SampleContent, ExampleContent {
                 .isSpellCheckEnabled(false)
                 .isTextPredictionEnabled(false)
                 .selection($selection)
+                .onSelectionChanged { _ in userSelections += 1 }
 
-            Text("\(selection.count) selected from \(selection.start)")
+            Text("\(selection.count) selected from \(selection.start) · \(userSelections) user changes")
                 .accessibilityIdentifier("entry.selection")
                 .font(.size(12))
                 .textColor(Palette.subtle)
@@ -145,7 +147,8 @@ struct TextFieldSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("The binding IS the two-way part: `TextField($name)` hands the state to the "
-            + "host, which shows it in the field and lands every edit back on it.")
+            + "host, which shows it in the field and lands every edit back on it. "
+            + "Select text in the serial number field, then try the button. Only user selections increase the counter.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }

@@ -36,7 +36,7 @@ materials are local, including the examples and tests.
 
 For example, search for `TextEditor.selection`, then `TextInput.selection`.
 The state passed to `.selection($selection)` follows both writers.
-The event `TextInputContract.selectionChanged` reports the user's change.
+The `.onSelectionChanged` handler receives the range selected by the user.
 The first recipe tests the difference.
 
 An export records declarations. To find a value overload such as

@@ -6,11 +6,13 @@ What every field a user types into has: the text's limits and selection, the key
 
 ```swift
 @State var email = ""
+@State var selected = 0
 
 TextField($email)
     .placeholder("name@example.com")
     .inputPurpose(.email)
     .maximumLength(80)
+    .onSelectionChanged { selected = $0.count }
 ```
 
 Wears: [View](View.md) · [FocusElement](FocusElement.md) · [PlaceholderElement](PlaceholderElement.md)
@@ -30,5 +32,5 @@ How each of them realizes these members is on its own page.
 | `maximumLength` | property | `Int` | native |
 | `placeholderColor` | property | `Color` | native |
 | `selection` | property | `TextSelection` | native |
-| `selectionChanged` | event | `TextSelection` | native |
+| `onSelectionChanged` (`selectionChanged`) | event | `TextSelection` | native |
 | `onTextChanged` (`textChanged`) | event | `String` | native |

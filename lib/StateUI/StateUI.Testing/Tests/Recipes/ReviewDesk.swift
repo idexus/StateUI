@@ -12,7 +12,7 @@ struct ReviewDesk: View {
         VStack {
             TextEditor($draft)
                 .selection($selection)
-                .onEvent(TextInputContract.selectionChanged) { _ in
+                .onSelectionChanged { _ in
                     userChanges += 1
                 }
                 .accessibilityIdentifier("note")

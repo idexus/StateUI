@@ -75,6 +75,15 @@ final class SelectionReportsTests: XCTestCase {
         XCTAssertNil(reports.wordsTold("Ada", selection: TextSelection(start: 3)), "once")
     }
 
+    func testACommittedCompositionReportsTheRangeAfterItsWordsOnlyOnce() {
+        var reports = SelectionReports()
+        reports.wordsWritten("A")
+        let caret = TextSelection(start: 2)
+        XCTAssertNil(reports.moved(to: caret, in: "A👩🏽‍💻", writing: false, composing: true))
+        XCTAssertEqual(reports.wordsTold("A👩🏽‍💻", selection: caret), caret)
+        XCTAssertNil(reports.moved(to: caret, in: "A👩🏽‍💻", writing: false, composing: false))
+    }
+
     func testACompositionUnderWayTellsNothing() {
         var reports = SelectionReports()
         reports.wordsWritten(words)

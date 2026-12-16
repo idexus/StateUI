@@ -9477,6 +9477,9 @@ swift.method SearchField.onPointerReleased(policy:_:): @MainActor func onPointer
 swift.method SearchField.onRotationUpdated(_:): @MainActor func onRotationUpdated(_ handler: @escaping @MainActor @Sendable (RotationUpdate) throws -> Void) -> Self.Modified
 swift.method SearchField.onRotationUpdated(gate:_:): @MainActor func onRotationUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
 swift.method SearchField.onRotationUpdated(policy:_:): @MainActor func onRotationUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
+swift.method SearchField.onSelectionChanged(_:): @MainActor func onSelectionChanged(_ handler: @escaping @MainActor @Sendable (TextSelection) throws -> Void) -> Self.Modified
+swift.method SearchField.onSelectionChanged(gate:_:): @MainActor func onSelectionChanged(gate: Gate, _ handler: @escaping ValueEventHandler<TextSelection>) -> Self.Modified
+swift.method SearchField.onSelectionChanged(policy:_:): @MainActor func onSelectionChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<TextSelection>) -> Self.Modified
 swift.method SearchField.onSubmitted(_:): @MainActor func onSubmitted(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified in extension where Self : ModifiableElement
 swift.method SearchField.onSubmitted(gate:_:): @MainActor func onSubmitted(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self : ModifiableElement
 swift.method SearchField.onSubmitted(policy:_:): @MainActor func onSubmitted(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self : ModifiableElement
@@ -12272,6 +12275,9 @@ swift.method TextEditor.onPointerReleased(policy:_:): @MainActor func onPointerR
 swift.method TextEditor.onRotationUpdated(_:): @MainActor func onRotationUpdated(_ handler: @escaping @MainActor @Sendable (RotationUpdate) throws -> Void) -> Self.Modified
 swift.method TextEditor.onRotationUpdated(gate:_:): @MainActor func onRotationUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
 swift.method TextEditor.onRotationUpdated(policy:_:): @MainActor func onRotationUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
+swift.method TextEditor.onSelectionChanged(_:): @MainActor func onSelectionChanged(_ handler: @escaping @MainActor @Sendable (TextSelection) throws -> Void) -> Self.Modified
+swift.method TextEditor.onSelectionChanged(gate:_:): @MainActor func onSelectionChanged(gate: Gate, _ handler: @escaping ValueEventHandler<TextSelection>) -> Self.Modified
+swift.method TextEditor.onSelectionChanged(policy:_:): @MainActor func onSelectionChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<TextSelection>) -> Self.Modified
 swift.method TextEditor.onSwiped(directions:threshold:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, _ handler: @escaping @MainActor @Sendable (ScreenDirection) throws -> Void) -> Self.Modified
 swift.method TextEditor.onSwiped(directions:threshold:gate:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, gate: Gate, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
 swift.method TextEditor.onSwiped(directions:threshold:policy:_:): @MainActor func onSwiped(directions: ScreenDirections = .all, threshold: Double? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<ScreenDirection>) -> Self.Modified
@@ -12506,6 +12512,9 @@ swift.method TextField.onPointerReleased(policy:_:): @MainActor func onPointerRe
 swift.method TextField.onRotationUpdated(_:): @MainActor func onRotationUpdated(_ handler: @escaping @MainActor @Sendable (RotationUpdate) throws -> Void) -> Self.Modified
 swift.method TextField.onRotationUpdated(gate:_:): @MainActor func onRotationUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
 swift.method TextField.onRotationUpdated(policy:_:): @MainActor func onRotationUpdated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<RotationUpdate>) -> Self.Modified
+swift.method TextField.onSelectionChanged(_:): @MainActor func onSelectionChanged(_ handler: @escaping @MainActor @Sendable (TextSelection) throws -> Void) -> Self.Modified
+swift.method TextField.onSelectionChanged(gate:_:): @MainActor func onSelectionChanged(gate: Gate, _ handler: @escaping ValueEventHandler<TextSelection>) -> Self.Modified
+swift.method TextField.onSelectionChanged(policy:_:): @MainActor func onSelectionChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<TextSelection>) -> Self.Modified
 swift.method TextField.onSubmitted(_:): @MainActor func onSubmitted(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified in extension where Self : ModifiableElement
 swift.method TextField.onSubmitted(gate:_:): @MainActor func onSubmitted(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self : ModifiableElement
 swift.method TextField.onSubmitted(policy:_:): @MainActor func onSubmitted(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self : ModifiableElement
@@ -12586,6 +12595,9 @@ swift.method TextInput.isReadOnly(_:): @MainActor func isReadOnly(_ state: Bindi
 swift.method TextInput.isSpellCheckEnabled(_:): @MainActor func isSpellCheckEnabled(_ state: Binding<Bool>) -> Self.Modified
 swift.method TextInput.isTextPredictionEnabled(_:): @MainActor func isTextPredictionEnabled(_ state: Binding<Bool>) -> Self.Modified
 swift.method TextInput.maximumLength(_:): @MainActor func maximumLength(_ state: Binding<Int>) -> Self.Modified
+swift.method TextInput.onSelectionChanged(_:): @MainActor func onSelectionChanged(_ handler: @escaping @MainActor @Sendable (TextSelection) throws -> Void) -> Self.Modified
+swift.method TextInput.onSelectionChanged(gate:_:): @MainActor func onSelectionChanged(gate: Gate, _ handler: @escaping ValueEventHandler<TextSelection>) -> Self.Modified
+swift.method TextInput.onSelectionChanged(policy:_:): @MainActor func onSelectionChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<TextSelection>) -> Self.Modified
 swift.method TextInput.onTextChanged(_:): @MainActor func onTextChanged(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
 swift.method TextInput.onTextChanged(gate:_:): @MainActor func onTextChanged(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
 swift.method TextInput.onTextChanged(policy:_:): @MainActor func onTextChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified

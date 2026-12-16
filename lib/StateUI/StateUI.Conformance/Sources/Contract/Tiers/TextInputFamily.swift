@@ -16,7 +16,7 @@
         Specimens.wearing(TextInputContract.self).flatMap { element in
             [
                 typed(element), bounded(element), writtenByTheProgram(element), readOnly(element), closed(element),
-                filled(element), selected(element),
+                filled(element), selected(element, bound: true), selected(element, bound: false),
                 MemberCases.holds(TextInputContract.maximumLength, on: element, 10, then: 3),
                 MemberCases.holds(PlaceholderElementContract.placeholder, on: element, "Name", then: "E-mail"),
                 MemberCases.holds(
@@ -141,20 +141,29 @@
     /// A selection its user makes - by the keyboard, the pointer or a finger - reaches the state bound to it, in the
     /// characters a reader counts, and is heard once; one the program writes is heard by nobody.
     @MainActor
-    static func selected(_ element: String) -> ConformanceCase {
-        ConformanceCase("\(element).aSelectionItsUserMakesIsTold", proves: [
-            VerdictSubject(TextInputContract.selection, on: element),
-            VerdictSubject(TextInputContract.selectionChanged, on: element),
-        ], needs: [VerdictSubject(TextElementContract.text, on: element)]) { s in
+    static func selected(_ element: String, bound: Bool) -> ConformanceCase {
+        let name = bound ? "aSelectionItsUserMakesIsTold" : "selectionIsReportedWithoutABinding"
+        var subjects = [VerdictSubject(TextInputContract.selectionChanged, on: element)]
+        if bound { subjects.append(VerdictSubject(TextInputContract.selection, on: element)) }
+        return ConformanceCase("\(element).\(name)", proves: subjects, needs: [
+            VerdictSubject(TextElementContract.text, on: element),
+        ]) { s in
             let words = State(wrappedValue: Self.words)
             let selection = State(wrappedValue: TextSelection())
             let heard = Received<TextSelection>()
+            @MainActor func observe<Input: TextInput>(_ input: Input) -> Input {
+                let field = bound ? input.selection(selection.projectedValue) : input
+                return field.onSelectionChanged { heard.values.append($0) }.id("field")
+            }
             s.start {
                 VStack {
-                    field(element, words, [
-                        Carry(TextInputContract.selection, selection),
-                        Hear(TextInputContract.selectionChanged) { heard.values.append($0) },
-                    ])
+                    if element == "SearchField" {
+                        observe(SearchField(words.projectedValue))
+                    } else if element == "TextEditor" {
+                        observe(TextEditor(words.projectedValue))
+                    } else {
+                        observe(TextField(words.projectedValue))
+                    }
                 }
             }
             let view = try s.element("field")
@@ -162,11 +171,12 @@
             // Three characters from the third: the second woman, of seven UTF-16 units, among them.
             let made = TextSelection(start: 2, count: 3)
             try s.perform(.selectText(made), on: view)
-            s.settle { selection.wrappedValue == made }
-            s.expect(selection.wrappedValue, made, "the selection on the state bound to it")
+            s.settle { heard.values.last == made }
+            if bound { s.expect(selection.wrappedValue, made, "the selection on the state bound to it") }
             s.expect(heard.values.last, made, "heard as its user's")
             s.expect(heard.values.filter { $0 == made }.count, 1, "once")
 
+            guard bound else { return }
             let told = heard.values.count
             selection.wrappedValue = TextSelection(start: 1)
             s.turn()

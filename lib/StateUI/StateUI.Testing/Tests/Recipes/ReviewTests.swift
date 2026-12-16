@@ -22,6 +22,8 @@ final class ReviewTests: XCTestCase {
 
         try await note.perform(.selectText(TextSelection(start: 0, count: 2)))
         XCTAssertEqual(try status.value(TextElementContract.text), "Selected 2, changes 2")
+        try await window.element("end").perform(.activate)
+        XCTAssertEqual(try status.value(TextElementContract.text), "Selected 0, changes 2")
         try await window.close()
     }
 }

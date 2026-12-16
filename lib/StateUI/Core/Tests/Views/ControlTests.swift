@@ -162,13 +162,15 @@ final class ControlTests: XCTestCase {
                     .submitLabel(.done)
                     .showsClearButton(true)
                     .onTextChanged { _ in }
+                    .onSelectionChanged { _ in }
                     .onSubmitted {}
                     .onKeyPressed([.upArrow]) { _ in }),
 
             ControlCase("TextEditor", source: "TextEditor.swift",
                 TextEditor("Notes")
                     .growsWithText(true)
-                    .onTextChanged { _ in }),
+                    .onTextChanged { _ in }
+                    .onSelectionChanged { _ in }),
 
             ControlCase("Image", source: "Image.swift",
                 Image("tab_list.png")
@@ -251,6 +253,7 @@ final class ControlTests: XCTestCase {
                 SearchField("al")
                     .submitLabel(.search)
                     .onTextChanged { _ in }
+                    .onSelectionChanged { _ in }
                     .onSubmitted {}),
 
             ControlCase("Spinner", source: "Spinner.swift",

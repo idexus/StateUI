@@ -10,6 +10,24 @@ public protocol TextInputProperties: ViewProperties {}
 public protocol TextInput: ElementView, TextInputProperties, FocusElement, PlaceholderElement {}
 
 extension TextInput {
+    /// Reports the range after a user selection, even without a selection binding.
+    /// Writing a selection from the application does not fire this event.
+    ///
+    ///     TextEditor($draft).onSelectionChanged { range in count = range.count }
+    public func onSelectionChanged(_ handler: @escaping @MainActor (TextSelection) throws -> Void) -> Modified {
+        onEvent(TextInputContract.selectionChanged, handler)
+    }
+
+    /// Reports user selections asynchronously under the given overlap policy.
+    public func onSelectionChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<TextSelection>) -> Modified {
+        onEvent(TextInputContract.selectionChanged, policy: policy, handler)
+    }
+
+    /// Reports user selections through a gate shared with other handlers.
+    public func onSelectionChanged(gate: Gate, _ handler: @escaping ValueEventHandler<TextSelection>) -> Modified {
+        onEvent(TextInputContract.selectionChanged, gate: gate, handler)
+    }
+
     /// Fires on every edit, with the whole of the new text. Runs after a
     /// binding's write, so the state already holds it.
     public func onTextChanged(_ handler: @escaping @MainActor (String) throws -> Void) -> Modified {

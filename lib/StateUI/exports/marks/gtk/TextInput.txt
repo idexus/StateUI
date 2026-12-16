@@ -1,4 +1,4 @@
-# revision 12.2
+# revision 13.2
 SearchField.inputPurpose: ☑️ Filling in: GNOME keeps no saved names, passwords or codes to fill a field in from; a name, a password and a code get their keys and checking all the same.
 SearchField.isReadOnly: ✅
 SearchField.isSpellCheckEnabled: ✅

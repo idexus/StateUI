@@ -778,11 +778,13 @@ extension ControlDictionary {
 
         (TextInputContract.self, #"""
             @State var email = ""
+            @State var selected = 0
 
             TextField($email)
                 .placeholder("name@example.com")
                 .inputPurpose(.email)
                 .maximumLength(80)
+                .onSelectionChanged { selected = $0.count }
             """#),
 
         (ShapeContract.self, #"""

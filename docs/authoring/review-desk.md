@@ -21,8 +21,9 @@ changes stays intact.
 1. Own the text, a `TextSelection` and an integer counter in `ReviewDesk`.
 2. Use `TextEditor($draft).selection($selection)` to read and write the
    current range. The label reads `selection.count`.
-3. Increment the counter in `.onEvent(TextInputContract.selectionChanged)`.
-   That event reports a user change. The button writes a new range directly
+3. Increment the counter in `.onSelectionChanged { range in … }`.
+   The handler receives a user-selected range even without a binding.
+   The button writes a new range directly
    to `selection`.
 4. Use `draft.count` for the end position. The editor counts Swift
    characters. The middle emoji in `A👩🏽‍💻B` occupies one of three positions.
@@ -49,6 +50,7 @@ stateui test run --suite Desk --filter ReviewTests/testSelection
 | Select the emoji with `.selectText(TextSelection(start: 1, count: 1))` | 1 | 1 |
 | Activate **Go to end** | 0 | 1 |
 | Select the first two characters | 2 | 2 |
+| Activate **Go to end** again | 0 | 2 |
 
 The test reads the label via `TextElementContract.text`. After the button
 press it also reads `TextInputContract.selection` from the editor. This

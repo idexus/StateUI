@@ -15637,6 +15637,7 @@ enum Listings {
         @State private var editing = false
         @State private var code = ""
         @State private var selection = TextSelection()
+        @State private var userSelections = 0
         @State private var email = ""
         @State private var done = 0
         @State private var hidden = true
@@ -15689,8 +15690,9 @@ enum Listings {
                     .isSpellCheckEnabled(false)
                     .isTextPredictionEnabled(false)
                     .selection($selection)
+                    .onSelectionChanged { _ in userSelections += 1 }
 
-                Text("\(selection.count) selected from \(selection.start)")
+                Text("\(selection.count) selected from \(selection.start) · \(userSelections) user changes")
                     .accessibilityIdentifier("entry.selection")
                     .font(.size(12))
                     .textColor(Palette.subtle)

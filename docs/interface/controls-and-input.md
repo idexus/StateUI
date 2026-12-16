@@ -434,12 +434,23 @@ struct NotePage: View {
 }
 ```
 
+Use `.selection` for two-way state. To hear only user changes on a
+`TextField`, `TextEditor` or a `SearchField` in page content, use
+`.onSelectionChanged`. It supplies the range even without a binding.
+Use `policy:` or `gate:` when the handler awaits work. The native WinUI
+search box has no selection API. A toolbar search exposes the query and
+submission, so put the field in the page content when selection matters.
+
+```swift
+@State var draft = "A👩🏽‍💻B"
+@State var selected = 0
+TextEditor($draft).onSelectionChanged { range in selected = range.count }
+```
+
 A selection past the words' end is held to them, so `count: .max` selects to
-the end. Typing writes the words first and the selection after them; a
-selection the application writes is shown and comes back as nobody's. On
-WinUI a search field keeps its caret to itself, and its selection is neither
-placed nor told. `maximumLength` limits accepted content; the other choices
-are separate semantic capabilities, each a property of its own:
+the end. Typing updates the text before reporting the selection.
+Setting the selection from the application sends no selection event.
+`maximumLength` limits accepted content. Each input option has its own modifier.
 
 | Modifier | On | Meaning |
 | --- | --- | --- |

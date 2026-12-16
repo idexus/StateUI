@@ -31,6 +31,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   forms. Map providers declare and raise `MapContract.locationClicked` in place of `locationTapped`.
   Marker selection and details still have their own events. `View.onTapped(count:)` keeps its name.
 
+- **Text input selection.** `TextField`, `TextEditor` and `SearchField` in page content offer
+  `onSelectionChanged` with a `TextSelection`, including `policy:` and `gate:`. Remove matching
+  convenience extensions to use the library implementation. A local `TextInput` extension can shadow
+  the library method even in generic code. A local `TextEditor` extension takes precedence on that
+  concrete type. A programmatic selection sends no event.
+
 - **Where a text's lines sit is one modifier, a label for each axis.** `.textAlignment(horizontal:vertical:)` replaces
   `.horizontalTextAlignment(_:)` and `.verticalTextAlignment(_:)`: write `.textAlignment(horizontal: .end)` where
   `.horizontalTextAlignment(.end)` stood, `.textAlignment(vertical: .top)` where `.verticalTextAlignment(.start)` stood,

@@ -1,4 +1,4 @@
-# revision 12.2
+# revision 13.2
 SearchField.inputPurpose: ✅
 SearchField.isReadOnly: ✅
 SearchField.isSpellCheckEnabled: – Android has no switch for spell checking alone: its marks go with the suggestions, which `isTextPredictionEnabled` turns off.
