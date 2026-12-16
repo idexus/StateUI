@@ -406,11 +406,11 @@ stateui repo test --suite host:appkit
 stateui repo test --suite host:appkit --filter AppKitConformanceTests/testButton
 ```
 
-`stateui repo test` runs `swift test` in `lib/StateUI/StateUI.AppKit`, then
+`stateui repo test --suite host:appkit` tests the package in `lib/StateUI/StateUI.AppKit`, then
 holds the host's facade and `StateUITesting` to their API records, each a
 phase of what it answers. The suite is XCTest. It runs the conformance families too,
 one test a family - `AppKitConformanceTests/testButton` - and the longest in
-parts, each a test of its own, which `--parallel` runs side by side.
+parts, each a test of its own.
 
 A run holds what it says to `lib/StateUI/exports/`: what the host declares to
 `appkit.txt`, and each family's verdicts to `marks/appkit/<Family>.txt` - a

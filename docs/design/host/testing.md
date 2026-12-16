@@ -9,8 +9,8 @@ is what a host's driver does on its toolkit. It links no conformance suite.
 
 ## A window with no toolkit
 
-A `TestWindow` stands over StateUI's core and the host layer where `swift test`
-runs, with no platform's toolkit: each view's native half keeps nothing, so
+A `TestWindow` uses StateUI's core and the host layer without a platform
+toolkit. Each view's native half keeps nothing, so
 what a view holds is what the tree gave it, and measures nought, so a layout
 program reading its views' sizes reads none; the page hears it is shown as a
 host's window tells it (`ShownWindow`), so what it does on appearing

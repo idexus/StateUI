@@ -161,7 +161,7 @@ the GTK host's `StateUIGTKDriver`, and their tests. They
 register the host's backends, which depend on the host, so they stand beside
 the host's package rather than in it, and everything there links the host's
 one dynamic library. The driver reads the host's own views, so it is built
-where the host is built for testing: a debug build, `swift test`.
+with the host in the debug build used by `stateui repo test`.
 
 The Web host keeps its driver and its suite in `Testing` too, for another
 reason: the suite is XCTest compiled to WebAssembly, which the package's own

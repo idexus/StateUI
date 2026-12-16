@@ -51,10 +51,11 @@ beside it, through the host's own entry.
 A family runs as one test, and the longest - a visual element's, a view's, a
 shape's, each a case for every element wearing the tier - in parts of some ten
 seconds, each a test of its own writing its own file of verdicts, which the
-dictionary reads together. A part runs alone by its name (`swift test
---filter AppKitConformanceTests/testVisualElement5`), and the parts run side by
-side under `swift test --parallel`, the whole suite in some four minutes where
-one process takes nine.
+dictionary reads together. Select a single part by its method name.
+
+```bash
+stateui repo test --suite host:appkit --filter AppKitConformanceTests/testVisualElement5
+```
 
 ## Pictures
 

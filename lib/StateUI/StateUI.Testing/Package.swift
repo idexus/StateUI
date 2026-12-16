@@ -2,7 +2,7 @@
 import PackageDescription
 
 // What an application's tests import to show its pages and use them as its user does: a window with no toolkit,
-// over the core and the host layer, where `swift test` runs. A package of its own, as the hosts are, so the one
+// over the core and the host layer, where the application runs its tests. A package of its own, as the hosts are, so the one
 // dynamic StateUI runtime is linked rather than copied.
 
 // The platforms that link a library dynamically: every one but WebAssembly.

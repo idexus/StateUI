@@ -654,8 +654,8 @@ the children stand and tells what it measured, and a press's effect
 
 ## Testing
 
-The core's suite, `lib/StateUI/Core/Tests`, is `swift test` at the repository
-root. It needs no toolkit, runs on every platform the core builds on, and
+Run the core suite in `lib/StateUI/Core/Tests` from the repository root
+with `stateui repo test --suite core`. It needs no toolkit, runs on every platform the core builds on, and
 asserts on the typed patch a host is handed, by the rule each case keeps,
 never against a stored copy
 ([what the tests hold](../development.md#what-the-tests-hold)).
@@ -695,7 +695,7 @@ never against a stored copy
   it holds;
   `ToolchainTests`, `ReleaseTests`, `AppsTests` and `VsCodeTests` keep one
   Swift release, one version, the applications and the editor.
-- **The host layer's suite**, `swift test --package-path lib/StateUI/StateUI.Host`,
+- **The host layer's suite**, `stateui repo test --suite host-layer`,
   proves its rules with no toolkit, the core's `MotionLawArithmetic` among them
   (`MotionLawArithmeticTests`). ([Testing](host-layer.md#testing))
 - **The conformance suite**, `lib/StateUI/StateUI.Conformance`, proves the contract's

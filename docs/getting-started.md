@@ -53,11 +53,10 @@ AppKit head from the repository root:
 stateui run --project apps/HelloWorld --host appkit
 ```
 
-The `stateui` tool builds its head's own package, `Platforms/AppKit`, which
-builds the application with the trait `AppKit`: the trait defines `APPKIT`
-and brings the AppKit host, and the application's own package, which enables
-none, has `swift test` compile no part of one host's half; see
-[Project structure and development](development.md). Each host builds an
+The tool builds `Platforms/AppKit`, which enables the application's
+`AppKit` trait, defines `APPKIT` and links the AppKit host. Portable
+application tests run the shared code with no host trait enabled.
+See [Project structure and development](development.md). Each host builds an
 application in a directory of its own inside the application's `.build` -
 `.build/appkit`, `.build/uikit`, `.build/android`, `.build/winui`,
 `.build/gtk`, `.build/web` - beside SwiftPM's plain build, so switching hosts
@@ -88,19 +87,21 @@ Build the signed Gallery bundle with its resources and icon:
 stateui build --project apps/Gallery --host appkit
 ```
 
-A new application is HelloWorld under another name, with every head
-HelloWorld has and its example test in `Tests/` - its page shown in a test
-window, its button clicked ([Testing an application](interface/testing.md)) -
-which `swift test` and **StateUI: Run Tests** run. This makes `apps/Notes`:
+Create a new application from HelloWorld in the StateUI checkout.
+Its [example test](interface/testing.md) opens a test window and clicks
+the button on the first page.
 
 ```bash
 stateui new Notes --directory apps
 ```
 
-Test it, then build and start its AppKit head from the same repository root:
+From the same repository root, list the suites, run the new application's
+tests and start its AppKit head. The workspace lists the suite by its
+relative path, `apps/Notes`. In VS Code, choose **StateUI: Run Tests**.
 
 ```bash
-swift test --package-path apps/Notes
+stateui test list
+stateui test run --suite apps/Notes
 stateui run --project apps/Notes --host appkit
 ```
 

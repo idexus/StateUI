@@ -68,12 +68,11 @@ A control, property, or event decision reaches every active layer together:
 - the Gallery, on every host the change reaches;
 - the handbook (`README.md`, `docs/`, and public `///` documentation).
 
-Render `docs/platform-contract.md` and `docs/controls/` again in the same
-slice. Every mark is the verdict of a test: a host's run of its suite with
-`STATEUI_UPDATE_EXPORTS=1` writes them under `lib/StateUI/exports/marks/<host>/`,
-and `STATEUI_UPDATE_DOCS=1 swift
-test --filter ControlDictionaryTests` writes the documents from them. No mark
-is written by hand.
+Update `docs/platform-contract.md` and `docs/controls/` in the same change.
+Record the affected [conformance families](docs/development.md#conformance-and-marks)
+on their hosts. Run `stateui repo docs update` to render the documents
+from those verdicts, then `stateui repo docs check` to verify them.
+Every mark comes from a test.
 
 Remove obsolete API, examples, and tests when the contract deliberately drops
 the capability. Do not preserve aliases unless compatibility is an explicit
@@ -171,8 +170,10 @@ stateui repo test --suite host:android --device emulator-5554
 stateui repo test --suite host:web
 ```
 
-A plain `swift test` compiles no code under a host's condition, so it does not
-test any host's half on its own.
+Use `stateui repo test --suite core --filter PageTests` for a focused
+package check. A portable suite only compiles shared code. Run the
+corresponding host suite to check platform-specific code. See
+[Testing the CLI](docs/development.md#testing-the-cli) to check the tool itself.
 
 Run the Gallery with **StateUI: Debug** on each host the change reaches. From a
 terminal:

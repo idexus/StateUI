@@ -10,7 +10,7 @@ import android.content.Intent;
 import android.os.Bundle;
 
 /**
- * Runs the host's Swift tests on the UI thread of the test APK's own process,
+ * Runs the host's tests on the UI thread of the test APK's own process,
  * as {@code am instrument -w} asks, and hands back their report.
  */
 public final class StateUITestRunner extends Instrumentation {

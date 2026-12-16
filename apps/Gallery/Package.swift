@@ -9,7 +9,7 @@ import PackageDescription
 // for its host by enabling the host's trait here - one of `hosts` - and that
 // trait defines the host's condition: the application's Swift for that host
 // alone stands under it, `#if APPKIT`. A build with no trait is plain Swift,
-// so `swift test` compiles no line of any host's half.
+// so the portable suite compiles only the shared code.
 let hosts = ["AppKit", "UIKit", "Android", "WinUI", "GTK", "Web"]
 
 // The Gallery's own trait: `WebMap` lists the Map sample on the Web, whose map runs its provider's script in the

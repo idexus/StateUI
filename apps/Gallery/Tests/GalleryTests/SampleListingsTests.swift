@@ -25,8 +25,8 @@ final class SampleListingsTests: XCTestCase {
         let standing = try String(contentsOf: Self.listingsFile, encoding: .utf8)
             .replacingOccurrences(of: "\r\n", with: "\n")
         XCTAssertTrue(standing == written, """
-            Listings.swift is not what the marked code says. Write it again: STATEUI_UPDATE_SAMPLES=1 swift test \
-            --package-path apps/Gallery --filter SampleListingsTests
+            Listings.swift is not what the marked code says. Review the sample notes and listing comments, \
+            then run stateui repo samples update.
             """)
     }
 
@@ -48,8 +48,8 @@ final class SampleListingsTests: XCTestCase {
 
         XCTAssertEqual(unmarked, [], "listings a handbook names that no region marks")
         XCTAssertEqual(stale, [], """
-            These documents are not what the marked code says. Write them again: STATEUI_UPDATE_SAMPLES=1 swift test \
-            --package-path apps/Gallery --filter SampleListingsTests
+            These documents are not what the marked code says. Review the sample notes and listing comments, \
+            then run stateui repo samples update.
             """)
     }
 

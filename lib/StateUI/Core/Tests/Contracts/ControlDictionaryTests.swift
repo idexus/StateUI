@@ -20,8 +20,8 @@ import XCTest
 final class ControlDictionaryTests: XCTestCase {
     private static let folder = SourceTree.repository.appendingPathComponent("docs/controls")
 
-    private static let hint = "Run the host's suite with STATEUI_UPDATE_EXPORTS=1, or change the contract, then run "
-        + "STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests and read the diff."
+    private static let hint = "Check the contract and the recorded host verdicts. "
+        + "Run stateui repo docs update and review the diff."
 
     private static var updating: Bool {
         ProcessInfo.processInfo.environment["STATEUI_UPDATE_DOCS"] == "1"

@@ -50,7 +50,7 @@ let package = Package(
                 .product(name: "StateUIStatic", package: "StateUIRoot", condition: .when(platforms: [.wasi])),
             ],
             path: "Sources", swiftSettings: settings),
-        // The application's tests - `swift test`, or StateUI: Run Tests - which show its pages in a test's window.
+        // Use `stateui test list` to find the suite, then `stateui test run --suite <id>` to run it.
         .testTarget(
             name: "HelloWorldTests",
             dependencies: ["HelloWorldUI", .product(name: "StateUITesting", package: "StateUITesting")],

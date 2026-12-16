@@ -688,7 +688,7 @@ final class NativeProjectTests: XCTestCase {
 
     /// Every build of an application's AppKit head BUILDS THE HEAD'S PACKAGE.
     ///
-    /// The application's own package declares no head, so that `swift test`
+    /// The application's own package declares no head, so its portable suite
     /// compiles no part of one host's half: a build asking it for the head's
     /// product asks for one it never declared. A task builds the head through
     /// the tool, which names the host, or by its package, `Platforms/AppKit`.

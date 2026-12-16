@@ -17,9 +17,8 @@
 ///         XCTAssertEqual(try button.value(TextElementContract.text), "Clicked 1 time")
 ///     }
 ///
-/// The page stands over StateUI's core with no platform's toolkit, where `swift test` runs. One window stands at a
-/// time: a new one closes the last. `close()` waits for the page's lifecycle work; dropping the window begins the
-/// same cleanup without waiting for it.
+/// The page runs on StateUI's core without a platform toolkit. A new test window closes the previous one.
+/// `close()` waits for the page's lifecycle work. Dropping the window begins the same cleanup without waiting.
 @MainActor
 public final class TestWindow {
     /// The driver the window acts and reads through.

@@ -41,12 +41,11 @@ no one mark says it for a host, and the tables naming them here carry none.
 Member by member and element by element, the marks live in [the control
 dictionary](controls/README.md). Every table of marks here that a contract can
 say is rendered from the contracts and from each host's verdicts, as the
-dictionary is: `STATEUI_UPDATE_DOCS=1 swift test --filter
-ControlDictionaryTests` writes them, and the test fails while one differs -
-also once a family's revision is raised in `revisions.txt` and its verdicts
-turn ⌛. The
-capabilities, the standard environment and the core view members name no
-contract member and carry no mark.
+dictionary is. Run `stateui repo docs update` to render the tables and
+`stateui repo docs check` to verify them. Raising a family's revision in
+`revisions.txt` marks its previous verdicts ⌛. The capabilities, the
+standard environment and the core view members name no contract member
+and carry no mark.
 
 The matrix describes observable StateUI semantics. Platform classes are
 implementation details. A host may choose another native class when it

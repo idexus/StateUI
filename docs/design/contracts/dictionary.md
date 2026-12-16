@@ -255,10 +255,11 @@ case judges stays `·` with why.
 
 ## Rendering again
 
-`STATEUI_UPDATE_DOCS=1 swift test --filter ControlDictionaryTests` writes the
-pages and the matrix's blocks again. Without the variable, the suite refuses
+`stateui repo docs update` renders the pages and matrix blocks.
+`stateui repo docs check` rejects
 a document that differs from what the contracts render, a line that is no
 verdict, and a verdict on what no contract of its element declares. A change
 to a contract's first paragraph, its example, a member or a layer is committed together
-with the pages it renders; a host's verdicts are written again through that
-host's own suite, with `STATEUI_UPDATE_EXPORTS=1`, and the pages after them.
+with the pages it renders. Use
+[the conformance command](../../development.md#conformance-and-marks)
+with `--record` to refresh host verdicts and regenerate the pages.

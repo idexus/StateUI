@@ -2,9 +2,9 @@
 
 An application's tests show its pages in a test window and use them as its
 user does: they find a view by the identifier automation knows it by, act on
-it, and read what it holds. The window stands over StateUI with no platform's
-toolkit, where `swift test` runs, so a page is tested in the time a function
-takes.
+it, and read what it holds. A test window runs on the StateUI core without a platform
+toolkit. Use [`stateui test`](#run-a-test-in-your-application) to run
+the test from your project folder.
 
 ```swift
 import StateUI

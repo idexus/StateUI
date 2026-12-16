@@ -6,7 +6,7 @@ import PackageDescription
 // (../../../Backends), which depend on the host, and everything here links the
 // host's one dynamic library - the relay's C functions the tests call included,
 // which that library exports. The driver reads the host's own views, so it is
-// built where the host is built for testing: a debug build, `swift test`.
+// built with the host for `stateui repo test --suite host:winui`.
 let package = Package(
     name: "StateUIWinUITesting",
     products: [
