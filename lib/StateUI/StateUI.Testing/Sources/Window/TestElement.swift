@@ -106,6 +106,14 @@ public struct TestElement {
         }
     }
 
+    /// Whether this exact control holds the keyboard.
+    public func hasFocus() throws -> Bool {
+        do { return try window.driver.focused(mounted()) }
+        catch let cannot as DriverCannot {
+            throw TestFailure(code: .unsupportedAction, description: "\(self) cannot read focus: \(cannot.ability)")
+        }
+    }
+
     /// Finds exactly one descendant by automation identifier, resolving this path again at every use.
     public func element(_ identifier: String) throws -> TestElement {
         let child = TestElement(window: window, finding: .descendant(self, identifier))

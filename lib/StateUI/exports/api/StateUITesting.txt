@@ -23,6 +23,7 @@ swift.init TestWindow.init(motionLaw:clock:_:): @MainActor convenience init(moti
 swift.method TestClock.advance(by:step:): @MainActor func advance(by duration: Duration, step: Duration = .milliseconds(10)) async throws
 swift.method TestElement.count(_:activeOnly:): @MainActor func count(_ identifier: String, activeOnly: Bool = false) throws -> Int
 swift.method TestElement.element(_:): @MainActor func element(_ identifier: String) throws -> TestElement
+swift.method TestElement.hasFocus(): @MainActor func hasFocus() throws -> Bool
 swift.method TestElement.perform(_:): @MainActor func perform(_ action: UserAction) async throws
 swift.method TestElement.presentation(): @MainActor func presentation() throws -> TestPresentation
 swift.method TestElement.send(_:): @MainActor func send(_ action: UserAction) throws

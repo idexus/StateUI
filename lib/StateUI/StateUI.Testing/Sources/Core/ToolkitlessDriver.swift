@@ -22,6 +22,9 @@ final class ToolkitlessDriver: HostDriver {
 
     /// The element holding the keyboard; nil for none.
     private weak var focused: MountedElement?
+    private var hadFocus = false
+
+    func focused(_ element: MountedElement) throws -> Bool { focused === element }
 
     /// The press under way; nil with none.
     var press: ToolkitlessPress?
@@ -52,6 +55,7 @@ final class ToolkitlessDriver: HostDriver {
 
     func turn() {
         runtime?.pump.turn()
+        if let runtime, hadFocus, focused?.acceptsAction != true { moveFocus(to: nil, in: runtime) }
         checkPress()
     }
 
@@ -201,8 +205,9 @@ final class ToolkitlessDriver: HostDriver {
 
     /// The keyboard moved to `element`: every element following the focus hears where it now is, as a host's
     /// toolkit tells it.
-    private func moveFocus(to element: MountedElement, in runtime: HostRuntime) {
+    private func moveFocus(to element: MountedElement?, in runtime: HostRuntime) {
         focused = element
+        hadFocus = element != nil
         runtime.tree.root?.reportFocus(in: runtime) { holder in
             var candidate = self.focused
             while let view = candidate {
@@ -225,6 +230,21 @@ extension ToolkitlessDriver: RuntimeToolkit {
     func presentFrame(movedChrome: Bool) {}
 
     func perform(_ call: HostActCall) {
+        if let runtime, call.act == .focus || call.act == .unfocus {
+            do {
+                let target = try runtime.tree.element(for: call)
+                if call.act == .unfocus {
+                    if focused === target { moveFocus(to: nil, in: runtime) }
+                    runtime.core.reply(call, [])
+                } else {
+                    if target.acceptsAction { moveFocus(to: target, in: runtime) }
+                    runtime.core.reply(call, [.bool(focused === target)])
+                }
+            } catch {
+                runtime.core.fail(call, error.reason, log: { _ in })
+            }
+            return
+        }
         guard let completion = call.completion else { return }
         runtime?.core.fail(completion, reason: "a test's window performs no act, and `\(call.act.name)` asks for one")
     }
@@ -232,7 +252,7 @@ extension ToolkitlessDriver: RuntimeToolkit {
     func open(link address: String) {}
 
     func focus(_ element: MountedElement) {
-        if let runtime { moveFocus(to: element, in: runtime) }
+        if let runtime, element.acceptsAction { moveFocus(to: element, in: runtime) }
     }
 
     /// The toggle's control is the tree's: the turn is reported as a host's control reports the user's.

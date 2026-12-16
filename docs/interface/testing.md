@@ -153,6 +153,12 @@ Check `TestFailure.code` to distinguish `.notFound`, `.ambiguous`, `.windowClose
 `.inactive`, `.unsupportedAction` and `.handlerFailed`. Other failures can
 have no code. The description includes details for the reader.
 
+To test validation, activate the form's Save button, then check
+`try email.hasFocus()`. It reports the exact control. The application's
+`focus()` and `unfocus()` use the same keyboard as `perform(.focus)`.
+A disabled field declines a focus request. Calling `perform(.focus)`
+yourself would hide a missing focus request in the form.
+
 ## Time wound by hand
 
 A window given a `TestClock` stands at the clock's time. A movement begun
