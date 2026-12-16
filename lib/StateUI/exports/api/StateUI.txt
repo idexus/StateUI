@@ -2277,7 +2277,6 @@ swift.method PlacedLink.controlState(_:_:): @MainActor func controlState(_ state
 swift.method PlacedLink.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedLink
 swift.method PlacedLink.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> PlacedLink
 swift.method PlacedLink.style(_:): @MainActor func style(_ key: StyleKey<Link>?) -> PlacedLink
-swift.method PlacedMenu.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> PlacedMenu
 swift.method PlacedMenu.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedMenu
 swift.method PlacedMenu.icon(_:): @MainActor func icon(_ value: ImageSource) -> PlacedMenu
 swift.method PlacedMenu.id(_:): @MainActor func id(_ value: some Hashable) -> PlacedMenu

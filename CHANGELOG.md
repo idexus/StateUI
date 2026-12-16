@@ -60,6 +60,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **WinUI menus.** Choosing an item after a menu changes still targets the original command.
   A removed command cannot invoke its replacement.
 
+- **Menus.** Move a `Menu` or `PlacedMenu` context menu into its entries or a nested `Menu`.
+  A `Button` written inside a menu groups its main action, `.menu` and `.contextMenu` in one
+  submenu. Empty groups add no separator. A button in page content keeps its usual gestures.
+
 - **Where a text's lines sit is one modifier, a label for each axis.** `.textAlignment(horizontal:vertical:)` replaces
   `.horizontalTextAlignment(_:)` and `.verticalTextAlignment(_:)`: write `.textAlignment(horizontal: .end)` where
   `.horizontalTextAlignment(.end)` stood, `.textAlignment(vertical: .top)` where `.verticalTextAlignment(.start)` stood,

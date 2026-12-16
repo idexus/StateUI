@@ -16,6 +16,10 @@ extension Link {
         command.properties[address] = nil
         command.driven[address] = nil
         var made = Button.entry(of: command, on: fresh)
+        if fresh.type == .menuItem, made.made.children.contains(where: { $0.type == .contextMenu }) {
+            made.made.children.removeAll { $0.type == .contextMenu }
+            made.leftOut = (made.leftOut + ["contextMenu"]).sorted()
+        }
         // On a bar its own key is a link's, its look the bar's actions'.
         made.made.barStanding?.author = Link.nodeType
         // The address as it stands when chosen: the host is handed no state an entry cannot follow.

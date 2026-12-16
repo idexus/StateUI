@@ -58,14 +58,14 @@ final class ProjectionTableTests: XCTestCase {
                 verdict: .leftOut("role")),
             Row(written: "role", context: "Button on a bar", made: Self.onABar(Button("Cancel").role(.cancel)),
                 verdict: .leftOut("role")),
-            // A button's own menu: a menu's entry opens none - the command stays; a bar's action opens it.
+            // A menu groups a button's commands. A bar gives the button a split.
             Row(written: "menu", context: "Button in a menu", made: Self.inAMenu(Button("Share") {}.menu { Button("Mail") {} }),
-                verdict: .leftOut("menu")),
+                verdict: .carried),
             Row(written: "menu", context: "Button on a bar", made: Self.onABar(Button("Share") {}.menu { Button("Mail") {} }),
                 verdict: .carried),
-            // A context menu: a bar's button opens it on a held press; anywhere else there is no press to hold.
+            // A context menu on a command provides a second group.
             Row(written: "contextMenu", context: "Button in a menu",
-                made: Self.inAMenu(Button("Save") {}.contextMenu { Button("Copy") {} }), verdict: .leftOut("contextMenu")),
+                made: Self.inAMenu(Button("Save") {}.contextMenu { Button("Copy") {} }), verdict: .carried),
             Row(written: "contextMenu", context: "Button on a bar",
                 made: Self.onABar(Button("Save") {}.contextMenu { Button("Copy") {} }), verdict: .carried),
             Row(written: "contextMenu", context: "Toggle in a menu",
@@ -73,9 +73,6 @@ final class ProjectionTableTests: XCTestCase {
                 verdict: .leftOut("contextMenu")),
             Row(written: "contextMenu", context: "Toggle on a bar",
                 made: Self.onABar(Toggle("Ruler", isOn: on.projectedValue).contextMenu { Button("Copy") {} }),
-                verdict: .leftOut("contextMenu")),
-            Row(written: "contextMenu", context: "Menu in a menu",
-                made: Self.inAMenu(Menu("Sort") { Button("By name") {} }.contextMenu { Button("Reset") {} }),
                 verdict: .leftOut("contextMenu")),
             Row(written: "contextMenu", context: "Text on a bar", made: Self.onABar(Text("Ready").contextMenu { Button("Copy") {} }),
                 verdict: .leftOut("contextMenu")),

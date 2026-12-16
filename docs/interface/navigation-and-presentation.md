@@ -757,8 +757,8 @@ look that a bar's item does not - a form, a tint - is left out, said by name.
 A `Button` on the bar holds a menu as it does on a page
 ([A button's menu](interaction-and-actions.md#a-buttons-menu)): it splits, its
 click its own action and its menu beside it; its `.contextMenu` is the menu its
-held press opens, one menu a bar's button - beside a menu of its own, or on a
-`Menu`, the context menu is left out, which is said. A `Menu` on the bar is the button whose click opens its menu,
+held press opens. A toolbar button with both modifiers keeps its `.menu`.
+A `Menu` holds only its own entries. A `Menu` on the bar is the button whose click opens its menu,
 an arrow saying so unless `showsMenuArrow(false)`. Behind the overflow it is a submenu under its words,
 its own action first. A Mac draws the arrow on its toolbar's menu item, GTK and
 the Web on theirs; iOS, Android and WinUI draw none on a bar. A bar that has no
@@ -1225,11 +1225,31 @@ compile. A
 `Button` written in a menu is the menu's command: its words and being enabled,
 each from a state too - `Button($title) { save() }.isEnabled($canSave)` - its picture,
 its shortcut and its handlers go with it, and `.role(.destructive)` stays
-destructive; with no words it stands in no menu, said so. What a page gives a
-button and a menu does not show - a width, a font, a window's role, a menu or a
-context menu of its own - is left out, said by name, and the command stays: a
-command opening entries of its own is a `Menu`, and a list of submenus,
-`[Menu]`, stands as written. An entry or a line shown from a state,
+destructive. The command needs words. A width, font or window role has no
+effect here.
+
+Inside a menu, a `Button` with additional actions becomes a submenu. Its first
+entry runs the button's own action. The `.menu` entries follow, then the
+`.contextMenu` entries. The order of the modifiers makes no difference.
+Separators appear only between nonempty groups. When no additional entries
+are visible, the button stays a single command.
+
+```swift
+@State var result = ""
+Menu("File") {
+    Button("Export") { result = "Exported" }
+        .menu { Button("PDF") { result = "PDF" } }
+        .contextMenu { Button("Pin") { result = "Pinned" } }
+}
+```
+
+Use a nested `Menu` when the parent has no action of its own. A `Menu` can
+appear inside any view's context menu. It cannot itself have a separate
+context menu. The shared `View.contextMenu` modifier on a `Menu` reports
+`.unsupportedContext` and leaves the original entries intact. After
+`.placement`, `PlacedMenu` has no `contextMenu` modifier.
+
+A list of submenus, `[Menu]`, stands as written. An entry or a line shown from a state,
 `.isVisible($offersRemove)`, comes and goes with the state, the menu described
 again alone; beside an entry with no id the others are matched by their
 place, as beside an `if`. An entry's `.onCreated` and `.onDestroying` run as

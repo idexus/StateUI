@@ -118,7 +118,6 @@ final class PlacedShapesTests: XCTestCase {
             ("isEnabled", { $0.isEnabled(false) }, { $0.isEnabled(false) }),
             ("shows", { $0.shows(.iconOnly) }, { $0.shows(.iconOnly) }),
             ("showsMenuArrow", { $0.showsMenuArrow(false) }, { $0.showsMenuArrow(false) }),
-            ("contextMenu", { $0.contextMenu { Button("By date") {} } }, { $0.contextMenu { Button("By date") {} } }),
             ("id", { $0.id("sort") }, { $0.id("sort") }),
             ("accessibilityLabel", { $0.accessibilityLabel("Sort the list") }, { $0.accessibilityLabel("Sort the list") }),
         ]

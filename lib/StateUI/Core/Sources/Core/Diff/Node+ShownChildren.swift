@@ -19,10 +19,17 @@ extension Node {
             children[index].driven[key] = nil
             shown.append((index, attachment, current))
         }
-        guard !shown.isEmpty else { return }
+        let commands = type == .menu || type == .contextMenu || type == .buttonMenu
+        let expands = commands && children.contains { $0.type == .menuItem && !$0.children.isEmpty }
+        guard !shown.isEmpty || expands else { return }
         readsWhenDescribed(writing: nil) { holder in
             for child in shown.reversed() where child.current().memberValue(as: child.attachment.laneKind) == .bool(false) {
                 holder.children.remove(at: child.index)
+            }
+            if expands {
+                for index in holder.children.indices where holder.children[index].type == .menuItem {
+                    holder.children[index].expandCommand()
+                }
             }
         }
     }

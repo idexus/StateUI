@@ -98,14 +98,6 @@ final class ButtonOnABarTests: XCTestCase {
                                 on: bar)
         XCTAssertEqual(both.leftOut, ["contextMenu"])
         XCTAssertNil(both.made.properties[ButtonMenuElementContract.menuOpening.token], "the split stays")
-
-        let menu = Button.entry(of: Menu("Sort") { Button("By name") {} }.contextMenu { Button("Reset") {} }.node, on: bar)
-        XCTAssertEqual(menu.leftOut, ["contextMenu"])
-
-        let inAMenu = Button.entry(of: Button("Save") {}.contextMenu { Button("Save as") {} }.node,
-                                   on: Node(contract: MenuItemContract.self))
-        XCTAssertEqual(inAMenu.leftOut, ["contextMenu"], "no press to hold in a menu: left out, the command kept")
-        XCTAssertFalse(inAMenu.refused)
     }
 
     /// Every spelling in use leaves nothing out and nothing keeping it off.

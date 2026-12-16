@@ -76,6 +76,10 @@ extension View {
     ///             Button("Delete") { remove(item) }.role(.destructive)
     ///         }
     ///
+    /// A `Menu` already opens its entries. Put related commands inside it.
+    /// On a `Button` inside a menu, these commands follow the primary action and
+    /// any `.menu` entries in one submenu.
+    ///
     /// The same entries a menu bar takes - `Button`, `Toggle`, `Menu`
     /// and `Separator` - attached to a view instead of to a page.
     ///
@@ -89,7 +93,11 @@ extension View {
     /// - Parameter items: the entries, in the order they are shown.
     public func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Modified {
         modified {
-            // After the view's own children, one; the host finds it by type, and written again it stands in.
+            guard $0.menuOpening != .click else {
+                complain("A Menu already opens its entries. Put these commands inside the Menu instead of attaching a context menu.",
+                         code: .unsupportedContext)
+                return
+            }
             // Design: docs/design/views/modifiers.md#slot-children
             $0.stand(slot: Node(contract: ContextMenuContract.self, children: items().nodes))
         }

@@ -5,8 +5,8 @@ extension Button {
     /// What a button is as a menu's command or a bar's action, made on `fresh` - a `MenuItemContract` or a
     /// `ToolbarButtonContract` node - from `button`, a button's node: its words and being enabled - written, or their
     /// states' read as the item is described - who it is, what the made node wears, its role where the context has
-    /// one, and its click's handlers with their gates; on a bar its own menu and the states it is in too. The rest is
-    /// left out - a window's role, a menu of its own in a menu, the command staying - and what would silently break -
+    /// one, its click handlers, their gates and the menus the context accepts. The rest is
+    /// left out - a window's role, the command staying - and what would silently break -
     /// a handle, another event's handler, nothing to show - keeps it out; each by name, which its caller says.
     /// Design: docs/design/views/builders.md#a-button-in-a-menu
     @MainActor
@@ -20,7 +20,7 @@ extension Button {
             carried: ProjectionRules.worn(by: target),
             readStates: [EnabledElementContract.isEnabled.token],
             carriedEvents: [ClickElementContract.clicked.token],
-            passedChildren: onABar ? [ButtonMenuContract.nodeType, ContextMenuContract.nodeType] : [ButtonMenuContract.nodeType],
+            passedChildren: [ButtonMenuContract.nodeType, ContextMenuContract.nodeType],
             carriedControlStates: onABar ? BarRole.actionStates : [], carriesStyle: onABar))
         if onABar { made.made.barStanding = BarStanding(author: ButtonContract.nodeType) }
         // A menu's entry is its words; a bar's action may be its picture alone.
@@ -35,8 +35,7 @@ extension Button {
         case .destructive?: made.made.write(ActionElementContract.role, .destructive)
         case .primary?, .cancel?: made.leftOut.append("role")
         }
-        // A button's own menu opens from a bar's action as from a page's; a menu's entry opens none. On a bar its
-        // context menu is the menu a held press opens - one menu a bar's button, the one beside its action first.
+        // A bar button can open one menu. In a menu the command keeps both groups until visibility is resolved.
         let menus = button.children.filter { $0.type == ButtonMenuContract.nodeType }
         let held = button.children.first { $0.type == ContextMenuContract.nodeType }
         if onABar {
@@ -47,8 +46,8 @@ extension Button {
             } else if held != nil {
                 made.leftOut.append("contextMenu")
             }
-        } else if !menus.isEmpty {
-            made.leftOut.append("menu")
+        } else {
+            made.made.children = menus + [held].compactMap { $0 }
         }
 
         made.leftOut = Array(Set(made.leftOut)).sorted()
@@ -90,7 +89,6 @@ extension Button {
     static func leftOutOfAMenu(_ names: [String]) -> String {
         "A Button in a menu is its words, its picture and what it does: \(names.joined(separator: ", ")) written on "
             + "it \(names.count == 1 ? "was" : "were") left out"
-            + (names.contains("menu") ? " - a command opening entries of its own is a `Menu`" : "")
     }
 
     /// What is said of a button in a menu with no words a menu can show, which keeps it out.

@@ -78,18 +78,107 @@ final class ButtonInAMenuTests: XCTestCase {
         XCTAssertFalse(made(Button("Cancel").role(.cancel)).refused)
     }
 
-    /// A button's own menu is left out of a menu by name, what is said naming `Menu`, and the command stays; its look
-    /// is left out by name too.
-    func testAButtonsMenuAndItsLookAreLeftOut() throws {
-        let withMenu = Button("Share").menu { Button("Mail") }
-        let made = Button.entry(of: withMenu.node, on: Node(contract: MenuItemContract.self))
-        XCTAssertEqual(made.leftOut, ["menu"])
-        XCTAssertFalse(made.refused)
-        XCTAssertTrue(Button.leftOutOfAMenu(["menu"]).contains("`Menu`"))
-        let entries = try menu { MenuBuilder.buildExpression(withMenu) }.children
-        XCTAssertEqual(entries.map(\.type), [MenuItemContract.nodeType], "the command stays")
-        XCTAssertEqual(entries.first?.children.count, 0, "opening no menu of its own")
+    func testACommandWithBothMenusKeepsAllThreeActionsInTheirSemanticOrder() throws {
+        for reversed in [false, true] {
+            var heard: [String] = []
+            let renders = Renders()
+            let action = Button("Export") { heard.append("export") }.id("export")
+            let button = reversed
+                ? action.contextMenu { Button("Pin") { heard.append("pin") } }
+                    .menu { Button("PDF") { heard.append("pdf") } }
+                : action.menu { Button("PDF") { heard.append("pdf") } }
+                    .contextMenu { Button("Pin") { heard.append("pin") } }
+            let entry = try XCTUnwrap(try menu(renders) { MenuBuilder.buildExpression(button) }.children.first)
+            XCTAssertEqual(entry.type, .menu)
+            XCTAssertEqual(entry.id, .named("export"))
+            XCTAssertEqual(entry.properties[.text], .string("Export"))
+            XCTAssertEqual(entry.children.map(\.type), [.menuItem, .menuSeparator, .menuItem, .menuSeparator, .menuItem])
+            for item in entry.children where item.type == .menuItem {
+                XCTAssertTrue(renders.fire(try XCTUnwrap(item.events?[ClickElementContract.clicked.token])))
+            }
+            XCTAssertEqual(heard, ["export", "pdf", "pin"])
+        }
+    }
 
+    func testEmptyAndHiddenGroupsLeaveNoStraySeparators() throws {
+        let visible = State(wrappedValue: false)
+        let renders = Renders()
+        let root = try menu(renders) {
+            MenuBuilder.buildExpression(Button("Save") {}
+                .menu { Separator() }
+                .contextMenu {
+                    Separator()
+                    Button("Pin") {}.isVisible(visible.projectedValue)
+                    Separator()
+                }.id("save"))
+        }
+        XCTAssertEqual(root.children.map(\.type), [.menuItem])
+        visible.wrappedValue = true
+        let expanded = renders.revisit(changed: Renderer.shared.pendingChanges)
+        let entry = try XCTUnwrap(expanded.subtree.first { $0.id == .named("save") })
+        XCTAssertEqual(entry.type, .menu)
+        XCTAssertEqual(entry.children.map(\.type), [.menuItem, .menuSeparator, .menuItem])
+        visible.wrappedValue = false
+        let collapsed = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(collapsed.subtree.first { $0.id == .named("save") }?.type, .menuItem)
+    }
+
+    func testAMenuKeepsOnlyItsOwnEntriesEvenThroughAViewModifier() {
+        func held(_ view: some View) -> some View {
+            view.contextMenu { Button("Pin") {} }
+        }
+        let menu = Menu("Share") { Button("Mail") {} }
+        let patch = Renders().render(Node.page(VStack { held(menu) }))
+        XCTAssertFalse(patch.subtree.contains { $0.type == .contextMenu })
+        XCTAssertTrue(patch.subtree.contains { $0.type == .buttonMenu })
+    }
+
+    func testACommandWithOnlyContextActionsKeepsItsLabelAndEnabledState() throws {
+        let title = State(wrappedValue: "Print")
+        let enabled = State(wrappedValue: false)
+        let renders = Renders()
+        let root = try menu(renders) {
+            MenuBuilder.buildExpression(Button(title.projectedValue) {}
+                .contextMenu { Button("Setup") {} }
+                .isEnabled(enabled.projectedValue).id("print"))
+        }
+        let entry = try XCTUnwrap(root.children.first)
+        XCTAssertEqual(entry.children.map(\.type), [.menuItem, .menuSeparator, .menuItem])
+        XCTAssertEqual(entry.properties[.text], .string("Print"))
+        XCTAssertEqual(entry.properties[EnabledElementContract.isEnabled.token], .bool(false))
+        Renderer.shared.clearInvalidation()
+        title.wrappedValue = "Print all"
+        enabled.wrappedValue = true
+        let changed = renders.revisit(changed: Renderer.shared.pendingChanges)
+        let updated = try XCTUnwrap(changed.subtree.first { $0.id == .named("print") })
+        XCTAssertEqual(updated.properties[.text], .string("Print all"))
+        XCTAssertEqual(updated.properties[EnabledElementContract.isEnabled.token], .bool(true))
+    }
+
+    func testAButtonInAMenuKeepsNestedMenusAndTheCommandRole() throws {
+        let root = Renders().render(Menu("File") {
+            Button("Remove") {}
+                .role(.destructive)
+                .accessibilityIdentifier("remove")
+                .menu {
+                    Menu("From") {
+                        Button("Folder") {}
+                            .contextMenu { Button("Archive") {} }
+                    }
+                }
+        }.node)
+        let group = try XCTUnwrap(root.subtree.first { $0.type == .menu && $0.properties[.text] == .string("Remove") })
+        XCTAssertEqual(group.children.map(\.type), [.menuItem, .menuSeparator, .menu])
+        let action = try XCTUnwrap(group.children.first)
+        XCTAssertEqual(action.properties[ActionElementContract.role.token], ActionRole.destructive.memberValue)
+        XCTAssertEqual(action.properties[AutomationElementContract.accessibilityIdentifier.token], .string("remove"))
+        let nested = try XCTUnwrap(group.children.last?.children.first)
+        XCTAssertEqual(nested.type, .menu)
+        XCTAssertEqual(nested.children.map(\.type), [.menuItem, .menuSeparator, .menuItem])
+        XCTAssertEqual(nested.children.last?.properties[.text], .string("Archive"))
+    }
+
+    func testACommandLeavesOutTheButtonsLook() {
         let wide = Button.entry(of: Button("Save").width(120).font(.size(20)).node, on: Node(contract: MenuItemContract.self))
         XCTAssertEqual(wide.leftOut, ["fontSize", "width"])
         XCTAssertFalse(wide.refused)

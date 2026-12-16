@@ -222,8 +222,8 @@ nothing. The context decides in three degrees. It refuses only what would
 silently break - a handle that would point nowhere, a gesture or a handler of
 an event it does not raise, which would never run, a sheet or a popover that
 would never show: the item stands nowhere, said by name. It leaves out by
-name a facet it cannot draw - a look, a window's role, a menu of the view's
-own in a menu, a context menu where no press opens one, being enabled on
+name a facet it cannot draw - a look, a window's role, a context menu on
+a toggle in a menu, being enabled on
 words nobody acts on - and the command stays. It carries what the made node
 has, and being shown from a state, which the made node's holder reads. The
 made node is a node of the tree, so what the core runs for any node - a
@@ -358,10 +358,16 @@ the order written. A command with no words - none, or words from a state a
 menu cannot read - stands in no menu, which is said. A role goes by
 its case, never its number: destructive stays destructive, normal stays
 normal, an unsaid one writes nothing, and a window's role - primary, cancel -
-is left out by name, the command staying. A button's own menu, and its
-context menu, are left out of the menu by name too, the command running its
-action; what is said of the menu names `Menu`, which opens entries one level
-down. The look a page gives a button - a width, a font - is left out, said by
+is left out by name, the command staying.
+
+The button's menu and context menu travel in that order. The parent menu
+reads their entries' visibility during description. `expandCommand` keeps
+the command as a leaf if no extra entry is visible. Otherwise the command's
+identity, label, icon and enabled state describe a submenu. Its first entry
+retains the command handlers, shortcut and role. A separator precedes each
+visible group. A `Menu` owns one set of entries throughout the tree.
+
+The look a page gives a button - a width, a font - is left out, said by
 name, and the command stays. The conversion reads a button's node alone, so
 anything holding a button's node can make its command; the builder says what
 was left out or kept it out, the conversion itself says nothing. A panel's
@@ -418,14 +424,15 @@ enabled, and the entries its menu holds. Words and being enabled from a state
 are read as the submenu is described, so a write describes it alone again and
 the host is handed a plain value. A menu on the menu bar shows its words
 alone: its picture is left out by name there (`Menu.menuBarMenu`). What a
-submenu does not show - a look, a size, a context menu - is left out by name,
+submenu does not show - a look, a size - is left out by name,
 and a handler or a handle keeps it out. Every spelling of a menu in use hands the
 hosts the patch it handed them before a menu was a view (`MenuShapesTests`,
 recorded from that tree). On a bar a menu is the bar's button opening it,
 made by a button's own conversion (`Button.entry(of:on:)`) and said of the
 menu written there (`Menu.barItem`); `placement` and `hidesWithSidebar` give a
-`PlacedMenu`, the menu with its place, which takes what the menu takes - no menu
-of its own, no role, no action, its click being its menu's.
+`PlacedMenu`. Its click opens its entries. A placed menu has no
+`contextMenu` modifier. On a `Menu` the shared `View` modifier reports
+`.unsupportedContext` and leaves the original entries in place.
 
 ## A picker in a menu
 

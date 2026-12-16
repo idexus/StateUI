@@ -19,19 +19,22 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
         let look: StyleKey<Button>? = platformLook ? .platform : nil
 
         return VStack {
-            Text("Try each menu: Share on a click, Save on its arrow, Open held, Export both.")
+            Text("Open Share, then choose Send to see its additional actions.")
                 .font(.size(14))
 
             HStack {
                 Menu("Share") {
-                    Button("Mail") { last = "Share by mail" }
-                    Button("Message") { last = "Share by message" }
-                    Separator()
+                    Button("Send") { last = "Sent" }
+                        .menu {
+                            Button("Mail") { last = "Share by mail" }
+                            Button("Message") { last = "Share by message" }
+                        }
+                        .contextMenu {
+                            Button("Pin to the bar") { last = "Share pinned" }
+                        }
                     Button("Copy link") { last = "Link copied" }
                 }
                 .style(look)
-                // A menu's click opens its entries; the user's other way of asking, its context menu.
-                .contextMenu { Button("Pin to the bar") { last = "Share pinned" } }
 
                 Button("Save") { last = "Saved" }
                     .style(look)
@@ -94,11 +97,8 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Share's click opens its menu; its context menu opens the way the platform asks for one where its "
-            + "menu button leaves that way free. "
-            + "Open's menu is its context menu: a finger held opens it, and the other mouse button; "
-            + "on a Mac and GNOME a held mouse too. Export holds both: its arrow opens its menu, a press held its "
-            + "context menu, and a screen reader meets its arrow on its own.")
+        Text("Send keeps its main action first, followed by its menu and context actions. "
+            + "Try the arrow on Save or Export, then hold Open or Export.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }

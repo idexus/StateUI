@@ -45,22 +45,31 @@
                 s.expect(try s.buttonMenu(of: save), "Save as", "its menu beside it")
                 s.expect(try s.menu(of: save), "Copy", "and its context menu, the user's asking away")
             },
-            ConformanceCase("aMenusContextMenuStandsBesideTheMenuItsClickOpens", proves: [
+            ConformanceCase("aCommandOffersItsAdditionalActionsInOneSubmenu", proves: [
                 VerdictSubject(ContextMenuContract.self),
             ], needs: [
                 VerdictSubject(TextElementContract.text, on: MenuContract.self),
-                VerdictSubject(ButtonMenuContract.self),
+                VerdictSubject(MenuSeparatorContract.self),
+                VerdictSubject(ClickElementContract.clicked, on: "MenuItem"),
             ]) { s in
+                let heard = Received<String>()
                 s.start {
                     VStack {
-                        Menu("Share") { Button("Mail") {} }
-                            .contextMenu { Button("Copy") {} }
-                            .id("share")
+                        Text("Document").contextMenu {
+                            Button("Share") { heard.values.append("share") }
+                                .contextMenu { Button("Pin") { heard.values.append("pin") }.id("pin") }
+                                .menu { Button("Mail") { heard.values.append("mail") }.id("mail") }
+                        }.id("document")
                     }
                 }
-                let share = try s.element("share")
-                s.expect(try s.buttonMenu(of: share), "Mail", "its click opens its menu")
-                s.expect(try s.menu(of: share), "Copy", "and the user's asking its context menu")
+                s.expect(try s.menu(of: s.element("document")), "Share[Share;-;Mail;-;Pin]")
+                try s.perform(.activate, on: s.element(ofType: "MenuItem"))
+                s.settle { heard.values == ["share"] }
+                try s.perform(.activate, on: s.element("mail"))
+                s.settle { heard.values == ["share", "mail"] }
+                try s.perform(.activate, on: s.element("pin"))
+                s.settle { heard.values.count == 3 }
+                s.expect(heard.values, ["share", "mail", "pin"])
             },
             ConformanceCase("theMenuFollowsTheStatesItsEntriesRead", proves: [
                 VerdictSubject(ContextMenuContract.self),

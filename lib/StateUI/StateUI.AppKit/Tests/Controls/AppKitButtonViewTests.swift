@@ -643,10 +643,8 @@ final class AppKitButtonViewTests: XCTestCase {
         XCTAssertEqual(shown.last.map { $0.contains("Mail") }, true, "no context menu: the split's")
     }
 
-    /// A button whose click opens its menu holds its context menu apart, as AppKit's own `menu` for the other mouse
-    /// button: its press stays its menu's.
     @MainActor
-    func testAMenusButtonHoldsItsContextMenuApart() throws {
+    func testAMenuHasOneNativeMenu() throws {
         let host = AppKitRuntime.running {
             HStack { Menu("Share") { Button("Mail") {} }.contextMenu { Button("Copy") {} } }
         }
@@ -654,7 +652,7 @@ final class AppKitButtonViewTests: XCTestCase {
         let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
 
         XCTAssertEqual(button.opening, .click)
-        XCTAssertEqual(button.menu?.items.map(\.title), ["Copy"], "the other mouse button's")
+        XCTAssertNil(button.menu)
         XCTAssertFalse(button.opensContextMenuHeld(), "a press is its menu's")
     }
 

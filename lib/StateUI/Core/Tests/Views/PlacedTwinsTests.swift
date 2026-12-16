@@ -193,7 +193,7 @@ final class PlacedTwinsTests: XCTestCase {
 
     func testAPlacedMenuTakesWhatTheMenuTook() throws {
         let (missing, extra) = try unmatched("Menu", "PlacedMenu")
-        XCTAssertEqual(missing.subtracting(viewsAlone).subtracting(theBars).sorted(), [],
+        XCTAssertEqual(missing.subtracting(["contextMenu(_:)"]).subtracting(viewsAlone).subtracting(theBars).sorted(), [],
                        "a menu's method a placed menu lacks")
         XCTAssertEqual(extra.subtracting(theBars).sorted(), [], "a placed menu's method no menu takes")
     }

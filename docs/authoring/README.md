@@ -106,6 +106,18 @@ property again. The initial value alone cannot prove a binding is live.
 | React to text changes | Use `.onTextChanged` on the input for typing. Observe [`.onChanged(query, policy: .cancelPrevious)`](../interface/composition-and-identity.md#reacting-to-a-changed-value) on the owner for programmatic changes too. | Decide what clearing the query does and whether initial loading is needed. A change handler runs when the value changes. |
 | Close something | A [sheet](../interface/navigation-and-presentation.md#sheets) follows its presentation state. A [stack](../interface/navigation-and-presentation.md#navigation-stack) follows its path. | To ask about closing a window, use [`.onWindowCloseRequested`](../interface/application-and-sessions.md#asking-before-a-window-closes). In a test, `requestClose()` asks and `close()` cleans up. |
 
+### Where to put extra commands
+
+<!-- stateui-unavailable Menu.contextMenu -->
+A `Menu` already opens its entries. Put additional commands inside it, directly or in a submenu.
+
+<!-- stateui-unavailable PlacedMenu.contextMenu -->
+A `PlacedMenu` has no context menu. Add commands to the original `Menu` before placing it.
+
+Use a [button with additional commands](../interface/navigation-and-presentation.md#menu-bars-and-context-menus)
+when the first entry should run the main action. In a menu, StateUI groups
+that action with the button’s `.menu` and `.contextMenu` commands.
+
 ## Verify a recipe
 
 Choose the command for the copy you want to test. Use `stateui test` in

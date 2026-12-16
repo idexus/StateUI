@@ -135,23 +135,16 @@ final class UIKitButtonMenuTests: XCTestCase {
         XCTAssertEqual(button.interactions.filter { $0 is UIContextMenuInteraction }.count, 1, "its context menu, held")
     }
 
-    /// Taking a view's context menu away leaves the button's own menu standing: UIKit opens it through an
-    /// interaction of the button's own.
-    func testTakingAContextMenuAwayLeavesTheButtonsOwnMenu() throws {
-        let offered = State(wrappedValue: true)
+    func testAMenuUsesOnlyTheButtonsOwnInteraction() throws {
         let host = UIKitRuntime.running {
-            Menu("Share") { Button("Mail") }
-                .contextMenu { if offered.wrappedValue { Button("Copy") } }
+            Menu("Share") { Button("Mail") {} }.contextMenu { Button("Copy") {} }
         }
         defer { host.finish() }
         let button = try XCTUnwrap(host.views(UIKitButtonView.self).first)
-        let own = try XCTUnwrap(button.contextMenuInteraction, "the button's own")
-        XCTAssertEqual(button.interactions.filter { $0 is UIContextMenuInteraction }.count, 2, "and the view's")
-
-        offered.wrappedValue = false
-        host.settle { button.interactions.filter { $0 is UIContextMenuInteraction }.count < 2 }
-
-        XCTAssertTrue(button.interactions.contains { $0 === own }, "the button's own menu stays")
+        let own = try XCTUnwrap(button.contextMenuInteraction)
+        XCTAssertTrue(button.showsMenuAsPrimaryAction)
+        XCTAssertEqual(button.offeredMenu?.children.map(\.title), ["Mail"])
+        XCTAssertEqual(button.interactions.compactMap { $0 as? UIContextMenuInteraction }, [own])
     }
 
     /// Taking a picker's context menu away leaves the picker opening its choices: UIKit opens them through an

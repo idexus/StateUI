@@ -24,6 +24,15 @@ final class HandlerFailureTests: XCTestCase {
         try await clean.close()
     }
 
+    func testAMenusAdditionalContextIsReportedToItsWindow() async throws {
+        let window = try await TestWindow(motionLaw: .none) {
+            Menu("Share") { Button("Mail") {} }
+                .contextMenu { Button("Pin") {} }
+        }
+        XCTAssertTrue(window.complaints.contains { $0.code == .unsupportedContext && $0.message.contains("Menu") })
+        try await window.close()
+    }
+
     func testPageFailuresSurviveASeparateActionAndClosing() async throws {
         let window = try await TestWindow(motionLaw: .none) {
             Button("Fail") { throw Refused() }.accessibilityIdentifier("fail")

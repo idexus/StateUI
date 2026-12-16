@@ -1065,9 +1065,13 @@ struct Document: View {
   still, and on a Mac and on GNOME a mouse button held down too. It shows no
   arrow, and a button splitting beside its own menu offers it as well.
 
-On a bar a button holds its menus the same way, one each: its context menu is
-the menu its held press opens
-([Toolbars](navigation-and-presentation.md#toolbars)).
+A `Menu` has one set of entries. Put more commands inside it. A `Button`
+written inside a menu keeps its main action and [groups its other
+commands in a submenu](navigation-and-presentation.md#menu-bars-and-context-menus).
+
+A [toolbar](navigation-and-presentation.md#toolbars) button has room for
+one menu. A held press opens its `.contextMenu` when it has no `.menu`.
+With both modifiers, the toolbar keeps `.menu` and reports the omission.
 
 ### A control's own content
 
