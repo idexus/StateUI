@@ -37,17 +37,37 @@ struct RepoCommand: AsyncParsableCommand {
         @Option(help: "Only the tests named, a comma apart, the same on every host: a test class, Class/test or a conformance family; a suite's alone, never with --plan.")
         var filter: String?
 
+        @Flag(help: "List plans and suites, or expand one package suite to its test IDs.")
+        var list = false
+
+        @Option(name: .customLong("test-id"), help: "Run an exact package test ID from --list.")
+        var testID: String?
+
         @OptionGroup var output: OutputOptions
 
         func validate() throws {
-            guard plan != nil || suite != nil else { throw ValidationError("Name a --suite, or a --plan.") }
-            if plan != nil, filter != nil || buildOnly || architecture != nil || artifact != nil {
+            guard !(list && (plan != nil || filter != nil || testID != nil || device != nil || buildOnly || artifact != nil || architecture != nil)),
+                  !(testID != nil && filter != nil) else { throw ValidationError("Choose a list, a filter, or a test ID.") }
+            guard list || plan != nil || suite != nil else { throw ValidationError("Name a --suite, or a --plan.") }
+            if plan != nil, testID != nil || filter != nil || buildOnly || architecture != nil || artifact != nil {
                 throw ValidationError("--filter, --build-only, --architecture and --artifact are a suite's: run it with --suite alone, without --plan.")
             }
         }
 
         func run() async throws {
             let here = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+            if list {
+                if let suite {
+                    try await output.answer({
+                        try await ToolingService().repositoryCases(suite, in: here, reporter: BuildOptions.terminal)
+                    }) { ($0.tests ?? []).map(\.id).joined(separator: "\n") }
+                } else {
+                    try await output.answer({ try ToolingService().testPlans(in: here) }) { plans in
+                        plans.keys.sorted().map { "\($0): \(plans[$0, default: []].joined(separator: ", "))" }.joined(separator: "\n")
+                    }
+                }
+                return
+            }
             var passed = true
             try await output.answer({
                 let ran = if let plan {
@@ -55,7 +75,7 @@ struct RepoCommand: AsyncParsableCommand {
                 } else {
                     try await ToolingService().testSuite(
                         suite ?? "", filter: filter, device: device, buildOnly: buildOnly, architecture: architecture,
-                        artifact: artifact.map { URL(fileURLWithPath: $0) }, in: here, reporter: BuildOptions.terminal)
+                        artifact: artifact.map { URL(fileURLWithPath: $0) }, testID: testID, in: here, reporter: BuildOptions.terminal)
                 }
                 passed = ran.passed
                 return ran

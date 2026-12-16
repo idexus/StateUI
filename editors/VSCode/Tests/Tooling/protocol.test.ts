@@ -127,3 +127,38 @@ test("the extension's client speaks to the tool: queries, an operation's events 
         await client.dispose();
     }
 });
+
+test("the same tool discovers new tests and runs exactly the requested IDs", async (context) => {
+    const executable = builtTool();
+    if (!executable) {
+        context.skip("no Swift to build the tool");
+        return;
+    }
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), "stateui-case-"));
+    const tests = path.join(folder, "Tests");
+    fs.mkdirSync(tests);
+    fs.writeFileSync(path.join(folder, "Package.swift"), `// swift-tools-version:6.4
+import PackageDescription
+let package = Package(name: "Desk", platforms: [.macOS("26.4")],
+    targets: [.testTarget(name: "DeskTests", path: "Tests")])
+`);
+    const source = path.join(tests, "Draft.swift");
+    const client = await ToolingClient.start({ executable, folder, clientVersion: "test" });
+    try {
+        fs.writeFileSync(source, "import XCTest\nfinal class DraftTests: XCTestCase { func testEmpty() {} }\n");
+        const suite = (await client.request("tests/discover", {})).suites[0].id;
+        const cases = async () => (await client.request("tests/discover", { suite })).tests ?? [];
+        assert.strictEqual((await cases()).length, 1);
+        fs.appendFileSync(source, "final class ExtraTests: XCTestCase { func testNew() {} }\n");
+        const entries = await cases();
+        assert.strictEqual(entries.length, 2);
+        const id = entries.find(entry => entry.selectors.includes("ExtraTests/testNew"))!.id;
+        const result = await client.run("tests/run", { suite, ids: [id] }, {});
+        assert.deepStrictEqual(result.selected, [id]);
+        assert.deepStrictEqual(result.phases, [{ name: id, passed: true }]);
+        await assert.rejects(client.run("tests/run", { suite, selectors: ["ExtraTests", "MissingTests"] }, {}));
+    } finally {
+        await client.dispose();
+        fs.rmSync(folder, { recursive: true, force: true });
+    }
+});

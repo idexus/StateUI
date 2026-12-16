@@ -307,7 +307,32 @@ out.
 
 ## Test
 
-Each suite lives beside the package whose behavior it verifies:
+Start in the checkout or a folder inside it. List the plans, expand a
+package suite, then select classes or a method. Listing individual tests
+can build the package.
+
+```bash
+stateui repo test --list
+stateui repo test --suite core --list --format json
+stateui repo test --suite core --filter PageTests,ArrangementWrapperTests
+stateui repo test --suite core --filter PageTests/testAPageValueFromAStateIsAChannel
+stateui repo test --suite testing --filter DraftTests/testEmpty
+```
+
+A plan groups suites. Filter one suite directly. Separate exact names with
+commas and join a class and method with a slash. Every requested name must
+match. A host family selects all of its numbered parts. For a package,
+`--test-id` accepts an ID from its list. Use `--format json` for selected
+IDs and the pass or failure of each step. An empty selection or a missing
+result fails the command.
+
+Add ordinary tests directly to their test target. For a new suite, declare
+its package and runner in [the checkout's manifest](design/tooling/repository.md#test-manifest).
+Keep device registration in the host package. No tool rebuild is needed.
+For [application tests](interface/testing.md#run-a-test-in-your-application),
+use `stateui test list` and `stateui test run`.
+
+To diagnose the underlying SwiftPM package, run it directly:
 
 ```bash
 swift test
@@ -343,9 +368,8 @@ which a new application starts with: its page shown in a test window, its
 button clicked. In VS Code, **StateUI: Run Tests**
 runs them as the chosen host.
 
-Each host's suite - its own tests and the conformance cases - has a script.
-The AppKit host's runs `swift test` in `lib/StateUI/StateUI.AppKit` and hands
-on `swift test`'s arguments:
+Each host suite runs its tests and its conformance cases. The AppKit
+host runs `swift test` in `lib/StateUI/StateUI.AppKit`.
 
 ```bash
 stateui repo test --suite host:appkit
@@ -378,7 +402,7 @@ Windows tests, the host's own, then its API records. The conformance families
 ```powershell
 stateui repo test --suite host:winui
 stateui repo test --suite host:winui --filter WinUIConformanceTests
-stateui repo test --suite host:winui --filter WinUIConformanceTests.testButton
+stateui repo test --suite host:winui --filter WinUIConformanceTests/testButton
 ```
 
 The GTK host's suite runs on Linux, in a desktop session whose display shows

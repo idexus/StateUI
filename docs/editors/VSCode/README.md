@@ -303,6 +303,12 @@ stateui project library --release <release>
 
 ## Tests
 
+Expand a package in Testing to see its test cases. Expansion can build
+that package. Run a child to send its exact ID to the tool. Refresh after
+adding or renaming tests. A stale selection fails if the package no longer
+offers that ID. The [application testing guide](../../interface/testing.md)
+shows how to run the same case in a terminal.
+
 The workspace's suites stand in the Testing view, found by the stateui tool
 for the chosen host (`stateui test list --host <host>` lists the same) and
 found again when the host changes. **StateUI: Run Tests** offers them, every

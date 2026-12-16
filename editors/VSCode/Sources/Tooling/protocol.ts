@@ -440,8 +440,8 @@ export const IndexLease = object<IndexLease>({ host: optional(HostFamily), rootU
 export interface IndexCleaning { removedUris: string[]; conflicts?: IndexConflict[] }
 export const IndexCleaning = object<IndexCleaning>({ removedUris: array(string), conflicts: optional(array(IndexConflict)) });
 
-export interface TestDiscoveryQuery { host?: HostFamily; folderUri?: string }
-export const TestDiscoveryQuery = object<TestDiscoveryQuery>({ host: optional(HostFamily), folderUri: optional(string) });
+export interface TestDiscoveryQuery { host?: HostFamily; folderUri?: string; suite?: string }
+export const TestDiscoveryQuery = object<TestDiscoveryQuery>({ host: optional(HostFamily), folderUri: optional(string), suite: optional(string) });
 
 export type TestSuiteKind = "package" | "host";
 export interface TestSuiteDescription {
@@ -457,18 +457,21 @@ export const TestSuiteDescription = object<TestSuiteDescription>({
     onDevice: boolean,
 });
 
-export interface TestSuiteList { host?: HostFamily; suites: TestSuiteDescription[] }
-export const TestSuiteList = object<TestSuiteList>({ host: optional(HostFamily), suites: array(TestSuiteDescription) });
+export interface TestEntry { id: string; name: string; selectors: string[] }
+export const TestEntry = object<TestEntry>({ id: string, name: string, selectors: array(string) });
+export interface TestSuiteList { host?: HostFamily; suites: TestSuiteDescription[]; tests?: TestEntry[] }
+export const TestSuiteList = object<TestSuiteList>({ host: optional(HostFamily), suites: array(TestSuiteDescription), tests: optional(array(TestEntry)) });
 
-export interface TestRunRequest { suite: string; host?: HostFamily; device?: string; folderUri?: string; filter?: string }
+export interface TestRunRequest { suite: string; host?: HostFamily; device?: string; folderUri?: string; filter?: string; selectors?: string[]; ids?: string[] }
 export const TestRunRequest = object<TestRunRequest>({
-    suite: string, host: optional(HostFamily), device: optional(string), folderUri: optional(string), filter: optional(string),
+    suite: string, host: optional(HostFamily), device: optional(string), folderUri: optional(string), filter: optional(string), selectors: optional(array(string)), ids: optional(array(string)),
 });
 
 export interface SuitePhase { name: string; passed: boolean }
-export interface SuiteResult { suite: string; phases: SuitePhase[]; artifactUri?: string }
+export interface SuiteResult { suite: string; phases: SuitePhase[]; artifactUri?: string; schemaVersion?: number; selected?: string[]; selectors?: string[] }
 export const SuiteResult = object<SuiteResult>({
     suite: string, phases: array(object<SuitePhase>({ name: string, passed: boolean })), artifactUri: optional(string),
+    schemaVersion: optional(number), selected: optional(array(string)), selectors: optional(array(string)),
 });
 
 /** Which families a conformance run takes, whole: the stale ones, the ones named, or every one. */

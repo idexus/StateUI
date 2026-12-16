@@ -39,3 +39,37 @@ The editor's Testing view holds each suite as an item, found again when the
 host or the folders change; a run goes through the suites one after another
 and does not stop at a failure - the point of running them all is to see all
 of them.
+
+## Selecting cases
+
+`tests/discover` with a package `suite` returns `tests`. Each entry
+has its opaque `id`, display `name` and exact `selectors`. `tests/run`
+takes either `ids` or `selectors`. The original `filter` field carries
+a SwiftPM expression for packages. Do not mix the fields. A package
+selection holds its scratch directory from discovery through execution.
+The result includes `schemaVersion`, `selected` and one phase per ID.
+A missing or extra result fails the run. A remote plan cannot silently
+drop a package filter. Use a host suite for a remote host.
+
+## Project runners
+
+A SwiftPM application normally needs only a test target. For custom
+execution, place `stateui-tests.json` in the project root. Add a local
+SwiftPM executable at the given package path.
+
+```json
+{"schemaVersion":1,"suites":[{"id":"desk","runner":"project","package":"tools/DeskTests","product":"DeskTests"}]}
+```
+
+The tool runs the product once to list and once to run. Read one JSON
+request from standard input, write one reply to standard output, and log
+to standard error. Keep IDs stable for the same project revision. A
+nonzero exit, a wrong version or suite, or an incomplete reply fails the
+operation. A failed, skipped or cancelled result includes a `reason`.
+
+```jsonl
+{"schemaVersion":1,"operation":"list","suite":"desk"}
+{"schemaVersion":1,"suite":"desk","tests":[{"id":"17","name":"Save","selectors":["DraftTests","DraftTests/testSave"]}]}
+{"schemaVersion":1,"operation":"run","suite":"desk","ids":["17"]}
+{"schemaVersion":1,"suite":"desk","results":[{"id":"17","status":"passed"}]}
+```

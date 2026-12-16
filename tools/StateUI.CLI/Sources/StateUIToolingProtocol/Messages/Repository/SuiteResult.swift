@@ -20,6 +20,12 @@ public struct SuiteResult: Codable, Equatable, Sendable {
     public var phases: [Phase]
     /// What a build of the suite alone made, to run elsewhere, as a file URI: Android's test APK and its identity.
     public var artifactUri: String?
+    /// Test inventory format for a selected run.
+    public var schemaVersion: Int?
+    /// The requested selectors.
+    public var selectors: [String]?
+    /// Exact IDs resolved before executing a selection.
+    public var selected: [String]?
 
     /// Whether every phase passed.
     public var passed: Bool { phases.allSatisfy(\.passed) }

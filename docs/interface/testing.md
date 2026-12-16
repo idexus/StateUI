@@ -33,6 +33,32 @@ A test target depends on the `StateUITesting` product of
 `lib/StateUI/StateUI.Testing` and imports both `StateUI` and
 `StateUITesting`; its test functions run on `@MainActor`.
 
+## Run a test in your application
+
+Start in the project folder. Use the suite ID from `stateui test list`.
+For an application whose package is listed as `Desk`, try the
+[empty draft test](../../lib/StateUI/StateUI.Testing/Tests/Recipes/DraftTests.swift)
+in your test target.
+
+```bash
+stateui test list
+stateui test list --suite Desk
+stateui test run --suite Desk --filter DraftTests
+stateui test run --suite Desk --filter DraftTests/testEmpty --format json
+```
+
+The test starts with a disabled Save button, types a draft, then saves
+and reads it back. In a temporary copy, replace the button's
+`.isEnabled(!draft.wrappedValue.isEmpty)` with `.isEnabled(true)`.
+The first assertion should fail. Restore the expression and run it again.
+
+The package discovers new tests. Use the same installed tool to list
+and run them. In VS Code, refresh Testing and expand the package to
+choose a single test. Check that the selected ID appears in the results.
+For an unusual name or an ambiguous method, pass the exact ID returned
+by the list with `--test-id`. The package owns any
+[custom test runner](../design/tooling/tests.md#project-runners).
+
 ## Finding a view
 
 `window.element("counter.add")` finds the view whose `accessibilityIdentifier`

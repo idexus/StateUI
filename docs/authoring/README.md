@@ -57,6 +57,13 @@ the exact call in the client before recommending a different argument.
 
 ## Verify a recipe
 
+Discover the suite in this version with `stateui test list`. Expand a
+package with `stateui test list --suite <id>`. Run the exact test and
+check its result. In a StateUI checkout, for example, use
+`stateui repo test --suite testing --filter DraftTests/testEmpty`.
+[Try the failing variant](../interface/testing.md#run-a-test-in-your-application)
+to confirm the assertion guards the intended behavior.
+
 Run the command on the recipe page from the StateUI checkout. To try it
 in a separate client, copy the linked view and test into the same test
 target with the `StateUI` and `StateUITesting` products. The test target

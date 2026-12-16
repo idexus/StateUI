@@ -214,7 +214,40 @@ public struct ToolingService: Sendable {
 
     /// The suites the folder holding `folder` - a checkout, a workspace, an application - holds for `host`, in the
     /// order they are best run - `tests/discover`.
-    public func discoverTests(for host: HostFamily?, in folder: URL) async throws -> TestSuiteList {
+    public func discoverTests(for host: HostFamily?, in folder: URL, suite id: String? = nil) async throws -> TestSuiteList {
+        var list = try await discoverSuites(for: host, in: folder)
+        if let id {
+            guard let suite = list.suites.first(where: { $0.id == id }) else {
+                throw ToolingError(.invalidConfiguration, "Unknown suite \(id).")
+            }
+            list.tests = try await Self.package(suite, manifest: TestManifest.nearest(folder)).list(BuildReporter())
+        }
+        return list
+    }
+
+    private func discoverSuites(for host: HostFamily?, in folder: URL) async throws -> TestSuiteList {
+        if let manifest = try TestManifest.nearest(folder), !manifest.repository {
+            return TestSuiteList(host: host, suites: try manifest.suites.map { try manifest.description($0.id) })
+        }
+        if let entries = try TestManifest.nearest(folder) {
+            let root = entries.root
+            let apps = entries.applications.compactMap { $0.package.map { root.appendingPathComponent($0) } }
+            let elsewhere = RemoteWork.elsewhere(host, remotes: try RemoteMachines(project: folder).list())
+            var suites = TestDiscovery.suites(in: root, host: host, applications: apps, elsewhere: elsewhere)
+            for item in entries.suites where item.runner == .swiftpm || item.runner == .project {
+                let extra = try entries.description(item.id)
+                if item.runner == .project {
+                    suites.removeAll { $0.packageUri == extra.packageUri && $0.kind == .package }
+                    suites.append(extra)
+                } else if !suites.contains(where: { $0.packageUri == extra.packageUri }) { suites.append(extra) }
+            }
+            return TestSuiteList(host: host, suites: suites)
+        }
+        if FileManager.default.fileExists(atPath: folder.appendingPathComponent("Package.swift").path),
+           !FileManager.default.fileExists(atPath: folder.appendingPathComponent("stateui.json").path),
+           !FileManager.default.fileExists(atPath: folder.appendingPathComponent(WorkspaceFile.name).path) {
+            return TestSuiteList(host: host, suites: TestDiscovery.suites(in: folder, host: host, applications: []))
+        }
         let project = try await describeProject(containing: folder)
         let root = try project.workspaceUri.map(FileURI.url) ?? FileURI.url(project.rootUri)
         let applications = try project.applications.map { try FileURI.url($0.packageUri) }
@@ -230,6 +263,24 @@ public struct ToolingService: Sendable {
         let listed = try await discoverTests(for: request.host, in: folder)
         guard let suite = listed.suites.first(where: { $0.id == request.suite }) else {
             throw ToolingError(.invalidConfiguration, "No suite \(request.suite) here for \(request.host?.rawValue ?? "plain Swift"): \(listed.suites.map(\.id).joined(separator: ", ")).")
+        }
+        if suite.kind == .host, let names = request.selectors, request.filter == nil, request.ids == nil {
+            var hostRequest = request
+            hostRequest.selectors = nil
+            hostRequest.filter = try TestFilter(names.joined(separator: ",")).written
+            return try await runTests(hostRequest, in: folder, reporter: reporter)
+        }
+        if request.ids != nil || request.selectors != nil {
+            guard request.filter == nil, request.device == nil else {
+                throw ToolingError(.invalidConfiguration, "Conflicting selection or unsupported remote selection.")
+            }
+            return try await Self.package(suite, manifest: TestManifest.nearest(folder))
+                .run(names: request.selectors, ids: request.ids, reporter: reporter)
+        }
+        if let manifest = try TestManifest.nearest(folder),
+           manifest.suites.contains(where: { $0.id == suite.id && $0.runner == .project }) {
+            guard request.filter == nil else { throw ToolingError(.invalidConfiguration, "Use selectors or IDs for a project runner.") }
+            return try await Self.package(suite, manifest: manifest).run(names: nil, ids: nil, reporter: reporter)
         }
         if suite.onDevice, request.device == nil {
             throw ToolingError(.invalidConfiguration, "\(suite.id) runs on a device: name it.")
@@ -372,8 +423,15 @@ public struct ToolingService: Sendable {
     ///   none of.
     public func testSuite(
         _ suite: String, filter: String?, device: String? = nil, buildOnly: Bool = false, architecture: Architecture? = nil,
-        artifact: URL? = nil, in folder: URL, reporter: BuildReporter
+        artifact: URL? = nil, testID: String? = nil, in folder: URL, reporter: BuildReporter
     ) async throws -> SuiteResult {
+        if !suite.hasPrefix("host:") {
+            guard !buildOnly, architecture == nil, artifact == nil else {
+                throw ToolingError(.invalidConfiguration, "These build options require a host suite.")
+            }
+            return try await packageSuite(suite, filter: filter, testID: testID, device: device, in: folder, reporter: reporter)
+        }
+        guard testID == nil else { throw ToolingError(.invalidConfiguration, "Use --filter with a host suite.") }
         guard let checkout = Checkout.holding(folder)?.root else {
             throw ToolingError(.projectNotFound, "No StateUI checkout holds \(folder.path).")
         }
@@ -566,7 +624,7 @@ public struct ToolingService: Sendable {
         }
         methods.query("index/describe") { (query: IndexQuery) in await describeIndex(of: query.host) }
         methods.query("tests/discover") { (query: TestDiscoveryQuery, caller: RequestContext) in
-            try await discoverTests(for: query.host, in: try query.folderUri.map(FileURI.url) ?? Self.folder(of: caller))
+            try await discoverTests(for: query.host, in: try query.folderUri.map(FileURI.url) ?? Self.folder(of: caller), suite: query.suite)
         }
         methods.mutation("tests/run") { (request: TestRunRequest, context: OperationContext, caller: RequestContext) in
             try await Self.reporting(context) { reporter in

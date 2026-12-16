@@ -341,7 +341,7 @@ Windows fails with "the filename or extension is too long" under a deep path.
 
 ```powershell
 stateui repo test --suite host:winui
-stateui repo test --suite host:winui --filter WinUIConformanceTests.testButton
+stateui repo test --suite host:winui --filter WinUIConformanceTests/testButton
 stateui repo test --suite host:winui --filter WinUIConformanceTests
 ```
 

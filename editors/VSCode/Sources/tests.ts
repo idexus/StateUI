@@ -26,6 +26,7 @@ interface Found {
     readonly folder: string;
     readonly host?: Host;
     readonly suite: TestSuiteDescription;
+    readonly testID?: string;
 }
 
 /** The workspace's suites as a test controller's items, found again when the host or the folders change. */
@@ -38,6 +39,20 @@ export class TestSuites implements vscode.Disposable {
         this.controller.resolveHandler = async (item) => {
             if (!item) {
                 await this.discover();
+            } else {
+                const found = this.found.get(item.id);
+                if (!found || found.testID || found.suite.kind !== "package") { return; }
+                const client = await this.context.tool.for(found.folder);
+                const list = await client.request("tests/discover", {
+                    folderUri: pathToFileUri(found.folder), host: found.host, suite: found.suite.id,
+                });
+                if (this.found.get(item.id) !== found) { return; }
+                item.children.forEach(child => this.found.delete(child.id));
+                item.children.replace((list.tests ?? []).map(test => {
+                    const child = this.controller.createTestItem(item.id + "#" + test.id, test.name);
+                    this.found.set(child.id, { ...found, testID: test.id });
+                    return child;
+                }));
             }
         };
         this.controller.refreshHandler = async () => {
@@ -76,6 +91,7 @@ export class TestSuites implements vscode.Disposable {
             this.found.set(id, each);
             const item = this.controller.createTestItem(id, each.suite.id);
             item.description = each.suite.detail;
+            item.canResolveChildren = each.suite.kind === "package";
             item.sortText = String(this.found.size).padStart(4, "0");
             return item;
         });
@@ -111,7 +127,12 @@ export class TestSuites implements vscode.Disposable {
                 run.skipped(item);
                 continue;
             }
-            const { folder, host, suite } = found;
+            const { folder, host, suite, testID } = found;
+            const children: vscode.TestItem[] = [];
+            item.children.forEach(child => children.push(child));
+            const ids = testID ? [testID] : children.some(child => excluded.has(child.id))
+                ? children.filter(child => !excluded.has(child.id)).map(child => this.found.get(child.id)!.testID!) : undefined;
+            if (ids?.length === 0) { run.skipped(item); continue; }
             if (suite.onDevice && device === undefined && suite.host) {
                 device = await this.context.device(suite.host);
             }
@@ -127,7 +148,7 @@ export class TestSuites implements vscode.Disposable {
             try {
                 const client = await this.context.tool.for(folder);
                 const result = await client.run("tests/run", {
-                    suite: suite.id, folderUri: pathToFileUri(folder), ...(host ? { host } : {}), ...(suite.onDevice ? { device } : {}),
+                    ...(ids ? { ids } : {}), suite: suite.id, folderUri: pathToFileUri(folder), ...(host ? { host } : {}), ...(suite.onDevice ? { device } : {}),
                 }, {
                     signal: stopping.signal,
                     onEvent: ({ event }) => {
@@ -139,6 +160,9 @@ export class TestSuites implements vscode.Disposable {
                         }
                     },
                 });
+                if (ids && (result.selected?.length !== ids.length || !ids.every(id => result.selected?.includes(id)))) {
+                    throw new Error("The tool did not confirm the requested tests.");
+                }
                 const phases = result.phases.filter((each) => !each.passed).map((each) => each.name);
                 if (phases.length === 0) {
                     run.passed(item, Date.now() - began);

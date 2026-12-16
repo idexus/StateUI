@@ -76,6 +76,10 @@ public struct RepositoryPlan: Sendable {
             return [SuiteResult.Phase(name: id, passed: passed)]
         }
         let entry = try manifest.suite(id)
+        if entry.runner == .project {
+            let tests = try ToolingService.package(manifest.description(id), manifest: manifest)
+            return try await tests.run(names: nil, ids: nil, reporter: reporter).phases
+        }
         if entry.runner == .heads {
             var phases: [SuiteResult.Phase] = []
             for app in manifest.applications {
