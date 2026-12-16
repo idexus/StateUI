@@ -112,7 +112,7 @@ Map
   region
   showsTraffic
   showsUserLocation
-  locationTapped()
+  locationClicked()
 MapMarker
   location
   meaning

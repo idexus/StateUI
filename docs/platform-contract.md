@@ -661,7 +661,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [ItemsView](controls/ItemsView.md) | `items`, `itemsLayout`, `selectionMode`, `selectedItems`, `selectedItemsChanged`, `itemActivated`, `endReachedWithin`, `endReached`, `itemsReachChanged` | 9 | 5 ✅ · 4 ✓ | 5 ✅ · 4 ✓ | 9 ✅ | 9 ✅ | 9 ✅ | 8 ✅ · 1 ✓ |
 | [Layout](controls/Layout.md) | `itemDismissed`, `itemDragUpdated`, `layout`, `mirrorsRightToLeft`, `parameters`, `settled` | 6 | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ |
 | [Line](controls/Line.md) | `from`, `to` | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
-| [Map](controls/Map.md) | `isScrollEnabled`, `showsTraffic`, `isZoomEnabled`, `onLocationTapped` (`locationTapped`), `region`, `showsUserLocation`, `imagery` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 🧩 | 7 🧩 | 7 🧩 | 7 🧩 |
+| [Map](controls/Map.md) | `isScrollEnabled`, `showsTraffic`, `isZoomEnabled`, `onLocationClicked` (`locationClicked`), `region`, `showsUserLocation`, `imagery` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 🧩 | 7 🧩 | 7 🧩 | 7 🧩 |
 | [MapMarker](controls/MapMarker.md) | `onDetailsClicked` (`detailsClicked`), `location`, `meaning`, `onSelected` (`selected`), `subtitle` | 5 | 5 ✅ | 3 ✅ · 2 ✓ | 5 🧩 | 5 🧩 | 5 🧩 | 5 🧩 |
 | [MenuBar](controls/MenuBar.md) | `order` | 1 | 1 ✓ | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [MenuPicker](controls/MenuPicker.md) | `optionsVersion` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
@@ -779,7 +779,7 @@ realizes the element and each of its members.
 `isFocusedChanged`, `isPresentedChanged`, `itemActivated`, `itemDismissed`,
 `itemDragUpdated`, `itemsReachChanged`, `keyboardVisibilityChanged`,
 `keyPressed`, `layoutFrameChanged`, `linkOpened`, `localDropUpdated`,
-`locationTapped`, `longPressed`, `navigated`, `navigatedFrom`, `navigatedTo`,
+`locationClicked`, `longPressed`, `navigated`, `navigatedFrom`, `navigatedTo`,
 `navigating`, `navigatingFrom`, `opened`, `panUpdated`, `pinchUpdated`,
 `pointerEntered`, `pointerExited`, `pointerMoved`, `pointerPressed`,
 `pointerReleased`, `popped`, `presentationFrameChanged`, `pressed`,

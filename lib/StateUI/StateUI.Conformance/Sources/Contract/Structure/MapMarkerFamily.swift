@@ -47,7 +47,9 @@
                             MapMarker("Home", at: MapLocation(latitude: 52.23, longitude: 21.02))
                                 .onSelected { heard.values.append("pin") }
                                 .onDetailsClicked { heard.values.append("details") }
-                        }.height(300)
+                        }
+                        .onLocationClicked { _ in heard.values.append("background") }
+                        .height(300)
                     }
                 }
                 let pin = try s.element(ofType: MapMarkerContract.nodeType)

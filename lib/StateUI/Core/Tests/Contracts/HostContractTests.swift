@@ -56,7 +56,7 @@ final class HostContractTests: XCTestCase {
         XCTAssertEqual(Self.layer(of: NodeType.mapMarker), .provider)
         XCTAssertEqual(Self.layer(of: MapMarkerContract.meaning.token), .provider)
         XCTAssertEqual(Self.layer(of: PropertyKey.region), .provider)
-        XCTAssertEqual(Self.layer(of: EventKey.locationTapped), .provider)
+        XCTAssertEqual(Self.layer(of: EventKey.locationClicked), .provider)
     }
 
     func testPlatformContractNamesEveryBuiltInTokenAndTargetHost() throws {

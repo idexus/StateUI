@@ -1099,7 +1099,7 @@ Map(region: MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373)
             .onSelected { said = "the castle" }
             .onDetailsClicked { said = "the castle's details" }
     }
-    .onLocationTapped { place in said = "\(place.latitude), \(place.longitude)" }
+    .onLocationClicked { place in said = "\(place.latitude), \(place.longitude)" }
     .height(300)
 ```
 

@@ -18,7 +18,7 @@ final class AppKitLocalDropTests: XCTestCase {
                 Surface().dragValue(17, in: area).id("source")
                     .area(.absolute(Rect(x: 10, y: 10, width: 40, height: 40)))
             }
-            .onLocalDrop(in: area) { drop in
+            .onLocalDropUpdated(in: area) { drop in
                 XCTAssertEqual(drop.value, 17)
                 phases.append(drop.phase)
                 locations.append(drop.at)

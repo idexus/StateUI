@@ -1,9 +1,9 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// One report of a value dragged over its surface - what `onLocalDrop(in:_:)` hands its handler.
+/// One report of a value dragged over its surface - what `onLocalDropUpdated(in:_:)` hands its handler.
 ///
-///     .onLocalDrop(in: area) { drop in
+///     .onLocalDropUpdated(in: area) { drop in
 ///         target = drop.phase == .changed ? drop.at : nil
 ///         if drop.phase == .ended { received = drop.value }
 ///     }

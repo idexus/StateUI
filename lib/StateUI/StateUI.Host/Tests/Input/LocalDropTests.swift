@@ -24,7 +24,7 @@ final class LocalDropTests: XCTestCase {
                 }
                 Text("other").id("unrelated").dragValue(Note(number: 8), in: self.other)
             }
-            .onLocalDrop(in: self.area) { [self] in heard.append(($0.value, $0.phase, $0.at, $0.layoutDirection)) }
+            .onLocalDropUpdated(in: self.area) { [self] in heard.append(($0.value, $0.phase, $0.at, $0.layoutDirection)) }
             .id("area").layoutDirection(.rightToLeft)
         })
         runtime = .still()

@@ -42,7 +42,7 @@ extension ZStackFamily {
             }
             .width(160).height(90)
             .onFrameChanged(in: .global) { surfaces.values.append($0) }
-            .onLocalDrop(in: area) { drop in
+            .onLocalDropUpdated(in: area) { drop in
                 if drop.phase == .ended { values.values.append(drop.value); drops.values.append(drop.at) }
             }
         }

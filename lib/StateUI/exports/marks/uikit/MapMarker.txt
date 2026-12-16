@@ -1,4 +1,4 @@
-# revision 4.1
+# revision 5.1
 MapMarker: ✅
 MapMarker.detailsClicked: ✓ open on MapMarker: the map's delegate told of the callout's button, no touch
 MapMarker.location: ✅

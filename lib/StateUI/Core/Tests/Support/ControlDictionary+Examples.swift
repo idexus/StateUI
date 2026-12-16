@@ -224,7 +224,7 @@ extension ControlDictionary {
 
             Map(region: MapRegion(center: MapLocation(latitude: 52.2297, longitude: 21.0122), radiusMeters: 3000))
                 .imagery(.hybrid)
-                .onLocationTapped { place in tapped = "\(place.latitude), \(place.longitude)" }
+                .onLocationClicked { place in tapped = "\(place.latitude), \(place.longitude)" }
             """#),
 
         (MenuContract.self, #"""

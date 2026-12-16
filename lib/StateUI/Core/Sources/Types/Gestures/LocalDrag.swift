@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /// A drag of a value inside one surface. Keep one in state, give the value to a view with
-/// `dragValue(_:in:)`, and receive it at the surrounding ZStack with `onLocalDrop(in:_:)`.
+/// `dragValue(_:in:)`, and receive it at the surrounding ZStack with `onLocalDropUpdated(in:_:)`.
 /// The value stays in the application. The platform carries its own picture of the source.
 @MainActor
 public final class LocalDrag<Value> {
@@ -40,10 +40,10 @@ extension ZStack {
     /// reading direction. Preview on `.changed`, perform the accepted operation on `.ended`, and clear the preview
     /// on `.cancelled`.
     ///
-    ///     .onLocalDrop(in: area) { drop in
+    ///     .onLocalDropUpdated(in: area) { drop in
     ///         if drop.phase == .ended { move(drop.value, to: drop.at) }
     ///     }
-    public func onLocalDrop<Value>(
+    public func onLocalDropUpdated<Value>(
         in area: LocalDrag<Value>, _ handler: @escaping @MainActor (LocalDropUpdate<Value>) throws -> Void
     ) -> Self {
         modified { node in

@@ -343,7 +343,7 @@ extension NodeType {
     static let windowCloseRequested = WindowCloseElementContract.windowCloseRequested.token
     static let closeRequested = WindowContract.closeRequested.token
     static let showsSidebarChanged = SidebarViewContract.showsSidebarChanged.token
-    static let locationTapped = MapContract.locationTapped.token
+    static let locationClicked = MapContract.locationClicked.token
     static let navigated = WebViewContract.navigated.token
     static let navigatedFrom = PageContract.navigatedFrom.token
     static let navigatedTo = PageContract.navigatedTo.token

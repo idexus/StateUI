@@ -3,7 +3,7 @@ import StateUI
 /// The platform's own map, with markers, a region to move to, and what it draws.
 struct MapSample: SampleContent, ExampleContent {
     // listing: MapSample
-    @State private var said = "tap the map, a marker, or its details"
+    @State private var said = "Tap the map or a pin"
 
     @State private var map = Control<Map>()
     @State private var imagery = MapImagery.standard
@@ -35,6 +35,7 @@ struct MapSample: SampleContent, ExampleContent {
     /// Held still: a map PANS, and the page's scroller would claim the drag -
     /// the rule every gesture sample follows.
     static let scrolls = false
+    static let fills = true
 
     // listing: MapSample
     var body: some View {
@@ -48,12 +49,71 @@ struct MapSample: SampleContent, ExampleContent {
             .padding(24)
             .background(Palette.well)
         #else
+        // The opening region is the INITIALIZER's, not an `.onCreated` act:
+        // written here it is kept until the platform's map has connected,
+        // while an act can land an instant too early and be overwritten
+        // by the map's own opening view.
+        let city = Map(region: MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
+            .control(map)
+            // What the map draws, and whether the user may move it.
+            .imagery(imagery)
+            .showsTraffic(traffic)
+            .showsUserLocation(showsMe)
+            .isZoomEnabled(!locked)
+            .isScrollEnabled(!locked)
+            .markers {
+                // Each place its own marker by its name, so a place put
+                // before the others leaves them themselves.
+                Self.places.map { place in
+                    MapMarker(place.name, at: MapLocation(latitude: place.latitude, longitude: place.longitude))
+                        .id(place.name)
+                        .subtitle(place.address)
+                        // What the marker stands for, which is what decides
+                        // the icon the platform draws for it.
+                        .meaning(place.meaning)
+                        .onSelected { said = "marker: \(place.name)" }
+                        .onDetailsClicked { said = "details: \(place.name)" }
+                }
+            }
+            .onLocationClicked { location in
+                said = "map: \(rounded(location.latitude)), \(rounded(location.longitude))"
+            }
+
+        GeometryReader { frame in
+            let beside = frame.height < 360 && frame.width > 280
+            Grid {
+                if beside {
+                    ScrollView { options(stacked: true) }
+                } else {
+                    options(stacked: false)
+                }
+
+                Grid {
+                    city
+                    Text(said)
+                        .font(.monospaced.size(12))
+                        .textColor(Palette.accent)
+                        .gridRow(1)
+                }
+                .rows(.fill, .automatic)
+                .rowSpacing(8)
+                .gridColumn(beside ? 1 : 0)
+                .gridRow(beside ? 0 : 1)
+            }
+            .columns(beside ? [.fixed(132), .fill] : [.fill])
+            .rows(beside ? [.fill] : [.automatic, .fill])
+            .rowSpacing(12)
+            .columnSpacing(12)
+        }
+        #endif
+    }
+
+    #if !WEB || WEBMAP
+    private func options(stacked: Bool) -> some View {
         VStack {
-            // What the map last said is read here, so every tap on it builds
-            // this closure.
             DebugInfoLabel()
 
-            HStack {
+            Stack(stacked ? .vertical : .horizontal) {
                 Button("Old Town", policy: .cancelPrevious) {
                     try await map.show(
                         MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
@@ -75,7 +135,7 @@ struct MapSample: SampleContent, ExampleContent {
             .spacing(8)
             .alignment(horizontal: .center)
 
-            HStack {
+            Stack(stacked ? .vertical : .horizontal) {
                 SwitchRow("Traffic", $traffic)
 
                 SwitchRow("Show me", $showsMe)
@@ -87,45 +147,10 @@ struct MapSample: SampleContent, ExampleContent {
             // a user.
             SwitchRow("Locked", $locked)
                 .alignment(horizontal: .center)
-
-            // The opening region is the INITIALIZER's, not an `.onCreated` act:
-            // written here it is kept until the platform's map has connected,
-            // while an act can land an instant too early and be overwritten
-            // by the map's own opening view.
-            Map(region: MapRegion(center: MapLocation(latitude: 50.0617, longitude: 19.9373), radiusMeters: 1500))
-                .control(map)
-                // What the map draws, and whether the user may move it.
-                .imagery(imagery)
-                .showsTraffic(traffic)
-                .showsUserLocation(showsMe)
-                .isZoomEnabled(!locked)
-                .isScrollEnabled(!locked)
-                .markers {
-                    // Each place its own marker by its name, so a place put
-                    // before the others leaves them themselves.
-                    Self.places.map { place in
-                        MapMarker(place.name, at: MapLocation(latitude: place.latitude, longitude: place.longitude))
-                            .id(place.name)
-                            .subtitle(place.address)
-                            // What the marker stands for, which is what decides
-                            // the icon the platform draws for it.
-                            .meaning(place.meaning)
-                            .onSelected { said = "marker: \(place.name)" }
-                            .onDetailsClicked { said = "details: \(place.name)" }
-                    }
-                }
-                .onLocationTapped { location in
-                    said = "map: \(rounded(location.latitude)), \(rounded(location.longitude))"
-                }
-                .height(300)
-
-            Text(said)
-                .font(.monospaced.size(12))
-                .textColor(Palette.accent)
         }
         .spacing(12)
-        #endif
     }
+    #endif
     // listing: end
 
     var notes: (any View)? {

@@ -43,8 +43,8 @@ public func galleryCubeFrame(_ env: UnsafeMutablePointer<JNIEnv?>?, _ owner: jcl
     MainActor.assumeIsolated { (GalleryControls.control(control) as? GLESCube3DView)?.frame(at: time) }
 }
 
-@_cdecl("Java_dev_stateui_gallery_GalleryNatives_locationTapped")
-public func galleryLocationTapped(
+@_cdecl("Java_dev_stateui_gallery_GalleryNatives_locationClicked")
+public func galleryLocationClicked(
     _ env: UnsafeMutablePointer<JNIEnv?>?, _ owner: jclass?, _ control: jlong, _ latitude: jdouble, _ longitude: jdouble
 ) {
     MainActor.assumeIsolated {

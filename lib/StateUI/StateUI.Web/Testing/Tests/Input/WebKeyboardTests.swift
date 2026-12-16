@@ -66,7 +66,7 @@ final class WebKeyboardTests: XCTestCase {
                     Button("Move") {}.dragValue(1, in: area)
                 }
             }
-            .onLocalDrop(in: area) { _ in }
+            .onLocalDropUpdated(in: area) { _ in }
         }
         defer { host.finish() }
         host.step()

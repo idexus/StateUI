@@ -110,7 +110,7 @@ Stack 7
 StackElement 2
 ItemsView 9
 Line 3
-Map 6
+Map 7
 Path 2
 Polygon 3
 ProgressBar 3
@@ -124,7 +124,7 @@ BottomView 9
 appkit Layout 2
 gtk Layout 2
 web Layout 2
-MapMarker 4
+MapMarker 5
 MenuToggle 5
 Sheet 2
 ActionElement 2

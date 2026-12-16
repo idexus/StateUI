@@ -28,7 +28,7 @@ struct SplitWorkspace: View {
         .onChanged(window.isOnScreenKeyboardVisible) {
             session.measured(geometry.surface, keyboardCover: window.isOnScreenKeyboardVisible)
         }
-        .onLocalDrop(in: carry) { drop in
+        .onLocalDropUpdated(in: carry) { drop in
             geometry.receive(
                 drop.value, phase: drop.phase, point: drop.at, direction: drop.layoutDirection, session: session)
         }

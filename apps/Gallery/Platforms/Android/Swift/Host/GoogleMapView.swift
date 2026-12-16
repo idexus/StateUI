@@ -109,7 +109,7 @@ final class GoogleMapView: AndroidControl {
 
     /// The view says its user tapped the map at a place.
     func tapped(latitude: Double, longitude: Double) {
-        reports.raise(MapContract.locationTapped, MapLocation(latitude: latitude, longitude: longitude))
+        reports.raise(MapContract.locationClicked, MapLocation(latitude: latitude, longitude: longitude))
     }
 
     /// The view says its user selected the marker of `number`.
@@ -141,7 +141,7 @@ extension GoogleMapView {
             map.property(MapContract.showsUserLocation) { control, on in control.showUserLocation(on ?? false) }
             map.property(MapContract.isZoomEnabled) { control, on in control.allow(zooms: on ?? true) }
             map.property(MapContract.isScrollEnabled) { control, on in control.allow(scrolls: on ?? true) }
-            map.declares(MapContract.locationTapped)
+            map.declares(MapContract.locationClicked)
             map.children(
                 MapMarkerContract.self,
                 properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.location,

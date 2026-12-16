@@ -13,7 +13,7 @@ import MapKit
 @_spi(Host) @MainActor
 open class MapKitView: MKMapView, MKMapViewDelegate {
     /// What the view does when the user clicks or taps the map itself, not a marker, at a place.
-    public var onLocationTapped: ((MapLocation) -> Void)?
+    public var onLocationClicked: ((MapLocation) -> Void)?
 
     /// The markers shown, each kept by its child for as long as it lives.
     private var pins: [ControlChild<MapMarkerContract>: MapKitMarker] = [:]
@@ -138,7 +138,7 @@ open class MapKitView: MKMapView, MKMapViewDelegate {
     /// A tap or click on the map at `point` of the view, heard as the place it fell on.
     public func tapped(at point: CGPoint) {
         let place = convert(point, toCoordinateFrom: self)
-        onLocationTapped?(MapLocation(latitude: place.latitude, longitude: place.longitude))
+        onLocationClicked?(MapLocation(latitude: place.latitude, longitude: place.longitude))
     }
 
     /// The view MapKit shows for a marker: its callout, dressed as its meaning says.

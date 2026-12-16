@@ -96,22 +96,22 @@ public struct Map: ElementView, MapProperties {
 
     // MARK: Events
 
-    /// Runs when the user taps the map itself - not a marker - with the place under the tap.
+    /// Reports the location of a click or tap on the map background. Markers have their own events.
     ///
-    ///     Map(region: city).onLocationTapped { place in pinned = place }
-    public func onLocationTapped(_ handler: @escaping @MainActor (MapLocation) throws -> Void) -> Modified {
-        onEvent(MapContract.locationTapped, handler)
+    ///     Map(region: city).onLocationClicked { place in pinned = place }
+    public func onLocationClicked(_ handler: @escaping @MainActor (MapLocation) throws -> Void) -> Modified {
+        onEvent(MapContract.locationClicked, handler)
     }
 
     /// The same, with a handler that awaits: its `policy` says what the event does when it comes
     /// again while a run is under way.
-    public func onLocationTapped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<MapLocation>) -> Modified {
-        onEvent(MapContract.locationTapped, policy: policy, handler)
+    public func onLocationClicked(policy: GatePolicy, _ handler: @escaping ValueEventHandler<MapLocation>) -> Modified {
+        onEvent(MapContract.locationClicked, policy: policy, handler)
     }
 
     /// The same, through `gate`, which every handler and task written with it shares.
-    public func onLocationTapped(gate: Gate, _ handler: @escaping ValueEventHandler<MapLocation>) -> Modified {
-        onEvent(MapContract.locationTapped, gate: gate, handler)
+    public func onLocationClicked(gate: Gate, _ handler: @escaping ValueEventHandler<MapLocation>) -> Modified {
+        onEvent(MapContract.locationClicked, gate: gate, handler)
     }
 }
 

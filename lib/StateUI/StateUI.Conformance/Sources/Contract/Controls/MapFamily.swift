@@ -48,19 +48,23 @@
                 let shown = try s.held(MapContract.region, on: s.element("map"))
                 s.expect(Self.shows(shown, krakow), true, "shows \(String(describing: shown))")
             },
-            ConformanceCase("aTapOnTheMapIsHeardWhereItFell", proves: [VerdictSubject(MapContract.locationTapped)]) { s in
+            ConformanceCase("aTapOnTheMapIsHeardWhereItFell", proves: [VerdictSubject(MapContract.locationClicked)]) { s in
                 let heard = Received<MapLocation>()
                 s.start {
                     VStack {
                         Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01),
                             radiusMeters: 5_000))
-                            .onLocationTapped { heard.values.append($0) }.height(300).id("map")
+                            .onLocationClicked { heard.values.append($0) }.height(300).id("map")
                     }
                 }
 
                 try s.perform(.tap(count: 1), on: s.element("map"))
                 s.settle { !heard.values.isEmpty }
                 s.expect(heard.values.count, 1, "heard once")
+                if let location = heard.values.first {
+                    s.expect(abs(location.latitude - 52.23) < 1 && abs(location.longitude - 21.01) < 1,
+                             true, "the reported location lies near the displayed region")
+                }
             },
             MemberCases.holds(MapContract.imagery, on: "Map", .standard, then: .satellite),
             MemberCases.holds(MapContract.isScrollEnabled, on: "Map", true, then: false),

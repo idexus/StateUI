@@ -81,7 +81,7 @@ final class ContractPayloadTests: XCTestCase {
         check(ItemsViewContract.selectedItemsChanged, [.strings(["7"])])
         check(ClickElementContract.clicked)
         check(ColorPickerContract.colorChanged, [Color(hex: 0x512BD4).memberValue])
-        check(MapContract.locationTapped, [.numbers([52.25, 21.01])])
+        check(MapContract.locationClicked, [.numbers([52.25, 21.01])])
         check(NavigationStackContract.popped, [.number(1)])
         check(PageContract.appearing)
         check(PageContract.disappearing)

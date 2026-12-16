@@ -331,7 +331,7 @@ final class ControlTests: XCTestCase {
                     Text("Bottom right")
                         .alignment(horizontal: .end, vertical: .bottom)
                 }
-                .onLocalDrop(in: carry) { _ in }
+                .onLocalDropUpdated(in: carry) { _ in }
                 .stroke(.lightGray)
                 .lineWidth(1)
                 .shape(.roundedRectangle(12))
@@ -429,7 +429,7 @@ final class ControlTests: XCTestCase {
 
                         MapMarker("Lazienki Park", at: MapLocation(latitude: 52.2151, longitude: 21.0355))
                     }
-                    .onLocationTapped { _ in }),
+                    .onLocationClicked { _ in }),
 
             // The case's source is the URL form; HTML written in place
             // travels as a list under the same name - the brush rule, one

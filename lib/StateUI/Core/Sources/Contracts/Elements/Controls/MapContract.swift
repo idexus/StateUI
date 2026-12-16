@@ -21,8 +21,8 @@ public enum MapContract: ElementContract {
     /// Whether a pinch zooms it.
     public static let isZoomEnabled = ElementProperty<Self, Bool>("isZoomEnabled", layer: .provider)
 
-    /// The map itself was tapped - not a marker - at a place.
-    public static let locationTapped = ElementEvent<Self, MapLocation>("locationTapped", layer: .provider)
+    /// The user clicked or tapped the map background at this location.
+    public static let locationClicked = ElementEvent<Self, MapLocation>("locationClicked", layer: .provider)
 
     /// Slides the map until it shows a region.
     public static let moveToRegion = ElementAct<Self, MapRegion, Void>("moveToRegion", layer: .provider)
@@ -39,7 +39,7 @@ public enum MapContract: ElementContract {
 
     /// The element's own members.
     public static let members: [any ContractMember] = [
-        isScrollEnabled, showsTraffic, isZoomEnabled, locationTapped, moveToRegion, region,
+        isScrollEnabled, showsTraffic, isZoomEnabled, locationClicked, moveToRegion, region,
         showsUserLocation, imagery,
     ]
 }

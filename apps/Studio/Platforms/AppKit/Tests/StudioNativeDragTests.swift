@@ -97,5 +97,23 @@ private struct DragDeskApp: Application {
         XCTAssertIdentical(try native("studio.editor.1").view, editor)
         XCTAssertEqual(editor.textView.selectedRange(), selection)
         XCTAssertIdentical(window.firstResponder, editor.textView)
+
+        let moved = try native("studio.tab.1")
+        let returnSource = try XCTUnwrap(moved.dragSource)
+        let view = try XCTUnwrap(moved.view)
+        let home = try XCTUnwrap(try native("studio.panel.\(oldPanel.id)").view)
+        let origin = view.convert(NSPoint(x: view.bounds.midX, y: view.bounds.midY), to: nil)
+        let center = home.convert(NSPoint(x: home.bounds.midX, y: home.bounds.midY), to: nil)
+        returnSource.partBegan(at: origin)
+        returnSource.partMoved(to: center)
+        settle()
+        XCTAssertEqual(desk.layout.current.group(of: id)?.id, target.id)
+        returnSource.partEnded(at: center, taken: true)
+        settle()
+        XCTAssertEqual(desk.layout.current.group(of: id)?.id, oldPanel.id)
+        XCTAssertEqual(desk.layout.current.nodes[oldPanel.id]?.tabs, [OpeningID(number: 2), id])
+        XCTAssertIdentical(try native("studio.editor.1").view, editor)
+        XCTAssertEqual(editor.textView.selectedRange(), selection)
+        XCTAssertIdentical(window.firstResponder, editor.textView)
     }
 }

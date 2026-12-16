@@ -15,7 +15,7 @@ extension MapKitView {
     ) {
         registry.add(MapContract.self, create: { reports in
             let map = make()
-            map.onLocationTapped = { reports.raise(MapContract.locationTapped, $0) }
+            map.onLocationClicked = { reports.raise(MapContract.locationClicked, $0) }
             return map
         }, members: { map in
             map.property(MapContract.region) { view, region in
@@ -27,7 +27,7 @@ extension MapKitView {
             map.property(MapContract.isScrollEnabled) { view, on in view.isScrollEnabled = on ?? true }
             map.property(MapContract.isZoomEnabled) { view, on in view.isZoomEnabled = on ?? true }
             map.property(MapContract.showsUserLocation) { view, on in view.showUser(on ?? false) }
-            map.declares(MapContract.locationTapped)
+            map.declares(MapContract.locationClicked)
             map.children(
                 MapMarkerContract.self,
                 properties: TextElementContract.text, MapMarkerContract.subtitle, MapMarkerContract.meaning,

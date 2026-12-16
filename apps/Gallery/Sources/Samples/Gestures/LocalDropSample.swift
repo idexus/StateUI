@@ -30,7 +30,7 @@ struct LocalDropSample: SampleContent, ExampleContent {
                 .spacing(0)
             }
             .width(240).height(48)
-            .onLocalDrop(in: area, receive)
+            .onLocalDropUpdated(in: area, receive)
             Button("Restore order") { labels = LabelName.allCases }
                 .isEnabled(labels != LabelName.allCases)
         }

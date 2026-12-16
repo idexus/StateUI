@@ -428,7 +428,7 @@ moment, as the platform's own drags do.
 
 A local drag carries a Swift value between a view and its surrounding surface. Keep a
 `LocalDrag<Value>` in state, attach `.dragValue(_:in:)` to the source, and receive it
-on the surrounding `ZStack` with `.onLocalDrop(in:_:)`, whose handler takes one
+on the surrounding `ZStack` with `.onLocalDropUpdated(in:_:)`, whose handler takes one
 `LocalDropUpdate`: the `value` carried, the drag's `phase`, where it is - `at`,
 measured from the surface's top left - and the surface's `layoutDirection`, which lets
 a row place an item in reading order. Preview while the phase is `.changed`, commit on
@@ -459,7 +459,7 @@ var body: some View {
             .spacing(0)
         }
         .width(240).height(48)
-        .onLocalDrop(in: area, receive)
+        .onLocalDropUpdated(in: area, receive)
         Button("Restore order") { labels = LabelName.allCases }
             .isEnabled(labels != LabelName.allCases)
     }

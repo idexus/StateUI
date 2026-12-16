@@ -25,6 +25,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   replace `topLeft:topRight:bottomLeft:bottomRight:` with `topStart:topEnd:bottomStart:bottomEnd:`.
   Remove manual swaps in right-to-left layouts. A uniform radius stays the same.
 
+- **Local drop updates.** Rename `ZStack.onLocalDrop(in:_:)` to `onLocalDropUpdated(in:_:)`.
+  Use `.changed` for previews and commit only on `.ended`.
+- **Map locations.** Rename `Map.onLocationTapped` to `onLocationClicked`, including the `policy:` and `gate:`
+  forms. Map providers declare and raise `MapContract.locationClicked` in place of `locationTapped`.
+  Marker selection and details still have their own events. `View.onTapped(count:)` keeps its name.
+
 - **Where a text's lines sit is one modifier, a label for each axis.** `.textAlignment(horizontal:vertical:)` replaces
   `.horizontalTextAlignment(_:)` and `.verticalTextAlignment(_:)`: write `.textAlignment(horizontal: .end)` where
   `.horizontalTextAlignment(.end)` stood, `.textAlignment(vertical: .top)` where `.verticalTextAlignment(.start)` stood,
@@ -96,7 +102,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   layout out to, where it was always nil: a layout taller in a narrower room now stands so there too, and a branch
   written `if let width = proposal.width` now runs. The first ask, before the page is laid out, still hands none.
   [A layout that measures](docs/interface/layout.md#a-layout-that-measures)
-- **A local drop's handler takes one value.** `onLocalDrop(in:_:)` hands its handler a `LocalDropUpdate` - `value`,
+- **A local drop's handler takes one value.** `onLocalDropUpdated(in:_:)` hands its handler a `LocalDropUpdate` - `value`,
   `phase`, `at` and `layoutDirection` - where it handed the four apart. Write `{ drop in … drop.phase … }` where
   `{ value, phase, point, direction in … }` stood, and a function passed as the handler takes
   `(_ drop: LocalDropUpdate<Value>)`; the compiler names each such closure, "contextual closure type … expects 1

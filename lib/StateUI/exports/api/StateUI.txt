@@ -6354,9 +6354,9 @@ swift.method Map.onFrameChanged(in:stage:policy:_:): @MainActor func onFrameChan
 swift.method Map.onLinkOpened(_:): @MainActor func onLinkOpened(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
 swift.method Map.onLinkOpened(gate:_:): @MainActor func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
 swift.method Map.onLinkOpened(policy:_:): @MainActor func onLinkOpened(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
-swift.method Map.onLocationTapped(_:): @MainActor func onLocationTapped(_ handler: @escaping @MainActor @Sendable (MapLocation) throws -> Void) -> Map.Modified
-swift.method Map.onLocationTapped(gate:_:): @MainActor func onLocationTapped(gate: Gate, _ handler: @escaping ValueEventHandler<MapLocation>) -> Map.Modified
-swift.method Map.onLocationTapped(policy:_:): @MainActor func onLocationTapped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<MapLocation>) -> Map.Modified
+swift.method Map.onLocationClicked(_:): @MainActor func onLocationClicked(_ handler: @escaping @MainActor @Sendable (MapLocation) throws -> Void) -> Map.Modified
+swift.method Map.onLocationClicked(gate:_:): @MainActor func onLocationClicked(gate: Gate, _ handler: @escaping ValueEventHandler<MapLocation>) -> Map.Modified
+swift.method Map.onLocationClicked(policy:_:): @MainActor func onLocationClicked(policy: GatePolicy, _ handler: @escaping ValueEventHandler<MapLocation>) -> Map.Modified
 swift.method Map.onLongPressed(minimum:_:): @MainActor func onLongPressed(minimum: Duration? = nil, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method Map.onLongPressed(minimum:gate:_:): @MainActor func onLongPressed(minimum: Duration? = nil, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method Map.onLongPressed(minimum:policy:_:): @MainActor func onLongPressed(minimum: Duration? = nil, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -14209,7 +14209,7 @@ swift.method ZStack.onKeyPressed(_:policy:_:): @MainActor func onKeyPressed(_ ke
 swift.method ZStack.onLinkOpened(_:): @MainActor func onLinkOpened(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
 swift.method ZStack.onLinkOpened(gate:_:): @MainActor func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
 swift.method ZStack.onLinkOpened(policy:_:): @MainActor func onLinkOpened(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
-swift.method ZStack.onLocalDrop(in:_:): @MainActor func onLocalDrop<Value>(in area: LocalDrag<Value>, _ handler: @escaping @MainActor @Sendable (LocalDropUpdate<Value>) throws -> Void) -> ZStack
+swift.method ZStack.onLocalDropUpdated(in:_:): @MainActor func onLocalDropUpdated<Value>(in area: LocalDrag<Value>, _ handler: @escaping @MainActor @Sendable (LocalDropUpdate<Value>) throws -> Void) -> ZStack
 swift.method ZStack.onLongPressed(minimum:_:): @MainActor func onLongPressed(minimum: Duration? = nil, _ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method ZStack.onLongPressed(minimum:gate:_:): @MainActor func onLongPressed(minimum: Duration? = nil, gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method ZStack.onLongPressed(minimum:policy:_:): @MainActor func onLongPressed(minimum: Duration? = nil, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
@@ -15393,7 +15393,7 @@ swift.type.property Link.contentOwner: @MainActor static var contentOwner: NodeT
 swift.type.property MapContract.imagery: static let imagery: ElementProperty<MapContract, MapImagery>
 swift.type.property MapContract.isScrollEnabled: static let isScrollEnabled: ElementProperty<MapContract, Bool>
 swift.type.property MapContract.isZoomEnabled: static let isZoomEnabled: ElementProperty<MapContract, Bool>
-swift.type.property MapContract.locationTapped: static let locationTapped: ElementEvent<MapContract, MapLocation>
+swift.type.property MapContract.locationClicked: static let locationClicked: ElementEvent<MapContract, MapLocation>
 swift.type.property MapContract.moveToRegion: static let moveToRegion: ElementAct<MapContract, MapRegion, Void>
 swift.type.property MapContract.name: static var name: String { get }
 swift.type.property MapContract.region: static let region: ElementProperty<MapContract, MapRegion>
