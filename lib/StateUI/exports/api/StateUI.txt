@@ -2142,6 +2142,8 @@ swift.method ItemsView.onRefreshRequested(policy:_:): @MainActor func onRefreshR
 swift.method ItemsView.onSelectionChanged(_:): @MainActor func onSelectionChanged(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> ItemsView<ID>
 swift.method ItemsView.onSelectionChanged(gate:_:): @MainActor func onSelectionChanged(gate: Gate, _ handler: @escaping EventHandler) -> ItemsView<ID>
 swift.method ItemsView.onSelectionChanged(policy:_:): @MainActor func onSelectionChanged(policy: GatePolicy, _ handler: @escaping EventHandler) -> ItemsView<ID>
+swift.method ItemsView.onVisibleItemsChanged(_:): @MainActor func onVisibleItemsChanged(_ handler: @escaping @MainActor @Sendable ([ID]) -> Void) -> ItemsView<ID>
+swift.method ItemsView.preservesScrollPosition(_:): @MainActor func preservesScrollPosition(_ preserve: Bool) -> ItemsView<ID>
 swift.method ItemsView.selection(_:): @MainActor func selection(_ state: Binding<ID?>) -> ItemsView<ID>
 swift.method ItemsView.selection(_:): @MainActor func selection(_ state: Binding<Set<ID>>) -> ItemsView<ID>
 swift.method KeyboardElement.onKeyPressed(_:_:): @MainActor func onKeyPressed(_ keys: [Key], _ handler: @escaping @MainActor @Sendable (KeyPress) throws -> Void) -> Self.Modified

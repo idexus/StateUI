@@ -103,6 +103,24 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
 
     /// The entries, the layout, how many may be selected and which are.
     func apply(layout: ItemsLayout, mode: SelectionMode) {
+        if holders.bringItem == nil {
+            holders.bringItem = { [weak self] identity in
+                guard let self else { return }
+                guard let list, let place = holders.identities.firstIndex(of: identity) else { return }
+                if case .grid = shape {
+                    gtk_grid_view_scroll_to(list.opaque, guint(place), GTK_LIST_SCROLL_NONE, nil)
+                } else {
+                    gtk_list_view_scroll_to(list.opaque, guint(place), GTK_LIST_SCROLL_NONE, nil)
+                }
+            }
+            holders.shiftContent = { [weak self] delta in
+                guard let self else { return }
+                let adjustment = shape.isAcross ? gtk_scrolled_window_get_hadjustment(scroller.widget.opaque)
+                    : gtk_scrolled_window_get_vadjustment(scroller.widget.opaque)
+                guard let adjustment else { return }
+                gtk_adjustment_set_value(adjustment, gtk_adjustment_get_value(adjustment) + delta)
+            }
+        }
         let changes = holders.takeEntries()
         if Self.kind(of: layout) != Self.kind(of: shape) || layout.isAcross != shape.isAcross {
             shape = layout
@@ -495,6 +513,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
     var scrollClearances = ScrollClearances()
 
     func applyClearance(_ clearance: Clearance) {
+        holders.viewportInsets = clearance
         guard clearance != self.clearance else { return }
         self.clearance = clearance
         padList()

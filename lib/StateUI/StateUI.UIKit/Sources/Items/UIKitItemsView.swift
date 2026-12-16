@@ -75,6 +75,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     /// Keeps `clearance` clear: its first and last items scroll out from under the bars, its end kept as they grow.
     /// Design: docs/design/host/layout.md#a-bar-at-the-foot
     func applyClearance(_ clearance: Clearance) {
+        holders.viewportInsets = clearance
         guard clearance != kept.clearance else { return }
         // A new inset ends a glide under way, and UIKit tells that as the glide's end: the glide takes the inset alone,
         // is owed still, and sets out again to its item in the room the inset leaves.
@@ -104,6 +105,18 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
 
     /// The entries, the layout, how many may be selected and which are.
     func apply(layout: ItemsLayout, mode: SelectionMode) {
+        if holders.bringItem == nil {
+            holders.bringItem = { [weak self] identity in
+                guard let self else { return }
+                _ = stand(ItemsScrollTarget(identity: identity, alignment: .start), animated: false)
+            }
+            holders.shiftContent = { [weak self] delta in
+                guard let self else { return }
+                var point = collection.contentOffset
+                if self.layout.isAcross { point.x += delta } else { point.y += delta }
+                collection.setContentOffset(point, animated: false)
+            }
+        }
         // UIKit takes no snapshot while it asks for a view: a change rendered meanwhile stands once it has the view.
         // Design: docs/design/platforms/uikit/items.md#a-cell-asked-for
         guard !asking else { return wait(applying: (layout, mode)) }
@@ -200,6 +213,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     private func hold(_ identity: String, in holder: UIKitItemHolder) {
         holder.across = layout.isAcross
         asking = true
+        holder.collection = holders
         holders.hold(identity, in: holder)
         asking = false
     }

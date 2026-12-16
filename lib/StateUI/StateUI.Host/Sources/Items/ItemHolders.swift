@@ -92,9 +92,76 @@
     /// user's, no other of the program's, no entry come or gone - so a room that changes stands it again.
     private var stood: ItemsScrollTarget?
 
+    /// The uncovered part of the list in its local coordinates.
+    public var viewportInsets = Clearance.none
+    /// Positions an item by identity before its exact leading offset is measured.
+    public var bringItem: ((String) -> Void)?
+    /// Corrects the current content offset by this many logical units.
+    public var shiftContent: ((Double) -> Void)?
+    private var restoring: (id: String, offset: Double, attempts: Int)?
+
+    // Only the cells requested from the toolkit can intersect the viewport.
+    // Design: docs/design/host/items.md#the-visible-rows
+    private var visible: [String]?
+    private var anchor: (id: String, offset: Double)?
+
+    func reportVisible() {
+        guard let element, let request = element.frameRequest, request.items != nil || request.preserveItem,
+              let frame = element.native.frameNumbers(), frame.count >= 6 else { return }
+        let across = layout.isAcross
+        var hits: [(index: Int, id: String, offset: Double)] = []
+        if element.standsInSight, frame[2] > 0, frame[3] > 0 {
+            for id in held {
+                guard let index = itemPositions[id], let view = holders[id]?.shown?.placed,
+                      let box = view.native.frameNumbers(), box.count >= 6, box[2] > 0, box[3] > 0 else { continue }
+                let x = box[4] - frame[4], y = box[5] - frame[5]
+                let edges = viewportInsets
+                guard x < frame[2] - edges.right, x + box[2] > edges.left,
+                      y < frame[3] - edges.bottom, y + box[3] > edges.top else { continue }
+                hits.append((index, id, across ? x : y))
+            }
+        }
+        hits.sort { $0.index < $1.index }
+        if let waiting = restoring, request.preserveItem {
+            restoring = nil
+            let hit = hits.first { $0.id == waiting.id }
+            let delta = (hit?.offset ?? waiting.offset) - waiting.offset
+            if waiting.attempts < 3, hit == nil || abs(delta) > 0.001 {
+                restoring = (waiting.id, waiting.offset, waiting.attempts + 1)
+                if hit == nil { bringItem?(waiting.id) } else { shiftContent?(delta) }
+                runtime?.frames.laidOut()
+                return
+            }
+        }
+        anchor = request.preserveItem ? hits.first.map { ($0.id, $0.offset) } : nil
+        let now = hits.map(\.id)
+        guard now != visible else { return }
+        visible = now
+        request.items?(now)
+    }
+
+    private func restore(_ previous: [String]) {
+        guard let anchor, element?.frameRequest?.preserveItem == true, scrollTarget == nil,
+              let index = previous.firstIndex(of: anchor.id) else { return }
+        let next = previous[index...].first(where: isItem) ?? previous[..<index].reversed().first(where: isItem)
+        guard let next else {
+            if let first = identities.first(where: isItem) {
+                if bringItem != nil { restoring = (first, 0, 0) }
+                else { scrollTarget = ItemsScrollTarget(identity: first, alignment: .start) }
+            }
+            return
+        }
+        if bringItem != nil {
+            restoring = (next, anchor.offset, 0)
+        } else {
+            scrollTarget = ItemsScrollTarget(identity: next, alignment: .start)
+        }
+    }
+
     /// The cells of `element`, telling `runtime`.
     public init(_ element: MountedElement, in runtime: HostRuntime) {
         self.element = element
+        element.cells = self
         self.runtime = runtime
     }
 
@@ -102,6 +169,11 @@
     @discardableResult
     public func takeEntries() -> ItemsChanges? {
         let now = element?.value(.items).flatMap(ItemsEntries.init(memberValue:)) ?? ItemsEntries(sections: [])
+        if element?.frameRequest?.items == nil { visible = nil }
+        if element?.frameRequest?.preserveItem != true {
+            anchor = nil
+            restoring = nil
+        }
         guard now != entries else { return nil }
         let old = identities
         let items = Set(itemPositions.keys)
@@ -121,7 +193,10 @@
             holders[identity] = nil
         }
         if let scrollTarget, positions[scrollTarget.identity] == nil { self.scrollTarget = nil }
-        if old != identities { stood = nil }
+        if old != identities {
+            stood = nil
+            restore(old)
+        }
         return ItemsChanges(from: old, to: identities)
     }
 
@@ -130,6 +205,8 @@
     /// The program scrolls the list to the item of `identity`, to stand where `alignment` says - held while a cell
     /// waits for its entry.
     public func scroll(to identity: String, alignment: ScrollAlignment) {
+        anchor = nil
+        restoring = nil
         scrollTarget = ItemsScrollTarget(identity: identity, alignment: alignment)
         stood = nil
     }
@@ -154,6 +231,8 @@
 
     /// The user moved the list: where it stands is theirs.
     public func userScrolled() {
+        anchor = nil
+        restoring = nil
         scrollTarget = nil
         stood = nil
     }
@@ -294,9 +373,10 @@
         element.send(.itemActivated, [.string(identity)], in: runtime)
     }
 
-    /// The entries in view now, the list's view moved: whoever reads a frame says it on the display's next frame, and
-    /// the end is told reached as the last item among them comes near the last of all.
-    /// Design: docs/design/host/items.md#the-view-moving
+    /// Asks the next display frame to check visibility after scrolling.
+    public func viewportMoved() { runtime?.frames.laidOut() }
+
+    /// The entries reported by the native viewport for end detection.
     public func showing(_ inView: some Sequence<String>) {
         guard let element, let runtime else { return }
         runtime.frames.laidOut()

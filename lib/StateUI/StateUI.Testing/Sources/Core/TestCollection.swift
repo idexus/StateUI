@@ -40,6 +40,17 @@
         items = ItemHolders(element, in: runtime)
     }
 
+    func places(in room: Rect) -> [(MountedElement, Rect)] {
+        let across = items.layout.isAcross
+        let extent = ItemHolders.estimatedExtent(across: across)
+        return cells.enumerated().compactMap { index, cell in
+            guard let item = cell.shown else { return nil }
+            let shift = Double(index) * extent
+            return (item, Rect(x: room.x + (across ? shift : 0), y: room.y + (across ? 0 : shift),
+                               width: across ? extent : room.width, height: across ? room.height : extent))
+        }
+    }
+
     func display(in size: Size) {
         lastSize = size
         _ = items.takeEntries()
@@ -47,6 +58,9 @@
         let length = across ? size.width : size.height
         let extent = ItemHolders.estimatedExtent(across: across)
         let count = Int(min(Double(items.identities.count), (max(0, length) / extent).rounded(.up)))
+        if let target = items.scrollTarget, let index = items.identities.firstIndex(of: target.identity) {
+            first = index
+        }
         first = min(first, max(0, items.identities.count - count))
         let names = Array(items.identities.dropFirst(first).prefix(count))
         if names != visible {
@@ -56,5 +70,6 @@
             items.hold(Array(zip(names, cells)), endingShowing: previous)
         }
         _ = items.childrenChanged()
+        _ = items.laidOut()
     }
 }

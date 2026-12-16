@@ -49,6 +49,19 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
 
     /// The entries, the layout, how many may be selected and which are.
     func apply(layout: ItemsLayout, mode: SelectionMode) {
+        if holders.bringItem == nil {
+            holders.bringItem = { [weak self] identity in
+                guard let self else { return }
+                guard let index = holders.identities.firstIndex(of: identity) else { return }
+                stateui_winui_items_scroll_to(list.handle, Int32(index), ScrollAlignment.start.rawValue, false)
+            }
+            holders.shiftContent = { [weak self] delta in
+                guard let self else { return }
+                var point = standing.offset
+                if shape.isAcross { point.x += delta } else { point.y += delta }
+                stateui_winui_items_move_to(list.handle, point.x, point.y)
+            }
+        }
         if let changes = holders.takeEntries() { writeEntries(changes) }
         if layout != shape {
             shape = layout
@@ -112,6 +125,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
     var scrollClearances = ScrollClearances()
 
     func applyClearance(_ clearance: Clearance) {
+        holders.viewportInsets = clearance
         guard clearance != self.clearance else { return }
         self.clearance = clearance
         padList()
@@ -231,6 +245,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
 
     /// Brings the item of `identity` where `alignment` says.
     func scroll(to identity: String, alignment: ScrollAlignment) {
+        holders.userScrolled()
         guard let place = holders.identities.firstIndex(of: identity) else { return }
         stateui_winui_items_scroll_to(
             list.handle, Int32(place), alignment.rawValue, ItemsScrollTarget.glides(reducingMotion: reducesMotion()))

@@ -21,12 +21,14 @@ final class UIKitItemHolder: ItemHolder {
     var across = false
 
     private let itemView = UIKitSingleChildView()
+    weak var collection: ItemHolders?
 
     /// The cell, which UIKit measures again when told its size may have changed.
     private weak var cell: UIView?
 
     init(in content: UIView, of cell: UIView) {
         self.cell = cell
+        itemView.laidOut = { [weak self] in self?.collection?.viewportMoved() }
         itemView.frame = content.bounds
         itemView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         content.addSubview(itemView)

@@ -59,6 +59,19 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
 
     /// The entries, the layout, how many may be selected and which are.
     func apply(layout: ItemsLayout, mode: SelectionMode) {
+        if holders.bringItem == nil {
+            holders.bringItem = { [weak self] identity in
+                guard let self else { return }
+                Java.frame {
+                    Java.call(reference, JavaAPI.scrollToItem, .object(Java.string(identity)),
+                              .int(ScrollAlignment.start.rawValue), .bool(false))
+                }
+            }
+            holders.shiftContent = { [weak self] delta in
+                guard let self else { return }
+                Java.call(reference, JavaAPI.scrollItemsAlong, .int(pixels(delta)))
+            }
+        }
         let old = holders.identities.count
         let changes = holders.takeEntries()
         self.layout = layout
@@ -198,6 +211,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     /// stood counted from its edge.
     /// Design: docs/design/platforms/android/items.md#scrolling-to-an-item
     func applyClearance(_ clearance: Clearance) {
+        holders.viewportInsets = clearance
         guard clearance != kept else { return }
         kept = clearance
         Java.call(reference, JavaAPI.setClipToPadding, .bool(false))
@@ -235,6 +249,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
 
     /// Scrolls until the item of `identity` stands where `alignment` says.
     func scroll(to identity: String, alignment: ScrollAlignment) {
+        holders.userScrolled()
         Java.frame {
             Java.call(
                 reference, JavaAPI.scrollToItem, .object(Java.string(identity)), .int(alignment.rawValue),

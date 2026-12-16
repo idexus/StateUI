@@ -5,6 +5,7 @@ package stateui.android;
 
 import android.content.Context;
 import android.graphics.Rect;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import androidx.recyclerview.widget.DefaultItemAnimator;
@@ -83,10 +84,21 @@ final class StateUIItemsView extends RecyclerView {
         setAdapter(adapter);
         addOnScrollListener(new OnScrollListener() {
             @Override
+            public void onScrollStateChanged(RecyclerView recycler, int state) {
+                if (state == SCROLL_STATE_DRAGGING) StateUIHost.itemsUserScrolled(view);
+            }
+
+            @Override
             public void onScrolled(RecyclerView recycler, int dx, int dy) {
                 reportLater();
             }
         });
+    }
+
+    @Override
+    public boolean onGenericMotionEvent(MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_SCROLL) StateUIHost.itemsUserScrolled(view);
+        return super.onGenericMotionEvent(event);
     }
 
     /** As wide as it is offered and as tall as it is given: its room is what its layout gives, never its items. */

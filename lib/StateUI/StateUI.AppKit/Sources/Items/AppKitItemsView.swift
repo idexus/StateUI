@@ -107,6 +107,7 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
     /// grow (`ScrollArithmetic.keptAtEnd`), and the item the program scrolled to stood again in the room they leave.
     /// Design: docs/design/host/layout.md#a-bar-at-the-foot
     func applyClearance(_ clearance: Clearance) {
+        holders.viewportInsets = clearance
         guard clearance != self.clearance else { return }
         let before = standing
         self.clearance = clearance
@@ -154,6 +155,20 @@ final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring
 
     /// The entries, the layout, how many may be selected and which are.
     func apply(layout: ItemsLayout, mode: SelectionMode) {
+        if holders.bringItem == nil {
+            holders.bringItem = { [weak self] identity in
+                guard let self else { return }
+                guard let path = source.indexPath(for: identity) else { return }
+                collection.scrollToItems(at: [path], scrollPosition: layoutShape.isAcross ? .left : .top)
+                layoutSubtreeIfNeeded()
+            }
+            holders.shiftContent = { [weak self] delta in
+                guard let self else { return }
+                var point = standing.offset
+                if layoutShape.isAcross { point.x += delta } else { point.y += delta }
+                stand(at: point)
+            }
+        }
         let changes = holders.takeEntries()
         if layout != layoutShape {
             layoutShape = layout

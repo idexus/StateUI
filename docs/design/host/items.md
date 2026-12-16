@@ -205,3 +205,19 @@ item - UIKit's - offers the menu's items the user can choose as the item's
 swipe actions too, in order, a destructive one marked
 (`ItemHolders.actions(of:)`). A line and a submenu stand in the menu alone: a
 swipe shows neither.
+
+## The visible rows
+
+A collection opts into geometry reports when it has a visibility observer
+or preserves scroll position. `ItemHolders` intersects the frames of held
+items with the uncovered viewport in window coordinates. It sorts by
+record order, excludes headers and footers, and suppresses repeated IDs.
+The nearby range is larger than this set. An item without a measured
+frame cannot contribute a hit.
+
+For a change of records, keep the first visible ID and its leading offset.
+If the ID disappeared, look forward in the old order, then backward.
+The toolkit can bring the record into view and correct the offset as
+estimates give way to measurements. Correction is bounded and yields to
+a new scroll request. Verify the item's frame relative to the viewport.
+The absolute scroll offset can include estimates for unmeasured rows.

@@ -1168,6 +1168,36 @@ in the Mac application's. Without them the position is never drawn.
 
 ## Collections
 
+### Observe the viewport
+
+`onVisibleItemsChanged` reports IDs in data order, excluding headers, footers
+and rows prepared beyond the viewport. `preservesScrollPosition(true)` asks
+the list to keep the first visible item at its leading offset when the
+records change. The default is off. If the record disappears, the list
+looks for a surviving successor, then a predecessor. An explicit scroll
+takes priority. Verify the resulting offset on your target platform,
+particularly when rows change height.
+
+```swift
+struct History: View {
+    @State private var first = 100
+    @State private var visible: [Int] = []
+
+    var body: some View {
+        VStack {
+            Button("Earlier") { first -= 50 }
+            Text("Visible: \(visible.count)")
+            ItemsView(first..<200) { id in
+                Text("Message \(id)").height(44)
+            }
+            .onVisibleItemsChanged { visible = $0 }
+            .preservesScrollPosition(true)
+            .height(320)
+        }
+    }
+}
+```
+
 `ItemsView` shows items with the platform's own collection. StateUI says
 which items there are and builds an item as the platform's collection comes
 near it - the items around those the platform holds in its cells;

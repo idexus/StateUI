@@ -13,6 +13,7 @@ struct CollectedFrames: Equatable {
 
 extension MountedElement {
     func collectFrames() {
+        if type == .itemsView { cells?.reportVisible() }
         guard let request = frameRequest, let kind = request.collects, let deliver = request.deliver,
               lifecycle == .active, let origin = native.frameNumbers(), origin.count >= 6 else { return }
         var result = CollectedFrames()

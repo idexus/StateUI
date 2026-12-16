@@ -257,6 +257,14 @@ extern "C" StateUIObjectRef stateui_winui_items_make(int64_t view) {
                 cells->heard = winrt::make_weak(scroller);
                 cells->scrollerHandlers = 0;
                 winrt::weak_ref<controls::ItemsView> weak = list;
+                scroller.StateChanged(guarded("handling StateChanged",
+                    [view](controls::ScrollView const &sender, IInspectable const &) {
+                    if (sender.State() == controls::ScrollingInteractionState::Interaction) callbacks.itemsUserScrolled(view);
+                }));
+                scroller.PointerWheelChanged(guarded("handling PointerWheelChanged",
+                    [view](IInspectable const &, xaml::Input::PointerRoutedEventArgs const &) {
+                    callbacks.itemsUserScrolled(view);
+                }));
                 scroller.ViewChanged(guarded("handling ViewChanged",
                     [weak, view](controls::ScrollView const &, IInspectable const &) {
                     if (auto list = weak.get()) tellShowing(list, view);

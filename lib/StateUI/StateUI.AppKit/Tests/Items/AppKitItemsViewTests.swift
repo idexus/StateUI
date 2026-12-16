@@ -42,6 +42,89 @@ private struct ChoosingPage: View {
 
 @MainActor
 final class AppKitItemsViewTests: XCTestCase {
+    @MainActor
+    func testPrependingKeepsTheFirstVisibleItem() throws {
+        let data = State(wrappedValue: Array(50..<130))
+        var reports: [[Int]] = []
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            ItemsView(data.wrappedValue) { id in
+                Text("Record \(id)").height(40)
+            }.height(120).width(300)
+                .onVisibleItemsChanged { reports.append($0) }
+                .preservesScrollPosition(true)
+        }
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.nativeViews(AppKitItemsView.self).first)
+        func settle(_ condition: () -> Bool) {
+            for _ in 0..<120 {
+                host.runtime.pump.turn()
+                host.windowsForTesting.first?.window?.layoutIfNeeded()
+                host.displayFrameForTesting()
+                if condition() { return }
+                RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
+            }
+        }
+        settle { reports.last?.first == 50 }
+        XCTAssertEqual(reports.last?.first, 50)
+        items.scrollForTesting(to: Point(x: 0, y: 17))
+        settle { reports.last?.count == 4 }
+        func leadingOffset(_ item: Int) -> Double? {
+            items.collection.layoutAttributesForItem(at: IndexPath(item: item, section: 0))
+                .map { $0.frame.minY - items.collection.visibleRect.minY }
+        }
+        let offset = try XCTUnwrap(leadingOffset(0))
+        XCTAssertEqual(offset, -17, accuracy: 1)
+        let original = try XCTUnwrap(reports.last)
+        XCTAssertEqual(original.first, 50)
+        data.wrappedValue = Array(0..<130)
+        settle { abs((leadingOffset(50) ?? 1000) - offset) <= 1 && reports.last == original }
+        XCTAssertEqual(reports.last, original)
+        XCTAssertEqual(try XCTUnwrap(leadingOffset(50)), offset, accuracy: 1)
+    }
+
+    @MainActor
+    func testPrependWithVariableRowsGridAndHorizontalReadingDirections() throws {
+        for (layout, rtl) in [(ItemsLayout.list(), false), (.grid(minimumItemWidth: 90, spacing: 0), false),
+                              (.row(spacing: 0), false), (.row(spacing: 0), true)] {
+            let data = State(wrappedValue: Array(50..<130))
+            var reports: [[Int]] = []
+            let host = AppKitRuntime.running(reducesMotion: true) {
+                ItemsView(data.wrappedValue) { id in
+                    Text("Item \(id)").width(70).height(id.isMultiple(of: 2) ? 48 : 36)
+                }.layout(layout).width(300).height(120)
+                    .layoutDirection(rtl ? .rightToLeft : .leftToRight)
+                    .onVisibleItemsChanged { reports.append($0) }
+                    .preservesScrollPosition(true)
+            }
+            defer { host.finish() }
+            let items = try XCTUnwrap(host.nativeViews(AppKitItemsView.self).first)
+            func settle(_ condition: () -> Bool) {
+                for _ in 0..<120 {
+                    host.runtime.pump.turn()
+                    host.windowsForTesting.first?.window?.layoutIfNeeded()
+                    host.displayFrameForTesting()
+                    if condition() { return }
+                    RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
+                }
+            }
+            func offset(_ index: Int) -> Double? {
+                let viewport = items.collection.visibleRect
+                return items.collection.layoutAttributesForItem(at: IndexPath(item: index, section: 0)).map {
+                    layout.isAcross ? $0.frame.minX - viewport.minX : $0.frame.minY - viewport.minY
+                }
+            }
+            settle { reports.last?.isEmpty == false }
+            let visible = try XCTUnwrap(reports.last)
+            XCTAssertEqual(visible, visible.sorted())
+            let anchor = try XCTUnwrap(visible.first)
+            let before = try XCTUnwrap(offset(anchor - 50))
+            data.wrappedValue = Array(0..<130)
+            settle { abs((offset(anchor) ?? 10000) - before) <= 1 && reports.last?.contains(anchor) == true }
+            XCTAssertEqual(try XCTUnwrap(offset(anchor)), before, accuracy: 1, "\(layout), rtl \(rtl)")
+            XCTAssertTrue(reports.last?.contains(anchor) == true)
+        }
+    }
+
     /// A selected item lays the platform's accent over the page at a fifth of its strength, as every host's list shows
     /// the user's selection; an item at rest lays nothing.
     @MainActor

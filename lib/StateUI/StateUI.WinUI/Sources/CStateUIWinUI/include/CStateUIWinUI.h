@@ -456,6 +456,9 @@ typedef struct {
     /// The user invoked an ItemsView's item.
     void (*itemInvoked)(int64_t view, char const *identity);
 
+    /// The user took control of the viewport.
+    void (*itemsUserScrolled)(int64_t view);
+
     /// An ItemsView's view changed: the places of the first and the last entry in it.
     void (*itemsShowing)(int64_t view, int32_t first, int32_t last);
 

@@ -64,6 +64,37 @@ private struct OpeningAtTheEnd: View {
 
 @MainActor
 final class UIKitItemsViewTests: XCTestCase {
+    @MainActor
+    func testPrependingKeepsTheVisibleIDAndPartialOffset() throws {
+        let data = State(wrappedValue: Array(50..<130))
+        var reports: [[Int]] = []
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            ItemsView(data.wrappedValue) { id in
+                Text("Record \(id)").height(40)
+            }.height(120).width(300)
+                .onVisibleItemsChanged { reports.append($0) }
+                .preservesScrollPosition(true)
+        }
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
+        let collection = items.collection
+        func leadingOffset(_ item: Int) -> Double? {
+            collection.layoutAttributesForItem(at: IndexPath(item: item, section: 0))
+                .map { $0.frame.minY - collection.bounds.minY }
+        }
+        host.settle { host.frame(); return reports.last?.first == 50 }
+        XCTAssertEqual(reports.last?.first, 50)
+        collection.contentOffset = CGPoint(x: 0, y: 17)
+        host.settle { host.frame(); return reports.last?.count == 4 }
+        let offset = try XCTUnwrap(leadingOffset(0))
+        XCTAssertEqual(offset, -17, accuracy: 1)
+        let original = try XCTUnwrap(reports.last)
+        data.wrappedValue = Array(0..<130)
+        host.settle { host.frame(); return abs((leadingOffset(50) ?? 1000) - offset) <= 1 && reports.last == original }
+        XCTAssertEqual(reports.last, original)
+        XCTAssertEqual(try XCTUnwrap(leadingOffset(50)), offset, accuracy: 1)
+    }
+
     /// A tap extends a selection of many - UIKit performs no primary action there, which would select the item alone -
     /// and opens an item of a list selecting one, as every host's tap does (`ItemsTap`).
     @MainActor

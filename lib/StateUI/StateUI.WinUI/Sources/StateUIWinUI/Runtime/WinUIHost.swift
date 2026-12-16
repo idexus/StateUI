@@ -268,6 +268,9 @@ enum WinUICallbacks {
                 let identity = utf8.map { String(cString: $0) } ?? ""
                 MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.invoked(identity) }
             },
+            itemsUserScrolled: { view in
+                MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.holders.userScrolled() }
+            },
             itemsShowing: { view, first, last in
                 MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.showing(Int(first)...Int(last)) }
             },

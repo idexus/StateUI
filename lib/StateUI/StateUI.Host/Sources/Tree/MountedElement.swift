@@ -106,8 +106,7 @@
     var laidOutRoom: (width: Double, height: Double)?
     var laidOutCorner: Point?
 
-    /// Where the layout program last put the children, as the element presents them, and the children it was asked
-    /// for, by their mounts.
+    weak var cells: ItemHolders?
     var frameRequest: HostFrameRequest?
     var collectedFrames: CollectedFrames?
     var measuringOnly = false
@@ -119,6 +118,8 @@
         enablementTurned()
     }
 
+    /// Where the layout program last put the children, as the element presents them, and the children it was asked
+    /// for, by their mounts.
     private(set) var programPlaces: [HostPlacement] = []
     private(set) var programPlacedChildren: [UInt64] = []
 
@@ -590,8 +591,11 @@
             let changedScope = frameRequest?.collects != request?.collects
             if changedScope { collectedFrames = nil }
             frameRequest = request
-            if request?.collects != nil { tree.frameCollectors.insert(mount) }
-            else { tree.frameCollectors.remove(mount) }
+            if request?.collects != nil || request?.items != nil || request?.preserveItem == true {
+                tree.frameCollectors.insert(mount)
+            } else {
+                tree.frameCollectors.remove(mount)
+            }
             if changedScope { refreshCollectedReaders() }
         }
         var eventsReplaced = false

@@ -35,6 +35,8 @@ public struct ItemsView<ID: Hashable>: View, FocusElement {
     private var empty: (any View)?
     private var selectionBinding: SelectionBinding?
     private var selected: [GatedHandler] = []
+    private var visible: (@MainActor ([ID]) -> Void)?
+    private var preserving = false
     private var activated: [GatedValueHandler<ID>] = []
     private var endReached: (within: Int, handlers: [GatedHandler])?
 
@@ -70,8 +72,10 @@ public struct ItemsView<ID: Hashable>: View, FocusElement {
         source.finish(header: headerView, footer: footerView, book: book)
         // The empty view is held as `any View`, so both answers go as nodes; it stands in a scroller keeping the pull.
         if source.entries.isEmpty, let empty {
-            guard !pull.isEmpty else { return AnyView(empty) }
-            let scroller = ScrollView { AnyView(empty) }
+            let content = AnyView(empty)
+            let placeholder = visible.map { receive in AnyView(content.onCreated { receive([]) }) } ?? content
+            guard !pull.isEmpty else { return placeholder }
+            let scroller = ScrollView { placeholder }
             return AnyView(RefreshWorn.wear(pull, on: scroller))
         }
 
@@ -81,6 +85,14 @@ public struct ItemsView<ID: Hashable>: View, FocusElement {
         var element = ItemsViewElement()
         element.node.write(ItemsViewContract.items, source.entries)
         element.node.write(ItemsViewContract.itemsLayout, layout)
+        if visible != nil || preserving {
+            var request = HostFrameRequest()
+            request.preserveItem = preserving
+            if let visible {
+                request.items = { identities in visible(identities.compactMap { source.id(for: $0) }) }
+            }
+            element.node.frameRequest = request
+        }
         element.node.producer = { source.children(within: reach) }
         element.node.itemIdentities = { [weak source] item in
             guard let source, let id = item as? ID else { return [] }
@@ -150,6 +162,21 @@ public struct ItemsView<ID: Hashable>: View, FocusElement {
 extension ItemsView {
     /// What every view's modifiers give back: the list itself, so its own modifiers come after any of theirs.
     public typealias Modified = Self
+
+    /// Reports visible item IDs in data order after layout, excluding headers, footers and buffered rows.
+    public func onVisibleItemsChanged(_ handler: @escaping @MainActor ([ID]) -> Void) -> Self {
+        var copy = self
+        copy.visible = handler
+        return copy
+    }
+
+    /// Requests that the first visible item stay in place when the underlying records change.
+    /// A user gesture or an explicit scroll takes priority.
+    public func preservesScrollPosition(_ preserve: Bool) -> Self {
+        var copy = self
+        copy.preserving = preserve
+        return copy
+    }
 
     /// The placeholder its body is built under, with what every view's modifiers wrote on it. Assigning to it does
     /// nothing.

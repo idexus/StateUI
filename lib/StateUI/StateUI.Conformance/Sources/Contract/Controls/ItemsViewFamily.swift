@@ -230,6 +230,36 @@
                 s.settle { heard.values.count >= 5 }
                 s.expect(Array(heard.values.prefix(5)), [30, 60, 90, 120, 30], "the end in view once more, heard once more")
             },
+            ConformanceCase("aPrependKeepsTheVisibleRecordsAndTheFirstPartialRow", proves: [
+                VerdictSubject(ItemsViewContract.items), VerdictSubject(ItemsViewContract.itemsReachChanged),
+            ]) { s in
+                let records = State(wrappedValue: Array(50..<130))
+                let reports = Received<[Int]>()
+                s.start(reducesMotion: true) {
+                    VStack {
+                        ItemsView(records.wrappedValue) { id in
+                            Text("Record \(id)").height(40)
+                        }.height(120).width(300)
+                            .onVisibleItemsChanged { reports.values.append($0) }
+                            .preservesScrollPosition(true).id("list")
+                    }
+                }
+                s.settle { reports.values.last?.first == 50 }
+                let list = try s.element("list")
+                try s.perform(.scroll(to: Point(x: 0, y: 17)), on: list)
+                s.settle { reports.values.last == [50, 51, 52, 53] }
+                let offset = try s.place(of: item(0, in: s)).y - s.place(of: list).y
+                s.expect(offset, -17, within: 1, "partially visible")
+                records.wrappedValue = Array(0..<130)
+                s.turn()
+                s.settle {
+                    guard let frame = try? s.place(of: item(50, in: s)), let box = try? s.place(of: list) else { return false }
+                    return abs(frame.y - box.y - offset) <= 1 && reports.values.last == [50, 51, 52, 53]
+                }
+                let finalOffset = try s.place(of: item(50, in: s)).y - s.place(of: list).y
+                s.expect(finalOffset, offset, within: 1, "the original row's offset after prepending")
+                s.expect(reports.values.last, [50, 51, 52, 53])
+            },
             ConformanceCase("theListScrollsToAnItem", proves: [
                 VerdictSubject(ItemsViewContract.scrollTo),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in

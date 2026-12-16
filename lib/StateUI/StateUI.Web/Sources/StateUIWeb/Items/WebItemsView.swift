@@ -32,6 +32,7 @@ final class WebItemsView: WebDOMView {
         super.init(tag: "div")
         attribute("class", "stateui-items")
         listen("scroll") { [weak self] in
+            self?.holders.viewportMoved()
             self?.localEdgesChanged()
             self?.standingChanged?()
         }
@@ -53,6 +54,18 @@ final class WebItemsView: WebDOMView {
 
     /// The entries, the layout, how many may be selected and which are.
     func apply(layout: ItemsLayout, mode: SelectionMode) {
+        if holders.bringItem == nil {
+            holders.bringItem = { [weak self] identity in
+                guard let self else { return }
+                stand(ItemsScrollTarget(identity: identity, alignment: .start))
+            }
+            holders.shiftContent = { [weak self] delta in
+                guard let self else { return }
+                var point = WebRelay.scroll(of: node)
+                if shape.isAcross { point.x += delta } else { point.y += delta }
+                WebRelay.scroll(node, to: point)
+            }
+        }
         if layout != shape { lay(layout) }
         let turned = mode != self.mode
         self.mode = mode
@@ -197,6 +210,7 @@ final class WebItemsView: WebDOMView {
     var scrollClearances = ScrollClearances()
 
     func applyClearance(_ clearance: Clearance) {
+        holders.viewportInsets = clearance
         guard clearance != self.clearance else { return }
         self.clearance = clearance
         let (padding, scroll) = padding(keeping: clearance)

@@ -86,6 +86,30 @@ import XCTest
         try await window.close()
     }
 
+    func testVisibleIDsExcludeBuffersAndAnchorSurvivesPrependingAndRemoval() async throws {
+        let ids = State(wrappedValue: Array(50..<100))
+        var reports: [[Int]] = []
+        let layout = TestLayout(size: Size(width: 180, height: 88))
+        let window = try await TestWindow(configuration: .init(layout: layout)) {
+            ItemsView(ids.wrappedValue) { id in
+                Text("Record \(id)").height(44)
+            }.onVisibleItemsChanged { reports.append($0) }.preservesScrollPosition(true)
+        }
+        XCTAssertEqual(reports.last, [50, 51])
+        let recorded = reports.count
+        ids.wrappedValue = Array(0..<100)
+        try await window.flush()
+        XCTAssertEqual(reports.last, [50, 51])
+        XCTAssertEqual(reports.count, recorded)
+        ids.wrappedValue.remove(at: 50)
+        try await window.flush()
+        XCTAssertEqual(reports.last, [51, 52])
+        ids.wrappedValue = []
+        try await window.flush()
+        XCTAssertEqual(reports.last, [])
+        try await window.close()
+    }
+
     func testVisibleRow() async throws {
         let done = State(wrappedValue: false)
         let window = try await TestWindow(motionLaw: .none) {

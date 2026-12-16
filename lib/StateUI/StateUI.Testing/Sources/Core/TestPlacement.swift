@@ -65,6 +65,11 @@ extension ToolkitlessDriver {
             view.collection = list
             let size = Size(width: room?.width ?? values.width ?? 0, height: room?.height ?? values.height ?? 0)
             list.display(in: size)
+            if let room {
+                for (item, place) in list.places(in: room) {
+                    Self(element: item, layout: layout).place(in: place, in: runtime)
+                }
+            }
             return
         }
         let items = children

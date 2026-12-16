@@ -5,7 +5,7 @@ private struct LoadingList: ExampleContent {
     // listing: LoadingList
     @State private var first = 0
     @State private var count = 30
-    @State private var asked = 0
+    @State private var visible: [Int] = []
     @State private var loading = false
 
     var body: some View {
@@ -15,16 +15,21 @@ private struct LoadingList: ExampleContent {
 
             HStack {
                 Button("Start over", action: startOver)
-                    .isEnabled(first > 0 || count > 30)
+                    .isEnabled(first != 0 || count > 30)
 
+                Button("Earlier") {
+                    first -= 50
+                    count += 50
+                }
                 Button("Other items") { first += 1000 }
 
-                Text(loading ? "Loading" : "\(count) items, asked \(asked) times")
+                Text(loading ? "Loading" : "\(count) items, \(visible.count) visible")
                     .font(.size(13))
                     .textColor(Palette.accent)
                     .alignment(vertical: .center)
             }
             .spacing(12)
+            .wraps(true)
             .gridRow(1)
 
             ItemsView(first..<first + count) { number in
@@ -32,11 +37,12 @@ private struct LoadingList: ExampleContent {
                     .font(.size(14))
                     .padding(horizontal: 14, vertical: 10)
             }
+            .onVisibleItemsChanged { visible = $0 }
+            .preservesScrollPosition(true)
             // Within five items of the end, thirty more - one load at a time:
             // reaching the end again while one runs lets that go. Other items
             // swaps them for as many others, and the end asks again.
             .onEndReached(within: 5, policy: .ignoreWhileRunning) {
-                asked += 1
                 guard count < 300 else { return }
 
                 loading = true
@@ -53,7 +59,6 @@ private struct LoadingList: ExampleContent {
     private func startOver() {
         first = 0
         count = 30
-        asked = 0
     }
     // listing: end
 

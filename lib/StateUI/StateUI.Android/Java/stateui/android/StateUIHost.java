@@ -225,6 +225,9 @@ final class StateUIHost {
     /** An ItemsView's recycler let a cell go into its pool. */
     static native void itemLetGo(long view, long cell);
 
+    /** The user took control of the collection's scroll position. */
+    static native void itemsUserScrolled(long view);
+
     /** The entries in an ItemsView's view, once a scroll or a layout is over. */
     static native void itemsShowing(long view, String[] identities);
 
