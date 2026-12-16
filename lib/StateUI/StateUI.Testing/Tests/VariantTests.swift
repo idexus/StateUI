@@ -24,7 +24,17 @@ import XCTest
             let active = "choice.\(selected)", inactive = "choice.\(1 - selected)"
             XCTAssertEqual(try window.count(active, activeOnly: true), 1)
             XCTAssertEqual(try window.count(inactive, activeOnly: true), 0)
-            XCTAssertThrowsError(try window.element(inactive).send(.activate))
+            try window.element(active).expect(TextElementContract.text, "Choice")
+            XCTAssertThrowsError(try window.element(inactive).send(.activate)) { error in
+                XCTAssertEqual((error as? TestFailure)?.code, .inactive)
+            }
+            let step = window.steps + 1
+            XCTAssertThrowsError(try window.element(active).expect(TextElementContract.text, "Wrong")) { error in
+                XCTAssertEqual((error as? TestFailure)?.code, .mismatch)
+                for part in ["Step \(step)", active, "text", "Choice", "Wrong"] {
+                    XCTAssertTrue(String(describing: error).contains(part))
+                }
+            }
         }
         try await window.close()
     }

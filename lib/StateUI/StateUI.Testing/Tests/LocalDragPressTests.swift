@@ -41,6 +41,48 @@ final class LocalDragPressTests: XCTestCase {
         try await window.close()
     }
 
+    func testTheTargetOwnsTheEdgeAndARefusedOrCancelledDragCannotClick() async throws {
+        let area = LocalDrag<Int>()
+        var positions: [Point] = []
+        var cancelled = 0
+        var clicks = 0
+        let config = TestConfiguration(layout: TestLayout(size: Size(width: 200, height: 100)))
+        let window = try await TestWindow(configuration: config) {
+            ZStack {
+                Button("Token") { clicks += 1 }.dragValue(1, in: area).accessibilityIdentifier("source")
+                Text("Here").layoutDirection(.rightToLeft).accessibilityIdentifier("target")
+                Text("Locked").isEnabled(false).accessibilityIdentifier("locked")
+            }
+            .onLocalDropUpdated(in: area) { event in
+                if event.phase == .ended { positions.append(event.at) }
+                if event.phase == .cancelled { cancelled += 1 }
+            }
+        }
+        let source = try window.element("source")
+        let target = try window.element("target")
+        let frame = try target.frame()
+        for edge in [TestDropPoint.start, .end, .top, .bottom, .point(Point(x: 2, y: 3))] {
+            let result = try await source.drag(to: target, at: edge)
+            XCTAssertEqual(result, .delivered)
+        }
+        XCTAssertEqual(positions.count, 5)
+        XCTAssertEqual(positions.first?.x, frame.x + frame.width * 0.9)
+        XCTAssertEqual(positions.last, Point(x: frame.x + 2, y: frame.y + 3))
+        let refused = try await source.drag(to: window.element("locked"))
+        XCTAssertEqual(refused, .refused)
+        try source.send(.pressDown(at: down))
+        try source.send(.drag(to: Point(x: 30, y: 30)))
+        try source.send(.cancelPress)
+        try await window.flush()
+        XCTAssertEqual(cancelled, 1)
+        XCTAssertEqual(clicks, 0)
+        do {
+            _ = try await source.drag(to: target, at: .point(Point(x: -1, y: 2)))
+            XCTFail("Out-of-range point accepted")
+        } catch { XCTAssertTrue(error is TestFailure) }
+        try await window.close()
+    }
+
     func testADragUsesTheMeasuredSurfaceAndNeverClicks() async throws {
         let heard = Heard()
         let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 240, height: 80)))) {
