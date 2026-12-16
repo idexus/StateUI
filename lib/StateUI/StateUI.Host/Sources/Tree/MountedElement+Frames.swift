@@ -36,8 +36,25 @@ extension MountedElement {
     /// frame by key, a layout's program or a hand's unit worked out of its room, or - a sidebar view - the state its
     /// sidebar's place drives (`reportSidebarOverlays(_:in:)`), said with it once laid out.
     public var readsOwnFrame: Bool {
-        measuresInsetBar || viewFrameReaders != nil || driven[.sidebarOverlays] != nil || layoutProgram != nil || movesByItsLength
+        measuresInsetBar || hasFrameCollector || viewFrameReaders != nil || driven[.sidebarOverlays] != nil || layoutProgram != nil || movesByItsLength
             || holdsDismissing || interaction?.drag?.dismissal != nil
+    }
+
+    private var hasFrameCollector: Bool {
+        guard let kind = frameRequest?.kind else { return false }
+        var ancestor = parent
+        while let view = ancestor {
+            if view.frameRequest?.collects == kind { return true }
+            ancestor = view.parent
+        }
+        return false
+    }
+
+    func refreshCollectedReaders() {
+        for child in children {
+            if child.frameRequest?.kind != nil { child.native.viewFrameReadersChanged() }
+            child.refreshCollectedReaders()
+        }
     }
 
     /// Whether the hand moves a value by the element's own length: the unit is read off where it stands.

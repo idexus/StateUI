@@ -587,10 +587,12 @@
         if case .unchanged = patch.children, changed.isEmpty {} else { tree.changes.reached(self) }
 
         if case .replace(let request) = patch.frames {
-            if frameRequest?.collects != request?.collects { collectedFrames = nil }
+            let changedScope = frameRequest?.collects != request?.collects
+            if changedScope { collectedFrames = nil }
             frameRequest = request
             if request?.collects != nil { tree.frameCollectors.insert(mount) }
             else { tree.frameCollectors.remove(mount) }
+            if changedScope { refreshCollectedReaders() }
         }
         var eventsReplaced = false
         if case .replace(let events) = patch.events {

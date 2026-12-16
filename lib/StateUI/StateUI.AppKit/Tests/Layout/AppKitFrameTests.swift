@@ -22,6 +22,41 @@ final class AppKitFrameTests: XCTestCase {
         }
     }
 
+    func testVisiblePartMovesThroughTwoScrollers() throws {
+        var frames: FrameSet<String>?
+        let host = AppKitRuntime.running {
+            VStack {
+                ScrollView {
+                    VStack {
+                        ScrollView {
+                            VStack {
+                                Rectangle().height(80).frameKey("port")
+                                Rectangle().height(300)
+                            }.spacing(0)
+                        }.height(120).id("inner")
+                        Rectangle().height(300)
+                    }.spacing(0)
+                }.height(180).id("outer")
+            }.onFramesChanged(for: String.self) { frames = $0 }
+        }
+        defer { host.finish() }
+        settle(host) { frames?.visible("port") != nil }
+        let first = try XCTUnwrap(frames)
+        let y = try XCTUnwrap(first["port"]?.y)
+        var moved = 0.0
+        for id in ["inner", "outer"] {
+            let item = try XCTUnwrap(host.runtime.tree.root?.first(id: .named(id)))
+            let scroll = try XCTUnwrap((item.native as? AppKitElement)?.view as? NSScrollView)
+            scroll.contentView.scroll(to: NSPoint(x: 0, y: 20))
+            scroll.reflectScrolledClipView(scroll.contentView)
+            moved += 20
+            settle(host) { frames?["port"]?.y == y - moved }
+            XCTAssertEqual(frames?["port"]?.y, y - moved)
+            XCTAssertEqual(frames?.visible("port")?.height, 80 - moved)
+        }
+        XCTAssertFalse(try XCTUnwrap(frames).contains(Point(x: 1, y: y + 50), in: "port"))
+    }
+
     func testFrameCollectionTracksClippingAndRemoval() throws {
         let shows = State(wrappedValue: true)
         var reports: [FrameSet<String>] = []

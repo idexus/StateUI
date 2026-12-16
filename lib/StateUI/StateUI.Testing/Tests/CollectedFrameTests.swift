@@ -48,6 +48,29 @@ import XCTest
         try await window.close()
     }
 
+    func testReusingTheSameKeyAfterRemovalGivesANewRevision() async throws {
+        let shows = State(wrappedValue: true)
+        var frames: FrameSet<String>?
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 180, height: 70)))) {
+            ZStack {
+                if shows.wrappedValue {
+                    Text("Item").frameKey("port").id("item")
+                }
+            }.onFramesChanged(for: String.self) { frames = $0 }
+        }
+        let first = try XCTUnwrap(frames)
+        shows.wrappedValue = false
+        try await window.flush()
+        XCTAssertNil(frames?.visible("port"))
+        shows.wrappedValue = true
+        try await window.flush()
+        XCTAssertEqual(first.visible("port"), frames?.visible("port"))
+        XCTAssertGreaterThan(try XCTUnwrap(frames?.revision), first.revision)
+        try await window.resize(to: Size(width: 70, height: 180))
+        XCTAssertEqual(frames?.visible("port")?.width, 70)
+        try await window.close()
+    }
+
     func testDuplicateKeysAreNotTargets() async throws {
         var seen: FrameSet<String>?
         let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 180, height: 70)))) {
