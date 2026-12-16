@@ -44,6 +44,26 @@ An export records declarations. To find a value overload such as
 For `ScrollView.scrollOffset` the binding itself is required. Compile
 the exact call in the client before recommending a different argument.
 
+### When a value error mentions a binding
+
+For a call such as `.alignment(horizontal: .trailing)`, Swift may report a
+missing member on `Binding<HorizontalAlignment>`. Check the axis and its value
+type first. The horizontal end is `.end`. Pass a binding only when the view
+should follow a state.
+
+```swift
+@State var side = HorizontalAlignment.start
+VStack {
+    Text("Fixed").alignment(horizontal: .end)
+    Text("Follows the setting").alignment(horizontal: $side)
+    Button("Move to end") { side = .end }
+}
+```
+
+When a helper has several return types, spell out the intended type at the
+call site to inspect the choice. In a test, change the state and read the
+property again. The initial value alone cannot prove a binding is live.
+
 ## Choose by intent
 
 | The request | First choice | Detail that changes the answer |
