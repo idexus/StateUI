@@ -376,6 +376,19 @@ Rerun after changing code. The JSON result includes the registered initial
 conditions, pass status, the first available failure diagnostic and an
 argument array for repeating the run. A failed test exits unsuccessfully.
 
+To compare tested outcomes, save a baseline and repeat the same input after
+editing. The tool rejects incompatible result versions, initial conditions,
+hosts and selectors. Each run restarts the test. The result names the
+checkout revision where the project resolves to one library. For a typed
+expectation, `difference` gives the step, target, expected and actual
+values when the runner preserves that diagnostic. Use synthetic data in
+test results intended for sharing.
+
+```sh
+stateui preview --scenario form.greeting --format json > before.json
+stateui preview --scenario form.greeting --compare before.json --format json
+```
+
 For a new entry, give `id`, `intent`, `initial`, the `suite` printed by
 `stateui test list`, and a single `test` in `Class/method` form. Add `start`
 for the initial-state test and `host` for a native suite. The model
