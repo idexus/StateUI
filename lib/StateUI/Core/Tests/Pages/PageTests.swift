@@ -236,17 +236,21 @@ private enum Wrapping: CaseIterable {
     }
 }
 
-/// A page's view titled inside a scope, outside it, both or neither.
+/// A page's view titled inside a scope or an inset, outside it, both or neither.
 private struct Layered: View {
+    let wrapping: Wrapping
     let inner: Bool
     let outer: Bool
 
     var body: some View {
-        if outer { scoped.pageTitle("Outer") } else { scoped }
+        if outer { wrapped.pageTitle("Outer") } else { wrapped }
     }
 
-    private var scoped: some View {
-        content.identityScope(keeping: ["note"])
+    @ViewBuilder private var wrapped: some View {
+        switch wrapping {
+        case .scope: content.identityScope(keeping: ["note"])
+        case .inset: content.safeAreaInset(.bottom) { Text("Bar") }
+        }
     }
 
     @ViewBuilder private var content: some View {
@@ -477,16 +481,18 @@ final class PageTests: XCTestCase {
     /// Written on the wrapper, a page value stands over its content's; taken off, the content's shows again, and
     /// with neither the page carries none.
     func testAWrappersOwnPageValueStandsOverItsContents() {
-        let renders = Renders()
-        let both = renders.render(Node.page(Layered(inner: true, outer: true)))
-        let inner = renders.render(Node.page(Layered(inner: true, outer: false)))
-        let neither = renders.render(Node.page(Layered(inner: false, outer: false)))
+        for wrapping in Wrapping.allCases {
+            let renders = Renders()
+            let both = renders.render(Node.page(Layered(wrapping: wrapping, inner: true, outer: true)))
+            let inner = renders.render(Node.page(Layered(wrapping: wrapping, inner: true, outer: false)))
+            let neither = renders.render(Node.page(Layered(wrapping: wrapping, inner: false, outer: false)))
 
-        XCTAssertEqual(both.properties["PageElement.title"], .string("Outer"))
-        XCTAssertEqual(inner.properties["PageElement.title"], .string("Inner"))
-        XCTAssertNil(neither.properties["PageElement.title"])
-        XCTAssertFalse(neither.replace, "the page stands")
-        XCTAssertTrue(neither.cleared.contains("PageElement.title"), "and the title is taken off it")
+            XCTAssertEqual(both.properties["PageElement.title"], .string("Outer"), "\(wrapping)")
+            XCTAssertEqual(inner.properties["PageElement.title"], .string("Inner"), "\(wrapping)")
+            XCTAssertNil(neither.properties["PageElement.title"], "\(wrapping)")
+            XCTAssertFalse(neither.replace, "\(wrapping): the page stands")
+            XCTAssertTrue(neither.cleared.contains("PageElement.title"), "\(wrapping): and the title is taken off it")
+        }
     }
 
     /// A page value from a state, written inside a wrapper, is the page's channel; replaced by words of the view's
@@ -536,15 +542,20 @@ final class PageTests: XCTestCase {
     /// view.
     func testAWrappedPhaseRunsOnceInOrder() throws {
         let heard = State(wrappedValue: [String]())
-        let view = Text("Body").onAppearing { heard.wrappedValue.append("inner") }
-            .identityScope(keeping: ["note"])
-            .onAppearing { heard.wrappedValue.append("outer") }
-        let renders = Renders()
-        let page = renders.render(Node.page(view))
-        let appearing = try XCTUnwrap(page.events?[.appearing])
+        let content = Text("Body").onAppearing { heard.wrappedValue.append("inner") }
+        let pages = [
+            Node.page(content.identityScope(keeping: ["note"]).onAppearing { heard.wrappedValue.append("outer") }),
+            Node.page(content.safeAreaInset(.bottom) { Text("Bar") }.onAppearing { heard.wrappedValue.append("outer") }),
+        ]
 
-        XCTAssertTrue(renders.fire(appearing))
-        XCTAssertEqual(heard.wrappedValue, ["inner", "outer"])
+        for page in pages {
+            heard.wrappedValue = []
+            let renders = Renders()
+            let appearing = try XCTUnwrap(renders.render(page).events?[.appearing])
+
+            XCTAssertTrue(renders.fire(appearing))
+            XCTAssertEqual(heard.wrappedValue, ["inner", "outer"])
+        }
     }
 
     /// A walk that builds what the scope holds deeper, and no page value read, leaves the page's values standing - and
