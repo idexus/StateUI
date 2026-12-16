@@ -31,14 +31,16 @@ public struct ToolbarLabel: PlacedToolbarItem, BarItemElement, BorderElement, Te
 
     /// The label `text` is on a bar: its words, who it is and the look a bar's words wear.
     @_spi(Host) public init(_ text: Text) {
-        self.init(text, named: "Text")
+        self.init(text, author: Text.nodeType)
     }
 
-    /// The same, `text` written as the view `named` says, which what is said of it names, with the members
+    /// The same, `text` written by `author`, which what is said of it names, with the members
     /// `leaving` names written on the view and left out too.
-    init(_ text: Text, named view: String, leaving unshown: [String] = []) {
+    init(_ text: Text, author: NodeType, leaving unshown: [String] = []) {
+        let view = author == Label.nodeType ? "Label" : "Text"
         let words = text.barWords(on: Node(contract: ToolbarLabelContract.self), of: view, leaving: unshown)
         node = words.made
+        node.barStanding = BarStanding(author: author)
         refused = words.refused
     }
 

@@ -291,8 +291,8 @@ nothing on a bar, which is said.
 
 `.placement` and `.hidesWithSidebar` on a `Text` answer a `ToolbarLabel`,
 which only a bar's builder takes: a text so written in a stack does not
-compile. A `Style<Text>` styles a page's texts and reaches no bar's words,
-which are another node type; `Style<ToolbarLabel>` styles them. A text has no
+compile. An implicit text style stays in page content. The bar preserves
+the author type for `.toolbarText` and `.toolbarLabel`. A text has no
 picture: words with one are a `Label`.
 
 ## Words in a menu

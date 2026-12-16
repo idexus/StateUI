@@ -58,7 +58,8 @@ enum Styled {
             barActionOnSteelBlue()
             barSettingOnSteelBlue()
             onSteelBlue(ToolbarGroup.self)
-            onSteelBlue(ToolbarLabel.self)
+            Style(StyleKey<Text>(key(ToolbarLabelContract.nodeType.name)))
+                .setValue(BackgroundElementContract.background, Material.color(.steelBlue))
         }
     }
 

@@ -82,7 +82,16 @@ extension Label {
     /// The placeholder its body is built under, with what every view's modifiers wrote on it. Assigning to it does
     /// nothing.
     public var node: Node {
-        get { written.node(of: self) }
+        get {
+            var content = written
+            let key = StyledElementContract.style.token
+            if content.value(key) != nil {
+                content.write({ $0.properties[key] = nil }, on: Self.self)
+                complain("A Label style applies on a bar. Set the font and color directly in page content.",
+                         code: .unsupportedContext)
+            }
+            return content.node(of: self)
+        }
         set {}
     }
 
@@ -116,7 +125,7 @@ extension Label {
         var text = words
         text.node = written.landed(on: words.node)
         let unshown = (iconSize == nil ? [] : ["iconSize"]) + (iconSpacing == nil ? [] : ["iconSpacing"])
-        return ToolbarLabel(text, named: "Label", leaving: unshown).picture(icon)
+        return ToolbarLabel(text, author: Label.nodeType, leaving: unshown).picture(icon)
     }
 
     /// Where it stands on a bar, each part only where said: the pane of its sidebar view, the edge of the bar or its

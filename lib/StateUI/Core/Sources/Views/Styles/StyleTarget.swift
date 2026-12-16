@@ -160,8 +160,8 @@ extension Map: StyleTarget {
     /// Map's node type.
     public static var nodeType: NodeType { MapContract.nodeType }
 }
-extension ToolbarLabel: StyleTarget {
-    /// ToolbarLabel's node type.
+extension Label: StyleTarget, TextColorElement, FontElement {
+    /// The style target of a label on a bar. In page content a label composes an image and text.
     public static var nodeType: NodeType { ToolbarLabelContract.nodeType }
 }
 extension Toolbar: StyleTarget {

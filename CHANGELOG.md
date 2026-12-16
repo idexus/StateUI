@@ -46,6 +46,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   complaint. A page that fails during opening remains available for inspection. Use
   `checkForUnhandledErrors()` to assert that the page has no outstanding errors.
 
+- **Toolbar text styles.** Replace `Style<ToolbarLabel>()` with `Style<Text>(.toolbarText)`
+  for plain words and `Style<Label>(.toolbarLabel)` for words with an icon. Add `(.bottom)`
+  or `(.top)` to either key to refine a single edge.
+
 - **Where a text's lines sit is one modifier, a label for each axis.** `.textAlignment(horizontal:vertical:)` replaces
   `.horizontalTextAlignment(_:)` and `.verticalTextAlignment(_:)`: write `.textAlignment(horizontal: .end)` where
   `.horizontalTextAlignment(.end)` stood, `.textAlignment(vertical: .top)` where `.verticalTextAlignment(.start)` stood,

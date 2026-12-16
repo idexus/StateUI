@@ -792,7 +792,7 @@ behind the overflow each is an entry nobody can choose. Given a place
 (`.placement`) or `.hidesWithSidebar`, either is a `ToolbarLabel`, which only a
 bar takes. A bar's `Text` or `Label` keeps its words, its id and the look a
 bar's item wears - the words'
-color and font, a background, a border, padding, or a `Style<ToolbarLabel>` -
+color and font, a background, a border, padding, or a toolbar style -
 which a bar the application draws shows and a platform's own bar draws in its
 own look, as it does a bar's buttons. What a bar cannot show, a line limit
 say, is left out; what no bar honors - a handler, being enabled, a name for
@@ -890,7 +890,39 @@ picker standing there - is `Style<Button>(.toolbarButton)`, and of every
 group `Style<ToolbarGroup>(.toolbarGroup)`; `.toolbarButton(.bottom)` and
 `.toolbarGroup(.bottom)` say what changes at the page's foot, standing over
 them. The look of every setting on a bar is `Style<Toggle>(.toolbarToggle)`,
-refined by `.toolbarToggle(.bottom)`. A page's style for its buttons or
+refined by `.toolbarToggle(.bottom)`.
+
+Choose the key by the kind of item. Use `.toolbar(.bottom)` to put the
+whole declaration at the foot of the page.
+
+| Item | Style at either edge | Override at the bottom |
+|---|---|---|
+| `Button`, `Menu`, `Link`, `Picker` | `Style<Button>(.toolbarButton)` | `Style<Button>(.toolbarButton(.bottom))` |
+| `Toggle` | `Style<Toggle>(.toolbarToggle)` | `Style<Toggle>(.toolbarToggle(.bottom))` |
+| `ToolbarGroup` | `Style<ToolbarGroup>(.toolbarGroup)` | `Style<ToolbarGroup>(.toolbarGroup(.bottom))` |
+| `Text` | `Style<Text>(.toolbarText)` | `Style<Text>(.toolbarText(.bottom))` |
+| `Label` | `Style<Label>(.toolbarLabel)` | `Style<Label>(.toolbarLabel(.bottom))` |
+
+A `Spacer` allocates room. It has no style role. Declare a page's search
+in `.toolbar { }`. The bottom toolbar does not accept a `SearchField`.
+
+Give plain text and labels with an icon separate styles. Each role applies
+to both edges. A style for one edge overrides only the properties it sets.
+In this example, a bottom label keeps its blue color. Values written on
+the item itself take precedence. Native bars can keep their platform look.
+
+```swift
+let statusStyles = StyleSheet {
+    Style<Text>(.toolbarText).textColor(.gray)
+    Style<Text>(.toolbarText(.bottom)).font(.weight(.regular))
+    Style<Label>(.toolbarLabel).textColor(.blue)
+    Style<Label>(.toolbarLabel(.bottom)).font(.weight(.semibold))
+}
+```
+
+Use these roles for toolbar content. In page content a `Label` composes
+an image and text. Set its font or color directly there.
+A page's style for its buttons or
 toggles never reaches a bar; an item asking for a key of its own kind -
 `Button`'s for a button or a menu, `Link`'s for a link, `Toggle`'s for a
 setting - wears that style in the role's place, said before its place or

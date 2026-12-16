@@ -10,7 +10,7 @@ extension Text {
     func barWords(on fresh: Node, of view: String = "Text", leaving unshown: [String] = []) -> Projection {
         let words = TextElementContract.text.token
         var made = node.projected(onto: fresh, by: ProjectionRules(
-            own: [words], carried: Self.barLook, passedChildren: [TextSpansContract.nodeType]))
+            own: [words], carried: Self.barLook, passedChildren: [TextSpansContract.nodeType], carriesStyle: true))
         switch made.carry(words, of: node) {
         case .carried: break
         case .unread: complain(Self.unreadOnABar(view))

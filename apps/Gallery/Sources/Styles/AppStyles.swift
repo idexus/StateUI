@@ -329,6 +329,15 @@ enum AppStyles {
         Style<Button>(.toolbarButton(.bottom))
             .font(.weight(.regular))
 
+        Style<Text>(.toolbarText)
+            .textColor(Palette.subtle)
+        Style<Text>(.toolbarText(.bottom))
+            .font(.weight(.regular))
+        Style<Label>(.toolbarLabel)
+            .textColor(Palette.accent)
+        Style<Label>(.toolbarLabel(.bottom))
+            .font(.weight(.semibold))
+
         Style<Toggle>(.toolbarToggle)
             .font(.weight(.semibold))
             .shape(.roundedRectangle(9))

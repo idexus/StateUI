@@ -729,6 +729,15 @@ enum Listings {
         Style<Button>(.toolbarButton(.bottom))
             .font(.weight(.regular))
 
+        Style<Text>(.toolbarText)
+            .textColor(Palette.subtle)
+        Style<Text>(.toolbarText(.bottom))
+            .font(.weight(.regular))
+        Style<Label>(.toolbarLabel)
+            .textColor(Palette.accent)
+        Style<Label>(.toolbarLabel(.bottom))
+            .font(.weight(.semibold))
+
         Style<Toggle>(.toolbarToggle)
             .font(.weight(.semibold))
             .shape(.roundedRectangle(9))
@@ -16336,6 +16345,7 @@ enum Listings {
         /// The words typed for the foot's bar, which shows them as they change.
         @State private var footWords = "Ready"
         @State private var roomAtFoot = false
+        @State private var statusIcon = true
 
         var body: some View {
             VStack {
@@ -16387,6 +16397,7 @@ enum Listings {
                     SectionTitle("At the page's foot")
 
                     switchRow($atFoot, "The bar at the foot", id: "toolbar.atFoot")
+                    switchRow($statusIcon, "Show the status icon", id: "toolbar.statusIcon")
                     switchRow($roomAtFoot, "Room at the foot", id: "toolbar.roomAtFoot")
 
                     TextField($footWords)
@@ -16479,15 +16490,16 @@ enum Listings {
                 // stands its buttons bare there.
                 .toolbar(.bottom) {
                     if atFoot {
-                        // Words nobody chooses, with their picture: the words
-                        // typed above, which the bar reads from their state -
-                        // typing builds nothing - semibold where the bar is drawn
-                        // in the application's look. One, so a phone's bar keeps
-                        // room for Save.
-                        Label($footWords, icon: "menu_duplicate.png")
-                            .font(.weight(.semibold))
-                            .id("foot.words")
-                            .placement(at: .start)
+                        // The two forms use the toolbarLabel and toolbarText roles in AppStyles.
+                        if statusIcon {
+                            Label($footWords, icon: "menu_duplicate.png")
+                                .id("foot.words")
+                                .placement(at: .start)
+                        } else {
+                            Text($footWords)
+                                .id("foot.words")
+                                .placement(at: .start)
+                        }
 
                         // Clear, then the bar's room, which stands Save at the
                         // far end - where the platform's bar keeps room among

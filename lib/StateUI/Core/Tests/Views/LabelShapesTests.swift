@@ -87,7 +87,7 @@ final class LabelShapesTests: XCTestCase {
                 saved().textColor(.red).font(.weight(.bold)).background(Color.yellow).padding(4)
                     .shape(.capsule).stroke(Color.gray).lineWidth(1).placement(at: .start)
             }),
-            ("styled", page(styles: StyleSheet { Style<ToolbarLabel>().font(.weight(.bold)).textColor(.red) }) {
+            ("styled", page(styles: StyleSheet { Style<Label>(.toolbarLabel).font(.weight(.bold)).textColor(.red) }) {
                 saved().textColor(.blue)
             }),
             ("left out", page { saved().margin(Insets(horizontal: 4, vertical: 0)).width(120) }),

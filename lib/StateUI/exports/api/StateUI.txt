@@ -3423,6 +3423,8 @@ swift.type.method StyleBuilder.buildExpression(_:): @MainActor static func build
 swift.type.method StyleBuilder.buildOptional(_:): @MainActor static func buildOptional(_ part: [AnyStyle]?) -> [AnyStyle]
 swift.type.method StyleKey.toolbarButton(_:): static func toolbarButton(_ edge: ToolbarEdge) -> StyleKey<Target> in extension where Target == Button
 swift.type.method StyleKey.toolbarGroup(_:): static func toolbarGroup(_ edge: ToolbarEdge) -> StyleKey<Target> in extension where Target == ToolbarGroup
+swift.type.method StyleKey.toolbarLabel(_:): static func toolbarLabel(_ edge: ToolbarEdge) -> StyleKey<Target> in extension where Target == Label
+swift.type.method StyleKey.toolbarText(_:): static func toolbarText(_ edge: ToolbarEdge) -> StyleKey<Target> in extension where Target == Text
 swift.type.method StyleKey.toolbarToggle(_:): static func toolbarToggle(_ edge: ToolbarEdge) -> StyleKey<Target> in extension where Target == Toggle
 swift.type.method TextSpanBuilder.buildBlock(_:): static func buildBlock(_ components: [TextSpan]...) -> [TextSpan]
 swift.type.method TextSpanBuilder.buildEither(first:): static func buildEither(first component: [TextSpan]) -> [TextSpan]
@@ -3932,6 +3934,8 @@ swift.type.property StepperContract.step: static let step: ElementProperty<Stepp
 swift.type.property StyleKey.platform: static var platform: StyleKey<Target> { get }
 swift.type.property StyleKey.toolbarButton: static var toolbarButton: StyleKey<Button> { get } in extension where Target == Button
 swift.type.property StyleKey.toolbarGroup: static var toolbarGroup: StyleKey<ToolbarGroup> { get } in extension where Target == ToolbarGroup
+swift.type.property StyleKey.toolbarLabel: static var toolbarLabel: StyleKey<Label> { get } in extension where Target == Label
+swift.type.property StyleKey.toolbarText: static var toolbarText: StyleKey<Text> { get } in extension where Target == Text
 swift.type.property StyleKey.toolbarToggle: static var toolbarToggle: StyleKey<Toggle> { get } in extension where Target == Toggle
 swift.type.property StyledElementContract.name: static let name: String
 swift.type.property StyledElementContract.style: static let style: ElementProperty<StyledElementContract, Name>

@@ -29,6 +29,22 @@ extension StyleKey where Target == Toggle {
     public static func toolbarToggle(_ edge: ToolbarEdge) -> Self { Self(BarRole.setting.name(at: edge)) }
 }
 
+extension StyleKey where Target == Text {
+    /// Styles plain text on either toolbar. A page's own text keeps its regular style.
+    public static var toolbarText: Self { Self(BarRole.text.name) }
+
+    /// Overrides the toolbar text style at the given edge, property by property.
+    public static func toolbarText(_ edge: ToolbarEdge) -> Self { Self(BarRole.text.name(at: edge)) }
+}
+
+extension StyleKey where Target == Label {
+    /// Styles labels with an icon on either toolbar.
+    public static var toolbarLabel: Self { Self(BarRole.label.name) }
+
+    /// Overrides the toolbar label style at the given edge, property by property.
+    public static func toolbarLabel(_ edge: ToolbarEdge) -> Self { Self(BarRole.label.name(at: edge)) }
+}
+
 extension StyleKey where Target == ToolbarGroup {
     /// The look of every group of a bar's actions at either edge - an action standing alone stands in a group of
     /// its own.
@@ -89,8 +105,15 @@ struct BarRole {
         element: ToolbarGroupContract.nodeType, target: ToolbarGroupContract.nodeType, name: "toolbarGroup",
         worn: ProjectionRules.worn(by: ToolbarGroupContract.self), states: nil)
 
+    static let text = BarRole(
+        element: ToolbarLabelContract.nodeType, target: TextContract.nodeType, name: "toolbarText",
+        worn: ProjectionRules.worn(by: ToolbarLabelContract.self), states: [])
+    static let label = BarRole(
+        element: ToolbarLabelContract.nodeType, target: ToolbarLabelContract.nodeType, name: "toolbarLabel",
+        worn: ProjectionRules.worn(by: ToolbarLabelContract.self), states: [])
+
     /// Every role.
-    static let all = [action, setting, group]
+    static let all = [action, setting, group, text, label]
 
     /// The states a bar's action is in, as `ControlState<Button>` names them.
     static let actionStates: Set<InternedName> = [
@@ -105,7 +128,10 @@ struct BarRole {
         + "a style written with no key dresses no group"
 
     /// The role `element` plays; nil for an element that takes its look by its own type.
-    static func of(_ element: NodeType) -> BarRole? {
-        all.first { $0.element == element }
+    static func of(_ element: NodeType, author: NodeType? = nil) -> BarRole? {
+        if element == ToolbarLabelContract.nodeType {
+            return author == label.target ? label : text
+        }
+        return all.first { $0.element == element }
     }
 }

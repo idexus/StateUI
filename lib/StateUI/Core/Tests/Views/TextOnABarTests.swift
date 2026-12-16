@@ -96,9 +96,7 @@ final class TextOnABarTests: XCTestCase {
             "A Text on a bar shows its words and their look: letterSpacing, maximumLines written on it were left out"))
     }
 
-    /// A look from a state and a style asked for by a key of `Text` are left out by name: a bar's item takes its look
-    /// as a value, and a key of `Text` names a text's style.
-    func testALookFromAStateAndAStyleKeyOfTextAreLeftOutByName() throws {
+    func testABarCarriesTheStyleKeyButLeavesOutALookFromAState() throws {
         let colored = try XCTUnwrap(bar(Text("Page").toolbar {
             Text("Ready").textColor(State(wrappedValue: Color.red).projectedValue)
         }).first?.children.first)
@@ -108,8 +106,7 @@ final class TextOnABarTests: XCTestCase {
         XCTAssertNil(colored.properties[TextColorElementContract.textColor.token])
         XCTAssertTrue(colored.driven.isEmpty)
         XCTAssertTrue(hasComplained(Text.leftOutOfABar(["textColor"])))
-        XCTAssertNil(keyed.properties[StyledElementContract.style.token])
-        XCTAssertTrue(hasComplained(Text.leftOutOfABar(["style"])))
+        XCTAssertEqual(keyed.properties[StyledElementContract.style.token]?.name, "quiet")
     }
 
     /// A behavior a bar's words cannot honor - a handler, a handle - refuses the item: nothing stands on the bar or in
@@ -158,7 +155,7 @@ final class TextOnABarTests: XCTestCase {
 
     /// A style of the bar's words dresses words written as a `Text`, and what is written on the text stands over it.
     func testAStyleOfTheBarsWordsDressesATextAndItsOwnLookWins() throws {
-        let sheet = StyleSheet { Style<ToolbarLabel>().font(.weight(.bold)).textColor(.red) }
+        let sheet = StyleSheet { Style<Text>(.toolbarText).font(.weight(.bold)).textColor(.red) }
         let patch = Renders().render(Text("Page").toolbar { Text("Ready").textColor(.blue) }.node, styles: sheet)
         let label = try XCTUnwrap(patch.subtree.first { $0.type == ToolbarLabelContract.nodeType })
         XCTAssertEqual(label.properties[FontElementContract.fontWeight.token], FontWeight.bold.memberValue, "the style's")

@@ -44,6 +44,8 @@ public struct StyleSheet {
                 keyed[Filed(target: style.target, name: key)] = index
             } else if style.target == ToolbarGroupContract.nodeType, style.variant == nil {
                 complain(BarRole.groupWithNoRole)
+            } else if style.target == BarRole.label.target, style.variant == nil {
+                complain("A Label is composed in page content. Use Style<Label>(.toolbarLabel) for labels on a bar.")
             } else if let variant = style.variant {
                 if let filed = variants.firstIndex(where: { $0.variant == variant }) {
                     variants[filed].at = index
@@ -110,7 +112,7 @@ public struct StyleSheet {
     func style(for node: Node) -> AnyStyle? {
         let key = node.properties[StyledElementContract.style.token]?.name
         if key == platformStyle.name { return nil }
-        if let standing = node.barStanding, let role = BarRole.of(node.type) {
+        if let standing = node.barStanding, let role = BarRole.of(node.type, author: standing.author) {
             return barStyle(asked: key, standing, role)
         }
         // A button in a link's form wears a link's styles, and a key is found among its own type's styles alone.

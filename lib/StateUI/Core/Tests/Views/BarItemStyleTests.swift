@@ -285,6 +285,64 @@ final class BarItemStyleTests: XCTestCase {
         XCTAssertEqual(try item("Add", in: patches).properties["padding"], Insets(horizontal: 12, vertical: 0).memberValue)
     }
 
+    func testWordsAndLabelsHaveSeparateRolesAtBothEdges() throws {
+        let sheet = StyleSheet {
+            Style<Text>().textColor(.blue)
+            Style<Text>(.toolbarText(.bottom)).textColor(.red)
+            Style<Text>(.toolbarText).textColor(.gray).font(.weight(.regular))
+            Style<Label>(.toolbarLabel).textColor(.green).font(.weight(.semibold))
+            Style<Label>(.toolbarLabel(.bottom)).textColor(.blue)
+        }
+        for edge in [ToolbarEdge.top, .bottom] {
+            let patches = bar(Renders(), edge, styles: sheet) {
+                Text("Text").placement(at: .start)
+                Label("Label", icon: "mark.png").placement(at: .end)
+                ToolbarGroup {
+                    Label("Grouped label", icon: "mark.png")
+                    Text("Grouped text")
+                    Label("Local", icon: "mark.png").textColor(.red)
+                }
+            }
+            for words in ["Text", "Grouped text"] {
+                let text = try item(words, in: patches)
+                XCTAssertEqual(text.properties[.textColor], edge == .bottom ? red : gray)
+                XCTAssertEqual(text.properties[.fontWeight], FontWeight.regular.memberValue)
+            }
+            for words in ["Label", "Grouped label"] {
+                let label = try item(words, in: patches)
+                XCTAssertEqual(label.properties[.textColor], edge == .bottom ? blue : Color.green.memberValue)
+                XCTAssertEqual(label.properties[.fontWeight], FontWeight.semibold.memberValue)
+            }
+            XCTAssertEqual(try item("Local", in: patches).properties[.textColor], red)
+            XCTAssertEqual(try item("Page", in: patches).properties[.textColor], blue)
+        }
+    }
+
+    func testALabelsToolbarKeyCannotSelectAStackStyleInPageContent() throws {
+        let styles = StyleSheet {
+            Style<Label>(StyleKey("status")).textColor(.blue)
+            Style<Stack>(StyleKey("status")).background(.red)
+        }
+        let label = Label("Ready", icon: "mark.png").style(StyleKey<Label>("status"))
+        let patch = Renders().render(VStack { label }.node, styles: styles)
+        XCTAssertFalse(patch.subtree.contains { $0.properties[.background] == Color.red.memberValue })
+    }
+
+    func testABarLooksUpTheSameKeyByTheAuthorsType() throws {
+        let text = StyleKey<Text>("status")
+        let label = StyleKey<Label>("status")
+        let sheet = StyleSheet {
+            Style<Text>(text).textColor(.red)
+            Style<Label>(label).textColor(.blue)
+        }
+        let patches = bar(styles: sheet) {
+            Label("Saved", icon: "mark.png").style(label)
+            Text("Ready").style(text)
+        }
+        XCTAssertEqual(try item("Saved", in: patches).properties[.textColor], blue)
+        XCTAssertEqual(try item("Ready", in: patches).properties[.textColor], red)
+    }
+
     /// AN EDGE'S LOOK STANDS OVER ITS ROLE ON EVERY ROAD TO A BAR: what the bottom's look says, the foot's actions
     /// and groups wear - written in a group, alone, placed, a menu, a link, a picker - and the top's never; what it
     /// leaves unsaid they wear as the role says.

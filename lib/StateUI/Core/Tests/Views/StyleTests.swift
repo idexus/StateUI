@@ -894,7 +894,11 @@ final class StyleTests: XCTestCase {
             "Layout.axis": "structure", "Layout.interaction": "behavior",
             "Layout.interpolation": "structure",
             "Layout.mirrorsRightToLeft": "structure",
-            "ToolbarGroup.hidesWithSidebar": "placement", "ToolbarLabel.hidesWithSidebar": "placement",
+            "ToolbarGroup.hidesWithSidebar": "placement", "Label.hidesWithSidebar": "placement",
+            "Label.iconSize": "layout of the composed view", "Label.iconSpacing": "layout of the composed view",
+            "Label.font": "content forwards to Text, toolbar styles use FontElement",
+            "Label.isFontAutoScalingEnabled": "content forwards to Text, toolbar styles use FontElement",
+            "Label.textColor": "content tints the picture too, toolbar styles use TextColorElement",
         ]
         let styled = try SourceTree.text(in: "StyleTarget.swift").occurrences(between: "\nextension ", and: ": StyleTarget")
         let elements: Set = ["modified", "id", "placement", "isEnabled"]

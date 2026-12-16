@@ -59,6 +59,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
     /// The words typed for the foot's bar, which shows them as they change.
     @State private var footWords = "Ready"
     @State private var roomAtFoot = false
+    @State private var statusIcon = true
     // listing: end
 
     static let id = "toolbar"
@@ -116,6 +117,7 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 SectionTitle("At the page's foot")
 
                 switchRow($atFoot, "The bar at the foot", id: "toolbar.atFoot")
+                switchRow($statusIcon, "Show the status icon", id: "toolbar.statusIcon")
                 switchRow($roomAtFoot, "Room at the foot", id: "toolbar.roomAtFoot")
 
                 TextField($footWords)
@@ -208,15 +210,16 @@ struct ToolbarSample: SampleContent, ExampleContent {
             // stands its buttons bare there.
             .toolbar(.bottom) {
                 if atFoot {
-                    // Words nobody chooses, with their picture: the words
-                    // typed above, which the bar reads from their state -
-                    // typing builds nothing - semibold where the bar is drawn
-                    // in the application's look. One, so a phone's bar keeps
-                    // room for Save.
-                    Label($footWords, icon: "menu_duplicate.png")
-                        .font(.weight(.semibold))
-                        .id("foot.words")
-                        .placement(at: .start)
+                    // The two forms use the toolbarLabel and toolbarText roles in AppStyles.
+                    if statusIcon {
+                        Label($footWords, icon: "menu_duplicate.png")
+                            .id("foot.words")
+                            .placement(at: .start)
+                    } else {
+                        Text($footWords)
+                            .id("foot.words")
+                            .placement(at: .start)
+                    }
 
                     // Clear, then the bar's room, which stands Save at the
                     // far end - where the platform's bar keeps room among
@@ -405,12 +408,9 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("The bar at the foot is `.toolbar(.bottom)`: a phone's bottom toolbar, a desktop's thin "
-                + "status bar. Words there are nobody's to choose: a `Label` shows what is typed in the field "
-                + "beside its picture, read from its state without building the page again, semibold where the "
-                + "bar is the application's own and in the platform's look elsewhere - one, so a phone's bar "
-                + "keeps room for Save. Its Save saves as the top one does: a click its own, its arrow a menu holding "
-                + "Save as, a submenu. Export stands in the bar's overflow, its menu a submenu there.")
+            Text("On the Web, turn on In the gallery's own look in Appearance. "
+                + "Toggle the status icon here to compare the semibold label and the regular text. "
+                + "A native bar may use its own font.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 

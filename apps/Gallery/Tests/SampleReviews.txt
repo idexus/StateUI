@@ -9,7 +9,7 @@ AnimatedPropertySample.swift 0730344aec8799e1
 AnimationSample.swift 9883519939e802ec
 AppSwitcherSample.swift de6224d64f0004ef
 AppThemeSample.swift a3127198d3d72264
-AppearanceSample.swift b0d9851d098a87d2
+AppearanceSample.swift 05cab24e81263c82
 ApplicationSessionSample.swift 05dd8ac0eeb0ecc0
 BarSearchSample.swift a2594aea3c39a182
 BatterySample.swift 817b8b9499ded9f9
@@ -79,7 +79,7 @@ LayoutSample.swift 5808cc7820973557
 LifecycleSample.swift 9a34ecd86f9bb518
 LifetimeSample.swift a26587a8420d6d14
 LightTableSample.swift 86b926bfb77d1d70
-LinkSample.swift 0995493531124712
+LinkSample.swift 05cab404b58c2426
 LinksSample.swift c5a62977aae4b61e
 LivingLayoutSample.swift 082f6518fbf3d5e0
 LoadingItemsSample.swift 943d09b65ffcfa9e
@@ -139,7 +139,7 @@ StackLayoutSample.swift 2831219868ac7c12
 StateClassSample.swift 4f455bb94363cab4
 StateSample.swift 92d45755f72700dc
 StepperSample.swift e3dfd4cdd0783ce0
-StyleSample.swift 33d35febd5f8e679
+StyleSample.swift 94b3ba30658e1881
 SurfaceSample.swift 88796592135da653
 SwipeSample.swift 960e3a75ac68ba10
 TabsSample.swift 0b45b6e45dc6aeb0
@@ -153,7 +153,7 @@ TickerSample.swift d7b4365c03ccaf87
 TimePickerSample.swift 88fac323b2be3b07
 ToggleSample.swift 60e76e17a0746fb7
 ToolbarLayersSample.swift 4d352a9d8e1a951e
-ToolbarSample.swift 946de58e9fd2aa32
+ToolbarSample.swift d49cd52df01aa2f1
 ToolbarViewSample.swift f1f481fa3b104d12
 TooltipSample.swift 7983736bc8309925
 TouchThroughSample.swift d1dbfdc1867a52e7

@@ -305,8 +305,12 @@ never by the kinds a bar makes of them: an action - a `Button`, a `Menu`, a
 `Style<Button>(.toolbarButton)`, a setting - a `Toggle` there - the look of
 the bar's settings, `Style<Toggle>(.toolbarToggle)`, and a group the look of
 the bar's groups, `Style<ToolbarGroup>(.toolbarGroup)`. Words on a bar keep
-their bar kind's style (`Style<ToolbarLabel>`): a `Text` and a `Label` both
-stand there as one kind (open-questions.md). A role refined for one edge,
+the role of the authored view. A `Text` and a `Label` both render as
+`ToolbarLabelContract`. Their `BarStanding` selects `.toolbarText` or
+`.toolbarLabel` before style resolution. A composed label in page content
+retains its own layout. A label style needs a key for its bar role. In page
+content the label drops that key before the modifiers reach its stack, so
+a stack style with the same name cannot apply by accident. A role refined for one edge,
 `.toolbarButton(.bottom)`, stands over the role
 member by member, laid over it once as the sheet is made, as a variant stands
 over the implicit style. A keyless `Style<ToolbarGroup>()` dresses no group,
