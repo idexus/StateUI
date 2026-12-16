@@ -52,12 +52,20 @@ final class ToolkitlessDriver: HostDriver {
 
     func turn() {
         runtime?.pump.turn()
+        checkPress()
     }
 
     func frame() {
         // A clock wound by hand says the frame's time; with none the window winds its own, a frame at a time.
         if clock.wound == nil { clock.time += 1_000 / 60 }
         runtime?.displayCycle.frame(now: clock.now())
+        checkPress()
+    }
+
+    private func checkPress() {
+        guard let runtime, let press else { return }
+        guard let element = press.element else { self.press = nil; return }
+        if !element.acceptsContact { try? endPress(at: nil, on: element, in: runtime) }
     }
 
     func close() {

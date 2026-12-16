@@ -3,6 +3,9 @@ swift.class TestWindow: @MainActor final class TestWindow
 swift.conformance TestClock: Swift.Sendable
 swift.conformance TestElement: Swift.CustomStringConvertible
 swift.conformance TestElement: Swift.Sendable
+swift.conformance TestFailure.Code: Swift.Equatable
+swift.conformance TestFailure.Code: Swift.Hashable
+swift.conformance TestFailure.Code: Swift.Sendable
 swift.conformance TestFailure: Swift.CustomStringConvertible
 swift.conformance TestFailure: Swift.Error
 swift.conformance TestFailure: Swift.Sendable
@@ -30,6 +33,7 @@ swift.method TestWindow.presentation(_:): @MainActor func presentation(_ id: Tes
 swift.method TestWindow.requestClose(): @MainActor func requestClose() async throws -> Bool
 swift.property TestClock.now: @MainActor var now: Duration { get }
 swift.property TestElement.description: @MainActor var description: String { get }
+swift.property TestFailure.code: let code: TestFailure.Code?
 swift.property TestFailure.description: let description: String
 swift.property TestPresentation.accessibilityPresence: let accessibilityPresence: AccessibilityPresence?
 swift.property TestPresentation.generation: let generation: UInt64
@@ -42,6 +46,7 @@ swift.property TestPresentation.takesInput: let takesInput: Bool
 swift.property TestPresentation.translation: let translation: Point
 swift.property UserAction.description: var description: String { get }
 swift.struct TestElement: @MainActor struct TestElement
+swift.struct TestFailure.Code: struct Code
 swift.struct TestFailure: struct TestFailure
 swift.struct TestPresentation: struct TestPresentation
 swift.struct TestViewID: struct TestViewID
@@ -59,6 +64,12 @@ swift.type.method UserAction.slide(to:): static func slide(to value: Double) -> 
 swift.type.method UserAction.step(up:): static func step(up: Bool) -> UserAction
 swift.type.method UserAction.tap(count:): static func tap(count: Int) -> UserAction
 swift.type.method UserAction.type(_:): static func type(_ words: String) -> UserAction
+swift.type.property TestFailure.Code.ambiguous: static let ambiguous: TestFailure.Code
+swift.type.property TestFailure.Code.handlerFailed: static let handlerFailed: TestFailure.Code
+swift.type.property TestFailure.Code.inactive: static let inactive: TestFailure.Code
+swift.type.property TestFailure.Code.notFound: static let notFound: TestFailure.Code
+swift.type.property TestFailure.Code.unsupportedAction: static let unsupportedAction: TestFailure.Code
+swift.type.property TestFailure.Code.windowClosed: static let windowClosed: TestFailure.Code
 swift.type.property UserAction.activate: static let activate: UserAction
 swift.type.property UserAction.cancelPress: static let cancelPress: UserAction
 swift.type.property UserAction.focus: static let focus: UserAction

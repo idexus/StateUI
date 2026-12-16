@@ -62,6 +62,15 @@ public struct TestElement {
     /// Does `action` to the view standing now, through the window's driver.
     private func does(_ action: UserAction) throws {
         let element = try mounted()
+        let available: Bool = switch action.kind {
+        case .cancelPress, .lift: true
+        case .focus, .type, .selectText, .submit, .performAccessibilityAction, .adjust: element.acceptsAction
+        default: element.acceptsContact
+        }
+        guard available else {
+            let why = element.isEffectivelyEnabled ? "it is inactive" : "it is disabled"
+            throw TestFailure(code: .inactive, description: "\(self) cannot \(action): \(why)")
+        }
         do {
             try window.driver.perform(action.driven(on: element, pressedAt: window.pressedAt), on: element)
             switch action.kind {
@@ -70,10 +79,10 @@ public struct TestElement {
             default: break
             }
         } catch let cannot as DriverCannot {
-            throw TestFailure(description: "\(self) cannot \(action): \(cannot.because ?? cannot.ability)")
+            throw TestFailure(code: .unsupportedAction, description: "\(self) cannot \(action): \(cannot.because ?? cannot.ability)")
         } catch let refused as PressRefused {
             window.pressedAt = nil
-            throw TestFailure(description: "\(self) cannot \(action): \(refused.because)")
+            throw TestFailure(code: .unsupportedAction, description: "\(self) cannot \(action): \(refused.because)")
         }
     }
 
@@ -98,6 +107,7 @@ public struct TestElement {
 
     /// The view standing now: the one element the finding names.
     func mounted() throws -> MountedElement {
+        guard window.isOpen else { throw TestFailure(code: .windowClosed, description: "no view is \(self)") }
         let found: [MountedElement] = switch finding {
         case .identifier(let identifier):
             window.root.map { Self.all(in: $0) { $0.value(.accessibilityIdentifier)?.string == identifier } } ?? []
@@ -105,7 +115,7 @@ public struct TestElement {
             places().compactMap { keys in window.root?.element(at: keys) }
         }
         guard found.count == 1 else {
-            throw TestFailure(description: found.isEmpty ? "no view is \(self)" : "\(found.count) views are \(self)")
+            throw TestFailure(code: found.isEmpty ? .notFound : .ambiguous, description: found.isEmpty ? "no view is \(self)" : "\(found.count) views are \(self)")
         }
         return found[0]
     }

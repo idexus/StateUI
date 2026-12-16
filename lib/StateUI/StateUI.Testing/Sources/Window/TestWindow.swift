@@ -136,7 +136,7 @@ public final class TestWindow {
     ///   caught - the window stays open then.
     public func requestClose() async throws -> Bool {
         guard let window = root?.windows.first else {
-            throw TestFailure(description: "the window is closed already: there is none to ask to close")
+            throw TestFailure(code: .windowClosed, description: "the window is closed already: there is none to ask to close")
         }
         let begun = HostBoundary.runsBegun
         try driver.perform(.close, on: window)
@@ -269,7 +269,7 @@ public final class TestWindow {
     func failIfHandlersFailed(since mark: Int, _ when: String) throws {
         let reasons = HostBoundary.takeHandlerFailures(since: mark)
         guard !reasons.isEmpty else { return }
-        throw TestFailure(description: "a handler failed \(when): \(reasons.joined(separator: "; "))")
+        throw TestFailure(code: .handlerFailed, description: "a handler failed \(when): \(reasons.joined(separator: "; "))")
     }
 
     /// One display frame at the clock's time, the work ready before it and what it raised after.

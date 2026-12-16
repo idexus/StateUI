@@ -17,7 +17,8 @@ selection as one value, a local drop's handler taking one value and a complaint 
 
 A test's sources move for an act made by its name (`UserAction`) and the test window's one initializer; an
 action's uncaught error now fails its act and a drag of a carried value clicks nothing, so tests build as they
-stand and some that passed in silence fail.
+stand and some that passed in silence fail. A test can read a hidden or covered button but cannot click it.
+A press cancelled by hiding its target no longer clicks on release. Check the reason with `TestFailure.code`.
 
 - **Where a text's lines sit is one modifier, a label for each axis.** `.textAlignment(horizontal:vertical:)` replaces
   `.horizontalTextAlignment(_:)` and `.verticalTextAlignment(_:)`: write `.textAlignment(horizontal: .end)` where

@@ -11,6 +11,20 @@ extension MountedElement {
         value(.isEnabled)?.bool != false && parent?.isEffectivelyEnabled != false
     }
 
+    /// Whether this branch can receive a new action in the front layer of its window.
+    public var acceptsAction: Bool { lifecycle == .active && standsInSight && isEffectivelyEnabled }
+
+    /// Whether contact can begin here, before testing the point against the native layout.
+    public var acceptsContact: Bool {
+        guard acceptsAction, isDrawnAtASize else { return false }
+        var ancestor: MountedElement? = self
+        while let view = ancestor {
+            if view.ignoresInput { return false }
+            ancestor = view.parent
+        }
+        return true
+    }
+
     /// Whether the view is drawn at a size: its own scale and the scale of every element holding it are numbers
     /// other than nought. One drawn at none is under no hand.
     /// Design: docs/design/host/runtime.md#a-view-drawn-at-no-size

@@ -86,7 +86,7 @@ extension ToolkitlessDriver {
         }
         guard let point else { return }
         if hearing.contains(.pointer) { element.hear(.pointer(.pointerReleased, point), in: runtime) }
-        guard !moved, element.isEffectivelyEnabled else { return }
+        guard !moved, element.acceptsContact else { return }
         if element.handler(.clicked) != nil {
             element.send(.clicked, [], in: runtime)
         } else if hearing.contains(.taps) {

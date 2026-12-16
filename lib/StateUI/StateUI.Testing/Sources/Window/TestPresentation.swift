@@ -45,7 +45,7 @@ public struct TestPresentation: Equatable, Sendable {
     /// How far the view is turned, in degrees clockwise.
     public let rotation: Double
 
-    /// Whether the user's hand reaches the view: it stands in no disabled branch and ignores no input.
+    /// Whether the user's hand reaches the view: it is active in the front layer and accepts contact.
     public let takesInput: Bool
 
     /// How assistive technology meets the view; nil where the tree says nothing and the platform decides.
@@ -62,7 +62,7 @@ public struct TestPresentation: Equatable, Sendable {
         scaleX = drawn.scaleX
         scaleY = drawn.scaleY
         rotation = drawn.rotation
-        takesInput = element.isEffectivelyEnabled && element.presented(.ignoresInput)?.bool != true
+        takesInput = element.acceptsContact
         accessibilityPresence = element.accessibilityDescription.presence
     }
 }

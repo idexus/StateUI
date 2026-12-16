@@ -136,6 +136,16 @@ member's own type, nil where the view holds none. Like `perform(_:)`, it
 fails where no view, or two, is the one it names - a view gone with its
 window included - and where the view wears no contract of the member's.
 
+A mounted button behind a sheet is still readable. Clicking it fails with
+`TestFailure.Code.inactive`. A hidden branch or one ignoring input also
+blocks contact. A press loses its click when the target becomes inactive,
+even if it returns before release. `presentation().takesInput` checks the
+branch, without measuring any hit point.
+
+Check `TestFailure.code` to distinguish `.notFound`, `.ambiguous`, `.windowClosed`,
+`.inactive`, `.unsupportedAction` and `.handlerFailed`. Other failures can
+have no code. The description includes details for the reader.
+
 ## Time wound by hand
 
 A window given a `TestClock` stands at the clock's time. A movement begun
