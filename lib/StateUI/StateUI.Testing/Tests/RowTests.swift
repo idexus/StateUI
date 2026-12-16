@@ -55,6 +55,37 @@ import XCTest
         try await window.close()
     }
 
+    func testTheLastFieldTakesFocusOnlyAfterItsRecordArrives() async throws {
+        let list = Control<ItemsView<Int>>()
+        let field = Control<TextField>()
+        let word = State(wrappedValue: "")
+        let ids = State(wrappedValue: Array(0..<50_000))
+        let window = try await TestWindow(motionLaw: .none) {
+            VStack {
+                ItemsView(ids.wrappedValue) { id in
+                    if id == 49_999 {
+                        TextField(word.projectedValue).control(field).accessibilityIdentifier("email.49999")
+                    } else { Text("Item \(id)") }
+                }.height(120).control(list)
+                Button("End", policy: .ignoreWhileRunning) { try await list.scroll(to: 49_999) }
+                    .accessibilityIdentifier("end")
+                Button("Focus", policy: .ignoreWhileRunning) { _ = try await field.focus() }
+                    .accessibilityIdentifier("focus")
+            }
+        }
+        XCTAssertEqual(try window.count("email.49999"), 0)
+        try await window.element("end").perform(.activate)
+        let email = try window.element("email.49999")
+        try await window.element("focus").perform(.activate)
+        XCTAssertTrue(try email.hasFocus())
+        try await email.perform(.type("Ada"))
+        XCTAssertEqual(word.wrappedValue, "Ada")
+        ids.wrappedValue.removeLast()
+        try await window.flush()
+        XCTAssertThrowsError(try email.value(TextElementContract.text))
+        try await window.close()
+    }
+
     func testVisibleRow() async throws {
         let done = State(wrappedValue: false)
         let window = try await TestWindow(motionLaw: .none) {
