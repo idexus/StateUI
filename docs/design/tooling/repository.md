@@ -4,6 +4,16 @@
 working directory - through the packages and tests that own each rule; it
 reimplements none of them.
 
+## Test manifest
+
+The checkout ships `stateui-tests.json`. Schema version 1 gives each suite
+a unique ID, a runner and a relative package path. The portable plan
+expands `@applications` from the workspace's projects in order. The native
+plan lists suites per operating system. Checks map a role to the suite and
+selectors that own it. The tool reads this file from the selected checkout
+for every invocation. It rejects duplicate IDs, unknown references,
+paths outside the checkout and unsupported versions.
+
 ## A host's suite
 
 `stateui repo test --suite host:<host>` runs a host's own suite as the host's

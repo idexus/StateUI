@@ -14,6 +14,11 @@ struct Checkout: Sendable {
     init?(at directory: URL) {
         let files = FileManager.default
         let marks = ["Package.swift", "lib/StateUI.Head/Package.swift", "apps/HelloWorld/Package.swift"]
+        if files.fileExists(atPath: directory.appendingPathComponent(TestManifest.name).path),
+           (try? TestManifest(directory))?.repository == true {
+            root = directory
+            return
+        }
         guard marks.allSatisfy({ files.fileExists(atPath: directory.appendingPathComponent($0).path) }) else {
             return nil
         }

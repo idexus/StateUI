@@ -1,0 +1,152 @@
+{
+  "schemaVersion": 1,
+  "suites": [
+    {
+      "id": "core",
+      "runner": "swiftpm",
+      "package": ".",
+      "parallel": true
+    },
+    {
+      "id": "host-layer",
+      "runner": "swiftpm",
+      "package": "lib/StateUI/StateUI.Host"
+    },
+    {
+      "id": "conformance",
+      "runner": "swiftpm",
+      "package": "lib/StateUI/StateUI.Conformance"
+    },
+    {
+      "id": "testing",
+      "runner": "swiftpm",
+      "package": "lib/StateUI/StateUI.Testing"
+    },
+    {
+      "id": "tool",
+      "runner": "swiftpm",
+      "package": "tools/StateUI.CLI"
+    },
+    {
+      "id": "host:appkit",
+      "runner": "host",
+      "host": "appkit",
+      "package": "lib/StateUI/StateUI.AppKit",
+      "conformance": "AppKitConformanceTests",
+      "declarations": "AppKitDeclarationExportTests"
+    },
+    {
+      "id": "host:uikit",
+      "runner": "host",
+      "host": "uikit",
+      "package": "lib/StateUI/StateUI.UIKit/Tests",
+      "conformance": "UIKitConformanceTests",
+      "declarations": "UIKitDeclarationExportTests"
+    },
+    {
+      "id": "host:android",
+      "runner": "host",
+      "host": "android",
+      "package": "lib/StateUI/StateUI.Android/Tests",
+      "conformance": "AndroidConformanceTests",
+      "declarations": "AndroidDeclarationExportTests"
+    },
+    {
+      "id": "host:gtk",
+      "runner": "host",
+      "host": "gtk",
+      "package": "lib/StateUI/StateUI.GTK/Testing",
+      "conformance": "GTKConformanceTests",
+      "declarations": "GTKDeclarationExportTests",
+      "foundation": true
+    },
+    {
+      "id": "host:winui",
+      "runner": "host",
+      "host": "winui",
+      "package": "lib/StateUI/StateUI.WinUI/Testing",
+      "conformance": "WinUIConformanceTests",
+      "declarations": "WinUIDeclarationExportTests",
+      "foundation": true,
+      "explicitConformance": true,
+      "isolated": true
+    },
+    {
+      "id": "host:web",
+      "runner": "host",
+      "host": "web",
+      "package": "lib/StateUI/StateUI.Web/Testing",
+      "conformance": "WebConformanceTests"
+    },
+    {
+      "id": "apps:appkit",
+      "runner": "heads"
+    }
+  ],
+  "plans": {
+    "portable": [
+      "core",
+      "host-layer",
+      "conformance",
+      "testing",
+      "@applications",
+      "tool"
+    ],
+    "native": {
+      "macos": [
+        "host:appkit",
+        "apps:appkit",
+        "host:uikit",
+        "host:android",
+        "host:web"
+      ],
+      "linux": [
+        "host:gtk",
+        "host:web"
+      ],
+      "windows": [
+        "host:winui"
+      ]
+    }
+  },
+  "checks": {
+    "api.check": {
+      "suite": "core",
+      "selectors": [
+        "APISurfaceTests"
+      ]
+    },
+    "api.module": {
+      "suite": "core",
+      "selectors": [
+        "APISurfaceTests/testTheModuleAHostsScriptNamesIsItsRecord"
+      ]
+    },
+    "docs.check": {
+      "suite": "core",
+      "selectors": [
+        "ControlDictionaryTests"
+      ]
+    },
+    "samples.check": {
+      "suite": "gallery",
+      "selectors": [
+        "SampleListingsTests",
+        "SampleReviewTests",
+        "SampleCodeTests"
+      ]
+    },
+    "samples.update": {
+      "suite": "gallery",
+      "selectors": [
+        "SampleListingsTests",
+        "SampleReviewTests"
+      ]
+    },
+    "foundation": {
+      "suite": "core",
+      "module": "StateUIFoundationTests"
+    }
+  },
+  "repository": true
+}

@@ -8,23 +8,45 @@ import XCTest
 
 /// The plans of a checkout's suites.
 final class RepositoryPlanTests: XCTestCase {
+    static let root = (0..<6).reduce(URL(fileURLWithPath: #filePath)) { url, _ in url.deletingLastPathComponent() }
+
+    func testAChangedPlanIsReadWithoutRebuildingTheTool() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent(TestManifest.name)
+        let json = #"{"schemaVersion":1,"suites":[{"id":"desk","runner":"swiftpm","package":"Desk"}],"plans":{"portable":["desk"]}}"#
+        try json.write(to: file, atomically: true, encoding: .utf8)
+        XCTAssertEqual(try TestManifest(root).plans.portable, ["desk"])
+        XCTAssertTrue(try FolderFiles.every(under: root).contains(TestManifest.name))
+        for bad in [json.replacingOccurrences(of: ":1", with: ":2"),
+                    json.replacingOccurrences(of: "Desk", with: "../Desk"),
+                    json.replacingOccurrences(of: "[\"desk\"]", with: "[\"desk\",\"desk\"]")] {
+            try bad.write(to: file, atomically: true, encoding: .utf8)
+            XCTAssertThrowsError(try TestManifest(root))
+        }
+        try json.replacingOccurrences(of: "desk", with: "other").write(to: file, atomically: true, encoding: .utf8)
+        XCTAssertEqual(try TestManifest(root).plans.portable, ["other"])
+    }
+
     /// The portable plan holds the owner packages in their order; the native one the host suites a machine runs, on a
     /// Mac the applications built as AppKit heads after AppKit's.
-    func testAPlanHoldsItsSuitesInOrder() {
-        XCTAssertEqual(RepositoryPlan.portable.map(\.0), ["core", "host-layer", "conformance", "testing", "gallery", "helloworld", "studio", "tool"])
-        XCTAssertEqual(RepositoryPlan.native(on: "macos"), ["host:appkit", "apps:appkit", "host:uikit", "host:android", "host:web"])
-        XCTAssertEqual(RepositoryPlan.native(on: "linux"), ["host:gtk", "host:web"])
-        XCTAssertEqual(RepositoryPlan.native(on: "windows"), ["host:winui"])
+    func testAPlanHoldsItsSuitesInOrder() throws {
+        let manifest = try TestManifest(Self.root)
+        XCTAssertEqual(manifest.plans.portable, ["core", "host-layer", "conformance", "testing", "gallery", "helloworld", "studio", "tool"])
+        XCTAssertEqual(manifest.native(on: "macos"), ["host:appkit", "apps:appkit", "host:uikit", "host:android", "host:web"])
+        XCTAssertEqual(manifest.native(on: "linux"), ["host:gtk", "host:web"])
+        XCTAssertEqual(manifest.native(on: "windows"), ["host:winui"])
     }
 
     /// THE LIBRARY'S TESTS RUN IN PROCESSES SIDE BY SIDE, the other packages' in one: a process a test pays where
     /// the tests are many and long, and costs the host layer's small ones more than it gives.
-    func testOnlyTheLibrarysTestsRunInProcesses() {
-        let checkout = URL(fileURLWithPath: "/checkout")
-        XCTAssertEqual(RepositoryPlan.testing("core", of: checkout), ["test", "--parallel", "--package-path", "/checkout/."])
-        XCTAssertEqual(RepositoryPlan.testing("host-layer", of: checkout), ["test", "--package-path", "/checkout/lib/StateUI/StateUI.Host"])
-        XCTAssertEqual(RepositoryPlan.portable.filter(\.inProcesses).map(\.id), ["core"])
-        XCTAssertNil(RepositoryPlan.testing("host:appkit", of: checkout))
+    func testOnlyTheLibrarysTestsRunInProcesses() throws {
+        let manifest = try TestManifest(Self.root)
+        XCTAssertEqual(manifest.testing("core"), ["test", "--parallel", "--package-path", Self.root.appendingPathComponent(".").path])
+        XCTAssertEqual(manifest.testing("host-layer"), ["test", "--package-path", Self.root.appendingPathComponent("lib/StateUI/StateUI.Host").path])
+        XCTAssertEqual(manifest.suites.filter { $0.parallel == true }.map(\.id), ["core"])
+        XCTAssertNil(manifest.testing("host:appkit"))
     }
 
     /// A device a native plan is given goes to the host it is a device of - an iPhone's name to UIKit's suite, an
