@@ -6,6 +6,12 @@ import StateUI
 import XCTest
 
 @MainActor final class ScenarioTests: XCTestCase {
+    func testTheDragDeliversExactlyOnce() async throws {
+        let config = TestConfiguration(layout: TestLayout(size: Size(width: 320, height: 240)))
+        let steps = try await TestWindowWalk.drag.run(configuration: config)
+        XCTAssertEqual(steps.map(\.number), [1, 2, 3, 4])
+    }
+
     func testEveryStepRunsOnFreshState() async throws {
         for _ in 0..<2 {
             let results = try await TestWindowWalk.form.run()

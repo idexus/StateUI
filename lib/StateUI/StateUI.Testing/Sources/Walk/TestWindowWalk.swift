@@ -17,6 +17,15 @@
         ])
     }
 
+    static var drag: TestScenario<DragPage> {
+        TestScenario(id: "drag.local", intent: "Carry one value and finish exactly once", page: { DragPage() }, steps: [
+            .perform(.pressDown(at: Point(x: 4, y: 4)), on: "drag.source"),
+            .perform(.drag(to: Point(x: 54, y: 24)), on: "drag.source"),
+            .perform(.lift, on: "drag.source"),
+            .expect("drag.result", TextElementContract.text, "17 once")
+        ])
+    }
+
     /// What went otherwise than the walk expects on the host `driver` drives; none where everything held.
     public static func failures(on driver: any HostDriver) -> [String] {
         var failures: [String] = []
@@ -31,6 +40,11 @@
             expect(try button.value(TextElementContract.text), "Clicked 2 times", "a click counted")
 
             try form.run(on: driver)
+            let model = driver as? ToolkitlessDriver
+            let previous = model?.layout
+            model?.layout = TestLayout(size: Size(width: 320, height: 240))
+            defer { model?.layout = previous }
+            try drag.run(on: driver)
 
             let page = HandlePage()
             var disappeared = false

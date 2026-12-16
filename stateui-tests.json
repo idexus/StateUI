@@ -18,6 +18,13 @@
       "test": "StudioNativeDragTests/testNativeTabDragMovesTheLiveEditorAndCancellationLeavesItInPlace"
     },
     {
+      "id": "drag.local",
+      "intent": "Carry one value and finish exactly once",
+      "initial": "An idle drag source and empty delivery log.",
+      "suite": "lib/StateUI/StateUI.Testing",
+      "test": "ScenarioTests/testTheDragDeliversExactlyOnce"
+    },
+    {
       "id": "form.greeting",
       "intent": "Type a name and turn on the lamp.",
       "initial": "A blank field and an unlit lamp.",
