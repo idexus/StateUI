@@ -39,13 +39,13 @@ Inherits nothing: every member below is its own.
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (23)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>11 ✅ · 11 ✓ · 1 –</td><td><code>NSApplication</code> / structure</td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>13 ✅ · 10 ✓</td><td><code>UIApplication</code> / structure, a <code>UIWindowScene</code> per window</td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>10 ✅ · 1 ☑️ · 11 ✓ · 1 –</td><td>structure / structure</td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>18 ✅ · 4 ✓ · 1 –</td><td><code>Application</code> / structure</td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>15 ✅ · 6 ✓ · 1 –</td><td><code>AdwApplication</code> / structure</td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>16 ✅ · 1 ☑️ · 6 ✓</td><td><code>document</code> / structure</td></tr></tbody>
+<thead><tr><th>Host</th><th>Created</th><th>Members (24)</th><th>Realization</th></tr></thead>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>11 ✅ · 12 ✓ · 1 –</td><td><code>NSApplication</code> / structure</td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>13 ✅ · 11 ✓</td><td><code>UIApplication</code> / structure, a <code>UIWindowScene</code> per window</td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>10 ✅ · 1 ☑️ · 12 ✓ · 1 –</td><td>structure / structure</td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>19 ✅ · 4 ✓ · 1 –</td><td><code>Application</code> / structure</td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>15 ✅ · 7 ✓ · 1 –</td><td><code>AdwApplication</code> / structure</td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>16 ✅ · 1 ☑️ · 6 ✓ · 1 –</td><td><code>document</code> / structure</td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Structure/ApplicationContract.swift`.
@@ -79,6 +79,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Structure/ApplicationCo
 <tbody><tr></tr><tr><td><code>readClipboard</code></td><td>act</td><td><code>() -&gt; String?</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>readFile</code></td><td>act</td><td><code>(ChosenFile, Int?) -&gt; [UInt8]</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✓</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: read a file dialog: the host's own panel, held unshown<br>UIKit: only through the host's own: read a file dialog: the host's own record of the picker it presented<br>Android Views: only through the host's own: read a file dialog: the picker the relay holds, which a test never hands the system<br>GTK 4: only through the host's own: read a file dialog: the dialog the host holds, which a test never shows<br>Web: only through the host's own: read a file dialog: the dialog the relay holds on a page a test drives, which the browser never shows</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>replaceFile</code></td><td>act</td><td><code>(ChosenFile, [UInt8]) -&gt; DocumentWriteError?</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">–</td></tr>
+<tr><td colspan="9">AppKit: only through the host's own: read a file dialog: the host's own panel, held unshown<br>UIKit: only through the host's own: read a file dialog: the host's own record of the picker it presented<br>Android Views: only through the host's own: read a file dialog: the picker the relay holds, which a test never hands the system<br>GTK 4: only through the host's own: read a file dialog: the dialog the host holds, which a test never shows<br>Web: A browser download exports a copy and grants no write access.</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>saveFile</code></td><td>act</td><td><code>(Name, Name, [UInt8], String, [FileType]) -&gt; ChosenFile?</code></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✓</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: read a file dialog: the host's own panel, held unshown<br>UIKit: only through the host's own: read a file dialog: the host's own record of the picker it presented<br>Android Views: only through the host's own: read a file dialog: the picker the relay holds, which a test never hands the system<br>GTK 4: only through the host's own: read a file dialog: the dialog the host holds, which a test never shows<br>Web: only through the host's own: read a file dialog: the dialog the relay holds on a page a test drives, which the browser never shows</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>sendRequest</code></td><td>act</td><td><code>(String, Name, [String], [UInt8]) -&gt; (Int, [String], [UInt8])</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td><td align="center">☑️</td></tr>

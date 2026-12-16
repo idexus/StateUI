@@ -1,4 +1,4 @@
-# revision 16.1
+# revision 17.1
 Application: ✅
 Application.alert: ✅
 Application.announce: ✅
@@ -16,6 +16,7 @@ Application.persistValue: ✅
 Application.prompt: ✅
 Application.readClipboard: ✅
 Application.readFile: ✓ read a file dialog: the dialog the relay holds on a page a test drives, which the browser never shows
+Application.replaceFile: – A browser download exports a copy and grants no write access.
 Application.saveFile: ✓ read a file dialog: the dialog the relay holds on a page a test drives, which the browser never shows
 Application.sendRequest: ☑️ A page's fetch refuses the methods CONNECT, TRACE and TRACK: a request with one fails with that reason.
 Application.share: ✓ read a share sheet: the share sheet the relay holds on a page a test drives, which the browser never shows

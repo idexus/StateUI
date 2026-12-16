@@ -4,6 +4,7 @@
 #if os(macOS)
 import AppKit
 @_spi(Host) import StateUI
+@_spi(Host) import StateUIApple
 @_spi(Host) import StateUIHost
 
 /// AppKit's part of the files the user opens and saves and of what macOS launches (`HostActs.files`): AppKit's own
@@ -40,6 +41,10 @@ final class AppKitFileToolkit: FileToolkit {
             answered(chosen)
         }
         return element
+    }
+
+    func replace(_ file: ChosenFile, contents: [UInt8], answered: @escaping (DocumentWriteError?) -> Void) {
+        Task { @MainActor in answered(await DocumentWrite.replace(file, with: contents)) }
     }
 
     func read(_ file: ChosenFile, atMost maximum: Int?, answered: @escaping (Result<[UInt8], ActFailure>) -> Void) {

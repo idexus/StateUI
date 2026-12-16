@@ -254,6 +254,7 @@ swift.conformance DebugInspector: StateUI.VisualElement
 swift.conformance DebugInspector: StateUI.VisualElementProperties
 swift.conformance DividedElement: StateUI.PropertyContainer
 swift.conformance DividedElementContract: StateUI.Contract
+swift.conformance DocumentWriteError: StateUI.HostRepresentable
 swift.conformance DotShape: StateUI.CarriedValue
 swift.conformance DotShape: StateUI.HostRepresentable
 swift.conformance DotShape: StateUI.LaneValue
@@ -1688,6 +1689,7 @@ swift.init CornerRadius.init(memberValue:): init?(memberValue: MemberValue)
 swift.init DateFormat.init(rawValue:): init?(rawValue: Int32)
 swift.init DisplayOrientation.init(rawValue:): init?(rawValue: Int32)
 swift.init DisplayRotation.init(rawValue:): init?(rawValue: Int32)
+swift.init DocumentWriteError.init(rawValue:): init?(rawValue: Int32)
 swift.init DotShape.init(rawValue:): init?(rawValue: Int32)
 swift.init DrawCommand.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Easing.init(rawValue:): init?(rawValue: Int32)

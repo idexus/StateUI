@@ -221,6 +221,43 @@
                 s.settle { said.values.count == 2 }
                 s.expect(said.values, ["note.txt", "note.txt: Kept words"], "saved, then opened and read back")
             },
+            ConformanceCase("aSelectedFileAcceptsAReplacementAndCanBeReadAgain", proves: [
+                VerdictSubject(ApplicationContract.replaceFile)
+            ], needs: [
+                VerdictSubject(ApplicationContract.saveFile), VerdictSubject(ApplicationContract.openFiles),
+                VerdictSubject(ApplicationContract.readFile), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
+            ]) { s in
+                let said = Received<String>()
+                let text = FileType("Text", extensions: ["txt"])
+                s.start {
+                    WithSessions { window, _ in
+                        VStack {
+                            Button("Save", policy: .ignoreWhileRunning) {
+                                guard let saved = try await window.saveFile([1, 2, 3], name: "draft", types: [text]) else { return }
+                                do {
+                                    try await saved.replaceContents([65])
+                                    said.values.append("written")
+                                } catch { said.values.append(String(describing: error)) }
+                            }.id("save")
+                            Button("Open", policy: .ignoreWhileRunning) {
+                                guard let opened = try await window.openFile(types: [text]) else { return }
+                                said.values.append(String(decoding: try await opened.read(), as: UTF8.self))
+                            }.id("open")
+                        }
+                    }
+                }
+                let window = try s.element(ofType: WindowContract.nodeType)
+                try s.perform(.activate, on: s.element("save"))
+                try s.settle { try s.fileDialog() == .save }
+                try s.perform(.answerFiles(["draft.txt"]), on: window)
+                s.settle { !said.values.isEmpty }
+                s.expect(said.values, ["written"])
+                try s.perform(.activate, on: s.element("open"))
+                try s.settle { try s.fileDialog() == .open }
+                try s.perform(.answerFiles(["draft.txt"]), on: window)
+                s.settle { said.values.count == 2 }
+                s.expect(said.values, ["written", "A"])
+            },
             ConformanceCase("aFileIsReadNoFurtherThanAsked", proves: [
                 VerdictSubject(ApplicationContract.readFile),
             ], needs: [

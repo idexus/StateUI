@@ -364,6 +364,7 @@ the tier.
 | `prompt` | [Application](controls/Application.md) |
 | `readClipboard` | [Application](controls/Application.md) |
 | `readFile` | [Application](controls/Application.md) |
+| `replaceFile` | [Application](controls/Application.md) |
 | `saveFile` | [Application](controls/Application.md) |
 | `sendRequest` | [Application](controls/Application.md) |
 | `share` | [Application](controls/Application.md) |
@@ -534,7 +535,7 @@ Every control, and every part an application, its windows and its pages are made
 | Part | Members | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
 | --- | ---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | [Anchor](controls/Anchor.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Application](controls/Application.md) | 23 | 11 ✅ · 11 ✓ · 1 – | 13 ✅ · 10 ✓ | 10 ✅ · 1 ☑️ · 11 ✓ · 1 – | 18 ✅ · 4 ✓ · 1 – | 15 ✅ · 6 ✓ · 1 – | 16 ✅ · 1 ☑️ · 6 ✓ |
+| [Application](controls/Application.md) | 24 | 11 ✅ · 12 ✓ · 1 – | 13 ✅ · 11 ✓ | 10 ✅ · 1 ☑️ · 12 ✓ · 1 – | 19 ✅ · 4 ✓ · 1 – | 15 ✅ · 7 ✓ · 1 – | 16 ✅ · 1 ☑️ · 6 ✓ · 1 – |
 | [BottomView](controls/BottomView.md) | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ☑️ | 1 ✅ |
 | [ButtonMenu](controls/ButtonMenu.md) | 0 | ✅ | ◐ | ✅ | ✅ | ✅ | ✅ |
 | [ContextMenu](controls/ContextMenu.md) | 0 | ◐ | ◐ | ✅ | ✅ | ✅ | ✅ |
@@ -565,10 +566,10 @@ Every control, and every part an application, its windows and its pages are made
 | [ToolbarSpacer](controls/ToolbarSpacer.md) | 1 | 1 ☑️ | 1 ☑️ | 1 – | 1 – | 1 – | 1 ☑️ |
 | [ToolbarToggle](controls/ToolbarToggle.md) | 26 | 7 ✅ · 1 ☑️ · 17 – | 8 ✅ · 1 ☑️ · 17 – | 6 ✅ · 2 ☑️ · 18 – | 7 ✅ · 2 ✓ · 17 – | 8 ✅ · 18 – | 26 ✅ |
 | [Window](controls/Window.md) | 24 | 15 ✅ · 2 ☑️ · 5 ✓ · 1 – | 4 ✅ · 1 ☑️ · 4 ✓ · 9 – | 3 ✅ · 2 ☑️ · 5 ✓ · 12 – | 17 ✅ · 1 ☑️ · 5 ✓ · 1 – | 9 ✅ · 3 ☑️ · 4 ✓ · 8 – | 4 ✅ · 1 ☑️ · 4 ✓ · 15 – |
-| ✅ |  | 134 | 138 | 114 | 153 | 124 | 210 |
-| ✓ |  | 27 | 28 | 26 | 21 | 18 | 14 |
-| – |  | 69 | 74 | 91 | 70 | 92 | 17 |
-| **Met** | 256 | **230** | **240** | **231** | **244** | **234** | **241** |
+| ✅ |  | 134 | 138 | 114 | 154 | 124 | 210 |
+| ✓ |  | 28 | 29 | 27 | 21 | 19 | 14 |
+| – |  | 69 | 74 | 91 | 70 | 92 | 18 |
+| **Met** | 257 | **231** | **241** | **232** | **245** | **235** | **242** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- dictionary:end -->
@@ -793,7 +794,7 @@ realizes the element and each of its members.
 `evaluateJavaScript`, `focus`, `goBack`, `goForward`, `handlerFailed`,
 `hideOnScreenKeyboard`, `launchAddress`, `launchFile`, `moveToRegion`,
 `openFiles`, `persistSceneValue`, `persistValue`, `presentationSample`,
-`prompt`, `readClipboard`, `readFile`, `reload`, `saveFile`, `scrollTo`,
-`sendRequest`, `share`, `unfocus`, `useAccentColor`, `useTheme`, `utcOffset`,
-`writeClipboard`.
+`prompt`, `readClipboard`, `readFile`, `reload`, `replaceFile`, `saveFile`,
+`scrollTo`, `sendRequest`, `share`, `unfocus`, `useAccentColor`, `useTheme`,
+`utcOffset`, `writeClipboard`.
 <!-- vocabulary:end -->

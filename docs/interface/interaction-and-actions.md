@@ -686,6 +686,59 @@ meanwhile is answered as if the user dismissed it.
 
 ## Files and links
 
+### Update a selected document
+
+`ChosenFile.replaceContents(_:)` asks the provider to replace the bytes of a
+file chosen in this session. Keep the document ID, edit revision and bytes
+together when you start. Only mark that revision saved. Ignore a late result
+after switching or closing the document. For a new destination, use
+`window.saveFile(_:name:types:)`. A browser download exports a copy.
+
+```swift
+import StateUI
+
+struct Draft: View {
+    @State private var document: ChosenFile?
+    @State private var text = ""
+    @State private var revision = 0
+    @State private var savedRevision: Int?
+    @Environment(\.window) private var window
+
+    var body: some View {
+        VStack {
+            TextEditor($text).onTextChanged { _ in revision += 1 }
+            Button("Save as", policy: .ignoreWhileRunning, action: saveAs)
+            Button("Save", policy: .ignoreWhileRunning, action: save)
+                .isEnabled(document != nil && revision != savedRevision)
+        }
+    }
+
+    private func saveAs() async throws {
+        let writing = revision
+        if let file = try await window.saveFile(Array(text.utf8), name: "Draft.txt") {
+            document = file
+            savedRevision = writing
+        }
+    }
+
+    private func save() async throws {
+        guard let file = document else { return }
+        let writing = revision
+        try await file.replaceContents(Array(text.utf8))
+        try Task.checkCancellation()
+        if document == file { savedRevision = writing }
+    }
+}
+```
+
+`DocumentWriteError` distinguishes read-only access (`readOnly`), lost
+access (`accessLost`), export-only destinations (`unsupported`), a concurrent
+write to the same address (`conflict`) and failure before writing (`failed`).
+When the provider cannot confirm the result (`outcomeUnknown`), verify the
+destination before retrying. This check covers writes in the current session.
+It cannot detect edits made by another application.
+
+
 The dialogs that open and save files are dialogs too, a window's and awaited the
 same way; launching an address is the application's:
 

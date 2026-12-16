@@ -54,6 +54,14 @@ final class AndroidFileToolkit: FileToolkit {
         dialogs.take(ticket)?(failure.map { .failure(ActFailure($0)) } ?? .success(files))
     }
 
+    func replace(_ file: ChosenFile, contents: [UInt8], answered: @escaping (DocumentWriteError?) -> Void) {
+        let ticket = reads.hold { answered(Self.replacementResult($0)) }
+        Java.frame {
+            Java.callStatic(JavaAPI.files, JavaAPI.replaceFile, .object(context), .long(ticket),
+                            .object(Java.string(file.address)), .object(Java.bytes(contents)))
+        }
+    }
+
     func read(_ file: ChosenFile, atMost maximum: Int?, answered: @escaping (Result<[UInt8], ActFailure>) -> Void) {
         let ticket = reads.hold(answered)
         Java.frame {

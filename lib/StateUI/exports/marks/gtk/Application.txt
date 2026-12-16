@@ -1,4 +1,4 @@
-# revision 16.2
+# revision 17.2
 Application: ✅
 Application.alert: ✅
 Application.announce: ✓ read what the screen reader said: the host's own list of what it asked GTK to announce
@@ -16,6 +16,7 @@ Application.persistValue: ✅
 Application.prompt: ✅
 Application.readClipboard: ✅
 Application.readFile: ✓ read a file dialog: the dialog the host holds, which a test never shows
+Application.replaceFile: ✓ read a file dialog: the dialog the host holds, which a test never shows
 Application.saveFile: ✓ read a file dialog: the dialog the host holds, which a test never shows
 Application.sendRequest: ✅
 Application.share: – GNOME offers an application no share sheet.

@@ -453,6 +453,7 @@ WebView
   readClipboard()
   readFile()
   reload()
+  replaceFile()
   saveFile()
   scrollTo()
   sendRequest()

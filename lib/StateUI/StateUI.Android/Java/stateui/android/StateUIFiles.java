@@ -161,6 +161,27 @@ final class StateUIFiles {
         ui.post(() -> StateUIHost.filesChosen(ticket, addresses, names, failure));
     }
 
+    static void replaceContents(Context context, long ticket, String address, byte[] contents) {
+        ContentResolver resolver = context.getContentResolver();
+        new Thread(() -> {
+            String error = null;
+            boolean started = false;
+            try (OutputStream stream = resolver.openOutputStream(Uri.parse(address), "wt")) {
+                if (stream == null) throw new java.io.FileNotFoundException();
+                started = true;
+                stream.write(contents);
+            } catch (SecurityException denied) {
+                error = started ? "outcomeUnknown" : "readOnly";
+            } catch (java.io.FileNotFoundException lost) {
+                error = started ? "outcomeUnknown" : "accessLost";
+            } catch (Exception failed) {
+                error = "outcomeUnknown";
+            }
+            String result = error;
+            ui.post(() -> StateUIHost.fileRead(ticket, new byte[0], result));
+        }).start();
+    }
+
     /**
      * Reads the document at `address` beside the UI thread: whole for a `maximum` below nought, else its first
      * `maximum` bytes, reading no further.

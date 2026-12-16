@@ -486,6 +486,27 @@ final class HostActPerformerTests: XCTestCase {
 
     private let report = ChosenFile(address: "C:\\Reports\\Report.html", name: "Report.html")
 
+    func testReplacingBytesRequiresASelectionAndOnlyOneWriter() throws {
+        let (files, answers) = (Files(), Answers())
+        let acts = HostActPerformer(toolkit: Toolkit(), files: files, answers: answers, tree: { nil })
+        func write(_ n: Int) {
+            acts.perform(HostActCall(act: .replaceFile, arguments: [report.memberValue, .bytes([2])], completion: n))
+        }
+        write(1)
+        XCTAssertEqual(answers.replies[1], [DocumentWriteError.accessLost.memberValue])
+        XCTAssertNil(files.finishWrite)
+        acts.perform(HostActCall(act: .openFiles, arguments: HostActCall.usersWindow + [[FileType]().memberValue, .bool(false)], completion: 2))
+        files.shown[0].answered(.success([report]))
+        write(3)
+        write(4)
+        XCTAssertEqual(answers.replies[4], [DocumentWriteError.conflict.memberValue])
+        try XCTUnwrap(files.finishWrite)(.readOnly)
+        XCTAssertEqual(answers.replies[3], [DocumentWriteError.readOnly.memberValue])
+        write(5)
+        try XCTUnwrap(files.finishWrite)(.outcomeUnknown)
+        XCTAssertEqual(answers.replies[5], [DocumentWriteError.outcomeUnknown.memberValue])
+    }
+
     /// A file dialog waits its turn among the questions, and a question behind it waits for it; its caller hears the
     /// files chosen, or why the toolkit failed.
     func testAFileDialogWaitsItsTurnAmongTheQuestions() throws {
@@ -702,6 +723,12 @@ private final class Files: FileToolkit {
     var shown: [(dialog: HostFileDialog, answered: (Result<[ChosenFile], ActFailure>) -> Void)] = []
     /// The window a dialog asks in.
     var window = HostActPerformerTests.window
+    var finishWrite: ((DocumentWriteError?) -> Void)?
+
+    func replace(_ file: ChosenFile, contents: [UInt8], answered: @escaping (DocumentWriteError?) -> Void) {
+        finishWrite = answered
+    }
+
     var contents: [ChosenFile: [UInt8]] = [:]
     var launched: [String] = []
 

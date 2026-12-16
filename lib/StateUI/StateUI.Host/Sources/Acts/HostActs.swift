@@ -27,7 +27,7 @@
     /// The acts a host with a `FileToolkit` performs: the files the user opens and saves, read, and what the system
     /// launches.
     public static let files: [any ContractMember] = [
-        ApplicationContract.openFiles, ApplicationContract.saveFile, ApplicationContract.readFile,
+        ApplicationContract.openFiles, ApplicationContract.saveFile, ApplicationContract.readFile, ApplicationContract.replaceFile,
         ApplicationContract.launchFile, ApplicationContract.launchAddress,
     ]
 

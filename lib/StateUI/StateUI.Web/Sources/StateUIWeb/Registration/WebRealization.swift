@@ -31,6 +31,7 @@ enum WebRealization {
     /// What the host's own records say, member by member, before what its registry says: what it realizes through
     /// the host layer's pages and chrome, outside the registry, and what a page never asks of the browser's window.
     static let records: [HostRecord] = [
+        .notPlanned(ApplicationContract.replaceFile, reason: "A browser download exports a copy and grants no write access."),
         .complete(BottomViewContract.scrollEdge),
         // MARK: Tiers - a member every wearer realizes alike
         .complete(LanguageElementContract.language),

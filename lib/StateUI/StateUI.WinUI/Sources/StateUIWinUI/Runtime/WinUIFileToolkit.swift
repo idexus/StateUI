@@ -69,6 +69,13 @@ final class WinUIFileToolkit: FileToolkit {
         dialogs.take(ticket)?(failure.map { .failure(ActFailure($0)) } ?? .success(files))
     }
 
+    func replace(_ file: ChosenFile, contents: [UInt8], answered: @escaping (DocumentWriteError?) -> Void) {
+        let ticket = reads.hold { answered(Self.replacementResult($0)) }
+        contents.withUnsafeBufferPointer {
+            stateui_winui_replace_file(ticket, file.address, $0.baseAddress, Int64($0.count))
+        }
+    }
+
     func read(_ file: ChosenFile, atMost maximum: Int?, answered: @escaping (Result<[UInt8], ActFailure>) -> Void) {
         let ticket = reads.hold(answered)
         stateui_winui_read_file(ticket, file.address, Int64(maximum ?? -1))

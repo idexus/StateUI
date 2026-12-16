@@ -118,6 +118,11 @@ public enum ApplicationContract: ElementContract, ApplicationTier {
     /// See `ChosenFile.read()` and `ChosenFile.read(atMost:)`.
     @_spi(Host) public static let readFile = ElementAct<Self, (ChosenFile, Int?), [UInt8]>("readFile", layer: .native)
 
+    /// Replaces an existing document selected by the user. Nil means the provider reported success.
+    ///
+    /// See `ChosenFile.replaceContents(_:)`.
+    @_spi(Host) public static let replaceFile = ElementAct<Self, (ChosenFile, [UInt8]), DocumentWriteError?>("replaceFile", layer: .native)
+
     /// Asks the user where to save in the dialog over a window, and writes the
     /// contents there - the window, the contents, the name it suggests and the
     /// kinds it offers - answering the file saved, or nothing where it was
@@ -157,7 +162,7 @@ public enum ApplicationContract: ElementContract, ApplicationTier {
     public static let members: [any ContractMember] = [
         alert, announce, cancelCall, chooseAction, confirm, currentTime, handlerFailed,
         hideOnScreenKeyboard, launchAddress, launchFile, openFiles, persistSceneValue, persistValue, prompt,
-        readClipboard, readFile, saveFile, sendRequest, share, useAccentColor, useTheme, utcOffset,
+        readClipboard, readFile, replaceFile, saveFile, sendRequest, share, useAccentColor, useTheme, utcOffset,
         writeClipboard,
     ]
 }

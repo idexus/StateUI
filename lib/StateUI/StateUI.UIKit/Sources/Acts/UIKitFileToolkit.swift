@@ -5,6 +5,7 @@
 import QuickLook
 import UIKit
 @_spi(Host) import StateUI
+@_spi(Host) import StateUIApple
 @_spi(Host) import StateUIHost
 
 /// UIKit's part of the files the user opens and saves and of what iOS launches (`HostActs.files`): UIKit's document
@@ -40,6 +41,10 @@ final class UIKitFileToolkit: FileToolkit {
             answered(chosen)
         }
         return window
+    }
+
+    func replace(_ file: ChosenFile, contents: [UInt8], answered: @escaping (DocumentWriteError?) -> Void) {
+        Task { @MainActor in answered(await DocumentWrite.replace(file, with: contents)) }
     }
 
     func read(_ file: ChosenFile, atMost maximum: Int?, answered: @escaping (Result<[UInt8], ActFailure>) -> Void) {

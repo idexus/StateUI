@@ -403,6 +403,7 @@ extension NodeType {
     static let handlerFailed = ApplicationContract.handlerFailed.token
     static let openFiles = ApplicationContract.openFiles.token
     static let saveFile = ApplicationContract.saveFile.token
+    static let replaceFile = ApplicationContract.replaceFile.token
     static let readFile = ApplicationContract.readFile.token
     static let launchFile = ApplicationContract.launchFile.token
     static let launchAddress = ApplicationContract.launchAddress.token

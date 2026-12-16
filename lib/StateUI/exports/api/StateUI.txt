@@ -250,6 +250,11 @@ swift.conformance DisplayRotation: Swift.Sendable
 swift.conformance DividedElementContract: StateUI.Tier
 swift.conformance DividedElementContract: StateUI.WornContract
 swift.conformance DividedElementContract: Swift.Sendable
+swift.conformance DocumentWriteError: Swift.Equatable
+swift.conformance DocumentWriteError: Swift.Error
+swift.conformance DocumentWriteError: Swift.Hashable
+swift.conformance DocumentWriteError: Swift.RawRepresentable
+swift.conformance DocumentWriteError: Swift.Sendable
 swift.conformance DotShape: Swift.Equatable
 swift.conformance DotShape: Swift.Hashable
 swift.conformance DotShape: Swift.RawRepresentable
@@ -1221,6 +1226,7 @@ swift.enum DebugInspector.Place: enum Place
 swift.enum DisplayOrientation: enum DisplayOrientation
 swift.enum DisplayRotation: enum DisplayRotation
 swift.enum DividedElementContract: enum DividedElementContract
+swift.enum DocumentWriteError: enum DocumentWriteError
 swift.enum DotShape: enum DotShape
 swift.enum DragStart: enum DragStart
 swift.enum Draw: enum Draw
@@ -1481,6 +1487,12 @@ swift.enum.case DisplayRotation.none: case none
 swift.enum.case DisplayRotation.quarter: case quarter
 swift.enum.case DisplayRotation.threeQuarters: case threeQuarters
 swift.enum.case DisplayRotation.unknown: case unknown
+swift.enum.case DocumentWriteError.accessLost: case accessLost
+swift.enum.case DocumentWriteError.conflict: case conflict
+swift.enum.case DocumentWriteError.failed: case failed
+swift.enum.case DocumentWriteError.outcomeUnknown: case outcomeUnknown
+swift.enum.case DocumentWriteError.readOnly: case readOnly
+swift.enum.case DocumentWriteError.unsupported: case unsupported
 swift.enum.case DotShape.circle: case circle
 swift.enum.case DotShape.square: case square
 swift.enum.case DragStart.directional: case directional
@@ -2009,6 +2021,7 @@ swift.method CarouselView.shade(amount:_:): @MainActor func shade<Content>(amoun
 swift.method ChosenFile.launch(): @discardableResult func launch() async throws -> Bool
 swift.method ChosenFile.read(): func read() async throws -> [UInt8]
 swift.method ChosenFile.read(atMost:): func read(atMost maximum: Int) async throws -> [UInt8]
+swift.method ChosenFile.replaceContents(_:): func replaceContents(_ contents: [UInt8]) async throws(DocumentWriteError)
 swift.method ClickElement.onClicked(_:): @MainActor func onClicked(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified in extension where Self == Self.Modified
 swift.method ClickElement.onClicked(gate:_:): @MainActor func onClicked(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self == Self.Modified
 swift.method ClickElement.onClicked(policy:_:): @MainActor func onClicked(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self == Self.Modified

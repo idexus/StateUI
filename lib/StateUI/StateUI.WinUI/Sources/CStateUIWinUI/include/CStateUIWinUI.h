@@ -1631,6 +1631,8 @@ void stateui_winui_show_file_dialog(StateUIObjectRef window, int64_t ticket, Sta
 
 /// Reads the file at `path`, in UTF-8, beside the UI thread - whole for a `maximum` below nought, else its first
 /// `maximum` bytes, read no further; its bytes come back through `fileRead`, under `ticket`, on the UI thread.
+void stateui_winui_replace_file(int64_t ticket, char const *path, uint8_t const *contents, int64_t count);
+
 void stateui_winui_read_file(int64_t ticket, char const *path, int64_t maximum);
 
 /// Sends a request with Windows' own HTTP client - its address, its method and its headers' names and values in

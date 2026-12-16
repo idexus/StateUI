@@ -490,6 +490,7 @@ ZStack
   prompt()
   readClipboard()
   readFile()
+  replaceFile()
   saveFile()
   scrollTo()
   sendRequest()

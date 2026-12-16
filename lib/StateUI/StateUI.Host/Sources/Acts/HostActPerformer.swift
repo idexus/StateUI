@@ -13,6 +13,8 @@
 /// Design: docs/design/host/runtime.md#acts
 @_spi(Host) @MainActor public final class HostActPerformer {
     private let toolkit: any ActToolkit
+    private var chosenFiles: Set<ChosenFile> = []
+    private var writingFiles: Set<String> = []
     private let files: (any FileToolkit)?
     private let network: (any NetworkToolkit)?
     private let answers: any ActAnswering
@@ -75,7 +77,7 @@
         case .share:
             guard let shared = HostShare(call) else { return fail(call, "the act offers nothing to share") }
             ask(call, .share(shared), in: AskedWindow(call))
-        case .openFiles, .saveFile, .readFile, .launchFile, .launchAddress:
+        case .openFiles, .saveFile, .readFile, .replaceFile, .launchFile, .launchAddress:
             guard let files else { return fail(call, notPerformed(call)) }
             perform(call, files: files)
         case .sendRequest:
@@ -163,7 +165,11 @@
                 answer(ticket, given.map(question.answer))
             }
         case .files(let dialog):
-            files?.show(dialog, over: over) { [weak self] chosen in self?.answer(ticket, chosen.map(dialog.answer)) }
+            files?.show(dialog, over: over) { [weak self] chosen in
+                guard let self, showing?.ticket == ticket, showing?.count == count else { return }
+                if case .success(let granted) = chosen { chosenFiles.formUnion(granted) }
+                answer(ticket, chosen.map(dialog.answer))
+            }
         case .share(let shared):
             toolkit.share(shared, over: over) { [weak self] done in self?.answer(ticket, done.map { [.bool($0)] }) }
         }
@@ -254,6 +260,20 @@
         let file = call.arguments.value(0).flatMap(ChosenFile.init(memberValue:))
         let launched: (Bool) -> Void = { [weak self] took in self?.deliver(call, .success([.bool(took)])) }
         switch call.act {
+        case .replaceFile:
+            guard let file, chosenFiles.contains(file) else {
+                return reply(call, [DocumentWriteError.accessLost.memberValue])
+            }
+            guard let contents = call.arguments.value(1)?.bytes else {
+                return reply(call, [DocumentWriteError.failed.memberValue])
+            }
+            guard writingFiles.insert(file.address).inserted else {
+                return reply(call, [DocumentWriteError.conflict.memberValue])
+            }
+            files.replace(file, contents: contents) { [weak self] error in
+                guard let self, writingFiles.remove(file.address) != nil else { return }
+                deliver(call, .success([error.memberValue]))
+            }
         case .readFile:
             guard let file else { return fail(call, "the act names no file") }
             let maximum = call.arguments.value(1)?.number.map {

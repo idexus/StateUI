@@ -57,6 +57,16 @@ final class GTKFileToolkit: FileToolkit {
         Task { @MainActor in answered(await Self.write(dialog.contents, to: place.address).map { files }) }
     }
 
+    func replace(_ file: ChosenFile, contents: [UInt8], answered: @escaping (DocumentWriteError?) -> Void) {
+        Task { @MainActor in
+            guard g_file_test(file.address, STATEUI_FILE_TEST_IS_REGULAR) != 0 else { return answered(.accessLost) }
+            switch await Self.write(contents, to: file.address) {
+            case .success: answered(nil)
+            case .failure: answered(.outcomeUnknown)
+            }
+        }
+    }
+
     func read(_ file: ChosenFile, atMost maximum: Int?, answered: @escaping (Result<[UInt8], ActFailure>) -> Void) {
         Task { @MainActor in answered(await Self.contents(of: file.address, atMost: maximum)) }
     }

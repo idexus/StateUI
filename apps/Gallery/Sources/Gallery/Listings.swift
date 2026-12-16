@@ -4969,6 +4969,21 @@ enum Listings {
                     answer = saved.map { "saved as \($0.name)" } ?? "cancelled"
                 }
 
+                Button("Update saved file", policy: .ignoreWhileRunning) {
+                    guard let target = saved else { return }
+                    let snapshot = words
+                    do {
+                        try await target.replaceContents(Array(snapshot.utf8))
+                        guard saved == target else { return }
+                        answer = words == snapshot ? "Saved" : "Newer edits are still unsaved"
+                    } catch DocumentWriteError.outcomeUnknown {
+                        answer = "Check the file before trying again"
+                    } catch {
+                        answer = "Use Save… to choose a destination"
+                    }
+                }
+                .isEnabled(saved != nil)
+
                 // No file longer than 1 KB is read whole: one byte past it says it is longer.
                 Button("Open…", policy: .ignoreWhileRunning) {
                     let text = FileType("Text", extensions: ["txt", "md"])

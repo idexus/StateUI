@@ -209,6 +209,37 @@ extern "C" void stateui_winui_show_file_dialog(StateUIObjectRef handle, int64_t 
     }
 }
 
+extern "C" void stateui_winui_replace_file(int64_t ticket, char const *path, uint8_t const *contents, int64_t count) {
+    try {
+        std::vector<uint8_t> bytes;
+        if (count > 0) bytes.assign(contents, contents + count);
+        std::thread([ticket, path = std::string(path), bytes = std::move(bytes)] {
+            std::string failure = "failed";
+            wchar_t temporary[MAX_PATH] = {};
+            try {
+                std::wstring target(winrt::to_hstring(path).c_str());
+                auto directory = target.substr(0, target.find_last_of(L"\\/") + 1);
+                DWORD attributes = GetFileAttributesW(target.c_str());
+                if (attributes == INVALID_FILE_ATTRIBUTES) failure = "accessLost";
+                else if (attributes & FILE_ATTRIBUTE_READONLY) failure = "readOnly";
+                else if (!directory.empty() && GetTempFileNameW(directory.c_str(), L"sui", 0, temporary)) {
+                    if (write(winrt::to_string(winrt::hstring(temporary)), bytes).empty()) {
+                        failure = ReplaceFileW(target.c_str(), temporary, nullptr, 0, nullptr, nullptr) ? "" : "outcomeUnknown";
+                    }
+                    if (failure == "failed") DeleteFileW(temporary);
+                }
+            } catch (...) {
+                if (*temporary && failure == "failed") DeleteFileW(temporary);
+            }
+            runOnUIThread([ticket, failure] {
+                callbacks.fileRead(ticket, nullptr, 0, failure.empty() ? nullptr : failure.c_str());
+            });
+        }).detach();
+    } catch (...) {
+        callbacks.fileRead(ticket, nullptr, 0, "failed");
+    }
+}
+
 extern "C" void stateui_winui_read_file(int64_t ticket, char const *path, int64_t maximum) {
     try {
         std::thread([ticket, maximum, path = std::string(path ? path : "")] {
