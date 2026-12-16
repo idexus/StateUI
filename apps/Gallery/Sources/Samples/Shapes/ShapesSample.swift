@@ -3,6 +3,7 @@ import StateUI
 /// Seven shapes, filled and stroked - with dashes, joins and a fill rule.
 struct ShapesSample: SampleContent, ExampleContent {
     // listing: ShapesSample
+    @State private var rightToLeft = false
     @State private var evenOdd = true
     // listing: end
 
@@ -39,7 +40,10 @@ struct ShapesSample: SampleContent, ExampleContent {
 
                 Rectangle()
                     .fill(Palette.accent)
-                    .cornerRadius(topLeft: 22, topRight: 4, bottomLeft: 4, bottomRight: 22)
+                    .cornerRadius(topStart: 26, topEnd: 0, bottomStart: 6, bottomEnd: 14)
+                    .stroke(.tomato)
+                    .lineWidth(3)
+                    .layoutDirection(rightToLeft ? .rightToLeft : .leftToRight)
                     .width(56)
                     .height(56)
 
@@ -50,6 +54,9 @@ struct ShapesSample: SampleContent, ExampleContent {
             }
             .spacing(12)
             .alignment(horizontal: .center)
+
+            SwitchRow("Right-to-left corners", $rightToLeft)
+                .alignment(horizontal: .center)
 
             // A capsule's ends stay round at every size: wide, tall, or square.
             HStack {
@@ -240,7 +247,7 @@ struct ShapesSample: SampleContent, ExampleContent {
                 + "`Line` has only an outline, as there is nothing to fill. A `Rectangle`, "
                 + "an `Ellipse` and a `Capsule` take their fill first, "
                 + "`Rectangle().fill(Palette.accent)`. A `Rectangle` rounds its corners with "
-                + "`cornerRadius`: one number for all four, or each corner by name; a "
+                + "`cornerRadius`: one number for all four or a value for each corner. Start follows the reading direction. A "
                 + "`Capsule`'s ends are always half its shorter side.")
                 .font(.size(12))
                 .textColor(Palette.subtle)

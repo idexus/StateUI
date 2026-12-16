@@ -35,22 +35,22 @@ extension RectangleProperties {
         setValue(RectangleContract.cornerRadius, .uniform(value))
     }
 
-    /// One corner at a time, each in device units.
+    /// Logical radii in device units. Start is on the right in a right-to-left layout.
     ///
     ///     Rectangle()
-    ///         .cornerRadius(topLeft: 16, topRight: 16, bottomLeft: 0, bottomRight: 0)
+    ///         .cornerRadius(topStart: 16, topEnd: 16, bottomStart: 0, bottomEnd: 0)
     ///         .fill(.whiteSmoke)
     ///
     /// A card rounded along the top and flush along the bottom.
     public func cornerRadius(
-        topLeft: Double,
-        topRight: Double,
-        bottomLeft: Double,
-        bottomRight: Double
+        topStart: Double,
+        topEnd: Double,
+        bottomStart: Double,
+        bottomEnd: Double
     ) -> Modified {
         setValue(
             RectangleContract.cornerRadius,
-            .corners(topLeft: topLeft, topRight: topRight, bottomLeft: bottomLeft, bottomRight: bottomRight))
+            .corners(topStart: topStart, topEnd: topEnd, bottomStart: bottomStart, bottomEnd: bottomEnd))
     }
 }
 

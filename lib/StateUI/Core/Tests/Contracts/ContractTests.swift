@@ -150,7 +150,7 @@ final class ContractTests: XCTestCase {
     func testTheUnionsCrossAsTheirPartsDo() {
         XCTAssertEqual(CornerRadius.uniform(8).memberValue, .number(8))
         XCTAssertEqual(
-            CornerRadius.corners(topLeft: 1, topRight: 2, bottomLeft: 3, bottomRight: 4).memberValue,
+            CornerRadius.corners(topStart: 1, topEnd: 2, bottomStart: 3, bottomEnd: 4).memberValue,
             .numbers([1, 2, 3, 4]))
         XCTAssertEqual(MapRegion(center: MapLocation(latitude: 52, longitude: 21), radiusMeters: 1500).memberValue,
             .numbers([52, 21, 1500]))
@@ -199,7 +199,7 @@ final class ContractTests: XCTestCase {
             "logo.png" as ImageSource,
             ViewTransform.rotate(15).scaleX(1.2),
             SafeAreaEdges.all, SafeAreaEdges([.start, .bottom]),
-            CornerRadius.uniform(8), CornerRadius.corners(topLeft: 1, topRight: 2, bottomLeft: 3, bottomRight: 4),
+            CornerRadius.uniform(8), CornerRadius.corners(topStart: 1, topEnd: 2, bottomStart: 3, bottomEnd: 4),
             WebViewSource.address("https://example.com"), WebViewSource.html("<p/>", baseAddress: nil),
             WebViewSource.html("<p/>", baseAddress: "https://example.com"),
             MapRegion(center: MapLocation(latitude: 52.25, longitude: 21.01), radiusMeters: 1500),

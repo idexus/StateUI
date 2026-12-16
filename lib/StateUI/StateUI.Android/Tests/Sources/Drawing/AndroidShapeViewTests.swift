@@ -98,7 +98,7 @@ final class AndroidShapeViewTests: XCTestCase {
             let host = AndroidRuntime.running {
                 Rectangle()
                     .fill(Color(hex: 0xFF0000))
-                    .cornerRadius(topLeft: 0, topRight: 0, bottomLeft: 20, bottomRight: 0)
+                    .cornerRadius(topStart: 0, topEnd: 0, bottomStart: 20, bottomEnd: 0)
                     .background(Color(hex: 0x00FF00))
                     .width(100)
                     .height(100)

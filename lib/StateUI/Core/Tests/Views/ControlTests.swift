@@ -448,7 +448,7 @@ final class ControlTests: XCTestCase {
             // Elements case below; each of these carries only its own.
             ControlCase("Rectangle", source: "Rectangle.swift",
                 Rectangle()
-                    .cornerRadius(topLeft: 16, topRight: 16, bottomLeft: 0, bottomRight: 0)),
+                    .cornerRadius(topStart: 16, topEnd: 16, bottomStart: 0, bottomEnd: 0)),
 
             ControlCase("Ellipse", source: "Ellipse.swift", Ellipse()),
 

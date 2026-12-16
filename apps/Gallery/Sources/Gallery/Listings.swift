@@ -13725,6 +13725,7 @@ enum Listings {
         """#,
         "ShapesSample": #"""
         // Sources/Samples/Shapes/ShapesSample.swift
+        @State private var rightToLeft = false
         @State private var evenOdd = true
 
         /// A pentagram: five points, each joined to the one two along, so the
@@ -13755,7 +13756,10 @@ enum Listings {
 
                     Rectangle()
                         .fill(Palette.accent)
-                        .cornerRadius(topLeft: 22, topRight: 4, bottomLeft: 4, bottomRight: 22)
+                        .cornerRadius(topStart: 26, topEnd: 0, bottomStart: 6, bottomEnd: 14)
+                        .stroke(.tomato)
+                        .lineWidth(3)
+                        .layoutDirection(rightToLeft ? .rightToLeft : .leftToRight)
                         .width(56)
                         .height(56)
 
@@ -13766,6 +13770,9 @@ enum Listings {
                 }
                 .spacing(12)
                 .alignment(horizontal: .center)
+
+                SwitchRow("Right-to-left corners", $rightToLeft)
+                    .alignment(horizontal: .center)
 
                 // A capsule's ends stay round at every size: wide, tall, or square.
                 HStack {

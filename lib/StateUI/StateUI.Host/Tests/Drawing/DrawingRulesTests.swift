@@ -155,10 +155,19 @@ final class DrawingRulesTests: XCTestCase {
         XCTAssertNil(MemberValue.number(1).argb)
     }
 
+    func testLogicalRadiiAreResolvedOnceForThePhysicalPath() {
+        let logical = CornerRadius.corners(topStart: 1, topEnd: 2, bottomStart: 3, bottomEnd: 4)
+        XCTAssertEqual(logical.memberValue, .numbers([1, 2, 3, 4]))
+        XCTAssertEqual(CornerRadius(memberValue: logical.memberValue), logical)
+        XCTAssertEqual(BoxArithmetic.clockwise(logical, direction: .leftToRight), [1, 2, 4, 3])
+        XCTAssertEqual(BoxArithmetic.clockwise(logical, direction: .rightToLeft), [2, 1, 3, 4])
+        XCTAssertEqual(BoxArithmetic.clockwise(.uniform(7), direction: .rightToLeft), [7, 7, 7, 7])
+    }
+
     /// Corners stand clockwise from the top left, never below nothing, and each is round, no more than half the
     /// shorter side: a radius past half the height rounds a wide box's ends whole, a capsule.
     func testABoxsCornersStandClockwiseAndFitTheirRoom() {
-        XCTAssertEqual(BoxArithmetic.clockwise(.corners(topLeft: 1, topRight: 2, bottomLeft: 3, bottomRight: -4)),
+        XCTAssertEqual(BoxArithmetic.clockwise(.corners(topStart: 1, topEnd: 2, bottomStart: 3, bottomEnd: -4)),
                        [1, 2, 0, 3])
         XCTAssertEqual(BoxArithmetic.clockwise(nil), [0, 0, 0, 0])
         XCTAssertEqual(BoxArithmetic.fitted(30, width: 100, height: 20), 10, "a capsule, not an oval")

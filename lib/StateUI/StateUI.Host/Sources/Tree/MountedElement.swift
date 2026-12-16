@@ -853,6 +853,7 @@
     /// Design: docs/design/host/layout.md#right-to-left
     func directionTurned(arrangingItself: Bool) {
         native.directionChanged()
+        if type == .rectangle, case .numbers? = presented(.cornerRadius) { native.presentFrame([.cornerRadius]) }
         // A custom layout's run stands in its direction: presented again, it turns with it.
         if !ownPlacementProperties.isEmpty { native.presentFrame(ownPlacementProperties) }
         if arrangingItself, !children.isEmpty { native.arrangeChildren() }

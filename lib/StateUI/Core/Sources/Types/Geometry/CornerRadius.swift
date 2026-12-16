@@ -10,16 +10,16 @@ public enum CornerRadius: Equatable, Sendable, HostRepresentable {
     /// The same radius on all four corners, in device units.
     case uniform(Double)
 
-    /// A radius for each corner, in device units.
-    case corners(topLeft: Double, topRight: Double, bottomLeft: Double, bottomRight: Double)
+    /// A radius for each corner, in device units. Start follows the reading direction.
+    case corners(topStart: Double, topEnd: Double, bottomStart: Double, bottomEnd: Double)
 
-    /// One number, or the four: top left, top right, bottom left, bottom right.
+    /// One number or four logical radii in top-start, top-end, bottom-start, bottom-end order.
     public var memberValue: MemberValue {
         switch self {
         case .uniform(let radius):
             .number(radius)
-        case .corners(let topLeft, let topRight, let bottomLeft, let bottomRight):
-            .numbers([topLeft, topRight, bottomLeft, bottomRight])
+        case .corners(let topStart, let topEnd, let bottomStart, let bottomEnd):
+            .numbers([topStart, topEnd, bottomStart, bottomEnd])
         }
     }
 
@@ -31,7 +31,7 @@ public enum CornerRadius: Equatable, Sendable, HostRepresentable {
         case .number(let radius):
             self = .uniform(radius)
         case .numbers(let radii) where radii.count == 4:
-            self = .corners(topLeft: radii[0], topRight: radii[1], bottomLeft: radii[2], bottomRight: radii[3])
+            self = .corners(topStart: radii[0], topEnd: radii[1], bottomStart: radii[2], bottomEnd: radii[3])
         default:
             return nil
         }

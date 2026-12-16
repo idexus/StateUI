@@ -18,6 +18,7 @@ extension Registry {
             changed, to: view, of: element.type,
             reading: { [weak element] property in
                 guard let element else { return nil }
+                if property == .layoutDirection, element.type == .rectangle { return element.layoutDirection.memberValue }
                 return atRest(property)
                     ? element.destination(property) ?? element.presented(property) : element.presented(property)
             },

@@ -10,7 +10,7 @@ extension AndroidRegistrations {
     static func shapes(_ registry: Registry<AndroidView>) {
         registry.add(RectangleContract.self, create: { _ in AndroidShapeView() }) { shape in
             shape.applies(ShapeMembers.corneredMembers, RectangleContract.cornerRadius) { view, values in
-                draw(view, values, .rectangle(values[RectangleContract.cornerRadius]))
+                draw(view, values, .rectangle(values.clockwiseCorners))
             }
         }
         registry.add(EllipseContract.self, create: { _ in AndroidShapeView() }) { shape in
@@ -18,7 +18,7 @@ extension AndroidRegistrations {
         }
         registry.add(CapsuleContract.self, create: { _ in AndroidShapeView() }) { shape in
             shape.applies(
-                ShapeMembers.filledMembers) { view, values in draw(view, values, .rectangle(BoxArithmetic.capsule)) }
+                ShapeMembers.filledMembers) { view, values in draw(view, values, .rectangle(BoxArithmetic.clockwise(BoxArithmetic.capsule))) }
         }
         registry.add(LineContract.self, create: { _ in AndroidShapeView() }) { shape in
             shape.applies(ShapeMembers.members, LineContract.from, LineContract.to) { view, values in

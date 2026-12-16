@@ -16,7 +16,7 @@ extension AppKitRegistrations {
     static func shapes(_ registry: Registry<NSView>) {
         registry.add(RectangleContract.self, create: { _ in AppKitShapeView(kind: .rectangle) }) { shape in
             shape.applies(ShapeMembers.corneredMembers, RectangleContract.cornerRadius) { view, values in
-                Self.draw(view, values, .rectangle(BoxArithmetic.clockwise(values[RectangleContract.cornerRadius])))
+                Self.draw(view, values, .rectangle(values.clockwiseCorners))
             }
         }
 

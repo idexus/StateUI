@@ -311,6 +311,30 @@ final class AppKitShapeViewTests: XCTestCase {
         }
     }
 
+    func testCornerOrderFollowsTheInheritedDirectionWithoutNewRadii() throws {
+        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
+        defer { host.finish() }
+        var inherited = HostPatch(id: .named("reading"), type: .rectangle)
+        inherited.properties[.cornerRadius] = .numbers([1, 2, 3, 4])
+        var fixed = HostPatch(id: .named("fixed"), type: .rectangle)
+        fixed.properties = inherited.properties
+        fixed.properties[.layoutDirection] = LayoutDirection.leftToRight.memberValue
+        var stack = HostPatch(id: .named("stack"), type: .stack)
+        stack.properties[.layoutDirection] = LayoutDirection.leftToRight.memberValue
+        stack.children = .arranged([inherited, fixed])
+        host.applyForTesting(tree(stack))
+        let reading = try XCTUnwrap(host.viewForTesting(id: .named("reading")) as? AppKitShapeView)
+        let staying = try XCTUnwrap(host.viewForTesting(id: .named("fixed")) as? AppKitShapeView)
+        XCTAssertEqual(reading.cornersForTesting, [1, 2, 4, 3])
+        for direction in [LayoutDirection.rightToLeft, .leftToRight] {
+            var turn = HostPatch(id: .named("stack"), type: .stack)
+            turn.properties[.layoutDirection] = direction.memberValue
+            host.applyForTesting(tree(turn))
+            XCTAssertEqual(reading.cornersForTesting, direction == .rightToLeft ? [2, 1, 3, 4] : [1, 2, 4, 3])
+            XCTAssertEqual(staying.cornersForTesting, [1, 2, 4, 3])
+        }
+    }
+
     /// A rectangle's corner radius rounds its outline; without one its
     /// corners stay square.
     @MainActor

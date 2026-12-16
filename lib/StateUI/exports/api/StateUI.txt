@@ -1466,7 +1466,7 @@ swift.enum.case ContentMode.stretch: case stretch
 swift.enum.case CoordinateSpace.global: case global
 swift.enum.case CoordinateSpace.parent: case parent
 swift.enum.case CoordinateSpace.safeArea: case safeArea
-swift.enum.case CornerRadius.corners(topLeft:topRight:bottomLeft:bottomRight:): case corners(topLeft: Double, topRight: Double, bottomLeft: Double, bottomRight: Double)
+swift.enum.case CornerRadius.corners(topStart:topEnd:bottomStart:bottomEnd:): case corners(topStart: Double, topEnd: Double, bottomStart: Double, bottomEnd: Double)
 swift.enum.case CornerRadius.uniform(_:): case uniform(Double)
 swift.enum.case DateFormat.long: case long
 swift.enum.case DateFormat.medium: case medium
@@ -8878,7 +8878,7 @@ swift.method Rectangle.controlState(_:): @MainActor func controlState(_ state: C
 swift.method Rectangle.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Self>, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified
 swift.method Rectangle.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Self, StyleScope.InControlState>) -> Styling<Self, StyleScope.InControlState>) -> Self.Modified where Owner : ControlContentElement
 swift.method Rectangle.cornerRadius(_:): @MainActor func cornerRadius(_ state: Binding<Double>) -> Rectangle.Modified
-swift.method Rectangle.cornerRadius(topLeft:topRight:bottomLeft:bottomRight:): @MainActor func cornerRadius(topLeft: Double, topRight: Double, bottomLeft: Double, bottomRight: Double) -> Self.Modified
+swift.method Rectangle.cornerRadius(topStart:topEnd:bottomStart:bottomEnd:): @MainActor func cornerRadius(topStart: Double, topEnd: Double, bottomStart: Double, bottomEnd: Double) -> Self.Modified
 swift.method Rectangle.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
 swift.method Rectangle.dashPhase(_:): @MainActor func dashPhase(_ state: Binding<Double>) -> Self.Modified
 swift.method Rectangle.debugInfo(): @MainActor func debugInfo() -> String
@@ -9066,7 +9066,7 @@ swift.method Rectangle.translationY(_:): @MainActor func translationY(_ state: B
 swift.method Rectangle.width(_:): @MainActor func width(_ state: Binding<Double>) -> Self.Modified
 swift.method Rectangle.zIndex(_:): @MainActor func zIndex(_ state: Binding<Int>) -> Self.Modified
 swift.method RectangleProperties.cornerRadius(_:): @MainActor func cornerRadius(_ value: Double) -> Self.Modified
-swift.method RectangleProperties.cornerRadius(topLeft:topRight:bottomLeft:bottomRight:): @MainActor func cornerRadius(topLeft: Double, topRight: Double, bottomLeft: Double, bottomRight: Double) -> Self.Modified
+swift.method RectangleProperties.cornerRadius(topStart:topEnd:bottomStart:bottomEnd:): @MainActor func cornerRadius(topStart: Double, topEnd: Double, bottomStart: Double, bottomEnd: Double) -> Self.Modified
 swift.method RefreshElement.isRefreshEnabled(_:): @MainActor func isRefreshEnabled(_ state: Binding<Bool>) -> Self.Modified
 swift.method RefreshElement.isRefreshEnabled(_:): @MainActor func isRefreshEnabled(_ value: Bool) -> Self.Modified
 swift.method RefreshElement.isRefreshing(_:): @MainActor func isRefreshing(_ state: Binding<Bool>) -> Self.Modified
@@ -11329,7 +11329,7 @@ swift.method Styling.controlState(_:): @MainActor func controlState(_ state: Con
 swift.method Styling.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Target>, _ setters: (Styling<Target, StyleScope.InControlState>) -> Styling<Target, StyleScope.InControlState>) -> Styling<Target, Scope> in extension where Scope == StyleScope.Whole
 swift.method Styling.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Target, StyleScope.InControlState>) -> Styling<Target, StyleScope.InControlState>) -> Styling<Target, Scope> where Owner : ControlContentElement in extension where Scope == StyleScope.Whole
 swift.method Styling.cornerRadius(_:): @MainActor func cornerRadius(_ value: Double) -> Self.Modified
-swift.method Styling.cornerRadius(topLeft:topRight:bottomLeft:bottomRight:): @MainActor func cornerRadius(topLeft: Double, topRight: Double, bottomLeft: Double, bottomRight: Double) -> Self.Modified
+swift.method Styling.cornerRadius(topStart:topEnd:bottomStart:bottomEnd:): @MainActor func cornerRadius(topStart: Double, topEnd: Double, bottomStart: Double, bottomEnd: Double) -> Self.Modified
 swift.method Styling.dash(_:): @MainActor func dash(_ value: [Double]) -> Self.Modified
 swift.method Styling.dashPhase(_:): @MainActor func dashPhase(_ value: Double) -> Self.Modified
 swift.method Styling.dividerStyle(_:): @MainActor func dividerStyle(_ value: SplitDividerStyle) -> Self.Modified

@@ -848,7 +848,9 @@ page's with the row's height added.
 ## A box
 
 A box - a layout's, a button's, a rectangle's - is read the
-same way on every host (`BoxArithmetic`): its corners' radii stand clockwise
+same way on every host (`BoxArithmetic`). The contract keeps logical start
+and end pairs, top then bottom. A change of inherited direction presents
+the rectangle's corners again. The drawing path receives physical radii clockwise
 from the top left, the order toolkits take them in, each never below nothing;
 a corner is round and no more than half the shorter side, so a radius past
 half a wide box's height rounds its ends whole - a capsule, not an oval; its

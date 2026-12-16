@@ -126,7 +126,7 @@ SearchSample.swift 95635e45c002d51b
 SelectableTextSample.swift eb5f4e42dfea6f72
 SelectingItemsSample.swift 6ddec23b246a4908
 SemanticsSample.swift 8b8c7dd490545215
-ShapesSample.swift c1d1cb719601467f
+ShapesSample.swift b0fb9c214eeb86cb
 ShareSample.swift dffac75bab7d27e5
 SheetsSample.swift 8a49e9dee9ded621
 ShortcutSample.swift 2dac5c2b8e2cfeb2

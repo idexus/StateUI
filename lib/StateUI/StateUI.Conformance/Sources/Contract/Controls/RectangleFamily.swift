@@ -53,6 +53,28 @@
                 try s.settle { try s.shows(.red, on: shape, at: Point(x: 1, y: 1)) }
                 s.expect(try s.color(of: shape, at: Point(x: 1, y: 1)), shows: .red, "square once the tree says so")
             },
+            ConformanceCase("cornersFollowTheDirectionOfTheParent", proves: [
+                VerdictSubject(RectangleContract.cornerRadius),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let rtl = State(wrappedValue: false)
+                s.start {
+                    VStack {
+                        Rectangle().fill(.red)
+                            .cornerRadius(topStart: 24, topEnd: 0, bottomStart: 0, bottomEnd: 0)
+                            .width(100).height(60).id("shape")
+                        Button("Turn") { rtl.wrappedValue.toggle() }.id("turn")
+                    }.layoutDirection(rtl.wrappedValue ? .rightToLeft : .leftToRight)
+                }
+                let shape = try s.element("shape")
+                for step in 0...2 {
+                    if step > 0 { try s.perform(.activate, on: s.element("turn")) }
+                    let square = Point(x: step == 1 ? 2 : 98, y: 2)
+                    let round = Point(x: step == 1 ? 98 : 2, y: 2)
+                    try s.settle { try s.shows(.red, on: shape, at: square) }
+                    s.expect(try s.color(of: shape, at: square), shows: .red, "square at end")
+                    s.expect(try s.color(of: shape, at: round), nil, "rounded at start")
+                }
+            },
             ConformanceCase("aFillFromAStateTakesTheColorItTurnsTo", proves: [
                 VerdictSubject(RectangleContract.self),
             ], needs: [VerdictSubject(FilledShapeContract.fill, on: "Rectangle"), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in

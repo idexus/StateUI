@@ -6,13 +6,13 @@
 /// A box's outline and corners - a layout's, a button's, a rectangle's - as every host draws them.
 /// Design: docs/design/host/layout.md#a-box
 @_spi(Host) public enum BoxArithmetic {
-    /// The corners' radii, clockwise from the top left - the order toolkits take them in, where StateUI names the
-    /// bottom left third - each a radius of nothing where it is no number or below nothing.
-    public static func clockwise(_ corners: CornerRadius?) -> [Double] {
+    /// Converts logical radii to physical drawing order, clockwise from the top left.
+    public static func clockwise(_ corners: CornerRadius?, direction: LayoutDirection = .leftToRight) -> [Double] {
         let radii: [Double] = switch corners {
         case .uniform(let radius): [radius, radius, radius, radius]
-        case .corners(let topLeft, let topRight, let bottomLeft, let bottomRight):
-            [topLeft, topRight, bottomRight, bottomLeft]
+        case .corners(let topStart, let topEnd, let bottomStart, let bottomEnd):
+            direction == .rightToLeft ? [topEnd, topStart, bottomStart, bottomEnd]
+                : [topStart, topEnd, bottomEnd, bottomStart]
         case nil: [0, 0, 0, 0]
         }
         return radii.map { $0.isFinite ? max(0, $0) : 0 }
@@ -78,5 +78,13 @@
     /// color nor a width of nought for one. A width of nought draws no outline at all, the platform's own neither.
     public static func keepsPlatformOutline(stroke: MemberValue?, width: Double?) -> Bool {
         stroke == nil && (width.map { $0.isFinite && $0 > 0 } ?? true)
+    }
+}
+
+@_spi(Host) extension ElementValues where Realized == RectangleContract {
+    /// Physical corners for the native path, including the direction inherited from the parent.
+    @MainActor public var clockwiseCorners: [Double] {
+        BoxArithmetic.clockwise(self[RectangleContract.cornerRadius],
+                                direction: self[VisualElementContract.layoutDirection] ?? .leftToRight)
     }
 }

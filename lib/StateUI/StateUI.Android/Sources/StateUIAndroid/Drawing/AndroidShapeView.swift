@@ -13,8 +13,8 @@ import CStateUIAndroid
 final class AndroidShapeView: AndroidView {
     /// What a shape is drawn from.
     enum Geometry {
-        /// The view's bounds, its corners' radii in points: top left, top right, bottom left, bottom right.
-        case rectangle(CornerRadius?)
+        /// The view's bounds, its corners' radii in points: clockwise from the top left.
+        case rectangle([Double])
         case ellipse
         /// Authored geometry in points, closed where it is a polygon's.
         case line(Point, Point)
@@ -53,7 +53,7 @@ final class AndroidShapeView: AndroidView {
         dashOffset: Double, cap: Int32, join: Int32, miterLimit: Double, aspect: Int32, transform: [Double]?
     ) {
         let (kind, commands, evenOdd) = Self.flattened(geometry, density: density)
-        if case .rectangle(let radius) = geometry { corners = BoxArithmetic.clockwise(radius) } else { corners = [] }
+        if case .rectangle(let radii) = geometry { corners = radii } else { corners = [] }
         // Dashes are counted in the outline's own width, as StateUI's are.
         let width = ShapeArithmetic.lineWidth(lineWidth)
         let argb = HostBrush(stroke).firstColor.flatMap(AndroidView.argb)

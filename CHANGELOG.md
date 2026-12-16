@@ -21,6 +21,10 @@ stand and some that passed in silence fail. A test can read a hidden or covered 
 A press cancelled by hiding its target no longer clicks on release. Check the reason with `TestFailure.code`.
 The test window answers a control’s `focus()` and `unfocus()` requests. Read the result with `hasFocus()`.
 
+- **Rectangle corners follow the reading direction.** On `Rectangle`, its style and `CornerRadius.corners`,
+  replace `topLeft:topRight:bottomLeft:bottomRight:` with `topStart:topEnd:bottomStart:bottomEnd:`.
+  Remove manual swaps in right-to-left layouts. A uniform radius stays the same.
+
 - **Where a text's lines sit is one modifier, a label for each axis.** `.textAlignment(horizontal:vertical:)` replaces
   `.horizontalTextAlignment(_:)` and `.verticalTextAlignment(_:)`: write `.textAlignment(horizontal: .end)` where
   `.horizontalTextAlignment(.end)` stood, `.textAlignment(vertical: .top)` where `.verticalTextAlignment(.start)` stood,

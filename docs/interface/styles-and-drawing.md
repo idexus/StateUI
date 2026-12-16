@@ -480,6 +480,21 @@ Rectangle()
     .height(80)
 ```
 
+For four different corners, use logical edges on the rectangle or its
+style. The fill and stroke share the same outline. In a right-to-left
+layout the largest radius below moves to the top right automatically.
+
+```swift
+Rectangle()
+    .fill(.teal)
+    .cornerRadius(topStart: 26, topEnd: 0, bottomStart: 6, bottomEnd: 14)
+    .stroke(.tomato)
+    .lineWidth(3)
+    .width(100)
+    .height(60)
+    .layoutDirection(.rightToLeft)
+```
+
 The host maps this description to its native path and paint types. Path data
 and fill rules are StateUI values; platform path objects do not cross the
 boundary.

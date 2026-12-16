@@ -14,7 +14,7 @@ extension UIKitRegistrations {
             shape.applies(ShapeMembers.corneredMembers, RectangleContract.cornerRadius) { view, values in
                 paint(view, values)
                 view.draw(.rectangle(
-                    BoxArithmetic.clockwise(values[RectangleContract.cornerRadius]), transform: transform(values)))
+                    values.clockwiseCorners, transform: transform(values)))
             }
         }
         registry.add(EllipseContract.self, create: { _ in UIKitShapeView() }) { shape in

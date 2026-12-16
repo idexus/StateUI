@@ -11,7 +11,7 @@ extension WebRegistrations {
         registry.add(RectangleContract.self, create: { _ in WebShapeView() }) { shape in
             shape.applies(ShapeMembers.corneredMembers, RectangleContract.cornerRadius) { view, values in
                 paint(view, values)
-                view.draw(.rectangle(BoxArithmetic.clockwise(values[RectangleContract.cornerRadius]), transform: moved(values)))
+                view.draw(.rectangle(values.clockwiseCorners, transform: moved(values)))
             }
         }
         registry.add(EllipseContract.self, create: { _ in WebShapeView() }) { shape in
