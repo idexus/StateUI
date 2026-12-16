@@ -21,6 +21,9 @@
     /// another element, so an unnamed replacement starts with no key.
     public var menuKey: HostMenuKey?
 
+    /// A changed frame key or collector. Nil leaves both untouched.
+    public var frames: HostFrameUpdate?
+
     /// The native control cannot be updated into what the node now says, so the
     /// host discards it and builds it again from this complete patch.
     ///

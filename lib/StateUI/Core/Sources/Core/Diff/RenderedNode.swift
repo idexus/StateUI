@@ -41,6 +41,7 @@ final class RenderedNode {
     var key: PathNumber?
 
     /// The value the element was written as (`Node.identity`), a repeat's variant included.
+    var requestedFrames = false
     var identity: AuthoredIdentity?
 
     var menuKey: MenuKeys.Key?

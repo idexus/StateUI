@@ -9,6 +9,11 @@ import XCTest
 /// by a line, and a heading over nothing stands as nothing - the walk's last word, after the menus of a path compose.
 @MainActor
 final class MenuHeadingTests: XCTestCase {
+    func testOnlyNonemptySectionsHaveASeparatorBetweenThem() throws {
+        XCTAssertEqual(try Self.said([.line, .line, .item("A"), .line, .line, .item("B"), .line]), "A;-;B")
+        XCTAssertEqual(try Self.said([.line, .picker([]), .line]), "")
+    }
+
     /// A heading after entries starts a section: a line before it, one where a line is written there already, none
     /// at the menu's start; the entries after it are its own.
     func testAHeadingStartsASectionOfItsOwn() throws {

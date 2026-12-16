@@ -74,8 +74,8 @@ final class MenuChoiceTests: XCTestCase {
         save.properties = [.keyboardShortcut: KeyboardShortcut("s", modifiers: [.primary, .shift]).memberValue]
         var menu = HostPatch(id: .named("menu"), type: .contextMenu)
         menu.children = .arranged([
-            save, HostPatch(id: .named("plain"), type: .menuItem),
-            HostPatch(id: .named("line"), type: .menuSeparator),
+            save, HostPatch(id: .named("line"), type: .menuSeparator),
+            HostPatch(id: .named("plain"), type: .menuItem),
         ])
         var root = HostPatch(id: .named("root"), type: .text)
         root.children = .arranged([menu])

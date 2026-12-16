@@ -22,6 +22,29 @@ final class AppKitFrameTests: XCTestCase {
         }
     }
 
+    func testFrameCollectionTracksClippingAndRemoval() throws {
+        let shows = State(wrappedValue: true)
+        var reports: [FrameSet<String>] = []
+        let host = AppKitRuntime.running {
+            VStack {
+                if shows.wrappedValue {
+                    ZStack {
+                        Rectangle().width(120).height(48).frameKey("target")
+                    }.width(60).height(48).clipsContent(true)
+                }
+                Text("Control")
+            }.onFramesChanged(for: String.self) { reports.append($0) }
+        }
+        defer { host.finish() }
+        settle(host) { reports.last?.visible("target") != nil }
+        let first = try XCTUnwrap(reports.last)
+        XCTAssertEqual(first.visible("target")?.width, 60)
+        shows.wrappedValue = false
+        settle(host) { reports.last?["target"] == nil }
+        XCTAssertNil(reports.last?["target"])
+        XCTAssertGreaterThan(try XCTUnwrap(reports.last?.revision), first.revision)
+    }
+
     /// A view says nothing of where it stands before a layout places it: the first report its handler hears is
     /// where it is laid out.
     @MainActor

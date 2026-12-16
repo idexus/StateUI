@@ -339,6 +339,8 @@ swift.conformance FormFactor: Swift.Equatable
 swift.conformance FormFactor: Swift.Hashable
 swift.conformance FormFactor: Swift.RawRepresentable
 swift.conformance FormFactor: Swift.Sendable
+swift.conformance FrameSet: Swift.Equatable
+swift.conformance FrameSet: Swift.Sendable where Key : Hashable, Key : Sendable
 swift.conformance Gate: Swift.Sendable
 swift.conformance GatePolicy: Swift.Equatable
 swift.conformance GatePolicy: Swift.Sendable
@@ -2075,6 +2077,8 @@ swift.method FontElement.font(size:): @MainActor func font(size state: Binding<D
 swift.method FontElement.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Self.Modified in extension where Self : VisualElement
 swift.method FontElement.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Self.Modified in extension where Self : VisualElement
 swift.method FontElement.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ value: Bool) -> Self.Modified
+swift.method FrameSet.contains(_:in:): func contains(_ point: Point, in key: Key) -> Bool
+swift.method FrameSet.visible(_:): func visible(_ key: Key) -> Rect?
 swift.method Glass.isInteractive(_:): func isInteractive(_ value: Bool) -> Glass
 swift.method Glass.tint(_:): func tint(_ color: Color) -> Glass
 swift.method Grid.columnSpacing(_:): @MainActor func columnSpacing(_ state: Binding<Double>) -> Grid.Modified
@@ -2518,6 +2522,7 @@ swift.method View.control(_:): @MainActor func control(_ handle: Control<Self>) 
 swift.method View.dragText(_:): @MainActor func dragText(_ state: Binding<String>) -> Self.Modified
 swift.method View.dragText(_:): @MainActor func dragText(_ value: String) -> Self.Modified
 swift.method View.dragValue(_:in:): @MainActor func dragValue<Value>(_ value: Value, in area: LocalDrag<Value>) -> Self.Modified
+swift.method View.frameKey(_:): @MainActor func frameKey<Key>(_ key: Key) -> Self.Modified where Key : Hashable
 swift.method View.gridColumn(_:): @MainActor func gridColumn(_ state: Binding<Int>) -> Self.Modified
 swift.method View.gridColumnSpan(_:): @MainActor func gridColumnSpan(_ state: Binding<Int>) -> Self.Modified
 swift.method View.gridRow(_:): @MainActor func gridRow(_ state: Binding<Int>) -> Self.Modified
@@ -2558,6 +2563,7 @@ swift.method View.onDropped(policy:_:): @MainActor func onDropped(policy: GatePo
 swift.method View.onFrameChanged(in:stage:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, _ handler: @escaping @MainActor @Sendable (Rect) throws -> Void) -> Self.Modified
 swift.method View.onFrameChanged(in:stage:gate:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, gate: Gate, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
 swift.method View.onFrameChanged(in:stage:policy:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
+swift.method View.onFramesChanged(for:_:): @MainActor func onFramesChanged<Key>(for type: Key.Type, _ handler: @escaping @MainActor @Sendable (FrameSet<Key>) -> Void) -> Self.Modified where Key : Hashable
 swift.method View.onLinkOpened(_:): @MainActor func onLinkOpened(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
 swift.method View.onLinkOpened(gate:_:): @MainActor func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
 swift.method View.onLinkOpened(policy:_:): @MainActor func onLinkOpened(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
@@ -2866,6 +2872,7 @@ swift.property Font.role: var role: TextRole? { get }
 swift.property Font.size: var size: Double? { get }
 swift.property Font.weight: var weight: FontWeight? { get }
 swift.property FontFamily.description: var description: String { get }
+swift.property FrameSet.revision: let revision: UInt64
 swift.property Gate.isBusy: @MainActor var isBusy: Bool { get }
 swift.property Gate.policy: nonisolated let policy: GatePolicy
 swift.property GeometryReader.body: @MainActor var body: some View { get }
@@ -3171,6 +3178,7 @@ swift.struct Font: struct Font
 swift.struct FontAttributes: struct FontAttributes
 swift.struct FontFamily: struct FontFamily
 swift.struct ForEach: @MainActor struct ForEach
+swift.struct FrameSet: struct FrameSet<Key> where Key : Hashable
 swift.struct GatePolicy: struct GatePolicy
 swift.struct GeometryReader: @MainActor struct GeometryReader
 swift.struct Glass: struct Glass
@@ -3302,6 +3310,7 @@ swift.struct ZStack: @MainActor struct ZStack
 swift.subscript Binding.subscript(_:): @MainActor subscript(index: Value.Index) -> Binding<Value.Element> { get } in extension where Value : MutableCollection, Value.Index : Hashable, Value.Index : Sendable
 swift.subscript Binding.subscript(dynamicMember:): @MainActor subscript<Subject>(dynamicMember keyPath: any ReferenceWritableKeyPath<Value, Subject> & Sendable) -> Binding<Subject> { get }
 swift.subscript Binding.subscript(dynamicMember:): @MainActor subscript<Subject>(dynamicMember keyPath: any WritableKeyPath<Value, Subject> & Sendable) -> Binding<Subject> { get }
+swift.subscript FrameSet.subscript(_:): subscript(key: Key) -> Rect? { get }
 swift.subscript LayoutSubviews.subscript(_:): subscript(index: Int) -> LayoutSubview<ID> { get }
 swift.subscript LayoutSubviews.subscript(id:): subscript(id id: ID) -> LayoutSubview<ID>? { get }
 swift.subscript SplitViewLayout.subscript(panel:along:): subscript(panel key: SplitPanelKey, along orientation: Orientation) -> SplitPanelAdjustment? { get set }

@@ -225,7 +225,7 @@ final class AnchorTests: XCTestCase {
     func testEveryFieldOfANodeHasItsRoad() {
         let landed: Set = [
             "properties", "driven", "motion", "motionDeclarations", "events", "programs", "watches", "created",
-            "destroying", "hostEvents", "engines", "shownReadings", "describedReads", "controlStates",
+            "destroying", "hostEvents", "engines", "shownReadings", "describedReads", "frameRequest", "controlStates",
             "controlStateListeners", "children", "pageValues",
         ]
         let kept: Set = ["environments"]

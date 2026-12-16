@@ -378,6 +378,7 @@
 extension HostRuntime: TurnPresenter {
     func presentRendered(touchedChrome: Bool) {
         toolkit?.presentRendered(touchedChrome: touchedChrome)
+        if !tree.frameCollectors.isEmpty { frames.laidOut() }
         // A window that hears links may stand now: what waits for one is given a turn later.
         guard links.isWaiting, !givingLinks else { return }
         givingLinks = true

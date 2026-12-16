@@ -9297,9 +9297,10 @@ enum Listings {
         @State private var labels = LabelName.allCases
         private struct Move: Equatable {
             let label: LabelName
-            let place: Int
+            let destination: LabelName
         }
         @State private var target: Move?
+        @State private var frames: FrameSet<LabelName>?
 
         var body: some View {
             VStack {
@@ -9309,14 +9310,16 @@ enum Listings {
                         ForEach(labels, id: \.self) { label in
                             ZStack { Text(label.rawValue) }
                                 .width(80).height(48)
-                                .stroke(labels.firstIndex(of: label) == target?.place ? Palette.accent : Palette.outline)
+                                .stroke(label == target?.destination ? Palette.accent : Palette.outline)
                                 .lineWidth(2)
+                                .frameKey(label)
                                 .dragValue(label, in: area)
                         }
                     }
                     .spacing(0)
                 }
                 .width(240).height(48)
+                .onFramesChanged(for: LabelName.self) { frames = $0 }
                 .onLocalDrop(in: area, proposing: proposal, preview: $target, perform: move)
                 Button("Restore order") { labels = LabelName.allCases }
                     .isEnabled(labels != LabelName.allCases)
@@ -9325,16 +9328,14 @@ enum Listings {
         }
 
         private func proposal(_ drop: LocalDropUpdate<LabelName>) -> Move? {
-            let over = drop.at.x >= 0 && drop.at.x < 240 && drop.at.y >= 0 && drop.at.y < 48
-            let column = over ? Int(drop.at.x / 80) : nil
-            let place = column.map { drop.layoutDirection == .rightToLeft ? labels.count - 1 - $0 : $0 }
-            guard let place, let from = labels.firstIndex(of: drop.value), from != place else { return nil }
-            return Move(label: drop.value, place: place)
+            guard let destination = labels.first(where: { frames?.contains(drop.at, in: $0) == true }),
+                  destination != drop.value, labels.contains(drop.value) else { return nil }
+            return Move(label: drop.value, destination: destination)
         }
 
         private func move(_ action: Move) {
-            guard let from = labels.firstIndex(of: action.label) else { return }
-            let place = action.place
+            guard let from = labels.firstIndex(of: action.label),
+                  let place = labels.firstIndex(of: action.destination) else { return }
             var order = labels
             order.insert(order.remove(at: from), at: place)
             labels = order

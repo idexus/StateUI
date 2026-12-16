@@ -10,6 +10,7 @@ extension ToolkitlessDriver {
         let size = layout?.size
         let room = size.map { Rect(x: 0, y: 0, width: $0.width, height: $0.height) }
         TestPlacement(element: root, layout: layout).place(in: room, in: runtime)
+        runtime.tree.reportFrameSets()
     }
 }
 

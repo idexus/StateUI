@@ -130,6 +130,7 @@
     public static func sectioned(_ entries: [MenuEntry]) -> [MenuEntry] {
         var made: [MenuEntry] = []
         for (index, entry) in entries.enumerated() {
+            if entry.kind == .separator, made.isEmpty || made.last?.kind == .separator { continue }
             if entry.kind == .heading {
                 guard let next = entries.dropFirst(index + 1).first, next.kind != .separator, next.kind != .heading
                 else { continue }
@@ -137,6 +138,7 @@
             }
             made.append(entry)
         }
+        if made.last?.kind == .separator { made.removeLast() }
         return made
     }
 

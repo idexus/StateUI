@@ -226,6 +226,15 @@
     /// Every element mounted, by its mount, and the elements presenting each state a frame carries, by its number:
     /// what a frame presents, with no walk of the tree.
     /// Design: docs/design/host/runtime.md#one-frame
+    var frameCollectors: Set<UInt64> = []
+
+    /// Delivers one coherent set per active owner, only when requested.
+    public func reportFrameSets() {
+        for mount in frameCollectors.sorted() {
+            byMount[mount]?.object?.collectFrames()
+        }
+    }
+
     private var byMount: [UInt64: Weak<MountedElement>] = [:]
     private var presenters: [Int32: Set<UInt64>] = [:]
 
@@ -656,6 +665,7 @@
     /// Nothing of `element` is drawn any more: no frame finds it again.
     func released(_ element: MountedElement) {
         if scopedElements[element.id]?.object === element { scopedElements[element.id] = nil }
+        frameCollectors.remove(element.mount)
         byMount[element.mount] = nil
         describedMotions.remove(mount: element.mount)
     }

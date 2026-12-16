@@ -59,7 +59,7 @@
 
     /// Something was laid out or moved: whoever reads a frame says it on the display's next frame.
     public func laidOut() {
-        guard !reporters.isEmpty, !moved else { return }
+        guard !reporters.isEmpty || !runtime.tree.frameCollectors.isEmpty, !moved else { return }
         moved = true
         runtime.displayCycle.hold()
     }
@@ -115,5 +115,6 @@
             }
             reporter.reportFrame()
         }
+        runtime.tree.reportFrameSets()
     }
 }

@@ -111,6 +111,18 @@ extension Node {
         engines += writing.engines
         shownReadings += writing.shownReadings
         describedReads += writing.describedReads
+        if let outer = writing.frameRequest {
+            var merged = frameRequest ?? HostFrameRequest()
+            if let key = outer.key {
+                merged.key = key
+                merged.kind = outer.kind
+            }
+            if let receive = outer.deliver {
+                merged.deliver = receive
+                merged.collects = outer.collects
+            }
+            frameRequest = merged
+        }
         controlStates = writing.controlStates.reduce(controlStates, written(_:adding:))
         controlStateListeners += writing.controlStateListeners
         children += writing.children
@@ -138,6 +150,7 @@ extension Node {
             hostEvents.count == kept.hostEvents.count,
             engines.isEmpty, kept.engines.isEmpty,
             shownReadings.isEmpty, kept.shownReadings.isEmpty,
+            frameRequest == nil, kept.frameRequest == nil,
             describedReads.count == kept.describedReads.count,
             controlStates == kept.controlStates,
             controlStateListeners.isEmpty, kept.controlStateListeners.isEmpty,

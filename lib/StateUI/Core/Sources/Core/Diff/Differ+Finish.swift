@@ -40,6 +40,10 @@ extension Differ {
         result.conversions = work.conversions
         result.ownControl = node.control
         result.identity = work.identity
+        result.requestedFrames = node.frameRequest != nil
+        if result.requestedFrames || work.previous?.requestedFrames == true {
+            work.patch.frames = .replace(node.frameRequest)
+        }
         result.menuKey = work.menuKey
         if work.patch.fresh || work.patch.replace { work.patch.menuKey = work.menuKey?.host }
         result.expanded = work.expanded

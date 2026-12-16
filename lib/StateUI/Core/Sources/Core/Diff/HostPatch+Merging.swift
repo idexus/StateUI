@@ -14,6 +14,7 @@ extension HostPatch {
             && clearedProperties.isEmpty
             && layout == nil
             && events == nil
+            && frames == nil
             && driven == nil
             && consumed == nil
             && interaction == nil
@@ -57,6 +58,7 @@ extension HostPatch {
         merged.consumed = later.consumed ?? consumed
         merged.layout = later.layout ?? layout
         merged.interaction = later.interaction ?? interaction
+        merged.frames = later.frames ?? frames
         merged.events = later.events ?? events
         merged.children = HostChildrenUpdate.merging(children, with: later.children)
 

@@ -1161,7 +1161,8 @@ struct PanelTools: View {
 
 A helper returns the same builder content as its caller. Use `@MenuBuilder`
 for entries, `@ToolbarGroupBuilder` for items in one group and `@ToolbarBuilder`
-for whole groups. An empty fragment contributes nothing.
+for whole groups. An empty fragment contributes nothing. Menus omit leading, trailing
+and repeated separators after combining the entries.
 
 ```swift
 struct PanelCommands: View {

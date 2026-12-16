@@ -108,6 +108,8 @@
 
     /// Where the layout program last put the children, as the element presents them, and the children it was asked
     /// for, by their mounts.
+    var frameRequest: HostFrameRequest?
+    var collectedFrames: CollectedFrames?
     var measuringOnly = false
 
     private func participation(_ only: Bool) {
@@ -500,6 +502,7 @@
         var whole = patch
         whole.clearedProperties = Set(patch.clearedProperties)
             .union(properties.keys.filter { patch.properties[$0] == nil }).sorted()
+        if patch.frames == nil, frameRequest != nil { whole.frames = .replace(nil) }
         if patch.events == nil, !events.isEmpty { whole.events = .replace([:]) }
         if patch.driven == nil, !driven.isEmpty { whole.driven = .replace([:]) }
         if patch.consumed == nil, !consumed.isEmpty { whole.consumed = .replace([]) }
@@ -583,6 +586,12 @@
         // A patch that says something of the element or of its children is one a change's layout pass places.
         if case .unchanged = patch.children, changed.isEmpty {} else { tree.changes.reached(self) }
 
+        if case .replace(let request) = patch.frames {
+            if frameRequest?.collects != request?.collects { collectedFrames = nil }
+            frameRequest = request
+            if request?.collects != nil { tree.frameCollectors.insert(mount) }
+            else { tree.frameCollectors.remove(mount) }
+        }
         var eventsReplaced = false
         if case .replace(let events) = patch.events {
             let heardHeld = handler(.heldChanged) != nil
