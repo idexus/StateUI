@@ -1115,6 +1115,19 @@ with its own bar, and the items wear the styles of a bar at a page's foot -
 `.toolbarButton`, `.toolbarToggle` and `.toolbarGroup`, refined by their
 `(.bottom)` - so a look written once dresses both.
 
+For a toolbar in content, choose the button style on the toolbar itself.
+
+```swift
+struct EditingTools: View {
+    @State private var draft = ""
+
+    var body: some View {
+        Toolbar { Button("Clear") { draft = "" } }
+            .barButtonStyle(.plain)
+    }
+}
+```
+
 The bar's own look is said on it as on a stack's bar - `.barBackground(_:)`,
 `.barForegroundColor(_:)`, `.barButtonStyle(_:)`, `.barGroupSpacing(_:)` - or
 once for every toolbar in a `Style<Toolbar>`. Unsaid, it stands on what is

@@ -50,6 +50,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   for plain words and `Style<Label>(.toolbarLabel)` for words with an icon. Add `(.bottom)`
   or `(.top)` to either key to refine a single edge.
 
+- **Offline reference.** `stateui explain TextEditor.selection` reads signatures, examples, tests and
+  platform evidence from the project's resolved StateUI checkout. Use `--full` for the full page
+  and `--format json` for tools. Maintainers run `stateui repo explain record` and `check`.
+
 - **Where a text's lines sit is one modifier, a label for each axis.** `.textAlignment(horizontal:vertical:)` replaces
   `.horizontalTextAlignment(_:)` and `.verticalTextAlignment(_:)`: write `.textAlignment(horizontal: .end)` where
   `.horizontalTextAlignment(.end)` stood, `.textAlignment(vertical: .top)` where `.verticalTextAlignment(.start)` stood,

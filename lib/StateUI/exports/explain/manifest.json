@@ -1,0 +1,20 @@
+{
+  "conditions" : [
+    "DEBUG",
+    "SWIFT_PACKAGE"
+  ],
+  "features" : [
+
+  ],
+  "files" : {
+    "evidence.json" : "c4d5531e6fdb1580710c9c2c6e94d2a0e4c758e3630d6fbdbd749ae1280ba9a2",
+    "symbols.jsonl" : "ef1a7d33788b04699f6a1b26017306c10cd1cc9224b4c8f79e650a4449eab074"
+  },
+  "fingerprint" : "c9e9853960d58849ecf284e73530c777d996ad6b24bf414260d01c3f94ddb2ca",
+  "revision" : "f6923a0624ff12435393a63f594979b5ab6c4467",
+  "schema" : 1,
+  "swift" : "Apple Swift version 6.4.2 (swift-6.4.2-RELEASE)",
+  "target" : "arm64-apple-macosx26.6",
+  "tool" : "0.9.0",
+  "version" : "0.9.0"
+}

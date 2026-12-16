@@ -434,6 +434,19 @@ struct NotePage: View {
 }
 ```
 
+For example, select the single emoji between the two letters.
+
+```swift
+struct SelectedWord: View {
+    @State private var draft = "A👩🏽‍💻B"
+    @State private var range = TextSelection(start: 1, count: 1)
+
+    var body: some View {
+        TextEditor($draft).selection($range)
+    }
+}
+```
+
 Use `.selection` for two-way state. To hear only user changes on a
 `TextField`, `TextEditor` or a `SearchField` in page content, use
 `.onSelectionChanged`. It supplies the range even without a binding.
@@ -667,13 +680,13 @@ offers its values as the platform's menu unless it says otherwise -
 button for each:
 
 ```swift
-enum Span: CaseIterable, Equatable { case day, week, month }
+enum Span: String, CaseIterable { case day = "Day", week = "Week", month = "Month" }
 
 @State var span = Span.week
 @State var plan: String? = nil
 
 VStack {
-    Picker(Span.allCases, selection: $span) { "\($0)".capitalized }
+    Picker(Span.allCases, selection: $span) { $0.rawValue }
         .kind(.segmented)
 
     Picker(["Free", "Team", "Business"], selection: $plan)

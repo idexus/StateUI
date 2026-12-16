@@ -19,6 +19,31 @@ would expose a plausible mistake. If a capability is missing, identify the
 gap and the targets you could verify. Keep host objects, SPI and platform
 branches out of the shared view.
 
+## Look up a symbol offline
+
+Run these commands from the application folder. The first lists members
+by declaring type or protocol. The second includes a compiled example
+when the handbook has one. The third limits the platform evidence to UIKit.
+
+```sh
+stateui explain TextEditor
+stateui explain TextEditor.selection --full
+stateui explain Toolbar.barButtonStyle --host uikit --format json
+```
+
+Use `--project apps/Studio` from outside an application or `--checkout` with
+the path of a local StateUI checkout. The command reads the reference
+shipped with that version. It resolves a symbol by its spelling. Verify
+the role of a binding in the description and read the actual overloads.
+An absent example, a missing test and a platform limitation are separate
+results. A partial mark describes a member as a whole.
+
+When the index is missing, use the exports below. A stale local index
+requires `stateui repo explain record` in the checkout. Run
+`stateui repo explain check` there to verify records against the public
+API, handbook examples and tests. An edited application does not require
+new records for the library.
+
 ## Find the answer in this checkout
 
 From the application folder, run `stateui project describe` to identify the

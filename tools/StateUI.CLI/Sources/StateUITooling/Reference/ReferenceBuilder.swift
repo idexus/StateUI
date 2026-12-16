@@ -1,0 +1,161 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import Foundation
+
+/// Joins the compiler's comments to the exact public signatures kept by the checkout.
+/// Design: docs/design/tooling/explain.md#records
+struct ReferenceBuilder {
+    let root: URL
+
+    private struct Comment {
+        let declaration: String
+        let text: String
+        let path: String?
+        let line: Int?
+    }
+
+    private func comments(in graphs: URL) throws -> [String: [Comment]] {
+        var index: [String: [Comment]] = [:]
+        for file in try FileManager.default.contentsOfDirectory(atPath: graphs.path).sorted() where file.hasSuffix(".symbols.json") {
+            let data = try Data(contentsOf: graphs.appendingPathComponent(file))
+            let graph = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+            for symbol in graph?["symbols"] as? [[String: Any]] ?? [] {
+                guard let path = symbol["pathComponents"] as? [String],
+                      let fragments = symbol["declarationFragments"] as? [[String: Any]] else { continue }
+                let comment = symbol["docComment"] as? [String: Any]
+                let text = (comment?["lines"] as? [[String: Any]] ?? []).compactMap { $0["text"] as? String }.joined(separator: "\n")
+                let declaration = fragments.compactMap { $0["spelling"] as? String }.joined()
+                    .split(whereSeparator: \.isWhitespace).joined(separator: " ")
+                let location = symbol["location"] as? [String: Any]
+                let line = (location?["position"] as? [String: Int])?["line"].map { $0 + 1 }
+                let source = (location?["uri"] as? String).flatMap(URL.init(string:))?.path
+                let relative = source.flatMap { name -> String? in
+                    guard let place = name.range(of: "/lib/StateUI/") else { return nil }
+                    return String(name[name.index(after: place.lowerBound)...])
+                }
+                let module = file.hasPrefix("StateUITesting.") ? "StateUITesting" : "StateUI"
+                index[module + "." + path.joined(separator: "."), default: []].append(
+                    Comment(declaration: declaration, text: text, path: relative, line: line))
+            }
+        }
+        return index
+    }
+
+    func symbols(graphs: URL) throws -> [ReferenceIndex.Symbol] {
+        let index = try comments(in: graphs)
+        guard !index.isEmpty else { throw ReferenceIndex.issue("NO_GRAPH", "The compiler produced no symbols.") }
+        var result: [ReferenceIndex.Symbol] = []
+        for module in ["StateUI", "StateUI.extending", "StateUITesting"] {
+            let file = root.appendingPathComponent("lib/StateUI/exports/api/\(module).txt")
+            let api = try String(contentsOf: file, encoding: .utf8)
+            for raw in api.split(separator: "\n") {
+                guard let split = raw.firstIndex(of: " "), let end = raw.range(of: ": ") else {
+                    throw ReferenceIndex.issue("INVALID_API", "Invalid API record in \(file.lastPathComponent).")
+                }
+                let kind = String(raw[..<split])
+                let name = String(raw[raw.index(after: split)..<end.lowerBound])
+                let signature = String(raw[end.upperBound...])
+                let owner = module == "StateUITesting" ? module : "StateUI"
+                let options = kind == "swift.conformance" ? [] : index[owner + "." + name] ?? []
+                let matches = options.filter { signature == $0.declaration || signature.hasPrefix($0.declaration + " in extension where ") }
+                let match = matches.count == 1 ? matches.first : (options.count == 1 ? options.first : nil)
+                result.append(.init(module: module, kind: kind, name: name, signature: signature,
+                                    documentation: match?.text.isEmpty == false ? match?.text : nil,
+                                    source: match?.path, line: match?.line))
+            }
+        }
+        return result
+    }
+
+    private func files(_ directory: String, suffix: String) -> [String] {
+        let base = root.appendingPathComponent(directory)
+        let entries = FileManager.default.enumerator(atPath: base.path)?.allObjects as? [String] ?? []
+        return entries.filter { $0.hasSuffix(suffix) }.map { directory + "/" + $0.replacingOccurrences(of: "\\", with: "/") }.sorted()
+    }
+
+    private func read(_ path: String) throws -> String {
+        try String(contentsOf: root.appendingPathComponent(path), encoding: .utf8)
+    }
+
+    func evidence(examples: [[String: String]]) throws -> ReferenceIndex.Evidence {
+        var proof = ReferenceIndex.Evidence()
+        for row in examples {
+            guard let source = row["source"], let compiled = row["compiled"],
+                  let line = row["line"].flatMap(Int.init), let document = row["document"], let calls = row["calls"] else {
+                throw ReferenceIndex.issue("INVALID_EXAMPLE", "The compiler evidence is incomplete.")
+            }
+            let example = ReferenceIndex.Example(document: document, line: line, source: source, compiled: compiled)
+            for name in calls.split(separator: "\n").map(String.init) {
+                if let old = proof.exampleFor[name], let previous = proof.examples[old],
+                   previous.source.utf8.count <= source.utf8.count { continue }
+                let id = document + "#" + String(line)
+                proof.exampleFor[name] = id
+                proof.examples[id] = example
+            }
+        }
+        let chosen = Set(proof.exampleFor.values)
+        proof.examples = proof.examples.filter { chosen.contains($0.key) }
+        for path in files("lib/StateUI/exports/marks", suffix: ".txt") {
+            let host = URL(fileURLWithPath: path).deletingLastPathComponent().lastPathComponent
+            for line in try read(path).split(separator: "\n") where !line.hasPrefix("#") {
+                guard let split = line.range(of: ": ") else { continue }
+                let key = String(line[..<split.lowerBound])
+                proof.marks[key, default: [:]][host] = String(line[split.upperBound...])
+            }
+        }
+        for path in files("docs/controls", suffix: ".md") where !path.contains("/tiers/") {
+            let receiver = URL(fileURLWithPath: path).deletingPathExtension().lastPathComponent
+            for (offset, line) in try read(path).components(separatedBy: "\n").enumerated() where line.contains("<tbody><tr></tr><tr><td") {
+                let cells = line.components(separatedBy: "</td>")
+                guard cells.count >= 5 else { continue }
+                let names = cells[0].components(separatedBy: "<code>").dropFirst().compactMap { part in
+                    part.components(separatedBy: "</code>").first
+                }
+                guard let external = names.first, let member = names.last else { continue }
+                let key = receiver + "." + member
+                let kind = cells[1].replacingOccurrences(of: "<td>", with: "")
+                let layer = cells[3].replacingOccurrences(of: "<td>", with: "")
+                proof.contracts[receiver + "." + external] = .init(
+                    key: key, kind: kind, layer: layer, document: path, line: offset + 1)
+            }
+        }
+        for path in files("apps/Gallery/Sources/Samples", suffix: ".swift") {
+            let content = try read(path)
+            guard let start = content.range(of: "static let id = \"") else { continue }
+            let id = String(content[start.upperBound...].prefix { $0 != "\"" && $0 != "\n" })
+            guard !id.isEmpty else { continue }
+            let words = content.split { !$0.isLetter && !$0.isNumber && $0 != "_" }.map(String.init)
+            let tokens = Set(words)
+            for name in proof.contracts.keys {
+                let components = name.components(separatedBy: ".")
+                guard components.count == 2, tokens.contains(components[0]), tokens.contains(components[1]) else { continue }
+                proof.gallery[name, default: []].append(id)
+            }
+        }
+        for path in files("docs/authoring", suffix: ".md") {
+            let lines = try read(path).components(separatedBy: "\n")
+            for (index, line) in lines.enumerated() where line.hasPrefix("<!-- stateui-unavailable ") {
+                let key = String(line.dropFirst("<!-- stateui-unavailable ".count).dropLast(4))
+                guard let reason = lines.dropFirst(index + 1).first(where: { !$0.isEmpty }), !key.isEmpty else {
+                    throw ReferenceIndex.issue("INVALID_CONTEXT", "Missing context description in \(path).")
+                }
+                proof.unavailable[key] = reason
+            }
+            guard let names = lines.first(where: { $0.hasPrefix("<!-- stateui-explain ") }) else { continue }
+            guard let run = lines.first(where: { $0.hasPrefix("stateui repo test --suite ") }),
+                  let file = lines.compactMap({ line -> String? in
+                      guard let start = line.range(of: "](../../lib/StateUI/StateUI.Testing/Tests/Recipes/"),
+                            line.contains("Tests.swift") else { return nil }
+                      return "lib/StateUI/StateUI.Testing/Tests/Recipes/" + line[start.upperBound...].prefix { $0 != ")" }
+                  }).first, files("lib/StateUI/StateUI.Testing/Tests/Recipes", suffix: ".swift").contains(file) else {
+                throw ReferenceIndex.issue("INVALID_RECIPE", "Missing test or run command in \(path).")
+            }
+            for name in names.dropFirst("<!-- stateui-explain ".count).dropLast(4).split(separator: " ") {
+                let test = try read(file).components(separatedBy: "\n").drop(while: { !$0.contains("import StateUI") })
+                proof.recipes[String(name)] = .init(guide: path, code: test.joined(separator: "\n"), test: file, run: run)
+            }
+        }
+        return proof
+    }
+}

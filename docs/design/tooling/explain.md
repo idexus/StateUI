@@ -1,0 +1,43 @@
+# A reference for the selected checkout
+
+## Records
+
+`stateui repo explain record` runs the checkout's API and example checks.
+The `explain.examples` and `explain.recipes` roles in `stateui-tests.json`
+select the tests. The Gallery's handbook test supplies the same source
+blocks and wrappers it compiles. In the reference run it removes the
+Gallery import. A compiler reference associates each call with the
+declaring protocol and, where known, the concrete receiver. A missing
+example stays missing. The shortest matching example wins, with document
+and line order breaking ties.
+
+`lib/StateUI/exports/explain/symbols.jsonl` records each public declaration
+and conformance from the application, extension and testing surfaces. The
+compiler symbol graph supplies documentation and relative source locations.
+`evidence.json` links checked blocks, the control dictionary, host verdicts,
+Gallery samples and the recipes in `docs/authoring`. A recipe names the
+symbols it covers in an HTML comment beginning with `stateui-explain`.
+Its test link and run command come from the page itself. The publisher
+never runs a command read from prose.
+
+`manifest.json` identifies the schema, source fingerprint, compiler,
+build target and generator version. The recorded revision is the base of
+the producing checkout. An answer also names the revision found locally.
+The source fingerprint covers local edits and new files under the API,
+samples, handbook and evidence roots. Generated records have their own
+checksums and do not enter that fingerprint. Record files are replaced
+atomically, the manifest last. A reader refuses mixed or stale generations.
+
+## Lookup
+
+`stateui explain` uses the project's library path and declared hosts.
+An explicit checkout uses all host families unless `--host` narrows them.
+No query fetches a release or imports application code. A missing index,
+an unsupported schema, changed inputs, a corrupt index, a missing member
+and a host outside the selected project have separate error codes.
+
+Members are grouped by owner. Conditional signatures retain their constraints.
+A binding argument is taken from the signature. A member mark comes from
+the contract and its evidence. A partial member does not prove a specific
+value. A missing mark or test is reported as a gap. The text renderer and
+the JSON envelope use the same answer.

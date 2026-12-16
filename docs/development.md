@@ -540,6 +540,15 @@ chosen in the status bar.
 [Reading the matrix](platform-contract.md#reading-the-matrix) says what each
 mark means.
 
+## The offline API reference
+
+Run `stateui repo explain record` after changing public declarations, the
+handbook examples, recipes, Gallery samples or platform evidence. Commit
+the records under `lib/StateUI/exports/explain/` with their inputs. Verify
+them with `stateui repo explain check`. The [authoring guide](authoring/README.md#look-up-a-symbol-offline)
+shows how to read a symbol from an application. The [record format](design/tooling/explain.md)
+describes the inputs and checks.
+
 ## What the tests hold
 
 The core's tests assert on the typed patch a host is handed, each by the rule

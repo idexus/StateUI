@@ -99,6 +99,8 @@ jobs:
         run: swift --version
       - name: Test Gallery
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite gallery
+      - name: Check the offline symbol reference
+        run: swift run --quiet --package-path tools/StateUI.CLI stateui repo explain check
       - name: Test HelloWorld
         if: ${{ !cancelled() && steps.xcode.outcome == 'success' }}
         run: swift run --quiet --package-path tools/StateUI.CLI stateui repo test --suite helloworld

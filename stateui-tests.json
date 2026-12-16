@@ -160,6 +160,21 @@
         "ControlDictionaryTests"
       ]
     },
+    "explain.examples": {
+      "suite": "gallery",
+      "selectors": [
+        "DocumentationExamplesTests/testEveryDocumentationExampleCompiles",
+        "ReferenceClientTests",
+        "SampleListingsTests"
+      ]
+    },
+    "explain.recipes": {
+      "suite": "testing",
+      "selectors": [
+        "ReviewTests",
+        "NoteReaderTests"
+      ]
+    },
     "samples.check": {
       "suite": "gallery",
       "selectors": [

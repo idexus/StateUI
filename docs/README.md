@@ -17,6 +17,9 @@ matrix, the control dictionary and the design notes beside them.
 
 ## Start here
 
+- [Look up a symbol offline](authoring/README.md#look-up-a-symbol-offline) with
+  `stateui explain TextEditor.selection` to see overloads, a verified example
+  and the test for the project's version.
 - [From a request to tested Swift](authoring/README.md) helps authors and coding
   agents find the API in the version their app uses. Try the
   [text selection](authoring/review-desk.md) and

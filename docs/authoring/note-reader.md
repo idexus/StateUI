@@ -1,5 +1,7 @@
 # Put a header on a navigation page
 
+<!-- stateui-explain View.safeAreaInset View.pageTitle NavigationStack -->
+
 **Request.** Keep an Inbox heading above the button for a note. Opening a
 note should show its number. Returning should show the heading again.
 

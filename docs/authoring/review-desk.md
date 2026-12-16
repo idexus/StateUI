@@ -1,5 +1,7 @@
 # Show a selection and count user changes
 
+<!-- stateui-explain TextEditor.selection TextEditor.onSelectionChanged TextSelection -->
+
 **Request.** Show how many characters are selected. Separately, count how
 many times the user changes the selection. Add a button that moves the
 caret to the end without incrementing that counter.
