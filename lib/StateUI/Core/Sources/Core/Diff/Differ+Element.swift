@@ -521,12 +521,15 @@ extension Differ {
     }
 
     /// Keeps `written` under `id`: an id an element keeps keeps its handlers' runs.
-    func register(_ written: [GatedHandler], under id: Int) {
+    @discardableResult
+    func register(_ written: [GatedHandler], under id: Int) -> EventHandlers {
         if let registered = handlers[id] {
             registered.replace(written)
-        } else {
-            handlers[id] = EventHandlers(written)
+            return registered
         }
+        let registered = EventHandlers(written)
+        handlers[id] = registered
+        return registered
     }
 
     /// Carries a composed element whose inputs, reads and writing all held: nothing

@@ -68,8 +68,8 @@ extension Differ {
         // What the element reads of a state it was handed - a picker's place, a tab, a stack's pages - read here, so
         // the element is that state's reader, never the body that wrote it.
         // Design: docs/design/core/invalidation.md#an-element-reads-what-it-was-handed
-        if !node.describedReads.isEmpty {
-            let reads = node.describedReads
+        let reads = node.describedReads
+        if !reads.isEmpty {
             node.describedReads = []
             // What the read makes - the source of a field it was handed - the element holds, as a body's is held.
             ReadScope.collect(into: &work.ownReads) {
@@ -398,7 +398,17 @@ extension Differ {
         for (name, written) in node.events.sorted(by: { $0.key < $1.key }) {
             let handlerId = previous?.events[name] ?? allocateHandlerId()
             events[name] = handlerId
-            register(written, under: handlerId)
+            let registration = register(written, under: handlerId)
+            guard let key = reads.first(where: { $0.event == name })?.property, let value = node.properties[key] else {
+                registration.shown = nil
+                continue
+            }
+            // Keep the usual patch when the model changes. Also correct a native value the model took back.
+            // Design: docs/design/views/bindings.md#two-way-controls
+            if let shown = registration.shown, shown != value { patch.properties[key] = value }
+            registration.shown = value
+            work.ownReads.insert(ObjectIdentifier(registration))
+            work.reads.insert(ObjectIdentifier(registration))
         }
 
         // A page listening for its disappearing hears its appearing too, so the core knows it stands shown.

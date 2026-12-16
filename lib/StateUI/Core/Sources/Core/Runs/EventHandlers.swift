@@ -7,6 +7,8 @@
 @MainActor
 final class EventHandlers {
     private(set) var handlers: [GatedHandler]
+    /// The last value shown by a control whose value the tree computes. Nil for other events.
+    var shown: MemberValue?
     private var owners: [RunOwner]
 
     init(_ handlers: [GatedHandler]) {
@@ -34,6 +36,12 @@ final class EventHandlers {
     /// An event its element says changes nothing (`GatedHandler.admits`) starts none, and takes no gate.
     @discardableResult
     func start(payload: [MemberValue]?) -> [Task<Void, Never>] {
+        // A silent choice can still have moved to another row with the same value.
+        // Design: docs/design/views/bindings.md#two-way-controls
+        if let shown, let value = payload?.first, value != shown {
+            self.shown = value
+            Renderer.shared.stateChanged(self)
+        }
         guard handlers.allSatisfy({ $0.admits?(payload) ?? true }) else { return [] }
         return zip(handlers, owners).compactMap { handler, owner in
             guard handler.admits == nil else { return nil }

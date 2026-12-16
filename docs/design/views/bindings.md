@@ -189,6 +189,14 @@ layer holds it - a day past an end of the range at that end, a time added up
 from midnight round the day (`CalendarArithmetic`) - while the state keeps what
 was written; the user's next choice lands the value shown.
 
+For a two-way property computed during description, the event registration
+keeps the value the host last showed. The renderer tracks that registration
+as a read of this element. A report updates it before event admission, so a
+picker selecting an equal value at a different index can stay silent and
+still ask for reconciliation. The patch includes a correction when the final
+value differs from the report. An accepted change still updates the normal
+property record. Separate mounts of the same view have separate registrations.
+
 ## The purpose value is the initializer's
 
 A control's purpose value - a switch's state, a slider's value, a field's text,

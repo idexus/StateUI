@@ -78,6 +78,40 @@
             offersItsValues(as: .radio),
             takesTheUsersChoice(as: .radio),
         ] + PickerKind.allCases.map(keepsItsValue(as:)) + PickerKind.allCases.map(saysNothingOfNothingNew(as:))
+            + PickerKind.allCases.map(showsTheFinalSelection(as:))
+    }
+
+    @MainActor static func showsTheFinalSelection(as kind: PickerKind) -> ConformanceCase {
+        ConformanceCase("\(kind)ShowsTheSelectionTheProgramRestores", proves: [
+            VerdictSubject(PickerContract.kind),
+            VerdictSubject(ChoiceElementContract.selectedIndex, on: PickerContract.self),
+            VerdictSubject(ChoiceElementContract.selectedIndexChanged, on: PickerContract.self),
+        ]) { s in
+            let size = State(wrappedValue: "M")
+            let heard = Received<String>()
+            s.start {
+                VStack {
+                    Picker(["S", "M", "L", "M"], selection: size.projectedValue)
+                        .kind(kind)
+                        .onSelectionChanged {
+                            heard.values.append(size.wrappedValue)
+                            if size.wrappedValue == "L" { size.wrappedValue = "M" }
+                        }
+                        .id("picker")
+                }
+            }
+            let picker = try s.element("picker")
+            for (choice, expected, reports) in [(2, 1, ["L"]), (3, 1, ["L"]), (0, 0, ["L", "S"])] {
+                try s.perform(.choose(choice), on: picker)
+                s.turn()
+                try s.settle {
+                    try s.held(ChoiceElementContract.selectedIndex, on: picker) == expected && heard.values == reports
+                }
+                s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), expected, "after choosing \(choice)")
+                s.expect(heard.values, reports, "no echo or duplicate selection after choosing \(choice)")
+            }
+            s.expect(size.wrappedValue, "S")
+        }
     }
 
     /// A picker of `kind` whose user chooses the value it holds - at another place, an equal value - selects nothing

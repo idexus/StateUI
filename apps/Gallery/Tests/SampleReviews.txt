@@ -102,7 +102,7 @@ PacedStateSample.swift 475c72f22d25259d
 PanSample.swift 2c9ca8c43bd035b6
 PanelHeaderSample.swift 5c2f2199aba087d7
 PersistentStateSample.swift 59ff836e4d9457bb
-PickerSample.swift 992dad6525c1cf68
+PickerSample.swift f7ea837d5ea78284
 PinchSample.swift 9edd8c3142d5b202
 PlatformSupportSample.swift bb86f919e5a8d199
 PointerSample.swift 04e313cea8ff3e70

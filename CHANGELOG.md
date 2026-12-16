@@ -54,6 +54,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   platform evidence from the project's resolved StateUI checkout. Use `--full` for the full page
   and `--format json` for tools. Maintainers run `stateui repo explain record` and `check`.
 
+- **Picker selection.** A picker reflects the final value after a selection handler runs.
+  Selecting a duplicate returns to the first matching position without a second event.
+
 - **Where a text's lines sit is one modifier, a label for each axis.** `.textAlignment(horizontal:vertical:)` replaces
   `.horizontalTextAlignment(_:)` and `.verticalTextAlignment(_:)`: write `.textAlignment(horizontal: .end)` where
   `.horizontalTextAlignment(.end)` stood, `.textAlignment(vertical: .top)` where `.verticalTextAlignment(.start)` stood,

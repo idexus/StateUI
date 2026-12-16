@@ -120,6 +120,19 @@ final class SheetTests: XCTestCase {
         XCTAssertFalse(editing.wrappedValue, "the dismissal written into the state")
     }
 
+    func testAReopenedSheetCorrectsThePresentationReportedByTheHost() throws {
+        let editing = State(wrappedValue: true)
+        let renders = Renders()
+        let root = renders.render(Presenting(editing: editing.projectedValue).node)
+        let sheet = try XCTUnwrap(root.subtree.first { $0.type == .sheet })
+        Renderer.shared.clearInvalidation()
+        XCTAssertTrue(renders.fire(try XCTUnwrap(sheet.events?[.isPresentedChanged]), with: [.bool(false)]))
+        editing.wrappedValue = true
+        let changed = renders.revisit(changed: Renderer.shared.pendingChanges)
+        let correction = try XCTUnwrap(changed.subtree.first { $0.type == .sheet })
+        XCTAssertEqual(correction.properties[.isPresented], .bool(true))
+    }
+
     /// A value presents the page its content makes of it, keyed by it; the user's dismissal writes nil.
     func testTheDismissalWritesNilIntoItem() throws {
         let note = State<Note?>(wrappedValue: Note(name: "Inbox"))

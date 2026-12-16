@@ -42,8 +42,8 @@ FontElement 9
 winui PageElement 2
 DatePicker 6
 TimePicker 6
-Picker 10
-ChoiceElement 4
+Picker 11
+ChoiceElement 5
 Image 9
 Page 11
 PageElement 8

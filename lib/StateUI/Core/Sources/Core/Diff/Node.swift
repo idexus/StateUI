@@ -320,10 +320,11 @@ public struct Node {
     /// where it reads nothing else; `property` the member an author's modifier sets by it, which takes the member
     /// from every earlier road (`givesUp`) - nil for the library's own reading.
     mutating func readsWhenDescribed(
-        of source: AnyObject? = nil, writing property: PropertyKey?, _ read: @escaping @MainActor (inout Node) -> Void
+        of source: AnyObject? = nil, writing property: PropertyKey?, reportedBy event: EventKey? = nil,
+        _ read: @escaping @MainActor (inout Node) -> Void
     ) {
         if let property { takesOver(property) }
-        describedReads.append(DescribedRead(source: source, property: property, run: read))
+        describedReads.append(DescribedRead(source: source, property: property, event: event, run: read))
     }
 
     /// Gives up every road an earlier modifier set `property` by - a value, a state's attachment, a state read as
@@ -510,5 +511,6 @@ struct DescribedRead {
     let source: AnyObject?
     /// The member an author's modifier sets by the read; nil for the library's own.
     let property: PropertyKey?
+    let event: EventKey?
     let run: @MainActor (inout Node) -> Void
 }

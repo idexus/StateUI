@@ -11,6 +11,7 @@ struct PickerSample: SampleContent, ExampleContent {
 
     /// The value selected, nil while none is.
     @State private var size: SizeChoice? = .medium
+    @State private var limited = false
     @State private var opened = 0
     @State private var showing = false
 
@@ -23,6 +24,10 @@ struct PickerSample: SampleContent, ExampleContent {
     static let summary = "One value selected out of a list, as a menu, as segments or as radio buttons."
 
     // listing: PickerSample
+    private func applyLimit() {
+        if limited && size == .large { size = .medium }
+    }
+
     var body: some View {
         VStack {
             // The selection and the count are read here, so a pick builds this
@@ -38,6 +43,7 @@ struct PickerSample: SampleContent, ExampleContent {
                 // and the platform - never this side's own write.
                 .isOpen($showing)
                 .onOpened { opened += 1 }
+                .onSelectionChanged(applyLimit)
 
             // Only where the platform opens a list at the program's asking.
             if device.honors(PopupElementContract.isOpen, on: PickerContract.self) {
@@ -50,11 +56,18 @@ struct PickerSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("picker.segments")
                 .accessibilityLabel("Size as segments")
                 .kind(.segmented)
+                .onSelectionChanged(applyLimit)
 
             Picker(SizeChoice.allCases, selection: $size) { "\($0)".titled }
                 .accessibilityIdentifier("picker.radio")
                 .accessibilityLabel("Size as radio buttons")
                 .kind(.radio)
+                .onSelectionChanged(applyLimit)
+
+            Toggle("Limit to Medium", isOn: $limited)
+                .kind(.switch)
+                .accessibilityIdentifier("picker.limit")
+                .onChanged(limited) { applyLimit() }
 
             Text(size.map { "Selected: \($0)" } ?? "Nothing selected")
                 .font(.size(17))
@@ -75,7 +88,7 @@ struct PickerSample: SampleContent, ExampleContent {
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("The three pickers share one state: select in any and the others follow.")
+            Text("Enable Limit to Medium, then choose Large. All three controls should show Medium.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 

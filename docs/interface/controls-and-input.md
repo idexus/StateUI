@@ -698,8 +698,11 @@ VStack {
 The application owns the selected value: one choice of several is a picker,
 offered as radio buttons where `.radio` says so, and the one state holding its
 selection. `.onSelectionChanged` hears the user's selection after the state's
-write, and its handler reads the value from the state. Range bounds are semantic constraints and are not
-animated presentation values.
+write, and its handler reads the value from the state. If the handler
+restores the previous value, the picker shows that value again. Choosing
+an equal value at another position sends no event. The first matching
+position stays selected. Range bounds are semantic constraints and are
+not animated presentation values.
 
 ## Activity and progress
 

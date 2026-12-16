@@ -66,6 +66,58 @@ final class PickerTests: XCTestCase {
         XCTAssertEqual(span.wrappedValue, .month, "no value there")
     }
 
+    func testAReportIsComparedWithTheSelectionAfterAllHandlersRun() throws {
+        for kind in PickerKind.allCases {
+            let size = State("M")
+            var heard: [String] = []
+            let renders = Renders()
+            let patch = renders.render(Picker(["S", "M", "L"], selection: size.projectedValue)
+                .kind(kind)
+                .onSelectionChanged {
+                    heard.append(size.wrappedValue)
+                    if size.wrappedValue == "L" { size.wrappedValue = "M" }
+                }.node)
+            let event = try XCTUnwrap(patch.events?[.selectedIndexChanged])
+            func choose(_ index: Int) -> MemberValue? {
+                Renderer.shared.clearInvalidation()
+                XCTAssertTrue(renders.fire(event, with: [.number(Double(index))]))
+                return renders.revisit(changed: Renderer.shared.pendingChanges).properties[.selectedIndex]
+            }
+            XCTAssertEqual(choose(2), .number(1), "the program restored M")
+            XCTAssertEqual(choose(0), .number(0), "an accepted choice updates the host tree")
+            XCTAssertNil(choose(0), "the control already shows the intended option")
+            XCTAssertEqual(heard, ["L", "S"])
+        }
+    }
+
+    func testASilentChoiceReturnsToItsCanonicalIndexInOnlyTheReportingPicker() throws {
+        let selection = State("A")
+        let renders = Renders()
+        let field = Picker(["A", "B", "A"], selection: selection.projectedValue)
+        let patch = renders.render(VStack { field.id("left"); field.id("right") }.node)
+        let first = try XCTUnwrap(patch.children.first)
+        let event = try XCTUnwrap(first.events?[.selectedIndexChanged])
+        Renderer.shared.clearInvalidation()
+        XCTAssertTrue(renders.fire(event, with: [.number(2)]))
+        let correction = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(correction.children.map(\.id), [.named("left")])
+        XCTAssertEqual(correction.children.first?.properties[.selectedIndex], .number(0))
+        XCTAssertEqual(selection.wrappedValue, "A")
+        Renderer.shared.clearInvalidation()
+        XCTAssertTrue(renders.revisit(changed: Renderer.shared.pendingChanges).children.isEmpty)
+    }
+
+    func testTheLastOfSeveralReportsWinsBeforeTheTreeIsDescribed() throws {
+        let state = State("A")
+        let renders = Renders()
+        let picker = renders.render(Picker(["A", "B", "A"], selection: state.projectedValue).node)
+        let event = try XCTUnwrap(picker.events?[.selectedIndexChanged])
+        Renderer.shared.clearInvalidation()
+        XCTAssertTrue(renders.fire(event, with: [.number(2)]))
+        XCTAssertTrue(renders.fire(event, with: [.number(0)]))
+        XCTAssertNil(renders.revisit(changed: Renderer.shared.pendingChanges).properties[.selectedIndex])
+    }
+
     /// A CHOICE THAT SELECTS NOTHING NEW SAYS NOTHING: the value already selected chosen again - at its place, or an equal
     /// value at another - and a place no value stands at write nothing and wake no handler; another value is heard once.
     func testAChoiceThatSelectsNothingNewSaysNothing() {
