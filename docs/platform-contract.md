@@ -147,7 +147,6 @@ of its members each meets, and why a cell is empty.
 | [TextSpan](controls/TextSpan.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [TextSpans](controls/TextSpans.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [TimePicker](controls/TimePicker.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [TitleView](controls/TitleView.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Toggle](controls/Toggle.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Toolbar](controls/Toolbar.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ToolbarButton](controls/ToolbarButton.md) | structure | ✓ | ✅ | ✅ | ✓ | ✅ | ✅ |
@@ -262,7 +261,6 @@ contract.
 | `Map` / `MapMarker` | `MKMapView` / `MKAnnotation` | `MKMapView` / `MKAnnotation` | the application's own, registered | the application's own, registered | the application's own, registered | the application's own, registered |
 | `WebView` | `WKWebView` | `WKWebView` | `WebView` | `WebView2`, a backend | WebKitGTK `WebKitWebView`, a backend | `<iframe>` |
 | `ItemsView` | `NSCollectionView` | `UICollectionView` | AndroidX `RecyclerView` | `ItemsView` | `GtkListView` / `GtkGridView` | ARIA `list` or `listbox` |
-| `TitleView` | structure | structure | structure | structure | structure | structure |
 | `ControlContent` | structure: a layout inside the host's `NSButton` | structure: a layout inside `UIButton` | structure: a layout holding the `Button` and, over it, the content | structure: the `Button`'s own `Content` | structure: the button's own child | structure: a child of the `<button>` |
 
 ### Completeness
@@ -560,7 +558,6 @@ Every control, and every part an application, its windows and its pages are made
 | [TabView](controls/TabView.md) | 14 | 6 ✅ · 3 ☑️ · 2 ✓ · 2 – | 11 ✅ · 1 ✓ · 2 – | 9 ✅ · 2 ☑️ · 1 ✓ · 2 – | 10 ✅ · 1 ☑️ · 1 ✓ · 2 – | 6 ✅ · 2 ☑️ · 1 ✓ · 4 – | 12 ✅ · 1 ☑️ · 1 ✓ |
 | [TextSpan](controls/TextSpan.md) | 12 | 11 ✅ · 1 – | 12 ✅ | 11 ✅ · 1 – | 11 ✅ · 1 – | 12 ✅ | 12 ✅ |
 | [TextSpans](controls/TextSpans.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [TitleView](controls/TitleView.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ToolbarButton](controls/ToolbarButton.md) | 27 | 5 ✅ · 1 ☑️ · 2 ✓ · 17 – | 6 ✅ · 1 ☑️ · 1 ✓ · 18 – | 6 ✅ · 2 ☑️ · 19 – | 8 ✅ · 2 ✓ · 17 – | 8 ✅ · 1 ✓ · 18 – | 27 ✅ |
 | [ToolbarGroup](controls/ToolbarGroup.md) | 16 | 6 ✅ · 10 – | 6 ✅ · 10 – | 5 ✅ · 1 ☑️ · 10 – | 7 ✅ · 9 – | 7 ✅ · 9 – | 15 ✅ · 1 – |
 | [ToolbarLabel](controls/ToolbarLabel.md) | 16 | 2 ✅ · 13 – | 3 ✅ · 13 – | 2 ✅ · 14 – | 3 ✅ · 13 – | 2 ✅ · 14 – | 16 ✅ |
@@ -717,7 +714,7 @@ realizes the element and each of its members.
 `SearchField`, `Separator`, `Sheet`, `SidebarView`, `Slider`, `Spacer`,
 `Spinner`, `SplitDivider`, `SplitView`, `Stack`, `Stepper`, `Surface`,
 `TabView`, `Text`, `TextEditor`, `TextField`, `TextSpan`, `TextSpans`,
-`TimePicker`, `TitleView`, `Toggle`, `Toolbar`, `ToolbarButton`, `ToolbarGroup`,
+`TimePicker`, `Toggle`, `Toolbar`, `ToolbarButton`, `ToolbarGroup`,
 `ToolbarLabel`, `ToolbarSearchField`, `ToolbarSpacer`, `ToolbarToggle`,
 `WebView`, `Window`, `ZStack`.
 

@@ -1,9 +1,8 @@
 import StateUI
 
-/// A `SearchField` on the navigation bar in place of the title, and the rows it filters.
+/// A toolbar search field filters the rows on its page.
 struct SearchSample: SampleContent, ExampleContent {
     // listing: SearchSample
-    @Environment(\.window) private var window
     /// Where the gallery is: choosing a suggestion pushes a page.
     let nav: Navigation
 
@@ -16,7 +15,7 @@ struct SearchSample: SampleContent, ExampleContent {
 
     static let id = "search"
     static let title = "Search"
-    static let summary = "A view on the navigation bar in place of the title, and the matches under it."
+    static let summary = "Search by the first letters of a name, then open a match."
 
     // listing: SearchSample
     var body: some View {
@@ -25,7 +24,7 @@ struct SearchSample: SampleContent, ExampleContent {
             // in the bar builds this closure.
             DebugInfoLabel()
 
-            Text("Type in the box on the navigation bar; these rows follow it.")
+            Text("Try “Be” in the toolbar search field.")
                 .font(.size(14))
 
             VStack {
@@ -48,41 +47,18 @@ struct SearchSample: SampleContent, ExampleContent {
                 .alignment(horizontal: .center)
         }
         .spacing(12)
-        // The box goes in the page's title slot. It is an ordinary view in the
-        // tree, handed the same `@State` the content reads.
-        .titleView {
+        .toolbar {
             SearchField($query)
                 .accessibilityIdentifier("search.query")
-                .accessibilityLabel("Search the list")
                 .placeholder("Search the list")
-                .textColor(Palette.text)
-                .placeholderColor(Palette.subtle)
-                .alignment(vertical: .center)
         }
     }
     // listing: end
 
     var notes: (any View)? {
-        VStack {
-            Text("The box is a `SearchField` declared with `.titleView { }`, the bar's title "
-                + "slot, so it sits where this page's title would; the page a match pushes "
-                + "wears its own. The rows under it are drawn by this page from its own "
-                + "state, so they look like the app and do whatever choosing one should do.")
-                .font(.size(12))
-                .textColor(Palette.subtle)
-
-            Text("A title view replaces the title while this page is showing, so use "
-                + "the slot only when the view has a job there.")
-                .font(.size(12))
-                .textColor(Palette.subtle)
-
-            Text("`window.hideOnScreenKeyboard()` takes the focus off whatever holds it - the box on "
-                + "the bar included. On iOS a focused search box takes over the bar, back "
-                + "button and all, and unfocusing it gives the bar back.")
-                .font(.size(12))
-                .textColor(Palette.subtle)
-        }
-        .spacing(8)
+        Text("The toolbar search and the rows share one query. Clear it from the page to show every row again.")
+            .font(.size(12))
+            .textColor(Palette.subtle)
     }
 
     // listing: SearchSample

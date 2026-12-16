@@ -22,10 +22,6 @@ final class GTKPageBars {
 
     let header: GTKWidget
     private let heading: GTKWidget
-    /// What stands in the bar's middle while no title view does: nothing - held by the frame, as a title view takes
-    /// its place and the bar lets go of it there.
-    private let middle: GTKWidget
-
     /// The widget showing the page's title on the header bar - what a test reads.
     var titleWidget: GTKWidget { heading }
 
@@ -83,12 +79,10 @@ final class GTKPageBars {
         g_object_ref_sink(widget)
         header = adw_header_bar_new()!
         // The title stands at the bar's start, after the way back and the sidebar's toggle, before the leading
-        // actions; the bar's middle is left empty but for a title view.
+        // actions. Keep the middle empty.
         // Design: docs/design/platforms/gtk/pages.md#the-chrome
         heading = adw_window_title_new("", nil)!
-        middle = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0)!
-        g_object_ref_sink(middle)
-        adw_header_bar_set_title_widget(header.opaque, middle)
+        adw_header_bar_set_title_widget(header.opaque, gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0))
         startBox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6)!
         leadingGroups = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, Self.groupSpacing)!
         gtk_box_append(startBox.of(GtkBox.self), heading)
@@ -121,7 +115,6 @@ final class GTKPageBars {
     /// Lets go of the toolbar view and nothing in it: a page popped still slides away in it, and GTK lets it go once
     /// the slide is over.
     isolated deinit {
-        g_object_unref(middle)
         g_object_unref(widget)
     }
 
@@ -131,13 +124,8 @@ final class GTKPageBars {
     /// Shows `chrome` on the header bar, writing only what differs from what it shows.
     func show(_ chrome: GTKPageChrome) {
         if chrome.title != self.chrome.title { adw_window_title_set_title(heading.opaque, chrome.title) }
-        // A title view stands in the bar's middle in the title's place.
-        let titleShows = chrome.showsTitle && chrome.titleView == nil
-        if titleShows != (self.chrome.showsTitle && self.chrome.titleView == nil) {
-            gtk_widget_set_visible(heading, titleShows ? 1 : 0)
-        }
-        if chrome.titleView !== self.chrome.titleView {
-            adw_header_bar_set_title_widget(header.opaque, chrome.titleView?.widget ?? middle)
+        if chrome.showsTitle != self.chrome.showsTitle {
+            gtk_widget_set_visible(heading, chrome.showsTitle ? 1 : 0)
         }
         // A bar another frame shows goes, and comes back, at once with the tab's page; one the page hides slides.
         // Design: docs/design/platforms/gtk/pages.md#tabs

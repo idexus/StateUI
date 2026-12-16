@@ -23,7 +23,6 @@ own.
   MenuSeparator
   ContextMenu                        the menu a view offers where the user asks for one
   ToolbarGroup, ToolbarButton      a page's actions in its bar or toolbar
-  TitleView                          the view a page shows in its bar in place of its title
   TextSpans, TextSpan                the runs of text a text is made of
   MapMarker                          a marker on a map, which stands only among its map's markers
 ```
@@ -31,7 +30,7 @@ own.
 ## Slots
 
 A slot is an element whose only job is to say where the one view it holds
-goes: a page's `TitleView`. The view inside is an ordinary part of the tree, built
+goes: a page's `BottomView`. The view inside is an ordinary part of the tree, built
 where it is shown, so a composed view there reads its own state and builds
 again when that state moves.
 

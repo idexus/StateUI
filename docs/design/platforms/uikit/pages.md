@@ -62,13 +62,13 @@ and it keeps the keyboard. A field fading out keeps it until it lands hidden.
 ## The bar
 
 A window showing one page hosts its controller in a navigation controller.
-The top bar appears when the page declares toolbar actions, a search field or
-a title view. The bottom toolbar appears when it holds items. Both can change
+The top bar appears for toolbar actions or search.
+The bottom toolbar appears when it holds items. Both can change
 while the page keeps its controller. A navigation stack, tabs or a sidebar
 continues to present its own arrangement.
 
 A page's bar is its navigation item: its title - a sidebar's page that says
-no title names the application - or the view standing in for it, its actions as the host layer composes them along the page's path, each
+no title names the application - and the actions the host layer composes along the page's path, each
 group a `UIBarButtonItemGroup` of its own, so each keeps its own shared
 background, the leading ones beside the way back, those beyond the bar in a
 menu behind its last button - a picture on the bar, titled More, the word
@@ -78,11 +78,8 @@ own effect in its thickness under its tint, glass the system's own bar
 where the tree gives them, a gradient the picture UIKit takes for a bar's
 background, drawn as large as the background stands - the bar's width, from
 the top of its stack's view under the status bar to the bar's bottom edge,
-a tab bar's whole size - and drawn again as the bar takes another width. The view standing in for the title is fitted to
-what it holds as it comes, and a layout again at every render; a control -
-a search field - keeps the width the bar gives it, since a fit to its words
-at every render would cut it as the user types and the bar would widen it
-again. An action that destroys something is marked destructive in the menu
+a tab bar's whole size - and drawn again as the bar takes another width.
+An action that destroys something is marked destructive in the menu
 and tinted red on the bar. A bar button shows its picture or its words, never
 both: one showing its words alone (`showsActionPicture`) takes an action of no
 image on the bar, its title, and keeps its picture as an entry of the

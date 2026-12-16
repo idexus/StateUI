@@ -45,7 +45,6 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
 
     /** The overflow's picture as the theme draws it, never tinted: a color given draws a copy of it. */
     private Drawable themeOverflow;
-    private View titleView;
 
     /** The page's search: its field, the bar's search action's view; none for null. */
     private View search;
@@ -153,22 +152,6 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
     }
 
     /**
-     * The view standing in for the title, across the room between the navigation button and the actions - or
-     * none, and the title shows again. The view leaves whatever held it before.
-     */
-    void setTitleView(View standing) {
-        if (standing == titleView) return;
-        if (titleView != null && titleView.getParent() instanceof ViewGroup) {
-            ((ViewGroup) titleView.getParent()).removeView(titleView);
-        }
-        titleView = standing;
-        if (standing != null && standing.getParent() instanceof ViewGroup) {
-            ((ViewGroup) standing.getParent()).removeView(standing);
-        }
-        standTitle();
-    }
-
-    /**
      * The button after the navigation button: none, or the way back - Android's up arrow or Material's cross - in
      * `tint`, named `description`; pressing it tells the host its place.
      */
@@ -186,29 +169,22 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
     /**
      * Stands the title where the bar's buttons leave room for it: the toolbar's own after its navigation button,
      * or, while a button follows that one, in the row after it - its words in the appearances the toolbar's style
-     * names for its own, or the view standing in for them.
+     * names for its own.
      */
     private void standTitle() {
         boolean row = afterNavigation != null;
-        setTitle(row || titleView != null ? null : title);
+        setTitle(row ? null : title);
         if (titleRow != null) {
             titleRow.removeAllViews();
             removeView(titleRow);
             titleRow = null;
         }
-        if (titleView != null && titleView.getParent() == this) removeView(titleView);
         setContentInsetStartWithNavigation(row ? 0 : insetWithNavigation);
-        if (!row) {
-            if (titleView != null) {
-                addView(titleView, new Toolbar.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL));
-            }
-            return;
-        }
+        if (!row) return;
         titleRow = new LinearLayout(getContext());
         titleRow.setGravity(Gravity.CENTER_VERTICAL);
         titleRow.addView(afterNavigation);
-        View words = titleView != null ? titleView : titleWords();
+        View words = titleWords();
         LinearLayout.LayoutParams place = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
         place.setMarginStart(getTitleMarginStart());
         titleRow.addView(words, place);

@@ -143,7 +143,7 @@ Swift protocols behind them refine each other.
   SessionElement       Scene, Window
   no tier              Anchor, Application, BottomView, ButtonMenu,
                        ContextMenu, MapMarker, MenuBar, MenuSeparator, Overlay,
-                       TextSpans, TitleView
+                       TextSpans
 ```
 
 An element adds the smaller tiers it needs beside its main one: a `Button`

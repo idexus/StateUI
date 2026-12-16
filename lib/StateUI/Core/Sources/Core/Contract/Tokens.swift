@@ -58,7 +58,6 @@ extension NodeType {
     static let splitView = SplitViewContract.nodeType
     static let surface = SurfaceContract.nodeType
     static let navigationStack = NavigationStackContract.nodeType
-    static let titleView = TitleViewContract.nodeType
     static let controlContent = ControlContentContract.nodeType
     static let bottomView = BottomViewContract.nodeType
     static let overlay = OverlayContract.nodeType

@@ -76,7 +76,6 @@ final class WinUIConformanceTests: XCTestCase {
     func testTextSpans() { conform(TextSpansFamily.self) }
     func testSidebarView() { conform(SidebarViewFamily.self) }
     func testTabView() { conform(TabViewFamily.self) }
-    func testTitleView() { conform(TitleViewFamily.self) }
     func testControlContent() { conform(ControlContentFamily.self) }
     func testControlContentElement() { conform(ControlContentElementFamily.self) }
     func testToolbarButton() { conform(ToolbarButtonFamily.self) }

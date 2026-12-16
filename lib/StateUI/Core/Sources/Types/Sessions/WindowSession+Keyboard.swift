@@ -10,9 +10,7 @@ extension WindowSession {
     ///
     ///     Button("Done", policy: .ignoreWhileRunning) { try await window.hideOnScreenKeyboard() }
     ///
-    /// The host walks the window's page for whatever holds the focus - a search box in the navigation bar is an
-    /// ordinary view, a page's title view, so the same walk reaches it. Unfocusing the search box is also what
-    /// brings back the navigation bar on iOS, which shows the search field in its place while it is focused.
+    /// The window releases the active input, including a search field on its bar.
     ///
     /// - Returns: true when something was focused and is not any more. False means the keyboard was already
     ///   down - an answer, not a failure.

@@ -457,8 +457,7 @@ final class GTKPagesTests: XCTestCase {
             host.settle { navigation.visiblePageTitle == "Search" }
             XCTAssertEqual(navigation.visiblePageTitle, "Search")
             XCTAssertEqual(navigation.pageBars.map(\.chrome.title), ["Search"])
-            XCTAssertNotNil(host.views(GTKTextFieldView.self).first.flatMap { gtk_widget_get_mapped($0.widget) != 0 ? $0 : nil },
-                            "its title view shows")
+            XCTAssertNotNil(navigation.pageBars.first?.chrome.search)
             XCTAssertEqual(host.windowTitle, "Search")
 
             searching.wrappedValue = false
@@ -792,8 +791,7 @@ final class GTKPagesTests: XCTestCase {
         }
     }
 
-    /// A page's title view stands at the middle of its header bar; a page pushed over it has its own title.
-    func testAPagesTitleViewStandsInItsHeaderBar() throws {
+    func testSearchStaysWithTheRootPageWhenAnotherPageIsPushed() throws {
         try onUIThread {
             let path = State(wrappedValue: [Int]())
             let host = GTKRuntime.running {
@@ -804,16 +802,14 @@ final class GTKPagesTests: XCTestCase {
                 }
             }
             let navigation = try XCTUnwrap(host.views(GTKNavigationStackView.self).first)
-            let field = try XCTUnwrap(host.views(GTKTextFieldView.self).first)
             let root = try XCTUnwrap(navigation.pageBars.first)
-            XCTAssertTrue(root.chrome.titleView === field)
-            XCTAssertTrue(adw_header_bar_get_title_widget(root.header.opaque) == field.widget)
+            let field = try XCTUnwrap(root.chrome.search)
 
             path.wrappedValue = [1]
             host.runtime.pump.turn()
-            XCTAssertNil(navigation.pageBars.last?.chrome.titleView)
+            XCTAssertNil(navigation.pageBars.last?.chrome.search)
             XCTAssertEqual(navigation.pageBars.last?.chrome.title, "Result")
-            XCTAssertTrue(adw_header_bar_get_title_widget(root.header.opaque) == field.widget, "still the root's")
+            XCTAssertIdentical(root.chrome.search, field)
         }
     }
 
@@ -908,14 +904,14 @@ struct TitledPage: View {
     }
 }
 
-/// A page whose title view is a search field.
+/// A page with search on its bar.
 private struct SearchingPage: View {
     @State private var query = ""
 
     var body: some View {
         let query = $query
         return Text("Results")
-            .titleView { TextField(query).placeholder("Search") }
+            .toolbar { SearchField(query).placeholder("Search") }
             .pageTitle("Search")
     }
 }

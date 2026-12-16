@@ -7,7 +7,7 @@ import CStateUIWinUI
 
 /// The one chrome of a StateUI window: WinUI's `TitleBar`. WinUI owns placement, overflow, the caption buttons and
 /// dragging the window; StateUI owns what stands on it - its way back and sidebar toggle as the bar's own buttons,
-/// an action as a button of the command bar at its edge, a title view attached as it is.
+/// an action as a button of the command bar at its edge.
 /// Design: docs/design/platforms/winui/pages.md#the-windows-chrome
 @MainActor
 final class WinUITitleBarView: WinUIView {
@@ -56,7 +56,6 @@ final class WinUITitleBarView: WinUIView {
         menuActions = actions.show(
             leading: chrome.leading, trailing: chrome.trailing, overflow: chrome.overflow, on: handle)
 
-        if previous.center !== chrome.center { stateui_winui_title_bar_set_title_view(handle, chrome.center?.handle) }
         if previous.search !== chrome.search { stateui_winui_title_bar_set_search(handle, chrome.search?.handle) }
     }
 

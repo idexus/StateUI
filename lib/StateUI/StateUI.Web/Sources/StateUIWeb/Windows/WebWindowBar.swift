@@ -28,9 +28,6 @@ final class WebWindowBar: WebDOMView {
     private let sideLeading = WebDOMView(tag: "div")
     private let sideTrailing = WebDOMView(tag: "div")
 
-    /// The view standing in place of the title; nil while the title stands there.
-    private weak var titleView: WebDOMView?
-
     /// The page's search at the bar's end: the slot holding its field, the button it folds into, the field, and how
     /// it stands (`BarSearchFold`).
     private let searchSlot = WebDOMView(tag: "div")
@@ -188,8 +185,7 @@ final class WebWindowBar: WebDOMView {
         // A title at the bar's start stands after what leads, its words at their start.
         titlePosition = chrome.titlePosition
         attribute("data-title-position", titlePosition == .start ? "start" : nil)
-        let view = (chrome.center?.native as? WebElement)?.view
-        showTitle(chrome.showsTitle ? shown : "", or: view, repeating: area?.title)
+        showTitle(chrome.showsTitle ? shown : "", repeating: area?.title)
 
         // The bar's material: a color, a gradient over the bar's size, or a blur - a backdrop filter under its
         // color - glass drawn as its blur.
@@ -394,16 +390,10 @@ final class WebWindowBar: WebDOMView {
     /// The least room a title stands in: a few letters and an ellipsis, which say what the page is.
     private static let leastTitle = 72.0
 
-    /// The title's words, or `view` in their place where the page declares one.
-    private func showTitle(_ shown: String, or view: WebDOMView?, repeating name: String?) {
-        if let titleView, titleView !== view, !titleView.isReleased { WebRelay.detach(titleView.node) }
-        titleView = view
-        if let view { WebRelay.insert(view.node, into: title.node, at: 0) }
-        WebRelay.setText(words.node, view == nil ? shown : "")
-        words.setShown(view == nil)
-        title.setShown(view != nil || !shown.isEmpty)
-        title.attribute("data-repeats", view == nil && shown == name ? "" : nil)
-        title.attribute("data-holds-view", view == nil ? nil : "")
+    private func showTitle(_ shown: String, repeating name: String?) {
+        WebRelay.setText(words.node, shown)
+        title.setShown(!shown.isEmpty)
+        title.attribute("data-repeats", shown == name ? "" : nil)
     }
 
     private func glyph(_ button: WebDOMView, _ glyph: String, label: String) {

@@ -15,14 +15,13 @@ extension AppKitWindowController {
     }
 
     /// Lays the chrome the host layer composes from what the window shows in AppKit's: the title, the toolbar's way
-    /// back, the page's actions and title view, the application's title area, the sidebar's toggle, the bars'
+    /// back, the page's actions and search, the application's title area, the sidebar's toggle, the bars'
     /// colors and the tabs beneath the toolbar.
     /// Design: docs/design/host/pages.md#the-windows-chrome
     func refreshVisiblePageChrome() {
         guard let element, let window else { return }
         let arrangement = shownWindow.arrangement
         let chrome = WindowChrome(window: element, arrangement: arrangement)
-        let titleView = arrangement?.visiblePage?.chromeTitleView?.appKit.view
         let bar = AppKitBrush(chrome.background)
         let foreground = chrome.foreground.flatMap(nsColor)
         window.title = chrome.title ?? element.appKit.core.applicationName
@@ -35,13 +34,10 @@ extension AppKitWindowController {
             }
             layOutAgain(content)
         }
-        // A page's title view stands in for its title, over a painted band the
-        // title stands in the bar's foreground, and a page may show none:
-        // the window keeps its name for the system and hides the one it would
-        // draw.
-        window.titleVisibility = titleView == nil && !bar.paints && chrome.showsTitle ? .visible : .hidden
+        // A painted band draws the window's title in its own foreground.
+        window.titleVisibility = !bar.paints && chrome.showsTitle ? .visible : .hidden
         let paintedTitle: NSView? = chrome.background.flatMap { band in
-            guard titleView == nil, bar.paints, chrome.showsTitle else { return nil }
+            guard bar.paints, chrome.showsTitle else { return nil }
             bandTitle.stringValue = window.title
             bandTitle.textColor = Self.foreground(on: band, written: foreground)
             bandTitle.sizeToFit()
@@ -67,7 +63,6 @@ extension AppKitWindowController {
             },
             title: paintedTitle,
             leadingActions: Self.groups(chrome.actions.start),
-            center: chrome.center?.appKit.view,
             actions: Self.groups(chrome.actions.end),
             overflow: chrome.actions.overflowSections.map { $0.map(Self.action) },
             search: chrome.search?.appKit.view,

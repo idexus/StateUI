@@ -931,7 +931,7 @@ the safe area's foot (`BottomViewPlace`): above a phone's home indicator, its
 ground running down to the room's edge, and on the keyboard while one shows.
 What stands over a room's foot is the keyboard while it is the higher, else
 the system's bar - never both (`SafeAreaArithmetic.bottom`). The innermost
-declaration on a page's path wins, as a title view's does, and a bar declared
+declaration on a page's path wins, and a bar declared
 on a stack or tabs stands on the one page they show (`chromeBottomView`): one
 view stands in one place, so a host hands it from the page losing it to the
 page taking it in that order.

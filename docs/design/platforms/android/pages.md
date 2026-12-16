@@ -25,17 +25,14 @@ would not mix.
 ## The bar
 
 A window showing one page places its native top toolbar above that page's
-content when the page declares toolbar actions, a search field or a title
-view. Its status toolbar occupies the foot. Each bar can appear and disappear
+content when the page declares toolbar actions or a search field. Its status toolbar occupies the foot. Each bar can appear and disappear
 while the content stays attached to the same page.
 
 A stack's bar is Android's own toolbar - a setting among its actions a
 checkable item, its state shown on the bar by its picture alone and by its
 check behind the overflow. It carries the title of the page the
 window is named by ([the window's chrome](../../host/pages.md#the-windows-chrome)):
-tabs pushed onto a stack by their own title, else by the page beneath. A page
-with a title view shows that view instead, across the room between the
-navigation button and the actions. The bar also carries the line under the
+tabs pushed onto a stack by their own title, else by the page beneath. The bar also carries the line under the
 title and the colors the page's path declares, the nearest of each - a blur
 as its color, as Android blurs nothing behind a bar, a gradient drawn as a
 view's background is, fitted to each size the bar is placed at

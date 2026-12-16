@@ -41,7 +41,7 @@ private struct DressedDestination: View {
 
     var body: some View {
         AnyView(node: label("level \(depth)"))
-            .titleView { AnyView(node: label("on the bar")) }
+            .toolbar { Text("on the bar") }
             .pageTitle("Level \(depth)")
             // Non-default values prove that the host must apply the branch; an assertion agreeing with a default
             // could pass without it.
@@ -251,7 +251,7 @@ final class NavigationStackTests: XCTestCase {
         XCTAssertEqual(page.properties["showsNavigationBar"], .bool(false))
         XCTAssertEqual(page.children.map(\.type), [.text])
         let content = try XCTUnwrap(page.children.first)
-        XCTAssertEqual(content.children.map(\.type), [.titleView])
+        XCTAssertEqual(content.children.map(\.type), [.toolbarGroup])
         XCTAssertEqual(content.children.last?.children.first?.properties["text"], .string("on the bar"))
     }
 

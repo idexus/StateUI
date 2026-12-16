@@ -140,7 +140,7 @@ The view stays the element it is, one level down, with its state, its inputs
 and whatever was written on it.
 
 The view is the page's one child. What it declares for the page's chrome - a
-title view, a toolbar, menus, overlays - are slot children after the view's
+toolbar, menus, overlays - are slot children after the view's
 own (modifiers.md, slot children), so gaining one moves nothing. The view is
 held as a node - interface, not an input anything compares - so the page is
 built with its parent and the view is compared on its own.

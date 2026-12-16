@@ -4,14 +4,14 @@
 @_spi(Host) import StateUI
 
 /// What a page gives the chrome it stands under, the same on every host - a window's one chrome, or a header bar of
-/// its own: its actions, its title view, its menus, and its bar's colors and title area.
+/// its own: its actions, its menus, and its bar's colors and title area.
 /// Design: docs/design/host/pages.md#the-windows-chrome
 extension MountedElement {
     /// Whether a window showing this page on its own has content for a top bar.
     public var showsWindowPageBar: Bool {
         guard type == PageContract.nodeType, value(.showsNavigationBar)?.bool != false else { return false }
         let actions = chromeActions
-        return !actions.isEmpty || actions.search != nil || chromeTitleView != nil
+        return !actions.isEmpty || actions.search != nil
     }
 
     /// This page's actions for its chrome: its own groups, and under a sidebar view its part of the sidebar view's one
@@ -76,11 +76,6 @@ extension MountedElement {
             (child, each) = (element, element.parent)
         }
         return nil
-    }
-
-    /// What stands in this page's title place: the title view declared innermost on its path; nil where none.
-    public var chromeTitleView: MountedElement? {
-        declared(.titleView).last?.element.children.lazy.compactMap(\.presentingElement).first
     }
 
     /// What stands at this page's foot: the bottom view declared innermost on its path; nil where none, and for a page

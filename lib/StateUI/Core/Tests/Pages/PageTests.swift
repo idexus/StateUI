@@ -31,7 +31,6 @@ private struct EveryPropertyPage: View {
             // What it declares for its bar, each saying everything ITS type can
             // say - a page is the only place a toolbar item is covered, there
             // being no control case for one.
-            .titleView { Text("stack title") }
             .toolbar {
                 Button("Save") {}
                     .accessibilityIdentifier("bar.save")
@@ -898,12 +897,12 @@ final class PageTests: XCTestCase {
     }
 
     /// And the slots, which are children rather than properties: each rides as a wrapper node of its own after the
-    /// element declaring it - the title view, the toolbar group and the menus after the content's own children.
+    /// element declaring it - the toolbar group and the menus after the content's own children.
     func testEveryPageSlotRidesAsItsOwnNode() {
         let page = Self.arrived(EveryPropertyPage())
 
         XCTAssertEqual(page.children.map { $0.type.name }, ["Text"], "the content alone")
-        XCTAssertEqual(page.children[0].children.map { $0.type.name }, ["TitleView", "ToolbarGroup", "MenuBar"])
+        XCTAssertEqual(page.children[0].children.map { $0.type.name }, ["ToolbarGroup", "MenuBar"])
     }
 
     // MARK: - What the values look like
@@ -994,7 +993,7 @@ final class PageTests: XCTestCase {
     }
 
     /// The page arrives whole: its values, its handlers and everything hanging off it are in the message that
-    /// brings it - the content with the title view, the toolbar group and the menus it declares.
+    /// brings it - the content with the toolbar group and the menus it declares.
     func testThePageArrivesWhole() throws {
         let page = Self.arrived(EveryPropertyPage())
 
@@ -1007,9 +1006,9 @@ final class PageTests: XCTestCase {
         XCTAssertEqual(page.eventNames, HostPatch.pageEvents)
         XCTAssertEqual(page.children.map(\.type), [.text])
         let content = page.children[0]
-        XCTAssertEqual(content.children.map(\.type), [.titleView, .toolbarGroup, .menuBar])
+        XCTAssertEqual(content.children.map(\.type), [.toolbarGroup, .menuBar])
 
-        let group = content.children[1]
+        let group = try XCTUnwrap(content.children.first { $0.type == .toolbarGroup })
         XCTAssertEqual(group.properties, [
             "hidesWithSidebar": .bool(true), "ToolbarGroup.order": .number(2), "pane": SidebarViewPane.sidebar.memberValue,
             "position": ToolbarPosition.overflow.memberValue, "standsAlone": .bool(true),

@@ -463,7 +463,7 @@ final class PagesTests: XCTestCase {
         let action = node("keep", .toolbarButton, [.text: .string("Keep")])
         let top = node("top", .toolbarGroup, children: [action])
         let bottom = node("foot", .toolbarGroup, [.barEdge: ToolbarEdge.bottom.memberValue], children: [action])
-        let title = node("heading", .titleView, children: [node("title", .text, [.text: .string("Desk")])])
+        let search = toolbarGroup("tools", [node("query", .toolbarSearchField)])
         func shows(_ slots: [HostPatch], _ properties: [PropertyKey: MemberValue] = [:]) throws -> Bool {
             let host = runtime(node("page", .page, properties, children: slots)) { _ in }
             return try XCTUnwrap(host.tree.root).showsWindowPageBar
@@ -471,7 +471,7 @@ final class PagesTests: XCTestCase {
         XCTAssertFalse(try shows([]))
         XCTAssertFalse(try shows([bottom]))
         XCTAssertTrue(try shows([top]))
-        XCTAssertTrue(try shows([title]))
+        XCTAssertTrue(try shows([search]))
         XCTAssertFalse(try shows([top], [.showsNavigationBar: .bool(false)]))
     }
 
@@ -589,7 +589,7 @@ final class PagesTests: XCTestCase {
     }
 
     /// The chrome takes the visible path's actions, the overflow apart, the way back's words from the page beneath,
-    /// the page's title view, and the stack's color.
+    /// the page's search and the stack's color.
     func testTheChromeIsComposedFromWhatTheWindowShows() throws {
         let runtime = runtime(node("window", .window, children: [
             node("stack", .navigationStack, [.barBackground: .string("stack")], children: [
@@ -597,7 +597,7 @@ final class PagesTests: XCTestCase {
                 node("detail", .page, [PageElementContract.title.token: .string("Detail")], children: [
                     toolbarGroup("items", [toolbarAction("first"), toolbarAction("next")]),
                     toolbarGroup("tucked", [toolbarAction("more")], at: .overflow),
-                    node("view", .titleView, children: [node("words", .text)]),
+                    toolbarGroup("tools", [node("search", .toolbarSearchField)]),
                 ]),
             ]),
         ])) { _ in }
@@ -608,7 +608,7 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(chrome.back?.title, "Home")
         XCTAssertEqual(chrome.actions.primary.map(\.id), [.named("first"), .named("next")])
         XCTAssertEqual(chrome.actions.overflowSections.map { $0.map(\.id) }, [[.named("more")]])
-        XCTAssertEqual(chrome.center?.id, .named("words"), "the page's title view")
+        XCTAssertEqual(chrome.search?.id, .named("search"))
         XCTAssertEqual(chrome.background, .string("stack"))
         XCTAssertNil(chrome.sidebarView)
         XCTAssertFalse(chrome.showsSidebarToggle)
@@ -1065,23 +1065,23 @@ final class PagesTests: XCTestCase {
         let runtime = runtime(node("window", .window, children: [
             node("stack", .navigationStack, children: [
                 node("page", .page),
-                node("title", .titleView, children: [node("words", .text, [.text: .string("Home")])]),
+                toolbarGroup("tools", [toolbarAction("action", "Home")]),
             ]),
         ])) { _ in }
         let root = try XCTUnwrap(runtime.tree.root)
 
         var window = HostPatch(id: .named("window"), type: .window)
         var stack = HostPatch(id: .named("stack"), type: .navigationStack)
-        var title = HostPatch(id: .named("title"), type: .titleView)
-        var words = HostPatch(id: .named("words"), type: .text)
-        words.properties = [.text: .string("Start")]
-        title.children = .changed([words])
-        stack.children = .changed([title])
+        var group = HostPatch(id: .named("tools"), type: .toolbarGroup)
+        var action = HostPatch(id: .named("action"), type: .toolbarButton)
+        action.properties = [.text: .string("Start")]
+        group.children = .changed([action])
+        stack.children = .changed([group])
         window.children = .changed([stack])
         runtime.tree.apply(window, complete: false)
 
         let page = try XCTUnwrap(root.first(id: .named("page")))
-        XCTAssertEqual(page.chromeTitleView?.value(.text)?.string, "Start")
+        XCTAssertEqual(page.chromeActions.primary.first?.value(.text)?.string, "Start")
         XCTAssertEqual(try XCTUnwrap(root.first(id: .named("stack"))).children.map(\.id), [.named("page")])
     }
 
@@ -1184,24 +1184,6 @@ final class PagesTests: XCTestCase {
 
         XCTAssertTrue(try XCTUnwrap(runtime.tree.root?.first(id: .named("painted"))).paintsSidebar)
         XCTAssertFalse(try XCTUnwrap(runtime.tree.root?.first(id: .named("own"))).paintsSidebar)
-    }
-
-    /// The title view declared innermost on a page's path stands in its title's place: the page's own, else the one
-    /// its stack declares.
-    func testTheInnermostTitleViewStandsInTheTitlesPlace() throws {
-        let runtime = runtime(node("window", .window, children: [
-            node("stack", .navigationStack, children: [
-                node("home", .page),
-                node("detail", .page, children: [
-                    node("content", .stack, children: [node("view", .titleView, children: [node("own", .text)])]),
-                ]),
-                node("outer", .titleView, children: [node("shared", .text)]),
-            ]),
-        ])) { _ in }
-        let root = try XCTUnwrap(runtime.tree.root)
-
-        XCTAssertEqual(root.first(id: .named("detail"))?.chromeTitleView?.id, .named("own"))
-        XCTAssertEqual(root.first(id: .named("home"))?.chromeTitleView?.id, .named("shared"))
     }
 
     /// The bottom view declared innermost on a page's path stands at its foot: the page's own, else its stack's - on
@@ -1525,7 +1507,7 @@ final class PagesTests: XCTestCase {
                        "a host keeping its own Edit menu composes it alone")
     }
 
-    /// An arrangement's children are its pages: what it declares - its actions, its menus, its title view - is
+    /// An arrangement's children are its pages: what it declares - its actions and menus - is
     /// never its top page, and a search still finds it.
     func testAnArrangementsDeclarationsAreNotItsPages() throws {
         let runtime = runtime(stackWindow([
@@ -1547,7 +1529,7 @@ final class PagesTests: XCTestCase {
         for type in [NodeType.page, .stack] {
             let runtime = runtime(node("declarer", type, children: [
                 node("items", .toolbarGroup),
-                node("view", .titleView, children: [node("field", .textField)]),
+                node("view", .bottomView, children: [node("field", .textField)]),
                 node("words", .text),
             ])) { _ in }
             let declarer = try XCTUnwrap(runtime.tree.root)

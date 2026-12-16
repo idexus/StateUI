@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 
 /// What a window's chrome shows, composed from the visible arrangement: the title and the line under it, or the title
-/// area its sidebar's page names the application with, the way back and the sidebar's toggle, the groups of actions at each edge and in overflow, its title view, the bar's
+/// area its sidebar's page names the application with, the way back and the sidebar's toggle, the groups of actions at each edge and in overflow, the bar's
 /// colors, the page's menus beneath, a sheet's way back and going, Escape - the way out in sight pressed - and a key
 /// a view takes.
 /// Design: docs/design/platforms/winui/pages.md#the-windows-chrome
@@ -17,9 +17,8 @@ struct WinUIWindowChrome {
     var titleArea: WindowChrome.TitleArea?
     var back: WinUIToolbarAction?
     var sidebarToggle: (() -> Void)?
-    var center: WinUIView?
 
-    /// The page's search on its bar, in the title bar's middle after the title view; nil for none.
+    /// The page's search on its bar, in the title bar's middle; nil for none.
     var search: WinUIView?
     var leading: [[WinUIToolbarAction]] = []
     var trailing: [[WinUIToolbarAction]] = []

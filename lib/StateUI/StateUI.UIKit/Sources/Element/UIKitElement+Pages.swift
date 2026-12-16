@@ -32,7 +32,7 @@ extension UIKitElement {
 
     // MARK: - The bar
 
-    /// What a page's bar shows: its title or title view, the line under it and the colors its path declares, its
+    /// What a page's bar shows: its title, the line under it and the colors its path declares, its
     /// actions as the host layer orders them, and whether the bar shows and offers the way back. A tabbed view's:
     /// its selected tab's page's, titled as the host layer names it (`titledPage`) - tabs on a stack by their own
     /// title, else by the page beneath.
@@ -50,7 +50,6 @@ extension UIKitElement {
         chrome.title = element.barTitle(applicationName: host?.runtime.core.applicationName ?? "")
         chrome.showsTitle = value(.showsTitle)?.bool != false
         chrome.titlePosition = element.titlePosition
-        chrome.titleView = element.chromeTitleView?.uiKit.view
         chrome.showsBar = value(.showsNavigationBar)?.bool != false
         chrome.offersBack = value(.showsBackButton)?.bool != false
         chrome.backButtonTitle = value(.backButtonTitle)?.string

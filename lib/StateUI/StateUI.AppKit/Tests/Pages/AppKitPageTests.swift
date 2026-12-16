@@ -916,51 +916,21 @@ final class AppKitPageTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(flyout.sidebarWidthForTesting, 260)
     }
 
-    /// A search field in the title's place stands as the toolbar's own search item's field, which AppKit draws as
-    /// its rounded field; any other title view stands as a plain item's view.
-    @MainActor
-    func testATitleSearchFieldIsTheToolbarsSearchItem() throws {
-        let searching = State(wrappedValue: true)
-        let host = AppKitRuntime.running {
-            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                Text("Page").titleView {
-                    if searching.wrappedValue { SearchField("").id("query") } else { Text("Title") }
-                }
-            } destination: { _ in Text("Pushed") }
-        }
-        defer { host.finish() }
-        let toolbar = try XCTUnwrap(host.windowsForTesting.first?.toolbarForTesting)
-        let search = try XCTUnwrap(host.viewForTesting(id: .named("query")) as? AppKitSearchFieldView)
-
-        let item = try XCTUnwrap(toolbar.itemForTesting(AppKitWindowToolbar.center) as? NSSearchToolbarItem)
-        XCTAssertTrue(item.searchField === search, "our field, the search item's")
-
-        searching.wrappedValue = false
-        host.runtime.pump.turn()
-        let plain = try XCTUnwrap(toolbar.itemForTesting(AppKitWindowToolbar.center))
-        XCTAssertFalse(plain is NSSearchToolbarItem)
-        XCTAssertNotNil(plain.view, "the label's view")
-    }
-
-    /// A SEARCH FIELD THE TOOLBAR ADOPTS TAKES INPUT AS ITS ELEMENT SAYS: AppKit's search item enables the field it
-    /// is given, and the field is put back - in the title's place and as the bar's search alike.
+    /// AppKit enables a field on adoption. The toolbar restores the page's setting.
     @MainActor
     func testASearchFieldTheToolbarAdoptsTakesInputAsItsElementSays() throws {
         let host = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Page")
-                    .titleView { SearchField("").isEnabled(false).id("title") }
                     .toolbar { SearchField("").isEnabled(false).id("bar") }
             } destination: { _ in Text("Pushed") }
         }
         defer { host.finish() }
         let toolbar = try XCTUnwrap(host.windowsForTesting.first?.toolbarForTesting)
-        for (id, place) in [("title", AppKitWindowToolbar.center), ("bar", AppKitWindowToolbar.search)] {
-            let search = try XCTUnwrap(host.viewForTesting(id: .named(id)) as? AppKitSearchFieldView)
-            let item = try XCTUnwrap(toolbar.itemForTesting(place) as? NSSearchToolbarItem)
-            XCTAssertTrue(item.searchField === search, "\(id): the search item's field")
-            XCTAssertFalse(search.isEnabled, "\(id): it takes no input")
-        }
+        let search = try XCTUnwrap(host.viewForTesting(id: .named("bar")) as? AppKitSearchFieldView)
+        let item = try XCTUnwrap(toolbar.itemForTesting(AppKitWindowToolbar.search) as? NSSearchToolbarItem)
+        XCTAssertIdentical(item.searchField, search)
+        XCTAssertFalse(search.isEnabled)
     }
 
     /// The page's search on its bar is the toolbar's last item, a search item holding the field; what is typed there
@@ -1019,32 +989,12 @@ final class AppKitPageTests: XCTestCase {
         XCTAssertLessThan(visible.count, items.count, "actions with no room behind AppKit's chevron")
     }
 
-    /// A PLAIN FIELD AS A TITLE VIEW STAYS PLAIN: the toolbar makes a search item only of a search field.
     @MainActor
-    func testAPlainFieldAsATitleViewStaysPlain() throws {
-        let host = AppKitRuntime.running {
-            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                Text("Page").titleView { TextField("").id("query") }
-            } destination: { _ in Text("Pushed") }
-        }
-        defer { host.finish() }
-        let toolbar = try XCTUnwrap(host.windowsForTesting.first?.toolbarForTesting)
-        let item = try XCTUnwrap(toolbar.itemForTesting(AppKitWindowToolbar.center))
-        XCTAssertFalse(item is NSSearchToolbarItem, "a plain field's own item")
-        XCTAssertTrue(item.view is AppKitTextFieldView)
-    }
-
-    @MainActor
-    func testNavigationUsesThePagesTitleViewAndToolbarItems() throws {
+    func testNavigationUsesThePagesTitleAndToolbarItems() throws {
         let host = testRuntime(
             resourceDirectory: nil,
             presentsWindows: false)
         defer { host.finish() }
-
-        var title = HostPatch(id: .named("title-label"), type: .text)
-        title.properties[.text] = .string("Search title")
-        var titleSlot = HostPatch(id: .named("title-slot"), type: .titleView)
-        titleSlot.children = .arranged([title])
 
         var save = HostPatch(id: .named("save"), type: .toolbarButton)
         save.properties[.text] = .string("Save")
@@ -1052,9 +1002,9 @@ final class AppKitPageTests: XCTestCase {
         var toolbar = HostPatch(id: .named("toolbar"), type: .toolbarGroup)
         toolbar.children = .arranged([save])
 
-        var details = page("details", title: "Ignored", events: 200)
+        var details = page("details", title: "Inbox", events: 200)
         var content = details.children.arrangedForTesting
-        content.append(contentsOf: [titleSlot, toolbar])
+        content.append(toolbar)
         details.children = .arranged(content)
 
         host.applyForTesting(tree(navigation([
@@ -1063,50 +1013,13 @@ final class AppKitPageTests: XCTestCase {
         ])))
 
         let chrome = try XCTUnwrap(host.windowsForTesting.first).toolbarForTesting
-        let customTitle = try XCTUnwrap(
-            chrome.itemForTesting(AppKitWindowToolbar.center)?.view as? AppKitTextView)
-        XCTAssertEqual(customTitle.stringValue, "Search title")
         XCTAssertEqual(chrome.actionTitlesForTesting, ["Save"])
         let window = try XCTUnwrap(host.windowsForTesting.first?.window)
-        XCTAssertEqual(window.title, "Ignored", "the title still names the window")
-        XCTAssertEqual(window.titleVisibility, .hidden, "the title view stands in for it")
+        XCTAssertEqual(window.title, "Inbox")
+        XCTAssertEqual(window.titleVisibility, .visible)
 
         let saveItem = try XCTUnwrap(chrome.itemForTesting(titled: "Save"))
         chrome.performForTesting(saveItem.itemIdentifier)
-    }
-
-    /// A layout standing in the toolbar stands at the size StateUI measures it at - AppKit measures a toolbar item's
-    /// view by Auto Layout and warns of any at nothing - so it stands out of the toolbar while it holds nothing, and
-    /// in it once it holds something.
-    @MainActor
-    func testALayoutInTheToolbarSaysItsSize() throws {
-        let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
-        defer { host.finish() }
-
-        func details(_ words: [String]) -> HostPatch {
-            var row = HostPatch(id: .named("row"), type: .stack)
-            row.properties[StackContract.orientation.token] = Orientation.horizontal.memberValue
-            row.children = .arranged(words.map { word in
-                var label = HostPatch(id: .named(word), type: .text)
-                label.properties[.text] = .string(word)
-                return label
-            })
-            var slot = HostPatch(id: .named("title-slot"), type: .titleView)
-            slot.children = .arranged([row])
-            var page = page("details", title: "Details", events: 200)
-            var content = page.children.arrangedForTesting
-            content.append(slot)
-            page.children = .arranged(content)
-            return page
-        }
-        host.applyForTesting(tree(navigation([page("home", events: 100), details([])])))
-        let chrome = try XCTUnwrap(host.windowsForTesting.first).toolbarForTesting
-        XCTAssertNil(chrome.itemForTesting(AppKitWindowToolbar.center), "nothing held, no item")
-
-        host.applyForTesting(tree(navigation([page("home", events: 100), details(["Search", "title"])])))
-        let held = try XCTUnwrap(chrome.itemForTesting(AppKitWindowToolbar.center)?.view)
-        XCTAssertGreaterThan(held.fittingSize.width, 40, "the words' room")
-        XCTAssertGreaterThan(held.fittingSize.height, 10)
     }
 
     /// The page's actions are native toolbar items: each group by its order,

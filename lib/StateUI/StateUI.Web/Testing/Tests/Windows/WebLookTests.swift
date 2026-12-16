@@ -475,28 +475,10 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.evaluate("getComputedStyle(document.querySelector('textarea')).resize", on: 0), "none")
     }
 
-    /// A search field on the window's bar - among its actions, or in its title's place - stands as the bar's buttons
-    /// do, in the bar's style of them: shaped as they are and as tall, on a ground of its own, its magnifier at its
-    /// start.
+    /// A search field and the buttons beside it use the same height and shape.
     func testABarsSearchFieldStandsAsItsButtons() throws {
         let query = State(wrappedValue: "")
-        let pages: [(String, () -> NavigationStack)] = [
-            ("among its actions", {
-                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                    Text("Notes").pageTitle("Notes").toolbar {
-                        Button("Add") {}
-                        SearchField(query.projectedValue).placeholder("Search notes")
-                    }
-                } destination: { _ in Text("Pushed") }
-            }),
-            ("in its title's place", {
-                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                    Text("Notes").titleView { SearchField(query.projectedValue).placeholder("Search notes") }.toolbar {
-                        Button("Add") {}
-                    }
-                } destination: { _ in Text("Pushed") }
-            }),
-        ]
+
         let look = """
             (() => {
               const bar = document.querySelector('.stateui-window > .stateui-bar');
@@ -514,12 +496,16 @@ final class WebLookTests: XCTestCase {
                 f.backgroundImage.includes('svg') ? 'its magnifier' : 'no magnifier'].join(', ');
             })()
             """
-        for (place, page) in pages {
-            let host = WebRuntime.running { page() }
-            host.settle { (try? WebBrowser.evaluate(look, on: 0)).map { $0 != "none" } == true }
-
-            XCTAssertEqual(try WebBrowser.evaluate(look, on: 0), "shaped as they are, on a ground, as tall, its magnifier", place)
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Notes").pageTitle("Notes").toolbar {
+                    Button("Add") {}
+                    SearchField(query.projectedValue).placeholder("Search notes")
+                }
+            } destination: { _ in Text("Pushed") }
         }
+        host.settle { (try? WebBrowser.evaluate(look, on: 0)).map { $0 != "none" } == true }
+        XCTAssertEqual(try WebBrowser.evaluate(look, on: 0), "shaped as they are, on a ground, as tall, its magnifier")
     }
 
     /// THE BAR'S SEARCH FOLDS BEFORE ANY ACTION LEAVES: on a wide bar the field stands at its end; on a phone's bar it

@@ -29,7 +29,7 @@
     /// drawn, by `zIndex`, ties in the order written.
     public private(set) var children: [MountedElement] = []
 
-    /// What an arrangement of pages declares beside its pages - its actions, its menus, its title view - kept
+    /// What an arrangement of pages declares beside its pages - its actions, its menus - kept
     /// apart, so its children are its pages alone; nothing for any other element.
     /// Design: docs/design/host/tree.md#an-arrangements-slots
     public private(set) var slots: [MountedElement] = []

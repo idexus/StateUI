@@ -57,9 +57,6 @@ final class AndroidBarView: AndroidView {
     private(set) var content = Content()
     private var shown = false
 
-    /// The view standing in for the title, where one does.
-    private(set) weak var titleView: AndroidView?
-
     /// The page's search it shows, the field of its search action.
     private(set) weak var search: AndroidView?
 
@@ -233,15 +230,6 @@ final class AndroidBarView: AndroidView {
         let words = Java.string(CoreLink().chromeWords.search)
         Java.call(reference, JavaAPI.setBarSearch, .object(view?.reference), .object(words))
         Java.release(local: words)
-    }
-
-    /// Shows `view` in place of the title - across the room between the navigation button and the actions -
-    /// or the title again for nil.
-    func showTitleView(_ view: AndroidView?) {
-        guard view !== titleView else { return }
-        titleView = view
-        view?.forgetPlace()
-        Java.call(reference, JavaAPI.setBarTitleView, .object(view?.reference))
     }
 
     /// The user pressed the navigation button.

@@ -49,7 +49,7 @@ a build caused by anything else.
 A session holds values - a phase, a title, a size - and acts. What has a
 body of its own - a view, an element with a handler - is declared in the tree
 instead, where the state it follows lives: a page's actions with
-`.toolbar { }`, the view in its title's place with `.titleView { }`. Built
+`.toolbar { }` and its menu bar with `.menuBar { }`. Built
 with the body declaring it, it follows that state with nothing written by
 hand, and it lives exactly as long as the element declaring it, so a page
 that goes takes its declarations with it and nothing needs restoring.

@@ -325,10 +325,9 @@ toolkit's calls:
 - **`BackNavigation`** is the way back a window offers - a stack's top page going, or
   the top sheet - which `HostRuntime.goBack` takes.
   ([The way back](../design/host/pages.md#the-way-back))
-- **`chromeTitleView`**, **`presentingElement`** and **`arrangedChildren`**
-  say what stands in a page's title place, which element's view shows an
-  element, and which children a layout places - a page's slots stand in none
-  of its room.
+- **`presentingElement`** finds the view representing an element.
+  **`arrangedChildren`** lists only children a layout places. Slots remain
+  available to the page's bars and overlays.
   ([Slots](../design/host/pages.md#slots))
 - **`MenuEntry`** walks a menu - its items, separators and submenus in order,
   each with its caption, whether it can be chosen and its identifier - and a
@@ -336,7 +335,7 @@ toolkit's calls:
   ([Menus](../design/host/pages.md#menus))
 - **`WindowChrome`**, **`chromeActions`** and **`barColors`** compose a
   window's one chrome from what it shows: its title, the way back, the visible
-  page's actions, the title's place and what stands beside it, the bars'
+  page's actions and search, the bars'
   colors, the menu bar and the sidebar's toggle. The host lays these out in
   its toolkit's chrome.
   ([The window's chrome](../design/host/pages.md#the-windows-chrome))

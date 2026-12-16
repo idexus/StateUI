@@ -43,8 +43,7 @@ for - a tab selected, the sidebar shown:
   fades its picture as far as the theme fades its words - the bar's
   disabled brush's alpha over its own - since WinUI fades a glyph with the
   words and leaves the application's own picture as drawn;
-- the page's title view stands at the chrome's center, where an application
-  puts its search;
+- the page's toolbar search stands at the center of the title bar,
 - the title area a sidebar view's sidebar page names the application with -
   its title, else the application's name, and its picture as the mark ([a
   page's title area](../../host/pages.md#a-pages-title-area)) - stands in the
@@ -86,9 +85,8 @@ defect earns: the columns are found by the names WinUI's template gives them
 (`LeftPaddingColumn`, `RightPaddingColumn`), a host test fails where they are
 not, and the cap goes once #10344 ships.
 
-The title view's place is a content control, which Tab stops at by default
-though it shows nothing of its own: it is no stop, so Tab walks the chrome's
-buttons and what the place holds, and never lands where nothing shows.
+The content control holding the search field has `IsTabStop` set to false.
+Tab reaches the field itself and skips the empty control when search is absent.
 
 A bar's button holding a menu stands as WinUI's control for how the menu
 opens: a split one is a `SplitButton` - its click its own, its arrow the
@@ -103,9 +101,8 @@ where the menu before it ends.
 
 A page's search on its bar (`ToolbarSearchField`) is the search box a
 `SearchField` is in content, WinUI's `AutoSuggestBox`, standing in the title
-bar's middle as WinUI's applications stand one: the middle is a row of two
-slots, the view standing in for the title and then the search, so a page may
-show both. The box is 320 to 500 pixels wide there, as theirs is. The return
+bar's middle. The title and search field can appear together.
+The box is 320 to 500 pixels wide there. The return
 key's word is left out: WinUI gives a search box none.
 
 ## A bar's buttons

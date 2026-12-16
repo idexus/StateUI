@@ -67,7 +67,6 @@
         TextSpansFamily.self,
         SidebarViewFamily.self,
         TabViewFamily.self,
-        TitleViewFamily.self,
         ControlContentFamily.self,
         ToolbarButtonFamily.self,
         ToolbarGroupFamily.self,

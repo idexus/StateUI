@@ -88,8 +88,8 @@ test of the direction could tell from a real one.
 ## Slot children
 
 Some modifiers write a child rather than a property: `.contextMenu` appends a
-context menu, `.toolbar` a group of actions, `.titleView` the view in a page's
-title place, `.bottomView` the view at a page's foot, `.overlays` the views laid
+context menu, `.toolbar` a group of actions,
+`.bottomView` the view at a page's foot, `.overlays` the views laid
 over the window, `.menuBar` the window's menus while the page shows, and
 `Map.markers` writes markers. A slot whose view stands in a room of the host's -
 the overlays, a bottom view - holds it in a layer, which places it as its values

@@ -1425,8 +1425,6 @@ swift.conformance TitlePosition: StateUI.CarriedValue
 swift.conformance TitlePosition: StateUI.HostRepresentable
 swift.conformance TitlePosition: StateUI.LaneValue
 swift.conformance TitlePosition: StateUI.StateChoice
-swift.conformance TitleViewContract: StateUI.Contract
-swift.conformance TitleViewContract: StateUI.ElementContract
 swift.conformance Toggle: StateUI.AutomationElement
 swift.conformance Toggle: StateUI.BorderElement
 swift.conformance Toggle: StateUI.ControlContentElement
@@ -3789,11 +3787,6 @@ swift.type.property TintElementContract.tiers: static var tiers: [any Tier.Type]
 swift.type.property TitlePosition.laneKind: static var laneKind: LaneKind { get }
 swift.type.property TitlePosition.lanes: static var lanes: Int { get }
 swift.type.property TitlePosition.moving: static var moving: MotionValues { get }
-swift.type.property TitleViewContract.layer: static let layer: ElementLayer
-swift.type.property TitleViewContract.layer: static var layer: ElementLayer { get }
-swift.type.property TitleViewContract.members: static let members: [any ContractMember]
-swift.type.property TitleViewContract.nodeType: static let nodeType: NodeType
-swift.type.property TitleViewContract.tiers: static var tiers: [any Tier.Type] { get }
 swift.type.property Toggle.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property ToggleContract.layer: static let layer: ElementLayer
 swift.type.property ToggleContract.layer: static var layer: ElementLayer { get }

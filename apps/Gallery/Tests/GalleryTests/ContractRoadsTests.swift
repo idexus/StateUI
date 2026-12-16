@@ -436,10 +436,6 @@ final class ContractRoadsTests: XCTestCase {
             closed: "struct Notes: Application { var body: some Scene { WindowGroup { Text(\"a\") }; Text(\"b\") } }",
             open: "struct Notes: Application { var body: some Scene { WindowGroup { Text(\"a\") }; Window(.debugInspector) { Text(\"b\") } } }"),
         Road(
-            name: "two views in the title's place",
-            closed: #"_ = Text("Notes").titleView { Button("Back") {}; Button("Next") {} }"#,
-            open: #"_ = Text("Notes").titleView { HStack { Button("Back") {}; Button("Next") {} } }"#),
-        Road(
             name: "two views as a composed view's content",
             closed: "struct Pair: View { var body: some View { Text(\"a\"); Text(\"b\") } }",
             open: "struct Pair: View { var body: some View { VStack { Text(\"a\"); Text(\"b\") } } }"),

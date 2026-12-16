@@ -18,7 +18,7 @@ extension MountedElement {
         children.first { $0.type == .controlContent }?.children.lazy.compactMap(\.presentingElement).first
     }
 
-    /// The children a layout places: all of them but what is declared on this element - a toolbar, a title view, a
+    /// The children a layout places: all of them but what is declared on this element - a toolbar, a
     /// menu - which furnishes the chrome and stands in none of its room; an anchor's stand in its place.
     /// Design: docs/design/host/pages.md#an-anchor-stands-as-what-it-holds
     public var arrangedChildren: [MountedElement] {

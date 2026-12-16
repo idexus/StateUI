@@ -83,7 +83,7 @@
         SearchFieldContract.self, SliderContract.self, SpacerContract.self, TextSpanContract.self,
         TextSpansContract.self, SidebarViewContract.self, StepperContract.self, ToggleContract.self,
         TabViewContract.self, TextEditorContract.self, TextFieldContract.self, TimePickerContract.self,
-        TitleViewContract.self, ControlContentContract.self, ToolbarContract.self, ToolbarButtonContract.self, ToolbarGroupContract.self,
+        ControlContentContract.self, ToolbarContract.self, ToolbarButtonContract.self, ToolbarGroupContract.self,
         ToolbarLabelContract.self,
         ToolbarSearchFieldContract.self, ToolbarSpacerContract.self, ToolbarToggleContract.self,
         SplitDividerContract.self, SplitViewContract.self, StackContract.self, WebViewContract.self,

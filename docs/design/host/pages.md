@@ -245,18 +245,12 @@ presents - a sheet, a popover - stands by the view it shows (`presenter`).
 
 ## Slots
 
-A title view is a slot. What stands in it is the first element under the
-slot that shows a view of its own (`chromeTitleView`); an element with no
-view of its own is shown by the first under it that has one
-(`presentingElement`).
-
-A declaration - a toolbar, a title view, a menu bar, a context menu, an
-overlay - is a child of whatever element it is declared on, a page, a stack
-or a button, and furnishes the chrome from there: no layout places it, and
-no element with no view of its own is shown by it (`arrangedChildren`).
-Every host lays out and flattens through that one list, so a title view's
-field stands in the bar alone, measured by itself, and never also in the
-page's room.
+A slot holds a declaration on an element. A toolbar group, menu bar, context
+menu or overlay lives in the tree where the author declares it. Layouts use
+`arrangedChildren` to place only the children that belong in their bounds.
+A toolbar search field therefore appears once in the bar. For a slot that
+holds a view, `presentingElement` finds the first descendant that has a
+native view of its own.
 
 ## The visible path
 
@@ -603,8 +597,7 @@ read), else the host's own; the way back, in the
 words the page beneath gives, else "Back"; the actions the visible page's
 path declares (`chromeActions`) - none where the page hides its bar - each
 showing its words beside its picture where it says so and always where it
-has none (`showsActionWords`); the title view the path declares in the
-title's place (`chromeTitleView`); the title area its sidebar's page names
+has none (`showsActionWords`), the title area its sidebar's page names
 the application with ([a page's title area](#a-pages-title-area)); the bars' colors the path declares ([the bar a
 path declares](#the-bar-a-path-declares)); the menus
 its path declares
@@ -614,10 +607,9 @@ bar in two parts stands over the sidebar view either way. A host lays these out
 in its own chrome. A page saying it shows no title (`showsTitle`) still names the window to the system and
 the way back from the page above it; the chrome shows none for it. A host whose pages each stand under a header bar of their
 own takes the same parts page by page: a page's actions (`chromeActions`),
-its title view (`chromeTitleView`) and its bar's colors.
+its search field and its bar's colors.
 
-A mobile window showing a single page presents a top bar for its actions,
-search field or title view (`showsWindowPageBar`). The page can hide this bar.
+A single page offers a top bar for actions or search (`showsWindowPageBar`). A page can hide it.
 Its bottom toolbar is independent.
 
 A stack shows its bar over what stands on it once (`showsTheStacksBar`): over
@@ -633,7 +625,7 @@ takeChromeTouched`); every host takes the answer as `presentRendered(
 touchedChrome:)`, as a frame's walk hands it `presentFrame(movedChrome:)`.
 The chrome is made of the application, its scenes and windows, the
 arrangements of pages and the pages, and the declarations a page's path
-gives it - its actions, its title view, its menus, its overlays - with what
+gives it - its actions, its menus, its overlays - with what
 each holds. A render touches it where it makes or lets go of one of them,
 or changes one's values, handlers or children; where it puts children in a
 new order and one of them holds a declaration, whose order the composed

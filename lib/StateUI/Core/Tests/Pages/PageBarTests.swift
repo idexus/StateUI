@@ -155,21 +155,18 @@ final class PageBarTests: XCTestCase {
         }
     }
 
-    /// A group declared on an arrangement stands after its pages, and a title
-    /// view holds the one view it was given.
-    func testAnArrangementsGroupFollowsItsPagesAndATitleViewHoldsOneView() {
+    func testAnArrangementsGroupFollowsItsPages() {
         struct Plain: View {
             var body: some View { Text("one") }
         }
 
         let stack = NavigationStack(State(wrappedValue: [Int]()).projectedValue) { Plain() } destination: { _ in Plain() }
             .toolbar { Button("Share").id("share") }
-            .titleView { Text("title") }
         let built = stack.node
 
-        XCTAssertEqual(built.children.map { $0.type }.suffix(2), ["ToolbarGroup", "TitleView"], "after the root page")
-        XCTAssertEqual(built.children.count, 3)
-        XCTAssertEqual(built.children[2].children.map { $0.type }, ["Text"])
+        XCTAssertEqual(built.children.count, 2)
+        XCTAssertEqual(built.children.last?.type, .toolbarGroup)
+        XCTAssertEqual(built.children.last?.children.map(\.type), [.toolbarButton])
     }
 
     /// A toolbar at a page's foot says so on each of its groups, a label's among them; one at the top says nothing.

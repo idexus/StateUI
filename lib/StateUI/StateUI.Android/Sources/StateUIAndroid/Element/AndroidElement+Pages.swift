@@ -176,7 +176,6 @@ extension AndroidElement {
         }
 
         bar.show(content)
-        bar.showTitleView(page?.chromeTitleView?.android.layoutItem?.view)
         bar.showSearch(page?.chromeActions.search?.android.layoutItem?.view)
         Self.offer(items, on: bar)
         bar.onNavigation = { [weak self] in self?.pressed(content.navigation) }
@@ -298,7 +297,6 @@ extension AndroidElement {
         split.detailColumn.setShowsBar(page.value(.showsNavigationBar)?.bool != false)
         let bar = split.detailColumn.bar(taking: AndroidBarView.Words(on: colors.background))
         bar.show(content)
-        bar.showTitleView(page.chromeTitleView?.android.layoutItem?.view)
         bar.showSearch(page.chromeActions.search?.android.layoutItem?.view)
         Self.offer(items, on: bar)
         bar.onNavigation = { [weak self] in

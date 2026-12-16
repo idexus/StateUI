@@ -13412,7 +13412,6 @@ enum Listings {
         """#,
         "SearchSample": #"""
         // Sources/Samples/Navigation/SearchSample.swift
-        @Environment(\.window) private var window
         /// Where the gallery is: choosing a suggestion pushes a page.
         let nav: Navigation
 
@@ -13428,7 +13427,7 @@ enum Listings {
                 // in the bar builds this closure.
                 DebugInfoLabel()
 
-                Text("Type in the box on the navigation bar; these rows follow it.")
+                Text("Try “Be” in the toolbar search field.")
                     .font(.size(14))
 
                 VStack {
@@ -13451,16 +13450,10 @@ enum Listings {
                     .alignment(horizontal: .center)
             }
             .spacing(12)
-            // The box goes in the page's title slot. It is an ordinary view in the
-            // tree, handed the same `@State` the content reads.
-            .titleView {
+            .toolbar {
                 SearchField($query)
                     .accessibilityIdentifier("search.query")
-                    .accessibilityLabel("Search the list")
                     .placeholder("Search the list")
-                    .textColor(Palette.text)
-                    .placeholderColor(Palette.subtle)
-                    .alignment(vertical: .center)
             }
         }
 

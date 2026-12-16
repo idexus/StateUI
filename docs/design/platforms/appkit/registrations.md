@@ -106,8 +106,7 @@ takes the keyboard, and a driver reads none off it.
 
 ## A search field
 
-A search field's element is AppKit's search field itself. A page's title view
-is the window toolbar's search item, which holds that search field in the bar.
+An AppKit search field on the bar belongs to a native `NSSearchToolbarItem`.
 Its button that empties it goes as its cell's cancel button is taken away and
 comes back by the cell's own reset (`resetCancelButtonCell`), so the button a
 search field shows when nothing is said of it is AppKit's own.

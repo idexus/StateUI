@@ -50,7 +50,7 @@ An application declares types; the tree under a window is views.
 
 A window's node carries its page and the library's overlay - the inspector's
 panel - and a page's node carries the view, its one child, whose node carries
-what it declares for the page - its toolbar, menus, title view and overlays -
+what it declares for the page - its toolbar, menus and overlays -
 as slot children after its own. See pages.md.
 
 ## What a view is

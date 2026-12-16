@@ -157,34 +157,6 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(corner.y, clear.top, "below the window's controls")
     }
 
-    /// A field in the title's place keeps its width while the user types into it: a control is not fitted to its
-    /// words again at every render, which cut it and let the bar widen it again, letter by letter.
-    @MainActor
-    func testATitleFieldKeepsItsWidthWhileTheUserTypes() throws {
-        let query = State(wrappedValue: "")
-        let host = UIKitRuntime.running(reducesMotion: true) {
-            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                Text("Found \(query.wrappedValue)").titleView {
-                    SearchField(query.projectedValue).placeholder("Search the list").id("query")
-                }
-            } destination: { _ in Text("Pushed") }
-        }
-        defer { host.finish() }
-        let field = { (host.runtime.tree.root?.first(id: .named("query"))?.native as? UIKitElement)?.view as? UITextField }
-        host.settle { field()?.window != nil }
-        let search = try XCTUnwrap(field())
-        let width = search.bounds.width
-        XCTAssertTrue(search.becomeFirstResponder())
-
-        for letter in ["b", "e", "t"] {
-            search.insertText(letter)
-            host.runtime.pump.turn()
-            search.window?.layoutIfNeeded()
-            XCTAssertEqual(search.bounds.width, width, "after \(letter)")
-        }
-        XCTAssertEqual(query.wrappedValue, "bet")
-    }
-
     /// The page's search on its bar is the search controller its navigation item holds, the element's view its search
     /// bar: what the user types lands on the state, the program's words stand in it, and it goes with the page.
     @MainActor

@@ -4,7 +4,7 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// Pages and their arrangements on GTK: the chrome each page's header bar shows - its title or title view, its
+/// Pages and their arrangements on GTK: the chrome each page's header bar shows - its title, its
 /// actions, whether it offers the way back - and the user's choices handed to the host layer, which tells the pages
 /// and the states.
 /// Design: docs/design/platforms/gtk/pages.md
@@ -24,7 +24,7 @@ extension GTKElement {
 
     // MARK: - The header bar
 
-    /// What a framed element's header bar shows. A page's own: its title or title view, its actions as the host layer
+    /// What a framed element's header bar shows. A page's own: its title, its actions as the host layer
     /// orders them, whether its bar shows and whether it offers the way back. A tabbed view's: the selected tab's
     /// page's, named by the page that names the window (`titledPage`), its switcher beneath the bar.
     /// Design: docs/design/platforms/gtk/pages.md#the-chrome
@@ -50,7 +50,6 @@ extension GTKElement {
         var chrome = GTKPageChrome()
         chrome.title = element.barTitle(applicationName: host?.runtime.core.applicationName ?? "")
         chrome.showsTitle = value(.showsTitle)?.bool != false
-        chrome.titleView = element.chromeTitleView?.gtk.view
         chrome.bottomView = element.chromeBottomView?.gtk.view
         chrome.bottomViewEdge = element.chromeBottomViewEdge
         chrome.bottomViewScroller = element.pageScroller?.gtk.view as? GTKPageScroller

@@ -604,15 +604,6 @@ extension ControlDictionary {
                 }
             """#),
 
-        (TitleViewContract.self, #"""
-            @State var query = ""
-
-            Text("Results for \(query)")
-                .titleView {
-                    SearchField($query).placeholder("Search")
-                }
-            """#),
-
         (ControlContentContract.self, #"""
             @State var opened = 0
 

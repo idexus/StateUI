@@ -557,21 +557,19 @@ NavigationStack($path) {
 .pageBackground(.color(paper))
 ```
 
-A view such as a search field can stand in the page's title slot, declared where
-the state it follows lives:
+Declare search on the page that uses the query. Use `.toolbar` for the
+page's search field and `.pageTitle` for its title. The platform positions
+the field. On an iPhone it can appear at the bottom of the screen.
 
 ```swift
 @State private var query = ""
 
-VStack { … }
-    .titleView {
-        SearchField($query)
-            .placeholder("Search")
+Text(query.isEmpty ? "All notes" : "Results for \(query)")
+    .pageTitle("Notes")
+    .toolbar {
+        SearchField($query).placeholder("Search notes")
     }
 ```
-
-Declared on a stack or a window's page, a title view stands on every page shown
-there that declares none of its own; the innermost declaration wins.
 
 ## Toolbars
 

@@ -13,9 +13,7 @@ the room then the window's whole height. It
 leads with the sidebar view's toggle where the window shows a sidebar view that
 offers it (`showsSidebarToggle`), the
 way back where the visible stack offers it, and the leading actions the
-visible page's path declares; the page's title stands in its middle - or the
-view the page, or else its stack, declares in its place (`chromeTitleView`),
-at its own size, the same view for as long as it is declared - and the
+visible page's path declares. The title stands in the middle, with the
 trailing actions and the overflow at its end, each group of actions together
 on a glass of its own, apart from the next. Each action is a button with
 its picture, its words beside it where it shows them, its name for assistive
@@ -130,9 +128,8 @@ magnifier button it folds into: the bar stands it by the host layer's rule
 ([a search with no room](../../host/pages.md#a-search-with-no-room)), the
 field while it fits beside every group, else the magnifier, which opens the
 field across the bar beside the way back (`data-search="opened"`) until it
-lets the keyboard go holding no words. A search field on the bar - this one,
-or one standing in the title's place - stands as the bar's buttons do in the
-bar's style of them: a glass capsule as tall as they are, flat among rounded
+lets the keyboard go holding no words. A search field matches the buttons on
+the bar. A glass bar gives it a capsule as tall as they are, flat among rounded
 ones, on a plain button's ground among plain ones, its magnifier at its
 start. The room's fields' look stands in the room alone, and the bar is not
 in it.

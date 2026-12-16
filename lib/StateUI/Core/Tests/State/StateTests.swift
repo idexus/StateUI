@@ -93,7 +93,7 @@ private struct QueryPage: View {
 
     var body: some View {
         Text(query)
-            .titleView { SearchField($query).placeholder("Type here") }
+            .toolbar { SearchField($query).placeholder("Type here") }
             .pageTitle("Results: \(query)")
     }
 }
@@ -375,7 +375,7 @@ final class StateTests: XCTestCase {
         let renders = Renders()
 
         let first = renders.settled(Node.page(QueryPage()))
-        let slot = first.children.first?.children.first { $0.type == "TitleView" }
+        let slot = first.children.first?.children.first { $0.type == "ToolbarGroup" }
         let search = slot?.children.first
         let number = search?.driven?[.text]?.state
 

@@ -176,21 +176,11 @@ after it. macOS shares a background only among items with a picture: an
 item of words alone stands in one of its own. An item showing its words alone
 (`showsActionPicture`) takes no image on the bar - its title stands in its
 bordered button - and keeps its picture as an entry of the overflow's menu;
-words beside a picture are the whole toolbar's display mode, the user's. A layout the
-tree stands in it - a page's title view - is held in a slot at the size
-StateUI measures it at: AppKit
-measures a toolbar item's view by its constraints and warns of any it
-measures at nothing, so a layout holding nothing stands out of the toolbar,
-and in it again once it holds something. A search field standing in the
-title's place is the toolbar's own search item's field
-(`NSSearchToolbarItem.searchField`), which AppKit draws as its rounded
-field: held as a plain item's view, a field in a macOS 26 toolbar is drawn
-with no field at all. The page's search on its bar (`ToolbarSearchField`) is
-such an item too, the toolbar's last, which AppKit keeps in sight - its search
-item stands above the others - as the actions with no room go behind its own
-overflow. AppKit's search item enables the field it is
-given, so the field keeps what its element says - whether it takes input -
-and takes it back as the item adopts it.
+words beside a picture are the whole toolbar's display mode, the user's.
+AppKit presents `ToolbarSearchField` in `NSSearchToolbarItem.searchField` at
+the end of the toolbar. This keeps the field visible as actions overflow.
+Adopting the field enables it, so the host restores the element's enabled
+state after adoption.
 
 A toolbar's button holding a menu is AppKit's menu item: a `Menu`'s click
 opens the menu, an indicator saying so as the tree says; a button with its

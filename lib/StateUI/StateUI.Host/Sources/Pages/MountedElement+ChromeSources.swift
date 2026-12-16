@@ -91,13 +91,13 @@ extension MountedElement {
         }
     }
 
-    /// The declarations the chrome takes from a page's path: its actions, its title view, its bottom view, its menus,
+    /// The declarations the chrome takes from a page's path: its actions, its bottom view, its menus,
     /// its overlays.
     private static let declarationTypes = shownInChrome.union([.bottomView])
 
     /// The declarations whose views the chrome shows, so a change inside one shows the chrome again - not a bottom
     /// bar, which its room lays out as a page's own view.
-    private static let shownInChrome: Set<NodeType> = [.toolbarGroup, .titleView, .menuBar, .overlay]
+    private static let shownInChrome: Set<NodeType> = [.toolbarGroup, .menuBar, .overlay]
 
     /// The elements the chrome is made of by their type.
     private static let chromeTypes = declarationTypes.union(NodeType.pageTypes).union([.application, .scene, .window, .sheet])

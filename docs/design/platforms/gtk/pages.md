@@ -25,11 +25,8 @@ page's own `AdwHeaderBar`, over the page's view. A tabbed view stands in one
 too. A page shown by itself is the window's content in such a frame, its
 header bar the window's title bar; a page of a stack is one in its navigation
 page; a sidebar view's pane is one where it is a page. A stack and a sidebar view
-stand in none: their pages carry their own. The frame holds its bar's title
-itself, since a title view takes its place in the bar and the bar lets go of
-what it no longer shows. The frame lets go of nothing in
-it as it goes: a page popped still slides away in it, and GTK lets the whole
-of it go once the slide is over.
+stand in none. Their pages carry their own. A popped page keeps its frame
+and header bar until the slide finishes. GTK then releases the whole frame.
 
 ## The chrome
 
@@ -41,8 +38,7 @@ is realized:
 
 - the page's title, at the start of its bar - after the way back and the
   sidebar's toggle, before the leading groups - in libadwaita's window title,
-  the bar's middle left empty; or its title view in the middle in its place,
-  where an application puts its search. A header
+  leaving the middle empty. A header
   bar names its page - a sidebar's page that says no title, the
   application - and shows no application's mark;
 - the groups of actions its page declares, composed by the host layer

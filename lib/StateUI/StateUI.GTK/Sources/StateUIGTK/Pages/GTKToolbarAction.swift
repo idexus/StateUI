@@ -87,7 +87,7 @@ struct GTKToolbarMenu {
     }
 }
 
-/// What a page's header bar shows: the page's title and the line under it, or its title view, the groups of actions
+/// What a page's header bar shows: the page's title and the line under it, the groups of actions
 /// at each edge, the overflow behind the bar's menu, whether the bar shows at all and whether it offers the way back
 /// - and the tabs beneath it.
 @MainActor
@@ -96,8 +96,6 @@ struct GTKPageChrome {
 
     /// Whether the header bar shows the title; the window keeps it for the system all the same.
     var showsTitle = true
-
-    var titleView: GTKView?
 
     /// The page's search on its bar, its field; nil for none.
     var search: GTKView?

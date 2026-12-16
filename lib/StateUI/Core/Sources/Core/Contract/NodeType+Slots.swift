@@ -4,7 +4,7 @@
 @_spi(Host) extension NodeType {
     /// Structural children belonging to the window or its chrome rather than the enclosing layout.
     public static let slotTypes: Set<NodeType> = [
-        .toolbarGroup, .titleView, .bottomView, .menuBar, .contextMenu, .buttonMenu, .overlay, .popover, .sheet,
+        .toolbarGroup, .bottomView, .menuBar, .contextMenu, .buttonMenu, .overlay, .popover, .sheet,
         .controlContent,
     ]
 }

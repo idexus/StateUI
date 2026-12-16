@@ -16,7 +16,6 @@ struct UIKitPageChrome {
     var showsTitle = true
     /// Where the title stands on the bar: in its middle, UIKit's own, or at its start.
     var titlePosition = TitlePosition.automatic
-    var titleView: UIView?
     var showsBar = true
     var offersBack = true
     /// What the way back from the page above this one says; nil for UIKit's own.
@@ -54,17 +53,11 @@ struct UIKitPageChrome {
         // Design: docs/design/platforms/uikit/pages.md#the-bar
         let style: UINavigationItem.ItemStyle = titlePosition == .start ? .browser : .navigator
         if item.style != style { item.style = style }
-        // A layout's size follows what it holds; a control is fitted once and keeps the width the bar gives it:
-        // fitted to its words at every render, it would be cut and widened by the bar, letter by letter.
-        // Design: docs/design/platforms/uikit/pages.md#the-bar
-        if let titleView, item.titleView !== titleView || titleView is UIKitLayoutView || titleView.bounds.isEmpty {
-            titleView.bounds.size = titleView.sizeThatFits(CGSize(width: CGFloat.greatestFiniteMagnitude, height: 44))
-        }
         // A page showing no title stands nothing in its place: the item keeps the title for the way back.
-        if titleView == nil, !showsTitle {
+        if !showsTitle {
             if !(item.titleView is UIKitNoTitleView) { item.titleView = UIKitNoTitleView() }
-        } else if item.titleView !== titleView {
-            item.titleView = titleView
+        } else if item.titleView is UIKitNoTitleView {
+            item.titleView = nil
         }
         if item.searchController !== search {
             item.searchController = search

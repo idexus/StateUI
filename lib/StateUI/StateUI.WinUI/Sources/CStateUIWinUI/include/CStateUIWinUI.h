@@ -1335,7 +1335,7 @@ void stateui_winui_items_name(StateUIObjectRef items, int64_t cell, char const *
 int32_t stateui_winui_items_row_name(StateUIObjectRef items, int64_t cell, char *utf8, int32_t capacity);
 
 /// A window's chrome: WinUI's TitleBar, its way back and its sidebar's toggle, the title, the page's actions at its
-/// edges or in its overflow, and the title view in its middle. The way back is chosen as -1, the toggle as -2, an
+/// edges or in its overflow, and search in its middle. The way back is chosen as -1, the toggle as -2, an
 /// action by its place.
 StateUIObjectRef stateui_winui_title_bar_make(int64_t view);
 /// The bar stands on its ground - WinUI's own, a color `argb`, or the in-app acrylic in it, its luminosity hiding
@@ -1387,15 +1387,11 @@ int32_t stateui_winui_title_bar_theme(StateUIObjectRef bar);
 /// relay found by name.
 void stateui_winui_title_bar_caption_room(StateUIObjectRef bar, double *kept, double *room, int32_t *columns);
 
-/// Stands `view` in the title bar's middle, in the title's place; null takes it away.
-void stateui_winui_title_bar_set_title_view(StateUIObjectRef bar, StateUIObjectRef view);
-
-/// Stands `view`, the page's search, in the title bar's middle after its title view; null takes it away.
+/// Places the page's search in the title bar. Pass null to remove it.
 void stateui_winui_title_bar_set_search(StateUIObjectRef bar, StateUIObjectRef view);
 
-/// Whether the slot at `place` of the title bar's middle - 0 its title view's, 1 its search's - holds `view`, or
-/// nothing for null. What a test reads.
-bool stateui_winui_title_bar_middle_holds(StateUIObjectRef bar, int32_t place, StateUIObjectRef view);
+/// Whether the middle holds the search field, or is empty for null.
+bool stateui_winui_title_bar_middle_holds(StateUIObjectRef bar, StateUIObjectRef view);
 
 /// A sidebar view: WinUI's SplitView, the sidebar in its pane as wide as WinUI opens it - `beside` the detail, else
 /// over it and closed by a click beside it - the detail on a card; `row` stands across the top of the detail.

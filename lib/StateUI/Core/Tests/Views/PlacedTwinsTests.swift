@@ -167,7 +167,6 @@ final class PlacedTwinsTests: XCTestCase {
         "showsNavigationBar(_:)",
         "showsTitle(_:)",
         "splitLength(_:)",
-        "titleView(_:)",
         "toolbar(_:_:)",
         "transition(_:)",
         "transitionID(_:)",

@@ -764,28 +764,26 @@ says of its page - written before the modifier or in its `body` - stays
 the page's, and what is written after the modifier stands over it. The
 inset's bar and the views the scope keeps say nothing of the page.
 
-What has a body of its own - the page's actions, the view in its title's place
-and its menus - is declared in the view as well, with `.toolbar { }`,
-`.titleView { }` and `.menuBar { }`, and built with the state it follows (see
-[Navigation and presentation](navigation-and-presentation.md#toolbars)). So is
-what the page lays over its window, with `.overlays { }`: declared on a
-window's page it stands over every page the window shows, under its sheets;
-declared on a page further in it stands while that page is shown
+Declare actions and search with `.toolbar { }` and menus with `.menuBar { }`.
+Each follows the state used to build it (see
+[Navigation and presentation](navigation-and-presentation.md#toolbars)).
+Use `.overlays { }` on the window's page to place content over every page in
+that window, below sheets. On an inner page the overlay appears only while
+that page is visible
 ([Over every page](navigation-and-presentation.md#over-every-page)).
 
 The back-button title belongs to the page being returned to, not the page
 currently on top. Hiding the native back button hides that affordance; it is
-not a cross-platform navigation lock. Title views, toolbar
-items, and menu items are ordinary identified subtrees built where their
-native surface presents them. A sheet is adaptive: each host uses its
+not a cross-platform navigation lock. Toolbar and menu items are identified
+subtrees built where their native surface presents them. A sheet is adaptive: each host uses its
 platform's native presentation for the pages views present
 ([sheets](navigation-and-presentation.md#sheets)).
 
 Page content remains compositional. An image behind content is an `Image` in
 the page tree, safe-area participation is a layout property, and input is
-released explicitly with a handle's `unfocus()` or `window.hideOnScreenKeyboard()`. A custom title,
-including an image, belongs in `.titleView { }`; bar foreground color
-belongs to the containing page arrangement.
+released explicitly with a handle's `unfocus()` or `window.hideOnScreenKeyboard()`.
+Set the title with `.pageTitle`. Put custom content such as an image in the
+page itself. The containing arrangement sets the bar's foreground color.
 
 A value the body computes is said again whenever the body is built again:
 
@@ -854,10 +852,8 @@ struct NotesPage: View {
         .showsSidebar($showsFolders)
         .barBackground(.cornflowerBlue)
         .barForegroundColor(.white)
-        .titleView {
-            SearchField($query)
-        }
         .toolbar {
+            SearchField($query).placeholder("Find a note")
             Button("New folder") { folder = "Untitled" }.placement(.sidebar, at: .start)
             Button("Account") {}
         }
@@ -871,9 +867,8 @@ from the nearest arrangement
 on the visible path that declares it, so a stack further in paints its own bar
 while it is shown; a sidebar takes only what its own sidebar view declares, and a
 stack in a sheet takes the look of the bar over the view presenting the sheet.
-What stands on the bar is
-declared the same way: actions with `.toolbar`, each saying where it stands
-with `.placement`, and a view in the title's place with `.titleView`
+Declare actions and search in `.toolbar`. Use `.placement` to position actions.
+The platform places the search field
 ([Toolbars](navigation-and-presentation.md#toolbars)). A Mac window in full
 screen keeps its toolbar standing in the system's own full-screen bar: macOS
 draws that bar itself, and neither `barBackground` nor the window's background

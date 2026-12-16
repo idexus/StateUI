@@ -60,7 +60,7 @@ page, a sheet - holds the element, never the native half.
 An arrangement's children are its pages: a stack's top is its last child, a
 sidebar view's detail its second, a tab its place among them - and every host
 reads them so. What an arrangement declares beside its pages - its actions,
-its menus, its title view - arrives among its children in the patch, and the
+its menus and its overlays - arrives among its children in the patch, and the
 tree keeps it apart, in the arrangement's slots, so no host ever takes it for
 a page. Every walk of the tree - a search, a frame, an element leaving - takes
 the slots with the children. A page and a view keep their slots among their
@@ -84,8 +84,8 @@ one does not.
 
 A control holding content (`ControlContentElement.showsContent`) stands one
 view in place of its words and picture: the first element under its
-`ControlContent` slot that shows a view of its own (`controlContent`), read as
-a title view's slot is. The slot has no view (`viewlessTypes`) and no layout
+`ControlContent` slot that shows a view of its own (`controlContent`).
+The slot has no view (`viewlessTypes`) and no layout
 places it (`slotTypes`). Every host stands that view in one layout of its own
 inside the native control, padded as the control is, so the content is
 measured and arranged by the arithmetic every stack uses and the control is

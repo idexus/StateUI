@@ -123,7 +123,7 @@ final class WindowTests: XCTestCase {
     func testTheTwoBranchesOfAnIfInADeclarationAreDifferentElements() {
         func tree(editing: Bool) -> Node {
             AnyView(node: label("home"))
-                .titleView {
+                .bottomView {
                     if editing {
                         TextField("name")
                     } else {

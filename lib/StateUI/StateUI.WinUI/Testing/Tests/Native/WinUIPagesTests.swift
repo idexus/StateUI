@@ -722,26 +722,19 @@ final class WinUIPagesTests: XCTestCase {
         return Double(words).map { Int($0) } ?? -1
     }
 
-    /// The page's search on its bar stands in the title bar's middle after the view standing in for the title: both
-    /// stand, each in its own slot.
-    func testThePagesSearchStandsInTheTitleBarsMiddleAfterItsTitleView() throws {
+    func testThePagesSearchStandsInTheTitleBarsMiddle() throws {
         try onUIThread {
             let query = State(wrappedValue: "")
             let host = WinUIRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Root")
-                        .titleView { Text("Inbox").id("title") }
                         .toolbar { SearchField(query.projectedValue).id("search") }
                 } destination: { _ in Text("Pushed") }
             }
             let bar = try XCTUnwrap(host.window).titleBar
-            let view = { (id: String) in
-                (host.runtime.tree.root?.first(id: .named(id))?.native as? WinUIElement)?.view?.handle
-            }
-            let search = try XCTUnwrap(view("search"))
-            let title = try XCTUnwrap(view("title"))
-            XCTAssertTrue(stateui_winui_title_bar_middle_holds(bar.handle, 1, search), "the search in its slot")
-            XCTAssertTrue(stateui_winui_title_bar_middle_holds(bar.handle, 0, title), "the title view in its own")
+            let field = host.runtime.tree.root?.first(id: .named("search"))?.native as? WinUIElement
+            let search = try XCTUnwrap(field?.view?.handle)
+            XCTAssertTrue(stateui_winui_title_bar_middle_holds(bar.handle, search))
         }
     }
 

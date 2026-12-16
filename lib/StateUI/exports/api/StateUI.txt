@@ -1044,8 +1044,6 @@ swift.conformance TitlePosition: Swift.Equatable
 swift.conformance TitlePosition: Swift.Hashable
 swift.conformance TitlePosition: Swift.RawRepresentable
 swift.conformance TitlePosition: Swift.Sendable
-swift.conformance TitleViewContract: StateUI.WornContract
-swift.conformance TitleViewContract: Swift.Sendable
 swift.conformance Toggle: StateUI.View
 swift.conformance Toggle: StateUI.Views
 swift.conformance Toggle: Swift.Sendable
@@ -1370,7 +1368,6 @@ swift.enum TimeFormat: enum TimeFormat
 swift.enum TimePickerContract: enum TimePickerContract
 swift.enum TintElementContract: enum TintElementContract
 swift.enum TitlePosition: enum TitlePosition
-swift.enum TitleViewContract: enum TitleViewContract
 swift.enum ToggleContract: enum ToggleContract
 swift.enum ToggleElementContract: enum ToggleElementContract
 swift.enum ToggleKind: enum ToggleKind
@@ -2137,7 +2134,6 @@ swift.method @SwiftNever.showsNavigationBar(_:): @MainActor func showsNavigation
 swift.method @SwiftNever.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method @SwiftNever.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method @SwiftNever.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
-swift.method @SwiftNever.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method @SwiftNever.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method @SwiftNever.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method @SwiftNever.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -2335,7 +2331,6 @@ swift.method AnyView.showsNavigationBar(_:): @MainActor func showsNavigationBar(
 swift.method AnyView.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method AnyView.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method AnyView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
-swift.method AnyView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method AnyView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method AnyView.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method AnyView.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -2612,7 +2607,6 @@ swift.method Button.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) 
 swift.method Button.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Button.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method Button.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
-swift.method Button.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Button.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Button.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Button.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -2819,7 +2813,6 @@ swift.method Canvas.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<
 swift.method Canvas.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method Canvas.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Canvas.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method Canvas.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Canvas.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Canvas.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Canvas.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -3035,7 +3028,6 @@ swift.method Capsule.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -
 swift.method Capsule.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Capsule.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified
 swift.method Capsule.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method Capsule.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Capsule.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Capsule.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Capsule.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -3247,7 +3239,6 @@ swift.method CarouselView.showsNavigationBar(_:): @MainActor func showsNavigatio
 swift.method CarouselView.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method CarouselView.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method CarouselView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
-swift.method CarouselView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method CarouselView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method CarouselView.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method CarouselView.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -3468,7 +3459,6 @@ swift.method ColorPicker.showsTitle(_:): @MainActor func showsTitle(_ state: Bin
 swift.method ColorPicker.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method ColorPicker.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method ColorPicker.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method ColorPicker.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ColorPicker.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method ColorPicker.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method ColorPicker.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -3716,7 +3706,6 @@ swift.method DatePicker.showsTitle(_:): @MainActor func showsTitle(_ value: Bool
 swift.method DatePicker.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method DatePicker.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method DatePicker.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
-swift.method DatePicker.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method DatePicker.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method DatePicker.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method DatePicker.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -3916,7 +3905,6 @@ swift.method DebugInspector.showsNavigationBar(_:): @MainActor func showsNavigat
 swift.method DebugInspector.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method DebugInspector.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method DebugInspector.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
-swift.method DebugInspector.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method DebugInspector.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method DebugInspector.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method DebugInspector.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -4154,7 +4142,6 @@ swift.method Either.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<
 swift.method Either.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method Either.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Either.splitLength(_:): @MainActor func splitLength(_ value: GridLength) -> Self.Modified
-swift.method Either.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Either.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Either.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Either.tooltip(_:): @MainActor func tooltip(_ text: String) -> Self.Modified
@@ -4376,7 +4363,6 @@ swift.method Ellipse.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -
 swift.method Ellipse.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Ellipse.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified
 swift.method Ellipse.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method Ellipse.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Ellipse.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Ellipse.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Ellipse.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -4593,7 +4579,6 @@ swift.method GeometryReader.showsNavigationBar(_:): @MainActor func showsNavigat
 swift.method GeometryReader.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method GeometryReader.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method GeometryReader.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
-swift.method GeometryReader.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method GeometryReader.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method GeometryReader.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method GeometryReader.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -4819,7 +4804,6 @@ swift.method Grid.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> S
 swift.method Grid.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Grid.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Grid.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method Grid.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Grid.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Grid.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Grid.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -5039,7 +5023,6 @@ swift.method Image.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> 
 swift.method Image.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Image.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Image.tint(_:): @MainActor func tint(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
-swift.method Image.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Image.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Image.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Image.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -5281,7 +5264,6 @@ swift.method ItemsView.showsTitle(_:): @MainActor func showsTitle(_ state: Bindi
 swift.method ItemsView.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method ItemsView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method ItemsView.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method ItemsView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ItemsView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method ItemsView.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method ItemsView.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -5502,7 +5484,6 @@ swift.method Label.splitLength(_:): @MainActor func splitLength(_ state: Binding
 swift.method Label.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Label.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Label
 swift.method Label.textColor(_:): @MainActor func textColor(_ value: Color) -> Label
-swift.method Label.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Label.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Label.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Label.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -5739,7 +5720,6 @@ swift.method Layout.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) ->
 swift.method Layout.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Layout.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Layout.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method Layout.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Layout.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Layout.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Layout.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -5970,7 +5950,6 @@ swift.method Line.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> S
 swift.method Line.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Line.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified
 swift.method Line.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method Line.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Line.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Line.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Line.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -6216,7 +6195,6 @@ swift.method Link.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) ->
 swift.method Link.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Link.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method Link.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
-swift.method Link.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Link.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Link.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Link.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -6439,7 +6417,6 @@ swift.method Map.showsTraffic(_:): @MainActor func showsTraffic(_ state: Binding
 swift.method Map.showsUserLocation(_:): @MainActor func showsUserLocation(_ state: Binding<Bool>) -> Map.Modified
 swift.method Map.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Map.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method Map.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Map.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Map.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Map.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -6685,7 +6662,6 @@ swift.method Menu.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) ->
 swift.method Menu.style(_:): @MainActor func style(_ key: StyleKey<Button>?) -> Menu
 swift.method Menu.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method Menu.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
-swift.method Menu.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Menu.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Menu.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Menu.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -6902,7 +6878,6 @@ swift.method ModifiedContent.showsNavigationBar(_:): @MainActor func showsNaviga
 swift.method ModifiedContent.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method ModifiedContent.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method ModifiedContent.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
-swift.method ModifiedContent.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ModifiedContent.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method ModifiedContent.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method ModifiedContent.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -7114,7 +7089,6 @@ swift.method NavigationStack.showsNavigationBar(_:): @MainActor func showsNaviga
 swift.method NavigationStack.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method NavigationStack.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method NavigationStack.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
-swift.method NavigationStack.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method NavigationStack.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method NavigationStack.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method NavigationStack.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -7336,7 +7310,6 @@ swift.method Path.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> S
 swift.method Path.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Path.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified
 swift.method Path.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method Path.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Path.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Path.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Path.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -7566,7 +7539,6 @@ swift.method Picker.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> 
 swift.method Picker.textAlignment(horizontal:): @MainActor func textAlignment(horizontal: Binding<TextAlignment>) -> Self.Modified in extension where Self : VisualElement
 swift.method Picker.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Picker.tint(_:): @MainActor func tint(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
-swift.method Picker.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Picker.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Picker.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Picker.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -8176,7 +8148,6 @@ swift.method Polygon.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -
 swift.method Polygon.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Polygon.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified
 swift.method Polygon.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method Polygon.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Polygon.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Polygon.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Polygon.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -8395,7 +8366,6 @@ swift.method Polyline.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) 
 swift.method Polyline.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Polyline.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified
 swift.method Polyline.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method Polyline.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Polyline.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Polyline.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Polyline.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -8614,7 +8584,6 @@ swift.method PositionDots.showsTitle(_:): @MainActor func showsTitle(_ value: Bo
 swift.method PositionDots.spacing(_:): @MainActor func spacing(_ state: Binding<Double>) -> PositionDots
 swift.method PositionDots.spacing(_:): @MainActor func spacing(_ value: Double) -> PositionDots
 swift.method PositionDots.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
-swift.method PositionDots.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method PositionDots.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method PositionDots.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method PositionDots.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -8827,7 +8796,6 @@ swift.method ProgressBar.showsTitle(_:): @MainActor func showsTitle(_ value: Boo
 swift.method ProgressBar.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method ProgressBar.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method ProgressBar.tint(_:): @MainActor func tint(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
-swift.method ProgressBar.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ProgressBar.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method ProgressBar.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method ProgressBar.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -9054,7 +9022,6 @@ swift.method Rectangle.showsTitle(_:): @MainActor func showsTitle(_ value: Bool)
 swift.method Rectangle.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Rectangle.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified
 swift.method Rectangle.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method Rectangle.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Rectangle.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Rectangle.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Rectangle.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -9297,7 +9264,6 @@ swift.method ScrollView.showsTitle(_:): @MainActor func showsTitle(_ value: Bool
 swift.method ScrollView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method ScrollView.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method ScrollView.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method ScrollView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ScrollView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method ScrollView.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method ScrollView.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -9541,7 +9507,6 @@ swift.method SearchField.submitLabel(_:): @MainActor func submitLabel(_ state: B
 swift.method SearchField.textAlignment(horizontal:): @MainActor func textAlignment(horizontal: Binding<TextAlignment>) -> Self.Modified in extension where Self : VisualElement
 swift.method SearchField.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method SearchField.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
-swift.method SearchField.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method SearchField.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method SearchField.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method SearchField.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -9745,7 +9710,6 @@ swift.method Separator.showsTitle(_:): @MainActor func showsTitle(_ state: Bindi
 swift.method Separator.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method Separator.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Separator.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method Separator.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Separator.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Separator.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Separator.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -9978,7 +9942,6 @@ swift.method SidebarView.sidebarOverlayBackground(_:): @MainActor func sidebarOv
 swift.method SidebarView.sidebarOverlayBackground(_:): @MainActor func sidebarOverlayBackground(_ value: Material) -> SidebarView.Modified
 swift.method SidebarView.sidebarOverlays(into:): @MainActor func sidebarOverlays(into state: Binding<Bool>) -> SidebarView.Modified
 swift.method SidebarView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
-swift.method SidebarView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method SidebarView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method SidebarView.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method SidebarView.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -10198,7 +10161,6 @@ swift.method Slider.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) ->
 swift.method Slider.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Slider.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Slider.tint(_:): @MainActor func tint(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
-swift.method Slider.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Slider.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Slider.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Slider.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -10407,7 +10369,6 @@ swift.method Spacer.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) ->
 swift.method Spacer.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Spacer.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Spacer.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method Spacer.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Spacer.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Spacer.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Spacer.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -10614,7 +10575,6 @@ swift.method Spinner.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -
 swift.method Spinner.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Spinner.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method Spinner.tint(_:): @MainActor func tint(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
-swift.method Spinner.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Spinner.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Spinner.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Spinner.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -10837,7 +10797,6 @@ swift.method SplitView.showsTitle(_:): @MainActor func showsTitle(_ value: Bool)
 swift.method SplitView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method SplitView.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method SplitView.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method SplitView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method SplitView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method SplitView.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method SplitView.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -11060,7 +11019,6 @@ swift.method Stack.spacing(_:): @MainActor func spacing(_ state: Binding<Double>
 swift.method Stack.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Stack.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Stack.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method Stack.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Stack.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Stack.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Stack.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -11283,7 +11241,6 @@ swift.method Stepper.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -
 swift.method Stepper.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Stepper.step(_:): @MainActor func step(_ state: Binding<Double>) -> Stepper.Modified
 swift.method Stepper.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method Stepper.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Stepper.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Stepper.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Stepper.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -11650,7 +11607,6 @@ swift.method Surface.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -
 swift.method Surface.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Surface.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Surface.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method Surface.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Surface.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Surface.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Surface.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -11861,7 +11817,6 @@ swift.method TabView.showsNavigationBar(_:): @MainActor func showsNavigationBar(
 swift.method TabView.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method TabView.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method TabView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
-swift.method TabView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TabView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method TabView.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method TabView.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -12090,7 +12045,6 @@ swift.method Text.textAlignment(vertical:): @MainActor func textAlignment(vertic
 swift.method Text.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method Text.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Text.textDecorations(_:): @MainActor func textDecorations(_ state: Binding<TextDecorations>) -> Self.Modified in extension where Self : VisualElement
-swift.method Text.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Text.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Text.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Text.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -12334,7 +12288,6 @@ swift.method TextEditor.style(_:): @MainActor func style(_ key: StyleKey<Self>?)
 swift.method TextEditor.textAlignment(horizontal:): @MainActor func textAlignment(horizontal: Binding<TextAlignment>) -> Self.Modified in extension where Self : VisualElement
 swift.method TextEditor.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method TextEditor.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
-swift.method TextEditor.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TextEditor.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method TextEditor.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method TextEditor.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -12576,7 +12529,6 @@ swift.method TextField.submitLabel(_:): @MainActor func submitLabel(_ state: Bin
 swift.method TextField.textAlignment(horizontal:): @MainActor func textAlignment(horizontal: Binding<TextAlignment>) -> Self.Modified in extension where Self : VisualElement
 swift.method TextField.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method TextField.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
-swift.method TextField.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TextField.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method TextField.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method TextField.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -12856,7 +12808,6 @@ swift.method TimePicker.showsTitle(_:): @MainActor func showsTitle(_ value: Bool
 swift.method TimePicker.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method TimePicker.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
 swift.method TimePicker.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
-swift.method TimePicker.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method TimePicker.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method TimePicker.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method TimePicker.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -13095,7 +13046,6 @@ swift.method Toggle.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> 
 swift.method Toggle.textCase(_:): @MainActor func textCase(_ state: Binding<TextCase>) -> Self.Modified in extension where Self : VisualElement
 swift.method Toggle.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method Toggle.tint(_:): @MainActor func tint(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
-swift.method Toggle.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Toggle.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Toggle.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Toggle.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -13311,7 +13261,6 @@ swift.method Toolbar.showsTitle(_:): @MainActor func showsTitle(_ state: Binding
 swift.method Toolbar.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method Toolbar.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method Toolbar.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method Toolbar.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Toolbar.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method Toolbar.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method Toolbar.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -13550,7 +13499,6 @@ swift.method View.showsNavigationBar(_:): @MainActor func showsNavigationBar(_ v
 swift.method View.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method View.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method View.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
-swift.method View.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method View.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method ViewProperties.alignment(horizontal:): @MainActor func alignment(horizontal: HorizontalAlignment) -> Self.Modified
 swift.method ViewProperties.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
@@ -13754,7 +13702,6 @@ swift.method ViewScope.showsNavigationBar(_:): @MainActor func showsNavigationBa
 swift.method ViewScope.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bool>) -> Self.Modified
 swift.method ViewScope.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method ViewScope.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
-swift.method ViewScope.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ViewScope.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method ViewScope.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method ViewScope.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -14062,7 +14009,6 @@ swift.method WebView.showsTitle(_:): @MainActor func showsTitle(_ state: Binding
 swift.method WebView.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method WebView.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method WebView.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method WebView.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method WebView.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method WebView.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method WebView.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -14307,7 +14253,6 @@ swift.method ZStack.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) ->
 swift.method ZStack.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method ZStack.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method ZStack.style(_:): @MainActor func style(_ key: StyleKey<Self>?) -> Self.Modified
-swift.method ZStack.titleView(_:): @MainActor func titleView<Content>(@ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method ZStack.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
 swift.method ZStack.tooltip(_:): @MainActor func tooltip(_ state: Binding<String>) -> Self.Modified
 swift.method ZStack.transform(_:): @MainActor func transform(_ transform: ViewTransform) -> Self.Modified
@@ -15629,7 +15574,6 @@ swift.type.property TimePickerContract.time: static let time: ElementProperty<Ti
 swift.type.property TimePickerContract.timeChanged: static let timeChanged: ElementEvent<TimePickerContract, ClockTime>
 swift.type.property TintElementContract.name: static let name: String
 swift.type.property TintElementContract.tint: static let tint: ElementProperty<TintElementContract, Color>
-swift.type.property TitleViewContract.name: static var name: String { get }
 swift.type.property Toggle.contentOwner: @MainActor static var contentOwner: NodeType { get }
 swift.type.property ToggleContract.kind: static let kind: ElementProperty<ToggleContract, ToggleKind>
 swift.type.property ToggleContract.name: static var name: String { get }

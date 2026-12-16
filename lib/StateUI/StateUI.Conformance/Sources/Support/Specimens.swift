@@ -248,18 +248,13 @@ public struct WindowSessionPage: View {
     }
 }
 
-/// A page declaring items, settings, groups and words for its bar - each item standing where its own placement says
-/// - and a title view, over words and what stands beside them; built again whenever `key` changes or a state it reads
-/// is written.
+/// A page with actions, settings, labels and search. A change to `key` builds it again.
 public struct DeclaringPage: View {
     /// What stands beside its words.
     let beside: [any View]
 
     /// What it declares, said as words: a change in them builds it again.
     let key: String
-
-    /// The view it declares in its title's place; nil for none.
-    let title: (any View)?
 
     /// Its items, each standing where its own placement says.
     let items: @MainActor () -> [ToolbarButton]
@@ -276,9 +271,9 @@ public struct DeclaringPage: View {
     /// Its search, after its words; nil for none.
     let search: (@MainActor () -> SearchField)?
 
-    /// A page declaring `items`, `toggles`, `groups`, `labels`, `search` and `title`, `beside` its words.
+    /// A page declaring `items`, `toggles`, `groups`, `labels` and `search`, `beside` its words.
     public init(
-        beside: [any View] = [], key: String = "", title: (any View)? = nil,
+        beside: [any View] = [], key: String = "",
         _ items: @escaping @MainActor () -> [ToolbarButton] = { [] },
         toggles: @escaping @MainActor () -> [ToolbarToggle] = { [] },
         groups: @escaping @MainActor () -> [ToolbarGroup] = { [] },
@@ -287,7 +282,6 @@ public struct DeclaringPage: View {
     ) {
         self.beside = beside
         self.key = key
-        self.title = title
         self.toggles = toggles
         self.items = items
         self.groups = groups
@@ -298,15 +292,13 @@ public struct DeclaringPage: View {
     public var body: some View {
         let (items, toggles, groups, labels, search) = (self.items, self.toggles, self.groups, self.labels, self.search)
         let words = VStack { Beside([Text("Page")] + beside) }
-        let declared = words.toolbar {
+        return words.toolbar {
             items()
             toggles()
             groups()
             labels()
             if let search { search() }
         }
-        guard let title else { return declared }
-        return declared.titleView { AnyView(title) }
     }
 }
 

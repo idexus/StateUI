@@ -46,7 +46,7 @@ final class AndroidPagesTests: XCTestCase {
             ("testTheBarsActionsStandInItsWordsColor", testTheBarsActionsStandInItsWordsColor),
             ("testABarGivenNoForegroundStandsInTheThemesAgain", testABarGivenNoForegroundStandsInTheThemesAgain),
             ("testActionsCaptionedAlikeStandWhereEachIsPlaced", testActionsCaptionedAlikeStandWhereEachIsPlaced),
-            ("testAPagesTitleViewStandsInTheBarInPlaceOfItsTitle", testAPagesTitleViewStandsInTheBarInPlaceOfItsTitle),
+            ("testTheBarRestoresSearchOnReturnToThePage", testTheBarRestoresSearchOnReturnToThePage),
             ("testAStackAndItsPagesSayHowTheBarAndThePageLook", testAStackAndItsPagesSayHowTheBarAndThePageLook),
             ("testTabsOfStacksOnAStackStandUnderOneBar", testTabsOfStacksOnAStackStandUnderOneBar),
             ("testATabsAndAnActionsPicturesStandAtTheIconSize", testATabsAndAnActionsPicturesStandAtTheIconSize),
@@ -1133,9 +1133,7 @@ extension AndroidPagesTests {
         }
     }
 
-    /// A page's title view stands in the bar in place of its title; a page pushed over it, with none, shows
-    /// its own title and the view leaves the bar; back, and it stands there again.
-    func testAPagesTitleViewStandsInTheBarInPlaceOfItsTitle() throws {
+    func testTheBarRestoresSearchOnReturnToThePage() throws {
         try onMainActor {
             let path = State(wrappedValue: [Int]())
             let host = AndroidRuntime.running {
@@ -1146,22 +1144,19 @@ extension AndroidPagesTests {
                 }
             }
             let navigation = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
-            let field = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
             let bar = navigation.bar
-            XCTAssertTrue(bar.titleView === field)
-            XCTAssertGreaterThanOrEqual(Java.callInt(bar.reference, TestJava.indexOfChild, .object(field.reference)), 0)
-            XCTAssertEqual(Self.title(of: bar), "")
+            let field = try XCTUnwrap(bar.search)
+            XCTAssertEqual(Self.title(of: bar), "Search")
 
             path.wrappedValue = [1]
             host.runtime.pump.turn()
-            XCTAssertNil(bar.titleView)
-            XCTAssertEqual(Java.callInt(bar.reference, TestJava.indexOfChild, .object(field.reference)), -1)
+            XCTAssertNil(bar.search)
             XCTAssertEqual(Self.title(of: bar), "Result")
 
             XCTAssertTrue(host.goBack())
             host.runtime.pump.turn()
-            XCTAssertTrue(bar.titleView === field)
-            XCTAssertEqual(Self.title(of: bar), "")
+            XCTAssertIdentical(bar.search, field)
+            XCTAssertEqual(Self.title(of: bar), "Search")
         }
     }
 
@@ -1645,14 +1640,14 @@ private struct FurnishedPage: View {
     }
 }
 
-/// A page whose search field stands in its bar in place of its title.
+/// A page with search in the toolbar.
 private struct SearchingPage: View {
     @State private var query = ""
 
     var body: some View {
         let query = $query
         return Text("Results")
-            .titleView { SearchField(query).placeholder("Search") }
+            .toolbar { SearchField(query).placeholder("Search") }
             .pageTitle("Search")
     }
 }

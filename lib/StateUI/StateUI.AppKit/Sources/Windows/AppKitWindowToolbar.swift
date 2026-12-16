@@ -101,7 +101,7 @@ struct AppKitToolbarMenu {
 /// toolbar lays it out in one order: the sidebar's part - its toggle, its
 /// groups, its overflow - and the separator that tracks the sidebar, the way
 /// back, the page's title where a painted band hides the system's, the
-/// leading groups of actions, the center, the trailing groups, native overflow
+/// leading and trailing groups of actions, search, native overflow
 /// and the button closing a sheet. A space stands between two groups, and
 /// before the overflow, so each keeps a background of its own.
 @MainActor
@@ -125,7 +125,6 @@ struct AppKitWindowChrome {
     var back: AppKitToolbarAction?
     var title: NSView?
     var leadingActions: [[AppKitToolbarAction]] = []
-    var center: NSView?
     var actions: [[AppKitToolbarAction]] = []
     /// The groups behind the overflow, each a section of its menu.
     var overflow: [[AppKitToolbarAction]] = []
@@ -141,14 +140,11 @@ struct AppKitWindowChrome {
 /// The one native toolbar of a StateUI window.
 ///
 /// AppKit owns placement, overflow, the toolbar's material and window
-/// dragging. StateUI owns what the items are: an action becomes a native
-/// toolbar item, and a title view is attached as it is, so its identity and
-/// state stay StateUI's.
+/// dragging. A search field becomes the field of a native search item.
 @MainActor
 final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
     static let back = NSToolbarItem.Identifier("StateUI.back")
     static let title = NSToolbarItem.Identifier("StateUI.title")
-    static let center = NSToolbarItem.Identifier("StateUI.center")
     static let search = NSToolbarItem.Identifier("StateUI.search")
     static let overflow = NSToolbarItem.Identifier("StateUI.overflow")
     static let sidebarOverflow = NSToolbarItem.Identifier("StateUI.sidebarOverflow")
@@ -182,11 +178,8 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
     private var menus: [NSToolbarItem.Identifier: NSMenu] = [:]
     private var words: ChromeWords?
 
-    /// The chrome last shown, shown again as a slot comes to hold something or nothing.
+    /// The last chrome is reused when the toolbar changes width.
     private var shown: AppKitWindowChrome?
-
-    /// The slots the layouts standing in the toolbar are held in, by the layout.
-    private var slots: [ObjectIdentifier: AppKitToolbarSlot] = [:]
 
     init(windowIdentifier: String) {
         toolbar = NSToolbar(identifier: NSToolbar.Identifier(
@@ -288,21 +281,6 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
     ) {
         let behind = behindMore.filter { !$0.isEmpty }
         let sidebarBehind = sidebarBehind.filter { !$0.isEmpty }
-        var nextSlots: [ObjectIdentifier: AppKitToolbarSlot] = [:]
-        /// A layout stands in the toolbar in its slot, and not at all while it holds nothing.
-        func standing(_ view: NSView?) -> NSView? {
-            guard let view, view is AppKitTravelingLayout else { return view }
-            let slot = slots[ObjectIdentifier(view)] ?? AppKitToolbarSlot(holding: view)
-            slot.onEmptied = { [weak self] in
-                guard let self, let shown = self.shown else { return }
-                self.apply(shown)
-            }
-            nextSlots[ObjectIdentifier(view)] = slot
-            return slot.holdsNothing ? nil : slot
-        }
-        let center = standing(chrome.center)
-        slots = nextSlots
-
         var nextIdentifiers: [NSToolbarItem.Identifier] = []
         var nextViews: [NSToolbarItem.Identifier: NSView] = [:]
         var nextActions: [NSToolbarItem.Identifier: AppKitToolbarAction] = [:]
@@ -341,10 +319,6 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
         }
         place(chrome.leadingActions)
         nextIdentifiers.append(.flexibleSpace)
-        if let center {
-            nextIdentifiers += [Self.center, .flexibleSpace]
-            nextViews[Self.center] = center
-        }
         place(chrome.actions)
         if !behind.isEmpty {
             if !chrome.actions.isEmpty { nextIdentifiers.append(.space) }
@@ -382,7 +356,6 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
         overflowGroups = behind
         sidebarOverflowGroups = sidebarBehind
         words = chrome.words
-        toolbar.centeredItemIdentifiers = center == nil ? [] : [Self.center]
 
         if sameItems {
             if !drawsAlike { toolbar.items.forEach(configure) }

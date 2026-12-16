@@ -4,7 +4,7 @@
 @_spi(Host) import StateUI
 
 /// The one chrome a window composes from what it shows, the same on every host: its title and the line under it, the
-/// way back, and what its visible path declares - the actions, what stands in the title's place, the bars' colors,
+/// way back, and what its visible path declares - the actions, the search field, the bars' colors,
 /// the menus - with the sidebar view it stands over, its sidebar's toggle and the title area its sidebar's page names
 /// the application with: elements and values a host turns into its toolkit's chrome.
 /// Design: docs/design/host/pages.md#the-windows-chrome
@@ -29,9 +29,6 @@
     /// The actions in the sidebar's pane of the sidebar view's bar, from the sidebar's page; none while the sidebar is
     /// not shown, its pane's then standing among `actions`, or where the window shows no sidebar view.
     public var sidebarActions = ChromeActions()
-
-    /// What stands in the title's place: the title view the visible page's path declares.
-    public var center: MountedElement?
 
     /// The page's search on the window's one bar: the detail's, else the sidebar's part's - a window's bar holds one, a
     /// second left out and said once (`ChromeActions.secondSearchWords`).
@@ -82,7 +79,6 @@
         }
         if let page { actions = page.chromeActions }
         if let sidebar = arrangement?.sidebarPage { sidebarActions = sidebar.chromeActions }
-        center = page?.chromeTitleView
         search = actions.search ?? sidebarActions.search
         if actions.search != nil, sidebarActions.search != nil { Complaints.say(ChromeActions.secondSearchWords) }
         let area = arrangement?.sidebarPage?.titleArea(applicationName: window.tree?.core.applicationName ?? "")
