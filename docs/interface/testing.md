@@ -42,6 +42,13 @@ stays the same view while the page builds again. Finding no view, or two,
 fails and names the view. One window stands at a time: a new one closes the
 last, whose views are found no more.
 
+Use `try window.element("left").element("note")` to search within a
+panel. Each step must have one match. `try panel.count("note")` counts
+its descendants, excluding the panel. Zero means no match under a parent
+that still exists. A missing parent or closed window throws. Use
+`try window.count("note", activeOnly: true)` to count only views
+accepting contact. Omitting `activeOnly` counts all matches.
+
 ## Closing a window
 
 `try await window.close()` removes the page, cancels the work it owns and

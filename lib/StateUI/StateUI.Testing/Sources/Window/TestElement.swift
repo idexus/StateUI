@@ -12,6 +12,7 @@ public struct TestElement {
     enum Finding {
         /// By the identifier automation knows it by.
         case identifier(String)
+        indirect case descendant(TestElement, String)
         /// By the handle pinned on it: where each view wearing it stands now, the keys from the root down.
         case control(@MainActor () -> [[ElementID]])
     }
@@ -105,19 +106,43 @@ public struct TestElement {
         }
     }
 
+    /// Finds exactly one descendant by automation identifier, resolving this path again at every use.
+    public func element(_ identifier: String) throws -> TestElement {
+        let child = TestElement(window: window, finding: .descendant(self, identifier))
+        _ = try child.mounted()
+        return child
+    }
+
+    /// Counts matching descendants, optionally only those accepting contact. A missing parent throws.
+    public func count(_ identifier: String, activeOnly: Bool = false) throws -> Int {
+        try TestElement(window: window, finding: .descendant(self, identifier)).countMatches(activeOnly)
+    }
+
+    func countMatches(_ activeOnly: Bool) throws -> Int {
+        try matches().count { !activeOnly || $0.acceptsContact }
+    }
+
     /// The view standing now: the one element the finding names.
     func mounted() throws -> MountedElement {
-        guard window.isOpen else { throw TestFailure(code: .windowClosed, description: "no view is \(self)") }
-        let found: [MountedElement] = switch finding {
-        case .identifier(let identifier):
-            window.root.map { Self.all(in: $0) { $0.value(.accessibilityIdentifier)?.string == identifier } } ?? []
-        case .control(let places):
-            places().compactMap { keys in window.root?.element(at: keys) }
-        }
+        let found = try matches()
         guard found.count == 1 else {
-            throw TestFailure(code: found.isEmpty ? .notFound : .ambiguous, description: found.isEmpty ? "no view is \(self)" : "\(found.count) views are \(self)")
+            throw TestFailure(code: found.isEmpty ? .notFound : .ambiguous,
+                              description: found.isEmpty ? "no view is \(self)" : "\(found.count) views are \(self)")
         }
         return found[0]
+    }
+
+    private func matches() throws -> [MountedElement] {
+        guard let root = window.root else { throw TestFailure(code: .windowClosed, description: "no view is \(self)") }
+        switch finding {
+        case .identifier(let identifier):
+            return Self.all(in: root) { $0.value(.accessibilityIdentifier)?.string == identifier }
+        case .descendant(let parent, let identifier):
+            let target = try parent.mounted()
+            return Self.all(in: target) { $0 !== target && $0.value(.accessibilityIdentifier)?.string == identifier }
+        case .control(let places):
+            return places().compactMap { root.element(at: $0) }
+        }
     }
 
     /// Every element under `element`, itself first, that `matches` - its children and the parts it holds.
@@ -131,6 +156,7 @@ extension TestElement: @MainActor CustomStringConvertible {
     public var description: String {
         switch finding {
         case .identifier(let identifier): "the view \"\(identifier)\""
+        case .descendant(let parent, let name): "\(parent) → the view \"\(name)\""
         case .control: "the view the handle is pinned on"
         }
     }

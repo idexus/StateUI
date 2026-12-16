@@ -212,6 +212,11 @@ public final class TestWindow {
         }
     }
 
+    /// Counts matching views, optionally only those accepting contact. A closed window throws.
+    public func count(_ identifier: String, activeOnly: Bool = false) throws -> Int {
+        try TestElement(window: self, finding: .identifier(identifier)).countMatches(activeOnly)
+    }
+
     /// The view automation knows by `identifier` - its `accessibilityIdentifier`; it fails where no view, or more
     /// than one, has it.
     ///
