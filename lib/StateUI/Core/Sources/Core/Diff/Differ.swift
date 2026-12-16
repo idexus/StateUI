@@ -223,7 +223,7 @@ final class Differ {
         if let placeholder = rendered.placeholder {
             if rendered.scopedEntries != nil {
                 return element(id: rendered.id, rendered: rendered, node: placeholder, forced: true,
-                               from: Self.start(of: rendered, changed: changed))
+                               atPageRoot: rendered.atPageRoot, from: Self.start(of: rendered, changed: changed))
             }
             let moved = !rendered.reads.isDisjoint(with: changed)
             let from = moved
@@ -236,6 +236,7 @@ final class Differ {
                     rendered: rendered,
                     node: placeholder,
                     forced: true,
+                    atPageRoot: rendered.atPageRoot,
                     pagePlacer: rendered.pagePlacer,
                     from: from)
             }

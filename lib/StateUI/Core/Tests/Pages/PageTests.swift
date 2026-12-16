@@ -223,6 +223,97 @@ private struct Deep: View {
     }
 }
 
+/// The two views that hold a page's view as their content, each around `content`.
+@MainActor
+private enum Wrapping: CaseIterable {
+    case scope, inset
+
+    func around(_ content: some View) -> Node {
+        switch self {
+        case .scope: Node.page(content.identityScope(keeping: ["note"]))
+        case .inset: Node.page(content.safeAreaInset(.bottom) { Text("Bar") })
+        }
+    }
+}
+
+/// A page's view titled inside a scope, outside it, both or neither.
+private struct Layered: View {
+    let inner: Bool
+    let outer: Bool
+
+    var body: some View {
+        if outer { scoped.pageTitle("Outer") } else { scoped }
+    }
+
+    private var scoped: some View {
+        content.identityScope(keeping: ["note"])
+    }
+
+    @ViewBuilder private var content: some View {
+        if inner { Text("Body").pageTitle("Inner") } else { Text("Body") }
+    }
+}
+
+/// A page's view titled inside a scope from a state it is lent, or with words of its own.
+private struct Switching: View {
+    let name: Binding<String>
+    let bound: Bool
+
+    var body: some View {
+        content.identityScope(keeping: ["note"])
+    }
+
+    @ViewBuilder private var content: some View {
+        if bound { Text("Body").pageTitle(name) } else { Text("Body").pageTitle("Fixed") }
+    }
+}
+
+/// A page's view whose scope holds a counter deeper down - its own walk, no page value read - with the page's values
+/// written inside the scope or on it.
+private struct CountedScreen: View {
+    let inside: Bool
+
+    var body: some View {
+        if inside {
+            VStack { Counter() }.pageTitle("Counted").backButtonTitle("Counted").showsCloseButton(false)
+                .identityScope(keeping: ["note"])
+        } else {
+            VStack { Counter() }.identityScope(keeping: ["note"])
+                .pageTitle("Counted").backButtonTitle("Counted").showsCloseButton(false)
+        }
+    }
+}
+
+/// Counts its presses.
+private struct Counter: View {
+    @State private var count = 0
+
+    var body: some View {
+        Button("\(count)") { count += 1 }
+    }
+}
+
+/// The same page values as `CountedScreen`'s and one more, said deeper than the view a page shows.
+private struct DeepCounted: View {
+    var body: some View {
+        VStack {
+            Text("deep").pageTitle("Deep").backButtonTitle("Deep").showsCloseButton(false).showsTitle(false)
+        }
+    }
+}
+
+/// A scope whose kept view says a title of its page, shown or kept hidden.
+private struct KeptTitled: View {
+    let shows: Bool
+
+    var body: some View {
+        VStack {
+            if shows { Text("Note").id("note").pageTitle("Note") }
+        }
+        .identityScope(keeping: ["note"])
+    }
+}
+
 @MainActor
 final class PageTests: XCTestCase {
     /// A page position takes a branch as a page of its own: swapped for the other branch of the same view type,
@@ -333,6 +424,169 @@ final class PageTests: XCTestCase {
 
         XCTAssertNil(page.properties["PageElement.title"])
         XCTAssertFalse(page.subtree.contains { $0.properties["PageElement.title"] != nil }, "nowhere in the tree")
+    }
+
+    // MARK: - What a wrapped view says of its page
+
+    /// Wrapped in a scope or an inset, the page's view still says its title: the wrapper stands where the view
+    /// stood and passes on what its content says.
+    func testBothLayoutsKeepThePageTitle() {
+        let root = VStack { Text("Body") }.pageTitle("Desk")
+        let scoped = root.identityScope(keeping: ["note"])
+        let inset = root.safeAreaInset(.bottom) { Text("Bar") }
+
+        for page in [Node.page(scoped), Node.page(inset)] {
+            let renders = Renders()
+            let patch = renders.render(page)
+            let again = renders.render(page)
+            XCTAssertEqual(patch.properties["PageElement.title"], .string("Desk"))
+            XCTAssertNil(again.properties["PageElement.title"], "the title stands, so nothing is said about it")
+            XCTAssertEqual(again.cleared, [], "and nothing is taken off the page")
+        }
+    }
+
+    /// What a composed view's body says of its page passes through either wrapper, and through both in either
+    /// order.
+    func testAWrappedBodySaysItsPagesValues() {
+        let named = Named(name: "Desk")
+        let pages = [
+            Node.page(named.identityScope(keeping: ["note"])),
+            Node.page(named.safeAreaInset(.bottom) { Text("Bar") }),
+            Node.page(named.identityScope(keeping: ["note"]).safeAreaInset(.bottom) { Text("Bar") }),
+            Node.page(named.safeAreaInset(.bottom) { Text("Bar") }.identityScope(keeping: ["note"])),
+            Node.page(VStack { Text("Body") }.pageTitle("Desk").identityScope(keeping: ["note"])
+                .safeAreaInset(.bottom) { Text("Bar") }),
+        ]
+
+        for page in pages {
+            XCTAssertEqual(Renders().render(page).properties["PageElement.title"], .string("Desk"))
+        }
+    }
+
+    /// Wrapped, the view says everything it says of its page unwrapped: each value, channel and phase.
+    func testAWrappedViewSaysAllItSaysOfItsPage() {
+        let bare = Self.arrived(EveryPropertyPage())
+
+        for wrapping in Wrapping.allCases {
+            let wrapped = Renders().settled(wrapping.around(EveryPropertyPage()))
+            XCTAssertEqual(wrapped.properties, bare.properties, "\(wrapping)")
+            XCTAssertEqual(wrapped.eventNames, bare.eventNames, "\(wrapping)")
+        }
+    }
+
+    /// Written on the wrapper, a page value stands over its content's; taken off, the content's shows again, and
+    /// with neither the page carries none.
+    func testAWrappersOwnPageValueStandsOverItsContents() {
+        let renders = Renders()
+        let both = renders.render(Node.page(Layered(inner: true, outer: true)))
+        let inner = renders.render(Node.page(Layered(inner: true, outer: false)))
+        let neither = renders.render(Node.page(Layered(inner: false, outer: false)))
+
+        XCTAssertEqual(both.properties["PageElement.title"], .string("Outer"))
+        XCTAssertEqual(inner.properties["PageElement.title"], .string("Inner"))
+        XCTAssertNil(neither.properties["PageElement.title"])
+        XCTAssertFalse(neither.replace, "the page stands")
+        XCTAssertTrue(neither.cleared.contains("PageElement.title"), "and the title is taken off it")
+    }
+
+    /// A page value from a state, written inside a wrapper, is the page's channel; replaced by words of the view's
+    /// own, the channel goes and the words stand.
+    func testAWrappedPageValueFromAStateIsAChannel() {
+        let name = State(wrappedValue: "Home")
+        let builds = Builds()
+
+        let following = Following(name: name.projectedValue, builds: builds)
+        let pages = Wrapping.allCases.map { $0.around(following) } + [
+            Node.page(following.identityScope(keeping: ["note"]).safeAreaInset(.bottom) { Text("Bar") }),
+            Node.page(following.safeAreaInset(.bottom) { Text("Bar") }.identityScope(keeping: ["note"])),
+        ]
+        for page in pages {
+            XCTAssertEqual(Self.channels(of: Renders().render(page)), ["Page.backButtonTitle", "PageElement.title"])
+        }
+
+        let renders = Renders()
+        let bound = renders.render(Node.page(Switching(name: name.projectedValue, bound: true)))
+        let fixed = renders.render(Node.page(Switching(name: name.projectedValue, bound: false)))
+
+        XCTAssertEqual(Self.channels(of: bound), ["PageElement.title"])
+        XCTAssertNotNil(fixed.driven, "the page is told its channels changed")
+        XCTAssertEqual(Self.channels(of: fixed), [], "the channel goes")
+        XCTAssertEqual(fixed.properties["PageElement.title"], .string("Fixed"))
+    }
+
+    /// A write the wrapped view's page values read says them again on the page.
+    func testAWriteAWrappedPageValueReadsSaysItAgain() throws {
+        for wrapping in Wrapping.allCases {
+            let builds = Builds()
+            let renders = Renders()
+            let first = renders.render(wrapping.around(Renaming(builds: builds)))
+            let rename = try XCTUnwrap(first.subtree.lazy.compactMap { $0.events?[.clicked] }.first)
+
+            XCTAssertEqual(first.properties["PageElement.title"], .string("Home"), "\(wrapping)")
+            XCTAssertTrue(renders.fire(rename))
+
+            let walked = renders.revisit(changed: Renderer.shared.pendingChanges)
+
+            XCTAssertEqual(walked.properties["PageElement.title"], .string("Renamed"), "\(wrapping)")
+            XCTAssertEqual(builds.count, 2, "\(wrapping): the view built once for the write")
+        }
+    }
+
+    /// A phase heard inside a wrapper and on it runs each handler once, the content's first, as on a composed
+    /// view.
+    func testAWrappedPhaseRunsOnceInOrder() throws {
+        let heard = State(wrappedValue: [String]())
+        let view = Text("Body").onAppearing { heard.wrappedValue.append("inner") }
+            .identityScope(keeping: ["note"])
+            .onAppearing { heard.wrappedValue.append("outer") }
+        let renders = Renders()
+        let page = renders.render(Node.page(view))
+        let appearing = try XCTUnwrap(page.events?[.appearing])
+
+        XCTAssertTrue(renders.fire(appearing))
+        XCTAssertEqual(heard.wrappedValue, ["inner", "outer"])
+    }
+
+    /// A walk that builds what the scope holds deeper, and no page value read, leaves the page's values standing - and
+    /// the next build of the page says nothing new of them, written inside the scope or on it.
+    func testAWalkBelowAWrappedPageLeavesItsValues() throws {
+        let deeper = "Page.backButtonTitle, Page.showsCloseButton, Page.showsTitle, PageElement.title says something"
+        let standing = "Page.backButtonTitle, Page.showsCloseButton, PageElement.title says something"
+        Renders().render(Node.page(DeepCounted()))
+        XCTAssertTrue(hasComplained(deeper), "the words a page value said deeper is complained about in")
+
+        for inside in [true, false] {
+            let renders = Renders()
+            let first = renders.render(Node.page(CountedScreen(inside: inside)))
+            let press = try XCTUnwrap(first.subtree.lazy.compactMap { $0.events?[.clicked] }.first)
+
+            XCTAssertEqual(first.properties["PageElement.title"], .string("Counted"))
+            XCTAssertTrue(renders.fire(press))
+
+            let walked = renders.revisit(changed: Renderer.shared.pendingChanges)
+            let again = renders.render(Node.page(CountedScreen(inside: inside)))
+
+            XCTAssertTrue(walked.subtree.contains { $0.properties["text"] == .string("1") }, "the counter was built")
+            XCTAssertNil(walked.properties["PageElement.title"], "inside \(inside): the walk says no title")
+            XCTAssertEqual(walked.cleared, [], "inside \(inside): nor takes one off")
+            XCTAssertNil(again.properties["PageElement.title"], "inside \(inside): the next build says no title")
+            XCTAssertEqual(again.cleared, [], "inside \(inside): nor takes one off")
+        }
+        XCTAssertFalse(hasComplained(standing), "a value said where the page's view stands is not complained about")
+    }
+
+    /// The inset's bar and a view the scope keeps are not the page's view: what they say of the page says
+    /// nothing.
+    func testAnInsetsBarAndAKeptViewSayNothingOfThePage() {
+        let barred = Renders().render(Node.page(Text("Body").safeAreaInset(.bottom) { Text("Bar").pageTitle("Bar") }))
+        XCTAssertNil(barred.properties["PageElement.title"])
+
+        let renders = Renders()
+        let shown = renders.render(Node.page(KeptTitled(shows: true)))
+        let kept = renders.render(Node.page(KeptTitled(shows: false)))
+        XCTAssertNil(shown.properties["PageElement.title"])
+        XCTAssertNil(kept.properties["PageElement.title"])
+        XCTAssertFalse(kept.subtree.contains { $0.properties["PageElement.title"] != nil }, "nowhere in the tree")
     }
 
     /// A view with no element of its own - a control, a stack - is shown the same way, and follows its parent:

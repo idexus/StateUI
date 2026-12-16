@@ -10518,30 +10518,53 @@ enum Listings {
         // Sources/Samples/Layout/MovingEditorSample.swift
         @State private var left = true
         @State private var draft = "Select a word and move the editor."
+        @State private var opened = false
+        @State private var path: [Int] = []
 
         var body: some View {
             VStack {
-                Button("Move editor") { left.toggle() }
-                    .accessibilityIdentifier("movingEditor.move")
-                SplitView(.horizontal) {
-                    VStack {
-                        Text("Original")
-                        if left { editor.id("draft") }
-                    }
-                    VStack {
-                        Text("Review")
-                        if !left { editor.id("draft") }
-                    }
+                HStack {
+                    Button("Move editor") { left.toggle() }
+                        .accessibilityIdentifier("movingEditor.move")
+                    Button("Open as a page") { opened = true }
+                        .accessibilityIdentifier("movingEditor.open")
                 }
-                .identityScope(keeping: ["draft"])
-                .height(180)
+                panels("movingEditor")
+                    .identityScope(keeping: ["draft"])
+                    .height(180)
+            }
+            .sheet(isPresented: $opened) {
+                NavigationStack($path) {
+                    panels("movingEditor.page")
+                        .pageTitle(left ? "Editing the original" : "Editing the review")
+                        .identityScope(keeping: ["draft"])
+                        .safeAreaInset(.bottom) {
+                            Button("Move editor") { left.toggle() }
+                                .accessibilityIdentifier("movingEditor.page.move")
+                        }
+                } destination: { _ in
+                    Text("")
+                }
             }
         }
 
-        private var editor: some View {
+        private func panels(_ name: String) -> some View {
+            SplitView(.horizontal) {
+                VStack {
+                    Text("Original")
+                    if left { editor(name).id("draft") }
+                }
+                VStack {
+                    Text("Review")
+                    if !left { editor(name).id("draft") }
+                }
+            }
+        }
+
+        private func editor(_ name: String) -> some View {
             TextEditor($draft)
                 .height(120)
-                .accessibilityIdentifier("movingEditor.draft")
+                .accessibilityIdentifier("\(name).draft")
         }
         """#,
         "MultiWindowSample": #"""

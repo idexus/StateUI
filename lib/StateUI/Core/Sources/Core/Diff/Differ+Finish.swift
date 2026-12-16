@@ -48,6 +48,8 @@ extension Differ {
         result.branch = work.branch
         result.ownReads = work.ownReads
         result.pagePlacer = work.pagePlacer
+        result.atPageRoot = work.atPageRoot
+        result.wrapsPageContent = node.wrapsPageContent
         result.activity = work.activity
         result.contentOwner = work.contentOwner
         result.runs = work.kept
@@ -58,13 +60,22 @@ extension Differ {
         result.controlState = work.controlState
         result.covered = work.covered
 
-        // What it says of the page it is the view of.
-        result.pageValues = !work.atPageRoot ? nil : node.type == .anchor ? children.first?.pageValues : work.pageValues
+        // What it says of the page it is the view of: a wrapper what its content says, its own over that.
+        result.pageValues = !work.atPageRoot ? nil
+            : node.type == .anchor ? children.first?.pageValues
+            : node.wrapsPageContent ? Self.pageValues(of: children.first, under: work.pageValues)
+            : work.pageValues
 
         // What it runs as it leaves: this build's closures, the newest; and what it hears.
         result.destroying = node.destroying
         result.hostEvents = node.hostEvents
 
         return (result, work.patch)
+    }
+
+    /// What a wrapper standing where a page's view stands says of the page: what its content says, `own` over it.
+    private static func pageValues(of content: RenderedNode?, under own: PageValues?) -> PageValues? {
+        guard let said = content?.pageValues else { return own }
+        return own.map { said.merged(under: $0) } ?? said
     }
 }

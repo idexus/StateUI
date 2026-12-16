@@ -230,7 +230,7 @@ final class AnchorTests: XCTestCase {
         ]
         let kept: Set = ["environments"]
         let own: Set = [
-            "type", "contract", "identity", "identityKeys", "parksScopedViews", "control", "itemIdentities",
+            "type", "contract", "identity", "identityKeys", "parksScopedViews", "wrapsPageContent", "control", "itemIdentities",
             "key", "branch", "producer", "split", "composed",
             "raises", "barStanding",
         ]

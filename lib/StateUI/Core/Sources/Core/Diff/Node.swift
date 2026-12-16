@@ -253,6 +253,10 @@ public struct Node {
     var identityKeys: [AuthoredIdentity]?
     var parksScopedViews = false
 
+    /// Whether its first child is the content it wraps, standing where the wrapper stands - a page's view included.
+    /// Design: docs/design/views/pages.md#what-a-view-says-of-its-page
+    var wrapsPageContent = false
+
     /// Writes `value` as who this element is.
     mutating func identify(_ value: some Hashable) {
         identity = AuthoredIdentity(AnyHashable(value))

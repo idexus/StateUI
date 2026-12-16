@@ -1301,6 +1301,12 @@ stand and some that passed in silence fail.
 
 ### Fixed
 
+- **A page's view keeps what it says of its page inside an inset or an identity scope.** A title, an icon, a
+  background, a phase or a link said on a page's content, or in its `body`, before `.safeAreaInset` or
+  `.identityScope(keeping:)`, reaches the page as it does written after them, where it said nothing and was
+  complained about; a title from a state stays the page's channel. What is written after the modifier stands over
+  the content's, and the inset's bar and the views the scope keeps still say nothing of the page.
+  [What a view says of its page](docs/interface/application-and-sessions.md#what-a-view-says-of-its-page)
 - **An ignored inset or identity scope keeps the page visible.** Applying
   `.safeAreaInset` or `.identityScope(keeping:)` to a navigation stack, tab view,
   or sidebar view could remove the entire arrangement. StateUI now reports the

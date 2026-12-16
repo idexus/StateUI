@@ -126,7 +126,8 @@ extension Node {
         for (field, written) in [
             ("motionLaw", node.motion != nil || !node.motionDeclarations.isEmpty),
             ("environment", !node.environments.isEmpty),
-            ("composed", node.composed != nil), ("page", node.pageValues != nil), ("producer", node.producer != nil),
+            ("composed", node.composed != nil), ("page", node.pageValues != nil || node.wrapsPageContent),
+            ("producer", node.producer != nil),
             ("identityScope", node.identityKeys != nil || node.parksScopedViews),
             ("split", node.split != nil), ("items", node.itemIdentities != nil), ("raised", !node.raises.isEmpty),
         ] where written { made.leftOut.append(field) }

@@ -9,6 +9,7 @@ extension View {
     /// A visible view moves from its current place under the destination layout’s motion.
     /// An opening that was hidden appears at its destination.
     /// Put the scope inside a page. An arrangement stays in place and reports the ignored scope.
+    /// What the content says of its page - its title, its phases - stays the page's.
     public func identityScope<ID: Hashable>(keeping keys: [ID]) -> some View {
         wrappingContent("identityScope(keeping:)") {
             var scope = ZStack { self }
@@ -16,6 +17,7 @@ extension View {
             var hidden = ZStack().isVisible(false).isEnabled(false).accessibilityPresence(.hiddenWithContents)
             hidden.node.parksScopedViews = true
             scope.node.children.append(hidden.node)
+            scope.node.wrapsPageContent = true
             return scope
         }
     }

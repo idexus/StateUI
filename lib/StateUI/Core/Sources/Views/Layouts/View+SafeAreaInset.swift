@@ -6,6 +6,7 @@ extension View {
     /// Content stands clear of it by default. A layout ignoring that safe edge reaches underneath;
     /// its ScrollView or ItemsView keeps its first or last rows clear as they scroll under the inset.
     /// Apply this to a page's content. An arrangement stays in place and reports the ignored inset.
+    /// What the content says of its page - its title, its phases - stays the page's; the bar says nothing of it.
     ///
     ///     Grid { ScrollView { Text("A long note") } }
     ///         .ignoresSafeArea(.top)
@@ -26,7 +27,7 @@ private struct InsetContent<Content: View, Bar: Views>: View {
     let bar: @MainActor () -> Bar
 
     var body: some View {
-        Grid {
+        var grid = Grid {
             content.gridRow(edge == .top ? 1 : 0)
             ZStack {
                 Surface().accessibilityPresence(.hidden)
@@ -43,5 +44,7 @@ private struct InsetContent<Content: View, Bar: Views>: View {
         .rows(edge == .top ? .automatic : .fill, edge == .top ? .fill : .automatic)
         .setValue(GridContract.safeAreaInset, edge)
         .onEvent(GridContract.insetCoveredChanged) { covered = $0 }
+        grid.node.wrapsPageContent = true
+        return grid
     }
 }

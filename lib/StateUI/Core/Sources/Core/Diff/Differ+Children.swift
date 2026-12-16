@@ -21,11 +21,14 @@ extension Differ {
         let matching = ChildMatching(previous?.children ?? [], under: node.type)
         // What stands its children where a page stands: itself, or for an anchor what stands the anchor there.
         let placer = NodeType.pagePositions.contains(node.type) ? node.type : node.type == .anchor ? pagePlacer : nil
+        // Where a page's view stands, the first child alone stands there too: the view, an anchor's or a wrapper's.
+        let pageRoot = describesPageRoot ? node.children.indices.first : nil
         var children: [RenderedNode] = []
         var patches: [HostPatch] = []
 
         for index in node.children.indices {
-            guard let work = childWork(node.children, at: index, matching: matching, under: patch.id, placer: placer) else { continue }
+            guard let work = childWork(node.children, at: index, matching: matching, under: patch.id, placer: placer,
+                                       atPageRoot: index == pageRoot) else { continue }
             let complete = describeAll
             if work.movedWithinScope { describeAll = true }
             let child: RenderedNode
@@ -55,7 +58,7 @@ extension Differ {
 
     @inline(never)
     private func childWork(_ children: [Node], at index: Int, matching: ChildMatching,
-                           under parent: ElementID, placer: NodeType?) -> ElementWork? {
+                           under parent: ElementID, placer: NodeType?, atPageRoot: Bool) -> ElementWork? {
         let written = children[index]
         if let scope = identityScopes.last, let key = written.identity, scope.reserves(key) {
             guard scope.claim(key) else { return nil }
@@ -64,14 +67,14 @@ extension Differ {
             matching.claimed.insert(id)
             let moved = old.map { $0.parent != standing } ?? false
             let work = ElementWork(id: id, rendered: old?.rendered, node: written, forced: moved,
-                                   atPageRoot: describesPageRoot, pagePlacer: placer, outerScene: scene, start: 0)
+                                   atPageRoot: atPageRoot, pagePlacer: placer, outerScene: scene, start: 0)
             work.movedWithinScope = moved
             work.reservedKey = key
             return work
         }
         let next = identified(written, at: index, by: matching, under: parent)
         return ElementWork(id: next.id, rendered: next.match, node: next.node, forced: false,
-                           atPageRoot: describesPageRoot, pagePlacer: placer, outerScene: scene, start: 0)
+                           atPageRoot: atPageRoot, pagePlacer: placer, outerScene: scene, start: 0)
     }
 
     @inline(never)

@@ -19,12 +19,13 @@ extension Differ {
         rendered: RenderedNode?,
         node: Node,
         forced: Bool = false,
+        atPageRoot: Bool? = nil,
         pagePlacer: NodeType?? = nil,
         from start: Int = 0
     ) -> (node: RenderedNode, patch: HostPatch) {
         element(ElementWork(
             id: id, rendered: rendered, node: node, forced: forced,
-            atPageRoot: describesPageRoot, pagePlacer: pagePlacer ?? describesPagePlacer,
+            atPageRoot: atPageRoot ?? describesPageRoot, pagePlacer: pagePlacer ?? describesPagePlacer,
             outerScene: scene, start: start))
     }
 
@@ -103,7 +104,7 @@ extension Differ {
     /// Design: docs/design/core/identity-and-diffing.md#a-views-anchor
     @inline(never)
     private func standsAPageRootsView(_ work: ElementWork) -> Bool {
-        work.atPageRoot && work.node.type == .anchor
+        work.atPageRoot && (work.node.type == .anchor || work.node.wrapsPageContent)
     }
 
     /// What the element says of its enablement, put on the walk for everything it holds - in a frame of its own,
@@ -432,9 +433,14 @@ extension Differ {
         describesPageRoot = false
 
         if let root = children.first {
-            // Not what the view's element read for itself: no page value follows that.
-            let built = root.views.reduce(into: Set<ObjectIdentifier>()) { $0.formUnion($1.reads) }
-            work.reads.formUnion(root.reads.subtracting(root.ownReads).union(built))
+            // Not what the view's element read for itself: no page value follows that. Through a wrapper, what its
+            // content read too.
+            var standing: RenderedNode? = root
+            while let element = standing {
+                let built = element.views.reduce(into: Set<ObjectIdentifier>()) { $0.formUnion($1.reads) }
+                work.reads.formUnion(element.reads.subtracting(element.ownReads).union(built))
+                standing = element.wrapsPageContent ? element.children.first : nil
+            }
             if let said = root.pageValues { work.node.take(said) }
         }
         work.described = (children, holder)

@@ -758,7 +758,11 @@ Apply [`.safeAreaInset`](layout.md#safe-areas-and-clipping) and
 [`.identityScope(keeping:)`](layout.md#identity-across-layouts) to the
 content of a single page. On a `NavigationStack`, `TabView`, or
 `SidebarView`, including a view whose body builds one, StateUI reports
-the misplaced modifier and keeps the arrangement in place.
+the misplaced modifier and keeps the arrangement in place. Around a
+page's content, each stands where the content stood: what the content
+says of its page - written before the modifier or in its `body` - stays
+the page's, and what is written after the modifier stands over it. The
+inset's bar and the views the scope keeps say nothing of the page.
 
 What has a body of its own - the page's actions, the view in its title's place
 and its menus - is declared in the view as well, with `.toolbar { }`,

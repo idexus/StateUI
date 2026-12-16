@@ -118,6 +118,11 @@ final class RenderedNode {
     /// What stands it where a page stands, nil for none: the clean walk enters it from no parent.
     var pagePlacer: NodeType?
 
+    /// Whether it stands where a page's view stands, and whether its first child is the content it wraps there too:
+    /// the clean walk enters it from no parent.
+    var atPageRoot = false
+    var wrapsPageContent = false
+
     /// The properties driven to a state, as the host was told them.
     var driven: [PropertyKey: HostStateAttachment] = [:]
 

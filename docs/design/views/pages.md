@@ -177,6 +177,20 @@ once (`complain`) and left out.
 Written on a view no page shows - inside a layout, deeper in a body - what a
 view says of its page says nothing, and is said once.
 
+A content wrapper - the `ZStack` of `identityScope(keeping:)`, the `Grid` of
+`safeAreaInset` - stands where the page's view stood, and its node says that
+its first child is the content it wraps (`Node.wrapsPageContent`). Standing
+there, it hands the place to that child alone, as an anchor does: the content
+says what it says of the page, and the wrapper says that with what is written
+on the wrapper over it (`PageValues.merged(under:)`), so a value written after
+the modifier wins and a handler written there runs after the content's. Its
+other children - the inset's bar, the scope's kept views - stand in a layout
+and say nothing. The page reads what the content's build read as well as the
+wrapper's, so a write the content's page values follow describes the page
+again. A walk that describes the wrapper alone - a scope is described again on
+every walk that reaches it - enters it as standing where the page's view
+stands (`RenderedNode.atPageRoot`), so what it says stays the page's.
+
 
 A link the application is asked to open is said of the page too: its window is
 given the link, and the page hears it - written on any view the page shows,
