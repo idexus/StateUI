@@ -166,7 +166,11 @@ extension Renderer {
         let reason = String(describing: error)
         WindowDiagnostics.current?.failed(reason, origin: HandlerRun.current?.origin)
         handlerFailures.heard(reason, from: HandlerRun.current?.origin)
-        guard HostTeardown.current == nil else { return complain(reason) }
+        let testing = WindowDiagnostics.current != nil
+        if testing || HostTeardown.current != nil {
+            complain(reason, code: testing ? .handlerFailed : nil)
+        }
+        guard HostTeardown.current == nil else { return }
         send(ApplicationContract.handlerFailed, reason)
     }
 

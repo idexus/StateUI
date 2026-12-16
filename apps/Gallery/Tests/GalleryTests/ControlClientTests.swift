@@ -25,6 +25,17 @@ final class ControlClientTests: XCTestCase {
         }
     }
 
+    func testAnUnsupportedInitialScrollLeavesTheConversationInspectable() async throws {
+        let window = try await TestWindow(motionLaw: .none) { Conversation() }
+        XCTAssertEqual(try window.count("conversation.append"), 1)
+        XCTAssertEqual(window.complaints.filter { $0.code == .handlerFailed }.count, 1)
+        XCTAssertThrowsError(try window.checkForUnhandledErrors()) { error in
+            XCTAssertEqual((error as? TestFailure)?.code, .handlerFailed)
+        }
+        try window.checkForUnhandledErrors()
+        try await window.close()
+    }
+
     /// A model keeps the handle of each window's field, and a window's field reaches the model as it is made.
     func testAWindowsFieldReachesTheModelThatKeepsItsHandle() async throws {
         let model = EditorActions()
@@ -221,10 +232,13 @@ private struct Conversation: View {
                 .onChanged(messageIDs.count, policy: .cancelPrevious) {
                     try await revealLast()
                 }
-            Button("Append") {
-                messageIDs.append((messageIDs.last ?? 100) + 1)
-            }
+            Button("Append", action: append)
+                .accessibilityIdentifier("conversation.append")
         }
+    }
+
+    private func append() {
+        messageIDs.append((messageIDs.last ?? 100) + 1)
     }
 
     private func revealLast() async throws {

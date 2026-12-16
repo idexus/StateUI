@@ -200,6 +200,13 @@ process log suppresses repeats. The first 1,000 are kept, followed by a
 notice if more arrived. For example, check for `.unsupportedContext` when a
 search field is left out of a standalone toolbar.
 
+An uncaught handler error also produces a `.handlerFailed` complaint. For
+example, a page may ask to scroll when it opens. If the driver cannot scroll
+and the handler throws, the test can still inspect the page and use its
+controls. Read `window.complaints` to check for that diagnostic. The process
+route installed with `Complaints.route` receives only the first occurrence
+of the same message.
+
 Use `try window.checkForUnhandledErrors()` after an action or after
 `try await window.close()` to fail on uncaught errors from the page itself.
 It reports outstanding errors once and does not wait for an ongoing service.

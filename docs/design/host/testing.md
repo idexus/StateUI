@@ -151,7 +151,9 @@ the rule through `performNow(_:)`.
 The toolkitless driver runs inside its window’s `WindowDiagnostics` task
 local. Its handlers inherit that record, including teardown work. Taking
 the failures since a step’s mark leaves earlier errors available to
-`checkForUnhandledErrors()`. The complaint buffer sees each report before
+`checkForUnhandledErrors()`. The renderer reports uncaught handler errors to that same window as
+`Complaint.Code.handlerFailed`, including errors during teardown.
+The complaint buffer sees each report before
 global logging removes duplicates. Detached work outside the window’s
 tasks has no window to report to.
 

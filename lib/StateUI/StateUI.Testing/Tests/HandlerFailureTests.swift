@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import StateUI
+import Synchronization
 @testable import StateUITesting
 import XCTest
 
@@ -122,6 +123,33 @@ final class HandlerFailureTests: XCTestCase {
         try await window.close()
     }
 
+    func testAnOpeningFailureIsRoutedAndThePageRemainsUsable() async throws {
+        struct Opening: Error, CustomStringConvertible {
+            let description = "Opening failed for this test window"
+        }
+        let routed = Mutex<[Complaint]>([])
+        Complaints.route { complaint in
+            if complaint.message == Opening().description { routed.withLock { $0.append(complaint) } }
+        }
+        defer { Complaints.route(to: nil) }
+
+        for _ in 1...2 {
+            let heard = Heard()
+            let window = try await TestWindow(motionLaw: .none) {
+                Button("Count") { heard.counted += 1 }.accessibilityIdentifier("count")
+                    .onCreated { throw Opening() }
+            }
+            let errors = window.complaints.filter { $0.message == Opening().description }
+            XCTAssertEqual(errors.compactMap { $0.code }, [.handlerFailed])
+            try await window.element("count").perform(.activate)
+            XCTAssertEqual(heard.counted, 1)
+            XCTAssertThrowsError(try window.checkForUnhandledErrors())
+            try window.checkForUnhandledErrors()
+            try await window.close()
+        }
+        XCTAssertEqual(routed.withLock { $0.compactMap { $0.code } }, [.handlerFailed])
+    }
+
     /// The page's appearing is the page's own work: its error fails no opening, no act and no closing.
     func testAnErrorAsThePageAppearsFailsNoWait() async throws {
         let heard = Heard()
@@ -148,6 +176,7 @@ final class HandlerFailureTests: XCTestCase {
         try await window.element("count").perform(.activate)
 
         XCTAssertTrue(latch.passed, "the service threw while the act waited")
+        XCTAssertEqual(window.complaints.filter { $0.code == .handlerFailed }.count, 1)
         XCTAssertThrowsError(try window.checkForUnhandledErrors())
         try window.checkForUnhandledErrors()
         XCTAssertEqual(heard.counted, 1)
@@ -158,6 +187,7 @@ final class HandlerFailureTests: XCTestCase {
         let window = try await TestWindow(motionLaw: .none) { Text("page").onDestroying { throw Refused() } }
 
         try await window.close()
+        XCTAssertEqual(window.complaints.filter { $0.code == .handlerFailed }.count, 1)
     }
 
     /// What an earlier window's act threw is no later window's: its run began before every mark of the later one.

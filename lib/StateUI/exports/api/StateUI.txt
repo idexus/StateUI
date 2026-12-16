@@ -15132,6 +15132,7 @@ swift.type.property ColorPickerContract.color: static let color: ElementProperty
 swift.type.property ColorPickerContract.colorChanged: static let colorChanged: ElementEvent<ColorPickerContract, Color>
 swift.type.property ColorPickerContract.name: static var name: String { get }
 swift.type.property Complaint.Code.elementGone: static let elementGone: Complaint.Code
+swift.type.property Complaint.Code.handlerFailed: static let handlerFailed: Complaint.Code
 swift.type.property Complaint.Code.repeatedIdentity: static let repeatedIdentity: Complaint.Code
 swift.type.property Complaint.Code.supersededRun: static let supersededRun: Complaint.Code
 swift.type.property Complaint.Code.unsupportedContext: static let unsupportedContext: Complaint.Code
