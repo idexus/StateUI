@@ -18,7 +18,7 @@ struct StepperSample: SampleContent, ExampleContent {
 
             Text("Servings: \(Int(servings))")
                 .font(.size(22))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Stepper($servings)
                 .accessibilityIdentifier("stepper.servings")

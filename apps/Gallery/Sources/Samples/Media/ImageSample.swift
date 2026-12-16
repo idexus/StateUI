@@ -48,7 +48,7 @@ struct ImageSample: SampleContent, ExampleContent {
                     Text(".contentMode(.fit)")
                         .font(.size(11))
                         .textColor(Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                 }
                 .spacing(4)
 
@@ -62,7 +62,7 @@ struct ImageSample: SampleContent, ExampleContent {
                     Text(".contentMode(.fill)")
                         .font(.size(11))
                         .textColor(Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                 }
                 .spacing(4)
 
@@ -76,7 +76,7 @@ struct ImageSample: SampleContent, ExampleContent {
                     Text(".contentMode(.stretch)")
                         .font(.size(11))
                         .textColor(Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                 }
                 .spacing(4)
             }

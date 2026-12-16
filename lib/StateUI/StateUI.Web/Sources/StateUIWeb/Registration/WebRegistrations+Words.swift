@@ -18,7 +18,7 @@ extension WebRegistrations {
                 view.setAlignment(horizontal: alignment ?? .start)
             }
             text.property(TextContract.verticalTextAlignment) { view, alignment in
-                view.setAlignment(vertical: alignment ?? .start)
+                view.setAlignment(vertical: alignment ?? .top)
             }
             text.property(TextContract.isSelectable) { view, selectable in view.isSelectable = selectable ?? false }
             text.applies(

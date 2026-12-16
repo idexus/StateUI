@@ -66,7 +66,7 @@ final class UIKitTextViewTests: XCTestCase {
         XCTAssertEqual(selectable.sizeThatFits(room).height, height, accuracy: 2, "the label's height")
         XCTAssertTrue(selectable.isSelectable && !selectable.isEditable, "selected, never edited")
 
-        selectable.setAlignment(horizontal: .start, vertical: .end)
+        selectable.setAlignment(horizontal: .start, vertical: .bottom)
         selectable.frame = CGRect(x: 0, y: 0, width: 200, height: height + 100)
         selectable.layoutIfNeeded()
         XCTAssertEqual(selectable.textContainerInset.top, 106, accuracy: 2, "at the room's foot, within the padding")

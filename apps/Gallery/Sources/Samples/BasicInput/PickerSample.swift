@@ -58,11 +58,11 @@ struct PickerSample: SampleContent, ExampleContent {
 
             Text(size.map { "Selected: \($0)" } ?? "Nothing selected")
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text("Opened \(opened)x")
                 .font(.size(13))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }

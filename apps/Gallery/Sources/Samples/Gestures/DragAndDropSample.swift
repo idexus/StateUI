@@ -57,7 +57,7 @@ struct DragAndDropSample: SampleContent, ExampleContent {
             Text(finished)
                 .font(.size(12))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             SectionTitle("Drop here")
 
@@ -66,19 +66,19 @@ struct DragAndDropSample: SampleContent, ExampleContent {
                     Text("Basket \(basketNumber)")
                         .font(.size(12))
                         .textColor(Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
 
                     Text(over
                         ? "let go to drop it"
                         : (basket.isEmpty ? "nothing yet" : "\(basket.count) dropped"))
                         .font(.size(15))
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
 
                     ForEach(Array(basket.enumerated()), id: \.offset) { pair in
                         Text(pair.element)
                             .font(.size(13))
                             .textColor(Palette.subtle)
-                            .horizontalTextAlignment(.center)
+                            .textAlignment(horizontal: .center)
                     }
                 }
                 .spacing(4)

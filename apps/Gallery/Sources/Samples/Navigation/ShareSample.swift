@@ -27,7 +27,7 @@ struct ShareSample: SampleContent, ExampleContent {
 
             Text(answer)
                 .font(.size(15))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(10)
     }

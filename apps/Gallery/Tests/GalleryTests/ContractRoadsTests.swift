@@ -611,8 +611,8 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = TimePicker(ClockTime(hour: 7, minute: 30)).isOpen(true)"#),
         Road(
             name: "a field's words aligned down its box",
-            closed: #"_ = TextField("Name").verticalTextAlignment(.center)"#,
-            open: #"_ = Text("Name").verticalTextAlignment(.center)"#),
+            closed: #"_ = TextField("Name").textAlignment(vertical: .center)"#,
+            open: #"_ = Text("Name").textAlignment(vertical: .center)"#),
         Road(
             name: "the letters of a field's words spaced",
             closed: #"_ = TextField("Name").letterSpacing(1)"#,

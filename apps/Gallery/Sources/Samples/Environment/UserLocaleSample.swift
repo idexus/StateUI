@@ -23,7 +23,7 @@ struct UserLocaleSample: SampleContent, ExampleContent {
 
             Text(locale.language?.identifier ?? "the host has not said")
                 .font(.size(28).weight(.bold))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text("language · \(locale.language?.language ?? "not said")")
                 .font(.size(15))

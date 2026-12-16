@@ -23,7 +23,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
 
             Text(Self.steps[step])
                 .font(.size(20).weight(.bold))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             PositionDots(count: Self.steps.count, position: step)
                 .dotColor(Palette.outline)
@@ -124,7 +124,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
                     Text("hidesForSingleItem(true)")
                         .font(.size(12))
                         .textColor(Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
 
                     PositionDots(count: 1, position: 0)
                         .hidesForSingleItem(true)
@@ -138,7 +138,7 @@ struct PositionDotsSample: SampleContent, ExampleContent {
                     Text("hidesForSingleItem(false)")
                         .font(.size(12))
                         .textColor(Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
 
                     PositionDots(count: 1, position: 0)
                         .hidesForSingleItem(false)

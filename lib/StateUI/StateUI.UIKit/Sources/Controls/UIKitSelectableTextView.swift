@@ -98,9 +98,9 @@ final class UIKitSelectableTextView: UITextView, UIKitTextWordsView {
             - textContainerInset.top - textContainerInset.bottom
         let free = max(0, bounds.height - padding.top - padding.bottom - natural)
         let lowered: CGFloat = switch shown.vertical {
-        case .start: 0
+        case .top: 0
         case .center: free / 2
-        case .end: free
+        case .bottom: free
         }
         let inset = UIEdgeInsets(
             top: padding.top + lowered, left: padding.left, bottom: padding.bottom, right: padding.right)

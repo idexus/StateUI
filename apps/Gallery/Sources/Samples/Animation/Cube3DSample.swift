@@ -70,7 +70,7 @@ struct Cube3DSample: SampleContent, ExampleContent {
 
             Text($size.convert { "Edge: \(Int($0 * 100))% of the view" })
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Slider($size)
                 .accessibilityIdentifier("cube3D.size")

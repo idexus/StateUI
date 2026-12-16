@@ -91,8 +91,7 @@ private struct GridCell: View {
             .textColor(.white)
             .background(color)
             .padding(8)
-            .horizontalTextAlignment(.center)
-            .verticalTextAlignment(.center)
+            .textAlignment(horizontal: .center, vertical: .center)
     }
 }
 // listing: end

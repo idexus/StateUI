@@ -207,8 +207,11 @@ and the tier pages it links list each with its mark per host:
   on unless said, which makes the text follow the user's text-size setting -
   iOS's text size, Android's font size, Windows' text size, GNOME's text
   scaling and the browser's font size; a Mac has none to follow;
-- aligned controls take `horizontalTextAlignment`, and a label
-  `verticalTextAlignment` too: `.start`, `.center` or `.end`;
+- aligned controls take `.textAlignment(horizontal:)` - `.start`, `.center` or
+  `.end`, following the writing direction - and a text
+  `.textAlignment(vertical:)` too - `.top`, `.center` or `.bottom`; a text takes
+  both in one call, each a value or a state, and an axis left out keeps where
+  its lines sit;
 - a label and a span take `textDecorations` - `.underline`, `.strikethrough`,
   or both - and a label `lineHeight`, a multiple of the font's own;
 - a label's own properties control wrapping and maximum lines. `lineBreak` is

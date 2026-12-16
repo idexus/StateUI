@@ -24,7 +24,7 @@ struct TickerSample: SampleContent, ExampleContent {
             Text("\((ticker.limit ?? 0) - ticker.ticks)")
                 .font(.size(64).weight(.bold))
                 .textColor(ticker.isFinished ? Palette.subtle : Palette.accent)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             ProgressBar(remaining)
                 .tint(Palette.accent)

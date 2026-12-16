@@ -25,7 +25,7 @@ struct TapSample: SampleContent, ExampleContent {
                 Text("Tap anywhere on this box")
                     .font(.size(15))
                     .padding(24)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
             }
             .style(.card)
             .stroke(Palette.outline)
@@ -37,7 +37,7 @@ struct TapSample: SampleContent, ExampleContent {
                 Text("Double-tap this one to reset")
                     .font(.size(15))
                     .padding(24)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
             }
             .style(.card)
             .stroke(Palette.outline)
@@ -47,7 +47,7 @@ struct TapSample: SampleContent, ExampleContent {
 
             Text("Tapped \(taps) time(s)")
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }

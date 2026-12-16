@@ -21,7 +21,7 @@ struct AppThemeSample: SampleContent, ExampleContent {
 
             Text("\(app.info.theme)")
                 .font(.size(34).weight(.bold))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             // LOGIC on the theme - a different WORD, not a color.
             // A color that differs by theme is Color(light:dark:),
@@ -30,7 +30,7 @@ struct AppThemeSample: SampleContent, ExampleContent {
                 ? "lights off - a view can choose calmer artwork"
                 : "lights on - a view can choose vivid artwork")
                 .font(.size(15))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(10)
     }

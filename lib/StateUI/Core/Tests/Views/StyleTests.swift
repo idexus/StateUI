@@ -976,7 +976,7 @@ final class StyleTests: XCTestCase {
 
             Style<Text>(.headline)
                 .font(.size(32).weight(.bold))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
                 .basedOn(.body)
 
             Style<Button>()

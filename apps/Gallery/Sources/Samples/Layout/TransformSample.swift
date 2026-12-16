@@ -162,7 +162,7 @@ struct TransformSample: SampleContent, ExampleContent {
             Text(caption)
                 .font(.size(11))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(22)
     }

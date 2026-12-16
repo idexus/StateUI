@@ -56,16 +56,16 @@ struct MultiWindowSample: SampleContent, ExampleContent {
                 Text(said)
                     .font(.monospaced.size(13))
                     .textColor(Palette.accent)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
 
                 Text("Windows in this scene: \(scene.windows.count)")
                     .font(.size(13))
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
 
                 Text(scene.windows.map { $0.title ?? "untitled" }.joined(separator: " · "))
                     .font(.size(13))
                     .textColor(Palette.subtle)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
             }
             .spacing(4)
 
@@ -116,7 +116,7 @@ struct MultiWindowSample: SampleContent, ExampleContent {
         Text("The quick brown fox jumps over the lazy dog.")
             .font(.family(style.font.isEmpty ? .system : "\(style.font)").size(20))
             .textColor(style.look(dark: application.info.theme == .dark).bars.color.color(system: application.info.accentColor, for: .bar))
-            .horizontalTextAlignment(.center)
+            .textAlignment(horizontal: .center)
     }
 
     /// The button that opens one of the scene's windows.

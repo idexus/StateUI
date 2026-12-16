@@ -55,7 +55,7 @@ struct ConcurrentAnimationSample: SampleContent, ExampleContent {
                         .opacity($breath)
                         .font(.size(15))
                         .textColor(Palette.onAccent)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                 }
                 .spacing(4)
                 .padding(16)

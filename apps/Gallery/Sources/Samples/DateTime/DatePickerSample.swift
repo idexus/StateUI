@@ -32,13 +32,13 @@ struct DatePickerSample: SampleContent, ExampleContent {
 
             Text("Due \(due.text)")
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text(picks == 0
                 ? "onDateChanged has not fired"
                 : "onDateChanged: \(chosen), \(picks) so far")
                 .font(.size(13))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             // A day written from the TREE is not a pick: the field moves and
             // the count stays where it is.

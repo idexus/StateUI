@@ -44,7 +44,7 @@ private struct SharedTextRows: ExampleContent {
                 .accessibilityIdentifier("control.rows.says")
                 .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }
@@ -126,7 +126,7 @@ private struct RowsHandedTheirHandles: ExampleContent {
                 .accessibilityIdentifier("control.handed.says")
                 .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
         .toolbar {
@@ -233,7 +233,7 @@ private struct OneHandleTwoFields: ExampleContent {
                 .accessibilityIdentifier("control.fields.says")
                 .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }
@@ -283,7 +283,7 @@ private struct FormKeepingItsHandle: ExampleContent {
                 .accessibilityIdentifier("control.form.says")
                 .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }

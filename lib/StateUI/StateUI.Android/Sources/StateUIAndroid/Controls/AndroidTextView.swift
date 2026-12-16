@@ -83,7 +83,7 @@ final class AndroidTextView: AndroidTextualView {
     }
 
     /// Where the words stand in the label's room, across and down.
-    func setAlignment(horizontal: TextAlignment, vertical: TextAlignment) {
+    func setAlignment(horizontal: TextAlignment, vertical: VerticalTextAlignment) {
         Java.call(
             reference, JavaAPI.setGravity,
             .int(AndroidViewConstants.gravity(across: horizontal) | AndroidViewConstants.gravity(down: vertical)))

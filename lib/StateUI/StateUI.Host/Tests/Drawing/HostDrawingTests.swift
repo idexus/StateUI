@@ -24,7 +24,7 @@ final class HostDrawingTests: XCTestCase {
             Draw.text("one", x: 0, y: 0, width: 50, height: 20, horizontalAlignment: .center),
             Draw.saveGraphics(),
             Draw.translate(3, 4),
-            Draw.text("two", x: 5, y: 6, width: 7, height: 8, verticalAlignment: .end),
+            Draw.text("two", x: 5, y: 6, width: 7, height: 8, verticalAlignment: .bottom),
             Draw.restoreGraphics(),
         ], wordsSize: 14)
 

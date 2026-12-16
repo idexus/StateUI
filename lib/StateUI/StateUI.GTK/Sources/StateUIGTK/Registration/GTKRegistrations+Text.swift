@@ -19,7 +19,7 @@ extension GTKRegistrations {
                 view.setAlignment(horizontal: alignment ?? .start)
             }
             label.property(TextContract.verticalTextAlignment) { view, alignment in
-                view.setAlignment(vertical: alignment ?? .start)
+                view.setAlignment(vertical: alignment ?? .top)
             }
             label.property(TextContract.isSelectable) { view, selectable in view.setSelectable(selectable ?? false) }
             label.property(LetterSpacingElementContract.letterSpacing) { view, spacing in

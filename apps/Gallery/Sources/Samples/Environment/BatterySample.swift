@@ -25,7 +25,7 @@ struct BatterySample: SampleContent, ExampleContent {
 
             Text(device.battery.chargeLevel.map { "\(Int($0 * 100))%" } ?? "the host has not said")
                 .font(.size(34).weight(.bold))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text("state · \(device.battery.state)")
                 .font(.size(15))

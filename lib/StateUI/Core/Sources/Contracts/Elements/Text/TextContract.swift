@@ -24,7 +24,7 @@ public enum TextContract: ElementContract {
 
     /// Where the text sits down its element - a field's or a picker's text
     /// sits where its control puts it.
-    public static let verticalTextAlignment = ElementProperty<Self, TextAlignment>(
+    public static let verticalTextAlignment = ElementProperty<Self, VerticalTextAlignment>(
         "verticalTextAlignment", layer: .native)
 
     /// Whether the user can select the words and copy them. Another value

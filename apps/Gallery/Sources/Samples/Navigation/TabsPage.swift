@@ -34,7 +34,7 @@ struct TabsPage: View {
                 Text("Depth here: \(path.count)")
                     .font(.monospaced.size(13))
                     .textColor(Palette.accent)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
 
                 TabsControls(nav: nav, thisTab: .stack)
 

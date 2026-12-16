@@ -35,7 +35,7 @@ struct ApplicationSessionSample: SampleContent, ExampleContent {
             Text("Pick None, then open another sample: only what has a motion of its own still travels.")
                 .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             // One write for the whole application: every value without a
             // motion of its own takes it.

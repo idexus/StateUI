@@ -114,7 +114,7 @@ struct MenuPage: View {
                 + "\nStateUI \(application.info.libraryVersion)")
             .font(.size(11))
             .textColor(Palette.subtle)
-            .horizontalTextAlignment(.center)
+            .textAlignment(horizontal: .center)
             #if UIKIT
             // Above the home indicator's strip, which stands under it: none
             // of its own beneath.

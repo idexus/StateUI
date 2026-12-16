@@ -27,7 +27,7 @@ final class AppKitTextViewTests: XCTestCase {
             .lineHeight: .number(1.5),
             .padding: .numbers([4, 5, 6, 7]),
             .horizontalTextAlignment: .enumeration(TextAlignment.center.rawValue),
-            .verticalTextAlignment: .enumeration(TextAlignment.end.rawValue),
+            .verticalTextAlignment: .enumeration(VerticalTextAlignment.bottom.rawValue),
         ]
 
         host.applyForTesting(tree(label))
@@ -56,9 +56,9 @@ final class AppKitTextViewTests: XCTestCase {
     func testATextsTextAlignmentMovesTheWordsItDraws() throws {
         let host = AppKitRuntime.running {
             VStack {
-                Text("short").horizontalTextAlignment(.start)
-                Text("short").horizontalTextAlignment(.center)
-                Text("short").horizontalTextAlignment(.end)
+                Text("short").textAlignment(horizontal: .start)
+                Text("short").textAlignment(horizontal: .center)
+                Text("short").textAlignment(horizontal: .end)
             }
         }
         defer { host.finish() }
@@ -87,10 +87,10 @@ final class AppKitTextViewTests: XCTestCase {
     func testATextsEndFollowsTheDirectionAsAFieldsDoes() throws {
         let host = AppKitRuntime.running {
             VStack {
-                Text("short").horizontalTextAlignment(.end)
-                TextField("Ada").horizontalTextAlignment(.end)
-                SearchField("Ada").horizontalTextAlignment(.end)
-                TextEditor("Ada").horizontalTextAlignment(.end)
+                Text("short").textAlignment(horizontal: .end)
+                TextField("Ada").textAlignment(horizontal: .end)
+                SearchField("Ada").textAlignment(horizontal: .end)
+                TextEditor("Ada").textAlignment(horizontal: .end)
             }
             .layoutDirection(.rightToLeft)
         }
@@ -172,9 +172,9 @@ final class AppKitTextViewTests: XCTestCase {
     func testATextsVerticalTextAlignmentMovesTheWordsItDraws() throws {
         let host = AppKitRuntime.running {
             VStack {
-                Text("short").verticalTextAlignment(.start).height(60)
-                Text("short").verticalTextAlignment(.center).height(60)
-                Text("short").verticalTextAlignment(.end).height(60)
+                Text("short").textAlignment(vertical: .top).height(60)
+                Text("short").textAlignment(vertical: .center).height(60)
+                Text("short").textAlignment(vertical: .bottom).height(60)
             }
         }
         defer { host.finish() }

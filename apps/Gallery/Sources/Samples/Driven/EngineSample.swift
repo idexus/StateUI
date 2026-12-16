@@ -56,7 +56,7 @@ private struct EngineClock: ExampleContent {
                 // Off a driven state: written ten times a second, never described.
                 Text($reading)
                     .font(.size(44).weight(.bold))
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
                     .alignment(horizontal: .center)
             }
             .style(.card)

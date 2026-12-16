@@ -24,7 +24,7 @@ struct DeviceDisplaySample: SampleContent, ExampleContent {
 
             Text("\(Int(device.display.width ?? 0)) × \(Int(device.display.height ?? 0)) px")
                 .font(.size(28).weight(.bold))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text(device.display.density.map { density in
                 "\(Int((device.display.width ?? 0) / density)) × "

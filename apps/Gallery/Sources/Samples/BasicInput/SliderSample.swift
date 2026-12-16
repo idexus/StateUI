@@ -21,7 +21,7 @@ struct SliderSample: SampleContent, ExampleContent {
 
             Text(soundOn ? "Volume: \(Int(volume))" : "Muted")
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Slider($volume)
                 .accessibilityIdentifier("slider.volume")
@@ -35,7 +35,7 @@ struct SliderSample: SampleContent, ExampleContent {
 
             Text(dragging ? "Dragging..." : "At rest")
                 .font(.size(13))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Toggle("Sound", isOn: $soundOn).kind(.switch)
                 .accessibilityIdentifier("slider.sound")

@@ -94,26 +94,26 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
 
             Text("first · \(Int(first.width)) × \(Int(first.height))     second · \(Int(second.width)) × \(Int(second.height))")
                 .font(.size(13))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text($widthWords)
                 .font(.size(13))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             // Where the panel sits, in three spaces. The first is against the
             // tinted box above, which is why that box is drawn at all.
             Text("in its parent · \(Int(slot.x)), \(Int(slot.y))")
                 .font(.size(13))
                 .textColor(Palette.brand)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text("in the window · \(Int(window.x)), \(Int(window.y))")
                 .font(.size(13))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text("in the safe area · \(Int(safe.x)), \(Int(safe.y))")
                 .font(.size(13))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             // A plain write: the host carries the panel's width and the
             // slider's thumb off the same state, together, and the frame
@@ -220,13 +220,13 @@ struct FrameStages: ExampleContent {
             Text("layout · \(Self.words(placed))")
                 .accessibilityIdentifier("stages.layout")
                 .font(.size(13))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text("drawn · \(Self.words(drawn))")
                 .accessibilityIdentifier("stages.drawn")
                 .font(.size(13))
                 .textColor(Palette.brand)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             // ONE READING, where the two above follow: pressed while the
             // card moves, it says where the movement has got it to.
@@ -236,7 +236,7 @@ struct FrameStages: ExampleContent {
             Text(asked)
                 .accessibilityIdentifier("stages.asked")
                 .font(.size(13))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }

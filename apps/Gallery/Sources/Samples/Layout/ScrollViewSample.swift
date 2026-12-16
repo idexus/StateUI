@@ -11,7 +11,7 @@ private func tileStrip() -> ScrollView {
             ForEach(1...40) { tile in
                 Text("Tile \(tile)")
                     .font(.size(13))
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
                     .alignment(vertical: .center)
                     .width(140)
                     .height(100)
@@ -52,7 +52,7 @@ private func columnTitle(_ text: String) -> Text {
     Text(text)
         .font(.size(12).weight(.bold))
         .textColor(Palette.subtle)
-        .horizontalTextAlignment(.center)
+        .textAlignment(horizontal: .center)
 }
 // listing: end
 
@@ -66,7 +66,7 @@ private func spelling(_ text: String) -> Text {
     Text(text)
         .font(.monospaced.size(11))
         .textColor(Palette.subtle)
-        .horizontalTextAlignment(.center)
+        .textAlignment(horizontal: .center)
 }
 // listing: end
 
@@ -92,12 +92,12 @@ private struct DescribedOffset: View {
             // what every single report then costs.
             Text("\(Int(offset.y)) down")
                 .font(.size(14))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
                 .gridRow(2)
 
             DebugInfoLabel()
                 .alignment(horizontal: .center)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
                 .gridRow(3)
 
             spelling("a get in these braces")
@@ -140,12 +140,12 @@ private struct PacedOffset: View {
             // one is taken.
             Text("\(Int(shown.y)) down")
                 .font(.size(14))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
                 .gridRow(2)
 
             DebugInfoLabel()
                 .alignment(horizontal: .center)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
                 .gridRow(3)
 
             spelling(".samples(\\.scrollOffset, into: $shown, .every(.milliseconds(100)))")
@@ -183,7 +183,7 @@ private struct DrivenOffset: View {
             // `velocity`, a point a second, which no body could read.
             Text($down)
                 .font(.size(14))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
                 .gridRow(2)
                 .engine(sampling: $offset) { _, offset in
                     down = "\(Int(offset.value.y)) down, \(Int(abs(offset.velocity.y))) a second"
@@ -192,7 +192,7 @@ private struct DrivenOffset: View {
 
             DebugInfoLabel()
                 .alignment(horizontal: .center)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
                 .gridRow(3)
 
             spelling(".engine(sampling: $offset) { … }")
@@ -340,13 +340,13 @@ private struct RestStrips: ExampleContent {
             Text("at rest on tile \(rested)")
                 .font(.monospaced.size(12))
                 .textColor(Palette.accent)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
                 .gridRow(1)
 
             Text("`.onScrollStopped` + a write to `.scrollOffset`")
                 .font(.size(11))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
                 .gridRow(2)
 
             // The same strip with nothing said about where it rests, so the
@@ -357,7 +357,7 @@ private struct RestStrips: ExampleContent {
             Text("the platform's own rest")
                 .font(.size(11))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
                 .gridRow(4)
         }
         .rows(.automatic, .automatic, .automatic, .automatic, .automatic)
@@ -425,7 +425,7 @@ private struct BarStrips: ExampleContent {
             Text(caption)
                 .font(.size(11))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
                 .gridRow(1)
         }
         .rows(.fill, .automatic)

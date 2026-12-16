@@ -15,7 +15,7 @@
     @MainActor static var written: [ConformanceCase] {
         [
             MemberCases.standsAlone("Text"),
-            MemberCases.holds(TextContract.verticalTextAlignment, on: "Text", .start, then: .end, with: Words.on("Text")),
+            MemberCases.holds(TextContract.verticalTextAlignment, on: "Text", .top, then: .bottom, with: Words.on("Text")),
             ConformanceCase("wordsTheTreeMakesSelectableCanBeSelected", proves: [
                 VerdictSubject(TextContract.isSelectable, on: "Text"),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in

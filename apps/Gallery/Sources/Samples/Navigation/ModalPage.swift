@@ -27,12 +27,12 @@ struct ModalPage: View {
 
             Text("Native modal page")
                 .font(.size(20).weight(.bold))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text("Present a stack: its bar comes with it.")
                 .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             // The field holds the keyboard in the sheet; the stack holding it takes the arrows.
             VStack {
@@ -41,7 +41,7 @@ struct ModalPage: View {
 
                 Text(mark == 0 ? "▸ One    Two" : "One    ▸ Two")
                     .font(.size(13))
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
             }
             .spacing(6)
             .onKeyPressed([.upArrow, .downArrow]) { press in mark = press.key == .upArrow ? 0 : 1 }
@@ -64,7 +64,7 @@ struct ModalPage: View {
             Text("Depth: \(depth)")
                 .font(.monospaced.size(12))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(16)
         .padding(24)

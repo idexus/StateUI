@@ -180,7 +180,7 @@ final class GTKLayoutMotionTests: XCTestCase {
             let host = GTKRuntime.running(clock: clock) {
                 Grid {
                     Text("Words enough to break onto more than one line in a narrow column of a grid").background(.red)
-                        .horizontalTextAlignment(wide.wrappedValue ? .center : .start)
+                        .textAlignment(horizontal: wide.wrappedValue ? .center : .start)
                         .gridColumn(0)
                         .id("words")
                 }

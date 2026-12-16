@@ -45,7 +45,7 @@ private struct NoteRow: View {
 
             Text(basket.note.isEmpty ? "No note yet" : "Note: \(basket.note)")
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(14)
     }
@@ -71,12 +71,12 @@ struct StateClassSample: SampleContent, ExampleContent {
 
             Text("\(basket.items.count) item(s)")
                 .font(.size(22))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text(basket.summary)
                 .font(.size(15))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             HStack {
                 Button("Add") { basket.items.append("Item \(basket.items.count + 1)") }

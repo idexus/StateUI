@@ -51,7 +51,7 @@ struct WindowEditorsSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("windows.said")
                 .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }

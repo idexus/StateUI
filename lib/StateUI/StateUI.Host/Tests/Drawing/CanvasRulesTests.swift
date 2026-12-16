@@ -23,7 +23,7 @@ final class CanvasRulesTests: XCTestCase {
         XCTAssertEqual(CanvasInstruction.instructions(drawing), [
             .fillColor(Color.red.memberValue), .lineWidth(3),
             .fillRoundedRectangle(Rect(x: 1, y: 2, width: 30, height: 40), radius: 5),
-            .text("Go", in: Rect(x: 0, y: 0, width: 90, height: 30), horizontal: .center, vertical: .start),
+            .text("Go", in: Rect(x: 0, y: 0, width: 90, height: 30), horizontal: .center, vertical: .top),
             .strokeArc(Rect(x: 0, y: 0, width: 10, height: 10), start: 0, end: 90, clockwise: true, closed: false),
             .saveGraphics, .rotate(degrees: 45), .restoreGraphics,
         ])
@@ -130,10 +130,10 @@ final class CanvasRulesTests: XCTestCase {
         XCTAssertEqual(CanvasArithmetic.wordsSide(.end), .right)
 
         let box = Rect(x: 10, y: 20, width: 100, height: 60)
-        XCTAssertEqual(CanvasArithmetic.wordsTop(height: 20, in: box, down: .start), 20)
+        XCTAssertEqual(CanvasArithmetic.wordsTop(height: 20, in: box, down: .top), 20)
         XCTAssertEqual(CanvasArithmetic.wordsTop(height: 20, in: box, down: .center), 40)
-        XCTAssertEqual(CanvasArithmetic.wordsTop(height: 20, in: box, down: .end), 60)
-        XCTAssertEqual(CanvasArithmetic.wordsTop(height: 90, in: box, down: .end), -10, "taller than its box")
+        XCTAssertEqual(CanvasArithmetic.wordsTop(height: 20, in: box, down: .bottom), 60)
+        XCTAssertEqual(CanvasArithmetic.wordsTop(height: 90, in: box, down: .bottom), -10, "taller than its box")
 
         XCTAssertEqual(CanvasArithmetic.wordsAnchor(.left, in: box), 10)
         XCTAssertEqual(CanvasArithmetic.wordsAnchor(.center, in: box), 60)

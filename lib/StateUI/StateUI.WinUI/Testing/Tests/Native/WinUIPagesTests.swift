@@ -453,7 +453,7 @@ final class WinUIPagesTests: XCTestCase {
                         ZStack {
                             VStack {
                                 Text("This closure reads `counter`").font(.size(11)).letterSpacing(1)
-                                Text("Count: 0").font(.size(22)).horizontalTextAlignment(.center)
+                                Text("Count: 0").font(.size(22)).textAlignment(horizontal: .center)
                                 HStack {
                                     Button("Increment") {}
                                     Button("Reset") {}
@@ -461,7 +461,7 @@ final class WinUIPagesTests: XCTestCase {
                                 .spacing(12)
                                 .alignment(horizontal: .center)
                                 TextField(State(wrappedValue: "").projectedValue).placeholder("And the same for text")
-                                Text("Hello, stranger").font(.size(17)).horizontalTextAlignment(.center)
+                                Text("Hello, stranger").font(.size(17)).textAlignment(horizontal: .center)
                             }
                             .spacing(14)
                             .padding(16)

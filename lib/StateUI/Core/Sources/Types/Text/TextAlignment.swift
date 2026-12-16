@@ -6,7 +6,8 @@
 
 /// Where text sits inside the space its own control was given.
 ///
-/// What `.horizontalTextAlignment` and `.verticalTextAlignment` take. NOT
+/// What `.textAlignment(horizontal:)`, `Draw.text`'s `horizontalAlignment` and a stack's `.lineAlignment` take;
+/// the height takes `VerticalTextAlignment`. NOT
 /// `.alignment(horizontal:)`, which moves the whole control inside its layout: a
 /// label centered with this one still occupies the same box.
 public enum TextAlignment: Int32, Sendable {

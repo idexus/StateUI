@@ -8,7 +8,7 @@ Where text sits across the space its own element was given.
 @State var amount = ""
 
 TextField($amount)
-    .horizontalTextAlignment(.end)
+    .textAlignment(horizontal: .end)
 ```
 
 Wears: [VisualElement](VisualElement.md)

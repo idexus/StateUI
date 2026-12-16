@@ -26,7 +26,7 @@ struct LongPressSample: SampleContent, ExampleContent {
                 Text("Tap or long press this box")
                     .font(.size(15))
                     .padding(24)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
             }
             .style(.card)
             .stroke(Palette.outline)
@@ -39,7 +39,7 @@ struct LongPressSample: SampleContent, ExampleContent {
                 Text("Press this one for a second")
                     .font(.size(15))
                     .padding(24)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
             }
             .style(.card)
             .stroke(Palette.outline)
@@ -49,7 +49,7 @@ struct LongPressSample: SampleContent, ExampleContent {
 
             Text("Tapped \(taps), long pressed \(presses), for a second \(longer)")
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }

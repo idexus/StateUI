@@ -201,7 +201,7 @@ class GTKTextualView: GTKPanelView {
     }
 
     /// Where the words stand down the label's height.
-    func setAlignment(vertical: TextAlignment) {
-        gtk_label_set_yalign(label.opaque, vertical == .start ? 0 : vertical == .center ? 0.5 : 1)
+    func setAlignment(vertical: VerticalTextAlignment) {
+        gtk_label_set_yalign(label.opaque, vertical == .top ? 0 : vertical == .center ? 0.5 : 1)
     }
 }

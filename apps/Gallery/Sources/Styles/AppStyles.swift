@@ -89,7 +89,7 @@ enum AppStyles {
                 .font(.size(32).weight(.bold))
                 .letterSpacing(-0.5)
                 .alignment(horizontal: .center)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             // A PAIR, and the second is written from the first: everything
             // about the shape of a quotation is stated once here, and
@@ -99,7 +99,7 @@ enum AppStyles {
                 .textColor(Palette.subtle)
                 .font(.size(17).attributes(.italic))
                 .letterSpacing(0.3)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Style<Text>(.quoteLoud)
                 .basedOn(.quote)

@@ -25,7 +25,7 @@ struct DeviceInfoSample: SampleContent, ExampleContent {
 
             Text("\(app.info.name) \(app.info.version) (\(app.info.build))")
                 .font(.size(22).weight(.bold))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text(app.info.packageName)
                 .font(.size(15))

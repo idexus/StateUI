@@ -34,7 +34,7 @@ final class WebCanvasDrawingTests: XCTestCase {
     /// their color, the edge they stand at and its point across, and their alignment down.
     func testWordsAreWrittenByTheirPlace() {
         let drawn = stroke([
-            .fontSize(20), .text("42", in: Rect(x: 1, y: 2, width: 30, height: 14), horizontal: .center, vertical: .start),
+            .fontSize(20), .text("42", in: Rect(x: 1, y: 2, width: 30, height: 14), horizontal: .center, vertical: .top),
         ])
         XCTAssertEqual(drawn.words, ["42"])
         XCTAssertEqual(drawn.numbers, [13, 0, 1, 2, 30, 14, 20, 28, 0, 0, 0, 1, 1, 16, 0])
@@ -45,7 +45,7 @@ final class WebCanvasDrawingTests: XCTestCase {
     func testWordsStandAtTheBodysSizeAtTheEdgeTheirBoxSays() {
         let room = Rect(x: 0, y: 0, width: 40, height: 10)
         let drawn = stroke([
-            .text("a", in: room, horizontal: .end, vertical: .end),
+            .text("a", in: room, horizontal: .end, vertical: .bottom),
             .fontSize(0), .text("b", in: room, horizontal: .start, vertical: .center),
         ])
         XCTAssertEqual(drawn.numbers, [

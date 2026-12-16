@@ -339,7 +339,7 @@ extension WinUIDriver {
         case "verticalTextAlignment" where view is WinUITextView:
             // WinUI's VerticalAlignment: top 0, center 1, bottom 2, stretched 3 - the words at its top.
             let down = Int(try read(view, "verticalAlignment")) ?? 3
-            return (down == 1 ? TextAlignment.center : down == 2 ? .end : .start).memberValue
+            return (down == 1 ? VerticalTextAlignment.center : down == 2 ? .bottom : .top).memberValue
         case "padding" where !(view is WinUILayoutView): return try Self.insets(read(view, "padding"))?.memberValue
         default: return nil
         }

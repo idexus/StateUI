@@ -693,11 +693,11 @@ enum AndroidViewConstants {
     static let acrossGravity: Int32 = 0x0080_0007
 
     /// `Gravity`'s bits down - `TOP`, `CENTER_VERTICAL`, `BOTTOM`.
-    static func gravity(down alignment: TextAlignment) -> Int32 {
+    static func gravity(down alignment: VerticalTextAlignment) -> Int32 {
         switch alignment {
-        case .start: 0x30
+        case .top: 0x30
         case .center: 0x10
-        case .end: 0x50
+        case .bottom: 0x50
         }
     }
 }

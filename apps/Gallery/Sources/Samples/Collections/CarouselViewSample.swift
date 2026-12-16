@@ -117,7 +117,7 @@ struct CarouselViewSample: SampleContent, ExampleContent {
                 Text("\(cards[front].name) · card \(shown + 1) of \(cards.count) · \(opened) · moved \(moves)")
                     .font(.size(13))
                     .textColor(Palette.subtle)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
             }
             .spacing(6)
             .gridRow(1)

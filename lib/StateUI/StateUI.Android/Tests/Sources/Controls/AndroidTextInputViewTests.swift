@@ -380,9 +380,9 @@ final class AndroidTextInputViewTests: XCTestCase {
             let words = State(wrappedValue: "")
             let host = AndroidRuntime.running {
                 VStack {
-                    TextField(words.projectedValue).horizontalTextAlignment(.center)
-                    SearchField(words.projectedValue).horizontalTextAlignment(.end)
-                    TextEditor(words.projectedValue).horizontalTextAlignment(.center)
+                    TextField(words.projectedValue).textAlignment(horizontal: .center)
+                    SearchField(words.projectedValue).textAlignment(horizontal: .end)
+                    TextEditor(words.projectedValue).textAlignment(horizontal: .center)
                 }
             }
             let gravity = host.views(AndroidTextInputView.self).map { Java.callInt($0.reference, JavaAPI.getGravity) }
@@ -390,7 +390,7 @@ final class AndroidTextInputViewTests: XCTestCase {
             XCTAssertEqual(gravity, [
                 AndroidViewConstants.gravity(across: .center) | AndroidViewConstants.gravity(down: .center),
                 AndroidViewConstants.gravity(across: .end) | AndroidViewConstants.gravity(down: .center),
-                AndroidViewConstants.gravity(across: .center) | AndroidViewConstants.gravity(down: .start),
+                AndroidViewConstants.gravity(across: .center) | AndroidViewConstants.gravity(down: .top),
             ])
         }
     }

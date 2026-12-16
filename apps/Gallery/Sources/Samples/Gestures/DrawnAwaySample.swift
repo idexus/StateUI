@@ -42,7 +42,7 @@ struct DrawnAwaySample: SampleContent, ExampleContent {
 
             Text("Turned \(turned), moved \(moved), grown \(grown)")
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
                 .accessibilityIdentifier("drawnAway.counts")
         }
         .spacing(36)
@@ -53,7 +53,7 @@ struct DrawnAwaySample: SampleContent, ExampleContent {
             Text(words)
                 .font(.size(15))
                 .padding(20)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .width(220)
         .style(.card)

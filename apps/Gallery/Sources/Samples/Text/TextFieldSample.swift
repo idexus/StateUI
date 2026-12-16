@@ -40,17 +40,17 @@ struct TextFieldSample: SampleContent, ExampleContent {
 
             Text(name.isEmpty ? "Hello, stranger" : "Hello, \(name)!")
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text(editing ? "the field has the focus" : "the field does not have the focus")
                 .font(.size(12))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text("return pressed \(done)x")
                 .font(.size(12))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             // A field for something that is not prose: the platform's
             // underline and its next-word guesses only get in the way, every
@@ -70,7 +70,7 @@ struct TextFieldSample: SampleContent, ExampleContent {
                 .accessibilityIdentifier("entry.selection")
                 .font(.size(12))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             // A count past the words' end is held to them: `.max` selects
             // the lot, and a start at their end puts the caret after them.

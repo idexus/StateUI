@@ -85,7 +85,7 @@ struct ControlStateSample: SampleContent, ExampleContent {
             Text("entered \(entered) · pressed \(presses) times")
                 .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }

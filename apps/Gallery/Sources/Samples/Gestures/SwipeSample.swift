@@ -27,7 +27,7 @@ struct SwipeSample: SampleContent, ExampleContent {
                 Text("Swipe across this box")
                     .font(.size(15))
                     .padding(32)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
             }
             .style(.card)
             .stroke(Palette.outline)
@@ -41,13 +41,13 @@ struct SwipeSample: SampleContent, ExampleContent {
 
             Text(swipe.isEmpty ? "nothing yet" : "Swiped \(swipe)")
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             ZStack {
                 Text("Left or right, and a long way")
                     .font(.size(15))
                     .padding(32)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
             }
             .style(.card)
             .stroke(Palette.outline)
@@ -61,7 +61,7 @@ struct SwipeSample: SampleContent, ExampleContent {
 
             Text(narrowed.isEmpty ? "nothing yet" : "Swiped \(narrowed)")
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }

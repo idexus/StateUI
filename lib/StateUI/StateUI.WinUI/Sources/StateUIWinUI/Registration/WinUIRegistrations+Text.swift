@@ -19,7 +19,7 @@ extension WinUIRegistrations {
                 view.setAlignment(horizontal: alignment ?? .start)
             }
             label.property(TextContract.verticalTextAlignment) { view, alignment in
-                view.setVerticalAlignment(alignment ?? .start)
+                view.setVerticalAlignment(alignment ?? .top)
             }
             label.property(TextContract.isSelectable) { view, selectable in view.setSelectable(selectable ?? false) }
             label.property(LetterSpacingElementContract.letterSpacing) { view, spacing in

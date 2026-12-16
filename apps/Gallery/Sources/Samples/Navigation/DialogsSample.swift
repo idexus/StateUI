@@ -83,12 +83,12 @@ struct DialogsSample: SampleContent, ExampleContent {
 
             Text(answer)
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text("the draft is called '\(name)', marked '\(mark)'")
                 .font(.size(14))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }

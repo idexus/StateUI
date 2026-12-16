@@ -46,7 +46,7 @@ final class WinUITextInputViewTests: XCTestCase {
                     TextField(State(wrappedValue: "").projectedValue)
                         .placeholder("MMMM")
                         .placeholderColor(Color(red: 255, green: 0, blue: 0))
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                         .width(300)
                 }
             }

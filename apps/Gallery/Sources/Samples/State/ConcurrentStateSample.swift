@@ -32,7 +32,7 @@ struct ConcurrentStateSample: SampleContent, ExampleContent {
             Text("\(total)")
                 .font(.size(56).weight(.bold))
                 .textColor(total == 0 ? Palette.subtle : Palette.accent)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             // The proof: after a run, the count equals what was asked for.
             Text(running
@@ -42,7 +42,7 @@ struct ConcurrentStateSample: SampleContent, ExampleContent {
                     : "\(total) of \(expected) landed - none lost"))
                 .font(.size(13))
                 .textColor(total == expected && expected != 0 ? Palette.accent : Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Button(running ? "Counting…" : "Count from 200 tasks at once", policy: .ignoreWhileRunning, action: count)
                 .isEnabled(!running)

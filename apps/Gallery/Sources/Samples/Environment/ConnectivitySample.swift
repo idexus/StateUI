@@ -32,7 +32,7 @@ struct ConnectivitySample: SampleContent, ExampleContent {
 
             Text(device.connectivity.networkAccess == .internet ? "online" : "offline")
                 .font(.size(34).weight(.bold))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text("access · \(device.connectivity.networkAccess)")
                 .font(.size(15))

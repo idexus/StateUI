@@ -12,16 +12,16 @@ struct AboutPage: View {
         VStack {
             Text("StateUI Gallery")
                 .font(.size(22))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text("One window for the whole application: opening it again finds it open.")
                 .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text("Scenes open: \(application.scenes.count)")
                 .font(.size(13))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Button("Close", policy: .ignoreWhileRunning) { try await window.close() }
                 .alignment(horizontal: .center)

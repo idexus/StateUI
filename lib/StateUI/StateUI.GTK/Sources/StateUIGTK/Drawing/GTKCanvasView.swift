@@ -90,7 +90,7 @@ final class GTKCanvasView: GTKPanelView {
 
     /// Writes `text` in `room`, across it and down it as the alignments say, cut to the room.
     private func write(
-        _ text: String, in room: Rect, horizontal: TextAlignment, vertical: TextAlignment, settings: CanvasSettings,
+        _ text: String, in room: Rect, horizontal: TextAlignment, vertical: VerticalTextAlignment, settings: CanvasSettings,
         on snapshot: OpaquePointer
     ) {
         guard var color = Self.color(settings.text, settings), let layout = gtk_widget_create_pango_layout(widget,

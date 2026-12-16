@@ -33,7 +33,7 @@ func DebugInfoLabel() -> Text {
         .font(.size(12))
         .textColor(Palette.accent)
         .alignment(horizontal: .end)
-        .horizontalTextAlignment(.end)
+        .textAlignment(horizontal: .end)
         .ignoresInput(true)
 }
 

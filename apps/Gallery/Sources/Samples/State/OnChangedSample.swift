@@ -104,7 +104,7 @@ private struct ChangesAcrossBranches: ExampleContent {
                 .accessibilityIdentifier("onChanged.changes")
                 .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }

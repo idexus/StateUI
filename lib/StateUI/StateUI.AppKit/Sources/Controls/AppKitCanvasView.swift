@@ -121,7 +121,7 @@ final class AppKitCanvasView: AppKitPanelView {
     }
 
     private func draw(
-        text: String, in rectangle: NSRect, horizontal: TextAlignment, vertical: TextAlignment, settings: CanvasSettings
+        text: String, in rectangle: NSRect, horizontal: TextAlignment, vertical: VerticalTextAlignment, settings: CanvasSettings
     ) {
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = NSTextAlignment(CanvasArithmetic.wordsSide(horizontal))

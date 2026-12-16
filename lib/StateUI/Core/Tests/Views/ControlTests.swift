@@ -104,7 +104,7 @@ final class ControlTests: XCTestCase {
                     .lineBreak(.tailTruncation)
                     .lineHeight(1.5)
                     .maximumLines(2)
-                    .verticalTextAlignment(.end)
+                    .textAlignment(horizontal: .center, vertical: .bottom)
                     .isSelectable(true)
                     .textDecorations([.underline, .strikethrough])),
 
@@ -507,7 +507,7 @@ final class ControlTests: XCTestCase {
                     // so it is text and never a separator.
                     Draw.text(
                         "Hello, world", x: 10, y: 20, width: 80, height: 16,
-                        horizontalAlignment: .center, verticalAlignment: .end)
+                        horizontalAlignment: .center, verticalAlignment: .bottom)
 
                     Draw.saveGraphics()
                     Draw.translate(4, 4)
@@ -559,7 +559,7 @@ final class ControlTests: XCTestCase {
                         .textCase(.uppercase)
                         .font(.subtitle.family("OpenSansRegular").size(20).weight(.bold))
                         .isFontAutoScalingEnabled(false)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                         // What the view says about itself: a handle for a
                         // driver, and what a screen reader says and does.
                         .accessibilityIdentifier("tiers")

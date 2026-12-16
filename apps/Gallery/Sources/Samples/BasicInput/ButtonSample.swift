@@ -22,7 +22,7 @@ struct ButtonSample: SampleContent, ExampleContent {
                 .alignment(horizontal: .center)
 
             Text("Clicked \(counter) time(s)")
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Button("Outlined") { counter += 1 }
                 .background(.transparent)

@@ -43,7 +43,7 @@
     /// Fills a path.
     case fillPath([HostArclessCommand])
     /// Writes text in a rectangle, placed across and down it as the alignments say.
-    case text(String, in: Rect, horizontal: TextAlignment, vertical: TextAlignment)
+    case text(String, in: Rect, horizontal: TextAlignment, vertical: VerticalTextAlignment)
     /// Moves what is drawn from here by a distance.
     case translate(x: Double, y: Double)
     /// Turns what is drawn from here by degrees.
@@ -106,7 +106,7 @@
             else { return nil }
             self = .text(
                 text, in: r, horizontal: TextAlignment(rawValue: across) ?? .start,
-                vertical: TextAlignment(rawValue: down) ?? .start)
+                vertical: VerticalTextAlignment(rawValue: down) ?? .top)
         case 18: guard let n = numbers(2) else { return nil }; self = .translate(x: n[0], y: n[1])
         case 19: guard let n = numbers(1) else { return nil }; self = .rotate(degrees: n[0])
         case 20: guard let n = numbers(2) else { return nil }; self = .scale(x: n[0], y: n[1])

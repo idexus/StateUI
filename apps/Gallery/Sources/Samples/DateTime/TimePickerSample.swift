@@ -25,7 +25,7 @@ struct TimePickerSample: SampleContent, ExampleContent {
 
             Text("Alarm at \(alarm.text)")
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             HStack {
                 Button("Morning") { alarm = ClockTime(hour: 7, minute: 30) }
@@ -54,7 +54,7 @@ struct TimePickerSample: SampleContent, ExampleContent {
                 ? "onTimeChanged has not fired"
                 : "onTimeChanged: \(alarm.text), \(picks) so far")
                 .font(.size(13))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }

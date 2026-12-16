@@ -26,7 +26,7 @@ struct TaskSleepSample: SampleContent, ExampleContent {
             Text("\(remaining)")
                 .font(.size(64).weight(.bold))
                 .textColor(remaining == 0 ? Palette.subtle : Palette.accent)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             ProgressBar(total == 0 ? 0 : Double(remaining) / Double(total))
                 .tint(Palette.accent)

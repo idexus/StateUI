@@ -32,7 +32,7 @@ struct StateSample: SampleContent, ExampleContent {
 
                 Text("Count: \(counter)")
                     .font(.size(22))
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
 
                 HStack {
                     Button("Increment") { counter += 1 }
@@ -59,7 +59,7 @@ struct StateSample: SampleContent, ExampleContent {
 
                         Text(name.isEmpty ? "Hello, stranger" : "Hello, \(name)!")
                             .font(.size(17))
-                            .horizontalTextAlignment(.center)
+                            .textAlignment(horizontal: .center)
                     }
                     .spacing(14)
                 }

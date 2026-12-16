@@ -68,7 +68,7 @@ struct PinchSample: SampleContent, ExampleContent {
             // that has been interrupted, and the number says so at a glance.
             Text("Scale \(Int(pinch * 100))%, turned \(Int(turn))° - \(reports) report(s)")
                 .font(.size(15))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Button("Back as it was", action: backAsItWas)
                 .alignment(horizontal: .center)

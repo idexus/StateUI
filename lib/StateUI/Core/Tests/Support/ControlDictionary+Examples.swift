@@ -209,7 +209,7 @@ extension ControlDictionary {
             Text("A description long enough to wrap onto a second line, and stop there.")
                 .maximumLines(2)
                 .lineBreak(.wordWrap)
-                .verticalTextAlignment(.center)
+                .textAlignment(vertical: .center)
                 .height(80)
             """#),
 
@@ -836,7 +836,7 @@ extension ControlDictionary {
             @State var amount = ""
 
             TextField($amount)
-                .horizontalTextAlignment(.end)
+                .textAlignment(horizontal: .end)
             """#),
 
         (LineHeightElementContract.self, #"""

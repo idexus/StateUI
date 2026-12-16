@@ -42,7 +42,7 @@ struct InteropControlSample: SampleContent, ExampleContent {
 
             Text("signal: \(signal)")
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Button("Advance") {
                 let all = TrafficSignal.allCases

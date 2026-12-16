@@ -31,7 +31,7 @@ struct WindowPhaseSample: SampleContent, ExampleContent {
             Text(verdict)
                 .font(.size(14))
                 .textColor(Palette.accent)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(10)
     }

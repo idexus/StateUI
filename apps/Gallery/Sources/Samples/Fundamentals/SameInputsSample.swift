@@ -36,7 +36,7 @@ struct SameInputsSample: SampleContent, ExampleContent {
             Text("Rows built with their item")
                 .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             VStack {
                 // AND ROWS: each depends on its item and nothing else, so the

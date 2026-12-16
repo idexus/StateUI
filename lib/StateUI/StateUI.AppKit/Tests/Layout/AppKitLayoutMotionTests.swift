@@ -301,7 +301,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
         let host = AppKitRuntime.running(reducesMotion: false, clock: { time }) {
             Grid {
                 Text("Words that move to the middle").background(.red)
-                    .horizontalTextAlignment(wide.wrappedValue ? .center : .start)
+                    .textAlignment(horizontal: wide.wrappedValue ? .center : .start)
                     .gridColumn(0)
                     .id("words")
             }

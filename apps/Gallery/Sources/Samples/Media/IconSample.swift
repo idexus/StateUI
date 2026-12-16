@@ -22,7 +22,7 @@ struct IconSample: SampleContent, ExampleContent {
 
                         Text("\(icon)")
                             .font(.caption)
-                            .horizontalTextAlignment(.center)
+                            .textAlignment(horizontal: .center)
                     }
                     .spacing(4)
                     .gridColumn(place % 4)

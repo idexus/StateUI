@@ -24,7 +24,7 @@ struct HTTPRequestSample: SampleContent, ExampleContent {
             Text(said)
                 .accessibilityIdentifier("httpRequest.said")
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }

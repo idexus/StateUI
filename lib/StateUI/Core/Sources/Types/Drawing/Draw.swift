@@ -226,8 +226,7 @@ public enum Draw {
     ///   - horizontalAlignment: where the text sits across the box - `.start`
     ///     against its left edge, `.end` against its right: a canvas draws in
     ///     its own coordinates, not in a reading direction.
-    ///   - verticalAlignment: and down it - `.start` at the top, `.end` at the
-    ///     bottom.
+    ///   - verticalAlignment: and down it - `.top`, `.center` or `.bottom`.
     public static func text(
         _ text: String,
         x: Double,
@@ -235,7 +234,7 @@ public enum Draw {
         width: Double,
         height: Double,
         horizontalAlignment: TextAlignment = .start,
-        verticalAlignment: TextAlignment = .start
+        verticalAlignment: VerticalTextAlignment = .top
     ) -> DrawCommand {
         DrawCommand(.text, [
             .number(x), .number(y), .number(width), .number(height),

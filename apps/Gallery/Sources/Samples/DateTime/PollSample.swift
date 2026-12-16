@@ -27,12 +27,12 @@ struct PollSample: SampleContent, ExampleContent {
 
             Text(status)
                 .font(.size(20).weight(.bold))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text("\(rounds) round(s)")
                 .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Spinner(checking)
                 .tint(Palette.accent)

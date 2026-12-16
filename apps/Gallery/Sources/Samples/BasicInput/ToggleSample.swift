@@ -68,12 +68,12 @@ struct ToggleSample: SampleContent, ExampleContent {
 
             Text(soundOn ? "on" : "off")
                 .font(.size(15))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text(said)
                 .font(.size(12))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             SectionTitle("With a picture")
 

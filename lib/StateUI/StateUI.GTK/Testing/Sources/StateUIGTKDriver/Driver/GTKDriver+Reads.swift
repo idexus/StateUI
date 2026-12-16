@@ -283,7 +283,7 @@ extension GTKDriver {
             let lines = gtk_label_get_lines(label)
             return .some(gtk_label_get_wrap(label) != 0 && lines > 0 ? Int(lines).memberValue : nil)
         case .horizontalTextAlignment: return Self.alignment(gtk_label_get_xalign(label)).memberValue
-        case .verticalTextAlignment: return Self.alignment(gtk_label_get_yalign(label)).memberValue
+        case .verticalTextAlignment: return VerticalTextAlignment(rawValue: Self.alignment(gtk_label_get_yalign(label)).rawValue)?.memberValue
         case .isSelectable: return (gtk_label_get_selectable(label) != 0).memberValue
         case .letterSpacing: return run.holds(property) ?? 0.0.memberValue
         case LanguageElementContract.language.token: return .some(run.holds(property))

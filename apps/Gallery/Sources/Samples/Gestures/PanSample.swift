@@ -105,7 +105,7 @@ struct PanSample: SampleContent, ExampleContent {
             // one frame - and writes the words.
             Text($moved)
                 .font(.size(15))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
                 .engine(sampling: $liveX, $liveY) { _, x, y in
                     moved = "Moved \(Int(x.value)), \(Int(y.value))"
                     return .wait
@@ -114,7 +114,7 @@ struct PanSample: SampleContent, ExampleContent {
             Text($held)
                 .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
                 .accessibilityIdentifier("pan.held")
 
             SwitchRow("The drag snaps", $snaps)

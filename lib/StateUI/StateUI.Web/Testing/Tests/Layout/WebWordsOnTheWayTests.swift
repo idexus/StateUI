@@ -377,7 +377,7 @@ final class WebWordsOnTheWayTests: XCTestCase {
         let host = WebRuntime.running(clock: clock) {
             Grid {
                 Text("Words that move to the middle").background(.red)
-                    .horizontalTextAlignment(wide.wrappedValue ? .center : .start)
+                    .textAlignment(horizontal: wide.wrappedValue ? .center : .start)
                     .gridColumn(0)
                     .id("words")
             }

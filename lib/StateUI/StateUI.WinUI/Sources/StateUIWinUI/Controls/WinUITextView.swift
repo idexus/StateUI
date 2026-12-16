@@ -37,7 +37,7 @@ final class WinUITextView: WinUITextualView {
     }
 
     /// Where the words stand down the label's height.
-    func setVerticalAlignment(_ alignment: TextAlignment) {
+    func setVerticalAlignment(_ alignment: VerticalTextAlignment) {
         stateui_winui_text_set_vertical(handle, alignment.rawValue)
     }
 

@@ -189,7 +189,7 @@ private struct GrowingWords: ExampleContent {
             // across it while the words move to its middle.
             Grid {
                 Text("Words that move to the middle")
-                    .horizontalTextAlignment(wide ? .center : .start)
+                    .textAlignment(horizontal: wide ? .center : .start)
                     .background(Palette.raised)
                     .gridColumn(0)
             }

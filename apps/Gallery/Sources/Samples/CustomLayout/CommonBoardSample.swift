@@ -121,11 +121,11 @@ struct CommonBoardSample: SampleContent, ExampleContent {
             // Where a throw or the hand settles: the card the turn is bound for.
             Text("In front · \(front?.name ?? "none")")
                 .accessibilityIdentifier("board.front")
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text(said)
                 .accessibilityIdentifier("board.said")
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
         // THE LAW `turn` TRAVELS UNDER, wherever it is shown.

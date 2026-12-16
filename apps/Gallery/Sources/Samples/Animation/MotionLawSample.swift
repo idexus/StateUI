@@ -203,7 +203,7 @@ struct ChangeAwaited: ExampleContent {
             Text("the change · \(said)")
                 .accessibilityIdentifier("change.said")
                 .font(.size(13))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
         .motionLaw(.eased(.milliseconds(900)), for: $shift)

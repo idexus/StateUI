@@ -44,7 +44,7 @@ struct MapSample: SampleContent, ExampleContent {
         Text("The map appears here once a developer connects a Google Maps key.")
             .font(.size(13))
             .textColor(Palette.subtle)
-            .horizontalTextAlignment(.center)
+            .textAlignment(horizontal: .center)
             .padding(24)
             .background(Palette.well)
         #else

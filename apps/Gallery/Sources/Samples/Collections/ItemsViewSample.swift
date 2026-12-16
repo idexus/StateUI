@@ -91,8 +91,7 @@ private struct AcrossList: ExampleContent {
             ItemsView(1...200) { number in
                 Text("Card \(number)")
                     .font(.size(14))
-                    .horizontalTextAlignment(.center)
-                    .verticalTextAlignment(.center)
+                    .textAlignment(horizontal: .center, vertical: .center)
                     .width(120)
                     .background(Palette.well)
             }
@@ -104,7 +103,7 @@ private struct AcrossList: ExampleContent {
                 Text(tag)
                     .font(.size(13))
                     .padding(horizontal: 14, vertical: 0)
-                    .verticalTextAlignment(.center)
+                    .textAlignment(vertical: .center)
                     .background(Palette.raised)
             }
             .layout(.row(spacing: 8))
@@ -135,8 +134,7 @@ private struct GridList: ExampleContent {
                 Text("\(number)")
                     .font(.size(15).weight(.bold))
                     .textColor(.white)
-                    .horizontalTextAlignment(.center)
-                    .verticalTextAlignment(.center)
+                    .textAlignment(horizontal: .center, vertical: .center)
                     .height(72)
                     .background(Self.hues[number % Self.hues.count])
             }

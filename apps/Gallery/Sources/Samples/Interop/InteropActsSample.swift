@@ -84,7 +84,7 @@ struct InteropActsSample: SampleContent, ExampleContent {
 
             Text(status)
                 .font(.size(15))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(8)
     }

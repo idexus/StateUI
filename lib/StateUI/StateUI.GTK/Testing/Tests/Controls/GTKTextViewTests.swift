@@ -51,7 +51,7 @@ final class GTKTextViewTests: XCTestCase {
                         .lineHeight(1.5)
                         .textDecorations(.underline)
                         .maximumLines(2)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                     Text("fixed").font(.size(20)).isFontAutoScalingEnabled(false)
                 }
             }
@@ -103,7 +103,7 @@ final class GTKTextViewTests: XCTestCase {
         onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Text("7").background(Color(hex: 0xFF0000)).verticalTextAlignment(.end).width(60).height(72)
+                    Text("7").background(Color(hex: 0xFF0000)).textAlignment(vertical: .bottom).width(60).height(72)
                     Text("at the top").height(72)
                 }
                 .alignment(horizontal: .start, vertical: .top)

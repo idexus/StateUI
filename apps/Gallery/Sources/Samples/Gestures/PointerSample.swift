@@ -30,7 +30,7 @@ struct PointerSample: SampleContent, ExampleContent {
                     ? "at \(Int(pointer.x)), \(Int(pointer.y))"
                     : "move a pointer over this box")
                     .font(.size(15))
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
 
                 // Which of the five arrived last. Pressed and released say
                 // where they happened; entered and exited carry no position at
@@ -38,7 +38,7 @@ struct PointerSample: SampleContent, ExampleContent {
                 Text("last: \(last)")
                     .font(.size(13))
                     .textColor(Palette.subtle)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
             }
             .spacing(6)
             .padding(horizontal: 40, vertical: 100)

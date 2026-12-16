@@ -461,7 +461,7 @@ extension WebDriver {
                 .memberValue
         case .verticalTextAlignment:
             let align = try WebBrowser.evaluate("\(style).alignContent", on: e) ?? ""
-            return (align == "center" ? TextAlignment.center : align == "end" || align == "flex-end" ? .end : .start).memberValue
+            return (align == "center" ? VerticalTextAlignment.center : align == "end" || align == "flex-end" ? .bottom : .top).memberValue
         case .maximumLines:
             let clamp = try WebBrowser.evaluate("\(style).webkitLineClamp", on: e) ?? "none"
             return .some(Int(clamp).map(\.memberValue))

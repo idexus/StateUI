@@ -7,11 +7,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
-The first thirteen entries below come first for whoever moves over. The compiler names every place for ten of them;
+The first fourteen entries below come first for whoever moves over. The compiler names every place for eleven of them;
 three build as they stand and change what runs.
 
-An application's sources move for where a view sits and a scroller's bars, each named by its axis, a close that may
-be refused (`WindowError.closeRefused`), a field's caret and
+An application's sources move for where a view sits, where a text's lines sit and a scroller's bars, each named by
+its axis, a close that may be refused (`WindowError.closeRefused`), a field's caret and
 selection as one value, a local drop's handler taking one value and a complaint as a value; a layout's own
 `.measure` is handed a height it was not handed before, so it builds as it stands and may measure otherwise.
 
@@ -19,6 +19,15 @@ A test's sources move for an act made by its name (`UserAction`) and the test wi
 action's uncaught error now fails its act and a drag of a carried value clicks nothing, so tests build as they
 stand and some that passed in silence fail.
 
+- **Where a text's lines sit is one modifier, a label for each axis.** `.textAlignment(horizontal:vertical:)` replaces
+  `.horizontalTextAlignment(_:)` and `.verticalTextAlignment(_:)`: write `.textAlignment(horizontal: .end)` where
+  `.horizontalTextAlignment(.end)` stood, `.textAlignment(vertical: .top)` where `.verticalTextAlignment(.start)` stood,
+  `.bottom` for `.end`, and both in one call on a `Text`, a value or a state for each. Across, `TextAlignment` stays
+  (`start`, `center`, `end`, also a stack's `.lineAlignment`); down, `VerticalTextAlignment` (`top`, `center`,
+  `bottom`), on a `Text` and its style alone - a field's words take the width only. `Draw.text`'s `verticalAlignment`
+  takes `VerticalTextAlignment`, `.top` where it is left out. `TextAlignmentElementContract.horizontalTextAlignment` and
+  `TextContract.verticalTextAlignment` keep their names and their numbers.
+  [Controls and input](docs/interface/controls-and-input.md)
 - **Where a view sits is one modifier, a label for each axis.** `.alignment(horizontal:vertical:)` replaces
   `.horizontalAlignment(_:)` and `.verticalAlignment(_:)`, and `HorizontalAlignment` and `VerticalAlignment` replace
   `Alignment`: write `.alignment(horizontal: .end)` where `.horizontalAlignment(.end)` stood, `.alignment(vertical:

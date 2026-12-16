@@ -54,7 +54,7 @@ struct TextEditorSample: SampleContent, ExampleContent {
             Text(draft.isEmpty ? "nothing written yet" : "\(draft.count) character(s)")
                 .font(.size(12))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Button("Clear") { draft = "" }
                 .alignment(horizontal: .center)

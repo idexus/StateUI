@@ -166,8 +166,8 @@ final class WebTextView: WebDOMView, WebWordsView {
     }
 
     /// Where the words stand down a box taller than they are.
-    func setAlignment(vertical: TextAlignment) {
-        style("align-content", vertical == .center ? "center" : vertical == .end ? "end" : nil)
+    func setAlignment(vertical: VerticalTextAlignment) {
+        style("align-content", vertical == .center ? "center" : vertical == .bottom ? "end" : nil)
     }
 
     func setSpacing(_ look: TextLook) {

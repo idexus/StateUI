@@ -12,9 +12,10 @@ extension TextProperties {
         setValue(TextContract.maximumLines, value)
     }
 
-    /// Where the text sits within the control's own height.
-    public func verticalTextAlignment(_ value: TextAlignment) -> Modified {
-        setValue(TextContract.verticalTextAlignment, value)
+    /// Where the lines sit down the text's own height: at its top, center or bottom. The width keeps where its
+    /// lines sit.
+    public func textAlignment(vertical: VerticalTextAlignment) -> Modified {
+        setValue(TextContract.verticalTextAlignment, vertical)
     }
 
     /// Whether the user can select the words and copy them - an address, a
@@ -27,11 +28,23 @@ extension TextProperties {
     }
 }
 
+extension TextProperties where Self: TextAlignmentElement {
+    /// Where the lines sit across and down the text's own box: each axis as its own form sets it.
+    ///
+    ///     Text("Draft").textAlignment(horizontal: .start, vertical: .center)
+    public func textAlignment(horizontal: TextAlignment, vertical: VerticalTextAlignment) -> Modified {
+        writing {
+            $0.setValue(TextAlignmentElementContract.horizontalTextAlignment, horizontal)
+                .setValue(TextContract.verticalTextAlignment, vertical)
+        }
+    }
+}
+
 /// A read-only piece of text.
 ///
 ///     Text("Total")
 ///         .font(.size(20).weight(.bold))
-///         .horizontalTextAlignment(.center)
+///         .textAlignment(horizontal: .center)
 public struct Text: ElementView, TextualElement, FontElement, TextAlignmentElement,
     PaddingElement, LineHeightElement, LetterSpacingElement, TextDecorationsElement, TextProperties, LineBreakElement {
     /// The node this control describes.
@@ -135,9 +148,35 @@ extension Text {
         twin(TextContract.maximumLines, by: state)
     }
 
-    /// `verticalTextAlignment` from a state, `$x`: the host sets each new value
-    /// as it stands, and no view is rebuilt for it.
-    public func verticalTextAlignment(_ state: Binding<TextAlignment>) -> Modified {
-        twin(TextContract.verticalTextAlignment, by: state)
+    /// `textAlignment(vertical:)` from a state, `$x`: the host sets each new value as it stands, and no view is
+    /// rebuilt for it.
+    public func textAlignment(vertical: Binding<VerticalTextAlignment>) -> Modified {
+        twin(TextContract.verticalTextAlignment, by: vertical)
+    }
+
+    /// Both axes, the width from a state.
+    public func textAlignment(horizontal: Binding<TextAlignment>, vertical: VerticalTextAlignment) -> Modified {
+        writing {
+            $0.twin(TextAlignmentElementContract.horizontalTextAlignment, by: horizontal)
+                .setValue(TextContract.verticalTextAlignment, vertical)
+        }
+    }
+
+    /// Both axes, the height from a state.
+    public func textAlignment(horizontal: TextAlignment, vertical: Binding<VerticalTextAlignment>) -> Modified {
+        writing {
+            $0.setValue(TextAlignmentElementContract.horizontalTextAlignment, horizontal)
+                .twin(TextContract.verticalTextAlignment, by: vertical)
+        }
+    }
+
+    /// Both axes, each from a state.
+    public func textAlignment(
+        horizontal: Binding<TextAlignment>, vertical: Binding<VerticalTextAlignment>
+    ) -> Modified {
+        writing {
+            $0.twin(TextAlignmentElementContract.horizontalTextAlignment, by: horizontal)
+                .twin(TextContract.verticalTextAlignment, by: vertical)
+        }
     }
 }

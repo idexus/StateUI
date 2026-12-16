@@ -69,7 +69,7 @@ struct BrushSample: SampleContent, ExampleContent {
                 Text("A whole stack, behind a gradient")
                     .font(.size(14))
                     .textColor(Palette.onAccent)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
             }
             .padding(16)
             .background(.linearGradient(Self.stops, from: Point(x: 0, y: 0), to: Point(x: 1, y: 1)))

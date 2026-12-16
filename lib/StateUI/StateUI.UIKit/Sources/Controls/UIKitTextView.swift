@@ -148,9 +148,9 @@ final class UIKitTextView: UILabel, UIKitTextWordsView, UIKitSteppable, UIKitAcc
         let room = (wordsFrame ?? rect).inset(by: padding)
         let fitted = textRect(forBounds: room, limitedToNumberOfLines: numberOfLines)
         let top: CGFloat = switch shown.vertical {
-        case .start: room.minY
+        case .top: room.minY
         case .center: room.minY + (room.height - fitted.height) / 2
-        case .end: room.maxY - fitted.height
+        case .bottom: room.maxY - fitted.height
         }
         super.drawText(in: CGRect(x: room.minX, y: top, width: room.width, height: min(fitted.height, room.height)))
     }

@@ -51,17 +51,17 @@ struct LevelPage: View {
 
             Text("Level \(level)")
                 .font(.size(32).weight(.bold))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text("appeared \(arrivals)× · disappeared \(departures)×")
                 .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text("navigated to \(navigatedTo)× · leaving \(leaving)× · left \(left)×")
                 .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Button("Deeper") { path.append(.level(level + 1)) }
                 .alignment(horizontal: .center)
@@ -79,7 +79,7 @@ struct LevelPage: View {
             Text("Go deeper and come back: the same page counts a second arrival.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(16)
         .padding(24)

@@ -20,7 +20,7 @@ extension AndroidRegistrations {
                 TextContract.verticalTextAlignment) { view, values in
                 view.setAlignment(
                     horizontal: values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start,
-                    vertical: values[TextContract.verticalTextAlignment] ?? .start)
+                    vertical: values[TextContract.verticalTextAlignment] ?? .top)
             }
             label.property(LetterSpacingElementContract.letterSpacing) { view, spacing in
                 view.setLetterSpacing(spacing ?? 0)

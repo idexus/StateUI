@@ -29,12 +29,12 @@ struct MissingPage: View {
         VStack {
             Text("Nothing called \"\(id)\"")
                 .font(.size(20).weight(.bold))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text("The route asked for a page the catalog does not have.")
                 .font(.size(13))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Button("Back") { path.removeLast() }
                 .alignment(horizontal: .center)

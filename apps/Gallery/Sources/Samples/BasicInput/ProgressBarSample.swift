@@ -18,7 +18,7 @@ struct ProgressBarSample: SampleContent, ExampleContent {
 
             Text("Step \(Int(done)) of \(Int(steps))")
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             // A FRACTION, not a count: the division happens here, in Swift,
             // because that is where the numbers are.

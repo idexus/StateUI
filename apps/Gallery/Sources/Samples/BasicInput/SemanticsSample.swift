@@ -57,12 +57,12 @@ struct SemanticsSample: SampleContent, ExampleContent {
                     Text("A user hears")
                         .font(.size(11))
                         .textColor(Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
 
                     Text("Media")
                         .font(.size(13))
                         .textColor(Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                 }
                 .spacing(4)
                 .width(150)
@@ -77,12 +77,12 @@ struct SemanticsSample: SampleContent, ExampleContent {
                     Text("A user hears")
                         .font(.size(11))
                         .textColor(Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
 
                     Text(described ? "\(Self.says)\n\(Self.hint)" : "Layout")
                         .font(.size(13))
                         .textColor(described ? Palette.accent : Palette.subtle)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                 }
                 .spacing(4)
                 .width(150)
@@ -92,7 +92,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
 
             Text("Tapped \(taps) time\(taps == 1 ? "" : "s")")
                 .font(.size(15))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             SwitchRow("Describe the second button", $described)
                 .alignment(horizontal: .center)
@@ -144,7 +144,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
             Text("A user hears: Rating, \(rating) of 5")
                 .font(.size(12))
                 .textColor(Palette.accent)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             SectionTitle("Said out loud")
 
@@ -160,7 +160,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
             Text(said.isEmpty ? "nothing said yet" : "said: \(said)")
                 .font(.size(12))
                 .textColor(said.isEmpty ? Palette.subtle : Palette.accent)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             SectionTitle("What a user walks past")
 

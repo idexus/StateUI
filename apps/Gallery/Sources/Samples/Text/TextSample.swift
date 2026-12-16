@@ -24,7 +24,7 @@ struct TextSample: SampleContent, ExampleContent {
 
             Text("Centered, with room around it")
                 .font(.size(16))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
                 .padding(8)
 
             Text("A long line that has nowhere left to go, so it is cut short with an ellipsis")

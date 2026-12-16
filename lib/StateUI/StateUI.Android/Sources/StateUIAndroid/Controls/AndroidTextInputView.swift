@@ -78,7 +78,7 @@ final class AndroidTextInputView: AndroidTextualView {
         case .editor:
             Java.call(
                 reference, JavaAPI.setGravity,
-                .int(AndroidViewConstants.gravity(across: .start) | AndroidViewConstants.gravity(down: .start)))
+                .int(AndroidViewConstants.gravity(across: .start) | AndroidViewConstants.gravity(down: .top)))
             Java.call(reference, JavaAPI.setHorizontallyScrolling, .bool(false))
             setGrows(false)
         }

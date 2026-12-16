@@ -46,7 +46,7 @@ struct HostTimeSample: SampleContent, ExampleContent {
                         .font(.size(14))
                         .textColor(Palette.accent)
                         .alignment(horizontal: .end)
-                        .horizontalTextAlignment(.end)
+                        .textAlignment(horizontal: .end)
                 }
                 .spacing(12)
             }

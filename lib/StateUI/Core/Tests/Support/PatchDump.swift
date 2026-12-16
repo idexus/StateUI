@@ -193,8 +193,10 @@ enum PatchDump {
             return spelled(member, as: HorizontalAlignment.self)
         case PropertyKey.verticalAlignment.name:
             return spelled(member, as: VerticalAlignment.self)
-        case PropertyKey.horizontalTextAlignment.name, PropertyKey.verticalTextAlignment.name:
+        case PropertyKey.horizontalTextAlignment.name:
             return spelled(member, as: TextAlignment.self)
+        case PropertyKey.verticalTextAlignment.name:
+            return spelled(member, as: VerticalTextAlignment.self)
         case PropertyKey.lineBreak.name:
             return spelled(member, as: LineBreak.self)
         case PropertyKey.textCase.name:

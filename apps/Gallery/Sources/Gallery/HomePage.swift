@@ -275,13 +275,13 @@ struct HomePage: View {
                     }
                     .font(.size(11))
                     .lineBreak(.wordWrap)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
                 #else
                 Text("Every example here is described in Swift and rendered as real "
                     + "native controls.")
                     .font(.size(15))
                     .textColor(Palette.subtle)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
 
                 // The architecture is compiled in; the platform and the formFactor - phone, tablet,
                 // desktop - are the host's answer, which is what lets the
@@ -289,7 +289,7 @@ struct HomePage: View {
                 Text("native: \(device.info.platform) (\(device.info.architecture)) · \(device.info.formFactor)")
                     .font(.size(11))
                     .textColor(Palette.subtle)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
                 #endif
             }
             .spacing(4)
@@ -612,12 +612,12 @@ private struct Caption: View {
             Text("\(group.shown(on: device).count) samples · tap the card to open")
                 .font(.size(12))
                 .textColor(Palette.accent)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Text(group.summary)
                 .font(.size(14))
                 .textColor(Palette.subtle)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(4)
     }

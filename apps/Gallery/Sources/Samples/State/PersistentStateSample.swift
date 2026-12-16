@@ -81,7 +81,7 @@ struct PersistentStateSample: SampleContent, ExampleContent {
 
             Text("Pressed \(visits) times, ever")
                 .font(.size(22))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             HStack {
                 Button("Press") { visits += 1 }
@@ -99,7 +99,7 @@ struct PersistentStateSample: SampleContent, ExampleContent {
 
             Text(who.isEmpty ? "Welcome back" : "Welcome back, \(who)")
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             // A key whose value is an enum - kept as the word it is spelled
             // with, so anything else that opens the store can read it.

@@ -24,12 +24,12 @@ struct ItemPage: View {
 
                 Text(item.isEmpty ? "Nothing selected" : item)
                     .font(.size(28).weight(.bold))
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
 
                 Text("Pushed by `path.append(.item(\"\(item)\"))`.")
                     .font(.size(13))
                     .textColor(Palette.subtle)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
 
                 Button("Back") { path.removeLast() }
                     .alignment(horizontal: .center)

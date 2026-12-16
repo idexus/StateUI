@@ -1529,6 +1529,10 @@ swift.conformance VerticalAlignment: StateUI.CarriedValue
 swift.conformance VerticalAlignment: StateUI.HostRepresentable
 swift.conformance VerticalAlignment: StateUI.LaneValue
 swift.conformance VerticalAlignment: StateUI.StateChoice
+swift.conformance VerticalTextAlignment: StateUI.CarriedValue
+swift.conformance VerticalTextAlignment: StateUI.HostRepresentable
+swift.conformance VerticalTextAlignment: StateUI.LaneValue
+swift.conformance VerticalTextAlignment: StateUI.StateChoice
 swift.conformance View: StateUI.AutomationElement
 swift.conformance View: StateUI.Element
 swift.conformance View: StateUI.ModifiableElement
@@ -1866,6 +1870,9 @@ swift.init Transition.init(memberValue:): init?(memberValue: MemberValue)
 swift.init VerticalAlignment.init(carried:): init?(carried: CarriedForm)
 swift.init VerticalAlignment.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.init VerticalAlignment.init(rawValue:): init?(rawValue: Int32)
+swift.init VerticalTextAlignment.init(carried:): init?(carried: CarriedForm)
+swift.init VerticalTextAlignment.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.init VerticalTextAlignment.init(rawValue:): init?(rawValue: Int32)
 swift.init ViewTransform.init(memberValue:): init?(memberValue: MemberValue)
 swift.init WebNavigationKind.init(memberValue:): init?(memberValue: MemberValue)
 swift.init WebNavigationKind.init(memberValue:): init?(memberValue: MemberValue) in extension where Self : RawRepresentable, Self.RawValue == Int32
@@ -2823,6 +2830,8 @@ swift.property ToolbarToggle.node: @MainActor var node: Node
 swift.property Transition.memberValue: var memberValue: MemberValue { get }
 swift.property VerticalAlignment.carried: var carried: CarriedForm { get }
 swift.property VerticalAlignment.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
+swift.property VerticalTextAlignment.carried: var carried: CarriedForm { get }
+swift.property VerticalTextAlignment.memberValue: var memberValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue == Int32
 swift.property View.node: @MainActor var node: Node { get set } in extension where Self.Modified == ModifiedContent<Self>
 swift.property View.nodes: @MainActor var nodes: [Node] { get }
 swift.property ViewScope.node: @MainActor var node: Node { get set } in extension where Self.Modified == ModifiedContent<Self>
@@ -3137,6 +3146,8 @@ swift.type.method Transition.list(from:): static func list(from value: MemberVal
 swift.type.method Transition.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method VerticalAlignment.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method VerticalAlignment.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
+swift.type.method VerticalTextAlignment.list(from:): static func list(from value: MemberValue) -> [Self]?
+swift.type.method VerticalTextAlignment.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method ViewTransform.list(from:): static func list(from value: MemberValue) -> [Self]?
 swift.type.method ViewTransform.memberValue(of:): static func memberValue(of list: [Self]) -> MemberValue
 swift.type.method WebNavigationKind.list(from:): static func list(from value: MemberValue) -> [Self]?
@@ -3839,6 +3850,9 @@ swift.type.property ToolbarToggleContract.tiers: static var tiers: [any Tier.Typ
 swift.type.property VerticalAlignment.laneKind: static var laneKind: LaneKind { get }
 swift.type.property VerticalAlignment.lanes: static var lanes: Int { get }
 swift.type.property VerticalAlignment.moving: static var moving: MotionValues { get }
+swift.type.property VerticalTextAlignment.laneKind: static var laneKind: LaneKind { get }
+swift.type.property VerticalTextAlignment.lanes: static var lanes: Int { get }
+swift.type.property VerticalTextAlignment.moving: static var moving: MotionValues { get }
 swift.type.property ViewContract.members: static let members: [any ContractMember]
 swift.type.property ViewContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property ViewContract.tiers: static var tiers: [any Tier.Type] { get }

@@ -99,7 +99,7 @@ final class UIKitCanvasView: UIView, UIKitSteppable {
 
     /// Text in its box: placed by the box's two alignments, and cut to it.
     private func write(
-        _ text: String, in room: Rect, _ across: TextAlignment, _ down: TextAlignment, _ settings: CanvasSettings,
+        _ text: String, in room: Rect, _ across: TextAlignment, _ down: VerticalTextAlignment, _ settings: CanvasSettings,
         _ context: CGContext
     ) {
         let box = Self.rect(room)

@@ -213,7 +213,7 @@ private struct StackCell: View {
             .textColor(.white)
             .background(Palette.accent)
             .padding(horizontal: 14, vertical: 8)
-            .horizontalTextAlignment(.center)
+            .textAlignment(horizontal: .center)
     }
 }
 // listing: end

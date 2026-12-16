@@ -24,7 +24,7 @@ private struct VisitBadge: View {
 
             Text("\(session.name) - \(session.visits) visit(s)")
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(2)
     }

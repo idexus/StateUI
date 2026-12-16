@@ -193,8 +193,8 @@ final class GTKTextInputViewTests: XCTestCase {
             let host = GTKRuntime.running {
                 VStack {
                     TextField(State(wrappedValue: "").projectedValue).placeholder("Scan")
-                        .placeholderColor(Color(hex: 0xFF0000)).horizontalTextAlignment(.center).width(300)
-                    TextField(State(wrappedValue: "").projectedValue).placeholder("Name").horizontalTextAlignment(.end)
+                        .placeholderColor(Color(hex: 0xFF0000)).textAlignment(horizontal: .center).width(300)
+                    TextField(State(wrappedValue: "").projectedValue).placeholder("Name").textAlignment(horizontal: .end)
                         .width(300)
                 }
             }
@@ -236,7 +236,7 @@ final class GTKTextInputViewTests: XCTestCase {
                         .isSpellCheckEnabled(false)
                         .isTextPredictionEnabled(false)
                         .inputPurpose(.email)
-                        .horizontalTextAlignment(.center)
+                        .textAlignment(horizontal: .center)
                         .isPassword(true)
                         .selection(TextSelection(start: 2, count: 3))
                     TextField("")

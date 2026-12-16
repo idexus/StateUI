@@ -33,7 +33,7 @@ extension UIKitRegistrations {
                 TextContract.verticalTextAlignment) { view, values in
                 (view as! any UIKitTextWordsView).setAlignment(
                     horizontal: values[TextAlignmentElementContract.horizontalTextAlignment] ?? .start,
-                    vertical: values[TextContract.verticalTextAlignment] ?? .start)
+                    vertical: values[TextContract.verticalTextAlignment] ?? .top)
             }
             label.property(EnabledElementContract.isEnabled) { view, enabled in
                 (view as! any UIKitTextWordsView).isEnabled = enabled ?? true

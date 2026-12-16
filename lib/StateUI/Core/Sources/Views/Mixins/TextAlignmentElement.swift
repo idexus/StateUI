@@ -6,16 +6,21 @@
 public protocol TextAlignmentElement: VisualElementProperties {}
 
 extension TextAlignmentElement {
-    /// Where the text sits within the control's own width.
-    public func horizontalTextAlignment(_ value: TextAlignment) -> Modified {
-        setValue(TextAlignmentElementContract.horizontalTextAlignment, value)
+    /// Where the text sits across the control's own width: at its start, center or end, which follow the writing
+    /// direction.
+    ///
+    ///     @State private var amount = ""
+    ///
+    ///     TextField($amount).textAlignment(horizontal: .end)
+    public func textAlignment(horizontal: TextAlignment) -> Modified {
+        setValue(TextAlignmentElementContract.horizontalTextAlignment, horizontal)
     }
 }
 
 extension TextAlignmentElement where Self: VisualElement {
-    /// `horizontalTextAlignment` from a state, `$x`: the host sets each new
-    /// value as it stands, and no view is rebuilt for it.
-    public func horizontalTextAlignment(_ state: Binding<TextAlignment>) -> Modified {
-        twin(TextAlignmentElementContract.horizontalTextAlignment, by: state)
+    /// `textAlignment(horizontal:)` from a state, `$x`: the host sets each new value as it stands, and no view is
+    /// rebuilt for it.
+    public func textAlignment(horizontal: Binding<TextAlignment>) -> Modified {
+        twin(TextAlignmentElementContract.horizontalTextAlignment, by: horizontal)
     }
 }

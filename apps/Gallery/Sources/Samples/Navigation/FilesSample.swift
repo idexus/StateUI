@@ -50,7 +50,7 @@ struct FilesSample: SampleContent, ExampleContent {
             ZStack {
                 Text(dropping ? "let go to read it" : "Drop a text file here")
                     .font(.size(15))
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
                     .padding(20)
             }
             .stroke(dropping ? Palette.accent : Palette.outline)
@@ -68,7 +68,7 @@ struct FilesSample: SampleContent, ExampleContent {
 
             Text(answer)
                 .font(.size(17))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
         }
         .spacing(12)
     }

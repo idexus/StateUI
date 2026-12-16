@@ -402,7 +402,7 @@ private struct LengtheningPage: View {
 
     var body: some View {
         VStack {
-            Text(long ? "Text & typing" : "Text").horizontalTextAlignment(.center).background(.red)
+            Text(long ? "Text & typing" : "Text").textAlignment(horizontal: .center).background(.red)
                 .alignment(horizontal: .center)
             Button("Longer") { long = true }
         }

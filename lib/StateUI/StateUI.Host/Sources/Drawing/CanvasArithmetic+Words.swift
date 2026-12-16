@@ -13,11 +13,11 @@ extension CanvasArithmetic {
     }
 
     /// The top of words `height` tall in `box`, aligned down it so: its top, its middle, its bottom.
-    public static func wordsTop(height: Double, in box: Rect, down: TextAlignment) -> Double {
+    public static func wordsTop(height: Double, in box: Rect, down: VerticalTextAlignment) -> Double {
         switch down {
-        case .start: box.y
+        case .top: box.y
         case .center: box.y + (box.height - height) / 2
-        case .end: box.y + box.height - height
+        case .bottom: box.y + box.height - height
         }
     }
 

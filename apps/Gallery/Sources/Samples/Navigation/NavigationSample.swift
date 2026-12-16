@@ -30,14 +30,14 @@ struct NavigationSample: SampleContent, ExampleContent {
             Text(here)
                 .font(.monospaced.size(13))
                 .textColor(Palette.accent)
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Button("Go home, and count the visit", action: goHome)
                 .alignment(horizontal: .center)
 
             Text("Arrived home \(arrivals) time(s)")
                 .font(.size(13))
-                .horizontalTextAlignment(.center)
+                .textAlignment(horizontal: .center)
 
             Button("Empty the stack") { nav.path = [] }
                 .alignment(horizontal: .center)

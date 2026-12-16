@@ -39,11 +39,11 @@ struct ScenesSample: SampleContent, ExampleContent {
                 Text(said)
                     .font(.monospaced.size(13))
                     .textColor(Palette.accent)
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
 
                 Text("Scenes open: \(application.scenes.count)")
                     .font(.size(13))
-                    .horizontalTextAlignment(.center)
+                    .textAlignment(horizontal: .center)
             }
             .spacing(4)
         }

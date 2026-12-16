@@ -14,7 +14,7 @@ struct UIKitLabelWords {
     var look = TextLook()
     var runs: [TextRun]?
     var horizontal = TextAlignment.start
-    var vertical = TextAlignment.start
+    var vertical = VerticalTextAlignment.top
     var breaking = LineBreak.wordWrap
 
     /// The most lines that show; 0 for any.
@@ -96,7 +96,7 @@ extension UIKitTextWordsView {
     }
 
     /// Where the words stand across and down the room: a line's start and end follow the view's own direction.
-    func setAlignment(horizontal: TextAlignment, vertical: TextAlignment) {
+    func setAlignment(horizontal: TextAlignment, vertical: VerticalTextAlignment) {
         (shown.horizontal, shown.vertical) = (horizontal, vertical)
         showWords()
     }
