@@ -45,6 +45,39 @@ Everything said of the picture - its words, being left out, its steps - then
 reaches the one element; an image view met beside it would name the icon a
 second time, or name a picture the author left out.
 
+## Contents left out of a reader's way
+
+A view left out with what it holds (`.hiddenWithContents`) shows assistive
+technology nothing, and brought back shows what it holds again. AppKit has no
+one switch for that, and its setter has no way back:
+`setAccessibilityChildren([])` leaves a view's children out, but setting it
+back to `nil` does not bring back the children AppKit counts from the
+subviews - the view answers none from then on, so a header part shown again,
+or a button whose cell is its element, is met by nobody.
+
+The host therefore never calls that setter. A view that holds others - every
+class standing on `AppKitPanelView`, a scroll view, a collection, a field or a
+switch wrapping its control, a map, a web view, a split's pane leaving it -
+answers its children itself: it overrides `accessibilityChildren()` with
+`AppKitHiddenContents.children(of:)`, the subclassing AppKit offers beside its
+setters, and says so by `AppKitHidingContents`. `AppKitHiddenContents` holds
+which views leave their contents out and posts a layout change when one does
+or stops.
+
+A control AppKit presents through its cell - a button, a check box, a slider,
+a stepper, a picker of dates or segments, a search field, a color well - is
+left out by its cell being no element, as `.hidden` leaves it, and takes no
+override: its getter goes down AppKit's legacy road and asks the same view
+again, which an override answering through `super` turns into a recursion
+without end once the cell is no element. The cell left out takes what it
+presents with it, but for a slider's value indicator and a stepper's two
+arrows, which stay where a reader meets them (☑️ in the matrix). A view an
+application registers says nothing of itself: what it holds stays met.
+
+`AppKitAccessibilityTests.testEveryElementsViewIsMetAsItsPresenceSays` walks
+every element's view, and every layout holding a button, from the window in
+each presence and between them.
+
 ## A stated size
 
 A size the tree states for a view - its width, height and bounds - is what

@@ -26,7 +26,7 @@ enum UIKitRegistrations {
         canvas(registry)
         layouts(registry)
         scrolling(registry)
-        WebKitView.register(in: registry)
+        WebKitView.register(in: registry) { WebKitView() }
         MapKitView.register(in: registry) { UIKitMapView() }
         shared(registry)
         return registry

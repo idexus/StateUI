@@ -12,7 +12,10 @@ import AppKit
 /// The separate pass-through label keeps StateUI's placeholder outside the
 /// choice collection, so every native index remains a StateUI item index.
 @MainActor
-final class AppKitPickerView: NSView, NSMenuDelegate {
+final class AppKitPickerView: NSView, AppKitHidingContents, NSMenuDelegate {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     var onSelectionChanged: ((Int) -> Void)?
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?

@@ -7,7 +7,10 @@ import AppKit
 
 /// AppKit's determinate rendering of StateUI's unit progress value.
 @MainActor
-final class AppKitProgressBarView: NSProgressIndicator {
+final class AppKitProgressBarView: NSProgressIndicator, AppKitHidingContents {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
         style = .bar
@@ -33,7 +36,10 @@ final class AppKitProgressBarView: NSProgressIndicator {
 
 /// AppKit's indeterminate indicator, visible exactly while work is running.
 @MainActor
-final class AppKitSpinnerView: NSProgressIndicator {
+final class AppKitSpinnerView: NSProgressIndicator, AppKitHidingContents {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     private(set) var isSpinning = false
 
     /// A stopped indicator keeps its place and draws nothing, natively, so

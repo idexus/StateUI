@@ -21,7 +21,7 @@ enum AppKitRegistrations {
         toolbars(registry)
         items(registry)
         MapKitView.register(in: registry) { AppKitMapView() }
-        WebKitView.register(in: registry)
+        WebKitView.register(in: registry) { AppKitWebView() }
         toggles(registry)
         values(registry)
         pickers(registry)

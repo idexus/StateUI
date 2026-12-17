@@ -10,7 +10,10 @@ import AppKit
 /// assistive technology reaches as a click does.
 /// Design: docs/design/platforms/appkit/input.md#hit-testing
 @MainActor
-class AppKitPanelView: NSView {
+class AppKitPanelView: NSView, AppKitHidingContents {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     private var ignoresInput = false
     private var transparencyReachesChildren = true
 

@@ -8,10 +8,13 @@ import WebKit
 /// A WebView as Apple's hosts register it and answer its acts.
 /// Design: docs/design/platforms/apple/web.md#a-web-view
 extension WebKitView {
-    /// Registers a WebView in `registry`: the page it shows and what it calls itself, and what the page does.
-    public static func register<View: AnyObject>(in registry: Registry<View>) {
+    /// Registers a WebView in `registry`, each made by `make`: the page it shows and what it calls itself, and what
+    /// the page does.
+    public static func register<View: AnyObject, Web: WebKitView>(
+        in registry: Registry<View>, making make: @escaping @MainActor () -> Web
+    ) {
         registry.add(WebViewContract.self, create: { reports in
-            let web = WebKitView()
+            let web = make()
             web.onNavigating = { event, address in reports.raise(WebViewContract.navigating, event, address) }
             web.onNavigated = { result, event, address in
                 reports.raise(WebViewContract.navigated, result, event, address)

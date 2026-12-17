@@ -9,7 +9,7 @@ import WebKit
 /// navigation as it starts and ends, with why; a history flag only when it changes; the web process dying.
 /// Design: docs/design/platforms/apple/web.md#a-web-view
 @_spi(Host) @MainActor
-public final class WebKitView: WKWebView, WKNavigationDelegate {
+open class WebKitView: WKWebView, WKNavigationDelegate {
     /// What the view does when a navigation starts: why, and where it goes.
     public var onNavigating: ((StateUI.WebNavigationKind, String) -> Void)?
 

@@ -8,7 +8,10 @@ import AppKit
 
 /// A native multiline editor whose scroll ownership stays inside the control.
 @MainActor
-final class AppKitTextEditorView: NSView, NSTextViewDelegate, AppKitSelectionTelling {
+final class AppKitTextEditorView: NSView, AppKitHidingContents, NSTextViewDelegate, AppKitSelectionTelling {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     /// What the editor's keyboard and its checking of the words do.
     private(set) var traits = InputTraits(spellChecked: true, predicted: true, purpose: nil)
 

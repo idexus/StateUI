@@ -10,7 +10,10 @@ import AppKit
 /// AppKit keeps to one turned on.
 /// Design: docs/design/views/controls.md#a-pickers-kind
 @MainActor
-final class AppKitRadioPickerView: NSStackView, AppKitChoosing {
+final class AppKitRadioPickerView: NSStackView, AppKitHidingContents, AppKitChoosing {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     var onSelectionChanged: ((Int) -> Void)?
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?

@@ -12,7 +12,10 @@ import MapKit
 /// callout showing a details button, a marker dressed in AppKit's colors.
 /// Design: docs/design/platforms/apple/maps.md#a-map
 @MainActor
-final class AppKitMapView: MapKitView {
+final class AppKitMapView: MapKitView, AppKitHidingContents {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     /// Whether a click is the map's: a delegate of its own, as the map answers MapKit's own recognizers.
     /// Design: docs/design/host/maps.md#a-tap-on-the-map
     private let clicks = AppKitMapClicks()

@@ -11,7 +11,10 @@ import AppKit
 /// program's writes report nothing.
 /// Design: docs/design/platforms/appkit/views.md#a-switchs-words
 @MainActor
-final class AppKitSwitchView: NSView, AppKitAccessibilityPresenting {
+final class AppKitSwitchView: NSView, AppKitHidingContents, AppKitAccessibilityPresenting {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     var onToggled: ((Bool) -> Void)?
 
     /// The switch itself, which the user and assistive technology act on.

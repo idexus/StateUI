@@ -109,13 +109,14 @@ final class AppKitSplitView: AppKitTravelingLayout, AppKitWidthConstrainedMeasur
 }
 
 @MainActor
-private final class AppKitSplitViewport: NSScrollView, PlacedView {
+private final class AppKitSplitViewport: NSScrollView, AppKitHidingContents, PlacedView {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     private final class Document: NSView { override var isFlipped: Bool { true } }
     let content: NSView = Document()
     var isLeaving = false {
-        didSet {
-            if oldValue != isLeaving { setAccessibilityChildren(isLeaving ? [] : nil) }
-        }
+        didSet { AppKitHiddenContents.set(self, hidden: isLeaving) }
     }
     private var alignmentOffset: Point?
     var offset: Point { Point(x: contentView.bounds.minX, y: contentView.bounds.minY) }

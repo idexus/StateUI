@@ -12,7 +12,11 @@ import QuartzCore
 /// platform's - an application that wants it somewhere else writes the offset
 /// when it hears it stop.
 @MainActor
-final class AppKitScrollView: NSScrollView, AppKitWidthConstrainedMeasuring, AppKitDirectedLayout {
+final class AppKitScrollView: NSScrollView, AppKitHidingContents, AppKitWidthConstrainedMeasuring,
+    AppKitDirectedLayout {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     var onOffsetChanged: ((NSPoint, NSPoint) -> Void)?
     var onScrollStopped: (() -> Void)?
 

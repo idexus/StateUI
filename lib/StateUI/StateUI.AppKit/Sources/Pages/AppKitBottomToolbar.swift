@@ -11,7 +11,10 @@ import AppKit
 /// items close together, the groups apart, behind More each a section.
 /// Design: docs/design/platforms/appkit/runtime.md#the-bar-at-the-foot
 @MainActor
-final class AppKitBottomToolbar: NSView, AppKitDirectedLayout {
+final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLayout {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     /// How tall the strip stands.
     static let height = 28.0
 

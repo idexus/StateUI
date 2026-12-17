@@ -32,8 +32,11 @@ final class AppKitCollectionView: NSCollectionView {
 /// builds what a cell holds.
 /// Design: docs/design/platforms/appkit/items.md
 @MainActor
-final class AppKitItemsView: NSView, AppKitRoom, AppKitWidthConstrainedMeasuring, NSCollectionViewDelegate,
-    AppKitPageScroller {
+final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWidthConstrainedMeasuring,
+    NSCollectionViewDelegate, AppKitPageScroller {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     let holders: ItemHolders
     let collection = AppKitCollectionView()
     private let scroller = NSScrollView()

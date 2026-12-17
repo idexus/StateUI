@@ -6,6 +6,7 @@ import AppKit
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 @testable import StateUIAppKit
+@_spi(Host) import StateUIConformance
 import XCTest
 
 @MainActor
@@ -91,6 +92,105 @@ final class AppKitAccessibilityTests: XCTestCase {
         let native = try XCTUnwrap(host.viewForTesting(id: .named("stack")))
         XCTAssertFalse(native.isAccessibilityElement())
         XCTAssertEqual(native.accessibilityChildren()?.count, 0)
+    }
+
+    /// Contents left out of a screen reader's way and brought back are met again, walked from the window's content as
+    /// VoiceOver walks it - and left out again.
+    @MainActor
+    func testContentsLeftOutAndBroughtBackAreMetAgainFromTheWindow() throws {
+        let presence = State(wrappedValue: AccessibilityPresence.hiddenWithContents)
+        let host = AppKitRuntime.running {
+            VStack {
+                Button("Beside") {}
+                ZStack { Button("Inside") {} }.accessibilityPresence(presence.wrappedValue)
+            }
+        }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+        let content = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first?.window?.contentView)
+        func met(_ node: Any) -> [String] {
+            guard let element = node as? NSAccessibilityProtocol else { return [] }
+            let own = element.isAccessibilityElement()
+                ? [element.accessibilityLabel() ?? element.accessibilityTitle() ?? ""] : []
+            return own + (element.accessibilityChildren() ?? []).flatMap(met)
+        }
+        func buttons() -> [String] { met(content).filter { ["Beside", "Inside"].contains($0) } }
+        func settle() { for _ in 0..<5 { host.runtime.pump.turn() } }
+        XCTAssertEqual(buttons(), ["Beside"], "left out with what it holds")
+
+        presence.wrappedValue = .element
+        settle()
+        XCTAssertEqual(buttons(), ["Beside", "Inside"], "brought back with what it holds")
+
+        presence.wrappedValue = .hiddenWithContents
+        settle()
+        XCTAssertEqual(buttons(), ["Beside"], "left out again")
+    }
+
+    /// Every view the host makes for an element - and every layout holding a button - is met by a screen reader,
+    /// walked from the window as VoiceOver walks it, as the same view made in the presence it changed to: left out with
+    /// what it holds, brought back, or left out alone. Left out with what it holds, it shows a reader nothing - but
+    /// the parts AppKit keeps of a slider and a stepper, whose cell alone can be left out.
+    @MainActor
+    func testEveryElementsViewIsMetAsItsPresenceSays() throws {
+        let turns: [(from: AccessibilityPresence, to: AccessibilityPresence)] = [
+            (.hiddenWithContents, .element), (.hiddenWithContents, .hidden), (.element, .hiddenWithContents),
+            (.hidden, .hiddenWithContents), (.hidden, .element),
+        ]
+        var walked: [String] = []
+        var skipped: [String] = []
+        var failed: [String] = []
+        func met(_ node: Any) -> [String] {
+            guard let element = node as? NSAccessibilityProtocol else { return [] }
+            let own = element.isAccessibilityElement()
+                ? ["\(element.accessibilityRole()?.rawValue ?? "?") \(element.accessibilityLabel() ?? "")"] : []
+            return own + (element.accessibilityChildren() ?? []).flatMap(met)
+        }
+        func check(_ name: String, _ specimen: @escaping @MainActor ([any Worn]) -> AnyView) {
+            let presences = turns.map { State(wrappedValue: $0.from) }
+            let pair = { (index: Int) in
+                AnyView(VStack {
+                    VStack { specimen([Write(VisualElementContract.accessibilityPresence, presences[index].wrappedValue)]) }
+                        .id("out\(index)")
+                    VStack { specimen([Write(VisualElementContract.accessibilityPresence, turns[index].to)]) }
+                        .id("kept\(index)")
+                })
+            }
+            let host = AppKitRuntime.running { VStack { pair(0); pair(1); pair(2); pair(3); pair(4) } }
+            defer { host.finish() }
+            for _ in 0..<3 { host.runtime.pump.turn() }
+            let wrapper = { (id: String) in host.viewForTesting(id: .named(id)) }
+            guard turns.indices.allSatisfy({ wrapper("out\($0)")?.subviews.isEmpty == false
+                && wrapper("kept\($0)")?.subviews.isEmpty == false }) else { return skipped.append(name) }
+            let under = { (id: String) in (wrapper(id)?.accessibilityChildren() ?? []).flatMap(met) }
+            for (index, turn) in turns.enumerated() {
+                let made = turns.firstIndex { $0.to == turn.from }!
+                if under("out\(index)") != under("kept\(made)") {
+                    failed.append("\(name) made \(turn.from): \(under("out\(index)")) not \(under("kept\(made)"))")
+                }
+            }
+            for (index, presence) in presences.enumerated() { presence.wrappedValue = turns[index].to }
+            for _ in 0..<3 { host.runtime.pump.turn() }
+            for (index, turn) in turns.enumerated() {
+                if under("out\(index)") != under("kept\(index)") {
+                    failed.append("\(name) \(turn.from) to \(turn.to): \(under("out\(index)")) not \(under("kept\(index)"))")
+                }
+                let kept = ["Slider": ["AXValueIndicator "], "Stepper": ["AXButton ", "AXButton "]][name] ?? []
+                if turn.to == .hiddenWithContents, under("kept\(index)") != kept {
+                    failed.append("\(name) left out with its contents shows \(under("kept\(index)"))")
+                }
+            }
+            walked.append(name)
+        }
+        for element in Specimens.wearing(VisualElementContract.self) {
+            check(element) { Specimens.view(element, $0) }
+        }
+        for layout in ["Grid", "ScrollView", "SplitView", "Stack", "ZStack", "Layout"] {
+            check("\(layout) holding a button") { Specimens.holding(layout, Button("Inside") {}, $0) }
+        }
+        XCTAssertEqual(skipped, [], "each element's view found")
+        XCTAssertGreaterThan(walked.count, 40, "each element's view walked")
+        XCTAssertEqual(failed, [], "\(failed.count) failed of \(walked.count)")
     }
 
     @MainActor

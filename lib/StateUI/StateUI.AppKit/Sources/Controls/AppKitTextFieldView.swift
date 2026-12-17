@@ -9,7 +9,10 @@ import AppKit
 /// A native single-line text field that can change between ordinary and
 /// secure AppKit editors without changing the StateUI element's identity.
 @MainActor
-final class AppKitTextFieldView: NSView, NSTextFieldDelegate {
+final class AppKitTextFieldView: NSView, AppKitHidingContents, NSTextFieldDelegate {
+    override func accessibilityChildren() -> [Any]? {
+        AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
+    }
     private(set) var textField: NSTextField
     private(set) var isSecure = false
     private(set) var maximumLength: Int?
