@@ -69,8 +69,11 @@ a stepper, a picker of dates or segments, a search field, a color well - is
 left out by its cell being no element, as `.hidden` leaves it, and takes no
 override: its getter goes down AppKit's legacy road and asks the same view
 again, which an override answering through `super` turns into a recursion
-without end once the cell is no element. The cell left out takes what it
-presents with it, but for a slider's value indicator, a stepper's two arrows,
+without end once the cell is no element. Nor is a list set on it: assistive
+technology meets a control and its cell as one element, whose children are
+the list set on the control, so a list holding the cell nests the control in
+itself, and the cell's parts set there stand still as the cell changes. The
+cell left out takes what it presents with it, but for a slider's value indicator, a stepper's two arrows,
 the stepper a date's or a time's picker shows and a segmented picker's
 segments, which stay where a reader meets them (☑️ in the matrix). A view an
 application registers says nothing of itself: what it holds stays met.
