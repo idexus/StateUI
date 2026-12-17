@@ -110,10 +110,13 @@ class AndroidLayoutView: AndroidView {
     func setChildren(_ views: [AndroidView]) {
         guard !Self.same(views, held) else { return }
 
+        let leaving = held.filter { kept in !views.contains { $0 === kept } }
+        AndroidDisplacedFocus.moving(leaving + views.filter { coming in !held.contains { $0 === coming } })
         let children = Java.array(of: JavaAPI.view, views.map(\.outermost))
         Java.call(reference, JavaAPI.setChildren, .object(children))
         Java.release(local: children)
         held = views
+        AndroidDisplacedFocus.giveBack()
     }
 
     /// The order the children are drawn and touched in, back to front, by index; nil for their own.
@@ -201,8 +204,10 @@ class AndroidLayoutView: AndroidView {
     /// Answers Android's layout, which may place the layout itself: its box drawn at `width` by `height` pixels,
     /// then every child placed in it.
     final func laidOut(width: Int32, height: Int32) {
-        box?.fit(width: width, height: height)
-        arrange(width: width, height: height)
+        AndroidDisplacedFocus.arranging {
+            box?.fit(width: width, height: height)
+            arrange(width: width, height: height)
+        }
     }
 
     /// Places every child in the room the layout is bound for, else in `width` by `height` pixels.

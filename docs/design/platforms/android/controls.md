@@ -453,11 +453,15 @@ not the frame holding it, so what hears the frame's focus hears the page's.
 
 A view taken out of the window loses the focus to the first view that takes
 it (`rootViewRequestFocus`), even when it is put back at once. So whatever
-moves a view between parents gives the focus back: the tree's move of a kept
-view through `prepareToMove`, and the host's own swap in laying out - a split
-view's panes into a scroller when they no longer fit (`keepingFocus`). An
-editor moved by a rotation's new arrangement keeps the caret the user types
-at.
+moves a view between parents gives the focus back. The tree's move of a kept
+view does it through `prepareToMove`. A layout's own moves - a split view's
+panes taken into a scroller when they no longer fit, a group arranging the
+children it holds - go through `setChildren`, which remembers the view holding
+the focus in what it takes out (`AndroidDisplacedFocus`) and gives the focus
+back as soon as that view stands in the window again; the outermost
+arrangement forgets it at its end, so nothing holds a view gone for good. The
+report that the views are laid out is such a pass too: what the frames'
+readers change - an arrangement following the window's size - moves views.
 
 ## What assistive technology meets
 
