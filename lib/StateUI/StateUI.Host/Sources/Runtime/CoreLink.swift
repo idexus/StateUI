@@ -76,6 +76,12 @@
         HostBoundary.cycle(now: now, reducesMotion: reducesMotion, settling: settling)
     }
 
+    /// Tells the core how to find, for a scene's window named by key, the close handlers its visible pages answer
+    /// with, from the front.
+    public func readVisibleCloseHandlers(_ read: @escaping (String, String) -> [Int32]?) {
+        HostBoundary.visibleCloseHandlers = read
+    }
+
     /// Says, once a process, what an application does that the host layer cannot serve as written - under `code`,
     /// where the complaint has one.
     public func complain(_ message: String, code: Complaint.Code? = nil) {

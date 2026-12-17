@@ -19,7 +19,10 @@ import XCTest
             }
         }
         try window.element("save").send(.activate)
-        for _ in 0..<20 where waiting == nil { try await window.flush() }
+        for _ in 0..<20 {
+            guard waiting == nil else { break }
+            try await window.flush()
+        }
         let response = try XCTUnwrap(waiting)
         visible.wrappedValue = false
         try await window.flush()

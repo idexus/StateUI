@@ -389,7 +389,7 @@
 
 extension HostRuntime: TurnPresenter {
     func presentRendered(touchedChrome: Bool) {
-        HostBoundary.visibleCloseHandlers = { [weak tree] scene, key in
+        core.readVisibleCloseHandlers { [weak tree] scene, key in
             guard let window = tree?.root?.windows.first(where: {
                 $0.id == .named(key) && $0.enclosing(type: .scene)?.id == .named(scene)
             }) else { return nil }
