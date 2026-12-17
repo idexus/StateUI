@@ -116,6 +116,7 @@ final class HostRenderTests: XCTestCase {
             "interaction": { $0.interaction = .clear },
             "events": { $0.events = .replace([:]) },
             "children": { $0.children = .arranged([]) },
+            "frames": { $0.frames = .replace(nil) },
         ]
         for (field, say) in saying.sorted(by: { $0.key < $1.key }) {
             var patch = HostPatch(id: .numbered(1), type: .button)

@@ -122,6 +122,7 @@ extension Node {
         for (field, written) in [
             ("control", node.control != nil), ("onHostEvent", !node.hostEvents.isEmpty),
             ("engine", !node.engines.isEmpty), ("samples", !node.shownReadings.isEmpty),
+            ("frameKey", node.frameRequest?.key != nil), ("onFramesChanged", node.frameRequest?.collects != nil),
         ] where written { made.refusing.append(field) }
         for (field, written) in [
             ("motionLaw", node.motion != nil || !node.motionDeclarations.isEmpty),

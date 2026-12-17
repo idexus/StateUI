@@ -55,7 +55,7 @@ extension MountedElement {
         guard result != collectedFrames else { return }
         result.revision &+= 1
         collectedFrames = result
-        if !result.repeated.isEmpty { HostBoundary.complain("Duplicate frame keys were omitted from the layout snapshot.") }
+        if !result.repeated.isEmpty { CoreLink().complain("Duplicate frame keys were omitted from the layout snapshot.") }
         deliver(result.revision, result.frames, result.visible)
     }
 }
