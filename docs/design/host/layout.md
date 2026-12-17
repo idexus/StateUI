@@ -104,11 +104,16 @@ nothing.
 
 The user's text size changed while a page stands - Dynamic Type on iOS -
 every view's words stand at another size, and a size a layout kept was
-measured at the old one. The host tells the tree once
-(`MountedTree.textSizeChanged`): each layout's program forgets the sizes it
+measured at the old one. The host tells the tree once,
+after the toolkit's views have taken the new size - each is told in the same
+pass as the host, in an order the toolkit chooses, and a size measured before
+a view took it would be kept again (`HostRuntime.textSizeChanged`, a task
+later; `MountedTree.textSizeChanged`): each layout's program forgets the sizes it
 was answered and measures its views again - a program choosing a variant by
 its views' sizes chooses again - and every view still in the tree forgets
-what it and the layouts around it measured, as a change beneath them does. The trap is a toolkit that draws its words at the new size by
+what it and the layouts around it measured, as a change beneath them does. A
+list's entry is its cell's to measure: the cell forgets what the entry's own
+view measured with its own. The trap is a toolkit that draws its words at the new size by
 itself: the words look right while every kept size is the old one - a
 variant too wide stands cut to its old height, a paragraph overlaps the next.
 

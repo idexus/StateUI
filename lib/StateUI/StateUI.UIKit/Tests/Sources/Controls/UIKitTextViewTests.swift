@@ -94,8 +94,7 @@ final class UIKitTextViewTests: XCTestCase {
                 window.traitOverrides.remove(UITraitPreferredContentSizeCategory.self)
             }
             window.updateTraitsIfNeeded()
-            host.runtime.pump.turn()
-            host.layOut()
+            host.settle { grown ? label.frame.height > standing * 1.5 : label.frame.height == standing }
             if grown {
                 XCTAssertGreaterThan(label.frame.height, standing * 1.5, "grown")
             } else {

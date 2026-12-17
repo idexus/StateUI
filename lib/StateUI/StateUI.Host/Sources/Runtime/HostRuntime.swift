@@ -190,6 +190,13 @@
         return true
     }
 
+    /// The user's text size changed: once the toolkit's views have taken it - each told in the same pass as the host,
+    /// in an order the toolkit chooses - every measurement goes (`MountedTree.textSizeChanged`).
+    /// Design: docs/design/host/layout.md#the-users-text-size
+    public func textSizeChanged() {
+        Task { @MainActor [weak self] in self?.tree.textSizeChanged() }
+    }
+
     /// The toolkit told what `window` does now. It settles a turn later, with whatever else the toolkit tells in
     /// this one: a window deactivated as another is activated is one move.
     /// Design: docs/design/host/runtime.md#the-applications-phase

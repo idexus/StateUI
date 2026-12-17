@@ -129,7 +129,7 @@ final class WebRuntime {
                     self?.runtime.environmentChanged { WebEnvironment.reportChanging(to: core) }
                 })
                 // Design: docs/design/host/layout.md#the-users-text-size
-                let textSize = WebRelay.listener { [weak self] in self?.runtime.tree.textSizeChanged() }
+                let textSize = WebRelay.listener { [weak self] in self?.runtime.textSizeChanged() }
                 pageListeners.append(textSize)
                 WebRelay.listenToTextSize(textSize)
             },

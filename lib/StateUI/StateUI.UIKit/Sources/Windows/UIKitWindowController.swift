@@ -107,7 +107,7 @@ final class UIKitWindowController {
         let changes = shownWindow.show(element, in: runtime.sessionPhases)
         if textSizeWatch == nil {
             textSizeWatch = root.registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) {
-                [weak runtime] (_: UIKitRootViewController, _: UITraitCollection) in runtime?.tree.textSizeChanged()
+                [weak runtime] (_: UIKitRootViewController, _: UITraitCollection) in runtime?.textSizeChanged()
             }
         }
         root.shortcuts = { [weak element] typing in

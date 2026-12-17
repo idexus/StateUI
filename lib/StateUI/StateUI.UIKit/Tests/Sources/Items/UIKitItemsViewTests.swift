@@ -183,6 +183,44 @@ final class UIKitItemsViewTests: XCTestCase {
         XCTAssertEqual(alpha(holders[2]), 0, "an item at rest draws a background")
     }
 
+    /// The user's text size grows while the list stands: its rows stand as tall as their words now are, measured again,
+    /// and as tall as before once it comes back.
+    @MainActor
+    func testRowsStandTallerAsTheUsersTextSizeGrowsWhileTheListStands() throws {
+        let host = UIKitRuntime.running {
+            ItemsView([1, 2, 3]) { number in
+                HStack {
+                    Text("\(number)").font(.size(14)).width(90).alignment(vertical: .center)
+                    Text("\(number * number)").font(.size(13)).alignment(vertical: .center)
+                }
+                .spacing(12)
+                .padding(horizontal: 14, vertical: 10)
+            }
+            .width(300).height(400)
+        }
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
+        host.settle { items.collection.visibleCells.count == 3 }
+        let window = try XCTUnwrap(items.window)
+        let row = { items.collection.visibleCells.map(\.frame.height).min() ?? 0 }
+        let standing = row()
+        XCTAssertGreaterThan(standing, 0)
+        for grown in [true, false] {
+            if grown {
+                window.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+            } else {
+                window.traitOverrides.remove(UITraitPreferredContentSizeCategory.self)
+            }
+            window.updateTraitsIfNeeded()
+            host.settle { grown ? row() > standing * 1.5 : row() == standing }
+            if grown {
+                XCTAssertGreaterThan(row(), standing * 1.5, "grown")
+            } else {
+                XCTAssertEqual(row(), standing, "back")
+            }
+        }
+    }
+
     /// A section added before the others brings its own header, and every other section keeps its own: a section is
     /// known by its name, not its place.
     @MainActor

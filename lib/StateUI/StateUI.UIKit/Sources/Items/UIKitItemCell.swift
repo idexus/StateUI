@@ -53,6 +53,8 @@ final class UIKitItemHolder: ItemHolder {
     /// The entry's size would change: UIKit measures the cell again (its self-sizing invalidation).
     /// Design: docs/design/platforms/uikit/items.md#a-cell
     func forget() {
+        // The entry is the cell's to measure: what its own view kept goes too.
+        (shown?.uiKit.view as? UIKitLayoutView)?.forgetMeasurements()
         itemView.forgetMeasurements()
         itemView.setNeedsLayout()
         cell?.invalidateIntrinsicContentSize()
