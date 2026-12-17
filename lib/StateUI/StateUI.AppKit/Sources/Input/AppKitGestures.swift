@@ -329,8 +329,9 @@ final class AppKitPointerRecognizer: NSGestureRecognizer {
         told(.pointerMoved, event)
     }
 
-    // Watching, it claims no press: a recognizer that begins takes the press from every other one - a native
-    // button's click, held back by a dragged view's pan, is then cancelled.
+    // Watching, it claims no click: it begins as the pointer moves pressed, not as it is pressed - a recognizer
+    // that begins takes the press from every other one, and a native button's click held back by a dragged view's
+    // pan was cancelled. A drag goes on as AppKit's dividers need.
     // Design: docs/design/platforms/appkit/input.md#the-pointer-watched
     override func mouseDown(with event: NSEvent) {
         told(.pointerPressed, event)
@@ -338,10 +339,16 @@ final class AppKitPointerRecognizer: NSGestureRecognizer {
 
     override func mouseDragged(with event: NSEvent) {
         told(.pointerMoved, event)
+        state = state == .possible ? .began : .changed
     }
 
     override func mouseUp(with event: NSEvent) {
         told(.pointerReleased, event)
+        if state == .began || state == .changed { state = .ended }
+    }
+
+    override func mouseCancelled(with event: NSEvent) {
+        if state == .began || state == .changed { state = .cancelled }
     }
 
     /// The pointer did `did` at `event`'s place in the view; where no point lands in the view, flattened by its

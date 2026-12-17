@@ -153,12 +153,16 @@ recognizer.
 
 The pointer's coming, moving, pressing and leaving are watched by a
 recognizer on the element's view (`AppKitPointerRecognizer`), which tells
-the host layer each and recognizes nothing: it stays possible through a
-press. A recognizer that begins takes the press from every other one, and
-AppKit then drops what another holds back - a dragged view's pan holds a
-press until it knows it is no drag, so a native button below it, in a split
-whose dividers watch the pointer, lost its click (`AppKitDrawnInputTests`,
-`testWatchingThePointerLeavesANativeButtonItsClick`).
+the host layer each and begins only as a pressed pointer moves. A recognizer
+that begins takes the press from every other one, and AppKit then drops what
+another holds back - a dragged view's pan holds a press until it knows it is
+no drag, so a native button below it, in a split whose dividers watch the
+pointer, lost its click when the watcher began at the press
+(`AppKitDrawnInputTests`, `testWatchingThePointerLeavesANativeButtonItsClick`).
+The trap is the other way: a watcher that never begins leaves a divider's
+drag undone - the split's own recognizer moved nothing - so it begins at the
+first move, which a click has none of. A test process routes a click through
+the window's recognizers but no drag, so the divider is proven walked.
 
 ## A press dragged
 
