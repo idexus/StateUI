@@ -46,6 +46,43 @@ final class AppKitScopedEditorTests: XCTestCase {
         }
     }
 
+    /// An editor moved to a panel of another split - its whole column of ancestors new, as one arrangement turns
+    /// into another - keeps the first responder it was.
+    func testAnEditorMovedIntoAnotherSplitStaysFirstResponder() throws {
+        let left = State(wrappedValue: true)
+        let text = State(wrappedValue: "AB")
+        let host = AppKitRuntime.running {
+            VStack {
+                Button("First") {}
+                if left.wrappedValue {
+                    SplitView(.horizontal) {
+                        VStack { TextEditor(text.projectedValue).id("native-editor") }.id("opening")
+                        VStack { Text("Beside") }
+                    }
+                } else {
+                    SplitView(.vertical) {
+                        VStack { Text("Above") }
+                        VStack { TextEditor(text.projectedValue).id("native-editor") }.id("opening")
+                    }
+                }
+            }
+            .identityScope(keeping: ["opening"])
+        }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+        let editor = try XCTUnwrap(host.viewForTesting(id: .named("native-editor")) as? AppKitTextEditorView)
+        let window = try XCTUnwrap(editor.window)
+        window.contentView?.layoutSubtreeIfNeeded()
+        XCTAssertTrue(window.makeFirstResponder(editor.textView))
+        for side in [false, true] {
+            left.wrappedValue = side
+            host.runtime.pump.turn()
+            window.contentView?.layoutSubtreeIfNeeded()
+            XCTAssertIdentical(host.viewForTesting(id: .named("native-editor")), editor)
+            XCTAssertIdentical(window.firstResponder, editor.textView, "moved \(side ? "back" : "across")")
+        }
+    }
+
     /// An input method's composition stays open through its own report, the state's patch and the editor's move
     /// between panes: one text change for each, no selection handed back over the marked words, and once committed
     /// the composed words stand once, the editor still first responder.
