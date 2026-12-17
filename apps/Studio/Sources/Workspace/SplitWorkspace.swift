@@ -29,7 +29,7 @@ struct SplitWorkspace: View {
             session.measured(geometry.surface, keyboardCover: window.isOnScreenKeyboardVisible)
         }
         .onLocalDrop(in: carry, proposing: { drop in
-            geometry.proposal(drop.value, at: drop.at, direction: drop.layoutDirection, session: session)
+            geometry.proposal(drop.value, phase: drop.phase, at: drop.at, direction: drop.layoutDirection, session: session)
         }, preview: geometry.$preview) { session.layout = $0.layout }
         .onKeyPressed(graph.maximized.isEmpty ? [] : [.escape]) { _ in session.edit { $0.restoreMaximized() } }
         .identityScope(keeping: layout.openingIDs)

@@ -13,14 +13,45 @@ import StateUI
         input.surface = frame
         input.panels[2] = frame
         let tab = DeskSource.opening(OpeningID(number: 1)), edge = Point(x: 390, y: 150)
-        func propose() -> DeskGeometry.Preview? { input.proposal(tab, at: edge, direction: .leftToRight, session: desk) }
+        func propose() -> DeskGeometry.Preview? {
+            input.proposal(tab, phase: .changed, at: edge, direction: .leftToRight, session: desk)
+        }
         let before = desk.layout
+        XCTAssertNotNil(input.proposal(tab, phase: .began, at: edge, direction: .leftToRight, session: desk))
         let previewed = try XCTUnwrap(propose())
         XCTAssertEqual(desk.layout, before, "a proposal writes nothing")
         XCTAssertEqual(propose(), previewed, "the layout left alone proposes the same")
         desk.edit { $0.restore(before) }
         XCTAssertNotEqual(propose(), previewed, "the layout replaced proposes another move")
-        XCTAssertNil(input.proposal(tab, at: Point(x: 500, y: 500), direction: .leftToRight, session: desk))
+        XCTAssertNil(input.proposal(tab, phase: .changed, at: Point(x: 500, y: 500), direction: .leftToRight, session: desk))
+    }
+
+    /// A drag belongs to the layout it began on: the layout shown in its other variant, or the source closed, while
+    /// the drag goes on, it proposes nothing more - a rotation in the middle of a drag moves nothing.
+    func testADragProposesNothingOnceTheLayoutItBeganOnChanged() throws {
+        for change in ["rotated", "closed"] {
+            let desk = DeskSession(documents: StudioDocuments())
+            desk.layout = .initial()
+            let input = DeskGeometry()
+            let frame = Rect(x: 0, y: 0, width: 400, height: 300)
+            input.surface = frame
+            input.panels[2] = frame
+            let tab = DeskSource.opening(OpeningID(number: 1)), edge = Point(x: 390, y: 150)
+            func propose(_ phase: GesturePhase) -> DeskGeometry.Preview? {
+                input.proposal(tab, phase: phase, at: edge, direction: .leftToRight, session: desk)
+            }
+            XCTAssertNotNil(propose(.began), change)
+            XCTAssertNotNil(propose(.changed), change)
+            if change == "rotated" {
+                desk.layout.show(.portrait)
+            } else {
+                let ticket = try XCTUnwrap(desk.layout.closeTicket(tab))
+                desk.edit { $0.close(ticket) }
+            }
+            for group in desk.layout.current.groups { input.panels[group.id] = frame }
+            XCTAssertNil(propose(.changed), change)
+            XCTAssertNil(propose(.ended), change)
+        }
     }
 
     func testReadingDirectionSwapsTheEdgeAndOrderInAHeader() {

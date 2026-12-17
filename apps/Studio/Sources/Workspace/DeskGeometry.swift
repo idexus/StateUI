@@ -14,10 +14,16 @@ import StateUI
     var headers: [Int: Rect] = [:]
     var tabs: [OpeningID: Rect] = [:]
     @State var preview: Preview?
+    private var held: CloseTicket?
 
-    /// The move a drop at `point`, in the surface's coordinates, proposes for the layout as it stands; nil refuses.
-    func proposal(_ source: DeskSource, at point: Point, direction: LayoutDirection, session: DeskSession) -> Preview? {
+    /// The move a drop at `point`, in the surface's coordinates, proposes; nil refuses. A drag belongs to the layout
+    /// it began on: once the source's group, the variant shown or the layout changed, it proposes nothing more.
+    func proposal(
+        _ source: DeskSource, phase: GesturePhase, at point: Point, direction: LayoutDirection, session: DeskSession
+    ) -> Preview? {
         let layout = session.layout
+        if phase == .began { held = layout.closeTicket(source) }
+        guard let held, held == layout.closeTicket(source) else { return nil }
         let point = Point(x: surface.x + point.x, y: surface.y + point.y)
         guard let target = target(at: point, layout: layout, direction: direction, narrow: session.narrow) else { return nil }
         var candidate = layout
