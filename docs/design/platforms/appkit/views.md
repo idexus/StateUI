@@ -84,10 +84,11 @@ holding it alone: the holder answers its children itself, and measures,
 stands on its words' line and places the control as the control would
 standing bare. What the host reads of the control or does with it, it reaches
 through the holder (`standingControl`); for a press the holder is the
-control. `AppKitControlHolderTests` holds which controls stand bare, and a
-control joins either list only after a walk out of process (`axtree`): a walk
-in process meets nothing a cell keeps. A view an application registers says
-nothing of itself: what it holds stays met.
+control. The page's search on its bar stands bare in its toolbar item: it
+wears no presence. `AppKitControlHolderTests` holds which controls stand
+bare, and a control joins either list only after a walk out of process
+(`axtree`): a walk in process meets nothing a cell keeps. A view an
+application registers says nothing of itself: what it holds stays met.
 
 `AppKitAccessibilityTests.testEveryElementsViewIsMetAsItsPresenceSays` walks
 every element's view, and every layout holding a button, from a shown window
