@@ -41,6 +41,48 @@ final class LocalDragPressTests: XCTestCase {
         try await window.close()
     }
 
+    /// The decision follows the targets as they stand at the lift: one taken away while the drag moves, or two
+    /// changing places, gives at the same point a decision other than the one previewed - the lift is refused and
+    /// nothing runs; the targets left alone, the one previewed is performed once.
+    func testATargetMovedOrTakenAwayDuringTheDragRefusesTheLift() async throws {
+        for change in ["none", "removed", "reordered"] {
+            let area = LocalDrag<Int>()
+            let preview = State<String?>(wrappedValue: nil)
+            let targets = State(wrappedValue: ["A", "B"])
+            var frames: FrameSet<String>?
+            var performed: [String] = []
+            // With no motion law a changed margin moves its target at once.
+            let layout = TestLayout(size: Size(width: 200, height: 100))
+            let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+                ZStack {
+                    Button("Token") {}.dragValue(1, in: area).accessibilityIdentifier("token")
+                    ForEach(Array(targets.wrappedValue.enumerated()), id: \.element) { place in
+                        Text(place.element).frameKey(place.element).accessibilityIdentifier("target.\(place.element)")
+                            .width(80).height(40).alignment(horizontal: .start, vertical: .top)
+                            .margin(start: Double(place.offset) * 100, top: 40, end: 0, bottom: 0)
+                    }
+                }
+                .onFramesChanged(for: String.self) { frames = $0 }
+                .onLocalDrop(in: area, proposing: { update in
+                    targets.wrappedValue.first { frames?.contains(update.at, in: $0) == true }
+                }, preview: preview.projectedValue) { performed.append($0) }
+            }
+            let token = try window.element("token")
+            try token.send(.pressDown(at: down))
+            try token.send(.drag(to: Point(x: 130, y: 60)))
+            try await window.flush()
+            XCTAssertEqual(preview.wrappedValue, "B", "over the second target")
+            if change == "removed" { targets.wrappedValue = ["A"] }
+            if change == "reordered" { targets.wrappedValue = ["B", "A"] }
+            try await window.flush()
+            try token.send(.lift)
+            try await window.flush()
+            XCTAssertNil(preview.wrappedValue, change)
+            XCTAssertEqual(performed, change == "none" ? ["B"] : [], change)
+            try await window.close()
+        }
+    }
+
     func testTheTargetOwnsTheEdgeAndARefusedOrCancelledDragCannotClick() async throws {
         let area = LocalDrag<Int>()
         var positions: [Point] = []
