@@ -54,7 +54,20 @@
             let transformed: [ConformanceCase] = element == "Rectangle"
                 ? [placedUnderATransform, reachedWhereDrawn, deafWhileFading, followsABoundVisibility] : []
             return held + answered + laidOut + boxed + boxFilled(element) + material + headedLater + transformed
+                + namedOverItsWords(element)
         }
+    }
+
+    /// A control of a form that shows words of its own - a toggle, on, and a button - is named by the author's label
+    /// over them.
+    @MainActor
+    private static func namedOverItsWords(_ element: String) -> [ConformanceCase] {
+        let toggle = Specimens.forms[ToggleContract.name, default: []].contains(element)
+        guard toggle || Specimens.forms[ButtonContract.name, default: []].contains(element) else { return [] }
+        let worded: [any Worn] = [Write(TextElementContract.text, "Words")]
+            + (toggle ? [Write(ToggleElementContract.isOn, true)] : [])
+        return [MemberCases.holds(VisualElementContract.accessibilityLabel, on: element, "Confirm", then: "Save",
+                                  with: worded, aspect: "namesItOverItsWords")]
     }
 
     /// A transform moves what is drawn, never the frame: a rectangle moved and sized, and one in a moved layout, say

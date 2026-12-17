@@ -1384,6 +1384,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- **On AppKit a toggle button is named by the author's label.** A `Toggle` of the button kind given
+  `.accessibilityLabel` was met by its own words - or by none where it showed only a picture or nothing - and the
+  label was lost; it now names the toggle as it names a check box and a button.
+  [Interaction and actions](docs/interface/interaction-and-actions.md)
 - **On AppKit what a view hides from a screen reader with its contents comes back.** A view given
   `.accessibilityPresence(.hiddenWithContents)` and then shown again stayed empty to VoiceOver for good - a button
   shown again was met by nobody, and Studio's panel headers were never met at all. Brought back, every view is met

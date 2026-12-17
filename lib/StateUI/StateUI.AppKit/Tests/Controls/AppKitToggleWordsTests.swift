@@ -35,6 +35,32 @@ final class AppKitToggleWordsTests: XCTestCase {
         XCTAssertEqual(box.title, "Sound", "its words back")
     }
 
+    /// AN AUTHOR'S LABEL NAMES A TOGGLE IN EVERY FORM: the control itself - what a reader's server asks of a control
+    /// and its cell as one - answers the author's label over its words, shown or out of sight, and with none; with no
+    /// label, its words out of sight name it, as they name a button.
+    func testAnAuthorsLabelNamesTheControlInEveryForm() throws {
+        let host = AppKitRuntime.running {
+            VStack {
+                Toggle(true).kind(.button).accessibilityLabel("Italic").id("bare")
+                Toggle("Underline", isOn: true).kind(.button).accessibilityLabel("Underlined").id("worded")
+                Toggle("Lock", isOn: false).kind(.button).icon("save.png").shows(.iconOnly)
+                    .accessibilityLabel("Locked").id("pictured")
+                Toggle("Strike", isOn: false).kind(.button).icon("save.png").shows(.iconOnly).id("unlabelled")
+                Toggle("Bold", isOn: false).kind(.checkbox).accessibilityLabel("Heavy").id("box")
+                Button("Save") {}.accessibilityLabel("Store").id("button")
+            }
+        }
+        defer { host.finish() }
+        let named = [
+            "bare": "Italic", "worded": "Underlined", "pictured": "Locked", "unlabelled": "Strike", "box": "Heavy",
+            "button": "Store",
+        ]
+        for (id, label) in named.sorted(by: <) {
+            let control = try XCTUnwrap(host.viewForTesting(id: .named(id)), id)
+            XCTAssertEqual(control.accessibilityLabel(), label, id)
+        }
+    }
+
     /// A TOGGLE STANDING ALONE IS AS SMALL AS ITS CONTROL: in a stack that does not fill, said its control alone - by a
     /// value or from a state - it measures as its box or its switch, and grows back with its words.
     func testAToggleStandingAloneIsAsSmallAsItsControl() throws {

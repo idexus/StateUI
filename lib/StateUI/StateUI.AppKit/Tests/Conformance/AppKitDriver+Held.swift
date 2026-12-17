@@ -114,7 +114,8 @@ extension AppKitDriver {
         _ property: PropertyKey, _ target: NSAccessibilityProtocol, _ view: NSView, _ native: AppKitElement
     ) -> MemberValue? {
         switch property {
-        case .accessibilityLabel: return target.accessibilityLabel().memberValue
+        // A reader's server asks a control and its cell as one, through the control: its answer is what is said.
+        case .accessibilityLabel: return ((target as? NSCell)?.controlView ?? target).accessibilityLabel().memberValue
         case .accessibilityHint: return target.accessibilityHelp().memberValue
         case .accessibilityRole:
             let role = target.accessibilityRole()

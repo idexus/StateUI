@@ -71,7 +71,6 @@ final class AppKitToggleButtonView: NSButton, AppKitPictureResolving {
             isEnabled = enabled
             self.tint = tint
             showFace()
-            setAccessibilityLabel(text.isEmpty ? nil : text)
         }
     }
 
