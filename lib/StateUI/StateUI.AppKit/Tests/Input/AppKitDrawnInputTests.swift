@@ -357,7 +357,7 @@ final class AppKitDrawnInputTests: XCTestCase {
         @objc func click(_ sender: Any?) { count += 1 }
     }
 
-    private func clickThroughTheWindow(watched: Bool) throws -> Int {
+    private func clickThroughTheWindow(watched: Bool, heard: ((EventKey) -> Void)? = nil) throws -> Int {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.titled],
                               backing: .buffered, defer: false)
         defer { window.orderOut(nil) }
@@ -372,7 +372,7 @@ final class AppKitDrawnInputTests: XCTestCase {
         let pan = NSPanGestureRecognizer(target: nil, action: nil)
         pan.delaysPrimaryMouseButtonEvents = true
         dragged.addGestureRecognizer(pan)
-        let pointer = AppKitPointerRecognizer { _ in }
+        let pointer = AppKitPointerRecognizer { if case .pointer(let event, _, _) = $0 { heard?(event) } }
         if watched { pointer.install(on: outer) }
         window.orderFront(nil)
         let point = button.convert(NSPoint(x: 40, y: 15), to: nil)
@@ -387,7 +387,10 @@ final class AppKitDrawnInputTests: XCTestCase {
 
     func testWatchingThePointerLeavesANativeButtonItsClick() throws {
         XCTAssertEqual(try clickThroughTheWindow(watched: false), 1, "the control: clicked with no watcher")
-        XCTAssertEqual(try clickThroughTheWindow(watched: true), 1, "clicked with the pointer watched above it")
+        var told: [EventKey] = []
+        XCTAssertEqual(
+            try clickThroughTheWindow(watched: true) { told.append($0) }, 1, "clicked with the pointer watched above it")
+        XCTAssertEqual(told.filter { $0 != .pointerMoved }, [.pointerPressed, .pointerReleased], "and the watcher told the press")
     }
 
     /// AppKit sends `recognizer`'s action to its target, as it does as the recognizer moves on - `event` the
