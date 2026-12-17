@@ -717,6 +717,19 @@ user last typed into in the window: the menu takes the focus as it opens, so
 a host keeps that field as the focus leaves it and hands the focus back as
 the entry acts. A window with no such field does nothing.
 
+## Undo takes back typing
+
+An undo - the Edit menu's, its keys, or the field's own - takes back what the
+user typed into the field, never words the program wrote: a step taken on
+words the user did not write would change them. A write of a field's words by
+the program therefore leaves the field nothing of the user's to undo, each
+host by its toolkit's own means - one dropping a field's history as its whole
+words are written, another clearing the steps itself - and an undo's change
+reaches the state as typing does. `TextInput`'s
+`anUndoTakesBackTypingNotTheProgramsWords` holds it on every host, through
+the driver's `edit` act, which takes the road the platform's own Edit menu or
+the field's own undo takes.
+
 ## A checked entry
 
 A setting's entry - a `MenuToggle` - stands checked or not

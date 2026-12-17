@@ -75,6 +75,12 @@ extension WebDriver {
             try type(words, into: e, part: "input")
             press("Enter")
         case (.type(let words), is WebTextInputView): try type(words, into: e)
+        // The field's own undo and redo, as the host's Edit menu does them: the field focused, the browser's command.
+        // Its other entries touch the clipboard, which a run leaves be.
+        case (.edit(let command), is WebTextInputView) where command == .undo || command == .redo:
+            try WebBrowser.run(
+                "(e.matches('input, textarea') ? e : e.querySelector('input, textarea')).focus(); "
+                    + "document.execCommand('\(command == .undo ? "undo" : "redo")')", on: e)
         // A selection made as the keyboard and the pointer make it: the field focused and the range put, which the
         // browser tells of.
         case (.selectText(let selection), is WebTextInputView):

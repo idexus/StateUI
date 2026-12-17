@@ -31,6 +31,7 @@
                     TextInputContract.selection, on: element, TextSelection(start: 2, count: 3),
                     then: TextSelection(start: 4, count: 1), with: [Write(TextElementContract.text, Self.words)]),
             ] + (element == "TextEditor" ? [] : [standsAsWideAsItsWords(element)])
+                + (element == "SearchField" ? [] : [undone(element)])
         }
     }
 
@@ -228,6 +229,41 @@
             s.settle { words.wrappedValue == "😀😀😀" }
             s.expect(words.wrappedValue, "😀😀😀", "three characters, two units each to some platforms")
             s.expect(try s.held(TextElementContract.text, on: view), "😀😀😀")
+        }
+    }
+
+    /// An undo takes back the user's typing and never the program's words: typed and undone, the typing is taken
+    /// back; typed, then written by the program and undone, the field holds the program's words, its state with them,
+    /// and nothing is heard. Where the toolkit's undo tells no change in a run, the state after the first undo
+    /// is left unread.
+    /// Design: docs/design/host/pages.md#undo-takes-back-typing
+    @MainActor
+    static func undone(_ element: String) -> ConformanceCase {
+        ConformanceCase("\(element).anUndoTakesBackTypingNotTheProgramsWords", proves: [
+            VerdictSubject(TextInputContract.textChanged, on: element),
+        ], needs: [VerdictSubject(TextElementContract.text, on: element)]) { s in
+            let words = State(wrappedValue: "Ada")
+            let heard = Received<String>()
+            s.start { VStack { field(element, words, [Hear(TextInputContract.textChanged) { heard.values.append($0) }]) } }
+            let view = try s.element("field")
+
+            try s.perform(.type("Grace"), on: view)
+            s.settle { words.wrappedValue == "Grace" }
+            // Taken back in one step or in several - a toolkit may keep typing over a selection as two.
+            try s.perform(.edit(.undo), on: view)
+            try s.settle { try s.held(TextElementContract.text, on: view) != "Grace" }
+            s.expect(try s.held(TextElementContract.text, on: view) != "Grace", true, "the typing taken back")
+
+            try s.perform(.type("Grace"), on: view)
+            try s.settle { try s.held(TextElementContract.text, on: view) == "Grace" }
+            words.wrappedValue = "Linus"
+            try s.settle { try s.held(TextElementContract.text, on: view) == "Linus" }
+            heard.values.removeAll()
+            try s.perform(.edit(.undo), on: view)
+            s.turn()
+            s.expect(try s.held(TextElementContract.text, on: view), "Linus", "the program's words stand")
+            s.expect(words.wrappedValue, "Linus")
+            s.expect(heard.values, [], "nothing heard")
         }
     }
 

@@ -434,6 +434,24 @@ extern "C" void stateui_winui_field_edit(StateUIObjectRef handle, int32_t comman
     }
 }
 
+extern "C" void stateui_winui_field_type_as_user(StateUIObjectRef handle, char const *utf8) {
+    try {
+        auto words = text(utf8);
+        if (auto password = as<IInspectable>(handle).try_as<controls::PasswordBox>()) {
+            if (password.Password() != words) password.Password(words);
+            return;
+        }
+        auto box = boxOf(handle);
+        if (!box || box.Text() == words) return;
+        box.Focus(xaml::FocusState::Programmatic);
+        box.SelectAll();
+        box.SelectedText(words);
+        box.Select(static_cast<int32_t>(box.Text().size()), 0);
+    } catch (...) {
+        report("typing into a field as its user");
+    }
+}
+
 extern "C" void stateui_winui_field_facts(StateUIObjectRef handle, int32_t *facts) {
     try {
         auto field = boxOf(handle);

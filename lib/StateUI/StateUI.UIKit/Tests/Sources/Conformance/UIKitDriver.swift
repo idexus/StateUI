@@ -320,13 +320,13 @@ final class UIKitDriver: HostDriver {
             field.select(start: selection.start, length: selection.count)
             field.delegate?.textFieldDidChangeSelection?(field)
         case (.type(let words), let editor as UIKitTextEditorView):
-            // UIKit asks the editor's delegate before any change a key makes.
+            // As the keyboard types: the delegate asked first, then the editor holding the keyboard, its words selected
+            // and typed over - UIKit taking an undo step and telling the change.
             let whole = NSRange(location: 0, length: editor.text.utf16.count)
             guard editor.isEditable,
                   editor.delegate?.textView?(editor, shouldChangeTextIn: whole, replacementText: words) ?? true
             else { return }
-            editor.text = words
-            editor.delegate?.textViewDidChange?(editor)
+            Self.typeAsTheKeyboard(words, into: editor)
         // The bar's search is typed into and searched from as its search bar tells its delegate.
         case (.type(let words), let bar as UIKitBarSearchView):
             bar.text = words
@@ -336,8 +336,9 @@ final class UIKitDriver: HostDriver {
             let whole = NSRange(location: 0, length: field.words.utf16.count)
             guard field.delegate?.textField?(field, shouldChangeCharactersIn: whole, replacementString: words) ?? true
             else { return }
-            field.text = words
-            field.sendActions(for: .editingChanged)
+            Self.typeAsTheKeyboard(words, into: field)
+        case (.edit(let command), let editor as UIKitTextEditorView): try Self.edit(command, in: editor, element)
+        case (.edit(let command), let field as UITextField & UIKitTextInputView): try Self.edit(command, in: field, element)
         case (.submit, let field as UITextField & UIKitTextInputView): _ = field.delegate?.textFieldShouldReturn?(field)
         case (.toggle, let toggle as UIKitSwitchView):
             toggle.control.setOn(!toggle.isOn, animated: false)
@@ -546,6 +547,24 @@ final class UIKitDriver: HostDriver {
         guard let window = view.window else { throw NotPlaced(element) }
         let drawn = view.convert(view.bounds, to: window)
         return Rect(x: drawn.minX, y: drawn.minY, width: drawn.width, height: drawn.height)
+    }
+
+    /// Types `words` as the keyboard does: the field holding it, its words selected whole and typed over through the
+    /// text input UIKit hands a keyboard - the field asking its delegate, taking an undo step and telling the change.
+    private static func typeAsTheKeyboard(_ words: String, into field: UIView & UITextInput) {
+        // A field refusing the keyboard - one read only - takes no keys.
+        guard field.isFirstResponder || field.becomeFirstResponder() else { return }
+        field.selectedTextRange = field.textRange(from: field.beginningOfDocument, to: field.endOfDocument)
+        field.insertText(words)
+    }
+
+    /// An Edit menu's undo or redo, as ⌘Z and ⇧⌘Z do it: on the undo of the field holding the keyboard. Its other
+    /// entries touch the clipboard, which a run leaves be.
+    private static func edit(_ command: EditCommand, in field: UIResponder, _ element: MountedElement) throws {
+        guard command == .undo || command == .redo, field.isFirstResponder || field.becomeFirstResponder(),
+              let undo = field.undoManager
+        else { throw DriverCannot(.edit(command), on: element) }
+        if command == .undo { undo.undo() } else { undo.redo() }
     }
 
     /// What `field`'s return key says.

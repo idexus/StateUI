@@ -21,9 +21,10 @@ a field is walked on HelloWorld's field instead.
 
 UI Automation's value on a text box, asked in the process that holds WinUI,
 ends that process a moment later, so the driver never types through it. It
-writes the words outside a program's write, which WinUI reports through the
-same `TextChanging` as the keyboard's, and a box WinUI holds read only takes
-none, as its keyboard takes none. The real paths - the keyboard, and UI
+types as the user does: all the words selected and the new ones put in their
+place (`SelectedText`), outside a program's write - WinUI reports it through
+the same `TextChanging` as the keyboard's, and the box's undo takes it back as
+a step. A box WinUI holds read only takes none, as its keyboard takes none. The real paths - the keyboard, and UI
 Automation from another process - are walked on the Gallery.
 
 ## A question

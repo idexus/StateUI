@@ -349,6 +349,10 @@ final class GTKDriver: HostDriver {
             type(words, into: field, keys: gtk_editable_get_delegate(field.widget.opaque))
         case (.type(let words), let editor as GTKTextEditorView):
             type(words, into: editor, keys: OpaquePointer(gtk_scrolled_window_get_child(editor.widget.opaque)))
+        case (.edit(let command), let field as GTKTextFieldView):
+            try edit(command, on: gtk_editable_get_delegate(field.widget.opaque), element)
+        case (.edit(let command), let editor as GTKTextEditorView):
+            try edit(command, on: OpaquePointer(gtk_scrolled_window_get_child(editor.widget.opaque)), element)
         // A selection made as the keyboard and the pointer make it: the range put, which GTK tells of.
         case (.selectText(let selection), let field as GTKTextFieldView):
             field.select(start: selection.start, length: selection.count)
@@ -622,6 +626,14 @@ final class GTKDriver: HostDriver {
             input.select(start: kept.unicodeScalars.count, length: 0)
         }
         GTKTestHost.emit(keys, "insert-at-cursor", words: String(words.dropFirst(kept.count)))
+    }
+
+    /// An Edit menu's undo or redo on the text widget a field types into: the action the host's Edit menu takes
+    /// (`GTKEditCommands`). Its other entries touch the clipboard, which a run leaves be.
+    private func edit(_ command: EditCommand, on keys: OpaquePointer?, _ element: MountedElement) throws {
+        guard command == .undo || command == .redo, let keys else { throw DriverCannot(.edit(command), on: element) }
+        let widget = UnsafeMutablePointer<GtkWidget>(keys)
+        _ = gtk_widget_activate_action_variant(widget, GTKEditCommands.action(command), nil)
     }
 }
 

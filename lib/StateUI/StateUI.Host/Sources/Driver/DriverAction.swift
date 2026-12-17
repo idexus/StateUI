@@ -113,6 +113,9 @@ import StateUI
     /// The element's menu opened as the user asks for it: a view's context menu, by the pointer's other button or a
     /// long press - left open.
     case openMenu
+    /// An Edit menu's entry - its undo first - done to the field holding the keyboard, by the road the platform's own
+    /// Edit menu, or the field's own, takes.
+    case edit(EditCommand)
 
     /// The act's name, as a driver says what it cannot do.
     public var description: String {
@@ -165,6 +168,7 @@ import StateUI
         case .accessibilityPress: "accessibilityPress"
         case .adjust: "adjust"
         case .openMenu: "openMenu"
+        case .edit: "edit"
         }
     }
 }

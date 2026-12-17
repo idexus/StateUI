@@ -47,6 +47,16 @@ extension AndroidDriver {
             // The scrim's tap hides the sidebar, the bar's button shows it: both the host's own entry.
             (element.native as? AndroidElement)?.changeSidebarVisibility(to: !split.isPresented)
         case (.type(let words), let field as AndroidTextInputView): Self.type(words, into: field)
+        // The field's own undo and redo, the entries of the menu Android gives a field's words; its other entries
+        // touch the clipboard, which a run leaves be.
+        case (.edit(.undo), let field as AndroidTextInputView):
+            guard Java.callBool(field.reference, Self.textMenuItem, .int(Self.undoItem)) else {
+                throw DriverCannot(act, on: element)
+            }
+        case (.edit(.redo), let field as AndroidTextInputView):
+            guard Java.callBool(field.reference, Self.textMenuItem, .int(Self.redoItem)) else {
+                throw DriverCannot(act, on: element)
+            }
         case (.selectText(let selection), let field as AndroidTextInputView): Self.select(selection, in: field)
         case (.submit, let field as AndroidTextInputView):
             // The keyboard's own action, as the field's return key says it - done where it says nothing.
@@ -298,6 +308,11 @@ extension AndroidDriver {
     }
 
     static let editorInfo = Java.findClass("android/view/inputmethod/EditorInfo")
+    /// A text view's menu entry done as the user chooses it, and the numbers of its undo and redo
+    /// (`android.R.id.undo`, `android.R.id.redo`).
+    static let textMenuItem = Java.method(JavaAPI.textView, "onTextContextMenuItem", "(I)Z")
+    static let undoItem: Int32 = 0x0102_0032
+    static let redoItem: Int32 = 0x0102_0033
     static let newEditorInfo = Java.method(editorInfo, "<init>", "()V")
     static let onCreateInputConnection = Java.method(
         JavaAPI.view, "onCreateInputConnection",

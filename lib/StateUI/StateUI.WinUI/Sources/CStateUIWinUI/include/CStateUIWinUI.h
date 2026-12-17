@@ -1169,6 +1169,10 @@ void stateui_winui_field_select(StateUIObjectRef field, int32_t start, int32_t l
 /// takes the focus back; a password box only pastes and selects all.
 void stateui_winui_field_edit(StateUIObjectRef field, int32_t command);
 
+/// Types `utf8` as the whole of a field's or an editor's words, as its user does: all the words selected, then the
+/// new ones put in their place - a step the box's undo takes back; a password box's words written whole.
+void stateui_winui_field_type_as_user(StateUIObjectRef field, char const *utf8);
+
 /// What a test reads of a field, an editor or a search box's text box: read only, spell checked, predicting, its input scope's first name
 /// (-1 for none), its words' alignment, its selection's start and length in UTF-16 units, whether its placeholder is colored,
 /// whether Enter starts a new line - nine values.

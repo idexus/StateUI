@@ -62,6 +62,9 @@ extension AppKitDriver {
         case (.type(let words), let field as AppKitTextFieldView): try type(words, into: field.textField)
         case (.type(let words), let search as AppKitSearchFieldView): try type(words, into: search)
         case (.type(let words), let editor as AppKitTextEditorView): try type(words, into: editor.textView)
+        case (.edit(let command), let field as AppKitTextFieldView): try edit(command, in: field.textField, element)
+        case (.edit(let command), let search as AppKitSearchFieldView): try edit(command, in: search, element)
+        case (.edit(let command), let editor as AppKitTextEditorView): try edit(command, in: editor.textView, element)
         case (.selectText(let selection), let field as AppKitTextFieldView): try select(selection, in: field.textField)
         case (.selectText(let selection), let search as AppKitSearchFieldView): try select(selection, in: search)
         case (.selectText(let selection), let editor as AppKitTextEditorView): try select(selection, in: editor.textView)
@@ -384,6 +387,8 @@ extension AppKitDriver {
         }
         editor.selectAll(nil)
         editor.insertText(words, replacementRange: editor.selectedRange())
+        // The event ends, and with it the undo group its typing opened.
+        RunLoop.current.run(until: Date())
     }
 
     /// Types `words` as the whole of an editor's words, as the keyboard does.
@@ -393,6 +398,21 @@ extension AppKitDriver {
         }
         editor.selectAll(nil)
         editor.insertText(words, replacementRange: editor.selectedRange())
+        // The event ends, and with it the undo group its typing opened.
+        RunLoop.current.run(until: Date())
+    }
+
+    /// An Edit menu's undo or redo, as ⌘Z and ⇧⌘Z do it: on the undo of the field holding the keyboard - an editor's
+    /// own, a field's its field editor's while it edits. Its other entries touch the clipboard, which a run leaves be.
+    private func edit(_ command: EditCommand, in view: NSView, _ element: MountedElement) throws {
+        // A field already editing keeps its field editor, and with it its steps.
+        guard command == .undo || command == .redo, let window = view.window,
+              (view as? NSTextField)?.currentEditor() != nil || window.firstResponder === view
+                || window.makeFirstResponder(view)
+        else { throw DriverCannot(.edit(command), on: element) }
+        let editing = (view as? NSTextView) ?? (view as? NSTextField)?.currentEditor() as? NSTextView
+        guard let undo = editing?.undoManager else { throw DriverCannot(.edit(command), on: element) }
+        if command == .undo { undo.undo() } else { undo.redo() }
     }
 
     /// Selects in `field` as the keyboard and the pointer do, through the editor AppKit gives the field that holds

@@ -55,7 +55,7 @@ EnabledElement 20
 VisualElement 50
 Shape 6
 BorderElement 22
-TextInput 13
+TextInput 14
 Application 17
 TextSpan 6
 TextSpans 3
@@ -120,7 +120,7 @@ Popover 6
 TextualElement 8
 TextAndIconElement 9
 BottomView 9
-appkit Layout 2
+appkit Layout 3
 gtk Layout 2
 web Layout 2
 MapMarker 5
@@ -137,9 +137,9 @@ HoverElement 13
 PresentedElement 2
 Anchor 2
 CorneredShape 2
-winui TextEditor 2
+winui TextEditor 3
 winui Map 2
-winui Layout 2
+winui Layout 3
 winui Anchor 2
 winui NavigationStack 2
 winui Page 2
@@ -214,11 +214,11 @@ appkit SearchField 2
 appkit Slider 2
 appkit Stepper 2
 appkit StyledElement 2
-appkit SubmitElement 2
+appkit SubmitElement 3
 appkit TextAlignmentElement 2
 appkit TextColorElement 2
 appkit TextElement 2
-appkit TextualElement 2
+appkit TextualElement 3
 appkit TimePicker 2
 appkit TintElement 2
 appkit View 2
@@ -226,3 +226,13 @@ appkit PopupElement 2
 appkit SplitDivider 2
 appkit TextAndIconElement 2
 appkit ToggleElement 2
+appkit TextField 2
+appkit TextEditor 2
+appkit ToolbarSearchField 2
+uikit TextualElement 2
+uikit Layout 2
+uikit TextField 2
+uikit TextEditor 2
+uikit SubmitElement 2
+winui TextualElement 2
+winui TextField 2

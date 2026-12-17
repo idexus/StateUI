@@ -172,6 +172,10 @@ final class WinUIDriver: HostDriver {
                 step()
             }
         case (.type(let words), let field as WinUITextInputView): type(words, into: field)
+        // The text box's own undo and redo, as the host's Edit menu does them; its other entries touch the clipboard,
+        // which a run leaves be.
+        case (.edit(let command), let field as WinUITextInputView) where command == .undo || command == .redo:
+            stateui_winui_field_edit(field.handle, Int32(EditCommand.allCases.firstIndex(of: command) ?? 0))
         // A selection made as the keyboard and the pointer make it: the range put, which the text box tells.
         case (.selectText(let selection), let field as WinUITextInputView) where !(field is WinUISearchFieldView):
             let units = InputWordsArithmetic.utf16Selection(start: selection.start, length: selection.count, in: field.text)
@@ -559,12 +563,12 @@ final class WinUIDriver: HostDriver {
         throw DriverCannot("answer a file dialog by \(names)")
     }
 
-    /// Types `words` as the whole of a field's words: written outside a program's write, which WinUI reports through
-    /// the keyboard's `TextChanging`; a box WinUI holds read only takes none, as its keyboard takes none.
+    /// Types `words` as the whole of a field's words, as its user does - selected all, then replaced: a step the
+    /// box's undo takes back; a box WinUI holds read only takes none, as its keyboard takes none.
     /// Design: docs/design/platforms/winui/conformance.md#typing
     private func type(_ words: String, into field: WinUITextInputView) {
         guard takesTyping(field) else { return }
-        stateui_winui_field_set_text(field.handle, words)
+        stateui_winui_field_type_as_user(field.handle, words)
     }
 
     /// Whether the keyboard reaches `field`: none reaches a text box WinUI holds read only.
