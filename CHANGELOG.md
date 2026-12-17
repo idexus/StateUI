@@ -1384,6 +1384,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- **On the Web a variant a layout only measures is measured at its size.** A layout choosing among variants by
+  their measure - `Placement.measureOnly` for the ones it does not stand - read the hidden ones on the Web as having
+  no size, and so chose wrongly; such a view now keeps its box out of sight and reach, as on every host.
+  [Layout](docs/interface/layout.md)
 - **On WinUI a layout takes a press where it draws nothing, as on every host.** A stack, a grid, a ZStack, a
   custom layout and a split view standing over another view keep a press in their empty space from reaching it; all
   but the split view let it through with `.letsInputThrough(true)` where they paint no background - and a button inside

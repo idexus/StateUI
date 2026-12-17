@@ -58,7 +58,11 @@ extension WebElement {
             switch property {
             case .opacity: view.setOpacity(element.value(.opacity)?.number ?? 1)
             case .isEnabled: view.setEnabled(element.presented(.isEnabled)?.bool ?? true)
-            case .isVisible: view.setShown(element.standsShown)
+            case .isVisible:
+                // A view a layout only measures keeps its box, so the browser measures it, out of sight and reach.
+                // Design: docs/design/platforms/web/layout.md#a-view-only-measured
+                view.setShown(element.standsShown || element.measuringOnly)
+                view.setMeasuredOnly(element.measuringOnly)
             case .background: view.setBackground(element.drawnBackground)
             case .ignoresInput: view.setIgnoresInput(element.ignoresInput)
             case .tooltip: view.attribute("title", element.string(.tooltip))

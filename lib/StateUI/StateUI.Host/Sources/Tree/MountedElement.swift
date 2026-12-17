@@ -109,7 +109,8 @@
     weak var cells: ItemHolders?
     var frameRequest: HostFrameRequest?
     var collectedFrames: CollectedFrames?
-    var measuringOnly = false
+    /// Whether the layout placing the element only measures it: out of sight and reach, its size still taken.
+    public internal(set) var measuringOnly = false
 
     private func participation(_ only: Bool) {
         guard measuringOnly != only else { return }

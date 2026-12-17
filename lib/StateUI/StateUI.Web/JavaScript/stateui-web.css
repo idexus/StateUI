@@ -1160,6 +1160,8 @@ a.stateui-button:where(:not(.stateui-link)) { text-decoration: none; box-sizing:
 [data-lets-through] > :not([data-lets-through]) { pointer-events: auto; }
 /* A view ignoring input lets a press through, and so does everything in it, a layout's children included. */
 [data-ignores-input], [data-ignores-input] * { pointer-events: none !important; }
+/* A view a layout only measures keeps its box to be measured, and is neither drawn nor reached. */
+[data-measured-only] { visibility: hidden !important; pointer-events: none !important; }
 
 /* A picture: as large as itself, its proportions binding neither length. */
 .stateui-picture { contain: size; }

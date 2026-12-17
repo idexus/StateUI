@@ -213,6 +213,43 @@
                 s.expect(first.values.last.map(ViewFrameReport.size), [70, 20], "the first at its new size")
                 s.expect(apart(), [76, 0], "and the second after it")
             },
+            ConformanceCase("aViewOnlyMeasuredIsMeasuredButNeitherShownNorReached", proves: [
+                VerdictSubject(LayoutContract.self), VerdictSubject(LayoutContract.layout),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                // Two variants: the wide one stands where it fits, else the narrow one - chosen by the wide one's
+                // own measure, taken while it stands only measured. A host measuring a hidden view as nothing would
+                // choose the wide one at any width.
+                let width = State(wrappedValue: 120.0)
+                s.start {
+                    VStack {
+                        Layout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
+                            if index == 0 {
+                                Button("Wide") {}.width(150).height(30).id("wide")
+                            } else {
+                                Button("Narrow") {}.width(60).height(30).id("narrow")
+                            }
+                        } placements: { context, _ in
+                            let wide = context.subviews[0].sizeThatFits()
+                            let chosen = wide.width <= context.bounds.width ? 0 : 1
+                            return context.subviews.indices.map { index in
+                                guard index == chosen else { return .measureOnly }
+                                let size = context.subviews[index].sizeThatFits()
+                                return Placement(Rect(x: 0, y: 0, width: size.width, height: size.height))
+                            }
+                        }
+                        .width(width.projectedValue).height(40)
+                    }
+                    .alignment(horizontal: .start, vertical: .top)
+                }
+                for (room, chosen) in [(120.0, "narrow"), (150, "wide"), (149, "narrow"), (160, "wide"), (120, "narrow")] {
+                    width.wrappedValue = room
+                    let other = chosen == "wide" ? "narrow" : "wide"
+                    try s.settle { try s.isShown(chosen) && !s.isShown(other) }
+                    s.expect(try s.isShown(chosen), true, "at \(room) the \(chosen) one stands")
+                    s.expect(try s.isShown(other), false, "at \(room) the \(other) one is only measured")
+                    s.expect(try s.reaches(s.element(chosen), at: Point(x: 30, y: 15)), true, "and the one standing is reached")
+                }
+            },
             ConformanceCase("aViewMeasuresAsItStandsByItself", proves: [
                 VerdictSubject(LayoutContract.self), VerdictSubject(LayoutContract.layout),
             ], needs: [VerdictSubject(TextContract.self)]) { s in

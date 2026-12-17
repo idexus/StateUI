@@ -363,6 +363,12 @@ class WebDOMView {
         attribute("hidden", shown ? nil : "")
     }
 
+    /// Whether the view stands only to be measured: its box kept, so the browser measures it, and neither drawn,
+    /// reached, focused nor read by assistive technology.
+    func setMeasuredOnly(_ only: Bool) {
+        attribute("data-measured-only", only ? "" : nil)
+    }
+
     /// How the view is drawn over its place, its own say.
     private(set) var ownDrawing = HostDrawingTransform.identity
 
