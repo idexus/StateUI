@@ -311,11 +311,14 @@ struct QuestionPage: View {
 
     var body: some View {
         VStack {
-            Button("Remove", policy: .ignoreWhileRunning) {
-                if try await window.confirm("Remove?") { status = "Removed" }
-            }.accessibilityIdentifier("remove")
+            Button("Remove", policy: .ignoreWhileRunning, action: remove)
+                .accessibilityIdentifier("remove")
             Text(status).accessibilityIdentifier("status")
         }
+    }
+
+    private func remove() async throws {
+        if try await window.confirm("Remove?") { status = "Removed" }
     }
 }
 
