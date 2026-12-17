@@ -1392,6 +1392,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   back; it now does, in the editor holding the keyboard alone, as in a field, and a write of the editor's text by
   the application clears the editor's steps, so Undo never changes words the user did not type.
   [Controls and input](docs/interface/controls-and-input.md)
+- **On AppKit a click on a button in a view that can be dragged survives a hand that moves.** A bar's button in a
+  workspace panel's header took no click when the mouse moved a point between press and release - the header's
+  drag began at once; a press now drags the view only past four points. [Interaction and
+  actions](docs/interface/interaction-and-actions.md)
 - **A `Layout` whose room changes under the hand keeps its children in place as it is drawn.** Dragging a split's
   divider or a window's edge, the children of a `Layout` with placements trailed the new room by a frame - a panel's
   bar stepped behind the divider beside it, the more the faster the hand; they now stand where the placements put

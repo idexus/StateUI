@@ -385,6 +385,48 @@ final class AppKitDrawnInputTests: XCTestCase {
         return clicked.count
     }
 
+    /// A click whose hand moves a point, on a native button in a view a drag starts from: the button's, not the
+    /// drag's; moved past the drag's distance, the press drags the view and clicks nothing.
+    func testAClickMovedAPointInADraggedViewIsTheButtons() throws {
+        XCTAssertEqual(try pressed(movingBy: 1).clicks, 1, "the click moved a point stays the button's")
+        let dragged = try pressed(movingBy: 10)
+        XCTAssertEqual(dragged.clicks, 0, "a press dragged is no click")
+        XCTAssertTrue(dragged.dragBegan, "and it drags the view")
+    }
+
+    /// A press on a native button in a view a drag starts from, moved `distance` points across before it lets go:
+    /// how often the button was clicked, and whether the drag began.
+    private func pressed(movingBy distance: Double) throws -> (clicks: Int, dragBegan: Bool) {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.titled],
+                              backing: .buffered, defer: false)
+        defer { window.orderOut(nil) }
+        let dragged = NSView(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
+        let clicked = Clicked()
+        let button = NSButton(title: "Save", target: clicked, action: #selector(Clicked.click(_:)))
+        button.frame = NSRect(x: 40, y: 40, width: 80, height: 30)
+        window.contentView = dragged
+        dragged.addSubview(button)
+        let source = AppKitDragSource { _ in }
+        source.words = "dragged"
+        dragged.addGestureRecognizer(source)
+        window.orderFront(nil)
+        let point = button.convert(NSPoint(x: 40, y: 15), to: nil)
+        var began = false
+        // The source starts the drag and resets itself at once: its state is watched as it moves.
+        let watched = source.observe(\.state, options: [.new]) { recognizer, _ in
+            if recognizer.state == .began { began = true }
+        }
+        defer { watched.invalidate() }
+        for (type, dx) in [(NSEvent.EventType.leftMouseDown, 0.0), (.leftMouseDragged, distance), (.leftMouseUp, distance)] {
+            window.sendEvent(try XCTUnwrap(NSEvent.mouseEvent(
+                with: type, location: NSPoint(x: point.x + dx, y: point.y), modifierFlags: [],
+                timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
+                eventNumber: 0, clickCount: 1, pressure: 1)))
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        }
+        return (clicked.count, began)
+    }
+
     func testWatchingThePointerLeavesANativeButtonItsClick() throws {
         XCTAssertEqual(try clickThroughTheWindow(watched: false), 1, "the control: clicked with no watcher")
         var told: [EventKey] = []

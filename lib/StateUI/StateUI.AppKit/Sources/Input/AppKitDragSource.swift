@@ -41,6 +41,29 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
         fatalError("AppKitDragSource is created in code")
     }
 
+    /// How far a press moves before it drags the view: a click whose hand moves a point stays the click of the
+    /// control it is on, as the pan holds the press back until it fails.
+    /// Design: docs/design/platforms/appkit/input.md#a-drag-between-views
+    static let distance = DragRecognition.Distance.radius(4)
+
+    /// Where the press went down in the window, until it moved past `distance`.
+    private var pressedAt: NSPoint?
+
+    override func mouseDown(with event: NSEvent) {
+        pressedAt = event.locationInWindow
+        super.mouseDown(with: event)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        if let pressedAt {
+            let moved = Point(
+                x: Double(event.locationInWindow.x - pressedAt.x), y: Double(event.locationInWindow.y - pressedAt.y))
+            guard Self.distance.isPassed(by: moved) else { return }
+            self.pressedAt = nil
+        }
+        super.mouseDragged(with: event)
+    }
+
     @objc private func recognized() {
         guard state == .began, let view, let event = NSApp.currentEvent else { return }
         let item: NSDraggingItem

@@ -249,7 +249,9 @@ it from the last moves.
 ## A drag between views
 
 A view that can be dragged holds a pan recognizer of its own: once the press
-has moved past AppKit's distance it begins AppKit's dragging session,
+has moved past the drag's distance - four points any way
+(`AppKitDragSource.distance`), the pan seeing none of the moves inside it -
+it begins AppKit's dragging session,
 carrying the view's words as a string, its picture the view as it shows -
 where it stands on glass or a blur, which a picture of the view draws as
 nothing (white, its words lost on it), on the window's ground in that
@@ -267,6 +269,13 @@ leaving under the drag is let go of, and the drag's end tells it nothing. The vi
 words; the host layer's rule makes over once and no leave after a drop. The
 root takes files dragged from the system too: a drag holding file addresses
 finds a view taking files, and its drop hands over each file's path.
+
+The trap is a native control in a view that can be dragged - a bar's button
+in a panel's header. The pan holds the press back until it knows it is no
+drag, and began at its first moved point: a click whose hand moved a point
+was the drag's, and the button heard nothing. Inside the distance the press
+stays the control's (`AppKitDrawnInputTests`,
+`testAClickMovedAPointInADraggedViewIsTheButtons`).
 
 ## Where a view stands
 
