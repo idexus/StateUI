@@ -193,7 +193,6 @@ final class AppKitElement: NSObject, NativeElement {
     }
 
     func releaseNativeAttachments() {
-        (view as? AppKitTextEditorView)?.forgetUndo()
         shownPopover?.close()
         shownPopover = nil
         if observesFrame {

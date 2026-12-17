@@ -227,13 +227,17 @@ final class AppKitTextEditorView: NSView, AppKitHidingContents, NSTextViewDelega
         traits.checking(options)
     }
 
-    /// Undo takes back only what the user typed: the steps taken on words the user did not write - the tree's, or
-    /// typing cut to its bound - go with them, and an editor that leaves takes its own: from the window's shared
-    /// undo this editor's alone.
+    /// The editor's own undo, as a field keeps one: ⌘Z takes back typing in the editor holding the keyboard alone.
     /// Design: docs/design/platforms/appkit/registrations.md#an-editors-undo
-    func forgetUndo() {
+    private let undo = UndoManager()
+
+    func undoManager(for view: NSTextView) -> UndoManager? { undo }
+
+    /// Undo takes back only what the user typed: the steps taken on words the user did not write - the tree's, or
+    /// typing cut to its bound - go with them.
+    private func forgetUndo() {
         textView.breakUndoCoalescing()
-        if let storage = textView.textStorage { textView.undoManager?.removeAllActions(withTarget: storage) }
+        undo.removeAllActions()
     }
 
     private func updatePlaceholder() {

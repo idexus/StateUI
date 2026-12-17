@@ -8,8 +8,9 @@ import AppKit
 @testable import StateUIAppKit
 import XCTest
 
-/// Undo in a field and an editor takes back what the user typed and nothing the application wrote. An undo reaching
-/// the text's state is walked out of process: a test's window is never key, and the text view tells no change there.
+/// Undo in a field and an editor takes back what the user typed and nothing the application wrote, each its own. An
+/// undo reaching the text's state is walked out of process: a test's window is never key, and the text view tells no
+/// change there.
 /// Design: docs/design/platforms/appkit/registrations.md#an-editors-undo
 @MainActor
 final class AppKitTextUndoTests: XCTestCase {
@@ -63,8 +64,11 @@ final class AppKitTextUndoTests: XCTestCase {
             settle()
         }
 
-        /// The window's undo, which its fields and editors share.
-        var undo: UndoManager { editor("first").window!.undoManager! }
+        /// The first editor's undo, which ⌘Z reaches while the editor holds the keyboard; an empty one where it keeps
+        /// none.
+        var undo: UndoManager { Self.undo(of: editor("first")) }
+
+        static func undo(of editor: NSTextView) -> UndoManager { editor.undoManager ?? UndoManager() }
     }
 
     func testTypingInAnEditorIsUndone() {
@@ -117,6 +121,21 @@ final class AppKitTextUndoTests: XCTestCase {
         XCTAssertEqual(editor.string, "abcdef")
     }
 
+    /// Undo with the keyboard in one editor takes back that editor's typing alone: it never reaches words another
+    /// editor took, whose state would not hear it.
+    func testUndoInOneEditorLeavesAnothersTyping() {
+        let page = Page()
+        defer { page.host.finish() }
+        let first = page.editor("first"), second = page.editor("second")
+        page.type("g", into: first)
+        _ = second.window?.makeFirstResponder(second)
+        let undo = second.undoManager
+        XCTAssertFalse(undo?.canUndo ?? false, "nothing typed in the second")
+        undo?.undo()
+        XCTAssertEqual(first.string, "abcdefg", "the first's typing stands")
+        XCTAssertEqual(page.first.wrappedValue, "abcdefg")
+    }
+
     func testAWriteToOneEditorKeepsTheOthersSteps() {
         let page = Page()
         defer { page.host.finish() }
@@ -125,8 +144,10 @@ final class AppKitTextUndoTests: XCTestCase {
         page.type("g", into: first)
         page.first.wrappedValue = "PROGRAM"
         page.settle()
-        XCTAssertTrue(page.undo.canUndo, "the other editor's step stays")
-        page.undo.undo()
+        XCTAssertFalse(page.undo.canUndo, "the first's step went with its words")
+        let other = second.undoManager
+        XCTAssertTrue(other?.canUndo ?? false, "the second's step stays")
+        other?.undo()
         XCTAssertEqual(second.string, "uvw")
         XCTAssertEqual(first.string, "PROGRAM")
     }
@@ -137,13 +158,14 @@ final class AppKitTextUndoTests: XCTestCase {
         let page = Page(bound: 4)
         defer { page.host.finish() }
         let second = page.editor("second")
+        let undo = Page.undo(of: second)
         page.type("x", into: second)
         page.type("y", into: second)
         let kept = page.second.wrappedValue
         XCTAssertEqual(second.string, kept, "cut to its bound")
-        page.undo.undo()
+        undo.undo()
         XCTAssertEqual(second.string, kept)
-        page.undo.undo()
+        undo.undo()
         XCTAssertEqual(second.string, kept)
     }
 
@@ -151,14 +173,15 @@ final class AppKitTextUndoTests: XCTestCase {
         let page = Page(textCase: .uppercase)
         defer { page.host.finish() }
         let second = page.editor("second")
+        let undo = Page.undo(of: second)
         page.type("x", into: second)
         XCTAssertEqual(page.second.wrappedValue, "UVWX")
-        XCTAssertTrue(page.undo.canUndo, "a case changed keeps the step's places")
-        page.undo.undo()
+        XCTAssertTrue(undo.canUndo, "a case changed keeps the step's places")
+        undo.undo()
         XCTAssertEqual(second.string, "UVW")
     }
 
-    /// An editor that leaves takes its steps with it from the window's shared undo, and its view goes.
+    /// An editor that leaves takes its steps with it - its own undo - and its view goes.
     func testAnEditorThatLeavesTakesItsStepsWithIt() throws {
         let shows = State(wrappedValue: true)
         let text = State(wrappedValue: "abc")
@@ -172,22 +195,23 @@ final class AppKitTextUndoTests: XCTestCase {
             }
         }
         defer { runtime.finish() }
-        let undo: UndoManager = try autoreleasepool {
+        weak var undo: UndoManager?
+        try autoreleasepool {
             let editor = try XCTUnwrap(runtime.viewForTesting(id: .named("leaving")) as? AppKitTextEditorView).textView
             _ = editor.window?.makeFirstResponder(editor)
             editor.setSelectedRange(NSRange(location: 3, length: 0))
             editor.insertText("d", replacementRange: editor.selectedRange())
             RunLoop.current.run(until: Date())
             runtime.runtime.pump.turn()
-            return try XCTUnwrap(editor.window?.undoManager)
+            undo = editor.undoManager
+            XCTAssertTrue(undo?.canUndo ?? false)
         }
-        XCTAssertTrue(undo.canUndo)
         let before = AppKitElement.liveViewCount
         autoreleasepool {
             shows.wrappedValue = false
             runtime.runtime.pump.turn()
         }
-        XCTAssertFalse(undo.canUndo, "its steps left with it")
+        XCTAssertNil(undo, "its steps left with it")
         XCTAssertEqual(AppKitElement.liveViewCount, before - 1, "the editor's view outlived its element")
     }
 
@@ -217,7 +241,7 @@ final class AppKitTextUndoTests: XCTestCase {
         left.wrappedValue = false
         host.runtime.pump.turn()
         XCTAssertIdentical((host.viewForTesting(id: .named("carried")) as? AppKitTextEditorView)?.textView, editor)
-        let undo = try XCTUnwrap(editor.window?.undoManager)
+        let undo = try XCTUnwrap(editor.undoManager)
         XCTAssertTrue(undo.canUndo, "its step came with it")
         undo.undo()
         XCTAssertEqual(editor.string, "abc")
