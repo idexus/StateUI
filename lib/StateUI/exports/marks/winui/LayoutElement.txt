@@ -1,14 +1,14 @@
-# revision 21.3
+# revision 22.3
 Grid.clipsContent: ✅
 Grid.focusWithinChanged: ✅
 Grid.ignoresSafeArea: does not apply - stand the window under a keyboard - Windows docks no keyboard over a desktop window
 Grid.layoutBodies: ✅
-Grid.letsInputThrough: not realized
+Grid.letsInputThrough: ✅
 Layout.clipsContent: ✅
 Layout.focusWithinChanged: ✅
 Layout.ignoresSafeArea: does not apply - stand the window under a keyboard - Windows docks no keyboard over a desktop window
 Layout.layoutBodies: ✅
-Layout.letsInputThrough: not realized
+Layout.letsInputThrough: ✅
 SplitView.clipsContent: ✅
 SplitView.focusWithinChanged: ✅
 SplitView.ignoresSafeArea: does not apply - stand the window under a keyboard - Windows docks no keyboard over a desktop window
@@ -18,9 +18,9 @@ Stack.clipsContent: ✅
 Stack.focusWithinChanged: ✅
 Stack.ignoresSafeArea: does not apply - stand the window under a keyboard - Windows docks no keyboard over a desktop window
 Stack.layoutBodies: ✅
-Stack.letsInputThrough: not realized
+Stack.letsInputThrough: ✅
 ZStack.clipsContent: ✅
 ZStack.focusWithinChanged: ✅
 ZStack.ignoresSafeArea: does not apply - stand the window under a keyboard - Windows docks no keyboard over a desktop window
 ZStack.layoutBodies: ✅
-ZStack.letsInputThrough: not realized
+ZStack.letsInputThrough: ✅

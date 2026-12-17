@@ -101,14 +101,24 @@ final class WinUIGesturesTests: XCTestCase {
         }
     }
 
-    /// A row that answers a tap is hit where it draws nothing, past its words; a stack that answers nothing is not.
-    func testATappedRowIsHitWhereItDrawsNothing() throws {
+    /// Every layout is hit where it draws nothing, past its words - a row answering a tap and a stack answering
+    /// nothing alike, as on every host - and one letting input through is hit only on its words.
+    func testALayoutIsHitWhereItDrawsNothingUnlessItLetsInputThrough() throws {
         try onUIThread {
-            let host = WinUIRuntime.running { TapsPage(count: 1) }
+            let host = WinUIRuntime.running {
+                VStack {
+                    HStack { Text("row") }.width(200).height(40).onTapped {}
+                    HStack { Text("plain") }.width(200).height(40)
+                    HStack { Text("through") }.width(200).height(40).letsInputThrough(true)
+                }
+                .alignment(horizontal: .start, vertical: .top)
+            }
             let rows = host.views(WinUIStackView.self)
+            XCTAssertEqual(rows.count, 4)
 
-            XCTAssertTrue(try XCTUnwrap(rows.dropFirst().first).hits(190, 20))
-            XCTAssertFalse(try XCTUnwrap(rows.last).hits(190, 20))
+            XCTAssertTrue(rows[1].hits(190, 20), "a row answering a tap")
+            XCTAssertTrue(rows[2].hits(190, 20), "a stack answering nothing")
+            XCTAssertFalse(rows[3].hits(190, 20), "a stack letting input through")
         }
     }
 

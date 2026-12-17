@@ -287,6 +287,7 @@ extension WinUIDriver {
             return (size > 0 ? view.drawnTransform.centerY / size : 0.5).memberValue
         case "ignoresInput": return (try read(view, "hitTestable") == "0").memberValue
         case "clipsContent" where view is WinUILayoutView: return (try read(view, "clipped") == "1").memberValue
+        case "letsInputThrough" where view is WinUILayoutView: return (try read(view, "takesEmptySpace") == "0").memberValue
         default: return nil
         }
     }

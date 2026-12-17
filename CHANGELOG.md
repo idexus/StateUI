@@ -1384,6 +1384,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- **On WinUI a layout takes a press where it draws nothing, as on every host.** A stack, a grid, a ZStack, a
+  custom layout and a split view standing over another view keep a press in their empty space from reaching it; all
+  but the split view let it through with `.letsInputThrough(true)` - and a button inside still takes its own. WinUI hit-tested a layout only
+  where it painted, so what stood beneath was reached by default.
+  [Layout](docs/interface/layout.md)
 - **A page's view keeps what it says of its page inside an inset or an identity scope.** A title, an icon, a
   background, a phase or a link said on a page's content, or in its `body`, before `.safeAreaInset` or
   `.identityScope(keeping:)`, reaches the page as it does written after them, where it said nothing and was

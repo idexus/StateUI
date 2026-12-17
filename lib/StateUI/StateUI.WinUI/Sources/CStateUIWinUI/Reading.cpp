@@ -852,6 +852,9 @@ namespace {
         if (auto panel = object.try_as<controls::Panel>(); panel && what == "background") {
             return color(panel.Background());
         }
+        if (auto panel = object.try_as<controls::Panel>(); panel && what == "takesEmptySpace") {
+            return flag(static_cast<bool>(panel.Background()));
+        }
         if (auto element = object.try_as<xaml::FrameworkElement>()) {
             if (what == "automationName") return narrow(xaml::Automation::AutomationProperties::GetName(metOf(object)));
             if (what == "class") return narrow(winrt::get_class_name(object));

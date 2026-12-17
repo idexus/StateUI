@@ -5,10 +5,20 @@
 @_spi(Host) import StateUIHost
 
 extension WinUIRegistrations {
+    /// A layout made taking a press where it draws nothing, as every host's layout does until it lets input through.
+    /// Design: docs/design/platforms/winui/input.md#a-layouts-empty-space
+    private static func taking<View: WinUIView>(_ view: View) -> View {
+        view.takeEmptySpace(true)
+        return view
+    }
+
     /// The stacks, the grid and the ZStack: the room a layout leaves around and between its children, and the box
     /// it paints.
     static func layouts(_ registry: Registry<WinUIView>) {
-        registry.add(SplitViewContract.self, create: { _ in WinUISplitView() }) { split in
+        // A split view takes its empty space as every layout does; its panes' scrollers take theirs too, so it lets no
+        // press through yet.
+        // Design: docs/design/platforms/winui/input.md#a-layouts-empty-space
+        registry.add(SplitViewContract.self, create: { _ in taking(WinUISplitView()) }) { split in
             split.applies(LayoutMembers.splitMembers) { view, _ in
                 view.invalidateMeasurements()
             }
@@ -20,7 +30,8 @@ extension WinUIRegistrations {
             divider.declares(SplitDividerContract.contextChanged)
         }
 
-        registry.add(StackContract.self, create: { _ in WinUIStackView(orientation: .vertical) }) { stack in
+        registry.add(StackContract.self, create: { _ in taking(WinUIStackView(orientation: .vertical)) }) { stack in
+            stack.property(LayoutElementContract.letsInputThrough) { view, lets in view.takeEmptySpace(!(lets ?? false)) }
             stack.applies(LayoutMembers.stackMembers) { view, values in
                 view.orientation = values[StackContract.orientation] ?? .vertical
                 view.spacing = values[StackElementContract.spacing] ?? 0
@@ -39,7 +50,8 @@ extension WinUIRegistrations {
         }
         registry.add(SeparatorContract.self, create: { _ in WinUISeparatorView.separator() })
 
-        registry.add(GridContract.self, create: { _ in WinUIGridView() }) { grid in
+        registry.add(GridContract.self, create: { _ in taking(WinUIGridView()) }) { grid in
+            grid.property(LayoutElementContract.letsInputThrough) { view, lets in view.takeEmptySpace(!(lets ?? false)) }
             grid.declares(GridContract.insetCoveredChanged)
             grid.applies(
                 GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing, GridContract.safeAreaInset,
@@ -53,7 +65,8 @@ extension WinUIRegistrations {
             grid.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
         }
 
-        registry.add(ZStackContract.self, create: { _ in WinUIZStackView() }) { layout in
+        registry.add(ZStackContract.self, create: { _ in taking(WinUIZStackView()) }) { layout in
+            layout.property(LayoutElementContract.letsInputThrough) { view, lets in view.takeEmptySpace(!(lets ?? false)) }
             layout.property(ZStackContract.localDropScope) { view, scope in view.takeLocalValues(scope != nil) }
             layout.declares(ZStackContract.localDropUpdated)
             layout.property(PaddingElementContract.padding) { view, padding in view.padding = padding ?? Insets(0) }
@@ -68,10 +81,11 @@ extension WinUIRegistrations {
 
         // A custom layout stands on the ZStack: its children where its run of placements puts them.
         registry.add(LayoutContract.self, create: { _ in
-            let layout = WinUIZStackView()
+            let layout = taking(WinUIZStackView())
             layout.isCustomLayout = true
             return layout
         }) { layout in
+            layout.property(LayoutElementContract.letsInputThrough) { view, lets in view.takeEmptySpace(!(lets ?? false)) }
             layout.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
         }
 

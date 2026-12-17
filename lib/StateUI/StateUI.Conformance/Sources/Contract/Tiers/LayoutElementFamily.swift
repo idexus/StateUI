@@ -87,7 +87,7 @@
     /// A press on a layout where it holds nothing reaches what stands beneath it once the tree lets input through.
     @MainActor
     static func throughIt(_ element: String) -> ConformanceCase {
-        ConformanceCase("\(element).letsAPressThroughWhereItHoldsNothing", proves: [
+        ConformanceCase("\(element).letsAPressThroughWhereItHoldsNothingAndTakesItOnItsButton", proves: [
             VerdictSubject(LayoutElementContract.letsInputThrough, on: element),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let through = State(wrappedValue: false)
@@ -98,10 +98,10 @@
                             .fill(.blue)
                             .id("beneath")
                         Holding.layout(element, through: through.wrappedValue) {
-                            Rectangle()
-                                .fill(.red)
-                                .width(20)
-                                .height(20)
+                            Button("Inside") {}
+                                .id("inside")
+                                .width(40)
+                                .height(30)
                                 .alignment(horizontal: .start, vertical: .top)
                         }
                     }
@@ -116,6 +116,7 @@
             try s.perform(.activate, on: s.element("change"))
             try s.settle { try s.reaches(beneath, at: Point(x: 60, y: 60)) }
             s.expect(try s.reaches(beneath, at: Point(x: 60, y: 60)), true, "let through where it holds nothing")
+            s.expect(try s.reaches(s.element("inside"), at: Point(x: 20, y: 15)), true, "and its own button still taken")
         }
     }
 }

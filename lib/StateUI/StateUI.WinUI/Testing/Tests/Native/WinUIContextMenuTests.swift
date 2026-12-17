@@ -32,8 +32,8 @@ private struct MenuStacksPage: View {
 }
 
 final class WinUIContextMenuTests: XCTestCase {
-    /// A stack offering a menu is hit where it draws nothing, so a right click past its words opens the menu;
-    /// once the menu goes, it is hit there only while it still hears taps.
+    /// A stack offering a menu is hit where it draws nothing, so a right click past its words opens the menu; once the
+    /// menu goes it is hit there still, as every layout is that lets no input through.
     func testAStackOfferingAMenuIsHitWhereItDrawsNothing() throws {
         try onUIThread {
             let host = WinUIRuntime.running { MenuStacksPage() }
@@ -44,7 +44,7 @@ final class WinUIContextMenuTests: XCTestCase {
 
             try XCTUnwrap(host.views(WinUIButtonView.self).first).invoke()
             host.settle { stacks[0].menus == "" }
-            XCTAssertFalse(stacks[0].hits(190, 20), "no menu, nothing heard: hit only on its words")
+            XCTAssertTrue(stacks[0].hits(190, 20), "no menu, nothing heard: a layout's empty space all the same")
             XCTAssertTrue(stacks[1].hits(190, 20), "still hearing taps")
         }
     }

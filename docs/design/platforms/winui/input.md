@@ -30,6 +30,22 @@ offers a context menu, so a row answers a click past its words as well as on
 them; once it does neither, the clear paint goes, and an author's background
 is never touched.
 
+## A layout's empty space
+
+A layout takes a press where it draws nothing, so what stands beneath it -
+the view a `ZStack` stacks it over - is not reached: on every host a
+layout is a surface, until it lets input through
+(`LayoutElementContract.letsInputThrough`). WinUI hit-tests a panel only
+where it paints, so a layout panel holds the same clear brush that a
+listening view holds (`holdHitArea`) from the moment it is made, and lets go
+of it as it lets input through - unless it listens or holds a context menu,
+which take the press themselves. A painted background is the author's and
+stays. The stacks, the grid, the ZStack, a custom layout and a split view
+take their empty space; a spacer and a surface, which wear no layout's
+tier, do not. A split view lets nothing through yet: each pane stands in a
+scroller, whose template paints a ground the wheel needs, so a press in a
+pane's empty space is the scroller's.
+
 ## A disabled view
 
 A view's enablement reaches the control it answers through - its own, or the

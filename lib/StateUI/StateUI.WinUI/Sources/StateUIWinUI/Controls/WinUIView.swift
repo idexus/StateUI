@@ -82,6 +82,7 @@ class WinUIView {
 
     isolated deinit {
         takeLocalValues(false)
+        if takesEmptySpace { stateui_winui_take_empty_space(handle, number, false) }
         Self.live.release(number)
         stateui_winui_release(handle)
     }
@@ -102,6 +103,7 @@ class WinUIView {
         stateui_winui_fill_place(handle)
         if !hearing.isEmpty { stateui_winui_hear(handle, number, Self.told(hearing).rawValue) }
         if hearsFocus { stateui_winui_hear_focus(handle, number, true) }
+        if takesEmptySpace { stateui_winui_take_empty_space(handle, number, true) }
         stateui_winui_set_shown(handle, isShown)
         stateui_winui_set_opacity(handle, writtenOpacity)
         stateui_winui_set_z_index(handle, writtenZIndex)
@@ -537,6 +539,17 @@ class WinUIView {
         guard focused != heardFocus else { return }
         heardFocus = focused
         onFocusChanged?(focused)
+    }
+
+    /// Whether the view, a layout, takes a press where it draws nothing; a layout letting input through does not.
+    /// Design: docs/design/platforms/winui/input.md#a-layouts-empty-space
+    private(set) var takesEmptySpace = false
+
+    /// Makes the layout take a press where it draws nothing, or let it through to what stands beneath.
+    func takeEmptySpace(_ takes: Bool) {
+        guard takes != takesEmptySpace else { return }
+        takesEmptySpace = takes
+        stateui_winui_take_empty_space(handle, number, takes)
     }
 
     /// What of the user's input the view listens for, the way a hand moves it where it hears one; what hears it.

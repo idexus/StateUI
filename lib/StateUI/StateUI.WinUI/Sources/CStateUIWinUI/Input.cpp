@@ -61,6 +61,9 @@ namespace {
 
     std::unordered_map<int64_t, Listening> listening;
 
+    /// The layouts that take a press where they draw nothing: every layout but one letting input through.
+    std::unordered_set<int64_t> takingEmptySpace;
+
     /// How many sets of handlers hang on elements: each listening view's, and a view's that stopped listening, until
     /// they come off.
     int32_t hung = 0;
@@ -497,7 +500,7 @@ namespace stateui {
     void holdHitArea(xaml::UIElement const &element, int64_t view) {
         auto panel = element.try_as<controls::Panel>();
         if (!panel) return;
-        bool wanted = listening.count(view) || element.ContextFlyout();
+        bool wanted = listening.count(view) || takingEmptySpace.count(view) || element.ContextFlyout();
         auto background = panel.Background();
         if (wanted && !background) panel.Background(clear());
         else if (!wanted && background == clear()) panel.Background(nullptr);
@@ -532,6 +535,16 @@ extern "C" void stateui_winui_hear(StateUIObjectRef handle, int64_t view, uint32
         holdHitArea(element, view);
     } catch (...) {
         report("listening for the user's input");
+    }
+}
+
+extern "C" void stateui_winui_take_empty_space(StateUIObjectRef handle, int64_t view, bool takes) {
+    try {
+        if (takes) takingEmptySpace.insert(view);
+        else takingEmptySpace.erase(view);
+        holdHitArea(as<xaml::UIElement>(handle), view);
+    } catch (...) {
+        report("taking a layout's empty space");
     }
 }
 
