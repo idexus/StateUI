@@ -64,7 +64,7 @@ HelloWorld under VS Code's debugger in Chrome, on 2026-11-14.
 | Swift | the swift.org toolchain `swift-6.4.2-RELEASE` |
 | Swift SDK | `swift-6.4.2-RELEASE_wasm` |
 | Server | the `stateui` tool's own |
-| Browser | Safari 27.2, its WebAssembly debugger for LLDB; Google Chrome 152.0.7977.84, headless, for the conformance suite |
+| Browser | Safari 27.2, its WebAssembly debugger for LLDB; Google Chrome 159.0.8154.60, headless, for the conformance suite - the text families and `WebTextUndoTests` on 2026-12-17, the rest on 152.0.7977.84 |
 | Node.js | 26.10.0, for the host's own suite and the conformance run's controller |
 
 ### GTK 4, in Docker
