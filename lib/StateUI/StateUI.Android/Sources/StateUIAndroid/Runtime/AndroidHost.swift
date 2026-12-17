@@ -417,12 +417,7 @@ enum AndroidCallbacks {
             }
         }
         let reportLaidOut: @convention(c) (Environment, jclass?) -> jboolean = { _, _ in
-            MainActor.assumeIsolated {
-                var drawn = false
-                // What the frames' readers change in the views moves them too.
-                AndroidDisplacedFocus.arranging { drawn = AndroidRuntime.shared?.runtime.frames.reportLaidOut() == true }
-                return drawn ? 1 : 0
-            }
+            MainActor.assumeIsolated { AndroidRuntime.shared?.runtime.frames.reportLaidOut() == true ? 1 : 0 }
         }
         let measure: @convention(c) (Environment, jclass?, jlong, jint, jint) -> jlong = {
             _, _, number, widthSpec, heightSpec in

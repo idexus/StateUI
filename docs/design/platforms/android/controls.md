@@ -459,9 +459,7 @@ panes taken into a scroller when they no longer fit, a group arranging the
 children it holds - go through `setChildren`, which remembers the view holding
 the focus in what it takes out (`AndroidDisplacedFocus`) and gives the focus
 back as soon as that view stands in the window again; the outermost
-arrangement forgets it at its end, so nothing holds a view gone for good. The
-report that the views are laid out is such a pass too: what the frames'
-readers change - an arrangement following the window's size - moves views.
+arrangement forgets it at its end, so nothing holds a view gone for good.
 
 ## What assistive technology meets
 
