@@ -15,8 +15,7 @@ extension WinUIRegistrations {
     /// The stacks, the grid and the ZStack: the room a layout leaves around and between its children, and the box
     /// it paints.
     static func layouts(_ registry: Registry<WinUIView>) {
-        // A split view takes its empty space as every layout does; its panes' scrollers take theirs too, so it lets no
-        // press through yet.
+        // A split view takes its empty space as every layout does, and lets no press through yet.
         // Design: docs/design/platforms/winui/input.md#a-layouts-empty-space
         registry.add(SplitViewContract.self, create: { _ in taking(WinUISplitView()) }) { split in
             split.applies(LayoutMembers.splitMembers) { view, _ in

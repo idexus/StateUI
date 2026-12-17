@@ -25,10 +25,10 @@ its end. Until they come off, each asks what the view listens for and
 answers nothing.
 
 A panel draws nothing between its children, and WinUI hits nothing there. A
-panel with no background of its own is painted clear while it listens or
-offers a context menu, so a row answers a click past its words as well as on
-them; once it does neither, the clear paint goes, and an author's background
-is never touched.
+panel with no background of its own is painted clear while it listens,
+offers a context menu or is a layout taking its empty space, so a row answers
+a click past its words as well as on them; once it does none of them, the
+clear paint goes, and an author's background is never touched.
 
 ## A layout's empty space
 
@@ -42,9 +42,11 @@ of it as it lets input through - unless it listens or holds a context menu,
 which take the press themselves. A painted background is the author's and
 stays. The stacks, the grid, the ZStack, a custom layout and a split view
 take their empty space; a spacer and a surface, which wear no layout's
-tier, do not. A split view lets nothing through yet: each pane stands in a
-scroller, whose template paints a ground the wheel needs, so a press in a
-pane's empty space is the scroller's.
+tier, do not. A split view lets nothing through yet: what takes the press in
+a pane's empty space is not found out. And a layout with a background of its
+own takes a press wherever it paints, letting input through or not: WinUI
+hits a panel where its brush lies, so only an unpainted layout lets a press
+through.
 
 ## A disabled view
 
