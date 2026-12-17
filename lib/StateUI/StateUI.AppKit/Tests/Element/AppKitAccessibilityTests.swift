@@ -130,7 +130,7 @@ final class AppKitAccessibilityTests: XCTestCase {
     /// Every view the host makes for an element - and every layout holding a button - is met by a screen reader,
     /// walked from the window as VoiceOver walks it, as the same view made in the presence it changed to: left out with
     /// what it holds, brought back, or left out alone. Left out with what it holds, it shows a reader nothing - but
-    /// the parts AppKit keeps of a slider and a stepper, whose cell alone can be left out.
+    /// the parts AppKit keeps of a slider, a stepper and a date's or a time's picker, whose cell alone can be left out.
     @MainActor
     func testEveryElementsViewIsMetAsItsPresenceSays() throws {
         let turns: [(from: AccessibilityPresence, to: AccessibilityPresence)] = [
@@ -147,37 +147,43 @@ final class AppKitAccessibilityTests: XCTestCase {
             return own + (element.accessibilityChildren() ?? []).flatMap(met)
         }
         func check(_ name: String, _ specimen: @escaping @MainActor ([any Worn]) -> AnyView) {
-            let presences = turns.map { State(wrappedValue: $0.from) }
-            let pair = { (index: Int) in
-                AnyView(VStack {
-                    VStack { specimen([Write(VisualElementContract.accessibilityPresence, presences[index].wrappedValue)]) }
-                        .id("out\(index)")
-                    VStack { specimen([Write(VisualElementContract.accessibilityPresence, turns[index].to)]) }
-                        .id("kept\(index)")
-                })
-            }
-            let host = AppKitRuntime.running { VStack { pair(0); pair(1); pair(2); pair(3); pair(4) } }
-            defer { host.finish() }
-            for _ in 0..<3 { host.runtime.pump.turn() }
-            let wrapper = { (id: String) in host.viewForTesting(id: .named(id)) }
-            guard turns.indices.allSatisfy({ wrapper("out\($0)")?.subviews.isEmpty == false
-                && wrapper("kept\($0)")?.subviews.isEmpty == false }) else { return skipped.append(name) }
-            let under = { (id: String) in (wrapper(id)?.accessibilityChildren() ?? []).flatMap(met) }
-            for (index, turn) in turns.enumerated() {
-                let made = turns.firstIndex { $0.to == turn.from }!
-                if under("out\(index)") != under("kept\(made)") {
-                    failed.append("\(name) made \(turn.from): \(under("out\(index)")) not \(under("kept\(made)"))")
+            for turn in turns {
+                let presence = State(wrappedValue: turn.from)
+                let made = { (id: String, presence: AccessibilityPresence) in
+                    VStack { specimen([Write(VisualElementContract.accessibilityPresence, presence)]) }.id(id)
                 }
-            }
-            for (index, presence) in presences.enumerated() { presence.wrappedValue = turns[index].to }
-            for _ in 0..<3 { host.runtime.pump.turn() }
-            for (index, turn) in turns.enumerated() {
-                if under("out\(index)") != under("kept\(index)") {
-                    failed.append("\(name) \(turn.from) to \(turn.to): \(under("out\(index)")) not \(under("kept\(index)"))")
+                // Shown, as VoiceOver meets it - a window never shown answers some of its views' children as none -
+                // and side by side, so that no copy stands out of the window's sight.
+                Renderer.shared.setApplication(OneWindowApplication(page: {
+                    HStack {
+                        VStack { specimen([Write(VisualElementContract.accessibilityPresence, presence.wrappedValue)]) }
+                            .id("out")
+                        made("from", turn.from)
+                        made("to", turn.to)
+                    }
+                }))
+                let host = testRuntime(resourceDirectory: TestPictures.directory, presentsWindows: true)
+                host.startForTesting()
+                defer { host.finish() }
+                for _ in 0..<3 { host.runtime.pump.turn() }
+                let wrappers = ["out", "from", "to"].compactMap { host.viewForTesting(id: .named($0)) }
+                guard wrappers.count == 3, wrappers.allSatisfy({ !$0.subviews.isEmpty }) else {
+                    return skipped.append(name)
                 }
-                let kept = ["Slider": ["AXValueIndicator "], "Stepper": ["AXButton ", "AXButton "]][name] ?? []
-                if turn.to == .hiddenWithContents, under("kept\(index)") != kept {
-                    failed.append("\(name) left out with its contents shows \(under("kept\(index)"))")
+                let under = { (wrapper: NSView) in (wrapper.accessibilityChildren() ?? []).flatMap(met) }
+                if under(wrappers[0]) != under(wrappers[1]) {
+                    failed.append("\(name) made \(turn.from): \(under(wrappers[0])) not \(under(wrappers[1]))")
+                }
+                presence.wrappedValue = turn.to
+                for _ in 0..<3 { host.runtime.pump.turn() }
+                if under(wrappers[0]) != under(wrappers[2]) {
+                    failed.append("\(name) \(turn.from) to \(turn.to): \(under(wrappers[0])) not \(under(wrappers[2]))")
+                }
+                let parts = ["Slider": ["AXValueIndicator "], "Stepper": ["AXButton ", "AXButton "],
+                             "DatePicker": ["AXIncrementor ", "AXButton ", "AXButton "],
+                             "TimePicker": ["AXIncrementor ", "AXButton ", "AXButton "]][name] ?? []
+                if turn.to == .hiddenWithContents, under(wrappers[2]) != parts {
+                    failed.append("\(name) left out with its contents shows \(under(wrappers[2]))")
                 }
             }
             walked.append(name)

@@ -1,4 +1,4 @@
-# revision 48.1
+# revision 49.1
 Button.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Button.opacity: ✅
 Button.rotationX: ✓ read rotationX of Button: the host's own transform, checked against the layer it composed itself
@@ -9,45 +9,49 @@ ColorPicker.rotationX: ✓ read rotationX of ColorPicker: the host's own transfo
 DatePicker.tooltip: ✅
 Ellipse.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Grid.tooltip: ✅
-Image.zIndex: ✅
-ItemsView.isVisible: ✅
-ItemsView.rotation: ✓ read rotation of ItemsView: the host's own transform, checked against the layer it composed itself
-Layout.presentationFrame: ✅
-Layout.translationY: ✓ read translationY of Layout: the host's own transform, checked against the layer it composed itself
-Line.pivotX: ✓ read pivotX of Line: the host's own transform, checked against the layer it composed itself
-Map.accessibilityValue: ✅
-Path.pivotX: ✓ read pivotX of Path: the host's own transform, checked against the layer it composed itself
-Picker.accessibilityValue: ✅
-Polygon.layoutFrame: ✅
-Polygon.translationX: ✓ read translationX of Polygon: the host's own transform, checked against the layer it composed itself
-Polyline.pivotX: ✓ read pivotX of Polyline: the host's own transform, checked against the layer it composed itself
-ProgressBar.accessibilityValue: ✅
-Rectangle.layoutFrame: ✅
-Rectangle.translationX: ✓ read translationX of Rectangle: the host's own transform, checked against the layer it composed itself
-ScrollView.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-SearchField.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
-Separator.layoutFrame: ✅
-Separator.translationX: ✓ read translationX of Separator: the host's own transform, checked against the layer it composed itself
-Slider.opacity: ✅
-Slider.rotationX: ✓ read rotationX of Slider: the host's own transform, checked against the layer it composed itself
-Spacer.tooltip: ✅
+Image.presentationFrame: ✅
+Image.translationY: ✓ read translationY of Image: the host's own transform, checked against the layer it composed itself
+ItemsView.pivotY: ✓ read pivotY of ItemsView: the host's own transform, checked against the layer it composed itself
+Layout.layoutFrame: ✅
+Layout.translationX: ✓ read translationX of Layout: the host's own transform, checked against the layer it composed itself
+Line.accessibilityPresence: ✅
+Map.accessibilityHint: ✅
+Path.accessibilityPresence: ✅
+Picker.accessibilityHint: ✅
+Polygon.maximumHeight: ✅
+Polygon.maximumWidth: ✅
+Polygon.scaleX: ✓ read scaleX of Polygon: the host's own transform, checked against the layer it composed itself
+Polyline.accessibilityPresence: ✅
+ProgressBar.accessibilityHint: ✅
+Rectangle.maximumHeight: ✅
+Rectangle.maximumWidth: ✅
+Rectangle.scaleX: ✓ read scaleX of Rectangle: the host's own transform, checked against the layer it composed itself
+ScrollView.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+SearchField.layoutFrame: ✅
+SearchField.translationX: ✓ read translationX of SearchField: the host's own transform, checked against the layer it composed itself
+Separator.maximumHeight: ✅
+Separator.maximumWidth: ✅
+Separator.scaleX: ✓ read scaleX of Separator: the host's own transform, checked against the layer it composed itself
+Slider.pivotX: ✓ read pivotX of Slider: the host's own transform, checked against the layer it composed itself
+Spacer.accessibilityValue: ✅
 Spinner.tooltip: ✅
-SplitView.tooltip: ✅
-Stack.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
-Stepper.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+SplitView.accessibilityValue: ✅
+Stack.layoutFrame: ✅
+Stack.translationX: ✓ read translationX of Stack: the host's own transform, checked against the layer it composed itself
+Stepper.layoutFrame: ✅
+Stepper.translationX: ✓ read translationX of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.opacity: ✅
 Surface.rotationX: ✓ read rotationX of Surface: the host's own transform, checked against the layer it composed itself
-Text.accessibilityAdjusted: ✅
-TextEditor.opacity: ✅
-TextEditor.rotationX: ✓ read rotationX of TextEditor: the host's own transform, checked against the layer it composed itself
-TextField.tooltip: ✅
-TimePicker.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
-Toggle.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
-Toggle.opacity: ✅
-Toggle.rotationX: ✓ read rotationX of Toggle: the host's own transform, checked against the layer it composed itself
-Toggle.tooltip: ✅
-Toolbar.opacity: ✅
-Toolbar.rotationX: ✓ read rotationX of Toolbar: the host's own transform, checked against the layer it composed itself
-WebView.isVisible: ✅
-WebView.rotation: ✓ read rotation of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.accessibilityAdjusted: ✅
+Text.accessibilityActionPerformed: ✅
+Text.accessibilityActions: ✅
+TextEditor.pivotX: ✓ read pivotX of TextEditor: the host's own transform, checked against the layer it composed itself
+TextField.accessibilityValue: ✅
+TimePicker.layoutFrame: ✅
+TimePicker.translationX: ✓ read translationX of TimePicker: the host's own transform, checked against the layer it composed itself
+Toggle.accessibilityValue: ✅
+Toggle.layoutFrame: ✅
+Toggle.pivotX: ✓ read pivotX of Toggle: the host's own transform, checked against the layer it composed itself
+Toggle.translationX: ✓ read translationX of Toggle: the host's own transform, checked against the layer it composed itself
+Toolbar.pivotX: ✓ read pivotX of Toolbar: the host's own transform, checked against the layer it composed itself
+WebView.accessibilityPresence: ✅
+ZStack.accessibilityHint: ✅

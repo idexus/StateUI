@@ -1,4 +1,4 @@
-# revision 48.1
+# revision 49.1
 Button.accessibilityPresence: ✅
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
@@ -19,60 +19,45 @@ Ellipse.minimumHeight: ✅
 Ellipse.minimumWidth: ✅
 Ellipse.scale: ✓ read scale of Ellipse: the host's own transform, checked against the layer it composed itself
 Grid.accessibilityLabel: ✅
-Image.height: ✅
-Image.rotationY: ✓ read rotationY of Image: the host's own transform, checked against the layer it composed itself
-Image.width: ✅
-ItemsView.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-Layout.opacity: ✅
-Layout.rotationX: ✓ read rotationX of Layout: the host's own transform, checked against the layer it composed itself
-Line.accessibilityAdjusted: ✅
-Map.zIndex: ✅
-Path.accessibilityAdjusted: ✅
-Picker.zIndex: ✅
-Polygon.isVisible: ✅
-Polygon.rotation: ✓ read rotation of Polygon: the host's own transform, checked against the layer it composed itself
-Polyline.accessibilityAdjusted: ✅
-ProgressBar.zIndex: ✅
-Rectangle.isVisible: ✅
-Rectangle.rotation: ✓ read rotation of Rectangle: the host's own transform, checked against the layer it composed itself
-ScrollView.accessibilityHint: ✅
-SearchField.maximumHeight: ✅
-SearchField.maximumWidth: ✅
-SearchField.minimumHeight: ✅
-SearchField.minimumWidth: ✅
-SearchField.scale: ✓ read scale of SearchField: the host's own transform, checked against the layer it composed itself
-Separator.isVisible: ✅
-Separator.rotation: ✓ read rotation of Separator: the host's own transform, checked against the layer it composed itself
-Slider.accessibilityPresence: ✅
-Spacer.accessibilityLabel: ✅
+Image.opacity: ✅
+Image.rotationX: ✓ read rotationX of Image: the host's own transform, checked against the layer it composed itself
+ItemsView.tooltip: ✅
+Layout.isVisible: ✅
+Layout.rotation: ✓ read rotation of Layout: the host's own transform, checked against the layer it composed itself
+Line.accessibilityValue: ✅
+Map.layoutFrame: ✅
+Map.translationX: ✓ read translationX of Map: the host's own transform, checked against the layer it composed itself
+Path.accessibilityValue: ✅
+Picker.layoutFrame: ✅
+Picker.translationX: ✓ read translationX of Picker: the host's own transform, checked against the layer it composed itself
+Polygon.pivotX: ✓ read pivotX of Polygon: the host's own transform, checked against the layer it composed itself
+Polyline.accessibilityValue: ✅
+ProgressBar.layoutFrame: ✅
+ProgressBar.translationX: ✓ read translationX of ProgressBar: the host's own transform, checked against the layer it composed itself
+Rectangle.pivotX: ✓ read pivotX of Rectangle: the host's own transform, checked against the layer it composed itself
+ScrollView.accessibilityPresence: ✅
+SearchField.isVisible: ✅
+SearchField.rotation: ✓ read rotation of SearchField: the host's own transform, checked against the layer it composed itself
+Separator.pivotX: ✓ read pivotX of Separator: the host's own transform, checked against the layer it composed itself
+Slider.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+Spacer.zIndex: ✅
 Spinner.accessibilityLabel: ✅
-SplitView.accessibilityLabel: ✅
-Stack.maximumHeight: ✅
-Stack.maximumWidth: ✅
-Stack.minimumHeight: ✅
-Stack.minimumWidth: ✅
-Stack.scale: ✓ read scale of Stack: the host's own transform, checked against the layer it composed itself
-Stepper.maximumHeight: ✅
-Stepper.maximumWidth: ✅
-Stepper.minimumHeight: ✅
-Stepper.minimumWidth: ✅
-Stepper.scale: ✓ read scale of Stepper: the host's own transform, checked against the layer it composed itself
+SplitView.zIndex: ✅
+Stack.isVisible: ✅
+Stack.rotation: ✓ read rotation of Stack: the host's own transform, checked against the layer it composed itself
+Stepper.isVisible: ✅
+Stepper.rotation: ✓ read rotation of Stepper: the host's own transform, checked against the layer it composed itself
 Surface.accessibilityPresence: ✅
-Text.accessibilityPresence: ✅
-TextEditor.accessibilityPresence: ✅
-TextField.accessibilityLabel: ✅
-TimePicker.maximumHeight: ✅
-TimePicker.maximumWidth: ✅
-TimePicker.minimumHeight: ✅
-TimePicker.minimumWidth: ✅
-TimePicker.scale: ✓ read scale of TimePicker: the host's own transform, checked against the layer it composed itself
-Toggle.accessibilityLabel: ✅
-Toggle.accessibilityPresence: ✅
-Toggle.maximumHeight: ✅
-Toggle.maximumWidth: ✅
-Toggle.minimumHeight: ✅
-Toggle.minimumWidth: ✅
-Toggle.scale: ✓ read scale of Toggle: the host's own transform, checked against the layer it composed itself
-Toolbar.accessibilityPresence: ✅
-WebView.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-ZStack.accessibilityPresence: ✅
+Text.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+TextEditor.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+TextField.zIndex: ✅
+TimePicker.isVisible: ✅
+TimePicker.rotation: ✓ read rotation of TimePicker: the host's own transform, checked against the layer it composed itself
+Toggle.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+Toggle.isVisible: ✅
+Toggle.rotation: ✓ read rotation of Toggle: the host's own transform, checked against the layer it composed itself
+Toggle.zIndex: ✅
+Toolbar.accessibilityAdjusted: – A reader meets the strip's own controls, each stepping as its kind does: the strip takes no steps.
+WebView.accessibilityValue: ✅
+ZStack.layoutFrame: ✅
+ZStack.translationX: ✓ read translationX of ZStack: the host's own transform, checked against the layer it composed itself

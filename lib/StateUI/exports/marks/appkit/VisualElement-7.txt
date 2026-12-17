@@ -1,4 +1,4 @@
-# revision 48.1
+# revision 49.1
 Button.accessibilityValue: ✅
 Button.pivotX: ✓ read pivotX of Button: the host's own transform, checked against the layer it composed itself
 Canvas.layoutFrame: ✅
@@ -10,54 +10,58 @@ DatePicker.translationX: ✓ read translationX of DatePicker: the host's own tra
 Ellipse.pivotX: ✓ read pivotX of Ellipse: the host's own transform, checked against the layer it composed itself
 Grid.layoutFrame: ✅
 Grid.translationX: ✓ read translationX of Grid: the host's own transform, checked against the layer it composed itself
-Image.layoutDirection: ✅
-ItemsView.accessibilityRole: ✅
+Image.accessibilityPresence: ✅
+ItemsView.accessibilityHint: ✅
 Layout.accessibilityPresence: ✅
-Line.accessibilityLabel: ✅
-Map.maximumHeight: ✅
-Map.maximumWidth: ✅
-Map.minimumHeight: ✅
-Map.minimumWidth: ✅
-Map.scale: ✓ read scale of Map: the host's own transform, checked against the layer it composed itself
-Path.accessibilityLabel: ✅
-Picker.maximumHeight: ✅
-Picker.maximumWidth: ✅
-Picker.minimumHeight: ✅
-Picker.minimumWidth: ✅
-Picker.scale: ✓ read scale of Picker: the host's own transform, checked against the layer it composed itself
-Polygon.accessibilityPresence: ✅
-Polyline.accessibilityLabel: ✅
-ProgressBar.maximumHeight: ✅
-ProgressBar.maximumWidth: ✅
-ProgressBar.minimumHeight: ✅
-ProgressBar.minimumWidth: ✅
-ProgressBar.scale: ✓ read scale of ProgressBar: the host's own transform, checked against the layer it composed itself
-Rectangle.accessibilityPresence: ✅
-ScrollView.presentationFrame: ✅
-ScrollView.translationY: ✓ read translationY of ScrollView: the host's own transform, checked against the layer it composed itself
-SearchField.pivotX: ✓ read pivotX of SearchField: the host's own transform, checked against the layer it composed itself
-Separator.accessibilityPresence: ✅
-Slider.accessibilityValue: – AppKit's slider says its own number to assistive technology, over any value given.
-Spacer.layoutFrame: ✅
-Spacer.translationX: ✓ read translationX of Spacer: the host's own transform, checked against the layer it composed itself
+Line.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+Map.opacity: ✅
+Map.rotationX: ✓ read rotationX of Map: the host's own transform, checked against the layer it composed itself
+Path.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+Picker.opacity: ✅
+Picker.rotationX: ✓ read rotationX of Picker: the host's own transform, checked against the layer it composed itself
+Polygon.tooltip: ✅
+Polyline.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+ProgressBar.opacity: ✅
+ProgressBar.rotationX: ✓ read rotationX of ProgressBar: the host's own transform, checked against the layer it composed itself
+Rectangle.tooltip: ✅
+ScrollView.ignoresInput: ✅
+ScrollView.scaleY: ✓ read scaleY of ScrollView: the host's own transform, checked against the layer it composed itself
+SearchField.accessibilityPresence: ✅
+Separator.tooltip: ✅
+Slider.accessibilityLabel: ✅
+Spacer.maximumHeight: ✅
+Spacer.maximumWidth: ✅
+Spacer.minimumHeight: ✅
+Spacer.minimumWidth: ✅
+Spacer.scale: ✓ read scale of Spacer: the host's own transform, checked against the layer it composed itself
 Spinner.layoutFrame: ✅
 Spinner.translationX: ✓ read translationX of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.layoutFrame: ✅
-SplitView.translationX: ✓ read translationX of SplitView: the host's own transform, checked against the layer it composed itself
-Stack.pivotX: ✓ read pivotX of Stack: the host's own transform, checked against the layer it composed itself
-Stepper.pivotX: ✓ read pivotX of Stepper: the host's own transform, checked against the layer it composed itself
+SplitView.maximumHeight: ✅
+SplitView.maximumWidth: ✅
+SplitView.minimumHeight: ✅
+SplitView.minimumWidth: ✅
+SplitView.scale: ✓ read scale of SplitView: the host's own transform, checked against the layer it composed itself
+Stack.accessibilityPresence: ✅
+Stepper.accessibilityPresence: ☑️ Hidden with its contents, AppKit leaves out the control's cell; the parts it presents - a slider's value indicator, a stepper's arrows, a picker's own stepper - stay where assistive technology meets them.
 Surface.accessibilityValue: ✅
-Text.ignoresInput: ✅
-Text.scaleY: ✓ read scaleY of Text: the host's own transform, checked against the layer it composed itself
-TextEditor.accessibilityValue: ✅
-TextField.layoutFrame: ✅
-TextField.translationX: ✓ read translationX of TextField: the host's own transform, checked against the layer it composed itself
-TimePicker.pivotX: ✓ read pivotX of TimePicker: the host's own transform, checked against the layer it composed itself
-Toggle.accessibilityValue: ✅
-Toggle.layoutFrame: ✅
-Toggle.pivotX: ✓ read pivotX of Toggle: the host's own transform, checked against the layer it composed itself
-Toggle.translationX: ✓ read translationX of Toggle: the host's own transform, checked against the layer it composed itself
-Toolbar.accessibilityValue: ✅
-WebView.accessibilityRole: ✅
-ZStack.ignoresInput: ✅
-ZStack.scaleY: ✓ read scaleY of ZStack: the host's own transform, checked against the layer it composed itself
+Text.maximumHeight: ✅
+Text.maximumWidth: ✅
+Text.scaleX: ✓ read scaleX of Text: the host's own transform, checked against the layer it composed itself
+TextEditor.accessibilityLabel: ✅
+TextField.maximumHeight: ✅
+TextField.maximumWidth: ✅
+TextField.minimumHeight: ✅
+TextField.minimumWidth: ✅
+TextField.scale: ✓ read scale of TextField: the host's own transform, checked against the layer it composed itself
+TimePicker.accessibilityPresence: ☑️ Hidden with its contents, AppKit leaves out the control's cell; the parts it presents - a slider's value indicator, a stepper's arrows, a picker's own stepper - stay where assistive technology meets them.
+Toggle.accessibilityLabel: ✅
+Toggle.accessibilityPresence: ✅
+Toggle.maximumHeight: ✅
+Toggle.maximumWidth: ✅
+Toggle.minimumHeight: ✅
+Toggle.minimumWidth: ✅
+Toggle.scale: ✓ read scale of Toggle: the host's own transform, checked against the layer it composed itself
+Toolbar.accessibilityLabel: ✅
+WebView.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+ZStack.opacity: ✅
+ZStack.rotationX: ✓ read rotationX of ZStack: the host's own transform, checked against the layer it composed itself

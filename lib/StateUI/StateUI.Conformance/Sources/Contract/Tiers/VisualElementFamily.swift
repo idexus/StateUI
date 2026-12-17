@@ -47,7 +47,7 @@
             ]
             let answered: [ConformanceCase] = answeringByGestures.contains(element) ? [answering(element)] : []
             let laidOut: [ConformanceCase] = layouts.contains(element)
-                ? [directingItsChild(element)] : []
+                ? [directingItsChild(element), bringingBack(element)] : []
             let boxed: [ConformanceCase] = boxes.contains(element) ? [blurredOrGlass(element)] : []
             let material: [ConformanceCase] = element == "Stack" ? [followsAMaterial] : []
             let headedLater: [ConformanceCase] = element == "Text" ? [headedByAState(element)] : []
@@ -483,6 +483,39 @@
             try s.perform(.activate, on: s.element("change"))
             try s.settle { try s.held(EnabledElementContract.isEnabled, on: inside) == true }
             s.expect(try s.held(EnabledElementContract.isEnabled, on: inside), true, "enabled with it")
+        }
+    }
+
+    /// A layout left out of a screen reader's way with the button it holds, then left out alone - what it holds met
+    /// again - then met itself again.
+    @MainActor
+    static func bringingBack(_ layout: String) -> ConformanceCase {
+        ConformanceCase("\(layout).accessibilityPresence.bringsWhatItHoldsBack", proves: [
+            VerdictSubject(VisualElementContract.accessibilityPresence, on: layout),
+        ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+            let presence = State(wrappedValue: AccessibilityPresence.hiddenWithContents)
+            s.start {
+                VStack {
+                    Specimens.holding(layout, Button("Inside").id("inside"), [
+                        Write(VisualElementContract.accessibilityPresence, presence.wrappedValue),
+                    ])
+                    Button("Bring back") {
+                        presence.wrappedValue = presence.wrappedValue == .hiddenWithContents ? .hidden : .element
+                    }.id("change")
+                }
+            }
+            let specimen = try s.specimen(layout)
+            let held = { try s.held(VisualElementContract.accessibilityPresence, on: specimen) }
+            try s.settle { try held() == .hiddenWithContents }
+            s.expect(try held(), .hiddenWithContents, "left out with the button it holds")
+
+            try s.perform(.activate, on: s.element("change"))
+            try s.settle { try held() == .hidden }
+            s.expect(try held(), .hidden, "left out alone, the button it holds met again")
+
+            try s.perform(.activate, on: s.element("change"))
+            try s.settle { try held() == .element }
+            s.expect(try held(), .element, "met itself again")
         }
     }
 

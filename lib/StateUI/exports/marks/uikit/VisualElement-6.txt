@@ -1,4 +1,4 @@
-# revision 48.1
+# revision 49.1
 Button.accessibilityRole: ✅
 Button.layoutDirection: ✅
 Canvas.ignoresInput: ✅
@@ -11,49 +11,52 @@ Ellipse.layoutDirection: ✅
 Grid.ignoresInput: ✅
 Grid.scaleY: ✓ read scaleY of Grid: the host's own transform, checked against the layer it composed itself
 Image.accessibilityPresence: ✅
-ItemsView.accessibilityHint: ✅
-Layout.accessibilityPresence: ✅
-Line.accessibilityPresence: ✅
-Map.height: ✅
-Map.rotationY: ✓ read rotationY of Map: the host's own transform, checked against the layer it composed itself
-Map.width: ✅
-Path.accessibilityPresence: ✅
-Picker.height: ✅
-Picker.rotationY: ✓ read rotationY of Picker: the host's own transform, checked against the layer it composed itself
-Picker.width: ✅
-Polygon.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
-Polyline.accessibilityPresence: ✅
-ProgressBar.height: ✅
-ProgressBar.rotationY: ✓ read rotationY of ProgressBar: the host's own transform, checked against the layer it composed itself
-ProgressBar.width: ✅
-Rectangle.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
-ScrollView.layoutFrame: ✅
-ScrollView.translationX: ✓ read translationX of ScrollView: the host's own transform, checked against the layer it composed itself
-SearchField.layoutDirection: ✅
-Separator.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
-Slider.accessibilityRole: ✅
-Spacer.ignoresInput: ✅
-Spacer.scaleY: ✓ read scaleY of Spacer: the host's own transform, checked against the layer it composed itself
+ItemsView.accessibilityLabel: ✅
+Layout.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+Line.zIndex: ✅
+Map.isVisible: ✅
+Map.rotation: ✓ read rotation of Map: the host's own transform, checked against the layer it composed itself
+Path.zIndex: ✅
+Picker.isVisible: ✅
+Picker.rotation: ✓ read rotation of Picker: the host's own transform, checked against the layer it composed itself
+Polygon.accessibilityAdjusted: ✅
+Polyline.zIndex: ✅
+ProgressBar.isVisible: ✅
+ProgressBar.rotation: ✓ read rotation of ProgressBar: the host's own transform, checked against the layer it composed itself
+Rectangle.accessibilityAdjusted: ✅
+ScrollView.maximumHeight: ✅
+ScrollView.maximumWidth: ✅
+ScrollView.scaleX: ✓ read scaleX of ScrollView: the host's own transform, checked against the layer it composed itself
+SearchField.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+Separator.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+Slider.accessibilityPresence: ✅
+Spacer.height: ✅
+Spacer.rotationY: ✓ read rotationY of Spacer: the host's own transform, checked against the layer it composed itself
+Spacer.width: ✅
 Spinner.ignoresInput: ✅
 Spinner.scaleY: ✓ read scaleY of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.ignoresInput: ✅
-SplitView.scaleY: ✓ read scaleY of SplitView: the host's own transform, checked against the layer it composed itself
-Stack.layoutDirection: ✅
-Stepper.layoutDirection: ✅
+SplitView.height: ✅
+SplitView.rotationY: ✓ read rotationY of SplitView: the host's own transform, checked against the layer it composed itself
+SplitView.width: ✅
+Stack.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+Stepper.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
 Surface.accessibilityRole: ✅
 Text.maximumHeight: ✅
 Text.maximumWidth: ✅
-Text.scaleX: ✓ read scaleX of Text: the host's own transform, checked against the layer it composed itself
-TextEditor.accessibilityRole: ✅
-TextField.ignoresInput: ✅
-TextField.scaleY: ✓ read scaleY of TextField: the host's own transform, checked against the layer it composed itself
-TimePicker.layoutDirection: ✅
-Toggle.accessibilityRole: ✅
-Toggle.ignoresInput: ✅
-Toggle.layoutDirection: ✅
-Toggle.scaleY: ✓ read scaleY of Toggle: the host's own transform, checked against the layer it composed itself
-Toolbar.accessibilityRole: ✅
-WebView.accessibilityHint: ✅
-ZStack.maximumHeight: ✅
-ZStack.maximumWidth: ✅
-ZStack.scaleX: ✓ read scaleX of ZStack: the host's own transform, checked against the layer it composed itself
+Text.minimumHeight: ✅
+Text.minimumWidth: ✅
+Text.scale: ✓ read scale of Text: the host's own transform, checked against the layer it composed itself
+TextEditor.accessibilityPresence: ✅
+TextField.height: ✅
+TextField.rotationY: ✓ read rotationY of TextField: the host's own transform, checked against the layer it composed itself
+TextField.width: ✅
+TimePicker.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+Toggle.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
+Toggle.accessibilityPresence: ✅
+Toggle.height: ✅
+Toggle.rotationY: ✓ read rotationY of Toggle: the host's own transform, checked against the layer it composed itself
+Toggle.width: ✅
+Toolbar.accessibilityPresence: ✅
+WebView.zIndex: ✅
+ZStack.isVisible: ✅
+ZStack.rotation: ✓ read rotation of ZStack: the host's own transform, checked against the layer it composed itself

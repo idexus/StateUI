@@ -35,9 +35,9 @@ extension AppKitElement {
 
         // A view holding others leaves them out by its own answer; a control, by its cell being no element.
         // Design: docs/design/platforms/appkit/views.md#contents-left-out-of-a-readers-way
-        let excludesChildren = words.presence == .hiddenWithContents
-        if view is AppKitHidingContents { AppKitHiddenContents.set(view, hidden: excludesChildren) }
-        accessibilityChildrenSuppressed = excludesChildren
+        if view is AppKitHidingContents {
+            AppKitHiddenContents.set(view, hidden: words.presence == .hiddenWithContents)
+        }
 
         // Met as the host layer says - by the author, or by words of its own or a tap - else as the view is.
         target.setAccessibilityElement(words.isElement(standing: defaults.isElement))

@@ -207,17 +207,17 @@ extension WinUIDriver {
 
     /// Whether assistive technology meets the view, and what it holds: met as a control or content; left out with
     /// its contents where nothing it holds is met - but the parts a control's template draws, where the register
-    /// records them staying - else alone. A view holding nothing is left out alone or with its contents alike, as
-    /// it was said.
+    /// records them staying - else alone. A view the tree gives nothing to hold is left out alone or with its
+    /// contents alike, as it was said; one that holds something and shows none of it is left out with it.
     private func presence(_ view: WinUIView, _ element: MountedElement) -> MemberValue? {
         let facts = view.automationFacts
         guard !facts.isControl, !facts.isContent else { return AccessibilityPresence.element.memberValue }
         let judgment = WinUIRealization.register.judgment(
             of: "accessibilityPresence", on: element.type.name, from: "VisualElement")
         let partsStay = if case .partial? = judgment { true } else { false }
-        // Nothing it holds met, or parts the register records staying either way: the two read alike, as said.
-        let alike = facts.children == 0 || partsStay
-        let alone = alike ? element.accessibilityDescription.presence == .hidden : true
+        // Parts the register records staying, or nothing met where the tree gives nothing to hold: read as said.
+        let said = element.accessibilityDescription.presence == .hidden
+        let alone = partsStay || (facts.children == 0 && element.children.isEmpty) ? said : facts.children > 0
         return (alone ? AccessibilityPresence.hidden : .hiddenWithContents).memberValue
     }
 

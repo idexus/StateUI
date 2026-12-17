@@ -106,8 +106,9 @@ extension AppKitDriver {
         }
     }
 
-    /// What assistive technology meets of the view, as its accessibility object says it - what it holds left out as
-    /// the element suppressed the view's children.
+    /// What assistive technology meets of the view, as its accessibility object says it - left out with what it
+    /// holds where a reader walking down from its parent meets nothing standing in it, but the parts the register
+    /// records staying; a view the tree gives nothing to hold reads as it was said.
     private static func accessibility(
         _ property: PropertyKey, _ target: NSAccessibilityProtocol, _ view: NSView, _ native: AppKitElement
     ) -> MemberValue? {
@@ -122,7 +123,29 @@ extension AppKitDriver {
         case .accessibilityIdentifier: return target.accessibilityIdentifier().memberValue
         case .accessibilityPresence:
             guard !target.isAccessibilityElement() else { return AccessibilityPresence.element.memberValue }
-            return (native.accessibilityChildrenSuppressed ? AccessibilityPresence.hiddenWithContents : .hidden).memberValue
+            func met(_ node: Any) -> [NSAccessibilityProtocol] {
+                guard let object = node as? NSAccessibilityProtocol else { return [] }
+                let own = object.isAccessibilityElement() ? [object] : []
+                return own + (object.accessibilityChildren() ?? []).flatMap(met)
+            }
+            // The view an element stands in: itself, a cell's control, else the view its parents lead to.
+            func standing(_ object: Any?) -> NSView? {
+                guard let object else { return nil }
+                if let view = object as? NSView { return view }
+                if let cell = object as? NSCell { return cell.controlView }
+                return standing((object as? NSAccessibilityProtocol)?.accessibilityParent())
+            }
+            let inside = met(view.superview ?? view).filter { element in
+                standing(element).map { $0 === view || $0.isDescendant(of: view) } == true
+            }
+            let judgment = AppKitRealization.register.judgment(
+                of: "accessibilityPresence", on: native.element.type.name, from: "VisualElement")
+            let partsStay = if case .partial? = judgment { true } else { false }
+            // Something met in it: left out alone. Nothing: left out with what it holds - read as it was said only
+            // where the tree gives the view nothing to hold, or its parts stay either way.
+            let said = native.element.accessibilityDescription.presence == .hidden
+            let alone = partsStay || (inside.isEmpty && native.element.children.isEmpty) ? said : !inside.isEmpty
+            return (alone ? AccessibilityPresence.hidden : .hiddenWithContents).memberValue
         default: return nil
         }
     }
