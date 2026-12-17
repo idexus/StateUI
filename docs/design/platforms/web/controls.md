@@ -245,14 +245,14 @@ the user never had, "Linus" turning "LinusAda". Words of a field that the user
 did not type - the tree's, typing held in the field's case or cut to its
 bound, a stepper's number - are written through the relay's `set_words`,
 which, while the page holds a step, moves the field to its own place
-(`moveBefore`): a node moved keeping its state takes its own steps off the
-stack, and keeps its focus, its selection and every other field's steps. The
-tree's echo of the user's own words writes nothing, so their typing stays to
-undo. The trap is the browser with no `moveBefore`: it keeps the steps -
-Safari's engine replays them as Chrome does, and a field taken out and put
-back there drops none and loses its focus. A move of a view the host makes
-itself (`begin_move`) drops the steps of the fields it carries the same way
-(`WebTextUndoTests`).
+(`moveBefore`): in Chrome a node moved keeping its state takes its own steps
+off the stack, and keeps its focus, its selection and every other field's
+steps. The tree's echo of the user's own words writes nothing, so their typing
+stays to undo (`WebTextUndoTests`). The trap is the browser with no
+`moveBefore`: it keeps the steps - Safari's engine replays them as Chrome
+does, and a field taken out and put back there drops none and loses its
+focus. A move of a view the host makes itself (`begin_move`) drops the steps
+of the fields it carries the same way.
 
 ## Toggles
 

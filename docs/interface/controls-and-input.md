@@ -385,10 +385,9 @@ with the finger, on Android the system's Back does; a page with no scroller
 offers a button calling `window.hideOnScreenKeyboard()`.
 
 Undo - the Edit menu's, its keys, or the field's own - takes back what the
-user typed, and its change reaches the state as typing does. It never takes
-back the application's words: writing a field's text leaves the field nothing
-of the typing before it to undo. On the Web this holds in a browser that moves
-a field keeping its state, as Chrome does; Safari keeps the earlier steps.
+user typed, never the application's words: writing a field's text leaves the
+field nothing of the typing before it to undo. On the Web this holds in
+Chrome; Safari keeps the earlier steps.
 
 A field for what to search for is a `SearchField`: the platform's search
 field, which draws the magnifier and the button that empties it. It is a
