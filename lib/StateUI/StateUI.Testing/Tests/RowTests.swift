@@ -113,6 +113,90 @@ import XCTest
         try await window.close()
     }
 
+    /// Rows stand at the height they are given, a row of 60 filling 60: two fill 120, the third is out of view.
+    func testRowsStandAtTheHeightTheyAreGiven() async throws {
+        var shown: [Int] = []
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 320, height: 120)))) {
+            ItemsView(Array(0..<10)) { id in Text("Record \(id)").height(60).accessibilityIdentifier("row.\(id)") }
+                .onVisibleItemsChanged { shown = $0 }
+        }
+        XCTAssertEqual(shown, [0, 1])
+        XCTAssertEqual(try window.element("row.1").frame(), Rect(x: 0, y: 60, width: 320, height: 60))
+        try await window.close()
+    }
+
+    /// Rows a test measures stand at their measure, the rows after them at the room the measured ones took.
+    func testRowsStandAtTheMeasureTheTestGives() async throws {
+        var layout = TestLayout(size: Size(width: 320, height: 150))
+        for id in 0..<3 {
+            layout.measure("row.\(id)") { _ in TestMeasure(size: Size(width: 320, height: 50)) }
+        }
+        var shown: [Int] = []
+        let window = try await TestWindow(configuration: .init(layout: layout)) {
+            ItemsView(Array(0..<3)) { id in Text("Record \(id)").accessibilityIdentifier("row.\(id)") }
+                .onVisibleItemsChanged { shown = $0 }
+        }
+        XCTAssertEqual(shown, [0, 1, 2])
+        XCTAssertEqual(try window.element("row.2").frame().height, 50)
+        try await window.close()
+    }
+
+    /// A row nothing measures stands at the host layer's estimate, so a list of many shows a few, never all; and a
+    /// frame read in it says what is missing rather than an invented size.
+    func testARowNothingMeasuresStandsAtTheEstimateAndSaysSo() async throws {
+        var shown: [Int] = []
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 320, height: 120)))) {
+            ItemsView(Array(0..<50_000)) { id in
+                VStack { Text("Record \(id)").accessibilityIdentifier("words.\(id)") }.accessibilityIdentifier("row.\(id)")
+            }
+            .onVisibleItemsChanged { shown = $0 }
+        }
+        XCTAssertEqual(shown, [0, 1, 2], "120 at the estimate of 44 a row")
+        for id in ["row.0", "words.0"] {
+            XCTAssertThrowsError(try window.element(id).frame()) { error in
+                XCTAssertTrue(String(describing: error).contains("measure"), "\(error)")
+            }
+        }
+        try await window.close()
+    }
+
+    /// A row that stays as the window shrinks keeps its view and stands at its place, the rows past the new end gone.
+    func testARowThatStaysKeepsItsViewAsTheListShrinks() async throws {
+        var shown: [Int] = []
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 320, height: 160)))) {
+            ItemsView(Array(0..<10)) { id in Text("Record \(id)").height(40).accessibilityIdentifier("row.\(id)") }
+                .onVisibleItemsChanged { shown = $0 }
+        }
+        XCTAssertEqual(shown, [0, 1, 2, 3])
+        let generation = try window.element("row.1").presentation().generation
+        try await window.resize(to: Size(width: 320, height: 80))
+        XCTAssertEqual(shown, [0, 1])
+        XCTAssertEqual(try window.element("row.1").presentation().generation, generation)
+        XCTAssertEqual(try window.element("row.1").frame(), Rect(x: 0, y: 40, width: 320, height: 40))
+        try await window.close()
+    }
+
+    /// A cell given another row after a jump shows that row's record, and back again the first row's: a reused cell
+    /// keeps nothing of the row it showed.
+    func testACellReusedAfterAJumpShowsItsNewRecord() async throws {
+        let list = Control<ItemsView<Int>>()
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 320, height: 120)))) {
+            VStack {
+                ItemsView(Array(0..<50_000)) { id in Text("Record \(id)").height(40).accessibilityIdentifier("row.\(id)") }
+                    .control(list).height(120)
+                Button("End", policy: .ignoreWhileRunning) { try await list.scroll(to: 49_999) }.accessibilityIdentifier("end")
+                Button("Start", policy: .ignoreWhileRunning) { try await list.scroll(to: 0) }.accessibilityIdentifier("start")
+            }
+        }
+        try await window.element("end").perform(.activate)
+        try window.element("row.49999").expect(TextElementContract.text, "Record 49999")
+        XCTAssertEqual(try window.count("row.0"), 0)
+        try await window.element("start").perform(.activate)
+        try window.element("row.0").expect(TextElementContract.text, "Record 0")
+        XCTAssertEqual(try window.count("row.49999"), 0)
+        try await window.close()
+    }
+
     func testVisibleRow() async throws {
         let done = State(wrappedValue: false)
         let window = try await TestWindow(motionLaw: .none) {

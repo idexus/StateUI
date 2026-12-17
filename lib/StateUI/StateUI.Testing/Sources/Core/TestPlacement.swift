@@ -64,10 +64,14 @@ extension ToolkitlessDriver {
             let list = view.collection ?? TestCollection(element, in: runtime)
             view.collection = list
             let size = Size(width: room?.width ?? values.width ?? 0, height: room?.height ?? values.height ?? 0)
-            list.display(in: size)
+            let across = list.items.layout.isAcross
+            list.display(in: size) { item in
+                Self(element: item, layout: layout).size(offered: across ? nil : size.width, height: across ? size.height : nil)
+            }
             if let room {
-                for (item, place) in list.places(in: room) {
-                    Self(element: item, layout: layout).place(in: place, in: runtime)
+                for row in list.places(in: room) {
+                    (row.item.native as? ToolkitlessView)?.estimatedRow = row.estimated
+                    Self(element: row.item, layout: layout).place(in: row.place, in: runtime)
                 }
             }
             return
@@ -106,10 +110,21 @@ extension ToolkitlessDriver {
 
 extension TestElement {
     /// Returns the element's bounds in window coordinates, in logical units.
+    ///
+    /// A row of a list that nothing measures stands at the host layer's estimate, and a frame read in it says so: give
+    /// the row a height, or a `TestLayout` measure for its identifier.
     public func frame() throws -> Rect {
         let element = try mounted()
         guard let values = element.native.frameNumbers(), values.count >= 6 else {
             throw TestFailure(description: "\(self) has no frame. Supply a TestLayout or a driver with geometry.")
+        }
+        var standing: MountedElement? = element
+        while let view = standing {
+            if (view.native as? ToolkitlessView)?.estimatedRow == true {
+                throw TestFailure(description: "\(self) stands in a row of a list that nothing measures, at the estimated "
+                    + "row size. Give the row a height, or a TestLayout measure for its identifier.")
+            }
+            standing = view.parent
         }
         return Rect(x: values[4], y: values[5], width: values[2], height: values[3])
     }

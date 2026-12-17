@@ -246,6 +246,23 @@ shown again answers under the same id with another generation, and any
 other is a new view with a new id - the differ's rule, not the window's
 ([identity](../core/identity-and-diffing.md)).
 
+## A list's rows
+
+A list in a window with no toolkit holds its rows as a platform's
+collection does (`TestCollection`): it fills its room from the first row
+shown, each row standing at what it measures, taken by the host layer's
+rule for a cell (`ItemHolders.contentSize`) - its own height, or the
+measure a test gives its identifier (`TestLayout.measure`). A row is
+measured once it is built, so the first pass stands every row at the
+estimate and the next at its measure; the window's turns settle it. A row
+that measures nought - a text no measure sizes, as the model has no
+fonts - stands at the room the items last took, the estimate before any,
+so a list of many still shows a few: and a frame read in such a row says
+it stands at an estimate and what would measure it, rather than handing
+an invented size on. Cells are reused: one still showing a row keeps it,
+one whose row left is given a row coming into view, and the rest end
+showing - the host layer's `hold` lets a cell's last entry go.
+
 ## What a view holds
 
 A read names a contract member - `TextElementContract.text`,

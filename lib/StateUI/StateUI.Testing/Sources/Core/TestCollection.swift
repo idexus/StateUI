@@ -4,6 +4,9 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
+/// An ItemsView in a window with no toolkit: cells reused as a platform's collection reuses them, each row standing at
+/// what it measures, by the host layer's rule (`ItemHolders.contentSize`), or at the estimate where nothing measures it.
+/// Design: docs/design/host/testing.md#a-lists-rows
 @MainActor final class TestCollection {
     private final class Cell: ItemHolder {
         var identity: String?
@@ -19,6 +22,10 @@
     let items: ItemHolders
     private var cells: [Cell] = []
     private var visible: [String] = []
+    private var extents: [String: Double] = [:]
+
+    /// The rows standing at the estimate: nothing measured them, so their frames say what is missing.
+    private(set) var estimated: Set<String> = []
 
     var first = 0
 
@@ -26,35 +33,95 @@
         items = ItemHolders(element, in: runtime)
     }
 
-    func places(in room: Rect) -> [(MountedElement, Rect)] {
+    /// Where each shown row stands in `room`, one after another along the list, and whether it stands at the estimate.
+    func places(in room: Rect) -> [(item: MountedElement, place: Rect, estimated: Bool)] {
         let across = items.layout.isAcross
-        let extent = ItemHolders.estimatedExtent(across: across)
-        return cells.enumerated().compactMap { index, cell in
+        var shift = 0.0
+        return cells.compactMap { cell in
+            guard let identity = cell.identity else { return nil }
+            let extent = extents[identity] ?? ItemHolders.estimatedExtent(across: across)
+            defer { shift += extent }
             guard let item = cell.shown else { return nil }
-            let shift = Double(index) * extent
-            return (item, Rect(x: room.x + (across ? shift : 0), y: room.y + (across ? 0 : shift),
-                               width: across ? extent : room.width, height: across ? room.height : extent))
+            let place = Rect(x: room.x + (across ? shift : 0), y: room.y + (across ? 0 : shift),
+                             width: across ? extent : room.width, height: across ? room.height : extent)
+            return (item, place, estimated.contains(identity))
         }
     }
 
-    func display(in size: Size) {
+    /// Holds the rows that fill `size` from the first shown, each measured by `measure` where it is built - a reused
+    /// cell given another entry, as a platform's collection gives one.
+    func display(in size: Size, measure: (MountedElement) -> Size) {
         _ = items.takeEntries()
         let across = items.layout.isAcross
         let length = across ? size.width : size.height
-        let extent = ItemHolders.estimatedExtent(across: across)
-        let count = Int(min(Double(items.identities.count), (max(0, length) / extent).rounded(.up)))
-        if let target = items.scrollTarget, let index = items.identities.firstIndex(of: target.identity) {
+        let cross = across ? size.height : size.width
+        let identities = items.identities
+        if let target = items.scrollTarget, let index = identities.firstIndex(of: target.identity) {
             first = index
         }
-        first = min(first, max(0, items.identities.count - count))
-        let names = Array(items.identities.dropFirst(first).prefix(count))
+        first = min(first, max(0, identities.count - 1))
+        var names: [String] = []
+        var filled = 0.0
+        var index = first
+        while index < identities.count, filled < length {
+            names.append(identities[index])
+            filled += extent(of: identities[index], across: across, cross: cross, measure: measure)
+            index += 1
+        }
+        // The window stays full at the list's end: rows before the first come in.
+        while filled < length, first > 0 {
+            first -= 1
+            names.insert(identities[first], at: 0)
+            filled += extent(of: identities[first], across: across, cross: cross, measure: measure)
+        }
         if names != visible {
             visible = names
-            let previous = cells
-            cells = names.map { _ in Cell() }
-            items.hold(Array(zip(names, cells)), endingShowing: previous)
+            reuseCells(for: names)
         }
         _ = items.childrenChanged()
         _ = items.laidOut()
+    }
+
+    /// The cells still showing a row keep it; the others are given the rows come into view, and the rest end showing.
+    private func reuseCells(for names: [String]) {
+        let shown = Set(names)
+        var kept: [String: Cell] = [:]
+        var spare: [Cell] = []
+        for cell in cells {
+            if let identity = cell.identity, shown.contains(identity), kept[identity] == nil {
+                kept[identity] = cell
+            } else {
+                spare.append(cell)
+            }
+        }
+        var given: [(identity: String, holder: any ItemHolder)] = []
+        cells = names.map { name in
+            if let cell = kept[name] { return cell }
+            let cell = spare.isEmpty ? Cell() : spare.removeFirst()
+            given.append((name, cell))
+            return cell
+        }
+        items.hold(given, endingShowing: spare)
+    }
+
+    /// The room a row takes along the list: what it measures where it is built, else the room the items last took,
+    /// the estimate before any - and such a row is said to stand at the estimate.
+    private func extent(of identity: String, across: Bool, cross: Double, measure: (MountedElement) -> Size) -> Double {
+        let holder: any ItemHolder = cells.first { $0.identity == identity } ?? Cell()
+        let item = items.item(identity)
+        let showing = item != nil && holder.identity == identity
+        let size = items.contentSize(of: holder, across: across, width: across ? nil : cross, showing: showing) {
+            item.map(measure) ?? .zero
+        }
+        var along = across ? size.width : size.height
+        if along > 0 {
+            estimated.remove(identity)
+        } else {
+            let kept = items.contentSize(of: holder, across: across, width: across ? nil : cross, showing: false) { .zero }
+            along = across ? kept.width : kept.height
+            estimated.insert(identity)
+        }
+        extents[identity] = along
+        return along
     }
 }

@@ -948,6 +948,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### New
 
+- **A test window's list rows stand at their measure.** A row of an `ItemsView` in a `TestWindow` stands at its own
+  height, or at the measure a `TestLayout` gives its identifier, and the rows after it fill the room that is left; its
+  cells are reused after a scroll, as a platform's are. A row nothing measures stands at the estimated row size, and
+  its `frame()` says what would measure it instead of returning an invented size.
+  [Testing](docs/interface/testing.md)
 - **A list with no room says so.** A list with items that stands with no room once its page settles says
   so in the log, once, under `Complaint.Code.emptyViewport`: its size, its parent and why - on every host and in a
   test window alike. A list in a column with no height of its own is one, on the platforms where a column gives it

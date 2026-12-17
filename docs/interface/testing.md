@@ -280,9 +280,13 @@ try await window.close()
 
 An expectation uses the same member as `value` and reports its step,
 target path, member and both values. For `ItemsView`, give the list a
-height or a bounded parent. The model uses the host layer's estimated
-cell extent and builds nearby rows. A lookup can include buffered rows.
-Use a real host for exact visibility, clipping and variable row heights.
+height or a bounded parent. Each row stands at what it measures - its own
+height, or a `TestLayout` measure for its identifier - and its cells are
+reused after a scroll, as a platform's are. A row nothing measures stands
+at the host layer's estimate, and a frame read in it says what is missing
+instead of an invented size. The model builds nearby rows, so a lookup can
+include buffered rows. Use a real host for clipping and the platform's own
+text metrics.
 A list with items that its parent gave no room, once the page settles,
 reports `.emptyViewport` - by the rule every host keeps. A list its own
 `.height(0)` folded reports nothing. See

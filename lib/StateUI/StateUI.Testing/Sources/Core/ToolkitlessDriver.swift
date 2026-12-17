@@ -323,6 +323,8 @@ private final class ToolkitlessClock: FrameClock {
 final class ToolkitlessView: NativeElement {
     var frame: [Double]?
     var collection: TestCollection?
+    /// Whether the view is a list's row standing at the estimated size, nothing measuring it.
+    var estimatedRow = false
     func frameNumbers() -> [Double]? { frame }
     var measure: ((LayoutProposal) -> TestMeasure)?
     func measured(width: Double?, height: Double?) -> HostChildSize {
