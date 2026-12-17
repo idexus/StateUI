@@ -36,11 +36,15 @@ import XCTest
             XCTAssertEqual(try moved.value(TextInputContract.selection), selection)
             XCTAssertTrue(try moved.hasFocus())
         }
-        for size in [(768, 1024), (1024, 768)] {
-            session.measured(Rect(x: 0, y: 0, width: Double(size.0), height: Double(size.1)))
+        for (size, variant) in [((768.0, 1024.0), DeskVariant.portrait), ((1024.0, 768.0), .landscape)] {
+            session.measured(Rect(x: 0, y: 0, width: size.0, height: size.1))
             try await window.flush()
+            XCTAssertEqual(session.layout.variant, variant, "turned")
+            XCTAssertEqual(try window.count(name, activeOnly: true), 1)
             XCTAssertEqual(try editor.presentation().generation, generation)
+            XCTAssertEqual(try editor.value(TextElementContract.text), "A👩🏽‍💻B")
             XCTAssertEqual(try editor.value(TextInputContract.selection), selection)
+            XCTAssertTrue(try editor.hasFocus())
         }
         try await editor.perform(.type("Next edit"))
         XCTAssertEqual(session.documents[.readme].text, "Next edit")
