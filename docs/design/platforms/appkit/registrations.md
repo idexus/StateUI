@@ -92,8 +92,9 @@ bound, which leaves a step's places behind; a case the editor changes keeps
 them. Its steps go with the editor as it leaves and come with it as it is
 carried elsewhere in its window. The echo of the user's own typing writes
 nothing and clears nothing. An undo reaches the text's state as typing does,
-through the text view's change - which a test process, whose window is never
-key, does not see: it is walked with ⌘Z out of process.
+through the text view's change. In a test process no undo tells that change,
+and its window does not become key even when asked, so the undo's reach to the
+state is walked with ⌘Z out of process.
 
 ## A field's outline
 

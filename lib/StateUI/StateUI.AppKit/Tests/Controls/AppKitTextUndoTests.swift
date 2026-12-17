@@ -9,8 +9,7 @@ import AppKit
 import XCTest
 
 /// Undo in a field and an editor takes back what the user typed and nothing the application wrote, each its own. An
-/// undo reaching the text's state is walked out of process: a test's window is never key, and the text view tells no
-/// change there.
+/// undo reaching the text's state is walked out of process: in a test the text view tells no undo's change.
 /// Design: docs/design/platforms/appkit/registrations.md#an-editors-undo
 @MainActor
 final class AppKitTextUndoTests: XCTestCase {
@@ -53,11 +52,11 @@ final class AppKitTextUndoTests: XCTestCase {
             return field.currentEditor() as! NSTextView
         }
 
-        /// Types `words` at the end, as the keyboard does, a step of its own.
-        func type(_ words: String, into editor: NSTextView) {
+        /// Types `words` at `place`, else at the end, as the keyboard does, a step of its own.
+        func type(_ words: String, into editor: NSTextView, at place: Int? = nil) {
             // A field's editor holds the keyboard for its field already; made the responder itself, it ends the editing.
             if editor.window?.firstResponder !== editor { _ = editor.window?.makeFirstResponder(editor) }
-            editor.setSelectedRange(NSRange(location: (editor.string as NSString).length, length: 0))
+            editor.setSelectedRange(NSRange(location: place ?? (editor.string as NSString).length, length: 0))
             editor.insertText(words, replacementRange: editor.selectedRange())
             // The event ends, and with it the undo group its typing opened.
             RunLoop.current.run(until: Date())
@@ -107,6 +106,21 @@ final class AppKitTextUndoTests: XCTestCase {
         page.undo.undo()
         XCTAssertEqual(editor.string, "PROGRAM")
         XCTAssertFalse(page.undo.canUndo, "nothing before the write")
+    }
+
+    /// A write after an undo leaves nothing to redo: the step undone was taken on words the program replaced.
+    func testAWriteAfterAnUndoLeavesNothingToRedo() {
+        let page = Page()
+        defer { page.host.finish() }
+        let editor = page.editor("first")
+        page.type("g", into: editor)
+        page.undo.undo()
+        XCTAssertTrue(page.undo.canRedo)
+        page.first.wrappedValue = "PROGRAM"
+        page.settle()
+        XCTAssertFalse(page.undo.canRedo, "nothing to redo over the program's words")
+        page.undo.redo()
+        XCTAssertEqual(editor.string, "PROGRAM")
     }
 
     func testTheEchoOfTypingKeepsItsSteps() {
@@ -165,6 +179,19 @@ final class AppKitTextUndoTests: XCTestCase {
         XCTAssertEqual(second.string, kept, "cut to its bound")
         undo.undo()
         XCTAssertEqual(second.string, kept)
+        undo.undo()
+        XCTAssertEqual(second.string, kept)
+    }
+
+    /// Typing at the start of a full editor, cut to its bound, leaves an undo nothing to take back either.
+    func testTypingAtTheStartCutToItsBoundLeavesNothingToUndo() {
+        let page = Page(bound: 3)
+        defer { page.host.finish() }
+        let second = page.editor("second")
+        let undo = Page.undo(of: second)
+        page.type("a", into: second, at: 0)
+        let kept = page.second.wrappedValue
+        XCTAssertEqual(second.string, kept, "cut to its bound")
         undo.undo()
         XCTAssertEqual(second.string, kept)
     }
