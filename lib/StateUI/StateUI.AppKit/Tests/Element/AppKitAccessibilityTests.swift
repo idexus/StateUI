@@ -130,7 +130,8 @@ final class AppKitAccessibilityTests: XCTestCase {
     /// Every view the host makes for an element - and every layout holding a button - is met by a screen reader,
     /// walked from the window as VoiceOver walks it, as the same view made in the presence it changed to: left out with
     /// what it holds, brought back, or left out alone. Left out with what it holds, it shows a reader nothing - but
-    /// the parts AppKit keeps of a slider, a stepper and a date's or a time's picker, whose cell alone can be left out.
+    /// the parts AppKit keeps of a slider, a stepper, a date's or a time's picker and a segmented picker, whose cell
+    /// alone can be left out.
     @MainActor
     func testEveryElementsViewIsMetAsItsPresenceSays() throws {
         let turns: [(from: AccessibilityPresence, to: AccessibilityPresence)] = [
@@ -181,7 +182,8 @@ final class AppKitAccessibilityTests: XCTestCase {
                 }
                 let parts = ["Slider": ["AXValueIndicator "], "Stepper": ["AXButton ", "AXButton "],
                              "DatePicker": ["AXIncrementor ", "AXButton ", "AXButton "],
-                             "TimePicker": ["AXIncrementor ", "AXButton ", "AXButton "]][name] ?? []
+                             "TimePicker": ["AXIncrementor ", "AXButton ", "AXButton "],
+                             "Picker(segmented)": ["AXRadioButton One"]][name] ?? []
                 if turn.to == .hiddenWithContents, under(wrappers[2]) != parts {
                     failed.append("\(name) left out with its contents shows \(under(wrappers[2]))")
                 }
@@ -190,6 +192,9 @@ final class AppKitAccessibilityTests: XCTestCase {
         }
         for element in Specimens.wearing(VisualElementContract.self) {
             check(element) { Specimens.view(element, $0) }
+        }
+        for kind in [PickerKind.segmented, .radio] {
+            check("Picker(\(kind))") { Specimens.view("Picker", $0 + [Write(PickerContract.kind, kind)]) }
         }
         for layout in ["Grid", "ScrollView", "SplitView", "Stack", "ZStack", "Layout"] {
             check("\(layout) holding a button") { Specimens.holding(layout, Button("Inside") {}, $0) }

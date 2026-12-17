@@ -1,4 +1,4 @@
-# revision 49.1
+# revision 49.2
 Button.pivotY: ✓ read pivotY of Button: the host's own transform, checked against the layer it composed itself
 Button.presentationFrame: ✅
 Button.translationY: ✓ read translationY of Button: the host's own transform, checked against the layer it composed itself
@@ -22,7 +22,7 @@ Layout.scaleX: ✓ read scaleX of Layout: the host's own transform, checked agai
 Line.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Map.accessibilityPresence: ✅
 Path.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-Picker.accessibilityPresence: ✅
+Picker.accessibilityPresence: ☑️ Hidden with its contents, a segmented picker leaves out its cell; its segments stay where assistive technology meets them. A menu or a radio picker leaves everything out.
 Polygon.height: ✅
 Polygon.rotationY: ✓ read rotationY of Polygon: the host's own transform, checked against the layer it composed itself
 Polygon.width: ✅

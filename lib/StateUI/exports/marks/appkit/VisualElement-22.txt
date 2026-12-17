@@ -1,4 +1,4 @@
-# revision 49.1
+# revision 49.2
 Button.accessibilityRole: ✅
 Button.ignoresInput: ✅
 Button.scaleY: ✓ read scaleY of Button: the host's own transform, checked against the layer it composed itself

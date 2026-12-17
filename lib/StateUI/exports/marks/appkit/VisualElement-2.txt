@@ -1,4 +1,4 @@
-# revision 49.1
+# revision 49.2
 Button.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Button.tooltip: ✅
 Canvas.opacity: ✅
@@ -22,7 +22,7 @@ Map.accessibilityPresence: ✅
 Path.maximumHeight: ✅
 Path.maximumWidth: ✅
 Path.scaleX: ✓ read scaleX of Path: the host's own transform, checked against the layer it composed itself
-Picker.accessibilityPresence: ✅
+Picker.accessibilityPresence: ☑️ Hidden with its contents, a segmented picker leaves out its cell; its segments stay where assistive technology meets them. A menu or a radio picker leaves everything out.
 Polygon.accessibilityHint: ✅
 Polyline.maximumHeight: ✅
 Polyline.maximumWidth: ✅

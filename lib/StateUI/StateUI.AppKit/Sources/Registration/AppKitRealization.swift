@@ -89,6 +89,9 @@ enum AppKitRealization {
         .partial(VisualElementContract.accessibilityPresence, on: StepperContract.self, missing: Self.partsStayMet),
         .partial(VisualElementContract.accessibilityPresence, on: DatePickerContract.self, missing: Self.partsStayMet),
         .partial(VisualElementContract.accessibilityPresence, on: TimePickerContract.self, missing: Self.partsStayMet),
+        .partial(VisualElementContract.accessibilityPresence, on: PickerContract.self,
+            missing: "Hidden with its contents, a segmented picker leaves out its cell; its segments stay where "
+            + "assistive technology meets them. A menu or a radio picker leaves everything out."),
         .partial(TextInputContract.inputPurpose,
             missing: "A Mac has no keyboard on the screen: a purpose sets capitals, spell checking, correction, "
             + "prediction and what macOS fills the words in with, no keys."),

@@ -70,9 +70,9 @@ left out by its cell being no element, as `.hidden` leaves it, and takes no
 override: its getter goes down AppKit's legacy road and asks the same view
 again, which an override answering through `super` turns into a recursion
 without end once the cell is no element. The cell left out takes what it
-presents with it, but for a slider's value indicator, a stepper's two arrows
-and the stepper a date's or a time's picker shows, which stay where a reader
-meets them (☑️ in the matrix). A view an
+presents with it, but for a slider's value indicator, a stepper's two arrows,
+the stepper a date's or a time's picker shows and a segmented picker's
+segments, which stay where a reader meets them (☑️ in the matrix). A view an
 application registers says nothing of itself: what it holds stays met.
 
 `AppKitAccessibilityTests.testEveryElementsViewIsMetAsItsPresenceSays` walks
