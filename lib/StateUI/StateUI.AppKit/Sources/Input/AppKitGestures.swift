@@ -329,19 +329,19 @@ final class AppKitPointerRecognizer: NSGestureRecognizer {
         told(.pointerMoved, event)
     }
 
+    // Watching, it claims no press: a recognizer that begins takes the press from every other one - a native
+    // button's click, held back by a dragged view's pan, is then cancelled.
+    // Design: docs/design/platforms/appkit/input.md#the-pointer-watched
     override func mouseDown(with event: NSEvent) {
         told(.pointerPressed, event)
-        state = .began
     }
 
     override func mouseDragged(with event: NSEvent) {
         told(.pointerMoved, event)
-        state = .changed
     }
 
     override func mouseUp(with event: NSEvent) {
         told(.pointerReleased, event)
-        state = .ended
     }
 
     /// The pointer did `did` at `event`'s place in the view; where no point lands in the view, flattened by its
@@ -352,10 +352,6 @@ final class AppKitPointerRecognizer: NSGestureRecognizer {
         } else if over {
             pointed(.pointerExited, at: .zero)
         }
-    }
-
-    override func mouseCancelled(with event: NSEvent) {
-        state = .cancelled
     }
 
     override func canPrevent(_ preventedGestureRecognizer: NSGestureRecognizer) -> Bool {

@@ -1392,6 +1392,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   back; it now does, in the editor holding the keyboard alone, as in a field, and a write of the editor's text by
   the application clears the editor's steps, so Undo never changes words the user did not type.
   [Controls and input](docs/interface/controls-and-input.md)
+- **On AppKit a native button below a dragged view takes its click in a split.** A bar's button standing in a view
+  that can be dragged, inside a split - a workspace panel's own bar - took no click of the mouse, while the
+  keyboard and assistive technology still pressed it: the split's watch over the pointer claimed the press. It
+  now watches without claiming. [Interaction and actions](docs/interface/interaction-and-actions.md)
 - **On the Web Undo never brings back words from before the application's write.** After the application wrote a
   field's text, Undo in Chrome replayed the typing from before it on the new words - "Linus" turned "LinusAda"; the
   field's steps now go with the words they were taken on, as Firefox drops them itself, and another field's typing

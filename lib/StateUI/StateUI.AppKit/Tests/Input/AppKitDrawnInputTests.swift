@@ -350,6 +350,46 @@ final class AppKitDrawnInputTests: XCTestCase {
         }
     }
 
+    /// A native button's click through the window, under a view whose pan holds the press back and an outer view
+    /// whose pointer is watched (`watched`), as a bar's button stands below a dragged header in a split.
+    private final class Clicked: NSObject {
+        var count = 0
+        @objc func click(_ sender: Any?) { count += 1 }
+    }
+
+    private func clickThroughTheWindow(watched: Bool) throws -> Int {
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.titled],
+                              backing: .buffered, defer: false)
+        defer { window.orderOut(nil) }
+        let outer = NSView(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
+        let dragged = NSView(frame: NSRect(x: 20, y: 20, width: 260, height: 160))
+        let clicked = Clicked()
+        let button = NSButton(title: "Save", target: clicked, action: #selector(Clicked.click(_:)))
+        button.frame = NSRect(x: 40, y: 40, width: 80, height: 30)
+        window.contentView = outer
+        outer.addSubview(dragged)
+        dragged.addSubview(button)
+        let pan = NSPanGestureRecognizer(target: nil, action: nil)
+        pan.delaysPrimaryMouseButtonEvents = true
+        dragged.addGestureRecognizer(pan)
+        let pointer = AppKitPointerRecognizer { _ in }
+        if watched { pointer.install(on: outer) }
+        window.orderFront(nil)
+        let point = button.convert(NSPoint(x: 40, y: 15), to: nil)
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            window.sendEvent(try XCTUnwrap(NSEvent.mouseEvent(
+                with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)))
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        }
+        return clicked.count
+    }
+
+    func testWatchingThePointerLeavesANativeButtonItsClick() throws {
+        XCTAssertEqual(try clickThroughTheWindow(watched: false), 1, "the control: clicked with no watcher")
+        XCTAssertEqual(try clickThroughTheWindow(watched: true), 1, "clicked with the pointer watched above it")
+    }
+
     /// AppKit sends `recognizer`'s action to its target, as it does as the recognizer moves on - `event` the
     /// application's current one, where given: a recognizer of AppKit's own follows only the events a shown window
     /// hands it.

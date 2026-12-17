@@ -149,6 +149,17 @@ are the host layer's (`MountedElement.hearing`, `hear`), and so is the one
 pointer a drag is heard from: an element asking a pan of more gets no drag
 recognizer.
 
+## The pointer watched
+
+The pointer's coming, moving, pressing and leaving are watched by a
+recognizer on the element's view (`AppKitPointerRecognizer`), which tells
+the host layer each and recognizes nothing: it stays possible through a
+press. A recognizer that begins takes the press from every other one, and
+AppKit then drops what another holds back - a dragged view's pan holds a
+press until it knows it is no drag, so a native button below it, in a split
+whose dividers watch the pointer, lost its click (`AppKitDrawnInputTests`,
+`testWatchingThePointerLeavesANativeButtonItsClick`).
+
 ## A press dragged
 
 AppKit's pan recognizer tells how far the press came on the window, which
