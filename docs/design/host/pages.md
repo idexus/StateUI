@@ -724,10 +724,14 @@ user typed into the field, never words the program wrote: a step taken on
 words the user did not write would change them. A write of a field's words by
 the program therefore leaves the field nothing of the user's to undo, each
 host by its toolkit's own means - one dropping a field's history as its whole
-words are written, another clearing the steps itself. `TextInput`'s
-`anUndoTakesBackTypingNotTheProgramsWords` holds it on every host, through
-the driver's `edit` act, which takes the road the platform's own Edit menu or
-the field's own undo takes.
+words are written, another clearing the steps itself - and an undo's change
+reaches the state as typing does. `TextInput`'s
+`anUndoTakesBackTypingNotTheProgramsWords` and `anUndosChangeReachesTheState`
+hold it on every host, through the driver's `edit` act, which takes the road
+the platform's own Edit menu or the field's own undo takes. The trap is
+AppKit's test run: an undo there changes the words and tells no change, so
+its driver holds no hearing of an undo (`undoHeard`) and the ⌘Z walk proves
+it.
 
 ## A checked entry
 

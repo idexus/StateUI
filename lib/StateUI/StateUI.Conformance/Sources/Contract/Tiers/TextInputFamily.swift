@@ -31,7 +31,7 @@
                     TextInputContract.selection, on: element, TextSelection(start: 2, count: 3),
                     then: TextSelection(start: 4, count: 1), with: [Write(TextElementContract.text, Self.words)]),
             ] + (element == "TextEditor" ? [] : [standsAsWideAsItsWords(element)])
-                + (element == "SearchField" ? [] : [undone(element)])
+                + (element == "SearchField" ? [] : [undone(element), undoReachesTheState(element)])
         }
     }
 
@@ -234,8 +234,7 @@
 
     /// An undo takes back the user's typing and never the program's words: typed and undone, the typing is taken
     /// back; typed, then written by the program and undone, the field holds the program's words, its state with them,
-    /// and nothing is heard. Where the toolkit's undo tells no change in a run, the state after the first undo
-    /// is left unread.
+    /// and nothing is heard. The state after the first undo is `undoReachesTheState`'s.
     /// Design: docs/design/host/pages.md#undo-takes-back-typing
     @MainActor
     static func undone(_ element: String) -> ConformanceCase {
@@ -264,6 +263,34 @@
             s.expect(try s.held(TextElementContract.text, on: view), "Linus", "the program's words stand")
             s.expect(words.wrappedValue, "Linus")
             s.expect(heard.values, [], "nothing heard")
+        }
+    }
+
+    /// An undo's change reaches the state as typing does: typed and undone, the state holds what the field holds,
+    /// and the change is heard - in one step or in several, as the toolkit keeps typing over a selection.
+    /// Design: docs/design/host/pages.md#undo-takes-back-typing
+    @MainActor
+    static func undoReachesTheState(_ element: String) -> ConformanceCase {
+        ConformanceCase("\(element).anUndosChangeReachesTheState", proves: [
+            VerdictSubject(TextInputContract.textChanged, on: element),
+        ], needs: [VerdictSubject(TextElementContract.text, on: element)]) { s in
+            let words = State(wrappedValue: "Ada")
+            let heard = Received<String>()
+            s.start { VStack { field(element, words, [Hear(TextInputContract.textChanged) { heard.values.append($0) }]) } }
+            let view = try s.element("field")
+
+            try s.perform(.type("Grace"), on: view)
+            s.settle { words.wrappedValue == "Grace" }
+            heard.values.removeAll()
+            try s.undoHeard(on: view)
+            try s.settle {
+                let held = try s.held(TextElementContract.text, on: view)
+                return held != "Grace" && words.wrappedValue == held
+            }
+            let held = try s.held(TextElementContract.text, on: view)
+            s.expect(held != "Grace", true, "the typing taken back")
+            s.expect(Optional(words.wrappedValue), held, "the state holds what the field holds")
+            s.expect(heard.values.last, held, "the change heard")
         }
     }
 

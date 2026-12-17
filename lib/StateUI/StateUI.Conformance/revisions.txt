@@ -55,7 +55,7 @@ EnabledElement 20
 VisualElement 50
 Shape 6
 BorderElement 22
-TextInput 14
+TextInput 15
 Application 17
 TextSpan 6
 TextSpans 3

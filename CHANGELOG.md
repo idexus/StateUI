@@ -1393,10 +1393,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   the application clears the editor's steps, so Undo never changes words the user did not type.
   [Controls and input](docs/interface/controls-and-input.md)
 - **On the Web Undo never brings back words from before the application's write.** After the application wrote a
-  field's text, Undo replayed the typing from before it on the new words - "Linus" turned "LinusAda"; in Chrome the
-  field's steps now go with the words they were taken on, and another field's typing stays to undo. A stepper's
-  field, and typing held in a field's case or cut to its bound, leave the same nothing to undo. Safari still keeps
-  the steps. [Controls and input](docs/interface/controls-and-input.md)
+  field's text, Undo in Chrome replayed the typing from before it on the new words - "Linus" turned "LinusAda"; the
+  field's steps now go with the words they were taken on, as Firefox drops them itself, and another field's typing
+  stays to undo. A stepper's field, and typing held in a field's case or cut to its bound, leave the same nothing
+  to undo. Safari still keeps the steps. [Controls and input](docs/interface/controls-and-input.md)
 - **On AppKit a toggle button is named by the author's label.** A `Toggle` of the button kind given
   `.accessibilityLabel` was met by its own words - or by none where it showed only a picture or nothing - and the
   label was lost; it now names the toggle as it names a check box and a button.

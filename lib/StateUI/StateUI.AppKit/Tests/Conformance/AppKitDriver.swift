@@ -37,6 +37,10 @@ final class AppKitDriver: HostDriver {
         for field in ["TextField", "SearchField"] {
             none["read submitLabel of \(field)"] = "a Mac has no keyboard on the screen whose return key says anything"
         }
+        for field in ["TextField", "TextEditor"] {
+            none["hear an undo of \(field)"] =
+                "in a test process AppKit's undo changes the words and tells no change; ⌘Z walked live tells it the state"
+        }
         let shapePaint = [
             "contentMode", "geometryTransform", "stroke", "lineWidth", "dashPhase", "dash",
             "lineCap", "lineJoin", "miterLimit",

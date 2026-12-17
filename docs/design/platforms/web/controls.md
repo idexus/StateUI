@@ -248,10 +248,11 @@ which, while the page holds a step, moves the field to its own place
 (`moveBefore`): in Chrome a node moved keeping its state takes its own steps
 off the stack, and keeps its focus, its selection and every other field's
 steps. The tree's echo of the user's own words writes nothing, so their typing
-stays to undo (`WebTextUndoTests`). The trap is the browser with no
-`moveBefore`: it keeps the steps - Safari's engine replays them as Chrome
-does, and a field taken out and put back there drops none and loses its
-focus. A move of a view the host makes itself (`begin_move`) drops the steps
+stays to undo (`WebTextUndoTests`). Firefox keeps a stack for each field and
+drops it as a script writes the field's value, so the move finds nothing
+there. The trap is the browser with no `moveBefore`: it keeps the steps -
+Safari's engine replays them as Chrome does, and a field taken out and put
+back there drops none and loses its focus. A move of a view the host makes itself (`begin_move`) drops the steps
 of the fields it carries the same way.
 
 ## Toggles

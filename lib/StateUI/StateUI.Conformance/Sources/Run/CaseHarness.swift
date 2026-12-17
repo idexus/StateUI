@@ -311,6 +311,14 @@
         driver.step()
     }
 
+    /// An undo done to `element` as its platform's Edit menu does it, where the run hears what an undo changes; on
+    /// a platform whose test run hears none of it, a hearing it holds none of - the live platform's walk proves it.
+    public func undoHeard(on element: MountedElement) throws {
+        let ability = "hear an undo of \(element.type.name)"
+        if driver.platformHasNone[ability] != nil { throw DriverCannot(ability) }
+        try perform(.edit(.undo), on: element)
+    }
+
     /// The platform's keyboard docked at the window's foot, `height` points tall - nought for none - as the platform
     /// tells the host where it goes (`HostDriver.standUnderKeyboard`).
     public func standUnderKeyboard(height: Double) throws {
