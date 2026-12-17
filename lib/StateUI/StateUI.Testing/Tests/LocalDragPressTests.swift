@@ -83,6 +83,45 @@ final class LocalDragPressTests: XCTestCase {
         }
     }
 
+    /// A perform that throws ran once, after the preview was cleared: its error is said, nothing runs it again, and
+    /// the next drag is decided afresh.
+    func testAPerformThatThrowsRunsOnceAndTheNextDragIsDecidedAfresh() async throws {
+        struct Refused: Error {}
+        let area = LocalDrag<Int>()
+        let preview = State<Int?>(wrappedValue: nil)
+        let heard = Heard()
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 200, height: 100)))) {
+            ZStack {
+                Button("Token") {}.dragValue(1, in: area).accessibilityIdentifier("token")
+            }.onLocalDrop(in: area, proposing: { _ in 2 }, preview: preview.projectedValue) { _ in
+                XCTAssertNil(preview.wrappedValue)
+                heard.clicks += 1
+                if heard.clicks == 1 { throw Refused() }
+            }
+        }
+        let token = try window.element("token")
+        for drag in 1...2 {
+            try token.send(.pressDown(at: down))
+            try token.send(.drag(to: Point(x: 80, y: 30)))
+            try await window.flush()
+            XCTAssertEqual(preview.wrappedValue, 2)
+            try token.send(.lift)
+            if drag == 1 {
+                do {
+                    try await window.flush()
+                    XCTFail("the perform's error is said")
+                } catch let failure as TestFailure {
+                    XCTAssertEqual(failure.code, .handlerFailed)
+                }
+            } else {
+                try await window.flush()
+            }
+            XCTAssertNil(preview.wrappedValue)
+            XCTAssertEqual(heard.clicks, drag)
+        }
+        try await window.close()
+    }
+
     func testTheTargetOwnsTheEdgeAndARefusedOrCancelledDragCannotClick() async throws {
         let area = LocalDrag<Int>()
         var positions: [Point] = []
