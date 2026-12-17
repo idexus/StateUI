@@ -3,8 +3,8 @@ import StateUI
 @testable import StudioUI
 
 @MainActor final class DeskGeometryTests: XCTestCase {
-    /// A proposal holds the candidate and writes nothing; the layout replaced while the drag goes on, the same point
-    /// proposes another move, so the surface refuses a lift previewed before; left alone, it proposes the same.
+    /// A proposal holds the candidate and writes nothing; the layout changed elsewhere while the drag goes on, the same
+    /// point proposes another move, so the surface refuses a lift previewed before; left alone, it proposes the same.
     func testAProposalHoldsTheCandidateAndFollowsTheLayoutAsItStands() throws {
         let desk = DeskSession(documents: StudioDocuments())
         desk.layout = .initial()
@@ -21,8 +21,9 @@ import StateUI
         let previewed = try XCTUnwrap(propose())
         XCTAssertEqual(desk.layout, before, "a proposal writes nothing")
         XCTAssertEqual(propose(), previewed, "the layout left alone proposes the same")
-        desk.edit { $0.restore(before) }
-        XCTAssertNotEqual(propose(), previewed, "the layout replaced proposes another move")
+        desk.edit { $0.select(OpeningID(number: 8)) }
+        let changed = try XCTUnwrap(propose(), "the source's ticket stands")
+        XCTAssertNotEqual(changed, previewed, "the layout changed elsewhere proposes another move")
         XCTAssertNil(input.proposal(tab, phase: .changed, at: Point(x: 500, y: 500), direction: .leftToRight, session: desk))
     }
 
