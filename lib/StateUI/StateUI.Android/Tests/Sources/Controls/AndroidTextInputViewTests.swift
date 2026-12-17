@@ -29,6 +29,7 @@ final class AndroidTextInputViewTests: XCTestCase {
             ("testAnEditInTheMiddleKeepsTheUsersCaret", testAnEditInTheMiddleKeepsTheUsersCaret),
             ("testTypingStopsAtTheMaximumLength", testTypingStopsAtTheMaximumLength),
             ("testWordsStillComposedAreCutOnceCommitted", testWordsStillComposedAreCutOnceCommitted),
+            ("testACompositionUnderWaySurvivesTheEditorsMove", testACompositionUnderWaySurvivesTheEditorsMove),
             ("testAStateWriteShowsTheWordsAndIsNotHeardAsTyping", testAStateWriteShowsTheWordsAndIsNotHeardAsTyping),
             ("testAPasswordHidesTheWordsAndKeepsThem", testAPasswordHidesTheWordsAndKeepsThem),
             ("testAPasswordReadOnlyAndBackKeepsItsWeight", testAPasswordReadOnlyAndBackKeepsItsWeight),
@@ -116,6 +117,53 @@ final class AndroidTextInputViewTests: XCTestCase {
 
     @MainActor static let setComposingText = Java.method(
         AndroidDriver.inputConnection, "setComposingText", "(Ljava/lang/CharSequence;I)Z")
+    @MainActor static let setSelection = Java.method(AndroidDriver.inputConnection, "setSelection", "(II)Z")
+
+    /// An input method's composition stays open through its report, the state's patch and the editor's move between
+    /// panels: the same editor, the same words, and once committed the composed words stand once.
+    func testACompositionUnderWaySurvivesTheEditorsMove() throws {
+        try onMainActor {
+            let left = State(wrappedValue: true)
+            let text = State(wrappedValue: "AB")
+            var texts: [String] = []
+            let host = AndroidRuntime.running {
+                SplitView(.horizontal) {
+                    VStack {
+                        if left.wrappedValue { TextEditor(text.projectedValue).id("draft").onTextChanged { texts.append($0) } }
+                    }
+                    VStack {
+                        if !left.wrappedValue { TextEditor(text.projectedValue).id("draft").onTextChanged { texts.append($0) } }
+                    }
+                }
+                .identityScope(keeping: ["draft"])
+            }
+            let editor = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
+            Java.frame {
+                let info = Java.new(AndroidDriver.editorInfo, AndroidDriver.newEditorInfo)
+                guard let connection = Java.callObject(
+                    editor.reference, AndroidDriver.onCreateInputConnection, .object(info.reference))
+                else { return XCTFail("the editor gives no input connection") }
+                _ = Java.callBool(connection, Self.setSelection, .int(1), .int(1))
+                host.runtime.pump.turn()
+                texts.removeAll()
+                _ = Java.callBool(connection, Self.setComposingText, .object(Java.string("か")), .int(1))
+                host.runtime.pump.turn()
+                XCTAssertEqual(text.wrappedValue, "AかB")
+                for side in [false, true] {
+                    left.wrappedValue = side
+                    host.runtime.pump.turn()
+                    host.layOut()
+                    XCTAssertIdentical(host.views(AndroidTextInputView.self).first, editor, "the same editor")
+                    XCTAssertEqual(editor.text, "AかB", "moved \(side ? "back" : "across")")
+                }
+                _ = Java.callBool(connection, AndroidDriver.commitText, .object(Java.string("漢")), .int(1))
+                host.runtime.pump.turn()
+                XCTAssertEqual(editor.text, "A漢B", "the composition replaced once")
+            }
+            XCTAssertEqual(text.wrappedValue, "A漢B")
+            XCTAssertEqual(texts, ["AかB", "A漢B"])
+        }
+    }
 
     func testAStateWriteShowsTheWordsAndIsNotHeardAsTyping() throws {
         try onMainActor {
