@@ -47,9 +47,9 @@ final class UIKitScopedEditorTests: XCTestCase {
         }
     }
 
-    /// An input method's composition stays open through its own report, the state's patch and the editor's move
-    /// between panels: no selection handed back over the marked words, and once committed the composed words stand
-    /// once, the editor still first responder.
+    /// An input method's composition stays open through its own report, the state's patch and the editor's move into
+    /// another split - its ancestors new: no selection handed back over the marked words, and once committed the
+    /// composed words stand once, the editor still first responder.
     func testACompositionUnderWaySurvivesItsReportAndTheEditorsMove() throws {
         let left = State(wrappedValue: true)
         let text = State(wrappedValue: "AB")
@@ -57,25 +57,27 @@ final class UIKitScopedEditorTests: XCTestCase {
         var selections: [TextSelection] = []
         let host = UIKitRuntime.running(reducesMotion: true) {
             VStack {
-                SplitView(.horizontal) {
-                    VStack {
-                        Text("Original")
-                        if left.wrappedValue {
+                if left.wrappedValue {
+                    SplitView(.horizontal) {
+                        VStack {
+                            TextEditor(text.projectedValue).id("draft")
+                                .onTextChanged { texts.append($0) }.onSelectionChanged { selections.append($0) }
+                        }
+                        VStack { Text("Review") }
+                    }
+                    .height(180)
+                } else {
+                    SplitView(.vertical) {
+                        VStack { Text("Original") }
+                        VStack {
                             TextEditor(text.projectedValue).id("draft")
                                 .onTextChanged { texts.append($0) }.onSelectionChanged { selections.append($0) }
                         }
                     }
-                    VStack {
-                        Text("Review")
-                        if !left.wrappedValue {
-                            TextEditor(text.projectedValue).id("draft")
-                                .onTextChanged { texts.append($0) }.onSelectionChanged { selections.append($0) }
-                        }
-                    }
+                    .height(180)
                 }
-                .identityScope(keeping: ["draft"])
-                .height(180)
             }
+            .identityScope(keeping: ["draft"])
         }
         defer { host.finish() }
         host.layOut()
