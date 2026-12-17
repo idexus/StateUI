@@ -160,8 +160,7 @@ final class LocalDragPressTests: XCTestCase {
                 }
                 let owner = shape == "two areas" ? "other" : "token"
                 let token = try window.element(owner)
-                let frame = try token.frame()
-                try token.send(.pressDown(at: Point(x: frame.x + 5, y: frame.y + 5)))
+                try token.send(.pressDown(at: Point(x: 5, y: 5)))
                 try token.send(.drag(to: Point(x: 150, y: 30)))
                 try await window.flush()
                 XCTAssertNil(first.wrappedValue, "\(shape): the earlier owns nothing")
@@ -180,6 +179,34 @@ final class LocalDragPressTests: XCTestCase {
                 try await window.close()
             }
         }
+    }
+
+    /// Two areas side by side, each with a ZStack of its own around its sources: each surface takes its own drop and
+    /// says nothing of the other.
+    func testEachAreaTakesItsOwnSurfaceSideBySide() async throws {
+        let cards = LocalDrag<Int>()
+        let tags = LocalDrag<String>()
+        var heard: [String] = []
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 200, height: 100)))) {
+            HStack {
+                ZStack { Button("Card") {}.dragValue(1, in: cards).accessibilityIdentifier("card").width(40).height(20) }
+                    .width(100).height(100)
+                    .onLocalDropUpdated(in: cards) { if $0.phase == .ended { heard.append("card \($0.value)") } }
+                ZStack { Button("Tag") {}.dragValue("red", in: tags).accessibilityIdentifier("tag").width(40).height(20) }
+                    .width(100).height(100)
+                    .onLocalDropUpdated(in: tags) { if $0.phase == .ended { heard.append("tag \($0.value)") } }
+            }
+        }
+        for id in ["card", "tag"] {
+            let source = try window.element(id)
+            try source.send(.pressDown(at: Point(x: 2, y: 2)))
+            try source.send(.drag(to: Point(x: 30, y: 30)))
+            try source.send(.lift)
+            try await window.flush()
+        }
+        XCTAssertEqual(heard, ["card 1", "tag red"])
+        XCTAssertFalse(window.complaints.contains { $0.code == .unsupportedContext })
+        try await window.close()
     }
 
     func testTheTargetOwnsTheEdgeAndARefusedOrCancelledDragCannotClick() async throws {
