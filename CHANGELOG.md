@@ -1384,6 +1384,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- **On Android an editor keeps its focus when a split view comes to scroll.** A split whose panes no longer fit
+  takes them into a scroller as it lays them out; the editor among them lost the focus to the first view that took
+  it - as when a rotation turned one arrangement into another and moved an editor across. It keeps the focus now.
+  [Layout](docs/interface/layout.md)
 - **A test window's frames follow a changed size or margin.** Under the window's motion law a view given a new
   width, height or margin kept the frame it had before for good, however far the clock advanced; it now stands where
   it began at a flush, travels as the clock advances and stands where it goes once the movement ends.

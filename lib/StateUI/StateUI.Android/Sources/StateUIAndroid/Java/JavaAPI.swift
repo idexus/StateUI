@@ -34,6 +34,7 @@ enum JavaAPI {
     static let findFocus = Java.method(view, "findFocus", "()Landroid/view/View;")
     static let requestFocus = Java.method(view, "requestFocus", "()Z")
     static let hasFocus = Java.method(view, "hasFocus", "()Z")
+    static let isAttachedToWindow = Java.method(view, "isAttachedToWindow", "()Z")
     static let setClipBounds = Java.method(view, "setClipBounds", "(Landroid/graphics/Rect;)V")
     static let graphicsRect = Java.findClass("android/graphics/Rect")
     static let newGraphicsRect = Java.method(graphicsRect, "<init>", "(IIII)V")

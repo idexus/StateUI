@@ -68,12 +68,14 @@ final class AndroidSplitView: AndroidLayoutView {
         let needsScroller = panes.viewports.extent.width > bounds.width || panes.viewports.extent.height > bounds.height
         if scrolls != needsScroller {
             scrolls = needsScroller
-            if scrolls {
-                setChildren([viewport])
-                viewport.setItems([AndroidLayoutChild(view: panes)])
-            } else {
-                viewport.setItems([])
-                setChildren([panes])
+            keepingFocus {
+                if scrolls {
+                    setChildren([viewport])
+                    viewport.setItems([AndroidLayoutChild(view: panes)])
+                } else {
+                    viewport.setItems([])
+                    setChildren([panes])
+                }
             }
         }
         if scrolls { viewport.layout(bounds) } else { panes.layout(bounds) }

@@ -138,6 +138,18 @@ class AndroidView {
 
     // MARK: - What every view takes
 
+    /// Runs `body`, which takes views out of the window and puts them back, and gives the focus back to the view under
+    /// this one that held it: Android hands a view taken out's focus to the first view that takes it.
+    /// Design: docs/design/platforms/android/controls.md#the-keyboards-focus
+    func keepingFocus(_ body: () -> Void) {
+        guard let local = Java.callObject(outermost, JavaAPI.findFocus) else { return body() }
+        let focused = JavaObject(local)
+        body()
+        if !Java.callBool(focused.reference, JavaAPI.hasFocus), Java.callBool(focused.reference, JavaAPI.isAttachedToWindow) {
+            _ = Java.callBool(focused.reference, JavaAPI.requestFocus)
+        }
+    }
+
     func setShown(_ shown: Bool) {
         Java.call(outermost, JavaAPI.setVisibility, .int(shown ? AndroidViewConstants.visible : AndroidViewConstants.gone))
     }

@@ -30,6 +30,8 @@ final class AndroidTextInputViewTests: XCTestCase {
             ("testTypingStopsAtTheMaximumLength", testTypingStopsAtTheMaximumLength),
             ("testWordsStillComposedAreCutOnceCommitted", testWordsStillComposedAreCutOnceCommitted),
             ("testACompositionUnderWaySurvivesTheEditorsMove", testACompositionUnderWaySurvivesTheEditorsMove),
+            ("testAnEditorMovedToAnotherPanelKeepsItsFocus", testAnEditorMovedToAnotherPanelKeepsItsFocus),
+            ("testAnEditorInAPaneThatComesToScrollKeepsItsFocus", testAnEditorInAPaneThatComesToScrollKeepsItsFocus),
             ("testAStateWriteShowsTheWordsAndIsNotHeardAsTyping", testAStateWriteShowsTheWordsAndIsNotHeardAsTyping),
             ("testAPasswordHidesTheWordsAndKeepsThem", testAPasswordHidesTheWordsAndKeepsThem),
             ("testAPasswordReadOnlyAndBackKeepsItsWeight", testAPasswordReadOnlyAndBackKeepsItsWeight),
@@ -118,6 +120,79 @@ final class AndroidTextInputViewTests: XCTestCase {
     @MainActor static let setComposingText = Java.method(
         AndroidDriver.inputConnection, "setComposingText", "(Ljava/lang/CharSequence;I)Z")
     @MainActor static let setSelection = Java.method(AndroidDriver.inputConnection, "setSelection", "(II)Z")
+
+    /// An editor in a split's pane whose words come to need more room than the pane has - the pane taking them into
+    /// a scroller, and out again - keeps the focus it had.
+    func testAnEditorInAPaneThatComesToScrollKeepsItsFocus() throws {
+        try onMainActor {
+            let tall = State(wrappedValue: false)
+            let text = State(wrappedValue: "AB")
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    Button("First") {}
+                    SplitView(.horizontal) {
+                        VStack {
+                            TextEditor(text.projectedValue).height(80)
+                            if tall.wrappedValue { Text("Below").height(4000) }
+                        }
+                        VStack { Text("Beside") }
+                    }
+                    .height(400)
+                }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            let editor = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.requestFocus))
+            for grows in [true, false] {
+                tall.wrappedValue = grows
+                for _ in 0..<10 { driver.step() }
+                XCTAssertTrue(
+                    Java.callBool(editor.reference, TestJava.hasFocus),
+                    "\(grows ? "grown" : "shrunk"), the focus on \(TestWindow.focused)")
+            }
+        }
+    }
+
+    /// An editor moved to a panel of another split - its whole column of ancestors new, as a rotation turns one
+    /// arrangement into another - keeps the focus it had: the same native editor, still focused.
+    func testAnEditorMovedToAnotherPanelKeepsItsFocus() throws {
+        try onMainActor {
+            let left = State(wrappedValue: true)
+            let text = State(wrappedValue: "AB")
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    Button("First") {}
+                    if left.wrappedValue {
+                        SplitView(.horizontal) {
+                            VStack { TextEditor(text.projectedValue).id("draft") }
+                            VStack { Text("Beside") }
+                        }
+                    } else {
+                        SplitView(.vertical) {
+                            VStack { Text("Above") }
+                            VStack { TextEditor(text.projectedValue).id("draft") }
+                        }
+                    }
+                }
+                .identityScope(keeping: ["draft"])
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            let editor = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.requestFocus))
+            for side in [false, true] {
+                left.wrappedValue = side
+                for _ in 0..<10 { driver.step() }
+                XCTAssertIdentical(host.views(AndroidTextInputView.self).first, editor, "the same editor")
+                XCTAssertTrue(
+                    Java.callBool(editor.reference, TestJava.hasFocus),
+                    "moved \(side ? "back" : "across"), the focus on \(TestWindow.focused)")
+            }
+        }
+    }
 
     /// An input method's composition stays open through its report, the state's patch and the editor's move between
     /// panels: the same editor, the same words, and once committed the composed words stand once.

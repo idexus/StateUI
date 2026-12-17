@@ -451,6 +451,14 @@ restores the page it held.
 room refuses it, as Android refuses it. A web view's page takes the keyboard,
 not the frame holding it, so what hears the frame's focus hears the page's.
 
+A view taken out of the window loses the focus to the first view that takes
+it (`rootViewRequestFocus`), even when it is put back at once. So whatever
+moves a view between parents gives the focus back: the tree's move of a kept
+view through `prepareToMove`, and the host's own swap in laying out - a split
+view's panes into a scroller when they no longer fit (`keepingFocus`). An
+editor moved by a rotation's new arrangement keeps the caret the user types
+at.
+
 ## What assistive technology meets
 
 A view's accessibility crosses in one call: the name a test finds it by, the
