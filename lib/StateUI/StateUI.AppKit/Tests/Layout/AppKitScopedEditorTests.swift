@@ -45,5 +45,72 @@ final class AppKitScopedEditorTests: XCTestCase {
             XCTAssertEqual(editor.textView.selectedRange(), range)
         }
     }
+
+    /// An input method's composition stays open through its own report, the state's patch and the editor's move
+    /// between panes: one text change for each, no selection handed back over the marked words, and once committed
+    /// the composed words stand once, the editor still first responder.
+    func testACompositionUnderWaySurvivesItsReportAndTheEditorsMove() throws {
+        let left = State(wrappedValue: true)
+        let text = State(wrappedValue: "AB")
+        var texts: [String] = []
+        var selections: [TextSelection] = []
+        let host = AppKitRuntime.running {
+            SplitView(.horizontal) {
+                SplitView(.vertical) {
+                    if left.wrappedValue {
+                        VStack {
+                            TextEditor(text.projectedValue).id("native-editor")
+                                .onTextChanged { texts.append($0) }.onSelectionChanged { selections.append($0) }
+                        }.id("opening")
+                    }
+                }
+                SplitView(.vertical) {
+                    if !left.wrappedValue {
+                        VStack {
+                            TextEditor(text.projectedValue).id("native-editor")
+                                .onTextChanged { texts.append($0) }.onSelectionChanged { selections.append($0) }
+                        }.id("opening")
+                    }
+                }
+            }
+            .identityScope(keeping: ["opening"])
+        }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+        let editor = try XCTUnwrap(host.viewForTesting(id: .named("native-editor")) as? AppKitTextEditorView)
+        let window = try XCTUnwrap(editor.window)
+        window.contentView?.layoutSubtreeIfNeeded()
+        XCTAssertTrue(window.makeFirstResponder(editor.textView))
+        editor.textView.setSelectedRange(NSRange(location: 1, length: 0))
+        host.runtime.pump.turn()
+        texts.removeAll()
+        selections.removeAll()
+        editor.textView.setMarkedText("か", selectedRange: NSRange(location: 1, length: 0),
+                                      replacementRange: NSRange(location: NSNotFound, length: 0))
+        // Marked words set this way tell no change; the change a toolkit may tell while they stay marked is told here.
+        editor.textView.didChangeText()
+        host.runtime.pump.turn()
+        XCTAssertTrue(editor.textView.hasMarkedText(), "the report's round trip leaves the composition open")
+        XCTAssertEqual(editor.textView.string, "AかB")
+        XCTAssertEqual(texts, ["AかB"])
+        for side in [false, true] {
+            left.wrappedValue = side
+            host.runtime.pump.turn()
+            window.contentView?.layoutSubtreeIfNeeded()
+            XCTAssertIdentical(host.viewForTesting(id: .named("native-editor")), editor)
+            XCTAssertIdentical(window.firstResponder, editor.textView)
+            XCTAssertEqual(editor.textView.string, "AかB", "moved \(side ? "back" : "across")")
+            XCTAssertTrue(editor.textView.hasMarkedText(), "moved \(side ? "back" : "across")")
+        }
+        editor.textView.insertText("漢", replacementRange: NSRange(location: NSNotFound, length: 0))
+        host.runtime.pump.turn()
+        XCTAssertFalse(editor.textView.hasMarkedText())
+        XCTAssertEqual(editor.textView.string, "A漢B")
+        XCTAssertEqual(text.wrappedValue, "A漢B")
+        XCTAssertEqual(texts.last, "A漢B")
+        XCTAssertFalse(selections.contains(TextSelection(start: 1, count: 1)), "\(selections)")
+        XCTAssertIdentical(window.firstResponder, editor.textView)
+        XCTAssertEqual(texts, ["AかB", "A漢B"])
+    }
 }
 #endif
