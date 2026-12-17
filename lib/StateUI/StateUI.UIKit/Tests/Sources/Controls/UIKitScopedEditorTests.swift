@@ -47,6 +47,28 @@ final class UIKitScopedEditorTests: XCTestCase {
         }
     }
 
+    /// An editor its layout gives no height for a moment stays first responder once it has room again.
+    func testAnEditorSqueezedToNothingForAMomentStaysFirstResponder() throws {
+        let height = State(wrappedValue: 80.0)
+        let text = State(wrappedValue: "AB")
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                Button("First") {}
+                TextEditor(text.projectedValue).height(height.wrappedValue)
+            }
+        }
+        defer { host.finish() }
+        host.layOut()
+        let editor = try XCTUnwrap(host.views(UIKitTextEditorView.self).first)
+        host.settle { editor.window != nil && editor.bounds.height > 0 }
+        XCTAssertTrue(editor.becomeFirstResponder())
+        height.wrappedValue = 0
+        host.settle { editor.bounds.height == 0 }
+        height.wrappedValue = 80
+        host.settle { editor.bounds.height > 0 }
+        XCTAssertTrue(editor.isFirstResponder)
+    }
+
     /// An input method's composition stays open through its own report, the state's patch and the editor's move into
     /// another split - its ancestors new: no selection handed back over the marked words, and once committed the
     /// composed words stand once, the editor still first responder.

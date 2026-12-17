@@ -46,6 +46,30 @@ final class AppKitScopedEditorTests: XCTestCase {
         }
     }
 
+    /// An editor its layout gives no height for a moment stays first responder once it has room again.
+    func testAnEditorSqueezedToNothingForAMomentStaysFirstResponder() throws {
+        let height = State(wrappedValue: 80.0)
+        let text = State(wrappedValue: "AB")
+        let host = AppKitRuntime.running {
+            VStack {
+                Button("First") {}
+                TextEditor(text.projectedValue).height(height.wrappedValue).id("native-editor")
+            }
+        }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+        let editor = try XCTUnwrap(host.viewForTesting(id: .named("native-editor")) as? AppKitTextEditorView)
+        let window = try XCTUnwrap(editor.window)
+        window.contentView?.layoutSubtreeIfNeeded()
+        XCTAssertTrue(window.makeFirstResponder(editor.textView))
+        for room in [0.0, 80.0] {
+            height.wrappedValue = room
+            host.runtime.pump.turn()
+            window.contentView?.layoutSubtreeIfNeeded()
+        }
+        XCTAssertIdentical(window.firstResponder, editor.textView)
+    }
+
     /// An editor moved to a panel of another split - its whole column of ancestors new, as one arrangement turns
     /// into another - keeps the first responder it was.
     func testAnEditorMovedIntoAnotherSplitStaysFirstResponder() throws {
