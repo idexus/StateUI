@@ -35,6 +35,16 @@ file the page asks for is answered as a host answers an act it cannot
 perform. One window stands at a time, as the core runs one application; a new
 window closes the last (`HostDriver.close`), whose views are found no more.
 
+Its views stand where the host layer places them, as a host's do. A
+stack's and a ZStack's children travel to their places on the window's
+clock (`TravelingPlaces`): what a patch moved under its layout's law, else
+the application's; what a resized room moved arrives at once, and so does a
+child given its first place. A child on its way lays out what it holds at
+the size it is bound for, and what it holds moves with it. A layout's program
+places its children, and every other view its child, at once. The fade a
+host gives a view as it joins a layout is not drawn: the window draws no
+opacity, and a test reads an element's from the tree.
+
 ## Closing a window
 
 `TestWindow.close()` begins one teardown and waits for it. The renderer lets
@@ -166,7 +176,8 @@ the host layer's clock a conformance case winds (`HostDriver.start(clock:)`)
 a display frame at each step, a last, shorter one for what is left, and
 never back. The window mounts its page moving no time. A window
 without a driver of its own places its views again at each display frame, so
-a frame travels with the size and margin it is given.
+a frame travels with the size and margin it is given, and a child a change
+moved within its stack travels with the clock.
 
 ```text
   send(_:)        the act is done to the view; nothing is waited for

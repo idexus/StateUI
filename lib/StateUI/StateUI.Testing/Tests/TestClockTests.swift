@@ -70,6 +70,82 @@ final class TestClockTests: XCTestCase {
         try await window.close()
     }
 
+    /// A child a change moves within its stack travels there as a host's does: it stands where it stood at the flush,
+    /// is on its way after a frame, and stands at its new place once the clock has run the motion out.
+    func testAChildMovedInItsStackTravelsAsTheClockAdvances() async throws {
+        let order = State(wrappedValue: ["a", "b", "c"])
+        let clock = TestClock()
+        let layout = TestLayout(size: Size(width: 200, height: 200))
+        let window = try await TestWindow(configuration: .init(layout: layout), clock: clock) {
+            VStack {
+                ForEach(order.wrappedValue, id: \.self) { name in
+                    Text(name).width(200).height(40).accessibilityIdentifier(name)
+                }
+            }
+        }
+        let moved = try window.element("c")
+        XCTAssertEqual(try moved.frame(), Rect(x: 0, y: 80, width: 200, height: 40))
+        order.wrappedValue = ["c", "a", "b"]
+        try await window.flush()
+        XCTAssertEqual(try moved.frame(), Rect(x: 0, y: 80, width: 200, height: 40), "a flush moves no time")
+        try await clock.advance(by: .milliseconds(50))
+        let between = try moved.frame().y
+        XCTAssertTrue(between > 0 && between < 80, "\(between)")
+        try await clock.advance(by: .seconds(2))
+        XCTAssertEqual(try moved.frame(), Rect(x: 0, y: 0, width: 200, height: 40))
+        try await window.close()
+    }
+
+    /// What a moving child holds moves with it: half-way, the words in it stand where its corner stands.
+    func testWhatAMovingChildHoldsMovesWithIt() async throws {
+        let order = State(wrappedValue: ["a", "b", "c"])
+        let clock = TestClock()
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 200, height: 200))),
+                                          clock: clock) { ThreeRows(order: order.wrappedValue) }
+        order.wrappedValue = ["c", "a", "b"]
+        try await window.flush()
+        try await clock.advance(by: .milliseconds(50))
+        let row = try window.element("c").frame()
+        XCTAssertTrue(row.y > 0 && row.y < 80, "\(row)")
+        XCTAssertEqual(try window.element("c.words").frame(), Rect(x: row.x + 80, y: row.y, width: 40, height: 40))
+        try await window.close()
+    }
+
+    /// Under no law a moved child stands at its new place at the flush, and so does one a resize moves, whatever
+    /// the law: what a change of the room gives arrives.
+    func testAChildArrivesUnderNoLawAndInAResizedRoom() async throws {
+        let order = State(wrappedValue: ["a", "b", "c"])
+        let still = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 200, height: 200))),
+                                         motionLaw: .none, clock: TestClock()) { ThreeRows(order: order.wrappedValue) }
+        order.wrappedValue = ["c", "a", "b"]
+        try await still.flush()
+        XCTAssertEqual(try still.element("c").frame().y, 0)
+        try await still.close()
+
+        let resized = try await TestWindow(
+            configuration: .init(layout: TestLayout(size: Size(width: 200, height: 200))), clock: TestClock()
+        ) { ThreeRows(order: ["a", "b", "c"]) }
+        XCTAssertEqual(try resized.element("c.words").frame().x, 80)
+        try await resized.resize(to: Size(width: 300, height: 200))
+        XCTAssertEqual(try resized.element("c.words").frame(), Rect(x: 130, y: 80, width: 40, height: 40))
+        try await resized.close()
+    }
+
+    /// A child given its first place stands there at once, while the children it moved travel on.
+    func testAChildAddedStandsAtItsFirstPlace() async throws {
+        let order = State(wrappedValue: ["a", "b"])
+        let clock = TestClock()
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 200, height: 200))),
+                                          clock: clock) { ThreeRows(order: order.wrappedValue) }
+        order.wrappedValue = ["c", "a", "b"]
+        try await window.flush()
+        XCTAssertEqual(try window.element("c").frame(), Rect(x: 0, y: 0, width: 200, height: 40))
+        XCTAssertEqual(try window.element("a").frame().y, 0, "a moved child sets out from where it stood")
+        try await clock.advance(by: .seconds(2))
+        XCTAssertEqual(try window.element("a").frame().y, 40)
+        try await window.close()
+    }
+
     /// Steps of ten milliseconds and a last, shorter one: 25 milliseconds on, an eighth of the way.
     func testAnAdvanceEndsOnAShorterStep() async throws {
         let clock = TestClock()
@@ -194,6 +270,38 @@ final class TestClockTests: XCTestCase {
         try await window.element("narrow").perform(.activate)
         XCTAssertEqual(try window.element("narrowed").frame(), Rect(x: 80, y: 0, width: 40, height: 40))
         try await window.close()
+    }
+
+    /// An act performed waits for the window to settle: a child it moved stands at its new place.
+    func testAnOrdinaryWindowPerformsAMoveToItsEnd() async throws {
+        let order = State(wrappedValue: ["a", "b", "c"])
+        let layout = TestLayout(size: Size(width: 200, height: 200))
+        let window = try await TestWindow(configuration: .init(layout: layout)) {
+            VStack {
+                Button("Turn") { order.wrappedValue = ["c", "a", "b"] }.height(40).accessibilityIdentifier("turn")
+                ThreeRows(order: order.wrappedValue)
+            }
+        }
+        XCTAssertEqual(try window.element("c").frame().y, 120)
+        try await window.element("turn").perform(.activate)
+        XCTAssertEqual(try window.element("c").frame().y, 40)
+        try await window.close()
+    }
+}
+
+/// Rows 200 points wide in `order`, each its name's words 40 points wide in its middle.
+private struct ThreeRows: View {
+    let order: [String]
+
+    var body: some View {
+        VStack {
+            ForEach(order, id: \.self) { name in
+                VStack {
+                    Text(name).width(40).height(40).accessibilityIdentifier("\(name).words")
+                }
+                .width(200).height(40).accessibilityIdentifier(name)
+            }
+        }
     }
 }
 

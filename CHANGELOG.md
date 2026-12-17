@@ -874,6 +874,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   be put at its new value at once; it travels now, on the window's clock, as a state's movement always did. A test
   that reads such a property straight after `send(_:)` reads where it has got to: advance the clock, `perform(_:)`
   the act, or open the window with `motionLaw: .none`.
+- **A test window's stacks move their children as a host's do.** In a `TestWindow` a child a change moved within a
+  stack or a `ZStack` used to stand at its new place at once; it travels now, on the window's clock, under its
+  layout's motion law or the application's, and what it holds moves with it. A child given its first place and one a
+  resized window moved still stand there at once. A test that reads such a frame straight after `send(_:)` and
+  `flush()` reads where it has got to: advance the clock, `perform(_:)` the act, or open the window with
+  `motionLaw: .none`. [Testing](docs/interface/testing.md)
 - **StateUI's own applications and service are named under `dev.stateui`,** where each was under `com.stateui`: the
   Gallery is `dev.stateui.gallery`, HelloWorld `dev.stateui.helloworld`, and the Gallery's Android Java package
   `dev.stateui.gallery`. A device keeps an install of the old name beside the new one until it is removed, and a

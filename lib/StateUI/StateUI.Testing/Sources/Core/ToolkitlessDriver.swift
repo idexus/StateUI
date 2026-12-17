@@ -45,7 +45,9 @@ final class ToolkitlessDriver: HostDriver {
             Renderer.shared.setApplication(OneWindowApplication(page: page))
         }
         let runtime = HostRuntime(
-            clock: self.clock, reducesMotion: { reducesMotion }, makeNative: { _ in ToolkitlessView() }, log: { _ in })
+            clock: self.clock, reducesMotion: { reducesMotion }, makeNative: { [weak self] in
+                ToolkitlessView(element: $0, layouts: self?.runtime?.travelingLayouts)
+            }, log: { _ in })
         runtime.toolkit = self
         self.runtime = runtime
         presentations.removeAll()
@@ -320,12 +322,38 @@ private final class ToolkitlessClock: FrameClock {
 
 /// A view's native half with nothing behind it: the tree holds what it shows.
 @MainActor
-final class ToolkitlessView: NativeElement {
-    var frame: [Double]?
+final class ToolkitlessView: NativeElement, PlacedView {
+    private weak var element: MountedElement?
+    /// How its children travel to their places, where it is a layout whose children travel.
+    let places = TravelingPlaces()
+    /// Where it stands in the layout placing it, `holder`, or in the window with none; nil while nothing places it.
+    var placed: Rect?
+    weak var holder: ToolkitlessView?
     var collection: TestCollection?
     /// Whether the view is a list's row standing at the estimated size, nothing measuring it.
     var estimatedRow = false
-    func frameNumbers() -> [Double]? { frame }
+
+    init(element: MountedElement, layouts: TravelingLayouts?) {
+        self.element = element
+        places.travelingLayouts = layouts
+    }
+
+    var placedFrame: Rect {
+        get { placed ?? Rect(x: 0, y: 0, width: 0, height: 0) }
+        set { placed = newValue }
+    }
+
+    /// Where its top left corner stands in the window: its holder's corner and its place there, as it stands now.
+    var corner: Point? {
+        guard let placed else { return nil }
+        guard let holder else { return Point(x: placed.x, y: placed.y) }
+        return holder.corner.map { Point(x: $0.x + placed.x, y: $0.y + placed.y) }
+    }
+
+    func frameNumbers() -> [Double]? {
+        guard let placed, let corner else { return nil }
+        return MountedElement.frameNumbers(place: placed, corner: corner, content: Point(x: 0, y: 0))
+    }
     var measure: ((LayoutProposal) -> TestMeasure)?
     func measured(width: Double?, height: Double?) -> HostChildSize {
         let reply = measure?(LayoutProposal(width: width, height: height))
@@ -335,11 +363,15 @@ final class ToolkitlessView: NativeElement {
     func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
     // The host layer walks every property it can, on the window's clock: a movement stands where it has got to.
     func animates(_ property: PropertyKey) -> Bool { true }
-    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {}
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) { configureLayoutMotion() }
     func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
+    /// A patch reached it: its next arrangement places what the patch changed, as a host's layout does.
+    func configureLayoutMotion() {
+        places.layoutMotion = element?.layoutMotion
+        places.patchArrived()
+    }
     func deactivate() {}
 }

@@ -471,8 +471,9 @@ Closing moves no time. `perform(_:)` waits by running frames, so in a
 window wound by hand it fails and names `send(_:)`.
 
 Every movement of the page travels on that clock: a state's, a property
-described anew under a `.motionLaw`, and one the page sends through a binding's
-channel. `try $fade.motionChannel?.move(to: 0.2, .eased(.milliseconds(200),
+described anew under a `.motionLaw`, one the page sends through a binding's
+channel, and a child a change moved within its stack, which a frame read
+straight after the flush finds where it stood. `try $fade.motionChannel?.move(to: 0.2, .eased(.milliseconds(200),
 curve: .linear))`, from 1, shows 0.6 once the clock stands at 100
 milliseconds, and its result - reached, superseded by a later movement,
 stopped, detached with the state's last consumer - is the page's to
