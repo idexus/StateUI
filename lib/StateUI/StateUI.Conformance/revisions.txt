@@ -122,7 +122,7 @@ TextAndIconElement 9
 BottomView 9
 appkit Layout 3
 gtk Layout 2
-web Layout 2
+web Layout 3
 MapMarker 5
 MenuToggle 5
 Sheet 2
@@ -236,3 +236,9 @@ uikit TextEditor 2
 uikit SubmitElement 2
 winui TextualElement 2
 winui TextField 2
+web TextualElement 2
+web TextField 2
+web TextEditor 2
+web SubmitElement 2
+web ToolbarSearchField 2
+web Stepper 2
