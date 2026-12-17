@@ -64,6 +64,12 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
         super.mouseDragged(with: event)
     }
 
+    /// Begins AppKit's dragging session of `item` from the view: a session runs its own loop until the system's
+    /// mouse is let go, which a test - which has no such mouse - replaces.
+    var startsSession: (NSView, NSDraggingItem, NSEvent, AppKitDragSource) -> Void = { view, item, event, source in
+        view.beginDraggingSession(with: [item], event: event, source: source)
+    }
+
     @objc private func recognized() {
         guard state == .began, let view, let event = NSApp.currentEvent else { return }
         let item: NSDraggingItem
@@ -75,7 +81,7 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
             item = NSDraggingItem(pasteboardWriter: words as NSString)
         }
         item.setDraggingFrame(view.bounds, contents: Self.picture(of: view))
-        view.beginDraggingSession(with: [item], event: event, source: self)
+        startsSession(view, item, event, self)
         // The session follows the press from here.
         isEnabled = false
         isEnabled = true

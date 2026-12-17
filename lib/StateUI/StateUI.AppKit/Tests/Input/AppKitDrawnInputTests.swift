@@ -408,6 +408,9 @@ final class AppKitDrawnInputTests: XCTestCase {
         dragged.addSubview(button)
         let source = AppKitDragSource { _ in }
         source.words = "dragged"
+        // A real session would wait for the system's mouse to be let go, which a test has none of.
+        var sessions = 0
+        source.startsSession = { _, _, _, _ in sessions += 1 }
         dragged.addGestureRecognizer(source)
         window.orderFront(nil)
         let point = button.convert(NSPoint(x: 40, y: 15), to: nil)
@@ -427,6 +430,7 @@ final class AppKitDrawnInputTests: XCTestCase {
                 eventNumber: 0, clickCount: 1, pressure: 1)))
             RunLoop.current.run(until: Date().addingTimeInterval(0.05))
         }
+        XCTAssertEqual(sessions, began ? 1 : 0, "a session asked for as the drag began, once")
         return (clicked.count, began)
     }
 
