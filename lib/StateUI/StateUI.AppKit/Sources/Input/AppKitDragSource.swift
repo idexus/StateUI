@@ -132,7 +132,11 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
     func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
         guard carriesPart else { return ended() }
         guard let window = view?.window else { return }
-        partEnded(at: window.convertPoint(fromScreen: screenPoint), taken: !operation.isEmpty)
+        // A drop the surface refused ends with no operation, as an Escape does: only a mouse-up is the user letting go.
+        // Design: docs/design/platforms/appkit/input.md#a-refused-drop-let-go
+        let released = NSApp.currentEvent?.type == .leftMouseUp
+        partEnded(at: window.convertPoint(fromScreen: screenPoint),
+                  phase: LocalDropAnswer.end(dropped: !operation.isEmpty, released: released))
     }
 
     /// A native drag from one of the surface's descendants, in this application.
@@ -162,13 +166,12 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
         dragged(.changed, x: Double(now.x - began.window.x), y: Double(began.window.y - now.y), from: began.view)
     }
 
-    /// A part let go at `now`, in the window: where its local surface took it, the drag ends there; let go anywhere
-    /// else, or taken away, it is cancelled.
-    func partEnded(at now: NSPoint, taken: Bool) {
+    /// A part's drag ended at `now`, in the window, at `phase`: let go, the point decides where it lands
+    /// (`LocalDropAnswer.end`); cancelled, or taken away, nothing lands.
+    func partEnded(at now: NSPoint, phase: GesturePhase) {
         guard let began else { return }
         self.began = nil
-        dragged(taken ? .ended : .cancelled, x: Double(now.x - began.window.x), y: Double(began.window.y - now.y),
-                from: began.view)
+        dragged(phase, x: Double(now.x - began.window.x), y: Double(began.window.y - now.y), from: began.view)
     }
 
     /// A part's drag at `phase`, `x` across and `y` down from where it began, `from`, in the view's points.

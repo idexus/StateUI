@@ -19,6 +19,10 @@ public enum ZStackContract: ElementContract {
     public static let localDropUpdated = ElementEvent<Self, (GesturePhase, Point, LayoutDirection)>(
         "localDropUpdated", layer: .native)
 
+    /// Whether what the surface proposes refuses the value at the point it is dragged to now: a host shows its native
+    /// refusal there. Absent, the surface takes it.
+    public static let localDropRefused = ElementProperty<Self, Bool>("localDropRefused", layer: .native, travels: false)
+
     /// The element's own members.
-    public static let members: [any ContractMember] = [localDropScope, localDropUpdated]
+    public static let members: [any ContractMember] = [localDropScope, localDropUpdated, localDropRefused]
 }

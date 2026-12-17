@@ -59,6 +59,9 @@ extension GTKRegistrations {
         registry.add(ZStackContract.self, create: { _ in GTKZStackView() }) { layout in
             layout.property(ZStackContract.localDropScope) { view, scope in view.takeLocalValues(scope != nil) }
             layout.declares(ZStackContract.localDropUpdated)
+            layout.property(ZStackContract.localDropRefused) { view, refused in
+                view.refusesLocalValue = LocalDropAnswer.refuses(refused)
+            }
             layout.property(PaddingElementContract.padding) { view, padding in view.padding = padding ?? Insets(0) }
             layout.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
             layout.property(LayoutElementContract.letsInputThrough) { view, lets in view.passesBeside = lets ?? false }

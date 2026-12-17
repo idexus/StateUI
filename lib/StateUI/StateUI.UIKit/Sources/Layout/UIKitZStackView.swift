@@ -13,6 +13,8 @@ import UIKit
 class UIKitZStackView: UIKitLayoutView {
     private lazy var localDropTarget = UIKitLocalDropTarget(surface: self)
     private var localDropInteraction: UIDropInteraction?
+    /// Whether the surface's proposal refuses the value where it is dragged now: UIKit marks the preview forbidden.
+    var refusesLocalValue = false
 
     func takeLocalValues(_ take: Bool) {
         if take, localDropInteraction == nil {

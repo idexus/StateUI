@@ -13,6 +13,7 @@
         [
             MemberCases.standsAlone("ZStack"),
             receivesLocalValue,
+            refusesWhereItsProposalRefuses,
             ConformanceCase("itsChildrenStandOneOverAnotherInItsRoom", proves: [VerdictSubject(ZStackContract.self)]) { s in
                 let (back, front) = (Received<[Double]>(), Received<[Double]>())
                 s.start {

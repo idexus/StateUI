@@ -48,12 +48,15 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
         if take { registerForDraggedTypes([.localValue]) } else { unregisterDraggedTypes() }
     }
 
+    /// Whether the surface's proposal refuses the value where it is dragged now: AppKit shows no move there.
+    var refusesLocalValue = false
+
     override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
-        AppKitDragSource.operation(sender, in: self)
+        refusesLocalValue ? [] : AppKitDragSource.operation(sender, in: self)
     }
 
     override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
-        AppKitDragSource.operation(sender, in: self)
+        refusesLocalValue ? [] : AppKitDragSource.operation(sender, in: self)
     }
 
     override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {

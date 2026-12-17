@@ -115,7 +115,7 @@ Polygon 3
 ProgressBar 3
 TabView 6
 WebView 6
-ZStack 5
+ZStack 6
 Popover 6
 TextualElement 8
 TextAndIconElement 9

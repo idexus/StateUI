@@ -18,6 +18,11 @@ extension WebRelay {
         }
     }
 
+    /// The surface's proposal refuses its part where it is dragged now, or takes it.
+    static func refuseParts(_ element: Int32, _ refusing: Bool) {
+        stateui_web_refuse_parts(element, refusing ? 1 : 0)
+    }
+
     /// The element `element`, a local drop surface, takes a part of its own dragged over it.
     static func takeParts(_ element: Int32, _ taking: Bool = true) {
         stateui_web_take_parts(element, taking ? 1 : 0)

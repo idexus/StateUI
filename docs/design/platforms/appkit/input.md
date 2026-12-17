@@ -277,6 +277,17 @@ was the drag's, and the button heard nothing. Inside the distance the press
 stays the control's (`AppKitDrawnInputTests`,
 `testAClickMovedAPointInADraggedViewIsTheButtons`).
 
+### A refused drop let go
+
+A local surface whose proposal refuses the value answers AppKit's drag with
+no operation, so the cursor shows no move and a release there slides the
+picture back. The session then ends with no operation for a release and for
+an Escape alike; the event that ended it tells them apart -
+`NSApp.currentEvent` is the mouse-up of a release and the Escape's key-down
+of a cancel, even where the hand lets go a few milliseconds after the key.
+The pressed mouse buttons are no sign: read then, they are already up. A
+release goes to the host layer's rule as a release, decided by the point.
+
 ## Where a view stands
 
 A view whose frame the tree reads is followed by the host layer

@@ -569,6 +569,12 @@ class WinUIView {
         guard take != takesLocalValues else { return }
         takesLocalValues = take
         stateui_winui_take_parts(handle, take, offered.takesWords || offered.takesFiles)
+        if take { stateui_winui_refuse_parts(handle, refusesLocalValue) }
+    }
+
+    /// Whether the surface's proposal refuses the value where it is dragged now: WinUI shows no drop there.
+    var refusesLocalValue = false {
+        didSet { if refusesLocalValue != oldValue { stateui_winui_refuse_parts(handle, refusesLocalValue) } }
     }
 
     /// Where a part's drag began, in the window's content and in the view, and where it stands, in the window's.

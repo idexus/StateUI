@@ -34,8 +34,8 @@ final class LocalDropProposalTests: XCTestCase {
         }
     }
 
-    /// Moved from a refused point to one taken and let go there before a turn showed it taken: the release performs
-    /// once, what the point proposes.
+    /// Given a release, the point decides: moved from a refused point to one taken and let go there before a turn
+    /// showed it taken, the release performs once, what the point proposes.
     func testALiftOverATakenPointBeforeATurnShowedItPerformsOnce() throws {
         let source = try XCTUnwrap(runtime.tree.root?.first(id: .named("source")))
         source.hear(.drag(.began, x: 0, y: 0, from: .zero), in: runtime)
@@ -47,6 +47,61 @@ final class LocalDropProposalTests: XCTestCase {
         runtime.pump.turn()
         XCTAssertEqual(performed, [1])
         XCTAssertNil(preview.wrappedValue)
+    }
+
+    /// The surface refuses the value a turn after it is dragged over a refused point, takes it again over a taken one,
+    /// and once the drag ends.
+    func testTheSurfaceRefusesWhereItsProposalRefuses() throws {
+        let source = try XCTUnwrap(runtime.tree.root?.first(id: .named("source")))
+        let area = try XCTUnwrap(runtime.tree.root?.first(id: .named("area")))
+        // What the next frame presents of the member: the value of the state carrying it (a still runtime presents no
+        // frame of its own).
+        let refuses = { [self] () -> Bool in
+            guard let attachment = area.driven[ZStackContract.localDropRefused.token],
+                  let carried = runtime.tree.core.value(for: attachment) else { return false }
+            return LocalDropAnswer.refuses(carried.memberValue(as: attachment.laneKind)?.bool)
+        }
+        XCTAssertNotNil(area.driven[ZStackContract.localDropRefused.token], "the member follows a state")
+        XCTAssertFalse(refuses(), "before any drag")
+        source.hear(.drag(.began, x: 0, y: 0, from: .zero), in: runtime)
+        source.hear(.drag(.changed, x: 200, y: 0, from: .zero), in: runtime)
+        runtime.pump.turn()
+        XCTAssertTrue(refuses(), "over the right half")
+        source.hear(.drag(.changed, x: 50, y: 0, from: .zero), in: runtime)
+        runtime.pump.turn()
+        XCTAssertFalse(refuses(), "over the left half")
+        source.hear(.drag(.changed, x: 200, y: 0, from: .zero), in: runtime)
+        runtime.pump.turn()
+        source.hear(.drag(.ended, x: 200, y: 0, from: .zero), in: runtime)
+        runtime.pump.turn()
+        XCTAssertFalse(refuses(), "once it ended")
+        XCTAssertEqual(performed, [])
+    }
+
+    /// A refusal shown a turn stale, the drag moved over a taken point and ended there with no native drop: where the
+    /// host can tell its user let go, the point decides and it performs once; where it cannot, it is cancelled -
+    /// nothing performed, the preview cleared.
+    func testAnEndWithNoNativeDropFollowsWhatTheHostCanTell() throws {
+        for released in [true, nil] as [Bool?] {
+            performed = []
+            let source = try XCTUnwrap(runtime.tree.root?.first(id: .named("source")))
+            source.hear(.drag(.began, x: 0, y: 0, from: .zero), in: runtime)
+            source.hear(.drag(.changed, x: 200, y: 0, from: .zero), in: runtime)
+            runtime.pump.turn()
+            source.hear(.drag(.changed, x: 50, y: 0, from: .zero), in: runtime)
+            let end = LocalDropAnswer.end(dropped: false, released: released)
+            source.hear(.drag(end, x: 50, y: 0, from: .zero), in: runtime)
+            runtime.pump.turn()
+            XCTAssertEqual(performed, released == true ? [1] : [], "released: \(String(describing: released))")
+            XCTAssertNil(preview.wrappedValue)
+        }
+    }
+
+    /// An end the platform dropped is a release, whatever the host can tell.
+    func testANativeDropIsARelease() {
+        XCTAssertEqual(LocalDropAnswer.end(dropped: true, released: nil), .ended)
+        XCTAssertEqual(LocalDropAnswer.end(dropped: true, released: false), .ended)
+        XCTAssertEqual(LocalDropAnswer.end(dropped: false, released: false), .cancelled)
     }
 
     /// A drag the user cancelled over a point the surface takes performs nothing, and its preview is cleared.

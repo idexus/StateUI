@@ -31,6 +31,23 @@ final class LocalDropSession {
     }
 }
 
+/// How a native local drag is answered and how it ends, the same on every host: the surface's answer shows whether
+/// its proposal takes the value where it is dragged now; what the platform dropped, or what the host can tell its
+/// user let go, ends at the point - which decides - and anything else is cancelled.
+/// Design: docs/design/host/runtime.md#a-refusal-shown-by-the-platform
+@_spi(Host) public enum LocalDropAnswer {
+    /// Whether the surface refuses the value now, as its member says; absent, it takes it.
+    public static func refuses(_ said: Bool?) -> Bool {
+        said == true
+    }
+
+    /// The phase a drag ends in: `dropped` where the platform dropped it on its surface; `released` where the host
+    /// can tell its user let go rather than cancelled - nil where it cannot, which is a cancel.
+    public static func end(dropped: Bool, released: Bool?) -> GesturePhase {
+        dropped || released == true ? .ended : .cancelled
+    }
+}
+
 extension MountedElement {
     /// Whether this view offers a private drag to its enclosing local drop surface.
     public var carriesLocalValue: Bool { localDropTarget != nil }

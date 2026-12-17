@@ -22,7 +22,8 @@ final class UIKitLocalDropTarget: NSObject, UIDropInteractionDelegate {
     func dropInteraction(_ interaction: UIDropInteraction, canHandle session: any UIDropSession) -> Bool { takes(session) }
 
     func dropInteraction(_ interaction: UIDropInteraction, sessionDidUpdate session: any UIDropSession) -> UIDropProposal {
-        UIDropProposal(operation: takes(session) ? .move : .forbidden)
+        let refused = (surface as? UIKitZStackView)?.refusesLocalValue == true
+        return UIDropProposal(operation: takes(session) && !refused ? .move : .forbidden)
     }
 
     func dropInteraction(_ interaction: UIDropInteraction, performDrop session: any UIDropSession) {}

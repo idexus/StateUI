@@ -1544,6 +1544,11 @@ void stateui_winui_offer_drag(
 /// The element, a local drop surface, takes a part of its own dragged over it, telling the part's way.
 void stateui_winui_take_parts(StateUIObjectRef element, bool taking, bool otherDrops);
 
+/// The surface's proposal refuses its part where it is dragged now (`refusing`), or takes it; and whether it refuses
+/// it - what a test reads.
+void stateui_winui_refuse_parts(StateUIObjectRef element, bool refusing);
+bool stateui_winui_refuses_parts(StateUIObjectRef element);
+
 /// Whether `element` can be dragged and takes drops, as its view's offer set them - what a test reads.
 void stateui_winui_drag_read(StateUIObjectRef element, bool *canDrag, bool *allowsDrop);
 

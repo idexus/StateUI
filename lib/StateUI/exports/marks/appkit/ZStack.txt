@@ -1,4 +1,5 @@
-# revision 5.1
+# revision 6.1
 ZStack: ✅
+ZStack.localDropRefused: ✓ pressDown on a private drag source: the drag source's phases told by the driver, no dragging session
 ZStack.localDropScope: ✓ pressDown on a private drag source: the drag source's phases told by the driver, no dragging session
 ZStack.localDropUpdated: ✓ pressDown on a private drag source: the drag source's phases told by the driver, no dragging session

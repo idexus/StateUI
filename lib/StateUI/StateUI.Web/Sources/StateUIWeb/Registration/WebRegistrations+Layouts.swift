@@ -66,6 +66,9 @@ extension WebRegistrations {
         registry.add(ZStackContract.self, create: { _ in WebLayoutView(arrangement: .layers) }) { layers in
             layers.property(ZStackContract.localDropScope) { view, scope in view.takeLocalValues(scope != nil) }
             layers.declares(ZStackContract.localDropUpdated)
+            layers.property(ZStackContract.localDropRefused) { view, refused in
+                view.refuseLocalValues(LocalDropAnswer.refuses(refused))
+            }
             layers.property(PaddingElementContract.padding) { view, padding in view.setPadding(padding) }
             layers.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
             layers.property(LayoutElementContract.letsInputThrough) { view, lets in

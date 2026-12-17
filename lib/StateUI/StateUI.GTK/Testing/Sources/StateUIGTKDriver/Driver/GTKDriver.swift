@@ -373,6 +373,9 @@ final class GTKDriver: HostDriver {
     }
 
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
+        if property == ZStackContract.localDropRefused.token, let surface = (element.native as? GTKElement)?.view {
+            return surface.refusesLocalValue.memberValue
+        }
         if property == .scrollEdge,
            let page = (element.enclosing(type: .page)?.native as? GTKElement)?.view as? GTKSingleChildView {
             return page.bottomViewEdge?.memberValue

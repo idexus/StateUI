@@ -1401,6 +1401,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   back; it now does, in the editor holding the keyboard alone, as in a field, and a write of the editor's text by
   the application clears the editor's steps, so Undo never changes words the user did not type.
   [Controls and input](docs/interface/controls-and-input.md)
+- **A local drop's refusal shows on the platform's own drag.** Where `onLocalDrop(in:proposing:preview:perform:)`
+  proposes nothing, the drag answers with no operation - the cursor on a Mac, in GTK, in a browser and on Windows, the
+  forbidden mark on iOS - where every point of the surface used to look taken; on a Mac a release over a refused point
+  slides the picture back rather than vanishing. Android marks no refusal. The release is decided as before, by the
+  proposal at the point. [Interaction and actions](docs/interface/interaction-and-actions.md)
 - **A field tells no selection while an input method composes its words.** A state bound with `.selection(_:)`
   and `onSelectionChanged` heard the caret inside the marked words on every host, and on iOS and the Web the caret
   after a commit a second time; a commit that kept the marked words as they stood was heard by no selection on

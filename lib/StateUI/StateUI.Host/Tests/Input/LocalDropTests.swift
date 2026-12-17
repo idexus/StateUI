@@ -51,6 +51,17 @@ final class LocalDropTests: XCTestCase {
         XCTAssertEqual(ended, 1)
     }
 
+    /// A surface hearing the drag alone, with no proposal, takes every value: no refusal is shown.
+    func testASurfaceWithNoProposalTakesEveryValue() throws {
+        let area = try XCTUnwrap(runtime.tree.root?.first(id: .named("area")))
+        let source = try XCTUnwrap(runtime.tree.root?.first(id: .named("source")))
+        source.hear(.drag(.began, x: 0, y: 0, from: .zero), in: runtime)
+        source.hear(.drag(.changed, x: 35, y: 0, from: .zero), in: runtime)
+        runtime.pump.turn()
+        XCTAssertNil(area.value(ZStackContract.localDropRefused.token))
+        XCTAssertFalse(LocalDropAnswer.refuses(area.bool(ZStackContract.localDropRefused.token)))
+    }
+
     func testCancelAndLiftOutsideNeverCommit() throws {
         let source = try XCTUnwrap(runtime.tree.root?.first(id: .named("source")))
         for end in [GesturePhase.ended, .cancelled] {

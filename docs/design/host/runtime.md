@@ -1617,3 +1617,21 @@ can never follow one lift. The library says so (`UNSUPPORTED_CONTEXT`), as it sa
 left out where it was declared. A decision needs no watcher beside it: its proposal hears every
 update. Each area takes a ZStack of its own around its sources, since a source's drag goes to the
 nearest surface around it and only where that surface is of its own area.
+
+### A refusal shown by the platform
+
+Where the surface's proposal refuses the value at the point it is dragged to, the platform's own
+drag shows it: the surface answers its drag with no operation - AppKit's and GTK's cursor, UIKit's
+forbidden mark, the browser's and WinUI's no-drop cursor. The proposal runs in the core, so the
+answer reaches the host as a member of the surface, `ZStackContract.localDropRefused`, carried by
+a state the drag area owns and read by no body: one turn after the move. A surface hearing the
+drag alone, with no proposal, takes every value (`LocalDropAnswer.refuses`). Moves go on being
+told under a refusal: they come from the same callback that answers, or from the source.
+
+The end follows what the platform says, by one rule (`LocalDropAnswer.end`): a drop the platform
+made is a release, decided at the point; no drop is a cancel - unless the host can tell its user
+let go, which AppKit can by the event that ended the drag (a mouse-up; an Escape is a key). So a
+release over a point whose refusal is shown a turn stale is decided by the point on AppKit, and
+cancelled where the host cannot tell a release from a cancel - UIKit, GTK, the Web, WinUI: the drop
+is lost and the user drops again, never a cancel performed. Android marks no refusal: a touch drag
+shows its shadow alone.

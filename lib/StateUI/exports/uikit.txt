@@ -410,6 +410,7 @@ ZStack
   clipsContent
   letsInputThrough
   lineWidth
+  localDropRefused
   localDropScope
   padding
   shape

@@ -47,6 +47,8 @@ enum AndroidRealization {
         .partial(BarElementContract.barBackground, missing: Self.blursNothing),
         .complete(BarScrollEdgeElementContract.barScrollEdge),
         .notPlanned(BarElementContract.barButtonStyle, reason: "The toolbar's actions keep Android's own look."),
+        .notPlanned(ZStackContract.localDropRefused,
+            reason: "A drag on Android shows its shadow alone: the platform marks no drop as refused."),
         .partial(BarElementContract.barForegroundColor,
             missing: "The actions' words take the bar's light or dark theme, as Android's own bars do; the title, the navigation button and the pictures take the color itself - on a tab row, the selected tab's words."),
         .notPlanned(BarElementContract.barForegroundColor, on: ToolbarContract.self,

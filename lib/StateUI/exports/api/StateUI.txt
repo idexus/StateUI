@@ -4140,6 +4140,7 @@ swift.type.property WindowContract.windowValue: static let windowValue: ElementP
 swift.type.property WindowContract.x: static let x: ElementProperty<WindowContract, Double>
 swift.type.property WindowContract.y: static let y: ElementProperty<WindowContract, Double>
 swift.type.property WindowKind.debugInspector: static let debugInspector: WindowKind<()> in extension where Value == ()
+swift.type.property ZStackContract.localDropRefused: static let localDropRefused: ElementProperty<ZStackContract, Bool>
 swift.type.property ZStackContract.localDropScope: static let localDropScope: ElementProperty<ZStackContract, Int>
 swift.type.property ZStackContract.localDropUpdated: static let localDropUpdated: ElementEvent<ZStackContract, (GesturePhase, Point, LayoutDirection)>
 swift.typealias @SwiftDouble.Velocity: typealias Velocity = Double

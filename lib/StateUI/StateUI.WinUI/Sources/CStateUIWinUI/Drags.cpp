@@ -46,6 +46,8 @@ namespace {
         xaml::UIElement::DragEnter_revoker entered;
         xaml::UIElement::DragOver_revoker over;
         xaml::UIElement::Drop_revoker dropped;
+        /// Whether the surface's proposal refuses its part where it is dragged now: WinUI shows no drop there.
+        bool refused = false;
     };
     std::unordered_map<void *, std::unique_ptr<PartTarget>> partTargets;
 
@@ -233,7 +235,9 @@ extern "C" void stateui_winui_take_parts(StateUIObjectRef handle, bool taking, b
             auto part = partElement.get();
             auto surface = sender.as<xaml::UIElement>();
             if (!partView || !part || !args.DataView().Contains(partFormat) || !within(part, surface)) return;
-            args.AcceptedOperation(transfer::DataPackageOperation::Move);
+            auto target = partTargets.find(winrt::get_abi(surface));
+            bool refused = target != partTargets.end() && target->second->refused;
+            args.AcceptedOperation(refused ? transfer::DataPackageOperation::None : transfer::DataPackageOperation::Move);
             args.Handled(true);
             auto at = args.GetPosition(nullptr);
             callbacks.partDragged(partView, StateUIGesturePhaseChanged, at.X, at.Y, 0, 0);
@@ -244,6 +248,25 @@ extern "C" void stateui_winui_take_parts(StateUIObjectRef handle, bool taking, b
         partTargets[key] = std::move(target);
     } catch (...) {
         report("taking a surface's parts");
+    }
+}
+
+extern "C" void stateui_winui_refuse_parts(StateUIObjectRef handle, bool refusing) {
+    try {
+        auto found = partTargets.find(winrt::get_abi(as<xaml::UIElement>(handle)));
+        if (found != partTargets.end()) found->second->refused = refusing;
+    } catch (...) {
+        report("refusing a surface's parts");
+    }
+}
+
+extern "C" bool stateui_winui_refuses_parts(StateUIObjectRef handle) {
+    try {
+        auto found = partTargets.find(winrt::get_abi(as<xaml::UIElement>(handle)));
+        return found != partTargets.end() && found->second->refused;
+    } catch (...) {
+        report("reading a surface's refusal");
+        return false;
     }
 }
 

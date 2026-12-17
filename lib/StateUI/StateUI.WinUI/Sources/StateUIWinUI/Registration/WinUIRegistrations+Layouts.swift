@@ -68,6 +68,9 @@ extension WinUIRegistrations {
             layout.property(LayoutElementContract.letsInputThrough) { view, lets in view.takeEmptySpace(!(lets ?? false)) }
             layout.property(ZStackContract.localDropScope) { view, scope in view.takeLocalValues(scope != nil) }
             layout.declares(ZStackContract.localDropUpdated)
+            layout.property(ZStackContract.localDropRefused) { view, refused in
+                view.refusesLocalValue = LocalDropAnswer.refuses(refused)
+            }
             layout.property(PaddingElementContract.padding) { view, padding in view.padding = padding ?? Insets(0) }
             layout.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
         }

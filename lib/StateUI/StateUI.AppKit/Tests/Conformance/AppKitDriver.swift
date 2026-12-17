@@ -265,6 +265,10 @@ final class AppKitDriver: HostDriver {
         }
         if element.type == .menuPicker { return try rowsHold(property, element) }
         if element.type == .mapMarker { return try markerHolds(property, element) }
+        if property == ZStackContract.localDropRefused.token,
+           let surface = (element.native as? AppKitElement)?.view as? AppKitZStackView {
+            return surface.refusesLocalValue.memberValue
+        }
         if element.type == .textSpan { return try spanHolds(property, on: element) }
         if property == .fill, let shape = (element.native as? AppKitElement)?.view as? AppKitShapeView {
             // A figure made of a blur or glass shows AppKit's own view of it; a painted one, what it draws.

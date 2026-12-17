@@ -39,7 +39,7 @@ final class AppKitLocalDropTests: XCTestCase {
         let destination = surface.convert(NSPoint(x: 90, y: 30), to: nil)
         native.partBegan(at: start)
         native.partMoved(to: destination)
-        native.partEnded(at: destination, taken: true)
+        native.partEnded(at: destination, phase: .ended)
         XCTAssertEqual(phases, [.began, .changed, .ended])
         XCTAssertEqual(locations.last, Point(x: 90, y: 30))
     }

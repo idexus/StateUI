@@ -146,6 +146,9 @@ final class WebDriver: HostDriver {
     }
 
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
+        if property == ZStackContract.localDropRefused.token, let surface = (element.native as? WebElement)?.view {
+            return (WebRelay.number(of: surface.node, "stateuiRefusesParts") == 1).memberValue
+        }
         if [.menuItem, .menuToggle, .menu].contains(element.type), let value = try menuItemHolds(property, on: element) { return value }
         if element.type == .menuPicker { return try rowsHold(property, on: element) }
         if element.type == .menuHeading { return try headingHolds(property, on: element) }

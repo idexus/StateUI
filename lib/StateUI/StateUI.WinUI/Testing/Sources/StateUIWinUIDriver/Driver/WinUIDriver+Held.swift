@@ -18,6 +18,9 @@ extension WinUIDriver {
             throw DriverCannot(reading: property, of: element)
         }
         if let value = backendHolds(property, on: element) { return value }
+        if property == ZStackContract.localDropRefused.token, let surface = (element.native as? WinUIElement)?.view {
+            return stateui_winui_refuses_parts(surface.handle).memberValue
+        }
         if property == .barScrollEdge {
             return ((element.visiblePage?.native as? WinUIElement)?.view as? WinUIPageView)?.topEdge.memberValue
         }

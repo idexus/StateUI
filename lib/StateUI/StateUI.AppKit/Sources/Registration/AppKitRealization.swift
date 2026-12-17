@@ -317,6 +317,7 @@ enum AppKitRealization {
         .complete(PaddingElementContract.padding, on: ZStackContract.self),
         .complete(ZStackContract.localDropScope),
         .complete(ZStackContract.localDropUpdated),
+        .complete(ZStackContract.localDropRefused),
         .complete(BackgroundElementContract.background, on: SurfaceContract.self),
         .complete(BorderElementContract.shape, on: SurfaceContract.self),
         .complete(BorderElementContract.lineWidth, on: SurfaceContract.self),

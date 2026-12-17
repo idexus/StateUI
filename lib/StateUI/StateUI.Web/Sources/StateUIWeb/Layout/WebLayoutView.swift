@@ -78,6 +78,11 @@ class WebLayoutView: WebDOMView {
         WebRelay.takeParts(node, take)
     }
 
+    /// Whether the surface's proposal refuses the value where it is dragged now: the browser shows no drop there.
+    func refuseLocalValues(_ refuse: Bool) {
+        WebRelay.refuseParts(node, refuse)
+    }
+
     init(tag: String = "div", arrangement: Arrangement) {
         self.arrangement = arrangement
         super.init(tag: tag)

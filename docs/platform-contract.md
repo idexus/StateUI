@@ -522,11 +522,11 @@ Every control, and every part an application, its windows and its pages are made
 | [Toggle](controls/Toggle.md) | 114 | 60 ✅ · 11 ☑️ · 38 ✓ · 4 – | 56 ✅ · 12 ☑️ · 41 ✓ · 5 – | 77 ✅ · 17 ☑️ · 14 ✓ · 4 – | 67 ✅ · 12 ☑️ · 29 ✓ · 6 – | 68 ✅ · 12 ☑️ · 27 ✓ · 7 – | 78 ✅ · 11 ☑️ · 22 ✓ · 3 – |
 | [Toolbar](controls/Toolbar.md) | 88 | 41 ✅ · 4 ☑️ · 38 ✓ · 5 – | 43 ✅ · 4 ☑️ · 38 ✓ · 3 – | 64 ✅ · 6 ☑️ · 11 ✓ · 6 – | 46 ✅ · 4 ☑️ · 29 ✓ · 8 – | 52 ✅ · 4 ☑️ · 23 ✓ · 9 – | 60 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [WebView](controls/WebView.md) | 100 | 56 ✅ · 3 ☑️ · 39 ✓ · 2 – | 54 ✅ · 3 ☑️ · 41 ✓ · 2 – | 76 ✅ · 5 ☑️ · 13 ✓ · 5 – | 60 ✅ · 14 ✓ · 23 – | 65 ✅ · 3 ☑️ · 25 ✓ · 7 – | 67 ✅ · 2 ☑️ · 22 ✓ · 6 – |
-| [ZStack](controls/ZStack.md) | 97 | 53 ✅ · 2 ☑️ · 40 ✓ · 1 – | 50 ✅ · 3 ☑️ · 42 ✓ · 1 – | 75 ✅ · 5 ☑️ · 15 ✓ · 2 – | 58 ✅ · 3 ☑️ · 31 ✓ · 4 – | 60 ✅ · 2 ☑️ · 27 ✓ · 7 – | 68 ✅ · 2 ☑️ · 24 ✓ · 3 – |
+| [ZStack](controls/ZStack.md) | 98 | 53 ✅ · 2 ☑️ · 41 ✓ · 1 – | 50 ✅ · 3 ☑️ · 43 ✓ · 1 – | 75 ✅ · 5 ☑️ · 15 ✓ · 3 – | 58 ✅ · 3 ☑️ · 32 ✓ · 4 – | 60 ✅ · 2 ☑️ · 28 ✓ · 7 – | 68 ✅ · 2 ☑️ · 25 ✓ · 3 – |
 | ✅ |  | 1899 | 1855 | 2567 | 2019 | 2162 | 2415 |
-| ✓ |  | 1381 | 1422 | 421 | 1029 | 865 | 771 |
-| – |  | 94 | 98 | 194 | 238 | 262 | 140 |
-| **Met** | 3519 | **3374** | **3375** | **3182** | **3286** | **3289** | **3326** |
+| ✓ |  | 1382 | 1423 | 421 | 1030 | 866 | 772 |
+| – |  | 94 | 98 | 195 | 238 | 262 | 140 |
+| **Met** | 3520 | **3375** | **3376** | **3183** | **3287** | **3290** | **3327** |
 | 🧩 |  | 0 | 0 | 92 | 92 | 92 | 92 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -688,7 +688,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [ToolbarSpacer](controls/ToolbarSpacer.md) | `width` | 1 | 1 ☑️ | 1 ☑️ | 1 – | 1 – | 1 – | 1 ☑️ |
 | [WebView](controls/WebView.md) | `canGoBackChanged`, `canGoForwardChanged`, `onNavigated` (`navigated`), `onNavigating` (`navigating`), `onProcessTerminated` (`processTerminated`), `source`, `userAgent` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 ✅ | 7 ✅ | 7 ✅ | 5 ✅ |
 | [Window](controls/Window.md) | `closeRequested`, `created`, `destroying`, `floatsOnTop`, `height`, `hidesWhenInactive`, `isMaximizable`, `isMinimizable`, `keyboardVisibilityChanged`, `maximumHeight`, `maximumWidth`, `minimumHeight`, `minimumWidth`, `title`, `width`, `windowKind`, `windowValue`, `x`, `y` | 19 | 15 ✅ · 2 ✓ · 1 – | 3 ✅ · 1 ✓ · 9 – | 3 ✅ · 2 ✓ · 12 – | 16 ✅ · 2 ✓ · 1 – | 9 ✅ · 2 ✓ · 8 – | 3 ✅ · 1 ✓ · 15 – |
-| [ZStack](controls/ZStack.md) | `localDropScope`, `localDropUpdated` | 2 | 2 ✓ | 2 ✓ | 2 ✓ | 2 ✓ | 2 ✓ | 2 ✓ |
+| [ZStack](controls/ZStack.md) | `localDropScope`, `localDropUpdated`, `localDropRefused` | 3 | 3 ✓ | 3 ✓ | 2 ✓ · 1 – | 3 ✓ | 3 ✓ | 3 ✓ |
 <!-- members:end -->
 
 A one-axis `ScrollView` owns input along its enabled axis. When it is nested,
@@ -743,13 +743,13 @@ realizes the element and each of its members.
 `keyboardShortcut`, `keysTaken`, `kind`, `language`, `layoutBodies`,
 `layoutBody`, `layoutDirection`, `layoutFrame`, `letsInputThrough`,
 `letterSpacing`, `lineAlignment`, `lineBreak`, `lineCap`, `lineHeight`,
-`lineJoin`, `lineSpacing`, `lineWidth`, `localDragScope`, `localDropScope`,
-`location`, `longPressDuration`, `margin`, `maximum`, `maximumHeight`,
-`maximumLength`, `maximumLines`, `maximumWidth`, `meaning`, `menuOpening`,
-`minimum`, `minimumHeight`, `minimumWidth`, `mirrorsRightToLeft`, `miterLimit`,
-`offIcon`, `opacity`, `options`, `optionsVersion`, `order`, `orientation`,
-`orientations`, `padding`, `pane`, `panTouchCount`, `parameters`, `pivotX`,
-`pivotY`, `placeholder`, `placeholderColor`, `points`, `position`,
+`lineJoin`, `lineSpacing`, `lineWidth`, `localDragScope`, `localDropRefused`,
+`localDropScope`, `location`, `longPressDuration`, `margin`, `maximum`,
+`maximumHeight`, `maximumLength`, `maximumLines`, `maximumWidth`, `meaning`,
+`menuOpening`, `minimum`, `minimumHeight`, `minimumWidth`, `mirrorsRightToLeft`,
+`miterLimit`, `offIcon`, `opacity`, `options`, `optionsVersion`, `order`,
+`orientation`, `orientations`, `padding`, `pane`, `panTouchCount`, `parameters`,
+`pivotX`, `pivotY`, `placeholder`, `placeholderColor`, `points`, `position`,
 `preferredHeight`, `preferredWidth`, `presentationFrame`, `progress`, `region`,
 `role`, `rotation`, `rotationX`, `rotationY`, `rows`, `rowSpacing`,
 `safeAreaInset`, `scale`, `scaleX`, `scaleY`, `scrollEdge`, `scrollOffset`,

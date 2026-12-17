@@ -11,6 +11,8 @@ public final class LocalDrag<Value> {
 
     fileprivate lazy var number = LocalDragNumbers.next()
     fileprivate var carried: Value?
+    /// Whether the surface's proposal refuses the value where it is dragged now, which its host shows natively.
+    @State fileprivate var refused = false
 }
 
 @MainActor private enum LocalDragNumbers {
@@ -44,18 +46,25 @@ extension ZStack {
         preview: Binding<Operation?>,
         perform: @escaping @MainActor (Operation) throws -> Void
     ) -> Self {
+        // The refusal reaches the host through its own state, read by no body: the native mark follows the proposal.
+        // Design: docs/design/host/runtime.md#a-refusal-shown-by-the-platform
         onLocalDropUpdated(in: area) { update in
             switch update.phase {
             case .began, .changed:
                 preview.wrappedValue = proposal(update)
+                area.refused = preview.wrappedValue == nil
             case .ended:
+                area.refused = false
                 let last = preview.wrappedValue
                 let current = proposal(update)
                 preview.wrappedValue = nil
                 if let last, last == current { try perform(last) }
-            case .cancelled: preview.wrappedValue = nil
+            case .cancelled:
+                area.refused = false
+                preview.wrappedValue = nil
             }
         }
+        .plain(ZStackContract.localDropRefused.token, by: area.$refused)
     }
 
     /// Receives a drag of a descendant's value within this surface. The handler takes one `LocalDropUpdate`: the
@@ -82,7 +91,10 @@ extension ZStack {
                 if phase == .ended || phase == .cancelled { area.carried = nil }
                 try handler(LocalDropUpdate(value: value, phase: phase, at: point, layoutDirection: direction))
             }
-            node.destroying.append { area.carried = nil }
+            node.destroying.append {
+                area.carried = nil
+                area.refused = false
+            }
         }
     }
 }

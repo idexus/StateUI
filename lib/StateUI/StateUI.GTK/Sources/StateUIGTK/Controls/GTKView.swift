@@ -46,6 +46,8 @@ class GTKView {
     var presentedControl: GTKWidget { widget }
 
     var localDropController: OpaquePointer?
+    /// Whether the surface's proposal refuses the value where it is dragged now: GTK shows its no-drop cursor.
+    var refusesLocalValue = false
 
     /// The controllers the view listens through, and what hears them; nil while it listens for nothing.
     private(set) var listening: GTKListening?

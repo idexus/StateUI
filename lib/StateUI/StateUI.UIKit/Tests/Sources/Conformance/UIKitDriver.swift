@@ -583,6 +583,10 @@ final class UIKitDriver: HostDriver {
 
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
         if element.type == .window { return try windowHolds(property, element) }
+        if property == ZStackContract.localDropRefused.token,
+           let surface = (element.native as? UIKitElement)?.view as? UIKitZStackView {
+            return surface.refusesLocalValue.memberValue
+        }
         if element.type == .toolbar, property == BarElementContract.barButtonStyle.token {
             if element.value(property).flatMap(BarButtonStyle.init(memberValue:)) == .rounded {
                 throw DriverCannot("draw a flat rounded toolbar button", because: "UIKit offers shared glass or a plain item.")

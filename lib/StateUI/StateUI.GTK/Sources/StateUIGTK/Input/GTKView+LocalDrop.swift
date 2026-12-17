@@ -23,8 +23,10 @@ extension GTKView {
         guard let target = gtk_drop_target_async_new(formats, GDK_ACTION_MOVE) else { return }
         let over: @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, Double, Double, gpointer?) -> GdkDragAction = {
             _, _, x, y, data in
-            MainActor.assumeIsolated { GTKView.localPart(over: viewNumber(data), at: Point(x: x, y: y)) != nil }
-                ? GDK_ACTION_MOVE : GdkDragAction(rawValue: 0)
+            MainActor.assumeIsolated {
+                GTKView.localPart(over: viewNumber(data), at: Point(x: x, y: y)) != nil
+                    && GTKView.find(viewNumber(data))?.refusesLocalValue != true
+            } ? GDK_ACTION_MOVE : GdkDragAction(rawValue: 0)
         }
         for signal in ["drag-enter", "drag-motion"] {
             g_signal_connect_data(
