@@ -11,9 +11,15 @@ enum AndroidDisplacedFocus {
     private static var held: JavaObject?
     private static var depth = 0
 
-    /// The element whose view held the focus as a layout gave it no room - its mount, so nothing holds it - its view's
-    /// number, and whether that view's loss went unheard.
-    private static var claim: (mount: UInt64, view: Int64, lossHeld: Bool)?
+    /// The element whose view held the focus as a layout gave it no room, held weakly; its view's number, and whether
+    /// that view's loss went unheard.
+    private struct Claim {
+        weak var element: MountedElement?
+        let view: Int64
+        var lossHeld = false
+    }
+
+    private static var claim: Claim?
 
     /// Runs the host's own work - an arrangement, a placement, an element taking its values: a focus moving inside it
     /// is Android's doing, outside it the user's. At the outermost one's end the focus goes back where it was taken.
@@ -51,7 +57,7 @@ enum AndroidDisplacedFocus {
         guard claim == nil, Java.callBool(view.outermost, JavaAPI.hasFocus),
               let root = AndroidRuntime.shared?.runtime.tree.root, let focused = focusedElement(in: root),
               let focusedView = (focused.native as? AndroidElement)?.view else { return }
-        claim = (focused.mount, focusedView.number, false)
+        claim = Claim(element: focused, view: focusedView.number)
     }
 
     /// The focus moved in the window. Inside the host's work, while a view claims it back, the move is Android's and
@@ -81,17 +87,12 @@ enum AndroidDisplacedFocus {
         if ended.lossHeld { AndroidView.find(ended.view)?.onFocusChanged?(false) }
     }
 
-    /// The claiming element takes back the focus once its view has room for it - Android refuses a view with none.
-    /// One its identity scope keeps aside a moment, found nowhere while its view lives, still claims it; one that
-    /// left claims nothing.
+    /// The claiming element takes back the focus once its view has room for it - Android refuses a view with none,
+    /// and one its identity scope keeps aside a moment stands in no window. One that left claims nothing.
     private static func claimBack() {
         guard let standing = claim else { return }
-        let found = AndroidRuntime.shared?.runtime.tree.root?.first(mount: standing.mount)
-        // Found nowhere while its view lives, the element is between the parents a layout moves it across.
-        guard found.map({ $0.lifecycle == .active }) ?? (AndroidView.find(standing.view) != nil) else {
-            return claim = nil
-        }
-        guard let element = found, let view = (element.native as? AndroidElement)?.view else { return }
+        guard let element = standing.element, element.lifecycle == .active else { return claim = nil }
+        guard let view = (element.native as? AndroidElement)?.view else { return }
         if Java.callBool(view.outermost, JavaAPI.hasFocus) || Java.callBool(view.reference, JavaAPI.requestFocus) {
             claim = nil
         }

@@ -35,6 +35,7 @@ final class AndroidTextInputViewTests: XCTestCase {
             ("testAnEditorSqueezedAndKeptAsideTakesBackItsFocus", testAnEditorSqueezedAndKeptAsideTakesBackItsFocus),
             ("testAnEditorInAScrollerSqueezedTakesBackItsFocus", testAnEditorInAScrollerSqueezedTakesBackItsFocus),
             ("testAnEditorTakesBackTheFocusAndroidHandedOn", testAnEditorTakesBackTheFocusAndroidHandedOn),
+            ("testAnEditorTakesBackTheFocusFromAViewThatLeft", testAnEditorTakesBackTheFocusFromAViewThatLeft),
             ("testTheUsersChoiceWhileAnEditorHasNoRoomStands", testTheUsersChoiceWhileAnEditorHasNoRoomStands),
             ("testTheProgramsChoiceWhileAnEditorHasNoRoomStands", testTheProgramsChoiceWhileAnEditorHasNoRoomStands),
             ("testAnEditorThatLeavesWhileSqueezedClaimsNothing", testAnEditorThatLeavesWhileSqueezedClaimsNothing),
@@ -269,13 +270,55 @@ final class AndroidTextInputViewTests: XCTestCase {
                     TextEditor("AB").height(height.wrappedValue)
                 }
             }
-            defer { driver.close() }
+            defer {
+                driver.close()
+                TestWindow.touchMode(true)
+            }
             let host = try XCTUnwrap(driver.runtime)
             let editor = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
             XCTAssertTrue(Java.callBool(editor.reference, TestJava.requestFocus))
+            // Off the touch screen's mode, as a keyboard leaves it: there Android hands a free focus on.
+            TestWindow.touchMode(false)
             height.wrappedValue = 0
             for _ in 0..<10 { driver.step() }
             later.wrappedValue = true
+            for _ in 0..<10 { driver.step() }
+            XCTAssertTrue(TestWindow.focused.contains("Button"), "Android handed the focus on: \(TestWindow.focused)")
+            height.wrappedValue = 80
+            for _ in 0..<10 { driver.step() }
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.hasFocus), "the focus on \(TestWindow.focused)")
+        }
+    }
+
+    /// A view Android handed the focus to while the editor had no room, taken away meanwhile, moves the focus by
+    /// Android's hand again: the editor takes it back once it has room.
+    func testAnEditorTakesBackTheFocusFromAViewThatLeft() throws {
+        try onMainActor {
+            let height = State(wrappedValue: 80.0)
+            let later = State(wrappedValue: false)
+            let shows = State(wrappedValue: true)
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    if shows.wrappedValue { Button("Later") {}.isEnabled(later.wrappedValue) }
+                    TextEditor("AB").height(height.wrappedValue)
+                }
+            }
+            defer {
+                driver.close()
+                TestWindow.touchMode(true)
+            }
+            let host = try XCTUnwrap(driver.runtime)
+            let editor = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.requestFocus))
+            // Off the touch screen's mode, as a keyboard leaves it: there Android hands a free focus on.
+            TestWindow.touchMode(false)
+            height.wrappedValue = 0
+            for _ in 0..<10 { driver.step() }
+            later.wrappedValue = true
+            for _ in 0..<10 { driver.step() }
+            XCTAssertTrue(TestWindow.focused.contains("Button"), "Android handed the focus on: \(TestWindow.focused)")
+            shows.wrappedValue = false
             for _ in 0..<10 { driver.step() }
             height.wrappedValue = 80
             for _ in 0..<10 { driver.step() }
