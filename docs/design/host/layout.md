@@ -552,8 +552,9 @@ on every host:
   (`readsOwnFrame`), so every host reports it on the road it has, and
   `reportFrame` hands the width and the height to the program. A program
   that comes after the toolkit laid the element out is told the room that
-  stands (`laidOutRoom`). Nothing is worked out inside the toolkit's layout
-  pass: the room asks for a turn, and the cycle answers.
+  stands (`laidOutRoom`). The core's cycle and every report wait for a turn;
+  only the program's places are asked inside the toolkit's layout pass,
+  where the room is new ([placed in the pass](#placed-in-the-pass)).
 - After each cycle the display's frame takes every slot the cycle stirred,
   finds its element (`MountedTree.mount(ofLayout:)`), asks its program
   ([asked in the host's frame](#asked-in-the-hosts-frame)) and presents its
@@ -629,31 +630,44 @@ child on its way is shown between two places, so every frame would be a
 change; the measure is place against place, and where a child is shown is
 the body's alone.
 
-## Placed from the first pass
+## Placed in the pass
 
 A program is asked in the display's frame, and a toolkit lays a layout out
 before it: a layout a patch made, or one a patch gave another child, is laid
-out once before the frame asks. So its view stands its children by the run
-the host layer gives it in the room of that pass
+out once before the frame asks, and a layout a split's divider or a window's
+edge widens is laid out in its new room before the frame. So its view stands
+its children by the run the host layer gives it in the room of that pass
 (`MountedElement.placementInRoom`):
 
 ```text
-  the run shown places every child it holds   that run
-  else, in a room of some size                its program asked now, in that room
-                                              (`MountedTree.takePlaces`): the room said, the
-                                              places taken, a child on its way stepped in the
-                                              display's frames
-  kept as it leaves                           the places it last showed
+  the run shown places every child it holds,   that run
+    asked in this room (within half a point)
+  else, in a room of some size                 its program asked now, in that room
+                                               (`MountedTree.takePlaces`): the room said, the
+                                               places taken, a child on its way stepped in the
+                                               display's frames
+  kept as it leaves                            the places it last showed
 ```
 
 Every child's first place - where its entry is decided - is then the
-program's. The host takes the run in that pass without asking for another:
-it stands the children by it and draws them in its order at once.
+program's, and a layout widened under the hand keeps its children where the
+program puts them in the room drawn, not a frame behind - a panel's bar
+keeps to the divider dragged beside it. The host takes the run in that pass
+without asking for another: it stands the children by it and draws them in
+its order at once. What the pass runs is the program's arithmetic alone -
+the application's placements and its views' measures, nothing written - and
+the room said to the core, whose cycle waits for its turn; no report is made
+there: a report renders, and a render inside the pass starts the pass over.
 
-The trap is a room of nothing. A program shows no place in it, so the
-children stand as a stack stands them, across the room, until the program
-is asked in a room of some size - and a view made with the layout is no
-partner of a [shared presentation](motion.md#a-shared-presentation).
+The traps are a room of nothing and a room read twice. A program shows no
+place in a room of nothing, so the children stand as a stack stands them,
+across the room, until the program is asked in a room of some size - and a
+view made with the layout is no partner of a
+[shared presentation](motion.md#a-shared-presentation). And the frame reads
+the room from the element's frame where the pass reads its bounds: rounded
+otherwise by a pixel, the two would ask in turn for ever, so a room within
+half a point of the one the places were asked in is the same room
+(`SharedPresentationsTests`, `testALayoutLaidOutInAnotherRoomPlacesForItInThatPass`).
 
 ## A view its toolkit sized anew
 

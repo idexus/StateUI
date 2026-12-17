@@ -66,7 +66,7 @@ class WebLayoutView: WebDOMView {
 
     /// The run a custom layout's program stands its children by in a room, asked as the browser first lays it out
     /// (`MountedElement.placementInRoom`).
-    /// Design: docs/design/host/layout.md#placed-from-the-first-pass
+    /// Design: docs/design/host/layout.md#placed-in-the-pass
     var placementInRoom: (@MainActor (Size) -> HostPlacements?)?
 
     /// The ways the layout scrolls its child, which there is no larger than its room.

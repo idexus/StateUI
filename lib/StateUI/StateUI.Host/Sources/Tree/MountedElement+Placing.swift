@@ -62,14 +62,16 @@ extension MountedElement {
     }
 
     /// The run the element's view stands its children by as its toolkit lays it out in a room: the run it shows,
-    /// else - laid out before its program was asked in the display's frame, or holding a child a patch gave it since -
-    /// its program asked now, so that every child's first place is the program's. Nil where it runs no program.
-    /// Design: docs/design/host/layout.md#placed-from-the-first-pass
+    /// else - laid out before its program was asked in the display's frame, holding a child a patch gave it since,
+    /// or laid out in another room than its places were asked in - its program asked now, so that every child
+    /// stands where the program puts it in that room before the toolkit draws. Nil where it runs no program.
+    /// Design: docs/design/host/layout.md#placed-in-the-pass
     public var placementInRoom: @MainActor (_ room: Size) -> HostPlacements? {
         { [weak self] room in
             guard let self else { return nil }
             guard lifecycle == .active, let program = layoutProgram, let tree, room.width > 0, room.height > 0,
-                  !children.isEmpty, programPlaces.isEmpty || programPlacedChildren != children.map(\.mount)
+                  !children.isEmpty,
+                  programPlaces.isEmpty || programPlacedChildren != children.map(\.mount) || !placed(in: room)
             else { return placements }
 
             laidOutRoom = (room.width, room.height)
@@ -77,6 +79,13 @@ extension MountedElement {
             tree.takePlaces(of: self)
             return placements
         }
+    }
+
+    /// Whether the places shown were asked in `room`: within half a point, so a frame that reads the room rounded
+    /// otherwise than the toolkit's pass does not ask the program again, the pass and the frame placing in turn.
+    private func placed(in room: Size) -> Bool {
+        guard let asked = programPlacedRoom else { return false }
+        return abs(asked.width - room.width) < 0.5 && abs(asked.height - room.height) < 0.5
     }
 
     /// Lays out a model window synchronously using the same program as a native layout.

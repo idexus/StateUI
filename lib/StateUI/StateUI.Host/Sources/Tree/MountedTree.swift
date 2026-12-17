@@ -255,7 +255,7 @@
 
     /// `element`, laid out by its toolkit, takes its program's places now, in that layout pass - the children on
     /// their way from them stepped in the display's frames.
-    /// Design: docs/design/host/layout.md#placed-from-the-first-pass
+    /// Design: docs/design/host/layout.md#placed-in-the-pass
     func takePlaces(of element: MountedElement) {
         _ = element.takeProgramPlaces(at: now(), reducesMotion: reducesMotion())
         if element.programBodiesMove { movingLayouts.insert(element.mount) }

@@ -123,6 +123,8 @@
     /// for, by their mounts.
     private(set) var programPlaces: [HostPlacement] = []
     private(set) var programPlacedChildren: [UInt64] = []
+    /// The room the places the element shows were asked in.
+    private(set) var programPlacedRoom: Size?
 
     /// How the layout program's children are measured: the child the arithmetic names by its place among the views
     /// as written, measured by its native half - nought for a place no child stands at.
@@ -291,6 +293,7 @@
             .flatMap(LayoutBody.init(memberValue:)) ?? .onChange()
         childrenMovedLocally = false
         programPlacedChildren = children.map(\.mount)
+        programPlacedRoom = laidOutRoom.map { Size(width: $0.width, height: $0.height) }
         let answer = askProgram(program) ?? program.answered()
         for (index, child) in children.enumerated() {
             child.participation(answer.children.indices.contains(index) && answer.children[index].target.measuringOnly)

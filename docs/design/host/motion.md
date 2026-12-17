@@ -635,7 +635,7 @@ toolkit lays the new layout out before the display's frame asks its
 program, and would stand each holder across the whole room: the view would
 set out toward that room and be drawn squashed into it until the program
 moved its holder. So the pass that lays the layout out asks its program
-first ([placed from the first pass](layout.md#placed-from-the-first-pass)),
+first ([placed in the pass](layout.md#placed-in-the-pass)),
 and the view's first place is the item's: the card coming back from its
 detail travels into the deck as the detail grew out of it. Only a program
 that shows no place - a room of nothing - leaves a view made with it

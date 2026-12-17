@@ -30,8 +30,8 @@ final class GTKZStackView: GTKTravelingLayout {
     private var runRoom: Rect?
 
     /// The run a custom layout's program stands its children by in a room, asked in the pass that lays out a child
-    /// it has shown no place for (`MountedElement.placementInRoom`).
-    /// Design: docs/design/host/layout.md#placed-from-the-first-pass
+    /// it has shown no place for, or in a room its places were not asked in (`MountedElement.placementInRoom`).
+    /// Design: docs/design/host/layout.md#placed-in-the-pass
     var placementInRoom: (@MainActor (Size) -> HostPlacements?)?
     private var takingRun = false
 

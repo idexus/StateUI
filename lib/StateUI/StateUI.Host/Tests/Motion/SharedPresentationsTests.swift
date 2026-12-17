@@ -99,6 +99,23 @@ private struct GrowingDeckApplication: Application {
     var body: some Scene { WindowGroup { GrowingDeck() } }
 }
 
+/// One card standing at the right edge of the room its layout is laid out in.
+private struct RightEdgeDeck: View {
+    var body: some View {
+        VStack {
+            Layout([1]) { card in
+                Text("card \(card)")
+            } placements: { context in
+                [Placement(Rect(x: (context.proposal.width ?? 0) - 80, y: 0, width: 80, height: 30))]
+            }
+        }
+    }
+}
+
+private struct RightEdgeDeckApplication: Application {
+    var body: some Scene { WindowGroup { RightEdgeDeck() } }
+}
+
 /// A shared transition on the host's side: one view dropped and one made in a patch under one key of one scope are
 /// one - the made one enters from where the dropped one was drawn - and anything else is each view's own.
 /// Design: docs/design/host/motion.md#a-shared-presentation
@@ -1065,6 +1082,35 @@ final class SharedPresentationsTests: XCTestCase {
         let second = try XCTUnwrap(find("card 2")?.parent)
         XCTAssertEqual(deck.placementInRoom(room)?.places.map(\.bounds.x), [0, 100])
         XCTAssertTrue(deck.hasPlaced(second))
+    }
+
+    /// A LAYOUT LAID OUT IN ANOTHER ROOM STANDS ITS CHILDREN FOR THAT ROOM IN THAT PASS: a split dragged wider puts
+    /// a card at the right edge at the new edge before the toolkit draws, not a display frame later.
+    func testALayoutLaidOutInAnotherRoomPlacesForItInThatPass() throws {
+        RightEdgeDeckApplication.register()
+        let (runtime, find) = try joint()
+        let deck = try XCTUnwrap(find("card 1")?.parent?.parent)
+        deck.reportFrame([0, 0, 300, 200, 10, 20, 10, 20], in: runtime)
+        frames(runtime, from: 16, to: 64)
+        XCTAssertEqual(deck.placementInRoom(Size(width: 300, height: 200))?.places.map(\.bounds.x), [220])
+
+        XCTAssertEqual(
+            deck.placementInRoom(Size(width: 400, height: 200))?.places.map(\.bounds.x), [320], "the new room's place")
+        XCTAssertEqual(
+            deck.placementInRoom(Size(width: 400, height: 200))?.places.map(\.bounds.x), [320], "and it stands")
+
+        // The frame then tells the same room: the display's frame and the pass agree, and neither moves the card.
+        deck.reportFrame([0, 0, 400, 200, 10, 20, 10, 20], in: runtime)
+        frames(runtime, from: 80, to: 128)
+        XCTAssertEqual(deck.placementInRoom(Size(width: 400, height: 200))?.places.map(\.bounds.x), [320])
+        XCTAssertEqual(deck.programPlacedRoom, Size(width: 400, height: 200))
+
+        // A frame reading the room rounded otherwise: the pass asks nothing again, the two never place in turn.
+        deck.reportFrame([0, 0, 400.25, 200, 10, 20, 10, 20], in: runtime)
+        frames(runtime, from: 144, to: 192)
+        XCTAssertEqual(deck.programPlacedRoom, Size(width: 400.25, height: 200))
+        _ = deck.placementInRoom(Size(width: 400, height: 200))
+        XCTAssertEqual(deck.programPlacedRoom, Size(width: 400.25, height: 200), "not asked again in the pass")
     }
 
     /// A VIEW SWAPPED INSIDE AN ITEM A PROGRAM PLACES SETS OUT FROM ITS PARTNER: the item stands where the program
