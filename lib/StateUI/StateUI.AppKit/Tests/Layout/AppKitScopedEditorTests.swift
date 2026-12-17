@@ -113,6 +113,7 @@ final class AppKitScopedEditorTests: XCTestCase {
     func testACompositionUnderWaySurvivesItsReportAndTheEditorsMove() throws {
         let left = State(wrappedValue: true)
         let text = State(wrappedValue: "AB")
+        let range = State(wrappedValue: TextSelection())
         var texts: [String] = []
         var selections: [TextSelection] = []
         let host = AppKitRuntime.running {
@@ -120,7 +121,7 @@ final class AppKitScopedEditorTests: XCTestCase {
                 SplitView(.vertical) {
                     if left.wrappedValue {
                         VStack {
-                            TextEditor(text.projectedValue).id("native-editor")
+                            TextEditor(text.projectedValue).selection(range.projectedValue).id("native-editor")
                                 .onTextChanged { texts.append($0) }.onSelectionChanged { selections.append($0) }
                         }.id("opening")
                     }
@@ -128,7 +129,7 @@ final class AppKitScopedEditorTests: XCTestCase {
                 SplitView(.vertical) {
                     if !left.wrappedValue {
                         VStack {
-                            TextEditor(text.projectedValue).id("native-editor")
+                            TextEditor(text.projectedValue).selection(range.projectedValue).id("native-editor")
                                 .onTextChanged { texts.append($0) }.onSelectionChanged { selections.append($0) }
                         }.id("opening")
                     }

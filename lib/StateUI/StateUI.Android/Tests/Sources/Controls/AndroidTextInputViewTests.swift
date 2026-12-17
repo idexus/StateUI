@@ -165,14 +165,15 @@ final class AndroidTextInputViewTests: XCTestCase {
         try onMainActor {
             let left = State(wrappedValue: true)
             let text = State(wrappedValue: "AB")
+            let range = State(wrappedValue: TextSelection())
             var texts: [String] = []
             let host = AndroidRuntime.running {
                 SplitView(.horizontal) {
                     VStack {
-                        if left.wrappedValue { TextEditor(text.projectedValue).id("draft").onTextChanged { texts.append($0) } }
+                        if left.wrappedValue { TextEditor(text.projectedValue).selection(range.projectedValue).id("draft").onTextChanged { texts.append($0) } }
                     }
                     VStack {
-                        if !left.wrappedValue { TextEditor(text.projectedValue).id("draft").onTextChanged { texts.append($0) } }
+                        if !left.wrappedValue { TextEditor(text.projectedValue).selection(range.projectedValue).id("draft").onTextChanged { texts.append($0) } }
                     }
                 }
                 .identityScope(keeping: ["draft"])
