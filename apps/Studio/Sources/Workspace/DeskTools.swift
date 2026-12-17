@@ -31,8 +31,9 @@ struct DeskTools: View {
     private func lock(_ file: NoteFile) -> Toggle {
         Toggle(session.word(.lock), isOn: session.documents[file].$locked)
     }
+    // The bar's Save takes ⌘S: the panel holding the keyboard saves its own note.
     private func save(_ file: NoteFile) -> Button {
-        Button(session.word(.save)) { session.documents[file].save() }.icon(.save).menu {
+        Button(session.word(.save)) { session.documents[file].save() }.icon(.save).keyboardShortcut("s").menu {
             fileActions(file)
         }
     }
@@ -64,7 +65,9 @@ struct DeskTools: View {
             .icon(on ? .restore : .maximize)
     }
 
-    func menu(listingTabs: Bool) -> Menu {
+    /// The panel menu: its tabs where the header lists none, and the bar's commands. Its Save takes ⌘S only while
+    /// the bar is folded into it (`savesByKey`), so a panel always states the key once.
+    func menu(listingTabs: Bool, savesByKey: Bool) -> Menu {
         Menu(session.word(.menu)) {
             if listingTabs, !panel.tabs.isEmpty {
                 Menu(session.word(.tabs)) {
@@ -76,7 +79,11 @@ struct DeskTools: View {
             }
             if case .source(let file) = item {
                 Menu(session.word(.save)) {
-                    Button(session.word(.save)) { session.documents[file].save() }
+                    if savesByKey {
+                        Button(session.word(.save)) { session.documents[file].save() }.keyboardShortcut("s")
+                    } else {
+                        Button(session.word(.save)) { session.documents[file].save() }
+                    }
                     fileActions(file)
                 }
                 lock(file)

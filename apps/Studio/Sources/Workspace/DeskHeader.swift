@@ -84,7 +84,8 @@ struct DeskHeader: View {
             return AnyView(Text(session.title(panel.region)))
         case .toolbar: return AnyView(tools)
         case .menu:
-            return AnyView(tools.menu(listingTabs: displayed.isDisjoint(with: [.tabs, .picker]))
+            return AnyView(tools.menu(
+                listingTabs: displayed.isDisjoint(with: [.tabs, .picker]), savesByKey: !displayed.contains(.toolbar))
                 .accessibilityIdentifier("studio.menu.\(panel.id)"))
         }
     }
