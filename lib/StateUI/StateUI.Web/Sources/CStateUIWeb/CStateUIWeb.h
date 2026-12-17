@@ -57,6 +57,10 @@ STATEUI_WEB(set_style) void stateui_web_set_style(
 /// What a field holds - its `value`, which its attribute is not.
 STATEUI_WEB(set_value) void stateui_web_set_value(int32_t element, const char *text, int32_t length);
 
+/// What a field the user types in holds, written as words the user did not type: the field's undo steps go with
+/// the words they were taken on, where the browser can drop them.
+STATEUI_WEB(set_words) void stateui_web_set_words(int32_t element, const char *text, int32_t length);
+
 /// A property of the element that is true or false - a checkbox's `checked` - and one that is a number - a range's
 /// `valueAsNumber`; read back the same way.
 STATEUI_WEB(set_flag) void stateui_web_set_flag(int32_t element, const char *name, int32_t length, int32_t on);

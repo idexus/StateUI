@@ -61,7 +61,7 @@ final class WebStepperView: WebDOMView {
     private func show(_ value: Double) {
         self.value = value
         let words = WebCSS.number(value, decimals: decimals)
-        WebRelay.setValue(field.node, words)
+        WebRelay.setWords(field.node, words)
         field.attribute("aria-valuenow", words)
         showEnds()
     }

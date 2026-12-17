@@ -56,10 +56,11 @@ final class WebTextInputView: WebDOMView, WebWordsView {
 
     override var isControl: Bool { true }
 
-    /// The words the field holds; the relay leaves the user's caret where it stands when they are the same.
+    /// The words the field holds; the relay leaves the user's caret where it stands when they are the same, and the
+    /// user's undo steps go when they are not.
     func setText(_ text: String) {
         said = text
-        WebRelay.setValue(node, text)
+        WebRelay.setWords(node, text)
         selections.wordsWritten(text)
         fit()
     }
@@ -137,7 +138,7 @@ final class WebTextInputView: WebDOMView, WebWordsView {
         var words = WebRelay.value(of: node)
         if let held = InputWordsArithmetic.held(words, in: textCase, toBound: maximumLength, composing: composing) {
             words = held
-            WebRelay.setValue(node, held)
+            WebRelay.setWords(node, held)
         }
         guard words != said else { return }
         said = words

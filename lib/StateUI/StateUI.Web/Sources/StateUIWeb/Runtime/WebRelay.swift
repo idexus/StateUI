@@ -152,6 +152,11 @@ enum WebRelay {
         utf8(text) { stateui_web_set_value(element, $0, $1) }
     }
 
+    /// The words of a field the user types in, as words the user did not type: its undo steps go with the words.
+    static func setWords(_ element: Int32, _ text: String) {
+        utf8(text) { stateui_web_set_words(element, $0, $1) }
+    }
+
     static func setFlag(_ element: Int32, _ name: String, _ on: Bool) {
         utf8(name) { stateui_web_set_flag(element, $0, $1, on ? 1 : 0) }
     }
