@@ -26,6 +26,8 @@
 
     /// The rows standing at the estimate: nothing measured them, so their frames say what is missing.
     private(set) var estimated: Set<String> = []
+    /// The rows a pass gave the estimate as no cell held them yet.
+    private var unheld: Set<String> = []
 
     var first = 0
 
@@ -60,25 +62,31 @@
             first = index
         }
         first = min(first, max(0, identities.count - 1))
-        var names: [String] = []
-        var filled = 0.0
-        var index = first
-        while index < identities.count, filled < length {
-            names.append(identities[index])
-            filled += extent(of: identities[index], across: across, cross: cross, measure: measure)
-            index += 1
+        // A row a cell came to hold already built - one near the view before - is measured in the next pass, as a
+        // toolkit lays out again what its cells now show; the passes are bounded.
+        for _ in 0..<4 {
+            unheld = []
+            var names: [String] = []
+            var filled = 0.0
+            var index = first
+            while index < identities.count, filled < length {
+                names.append(identities[index])
+                filled += extent(of: identities[index], across: across, cross: cross, measure: measure)
+                index += 1
+            }
+            // The window stays full at the list's end: rows before the first come in.
+            while filled < length, first > 0 {
+                first -= 1
+                names.insert(identities[first], at: 0)
+                filled += extent(of: identities[first], across: across, cross: cross, measure: measure)
+            }
+            if names != visible {
+                visible = names
+                reuseCells(for: names)
+            }
+            _ = items.childrenChanged()
+            guard unheld.contains(where: { items.holder(of: $0)?.shown != nil }) else { break }
         }
-        // The window stays full at the list's end: rows before the first come in.
-        while filled < length, first > 0 {
-            first -= 1
-            names.insert(identities[first], at: 0)
-            filled += extent(of: identities[first], across: across, cross: cross, measure: measure)
-        }
-        if names != visible {
-            visible = names
-            reuseCells(for: names)
-        }
-        _ = items.childrenChanged()
         _ = items.laidOut()
     }
 
@@ -114,11 +122,14 @@
             item.map(measure) ?? .zero
         }
         var along = across ? size.width : size.height
-        if along > 0 {
+        if showing, along > 0 {
             estimated.remove(identity)
         } else {
-            let kept = items.contentSize(of: holder, across: across, width: across ? nil : cross, showing: false) { .zero }
-            along = across ? kept.width : kept.height
+            if !showing { unheld.insert(identity) }
+            if along <= 0 {
+                let kept = items.contentSize(of: holder, across: across, width: across ? nil : cross, showing: false) { .zero }
+                along = across ? kept.width : kept.height
+            }
             estimated.insert(identity)
         }
         extents[identity] = along

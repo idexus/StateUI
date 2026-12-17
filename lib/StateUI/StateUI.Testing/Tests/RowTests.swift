@@ -160,6 +160,25 @@ import XCTest
         try await window.close()
     }
 
+    /// Rows of different heights each stand at their own, one after another, and so do rows a larger room reveals -
+    /// those built near the view before, measured once they show.
+    func testRowsOfDifferentHeightsStandAtTheirOwnAsTheRoomGrows() async throws {
+        var shown: [Int] = []
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 320, height: 100)))) {
+            ItemsView(Array(0..<20)) { id in
+                Text("Record \(id)").height(id.isMultiple(of: 2) ? 30 : 60).accessibilityIdentifier("row.\(id)")
+            }
+            .onVisibleItemsChanged { shown = $0 }
+        }
+        XCTAssertEqual(shown, [0, 1, 2], "30, 60, 30 fill 100")
+        XCTAssertEqual(try window.element("row.1").frame(), Rect(x: 0, y: 30, width: 320, height: 60))
+        try await window.resize(to: Size(width: 320, height: 200))
+        XCTAssertEqual(shown, [0, 1, 2, 3, 4], "30, 60, 30, 60, 30 fill 200")
+        XCTAssertEqual(try window.element("row.3").frame(), Rect(x: 0, y: 120, width: 320, height: 60))
+        XCTAssertEqual(try window.element("row.4").frame(), Rect(x: 0, y: 180, width: 320, height: 30))
+        try await window.close()
+    }
+
     /// A row that stays as the window shrinks keeps its view and stands at its place, the rows past the new end gone.
     func testARowThatStaysKeepsItsViewAsTheListShrinks() async throws {
         var shown: [Int] = []
