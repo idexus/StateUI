@@ -1384,6 +1384,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- **A test window's frames follow a changed size or margin.** Under the window's motion law a view given a new
+  width, height or margin kept the frame it had before for good, however far the clock advanced; it now stands where
+  it began at a flush, travels as the clock advances and stands where it goes once the movement ends.
+  [Testing](docs/interface/testing.md)
 - **A ZStack's local drop has one owner.** Two drops declared on one ZStack - `onLocalDrop` twice, or beside
   `onLocalDropUpdated` - left the one heard second without its lift: its preview stood after the drag, or nothing was
   performed. The later declaration now owns the surface, the earlier is left out, and the library says so

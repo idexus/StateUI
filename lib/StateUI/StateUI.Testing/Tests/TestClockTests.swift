@@ -43,6 +43,33 @@ final class TestClockTests: XCTestCase {
         try await window.close()
     }
 
+    /// A view's frame travels with its values: a changed width and margin stand where they began at the flush, are
+    /// on their way after a frame, and stand where they go once the clock has run them out.
+    func testAFrameTravelsWithItsWidthAndMarginAsTheClockAdvances() async throws {
+        let start = State(wrappedValue: 0.0)
+        let width = State(wrappedValue: 80.0)
+        let clock = TestClock()
+        let layout = TestLayout(size: Size(width: 200, height: 200))
+        let window = try await TestWindow(configuration: .init(layout: layout), clock: clock) {
+            VStack {
+                Text("Moved").width(width.wrappedValue).height(40).accessibilityIdentifier("moved")
+                    .margin(start: start.wrappedValue, top: 0, end: 0, bottom: 0)
+            }
+        }
+        let moved = try window.element("moved")
+        XCTAssertEqual(try moved.frame(), Rect(x: 60, y: 0, width: 80, height: 40))
+        start.wrappedValue = 100
+        width.wrappedValue = 40
+        try await window.flush()
+        XCTAssertEqual(try moved.frame(), Rect(x: 60, y: 0, width: 80, height: 40), "a flush moves no time")
+        try await clock.advance(by: .milliseconds(50))
+        let between = try moved.frame()
+        XCTAssertTrue(between.x > 60 && between.x < 130 && between.width < 80 && between.width > 40, "\(between)")
+        try await clock.advance(by: .seconds(2))
+        XCTAssertEqual(try moved.frame(), Rect(x: 130, y: 0, width: 40, height: 40))
+        try await window.close()
+    }
+
     /// Steps of ten milliseconds and a last, shorter one: 25 milliseconds on, an eighth of the way.
     func testAnAdvanceEndsOnAShorterStep() async throws {
         let clock = TestClock()

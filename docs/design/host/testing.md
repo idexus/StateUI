@@ -164,7 +164,9 @@ application's face of the one time source a driver's frames already read -
 the host layer's clock a conformance case winds (`HostDriver.start(clock:)`)
 - so there is no second clock: `advance(by:step:)` moves that source and runs
 a display frame at each step, a last, shorter one for what is left, and
-never back. The window mounts its page moving no time.
+never back. The window mounts its page moving no time. A window
+without a driver of its own places its views again at each display frame, so
+a frame travels with the size and margin it is given.
 
 ```text
   send(_:)        the act is done to the view; nothing is waited for

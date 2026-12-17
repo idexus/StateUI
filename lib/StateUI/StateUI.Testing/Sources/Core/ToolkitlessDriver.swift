@@ -256,7 +256,7 @@ extension ToolkitlessDriver: RuntimeToolkit {
         arrange()
     }
 
-    func presentFrame(movedChrome: Bool) {}
+    func presentFrame(movedChrome: Bool) { arrange() }
 
     func perform(_ call: HostActCall) {
         if respond(call) { return }
