@@ -71,6 +71,7 @@ Grid
   clipsContent
   columnSpacing
   columns
+  letsInputThrough
   lineWidth
   padding
   rowSpacing
@@ -96,6 +97,7 @@ ItemsView
   selectedItemsChanged()
 Layout
   clipsContent
+  letsInputThrough
   lineWidth
   shape
   stroke
@@ -247,6 +249,7 @@ SplitView
   resized()
 Stack
   clipsContent
+  letsInputThrough
   lineAlignment
   lineSpacing
   lineWidth
@@ -388,6 +391,7 @@ WebView
   processTerminated()
 ZStack
   clipsContent
+  letsInputThrough
   lineWidth
   localDropScope
   padding
