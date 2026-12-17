@@ -78,7 +78,8 @@ final class MenuJoinedEntryTests: XCTestCase {
         runtime.pump.turn()
         XCTAssertEqual(model.heard, ["inner saved"], "the entry standing in the bar takes the key, once")
         XCTAssertEqual(
-            KeyboardShortcuts.repeated(under: root), [], "one entry stating it stands in sight - no shortcut stated twice")
+            KeyboardShortcuts.stating(KeyboardShortcut("s", modifiers: [.primary]), under: root).count, 1,
+            "one entry stating it stands in sight - no shortcut stated twice")
     }
 
     /// AN ENTRY A SHOWN MENU HOLDS IS CHOSEN: one of a menu nothing joins, one of no id in a joined menu, one of a

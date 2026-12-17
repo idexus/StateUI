@@ -59,8 +59,56 @@
                 s.turn()
                 s.expect(heard.values, [], "the key is the field's, the button stays as it was")
             },
+            nearestTheKeyboard(secondEnabled: true),
+            nearestTheKeyboard(secondEnabled: false),
         ] + Specimens.forms[ToggleContract.name, default: []].map(turns)
             + (ButtonFamily.written + ItemElementCases.written).proving(ShortcutElementContract.self)
+    }
+
+    /// Two panels, each a field and a button stating the same shortcut: pressed with the keyboard in a panel, the
+    /// shortcut presses that panel's button - the one nearest the keyboard - and, that one disabled
+    /// (`secondEnabled` false), presses nothing rather than the other panel's. Each press is followed by a mark both
+    /// panels state, heard once it has come: a press's effect, however late its keys, stands before it.
+    /// Design: docs/design/types/keyboard.md#in-a-window
+    @MainActor static func nearestTheKeyboard(secondEnabled: Bool) -> ConformanceCase {
+        let name = secondEnabled ? "aShortcutStatedTwiceActsNearestTheKeyboard" : "aDisabledShortcutNearestTheKeyboardStopsIt"
+        return ConformanceCase("Button.\(name)", proves: [
+            VerdictSubject(ShortcutElementContract.keyboardShortcut, on: ButtonContract.self),
+        ], needs: [
+            VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
+            VerdictSubject(FocusElementContract.focus, on: "TextField"),
+        ]) { s in
+            let heard = Received<String>()
+            let (save, mark) = (KeyboardShortcut("s"), KeyboardShortcut("m"))
+            s.start {
+                HStack {
+                    ForEach(["first", "second"], id: \.self) { panel in
+                        VStack {
+                            TextField("").id("\(panel).field")
+                            Button("Save \(panel)") { heard.values.append(panel) }.keyboardShortcut("s")
+                                .isEnabled(panel == "first" || secondEnabled).id("\(panel).save")
+                            Button("Mark \(panel)") { heard.values.append("mark") }.keyboardShortcut("m")
+                        }
+                    }
+                }
+            }
+            /// What a press of the shortcut with the keyboard in `panel`'s field did, once its mark has come.
+            @MainActor func pressed(in panel: String) throws -> [String] {
+                let field = try s.element("\(panel).field")
+                try s.perform(.focus, on: field)
+                try s.settle { try s.focused(field) }
+                heard.values.removeAll()
+                try s.perform(.pressKeys(save), on: field)
+                try s.perform(.pressKeys(mark), on: field)
+                s.settle { heard.values.contains("mark") }
+                return heard.values.filter { $0 != "mark" }
+            }
+
+            s.expect(try pressed(in: "second"), secondEnabled ? ["second"] : [],
+                     secondEnabled ? "the panel holding the keyboard saves"
+                         : "the nearest, disabled, stops the shortcut short of the other panel")
+            s.expect(try pressed(in: "first"), ["first"], "the keyboard moved, the other panel saves")
+        }
     }
 
     /// A toggle standing as `specimen` - one of its forms: its shortcut turns it as a click does, against what it shows

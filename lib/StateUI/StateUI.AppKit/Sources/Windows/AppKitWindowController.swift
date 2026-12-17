@@ -343,7 +343,9 @@ final class AppKitWindowController: NSWindowController {
 
 extension AppKitWindowController {
     /// A key a view takes, pressed in this window or a sheet over it, handed to that view (`KeyPresses`): out from the
-    /// view holding the keyboard, else from the page in front. Whether one took it.
+    /// view holding the keyboard, else from the page in front - and a shortcut stated more than once, sent by the
+    /// host layer before AppKit hands it to the first button stating it. Whether one took it.
+    /// Design: docs/design/types/keyboard.md#on-each-platform
     func takesKey(_ key: String, _ modifiers: NSEvent.ModifierFlags, in window: NSWindow?) -> Bool {
         guard let element, let runtime = host?.runtime, let pressed = AppKitShortcuts.shortcut(key: key, modifiers: modifiers)
         else { return false }
@@ -353,6 +355,8 @@ extension AppKitWindowController {
         }
         return KeyPresses.press(
             pressed.key, modifiers: pressed.modifiers, focused: holder, front: shownWindow.frontPage, in: runtime)
+            || KeyboardShortcuts.pressStatedTwice(
+                pressed, under: element, in: runtime, typing: responder is NSText, focused: holder)
     }
 
     /// A key equivalent no view took reaching the toggle or the bar's item stating it (`KeyboardShortcuts.act`):

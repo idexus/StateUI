@@ -517,14 +517,19 @@ final class AndroidRuntime {
         guard let pressed = AndroidShortcuts.shortcut(code: code, character: character, meta: meta),
               let window = runtime.tree.root?.first(type: .window)
         else { return false }
-        let holder = KeyPresses.holder(under: window) { held in
-            (held.native as? AndroidElement)?.view.map { Java.callBool($0.reference, JavaAPI.hasFocus) } ?? false
-        }
         guard KeyPresses.press(
-            pressed.key, modifiers: pressed.modifiers, focused: holder, front: shownWindow.frontPage, in: runtime)
+            pressed.key, modifiers: pressed.modifiers, focused: holder(under: window), front: shownWindow.frontPage,
+            in: runtime)
         else { return false }
         takenKeys.insert(code)
         return true
+    }
+
+    /// The element under `window` holding the keyboard: the deepest whose view has the focus.
+    private func holder(under window: MountedElement) -> MountedElement? {
+        KeyPresses.holder(under: window) { held in
+            (held.native as? AndroidElement)?.view.map { Java.callBool($0.reference, JavaAPI.hasFocus) } ?? false
+        }
     }
 
     /// The keys a view took as they went down, whose going up is taken with them.
@@ -536,7 +541,7 @@ final class AndroidRuntime {
         guard let shortcut = AndroidShortcuts.shortcut(code: code, character: character, meta: meta),
               let window = runtime.tree.root?.first(type: .window)
         else { return false }
-        return KeyboardShortcuts.press(shortcut, under: window, in: runtime)
+        return KeyboardShortcuts.press(shortcut, under: window, in: runtime, focused: holder(under: window))
     }
 
     /// Goes `way` back in the first window.

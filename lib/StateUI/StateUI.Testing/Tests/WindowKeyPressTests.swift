@@ -32,6 +32,46 @@ import StateUITesting
         try await window.close()
     }
 
+    /// A Save in each panel: the panel holding the keyboard saves, a context menu's entry nearer still only shows
+    /// the key, a bare key is the field's, and a sheet over them takes the key for its own.
+    func testASaveInEachPanelFollowsTheKeyboard() async throws {
+        var saves: [String] = []
+        let open = State(wrappedValue: false)
+        let window = try await TestWindow(motionLaw: .none) {
+            HStack {
+                VStack {
+                    TextField("").accessibilityIdentifier("left")
+                    Button("Save") { saves.append("left") }.keyboardShortcut("s")
+                    Button("One") { saves.append("one") }.keyboardShortcut("1", modifiers: [])
+                }
+                VStack {
+                    TextField("").accessibilityIdentifier("right")
+                        .contextMenu { Button("Save") { saves.append("menu") }.keyboardShortcut("s") }
+                    Button("Save") { saves.append("right") }.keyboardShortcut("s")
+                    Button("One") { saves.append("one") }.keyboardShortcut("1", modifiers: [])
+                }
+            }
+            .sheet(isPresented: open.projectedValue) {
+                VStack {
+                    TextField("").accessibilityIdentifier("sheet")
+                    Button("Save") { saves.append("sheet") }.keyboardShortcut("s")
+                }
+            }
+        }
+        let save = KeyPress("s", modifiers: .primary)
+        for side in ["left", "right"] {
+            try await window.element(side).perform(.focus)
+            try await window.perform(save)
+        }
+        XCTAssertThrowsError(try window.send(KeyPress("1")), "the bare key is the field's")
+        open.wrappedValue = true
+        try await window.flush()
+        try await window.element("sheet").perform(.focus)
+        try await window.perform(save)
+        XCTAssertEqual(saves, ["left", "right", "sheet"])
+        try await window.close()
+    }
+
     func testShortcutTypingAndSheet() async throws {
         var seen: [String] = []
         let open = State(wrappedValue: false)

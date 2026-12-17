@@ -1,4 +1,4 @@
-# revision 16.1
+# revision 17.1
 Button.keyPressed: ✓ pressKeys on Button: the shortcut controller's action run, no key event
 Button.keysTaken: ✓ pressKeys on Button: the shortcut controller's action run, no key event
 ColorPicker.keyPressed: ✓ pressKeys on ColorPicker: the shortcut controller's action run, no key event
@@ -23,7 +23,7 @@ SplitDivider.keyPressed: ✓ pressKeys on SplitDivider: the shortcut controller'
 SplitDivider.keysTaken: ✓ pressKeys on SplitDivider: the shortcut controller's action run, no key event
 SplitView.keyPressed: ✓ pressKeys on SplitView: the shortcut controller's action run, no key event
 SplitView.keysTaken: ✓ pressKeys on SplitView: the shortcut controller's action run, no key event
-Stack.keyPressed: ✅
+Stack.keyPressed: ✓ pressKeys on Stack: the shortcut controller's action run, no key event
 Stack.keysTaken: ✓ pressKeys on Stack: the shortcut controller's action run, no key event
 Stepper.keyPressed: ✓ pressKeys on Stepper: the shortcut controller's action run, no key event
 Stepper.keysTaken: ✓ pressKeys on Stepper: the shortcut controller's action run, no key event

@@ -134,7 +134,9 @@ final class GTKWindowController {
     }
 
     /// A key a view takes, sent to it (`KeyPresses`): out from the view holding the focus, else from the page in
-    /// front. Whether one took it.
+    /// front - and a shortcut stated more than once, sent by the host layer before GTK hands it to a button's own
+    /// controller. Whether one took it.
+    /// Design: docs/design/types/keyboard.md#on-each-platform
     private func take(_ pressed: KeyboardShortcut) -> Bool {
         guard let element, let runtime else { return false }
         let focus = gtk_widget_get_root(window.widget).flatMap { gtk_root_get_focus($0) }
@@ -144,6 +146,8 @@ final class GTKWindowController {
         }
         return KeyPresses.press(
             pressed.key, modifiers: pressed.modifiers, focused: holder, front: shownWindow.frontPage, in: runtime)
+            || KeyboardShortcuts.pressStatedTwice(
+                pressed, under: element, in: runtime, typing: GTKShortcuts.typing(in: window.widget), focused: holder)
     }
 
     /// A toggle, a bar's item or a menu bar's entry reached by a shortcut pressed in the window

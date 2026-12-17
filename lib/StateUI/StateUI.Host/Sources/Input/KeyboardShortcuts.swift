@@ -3,8 +3,8 @@
 
 @_spi(Host) import StateUI
 
-/// A window's keyboard shortcuts, read alike on every host: what states one, the element a shortcut pressed acts on,
-/// and a shortcut stated twice.
+/// A window's keyboard shortcuts, read alike on every host: what states one, and the element a shortcut pressed acts
+/// on - the one nearest the keyboard.
 /// Design: docs/design/types/keyboard.md#in-a-window
 @_spi(Host) @MainActor public enum KeyboardShortcuts {
     /// What a shortcut acts on: a button, a toggle, a bar's item, or an entry of a menu bar - never a context menu's
@@ -22,10 +22,37 @@
         actors(under: root).filter { $0.keyboardShortcut == shortcut }
     }
 
-    /// The element under `root` a pressed `shortcut` acts on: the first in reading order stating it, standing in
-    /// sight and enabled; nil where none does.
-    public static func target(of shortcut: KeyboardShortcut, under root: MountedElement) -> MountedElement? {
-        stating(shortcut, under: root).first { $0.isEffectivelyEnabled }
+    /// The element under `root` a pressed `shortcut` acts on: of those stating it in sight, the ones nearest the
+    /// element holding the keyboard (`focused`), and of them the first in reading order, enabled - none where the
+    /// nearest are all disabled; with nothing holding the keyboard, the first stating it, enabled. Two as near are
+    /// said, as which of them acts is then not the application's choice.
+    /// Design: docs/design/types/keyboard.md#in-a-window
+    public static func target(
+        of shortcut: KeyboardShortcut, under root: MountedElement, focused: MountedElement? = nil
+    ) -> MountedElement? {
+        let nearest = nearest(stating(shortcut, under: root), to: focused)
+        if nearest.count > 1 {
+            Complaints.say(
+                "The keyboard shortcut \(shortcut) is stated twice as near the keyboard in one window: the first acts.")
+        }
+        return nearest.first { $0.isEffectivelyEnabled }
+    }
+
+    /// Of `stating`, those nearest `focused`: the fewest steps up from it to a holder they stand in; all of them
+    /// with nothing holding the keyboard.
+    private static func nearest(_ stating: [MountedElement], to focused: MountedElement?) -> [MountedElement] {
+        guard let focused, stating.count > 1 else { return stating }
+        var steps: [ObjectIdentifier: Int] = [:]
+        var each: MountedElement? = focused
+        while let holder = each {
+            steps[ObjectIdentifier(holder)] = steps.count
+            each = holder.parent
+        }
+        let distances = stating.map { element in
+            sequence(first: element, next: \.parent).lazy.compactMap { steps[ObjectIdentifier($0)] }.first ?? .max
+        }
+        let least = distances.min() ?? .max
+        return zip(stating, distances).filter { $0.1 == least }.map(\.0)
     }
 
     /// Whether `shortcut` gives way to typing: a character's key or Return held with neither the platform's own key
@@ -65,15 +92,30 @@
         Set(actors(under: root).filter { $0.enclosing(type: .menuBar) != nil }.compactMap(\.keyboardShortcut))
     }
 
-    /// A pressed `shortcut` reaching the element under `root` it acts on (`act(on:in:)`) - unless it gives way to
-    /// typing while a field holds the keyboard (`typing`). Whether one took it.
+    /// A pressed `shortcut` reaching the element under `root` it acts on (`act(on:in:)`), nearest the element holding
+    /// the keyboard (`focused`) - unless it gives way to typing while a field holds it (`typing`). Whether one took it.
     @discardableResult
     public static func press(
-        _ shortcut: KeyboardShortcut, under root: MountedElement, in runtime: HostRuntime, typing: Bool = false
+        _ shortcut: KeyboardShortcut, under root: MountedElement, in runtime: HostRuntime, typing: Bool = false,
+        focused: MountedElement? = nil
     ) -> Bool {
         if typing, givesWayToTyping(shortcut) { return false }
-        guard let target = target(of: shortcut, under: root) else { return false }
+        guard let target = target(of: shortcut, under: root, focused: focused) else { return false }
         act(on: target, in: runtime)
+        return true
+    }
+
+    /// A pressed `shortcut` more than one element in sight under `root` states, where a toolkit holds each element's
+    /// own: sent to the one nearest the keyboard (`press`), and spent even where that one is disabled, so the toolkit
+    /// hands it to no other. False for one stated once, and for a bare key a field being typed into takes - the
+    /// toolkit's.
+    public static func pressStatedTwice(
+        _ shortcut: KeyboardShortcut, under root: MountedElement, in runtime: HostRuntime, typing: Bool = false,
+        focused: MountedElement?
+    ) -> Bool {
+        if typing, givesWayToTyping(shortcut) { return false }
+        guard stating(shortcut, under: root).count > 1 else { return false }
+        if let target = target(of: shortcut, under: root, focused: focused) { act(on: target, in: runtime) }
         return true
     }
 
@@ -86,40 +128,6 @@
         case .toggle: runtime.toolkit?.turn(target)
         default: target.chosen(in: runtime)
         }
-    }
-
-    /// Every shortcut more than one element in sight under `root` states, in reading order of its first.
-    public static func repeated(under root: MountedElement) -> [KeyboardShortcut] {
-        var seen: [KeyboardShortcut] = []
-        var twice: [KeyboardShortcut] = []
-        for shortcut in actors(under: root).compactMap(\.keyboardShortcut) {
-            if seen.contains(shortcut) {
-                if !twice.contains(shortcut) { twice.append(shortcut) }
-            } else {
-                seen.append(shortcut)
-            }
-        }
-        return twice
-    }
-
-    /// Says, once a process, each shortcut stated twice in sight under `root`: which of them acts is then not the
-    /// application's choice.
-    public static func complainOfRepeats(under root: MountedElement) {
-        for shortcut in repeated(under: root) {
-            Complaints.say("The keyboard shortcut \(shortcut) is stated twice in one window: one of them acts.")
-        }
-    }
-
-    /// Says each shortcut stated twice in a window of the tree under `root`, where `patch` states, changes or takes
-    /// away a shortcut anywhere in it.
-    public static func complainOfRepeats(in root: MountedElement, after patch: HostPatch) {
-        guard touched(by: patch) else { return }
-        for window in root.windows.isEmpty ? [root] : root.windows { complainOfRepeats(under: window) }
-    }
-
-    private static func touched(by patch: HostPatch) -> Bool {
-        patch.properties[.keyboardShortcut] != nil || patch.clearedProperties.contains(.keyboardShortcut)
-            || patch.children.contains(where: touched(by:))
     }
 
     private static func actors(under root: MountedElement) -> [MountedElement] {

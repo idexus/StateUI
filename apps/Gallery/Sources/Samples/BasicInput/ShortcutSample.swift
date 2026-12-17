@@ -8,7 +8,7 @@ struct ShortcutSample: SampleContent {
     static let summary = "Keys that press a button, a menu's entry or a bar's item while its window is in front."
 
     var examples: [Example] {
-        [Example(ShortcutKeys()), Example(SidebarShortcut())]
+        [Example(ShortcutKeys()), Example(PanelShortcut()), Example(SidebarShortcut())]
     }
 }
 
@@ -79,6 +79,46 @@ private struct ShortcutKeys: ExampleContent {
     }
 }
 
+/// One shortcut in two panels: the panel the keyboard is in takes it.
+private struct PanelShortcut: ExampleContent {
+    // listing: PanelShortcut
+    @State private var left = ""
+    @State private var right = ""
+    @State private var last = "nothing yet"
+
+    var body: some View {
+        VStack {
+            Text("Type in a panel, then press Command or Control with S.")
+                .font(.size(14))
+
+            HStack {
+                panel("Left", $left)
+                panel("Right", $right)
+            }
+            .spacing(12)
+
+            Text("Last saved: \(last)")
+                .font(.size(13))
+                .textColor(Palette.accent)
+        }
+        .spacing(12)
+    }
+
+    // Each panel states the same shortcut, knowing nothing of the other: the one holding the keyboard takes it.
+    private func panel(_ name: String, _ words: Binding<String>) -> some View {
+        VStack {
+            TextField(words)
+                .placeholder(name)
+            Button("Save \(name)") { last = name }
+                .keyboardShortcut("s")
+        }
+        .spacing(8)
+    }
+    // listing: end
+
+    var notes: (any View)? { nil }
+}
+
 /// One key on a sidebar's button and on its detail's: the button in sight takes it.
 private struct SidebarShortcut: ExampleContent {
     // listing: SidebarShortcut
@@ -131,8 +171,8 @@ private struct SidebarShortcut: ExampleContent {
 
     var notes: (any View)? {
         Text("A shortcut acts from the views in sight. With the sidebar hidden only the detail's 3 stands in "
-            + "sight, and takes the key; shown beside it, the key is stated twice in one window - StateUI says "
-            + "so, and one of the two acts.")
+            + "sight, and takes the key; shown beside it, the one nearer the keyboard takes it - with the "
+            + "keyboard in neither, the first, and StateUI says the two stand as near.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }

@@ -134,12 +134,18 @@ does.
 What a shortcut reaches is decided once, in the host layer
 (`KeyboardShortcuts`): the elements it acts on are buttons, toggles, bars'
 items and the entries of a menu bar, standing in sight - shown, on the top page of a
-stack, the selected tab, the sheet over the others - and enabled; the first in
-reading order takes a pressed one. A bar or a menu written on an arrangement
+stack, the selected tab, the sheet over the others - and enabled. A pressed
+one reaches the element stating it nearest the keyboard: the fewest steps up
+from the element holding the keyboard to a holder they share, so two panels
+may each state ⌘S and save the panel being worked in, with no module knowing
+the other. Of those as near, the first in reading order takes it; the nearest
+disabled stops it short of a farther one; with nothing holding the keyboard,
+the first in reading order stating it, enabled. A bar or a menu written on an arrangement
 stands in its slots, apart from its pages, and in sight with the arrangement
-whichever page it shows - the chrome shows its items, so their shortcuts act. A shortcut two elements in sight state in
-one window is said once, as the patch stating it is applied, since which acts
-is then not the application's choice. A pressed shortcut clicks a button and
+whichever page it shows - the chrome shows its items, so their shortcuts act;
+a panel beside the keyboard stands nearer than a bar around them all. Two as
+near the keyboard are said once, at the press that meets them, since which
+acts is then not the application's choice. A pressed shortcut clicks a button and
 chooses an item as the user choosing it does (`MountedElement.chosen`); it
 turns a toggle as the user's click does - through the toggle's own control
 (`RuntimeToolkit.turn`), which flips and reports the turn once - so the
@@ -160,6 +166,15 @@ every shortcut its tree states; Android holds none on a view, so the activity
 hands the host each key no view takes - after the views, as Android's own
 shortcuts come after them. Both reach their element through the host layer's
 choice.
+
+A shortcut stated by more than one element in sight is the host layer's on
+every host (`KeyboardShortcuts.pressStatedTwice`): where the toolkit holds one
+on each control it would press the first control holding it, wherever the
+keyboard is, so the window's own key road - AppKit's key monitor, GTK's
+window key controller in its capture phase, WinUI's `PreviewKeyDown` on the
+window's root - sends it first, to the one nearest the keyboard, and spends
+the key even where that one is disabled. A shortcut stated once stays the
+toolkit's own.
 
 A menu bar's entry and a bar's item are held the same way where the toolkit
 holds a shortcut on one: AppKit's key equivalent on the menu's item, WinUI's

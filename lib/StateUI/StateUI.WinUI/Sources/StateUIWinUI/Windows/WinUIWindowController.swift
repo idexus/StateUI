@@ -185,8 +185,12 @@ final class WinUIWindowController {
             let holder = KeyPresses.holder(under: element) { held in
                 (held.native as? WinUIElement)?.view.map { stateui_winui_focused($0.handle) } ?? false
             }
+            // A shortcut stated more than once is the host layer's, before WinUI invokes a button's accelerator.
+            let typing = holder.map { WornMembers.element($0.type, wears: TextInputContract.self) == true } ?? false
             return KeyPresses.press(
                 pressed.key, modifiers: pressed.modifiers, focused: holder, front: shownWindow.frontPage, in: runtime)
+                || KeyboardShortcuts.pressStatedTwice(
+                    pressed, under: element, in: runtime, typing: typing, focused: holder)
         }
         chrome.escape = { [weak element] in
             element.map { KeyboardShortcuts.press(KeyboardShortcut(.escape, modifiers: []), under: $0, in: runtime) } ?? false

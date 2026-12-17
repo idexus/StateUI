@@ -5,8 +5,8 @@
 @_spi(Host) @testable import StateUIHost
 import XCTest
 
-/// How every host reads a window's shortcuts: what a shortcut acts on, which element a pressed one reaches, and one
-/// stated twice.
+/// How every host reads a window's shortcuts: what a shortcut acts on, and which element a pressed one reaches - the
+/// one nearest the keyboard.
 @MainActor
 final class KeyboardShortcutsTests: XCTestCase {
     private let save = KeyboardShortcut("s")
@@ -85,13 +85,133 @@ final class KeyboardShortcutsTests: XCTestCase {
         XCTAssertEqual(KeyboardShortcuts.stated(under: root), [save, export])
     }
 
-    /// A shortcut two elements in sight state is said; one stated once is not.
-    func testAShortcutStatedTwiceIsFound() throws {
-        let runtime = mount([
-            element("a", .button, save), element("b", .button, save), element("c", .button, KeyboardShortcut("o")),
-        ])
-        XCTAssertEqual(KeyboardShortcuts.repeated(under: try XCTUnwrap(runtime.tree.root)), [save])
-        XCTAssertTrue(hasComplained("primary+s is stated twice"), "said as the patch stating it is applied")
+    /// Two panels, a field and a button stating the shortcut in each; `secondEnabled` false disables the second's.
+    private func panels(secondEnabled: Bool = true) -> [HostPatch] {
+        ["first", "second"].map { name in
+            var panel = HostPatch(id: .named(name), type: .stack)
+            panel.children = .arranged([
+                element("\(name).field", .textField, nil),
+                element("\(name).save", .button, save, enabled: name == "first" || secondEnabled),
+            ])
+            return panel
+        }
+    }
+
+    private func field(_ id: String, _ root: MountedElement) throws -> MountedElement {
+        try XCTUnwrap(root.first(id: .named(id)))
+    }
+
+    /// A shortcut stated in two panels reaches the button nearest the keyboard - the fewest steps from the element
+    /// holding it to the holder they share - and, with nothing holding the keyboard, the first in reading order.
+    func testAShortcutStatedTwiceReachesTheOneNearestTheKeyboard() throws {
+        let root = try XCTUnwrap(mount(panels()).tree.root)
+
+        let second = try field("second.field", root), first = try field("first.field", root)
+        XCTAssertEqual(KeyboardShortcuts.target(of: save, under: root, focused: second)?.id, .named("second.save"))
+        XCTAssertEqual(KeyboardShortcuts.target(of: save, under: root, focused: first)?.id, .named("first.save"))
+        XCTAssertEqual(KeyboardShortcuts.target(of: save, under: root)?.id, .named("first.save"), "no keyboard: the first")
+        XCTAssertEqual(
+            KeyboardShortcuts.target(of: save, under: root, focused: try field("second.save", root))?.id,
+            .named("second.save"), "the keyboard on the button itself")
+    }
+
+    /// The nearest stating the shortcut, disabled, stops it short of the other panel's: the press reaches none and
+    /// is not taken. With nothing holding the keyboard, the first enabled takes it, as ever.
+    func testADisabledShortcutNearestTheKeyboardStopsIt() throws {
+        let runtime = mount(panels(secondEnabled: false))
+        let root = try XCTUnwrap(runtime.tree.root)
+
+        let second = try field("second.field", root)
+        XCTAssertNil(KeyboardShortcuts.target(of: save, under: root, focused: second), "stopped short of the first")
+        XCTAssertFalse(KeyboardShortcuts.press(save, under: root, in: runtime, focused: second), "not taken")
+        XCTAssertEqual(
+            KeyboardShortcuts.target(of: save, under: root, focused: try field("first.field", root))?.id,
+            .named("first.save"))
+        XCTAssertEqual(KeyboardShortcuts.target(of: save, under: root)?.id, .named("first.save"))
+    }
+
+    /// Two stating the shortcut as near the keyboard: the first in reading order takes it, and the press says so -
+    /// which acts is then not the application's choice. A context menu's entry nearer still only shows its shortcut.
+    func testShortcutsAsNearTheKeyboardGoToTheFirstAndAreSaid() throws {
+        var menu = HostPatch(id: .named("menu"), type: .contextMenu)
+        menu.children = .arranged([element("entry", .menuItem, save)])
+        var typed = element("typed", .textField, nil)
+        typed.children = .arranged([menu])
+        var panel = HostPatch(id: .named("panel"), type: .stack)
+        panel.children = .arranged([typed, element("one", .button, save), element("two", .button, save)])
+        let root = try XCTUnwrap(mount([panel, element("far", .button, save)]).tree.root)
+
+        let target = KeyboardShortcuts.target(of: save, under: root, focused: try field("typed", root))
+        XCTAssertEqual(target?.id, .named("one"), "the first of the two as near; the menu's entry acts on nothing")
+        XCTAssertTrue(hasComplained("primary+s is stated twice as near the keyboard"))
+    }
+
+    /// The keyboard in a panel stating none: the panel beside it is nearer than a panel farther off, read first, and
+    /// than a bar's item, which stands with the arrangement around them all; a field typed into keeps its bare keys
+    /// while the shortcut acts.
+    func testAPanelBesideIsNearerThanOneReadFirstAndABar() throws {
+        var far = HostPatch(id: .named("far"), type: .stack)
+        far.children = .arranged([element("far.save", .button, save)])
+        var quiet = HostPatch(id: .named("quiet"), type: .stack)
+        quiet.children = .arranged([element("quiet.field", .textField, nil)])
+        var loud = HostPatch(id: .named("loud"), type: .stack)
+        loud.children = .arranged([element("loud.save", .button, save)])
+        var pair = HostPatch(id: .named("pair"), type: .stack)
+        pair.children = .arranged([quiet, loud])
+        var row = HostPatch(id: .named("row"), type: .stack)
+        row.children = .arranged([far, pair])
+        var page = HostPatch(id: .named("page"), type: .page)
+        page.children = .arranged([row])
+        var group = HostPatch(id: .named("bar"), type: .toolbarGroup)
+        group.children = .arranged([element("bar.save", .toolbarButton, save)])
+        var stack = HostPatch(id: .named("stack"), type: .navigationStack)
+        stack.children = .arranged([page, group])
+        let runtime = mount([stack])
+        let root = try XCTUnwrap(runtime.tree.root)
+
+        XCTAssertEqual(KeyboardShortcuts.target(of: save, under: root)?.id, .named("far.save"), "read first")
+        let typed = try field("quiet.field", root)
+        XCTAssertEqual(KeyboardShortcuts.target(of: save, under: root, focused: typed)?.id, .named("loud.save"))
+        XCTAssertTrue(KeyboardShortcuts.press(save, under: root, in: runtime, typing: true, focused: typed))
+    }
+
+    /// Where a toolkit holds each element's own shortcut, one stated more than once is the host layer's: sent to the
+    /// one nearest the keyboard, and spent where that one is disabled, so the toolkit hands it to no other; one
+    /// stated once, and a bare key a field being typed into takes, stay the toolkit's.
+    func testAShortcutStatedTwiceIsTheHostLayersWhereAToolkitHoldsEachOne() throws {
+        func toggles(secondEnabled: Bool) -> [HostPatch] {
+            ["first", "second"].map { name in
+                var panel = HostPatch(id: .named(name), type: .stack)
+                panel.children = .arranged([
+                    element("\(name).field", .textField, nil),
+                    element("\(name).ruler", .toggle, save, enabled: name == "first" || secondEnabled),
+                    element("\(name).one", .toggle, KeyboardShortcut("1", modifiers: [])),
+                ])
+                return panel
+            }
+        }
+        for secondEnabled in [true, false] {
+            var children = toggles(secondEnabled: secondEnabled)
+            children.append(element("grid", .toggle, KeyboardShortcut("g")))
+            let runtime = mount(children)
+            let toolkit = Turning()
+            runtime.toolkit = toolkit
+            let root = try XCTUnwrap(runtime.tree.root)
+            let second = try field("second.field", root)
+
+            XCTAssertTrue(KeyboardShortcuts.pressStatedTwice(save, under: root, in: runtime, focused: second))
+            XCTAssertEqual(toolkit.turned, secondEnabled ? [.named("second.ruler")] : [], "enabled: \(secondEnabled)")
+            XCTAssertFalse(
+                KeyboardShortcuts.pressStatedTwice(KeyboardShortcut("g"), under: root, in: runtime, focused: second),
+                "stated once: the toolkit's")
+            XCTAssertFalse(KeyboardShortcuts.pressStatedTwice(
+                KeyboardShortcut("1", modifiers: []), under: root, in: runtime, typing: true, focused: second),
+                "a bare key, the field's")
+        }
+    }
+
+    /// A shortcut is spelled by its modifiers, then its key.
+    func testAShortcutIsSpelledByItsModifiersThenItsKey() {
         XCTAssertEqual(save.description, "primary+s")
         XCTAssertEqual(KeyboardShortcut(.return, modifiers: [.primary, .shift]).description, "primary+shift+return")
     }
@@ -166,7 +286,7 @@ final class KeyboardShortcutsTests: XCTestCase {
         let root = try XCTUnwrap(runtime.tree.root)
 
         XCTAssertEqual(KeyboardShortcuts.target(of: save, under: root)?.id, .named("shown"))
-        XCTAssertEqual(KeyboardShortcuts.repeated(under: root), [], "one in sight, one beneath it")
+        XCTAssertEqual(KeyboardShortcuts.stating(save, under: root).map(\.id), [.named("shown")], "one in sight, one beneath it")
     }
 
     /// A sidebar view's sidebar is out of sight while the split shows none: its shortcuts reach nothing then, and
@@ -184,7 +304,7 @@ final class KeyboardShortcutsTests: XCTestCase {
         }
         let hidden = try XCTUnwrap(mount([tree(false)]).tree.root)
         XCTAssertEqual(KeyboardShortcuts.target(of: save, under: hidden)?.id, .named("detailed"))
-        XCTAssertEqual(KeyboardShortcuts.repeated(under: hidden), [], "one in sight, one in a hidden sidebar")
+        XCTAssertEqual(KeyboardShortcuts.stating(save, under: hidden).count, 1, "one in sight, one in a hidden sidebar")
         XCTAssertFalse(try XCTUnwrap(hidden.first(id: .named("listed"))).standsInSight)
 
         let shown = try XCTUnwrap(mount([tree(true)]).tree.root)

@@ -1392,6 +1392,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   back; it now does, in the editor holding the keyboard alone, as in a field, and a write of the editor's text by
   the application clears the editor's steps, so Undo never changes words the user did not type.
   [Controls and input](docs/interface/controls-and-input.md)
+- **A shortcut stated twice in one window reaches the control nearest the keyboard.** Two panels each with its own
+  `Save` and ⌘S saved the first panel wherever the user typed; now the panel holding the keyboard saves, its `Save`
+  disabled stops the key short of the other's, and with the keyboard in no view the first still takes it. Two as
+  near are said in debug at the press, no longer as the window is built. [Interaction and
+  actions](docs/interface/interaction-and-actions.md)
 - **On AppKit a native button below a dragged view takes its click in a split.** A bar's button standing in a view
   that can be dragged, inside a split - a workspace panel's own bar - took no click of the mouse, while the
   keyboard and assistive technology still pressed it: the split's watch over the pointer claimed the press. It

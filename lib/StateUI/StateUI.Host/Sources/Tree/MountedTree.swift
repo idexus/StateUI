@@ -485,7 +485,6 @@
         for (element, finish) in transfers {
             finish(element.lifecycle == .active && element.isEffectivelyEnabled)
         }
-        if let root { KeyboardShortcuts.complainOfRepeats(in: root, after: patch) }
         LeftOutAmongViews.complain(in: root, after: patch)
     }
 

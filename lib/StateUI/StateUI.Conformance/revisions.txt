@@ -63,7 +63,7 @@ Separator 4
 Canvas 4
 Rectangle 7
 Stepper 8
-KeyboardElement 16
+KeyboardElement 17
 LineBreakElement 3
 winui LineBreakElement 2
 LineHeightElement 2
@@ -172,7 +172,7 @@ SplitView 12
 DividedElement 3
 SplitDivider 5
 uikit ContentModeElement 2
-ShortcutElement 4
+ShortcutElement 5
 Spacer 3
 ToolbarSpacer 2
 IconPlacementElement 3

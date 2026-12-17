@@ -145,6 +145,9 @@
         } else if case .dragAndDrop = act {
             // A drag reaches the views it crosses and lands on, as well as the one dragged.
             note("\(act) on \(element.type.name)")
+        } else if case .pressKeys = act {
+            // Keys go where the window sends them, from wherever the keyboard stands: their road is every member's.
+            note(said("\(act) on", element))
         } else {
             note(said("\(act) on", element), element: element.type.name)
         }

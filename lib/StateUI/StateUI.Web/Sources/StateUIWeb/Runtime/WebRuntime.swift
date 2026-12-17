@@ -145,12 +145,9 @@ final class WebRuntime {
               let window = runtime.tree.root?.first(type: .window),
               let controller = roster.windows.first(where: { $0.0 === window })?.1
         else { return }
-        let holder = KeyPresses.holder(under: window) { held in
-            (held.native as? WebElement)?.view.map { WebRelay.holdsFocus($0.node) } ?? false
-        }
         guard KeyPresses.press(
-            pressed.key, modifiers: pressed.modifiers, focused: holder, front: controller.shownWindow.frontPage,
-            in: runtime)
+            pressed.key, modifiers: pressed.modifiers, focused: holder(under: window),
+            front: controller.shownWindow.frontPage, in: runtime)
         else { return }
         WebRelay.takeEvent()
     }
@@ -161,9 +158,17 @@ final class WebRuntime {
         let told = (0...4).map { Int32(WebRelay.eventNumber($0)) }
         guard let shortcut = WebShortcuts.shortcut(named: told[0], written: told[1], physical: told[4], held: told[2]),
               let window = runtime.tree.root?.first(type: .window),
-              KeyboardShortcuts.press(shortcut, under: window, in: runtime, typing: told[3] != 0)
+              KeyboardShortcuts.press(
+                  shortcut, under: window, in: runtime, typing: told[3] != 0, focused: holder(under: window))
         else { return }
         WebRelay.takeEvent()
+    }
+
+    /// The element under `window` holding the focus: the deepest whose node holds it.
+    private func holder(under window: MountedElement) -> MountedElement? {
+        KeyPresses.holder(under: window) { held in
+            (held.native as? WebElement)?.view.map { WebRelay.holdsFocus($0.node) } ?? false
+        }
     }
 
     /// The outermost call from the page ends with a turn, and asks the page to call again where work is left or a

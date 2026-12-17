@@ -110,7 +110,7 @@ final class UIKitWindowController {
         }
         root.onShortcut = { [weak runtime, weak element] shortcut in
             guard let runtime, let element else { return }
-            KeyboardShortcuts.press(shortcut, under: element, in: runtime)
+            KeyboardShortcuts.press(shortcut, under: element, in: runtime, focused: Self.keyboardHolder(under: element))
         }
         root.keys = { [weak self, weak element] in
             guard let self, let element else { return [] }

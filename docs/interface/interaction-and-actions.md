@@ -1048,7 +1048,38 @@ platforms, Control on Windows, Linux and Android, so one `keyboardShortcut("s")`
 is ⌘S on the Mac and Ctrl+S elsewhere; `.shift` and `.alt` add Shift and
 Option or Alt. A disabled button's shortcut presses nothing, and a button on
 a page out of sight - beneath a stack's top, behind another tab - takes none.
-Two controls in one window stating the same shortcut is said in debug: which of
+
+Two controls in one window may state the same shortcut: the one nearest the
+keyboard takes it. Two panels each saving their own words with ⌘S save the
+panel being typed in, neither knowing of the other:
+
+```swift
+struct Panels: View {
+    @State private var left = ""
+    @State private var right = ""
+    @State private var saved: [String] = []
+
+    var body: some View {
+        HStack {
+            VStack {
+                TextEditor($left)
+                Button("Save") { saved.append(left) }
+                    .keyboardShortcut("s")
+            }
+            VStack {
+                TextEditor($right)
+                Button("Save") { saved.append(right) }
+                    .keyboardShortcut("s")
+            }
+        }
+    }
+}
+```
+
+Nearest is the fewest steps from the view holding the keyboard to a view
+holding both. The nearest one disabled presses nothing - not the other
+panel's; with the keyboard in no view, the first in reading order takes it.
+Two as near the keyboard are said in debug as the key is pressed: which of
 them acts is then not yours to choose.
 
 A toggle takes a shortcut the same way and turns as a click turns it, against

@@ -11696,6 +11696,41 @@ enum Listings {
                 .background(Palette.field)
         }
         """#,
+        "PanelShortcut": #"""
+        // Sources/Samples/BasicInput/ShortcutSample.swift
+        @State private var left = ""
+        @State private var right = ""
+        @State private var last = "nothing yet"
+
+        var body: some View {
+            VStack {
+                Text("Type in a panel, then press Command or Control with S.")
+                    .font(.size(14))
+
+                HStack {
+                    panel("Left", $left)
+                    panel("Right", $right)
+                }
+                .spacing(12)
+
+                Text("Last saved: \(last)")
+                    .font(.size(13))
+                    .textColor(Palette.accent)
+            }
+            .spacing(12)
+        }
+
+        // Each panel states the same shortcut, knowing nothing of the other: the one holding the keyboard takes it.
+        private func panel(_ name: String, _ words: Binding<String>) -> some View {
+            VStack {
+                TextField(words)
+                    .placeholder(name)
+                Button("Save \(name)") { last = name }
+                    .keyboardShortcut("s")
+            }
+            .spacing(8)
+        }
+        """#,
         "PersistentStateSample": #"""
         // Sources/Samples/State/PersistentStateSample.swift
         /// How dark the gallery's own demonstration paints - kept as the text it is

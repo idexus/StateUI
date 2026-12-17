@@ -107,7 +107,7 @@ final class ToolkitlessDriver: HostDriver {
         switch act {
         case .pressKeys(let shortcut):
             let typing = focused.map { WornMembers.element($0.type, wears: TextInputContract.self) == true } ?? false
-            guard KeyboardShortcuts.press(shortcut, under: element, in: runtime, typing: typing)
+            guard KeyboardShortcuts.press(shortcut, under: element, in: runtime, typing: typing, focused: focused)
                 || KeyPresses.press(shortcut.key, modifiers: shortcut.modifiers, focused: focused,
                                     front: presentations[element.mount]?.frontPage, in: runtime) else {
                 throw DriverCannot("press \(shortcut)", because: "no active command or view took the key")
