@@ -81,13 +81,17 @@ enum AndroidDisplacedFocus {
         if ended.lossHeld { AndroidView.find(ended.view)?.onFocusChanged?(false) }
     }
 
-    /// The claiming element takes back the focus once its view has room for it - Android refuses a view with none -
-    /// and an element that left claims nothing.
+    /// The claiming element takes back the focus once its view has room for it - Android refuses a view with none.
+    /// One its identity scope keeps aside a moment, found nowhere while its view lives, still claims it; one that
+    /// left claims nothing.
     private static func claimBack() {
         guard let standing = claim else { return }
-        guard let element = AndroidRuntime.shared?.runtime.tree.root?.first(mount: standing.mount),
-              element.lifecycle == .active, let view = (element.native as? AndroidElement)?.view
-        else { return claim = nil }
+        let found = AndroidRuntime.shared?.runtime.tree.root?.first(mount: standing.mount)
+        // Found nowhere while its view lives, the element is between the parents a layout moves it across.
+        guard found.map({ $0.lifecycle == .active }) ?? (AndroidView.find(standing.view) != nil) else {
+            return claim = nil
+        }
+        guard let element = found, let view = (element.native as? AndroidElement)?.view else { return }
         if Java.callBool(view.outermost, JavaAPI.hasFocus) || Java.callBool(view.reference, JavaAPI.requestFocus) {
             claim = nil
         }

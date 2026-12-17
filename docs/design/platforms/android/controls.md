@@ -469,8 +469,9 @@ focus again, which Android grants once the view has room. A focus moving
 inside the host's work - an arrangement, a placement, an element taking its
 values - is Android's and goes unheard, the claimer's loss included; one
 moving outside it is the user's or the program's, whose acts run outside it,
-and it ends the claim, the held loss told then. An element that leaves claims
-nothing.
+and it ends the claim, the held loss told then. An element its identity scope
+keeps out of the tree for a moment - a rotation swapping one arrangement for
+another - still claims while its view lives; one that leaves claims nothing.
 
 ## What assistive technology meets
 

@@ -32,6 +32,8 @@ final class AndroidTextInputViewTests: XCTestCase {
             ("testACompositionUnderWaySurvivesTheEditorsMove", testACompositionUnderWaySurvivesTheEditorsMove),
             ("testAnEditorMovedToAnotherPanelKeepsItsFocus", testAnEditorMovedToAnotherPanelKeepsItsFocus),
             ("testAnEditorSqueezedToNothingForAMomentTakesBackItsFocus", testAnEditorSqueezedToNothingForAMomentTakesBackItsFocus),
+            ("testAnEditorSqueezedAndKeptAsideTakesBackItsFocus", testAnEditorSqueezedAndKeptAsideTakesBackItsFocus),
+            ("testAnEditorInAScrollerSqueezedTakesBackItsFocus", testAnEditorInAScrollerSqueezedTakesBackItsFocus),
             ("testAnEditorTakesBackTheFocusAndroidHandedOn", testAnEditorTakesBackTheFocusAndroidHandedOn),
             ("testTheUsersChoiceWhileAnEditorHasNoRoomStands", testTheUsersChoiceWhileAnEditorHasNoRoomStands),
             ("testTheProgramsChoiceWhileAnEditorHasNoRoomStands", testTheProgramsChoiceWhileAnEditorHasNoRoomStands),
@@ -198,6 +200,59 @@ final class AndroidTextInputViewTests: XCTestCase {
             XCTAssertEqual(range.wrappedValue, TextSelection(start: 1, count: 2), "its selection as it was")
             XCTAssertTrue(focused.wrappedValue, "never heard to lose it")
             XCTAssertEqual(within.values, [], "the focus never heard to leave the stack")
+        }
+    }
+
+    /// An editor squeezed to no room, then kept out of the tree for a moment by its identity scope - as a rotation
+    /// swaps a narrow workspace for a wide one - takes back the keyboard once it stands with room again.
+    func testAnEditorSqueezedAndKeptAsideTakesBackItsFocus() throws {
+        try onMainActor {
+            let shows = State(wrappedValue: true)
+            let height = State(wrappedValue: 80.0)
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    Button("First") {}
+                    if shows.wrappedValue { VStack { TextEditor("AB").height(height.wrappedValue).id("draft") } }
+                }
+                .identityScope(keeping: ["draft"])
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            let editor = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.requestFocus))
+            height.wrappedValue = 0
+            for _ in 0..<10 { driver.step() }
+            shows.wrappedValue = false
+            for _ in 0..<10 { driver.step() }
+            shows.wrappedValue = true
+            height.wrappedValue = 80
+            for _ in 0..<10 { driver.step() }
+            XCTAssertIdentical(host.views(AndroidTextInputView.self).first, editor, "the same editor")
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.hasFocus), "the focus on \(TestWindow.focused)")
+        }
+    }
+
+    /// An editor in a scroller, squeezed and given room again by the scroller's own layout, takes back the keyboard.
+    func testAnEditorInAScrollerSqueezedTakesBackItsFocus() throws {
+        try onMainActor {
+            let height = State(wrappedValue: 80.0)
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    Button("First") {}
+                    ScrollView { VStack { TextEditor("AB").height(height.wrappedValue) } }.height(200)
+                }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            let editor = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.requestFocus))
+            for room in [0.0, 80.0] {
+                height.wrappedValue = room
+                for _ in 0..<10 { driver.step() }
+            }
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.hasFocus), "the focus on \(TestWindow.focused)")
         }
     }
 
