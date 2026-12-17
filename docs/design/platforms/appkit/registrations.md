@@ -78,6 +78,19 @@ line and the text view's own inset above and below it. A scroll view asks no
 height of its own, so it would stand no room at all in a stack. A height the
 tree states still wins, and a taller room shows every line it holds.
 
+## An editor's undo
+
+An editor's text view takes undo steps as the user types, on the window's
+undo manager, which every field and editor in the window shares. Undo takes
+back only what the user typed: a step taken on words the user did not write
+would change the program's words. A write from the tree therefore clears the
+editor's steps - those its text storage holds, no other field's - and so does
+typing the editor cuts to its bound, which leaves a step's places behind; a
+case the editor changes keeps them. The echo of the user's own typing writes
+nothing and clears nothing. An undo reaches the text's state as typing does,
+through the text view's change - which a test process, whose window is never
+key, does not see: it is walked with ⌘Z out of process.
+
 ## A field's outline
 
 A field or an editor the tree outlines or shapes (`stroke`, `lineWidth`,

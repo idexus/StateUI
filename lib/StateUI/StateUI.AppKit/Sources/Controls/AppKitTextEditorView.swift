@@ -55,6 +55,7 @@ final class AppKitTextEditorView: NSView, AppKitHidingContents, NSTextViewDelega
 
         textView.delegate = self
         textView.isRichText = false
+        textView.allowsUndo = true
         textView.importsGraphics = false
         textView.isHorizontallyResizable = false
         textView.isVerticallyResizable = true
@@ -191,6 +192,7 @@ final class AppKitTextEditorView: NSView, AppKitHidingContents, NSTextViewDelega
         ProgramWrite.perform {
             textView.string = text
         }
+        forgetUndo()
         selectionReports.wordsWritten(text)
         updatePlaceholder()
         invalidateMeasurements()
@@ -202,10 +204,13 @@ final class AppKitTextEditorView: NSView, AppKitHidingContents, NSTextViewDelega
             textView.string, in: textCase, toBound: maximumLength, composing: textView.hasMarkedText()) ?? textView.string
 
         if typed != textView.string {
+            let typedLength = textView.string.utf16.count
             ProgramWrite.perform {
                 textView.string = typed
                 textView.selectedRange = NSRange(location: typed.utf16.count, length: 0)
             }
+            // A step stands on its places: words cut to the bound leave them behind, a case changed keeps them.
+            if typed.utf16.count != typedLength { forgetUndo() }
         }
 
         updatePlaceholder()
@@ -220,6 +225,14 @@ final class AppKitTextEditorView: NSView, AppKitHidingContents, NSTextViewDelega
         types checkingTypes: UnsafeMutablePointer<NSTextCheckingTypes>
     ) -> [NSSpellChecker.OptionKey: Any] {
         traits.checking(options)
+    }
+
+    /// Undo takes back only what the user typed: the steps taken on words the user did not write - the tree's, or
+    /// typing cut to its bound - go with them, from the window's shared undo this editor's alone.
+    /// Design: docs/design/platforms/appkit/registrations.md#an-editors-undo
+    private func forgetUndo() {
+        textView.breakUndoCoalescing()
+        if let storage = textView.textStorage { textView.undoManager?.removeAllActions(withTarget: storage) }
     }
 
     private func updatePlaceholder() {

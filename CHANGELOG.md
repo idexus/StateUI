@@ -1384,6 +1384,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- **On AppKit Undo takes back typing in a `TextEditor`.** Typing in an editor gave Edit ▸ Undo nothing to take
+  back; it now does, and a write of the editor's text by the application clears the editor's steps, so Undo never
+  changes words the user did not type. [Controls and input](docs/interface/controls-and-input.md)
 - **On AppKit a toggle button is named by the author's label.** A `Toggle` of the button kind given
   `.accessibilityLabel` was met by its own words - or by none where it showed only a picture or nothing - and the
   label was lost; it now names the toggle as it names a check box and a button.
