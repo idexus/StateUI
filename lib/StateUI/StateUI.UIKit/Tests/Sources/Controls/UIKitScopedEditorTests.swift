@@ -46,4 +46,65 @@ final class UIKitScopedEditorTests: XCTestCase {
             XCTAssertEqual(text.wrappedValue, editor.text, "holding its words")
         }
     }
+
+    /// An input method's composition stays open through its own report, the state's patch and the editor's move
+    /// between panels: no selection handed back over the marked words, and once committed the composed words stand
+    /// once, the editor still first responder.
+    func testACompositionUnderWaySurvivesItsReportAndTheEditorsMove() throws {
+        let left = State(wrappedValue: true)
+        let text = State(wrappedValue: "AB")
+        var texts: [String] = []
+        var selections: [TextSelection] = []
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                SplitView(.horizontal) {
+                    VStack {
+                        Text("Original")
+                        if left.wrappedValue {
+                            TextEditor(text.projectedValue).id("draft")
+                                .onTextChanged { texts.append($0) }.onSelectionChanged { selections.append($0) }
+                        }
+                    }
+                    VStack {
+                        Text("Review")
+                        if !left.wrappedValue {
+                            TextEditor(text.projectedValue).id("draft")
+                                .onTextChanged { texts.append($0) }.onSelectionChanged { selections.append($0) }
+                        }
+                    }
+                }
+                .identityScope(keeping: ["draft"])
+                .height(180)
+            }
+        }
+        defer { host.finish() }
+        host.layOut()
+        let editor = try XCTUnwrap(host.views(UIKitTextEditorView.self).first, "an editor stands")
+        host.settle { editor.window != nil && editor.bounds.height > 0 }
+        XCTAssertTrue(editor.becomeFirstResponder())
+        editor.selectedRange = NSRange(location: 1, length: 0)
+        host.settle { !selections.isEmpty }
+        texts.removeAll()
+        selections.removeAll()
+        editor.setMarkedText("か", selectedRange: NSRange(location: 1, length: 0))
+        // Marked words set this way may tell no change; the change a toolkit tells while they stay marked is told here.
+        editor.delegate?.textViewDidChange?(editor)
+        host.settle { text.wrappedValue == "AかB" }
+        XCTAssertNotNil(editor.markedTextRange, "the report's round trip leaves the composition open")
+        for side in [false, true] {
+            left.wrappedValue = side
+            host.settle { editor.window != nil && editor.bounds.height > 0 }
+            XCTAssertIdentical(host.views(UIKitTextEditorView.self).first, editor, "the same editor")
+            XCTAssertTrue(editor.isFirstResponder, "moved \(side ? "back" : "across")")
+            XCTAssertEqual(editor.text, "AかB", "moved \(side ? "back" : "across")")
+            XCTAssertNotNil(editor.markedTextRange, "moved \(side ? "back" : "across")")
+        }
+        editor.insertText("漢")
+        host.settle { text.wrappedValue == "A漢B" }
+        XCTAssertNil(editor.markedTextRange)
+        XCTAssertEqual(editor.text, "A漢B")
+        XCTAssertEqual(texts.last, "A漢B")
+        XCTAssertFalse(selections.contains(TextSelection(start: 1, count: 1)), "\(selections)")
+        XCTAssertTrue(editor.isFirstResponder)
+    }
 }
