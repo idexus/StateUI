@@ -132,18 +132,39 @@ final class KeyboardShortcutsTests: XCTestCase {
 
     /// Two stating the shortcut as near the keyboard: the first in reading order takes it, and the press says so -
     /// which acts is then not the application's choice. A context menu's entry nearer still only shows its shortcut.
+    /// Its own key: a complaint is said once a process.
     func testShortcutsAsNearTheKeyboardGoToTheFirstAndAreSaid() throws {
+        let find = KeyboardShortcut("f", modifiers: [.primary, .alt])
         var menu = HostPatch(id: .named("menu"), type: .contextMenu)
-        menu.children = .arranged([element("entry", .menuItem, save)])
+        menu.children = .arranged([element("entry", .menuItem, find)])
         var typed = element("typed", .textField, nil)
         typed.children = .arranged([menu])
         var panel = HostPatch(id: .named("panel"), type: .stack)
-        panel.children = .arranged([typed, element("one", .button, save), element("two", .button, save)])
-        let root = try XCTUnwrap(mount([panel, element("far", .button, save)]).tree.root)
+        panel.children = .arranged([typed, element("one", .button, find), element("two", .button, find)])
+        let root = try XCTUnwrap(mount([panel, element("far", .button, find)]).tree.root)
 
-        let target = KeyboardShortcuts.target(of: save, under: root, focused: try field("typed", root))
+        XCTAssertFalse(hasComplained("primary+alt+f is stated twice"), "said at a press, not as the window is built")
+        let target = KeyboardShortcuts.target(of: find, under: root, focused: try field("typed", root))
         XCTAssertEqual(target?.id, .named("one"), "the first of the two as near; the menu's entry acts on nothing")
-        XCTAssertTrue(hasComplained("primary+s is stated twice as near the keyboard"))
+        XCTAssertTrue(hasComplained("primary+alt+f is stated twice as near the keyboard"))
+    }
+
+    /// A shortcut the keyboard's place decides - each panel its own - is no repeat to say.
+    func testAShortcutTheKeyboardDecidesIsNotSaid() throws {
+        let rename = KeyboardShortcut("r", modifiers: [.primary, .alt])
+        let children = ["first", "second"].map { name in
+            var panel = HostPatch(id: .named(name), type: .stack)
+            panel.children = .arranged([
+                element("\(name).field", .textField, nil), element("\(name).rename", .button, rename),
+            ])
+            return panel
+        }
+        let root = try XCTUnwrap(mount(children).tree.root)
+
+        XCTAssertEqual(
+            KeyboardShortcuts.target(of: rename, under: root, focused: try field("second.field", root))?.id,
+            .named("second.rename"))
+        XCTAssertFalse(hasComplained("primary+alt+r is stated twice"), "the keyboard decided")
     }
 
     /// The keyboard in a panel stating none: the panel beside it is nearer than a panel farther off, read first, and
