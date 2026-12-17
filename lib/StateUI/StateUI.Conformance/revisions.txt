@@ -190,9 +190,9 @@ web ControlContent 2
 ClickElement 2
 LetterSpacingElement 2
 PressElement 2
-appkit TextSpans 2
-appkit ControlContentElement 2
-appkit ControlContent 2
+appkit TextSpans 3
+appkit ControlContentElement 3
+appkit ControlContent 3
 winui TextSpans 2
 appkit VisualElement 3
 appkit AutomationElement 2
@@ -223,3 +223,6 @@ appkit TimePicker 2
 appkit TintElement 2
 appkit View 2
 appkit PopupElement 2
+appkit SplitDivider 2
+appkit TextAndIconElement 2
+appkit ToggleElement 2
