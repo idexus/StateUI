@@ -863,6 +863,9 @@ final class ControlTests: XCTestCase {
             // Tiers no view wears: a bar's item, a run of text, a map's marker - and an entry's automation name,
             // whose twin a view's tier carries.
             "title", "ignoresSafeArea", "accessibilityIdentifier",
+            // A request the host reads with the list's frames, as it reads `onVisibleItemsChanged`: no member it
+            // carries, so no state reaches it.
+            "preservesScrollPosition",
         ])
         var values: Set<String> = []
         var twins: Set<String> = []

@@ -891,6 +891,7 @@ final class StyleTests: XCTestCase {
             "Button.role": "what the button stands for in its window",
             "Toggle.icon": "a toggle's picture from a style is a road closed by decision (ContractRoadsTests)",
             "ItemsView.layout": "structure", "ItemsView.isRefreshEnabled": "behavior",
+            "ItemsView.preservesScrollPosition": "behavior",
             "Layout.axis": "structure", "Layout.interaction": "behavior",
             "Layout.interpolation": "structure",
             "Layout.mirrorsRightToLeft": "structure",
