@@ -417,7 +417,9 @@ final class AppKitDrawnInputTests: XCTestCase {
             if recognizer.state == .began { began = true }
         }
         defer { watched.invalidate() }
-        let steps: [(NSEvent.EventType, Double)] = [(.leftMouseDown, 0), (.leftMouseDragged, distance), (.leftMouseUp, distance)]
+        let steps: [(NSEvent.EventType, Double)] = [
+            (.leftMouseDown, 0), (.leftMouseDragged, distance), (.leftMouseUp, distance),
+        ]
         for (type, dx) in steps {
             window.sendEvent(try XCTUnwrap(NSEvent.mouseEvent(
                 with: type, location: NSPoint(x: point.x + dx, y: point.y), modifierFlags: [],
