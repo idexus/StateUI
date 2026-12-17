@@ -168,6 +168,7 @@ enum AndroidCallbacks {
         }
         let focusChanged: @convention(c) (Environment, jclass?, jlong, jboolean) -> Void = { _, _, number, focused in
             MainActor.assumeIsolated {
+                guard !AndroidDisplacedFocus.holdsBack(number, focused: focused != 0) else { return }
                 AndroidView.find(number)?.onFocusChanged?(focused != 0)
             }
         }

@@ -74,6 +74,10 @@ final class AndroidElement: NativeElement {
     }
 
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
+        AndroidDisplacedFocus.working { apply(changed: changed, wasDescribed: wasDescribed) }
+    }
+
+    private func apply(changed: Set<PropertyKey>, wasDescribed: Bool) {
         if wasDescribed, changed.contains(.isVisible) { crossVisibility() }
         if !wasDescribed, type == .page { paintBackground() }
         applyProperties(changed: changed)
@@ -93,6 +97,10 @@ final class AndroidElement: NativeElement {
     }
 
     func presentFrame(_ changed: Set<PropertyKey>) {
+        AndroidDisplacedFocus.working { present(changed) }
+    }
+
+    private func present(_ changed: Set<PropertyKey>) {
         applyProperties(changed: changed)
         if changed.contains(.isPresented) { configurePopover() }
         if !changed.isDisjoint(with: MountedElement.sidebarMaterials) { groundSidebar() }

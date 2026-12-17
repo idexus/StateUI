@@ -14,6 +14,7 @@
             + [TextFieldContract.name, SearchFieldContract.name].flatMap { field in
                 [hiddenField(field, byItsHolder: true), hiddenField(field, byItsHolder: false)]
             }
+            + [TextFieldContract.name, TextEditorContract.name].map(squeezedField)
     }
 
     /// The keyboard put on the element is heard coming, and heard going as it is taken off. One that refuses it on a
@@ -56,6 +57,53 @@
             s.settle { heard.values == [true, false] }
             s.expect(heard.values, [true, false], "and its going")
             s.expect(try s.focused(view), false)
+        }
+    }
+
+    /// A field holding the keyboard keeps it through a moment its layout gives it no room - as a rotation squeezes it,
+    /// to the least a field stands where its toolkit keeps one - and nothing is heard of it: the keyboard's coming
+    /// alone.
+    /// Design: docs/design/host/runtime.md#the-focus
+    @MainActor
+    static func squeezedField(_ field: String) -> ConformanceCase {
+        ConformanceCase("\(field).keepsTheKeyboardThroughAMomentWithoutRoom", proves: [
+            VerdictSubject(FocusElementContract.isFocusedChanged, on: field),
+        ], needs: [
+            VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
+            VerdictSubject(FocusElementContract.focus, on: field),
+            VerdictSubject(VisualElementContract.height, on: field),
+            VerdictSubject(ViewContract.presentationFrameChanged, on: field),
+        ]) { s in
+            let handle = FocusHandle()
+            let heard = Received<Bool>()
+            let took = Received<Bool>()
+            let drawn = Received<[Double]>()
+            let room = State(wrappedValue: 80.0)
+            s.start(reducesMotion: true) {
+                VStack {
+                    Button("Focus", policy: .ignoreWhileRunning) { took.values.append(try await handle.focus()) }
+                        .id("focus")
+                    ViewDressing.wearing(Specimens.view(field, [
+                        Write(VisualElementContract.height, room.wrappedValue),
+                        Hear(FocusElementContract.isFocusedChanged) { heard.values.append($0) },
+                        Hear(ViewContract.presentationFrameChanged) { drawn.values.append($0) },
+                    ]), handle)
+                }
+            }
+            let view = try s.element("specimen")
+            try s.perform(.activate, on: s.element("focus"))
+            s.settle { !took.values.isEmpty && heard.values == [true] }
+            s.expect(took.values, [true], "the field took the keyboard")
+
+            // Laid out with no room, then with its room again: waited for as the host draws it, not by turns.
+            room.wrappedValue = 0
+            let squeezed = { (drawn.values.last.map(ViewFrameReport.place)?.last ?? 80) < 80 }
+            s.settle { squeezed() }
+            s.expect(squeezed(), true, "laid out with no room, or the least it stands")
+            room.wrappedValue = 80
+            s.settle { drawn.values.last.map(ViewFrameReport.place)?.last == 80 && (try? s.focused(view)) == true }
+            s.expect(try s.focused(view), true, "the keyboard kept")
+            s.expect(heard.values, [true], "nothing heard but its coming")
         }
     }
 

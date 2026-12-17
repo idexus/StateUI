@@ -479,9 +479,14 @@ class AndroidView {
 
     /// Places the view at `place`, in points of its parent: measured there exactly and laid out, in one call.
     func layout(_ place: Rect) {
+        AndroidDisplacedFocus.working { placed(at: place) }
+    }
+
+    private func placed(at place: Rect) {
         // Each edge outward to a whole pixel: never a pixel short of what the view measured, neighbors meeting.
         // Design: docs/design/platforms/android/layout.md#points-and-pixels
         let frame = AndroidPixels.frame(place, density: density)
+        if frame.right <= frame.left || frame.bottom <= frame.top { AndroidDisplacedFocus.squeezing(self) }
         let resized = laidOut.map { $0.right - $0.left != frame.right - frame.left || $0.bottom - $0.top != frame.bottom - frame.top }
             ?? true
         laidOut = frame

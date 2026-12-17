@@ -418,6 +418,7 @@ final class AndroidRuntime {
     /// it or a view in it has it.
     /// Design: docs/design/host/runtime.md#the-focus
     func focusMoved() {
+        guard AndroidDisplacedFocus.moved() else { return }
         runtime.tree.root?.reportLayoutFocus { element in
             (element.native as? AndroidElement)?.view.map { Java.callBool($0.outermost, JavaAPI.hasFocus) }
         }

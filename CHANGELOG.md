@@ -1384,6 +1384,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- **On Android a field keeps the keyboard through a moment without room.** An editor or a field holding the
+  keyboard lost it for good when a layout gave it no height for a moment - as a rotation does - and the words typed
+  next went nowhere; it now takes the keyboard back once it has room, and the application hears nothing of it.
+  [Controls and input](docs/interface/controls-and-input.md)
 - **On AppKit Undo takes back typing in a `TextEditor`.** Typing in an editor gave Edit ▸ Undo nothing to take
   back; it now does, and a write of the editor's text by the application clears the editor's steps, so Undo never
   changes words the user did not type. [Controls and input](docs/interface/controls-and-input.md)

@@ -31,6 +31,11 @@ final class AndroidTextInputViewTests: XCTestCase {
             ("testWordsStillComposedAreCutOnceCommitted", testWordsStillComposedAreCutOnceCommitted),
             ("testACompositionUnderWaySurvivesTheEditorsMove", testACompositionUnderWaySurvivesTheEditorsMove),
             ("testAnEditorMovedToAnotherPanelKeepsItsFocus", testAnEditorMovedToAnotherPanelKeepsItsFocus),
+            ("testAnEditorSqueezedToNothingForAMomentTakesBackItsFocus", testAnEditorSqueezedToNothingForAMomentTakesBackItsFocus),
+            ("testAnEditorTakesBackTheFocusAndroidHandedOn", testAnEditorTakesBackTheFocusAndroidHandedOn),
+            ("testTheUsersChoiceWhileAnEditorHasNoRoomStands", testTheUsersChoiceWhileAnEditorHasNoRoomStands),
+            ("testTheProgramsChoiceWhileAnEditorHasNoRoomStands", testTheProgramsChoiceWhileAnEditorHasNoRoomStands),
+            ("testAnEditorThatLeavesWhileSqueezedClaimsNothing", testAnEditorThatLeavesWhileSqueezedClaimsNothing),
             ("testAStateWriteShowsTheWordsAndIsNotHeardAsTyping", testAStateWriteShowsTheWordsAndIsNotHeardAsTyping),
             ("testAPasswordHidesTheWordsAndKeepsThem", testAPasswordHidesTheWordsAndKeepsThem),
             ("testAPasswordReadOnlyAndBackKeepsItsWeight", testAPasswordReadOnlyAndBackKeepsItsWeight),
@@ -156,6 +161,153 @@ final class AndroidTextInputViewTests: XCTestCase {
                     Java.callBool(editor.reference, TestJava.hasFocus),
                     "moved \(side ? "back" : "across"), the focus on \(TestWindow.focused)")
             }
+        }
+    }
+
+    /// An editor its layout gives no room for a moment - as a rotation squeezes it - takes back the keyboard once it
+    /// has room again, its selection as it was: Android handed the focus on as the room went, which nobody chose, and
+    /// the application hears nothing of it.
+    func testAnEditorSqueezedToNothingForAMomentTakesBackItsFocus() throws {
+        try onMainActor {
+            let height = State(wrappedValue: 80.0)
+            let text = State(wrappedValue: "ABCD")
+            let range = State(wrappedValue: TextSelection(start: 1, count: 2))
+            let focused = State(wrappedValue: false)
+            let within = Received<Bool>()
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    Button("First") {}
+                    TextEditor(text.projectedValue).selection(range.projectedValue)
+                        .isFocused(into: focused.projectedValue).height(height.wrappedValue)
+                }
+                .onFocusWithinChanged { within.values.append($0) }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            let editor = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.requestFocus))
+            for _ in 0..<10 { driver.step() }
+            XCTAssertTrue(focused.wrappedValue)
+            within.values.removeAll()
+            for room in [0.0, 80.0] {
+                height.wrappedValue = room
+                for _ in 0..<10 { driver.step() }
+            }
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.hasFocus), "the focus on \(TestWindow.focused)")
+            XCTAssertEqual(range.wrappedValue, TextSelection(start: 1, count: 2), "its selection as it was")
+            XCTAssertTrue(focused.wrappedValue, "never heard to lose it")
+            XCTAssertEqual(within.values, [], "the focus never heard to leave the stack")
+        }
+    }
+
+    /// A view that becomes able to take the keyboard while the editor has no room - Android hands it the focus - gives
+    /// it back once the editor has room again.
+    func testAnEditorTakesBackTheFocusAndroidHandedOn() throws {
+        try onMainActor {
+            let height = State(wrappedValue: 80.0)
+            let later = State(wrappedValue: false)
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    Button("Later") {}.isEnabled(later.wrappedValue)
+                    TextEditor("AB").height(height.wrappedValue)
+                }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            let editor = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.requestFocus))
+            height.wrappedValue = 0
+            for _ in 0..<10 { driver.step() }
+            later.wrappedValue = true
+            for _ in 0..<10 { driver.step() }
+            height.wrappedValue = 80
+            for _ in 0..<10 { driver.step() }
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.hasFocus), "the focus on \(TestWindow.focused)")
+        }
+    }
+
+    /// A field the user takes while the editor has no room keeps the keyboard once the editor has room again, and the
+    /// application hears the editor lose it.
+    func testTheUsersChoiceWhileAnEditorHasNoRoomStands() throws {
+        try onMainActor {
+            let height = State(wrappedValue: 80.0)
+            let focused = State(wrappedValue: false)
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    TextField("Other").id("other")
+                    TextEditor("AB").isFocused(into: focused.projectedValue).height(height.wrappedValue)
+                }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            let views = host.views(AndroidTextInputView.self)
+            let (field, editor) = (try XCTUnwrap(views.first), try XCTUnwrap(views.last))
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.requestFocus))
+            height.wrappedValue = 0
+            for _ in 0..<10 { driver.step() }
+            XCTAssertTrue(Java.callBool(field.reference, TestJava.requestFocus), "the user takes the field")
+            for _ in 0..<10 { driver.step() }
+            height.wrappedValue = 80
+            for _ in 0..<10 { driver.step() }
+            XCTAssertTrue(Java.callBool(field.reference, TestJava.hasFocus), "the focus on \(TestWindow.focused)")
+            XCTAssertFalse(focused.wrappedValue, "the editor heard to lose it")
+        }
+    }
+
+    /// A view the program focuses while the editor has no room keeps the keyboard once the editor has room again.
+    func testTheProgramsChoiceWhileAnEditorHasNoRoomStands() throws {
+        try onMainActor {
+            let height = State(wrappedValue: 80.0)
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    TextField("Other").id("other")
+                    TextEditor("AB").height(height.wrappedValue)
+                }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            let views = host.views(AndroidTextInputView.self)
+            let (field, editor) = (try XCTUnwrap(views.first), try XCTUnwrap(views.last))
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.requestFocus))
+            height.wrappedValue = 0
+            for _ in 0..<10 { driver.step() }
+            host.focus(try XCTUnwrap(host.runtime.tree.root?.first(id: .named("other"))))
+            for _ in 0..<10 { driver.step() }
+            height.wrappedValue = 80
+            for _ in 0..<10 { driver.step() }
+            XCTAssertTrue(Java.callBool(field.reference, TestJava.hasFocus), "the focus on \(TestWindow.focused)")
+        }
+    }
+
+    /// An editor that leaves while it has no room claims nothing: a field the user takes afterward keeps the keyboard.
+    func testAnEditorThatLeavesWhileSqueezedClaimsNothing() throws {
+        try onMainActor {
+            let height = State(wrappedValue: 80.0)
+            let shows = State(wrappedValue: true)
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    TextField("Other").id("other")
+                    if shows.wrappedValue { TextEditor("AB").height(height.wrappedValue) }
+                }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            let views = host.views(AndroidTextInputView.self)
+            let (field, editor) = (try XCTUnwrap(views.first), try XCTUnwrap(views.last))
+            XCTAssertTrue(Java.callBool(editor.reference, TestJava.requestFocus))
+            height.wrappedValue = 0
+            for _ in 0..<10 { driver.step() }
+            shows.wrappedValue = false
+            for _ in 0..<10 { driver.step() }
+            XCTAssertTrue(Java.callBool(field.reference, TestJava.requestFocus))
+            height.wrappedValue = 80
+            for _ in 0..<10 { driver.step() }
+            XCTAssertTrue(Java.callBool(field.reference, TestJava.hasFocus), "the focus on \(TestWindow.focused)")
         }
     }
 

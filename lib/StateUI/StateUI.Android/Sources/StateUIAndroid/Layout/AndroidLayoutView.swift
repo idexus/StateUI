@@ -204,7 +204,7 @@ class AndroidLayoutView: AndroidView {
     /// Answers Android's layout, which may place the layout itself: its box drawn at `width` by `height` pixels,
     /// then every child placed in it.
     final func laidOut(width: Int32, height: Int32) {
-        AndroidDisplacedFocus.arranging {
+        AndroidDisplacedFocus.working {
             box?.fit(width: width, height: height)
             arrange(width: width, height: height)
         }

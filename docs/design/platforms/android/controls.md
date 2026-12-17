@@ -461,6 +461,17 @@ the focus in what it takes out (`AndroidDisplacedFocus`) and gives the focus
 back as soon as that view stands in the window again; the outermost
 arrangement forgets it at its end, so nothing holds a view gone for good.
 
+A view a layout gives no room while it holds the focus - an editor a rotation
+squeezes for a moment - loses it as well: Android drops the focus of a view
+placed with no size and hands it on. The element holding it claims it back by
+its mount, holding no view: at the end of the host's own work it asks for the
+focus again, which Android grants once the view has room. A focus moving
+inside the host's work - an arrangement, a placement, an element taking its
+values - is Android's and goes unheard, the claimer's loss included; one
+moving outside it is the user's or the program's, whose acts run outside it,
+and it ends the claim, the held loss told then. An element that leaves claims
+nothing.
+
 ## What assistive technology meets
 
 A view's accessibility crosses in one call: the name a test finds it by, the
