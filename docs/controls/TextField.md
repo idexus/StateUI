@@ -36,7 +36,7 @@ See [the dictionary](README.md) for how a mark is given.
 
 <table>
 <thead><tr><th>Host</th><th>Created</th><th>Members (116)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>67 ✅ · 5 ☑️ · 38 ✓ · 4 –</td><td><code>NSTextField</code> / <code>NSSecureTextField</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>66 ✅ · 5 ☑️ · 38 ✓ · 4 –</td><td><code>NSTextField</code> / <code>NSSecureTextField</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>71 ✅ · 3 ☑️ · 40 ✓ · 2 –</td><td><code>UITextField</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>92 ✅ · 6 ☑️ · 13 ✓ · 3 –</td><td><code>EditText</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>74 ✅ · 6 ☑️ · 29 ✓ · 6 –</td><td><code>TextBox</code> / <code>PasswordBox</code></td></tr></tbody>
@@ -222,7 +222,8 @@ What every field a user types into has: the text's limits and selection, the key
 <tbody><tr></tr><tr><td rowspan="2"><code>selection</code></td><td>property</td><td><code>TextSelection</code></td><td>native</td><td align="center">◐</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: cannot read selection of TextField - AppKit's driver has no path for it yet</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>onSelectionChanged</code> (<code>selectionChanged</code>)</td><td>event</td><td><code>TextSelection</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>onTextChanged</code> (<code>textChanged</code>)</td><td>event</td><td><code>String</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>onTextChanged</code> (<code>textChanged</code>)</td><td>event</td><td><code>String</code></td><td>native</td><td align="center">◐</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td colspan="9">AppKit: cannot hear an undo of TextField - in a test process AppKit's undo changes the words and tells no change; ⌘Z walked live tells it the state</td></tr></tbody>
 </table>
 
 ## From [TextualElement](tiers/TextualElement.md)

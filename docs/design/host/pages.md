@@ -730,8 +730,8 @@ reaches the state as typing does. `TextInput`'s
 hold it on every host, through the driver's `edit` act, which takes the road
 the platform's own Edit menu or the field's own undo takes. The trap is
 AppKit's test run: an undo there changes the words and tells no change, so
-its driver holds no hearing of an undo (`undoHeard`) and the ⌘Z walk proves
-it.
+its driver says it cannot hear one (`undoHeard`), its mark stands ◐ with
+why, and the ⌘Z walk proves the platform.
 
 ## A checked entry
 

@@ -311,11 +311,11 @@
         driver.step()
     }
 
-    /// An undo done to `element` as its platform's Edit menu does it, where the run hears what an undo changes; on
-    /// a platform whose test run hears none of it, a hearing it holds none of - the live platform's walk proves it.
+    /// An undo done to `element` as its platform's Edit menu does it, where the run hears what an undo changes; a
+    /// driver whose run hears none of it says it cannot (`HostDriver.cannot`), and the member's mark shows it.
     public func undoHeard(on element: MountedElement) throws {
         let ability = "hear an undo of \(element.type.name)"
-        if driver.platformHasNone[ability] != nil { throw DriverCannot(ability) }
+        if driver.cannot[ability] != nil || driver.platformHasNone[ability] != nil { throw DriverCannot(ability) }
         try perform(.edit(.undo), on: element)
     }
 

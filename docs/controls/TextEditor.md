@@ -34,7 +34,7 @@ See [the dictionary](README.md) for how a mark is given.
 
 <table>
 <thead><tr><th>Host</th><th>Created</th><th>Members (113)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>68 ✅ · 4 ☑️ · 38 ✓ · 3 –</td><td><code>NSTextView</code> in an <code>NSScrollView</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>67 ✅ · 4 ☑️ · 38 ✓ · 3 –</td><td><code>NSTextView</code> in an <code>NSScrollView</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>68 ✅ · 3 ☑️ · 40 ✓ · 2 –</td><td><code>UITextView</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>90 ✅ · 6 ☑️ · 13 ✓ · 2 –</td><td>multi-line <code>EditText</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>74 ✅ · 4 ☑️ · 29 ✓ · 6 –</td><td>multi-line <code>TextBox</code></td></tr></tbody>
@@ -219,7 +219,8 @@ What every field a user types into has: the text's limits and selection, the key
 <tr><td colspan="9">GTK 4: only through the host's own: read placeholderColor of TextEditor: the class of the host's style sheet the widget wears: GTK reads back no placeholderColor</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>selection</code></td><td>property</td><td><code>TextSelection</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>onSelectionChanged</code> (<code>selectionChanged</code>)</td><td>event</td><td><code>TextSelection</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>onTextChanged</code> (<code>textChanged</code>)</td><td>event</td><td><code>String</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>onTextChanged</code> (<code>textChanged</code>)</td><td>event</td><td><code>String</code></td><td>native</td><td align="center">◐</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td colspan="9">AppKit: cannot hear an undo of TextEditor - in a test process AppKit's undo changes the words and tells no change; ⌘Z walked live tells it the state</td></tr></tbody>
 </table>
 
 ## From [TextualElement](tiers/TextualElement.md)

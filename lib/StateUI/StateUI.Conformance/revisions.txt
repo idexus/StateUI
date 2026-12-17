@@ -14,7 +14,7 @@
 TextEditor 4
 SidebarView 10
 android TextAlignmentElement 2
-appkit TextInput 4
+appkit TextInput 5
 android TextInput 2
 ToolbarButton 10
 ToolbarToggle 5

@@ -17,7 +17,14 @@ final class AppKitDriver: HostDriver {
     let host = "AppKit"
     let cannot = [
         "read contentMode of Button": "AppKit's button has no covering scale, as the register records: a fill shows fitted",
+        "hear an undo of TextField": AppKitDriver.undoUnheard,
+        "hear an undo of TextEditor": AppKitDriver.undoUnheard,
     ]
+
+    /// Why a run hears no undo: AppKit's undo changes the words and tells no change in a test process, whose window
+    /// never becomes key. The live platform tells it, as ⌘Z walked shows.
+    private static let undoUnheard =
+        "in a test process AppKit's undo changes the words and tells no change; ⌘Z walked live tells it the state"
     let platformHasNone = AppKitDriver.none()
 
     /// What AppKit holds none of: what StateUI draws in a view's `draw(_:)`, where StateUI's layout places the
@@ -36,10 +43,6 @@ final class AppKitDriver: HostDriver {
         }
         for field in ["TextField", "SearchField"] {
             none["read submitLabel of \(field)"] = "a Mac has no keyboard on the screen whose return key says anything"
-        }
-        for field in ["TextField", "TextEditor"] {
-            none["hear an undo of \(field)"] =
-                "in a test process AppKit's undo changes the words and tells no change; ⌘Z walked live tells it the state"
         }
         let shapePaint = [
             "contentMode", "geometryTransform", "stroke", "lineWidth", "dashPhase", "dash",
