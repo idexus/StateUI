@@ -41,9 +41,15 @@ clock (`TravelingPlaces`): what a patch moved under its layout's law, else
 the application's; what a resized room moved arrives at once, and so does a
 child given its first place. A child on its way lays out what it holds at
 the size it is bound for, and what it holds moves with it. A layout's program
-places its children, and every other view its child, at once. The fade a
-host gives a view as it joins a layout is not drawn: the window draws no
-opacity, and a test reads an element's from the tree.
+places its children, and every other view its child, at once. A view stands
+at a place in its holder's coordinates, and its corner in the window is
+worked out as it is read, so a frame read on the way is where it stands. A
+view whose frame the page reads says where it stands on the display's
+frames, as a host's does (`FrameFollowers`): a place on its way, which no
+arrangement of the window follows, and the place it lands at. In the
+parent's space a frame is that place in its holder. The window runs no
+entry: a view joining a layout stands at its place, with no fade, no
+declared transition and no shared presentation coming to it.
 
 ## Closing a window
 

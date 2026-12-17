@@ -46,7 +46,7 @@ final class ToolkitlessDriver: HostDriver {
         }
         let runtime = HostRuntime(
             clock: self.clock, reducesMotion: { reducesMotion }, makeNative: { [weak self] in
-                ToolkitlessView(element: $0, layouts: self?.runtime?.travelingLayouts)
+                ToolkitlessView(element: $0, runtime: self?.runtime)
             }, log: { _ in })
         runtime.toolkit = self
         self.runtime = runtime
@@ -322,8 +322,9 @@ private final class ToolkitlessClock: FrameClock {
 
 /// A view's native half with nothing behind it: the tree holds what it shows.
 @MainActor
-final class ToolkitlessView: NativeElement, PlacedView {
+final class ToolkitlessView: NativeElement, PlacedView, ViewFrameReporter {
     private weak var element: MountedElement?
+    private weak var runtime: HostRuntime?
     /// How its children travel to their places, where it is a layout whose children travel.
     let places = TravelingPlaces()
     /// Where it stands in the layout placing it, `holder`, or in the window with none; nil while nothing places it.
@@ -333,9 +334,10 @@ final class ToolkitlessView: NativeElement, PlacedView {
     /// Whether the view is a list's row standing at the estimated size, nothing measuring it.
     var estimatedRow = false
 
-    init(element: MountedElement, layouts: TravelingLayouts?) {
+    init(element: MountedElement, runtime: HostRuntime?) {
         self.element = element
-        places.travelingLayouts = layouts
+        self.runtime = runtime
+        places.travelingLayouts = runtime?.travelingLayouts
     }
 
     var placedFrame: Rect {
@@ -363,7 +365,10 @@ final class ToolkitlessView: NativeElement, PlacedView {
     func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
     // The host layer walks every property it can, on the window's clock: a movement stands where it has got to.
     func animates(_ property: PropertyKey) -> Bool { true }
-    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) { configureLayoutMotion() }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
+        configureLayoutMotion()
+        viewFrameReadersChanged()
+    }
     func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
     func orderChildren() {}
@@ -374,4 +379,16 @@ final class ToolkitlessView: NativeElement, PlacedView {
         places.patchArrived()
     }
     func deactivate() {}
+
+    /// Its frame read, it says where it stands on the display's frames as a host's view does: a place on its way
+    /// included, which no arrangement of the window follows.
+    func viewFrameReadersChanged() {
+        guard let element, let runtime else { return }
+        runtime.frames.follow(self, of: element, reads: element.readsOwnFrame)
+    }
+
+    func reportFrame() {
+        guard let element, let runtime, let numbers = frameNumbers() else { return }
+        element.reportFrame(numbers, in: runtime)
+    }
 }

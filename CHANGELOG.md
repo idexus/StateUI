@@ -879,7 +879,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   layout's motion law or the application's, and what it holds moves with it. A child given its first place and one a
   resized window moved still stand there at once. A test that reads such a frame straight after `send(_:)` and
   `flush()` reads where it has got to: advance the clock, `perform(_:)` the act, or open the window with
-  `motionLaw: .none`. [Testing](docs/interface/testing.md)
+  `motionLaw: .none`. A reader of the presentation stage hears each place on the way and the place it lands at,
+  one of the layout stage where it goes. A frame read in the parent's space, `onFrameChanged(in: .parent)`, is now
+  the view's place in the view holding it, as on every host, where a test window said where it stood in the window.
+  [Testing](docs/interface/testing.md)
 - **StateUI's own applications and service are named under `dev.stateui`,** where each was under `com.stateui`: the
   Gallery is `dev.stateui.gallery`, HelloWorld `dev.stateui.helloworld`, and the Gallery's Android Java package
   `dev.stateui.gallery`. A device keeps an install of the old name beside the new one until it is removed, and a
