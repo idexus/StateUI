@@ -57,8 +57,42 @@
         reporters[mount] = nil
     }
 
+    /// The lists whose room is checked once the toolkit laid out and the host came to rest, by their element's mount.
+    private var lists: [UInt64: Weak<ItemHolders>] = [:]
+    /// Whether anything was laid out since the lists were last checked, and whether the toolkit then said it laid
+    /// out: only its own word follows its pass, a frame's presenting comes before it.
+    private var layoutSinceCheck = false
+    private var roomsOwed = false
+
+    /// Checks `list`'s room whenever its toolkit lays out and the host comes to rest, while it lives.
+    /// Design: docs/design/host/items.md#a-list-with-no-room
+    func watchRoom(of list: ItemHolders) {
+        guard let mount = list.element?.mount else { return }
+        lists[mount] = Weak(list)
+    }
+
+    /// Checks every list's room now, in the order the lists were made: for a host whose layout and rest are one
+    /// moment, as the test model's.
+    public func checkRooms() {
+        roomsOwed = false
+        layoutSinceCheck = false
+        for mount in lists.keys.sorted() {
+            guard let list = lists[mount]?.object, list.element != nil else {
+                lists[mount] = nil
+                continue
+            }
+            list.checkRoom()
+        }
+    }
+
+    /// The host came to rest: the lists laid out since are checked, the toolkit's last layout standing.
+    func cameToRest() {
+        if roomsOwed { checkRooms() }
+    }
+
     /// Something was laid out or moved: whoever reads a frame says it on the display's next frame.
     public func laidOut() {
+        if !lists.isEmpty { layoutSinceCheck = true }
         guard !reporters.isEmpty || !runtime.tree.frameCollectors.isEmpty, !moved else { return }
         moved = true
         runtime.displayCycle.hold()
@@ -94,6 +128,8 @@
     /// - Returns: whether anything was laid out to say.
     @discardableResult
     public func reportLaidOut() -> Bool {
+        if layoutSinceCheck { roomsOwed = true }
+        defer { if roomsOwed, runtime.displayCycle.isAtRest { checkRooms() } }
         guard moved else { return false }
         runtime.displayCycle.inLayoutPass {
             runtime.performUserTransaction {

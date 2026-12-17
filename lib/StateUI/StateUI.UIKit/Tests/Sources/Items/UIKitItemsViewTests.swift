@@ -62,8 +62,38 @@ private struct OpeningAtTheEnd: View {
     }
 }
 
+/// What the library said, as a test hears it.
+private final class Said: @unchecked Sendable {
+    var complaints: [Complaint] = []
+    var emptyViewports: [String] { complaints.filter { $0.code == .emptyViewport }.map(\.message) }
+}
+
 @MainActor
 final class UIKitItemsViewTests: XCTestCase {
+    /// A list with entries that UIKit lays out with no room says so once the host rests: one in a column with no height of its own, one whose column was given none. A list given its
+    /// height says nothing.
+    func testAListLaidOutWithNoRoomIsSaidOnce() throws {
+        let said = Said()
+        Complaints.route(to: { said.complaints.append($0) })
+        defer { Complaints.route(to: nil) }
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                Text("Above")
+                ItemsView(0..<5) { Text("Natural \($0)") }
+                VStack { ItemsView(0..<3) { Text("Folded \($0)") } }.height(0)
+                ItemsView(0..<4) { Text("Kept \($0)") }.height(160)
+            }
+            .width(302)
+        }
+        defer { host.finish() }
+        host.settle { host.frame(); return said.emptyViewports.count >= 2 }
+        for _ in 0..<10 { host.frame() }
+        XCTAssertEqual(said.emptyViewports.count, 2, "\(said.emptyViewports)")
+        XCTAssertTrue(said.emptyViewports.contains { $0.contains("5 entries") }, "the list in a column")
+        XCTAssertTrue(said.emptyViewports.contains { $0.contains("3 entries") }, "the list its column gave nought")
+        XCTAssertFalse(said.emptyViewports.contains { $0.contains("4 entries") }, "the list given its height")
+    }
+
     @MainActor
     func testPrependingKeepsTheVisibleIDAndPartialOffset() throws {
         let data = State(wrappedValue: Array(50..<130))

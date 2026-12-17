@@ -456,6 +456,7 @@ library comes to name more:
 | `REPEATED_IDENTITY` | Two siblings were given one identity | Give each its own, `id:` |
 | `SUPERSEDED_RUN` | A change came from a run that a later event, its task's cancellation or its element leaving superseded | Give work that must outlive its element a task of its own |
 | `ELEMENT_GONE` | A part of a state named an element its collection no longer has | Hand on the element's identity, not its index |
+| `EMPTY_VIEWPORT` | A list with items stands with no room to show one once its page settles | Give the list a height, or stand it in a Grid that fills its room ([Collections](controls-and-input.md#collections)) |
 
 ## Recovery and resynchronization
 

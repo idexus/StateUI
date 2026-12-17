@@ -163,6 +163,33 @@
         self.element = element
         element.cells = self
         self.runtime = runtime
+        runtime.frames.watchRoom(of: self)
+    }
+
+    private var room = ListRoomWatch()
+
+    /// Says, under `.emptyViewport`, where the list stands laid out by its toolkit with entries and no room to show
+    /// one; asked once the host is at rest after the toolkit laid out.
+    /// Design: docs/design/host/items.md#a-list-with-no-room
+    public func checkRoom() {
+        guard let element, element.lifecycle == .active,
+              let frame = element.native.frameNumbers(), frame.count >= 4 else { return }
+        let parent = element.parent
+        let giver: ListRoomWatch.Giver
+        switch parent?.type {
+        case .stack?:
+            let orientation = parent?.value(StackContract.orientation.token).flatMap(Orientation.init(memberValue:))
+            let down = (orientation ?? .vertical) == .vertical
+            giver = down == !layout.isAcross ? .stack : .parent("Stack")
+        case .scrollView?: giver = .scroller
+        default: giver = .parent(parent?.type.name ?? "window")
+        }
+        let folded = element.number(VisualElementContract.height.token) == 0
+            || element.number(VisualElementContract.width.token) == 0
+        let standing = ListRoomWatch.Standing(
+            entries: itemPositions.count, inSight: element.standsInSight, width: frame[2], height: frame[3],
+            foldedByAuthor: folded, parent: parent?.type.name ?? "window", giver: giver)
+        if let words = room.complaint(standing) { runtime?.core.complain(words, code: .emptyViewport) }
     }
 
     /// Takes the entries the element carries now; the changes from the ones before, or nil where they stand.

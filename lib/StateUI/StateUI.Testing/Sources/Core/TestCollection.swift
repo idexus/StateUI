@@ -19,20 +19,6 @@
     let items: ItemHolders
     private var cells: [Cell] = []
     private var visible: [String] = []
-    private var lastSize: Size?
-    private var reported = false
-
-    func checkRoom() {
-        guard let element = items.element, let size = lastSize, size.height == 0,
-              !items.identities.isEmpty, element.bool(.isVisible) != false else {
-            reported = false
-            return
-        }
-        guard !reported else { return }
-        reported = true
-        let parent = element.parent?.type.name ?? "window"
-        HostBoundary.complain("ItemsView in \(parent) has \(size.width) × \(size.height) for \(items.identities.count) entries. Give the list a height or let it grow in a bounded parent.", code: .emptyViewport)
-    }
 
     var first = 0
 
@@ -52,7 +38,6 @@
     }
 
     func display(in size: Size) {
-        lastSize = size
         _ = items.takeEntries()
         let across = items.layout.isAcross
         let length = across ? size.width : size.height

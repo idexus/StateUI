@@ -221,3 +221,30 @@ The toolkit can bring the record into view and correct the offset as
 estimates give way to measurements. Correction is bounded and yields to
 a new scroll request. Verify the item's frame relative to the viewport.
 The absolute scroll offset can include estimates for unmeasured rows.
+
+## A list with no room
+
+A list with entries that its toolkit laid out with no room shows nothing,
+and nothing on the screen says why. The host layer says it once, under
+`Complaint.Code.emptyViewport`: the list's size, its entries, its parent,
+and who gave the room - a stack along the list's axis gives a child the
+room it asks for and a list asks for none, a scroller gives room without
+end, any other parent gave none. On AppKit, UIKit and Android a list in a
+column with no height of its own stands at nought; on WinUI, GTK and the
+Web the same column gives it room.
+
+One rule decides (`ListRoomWatch`), and every host and the test model
+keep it through `ItemHolders`, reading the list's size from its view
+(`frameNumbers`). It speaks only for a list in sight - shown, on the page
+shown, not a variant laid out only to be measured - with entries, and not
+for one its author folded to nought with its own width or height. It
+speaks once while the list stands so, and again only after it had room.
+
+Only a settled layout counts. A layout's word (`frames.laidOut`) marks the
+lists to check, and the toolkit's word after its own pass
+(`frames.reportLaidOut`) checks them where the host is at rest, else at
+the rest that follows (`DisplayCycle.isAtRest`). A frame's presenting
+comes before the toolkit lays out, so it never checks on its own: a list
+not yet given its room is not accused. The test model lays out and rests
+at once, and checks when its work comes to rest (`frames.checkRooms`).
+

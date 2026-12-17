@@ -948,6 +948,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### New
 
+- **A list with no room says so.** A list with items that stands with no room once its page settles says
+  so in the log, once, under `Complaint.Code.emptyViewport`: its size, its parent and why - on every host and in a
+  test window alike. A list in a column with no height of its own is one, on the platforms where a column gives it
+  none; a list folded by its own `.height(0)` says nothing.
+  [Collections](docs/interface/controls-and-input.md#collections)
 - **A grid's tracks come as a list too.** `.rows(_:)` and `.columns(_:)` take any collection of `GridTracks` beside
   the runs written one by one, so a list worked out as the program runs needs no spelling out:
   `.columns(fields.map { .fixed($0.width) })`. An empty list says what `.columns()` says.

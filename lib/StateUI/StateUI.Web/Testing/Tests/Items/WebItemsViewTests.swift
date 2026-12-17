@@ -6,11 +6,39 @@
 @testable import StateUIWeb
 import XCTest
 
+/// What the library said, as a test hears it.
+private final class Said: @unchecked Sendable {
+    var complaints: [Complaint] = []
+    var emptyViewports: [String] { complaints.filter { $0.code == .emptyViewport }.map(\.message) }
+}
+
 /// A list as assistive technology meets it: a list of items, or a list box of options where the user selects.
 @MainActor
 final class WebItemsViewTests: XCTestCase {
     override func setUp() async throws {
         WebTestLoop.started
+    }
+
+    /// A list with entries that the browser lays out with no room says so once the host rests: one whose column was given none. A list given its
+    /// height says nothing.
+    func testAListLaidOutWithNoRoomIsSaidOnce() throws {
+        WebRuntime.shared?.finish()
+        let said = Said()
+        Complaints.route(to: { said.complaints.append($0) })
+        defer { Complaints.route(to: nil) }
+        let host = WebRuntime.running {
+            VStack {
+                Text("Above")
+                VStack { ItemsView(0..<3) { Text("Folded \($0)") } }.height(0)
+                ItemsView(0..<4) { Text("Kept \($0)") }.height(160)
+            }
+            .width(306)
+        }
+        host.settle { !said.emptyViewports.isEmpty }
+        XCTAssertEqual(said.emptyViewports.count, 1, "\(said.emptyViewports)")
+        XCTAssertTrue(said.emptyViewports.contains { $0.contains("3 entries") }, "the list its column gave nought")
+        XCTAssertFalse(said.emptyViewports.contains { $0.contains("4 entries") }, "the list given its height")
+        host.finish()
     }
 
     /// A list the user selects in is a list box of options from its first frame, a list of items once it lets nobody

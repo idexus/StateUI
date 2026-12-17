@@ -76,9 +76,10 @@
         HostBoundary.cycle(now: now, reducesMotion: reducesMotion, settling: settling)
     }
 
-    /// Says, once a process, what an application does that the host layer cannot serve as written.
-    public func complain(_ message: String) {
-        HostBoundary.complain(message)
+    /// Says, once a process, what an application does that the host layer cannot serve as written - under `code`,
+    /// where the complaint has one.
+    public func complain(_ message: String, code: Complaint.Code? = nil) {
+        HostBoundary.complain(message, code: code)
     }
 
     /// The law the number on `lane` of the state `number` comes to rest under where nothing names one.

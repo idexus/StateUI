@@ -43,11 +43,14 @@ import XCTest
         try await window.close()
     }
 
-    func testAZeroHeightListReportsOnceAfterSettling() async throws {
-        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 320, height: 640)))) {
+    /// A list with entries its parent gave no height says so once the page settles; an empty one does not, nor one
+    /// its author folded to nought on purpose.
+    func testAListItsParentGaveNoHeightReportsOnceAfterSettling() async throws {
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 321, height: 640)))) {
             VStack {
-                ItemsView([1]) { _ in Text("One") }.height(0)
-                ItemsView([Int]()) { _ in Text("Empty") }.height(0)
+                VStack { ItemsView([1]) { _ in Text("One") } }.height(0)
+                VStack { ItemsView([Int]()) { _ in Text("Empty") } }.height(0)
+                ItemsView([2]) { _ in Text("Folded") }.height(0)
             }
         }
         try await window.flush()

@@ -290,14 +290,11 @@ public final class TestWindow {
     /// The elements the page mounted now, searched from the window's root; none once the window closed.
     var root: MountedElement? { tree?.root }
 
+    /// The model lays out and comes to rest at once: the lists are checked for room as a host's are at rest.
+    /// Design: docs/design/host/items.md#a-list-with-no-room
     private func checkRoom() {
-        guard let driver = driver as? ToolkitlessDriver, driver.layout != nil, let root else { return }
-        func check(_ view: MountedElement) {
-            guard view.standsShown else { return }
-            (view.native as? ToolkitlessView)?.collection?.checkRoom()
-            for child in view.children { check(child) }
-        }
-        diagnostics.observing { check(root) }
+        guard let driver = driver as? ToolkitlessDriver, driver.layout != nil, let runtime = driver.runtime else { return }
+        diagnostics.observing { runtime.frames.checkRooms() }
     }
 
     /// Runs the work that is ready and shows what it changed, at the present time: the handlers an act raised, the

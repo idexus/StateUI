@@ -8,8 +8,36 @@ import CStateUIWinUI
 @testable import StateUIWinUIDriver
 import XCTest
 
+/// What the library said, as a test hears it.
+private final class Said: @unchecked Sendable {
+    var complaints: [Complaint] = []
+    var emptyViewports: [String] { complaints.filter { $0.code == .emptyViewport }.map(\.message) }
+}
+
 /// WinUI's own ItemsView under the host: a list measured in the room it stands in.
 final class WinUIItemsViewTests: XCTestCase {
+    /// A list with entries that WinUI lays out with no room says so once the host rests: one whose column was given none. A list given its
+    /// height says nothing.
+    func testAListLaidOutWithNoRoomIsSaidOnce() throws {
+        onUIThread {
+            let said = Said()
+            Complaints.route(to: { said.complaints.append($0) })
+            defer { Complaints.route(to: nil) }
+            let host = WinUIRuntime.running {
+                VStack {
+                    Text("Above")
+                    VStack { ItemsView(0..<3) { Text("Folded \($0)") } }.height(0)
+                    ItemsView(0..<4) { Text("Kept \($0)") }.height(160)
+                }
+                .width(304)
+            }
+            host.settle(until: { !said.emptyViewports.isEmpty })
+            XCTAssertEqual(said.emptyViewports.count, 1, "\(said.emptyViewports)")
+            XCTAssertTrue(said.emptyViewports.contains { $0.contains("3 entries") }, "the list its column gave nought")
+            XCTAssertFalse(said.emptyViewports.contains { $0.contains("4 entries") }, "the list given its height")
+        }
+    }
+
     /// A list whose window is widened and narrowed stands at each new width: a layout WinUI cannot settle ends the
     /// process. Every width fits a screen of 1024 x 768, where a larger window is cut to the screen.
     func testAListWhoseWindowChangesItsWidthSettles() throws {

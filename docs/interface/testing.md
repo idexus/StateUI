@@ -283,8 +283,10 @@ target path, member and both values. For `ItemsView`, give the list a
 height or a bounded parent. The model uses the host layer's estimated
 cell extent and builds nearby rows. A lookup can include buffered rows.
 Use a real host for exact visibility, clipping and variable row heights.
-A populated list with zero height in a settled test layout reports
-`.emptyViewport`. See [row tests](../../lib/StateUI/StateUI.Testing/Tests/RowTests.swift).
+A list with items that its parent gave no room, once the page settles,
+reports `.emptyViewport` - by the rule every host keeps. A list its own
+`.height(0)` folded reports nothing. See
+[row tests](../../lib/StateUI/StateUI.Testing/Tests/RowTests.swift).
 
 For a local drag use `try await source.drag(to: target, at: .end)`.
 `TestDropPoint` names the center, an edge inset ten percent, or an exact

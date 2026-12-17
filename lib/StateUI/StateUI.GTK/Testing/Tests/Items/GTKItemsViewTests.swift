@@ -8,8 +8,36 @@
 import CStateUIGTK
 import XCTest
 
+/// What the library said, as a test hears it.
+private final class Said: @unchecked Sendable {
+    var complaints: [Complaint] = []
+    var emptyViewports: [String] { complaints.filter { $0.code == .emptyViewport }.map(\.message) }
+}
+
 @MainActor
 final class GTKItemsViewTests: XCTestCase {
+    /// A list with entries that GTK lays out with no room says so once the host rests: one whose column was given none. A list given its
+    /// height says nothing.
+    func testAListLaidOutWithNoRoomIsSaidOnce() throws {
+        onUIThread {
+            let said = Said()
+            Complaints.route(to: { said.complaints.append($0) })
+            defer { Complaints.route(to: nil) }
+            let host = GTKRuntime.running {
+                VStack {
+                    Text("Above")
+                    VStack { ItemsView(0..<3) { Text("Folded \($0)") } }.height(0)
+                    ItemsView(0..<4) { Text("Kept \($0)") }.height(160)
+                }
+                .width(305)
+            }
+            host.settle { !said.emptyViewports.isEmpty }
+            XCTAssertEqual(said.emptyViewports.count, 1, "\(said.emptyViewports)")
+            XCTAssertTrue(said.emptyViewports.contains { $0.contains("3 entries") }, "the list its column gave nought")
+            XCTAssertFalse(said.emptyViewports.contains { $0.contains("4 entries") }, "the list given its height")
+        }
+    }
+
     /// A row stands as tall as its entry, so only the rows its view holds are shown: at their least, a StateUI
     /// panel's nothing, every row GTK binds would stand in view at once. The entry is measured beside the list, as
     /// the machine's font sets its words.

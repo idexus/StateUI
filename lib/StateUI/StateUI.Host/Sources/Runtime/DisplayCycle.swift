@@ -272,16 +272,24 @@ extension FramePresenter {
         return time
     }
 
-    /// Holds the frame clock while an animation or the core's cycle moves, or the presenter wants frames.
-    public func hold() {
-        clock.held = continues
+    /// Whether nothing moves or waits: no animation, no cycle asked or carried, no hand open, nothing the presenter
+    /// or the tree's changes want frames for - what stands is where the host comes to rest.
+    public var isAtRest: Bool {
+        !(continues
             || pending.waits
             || animator.isMoving
             || framedHands.isOpen
             || core.cyclesPending
             || presenter?.wantsFrames == true
             || presenter?.layoutBodiesMove == true
-            || runtime?.tree.changes.wantsFrames == true
+            || runtime?.tree.changes.wantsFrames == true)
+    }
+
+    /// Holds the frame clock while an animation or the core's cycle moves, or the presenter wants frames; at rest,
+    /// the lists the toolkit laid out since are checked for room.
+    public func hold() {
+        clock.held = !isAtRest
+        if !clock.held { runtime?.frames.cameToRest() }
 
         // A reading that waits for its window's end asks for one frame then, and for none meanwhile.
         if let wakes, !clock.held {
