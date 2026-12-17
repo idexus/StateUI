@@ -29,8 +29,11 @@ final class ControlClientTests: XCTestCase {
     /// asks for reaches the list through its handle, and no handler fails.
     func testTheConversationScrollsToItsLastMessage() async throws {
         let window = try await TestWindow(motionLaw: .none) { Conversation() }
+        XCTAssertEqual(try window.count("message.150"), 1, "the last message, reached by the scroll it opens with")
+        XCTAssertEqual(try window.count("message.101"), 0, "the first, scrolled away")
         try await window.element("conversation.append").perform(.activate)
         try await window.flush()
+        XCTAssertEqual(try window.count("message.151"), 1, "the message appended, scrolled to")
         XCTAssertEqual(window.complaints.filter { $0.code == .handlerFailed }.count, 0)
         try window.checkForUnhandledErrors()
         try await window.close()
@@ -220,12 +223,12 @@ private struct NumberList: View {
 // MARK: - A conversation scrolled as it opens, and at each new message
 
 private struct Conversation: View {
-    @State private var messageIDs = [101, 102]
+    @State private var messageIDs = Array(101...150)
     @State private var list = Control<ItemsView<Int>>()
 
     var body: some View {
         VStack {
-            ItemsView(messageIDs) { Text("Message \($0)") }
+            ItemsView(messageIDs) { Text("Message \($0)").accessibilityIdentifier("message.\($0)") }
                 .control(list)
                 .height(260)
                 .onCreated { try await revealLast() }
