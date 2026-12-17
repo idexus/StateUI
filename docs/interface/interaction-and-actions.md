@@ -453,7 +453,10 @@ Use `.onLocalDrop(in:proposing:preview:perform:)` when release must
 match a preview. Propose a comparable operation, or nil to refuse.
 The surface evaluates it again on release and clears the preview before
 performing a still-matching operation. Include the identity of the target
-in the operation when a reorder could change what the same index means.
+in the operation when a reorder could change what the same index means. A surface takes one drop: declared twice on one
+ZStack, the later declaration owns it, the earlier is left out, and the
+library says so (`UNSUPPORTED_CONTEXT`). Give each area a ZStack of its own
+around its sources.
 
 Use `frameKey(_:)` when a layout role must stay independent of a
 view's identity. The nearest `onFramesChanged(for:)` owner for the key

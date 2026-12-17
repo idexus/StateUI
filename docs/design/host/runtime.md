@@ -1597,3 +1597,14 @@ from the press in window coordinates. The host subtracts the receiving surface's
 for every report, including after layout or scrolling. It pairs the source's beginning with the
 receiver's in one user transaction. A lift accepted inside the surface ends the drag once.
 Cancellation, a source leaving or a lift outside clears the receiver's preview.
+
+### One owner of a surface's drop
+
+A surface carries one area number and one handler of its drop, so one owner decides what a lift
+does. `onLocalDrop(in:proposing:preview:perform:)` is written over `onLocalDropUpdated(in:_:)`, and
+either declared again on the same ZStack replaces the earlier one: its area, its preview and its
+perform. The earlier owner hears nothing, so it can leave no preview standing, and two performs
+can never follow one lift. The library says so (`UNSUPPORTED_CONTEXT`), as it says of any modifier
+left out where it was declared. A decision needs no watcher beside it: its proposal hears every
+update. Each area takes a ZStack of its own around its sources, since a source's drag goes to the
+nearest surface around it and only where that surface is of its own area.

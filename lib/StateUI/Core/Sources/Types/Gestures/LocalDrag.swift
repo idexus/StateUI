@@ -36,7 +36,8 @@ extension View {
 
 extension ZStack {
     /// Previews a local operation and commits it once only if release still proposes that operation.
-    /// Return nil to refuse. Cancellation and release clear the preview before any action runs.
+    /// Return nil to refuse. Cancellation and release clear the preview before any action runs. It is the
+    /// surface's one drop: a later drop declared on the same surface takes its place.
     public func onLocalDrop<Value, Operation: Equatable>(
         in area: LocalDrag<Value>,
         proposing proposal: @escaping @MainActor (LocalDropUpdate<Value>) -> Operation?,
@@ -60,7 +61,7 @@ extension ZStack {
     /// Receives a drag of a descendant's value within this surface. The handler takes one `LocalDropUpdate`: the
     /// value, the drag's phase, where it is in points from the surface's top left, and the surface's resolved
     /// reading direction. Preview on `.changed`, perform the accepted operation on `.ended`, and clear the preview
-    /// on `.cancelled`.
+    /// on `.cancelled`. A surface takes one drop: declared twice, the later one owns it and the earlier is left out.
     ///
     ///     .onLocalDropUpdated(in: area) { drop in
     ///         if drop.phase == .ended { move(drop.value, to: drop.at) }
@@ -69,6 +70,12 @@ extension ZStack {
         in area: LocalDrag<Value>, _ handler: @escaping @MainActor (LocalDropUpdate<Value>) throws -> Void
     ) -> Self {
         modified { node in
+            // Design: docs/design/host/runtime.md#one-owner-of-a-surfaces-drop
+            if node.events[.localDropUpdated] != nil {
+                complain("A ZStack takes one local drop: the later declaration owns it and the earlier one is left out. "
+                         + "Give each area a ZStack of its own around its sources.", code: .unsupportedContext)
+                node.events[.localDropUpdated] = nil
+            }
             node.write(ZStackContract.localDropScope, area.number)
             node.addHandler(ZStackContract.localDropUpdated) { phase, point, direction in
                 guard let value = area.carried else { return }

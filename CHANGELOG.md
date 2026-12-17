@@ -1384,6 +1384,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- **A ZStack's local drop has one owner.** Two drops declared on one ZStack - `onLocalDrop` twice, or beside
+  `onLocalDropUpdated` - left the one heard second without its lift: its preview stood after the drag, or nothing was
+  performed. The later declaration now owns the surface, the earlier is left out, and the library says so
+  (`UNSUPPORTED_CONTEXT`).
+  [Interaction and actions](docs/interface/interaction-and-actions.md)
 - **On the Web a variant a layout only measures is measured at its size.** A layout choosing among variants by
   their measure - `Placement.measureOnly` for the ones it does not stand - read the hidden ones on the Web as having
   no size, and so chose wrongly; such a view now keeps its box out of sight and reach, as on every host.

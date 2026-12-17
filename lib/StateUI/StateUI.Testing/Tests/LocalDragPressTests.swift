@@ -122,6 +122,66 @@ final class LocalDragPressTests: XCTestCase {
         try await window.close()
     }
 
+    /// One surface has one owner of its decision: of two drops declared on it, the later owns it - its area, its
+    /// preview, its perform - the earlier hears nothing and leaves no preview standing, and the surface says so.
+    func testOneSurfaceHasOneOwnerOfItsDecisionTheLaterDeclared() async throws {
+        let layout = TestLayout(size: Size(width: 200, height: 100))
+        for shape in ["two drops", "watched then decided", "decided then watched", "two areas"] {
+            for end in ["lift", "cancel"] {
+                let area = LocalDrag<Int>()
+                let other = LocalDrag<Int>()
+                let first = State<Int?>(wrappedValue: nil)
+                let second = State<Int?>(wrappedValue: nil)
+                var heard: [String] = []
+                let window = try await TestWindow(configuration: .init(layout: layout)) {
+                    let surface = ZStack {
+                        Button("Token") {}.dragValue(1, in: area).accessibilityIdentifier("token")
+                        Button("Other") {}.dragValue(2, in: other).accessibilityIdentifier("other")
+                            .margin(start: 0, top: 50, end: 0, bottom: 0)
+                    }
+                    switch shape {
+                    case "two drops":
+                        surface
+                            .onLocalDrop(in: area, proposing: { _ in 2 }, preview: first.projectedValue) { _ in heard.append("first") }
+                            .onLocalDrop(in: area, proposing: { _ in 3 }, preview: second.projectedValue) { _ in heard.append("second") }
+                    case "watched then decided":
+                        surface
+                            .onLocalDropUpdated(in: area) { heard.append("watched \($0.phase)") }
+                            .onLocalDrop(in: area, proposing: { _ in 3 }, preview: second.projectedValue) { _ in heard.append("second") }
+                    case "decided then watched":
+                        surface
+                            .onLocalDrop(in: area, proposing: { _ in 2 }, preview: first.projectedValue) { _ in heard.append("first") }
+                            .onLocalDropUpdated(in: area) { heard.append("watched \($0.phase)") }
+                    default:
+                        surface
+                            .onLocalDropUpdated(in: area) { heard.append("area \($0.phase)") }
+                            .onLocalDropUpdated(in: other) { heard.append("other \($0.phase)") }
+                    }
+                }
+                let owner = shape == "two areas" ? "other" : "token"
+                let token = try window.element(owner)
+                let frame = try token.frame()
+                try token.send(.pressDown(at: Point(x: frame.x + 5, y: frame.y + 5)))
+                try token.send(.drag(to: Point(x: 150, y: 30)))
+                try await window.flush()
+                XCTAssertNil(first.wrappedValue, "\(shape): the earlier owns nothing")
+                try token.send(end == "lift" ? .lift : .cancelPress)
+                try await window.flush()
+                let last = end == "lift" ? "ended" : "cancelled"
+                let expected: [String] = switch shape {
+                case "two drops", "watched then decided": end == "lift" ? ["second"] : []
+                case "decided then watched": ["watched began", "watched changed", "watched \(last)"]
+                default: ["other began", "other changed", "other \(last)"]
+                }
+                XCTAssertEqual(heard, expected, "\(shape), \(end)")
+                XCTAssertNil(first.wrappedValue, "\(shape), \(end)")
+                XCTAssertNil(second.wrappedValue, "\(shape), \(end)")
+                XCTAssertTrue(window.complaints.contains { $0.code == .unsupportedContext }, "\(shape): the surface says so")
+                try await window.close()
+            }
+        }
+    }
+
     func testTheTargetOwnsTheEdgeAndARefusedOrCancelledDragCannotClick() async throws {
         let area = LocalDrag<Int>()
         var positions: [Point] = []
