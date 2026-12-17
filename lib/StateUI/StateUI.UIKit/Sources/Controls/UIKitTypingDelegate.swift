@@ -58,7 +58,9 @@ final class UIKitTypingDelegate: NSObject, UITextFieldDelegate, UITextViewDelega
     /// The view told the tree its user's words: the selection standing after them follows.
     func selectionAfterWords(in view: any UIKitTextInputView) {
         let stands = view.selection
-        guard let moved = selections.wordsTold(view.words, selection: TextSelection(start: stands.start, count: stands.length))
+        guard let moved = selections.wordsTold(
+            view.words, selection: TextSelection(start: stands.start, count: stands.length),
+            composing: view.markedTextRange != nil)
         else { return }
         onSelectionChanged?(moved)
     }

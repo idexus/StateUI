@@ -1401,6 +1401,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   back; it now does, in the editor holding the keyboard alone, as in a field, and a write of the editor's text by
   the application clears the editor's steps, so Undo never changes words the user did not type.
   [Controls and input](docs/interface/controls-and-input.md)
+- **A field tells no selection while an input method composes its words.** A state bound with `.selection(_:)`
+  and `onSelectionChanged` heard the caret inside the marked words on every host, and on iOS and the Web the caret
+  after a commit a second time; a commit that kept the marked words as they stood was heard by no selection on
+  Android. The words are still told as they are composed; the selection is told once the composition ends, once.
+  [Controls and input](docs/interface/controls-and-input.md)
 - **On iOS and the Web a text size changed while the application runs lays the page out again.** The words took
   the new size - Dynamic Type, the browser's font size - but every size a layout kept stayed the old one: a paragraph
   stood at its old height over the next, and a `Layout` choosing a variant by its views' sizes kept the one chosen

@@ -127,6 +127,7 @@ final class AndroidTextInputViewTests: XCTestCase {
     @MainActor static let setComposingText = Java.method(
         AndroidDriver.inputConnection, "setComposingText", "(Ljava/lang/CharSequence;I)Z")
     @MainActor static let setSelection = Java.method(AndroidDriver.inputConnection, "setSelection", "(II)Z")
+    @MainActor static let finishComposingText = Java.method(AndroidDriver.inputConnection, "finishComposingText", "()Z")
 
     /// An editor moved to a panel of another split - its whole column of ancestors new, as a rotation turns one
     /// arrangement into another - keeps the focus it had: the same native editor, still focused.
@@ -410,49 +411,69 @@ final class AndroidTextInputViewTests: XCTestCase {
     }
 
     /// An input method's composition stays open through its report, the state's patch and the editor's move between
-    /// panels: the same editor, the same words, and once committed the composed words stand once.
+    /// panels: the same editor, the same words, no selection told while they stay marked - the state bound to it keeps
+    /// the caret it had - and once committed the composed words stand once and the caret after them is told once.
+    /// Committed as they stand, no words change and the caret is told all the same.
     func testACompositionUnderWaySurvivesTheEditorsMove() throws {
+        for commit in ["漢", ""] { try composeMoveAndCommit(commit) }
+    }
+
+    private func composeMoveAndCommit(_ commit: String) throws {
         try onMainActor {
             let left = State(wrappedValue: true)
             let text = State(wrappedValue: "AB")
             let range = State(wrappedValue: TextSelection())
             var texts: [String] = []
+            var selections: [TextSelection] = []
+            @MainActor @ViewBuilder func editor() -> some View {
+                TextEditor(text.projectedValue).selection(range.projectedValue).id("draft")
+                    .onTextChanged { texts.append($0) }.onSelectionChanged { selections.append($0) }
+            }
             let host = AndroidRuntime.running {
                 SplitView(.horizontal) {
-                    VStack {
-                        if left.wrappedValue { TextEditor(text.projectedValue).selection(range.projectedValue).id("draft").onTextChanged { texts.append($0) } }
-                    }
-                    VStack {
-                        if !left.wrappedValue { TextEditor(text.projectedValue).selection(range.projectedValue).id("draft").onTextChanged { texts.append($0) } }
-                    }
+                    VStack { if left.wrappedValue { editor() } }
+                    VStack { if !left.wrappedValue { editor() } }
                 }
                 .identityScope(keeping: ["draft"])
             }
-            let editor = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
+            let view = try XCTUnwrap(host.views(AndroidTextInputView.self).first)
+            let words = commit.isEmpty ? "AかB" : "A\(commit)B"
             Java.frame {
                 let info = Java.new(AndroidDriver.editorInfo, AndroidDriver.newEditorInfo)
                 guard let connection = Java.callObject(
-                    editor.reference, AndroidDriver.onCreateInputConnection, .object(info.reference))
+                    view.reference, AndroidDriver.onCreateInputConnection, .object(info.reference))
                 else { return XCTFail("the editor gives no input connection") }
                 _ = Java.callBool(connection, Self.setSelection, .int(1), .int(1))
                 host.runtime.pump.turn()
+                XCTAssertEqual(range.wrappedValue, TextSelection(start: 1))
                 texts.removeAll()
+                selections.removeAll()
                 _ = Java.callBool(connection, Self.setComposingText, .object(Java.string("か")), .int(1))
                 host.runtime.pump.turn()
                 XCTAssertEqual(text.wrappedValue, "AかB")
+                XCTAssertEqual(selections, [], "no caret told inside marked words")
+                XCTAssertEqual(range.wrappedValue, TextSelection(start: 1), "the state keeps the caret it had")
                 for side in [false, true] {
                     left.wrappedValue = side
                     host.runtime.pump.turn()
                     host.layOut()
-                    XCTAssertIdentical(host.views(AndroidTextInputView.self).first, editor, "the same editor")
-                    XCTAssertEqual(editor.text, "AかB", "moved \(side ? "back" : "across")")
+                    XCTAssertIdentical(host.views(AndroidTextInputView.self).first, view, "the same editor")
+                    XCTAssertEqual(view.text, "AかB", "moved \(side ? "back" : "across")")
+                    XCTAssertEqual(selections, [], "moved \(side ? "back" : "across")")
                 }
-                _ = Java.callBool(connection, AndroidDriver.commitText, .object(Java.string("漢")), .int(1))
+                if commit.isEmpty {
+                    _ = Java.callBool(connection, Self.finishComposingText)
+                } else {
+                    _ = Java.callBool(connection, AndroidDriver.commitText, .object(Java.string(commit)), .int(1))
+                }
                 host.runtime.pump.turn()
-                XCTAssertEqual(editor.text, "A漢B", "the composition replaced once")
+                XCTAssertEqual(view.text, words, "the composition replaced once")
             }
-            XCTAssertEqual(text.wrappedValue, "A漢B")
-            XCTAssertEqual(texts, ["AかB", "A漢B"])
+            XCTAssertEqual(text.wrappedValue, words)
+            XCTAssertEqual(texts.first, "AかB")
+            XCTAssertEqual(texts.last, words)
+            XCTAssertEqual(selections, [TextSelection(start: 2)], "committed \(words): the caret after them, once")
+            XCTAssertEqual(range.wrappedValue, TextSelection(start: 2))
         }
     }
 

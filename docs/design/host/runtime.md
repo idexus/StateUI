@@ -1455,7 +1455,7 @@ same for every host:
   the program writes the selection        told no more; the toolkit saying it back tells nothing
   the user moves it, the words standing   told, held to the words, once
   typing moves the caret                  nothing until the field told its words; then the selection after them
-  a composition under way                 nothing; what stands as it ends is told
+  a composition under way                 nothing - its words are told, no caret in them; what stands as it ends is told, once
 ```
 
 So a state bound to the selection hears the words' write first and the
@@ -1463,6 +1463,15 @@ selection after it, in one user transaction, and an application's own write
 never returns as a user's. The trap is telling the selection the moment the
 toolkit says it: mid-typing it stands in words the tree has not heard yet,
 and held to the old words it would say a caret one short.
+
+While an input method composes, the field tells its words as they are typed
+but no selection, by either road (`wordsTold(_:selection:composing:)`,
+`moved`): the caret inside marked words is the method's, and a state bound
+to the selection keeps the caret it had. The words are still recorded, so a
+commit that keeps the marked words as they stand - no words change - tells
+the caret after them as the toolkit says it moved, and one that gives the
+composition up, words and caret back, tells nothing. GTK's preedit stands
+outside its buffer, so the words a GTK field tells are never composed ones.
 
 ## What typing is given
 

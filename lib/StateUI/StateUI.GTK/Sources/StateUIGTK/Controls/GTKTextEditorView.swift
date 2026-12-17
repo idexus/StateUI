@@ -242,7 +242,9 @@ final class GTKTextEditorView: GTKView, GTKTextInputView {
         coverDigits()
         onTextChanged?(text)
         guard !ProgramWrite.isWriting else { return selections.wordsWritten(text) }
-        if let moved = selections.wordsTold(text, selection: standingSelection) { onSelectionChanged?(moved) }
+        if let moved = selections.wordsTold(text, selection: standingSelection, composing: false) {
+            onSelectionChanged?(moved)
+        }
     }
 
     /// Words going in at `place`: in the editor's case, and where they would take the editor past its bound only the

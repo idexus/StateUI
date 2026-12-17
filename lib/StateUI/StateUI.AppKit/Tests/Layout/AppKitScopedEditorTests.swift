@@ -108,9 +108,17 @@ final class AppKitScopedEditorTests: XCTestCase {
     }
 
     /// An input method's composition stays open through its own report, the state's patch and the editor's move
-    /// between panes: one text change for each, no selection handed back over the marked words, and once committed
-    /// the composed words stand once, the editor still first responder.
+    /// between panes: one text change for each, no selection told while the words stay marked - the state bound to it
+    /// keeps the caret it had, and handed back writes nothing into them - and once committed the composed words stand
+    /// once and the caret after them is told once, the editor still first responder. Committed as they stand, no
+    /// words change and the caret is told all the same.
     func testACompositionUnderWaySurvivesItsReportAndTheEditorsMove() throws {
+        for commit in ["漢", ""] {
+            try composeMoveAndCommit(commit)
+        }
+    }
+
+    private func composeMoveAndCommit(_ commit: String) throws {
         let left = State(wrappedValue: true)
         let text = State(wrappedValue: "AB")
         let range = State(wrappedValue: TextSelection())
@@ -145,6 +153,7 @@ final class AppKitScopedEditorTests: XCTestCase {
         XCTAssertTrue(window.makeFirstResponder(editor.textView))
         editor.textView.setSelectedRange(NSRange(location: 1, length: 0))
         host.runtime.pump.turn()
+        XCTAssertEqual(range.wrappedValue, TextSelection(start: 1))
         texts.removeAll()
         selections.removeAll()
         editor.textView.setMarkedText("か", selectedRange: NSRange(location: 1, length: 0),
@@ -155,24 +164,34 @@ final class AppKitScopedEditorTests: XCTestCase {
         XCTAssertTrue(editor.textView.hasMarkedText(), "the report's round trip leaves the composition open")
         XCTAssertEqual(editor.textView.string, "AかB")
         XCTAssertEqual(texts, ["AかB"])
+        XCTAssertEqual(selections, [], "no caret told inside marked words")
+        XCTAssertEqual(range.wrappedValue, TextSelection(start: 1), "the state keeps the caret it had")
         for side in [false, true] {
+            let moved = side ? "back" : "across"
             left.wrappedValue = side
             host.runtime.pump.turn()
             window.contentView?.layoutSubtreeIfNeeded()
             XCTAssertIdentical(host.viewForTesting(id: .named("native-editor")), editor)
             XCTAssertIdentical(window.firstResponder, editor.textView)
-            XCTAssertEqual(editor.textView.string, "AかB", "moved \(side ? "back" : "across")")
-            XCTAssertTrue(editor.textView.hasMarkedText(), "moved \(side ? "back" : "across")")
+            XCTAssertEqual(editor.textView.string, "AかB", "moved \(moved)")
+            XCTAssertTrue(editor.textView.hasMarkedText(), "moved \(moved)")
+            XCTAssertEqual(selections, [], "moved \(moved)")
         }
-        editor.textView.insertText("漢", replacementRange: NSRange(location: NSNotFound, length: 0))
+        if commit.isEmpty {
+            editor.textView.unmarkText()
+        } else {
+            editor.textView.insertText(commit, replacementRange: NSRange(location: NSNotFound, length: 0))
+        }
         host.runtime.pump.turn()
+        let words = commit.isEmpty ? "AかB" : "A\(commit)B"
         XCTAssertFalse(editor.textView.hasMarkedText())
-        XCTAssertEqual(editor.textView.string, "A漢B")
-        XCTAssertEqual(text.wrappedValue, "A漢B")
-        XCTAssertEqual(texts.last, "A漢B")
-        XCTAssertFalse(selections.contains(TextSelection(start: 1, count: 1)), "\(selections)")
+        XCTAssertEqual(editor.textView.string, words)
+        XCTAssertEqual(text.wrappedValue, words)
+        XCTAssertEqual(texts.last, words)
+        XCTAssertEqual(selections, [TextSelection(start: 2)], "committed \(words): the caret after them, once")
+        XCTAssertEqual(range.wrappedValue, TextSelection(start: 2))
+        XCTAssertEqual(editor.textView.selectedRange(), NSRange(location: 2, length: 0))
         XCTAssertIdentical(window.firstResponder, editor.textView)
-        XCTAssertEqual(texts, ["AかB", "A漢B"])
     }
 }
 #endif

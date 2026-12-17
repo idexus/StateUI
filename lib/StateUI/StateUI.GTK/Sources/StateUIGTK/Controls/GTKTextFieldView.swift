@@ -195,7 +195,9 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
     /// The words changed: the program's are told no more, the user's are followed by the selection after them.
     private func wordsChanged() {
         guard !ProgramWrite.isWriting else { return selections.wordsWritten(text) }
-        if let moved = selections.wordsTold(text, selection: standingSelection) { onSelectionChanged?(moved) }
+        if let moved = selections.wordsTold(text, selection: standingSelection, composing: false) {
+            onSelectionChanged?(moved)
+        }
     }
 
     /// The field took the focus: GNOME has selected its words whole, and the program's caret, where it put one,

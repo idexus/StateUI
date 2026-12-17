@@ -40,7 +40,8 @@ extension AppKitSelectionTelling {
 
     /// The field told the tree its user's `words`: the selection standing after them follows.
     func selectionAfter(_ words: String) {
-        guard let text = editedText, let moved = selectionReports.wordsTold(words, selection: selection(of: text))
+        guard let text = editedText, let moved = selectionReports.wordsTold(
+            words, selection: selection(of: text), composing: (text as? NSTextView)?.hasMarkedText() == true)
         else { return }
         onSelectionChanged?(moved)
     }

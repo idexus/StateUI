@@ -23,8 +23,10 @@
     }
 
     /// The tree wrote `words` into the field, its selection where the toolkit left it: the next the toolkit says
-    /// is compared with nothing told.
+    /// is compared with nothing told. The words the field holds already - the user's own, written back - change
+    /// nothing.
     public mutating func wordsWritten(_ words: String) {
+        guard words != self.words else { return }
         self.words = words
         told = nil
     }
@@ -40,9 +42,11 @@
     }
 
     /// The field told the tree its user's `words`, the selection standing at `selection` after them. Answers the
-    /// selection to tell next, or nil where it stands as told.
-    public mutating func wordsTold(_ words: String, selection: TextSelection) -> TextSelection? {
+    /// selection to tell next, or nil where it stands as told - and while an input method is `composing` the words:
+    /// a caret inside marked words is the method's, and the one after the words it commits is told then, once.
+    public mutating func wordsTold(_ words: String, selection: TextSelection, composing: Bool) -> TextSelection? {
         self.words = words
+        guard !composing else { return nil }
         return tell(selection, in: words)
     }
 

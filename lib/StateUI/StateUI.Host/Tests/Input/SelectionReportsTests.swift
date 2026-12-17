@@ -71,8 +71,8 @@ final class SelectionReportsTests: XCTestCase {
         XCTAssertNil(
             reports.moved(to: TextSelection(start: 3), in: "Ada", writing: false, composing: false),
             "the words are not told yet")
-        XCTAssertEqual(reports.wordsTold("Ada", selection: TextSelection(start: 3)), TextSelection(start: 3))
-        XCTAssertNil(reports.wordsTold("Ada", selection: TextSelection(start: 3)), "once")
+        XCTAssertEqual(reports.wordsTold("Ada", selection: TextSelection(start: 3), composing: false), TextSelection(start: 3))
+        XCTAssertNil(reports.wordsTold("Ada", selection: TextSelection(start: 3), composing: false), "once")
     }
 
     func testACommittedCompositionReportsTheRangeAfterItsWordsOnlyOnce() {
@@ -80,8 +80,58 @@ final class SelectionReportsTests: XCTestCase {
         reports.wordsWritten("A")
         let caret = TextSelection(start: 2)
         XCTAssertNil(reports.moved(to: caret, in: "A👩🏽‍💻", writing: false, composing: true))
-        XCTAssertEqual(reports.wordsTold("A👩🏽‍💻", selection: caret), caret)
+        XCTAssertEqual(reports.wordsTold("A👩🏽‍💻", selection: caret, composing: false), caret)
         XCTAssertNil(reports.moved(to: caret, in: "A👩🏽‍💻", writing: false, composing: false))
+    }
+
+    /// Words told while an input method composes them say no selection - the caret inside marked words is the
+    /// method's - and the selection after the words it commits is told once.
+    func testWordsToldWhileComposingTellNoSelection() {
+        var reports = SelectionReports()
+        reports.wordsWritten("AB")
+        XCTAssertEqual(reports.moved(to: TextSelection(start: 1), in: "AB", writing: false, composing: false),
+                       TextSelection(start: 1))
+        XCTAssertNil(reports.wordsTold("AかB", selection: TextSelection(start: 2), composing: true))
+        XCTAssertNil(reports.moved(to: TextSelection(start: 2), in: "AかB", writing: false, composing: true))
+        XCTAssertEqual(reports.wordsTold("A漢B", selection: TextSelection(start: 2), composing: false),
+                       TextSelection(start: 2), "committed")
+        XCTAssertNil(reports.moved(to: TextSelection(start: 2), in: "A漢B", writing: false, composing: false), "once")
+    }
+
+    /// A commit that keeps the composed words as they stand changes no words: the caret after them is told once, as
+    /// the toolkit says it moved.
+    func testACommitKeepingTheComposedWordsTellsTheCaretOnce() {
+        var reports = SelectionReports()
+        reports.wordsWritten("AB")
+        XCTAssertNil(reports.wordsTold("AかB", selection: TextSelection(start: 2), composing: true))
+        XCTAssertEqual(reports.moved(to: TextSelection(start: 2), in: "AかB", writing: false, composing: false),
+                       TextSelection(start: 2))
+        XCTAssertNil(reports.moved(to: TextSelection(start: 2), in: "AかB", writing: false, composing: false), "once")
+    }
+
+    /// The user's own words written back by the tree are the words the field holds: the selection told after them is
+    /// not told again.
+    func testTheUsersWordsWrittenBackTellTheSelectionNoMore() {
+        var reports = SelectionReports()
+        reports.wordsWritten("AB")
+        XCTAssertEqual(reports.moved(to: TextSelection(start: 2), in: "AB", writing: false, composing: false),
+                       TextSelection(start: 2))
+        reports.wordsWritten("AB")
+        XCTAssertNil(reports.wordsTold("AB", selection: TextSelection(start: 2), composing: false))
+        XCTAssertNil(reports.moved(to: TextSelection(start: 2), in: "AB", writing: false, composing: false))
+        reports.wordsWritten("Ada")
+        XCTAssertEqual(reports.moved(to: TextSelection(start: 2), in: "Ada", writing: false, composing: false),
+                       TextSelection(start: 2), "other words written: the next the toolkit says is told")
+    }
+
+    /// A composition given up, the words and the caret back as they were, tells nothing.
+    func testACompositionGivenUpTellsNothing() {
+        var reports = SelectionReports()
+        reports.wordsWritten("AB")
+        XCTAssertEqual(reports.moved(to: TextSelection(start: 1), in: "AB", writing: false, composing: false),
+                       TextSelection(start: 1))
+        XCTAssertNil(reports.wordsTold("AかB", selection: TextSelection(start: 2), composing: true))
+        XCTAssertNil(reports.wordsTold("AB", selection: TextSelection(start: 1), composing: false))
     }
 
     func testACompositionUnderWayTellsNothing() {

@@ -254,7 +254,9 @@ final class AndroidTextInputView: AndroidTextualView {
             ProgramWrite.perform { setText(kept) }
         }
         onTextChanged?(kept)
-        if let moved = selections.wordsTold(kept, selection: standingSelection) { onSelectionChanged?(moved) }
+        if let moved = selections.wordsTold(kept, selection: standingSelection, composing: composing) {
+            onSelectionChanged?(moved)
+        }
     }
 
     /// How wide a one-line field asks to be where nothing sizes it - its placeholder, or twenty digits, in its

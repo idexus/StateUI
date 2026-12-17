@@ -70,9 +70,14 @@ final class UIKitScopedEditorTests: XCTestCase {
     }
 
     /// An input method's composition stays open through its own report, the state's patch and the editor's move into
-    /// another split - its ancestors new: no selection handed back over the marked words, and once committed the
-    /// composed words stand once, the editor still first responder.
+    /// another split - its ancestors new: no selection told while the words stay marked - the state bound to it keeps
+    /// the caret it had - and once committed the composed words stand once and the caret after them is told once, the
+    /// editor still first responder. Committed as they stand, no words change and the caret is told all the same.
     func testACompositionUnderWaySurvivesItsReportAndTheEditorsMove() throws {
+        for commit in ["漢", ""] { try composeMoveAndCommit(commit) }
+    }
+
+    private func composeMoveAndCommit(_ commit: String) throws {
         let left = State(wrappedValue: true)
         let text = State(wrappedValue: "AB")
         let range = State(wrappedValue: TextSelection())
@@ -109,6 +114,7 @@ final class UIKitScopedEditorTests: XCTestCase {
         XCTAssertTrue(editor.becomeFirstResponder())
         editor.selectedRange = NSRange(location: 1, length: 0)
         host.settle { !selections.isEmpty }
+        XCTAssertEqual(range.wrappedValue, TextSelection(start: 1))
         texts.removeAll()
         selections.removeAll()
         editor.setMarkedText("か", selectedRange: NSRange(location: 1, length: 0))
@@ -116,6 +122,8 @@ final class UIKitScopedEditorTests: XCTestCase {
         editor.delegate?.textViewDidChange?(editor)
         host.settle { text.wrappedValue == "AかB" }
         XCTAssertNotNil(editor.markedTextRange, "the report's round trip leaves the composition open")
+        XCTAssertEqual(selections, [], "no caret told inside marked words")
+        XCTAssertEqual(range.wrappedValue, TextSelection(start: 1), "the state keeps the caret it had")
         for side in [false, true] {
             left.wrappedValue = side
             host.settle { editor.window != nil && editor.bounds.height > 0 }
@@ -123,13 +131,17 @@ final class UIKitScopedEditorTests: XCTestCase {
             XCTAssertTrue(editor.isFirstResponder, "moved \(side ? "back" : "across")")
             XCTAssertEqual(editor.text, "AかB", "moved \(side ? "back" : "across")")
             XCTAssertNotNil(editor.markedTextRange, "moved \(side ? "back" : "across")")
+            XCTAssertEqual(selections, [], "moved \(side ? "back" : "across")")
         }
-        editor.insertText("漢")
-        host.settle { text.wrappedValue == "A漢B" }
+        if commit.isEmpty { editor.unmarkText() } else { editor.insertText(commit) }
+        let words = commit.isEmpty ? "AかB" : "A\(commit)B"
+        host.settle { text.wrappedValue == words && range.wrappedValue == TextSelection(start: 2) }
         XCTAssertNil(editor.markedTextRange)
-        XCTAssertEqual(editor.text, "A漢B")
-        XCTAssertEqual(texts.last, "A漢B")
-        XCTAssertFalse(selections.contains(TextSelection(start: 1, count: 1)), "\(selections)")
+        XCTAssertEqual(editor.text, words)
+        XCTAssertEqual(texts.last, words)
+        XCTAssertEqual(selections, [TextSelection(start: 2)], "committed \(words): the caret after them, once")
+        XCTAssertEqual(range.wrappedValue, TextSelection(start: 2))
+        XCTAssertEqual(editor.selectedRange, NSRange(location: 2, length: 0))
         XCTAssertTrue(editor.isFirstResponder)
     }
 }

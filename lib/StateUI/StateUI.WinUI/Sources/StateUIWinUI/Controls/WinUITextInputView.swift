@@ -151,7 +151,9 @@ class WinUITextInputView: WinUIView {
             ProgramWrite.perform { setText(cut) }
         }
         onTextChanged?(kept)
-        if let moved = selections.wordsTold(kept, selection: standingSelection) { onSelectionChanged?(moved) }
+        if let moved = selections.wordsTold(kept, selection: standingSelection, composing: composing) {
+            onSelectionChanged?(moved)
+        }
     }
 
     override func detach() {

@@ -26,6 +26,8 @@ final class WebTextInputView: WebDOMView, WebWordsView {
     /// Design: docs/design/platforms/web/controls.md#a-fields-selection
     var onSelectionChanged: (TextSelection) -> Void = { _ in }
     private var selections = SelectionReports()
+    /// Whether an input method composes the field's words, from its composition's start to its end.
+    private var composing = false
 
     /// Whether an editor grows with its words rather than scrolling them.
     private var grows = false
@@ -42,8 +44,13 @@ final class WebTextInputView: WebDOMView, WebWordsView {
             attribute("class", "stateui-field")
         }
         listen("input") { [weak self] in self?.typed(composing: WebRelay.eventComposing) }
-        // Safari ends a composition after its last input: the words are held as it ends.
-        listen("compositionend") { [weak self] in self?.typed(composing: false) }
+        // A selection's events carry no word of a composition under way: the field holds it from its start to its
+        // end. Safari ends one after its last input: the words are held as it ends.
+        listen("compositionstart") { [weak self] in self?.composing = true }
+        listen("compositionend") { [weak self] in
+            self?.composing = false
+            self?.typed(composing: false)
+        }
         // The selection's own event where the browser tells a field of it, and what moves a selection where it
         // does not: a key let go, the pointer lifted, words selected.
         for event in ["selectionchange", "select", "keyup", "pointerup"] {
@@ -78,7 +85,7 @@ final class WebTextInputView: WebDOMView, WebWordsView {
     private func selectionMoved() {
         guard let moved = selections.moved(
             to: standingSelection, in: WebRelay.value(of: node), writing: ProgramWrite.isWriting,
-            composing: WebRelay.eventComposing)
+            composing: composing || WebRelay.eventComposing)
         else { return }
         onSelectionChanged(moved)
     }
@@ -140,11 +147,14 @@ final class WebTextInputView: WebDOMView, WebWordsView {
             words = held
             WebRelay.setWords(node, held)
         }
-        guard words != said else { return }
+        // Words an input method committed as they stood change nothing: the caret after them is told now.
+        guard words != said else { return composing ? () : selectionMoved() }
         said = words
         fit()
         onTextChanged(words)
-        if let moved = selections.wordsTold(words, selection: standingSelection) { onSelectionChanged(moved) }
+        if let moved = selections.wordsTold(words, selection: standingSelection, composing: composing) {
+            onSelectionChanged(moved)
+        }
     }
 
     /// Whether a field hides its words, as a password's.

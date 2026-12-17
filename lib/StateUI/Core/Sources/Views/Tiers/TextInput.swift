@@ -11,7 +11,8 @@ public protocol TextInput: ElementView, TextInputProperties, FocusElement, Place
 
 extension TextInput {
     /// Reports the range after a user selection, even without a selection binding.
-    /// Writing a selection from the application does not fire this event.
+    /// Writing a selection from the application does not fire this event, and words an input method composes report
+    /// none until the composition ends.
     ///
     ///     TextEditor($draft).onSelectionChanged { range in count = range.count }
     public func onSelectionChanged(_ handler: @escaping @MainActor (TextSelection) throws -> Void) -> Modified {
