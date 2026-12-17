@@ -182,6 +182,16 @@ final class TextOnABarTests: XCTestCase {
         }
     }
 
+    /// A text whose frame is followed - labeled for a collector, or collecting its own - keeps off a bar: a bar's
+    /// item reports no frame, as a view whose frame it changes on hears none there.
+    func testATextWhoseFrameIsFollowedRefusesTheBar() {
+        let labeled = Text("Ready").frameKey("status").barWords(on: Node(contract: ToolbarLabelContract.self))
+        XCTAssertEqual(labeled.refusing, ["frameKey"])
+        let collecting = Text("Ready").onFramesChanged(for: String.self) { _ in }
+            .barWords(on: Node(contract: ToolbarLabelContract.self))
+        XCTAssertEqual(collecting.refusing, ["onFramesChanged"])
+    }
+
     /// Every member a `Text` can write is the label's, left out or refusing the item - one of the three - but being
     /// shown as a value, which is honored; and every field of a node is read.
     func testEveryMemberATextWritesHasOneFateOnABar() throws {
