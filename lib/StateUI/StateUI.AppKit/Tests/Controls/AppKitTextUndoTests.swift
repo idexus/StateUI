@@ -158,6 +158,71 @@ final class AppKitTextUndoTests: XCTestCase {
         XCTAssertEqual(second.string, "UVW")
     }
 
+    /// An editor that leaves takes its steps with it from the window's shared undo, and its view goes.
+    func testAnEditorThatLeavesTakesItsStepsWithIt() throws {
+        let shows = State(wrappedValue: true)
+        let text = State(wrappedValue: "abc")
+        // AppKit autoreleases what it hands back: each pool drained here, as the leave tests count.
+        let runtime = autoreleasepool {
+            AppKitRuntime.running {
+                VStack {
+                    if shows.wrappedValue { TextEditor(text.projectedValue).id("leaving") }
+                    TextEditor("stays").id("stays")
+                }
+            }
+        }
+        defer { runtime.finish() }
+        let undo: UndoManager = try autoreleasepool {
+            let editor = try XCTUnwrap(runtime.viewForTesting(id: .named("leaving")) as? AppKitTextEditorView).textView
+            _ = editor.window?.makeFirstResponder(editor)
+            editor.setSelectedRange(NSRange(location: 3, length: 0))
+            editor.insertText("d", replacementRange: editor.selectedRange())
+            RunLoop.current.run(until: Date())
+            runtime.runtime.pump.turn()
+            return try XCTUnwrap(editor.window?.undoManager)
+        }
+        XCTAssertTrue(undo.canUndo)
+        let before = AppKitElement.liveViewCount
+        autoreleasepool {
+            shows.wrappedValue = false
+            runtime.runtime.pump.turn()
+        }
+        XCTAssertFalse(undo.canUndo, "its steps left with it")
+        XCTAssertEqual(AppKitElement.liveViewCount, before - 1, "the editor's view outlived its element")
+    }
+
+    /// An editor carried to another place in its window keeps what the user can undo there.
+    func testAnEditorCarriedKeepsItsSteps() throws {
+        let left = State(wrappedValue: true)
+        let text = State(wrappedValue: "abc")
+        let host = AppKitRuntime.running {
+            SplitView(.horizontal) {
+                SplitView(.vertical) {
+                    if left.wrappedValue { VStack { TextEditor(text.projectedValue).id("carried") }.id("opening") }
+                }
+                SplitView(.vertical) {
+                    if !left.wrappedValue { VStack { TextEditor(text.projectedValue).id("carried") }.id("opening") }
+                }
+            }
+            .identityScope(keeping: ["opening"])
+        }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+        let editor = try XCTUnwrap(host.viewForTesting(id: .named("carried")) as? AppKitTextEditorView).textView
+        _ = editor.window?.makeFirstResponder(editor)
+        editor.setSelectedRange(NSRange(location: 3, length: 0))
+        editor.insertText("d", replacementRange: editor.selectedRange())
+        RunLoop.current.run(until: Date())
+        host.runtime.pump.turn()
+        left.wrappedValue = false
+        host.runtime.pump.turn()
+        XCTAssertIdentical((host.viewForTesting(id: .named("carried")) as? AppKitTextEditorView)?.textView, editor)
+        let undo = try XCTUnwrap(editor.window?.undoManager)
+        XCTAssertTrue(undo.canUndo, "its step came with it")
+        undo.undo()
+        XCTAssertEqual(editor.string, "abc")
+    }
+
     func testAWriteLeavesTheFieldNothingToUndo() {
         let page = Page()
         defer { page.host.finish() }

@@ -228,9 +228,10 @@ final class AppKitTextEditorView: NSView, AppKitHidingContents, NSTextViewDelega
     }
 
     /// Undo takes back only what the user typed: the steps taken on words the user did not write - the tree's, or
-    /// typing cut to its bound - go with them, from the window's shared undo this editor's alone.
+    /// typing cut to its bound - go with them, and an editor that leaves takes its own: from the window's shared
+    /// undo this editor's alone.
     /// Design: docs/design/platforms/appkit/registrations.md#an-editors-undo
-    private func forgetUndo() {
+    func forgetUndo() {
         textView.breakUndoCoalescing()
         if let storage = textView.textStorage { textView.undoManager?.removeAllActions(withTarget: storage) }
     }
