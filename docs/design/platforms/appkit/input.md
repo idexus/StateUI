@@ -280,8 +280,9 @@ stays the control's (`AppKitDrawnInputTests`,
 ### A refused drop let go
 
 A local surface whose proposal refuses the value answers AppKit's drag with
-no operation, so the cursor shows no move and a release there slides the
-picture back. The session then ends with no operation for a release and for
+no operation. AppKit draws a move and no operation alike while the drag goes
+on - no badge either way - so the refusal shows as the drag is let go: the
+picture slides back to its source rather than vanishing. The session then ends with no operation for a release and for
 an Escape alike; the event that ended it tells them apart -
 `NSApp.currentEvent` is the mouse-up of a release and the Escape's key-down
 of a cancel, even where the hand lets go a few milliseconds after the key.

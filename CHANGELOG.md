@@ -1402,7 +1402,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   the application clears the editor's steps, so Undo never changes words the user did not type.
   [Controls and input](docs/interface/controls-and-input.md)
 - **A local drop's refusal shows on the platform's own drag.** Where `onLocalDrop(in:proposing:preview:perform:)`
-  proposes nothing, the drag answers with no operation - the cursor on a Mac, in GTK, in a browser and on Windows, the
+  proposes nothing, the drag answers with no operation - the no-drop cursor in GTK, in a browser and on Windows, the
   forbidden mark on iOS - where every point of the surface used to look taken; on a Mac a release over a refused point
   slides the picture back rather than vanishing. Android marks no refusal. The release is decided as before, by the
   proposal at the point. [Interaction and actions](docs/interface/interaction-and-actions.md)

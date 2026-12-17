@@ -1621,8 +1621,9 @@ nearest surface around it and only where that surface is of its own area.
 ### A refusal shown by the platform
 
 Where the surface's proposal refuses the value at the point it is dragged to, the platform's own
-drag shows it: the surface answers its drag with no operation - AppKit's and GTK's cursor, UIKit's
-forbidden mark, the browser's and WinUI's no-drop cursor. The proposal runs in the core, so the
+drag shows it: the surface answers its drag with no operation - GTK's, the browser's and WinUI's
+no-drop cursor, UIKit's forbidden mark; AppKit draws a move and no operation alike during the drag,
+and a release over a refusal slides the picture back to its source. The proposal runs in the core, so the
 answer reaches the host as a member of the surface, `ZStackContract.localDropRefused`, carried by
 a state the drag area owns and read by no body: one turn after the move. A surface hearing the
 drag alone, with no proposal, takes every value (`LocalDropAnswer.refuses`). Moves go on being
