@@ -25,13 +25,13 @@ final class ControlClientTests: XCTestCase {
         }
     }
 
-    func testAnUnsupportedInitialScrollLeavesTheConversationInspectable() async throws {
+    /// The conversation opens at its last message, and a message appended is scrolled to as well: the scroll each
+    /// asks for reaches the list through its handle, and no handler fails.
+    func testTheConversationScrollsToItsLastMessage() async throws {
         let window = try await TestWindow(motionLaw: .none) { Conversation() }
-        XCTAssertEqual(try window.count("conversation.append"), 1)
-        XCTAssertEqual(window.complaints.filter { $0.code == .handlerFailed }.count, 1)
-        XCTAssertThrowsError(try window.checkForUnhandledErrors()) { error in
-            XCTAssertEqual((error as? TestFailure)?.code, .handlerFailed)
-        }
+        try await window.element("conversation.append").perform(.activate)
+        try await window.flush()
+        XCTAssertEqual(window.complaints.filter { $0.code == .handlerFailed }.count, 0)
         try window.checkForUnhandledErrors()
         try await window.close()
     }
