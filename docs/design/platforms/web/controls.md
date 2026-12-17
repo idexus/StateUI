@@ -64,6 +64,10 @@ the tree gives a sixteenth of a rem a point, and words that do not scale
 stand in pixels - the page's size held fixed, `--stateui-words-fixed`, where
 the tree gives none. A run held fixed within words that scale holds its
 text's size.
+The browser's font size may change with the page open: a box a rem wide, out
+of sight, tells it as it turns (`listen_text_size`), and the tree measures
+again ([the user's text size](../../host/layout.md#the-users-text-size)) -
+the words reflow by themselves, the sizes a layout kept do not.
 
 ## Runs of words
 

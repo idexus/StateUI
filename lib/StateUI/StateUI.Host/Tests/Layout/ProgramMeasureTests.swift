@@ -52,6 +52,23 @@ final class ProgramMeasureTests: XCTestCase {
         ])
     }
 
+    /// THE USER'S TEXT SIZE CHANGED: every view measures otherwise, and the layout's program, which measured them at
+    /// the old size, measures them again and places them by the new one in the next frame.
+    /// Design: docs/design/host/layout.md#the-users-text-size
+    @MainActor
+    func testALayoutMeasuresItsViewsAgainAsTheTextSizeChanges() throws {
+        let bench = MeasuringBench(RowPage())
+        let layout = try bench.laidOut(300, 100)
+        for child in layout.children { try XCTUnwrap(child.native as? WordsView).arrived = 10 }
+
+        bench.runtime.tree.textSizeChanged()
+        bench.settle()
+
+        XCTAssertEqual(layout.placements?.places.map(\.bounds), [
+            Rect(x: 0, y: 0, width: 20, height: 20), Rect(x: 28, y: 0, width: 40, height: 20), Rect(x: 76, y: 0, width: 30, height: 20),
+        ])
+    }
+
     /// A VIEW ITS TOOLKIT SIZED ANEW, WITH NOTHING THE TREE CHANGED, IS PLACED AGAIN ONCE ITS HOST SAYS SO: a
     /// picture that arrives stands the views after it where they stood until its host says a view was sized
     /// anew - on the view or on the layout - and the next frame places them by the new size; said where every

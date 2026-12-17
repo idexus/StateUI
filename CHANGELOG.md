@@ -1401,10 +1401,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   back; it now does, in the editor holding the keyboard alone, as in a field, and a write of the editor's text by
   the application clears the editor's steps, so Undo never changes words the user did not type.
   [Controls and input](docs/interface/controls-and-input.md)
-- **On iOS a text size changed while the application runs lays the page out again.** The words took the new Dynamic
-  Type size, but every size a layout kept stayed the old one: a paragraph stood at its old height over the next, and
-  a `Layout` choosing a variant by its views' sizes kept the one chosen before, cut. Every measurement is now
-  forgotten as the text size changes. [Layout](docs/interface/layout.md)
+- **On iOS and the Web a text size changed while the application runs lays the page out again.** The words took
+  the new size - Dynamic Type, the browser's font size - but every size a layout kept stayed the old one: a paragraph
+  stood at its old height over the next, and a `Layout` choosing a variant by its views' sizes kept the one chosen
+  before, cut. As the text size changes, each `Layout` measures its views again and every kept size goes.
+  [Layout](docs/interface/layout.md)
 - **On AppKit a click on a button in a view that can be dragged survives a hand that moves.** A bar's button in a
   workspace panel's header took no click when the mouse moved a point between press and release - the header's
   drag began at once; a press now drags the view only past four points. [Interaction and

@@ -553,14 +553,13 @@
         return touchedToolbars.filter { $0.tree != nil }
     }
 
-    /// The user's text size changed: every view's words stand at another size, so each view still in the tree forgets
-    /// what it and the layouts around it measured, and they lay out again.
+    /// The user's text size changed: every view's words stand at another size, so each layout's program measures its
+    /// views again, and each view still in the tree forgets what it and the layouts around it measured.
     /// Design: docs/design/host/layout.md#the-users-text-size
     public func textSizeChanged() {
-        for mount in byMount.keys.sorted() {
-            guard let element = byMount[mount]?.object, element.lifecycle == .active else { continue }
-            element.native.invalidateMeasurements()
-        }
+        let standing = byMount.keys.sorted().compactMap { byMount[$0]?.object }.filter { $0.lifecycle == .active }
+        for layout in standing where layout.layoutProgram != nil { layout.saysItsMeasure() }
+        for element in standing { element.native.invalidateMeasurements() }
     }
 
     /// Refreshes the dividers' spoken name when the language changes and lays the tree out again when its direction turns.

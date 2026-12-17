@@ -128,6 +128,10 @@ final class WebRuntime {
                 pageListeners.append(WebEnvironment.watch { [weak self] in
                     self?.runtime.environmentChanged { WebEnvironment.reportChanging(to: core) }
                 })
+                // Design: docs/design/host/layout.md#the-users-text-size
+                let textSize = WebRelay.listener { [weak self] in self?.runtime.tree.textSizeChanged() }
+                pageListeners.append(textSize)
+                WebRelay.listenToTextSize(textSize)
             },
             kept: { WebKeptValues.readKept(into: core, application: keptUnder) },
             // The scenes kept when the page was left come back; else the window launch opens.

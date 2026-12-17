@@ -695,6 +695,11 @@ enum WebRelay {
         stateui_web_listen_accessibility(listener)
     }
 
+    /// Calls `listener` whenever the browser's font size changes.
+    static func listenToTextSize(_ listener: Int32) {
+        stateui_web_listen_text_size(listener)
+    }
+
     static func listenToAppearance(_ listener: Int32) {
         stateui_web_listen_appearance(listener)
     }
