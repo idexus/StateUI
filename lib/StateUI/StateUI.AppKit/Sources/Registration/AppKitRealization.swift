@@ -34,9 +34,6 @@ enum AppKitRealization {
         + "menu item, a toolbar button, ⌘R."
 
     /// What the language of a branch reaches on AppKit.
-    private static let partsStayMet = "Hidden with its contents, AppKit leaves out the control's cell; the parts it "
-        + "presents - a slider's value indicator, a stepper's arrows, a picker's own stepper - stay where assistive "
-        + "technology meets them."
     private static let wordsAlone = "A text's words carry it for VoiceOver; AppKit gives no other view a language of its own."
 
     /// Every record, the tiers' first.
@@ -85,13 +82,6 @@ enum AppKitRealization {
         .complete(LayoutElementContract.ignoresSafeArea),
         .partial(VisualElementContract.accessibilityHeading,
             missing: "AppKit marks a heading, not its level: every level is a heading."),
-        .partial(VisualElementContract.accessibilityPresence, on: SliderContract.self, missing: Self.partsStayMet),
-        .partial(VisualElementContract.accessibilityPresence, on: StepperContract.self, missing: Self.partsStayMet),
-        .partial(VisualElementContract.accessibilityPresence, on: DatePickerContract.self, missing: Self.partsStayMet),
-        .partial(VisualElementContract.accessibilityPresence, on: TimePickerContract.self, missing: Self.partsStayMet),
-        .partial(VisualElementContract.accessibilityPresence, on: PickerContract.self,
-            missing: "Hidden with its contents, a segmented picker leaves out its cell; its segments stay where "
-            + "assistive technology meets them. A menu or a radio picker leaves everything out."),
         .partial(TextInputContract.inputPurpose,
             missing: "A Mac has no keyboard on the screen: a purpose sets capitals, spell checking, correction, "
             + "prediction and what macOS fills the words in with, no keys."),

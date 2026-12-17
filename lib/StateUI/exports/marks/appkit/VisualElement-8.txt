@@ -1,4 +1,4 @@
-# revision 49.2
+# revision 49.3
 Button.accessibilityActionPerformed: ✅
 Button.accessibilityActions: ✅
 Button.pivotY: ✓ read pivotY of Button: the host's own transform, checked against the layer it composed itself
@@ -43,7 +43,7 @@ SplitView.maximumHeight: ✅
 SplitView.maximumWidth: ✅
 SplitView.scaleX: ✓ read scaleX of SplitView: the host's own transform, checked against the layer it composed itself
 Stack.accessibilityPresence: ✅
-Stepper.accessibilityPresence: ☑️ Hidden with its contents, AppKit leaves out the control's cell; the parts it presents - a slider's value indicator, a stepper's arrows, a picker's own stepper - stay where assistive technology meets them.
+Stepper.accessibilityPresence: ✅
 Surface.accessibilityActionPerformed: ✅
 Surface.accessibilityActions: ✅
 Text.ignoresInput: ✅
@@ -52,7 +52,7 @@ TextEditor.accessibilityHint: ✅
 TextField.maximumHeight: ✅
 TextField.maximumWidth: ✅
 TextField.scaleX: ✓ read scaleX of TextField: the host's own transform, checked against the layer it composed itself
-TimePicker.accessibilityPresence: ☑️ Hidden with its contents, AppKit leaves out the control's cell; the parts it presents - a slider's value indicator, a stepper's arrows, a picker's own stepper - stay where assistive technology meets them.
+TimePicker.accessibilityPresence: ✅
 Toggle.accessibilityHint: ✅
 Toggle.accessibilityPresence: ✅
 Toggle.maximumHeight: ✅

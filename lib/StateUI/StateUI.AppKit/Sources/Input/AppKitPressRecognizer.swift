@@ -76,7 +76,7 @@ final class AppKitPressRecognizer: NSGestureRecognizer {
     /// Whether the press `event` begins is the view's own: not one on a control inside it a click works, nor on a
     /// view inside it that hears its own taps; one on the parts of a view that is a control is its own.
     private func isOwn(_ event: NSEvent) -> Bool {
-        guard let view, !(view is NSControl), let superview = view.superview else { return true }
+        guard let view, !(view.standingControl is NSControl), let superview = view.superview else { return true }
         guard let above = superview.drawnPoint(fromWindow: event.locationInWindow), let place = view.undrawn(above)
         else { return false }
         var each = view.hitTest(place)

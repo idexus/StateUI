@@ -1,4 +1,4 @@
-# revision 49.2
+# revision 49.3
 Button.accessibilityRole: ✅
 Button.ignoresInput: ✅
 Button.scaleY: ✓ read scaleY of Button: the host's own transform, checked against the layer it composed itself
@@ -39,7 +39,7 @@ Spacer.accessibilityHeading: does not apply - read a heading's level - AppKit ma
 Spinner.layoutDirection: ✅
 SplitView.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Stack.accessibilityPresence: ✅
-Stepper.accessibilityPresence: ☑️ Hidden with its contents, AppKit leaves out the control's cell; the parts it presents - a slider's value indicator, a stepper's arrows, a picker's own stepper - stay where assistive technology meets them.
+Stepper.accessibilityPresence: ✅
 Surface.ignoresInput: ✅
 Surface.scaleY: ✓ read scaleY of Surface: the host's own transform, checked against the layer it composed itself
 Text.accessibilityPresence: ✅
@@ -47,7 +47,7 @@ TextEditor.height: ✅
 TextEditor.rotationY: ✓ read rotationY of TextEditor: the host's own transform, checked against the layer it composed itself
 TextEditor.width: ✅
 TextField.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-TimePicker.accessibilityPresence: ☑️ Hidden with its contents, AppKit leaves out the control's cell; the parts it presents - a slider's value indicator, a stepper's arrows, a picker's own stepper - stay where assistive technology meets them.
+TimePicker.accessibilityPresence: ✅
 Toggle.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Toggle.accessibilityPresence: ✅
 Toggle.height: ✅

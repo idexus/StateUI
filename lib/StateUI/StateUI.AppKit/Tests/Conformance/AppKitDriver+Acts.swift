@@ -22,7 +22,7 @@ extension AppKitDriver {
         layOutWindows()
         if element.type == .mapMarker { return try performOnMarker(act, element) }
         let native = element.native as? AppKitElement
-        let view = native?.view
+        let view = native?.view?.standingControl
         switch (act, view) {
         case (.tap(let count), let map as AppKitMapView):
             // A click on a map is the map's, and the view's where it hears taps too.

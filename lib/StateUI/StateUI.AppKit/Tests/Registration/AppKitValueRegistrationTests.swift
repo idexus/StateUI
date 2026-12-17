@@ -47,7 +47,7 @@ final class AppKitValueRegistrationTests: XCTestCase {
         slider.properties[.value] = .number(2.5)
         host.applyForTesting(tree(slider))
 
-        let native = try XCTUnwrap(host.viewForTesting(id: .named("slider")) as? AppKitSliderView)
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("slider"))?.standingControl as? AppKitSliderView)
         XCTAssertEqual(native.minValue, 0)
         XCTAssertEqual(native.maxValue, 10)
         XCTAssertEqual(native.doubleValue, 2.5, accuracy: 1e-9)
@@ -73,7 +73,7 @@ final class AppKitValueRegistrationTests: XCTestCase {
         slider.properties[.value] = .number(0.25)
         host.applyForTesting(tree(slider))
 
-        let native = try XCTUnwrap(host.viewForTesting(id: .named("slider")) as? AppKitSliderView)
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("slider"))?.standingControl as? AppKitSliderView)
         native.doubleValue = 0.8
 
         var elsewhere = HostPatch(id: .named("slider"), type: .slider)

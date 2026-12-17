@@ -1387,8 +1387,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **On AppKit what a view hides from a screen reader with its contents comes back.** A view given
   `.accessibilityPresence(.hiddenWithContents)` and then shown again stayed empty to VoiceOver for good - a button
   shown again was met by nobody, and Studio's panel headers were never met at all. Brought back, every view is met
-  with what it holds again. A slider's value indicator, a stepper's arrows, a date's or a time's picker's own
-  stepper and a segmented picker's segments stay met while the control is hidden with its contents.
+  with what it holds again, and a slider, a stepper, a date's or a time's picker, a segmented picker or a search
+  field hidden with its contents shows a reader none of its parts.
   [Interaction and actions](docs/interface/interaction-and-actions.md)
 - **On Android an editor a layout moves keeps its focus.** A split whose panes no longer fit takes them into a
   scroller as it lays them out, and a group arranges the children it holds; an editor among the views so moved lost

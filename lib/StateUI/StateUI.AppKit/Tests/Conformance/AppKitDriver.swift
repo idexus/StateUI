@@ -317,7 +317,9 @@ final class AppKitDriver: HostDriver {
         if property == .showsCloseButton, element.type == .page {
             return (try sheet(of: element).toolbarForTesting.itemForTesting(AppKitWindowToolbar.close) != nil).memberValue
         }
-        let view = (element.native as? AppKitElement)?.view
+        // What the host puts on the element's view is read there; what it puts on its control, on the control.
+        let elementView = (element.native as? AppKitElement)?.view
+        let view = elementView?.standingControl
         switch (property, view) {
         case (.layoutDirection, let view?):
             return (view.userInterfaceLayoutDirection == .rightToLeft ? LayoutDirection.rightToLeft : .leftToRight).memberValue
@@ -371,8 +373,10 @@ final class AppKitDriver: HostDriver {
         case (.sidebarBackground, let split as AppKitSidebarView): return Self.ground(of: split)
         case (.sidebarOverlays, let split as AppKitSidebarView): return split.sidebarOverlaysForTesting.memberValue
         // Shown: in a window, and neither it nor any view it stands in hidden.
-        case (.isVisible, let view?): return (view.window != nil && !view.isHiddenOrHasHiddenAncestor).memberValue
-        case (.opacity, let view?): return Double(view.alphaValue).memberValue
+        case (.isVisible, _?):
+            let view = elementView!
+            return (view.window != nil && !view.isHiddenOrHasHiddenAncestor).memberValue
+        case (.opacity, _?): return Double(elementView!.alphaValue).memberValue
         case (.isEnabled, let field as AppKitTextFieldView): return field.textField.isEnabled.memberValue
         case (.isReadOnly, let field as AppKitTextFieldView): return (!field.textField.isEditable).memberValue
         case (.isReadOnly, let search as AppKitSearchFieldView): return (!search.isEditable).memberValue
@@ -389,8 +393,8 @@ final class AppKitDriver: HostDriver {
         case (.isEnabled, let picker as AppKitPickerView): return picker.isEnabled.memberValue
         // A view that is no control holds whether it answers as assistive technology meets it.
         case (.isEnabled, let view?): return view.isAccessibilityEnabled().memberValue
-        case (_, let view?):
-            if let held = try Self.viewHolds(property, view, element.native as? AppKitElement) { return held }
+        case (_, _?):
+            if let held = try Self.viewHolds(property, elementView!, element.native as? AppKitElement) { return held }
             throw DriverCannot(reading: property, of: element)
         default: throw DriverCannot(reading: property, of: element)
         }

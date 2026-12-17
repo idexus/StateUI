@@ -72,11 +72,22 @@ again, which an override answering through `super` turns into a recursion
 without end once the cell is no element. Nor is a list set on it: assistive
 technology meets a control and its cell as one element, whose children are
 the list set on the control, so a list holding the cell nests the control in
-itself, and the cell's parts set there stand still as the cell changes. The
-cell left out takes what it presents with it, but for a slider's value indicator, a stepper's two arrows,
-the stepper a date's or a time's picker shows and a segmented picker's
-segments, which stay where a reader meets them (☑️ in the matrix). A view an
-application registers says nothing of itself: what it holds stays met.
+itself, and the cell's parts set there stand still as the cell changes.
+
+A cell left out takes what it presents with it only where it presents nothing
+of its own - a button's, a check box's, a toggle button's, a color well's. A
+slider's value indicator, a stepper's two arrows, the stepper a date's or a
+time's picker shows, a segmented picker's segments and a search field's
+buttons hang from the cell and are lifted to the control as the cell leaves.
+Such a control stands in `AppKitControlHolder`, a plain view of the host's
+holding it alone: the holder answers its children itself, and measures,
+stands on its words' line and places the control as the control would
+standing bare. What the host reads of the control or does with it, it reaches
+through the holder (`standingControl`); for a press the holder is the
+control. `AppKitControlHolderTests` holds which controls stand bare, and a
+control joins either list only after a walk out of process (`axtree`): a walk
+in process meets nothing a cell keeps. A view an application registers says
+nothing of itself: what it holds stays met.
 
 `AppKitAccessibilityTests.testEveryElementsViewIsMetAsItsPresenceSays` walks
 every element's view, and every layout holding a button, from a shown window

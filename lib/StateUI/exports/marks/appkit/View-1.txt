@@ -1,4 +1,4 @@
-# revision 67.1
+# revision 67.2
 Button.splitLength: ✅
 Button.swipeDirections: ✓ pan on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.swipeThreshold: ✓ pan on Button: handed to the host's recognizer or handler, no NSEvent sent

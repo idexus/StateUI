@@ -927,7 +927,7 @@ final class AppKitPageTests: XCTestCase {
         }
         defer { host.finish() }
         let toolbar = try XCTUnwrap(host.windowsForTesting.first?.toolbarForTesting)
-        let search = try XCTUnwrap(host.viewForTesting(id: .named("bar")) as? AppKitSearchFieldView)
+        let search = try XCTUnwrap(host.viewForTesting(id: .named("bar"))?.standingControl as? AppKitSearchFieldView)
         let item = try XCTUnwrap(toolbar.itemForTesting(AppKitWindowToolbar.search) as? NSSearchToolbarItem)
         XCTAssertIdentical(item.searchField, search)
         XCTAssertFalse(search.isEnabled)
@@ -948,7 +948,7 @@ final class AppKitPageTests: XCTestCase {
         }
         defer { host.finish() }
         let toolbar = try XCTUnwrap(host.windowsForTesting.first?.toolbarForTesting)
-        let search = try XCTUnwrap(host.viewForTesting(id: .named("search")) as? AppKitSearchFieldView)
+        let search = try XCTUnwrap(host.viewForTesting(id: .named("search"))?.standingControl as? AppKitSearchFieldView)
         let item = try XCTUnwrap(toolbar.itemForTesting(AppKitWindowToolbar.search) as? NSSearchToolbarItem)
         XCTAssertTrue(item.searchField === search, "our field, the search item's")
         XCTAssertEqual(toolbar.toolbar.items.last?.itemIdentifier, AppKitWindowToolbar.search, "at the bar's end")

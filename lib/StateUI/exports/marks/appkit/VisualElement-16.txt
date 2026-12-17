@@ -1,4 +1,4 @@
-# revision 49.2
+# revision 49.3
 Button.pivotY: ✓ read pivotY of Button: the host's own transform, checked against the layer it composed itself
 Button.presentationFrame: ✅
 Button.translationY: ✓ read translationY of Button: the host's own transform, checked against the layer it composed itself
@@ -22,7 +22,7 @@ Layout.scaleX: ✓ read scaleX of Layout: the host's own transform, checked agai
 Line.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Map.accessibilityPresence: ✅
 Path.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-Picker.accessibilityPresence: ☑️ Hidden with its contents, a segmented picker leaves out its cell; its segments stay where assistive technology meets them. A menu or a radio picker leaves everything out.
+Picker.accessibilityPresence: ✅
 Polygon.height: ✅
 Polygon.rotationY: ✓ read rotationY of Polygon: the host's own transform, checked against the layer it composed itself
 Polygon.width: ✅
@@ -38,7 +38,7 @@ SearchField.scaleX: ✓ read scaleX of SearchField: the host's own transform, ch
 Separator.height: ✅
 Separator.rotationY: ✓ read rotationY of Separator: the host's own transform, checked against the layer it composed itself
 Separator.width: ✅
-Slider.accessibilityPresence: ☑️ Hidden with its contents, AppKit leaves out the control's cell; the parts it presents - a slider's value indicator, a stepper's arrows, a picker's own stepper - stay where assistive technology meets them.
+Slider.accessibilityPresence: ✅
 Spacer.accessibilityHint: ✅
 Spinner.accessibilityActionPerformed: ✅
 Spinner.accessibilityActions: ✅

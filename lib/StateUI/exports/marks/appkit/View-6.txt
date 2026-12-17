@@ -1,4 +1,4 @@
-# revision 67.1
+# revision 67.2
 Button.horizontalAlignment: ✅
 Button.interaction: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.layoutFrameChanged: ✅

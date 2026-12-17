@@ -1,4 +1,4 @@
-# revision 49.2
+# revision 49.3
 Button.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
 Button.zIndex: ✅
 Canvas.isVisible: ✅
@@ -25,7 +25,7 @@ Path.maximumWidth: ✅
 Path.minimumHeight: ✅
 Path.minimumWidth: ✅
 Path.scale: ✓ read scale of Path: the host's own transform, checked against the layer it composed itself
-Picker.accessibilityPresence: ☑️ Hidden with its contents, a segmented picker leaves out its cell; its segments stay where assistive technology meets them. A menu or a radio picker leaves everything out.
+Picker.accessibilityPresence: ✅
 Polygon.accessibilityLabel: ✅
 Polyline.maximumHeight: ✅
 Polyline.maximumWidth: ✅

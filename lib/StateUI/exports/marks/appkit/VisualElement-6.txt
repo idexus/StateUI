@@ -1,4 +1,4 @@
-# revision 49.2
+# revision 49.3
 Button.accessibilityRole: ✅
 Button.layoutDirection: ✅
 Canvas.ignoresInput: ✅
@@ -29,7 +29,7 @@ ScrollView.maximumWidth: ✅
 ScrollView.scaleX: ✓ read scaleX of ScrollView: the host's own transform, checked against the layer it composed itself
 SearchField.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Separator.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-Slider.accessibilityPresence: ☑️ Hidden with its contents, AppKit leaves out the control's cell; the parts it presents - a slider's value indicator, a stepper's arrows, a picker's own stepper - stay where assistive technology meets them.
+Slider.accessibilityPresence: ✅
 Spacer.height: ✅
 Spacer.rotationY: ✓ read rotationY of Spacer: the host's own transform, checked against the layer it composed itself
 Spacer.width: ✅

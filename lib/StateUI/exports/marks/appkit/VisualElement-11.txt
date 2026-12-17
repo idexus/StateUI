@@ -1,4 +1,4 @@
-# revision 49.2
+# revision 49.3
 Button.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
 Button.height: ✅
 Button.rotationY: ✓ read rotationY of Button: the host's own transform, checked against the layer it composed itself
@@ -8,7 +8,7 @@ Capsule.height: ✅
 Capsule.rotationY: ✓ read rotationY of Capsule: the host's own transform, checked against the layer it composed itself
 Capsule.width: ✅
 ColorPicker.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-DatePicker.accessibilityPresence: ☑️ Hidden with its contents, AppKit leaves out the control's cell; the parts it presents - a slider's value indicator, a stepper's arrows, a picker's own stepper - stay where assistive technology meets them.
+DatePicker.accessibilityPresence: ✅
 Ellipse.height: ✅
 Ellipse.rotationY: ✓ read rotationY of Ellipse: the host's own transform, checked against the layer it composed itself
 Ellipse.width: ✅

@@ -107,11 +107,11 @@ extension AppKitRegistrations {
             }
             search.onSubmitted = { reports.raise(SubmitElementContract.submitted) }
             search.onSelectionChanged = { reports.report(TextInputContract.selection, $0, as: TextInputContract.selectionChanged) }
-            return search
+            return AppKitControlHolder(search)
         }, members: { search in
-            search.applies(Self.fieldMembers, apply: Self.dressSearch)
-            search.property(TextFieldElementContract.showsClearButton) { view, shows in
-                view.setShowsClearButton(shows != false)
+            search.applies(Self.fieldMembers) { held, values in Self.dressSearch(held.control, values) }
+            search.property(TextFieldElementContract.showsClearButton) { held, shows in
+                held.control.setShowsClearButton(shows != false)
             }
             search.declares(TextInputContract.textChanged)
             search.declares(TextInputContract.selectionChanged)

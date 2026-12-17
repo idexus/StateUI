@@ -129,9 +129,7 @@ final class AppKitAccessibilityTests: XCTestCase {
 
     /// Every view the host makes for an element - and every layout holding a button - is met by a screen reader,
     /// walked from the window as VoiceOver walks it, as the same view made in the presence it changed to: left out with
-    /// what it holds, brought back, or left out alone. Left out with what it holds, it shows a reader nothing - but
-    /// the parts AppKit keeps of a slider, a stepper, a date's or a time's picker and a segmented picker, whose cell
-    /// alone can be left out.
+    /// what it holds, brought back, or left out alone. Left out with what it holds, it shows a reader nothing.
     @MainActor
     func testEveryElementsViewIsMetAsItsPresenceSays() throws {
         let turns: [(from: AccessibilityPresence, to: AccessibilityPresence)] = [
@@ -180,11 +178,7 @@ final class AppKitAccessibilityTests: XCTestCase {
                 if under(wrappers[0]) != under(wrappers[2]) {
                     failed.append("\(name) \(turn.from) to \(turn.to): \(under(wrappers[0])) not \(under(wrappers[2]))")
                 }
-                let parts = ["Slider": ["AXValueIndicator "], "Stepper": ["AXButton ", "AXButton "],
-                             "DatePicker": ["AXIncrementor ", "AXButton ", "AXButton "],
-                             "TimePicker": ["AXIncrementor ", "AXButton ", "AXButton "],
-                             "Picker(segmented)": ["AXRadioButton One"]][name] ?? []
-                if turn.to == .hiddenWithContents, under(wrappers[2]) != parts {
+                if turn.to == .hiddenWithContents, under(wrappers[2]) != [] {
                     failed.append("\(name) left out with its contents shows \(under(wrappers[2]))")
                 }
             }

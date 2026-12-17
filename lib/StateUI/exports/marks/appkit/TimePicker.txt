@@ -1,4 +1,4 @@
-# revision 6.1
+# revision 6.2
 TimePicker: ✅
 TimePicker.format: – AppKit's date picker writes its day and time in the user's own way, whatever form is asked.
 TimePicker.time: ✅

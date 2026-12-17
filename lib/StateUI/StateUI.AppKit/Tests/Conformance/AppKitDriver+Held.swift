@@ -59,8 +59,9 @@ extension AppKitDriver {
             // A layout's blur or glass is a view of its own; a field and an editor fill their own; every other view
             // is its layer's color.
             if let surface = (view as? AppKitTravelingLayout)?.box.surface { return material(surface)?.memberValue }
-            let fill: NSColor? = switch view {
+            let fill: NSColor? = switch view.standingControl {
             case let field as AppKitTextFieldView: field.fill
+            case let search as AppKitSearchFieldView: search.fill
             case let editor as AppKitTextEditorView: editor.textView.backgroundColor
             default: view.layer?.backgroundColor.flatMap { NSColor(cgColor: $0) }
             }
@@ -138,13 +139,10 @@ extension AppKitDriver {
             let inside = met(view.superview ?? view).filter { element in
                 standing(element).map { $0 === view || $0.isDescendant(of: view) } == true
             }
-            let judgment = AppKitRealization.register.judgment(
-                of: "accessibilityPresence", on: native.element.type.name, from: "VisualElement")
-            let partsStay = if case .partial? = judgment { true } else { false }
             // Something met in it: left out alone. Nothing: left out with what it holds - read as it was said only
-            // where the tree gives the view nothing to hold, or its parts stay either way.
+            // where the tree gives the view nothing to hold.
             let said = native.element.accessibilityDescription.presence == .hidden
-            let alone = partsStay || (inside.isEmpty && native.element.children.isEmpty) ? said : !inside.isEmpty
+            let alone = inside.isEmpty && native.element.children.isEmpty ? said : !inside.isEmpty
             return (alone ? AccessibilityPresence.hidden : .hiddenWithContents).memberValue
         default: return nil
         }

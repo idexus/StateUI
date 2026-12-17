@@ -54,7 +54,7 @@ final class AppKitPickerRegistrationTests: XCTestCase {
         host.applyForTesting(tree(due))
 
         let native = try XCTUnwrap(
-            host.viewForTesting(id: .named("due")) as? AppKitDatePickerView)
+            host.viewForTesting(id: .named("due"))?.standingControl as? AppKitDatePickerView)
         XCTAssertEqual(native.date, CalendarDate(year: 2026, month: 9, day: 16))
 
         native.chooseForTesting(CalendarDate(year: 2027, month: 1, day: 1))
@@ -75,7 +75,7 @@ final class AppKitPickerRegistrationTests: XCTestCase {
         host.applyForTesting(tree(alarm))
 
         let native = try XCTUnwrap(
-            host.viewForTesting(id: .named("alarm")) as? AppKitTimePickerView)
+            host.viewForTesting(id: .named("alarm"))?.standingControl as? AppKitTimePickerView)
         XCTAssertEqual(native.time, ClockTime(hour: 9, minute: 30))
 
         native.chooseForTesting(ClockTime(hour: 7, minute: 15))
@@ -96,7 +96,7 @@ final class AppKitPickerRegistrationTests: XCTestCase {
         host.applyForTesting(tree(due))
 
         let native = try XCTUnwrap(
-            host.viewForTesting(id: .named("due")) as? AppKitDatePickerView)
+            host.viewForTesting(id: .named("due"))?.standingControl as? AppKitDatePickerView)
 
         XCTAssertEqual(native.earliestForTesting, CalendarDate(year: 2026, month: 1, day: 1))
         XCTAssertEqual(native.latestForTesting, CalendarDate(year: 2026, month: 12, day: 31))

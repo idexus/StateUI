@@ -17,11 +17,12 @@ extension AppKitRegistrations {
             }
             slider.onPressed = { reports.raise(PressElementContract.pressed) }
             slider.onReleased = { reports.raise(PressElementContract.released) }
-            return slider
+            return AppKitControlHolder(slider)
         }, members: { slider in
             slider.applies(
                 RangeElementContract.value, RangeElementContract.minimum, RangeElementContract.maximum, TintElementContract.tint,
-                EnabledElementContract.isEnabled) { view, values in
+                EnabledElementContract.isEnabled) { held, values in
+                let view = held.control
                 view.apply(
                     value: values.written(
                         RangeElementContract.value, within: [RangeElementContract.minimum, RangeElementContract.maximum],
@@ -41,11 +42,12 @@ extension AppKitRegistrations {
             stepper.onValueChanged = { stepped in
                 reports.report(RangeElementContract.value, stepped, as: RangeElementContract.valueChanged)
             }
-            return stepper
+            return AppKitControlHolder(stepper)
         }, members: { stepper in
             stepper.applies(
                 RangeElementContract.value, RangeElementContract.minimum, RangeElementContract.maximum, StepperContract.step,
-                EnabledElementContract.isEnabled) { view, values in
+                EnabledElementContract.isEnabled) { held, values in
+                let view = held.control
                 view.apply(
                     value: values.shownStep(standing: view.doubleValue),
                     minimum: values.ends.minimum,

@@ -1,4 +1,4 @@
-# revision 49.2
+# revision 49.3
 Button.layoutFrame: ✅
 Button.pivotX: ✓ read pivotX of Button: the host's own transform, checked against the layer it composed itself
 Button.translationX: ✓ read translationX of Button: the host's own transform, checked against the layer it composed itself
@@ -37,7 +37,7 @@ SearchField.minimumWidth: ✅
 SearchField.scale: ✓ read scale of SearchField: the host's own transform, checked against the layer it composed itself
 Separator.opacity: ✅
 Separator.rotationX: ✓ read rotationX of Separator: the host's own transform, checked against the layer it composed itself
-Slider.accessibilityPresence: ☑️ Hidden with its contents, AppKit leaves out the control's cell; the parts it presents - a slider's value indicator, a stepper's arrows, a picker's own stepper - stay where assistive technology meets them.
+Slider.accessibilityPresence: ✅
 Spacer.accessibilityLabel: ✅
 Spinner.accessibilityValue: ✅
 SplitView.accessibilityLabel: ✅

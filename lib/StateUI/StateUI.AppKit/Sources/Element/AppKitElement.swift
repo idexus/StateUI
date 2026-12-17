@@ -118,9 +118,9 @@ final class AppKitElement: NSObject, NativeElement {
         case (_, .opacity):
             return .number(Double(view?.alphaValue ?? 1))
         case (.slider, .value):
-            return (view as? AppKitSliderView).map { .number($0.doubleValue) }
+            return (view?.standingControl as? AppKitSliderView).map { .number($0.doubleValue) }
         case (.stepper, .value):
-            return (view as? AppKitStepperView).map { .number($0.doubleValue) }
+            return (view?.standingControl as? AppKitStepperView).map { .number($0.doubleValue) }
         case (_, .scrollOffset):
             return (view as? AppKitScrollView).map { Point($0.offset).memberValue }
         case (.progressBar, .progress):

@@ -1,4 +1,4 @@
-# revision 1.1
+# revision 1.2
 DatePicker.closed: – AppKit's date picker opens no calendar for the program, nor says when the user opens one.
 DatePicker.isOpen: – AppKit's date picker opens no calendar for the program, nor says when the user opens one.
 DatePicker.opened: – AppKit's date picker opens no calendar for the program, nor says when the user opens one.

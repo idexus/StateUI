@@ -13,6 +13,7 @@ import AppKit
 /// Design: docs/design/platforms/appkit/conformance.md#what-the-driver-reads
 extension AppKitDriver {
     static func controlHolds(_ property: PropertyKey, _ view: NSView) throws -> MemberValue? {
+        let view = view.standingControl
         if let label = view as? AppKitTextView, let held = labelHolds(property, label) { return held }
         if let held = fieldHolds(property, view) { return held }
         if let held = try boxHolds(property, view) { return held }

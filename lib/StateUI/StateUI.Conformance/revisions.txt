@@ -14,7 +14,7 @@
 TextEditor 4
 SidebarView 10
 android TextAlignmentElement 2
-appkit TextInput 3
+appkit TextInput 4
 android TextInput 2
 ToolbarButton 10
 ToolbarToggle 5
@@ -86,7 +86,7 @@ web TextFieldElement 2
 android TextFieldElement 2
 gtk TextFieldElement 2
 winui TextFieldElement 2
-appkit TextFieldElement 2
+appkit TextFieldElement 3
 SearchField 6
 Polyline 4
 FilledShape 4
@@ -194,4 +194,32 @@ appkit TextSpans 2
 appkit ControlContentElement 2
 appkit ControlContent 2
 winui TextSpans 2
-appkit VisualElement 2
+appkit VisualElement 3
+appkit AutomationElement 2
+appkit BackgroundElement 2
+appkit BorderElement 2
+appkit ChoiceElement 2
+appkit DatePicker 2
+appkit EnabledElement 2
+appkit FocusElement 2
+appkit FontElement 2
+appkit HoverElement 2
+appkit KeyboardElement 2
+appkit LanguageElement 2
+appkit Picker 2
+appkit PlaceholderElement 2
+appkit PressElement 2
+appkit RangeElement 2
+appkit SearchField 2
+appkit Slider 2
+appkit Stepper 2
+appkit StyledElement 2
+appkit SubmitElement 2
+appkit TextAlignmentElement 2
+appkit TextColorElement 2
+appkit TextElement 2
+appkit TextualElement 2
+appkit TimePicker 2
+appkit TintElement 2
+appkit View 2
+appkit PopupElement 2

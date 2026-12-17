@@ -733,7 +733,7 @@ final class AppKitMotionTests: XCTestCase {
         host.applyForTesting(initial)
 
         let slider = try XCTUnwrap(
-            host.viewForTesting(id: .named("slider")) as? AppKitSliderView)
+            host.viewForTesting(id: .named("slider"))?.standingControl as? AppKitSliderView)
         slider.doubleValue = 0.8
 
         var changed = HostPatch(id: .named("slider"), type: .slider)

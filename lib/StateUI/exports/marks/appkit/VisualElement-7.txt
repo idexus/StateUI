@@ -1,4 +1,4 @@
-# revision 49.2
+# revision 49.3
 Button.accessibilityValue: ✅
 Button.pivotX: ✓ read pivotX of Button: the host's own transform, checked against the layer it composed itself
 Canvas.layoutFrame: ✅
@@ -42,7 +42,7 @@ SplitView.minimumHeight: ✅
 SplitView.minimumWidth: ✅
 SplitView.scale: ✓ read scale of SplitView: the host's own transform, checked against the layer it composed itself
 Stack.accessibilityPresence: ✅
-Stepper.accessibilityPresence: ☑️ Hidden with its contents, AppKit leaves out the control's cell; the parts it presents - a slider's value indicator, a stepper's arrows, a picker's own stepper - stay where assistive technology meets them.
+Stepper.accessibilityPresence: ✅
 Surface.accessibilityValue: ✅
 Text.maximumHeight: ✅
 Text.maximumWidth: ✅
@@ -53,7 +53,7 @@ TextField.maximumWidth: ✅
 TextField.minimumHeight: ✅
 TextField.minimumWidth: ✅
 TextField.scale: ✓ read scale of TextField: the host's own transform, checked against the layer it composed itself
-TimePicker.accessibilityPresence: ☑️ Hidden with its contents, AppKit leaves out the control's cell; the parts it presents - a slider's value indicator, a stepper's arrows, a picker's own stepper - stay where assistive technology meets them.
+TimePicker.accessibilityPresence: ✅
 Toggle.accessibilityLabel: ✅
 Toggle.accessibilityPresence: ✅
 Toggle.maximumHeight: ✅

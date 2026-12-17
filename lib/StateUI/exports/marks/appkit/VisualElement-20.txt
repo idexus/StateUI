@@ -1,4 +1,4 @@
-# revision 49.2
+# revision 49.3
 Button.accessibilityLabel: ✅
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
@@ -12,7 +12,7 @@ ColorPicker.maximumWidth: ✅
 ColorPicker.minimumHeight: ✅
 ColorPicker.minimumWidth: ✅
 ColorPicker.scale: ✓ read scale of ColorPicker: the host's own transform, checked against the layer it composed itself
-DatePicker.accessibilityPresence: ☑️ Hidden with its contents, AppKit leaves out the control's cell; the parts it presents - a slider's value indicator, a stepper's arrows, a picker's own stepper - stay where assistive technology meets them.
+DatePicker.accessibilityPresence: ✅
 Ellipse.accessibilityLabel: ✅
 Grid.accessibilityPresence: ✅
 Image.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
