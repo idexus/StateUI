@@ -179,6 +179,22 @@ final class TestClockTests: XCTestCase {
         XCTAssertNoThrow(try window.element("fade.box"))
         try await window.close()
     }
+
+    /// An ordinary window's `perform` runs the frames its act began: a width the act changed stands in the frame, under
+    /// the window's motion law, once `perform` returns.
+    func testAnOrdinaryWindowPerformsAWidthIntoTheFrame() async throws {
+        let width = State(wrappedValue: 80.0)
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 200, height: 200)))) {
+            VStack {
+                Button("Narrow") { width.wrappedValue = 40 }.accessibilityIdentifier("narrow")
+                Text("Narrowed").width(width.wrappedValue).height(40).accessibilityIdentifier("narrowed")
+            }
+        }
+        XCTAssertEqual(try window.element("narrowed").frame().width, 80)
+        try await window.element("narrow").perform(.activate)
+        XCTAssertEqual(try window.element("narrowed").frame(), Rect(x: 80, y: 0, width: 40, height: 40))
+        try await window.close()
+    }
 }
 
 /// A box a button fades out over 200 milliseconds, linearly, another stops, and words saying how the fade ended.
