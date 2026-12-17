@@ -236,6 +236,14 @@ tells nothing of it. The trap is the count's width: a count is thirty-two
 bits wide in a page, so a selection crosses as numbers held as numbers, never
 shifted as counts (`WebTextSelectionTests`).
 
+Words an input method composes stay composed through their own report, the
+state's patch and the field's move to another holder: a view the tree keeps
+as it moves is carried by `moveBefore`, which keeps a node's state, its
+composition included (`WebTextCompositionTests`, Chrome composing through
+`Input.imeSetComposition`). The trap is a plain move - `insertBefore`: Chrome
+drops the composition with no `compositionend`, and the method's commit then
+stands beside the words it had marked, never in their place.
+
 ## A field's undo
 
 The browser keeps one undo stack for the page, and a step of typing stands on

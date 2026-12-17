@@ -50,6 +50,7 @@
     "WebDriverAimTests",
     "WebDriverColorTests",
     "WebDisabledMenuTests",
-    "WebTextUndoTests"
+    "WebTextUndoTests",
+    "WebTextCompositionTests"
   ]
 }
