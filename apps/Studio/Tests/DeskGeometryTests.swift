@@ -3,7 +3,9 @@ import StateUI
 @testable import StudioUI
 
 @MainActor final class DeskGeometryTests: XCTestCase {
-    func testPreviewHoldsTheCandidateAndCancelAndLateDropNeverWriteIt() throws {
+    /// A proposal holds the candidate and writes nothing; the layout replaced while the drag goes on, the same point
+    /// proposes another move, so the surface refuses a lift previewed before; left alone, it proposes the same.
+    func testAProposalHoldsTheCandidateAndFollowsTheLayoutAsItStands() throws {
         let desk = DeskSession(documents: StudioDocuments())
         desk.layout = .initial()
         let input = DeskGeometry()
@@ -11,26 +13,14 @@ import StateUI
         input.surface = frame
         input.panels[2] = frame
         let tab = DeskSource.opening(OpeningID(number: 1)), edge = Point(x: 390, y: 150)
-        func send(_ phase: GesturePhase) { input.receive(tab, phase: phase, point: edge, direction: .leftToRight, session: desk) }
+        func propose() -> DeskGeometry.Preview? { input.proposal(tab, at: edge, direction: .leftToRight, session: desk) }
         let before = desk.layout
-        send(.began)
-        send(.changed)
-        let expected = try XCTUnwrap(input.preview?.layout)
-        XCTAssertEqual(before, desk.layout)
-        send(.cancelled)
-        XCTAssertNil(input.preview)
-        XCTAssertEqual(before, desk.layout)
-        send(.began)
-        send(.changed)
+        let previewed = try XCTUnwrap(propose())
+        XCTAssertEqual(desk.layout, before, "a proposal writes nothing")
+        XCTAssertEqual(propose(), previewed, "the layout left alone proposes the same")
         desk.edit { $0.restore(before) }
-        let replaced = desk.layout
-        send(.ended)
-        XCTAssertEqual(desk.layout, replaced)
-        desk.layout = before
-        send(.began)
-        send(.changed)
-        send(.ended)
-        XCTAssertEqual(desk.layout, expected)
+        XCTAssertNotEqual(propose(), previewed, "the layout replaced proposes another move")
+        XCTAssertNil(input.proposal(tab, at: Point(x: 500, y: 500), direction: .leftToRight, session: desk))
     }
 
     func testReadingDirectionSwapsTheEdgeAndOrderInAHeader() {

@@ -2,7 +2,7 @@ import StateUI
 
 /// Window coordinates for hit testing a native drag. Only legal targets obtain a preview.
 @MainActor final class DeskGeometry {
-    struct Preview {
+    struct Preview: Equatable {
         let layout: DeskLayout
         let group: Int
         let target: DeskTarget
@@ -14,33 +14,15 @@ import StateUI
     var headers: [Int: Rect] = [:]
     var tabs: [OpeningID: Rect] = [:]
     @State var preview: Preview?
-    private var held: CloseTicket?
 
-    func receive(_ source: DeskSource, phase: GesturePhase, point: Point, direction: LayoutDirection, session: DeskSession) {
-        defer { if phase == .ended || phase == .cancelled { held = nil; preview = nil } }
-        if phase == .cancelled { return }
+    /// The move a drop at `point`, in the surface's coordinates, proposes for the layout as it stands; nil refuses.
+    func proposal(_ source: DeskSource, at point: Point, direction: LayoutDirection, session: DeskSession) -> Preview? {
         let layout = session.layout
-        if phase == .began {
-            held = layout.closeTicket(source)
-            preview = nil
-        }
-        guard let held, held == layout.closeTicket(source) else { preview = nil; return }
         let point = Point(x: surface.x + point.x, y: surface.y + point.y)
-        guard let target = target(at: point, layout: layout, direction: direction, narrow: session.narrow) else {
-            preview = nil
-            return
-        }
+        guard let target = target(at: point, layout: layout, direction: direction, narrow: session.narrow) else { return nil }
         var candidate = layout
-        guard candidate.move(source, to: target) else {
-            preview = nil
-            return
-        }
-        if phase == .ended {
-            guard preview?.layout == candidate, preview?.target == target, preview?.source == source else { return }
-            session.layout = candidate
-        } else if preview?.layout != candidate || preview?.target != target || preview?.source != source {
-            preview = Preview(layout: candidate, group: candidate.current.active, target: target, source: source)
-        }
+        guard candidate.move(source, to: target) else { return nil }
+        return Preview(layout: candidate, group: candidate.current.active, target: target, source: source)
     }
 
     func discardClosedParts(of layout: DeskLayout) {
