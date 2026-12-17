@@ -155,9 +155,9 @@ final class GTKButtonViewTests: XCTestCase {
         }
     }
 
-    /// A button's menu and its context menu each run their own items: GTK finds an item's action by its group's name
-    /// on the widget, and two menus under one name would run each other's.
-    func testAButtonsMenuAndItsContextMenuRunTheirOwnItems() throws {
+    /// A menu has one native menu: it opens its own entries, a context menu written on it is refused - its entries
+    /// are never made - and its own item runs its own action.
+    func testAMenuHasOneNativeMenu() throws {
         try onUIThread {
             var heard: [String] = []
             let driver = GTKDriver()
@@ -167,12 +167,11 @@ final class GTKButtonViewTests: XCTestCase {
             }
             let root = try XCTUnwrap(tree.root)
 
-            try driver.chooseMenuItem(try XCTUnwrap(root.first(id: .named("delete"))))
-            driver.runtime?.settle { !heard.isEmpty }
+            XCTAssertNil(root.first(id: .named("delete")), "the context menu is refused")
             try driver.chooseMenuItem(try XCTUnwrap(root.first(id: .named("mail"))))
-            driver.runtime?.settle { heard.count == 2 }
+            driver.runtime?.settle { !heard.isEmpty }
 
-            XCTAssertEqual(heard, ["delete", "mail"])
+            XCTAssertEqual(heard, ["mail"])
         }
     }
 
