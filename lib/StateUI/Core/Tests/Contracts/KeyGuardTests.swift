@@ -136,6 +136,7 @@ final class KeyGuardTests: XCTestCase {
         "SceneValues.swift": file, "KeptWindow.swift": file,
         "AppKitWindowController+Lifecycle.swift": file, "HostRuntime.swift": file + ", and " + register,
         // The register and its exports.
+        "HostActPerformer.swift": file + ": the addresses of the documents being written",
         "HostDeclaration.swift": register, "HostRegister.swift": register, "HostVerdict.swift": register,
         "CoreLink.swift": register + ", and " + diagnostic,
         "HostDriver.swift": "a driver's abilities, as its verdicts word them, and " + toolkit + ": its views' kinds",

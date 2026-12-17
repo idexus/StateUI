@@ -6,13 +6,13 @@ public enum DocumentWriteError: Int32, Error, Sendable, HostRepresentable {
     /// The provider denies writing.
     case readOnly = 1
     /// The application no longer holds the selected document.
-    case accessLost
+    case accessLost = 2
     /// The destination can export a copy only.
-    case unsupported
+    case unsupported = 3
     /// Another write to this document is already in progress.
-    case conflict
+    case conflict = 4
     /// The write failed before the provider could change the file.
-    case failed
+    case failed = 5
     /// The provider may have written some or all of the bytes. Check before retrying.
-    case outcomeUnknown
+    case outcomeUnknown = 6
 }

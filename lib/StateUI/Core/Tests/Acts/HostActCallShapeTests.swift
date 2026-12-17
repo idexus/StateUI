@@ -465,8 +465,8 @@ final class HostActCallShapeTests: XCTestCase {
         }
     }
 
-    /// A file read or launched crosses as where it stands, then its name; a read then says the most bytes it
-    /// takes - nothing for the whole file, none below nought.
+    /// A file read, launched or replaced crosses as where it stands, then its name; a read then says the most bytes
+    /// it takes - nothing for the whole file, none below nought - and a replacement its contents as one run of bytes.
     func testAChosenFileCrossesAsWhereItStandsAndItsName() async throws {
         let file = ChosenFile(address: "C:\\Reports\\Report.html", name: "Report.html")
         let crossed: MemberValue = .strings(["C:\\Reports\\Report.html", "Report.html"])
@@ -474,6 +474,7 @@ final class HostActCallShapeTests: XCTestCase {
         try await check("readFile", [crossed, .number(1025)]) { _ = try await file.read(atMost: 1025) }
         try await check("readFile", [crossed, .number(0)]) { _ = try await file.read(atMost: -5) }
         try await check("launchFile", [crossed]) { _ = try await file.launch() }
+        try await check("replaceFile", [crossed, .bytes([60, 112, 62])]) { try await file.replaceContents(Array("<p>".utf8)) }
     }
 
     /// A request crosses as its address, its method's name, its headers as names and values in turn - sorted by
