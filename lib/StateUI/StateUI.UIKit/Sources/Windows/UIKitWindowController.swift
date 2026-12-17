@@ -37,6 +37,8 @@ final class UIKitWindowController {
 
     /// The scene's active appearance followed, while the window stands in it.
     private var frontWatch: (scene: UIWindowScene, registration: UITraitChangeRegistration)?
+    /// Follows the user's text size while the window shows a tree: as it changes, every measurement goes.
+    private var textSizeWatch: UITraitChangeRegistration?
 
     private let root = UIKitRootViewController()
     private var singlePageNavigation: UIKitNavigationController?
@@ -103,6 +105,11 @@ final class UIKitWindowController {
     /// sees.
     func present(_ element: MountedElement, in runtime: HostRuntime) {
         let changes = shownWindow.show(element, in: runtime.sessionPhases)
+        if textSizeWatch == nil {
+            textSizeWatch = root.registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) {
+                [weak runtime] (_: UIKitRootViewController, _: UITraitCollection) in runtime?.tree.textSizeChanged()
+            }
+        }
         root.shortcuts = { [weak element] typing in
             guard let element else { return [] }
             let onMenuBar = KeyboardShortcuts.onMenuBar(under: element)

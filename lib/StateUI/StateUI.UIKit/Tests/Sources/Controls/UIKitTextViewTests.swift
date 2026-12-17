@@ -73,6 +73,37 @@ final class UIKitTextViewTests: XCTestCase {
         XCTAssertEqual(selectable.sizeThatFits(room).height, height, accuracy: 2, "measured as it was")
     }
 
+    /// The user's text size grows while the page stands: words wrapped in a narrow column stand taller, measured again
+    /// with the layout around them, and as tall as before once it comes back.
+    @MainActor
+    func testWordsStandTallerAsTheUsersTextSizeGrowsWhileThePageStands() throws {
+        let host = UIKitRuntime.running {
+            VStack {
+                Text("Words that wrap in a narrow column").width(120)
+            }
+        }
+        defer { host.finish() }
+        let label = try XCTUnwrap(host.views(UIKitTextView.self).first)
+        let window = try XCTUnwrap(label.window)
+        let standing = label.frame.height
+        XCTAssertGreaterThan(standing, 0)
+        for grown in [true, false] {
+            if grown {
+                window.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+            } else {
+                window.traitOverrides.remove(UITraitPreferredContentSizeCategory.self)
+            }
+            window.updateTraitsIfNeeded()
+            host.runtime.pump.turn()
+            host.layOut()
+            if grown {
+                XCTAssertGreaterThan(label.frame.height, standing * 1.5, "grown")
+            } else {
+                XCTAssertEqual(label.frame.height, standing, "back")
+            }
+        }
+    }
+
     /// A label resized draws its words again, whatever its height comes to: words drawn for one width and stretched
     /// to another break their lines anew only when something else has them drawn.
     @MainActor

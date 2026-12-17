@@ -100,6 +100,18 @@ arranges the parent again, and one that is only drawn - an opacity, a color,
 a toggle's state, a transform, what assistive technology meets - measures
 nothing.
 
+## The user's text size
+
+The user's text size changed while a page stands - Dynamic Type on iOS -
+every view's words stand at another size, and a size a layout kept was
+measured at the old one. The host tells the tree once
+(`MountedTree.textSizeChanged`): every view still in it forgets what it and
+the layouts around it measured, as a change beneath them does, and the tree
+lays out again; a layout's program choosing a variant by its views' sizes
+chooses again. The trap is a toolkit that draws its words at the new size by
+itself: the words look right while every kept size is the old one - a
+variant too wide stands cut to its old height, a paragraph overlaps the next.
+
 ## Words in a wider room
 
 Words measured with no width offered stand on their natural lines, and in
