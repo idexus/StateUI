@@ -16,8 +16,9 @@ import Foundation
         NSFileCoordinator().coordinate(writingItemAt: url, options: .forReplacing, error: &error) { place in
             guard FileManager.default.fileExists(atPath: place.path) else { failure = .accessLost; return }
             guard FileManager.default.isWritableFile(atPath: place.path) else { failure = .readOnly; return }
+            // Written beside and renamed over: a write that fails leaves the document as it was.
             do { try Data(bytes).write(to: place, options: .atomic) }
-            catch { failure = .outcomeUnknown }
+            catch { failure = .failed }
         }
         if error != nil { return .accessLost }
         return failure

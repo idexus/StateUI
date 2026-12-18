@@ -179,10 +179,9 @@ final class StateUIFiles {
                 if (stream == null) throw new java.io.FileNotFoundException();
                 started = true;
                 stream.write(contents);
-            } catch (SecurityException denied) {
-                error = started ? "outcomeUnknown" : "readOnly";
-            } catch (java.io.FileNotFoundException lost) {
-                // A document that still opens for reading is there, and denies writing.
+            } catch (SecurityException | java.io.FileNotFoundException refused) {
+                // A document that still opens for reading is there and denies writing; one that opens for nothing -
+                // its grant gone - is lost.
                 error = started ? "outcomeUnknown" : opensToRead(resolver, address) ? "readOnly" : "accessLost";
             } catch (Exception failed) {
                 error = "outcomeUnknown";

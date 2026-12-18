@@ -271,10 +271,10 @@ read beside the UI thread; every answer comes back on it.
 A chosen document's new contents are written through its provider's stream
 opened to truncate (`"wt"`), beside the UI thread: the provider offers no
 whole replacement, so a failure after the stream opened is `outcomeUnknown`.
-Before it opens, a provider denying the write is `readOnly`, and so is a
-document whose stream for writing will not open but whose stream for
-reading does - a file's document refuses with "not found" as its permission
-denies; one that opens for nothing is `accessLost`.
+Before it opens, a refusal - the provider's denial, or "not found", which a
+file's document says as its permission denies - is `readOnly` where the
+document's stream for reading still opens, and `accessLost` where nothing
+opens: a grant revoked or never given.
 
 A document is launched by a view intent with leave to read it, an address by
 a view intent of its own; each answers whether an application took it. A

@@ -32,5 +32,21 @@ final class AppKitDocumentWriteTests: XCTestCase {
         XCTAssertNil(written)
         XCTAssertEqual(try Data(contentsOf: open), Data([9]), "the new bytes alone")
     }
+
+    /// A write the provider could not finish - the folder takes no file beside the document - leaves the document as
+    /// it was, written whole or not at all: it failed, and the application need not check what it holds.
+    func testAWholeWriteThatFailsSaysSoAndKeepsTheBytes() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("write-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let document = folder.appendingPathComponent("document.txt")
+        try Data([1, 2, 3]).write(to: document)
+        try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: folder.path)
+        defer { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: folder.path) }
+
+        let failed = await DocumentWrite.replace(ChosenFile(address: document.path, name: "document.txt"), with: [9])
+        XCTAssertEqual(failed, .failed)
+        XCTAssertEqual(try Data(contentsOf: document), Data([1, 2, 3]), "the document keeps its bytes")
+    }
 }
 #endif
