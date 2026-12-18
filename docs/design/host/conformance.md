@@ -211,7 +211,10 @@ A case reaches its host only through its session: the page it starts, the
 elements it finds, the acts it performs, the values it reads, and its
 expectations. A session waits for an effect by stepping the host until it
 holds, at most 150 steps, and sees that nothing happens by one turn of the
-pump alone. A wait that runs out fails the case: what a case waits for
+pump alone. A step taken while a resumed handler has yet to run
+(`HostBoundary.resumesWaiting`) is work on its way, not waiting: it counts
+apart, up to 1000, so a handler a busy machine runs late still lands, and
+one that never runs is said, stranded. A wait that runs out fails the case: what a case waits for
 comes, else the case proved nothing - a shape never drawn would pass "it
 moved away from where it stood". Motion is driven by a test clock and display frames, never by
 the time a machine takes. So is a gesture's speed: a case that pans,

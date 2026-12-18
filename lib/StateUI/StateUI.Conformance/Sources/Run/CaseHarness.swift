@@ -445,13 +445,16 @@
         return nil
     }
 
-    /// Steps the host until `done` holds, at most 150 steps; a wait that runs out fails the case - or ends it as
-    /// what the driver could not do while it waited.
+    /// Steps the host until `done` holds, at most 150 steps with no work on its way - a step while a resumed handler
+    /// has yet to run counts apart, up to 1000; a wait that runs out fails the case - or ends it as what the driver
+    /// could not do while it waited.
     /// Design: docs/design/host/conformance.md#a-session
     public func settle(file: StaticString = #filePath, line: UInt = #line, until done: () throws -> Bool) rethrows {
         cannot = nil
-        for _ in 0..<150 {
+        var (quiet, working) = (0, 0)
+        while quiet < 150, working < 1000 {
             if try done() { return }
+            if HostBoundary.resumesWaiting { working += 1 } else { quiet += 1 }
             driver.step()
         }
         if try !done() { ranOut(file: file, line: line) }

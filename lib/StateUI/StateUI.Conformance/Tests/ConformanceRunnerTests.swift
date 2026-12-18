@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-@_spi(Host) import StateUI
+@_spi(Host) @testable import StateUI
 @_spi(Host) import StateUIHost
 @_spi(Host) @testable import StateUIConformance
 import XCTest
@@ -313,6 +313,34 @@ final class ConformanceRunnerTests: XCTestCase {
             "Nowhere · never: what the case waited for never came",
             "Nowhere · forTime: what the case waited for never came",
         ])
+    }
+
+    /// A WAIT GOES ON WHILE A RESUMED HANDLER HAS YET TO RUN: work on its way is no wait run out - under load a
+    /// handler runs steps later than on a quiet machine - and one that never runs is said, stranded.
+    func testAWaitGoesOnWhileAResumedHandlerHasYetToRun() {
+        let pending = Renderer.shared.resumesPending
+        defer { Renderer.shared.resumesPending = pending }
+        var steps = 0
+        run([
+            ConformanceCase("late", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { s in
+                Renderer.shared.resumesPending += 1
+                s.settle {
+                    steps += 1
+                    if steps == 400 { Renderer.shared.resumesPending -= 1 }
+                    return steps > 400
+                }
+            },
+            ConformanceCase("stranded", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { s in
+                Renderer.shared.resumesPending += 1
+                defer { Renderer.shared.resumesPending -= 1 }
+                s.settle { false }
+            },
+        ], on: RegisterOnly(realizing: [.complete(ToggleElementContract.isOn)]))
+
+        XCTAssertEqual(lines, [
+            "Conformance Nowhere · Handed/late: passed", "Conformance Nowhere · Handed/stranded: failed",
+        ])
+        XCTAssertEqual(failures, ["Nowhere · stranded: what the case waited for never came: a resumed handler never ran again"])
     }
 
     /// A wait on what the driver cannot read runs out saying so, as the read itself would: the case ends as what the
