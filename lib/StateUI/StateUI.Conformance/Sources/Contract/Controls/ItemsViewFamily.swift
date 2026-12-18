@@ -305,15 +305,15 @@
             ConformanceCase("anAwaitedScrollReturnsWithItsItemStanding", proves: [
                 VerdictSubject(ItemsViewContract.scrollTo),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-                // With motion, past rows no cell has measured: the handler's next line finds the item in place. Not far:
-                // a recycler's glide crosses a row a frame.
+                // With motion, far past rows no cell has measured: the glide takes about as long as a near one, and the
+                // handler's next line finds the item in place.
                 let handle = Control<ItemsView<Int>>()
                 let seen = Received<String>()
                 s.start {
                     VStack {
-                        Button("To 60", policy: .ignoreWhileRunning) {
-                            try await handle.scroll(to: 60, alignment: .start)
-                            seen.values.append(standing(60, in: s))
+                        Button("To 800", policy: .ignoreWhileRunning) {
+                            try await handle.scroll(to: 800, alignment: .start)
+                            seen.values.append(standing(800, in: s))
                         }.id("go")
                         uneven().control(handle).width(300).height(300).id("list")
                     }
@@ -322,7 +322,7 @@
 
                 try s.perform(.activate, on: s.element("go"))
                 s.settle { !seen.values.isEmpty }
-                s.expect(seen.values, ["at the start"], "where item 60 stood as its scroll returned")
+                s.expect(seen.values, ["at the start"], "where item 800 stood as its scroll returned")
             },
             ConformanceCase("anAwaitedScrollToAFarItemReturnsWithItStanding", proves: [
                 VerdictSubject(ItemsViewContract.scrollTo),

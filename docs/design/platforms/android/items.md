@@ -94,8 +94,12 @@ holds an item the program scrolled to (`itemsAtRest`). The view stands it
 again from the cells measured (`standItem`), and the host layer lets it go
 and answers the scroll's caller once its cell shows its entry
 ([scrolling to an item](../../host/items.md#scrolling-to-an-item)); the
-answer `false` ends the telling. A far glide is slow: the smooth scroller
-crosses a row a frame, so a thousand rows take seconds.
+answer `false` ends the telling.
+
+The smooth scroller crosses a row a frame, so a glide to an item a thousand
+rows off would take seconds. An item farther than a screen's rows from those
+in view is jumped to first - the list stands a screen short of it, on the side
+it comes from - and glided to the rest of the way, as long as a near glide.
 
 The list a page scrolls by keeps the bars over it clear as a ScrollView does
 ([a bar at the foot](../../host/layout.md#a-bar-at-the-foot)): the clearance

@@ -234,6 +234,13 @@ final class StateUIItemsView extends RecyclerView {
                 glide(position, alignment);
                 return;
             }
+            // Farther than a screen, the list jumps to a screen short of the item and glides the rest: the smooth
+            // scroller crosses a row a frame, so a glide all the way would take seconds.
+            int first = manager.findFirstVisibleItemPosition();
+            int last = manager.findLastVisibleItemPosition();
+            int screen = Math.max(1, last - first + 1);
+            if (first >= 0 && position > last + screen) manager.scrollToPositionWithOffset(position - screen, 0);
+            else if (first >= 0 && position < first - screen) manager.scrollToPositionWithOffset(position + screen, 0);
             reaching = true;
             settling = () -> {
                 reaching = false;
