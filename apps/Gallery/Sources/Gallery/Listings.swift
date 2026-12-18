@@ -9536,6 +9536,7 @@ enum Listings {
         // Sources/Samples/Collections/ItemsViewSample.swift
         @State private var numbers = Array(0..<1_000)
         @State private var selectedRowID: Int?
+        @State private var openedRowID: Int?
 
         var body: some View {
             Grid {
@@ -9581,14 +9582,17 @@ enum Listings {
                         .padding(horizontal: 14, vertical: 8)
                 }
                 .selection($selectedRowID)
+                // A tap or a click opens a row; on a keyboard, Return opens the selected one.
+                .onItemActivated { openedRowID = $0 }
                 .gridRow(1)
 
-                // Built again only for the selection: scrolling builds rows, never
-                // the page.
+                // Built again only for the selection and the row opened: scrolling
+                // builds rows, never the page.
                 DebugInfoLabel()
                     .gridRow(2)
 
-                Text(selectedRowID.map { "Row \($0) is selected." } ?? "Tap a row.")
+                Text((selectedRowID.map { "Row \($0) is selected." } ?? "Tap a row.")
+                    + (openedRowID.map { " Row \($0) opened." } ?? ""))
                     .font(.size(13))
                     .textColor(Palette.accent)
                     .gridRow(2)

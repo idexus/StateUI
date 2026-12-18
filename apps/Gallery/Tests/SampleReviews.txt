@@ -67,7 +67,7 @@ InteropActsSample.swift 937a5330543006fe
 InteropControlSample.swift e5eed5c40fa8563c
 InteropEventsSample.swift bde40985d9aff823
 ItemActionsSample.swift 86374b402aa0c195
-ItemsViewSample.swift 85e4b37623758514
+ItemsViewSample.swift 734fa6732384c679
 KeyPressSample.swift 82732ba8fa338d00
 KeyboardSample.swift 35aed74c620aee1e
 LabelSample.swift 43075e58cd109654
