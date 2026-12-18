@@ -1393,6 +1393,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- **On iOS a list in a row stands at no width and says so.** An `ItemsView` in an `HStack` with no width of its own
+  was laid out by UIKit at a width of no number, and UIKit reported an invalid frame; it now stands at none, as a
+  list in a column with no height of its own does, and says it has no room.
+  [Controls and input](docs/interface/controls-and-input.md#observe-the-viewport)
 - **On Android a field keeps the keyboard through a moment without room.** An editor or a field holding the
   keyboard lost it for good when a layout gave it no height for a moment - as a rotation does - and the words typed
   next went nowhere; it now takes the keyboard back once it has room, and the application hears nothing of it.

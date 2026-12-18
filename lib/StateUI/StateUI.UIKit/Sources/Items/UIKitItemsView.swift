@@ -60,7 +60,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
 
     /// As wide as it is offered and as tall as nothing asks: its room is what its layout gives it.
     override func sizeThatFits(_ size: CGSize) -> CGSize {
-        CGSize(width: size.width.isFinite ? size.width : 0, height: 0)
+        CGSize(width: size.width < .greatestFiniteMagnitude ? size.width : 0, height: 0)
     }
 
     // MARK: - A page's scroller

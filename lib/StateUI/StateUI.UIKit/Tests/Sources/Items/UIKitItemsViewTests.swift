@@ -183,6 +183,32 @@ final class UIKitItemsViewTests: XCTestCase {
         XCTAssertEqual(alpha(holders[2]), 0, "an item at rest draws a background")
     }
 
+    /// A list in a row stands at a real width: every frame its collection lays out is a number, none NaN - UIKit
+    /// says "Invalid frame generated" of each that is not.
+    /// A list in a row with no width of its own stands at none, as one in a column stands at no height: UIKit lays
+    /// out no frame of no number, and the list says it has no room.
+    @MainActor
+    func testAListInARowStandsAtNoWidthWithNoFrameOfNoNumber() throws {
+        let said = Said()
+        Complaints.route(to: { said.complaints.append($0) })
+        defer { Complaints.route(to: nil) }
+        let host = UIKitRuntime.running {
+            HStack {
+                ItemsView([1, 2, 3]) { Text("Row \($0)") }
+                Text("Beside")
+            }
+        }
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
+        host.settle { host.frame(); return !said.emptyViewports.isEmpty }
+        let frames = [items.frame, items.collection.frame] + items.collection.visibleCells.map(\.frame)
+        for frame in frames {
+            XCTAssertFalse([frame.origin.x, frame.origin.y, frame.width, frame.height].contains { $0.isNaN }, "\(frame)")
+        }
+        XCTAssertEqual(items.frame.width, 0, "a row gives a list no width of its own")
+        XCTAssertEqual(said.emptyViewports.count, 1, "\(said.emptyViewports)")
+    }
+
     /// The user's text size grows while the list stands: its rows stand as tall as their words now are, measured again,
     /// and as tall as before once it comes back.
     @MainActor
