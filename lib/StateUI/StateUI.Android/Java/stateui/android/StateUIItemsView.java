@@ -71,6 +71,9 @@ final class StateUIItemsView extends RecyclerView {
     /** Whether the next layout lays out a room past the list's own each way, for an item about to be glided to. */
     private boolean reaching;
 
+    /** Whether the Swift view holds an item the program scrolled to, which it stands again each time the list rests. */
+    private boolean watching;
+
     StateUIItemsView(Context context, long view) {
         super(context);
         this.view = view;
@@ -85,7 +88,11 @@ final class StateUIItemsView extends RecyclerView {
         addOnScrollListener(new OnScrollListener() {
             @Override
             public void onScrollStateChanged(RecyclerView recycler, int state) {
-                if (state == SCROLL_STATE_DRAGGING) StateUIHost.itemsUserScrolled(view);
+                if (state == SCROLL_STATE_DRAGGING) {
+                    watching = false;
+                    StateUIHost.itemsUserScrolled(view);
+                }
+                if (state == SCROLL_STATE_IDLE) rested();
             }
 
             @Override
@@ -127,6 +134,26 @@ final class StateUIItemsView extends RecyclerView {
         Runnable settle = settling;
         settling = null;
         if (settle != null) settle.run();
+        rested();
+    }
+
+    /**
+     * Tells the Swift view the list rests laid out while it holds an item the program scrolled to: it stands the item
+     * again from the cells measured, until the host layer lets it go.
+     */
+    private void rested() {
+        if (!watching || settling != null || reaching || getScrollState() != SCROLL_STATE_IDLE) return;
+        LayoutManager manager = getLayoutManager();
+        if (manager == null || manager.isSmoothScrolling()) return;
+        watching = StateUIHost.itemsAtRest(view);
+    }
+
+    /** Stands the laid-out item of `identity` where `alignment` says, now: the program's scroll, stood again. */
+    void standItem(String identity, int alignment) {
+        change(() -> {
+            Integer position = positions.get(identity);
+            if (position != null && getLayoutManager() != null) settle(position, alignment);
+        });
     }
 
     // What the Swift view says.
@@ -188,35 +215,42 @@ final class StateUIItemsView extends RecyclerView {
     /** Scrolls until the item of `identity` stands where `alignment` says, gliding there or not. */
     void scrollToItem(String identity, int alignment, boolean animated) {
         change(() -> {
-            Integer position = positions.get(identity);
-            LinearLayoutManager manager = (LinearLayoutManager) getLayoutManager();
-            if (position == null || manager == null) return;
-            reaching = false;
-            // A list not laid out yet has nowhere to glide from: it stands the item once it is. An item not laid out
-            // - come a moment ago past the end - is laid out first, a room beyond the list's own, and glides there.
-            if (animated && isLaidOut() && getChildCount() > 0) {
-                if (!hasPendingAdapterUpdates() && manager.findViewByPosition(position) != null) {
-                    glide(position, alignment);
-                    return;
-                }
-                reaching = true;
-                settling = () -> {
-                    reaching = false;
-                    glide(position, alignment);
-                };
-                requestLayout();
-                return;
-            }
-            if (manager.findViewByPosition(position) != null) {
-                settle(position, alignment);
-                return;
-            }
-            // Far off, the item is brought to the start first, and stood where it was asked once it is laid out.
-            int first = manager.findFirstVisibleItemPosition();
-            int standing = alignment == NEAREST ? (position < first ? START : END) : alignment;
-            manager.scrollToPositionWithOffset(position, 0);
-            settling = () -> settle(position, standing);
+            watching = true;
+            bring(identity, alignment, animated);
+            rested();
         });
+    }
+
+    /** Brings the item of `identity` where `alignment` says, gliding there or not. */
+    private void bring(String identity, int alignment, boolean animated) {
+        Integer position = positions.get(identity);
+        LinearLayoutManager manager = (LinearLayoutManager) getLayoutManager();
+        if (position == null || manager == null) return;
+        reaching = false;
+        // A list not laid out yet has nowhere to glide from: it stands the item once it is. An item not laid out
+        // - come a moment ago past the end - is laid out first, a room beyond the list's own, and glides there.
+        if (animated && isLaidOut() && getChildCount() > 0) {
+            if (!hasPendingAdapterUpdates() && manager.findViewByPosition(position) != null) {
+                glide(position, alignment);
+                return;
+            }
+            reaching = true;
+            settling = () -> {
+                reaching = false;
+                glide(position, alignment);
+            };
+            requestLayout();
+            return;
+        }
+        if (manager.findViewByPosition(position) != null) {
+            settle(position, alignment);
+            return;
+        }
+        // Far off, the item is brought to the start first, and stood where it was asked once it is laid out.
+        int first = manager.findFirstVisibleItemPosition();
+        int standing = alignment == NEAREST ? (position < first ? START : END) : alignment;
+        manager.scrollToPositionWithOffset(position, 0);
+        settling = () -> settle(position, standing);
     }
 
     /**
@@ -249,6 +283,7 @@ final class StateUIItemsView extends RecyclerView {
         waiting.clear();
         settling = null;
         reaching = false;
+        watching = false;
         setAdapter(null);
     }
 

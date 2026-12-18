@@ -338,8 +338,8 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     /// (`ScrollAlignment.place`), within the room the collection's insets leave and within its reach - gliding there
     /// unless the user asks for less motion.
     /// Design: docs/design/platforms/uikit/items.md#scrolling-to-an-item
-    func scroll(to identity: String, alignment: ScrollAlignment) {
-        holders.scroll(to: identity, alignment: alignment)
+    func scroll(to identity: String, alignment: ScrollAlignment, answering call: HostActCall?) {
+        holders.scroll(to: identity, alignment: alignment, answering: call)
         gliding = false
         glideOwed = ItemsScrollTarget.glides(reducingMotion: reducesMotion())
         settle()
@@ -363,7 +363,12 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     private func glide(to target: ItemsScrollTarget) {
         collection.layoutIfNeeded()
         gliding = stand(target, animated: true)
-        if gliding { glideOwed = false }
+        guard !gliding else { return glideOwed = false }
+        // An item standing where it was asked already glides nowhere: it stands as it is.
+        guard let indexPath = source.indexPath(for: target.identity),
+              collection.layoutAttributesForItem(at: indexPath) != nil else { return }
+        glideOwed = false
+        if let target = holders.laidOut() { stand(target, animated: false) }
     }
 
     /// Whether a scroll the program asked for glides now, which stands its item again as it stops.

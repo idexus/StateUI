@@ -187,6 +187,20 @@ stands it again after every pass that brought entries (`laidOut`), once more
 as the last one comes, and then lets it go. The user moving the list lets it go at once, and so does the next
 scroll; a scroll that glides stands its item again as it stops.
 
+The program's scroll is awaited (`try await list.scroll(to:)`), and the host
+layer answers it, once, where it lets the item go (`ItemHolders.laidOut`):
+its cell shows its entry and none waits, so the handler's next line finds the
+item's row built and standing. The answer comes as the host stands it the last
+time - it resumes the caller after that pass returns. Anything else that ends
+the scroll first ends the call as its caller's cancellation
+(`HostBoundary.cancel`): a later scroll, the user moving the list, the item
+leaving the entries, the list leaving the page (`MountedTree.deactivated`), an
+item the list no longer holds as the call arrives. A host whose toolkit stands
+the item itself - Android's recycler - says when it rests laid out after the
+program's scroll, and stands it again from the cells measured until the host
+layer lets it go. WinUI answers as it asks its list to bring the item, before
+the item stands: the matrix marks it so.
+
 Whether a scroll to an item glides is one rule,
 `ItemsScrollTarget.glides(reducingMotion:)`: it glides unless the user asks
 for less motion, and stands there at once when they do.

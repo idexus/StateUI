@@ -73,12 +73,12 @@ final class GTKItemsViewTests: XCTestCase {
             XCTAssertEqual(ids.count, 100)
             guard ids.count == 100 else { return }
 
-            list.scroll(to: ids[3], alignment: .start)
+            list.scroll(to: ids[3], alignment: .start, answering: nil)
             XCTAssertEqual(list.glidesForTesting, !host.runtime.reducesMotion(), "laid out: it glides")
             host.settle { !list.glidesForTesting && abs(list.offsetForTesting - 3 * row) < 0.5 }
             XCTAssertEqual(list.offsetForTesting, 3 * row, accuracy: 0.5, "row 3 at the start")
 
-            list.scroll(to: ids[90], alignment: .start)
+            list.scroll(to: ids[90], alignment: .start, answering: nil)
             XCTAssertFalse(list.glidesForTesting, "too far to be laid out: brought into view at once")
         }
     }

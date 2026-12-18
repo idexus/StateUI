@@ -13,14 +13,15 @@ extension Control {
     ///     Button("Top", policy: .cancelPrevious) { try await list.scroll(to: 0, alignment: .start) }
     ///
     /// The list finds the item itself among the items it holds now, whatever section holds it and whether or not
-    /// it is in view.
+    /// it is in view. The call returns once the item stands there, its row built: the next line finds it.
     ///
     /// - Parameters:
     ///   - item: the item, by the identity the list's items have.
     ///   - alignment: where in the list's view the item is to stand.
     /// - Throws: `StateUIError.controlOnNoView` or `.controlOnSeveralViews` first, then `.noItem` where the list
     ///   holds no such item - each before anything is sent; `.notPerformed` where its view left before the host
-    ///   performed it.
+    ///   performed it; `CancellationError` where a later scroll, the user moving the list, or the item or the list
+    ///   leaving ended it before the item stood.
     public func scroll<ID>(to item: ID, alignment: ScrollAlignment = .nearest) async throws
     where Target == ItemsView<ID> {
         // The token the live list wrote for the item; no described identity stands in for a missing one.

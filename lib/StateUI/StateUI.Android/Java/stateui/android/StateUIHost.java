@@ -228,6 +228,9 @@ final class StateUIHost {
     /** The user took control of the collection's scroll position. */
     static native void itemsUserScrolled(long view);
 
+    /** An ItemsView rests laid out after the program's scroll; whether it holds the item scrolled to still. */
+    static native boolean itemsAtRest(long view);
+
     /** The entries in an ItemsView's view, once a scroll or a layout is over. */
     static native void itemsShowing(long view, String[] identities);
 

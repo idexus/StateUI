@@ -609,4 +609,18 @@
         ReplyBuffer.current = .failed(reason)
         return Renderer.shared.dispatch(completion)
     }
+
+    /// Ends an act call that something later took over before it came to its answer: a scroll another scroll or the
+    /// user took the list from.
+    ///
+    /// The awaiting `application.call` throws `CancellationError`.
+    ///
+    /// - Parameter completion: The negative id the act call carried.
+    /// - Returns: Whether a caller still waited under that id.
+    @discardableResult
+    public static func cancel(_ completion: Int) -> Bool {
+        guard completion < 0 else { return false }
+        ReplyBuffer.current = .cancelled
+        return Renderer.shared.dispatch(completion)
+    }
 }

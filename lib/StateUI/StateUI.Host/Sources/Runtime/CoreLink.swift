@@ -192,6 +192,12 @@
         HostBoundary.fail(completion, reason: reason)
     }
 
+    /// Ends an act call something later took over: its caller throws `CancellationError`.
+    @discardableResult
+    public func cancel(_ completion: Int) -> Bool {
+        HostBoundary.cancel(completion)
+    }
+
     /// Raises an application event no control raises, from any thread; its subscriptions hear it on the UI thread.
     public nonisolated func raise<Owner: ApplicationTier, each Value: HostRepresentable>(
         _ event: ElementEvent<Owner, (repeat each Value)>,

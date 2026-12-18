@@ -305,7 +305,7 @@ final class ItemHoldersTests: XCTestCase {
         holders.hold(token(79, in: holders), in: waiting)
         holders.hold(token(80, in: holders), in: Cell())
         waiting.shown = nil
-        holders.scroll(to: token(80, in: holders), alignment: .start)
+        holders.scroll(to: token(80, in: holders), alignment: .start, answering: nil)
 
         XCTAssertEqual(holders.laidOut(), ItemsScrollTarget(identity: token(80, in: holders), alignment: .start),
             "a cell waits")
@@ -321,7 +321,7 @@ final class ItemHoldersTests: XCTestCase {
     /// the place it was scrolled to may come after the pass.
     func testAnItemScrolledToIsHeldUntilItsOwnCellShowsIt() {
         holders.hold(token(0, in: holders), in: Cell())
-        holders.scroll(to: token(90, in: holders), alignment: .start)
+        holders.scroll(to: token(90, in: holders), alignment: .start, answering: nil)
         XCTAssertEqual(holders.laidOut(), ItemsScrollTarget(identity: token(90, in: holders), alignment: .start),
             "no cell holds it yet")
 
@@ -337,12 +337,12 @@ final class ItemHoldersTests: XCTestCase {
         let waiting = Cell()
         holders.hold(token(10, in: holders), in: waiting)
         waiting.shown = nil
-        holders.scroll(to: token(10, in: holders), alignment: .center)
+        holders.scroll(to: token(10, in: holders), alignment: .center, answering: nil)
         holders.userScrolled()
         XCTAssertNil(holders.laidOut(), "the user moved the list")
 
-        holders.scroll(to: token(10, in: holders), alignment: .center)
-        holders.scroll(to: token(20, in: holders), alignment: .end)
+        holders.scroll(to: token(10, in: holders), alignment: .center, answering: nil)
+        holders.scroll(to: token(20, in: holders), alignment: .end, answering: nil)
         XCTAssertEqual(holders.laidOut(), ItemsScrollTarget(identity: token(20, in: holders), alignment: .end),
             "the next scroll's")
     }
@@ -352,7 +352,7 @@ final class ItemHoldersTests: XCTestCase {
     func testAnItemScrolledToStandsAgainAsItsListsRoomChanges() {
         let end = ItemsScrollTarget(identity: token(19, in: holders), alignment: .end)
         holders.hold(token(19, in: holders), in: Cell())
-        holders.scroll(to: token(19, in: holders), alignment: .end)
+        holders.scroll(to: token(19, in: holders), alignment: .end, answering: nil)
         XCTAssertEqual(holders.roomChanged(), end, "held")
         XCTAssertEqual(holders.laidOut(), end)
         XCTAssertNil(holders.laidOut(), "let go of as its cell shows it")
@@ -362,9 +362,9 @@ final class ItemHoldersTests: XCTestCase {
         holders.userScrolled()
         XCTAssertNil(holders.roomChanged(), "the user moved the list")
 
-        holders.scroll(to: token(19, in: holders), alignment: .end)
+        holders.scroll(to: token(19, in: holders), alignment: .end, answering: nil)
         _ = holders.laidOut()
-        holders.scroll(to: token(5, in: holders), alignment: .start)
+        holders.scroll(to: token(5, in: holders), alignment: .start, answering: nil)
         XCTAssertEqual(holders.roomChanged(), ItemsScrollTarget(identity: token(5, in: holders), alignment: .start),
             "the next scroll's")
     }
@@ -379,7 +379,7 @@ final class ItemHoldersTests: XCTestCase {
         let holders = ItemHolders(try XCTUnwrap(runtime.tree.root?.first(type: .itemsView)), in: runtime)
         holders.takeEntries()
         holders.hold(token(2, in: holders), in: Cell())
-        holders.scroll(to: token(2, in: holders), alignment: .end)
+        holders.scroll(to: token(2, in: holders), alignment: .end, answering: nil)
         _ = holders.laidOut()
         XCTAssertNotNil(holders.roomChanged())
 

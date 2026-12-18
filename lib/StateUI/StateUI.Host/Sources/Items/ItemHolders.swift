@@ -92,6 +92,11 @@
     /// user's, no other of the program's, no entry come or gone - so a room that changes stands it again.
     private var stood: ItemsScrollTarget?
 
+    /// The program's scroll its caller awaits: answered as its item stands, its caller's cancellation as anything
+    /// else takes the list first.
+    /// Design: docs/design/host/items.md#scrolling-to-an-item
+    private var awaited: HostActCall?
+
     /// The uncovered part of the list in its local coordinates.
     public var viewportInsets = Clearance.none
     /// Positions an item by identity before its exact leading offset is measured.
@@ -232,7 +237,10 @@
             if holder.identity == identity { holder.letGo() }
             holders[identity] = nil
         }
-        if let scrollTarget, positions[scrollTarget.identity] == nil { self.scrollTarget = nil }
+        if let scrollTarget, positions[scrollTarget.identity] == nil {
+            self.scrollTarget = nil
+            endAwaited()
+        }
         if old != identities {
             stood = nil
             restore(old)
@@ -243,12 +251,18 @@
     // MARK: - The program's scroll
 
     /// The program scrolls the list to the item of `identity`, to stand where `alignment` says - held while a cell
-    /// waits for its entry.
-    public func scroll(to identity: String, alignment: ScrollAlignment) {
-        anchor = nil
-        restoring = nil
+    /// waits for its entry; `call`, where a caller awaits one, is answered once it stands, and a scroll asked before
+    /// it ends.
+    public func scroll(to identity: String, alignment: ScrollAlignment, answering call: HostActCall?) {
+        endAwaited()
+        (anchor, restoring, scrollTarget, stood) = (nil, nil, nil, nil)
+        // An item gone between the call and its turn here is nowhere to stand.
+        guard isItem(identity) else {
+            if let call { CoreLink().cancel(call) }
+            return
+        }
+        awaited = call
         scrollTarget = ItemsScrollTarget(identity: identity, alignment: alignment)
-        stood = nil
     }
 
     /// The collection laid out what its cells hold: the item to stand again, where one is held - let go after this
@@ -257,8 +271,11 @@
     public func laidOut() -> ItemsScrollTarget? {
         guard let scrollTarget else { return nil }
         let waiting = holders.contains { $0.key == $0.value.identity && $0.value.shown == nil }
-        if holder(of: scrollTarget.identity)?.shown != nil, !waiting { (self.scrollTarget, stood) = (nil,
-            scrollTarget) }
+        guard holder(of: scrollTarget.identity)?.shown != nil, !waiting else { return scrollTarget }
+        (self.scrollTarget, stood) = (nil, scrollTarget)
+        // The caller resumes after the host's last stand: an answer runs nothing before this pass returns.
+        if let awaited { CoreLink().reply(awaited, []) }
+        awaited = nil
         return scrollTarget
     }
 
@@ -275,6 +292,19 @@
         restoring = nil
         scrollTarget = nil
         stood = nil
+        endAwaited()
+    }
+
+    /// The list left: a scroll its caller awaits ends.
+    func left() {
+        scrollTarget = nil
+        endAwaited()
+    }
+
+    /// Ends the scroll a caller awaits, which nothing answers any more: its caller hears its cancellation.
+    private func endAwaited() {
+        if let awaited { CoreLink().cancel(awaited) }
+        awaited = nil
     }
 
     /// Down, across or in columns.

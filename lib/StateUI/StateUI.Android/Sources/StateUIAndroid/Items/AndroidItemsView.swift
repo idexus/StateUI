@@ -247,14 +247,26 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
 
     // MARK: - Acts
 
-    /// Scrolls until the item of `identity` stands where `alignment` says.
-    func scroll(to identity: String, alignment: ScrollAlignment) {
-        holders.userScrolled()
+    /// Scrolls until the item of `identity` stands where `alignment` says, answering `call` once it does.
+    /// Design: docs/design/platforms/android/items.md#scrolling-to-an-item
+    func scroll(to identity: String, alignment: ScrollAlignment, answering call: HostActCall?) {
+        holders.scroll(to: identity, alignment: alignment, answering: call)
+        guard holders.scrollTarget != nil else { return }
         Java.frame {
             Java.call(
                 reference, JavaAPI.scrollToItem, .object(Java.string(identity)), .int(alignment.rawValue),
                 .bool(ItemsScrollTarget.glides(reducingMotion: reducesMotion())))
         }
+    }
+
+    /// The list rests laid out after the program's scroll: its item stands again from the cells measured, let go as
+    /// the host layer says (`ItemHolders.laidOut`); whether one is held still.
+    func rested() -> Bool {
+        guard let target = holders.laidOut() else { return false }
+        Java.frame {
+            Java.call(reference, JavaAPI.standItem, .object(Java.string(target.identity)), .int(target.alignment.rawValue))
+        }
+        return holders.scrollTarget != nil
     }
 
     /// The list left: the recycler lets its cells go, and they leave with it.

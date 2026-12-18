@@ -365,13 +365,14 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
     /// in view, the shorter way. The place is worked out from the item's frame as the layout holds it once the cells
     /// around it are measured - AppKit's own scroll to an item goes by the sizes it estimated.
     /// Design: docs/design/platforms/appkit/items.md#scrolling-to-an-item
-    func scroll(to identity: String, alignment: ScrollAlignment) {
-        guard let indexPath = source.indexPath(for: identity) else { return }
-        holders.scroll(to: identity, alignment: alignment)
+    func scroll(to identity: String, alignment: ScrollAlignment, answering call: HostActCall?) {
+        holders.scroll(to: identity, alignment: alignment, answering: call)
         glides += 1
         gliding = false
+        guard let indexPath = source.indexPath(for: identity) else { return }
         guard !ItemsScrollTarget.glides(reducingMotion: reducesMotion()) else {
-            guard let target = target(of: indexPath, alignment: alignment) else { return }
+            // An item standing where it was asked already glides nowhere: it stands as it is.
+            guard let target = target(of: indexPath, alignment: alignment) else { return settle() }
             gliding = true
             return glide(to: target)
         }
@@ -413,6 +414,11 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
         scroller.reflectScrolledClipView(scroller.contentView)
         layoutSubtreeIfNeeded()
         scrolled()
+        // The stand makes cells whose entries stand built already, which no later pass tells: counted at once.
+        guard let again = holders.laidOut(), holders.scrollTarget == nil,
+              let place = self.target(of: indexPath, alignment: again.alignment) else { return }
+        scroller.contentView.scroll(to: place)
+        scroller.reflectScrolledClipView(scroller.contentView)
     }
 
     /// The user takes the list: where it stands is theirs.

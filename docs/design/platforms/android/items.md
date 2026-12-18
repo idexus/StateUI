@@ -88,6 +88,15 @@ stood where it was asked once the recycler has laid it out. A list the
 recycler has not laid out yet - a scroll asked as it is made - has nowhere
 to glide from: it stands the item as one far off is, motion or not.
 
+The recycler tells the Swift view each time it rests laid out - its scroll
+state idle, no glide flying, nothing waiting for a layout - while the view
+holds an item the program scrolled to (`itemsAtRest`). The view stands it
+again from the cells measured (`standItem`), and the host layer lets it go
+and answers the scroll's caller once its cell shows its entry
+([scrolling to an item](../../host/items.md#scrolling-to-an-item)); the
+answer `false` ends the telling. A far glide is slow: the smooth scroller
+crosses a row a frame, so a thousand rows take seconds.
+
 The list a page scrolls by keeps the bars over it clear as a ScrollView does
 ([a bar at the foot](../../host/layout.md#a-bar-at-the-foot)): the clearance
 is the recycler's own padding, its items drawn through it, so its offsets and

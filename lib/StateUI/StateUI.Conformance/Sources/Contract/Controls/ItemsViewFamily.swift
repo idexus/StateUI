@@ -284,17 +284,118 @@
             ]) { s in
                 // Before the toolkit ever laid the list out, with motion: a conversation opening at its last message.
                 let handle = Control<ItemsView<Int>>()
+                let seen = Received<String>()
                 s.start {
                     VStack {
                         numbers().control(handle).width(300).height(300).id("list")
                     }
-                    .onCreated { try await handle.scroll(to: 999, alignment: .end) }
+                    .onCreated {
+                        try await handle.scroll(to: 999, alignment: .end)
+                        seen.values.append("returned")
+                    }
                 }
                 let list = try s.place(of: s.element("list"))
                 let foot = { (try? s.place(of: item(999, in: s))).map { $0.y + $0.height } }
                 s.settle { foot().map { abs($0 - (list.y + list.height)) < 1 } ?? false }
                 s.expect(foot().map { abs($0 - (list.y + list.height)) < 1 }, true,
                          "the last item at the list's end: \(String(describing: foot())), \(list)")
+                s.settle { !seen.values.isEmpty }
+                s.expect(seen.values, ["returned"], "what the scroll's caller heard")
+            },
+            ConformanceCase("anAwaitedScrollReturnsWithItsItemStanding", proves: [
+                VerdictSubject(ItemsViewContract.scrollTo),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                // With motion, past rows no cell has measured: the handler's next line finds the item in place. Not far:
+                // a recycler's glide crosses a row a frame.
+                let handle = Control<ItemsView<Int>>()
+                let seen = Received<String>()
+                s.start {
+                    VStack {
+                        Button("To 60", policy: .ignoreWhileRunning) {
+                            try await handle.scroll(to: 60, alignment: .start)
+                            seen.values.append(standing(60, in: s))
+                        }.id("go")
+                        uneven().control(handle).width(300).height(300).id("list")
+                    }
+                }
+                s.settle { (try? item(0, in: s)) != nil }
+
+                try s.perform(.activate, on: s.element("go"))
+                s.settle { !seen.values.isEmpty }
+                s.expect(seen.values, ["at the start"], "where item 60 stood as its scroll returned")
+            },
+            ConformanceCase("anAwaitedScrollToAFarItemReturnsWithItStanding", proves: [
+                VerdictSubject(ItemsViewContract.scrollTo),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                // Far past rows no cell has measured, standing at once: the handler's next line finds the item in place.
+                let handle = Control<ItemsView<Int>>()
+                let seen = Received<String>()
+                s.start(reducesMotion: true) {
+                    VStack {
+                        Button("To 800", policy: .ignoreWhileRunning) {
+                            try await handle.scroll(to: 800, alignment: .start)
+                            seen.values.append(standing(800, in: s))
+                        }.id("go")
+                        uneven().control(handle).width(300).height(300).id("list")
+                    }
+                }
+                s.settle { (try? item(0, in: s)) != nil }
+
+                try s.perform(.activate, on: s.element("go"))
+                s.settle { !seen.values.isEmpty }
+                s.expect(seen.values, ["at the start"], "where item 800 stood as its scroll returned")
+            },
+            ConformanceCase("aScrollToAnItemInViewReturnsAsItStands", proves: [
+                VerdictSubject(ItemsViewContract.scrollTo),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                // Nearest, to an item wholly in view: nothing moves, nothing comes to be laid out, and the call returns.
+                let handle = Control<ItemsView<Int>>()
+                let seen = Received<String>()
+                s.start {
+                    VStack {
+                        Button("To 2", policy: .ignoreWhileRunning) {
+                            try await handle.scroll(to: 2, alignment: .nearest)
+                            seen.values.append("returned")
+                        }.id("go")
+                        uneven().control(handle).width(300).height(300).id("list")
+                    }
+                }
+                s.settle { (try? item(2, in: s)) != nil }
+                let before = try s.place(of: item(2, in: s))
+
+                try s.perform(.activate, on: s.element("go"))
+                s.settle { !seen.values.isEmpty }
+                s.expect(seen.values, ["returned"], "what the scroll's caller heard")
+                s.expect(try s.place(of: item(2, in: s)).y, before.y, within: 1, "where item 2 stands")
+            },
+            ConformanceCase("aNewerScrollEndsTheOlder", proves: [
+                VerdictSubject(ItemsViewContract.scrollTo),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                // Both asked in one turn, the far one first: the near one is the newer, and the far one never stands.
+                let handle = Control<ItemsView<Int>>()
+                let seen = Received<String>()
+                s.start {
+                    VStack {
+                        Button("Far, then near", policy: .ignoreWhileRunning) {
+                            let far = Task { try await handle.scroll(to: 900, alignment: .start) }
+                            let near = Task {
+                                try await handle.scroll(to: 100, alignment: .start)
+                                seen.values.append("near \(standing(100, in: s))")
+                            }
+                            do {
+                                try await far.value
+                                seen.values.append("far returned")
+                            } catch is CancellationError { seen.values.append("far ended") }
+                            try await near.value
+                        }.id("go")
+                        uneven().control(handle).width(300).height(300).id("list")
+                    }
+                }
+                s.settle { (try? item(0, in: s)) != nil }
+
+                try s.perform(.activate, on: s.element("go"))
+                s.settle { seen.values.count == 2 }
+                s.expect(seen.values.sorted(), ["far ended", "near at the start"], "what each scroll's caller heard")
             },
         ]
     }
@@ -313,6 +414,20 @@
     @MainActor
     private static func item(_ position: Int, in harness: CaseHarness) throws -> MountedElement {
         try harness.item(identity(position, in: harness), of: harness.element("list"))
+    }
+
+    /// Where the item at `position` stands in the list, read the moment a handler asks.
+    @MainActor
+    private static func standing(_ position: Int, in harness: CaseHarness) -> String {
+        guard let frame = try? harness.place(of: item(position, in: harness)),
+              let list = try? harness.place(of: harness.element("list")) else { return "not built" }
+        return abs(frame.y - list.y) <= 1 ? "at the start" : "\(frame.y - list.y) from the start"
+    }
+
+    /// A thousand numbered items of three heights: a toolkit's estimate is wrong for most of those it has not measured.
+    @MainActor
+    static func uneven() -> ItemsView<Int> {
+        ItemsView(0..<1_000) { Text("Item \($0)").padding(Insets([8, 20, 36][$0 % 3])) }
     }
 
     /// A thousand numbered items, each words with room around them.

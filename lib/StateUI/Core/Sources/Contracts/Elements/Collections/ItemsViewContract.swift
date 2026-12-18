@@ -52,7 +52,7 @@ public enum ItemsViewContract: ElementContract {
     public static let itemsReachChanged = ElementEvent<Self, [String]>("itemsReachChanged", layer: .structure)
 
     /// Scrolls until the item of an identity stands where the alignment says, as
-    /// the platform scrolls.
+    /// the platform scrolls; answered once it stands there, its row built.
     public static let scrollTo = ElementAct<Self, (String, ScrollAlignment), Void>("scrollTo", layer: .native)
 
     /// The element's own members.

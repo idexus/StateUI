@@ -1,4 +1,4 @@
-# revision 10.1
+# revision 11.1
 ItemsView: ✅
 ItemsView.endReached: ✅
 ItemsView.endReachedWithin: ✅
@@ -6,7 +6,7 @@ ItemsView.itemActivated: ✅
 ItemsView.items: ✅
 ItemsView.itemsLayout: ✅
 ItemsView.itemsReachChanged: ✅
-ItemsView.scrollTo: ✅
+ItemsView.scrollTo: ❌ ["at the start"] expected, ["not built"] came - where item 60 stood as its scroll returned
 ItemsView.selectedItems: ✅
 ItemsView.selectedItemsChanged: ✅
 ItemsView.selectionMode: ✅

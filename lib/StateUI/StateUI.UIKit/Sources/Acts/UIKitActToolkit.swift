@@ -164,8 +164,8 @@ final class UIKitActToolkit: ActToolkit {
             }
             items.scroll(
                 to: call.arguments.value(1)?.string ?? "",
-                alignment: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest)
-            core.reply(call, [])
+                alignment: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest,
+                answering: call)
             return true
         }
         if call.act == .moveToRegion {

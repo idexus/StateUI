@@ -66,7 +66,9 @@ rebuilt.
 handlers awaiting them do: they run, and resume, on the UI thread, between the
 host's turns, never beside a render the host is running. The reply
 crosses as tagged values, so nothing is parsed: `focus` reads one bool, the
-clock its numbers, and a failure throws `StateUIError.notPerformed` with the host's reason.
+clock its numbers, and a failure throws `StateUIError.notPerformed` with the host's reason. A call something later
+took over before it came to its answer - a scroll another scroll or the user took the list from - the host ends
+with `HostBoundary.cancel`, and its caller throws `CancellationError`, as one whose run ended does.
 
 A resume is counted the moment the continuation is resumed and uncounted by the
 handler as the first thing after its `await`. The job a resume produces does not

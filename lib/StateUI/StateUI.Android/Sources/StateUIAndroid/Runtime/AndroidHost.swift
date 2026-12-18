@@ -398,6 +398,9 @@ enum AndroidCallbacks {
         let itemsUserScrolled: @convention(c) (Environment, jclass?, jlong) -> Void = { _, _, number in
             MainActor.assumeIsolated { (AndroidView.find(number) as? AndroidItemsView)?.holders.userScrolled() }
         }
+        let itemsAtRest: @convention(c) (Environment, jclass?, jlong) -> jboolean = { _, _, number in
+            MainActor.assumeIsolated { (AndroidView.find(number) as? AndroidItemsView)?.rested() == true ? 1 : 0 }
+        }
         let itemsShowing: @convention(c) (Environment, jclass?, jlong, jobjectArray?) -> Void = {
             _, _, number, identities in
             nonisolated(unsafe) let identities = identities
@@ -501,6 +504,7 @@ enum AndroidCallbacks {
             ("itemShown", "(JJLjava/lang/String;)V", unsafeBitCast(itemShown, to: UnsafeMutableRawPointer.self)),
             ("itemLetGo", "(JJ)V", unsafeBitCast(itemLetGo, to: UnsafeMutableRawPointer.self)),
             ("itemsUserScrolled", "(J)V", unsafeBitCast(itemsUserScrolled, to: UnsafeMutableRawPointer.self)),
+            ("itemsAtRest", "(J)Z", unsafeBitCast(itemsAtRest, to: UnsafeMutableRawPointer.self)),
             ("itemsShowing", "(J[Ljava/lang/String;)V", unsafeBitCast(itemsShowing, to: UnsafeMutableRawPointer.self)),
             ("itemsDistance", "(JIIIII)I", unsafeBitCast(itemsDistance, to: UnsafeMutableRawPointer.self)),
             ("laidOut", "()V", unsafeBitCast(laidOut, to: UnsafeMutableRawPointer.self)),

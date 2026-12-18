@@ -441,10 +441,10 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
     /// out the scrolled window stands where the alignment says (`ScrollAlignment.place`) - again on every frame its
     /// cells are laid out, while the host layer holds it. A list not given its room yet brings it once it is.
     /// Design: docs/design/platforms/gtk/items.md#scrolling-to-an-item
-    func scroll(to identity: String, alignment: ScrollAlignment) {
-        guard list != nil, holders.identities.contains(identity) else { return }
+    func scroll(to identity: String, alignment: ScrollAlignment, answering call: HostActCall?) {
         stopGliding()
-        holders.scroll(to: identity, alignment: alignment)
+        holders.scroll(to: identity, alignment: alignment, answering: call)
+        guard list != nil, holders.scrollTarget != nil else { return }
         guard laidOutIn != nil else { return owesScroll = true }
         bring(glides: ItemsScrollTarget.glides(reducingMotion: reducesMotion()))
     }

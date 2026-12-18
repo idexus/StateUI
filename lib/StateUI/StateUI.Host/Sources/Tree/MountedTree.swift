@@ -663,6 +663,7 @@
         }
         waitingPopovers[element.mount] = nil
         sheets[element.mount] = nil
+        element.cells?.left()
         presents(element, [], before: states)
         left(element.mount)
         changes.left(element.mount)

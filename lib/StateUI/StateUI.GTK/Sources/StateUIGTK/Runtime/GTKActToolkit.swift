@@ -158,8 +158,8 @@ final class GTKActToolkit: ActToolkit {
             }
             items.scroll(
                 to: call.arguments.value(1)?.string ?? "",
-                alignment: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest)
-            core.reply(call, [])
+                alignment: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest,
+                answering: call)
         } catch {
             core.fail(call, error.reason, log: log)
         }

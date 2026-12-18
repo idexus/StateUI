@@ -330,7 +330,7 @@ final class UIKitItemsViewTests: XCTestCase {
         let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
         host.settle { items.collection.visibleCells.count > 5 }
 
-        items.scroll(to: try XCTUnwrap(items.holders.entries.sections.first?.items.last), alignment: .end)
+        items.scroll(to: try XCTUnwrap(items.holders.entries.sections.first?.items.last), alignment: .end, answering: nil)
         items.keepClear(Clearance(top: 50, left: 0, bottom: 60, right: 0))
         let collection = items.collection
         let foot = { (collection.layoutAttributesForItem(at: IndexPath(item: 99, section: 0))?.frame.maxY ?? 0)
@@ -369,7 +369,7 @@ final class UIKitItemsViewTests: XCTestCase {
         let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
         let collection = items.collection
         host.settle { collection.visibleCells.count == 15 }
-        items.scroll(to: try XCTUnwrap(items.holders.entries.sections.first?.items.last), alignment: .end)
+        items.scroll(to: try XCTUnwrap(items.holders.entries.sections.first?.items.last), alignment: .end, answering: nil)
         host.settle { collection.contentOffset.y == 0 }
 
         tall.wrappedValue = 300
@@ -400,7 +400,7 @@ final class UIKitItemsViewTests: XCTestCase {
 
         numbers.wrappedValue.append(30)
         host.runtime.pump.turn()
-        items.scroll(to: try XCTUnwrap(items.holders.entries.sections.first?.items.last), alignment: .end)
+        items.scroll(to: try XCTUnwrap(items.holders.entries.sections.first?.items.last), alignment: .end, answering: nil)
         items.keepClear(Clearance(top: 0, left: 0, bottom: 40, right: 0))
         collection.layoutIfNeeded()
         // The end as the cells measure it: the layout's estimates give way as the cells take their entries.
