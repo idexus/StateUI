@@ -494,8 +494,8 @@ extension PlacedView {
         arrivals.formUnion(element.arrangedChildren.map(\.mount))
     }
 
-    /// A patch begins: the arrivals the last one turned and no place took are let go, so none swallows its travel.
-    func patchBegins() {
+    /// The toolkit laid out: a turn's arrivals no place took in that pass are let go, so none swallows a later travel.
+    func laidOut() {
         arrivals.removeAll()
     }
 

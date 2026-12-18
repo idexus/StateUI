@@ -349,17 +349,20 @@ explains.
 
 ## A room the safe area turned
 
-A view that turns where it stands against the safe area - `ignoresSafeArea`
-letting it under a bar over it, or keeping it clear again - takes its new
-place at once, and its children theirs (`TravelingLayouts.safeAreaTurned`),
-whatever its layout's motion: the depth a scroller in it keeps clear of the
-bar turns at once too, so its rows stand where they stood. Were the place to
-travel while the depth turned at once, the first row would drop by the bar's
-depth and travel back. The turn is told as the patch carrying it is applied,
-before its layout arranges; each child's next place takes it once, and a
-later patch travels again. A turn no place took before the next patch is let
-go as that patch begins (`TravelingLayouts.patchBegins`), so it never swallows
-a travel the turn did not cause.
+A view under a local header (`.safeAreaInset`) that turns where it stands
+against the safe area - `ignoresSafeArea` letting it under the header, or
+keeping it clear again - takes its new place at once, and its children
+theirs (`TravelingLayouts.safeAreaTurned`), whatever its layout's motion:
+the depth its scroller keeps clear of the header turns at once too, so its
+rows stand where they stood. Were the place to travel while the depth
+turned at once, the first row would drop by the header's depth and travel
+back. The turn is told as the patch carrying it is applied, before its
+layout arranges; each child's next place takes it once, and a turn no
+place took is let go as the toolkit reports it laid out
+(`TravelingLayouts.laidOut`), so it never swallows a later travel. Another
+patch may come before a toolkit lays out - Android lays out a frame later,
+after the switch's own patch - so the turn waits for the pass, not for the
+next patch.
 
 ## A sidebar sliding
 

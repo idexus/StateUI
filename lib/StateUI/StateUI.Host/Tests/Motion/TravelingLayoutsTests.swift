@@ -24,76 +24,107 @@ final class TravelingLayoutsTests: XCTestCase {
         layout.arrange([(view, 2, Self.row(0))])
         XCTAssertNotNil(layout.animator.animation(for: .placed(2)), "a later structural change uses its law again")
     }
-    /// A view turning where it stands against the safe area takes its place, and its children theirs, at once - as
-    /// the depth its scroller keeps clear of a bar over it turns at once - while a later patch travels again.
-    func testAPlaceTheSafeAreaTurnedArrives() throws {
-        let runtime = HostRuntime(clock: WoundClock(), reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
-        runtime.travelingLayouts.applicationLaw = .eased(.milliseconds(200), curve: .linear)
-        func panel(under: Bool) -> HostPatch {
-            var content = HostPatch(id: .named("content"), type: .grid)
-            if under { content.properties = [.ignoresSafeArea: SafeAreaEdges.top.memberValue] }
-            content.children = .arranged([HostPatch(id: .named("row"), type: .text)])
-            var panel = HostPatch(id: .named("panel"), type: .grid)
-            panel.children = .arranged([content])
-            return panel
+    /// A local header's grid holding `content`, as `.safeAreaInset(.top)` makes one: the content first, the bar after.
+    private static func panel(under: Bool) -> HostPatch {
+        var content = HostPatch(id: .named("content"), type: .grid)
+        if under { content.properties = [.ignoresSafeArea: SafeAreaEdges.top.memberValue] }
+        content.children = .arranged([HostPatch(id: .named("row"), type: .text)])
+        var panel = HostPatch(id: .named("panel"), type: .grid)
+        panel.properties = [GridContract.safeAreaInset.token: ToolbarEdge.top.memberValue]
+        panel.children = .arranged([content, HostPatch(id: .named("bar"), type: .text)])
+        return panel
+    }
+
+    /// The panel's arrangement of its content and the content's of its row, under a header `top` deep.
+    @MainActor
+    private final class Arranged {
+        let outer = TravelingPlaces(), inner = TravelingPlaces()
+        let contentView = Placed(), rowView = Placed()
+        let content: UInt64, row: UInt64
+
+        init(_ runtime: HostRuntime) throws {
+            (outer.travelingLayouts, inner.travelingLayouts) = (runtime.travelingLayouts, runtime.travelingLayouts)
+            let root = try XCTUnwrap(runtime.tree.root)
+            content = try XCTUnwrap(root.first(id: .named("content"))).mount
+            row = try XCTUnwrap(root.first(id: .named("row"))).mount
         }
-        runtime.tree.apply(panel(under: false), complete: true)
-        let root = try XCTUnwrap(runtime.tree.root)
-        let content = try XCTUnwrap(root.first(id: .named("content")))
-        let row = try XCTUnwrap(root.first(id: .named("row")))
-        let (outer, inner) = (TravelingPlaces(), TravelingPlaces())
-        (outer.travelingLayouts, inner.travelingLayouts) = (runtime.travelingLayouts, runtime.travelingLayouts)
-        let (contentView, rowView) = (Placed(), Placed())
+
         func arrange(top: Double) {
             let room = Rect(x: 0, y: top, width: 240, height: 160 - top)
             outer.begin(width: 240, height: 160)
-            outer.place(contentView, mount: content.mount, at: room, values: LayoutValues(), natural: { _ in .zero }, enter: nil)
+            outer.place(contentView, mount: content, at: room, values: LayoutValues(), natural: { _ in .zero }, enter: nil)
             inner.begin(width: 240, height: room.height)
-            inner.place(rowView, mount: row.mount, at: Rect(x: 0, y: 0, width: 240, height: room.height),
+            inner.place(rowView, mount: row, at: Rect(x: 0, y: 0, width: 240, height: room.height),
                         values: LayoutValues(), natural: { _ in .zero }, enter: nil)
         }
-        arrange(top: 35)
 
-        runtime.tree.apply(panel(under: true), complete: true)
-        outer.patchArrived()
-        inner.patchArrived()
-        arrange(top: 0)
-        XCTAssertEqual(contentView.placedFrame, Rect(x: 0, y: 0, width: 240, height: 160), "its place at once")
-        XCTAssertEqual(rowView.placedFrame, Rect(x: 0, y: 0, width: 240, height: 160), "its child's at once")
-
-        outer.patchArrived()
-        arrange(top: 35)
-        XCTAssertEqual(contentView.placedFrame.y, 0, "a later patch travels from where it stands")
+        func patched() {
+            outer.patchArrived()
+            inner.patchArrived()
+        }
     }
 
-    /// A turn of the safe area no layout placed by before the next patch is let go: that patch moving the view travels.
-    func testATurnNoPlaceTookIsLetGoAsTheNextPatchBegins() throws {
+    private static func runtime() -> HostRuntime {
         let runtime = HostRuntime(clock: WoundClock(), reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
         runtime.travelingLayouts.applicationLaw = .eased(.milliseconds(200), curve: .linear)
-        func panel(under: Bool) -> HostPatch {
+        return runtime
+    }
+
+    /// A view a local header stands over, turning where it stands against the safe area, takes its place, and its
+    /// children theirs, at once - as the depth its scroller keeps clear of the header turns at once - though another
+    /// patch comes before its toolkit lays out; once laid out, a later patch travels again.
+    func testAPlaceTheSafeAreaTurnedArrives() throws {
+        let runtime = Self.runtime()
+        runtime.tree.apply(Self.panel(under: false), complete: true)
+        let arranged = try Arranged(runtime)
+        arranged.arrange(top: 35)
+
+        runtime.tree.apply(Self.panel(under: true), complete: true)
+        runtime.tree.apply(Self.panel(under: true), complete: true)
+        arranged.patched()
+        arranged.arrange(top: 0)
+        XCTAssertEqual(arranged.contentView.placedFrame, Rect(x: 0, y: 0, width: 240, height: 160), "its place at once")
+        XCTAssertEqual(arranged.rowView.placedFrame, Rect(x: 0, y: 0, width: 240, height: 160), "its child's at once")
+
+        runtime.frames.reportLaidOut()
+        arranged.patched()
+        arranged.arrange(top: 35)
+        XCTAssertEqual(arranged.contentView.placedFrame.y, 0, "a later patch travels from where it stands")
+    }
+
+    /// A turn no place took before its toolkit laid out is let go: a later patch moving the view travels.
+    func testATurnNoPlaceTookIsLetGoAsTheToolkitHasLaidOut() throws {
+        let runtime = Self.runtime()
+        runtime.tree.apply(Self.panel(under: false), complete: true)
+        let arranged = try Arranged(runtime)
+        arranged.arrange(top: 35)
+        runtime.tree.apply(Self.panel(under: true), complete: true)
+        runtime.frames.reportLaidOut()
+
+        arranged.patched()
+        arranged.arrange(top: 0)
+        XCTAssertEqual(arranged.contentView.placedFrame.y, 35, "a later patch travels from where it stands")
+    }
+
+    /// A view no local header stands over turns where it stands against the safe area as any change moves it: its
+    /// place travels.
+    func testAPlaceTurnedWithNoHeaderTravels() throws {
+        let runtime = Self.runtime()
+        func page(under: Bool) -> HostPatch {
             var content = HostPatch(id: .named("content"), type: .grid)
             if under { content.properties = [.ignoresSafeArea: SafeAreaEdges.top.memberValue] }
-            var panel = HostPatch(id: .named("panel"), type: .grid)
-            panel.children = .arranged([content])
-            return panel
+            content.children = .arranged([HostPatch(id: .named("row"), type: .text)])
+            var holder = HostPatch(id: .named("holder"), type: .grid)
+            holder.children = .arranged([content])
+            return holder
         }
-        runtime.tree.apply(panel(under: false), complete: true)
-        let content = try XCTUnwrap(runtime.tree.root?.first(id: .named("content")))
-        let places = TravelingPlaces()
-        places.travelingLayouts = runtime.travelingLayouts
-        let view = Placed()
-        func arrange(top: Double) {
-            places.begin(width: 240, height: 160)
-            places.place(view, mount: content.mount, at: Rect(x: 0, y: top, width: 240, height: 160 - top),
-                         values: LayoutValues(), natural: { _ in .zero }, enter: nil)
-        }
-        arrange(top: 35)
-        runtime.tree.apply(panel(under: true), complete: true)
-        runtime.tree.apply(panel(under: true), complete: true)
-
-        places.patchArrived()
-        arrange(top: 0)
-        XCTAssertEqual(view.placedFrame.y, 35, "a later patch travels from where it stands")
+        runtime.tree.apply(page(under: false), complete: true)
+        let arranged = try Arranged(runtime)
+        arranged.arrange(top: 35)
+        runtime.tree.apply(page(under: true), complete: true)
+        arranged.patched()
+        arranged.arrange(top: 0)
+        XCTAssertEqual(arranged.contentView.placedFrame.y, 35, "no header's depth turns with it")
     }
 
     /// A child a patch moves starts from where it stood, travels on the layout's law, and lands exactly on its new
