@@ -51,7 +51,11 @@ sight share it, giving way to typing as any Return does - so every host
 presses it through the shortcut it already holds. A control holding the
 keyboard takes the key first where its toolkit gives it one: a focused button
 on Android, GTK, WinUI and the page presses itself on Return, as their
-keyboard's own way through a window does. The look is each toolkit's
+keyboard's own way through a window does. A list holding the keyboard takes
+Return the same way ([a key](../host/items.md#a-key)): before the window's
+main action on GTK, WinUI and the page, after it on AppKit, whose window
+offers its key equivalents first - each as its platform's own applications
+do. The look is each toolkit's
 own: AppKit's accent bezel and destructive mark, UIKit's button role, the
 platform's colored button on Android, WinUI's accent style, libadwaita's
 suggested and destructive classes, and the page's own accent and color. WinUI

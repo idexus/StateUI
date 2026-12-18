@@ -1257,7 +1257,9 @@ reported to nobody. `.onSelectionChanged` hears the user's selection after the
 write, and its handler reads it from the state. `.onItemActivated` hears an item opened: a tap on a
 phone, a click on a desktop - once for a double-click - and Return on the
 selected item of a list selecting one. In a list selecting many a click
-changes the selection and opens nothing. The list's handle,
+changes the selection and opens nothing. Beside a window's main action,
+Return goes to the list holding the keyboard first, but on a Mac, where the
+main action takes it, as Mac applications do. The list's handle,
 `Control<ItemsView<ID>>`, scrolls it to an item by an identity of the list's
 own type.
 

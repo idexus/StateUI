@@ -71,6 +71,34 @@ final class WebItemsViewTests: XCTestCase {
         host.finish()
     }
 
+    /// Return on a list holding the keyboard is the list's whole: it opens the selected item, and the window's main
+    /// action beside it, whose key Return is, stays unpressed.
+    func testReturnOnAListReachesNoMainActionBesideIt() throws {
+        WebRuntime.shared?.finish()
+        let selected = State<Int?>(wrappedValue: 1)
+        let opened = State<Int?>(wrappedValue: nil)
+        let saved = State(wrappedValue: 0)
+        let host = WebRuntime.running {
+            VStack {
+                ItemsView(0..<5) { Text("Item \($0)") }
+                    .selection(selected.projectedValue)
+                    .onItemActivated { opened.wrappedValue = $0 }
+                    .width(300).height(200)
+                Button("Save") { saved.wrappedValue += 1 }.role(.primary)
+            }
+        }
+        let list = "document.querySelector('.stateui-items')"
+        host.settle { (try? WebBrowser.truth("!!\(list)?.querySelector('.stateui-item')", on: 0)) == true }
+        try WebBrowser.run(
+            "\(list).focus(); \(list).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))",
+            on: 0)
+        host.settle { opened.wrappedValue != nil }
+        host.runtime.pump.turn()
+        XCTAssertEqual(opened.wrappedValue, 1, "the selected item opened")
+        XCTAssertEqual(saved.wrappedValue, 0, "the main action beside the list heard no Return")
+        host.finish()
+    }
+
     /// A sheet an item opened gives the keyboard back to the list as it closes: the browser's own modal dialog returns
     /// it to what held it before, and the list takes the keyboard.
     func testASheetAnItemOpenedGivesTheKeyboardBackToTheList() throws {
