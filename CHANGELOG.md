@@ -1393,6 +1393,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- **On WinUI a layout lets a press through its own background.** A layout with a `.background` and
+  `.letsInputThrough(true)` took every press where it painted, and a `SplitView` let nothing through, holding its
+  empty space to watch the pointer; both now let a press on their empty space reach what stands beneath, the
+  background still drawn. [Controls and input](docs/interface/controls-and-input.md#enabled-state-and-hit-testing)
 - **A list in a pane the user drags shut says nothing.** A list in a `SplitView`'s pane dragged to nought complained
   that its parent gave it no room and asked for a height; a pane shut by the user is the user's choice, and the list
   now stays silent there. [Controls and input](docs/interface/controls-and-input.md#observe-the-viewport)

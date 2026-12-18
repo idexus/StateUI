@@ -63,6 +63,8 @@ namespace {
 
     /// The layouts that take a press where they draw nothing: every layout but one letting input through.
     std::unordered_set<int64_t> takingEmptySpace;
+    /// The views whose layout lets a press on its empty space through: hit there by nothing, whatever they hear.
+    std::unordered_set<int64_t> lettingEmptySpaceThrough;
 
     /// How many sets of handlers hang on elements: each listening view's, and a view's that stopped listening, until
     /// they come off.
@@ -500,7 +502,8 @@ namespace stateui {
     void holdHitArea(xaml::UIElement const &element, int64_t view) {
         auto panel = element.try_as<controls::Panel>();
         if (!panel) return;
-        bool wanted = listening.count(view) || takingEmptySpace.count(view) || element.ContextFlyout();
+        bool wanted = takingEmptySpace.count(view)
+            || (!lettingEmptySpaceThrough.count(view) && (listening.count(view) || element.ContextFlyout()));
         auto background = panel.Background();
         if (wanted && !background) panel.Background(clear());
         else if (!wanted && background == clear()) panel.Background(nullptr);
@@ -538,10 +541,12 @@ extern "C" void stateui_winui_hear(StateUIObjectRef handle, int64_t view, uint32
     }
 }
 
-extern "C" void stateui_winui_take_empty_space(StateUIObjectRef handle, int64_t view, bool takes) {
+extern "C" void stateui_winui_take_empty_space(StateUIObjectRef handle, int64_t view, StateUIEmptySpace space) {
     try {
-        if (takes) takingEmptySpace.insert(view);
-        else takingEmptySpace.erase(view);
+        takingEmptySpace.erase(view);
+        lettingEmptySpaceThrough.erase(view);
+        if (space == StateUIEmptySpaceTaken) takingEmptySpace.insert(view);
+        if (space == StateUIEmptySpaceLetThrough) lettingEmptySpaceThrough.insert(view);
         holdHitArea(as<xaml::UIElement>(handle), view);
     } catch (...) {
         report("taking a layout's empty space");

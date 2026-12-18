@@ -71,8 +71,8 @@ included.
 
 `ignoresInput(true)` instead takes the view and everything in it out of hit
 testing, so input reaches what is behind it. A layout's `letsInputThrough(true)`
-takes only its own empty area out: input passes through an overlay's background
-while the controls placed inside it still answer. These are distinct
+takes only its own empty area out: input passes through an overlay's background,
+painted or not, while the controls placed inside it still answer. These are distinct
 accessibility and interaction semantics; consult the platform matrix before
 relying on their native mapping.
 

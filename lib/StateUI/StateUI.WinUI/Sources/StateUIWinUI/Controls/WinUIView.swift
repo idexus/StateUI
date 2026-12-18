@@ -82,7 +82,7 @@ class WinUIView {
 
     isolated deinit {
         takeLocalValues(false)
-        if takesEmptySpace { stateui_winui_take_empty_space(handle, number, false) }
+        if saidEmptySpace { stateui_winui_take_empty_space(handle, number, .unsaid) }
         Self.live.release(number)
         stateui_winui_release(handle)
     }
@@ -103,7 +103,7 @@ class WinUIView {
         stateui_winui_fill_place(handle)
         if !hearing.isEmpty { stateui_winui_hear(handle, number, Self.told(hearing).rawValue) }
         if hearsFocus { stateui_winui_hear_focus(handle, number, true) }
-        if takesEmptySpace { stateui_winui_take_empty_space(handle, number, true) }
+        if saidEmptySpace { stateui_winui_take_empty_space(handle, number, emptySpace) }
         stateui_winui_set_shown(handle, isShown)
         stateui_winui_set_opacity(handle, writtenOpacity)
         stateui_winui_set_z_index(handle, writtenZIndex)
@@ -545,12 +545,24 @@ class WinUIView {
     /// Design: docs/design/platforms/winui/input.md#a-layouts-empty-space
     private(set) var takesEmptySpace = false
 
-    /// Makes the layout take a press where it draws nothing, or let it through to what stands beneath.
+    /// Whether the view, a layout, said what it does with a press where it draws nothing.
+    private var saidEmptySpace = false
+
+    /// What the layout says of a press where it draws nothing, as the relay takes it.
+    private var emptySpace: StateUIEmptySpace { takesEmptySpace ? .taken : .letThrough }
+
+    /// Makes the layout take a press where it draws nothing, or let it through to what stands beneath - whatever the
+    /// layout listens for, and through the box it paints there.
     func takeEmptySpace(_ takes: Bool) {
-        guard takes != takesEmptySpace else { return }
+        guard takes != takesEmptySpace || !saidEmptySpace else { return }
         takesEmptySpace = takes
-        stateui_winui_take_empty_space(handle, number, takes)
+        saidEmptySpace = true
+        stateui_winui_take_empty_space(handle, number, emptySpace)
+        emptySpaceChanged()
     }
+
+    /// The layout's empty space taken anew or let through: a view that paints there follows it.
+    func emptySpaceChanged() {}
 
     /// What of the user's input the view listens for, the way a hand moves it where it hears one; what hears it.
     private(set) var hearing: Hearing = []

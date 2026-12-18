@@ -1491,9 +1491,16 @@ void stateui_winui_watch_environment(void);
 /// stops. A panel that listens is hit where it draws nothing, and one that hears taps assistive technology presses.
 void stateui_winui_hear(StateUIObjectRef element, int64_t view, uint32_t hearing);
 
-/// Whether the layout panel `element`, which the view `view` shows, takes a press where it draws nothing - a layout
-/// does, so what stands beneath it is not reached - or lets it through to what stands beneath, `takes` false.
-void stateui_winui_take_empty_space(StateUIObjectRef element, int64_t view, bool takes);
+/// What a layout says of a press where it draws nothing: it takes it - a layout does, so what stands beneath it is not
+/// reached - or lets it through to what stands beneath, whatever the layout listens for; or nothing, its view let go.
+typedef enum STATEUI_CLOSED_ENUM {
+    StateUIEmptySpaceUnsaid,
+    StateUIEmptySpaceTaken,
+    StateUIEmptySpaceLetThrough,
+} StateUIEmptySpace;
+
+/// What the layout panel `element`, which the view `view` shows, says of a press where it draws nothing.
+void stateui_winui_take_empty_space(StateUIObjectRef element, int64_t view, StateUIEmptySpace space);
 
 /// Hears a trackpad and a wheel over the layout `view` as WinUI's own scroller does, along `axis` - 0 across, 1
 /// down, 2 both, a pan's - or no longer, for -1; where `pinches`, the wheel turned with Control scales.

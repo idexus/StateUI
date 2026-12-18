@@ -241,6 +241,7 @@ SplitView
   clipsContent
   dividerStyle
   dividerThickness
+  letsInputThrough
   lineWidth
   orientation
   padding

@@ -38,15 +38,21 @@ layout is a surface, until it lets input through
 (`LayoutElementContract.letsInputThrough`). WinUI hit-tests a panel only
 where it paints, so a layout panel holds the same clear brush that a
 listening view holds (`holdHitArea`) from the moment it is made, and lets go
-of it as it lets input through - unless it listens or holds a context menu,
-which take the press themselves. A painted background is the author's and
-stays. The stacks, the grid, the ZStack, a custom layout and a split view
-take their empty space; a spacer and a surface, which wear no layout's
-tier, do not. A split view lets nothing through yet: what takes the press in
-a pane's empty space is not found out. And a layout with a background of its
-own takes a press wherever it paints, letting input through or not: WinUI
-hits a panel where its brush lies, so only an unpainted layout lets a press
-through.
+of it as it lets input through - even while it listens or holds a context
+menu: what it hears comes from its children, a move over one bubbling up to
+it. The stacks, the grid, the ZStack, a custom layout and a split view take
+their empty space; a spacer and a surface, which wear no layout's tier, do
+not. A split view hears the pointer across itself to show its dividers as
+it moves, so it held the clear brush whatever it said - the press in a
+pane's empty space was its own panel's.
+
+A layout's own ground and outline stand on its box, a shape behind its
+children ([a box and its brush](drawing.md#a-box-and-its-brush)), and WinUI
+hits a shape wherever it is filled: letting a press through, the layout makes
+its box ignore input too (`WinUILayoutView.emptySpaceChanged`), so the press
+reaches what stands beneath while the ground stays drawn. The relay hears
+the layout's word as one of three - taken, let through, or unsaid once its
+view is let go (`StateUIEmptySpace`) - so a view gone leaves nothing behind.
 
 ## A disabled view
 

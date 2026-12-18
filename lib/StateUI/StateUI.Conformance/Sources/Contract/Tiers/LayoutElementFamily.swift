@@ -14,7 +14,8 @@
     public static var cases: [ConformanceCase] {
         Specimens.wearing(LayoutElementContract.self).flatMap { element in
             [
-                focusWithin(element), clipped(element), throughIt(element), underTheBars(element), clearOfTheKeyboard(element),
+                focusWithin(element), clipped(element), throughIt(element), throughItsGround(element),
+                underTheBars(element), clearOfTheKeyboard(element),
                 MemberCases.holds(LayoutElementContract.clipsContent, on: element, false, then: true),
                 MemberCases.holds(LayoutElementContract.letsInputThrough, on: element, false, then: true),
                 bodied(element), unbodied(element),
@@ -122,6 +123,48 @@
 }
 
 extension LayoutElementFamily {
+    /// A layout with a ground of its own lets a press through where it holds nothing once the tree says so, as one
+    /// with none does - its ground still drawn there - and its own button still takes one.
+    @MainActor
+    static func throughItsGround(_ element: String) -> ConformanceCase {
+        ConformanceCase("\(element).letsAPressThroughItsGroundWhereItHoldsNothing", proves: [
+            VerdictSubject(LayoutElementContract.letsInputThrough, on: element),
+        ], needs: [
+            VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
+            VerdictSubject(BackgroundElementContract.background, on: element),
+        ]) { s in
+            let through = State(wrappedValue: false)
+            s.start {
+                VStack {
+                    ZStack {
+                        Rectangle()
+                            .fill(.blue)
+                            .id("beneath")
+                        Holding.layout(element, through: through.wrappedValue, ground: .red) {
+                            Button("Inside") {}
+                                .id("inside")
+                                .width(40)
+                                .height(30)
+                                .alignment(horizontal: .start, vertical: .top)
+                        }
+                    }
+                    .width(100).height(100)
+                    Button("Through") { through.wrappedValue = true }.id("change")
+                }
+                .alignment(horizontal: .start, vertical: .top)
+            }
+            let beneath = try s.element("beneath")
+            let layout = try s.element("layout")
+            s.expect(try s.reaches(beneath, at: Point(x: 60, y: 60)), false, "the layout's ground takes the press")
+
+            try s.perform(.activate, on: s.element("change"))
+            try s.settle { try s.reaches(beneath, at: Point(x: 60, y: 60)) }
+            s.expect(try s.reaches(beneath, at: Point(x: 60, y: 60)), true, "let through its ground where it holds nothing")
+            s.expect(try s.color(of: layout, at: Point(x: 60, y: 60)), shows: .red, "its ground still drawn there")
+            s.expect(try s.reaches(s.element("inside"), at: Point(x: 20, y: 15)), true, "and its own button still taken")
+        }
+    }
+
     /// A layout standing a page whole reaches out under what stands over the page - a window's bar, a status bar, a
     /// home indicator - where the tree says it ignores the safe area, its room the larger by it and
     /// holding the one it stood in, and stands back clear of it told to ignore none.
@@ -339,17 +382,19 @@ private struct Shifting: View {
 /// A layout of each kind holding a view, as a layout's cases need it.
 @MainActor
 enum Holding {
-    /// A layout of `element`'s kind holding `content`, clipping, letting input through and ignoring the safe area as
-    /// said, as large as said where it is and then at its room's corner, its frames told to `heard`.
+    /// A layout of `element`'s kind holding `content`, clipping, letting input through, on its ground and ignoring
+    /// the safe area as said, as large as said where it is and then at its room's corner, its frames told to `heard`.
     static func layout(
-        _ element: String, clips: Bool = false, through: Bool = false, width: Double? = nil, height: Double? = nil,
-        ignores: SafeAreaEdges = [], focus: (@MainActor (Bool) -> Void)? = nil, heard: (@MainActor ([Double]) -> Void)? = nil, _ content: () -> any View
+        _ element: String, clips: Bool = false, through: Bool = false, ground: Color? = nil, width: Double? = nil,
+        height: Double? = nil, ignores: SafeAreaEdges = [], focus: (@MainActor (Bool) -> Void)? = nil,
+        heard: (@MainActor ([Double]) -> Void)? = nil, _ content: () -> any View
     ) -> AnyView {
         let held = AnyView(content())
         var worn: [any Worn] = [
             Write(LayoutElementContract.clipsContent, clips), Write(LayoutElementContract.letsInputThrough, through),
             Write(LayoutElementContract.ignoresSafeArea, ignores),
         ]
+        if let ground { worn.append(Write(BackgroundElementContract.background, Material.color(ground))) }
         if let focus { worn.append(Hear(LayoutElementContract.focusWithinChanged, focus)) }
         if let heard { worn.append(Hear(ViewContract.layoutFrameChanged, heard)) }
         if let width {
