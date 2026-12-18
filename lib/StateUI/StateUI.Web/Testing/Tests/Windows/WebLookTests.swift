@@ -312,6 +312,25 @@ final class WebLookTests: XCTestCase {
         }
     }
 
+    /// A field given no height stands its padding and border tall, as the browser keeps a form control, says the
+    /// height it stands, and its layout places what follows below it.
+    func testAFieldGivenNoHeightStandsItsFrameTallAndSaysSo() throws {
+        let words = State(wrappedValue: "Words")
+        let host = WebRuntime.running {
+            VStack {
+                TextField(words.projectedValue).height(0).id("field")
+                Text("After").id("after")
+            }
+        }
+        let element = { (id: String) in host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement }
+        host.settle { element("after")?.frameNumbers().map { $0[1] > 0 } == true }
+        let field = try XCTUnwrap(element("field")?.view?.node)
+        let stands = try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().height", on: field))
+        XCTAssertGreaterThan(stands, 0, "its padding and border")
+        XCTAssertEqual(try XCTUnwrap(element("field")?.frameNumbers())[3], stands, accuracy: 0.5, "the height it says")
+        XCTAssertEqual(try XCTUnwrap(element("after")?.frameNumbers())[1], stands, accuracy: 0.5, "what follows below it")
+    }
+
     /// On a window too narrow for a sidebar beside its page the open sidebar is a drawer over the page with a top of
     /// its own: the bar's part over it stands as wide as the drawer, its name shown and its toggle over the drawer,
     /// as beside a page, on the drawer's own ground.
