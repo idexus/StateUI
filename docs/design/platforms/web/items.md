@@ -51,8 +51,10 @@ A tap on a cell, but for one on a control inside it, is the list's
 finger's tap is its press's, each a run of its own; any other is the cell's
 `click` - the pointer's, counted in its run by the event's `detail` as the
 page counts a double-click, so the second click of one opens nothing; the
-keyboard's or a screen reader's, a run of one. A finger's press marks its
-tap told, so the click the browser sends after it is not a second. A list
+keyboard's or a screen reader's, a run of one. A counted click needs a
+pointer press released over the same cell. A finger has already opened the
+item on release. Cancellation, scrolling during a press and release
+outside the cell leave no tap for a later click. A list
 that selects is a listbox, each item an option, the selected ones marked
 `aria-selected` and tinted in the accent color
 ([the selection highlight](../../host/items.md#the-selection-highlight)).
@@ -67,6 +69,14 @@ item of a list selecting one, and an arrow moving a selection of one is
 taken and brings the item into view, nearest. A sheet an item opened is the
 browser's `<dialog>`, which gives the keyboard back to the list as it
 closes.
+
+Each option has a DOM ID derived from its cell's serial number. Reordering
+the list keeps that ID, and the same record in two lists has separate IDs.
+In single selection, `aria-activedescendant` names the selected option
+while it belongs to the list. Clearing the selection or removing the item
+clears the reference. A list left out of the accessibility tree gives up
+its tab stop and its active descendant. Hiding the list alone still lets
+assistive technology reach the controls inside it.
 
 Keyboard focus stays on the list. In single selection the selected option
 shows the focus outline inside its bounds, so it travels with the selection

@@ -71,7 +71,7 @@ final class WebItemsViewTests: XCTestCase {
         host.finish()
     }
 
-    func testKeyboardFocusFollowsTheSelectedOptionInsteadOfFramingTheWholeList() throws {
+    func testKeyboardFocusFollowsTheSelectedOption() throws {
         WebRuntime.shared?.finish()
         let selected = State<Int?>(wrappedValue: nil)
         let host = WebRuntime.running {
@@ -86,9 +86,49 @@ final class WebItemsViewTests: XCTestCase {
             try WebBrowser.run("\(list).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))", on: 0)
             host.settle { selected.wrappedValue == index }
             XCTAssertEqual(selected.wrappedValue, index)
+            let active = WebBrowser.ask([("accessible", .words(".stateui-items")), ("activeDescendant", .truth(true))])
+            let option = try XCTUnwrap(WebBrowser.evaluate("\(list).querySelector('[aria-selected=true]').id", on: 0))
+            XCTAssertFalse(option.isEmpty)
+            XCTAssertEqual(active, option)
             XCTAssertEqual(try WebBrowser.evaluate("getComputedStyle(\(list)).outlineStyle", on: 0), "none")
             XCTAssertTrue(try WebBrowser.truth("getComputedStyle(\(list).querySelector('[aria-selected=true]')).outlineStyle !== 'none'", on: 0))
         }
+    }
+
+    func testTheActiveOptionBelongsToOneListAndSurvivesAReorderOnlyWhileSelected() throws {
+        WebRuntime.shared?.finish()
+        let rows = State(wrappedValue: ["a b", "b"])
+        let selected = State<String?>(wrappedValue: "a b")
+        let host = WebRuntime.running {
+            VStack {
+                ItemsView(rows.wrappedValue, id: \.self) { Text($0) }.selection(selected.projectedValue).height(100)
+                ItemsView(rows.wrappedValue, id: \.self) { Text($0) }.selection(selected.projectedValue).height(100)
+            }.width(320)
+        }
+        defer { host.finish() }
+        let lists = "document.querySelectorAll('.stateui-items')"
+        host.settle { (try? WebBrowser.truth("\(lists).length === 2", on: 0)) == true }
+        func active() throws -> String {
+            try XCTUnwrap(WebBrowser.evaluate("[...\(lists)].map(l => l.getAttribute('aria-activedescendant') || '').join('|')", on: 0))
+        }
+        let first = try active()
+        XCTAssertTrue(try WebBrowser.truth("""
+            [...\(lists)].every(l => document.getElementById(l.getAttribute('aria-activedescendant')) ===
+              l.querySelector('[aria-selected=true]') && !!l.querySelector('[aria-selected=true]'))
+            """, on: 0))
+        rows.wrappedValue.reverse()
+        for _ in 0..<4 { host.step() }
+        XCTAssertEqual(try active(), first)
+        rows.wrappedValue = ["b"]
+        for _ in 0..<4 { host.step() }
+        XCTAssertEqual(try active(), "|")
+        rows.wrappedValue = ["b", "a b"]
+        selected.wrappedValue = "b"
+        for _ in 0..<4 { host.step() }
+        XCTAssertNotEqual(try active(), "|")
+        selected.wrappedValue = nil
+        for _ in 0..<4 { host.step() }
+        XCTAssertEqual(try active(), "|")
     }
 
     /// Return on a list holding the keyboard is the list's whole: it opens the selected item, and the window's main

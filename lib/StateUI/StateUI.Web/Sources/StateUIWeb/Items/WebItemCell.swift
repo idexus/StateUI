@@ -21,8 +21,10 @@ final class WebItemCell: WebLayoutView, ItemHolder {
     /// A press on the cell, taken as a button takes one.
     var press = ButtonPress()
 
-    /// Whether a finger's tap was told and its click is still to come.
-    var fingerTapped = false
+    /// Only a pointer released over the cell can leave its tap for the browser's counted click.
+    var acceptsPointerClick = false
+
+    var optionID: String { "stateui-option-\(serial)" }
 
     init(_ entry: String) {
         self.entry = entry

@@ -147,26 +147,36 @@ final class WebPointerTests: XCTestCase {
         let host = WebRuntime.running {
             ItemsView(["one", "two"]) { Text($0) }.onItemActivated { opened.append($0) }.height(200)
         }
+        defer { host.finish() }
         let item = "document.querySelector('[role=listitem]')"
         host.settle { (try? WebBrowser.truth("!!\(item)", on: 0)) == true }
 
-        func press(to down: Double) throws {
+        func press(to down: Double, pointer: String = "touch", end: String = "pointerup") throws {
             try WebBrowser.run("""
                 const cell = \(item), box = cell.getBoundingClientRect();
-                const at = (y) => ({ pointerId: 5, pointerType: 'touch', isPrimary: true,
+                const at = (y) => ({ pointerId: 5, pointerType: '\(pointer)', isPrimary: true,
                   clientX: box.left + 10, clientY: box.top + 5 + y, bubbles: true });
                 cell.dispatchEvent(new PointerEvent('pointerdown', at(0)));
                 cell.dispatchEvent(new PointerEvent('pointermove', at(\(down))));
-                cell.dispatchEvent(new PointerEvent('pointerup', at(\(down))));
+                cell.dispatchEvent(new PointerEvent('\(end)', at(\(down))));
                 cell.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }))
                 """)
             for _ in 0..<3 { host.step() }
         }
 
-        try press(to: 300)
-        XCTAssertEqual(opened, [], "let go away from the item: nothing opens")
-        try press(to: 2)
-        XCTAssertEqual(opened.count, 1, "let go over it: it opens, once")
+        for pointer in ["touch", "mouse"] {
+            opened = []
+            try press(to: 300, pointer: pointer)
+            XCTAssertEqual(opened, [], "let go away from the item: nothing opens")
+            try press(to: 2, pointer: pointer, end: "pointercancel")
+            XCTAssertEqual(opened, [], "a cancelled press cannot open the item")
+            opened = []
+            try press(to: 2, pointer: pointer)
+            XCTAssertEqual(opened, ["one"], "let go over it: it opens, once")
+        }
+        try WebBrowser.run("\(item).click()", on: 0)
+        for _ in 0..<3 { host.step() }
+        XCTAssertEqual(opened, ["one", "one"], "a click without a pointer still opens the item")
     }
 
     /// A view that stops hearing a press dragged gives the page its touch and its selection back: a pan of two

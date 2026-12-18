@@ -97,6 +97,38 @@ final class WebScreenReaderTests: XCTestCase {
         entries.wrappedValue = ["One", "Two", "Three"]
         for _ in 0..<5 { host.step() }
         XCTAssertEqual(try met(list), "", "a list left out, its entries changed")
+        XCTAssertTrue(try WebBrowser.truth("!e.hasAttribute('tabindex')", on: list.node))
+        listed.wrappedValue = true
+        for _ in 0..<5 { host.step() }
+        XCTAssertEqual(try met(list), "list Entries")
+        XCTAssertTrue(try WebBrowser.truth("e.tabIndex === 0", on: list.node))
+    }
+
+    func testAListLeftOutLosesItsActiveOptionButKeepsItsContents() throws {
+        let selected = State<Int?>(wrappedValue: 1)
+        let presence = State(wrappedValue: AccessibilityPresence.element)
+        let host = WebRuntime.running {
+            ItemsView(0..<40) { Button("Item \($0)") {} }.selection(selected.projectedValue)
+                .height(180).accessibilityPresence(presence.wrappedValue)
+        }
+        defer { host.finish() }
+        let list = try XCTUnwrap(host.views(WebItemsView.self).first)
+        let active = "e.getAttribute('aria-activedescendant')"
+        host.settle { (try? WebBrowser.truth("!!e.querySelector('[aria-selected=true]')?.firstChild", on: list.node)) == true }
+        let original = try XCTUnwrap(WebBrowser.evaluate(active, on: list.node))
+        XCTAssertFalse(original.isEmpty)
+        for value in [AccessibilityPresence.hidden, .hiddenWithContents] {
+            presence.wrappedValue = value
+            for _ in 0..<4 { host.step() }
+            let role = try met(list)
+            XCTAssertTrue(role.isEmpty || (value == .hidden && role == "generic"), role)
+            XCTAssertTrue(try WebBrowser.truth("!e.hasAttribute('tabindex') && !e.hasAttribute('aria-activedescendant')", on: list.node))
+            let button = WebBrowser.ask([("accessible", .words(".stateui-item[aria-selected=true] button"))])
+            XCTAssertEqual(button, value == .hidden ? "button Item 1" : "")
+        }
+        presence.wrappedValue = .element
+        for _ in 0..<4 { host.step() }
+        XCTAssertEqual(try WebBrowser.evaluate(active, on: list.node), original)
     }
 
     /// A SCREEN READER REACHES A SPLIT'S MENU BY ITS ARROW: a split is two buttons side by side, as a platform's split

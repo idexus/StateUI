@@ -21,6 +21,7 @@ final class WebItemsView: WebDOMView {
     private var nearness: Int32 = 0
     private var shape = ItemsLayout.list()
     private var mode = SelectionMode.none
+    private var exposed = true
 
     override var role: String? { mode == .none ? "list" : "listbox" }
 
@@ -43,8 +44,6 @@ final class WebItemsView: WebDOMView {
         content.attribute("class", "stateui-items-content")
         WebRelay.insert(content.node, into: node, at: 0)
         lay(.list())
-        // The keyboard reaches the list, which takes Return and the arrows as every host's does (`ItemsKey`).
-        attribute("tabindex", "0")
         hear(.listKey) { [weak self] in self?.pressed() }
         // The user taking the list: where it stands is theirs.
         for event in ["wheel", "touchstart", "pointerdown", "keydown"] {
@@ -75,12 +74,24 @@ final class WebItemsView: WebDOMView {
         let entriesChanged = holders.takeEntries() != nil
         if entriesChanged { writeEntries() }
         if entriesChanged || turned { writeRoles() }
-        writeRole()
-        attribute("aria-multiselectable", mode == .multiple ? "true" : nil)
         let selected = Set(holders.selected)
         for cell in order where holders.isItem(cell.entry) {
             cell.attribute("aria-selected", mode == .none ? nil : selected.contains(cell.entry) ? "true" : "false")
         }
+        writeRole()
+    }
+
+    override func setAccessibility(_ description: AccessibilityDescription) {
+        exposed = description.isElement(standing: true)
+        super.setAccessibility(description)
+    }
+
+    override func writeRole() {
+        super.writeRole()
+        attribute("tabindex", exposed ? "0" : nil)
+        attribute("aria-multiselectable", exposed && mode == .multiple ? "true" : nil)
+        let active = exposed && mode == .single ? holders.selected.first.flatMap { made[$0]?.optionID } : nil
+        attribute("aria-activedescendant", active)
     }
 
     /// The tree's entries changed: every cell shows the subtree its entry has now, and the entry the program scrolled
@@ -116,8 +127,9 @@ final class WebItemsView: WebDOMView {
     /// Each cell's role: an item, an option where the user selects, or nothing for a header's or a footer's.
     private func writeRoles() {
         for cell in order {
-            cell.attribute("role",
-                holders.isItem(cell.entry) ? (mode == .none ? "listitem" : "option") : "presentation")
+            let item = holders.isItem(cell.entry)
+            cell.attribute("role", item ? (mode == .none ? "listitem" : "option") : "presentation")
+            cell.attribute("id", item && mode != .none ? cell.optionID : nil)
         }
     }
 
@@ -130,18 +142,16 @@ final class WebItemsView: WebDOMView {
         cell.hearPress { [weak self, weak cell] phase, at, size, byFinger in
             guard let self, let cell else { return }
             let over = ButtonPress.isOver(at, in: size, byFinger: byFinger)
-            if phase == .began { cell.fingerTapped = false }
-            guard cell.press.step(phase, over: over).contains(.tapped), byFinger else { return }
-            cell.fingerTapped = true
-            holders.userTapped(cell.entry, count: 1)
+            let tapped = cell.press.step(phase, over: over).contains(.tapped)
+            cell.acceptsPointerClick = tapped && !byFinger
+            if tapped && byFinger { holders.userTapped(cell.entry, count: 1) }
         }
         cell.hear(.itemTap) { [weak self, weak cell] in
             guard let self, let cell else { return }
-            if cell.fingerTapped {
-                cell.fingerTapped = false
-                return
-            }
-            holders.userTapped(cell.entry, count: max(1, WebRelay.eventClicks))
+            let count = WebRelay.eventClicks
+            guard count == 0 || cell.acceptsPointerClick else { return }
+            cell.acceptsPointerClick = false
+            holders.userTapped(cell.entry, count: max(1, count))
         }
         WebRelay.watchNearness(cell.node, of: node, nearness)
         return cell
