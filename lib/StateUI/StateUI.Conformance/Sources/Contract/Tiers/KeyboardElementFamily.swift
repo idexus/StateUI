@@ -12,7 +12,7 @@
 
     public static var cases: [ConformanceCase] {
         Specimens.wearing(KeyboardElementContract.self).flatMap {
-            $0 == SplitDividerContract.name ? [adjustsTheDivider] : [keyed($0), moving($0)]
+            $0 == SplitDividerContract.name ? [adjustsTheDivider] : [keyed($0), moving($0), keyedAnew($0)]
         }
             + [keyedThroughTheKeyboard, keyedInASheetOverAStack]
     }
@@ -53,6 +53,42 @@
             try s.perform(.pressKeys(KeyboardShortcut(.f5, modifiers: [])), on: view)
             s.settle { heard.values == [.escape, .f5] }
             s.expect(heard.values, [.escape, .f5])
+        }
+    }
+
+    /// The keys an element takes change while it stands: a key it comes to take reaches it from then on, and one it
+    /// stops taking no more. F5, taken throughout, follows each Escape, so a wait for it waits for the Escape before.
+    @MainActor
+    static func keyedAnew(_ element: String) -> ConformanceCase {
+        ConformanceCase("\(element).hearsTheKeysItTakesAsTheyChange", proves: [
+            VerdictSubject(KeyboardElementContract.keyPressed, on: element), VerdictSubject(KeyboardElementContract.keysTaken, on: element),
+        ]) { s in
+            let (taking, heard) = (State(wrappedValue: false), Received<Key>())
+            s.start {
+                standing(element, [
+                    Write(KeyboardElementContract.keysTaken, taking.wrappedValue ? [Key.escape, .f5] : [.f5]),
+                    HearTwo(KeyboardElementContract.keyPressed) { key, _ in heard.values.append(key) },
+                ])
+            }
+            let view = try s.specimen(element)
+            let press = { (key: Key) in try s.perform(.pressKeys(KeyboardShortcut(key, modifiers: [])), on: view) }
+
+            try press(.escape)
+            try press(.f5)
+            s.settle { heard.values == [.f5] }
+            s.expect(heard.values, [.f5], "a key it takes none of, and then one it takes")
+            taking.wrappedValue = true
+            s.turn()
+            try press(.escape)
+            try press(.f5)
+            s.settle { heard.values.count == 3 }
+            s.expect(heard.values, [.f5, .escape, .f5], "the key it came to take")
+            taking.wrappedValue = false
+            s.turn()
+            try press(.escape)
+            try press(.f5)
+            s.settle { heard.values.count == 4 }
+            s.expect(heard.values, [.f5, .escape, .f5, .f5], "and no more once it stops taking it")
         }
     }
 
