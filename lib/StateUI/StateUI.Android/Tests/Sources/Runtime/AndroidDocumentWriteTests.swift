@@ -25,7 +25,8 @@ final class AndroidDocumentWriteTests: XCTestCase {
                 name: "stateui-ungranted.txt")
             var said: [DocumentWriteError?] = []
             host.fileToolkit.replace(ungranted, contents: [1]) { said.append($0) }
-            for _ in 0..<100 where said.isEmpty {
+            for _ in 0..<100 {
+                guard said.isEmpty else { break }
                 TestWindow.run(for: 20)
                 host.runtime.pump.turn()
             }

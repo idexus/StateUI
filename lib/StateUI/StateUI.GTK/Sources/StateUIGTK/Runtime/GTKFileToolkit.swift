@@ -292,8 +292,8 @@ private struct WriteFailure: Error {
     /// Design: docs/design/platforms/gtk/runtime.md#replacing-a-document
     var documentWriteError: DocumentWriteError {
         switch code {
-        case STATEUI_IO_ERROR_PERMISSION_DENIED: .readOnly
-        case STATEUI_IO_ERROR_NOT_FOUND: .accessLost
+        case gint(G_IO_ERROR_PERMISSION_DENIED.rawValue): .readOnly
+        case gint(G_IO_ERROR_NOT_FOUND.rawValue): .accessLost
         default: .failed
         }
     }
