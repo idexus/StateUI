@@ -267,6 +267,18 @@ final class LayoutTests: XCTestCase {
         XCTAssertEqual(heard, [8])
     }
 
+    /// A VIEW OPENING ITS ITEM TAKES A TAP A RUN, so a double-click opens the item once; a view the author hears taps
+    /// on takes every tap.
+    func testAViewOpeningItsItemTakesATapARun() throws {
+        let patch = Renders().render(Layout([7, 8]) { Text("\($0)") } placements: { _ in [] }.onItemActivated { _ in }.node)
+        let layout = try XCTUnwrap(patch.first(.layout))
+        let own = try XCTUnwrap(Renders().render(Text("tapped").onTapped {}.node).first(.text))
+
+        XCTAssertEqual(layout.children.map { $0.properties[ViewContract.tapsOncePerRun.token] }, [true.memberValue, true.memberValue])
+        XCTAssertNotNil(own.events?[.tapped])
+        XCTAssertNil(own.properties[ViewContract.tapsOncePerRun.token])
+    }
+
     /// THE LAYOUT TAKES WHAT EVERY LAYOUT ELEMENT TAKES, by the same modifiers and in its style, and nothing of it
     /// is said to be worn by nothing.
     func testTheLayoutTakesTheLayoutElementsMembersByTheirModifiers() throws {

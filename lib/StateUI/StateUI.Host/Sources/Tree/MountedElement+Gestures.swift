@@ -32,6 +32,15 @@ extension MountedElement {
         return hearing
     }
 
+    /// Whether the view's host counts its taps in runs: a view hearing a count of taps past one, and one taking a
+    /// tap a run where the host counts a pointer's clicks so (`Registry.everyElementTakesOneTapPerRun`) - a touch's
+    /// tap starts its own run.
+    /// Design: docs/design/host/runtime.md#a-run-of-taps
+    public var countsTapRuns: Bool {
+        (whole(.tapCount) ?? 1) > 1
+            || (bool(.tapsOncePerRun) == true && HostBoundary.realizes(ViewContract.tapsOncePerRun))
+    }
+
     /// How long a press stands still before the element is held, in milliseconds; nil for the platform's own time.
     public var longPressDuration: Double? {
         number(.longPressDuration)
@@ -116,7 +125,8 @@ extension MountedElement {
                 return true
             }
             let count = max(1, whole(.tapCount) ?? 1)
-            if run == 0 || run % count == 0 { send(.tapped, [], in: runtime) }
+            let taps = bool(.tapsOncePerRun) == true ? run <= 1 : run == 0 || run % count == 0
+            if taps { send(.tapped, [], in: runtime) }
         case .longPress:
             // A long press is no tap.
             pressed(.cancelled, over: false, in: runtime)
@@ -427,7 +437,12 @@ extension MountedElement {
     /// the view - a single one; a run of taps keeps the platform's own count.
     /// Design: docs/design/host/runtime.md#a-press-as-a-button-takes-it
     private func pressed(_ phase: GesturePhase, over: Bool, waits: Bool = false, in runtime: HostRuntime) {
-        tell(buttonPress.step(phase, over: over, waits: waits, at: runtime.clock.now()), in: runtime)
+        let underWay = buttonPress.isPressed
+        let said = buttonPress.step(phase, over: over, waits: waits, at: runtime.clock.now())
+        // A press ending with no tap of its own - let go away, held, taken by a hand - takes the tap of the run its
+        // host counts.
+        if underWay, !buttonPress.isPressed, !said.contains(.tapped), countsTapRuns { tapTaken = true }
+        tell(said, in: runtime)
         if buttonPress.isWaiting { runtime.framedHands.opened(self) }
     }
 
@@ -446,7 +461,7 @@ extension MountedElement {
             switch said {
             case .lit: send(.pressed, [], in: runtime)
             case .out: send(.released, [], in: runtime)
-            case .tapped: if (whole(.tapCount) ?? 1) <= 1 { send(.tapped, [], in: runtime) }
+            case .tapped: if !countsTapRuns { send(.tapped, [], in: runtime) }
             }
         }
     }

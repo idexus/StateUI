@@ -50,6 +50,7 @@ enum WebRegistrations {
         registry.everyElementMeetsAssistiveTechnology(identifying: true)
         registry.everyElementShowsItsTooltip()
         registry.everyElementHearsTheUser()
+        registry.everyElementTakesOneTapPerRun()
         registry.everyElementTakesItsKeys()
         registry.everyElementDragsAndDrops()
         registry.everyElementTakesDroppedFiles()

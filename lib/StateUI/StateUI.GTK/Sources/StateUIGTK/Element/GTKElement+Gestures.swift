@@ -18,7 +18,7 @@ extension GTKElement {
         let carried = element.carriesLocalValue
         view.hear(
             carried ? element.hearing.subtracting([.drags]) : element.hearing, longPressAfter: element.longPressDuration,
-            countingRuns: (element.number(.tapCount) ?? 1) > 1, heard)
+            countingRuns: element.countsTapRuns, heard)
         view.offer(element.dragAndDropOffer, carriesPart: carried) { _ = heard($0) }
     }
 }

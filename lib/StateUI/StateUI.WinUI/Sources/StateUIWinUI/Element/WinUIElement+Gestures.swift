@@ -13,7 +13,7 @@ extension WinUIElement {
             guard let self, let host else { return false }
             return element.hear(heard, in: host.runtime)
         }
-        view.countsRuns = (element.number(.tapCount) ?? 1) > 1
+        view.countsRuns = element.countsTapRuns
         // A private value is dragged as WinUI's own drag and drop, its picture under the pointer.
         let carried = element.carriesLocalValue
         view.hear(carried ? element.hearing.subtracting([.drags]) : element.hearing, way: element.handWay, heard)

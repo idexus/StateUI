@@ -63,6 +63,7 @@ How each of them realizes these members is on its own page.
 | `splitLength` | property | `GridLength` | stateUI |
 | `tapCount` | property | `Int` | structure |
 | `onTapped` (`tapped`) | event |  | native |
+| `tapsOncePerRun` | property | `Bool` | structure |
 | `transition` | property | `Transition` | stateUI |
 | `transitionID` | property | `Int` | stateUI |
 | `transitionScope` | property | `Int` | stateUI |

@@ -14,13 +14,13 @@ extension AndroidElement {
         // A private value is dragged as Android's own drag and drop, its shadow under the finger.
         let carried = element.carriesLocalValue
         let hearing = carried ? element.hearing.subtracting([.drags]) : element.hearing
-        let count = max(1, element.whole(.tapCount) ?? 1)
+        let counts = element.countsTapRuns
         let heard: (HeardInput) -> Bool = { [weak self] heard in
             guard let self, let host else { return false }
             return element.hear(heard, in: host.runtime)
         }
-        view.setTapped(hearing.contains(.taps) && count == 1 ? { _ = heard(.tap(run: 0)) } : nil)
-        view.hear(hearing, countsTaps: count > 1, heard)
+        view.setTapped(hearing.contains(.taps) && !counts ? { _ = heard(.tap(run: 0)) } : nil)
+        view.hear(hearing, countsTaps: counts, heard)
         view.offer(element.dragAndDropOffer, carriesPart: carried) { _ = heard($0) }
     }
 }

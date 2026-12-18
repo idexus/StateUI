@@ -193,7 +193,7 @@ public struct CarouselView<Items: RandomAccessCollection, ID: Hashable>: View {
     ///         .onItemActivated { route in open(route) }
     ///
     /// A tap lands on the card in front as its shape draws it, whether the
-    /// user may swipe the run or not.
+    /// user may swipe the run or not; a double-click opens it once.
     ///
     /// - Parameter handler: what to run, given the card's identity.
     /// - Returns: the carousel, answering its card's activation.

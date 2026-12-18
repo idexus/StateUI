@@ -1,201 +1,200 @@
-# revision 67.1
-Button.horizontalAlignment: ✅
-Button.interaction: ✓ pressDown on Button: the view's listening handed the recognizer's states, no touch sent
-Button.layoutFrameChanged: ✅
-Button.localDragScope: ✓ pressDown on Button: the view's listening handed the recognizer's states, no touch sent
+# revision 68.1
 Button.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 Button.panUpdated: ✓ pan on Button: the view's listening handed the recognizer's states, no touch sent
 Button.pointerMoved: ✓ hover on Button: the view's listening handed the recognizer's states, no touch sent
 Button.pointerPressed: ✓ hover on Button: the view's listening handed the recognizer's states, no touch sent
 Button.pointerReleased: ✓ hover on Button: the view's listening handed the recognizer's states, no touch sent
-Button.presentationFrameChanged: ✅
+Button.presentationSample: ✅
+Button.swipeDirections: ✓ pan on Button: the view's listening handed the recognizer's states, no touch sent
+Button.swipeThreshold: ✓ pan on Button: the view's listening handed the recognizer's states, no touch sent
+Button.swiped: ✓ pan on Button: the view's listening handed the recognizer's states, no touch sent
+Button.tapped: ✓ pressDown on Button: the view's listening handed the recognizer's states, no touch sent
+Button.transition: ✅
 Button.transitionScope: ✅
-Button.verticalAlignment: ✅
-Canvas.longPressed: ✓ longPress on Canvas: the view's listening handed the recognizer's states, no touch sent
-Canvas.pinchUpdated: ✓ pinch on Canvas: the view's listening handed the recognizer's states, no touch sent
-Canvas.transition: ✅
+Canvas.dismissed: ✓ pressDown on Canvas: the view's listening handed the recognizer's states, no touch sent
+Canvas.layoutBody: ✅
+Canvas.splitLength: ✅
+Capsule.area: ✅
 Capsule.interaction: ✓ pressDown on Capsule: the view's listening handed the recognizer's states, no touch sent
 Capsule.layoutFrameChanged: ✅
-Capsule.tapCount: ✓ tap on Capsule: the view's listening handed the recognizer's states, no touch sent
-Capsule.tapped: ✓ tap on Capsule: the view's listening handed the recognizer's states, no touch sent
-ColorPicker.dismissed: ✓ pressDown on ColorPicker: the view's listening handed the recognizer's states, no touch sent
-ColorPicker.gridColumnSpan: ✅
-ColorPicker.gridRowSpan: ✅
-ColorPicker.layoutBody: ✅
-ColorPicker.layoutFrameChanged: ✅
-DatePicker.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-DatePicker.area: ✅
-DatePicker.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-DatePicker.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+Capsule.localDragScope: ✓ pressDown on Capsule: the view's listening handed the recognizer's states, no touch sent
+ColorPicker.longPressDuration: ✅
+ColorPicker.presentationFrameChanged: ✅
+ColorPicker.rotationUpdated: ✓ rotate on ColorPicker: the view's listening handed the recognizer's states, no touch sent
+ColorPicker.transitionID: ✅
 DatePicker.interaction: ✓ pressDown on DatePicker: the view's listening handed the recognizer's states, no touch sent
 DatePicker.layoutFrameChanged: ✅
-DatePicker.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-Ellipse.dragEnded: ✓ dragAndDrop on Ellipse: the drag and drop interactions' handlers called, no drag session
-Ellipse.dragStarting: ✓ dragAndDrop on Ellipse: the drag and drop interactions' handlers called, no drag session
-Ellipse.dragText: ✓ dragAndDrop on Ellipse: the drag and drop interactions' handlers called, no drag session
-Ellipse.interaction: ✓ sweep on Ellipse: the view's listening handed the recognizer's states, no touch sent
-Ellipse.isDraggable: ✓ dragAndDrop on Ellipse: the drag and drop interactions' handlers called, no drag session
-Ellipse.presentationSample: ✅
-Grid.swipeDirections: ✓ pan on Grid: the view's listening handed the recognizer's states, no touch sent
-Grid.swipeThreshold: ✓ pan on Grid: the view's listening handed the recognizer's states, no touch sent
-Grid.swiped: ✓ pan on Grid: the view's listening handed the recognizer's states, no touch sent
-Grid.tapped: ✓ pressDown on Grid: the view's listening handed the recognizer's states, no touch sent
+DatePicker.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+Ellipse.droppedFileTypes: ✓ dropFiles on Ellipse: the drop interaction's handler told the driver's files, no drag session
+Ellipse.filesDropped: ✓ dropFiles on Ellipse: the drop interaction's handler told the driver's files, no drag session
+Ellipse.gridColumnSpan: ✅
+Ellipse.gridRowSpan: ✅
+Ellipse.heldChanged: ✓ pressDown on Ellipse: the view's listening handed the recognizer's states, no touch sent
+Ellipse.layoutFrameChanged: ✅
+Grid.layoutFrameChanged: ✅
+Grid.longPressed: ✓ longPress on Grid: the view's listening handed the recognizer's states, no touch sent
+Grid.margin: ✅
+Grid.pinchUpdated: ✓ pinch on Grid: the view's listening handed the recognizer's states, no touch sent
 Grid.transition: ✅
-Grid.transitionID: ✅
-Image.splitLength: ✅
+Image.tapCount: ✓ tap on Image: the view's listening handed the recognizer's states, no touch sent
 Image.tapped: ✓ pressDown on Image: the view's listening handed the recognizer's states, no touch sent
 Image.transition: ✅
-ItemsView.droppedFileTypes: ✓ dropFiles on ItemsView: the drop interaction's handler told the driver's files, no drag session
-ItemsView.filesDropped: ✓ dropFiles on ItemsView: the drop interaction's handler told the driver's files, no drag session
+ItemsView.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+ItemsView.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+ItemsView.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 ItemsView.gridColumn: ✅
 ItemsView.gridRow: ✅
-ItemsView.heldChanged: ✓ pressDown on ItemsView: the view's listening handed the recognizer's states, no touch sent
+ItemsView.interaction: ✓ pressDown on ItemsView: the view's listening handed the recognizer's states, no touch sent
 ItemsView.layoutFrameChanged: ✅
-Layout.interaction: ✓ sweep on Layout: the view's listening handed the recognizer's states, no touch sent
-Layout.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
-Layout.panUpdated: ✓ pan on Layout: the view's listening handed the recognizer's states, no touch sent
-Layout.pointerMoved: ✓ hover on Layout: the view's listening handed the recognizer's states, no touch sent
-Layout.pointerPressed: ✓ hover on Layout: the view's listening handed the recognizer's states, no touch sent
-Layout.pointerReleased: ✓ hover on Layout: the view's listening handed the recognizer's states, no touch sent
-Layout.presentationFrameChanged: ✅
-Layout.transitionID: ✅
-Layout.transitionScope: ✅
-Line.longPressed: ✓ longPress on Line: the view's listening handed the recognizer's states, no touch sent
-Line.pinchUpdated: ✓ pinch on Line: the view's listening handed the recognizer's states, no touch sent
-Line.transition: ✅
+ItemsView.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+Layout.interaction: ✓ pinch on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.swipeDirections: ✓ pan on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.swipeThreshold: ✓ pan on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.swiped: ✓ pan on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.tapped: ✓ pressDown on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.transition: ✅
+Line.dismissed: ✓ pressDown on Line: the view's listening handed the recognizer's states, no touch sent
+Line.layoutBody: ✅
+Line.splitLength: ✅
+Map.area: ✅
 Map.interaction: ✓ pressDown on Map: the view's listening handed the recognizer's states, no touch sent
 Map.layoutFrameChanged: ✅
-Map.tapCount: ✓ tap on Map: the view's listening handed the recognizer's states, no touch sent
-Map.tapped: ✓ tap on Map: the view's listening handed the recognizer's states, no touch sent
-Path.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-Path.area: ✅
-Path.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-Path.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+Map.localDragScope: ✓ pressDown on Map: the view's listening handed the recognizer's states, no touch sent
 Path.interaction: ✓ pressDown on Path: the view's listening handed the recognizer's states, no touch sent
 Path.layoutFrameChanged: ✅
-Path.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-Picker.dragEnded: ✓ dragAndDrop on Picker: the drag and drop interactions' handlers called, no drag session
-Picker.dragStarting: ✓ dragAndDrop on Picker: the drag and drop interactions' handlers called, no drag session
-Picker.dragText: ✓ dragAndDrop on Picker: the drag and drop interactions' handlers called, no drag session
-Picker.interaction: ✓ sweep on Picker: the view's listening handed the recognizer's states, no touch sent
-Picker.isDraggable: ✓ dragAndDrop on Picker: the drag and drop interactions' handlers called, no drag session
-Picker.presentationSample: ✅
+Path.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+Picker.droppedFileTypes: ✓ dropFiles on Picker: the drop interaction's handler told the driver's files, no drag session
+Picker.filesDropped: ✓ dropFiles on Picker: the drop interaction's handler told the driver's files, no drag session
+Picker.gridColumnSpan: ✅
+Picker.gridRowSpan: ✅
+Picker.heldChanged: ✓ pressDown on Picker: the view's listening handed the recognizer's states, no touch sent
+Picker.layoutFrameChanged: ✅
+Polygon.dragEnded: ✓ dragAndDrop on Polygon: the drag and drop interactions' handlers called, no drag session
+Polygon.dragStarting: ✓ dragAndDrop on Polygon: the drag and drop interactions' handlers called, no drag session
+Polygon.dragText: ✓ dragAndDrop on Polygon: the drag and drop interactions' handlers called, no drag session
+Polygon.horizontalAlignment: ✅
+Polygon.interaction: ✓ sweep on Polygon: the view's listening handed the recognizer's states, no touch sent
+Polygon.isDraggable: ✓ dragAndDrop on Polygon: the drag and drop interactions' handlers called, no drag session
 Polygon.layoutFrameChanged: ✅
-Polygon.longPressDuration: ✅
-Polygon.margin: ✅
-Polygon.rotationUpdated: ✓ rotate on Polygon: the view's listening handed the recognizer's states, no touch sent
-Polygon.transitionID: ✅
-Polyline.swipeDirections: ✓ pan on Polyline: the view's listening handed the recognizer's states, no touch sent
-Polyline.swipeThreshold: ✓ pan on Polyline: the view's listening handed the recognizer's states, no touch sent
-Polyline.swiped: ✓ pan on Polyline: the view's listening handed the recognizer's states, no touch sent
-Polyline.tapped: ✓ pressDown on Polyline: the view's listening handed the recognizer's states, no touch sent
+Polygon.verticalAlignment: ✅
+Polyline.layoutFrameChanged: ✅
+Polyline.longPressed: ✓ longPress on Polyline: the view's listening handed the recognizer's states, no touch sent
+Polyline.margin: ✅
+Polyline.pinchUpdated: ✓ pinch on Polyline: the view's listening handed the recognizer's states, no touch sent
 Polyline.transition: ✅
-ProgressBar.splitLength: ✅
+ProgressBar.tapCount: ✓ tap on ProgressBar: the view's listening handed the recognizer's states, no touch sent
 ProgressBar.tapped: ✓ pressDown on ProgressBar: the view's listening handed the recognizer's states, no touch sent
 ProgressBar.transition: ✅
-Rectangle.droppedFileTypes: ✓ dropFiles on Rectangle: the drop interaction's handler told the driver's files, no drag session
-Rectangle.filesDropped: ✓ dropFiles on Rectangle: the drop interaction's handler told the driver's files, no drag session
+Rectangle.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+Rectangle.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+Rectangle.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Rectangle.gridColumn: ✅
 Rectangle.gridRow: ✅
-Rectangle.heldChanged: ✓ pressDown on Rectangle: the view's listening handed the recognizer's states, no touch sent
+Rectangle.interaction: ✓ pressDown on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.layoutFrameChanged: ✅
-ScrollView.horizontalAlignment: ✅
-ScrollView.interaction: ✓ pressDown on ScrollView: the view's listening handed the recognizer's states, no touch sent
-ScrollView.layoutFrameChanged: ✅
-ScrollView.localDragScope: ✓ pressDown on ScrollView: the view's listening handed the recognizer's states, no touch sent
-ScrollView.verticalAlignment: ✅
-SearchField.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
-SearchField.panUpdated: ✓ pan on SearchField: the view's listening handed the recognizer's states, no touch sent
-SearchField.pointerMoved: ✓ hover on SearchField: the view's listening handed the recognizer's states, no touch sent
-SearchField.pointerPressed: ✓ hover on SearchField: the view's listening handed the recognizer's states, no touch sent
-SearchField.pointerReleased: ✓ hover on SearchField: the view's listening handed the recognizer's states, no touch sent
-SearchField.presentationFrameChanged: ✅
-SearchField.transitionScope: ✅
-Separator.dismissed: ✓ pressDown on Separator: the view's listening handed the recognizer's states, no touch sent
-Separator.gridColumnSpan: ✅
-Separator.gridRowSpan: ✅
-Separator.layoutBody: ✅
-Separator.layoutFrameChanged: ✅
-Slider.longPressed: ✓ longPress on Slider: the view's listening handed the recognizer's states, no touch sent
-Slider.pinchUpdated: ✓ pinch on Slider: the view's listening handed the recognizer's states, no touch sent
-Slider.transition: ✅
+Rectangle.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+ScrollView.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
+ScrollView.panUpdated: ✓ pan on ScrollView: the view's listening handed the recognizer's states, no touch sent
+ScrollView.pointerMoved: ✓ hover on ScrollView: the view's listening handed the recognizer's states, no touch sent
+ScrollView.pointerPressed: ✓ hover on ScrollView: the view's listening handed the recognizer's states, no touch sent
+ScrollView.pointerReleased: ✓ hover on ScrollView: the view's listening handed the recognizer's states, no touch sent
+ScrollView.presentationSample: ✅
+ScrollView.transitionScope: ✅
+SearchField.swipeDirections: ✓ pan on SearchField: the view's listening handed the recognizer's states, no touch sent
+SearchField.swipeThreshold: ✓ pan on SearchField: the view's listening handed the recognizer's states, no touch sent
+SearchField.swiped: ✓ pan on SearchField: the view's listening handed the recognizer's states, no touch sent
+SearchField.tapped: ✓ pressDown on SearchField: the view's listening handed the recognizer's states, no touch sent
+SearchField.transition: ✅
+Separator.longPressDuration: ✅
+Separator.presentationFrameChanged: ✅
+Separator.rotationUpdated: ✓ rotate on Separator: the view's listening handed the recognizer's states, no touch sent
+Separator.transitionID: ✅
+Slider.dismissed: ✓ pressDown on Slider: the view's listening handed the recognizer's states, no touch sent
+Slider.layoutBody: ✅
+Slider.splitLength: ✅
+Spacer.area: ✅
 Spacer.interaction: ✓ pressDown on Spacer: the view's listening handed the recognizer's states, no touch sent
 Spacer.layoutFrameChanged: ✅
-Spacer.tapCount: ✓ tap on Spacer: the view's listening handed the recognizer's states, no touch sent
-Spacer.tapped: ✓ tap on Spacer: the view's listening handed the recognizer's states, no touch sent
-Spinner.droppedFileTypes: ✓ dropFiles on Spinner: the drop interaction's handler told the driver's files, no drag session
-Spinner.filesDropped: ✓ dropFiles on Spinner: the drop interaction's handler told the driver's files, no drag session
+Spacer.localDragScope: ✓ pressDown on Spacer: the view's listening handed the recognizer's states, no touch sent
+Spinner.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+Spinner.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+Spinner.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Spinner.gridColumn: ✅
 Spinner.gridRow: ✅
-Spinner.heldChanged: ✓ pressDown on Spinner: the view's listening handed the recognizer's states, no touch sent
+Spinner.interaction: ✓ pressDown on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.layoutFrameChanged: ✅
-SplitView.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
-SplitView.panUpdated: ✓ pan on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.pointerMoved: ✓ hover on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.pointerPressed: ✓ hover on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.pointerReleased: ✓ hover on SplitView: the view's listening handed the recognizer's states, no touch sent
-SplitView.presentationFrameChanged: ✅
-SplitView.transitionScope: ✅
-Stack.longPressed: ✓ longPress on Stack: the view's listening handed the recognizer's states, no touch sent
-Stack.pinchUpdated: ✓ pinch on Stack: the view's listening handed the recognizer's states, no touch sent
-Stack.transition: ✅
-Stack.transitionID: ✅
-Stepper.dismissed: ✓ pressDown on Stepper: the view's listening handed the recognizer's states, no touch sent
-Stepper.gridColumnSpan: ✅
-Stepper.gridRowSpan: ✅
-Stepper.layoutBody: ✅
-Stepper.layoutFrameChanged: ✅
+Spinner.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+SplitView.swipeDirections: ✓ pan on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.swipeThreshold: ✓ pan on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.swiped: ✓ pan on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.tapped: ✓ pressDown on SplitView: the view's listening handed the recognizer's states, no touch sent
+SplitView.transition: ✅
+SplitView.transitionID: ✅
+Stack.dismissed: ✓ pressDown on Stack: the view's listening handed the recognizer's states, no touch sent
+Stack.layoutBody: ✅
+Stack.splitLength: ✅
+Stepper.longPressDuration: ✅
+Stepper.presentationFrameChanged: ✅
+Stepper.rotationUpdated: ✓ rotate on Stepper: the view's listening handed the recognizer's states, no touch sent
+Stepper.transitionID: ✅
+Surface.dragEnded: ✓ dragAndDrop on Surface: the drag and drop interactions' handlers called, no drag session
+Surface.dragStarting: ✓ dragAndDrop on Surface: the drag and drop interactions' handlers called, no drag session
+Surface.dragText: ✓ dragAndDrop on Surface: the drag and drop interactions' handlers called, no drag session
+Surface.horizontalAlignment: ✅
+Surface.interaction: ✓ sweep on Surface: the view's listening handed the recognizer's states, no touch sent
+Surface.isDraggable: ✓ dragAndDrop on Surface: the drag and drop interactions' handlers called, no drag session
 Surface.layoutFrameChanged: ✅
-Surface.longPressDuration: ✅
-Surface.margin: ✅
-Surface.rotationUpdated: ✓ rotate on Surface: the view's listening handed the recognizer's states, no touch sent
-Surface.transitionID: ✅
-Text.horizontalAlignment: ✅
-Text.interaction: ✓ pressDown on Text: the view's listening handed the recognizer's states, no touch sent
-Text.layoutFrameChanged: ✅
-Text.localDragScope: ✓ pressDown on Text: the view's listening handed the recognizer's states, no touch sent
+Surface.verticalAlignment: ✅
+Text.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
+Text.panUpdated: ✓ pan on Text: the view's listening handed the recognizer's states, no touch sent
+Text.pointerMoved: ✓ hover on Text: the view's listening handed the recognizer's states, no touch sent
+Text.pointerPressed: ✓ hover on Text: the view's listening handed the recognizer's states, no touch sent
+Text.pointerReleased: ✓ hover on Text: the view's listening handed the recognizer's states, no touch sent
+Text.presentationSample: ✅
+Text.transitionScope: ✅
 Text.verticalAlignment: ✅
-TextEditor.swipeDirections: ✓ pan on TextEditor: the view's listening handed the recognizer's states, no touch sent
-TextEditor.swipeThreshold: ✓ pan on TextEditor: the view's listening handed the recognizer's states, no touch sent
-TextEditor.swiped: ✓ pan on TextEditor: the view's listening handed the recognizer's states, no touch sent
-TextEditor.tapped: ✓ pressDown on TextEditor: the view's listening handed the recognizer's states, no touch sent
+TextEditor.layoutFrameChanged: ✅
+TextEditor.longPressed: ✓ longPress on TextEditor: the view's listening handed the recognizer's states, no touch sent
+TextEditor.margin: ✅
+TextEditor.pinchUpdated: ✓ pinch on TextEditor: the view's listening handed the recognizer's states, no touch sent
 TextEditor.transition: ✅
-TextField.splitLength: ✅
+TextField.tapCount: ✓ tap on TextField: the view's listening handed the recognizer's states, no touch sent
 TextField.tapped: ✓ pressDown on TextField: the view's listening handed the recognizer's states, no touch sent
 TextField.transition: ✅
-TimePicker.droppedFileTypes: ✓ dropFiles on TimePicker: the drop interaction's handler told the driver's files, no drag session
-TimePicker.filesDropped: ✓ dropFiles on TimePicker: the drop interaction's handler told the driver's files, no drag session
+TimePicker.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+TimePicker.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+TimePicker.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 TimePicker.gridColumn: ✅
 TimePicker.gridRow: ✅
-TimePicker.heldChanged: ✓ pressDown on TimePicker: the view's listening handed the recognizer's states, no touch sent
+TimePicker.interaction: ✓ pressDown on TimePicker: the view's listening handed the recognizer's states, no touch sent
 TimePicker.layoutFrameChanged: ✅
-Toggle.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-Toggle.area: ✅
+TimePicker.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Toggle.dragEnded: ✓ dragAndDrop on Toggle: the drag and drop interactions' handlers called, no drag session
-Toggle.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-Toggle.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Toggle.dragStarting: ✓ dragAndDrop on Toggle: the drag and drop interactions' handlers called, no drag session
 Toggle.dragText: ✓ dragAndDrop on Toggle: the drag and drop interactions' handlers called, no drag session
+Toggle.droppedFileTypes: ✓ dropFiles on Toggle: the drop interaction's handler told the driver's files, no drag session
+Toggle.filesDropped: ✓ dropFiles on Toggle: the drop interaction's handler told the driver's files, no drag session
+Toggle.gridColumnSpan: ✅
+Toggle.gridRowSpan: ✅
+Toggle.heldChanged: ✓ pressDown on Toggle: the view's listening handed the recognizer's states, no touch sent
+Toggle.horizontalAlignment: ✅
 Toggle.interaction: ✓ pressDown on Toggle: the view's listening handed the recognizer's states, no touch sent
 Toggle.isDraggable: ✓ dragAndDrop on Toggle: the drag and drop interactions' handlers called, no drag session
 Toggle.layoutFrameChanged: ✅
-Toggle.longPressDuration: ✅
-Toggle.margin: ✅
-Toggle.presentationSample: ✅
-Toggle.rotationUpdated: ✓ rotate on Toggle: the view's listening handed the recognizer's states, no touch sent
-Toggle.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-Toggle.transitionID: ✅
-Toolbar.horizontalAlignment: ✅
-Toolbar.interaction: ✓ pressDown on Toolbar: the view's listening handed the recognizer's states, no touch sent
-Toolbar.layoutFrameChanged: ✅
-Toolbar.localDragScope: ✓ pressDown on Toolbar: the view's listening handed the recognizer's states, no touch sent
-Toolbar.verticalAlignment: ✅
+Toggle.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+Toggle.verticalAlignment: ✅
+Toolbar.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
+Toolbar.panUpdated: ✓ pan on Toolbar: the view's listening handed the recognizer's states, no touch sent
+Toolbar.pointerMoved: ✓ hover on Toolbar: the view's listening handed the recognizer's states, no touch sent
+Toolbar.pointerPressed: ✓ hover on Toolbar: the view's listening handed the recognizer's states, no touch sent
+Toolbar.pointerReleased: ✓ hover on Toolbar: the view's listening handed the recognizer's states, no touch sent
+Toolbar.presentationSample: ✅
+Toolbar.transitionScope: ✅
+WebView.area: ✅
 WebView.interaction: ✓ pressDown on WebView: the view's listening handed the recognizer's states, no touch sent
 WebView.layoutFrameChanged: ✅
-WebView.tapCount: ✓ tap on WebView: the view's listening handed the recognizer's states, no touch sent
-WebView.tapped: ✓ tap on WebView: the view's listening handed the recognizer's states, no touch sent
-ZStack.dismissed: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
-ZStack.gridColumnSpan: ✅
-ZStack.gridRowSpan: ✅
-ZStack.layoutBody: ✅
-ZStack.layoutFrameChanged: ✅
+WebView.localDragScope: ✓ pressDown on WebView: the view's listening handed the recognizer's states, no touch sent
+ZStack.longPressDuration: ✅
+ZStack.presentationFrameChanged: ✅
+ZStack.rotationUpdated: ✓ rotate on ZStack: the view's listening handed the recognizer's states, no touch sent
+ZStack.transitionID: ✅

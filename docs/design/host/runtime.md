@@ -982,6 +982,18 @@ double tap of the last - Android's double-tap timeout and slop, Windows'
 double-click time and rectangle - and starts one otherwise, so two quick taps
 far apart are two single taps on both.
 
+A view taking a tap a run (`ViewContract.tapsOncePerRun`) - the holder of an
+item a layout opens - hears the first tap of each run and no other, so a
+double-click opens its item once. The host counts the run after the fact, from
+the click it is told: the first click taps at once, and nothing waits to learn
+whether a second comes. A host counting a pointer's clicks so realizes it
+(`Registry.everyElementTakesOneTapPerRun`) and tells the view's taps by their
+runs alone (`MountedElement.countsTapRuns`): its press taps nothing of its own,
+and one ending with no tap - let go away, held, taken by a hand - takes the
+tap the host tells after it, which a browser's click follows even a drag
+ending on the view. A host of touch leaves it: a touch's tap starts its own
+run, and every press of the view taps, as every tap opens a list's item.
+
 ## The focus
 
 Where the toolkit tells each view as it takes the focus or loses it - Android,

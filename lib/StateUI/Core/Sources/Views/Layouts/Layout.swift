@@ -481,8 +481,8 @@ public struct Layout<Items: RandomAccessCollection, ID: Hashable, Parameters: La
         return copy
     }
 
-    /// Runs when the user activates a view - taps it, on the view drawn on top where the tap lands - with its item's
-    /// identity, as a list's and a gallery's activation tells theirs.
+    /// Runs when the user activates a view - taps it, on the view drawn on top where the tap lands; a double-click
+    /// once - with its item's identity, as a list's and a gallery's activation tells theirs.
     ///
     ///     .onItemActivated { id in open(id) }
     ///

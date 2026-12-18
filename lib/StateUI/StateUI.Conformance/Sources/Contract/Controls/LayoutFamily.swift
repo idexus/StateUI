@@ -741,8 +741,74 @@
 
                 s.expect(told.values.last, "1 dismissed", "flown out of the room, its item told")
             },
+            ConformanceCase("aClickOnAViewOpensItsItem", proves: [VerdictSubject(LayoutContract.self)]) { s in
+                let opened = openedLayout(s)
+                s.settle { (try? s.element("layout"))?.children.count == 3 }
+
+                try s.perform(.tap(count: 1), on: s.element("layout").children[1])
+                s.settle { !opened.values.isEmpty }
+                s.turn()
+                s.expect(opened.values, [1], "one click opens the view's item")
+            },
+            ConformanceCase("aDoubleClickOnAViewOpensItsItemOnce", proves: [VerdictSubject(LayoutContract.self)],
+                            needs: [VerdictSubject(ViewContract.tapsOncePerRun, on: GridContract.self)]) { s in
+                let opened = openedLayout(s)
+                s.settle { (try? s.element("layout"))?.children.count == 3 }
+
+                try s.perform(.tap(count: 2), on: s.element("layout").children[1])
+                s.settle { !opened.values.isEmpty }
+                s.turn()
+                s.expect(opened.values, [1], "a double-click opens it once: its second click no more")
+            },
+            ConformanceCase("aViewWhosePressTheHandTookOpensNothing", proves: [VerdictSubject(LayoutContract.self)],
+                            needs: [VerdictSubject(ViewContract.interaction, on: LayoutContract.self)]) { s in
+                let (clock, phase, opened) = (DriverClock(), State(wrappedValue: 0.0), Received<Int>())
+                s.start(clock: clock) {
+                    VStack {
+                        Layout([0, 1, 2], parameters: phase.projectedValue) { _ in Rectangle().fill(.red) } placements: { _, at in
+                            (0..<3).map { Placement(Rect(x: (Double($0) - at) * 50 + 40, y: 10, width: 20, height: 20)) }
+                        }
+                        .interaction(
+                            .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true)
+                                .range(0...2).snaps(.every(1)).release(.projected(.eased(.milliseconds(400)))))
+                        .onItemActivated { opened.values.append($0) }
+                        .width(100).height(40).id("layout")
+                    }
+                    .alignment(horizontal: .start, vertical: .top)
+                    .motionLaw(.eased(.milliseconds(300), curve: .linear), for: phase.projectedValue)
+                }
+                s.frames(of: clock, until: 64)
+                let layout = try s.element("layout")
+
+                // The press goes down on the first view, the hand sweeps the layout and lets it go back, and the press
+                // lets go where it went down: the hand took it.
+                try s.perform(.pressDown(at: Point(x: 10, y: 10)), on: layout.children[0])
+                try s.perform(.sweep(by: Point(x: -30, y: 0), velocity: .zero), on: layout)
+                s.frames(of: clock, until: clock.now + 1_000)
+                try s.perform(.lift(at: Point(x: 10, y: 10)), on: layout.children[0])
+                s.frames(of: clock, until: clock.now + 600)
+                s.turn()
+                s.expect(opened.values, [], "the hand took the press: its view opens nothing")
+            },
         ]
     }
+}
+
+/// A layout of three views in a row, each opening its item: what it opened, told to the list it returns.
+@MainActor
+private func openedLayout(_ s: CaseHarness) -> Received<Int> {
+    let opened = Received<Int>()
+    s.start(reducesMotion: true) {
+        VStack {
+            Layout([0, 1, 2]) { _ in Rectangle().fill(.red) } placements: { _ in
+                (0..<3).map { Placement(Rect(x: Double($0) * 30, y: 10, width: 20, height: 20)) }
+            }
+            .onItemActivated { opened.values.append($0) }
+            .width(100).height(40).id("layout")
+        }
+        .alignment(horizontal: .start, vertical: .top)
+    }
+    return opened
 }
 
 /// A layout of three views a hand moves across, each taken by itself as its own `drag` says - told to `told` with

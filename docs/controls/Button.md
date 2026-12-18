@@ -31,13 +31,13 @@ Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tie
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (120)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>70 ✅ · 3 ☑️ · 41 ✓ · 4 –</td><td><code>NSButton</code>; in a link's form with no bezel, in the link color, the link role</td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>69 ✅ · 2 ☑️ · 43 ✓ · 5 –</td><td><code>UIButton</code>; in a link's form plain, in the link color, the link trait</td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>89 ✅ · 8 ☑️ · 15 ✓ · 5 –</td><td><code>Button</code>; in a link's form a <code>TextView</code> in the theme's link color, underlined</td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>79 ✅ · 3 ☑️ · 32 ✓ · 6 –</td><td><code>Button</code>; in a link's form <code>HyperlinkButton</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>81 ✅ · 3 ☑️ · 29 ✓ · 7 –</td><td><code>GtkButton</code>; in a link's form <code>GtkLinkButton</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>92 ✅ · 2 ☑️ · 23 ✓ · 3 –</td><td><code>&lt;button&gt;</code>; holding an address <code>&lt;a href&gt;</code></td></tr></tbody>
+<thead><tr><th>Host</th><th>Created</th><th>Members (121)</th><th>Realization</th></tr></thead>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>70 ✅ · 3 ☑️ · 42 ✓ · 4 –</td><td><code>NSButton</code>; in a link's form with no bezel, in the link color, the link role</td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>69 ✅ · 2 ☑️ · 43 ✓ · 6 –</td><td><code>UIButton</code>; in a link's form plain, in the link color, the link trait</td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>89 ✅ · 8 ☑️ · 15 ✓ · 6 –</td><td><code>Button</code>; in a link's form a <code>TextView</code> in the theme's link color, underlined</td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>79 ✅ · 3 ☑️ · 33 ✓ · 6 –</td><td><code>Button</code>; in a link's form <code>HyperlinkButton</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>82 ✅ · 3 ☑️ · 29 ✓ · 7 –</td><td><code>GtkButton</code>; in a link's form <code>GtkLinkButton</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>93 ✅ · 2 ☑️ · 23 ✓ · 3 –</td><td><code>&lt;button&gt;</code>; holding an address <code>&lt;a href&gt;</code></td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/ButtonContract.swift`.
@@ -199,6 +199,8 @@ What every view a layout positions has: where it sits in its layout, the space k
 <tr><td colspan="9">AppKit: only through the host's own: tap on Button: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: tap on Button: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: tap on Button: the relay's report of the tap handed to the host, no pointer sent</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>onTapped</code> (<code>tapped</code>)</td><td>event</td><td></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: pressDown on Button: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: pressDown on Button: the relay's report of the press handed to the host, no pointer sent</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>tapsOncePerRun</code></td><td>property</td><td><code>Bool</code></td><td>structure</td><td align="center">✓</td><td align="center">–</td><td align="center">–</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tr><td colspan="9">AppKit: only through the host's own: tap on Button: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.<br>Android Views: A touch's tap starts its own run: every tap on the view is one, as Android clicks a list's item on every tap.<br>WinUI 3: only through the host's own: tap on Button: the relay's report of the tap handed to the host, no pointer sent</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>transition</code></td><td>property</td><td><code>Transition</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>transitionID</code></td><td>property</td><td><code>Int</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>transitionScope</code></td><td>property</td><td><code>Int</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>

@@ -19,6 +19,7 @@ extension AppKitRegistrations {
         registry.everyElementIsDrawnOverItsPlace()
         registry.everyElementEntersByItsTransition()
         registry.everyElementHearsTheUser()
+        registry.everyElementTakesOneTapPerRun()
         registry.everyElementTakesItsKeys()
         registry.everyElementDragsAndDrops()
         registry.everyElementTakesDroppedFiles()

@@ -17,7 +17,9 @@ host's window tells it (`ShownWindow`), so what it does on appearing
 is done as the window opens; and a user's act is the report a
 host makes of it - a click the button's `clicked`, words typed the field's
 `textChanged` with its words, a switch turned its `toggled` with the value
-it turned to, a tap the host layer's hearing of one. The window acts as the
+it turned to, a tap the host layer's hearing of one - by the view, or the
+nearest view around it hearing taps, as a toolkit hands a click up to the view
+listening for it, and none past a control. The window acts as the
 user can, no further: an act the window cannot make of a view - one its
 contract does not take - fails naming the view, and so does one the user
 cannot make, on a view in a disabled branch or words into a read-only field,

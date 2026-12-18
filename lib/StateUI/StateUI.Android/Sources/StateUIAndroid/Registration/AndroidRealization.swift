@@ -102,6 +102,8 @@ enum AndroidRealization {
             missing: "Before Android 11 a view says no value of its own words."),
         .partial(VisualElementContract.accessibilityHeading,
             missing: "Android marks a heading, not its level: every level is a heading."),
+        .notPlanned(ViewContract.tapsOncePerRun,
+            reason: "A touch's tap starts its own run: every tap on the view is one, as Android clicks a list's item on every tap."),
         .partial(ViewContract.panTouchCount,
             missing: "The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off."),
         .notPlanned(ViewContract.longPressDuration,

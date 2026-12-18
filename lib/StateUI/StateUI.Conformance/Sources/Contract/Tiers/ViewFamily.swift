@@ -20,7 +20,7 @@
         Specimens.wearing(ViewContract.self).flatMap { element in
             [
                 margined(element), drawn(element), sampled(element), aligned(element), inArea(element), inCell(element), acrossCells(element), sizedInSplit(element),
-                tapped(element), pressedAsAButton(element), longPressed(element), longPressedAfterItsTime(element), panned(element), moved(element), pressedByItself(element), taken(element), held(element), thrown(element), pressTakenAway(element), takenFromTheHand(element), swiped(element), pinched(element), rotated(element), pointed(element),
+                tapped(element), tappedOncePerRun(element), pressedAsAButton(element), longPressed(element), longPressedAfterItsTime(element), panned(element), moved(element), pressedByItself(element), taken(element), held(element), thrown(element), pressTakenAway(element), takenFromTheHand(element), swiped(element), pinched(element), rotated(element), pointed(element),
                 dragged(element), carriesLocalValue(element), droppedOn(element), filesDroppedOn(element), bodied(element), entered(element), joined(element), left(element), returned(element), shared(element), sharedInItsScope(element),
             ]
         } + Specimens.wearing(LayoutElementContract.self).flatMap { element in
@@ -981,6 +981,30 @@
             try s.perform(.tap(count: 2), on: view)
             s.settle { heard.values == ["tapped"] }
             s.expect(heard.values, ["tapped"], "two are")
+        }
+    }
+
+    /// A quick run of a pointer's clicks on a view taking a tap a run is one tap, heard at its first click.
+    @MainActor
+    static func tappedOncePerRun(_ element: String) -> ConformanceCase {
+        ConformanceCase("\(element).aRunOfClicksIsOneTap", proves: [
+            VerdictSubject(ViewContract.tapsOncePerRun, on: element),
+        ], needs: [VerdictSubject(ViewContract.tapped, on: element)]) { s in
+            let heard = Received<String>()
+            s.start {
+                VStack {
+                    Specimens.view(element, [
+                        Write(VisualElementContract.width, 80), Write(VisualElementContract.height, 40),
+                        Write(ViewContract.tapsOncePerRun, true), HearBare(ViewContract.tapped) { heard.values.append("tapped") },
+                    ])
+                }
+                .alignment(horizontal: .start)
+            }
+
+            try s.perform(.tap(count: 2), on: s.element("specimen"))
+            s.settle { !heard.values.isEmpty }
+            s.turn()
+            s.expect(heard.values, ["tapped"], "a double-click taps once: at its first click, and its second no more")
         }
     }
 

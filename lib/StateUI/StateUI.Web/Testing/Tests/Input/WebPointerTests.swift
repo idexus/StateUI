@@ -179,6 +179,49 @@ final class WebPointerTests: XCTestCase {
         XCTAssertEqual(opened, ["one", "one"], "a click without a pointer still opens the item")
     }
 
+    /// A layout's view opens its item by the click its own press made: let go away from it or cancelled, the click
+    /// the page counts after it opens nothing; let go over it, it opens - and the second click of a double-click no
+    /// more.
+    func testALayoutsViewOpensByTheClickItsPressMade() throws {
+        WebRuntime.shared?.finish()
+        var opened: [Int] = []
+        let host = WebRuntime.running {
+            Layout([0, 1]) { _ in Rectangle().fill(.red) } placements: { _ in
+                (0..<2).map { Placement(Rect(x: Double($0) * 60, y: 0, width: 40, height: 40)) }
+            }
+            .onItemActivated { opened.append($0) }
+            .width(120).height(40)
+        }
+        defer { host.finish() }
+        let view = "document.querySelector('[data-taps]')"
+        host.settle { (try? WebBrowser.truth("!!\(view)", on: 0)) == true }
+
+        func press(to down: Double, pointer: String, end: String = "pointerup", clicks: Int = 1) throws {
+            try WebBrowser.run("""
+                const view = \(view), box = view.getBoundingClientRect();
+                const at = (y) => ({ pointerId: 5, pointerType: '\(pointer)', isPrimary: true,
+                  clientX: box.left + 10, clientY: box.top + 5 + y, bubbles: true });
+                view.dispatchEvent(new PointerEvent('pointerdown', at(0)));
+                view.dispatchEvent(new PointerEvent('pointermove', at(\(down))));
+                view.dispatchEvent(new PointerEvent('\(end)', at(\(down))));
+                view.dispatchEvent(new MouseEvent('click', { detail: \(clicks), bubbles: true }))
+                """)
+            for _ in 0..<3 { host.step() }
+        }
+
+        for pointer in ["touch", "mouse"] {
+            opened = []
+            try press(to: 300, pointer: pointer)
+            XCTAssertEqual(opened, [], "let go away from the view: nothing opens")
+            try press(to: 2, pointer: pointer, end: "pointercancel")
+            XCTAssertEqual(opened, [], "a cancelled press opens nothing")
+            try press(to: 2, pointer: pointer)
+            XCTAssertEqual(opened, [0], "let go over it: it opens")
+        }
+        try press(to: 2, pointer: "mouse", clicks: 2)
+        XCTAssertEqual(opened, [0], "the second click of a double-click opens it no more")
+    }
+
     /// A view that stops hearing a press dragged gives the page its touch and its selection back: a pan of two
     /// fingers leaves one finger's to the page, which scrolls under it, and its words stand as a label's - which
     /// selects nothing where it does not say so.

@@ -1,4 +1,4 @@
-# revision 67.1
+# revision 68.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Button.area: ✅
 Button.dismissed: ✅
@@ -38,6 +38,7 @@ Button.swipeThreshold: ✅
 Button.swiped: ✅
 Button.tapCount: ✅
 Button.tapped: ✅
+Button.tapsOncePerRun: ✅
 Button.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Button.transition: ✅
 Button.transitionID: ✅
@@ -82,6 +83,7 @@ Canvas.swipeThreshold: ✅
 Canvas.swiped: ✅
 Canvas.tapCount: ✅
 Canvas.tapped: ✅
+Canvas.tapsOncePerRun: ✅
 Canvas.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Canvas.transition: ✅
 Canvas.transitionID: ✅
@@ -126,6 +128,7 @@ Capsule.swipeThreshold: ✅
 Capsule.swiped: ✅
 Capsule.tapCount: ✅
 Capsule.tapped: ✅
+Capsule.tapsOncePerRun: ✅
 Capsule.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Capsule.transition: ✅
 Capsule.transitionID: ✅
@@ -170,6 +173,7 @@ ColorPicker.swipeThreshold: ✅
 ColorPicker.swiped: ✅
 ColorPicker.tapCount: ✅
 ColorPicker.tapped: ✅
+ColorPicker.tapsOncePerRun: ✅
 ColorPicker.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ColorPicker.transition: ✅
 ColorPicker.transitionID: ✅
@@ -214,6 +218,7 @@ DatePicker.swipeThreshold: ✅
 DatePicker.swiped: ✅
 DatePicker.tapCount: ✅
 DatePicker.tapped: ✅
+DatePicker.tapsOncePerRun: ✅
 DatePicker.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 DatePicker.transition: ✅
 DatePicker.transitionID: ✅
@@ -258,6 +263,7 @@ Ellipse.swipeThreshold: ✅
 Ellipse.swiped: ✅
 Ellipse.tapCount: ✅
 Ellipse.tapped: ✅
+Ellipse.tapsOncePerRun: ✅
 Ellipse.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Ellipse.transition: ✅
 Ellipse.transitionID: ✅
@@ -302,6 +308,7 @@ Grid.swipeThreshold: ✅
 Grid.swiped: ✅
 Grid.tapCount: ✅
 Grid.tapped: ✅
+Grid.tapsOncePerRun: ✅
 Grid.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Grid.transition: ✅
 Grid.transitionID: ✅
@@ -346,6 +353,7 @@ Image.swipeThreshold: ✅
 Image.swiped: ✅
 Image.tapCount: ✅
 Image.tapped: ✅
+Image.tapsOncePerRun: ✅
 Image.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Image.transition: ✅
 Image.transitionID: ✅
@@ -390,6 +398,7 @@ ItemsView.swipeThreshold: ✅
 ItemsView.swiped: ✅
 ItemsView.tapCount: ✅
 ItemsView.tapped: ✅
+ItemsView.tapsOncePerRun: ✅
 ItemsView.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ItemsView.transition: ✅
 ItemsView.transitionID: ✅
@@ -434,6 +443,7 @@ Layout.swipeThreshold: ✅
 Layout.swiped: ✅
 Layout.tapCount: ✅
 Layout.tapped: ✅
+Layout.tapsOncePerRun: ✅
 Layout.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Layout.transition: ✅
 Layout.transitionID: ✅
@@ -478,6 +488,7 @@ Line.swipeThreshold: ✅
 Line.swiped: ✅
 Line.tapCount: ✅
 Line.tapped: ✅
+Line.tapsOncePerRun: ✅
 Line.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Line.transition: ✅
 Line.transitionID: ✅
@@ -522,6 +533,7 @@ Map.swipeThreshold: 🧩
 Map.swiped: 🧩
 Map.tapCount: 🧩
 Map.tapped: 🧩
+Map.tapsOncePerRun: 🧩
 Map.textDropped: 🧩
 Map.transition: 🧩
 Map.transitionID: 🧩
@@ -566,6 +578,7 @@ Path.swipeThreshold: ✅
 Path.swiped: ✅
 Path.tapCount: ✅
 Path.tapped: ✅
+Path.tapsOncePerRun: ✅
 Path.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Path.transition: ✅
 Path.transitionID: ✅
@@ -610,6 +623,7 @@ Picker.swipeThreshold: ✅
 Picker.swiped: ✅
 Picker.tapCount: ✅
 Picker.tapped: ✅
+Picker.tapsOncePerRun: ✅
 Picker.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Picker.transition: ✅
 Picker.transitionID: ✅
@@ -654,6 +668,7 @@ Polygon.swipeThreshold: ✅
 Polygon.swiped: ✅
 Polygon.tapCount: ✅
 Polygon.tapped: ✅
+Polygon.tapsOncePerRun: ✅
 Polygon.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polygon.transition: ✅
 Polygon.transitionID: ✅
@@ -698,6 +713,7 @@ Polyline.swipeThreshold: ✅
 Polyline.swiped: ✅
 Polyline.tapCount: ✅
 Polyline.tapped: ✅
+Polyline.tapsOncePerRun: ✅
 Polyline.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polyline.transition: ✅
 Polyline.transitionID: ✅
@@ -742,6 +758,7 @@ ProgressBar.swipeThreshold: ✅
 ProgressBar.swiped: ✅
 ProgressBar.tapCount: ✅
 ProgressBar.tapped: ✅
+ProgressBar.tapsOncePerRun: ✅
 ProgressBar.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ProgressBar.transition: ✅
 ProgressBar.transitionID: ✅
@@ -786,6 +803,7 @@ Rectangle.swipeThreshold: ✅
 Rectangle.swiped: ✅
 Rectangle.tapCount: ✅
 Rectangle.tapped: ✅
+Rectangle.tapsOncePerRun: ✅
 Rectangle.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Rectangle.transition: ✅
 Rectangle.transitionID: ✅
@@ -830,6 +848,7 @@ ScrollView.swipeThreshold: ✅
 ScrollView.swiped: ✅
 ScrollView.tapCount: ✅
 ScrollView.tapped: ✅
+ScrollView.tapsOncePerRun: ✅
 ScrollView.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ScrollView.transition: ✅
 ScrollView.transitionID: ✅
@@ -874,6 +893,7 @@ SearchField.swipeThreshold: ✅
 SearchField.swiped: ✅
 SearchField.tapCount: ✅
 SearchField.tapped: ✅
+SearchField.tapsOncePerRun: ✅
 SearchField.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 SearchField.transition: ✅
 SearchField.transitionID: ✅
@@ -918,6 +938,7 @@ Separator.swipeThreshold: ✅
 Separator.swiped: ✅
 Separator.tapCount: ✅
 Separator.tapped: ✅
+Separator.tapsOncePerRun: ✅
 Separator.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Separator.transition: ✅
 Separator.transitionID: ✅
@@ -962,6 +983,7 @@ Slider.swipeThreshold: ✅
 Slider.swiped: ✅
 Slider.tapCount: ✅
 Slider.tapped: ✅
+Slider.tapsOncePerRun: ✅
 Slider.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Slider.transition: ✅
 Slider.transitionID: ✅
@@ -1006,6 +1028,7 @@ Spacer.swipeThreshold: ✅
 Spacer.swiped: ✅
 Spacer.tapCount: ✅
 Spacer.tapped: ✅
+Spacer.tapsOncePerRun: ✅
 Spacer.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Spacer.transition: ✅
 Spacer.transitionID: ✅
@@ -1050,6 +1073,7 @@ Spinner.swipeThreshold: ✅
 Spinner.swiped: ✅
 Spinner.tapCount: ✅
 Spinner.tapped: ✅
+Spinner.tapsOncePerRun: ✅
 Spinner.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Spinner.transition: ✅
 Spinner.transitionID: ✅
@@ -1094,6 +1118,7 @@ SplitView.swipeThreshold: ✅
 SplitView.swiped: ✅
 SplitView.tapCount: ✅
 SplitView.tapped: ✅
+SplitView.tapsOncePerRun: ✅
 SplitView.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 SplitView.transition: ✅
 SplitView.transitionID: ✅
@@ -1138,6 +1163,7 @@ Stack.swipeThreshold: ✅
 Stack.swiped: ✅
 Stack.tapCount: ✅
 Stack.tapped: ✅
+Stack.tapsOncePerRun: ✅
 Stack.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Stack.transition: ✅
 Stack.transitionID: ✅
@@ -1182,6 +1208,7 @@ Stepper.swipeThreshold: ✅
 Stepper.swiped: ✅
 Stepper.tapCount: ✅
 Stepper.tapped: ✅
+Stepper.tapsOncePerRun: ✅
 Stepper.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Stepper.transition: ✅
 Stepper.transitionID: ✅
@@ -1226,6 +1253,7 @@ Surface.swipeThreshold: ✅
 Surface.swiped: ✅
 Surface.tapCount: ✅
 Surface.tapped: ✅
+Surface.tapsOncePerRun: ✅
 Surface.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Surface.transition: ✅
 Surface.transitionID: ✅
@@ -1270,6 +1298,7 @@ Text.swipeThreshold: ✅
 Text.swiped: ✅
 Text.tapCount: ✅
 Text.tapped: ✅
+Text.tapsOncePerRun: ✅
 Text.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Text.transition: ✅
 Text.transitionID: ✅
@@ -1314,6 +1343,7 @@ TextEditor.swipeThreshold: ✅
 TextEditor.swiped: ✅
 TextEditor.tapCount: ✅
 TextEditor.tapped: ✅
+TextEditor.tapsOncePerRun: ✅
 TextEditor.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextEditor.transition: ✅
 TextEditor.transitionID: ✅
@@ -1358,6 +1388,7 @@ TextField.swipeThreshold: ✅
 TextField.swiped: ✅
 TextField.tapCount: ✅
 TextField.tapped: ✅
+TextField.tapsOncePerRun: ✅
 TextField.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextField.transition: ✅
 TextField.transitionID: ✅
@@ -1402,6 +1433,7 @@ TimePicker.swipeThreshold: ✅
 TimePicker.swiped: ✅
 TimePicker.tapCount: ✅
 TimePicker.tapped: ✅
+TimePicker.tapsOncePerRun: ✅
 TimePicker.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TimePicker.transition: ✅
 TimePicker.transitionID: ✅
@@ -1446,6 +1478,7 @@ Toggle.swipeThreshold: ✅
 Toggle.swiped: ✅
 Toggle.tapCount: ✅
 Toggle.tapped: ✅
+Toggle.tapsOncePerRun: ✅
 Toggle.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Toggle.transition: ✅
 Toggle.transitionID: ✅
@@ -1490,6 +1523,7 @@ Toolbar.swipeThreshold: ✅
 Toolbar.swiped: ✅
 Toolbar.tapCount: ✅
 Toolbar.tapped: ✅
+Toolbar.tapsOncePerRun: ✅
 Toolbar.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Toolbar.transition: ✅
 Toolbar.transitionID: ✅
@@ -1534,6 +1568,7 @@ WebView.swipeThreshold: ✅
 WebView.swiped: ✅
 WebView.tapCount: ✅
 WebView.tapped: ✅
+WebView.tapsOncePerRun: ✅
 WebView.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 WebView.transition: ✅
 WebView.transitionID: ✅
@@ -1578,6 +1613,7 @@ ZStack.swipeThreshold: ✅
 ZStack.swiped: ✅
 ZStack.tapCount: ✅
 ZStack.tapped: ✅
+ZStack.tapsOncePerRun: ✅
 ZStack.textDropped: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ZStack.transition: ✅
 ZStack.transitionID: ✅

@@ -158,7 +158,8 @@ extension Layout {
                 case .shared(let gate): AnyView(tapped.onTapped(gate: gate, tap))
                 }
             }
-            return tapped
+            // A double-click opens the item once: its second click is no tap.
+            return AnyView(tapped.tapsOncePerRun())
         }
 
         /// The view of `slot`, built now - again where a state it reads moved, the holder around it standing: its

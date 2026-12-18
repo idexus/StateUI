@@ -14,7 +14,7 @@ extension UIKitElement {
         let hearing = element.hearing
         defer {
             listening?.wait(element.longPressDuration)
-            listening?.countsRuns = (element.number(.tapCount) ?? 1) > 1
+            listening?.countsRuns = element.countsTapRuns
         }
         configureDragAndDrop(on: view)
         guard hearing != (listening?.hearing ?? []) else { return }

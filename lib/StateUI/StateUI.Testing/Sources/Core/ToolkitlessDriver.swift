@@ -128,10 +128,11 @@ final class ToolkitlessDriver: HostDriver {
             element.send(.clicked, [], in: runtime)
         case .activate, .tap(count: 1):
             if tapItem(at: element, count: 1) { return }
-            guard element.hear(.tap(run: 1), in: runtime) else { throw DriverCannot(act, on: element) }
+            guard Self.tapTaker(of: element).hear(.tap(run: 1), in: runtime) else { throw DriverCannot(act, on: element) }
         case .tap(let count):
             if tapItem(at: element, count: count) { return }
-            for run in 1...max(count, 1) { element.hear(.tap(run: run), in: runtime) }
+            let taker = Self.tapTaker(of: element)
+            for run in 1...max(count, 1) { taker.hear(.tap(run: run), in: runtime) }
         case .toggle where WornMembers.element(element.type, wears: ToggleElementContract.self) != false:
             let on = element.value(.isOn)?.bool ?? false
             element.reportUserChange(.isOn, .toggled, .bool(!on), in: runtime)
@@ -232,6 +233,17 @@ final class ToolkitlessDriver: HostDriver {
             from: value, up: up, step: RangeArithmetic.step(element.number(StepperContract.step.token)),
             lower: ends.lower, upper: ends.upper)
         element.reportUserChange(RangeElementContract.value.token, .valueChanged, .number(stepped), in: runtime)
+    }
+
+    /// The view a tap on `element` reaches: the nearest view hearing taps from it outward, as a toolkit hands a click
+    /// up to the view listening for it - none past a control, which takes its own click - else `element` itself.
+    static func tapTaker(of element: MountedElement) -> MountedElement {
+        var each: MountedElement? = element
+        while let view = each, view.handler(.clicked) == nil {
+            if view.hearing.contains(.taps) { return view }
+            each = view.parent
+        }
+        return element
     }
 
     func tapItem(at element: MountedElement, count: Int) -> Bool {

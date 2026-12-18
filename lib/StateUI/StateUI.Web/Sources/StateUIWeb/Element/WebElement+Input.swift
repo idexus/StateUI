@@ -23,7 +23,7 @@ extension WebElement {
                 // and a run of clicks counts as the page counts it. A label's click comes again as its control's.
                 guard let self, !WebRelay.eventPassesToControl else { return }
                 let clicks = WebRelay.eventClicks
-                guard clicks == 0 || (element.number(.tapCount) ?? 1) > 1 else { return }
+                guard clicks == 0 || element.countsTapRuns else { return }
                 heard(.taps, .tap(run: clicks))
             }
             view.hear(.activate) { [weak self] in self?.heard(.taps, .tap(run: 0)) }

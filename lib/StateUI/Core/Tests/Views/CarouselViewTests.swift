@@ -643,6 +643,20 @@ final class CarouselViewTests: XCTestCase {
         XCTAssertEqual(heard, [0], "the card in front alone")
     }
 
+    /// A CARD IS OPENED ONCE BY A DOUBLE-CLICK: every card takes a tap a run, and a card opening nothing takes every
+    /// tap as it comes.
+    func testEveryCardTakesATapARun() throws {
+        let renders = Renders()
+        let opening = laid(renders, { self.carousel(5).onItemActivated { _ in }.node })
+        let cards = try XCTUnwrap(find(.layout, in: opening.whole)).children
+
+        XCTAssertEqual(cards.map { $0.properties[ViewContract.tapsOncePerRun.token] }, Array(repeating: true.memberValue, count: 5))
+
+        let still = laid(Renders(), { self.carousel(5).node })
+        let stillCards = try XCTUnwrap(find(.layout, in: still.whole)).children
+        XCTAssertEqual(stillCards.compactMap { $0.properties[ViewContract.tapsOncePerRun.token] }, [])
+    }
+
     /// EVERY HANDLER OF A GALLERY'S EVENT RUNS, in the order written: the card in front opened, and the position.
     func testEveryHandlerOfAGallerysEventRunsInWritingOrder() async throws {
         var heard: [String] = []

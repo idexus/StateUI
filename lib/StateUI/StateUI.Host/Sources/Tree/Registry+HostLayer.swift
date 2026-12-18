@@ -84,6 +84,14 @@ extension Registry {
         everyElementRaises(VisualElementContract.accessibilityAdjusted)
     }
 
+    /// A quick run of a pointer's clicks on a view taking a tap a run is one tap, where the host counts the
+    /// pointer's clicks in runs (`MountedElement.countsTapRuns`); a host of touch leaves it, as a touch's tap starts
+    /// its own run.
+    /// Design: docs/design/host/runtime.md#a-run-of-taps
+    public func everyElementTakesOneTapPerRun() {
+        everyElementRealizes(ViewContract.tapsOncePerRun)
+    }
+
     /// The words a view shows while the pointer rests on it, which a toolkit showing tooltips holds on any view.
     /// Design: docs/design/views/modifiers.md#a-tooltip
     public func everyElementShowsItsTooltip() {

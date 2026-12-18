@@ -24,6 +24,12 @@ extension View {
         }
     }
 
+    /// A quick run of taps on the view is one tap, its first: what opens an item, opened once by a double-click.
+    /// Design: docs/design/views/layout.md#a-view-in-its-holder
+    func tapsOncePerRun() -> Modified {
+        modified { $0.write(ViewContract.tapsOncePerRun, true) }
+    }
+
     /// The same, with a handler that awaits: its `policy` says what the event does when it comes
     /// again while a run is under way.
     public func onTapped(count: Int = 1, policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {

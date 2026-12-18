@@ -439,6 +439,7 @@ ZStack
   swipeDirections
   swipeThreshold
   tapCount
+  tapsOncePerRun
   tooltip
   transition
   transitionID

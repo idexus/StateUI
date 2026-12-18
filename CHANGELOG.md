@@ -7,14 +7,15 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
-The first fifteen entries below come first for whoever moves over. The compiler names every place for eleven of them;
-four build as they stand and change what runs.
+The first sixteen entries below come first for whoever moves over. The compiler names every place for eleven of them;
+five build as they stand and change what runs.
 
 An application's sources move for where a view sits, where a text's lines sit and a scroller's bars, each named by
 its axis, a close that may be refused (`WindowError.closeRefused`), a field's caret and
 selection as one value, a local drop's handler taking one value and a complaint as a value; a layout's own
 `.measure` is handed a height it was not handed before, so it builds as it stands and may measure otherwise; a list's
-item opens on a desktop by one click, so an application builds as it stands and opens it sooner.
+item opens on a desktop by one click, and a layout's view and a carousel's card once by a double-click, so an
+application builds as it stands, opens a list's item sooner and a card no more than once.
 
 A test's sources move for an act made by its name (`UserAction`) and the test window's one initializer; an
 action's uncaught error now fails its act and a drag of a carried value clicks nothing, so tests build as they
@@ -62,6 +63,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   once. Return opens the selected item of a list selecting one, on the Web too, whose list now takes the
   keyboard and moves its selection by the arrows. A list selecting many opens nothing by a click or Return.
   Applications build as they stand; a handler that expected a double-click now runs on the first click.
+
+- **A layout's view and a carousel's card open once by a double-click.** `Layout.onItemActivated` and
+  `CarouselView.onItemActivated` heard each click of a double-click on AppKit, GTK, WinUI and the Web; its second
+  click now opens nothing, as a list's does, and the first opens at once. A tap on a phone or a tablet opens on
+  every tap. Applications build as they stand; a handler a double-click ran twice now runs once.
 
 - **Picker selection.** A picker reflects the final value after a selection handler runs.
   Selecting a duplicate returns to the first matching position without a second event.
