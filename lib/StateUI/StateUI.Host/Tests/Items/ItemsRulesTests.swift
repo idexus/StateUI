@@ -50,13 +50,82 @@ final class ItemsRulesTests: XCTestCase {
     /// A tap selects the item as the list's mode says, and opens it unless it changes a selection of many.
     func testATapSelectsAndOpensAsTheModeSays() {
         let taps = [
-            ItemsTap(on: "b", mode: .none, selected: []), ItemsTap(on: "b", mode: .single, selected: ["a"]),
-            ItemsTap(on: "b", mode: .multiple, selected: ["a"]),
-            ItemsTap(on: "a", mode: .multiple, selected: ["a", "b"]),
+            ItemsTap(on: "b", mode: .none, selected: [], count: 1),
+            ItemsTap(on: "b", mode: .single, selected: ["a"], count: 1),
+            ItemsTap(on: "b", mode: .multiple, selected: ["a"], count: 1),
+            ItemsTap(on: "a", mode: .multiple, selected: ["a", "b"], count: 1),
         ]
         XCTAssertEqual(taps.map(\.selected), [nil, ["b"], ["a", "b"], ["b"]])
         XCTAssertEqual(taps.map(\.opens), [true, true, false, false])
         XCTAssertEqual([.none, .single, .multiple].map(ItemsTap.opens(in:)), [true, true, false], "a toolkit's own tap")
+    }
+
+    /// The second click of a double-click, and any later one of its run, neither selects nor opens: the first did.
+    func testATapPastTheFirstOfItsRunDoesNothing() {
+        for mode in [SelectionMode.none, .single, .multiple] {
+            let tap = ItemsTap(on: "b", mode: mode, selected: ["b"], count: 2)
+            XCTAssertNil(tap.selected, "\(mode)")
+            XCTAssertFalse(tap.opens, "\(mode)")
+        }
+    }
+
+    /// Where the toolkit selects on a click itself, the click opens the item in a list selecting none, and the item
+    /// it left selected in a list selecting one - not one a click with the platform's key took away - first of its
+    /// run alone; a click on a list selecting many opens nothing.
+    func testAToolkitsOwnClickOpensWhatItLeftSelected() {
+        XCTAssertTrue(ItemsTap.opens("b", in: .none, selected: [], count: 1))
+        XCTAssertTrue(ItemsTap.opens("b", in: .single, selected: ["b"], count: 1))
+        XCTAssertFalse(ItemsTap.opens("b", in: .single, selected: [], count: 1), "a click taking the item away")
+        XCTAssertFalse(ItemsTap.opens("b", in: .single, selected: ["b"], count: 2), "the second of a double-click")
+        XCTAssertFalse(ItemsTap.opens("b", in: .none, selected: [], count: 2))
+        XCTAssertFalse(ItemsTap.opens("b", in: .multiple, selected: ["b"], count: 1))
+    }
+
+    /// Return opens the selected item of a list selecting one, and nothing in a list selecting none or many.
+    func testReturnOpensTheSelectedItemOfAListSelectingOne() {
+        let items = ["a", "b", "c"]
+        let one = ItemsKey(.return, items: items, layout: .list(), mode: .single, selected: ["b"])
+        XCTAssertEqual(one.opens, "b")
+        XCTAssertNil(one.selected)
+        XCTAssertTrue(one.isTaken)
+        for key in [
+            ItemsKey(.return, items: items, layout: .list(), mode: .single, selected: []),
+            ItemsKey(.return, items: items, layout: .list(), mode: .none, selected: []),
+            ItemsKey(.return, items: items, layout: .list(), mode: .multiple, selected: ["a", "b"]),
+            ItemsKey(.return, items: items, layout: .list(), mode: .multiple, selected: ["b"]),
+        ] {
+            XCTAssertNil(key.opens)
+            XCTAssertNil(key.selected)
+            XCTAssertFalse(key.isTaken, "the key goes on to whoever takes it next")
+        }
+    }
+
+    /// Down and up move a selection of one in a list to the next and the previous item - from none, to the first and
+    /// the last - and stop at the ends; they move nothing in a list selecting none or many, nor across a row or a grid.
+    func testTheArrowsMoveASelectionOfOne() {
+        let items = ["a", "b", "c"]
+        let move = { (key: Key, selected: [String]) in
+            ItemsKey(key, items: items, layout: .list(), mode: .single, selected: selected).selected
+        }
+        XCTAssertEqual(move(.downArrow, ["a"]), ["b"])
+        XCTAssertEqual(move(.upArrow, ["c"]), ["b"])
+        XCTAssertEqual(move(.downArrow, []), ["a"])
+        XCTAssertEqual(move(.upArrow, []), ["c"])
+        XCTAssertNil(move(.downArrow, ["c"]), "at the end")
+        XCTAssertNil(move(.upArrow, ["a"]), "at the start")
+        XCTAssertNil(ItemsKey(.downArrow, items: items, layout: .list(), mode: .single, selected: ["a"]).opens)
+        XCTAssertFalse(ItemsKey(.downArrow, items: items, layout: .list(), mode: .single, selected: ["c"]).isTaken)
+        for key in [
+            ItemsKey(.downArrow, items: items, layout: .list(), mode: .none, selected: []),
+            ItemsKey(.downArrow, items: items, layout: .list(), mode: .multiple, selected: ["a"]),
+            ItemsKey(.downArrow, items: items, layout: .grid(minimumItemWidth: 80), mode: .single, selected: ["a"]),
+            ItemsKey(.downArrow, items: items, layout: .row(), mode: .single, selected: ["a"]),
+            ItemsKey(.escape, items: items, layout: .list(), mode: .single, selected: ["a"]),
+        ] {
+            XCTAssertNil(key.selected)
+            XCTAssertFalse(key.isTaken)
+        }
+        XCTAssertNil(ItemsKey(.downArrow, items: [], layout: .list(), mode: .single, selected: []).selected, "no items")
     }
 
     /// An item stands at the start, the center or the end of the room; nearest moves it only where it is not wholly

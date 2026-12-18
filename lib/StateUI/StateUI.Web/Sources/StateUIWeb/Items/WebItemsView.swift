@@ -125,11 +125,11 @@ final class WebItemsView: WebDOMView {
         cell.hearPress { [weak self, weak cell] phase, at, size, byFinger in
             guard let self, let cell else { return }
             let over = ButtonPress.isOver(at, in: size, byFinger: byFinger)
-            if cell.press.step(phase, over: over).contains(.tapped) { holders.userTapped(cell.entry) }
+            if cell.press.step(phase, over: over).contains(.tapped) { holders.userTapped(cell.entry, count: 1) }
         }
         cell.hear(.itemTap) { [weak self, weak cell] in
             guard let self, let cell, WebRelay.eventClicks == 0 else { return }
-            holders.userTapped(cell.entry)
+            holders.userTapped(cell.entry, count: 1)
         }
         WebRelay.watchNearness(cell.node, of: node, nearness)
         return cell

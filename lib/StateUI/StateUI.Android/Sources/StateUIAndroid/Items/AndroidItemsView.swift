@@ -232,7 +232,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     /// The user tapped the item of `identity`.
     func tapped(_ identity: String) {
         guard !released else { return }
-        holders.userTapped(identity)
+        holders.userTapped(identity, count: 1)
     }
 
     /// How far the recycler moves an item from `start` to `end`, in the room from `boxStart` to `boxEnd`, to stand

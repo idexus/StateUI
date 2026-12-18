@@ -10,6 +10,7 @@ private enum Heard {
     nonisolated(unsafe) static var selected: [Int?] = []
     nonisolated(unsafe) static var ends = 0
     nonisolated(unsafe) static var opened: [Int] = []
+    nonisolated(unsafe) static var selectedAsOpened: [Int?] = []
 }
 
 private struct ListApplication: Application {
@@ -23,7 +24,10 @@ private struct ListPage: View {
     var body: some View {
         ItemsView(0..<100) { Text("\($0)") }
             .selection($selected)
-            .onItemActivated { Heard.opened.append($0) }
+            .onItemActivated {
+                Heard.opened.append($0)
+                Heard.selectedAsOpened.append(selected)
+            }
             .onEndReached(within: 5) { Heard.ends += 1 }
             .onChanged(selected) { Heard.selected.append(selected) }
     }
@@ -123,6 +127,7 @@ final class ItemHoldersTests: XCTestCase {
         Heard.selected = []
         Heard.ends = 0
         Heard.opened = []
+        Heard.selectedAsOpened = []
         ListApplication.register()
         runtime = HostRuntime.still()
         runtime.connectWindow()
@@ -513,10 +518,41 @@ final class ItemHoldersTests: XCTestCase {
 
     /// A tap on an item of a list selecting one selects it and opens it; a tap on a header or on nothing does nothing.
     func testATapSelectsTheItemAndOpensIt() {
-        holders.userTapped(token(4, in: holders))
-        holders.userTapped("no such item")
+        holders.userTapped(token(4, in: holders), count: 1)
+        holders.userTapped("no such item", count: 1)
         XCTAssertEqual(Heard.selected, [4])
         XCTAssertEqual(Heard.opened, [4])
+        XCTAssertEqual(Heard.selectedAsOpened, [4], "the item stands selected as its opening is heard")
+    }
+
+    /// The second click of a double-click neither selects nor opens again.
+    func testTheSecondClickOfADoubleClickDoesNothing() {
+        holders.userTapped(token(4, in: holders), count: 1)
+        holders.userTapped(token(4, in: holders), count: 2)
+        holders.userTapped(token(5, in: holders), count: 2)
+        XCTAssertEqual(Heard.selected, [4])
+        XCTAssertEqual(Heard.opened, [4])
+    }
+
+    /// Return opens the selected item, which stands selected as its opening is heard; with none selected it is not
+    /// taken.
+    func testReturnOpensTheSelectedItem() {
+        XCTAssertFalse(holders.userPressed(.return).isTaken, "none selected")
+        holders.userSelected([token(3, in: holders)])
+        XCTAssertTrue(holders.userPressed(.return).isTaken)
+        XCTAssertEqual(Heard.opened, [3])
+        XCTAssertEqual(Heard.selectedAsOpened, [3])
+    }
+
+    /// Down moves the selection to the next item, which the press names for the host to bring into view; up at the
+    /// first item is not taken, and no arrow opens anything.
+    func testTheArrowsMoveTheSelection() {
+        holders.userSelected([token(3, in: holders)])
+        XCTAssertEqual(holders.userPressed(.downArrow).selected, [token(4, in: holders)])
+        XCTAssertEqual(Heard.selected, [3, 4])
+        holders.userSelected([token(0, in: holders)])
+        XCTAssertFalse(holders.userPressed(.upArrow).isTaken)
+        XCTAssertEqual(Heard.opened, [], "an arrow opens nothing")
     }
 
     /// The end is told as the last item in view comes within five of the last, once.

@@ -429,12 +429,24 @@
         element.send(.selectedItemsChanged, [.strings(ordered)], in: runtime)
     }
 
-    /// The user tapped the item of `identity`, where the toolkit's collection decides nothing of a tap (`ItemsTap`).
-    public func userTapped(_ identity: String) {
+    /// The user tapped the item of `identity` - the `count`th tap of its run - where the toolkit's collection
+    /// decides nothing of a tap (`ItemsTap`).
+    public func userTapped(_ identity: String, count: Int) {
         guard isItem(identity) else { return }
-        let tap = ItemsTap(on: identity, mode: selectionMode, selected: selected)
+        let tap = ItemsTap(on: identity, mode: selectionMode, selected: selected, count: count)
         if let selected = tap.selected { userSelected(selected) }
         if tap.opens { userActivated(identity) }
+    }
+
+    /// The user pressed `key` on the list holding the keyboard (`ItemsKey`); an item it opens stands selected as its
+    /// opening is heard. What the key did: the host brings an item it selects into view.
+    @discardableResult
+    public func userPressed(_ key: Key) -> ItemsKey {
+        let items = entries.sections.flatMap(\.items)
+        let press = ItemsKey(key, items: items, layout: layout, mode: selectionMode, selected: selected)
+        if let moved = press.selected { userSelected(moved) }
+        if let item = press.opens { userActivated(item) }
+        return press
     }
 
     /// The user opened the item of `identity`.
