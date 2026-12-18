@@ -14,6 +14,8 @@ extension UIKitDriver {
             return "the drag interaction's phases told by the driver, no drag session"
         }
         switch taken.act {
+        case "tap" where taken.element == "an item of ItemsView":
+            return "the collection's delegate told, no touch"
         case "tap", "longPress", "pan", "sweep", "notch", "pinch", "rotate", "hover", "leave", "drag", "pressDown", "lift",
              "cancelPress":
             return "the view's listening handed the recognizer's states, no touch sent"

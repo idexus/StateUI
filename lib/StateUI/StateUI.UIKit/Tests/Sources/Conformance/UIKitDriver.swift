@@ -285,6 +285,13 @@ final class UIKitDriver: HostDriver {
         if element.type == .mapMarker { return try performOnMarker(act, element) }
         let view = (element.native as? UIKitElement)?.view
         switch (act, view) {
+        case (.pressKeys, _ as UIKitItemsView), (.focus, _ as UIKitItemsView):
+            throw DriverCannot(
+                "\(act) on ItemsView", because: "a list on UIKit opens an item by a tap and takes no key of its own")
+        case (.tap(let count), _) where element.parent?.type == .itemsView && count > 1:
+            throw DriverCannot(
+                "\(act) on an item of ItemsView",
+                because: "UIKit performs an item's primary action on every tap: a touch's tap starts its own run")
         case (.pressKeys(let shortcut), _):
             // The key command the element's window offers for the shortcut, performed as UIKit performs it - else a
             // menu bar's entry's, which UIKit sends up the responder chain to the root after text takes a key typed.
@@ -303,11 +310,11 @@ final class UIKitDriver: HostDriver {
             // A tap on a map is the map's, and the view's where it hears taps too.
             try touch(element) { listening, view in Self.tap(listening, on: view, count: count) }
             map.tapped(at: CGPoint(x: map.bounds.midX, y: map.bounds.midY))
-        case (.activate, _) where element.parent?.type == .itemsView:
+        case (.activate, _) where element.parent?.type == .itemsView, (.tap, _) where element.parent?.type == .itemsView:
             guard let items = (element.parent?.native as? UIKitElement)?.view as? UIKitItemsView,
                   case .named(let identity) = element.id
             else { throw DriverCannot(act, on: element) }
-            items.activateForTesting(identity)
+            items.tapForTesting(identity)
         case (.choose(let place), let items as UIKitItemsView): items.chooseForTesting(place)
         case (.scroll(let target), let items as UIKitItemsView): items.scrollForTesting(to: target)
         // UIKit lets a touch reach no control that is not enabled.

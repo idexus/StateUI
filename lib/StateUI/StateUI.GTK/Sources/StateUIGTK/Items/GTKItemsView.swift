@@ -7,8 +7,8 @@ import CStateUIGTK
 
 /// An ItemsView: a StateUI layout holding GTK's own list view - a `GtkListView` down or across, a `GtkGridView` in
 /// columns - in a scrolled window, over a string list of the list's identities; a cell holds each entry's subtree as
-/// the list binds it (`ItemHolders`). GTK scrolls, reuses its rows, selects, activates and tells the screen reader;
-/// StateUI builds what a cell holds. The list is a room: it asks for none, and stands where it is put.
+/// the list binds it (`ItemHolders`). GTK scrolls, reuses its rows, selects and tells the screen reader; StateUI
+/// builds what a cell holds and decides what a click and Return open. The list is a room: it asks for none, and stands where it is put.
 /// Design: docs/design/platforms/gtk/items.md
 @MainActor
 final class GTKItemsView: GTKLayoutView, GTKPageScroller {
@@ -40,6 +40,17 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
 
     /// Whether the list left the tree: what GTK still says is heard by nobody.
     private var released = false
+
+    /// The list's own listening for a click and for Return: the press seen before a row has it, the click heard
+    /// after the row selected for it, and the keys before a row activates itself.
+    /// Design: docs/design/platforms/gtk/items.md#a-click-and-a-key
+    private(set) var listInput: (pressSeen: OpaquePointer, click: OpaquePointer, keys: OpaquePointer)?
+
+    /// Whether the press seen last is a double-click's second, whose activation of its row opens nothing.
+    private var doubleClicked = false
+
+    /// Where the click under way was pressed, in the list.
+    private var clickFrom: Point?
 
     /// Whether the entries in view are to be told after the layout under way.
     private var tellsShowing = false
@@ -168,6 +179,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         connectSignal(UnsafeMutableRawPointer(made), "activate", number: number) { (_: UnsafeMutableRawPointer?, place: UInt32, data: gpointer?) in
             MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKItemsView)?.activated(Int(place)) }
         }
+        listenForAClickAndAKey(on: made)
         selection = newSelection
         listenToSelection()
         gtk_scrolled_window_set_child(scroller.widget.opaque, made)
@@ -391,18 +403,108 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         made[OpaquePointer(row)] = nil
     }
 
+    /// A row activated as GTK activates it: on a double-click's second press - which opens nothing, the first click
+    /// did - or by a screen reader.
     private func activated(_ place: Int) {
         guard !released else { return }
+        if doubleClicked {
+            doubleClicked = false
+            return
+        }
         holders.userActivated(identity(at: guint(place)))
+    }
+
+    // MARK: - A click and a key
+
+    private func listenForAClickAndAKey(on list: GTKWidget) {
+        let seen = gtk_gesture_click_new()!
+        gtk_event_controller_set_propagation_phase(seen, GTK_PHASE_CAPTURE)
+        connectSignal(UnsafeMutableRawPointer(seen), "pressed", number: number) { _, run, _, _, data in
+            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKItemsView)?.doubleClicked = run >= 2 }
+        }
+        gtk_widget_add_controller(list, seen)
+        let click = gtk_gesture_click_new()!
+        connectSignal(UnsafeMutableRawPointer(click), "pressed", number: number) { _, _, x, y, data in
+            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKItemsView)?.clickFrom = Point(x: x, y: y) }
+        }
+        connectSignal(UnsafeMutableRawPointer(click), "released", number: number) { _, run, x, y, data in
+            MainActor.assumeIsolated {
+                (GTKView.find(viewNumber(data)) as? GTKItemsView)?.clicked(run: Int(run), at: Point(x: x, y: y))
+            }
+        }
+        gtk_widget_add_controller(list, click)
+        let keys = gtk_event_controller_key_new()!
+        gtk_event_controller_set_propagation_phase(keys, GTK_PHASE_CAPTURE)
+        connectSignal(UnsafeMutableRawPointer(keys), "key-pressed", number: number) { _, keyval, _, state, data in
+            MainActor.assumeIsolated {
+                (GTKView.find(viewNumber(data)) as? GTKItemsView)?.pressed(keyval, GdkModifierType(rawValue: state)) == true
+                    ? 1 : 0
+            }
+        }
+        gtk_widget_add_controller(list, keys)
+        listInput = (seen, click, keys)
+    }
+
+    /// A click let go on the row it was pressed on, after the row selected for it: it opens what it left selected
+    /// (`ItemsTap.opens`); a press that moved - a drag - opens nothing.
+    private func clicked(run: Int, at point: Point) {
+        defer { clickFrom = nil }
+        guard !released, let from = clickFrom,
+              !dragDistance.isPassed(by: Point(x: point.x - from.x, y: point.y - from.y)),
+              let identity = identity(under: point), identity == self.identity(under: from), holders.isItem(identity)
+        else { return }
+        if ItemsTap.opens(identity, in: holders.selectionMode, selected: selectedIdentities, count: run) {
+            holders.userActivated(identity)
+        }
+    }
+
+    private func pressed(_ keyval: guint, _ state: GdkModifierType) -> Bool {
+        GTKShortcuts.shortcut(keyval: keyval, modifiers: state).map(takes) ?? false
+    }
+
+    /// Whether the list takes `shortcut`, as its controller hears it before a row: Return alone on a row holding the
+    /// keyboard - not on a control inside it - is the list's (`ItemsKey`), which opens the selected item of a list
+    /// selecting one; the row's own activation of itself never runs.
+    func takes(_ shortcut: KeyboardShortcut) -> Bool {
+        guard !released, let list, shortcut.key == .return, shortcut.modifiers.isEmpty,
+              let focus = gtk_root_get_focus(gtk_widget_get_root(list)),
+              focus == list || gtk_widget_get_parent(focus) == list
+        else { return false }
+        holders.userPressed(.return)
+        return true
+    }
+
+    /// The identity of the item whose cell stands at `point` of the list.
+    private func identity(under point: Point) -> String? {
+        guard let list else { return nil }
+        var widget = gtk_widget_pick(list, point.x, point.y, GTK_PICK_DEFAULT)
+        while let each = widget, each != list {
+            if let cell = made.values.first(where: { $0.widget == each }), let place = cell.place {
+                return identity(at: guint(place))
+            }
+            widget = gtk_widget_get_parent(each)
+        }
+        return nil
+    }
+
+    /// The identities selected in GTK's selection now.
+    private var selectedIdentities: [String] {
+        guard let selection else { return [] }
+        let selected = gtk_selection_model_get_selection(selection)
+        defer { gtk_bitset_unref(selected) }
+        return (0..<gtk_bitset_get_size(selected)).map { identity(at: gtk_bitset_get_nth(selected, guint($0))) }
+    }
+
+    /// GTK's drag threshold, which its own click measures too.
+    private var dragDistance: DragRecognition.Distance {
+        let threshold = GTKListening.dragThreshold(of: widget)
+        return .eachAxis(x: threshold, y: threshold)
     }
 
     /// Tells the tree every item selected now.
     private func selectionChanged() {
-        guard !released, let selection else { return }
-        let selected = gtk_selection_model_get_selection(selection)
-        defer { gtk_bitset_unref(selected) }
-        let count = gtk_bitset_get_size(selected)
-        holders.userSelected((0..<count).map { identity(at: gtk_bitset_get_nth(selected, guint($0))) })
+        guard !released else { return }
+        holders.userSelected(selectedIdentities)
     }
 
     /// The entries in view, told once GTK has laid the list out: it binds rows far beside the view, and maps some

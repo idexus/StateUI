@@ -5,8 +5,8 @@ window - a `GtkListView` down or across, a `GtkGridView` in columns - over a
 `GtkStringList` of the list's identities, its rows made by a signal factory.
 Each row's child is a panel of the host's, holding the entry's subtree it
 asks the tree for through the host layer's `ItemHolders`
-([items](../../host/items.md)). GTK scrolls, reuses its rows, selects,
-activates and tells the screen reader. The list is a room: it asks for
+([items](../../host/items.md)). GTK scrolls, reuses its rows, selects and
+tells the screen reader. The list is a room: it asks for
 none, and stands the scrolled window over the place it is given.
 
 The factory's `bind` and `unbind` are the host layer's `hold` and
@@ -22,8 +22,8 @@ host layer hears as shown.
 
 A selection model over the string list holds the selection - none, one the
 user may take back, or many - told back in the list's order; what the host
-selects is told nobody. An item is activated by a double click or by Enter,
-as in GNOME's applications.
+selects is told nobody. A click opens an item, and Return the selected one
+([a click and a key](#a-click-and-a-key)).
 
 GTK's list views know no sections and a grid view shares its width equally
 among its columns, so the host layer places every entry without spanning
@@ -31,6 +31,33 @@ among its columns, so the host layer places every entry without spanning
 a header or a footer takes a cell of a grid as an item does, and each
 cell's margins are its entry's room. A grid's columns follow the width the
 list is given.
+
+## A click and a key
+
+A row's own click selects as it is let go and activates the row on a second
+press, and Return on a row activates the row holding the keyboard
+(`gtklistfactorywidget.c`, GTK 4.22). `single-click-activate` would activate
+on one click, but it also selects the row the pointer passes over, so it
+stays off. The list listens itself, around its rows:
+
+```text
+  press      the list, capturing        a second press marks a double-click's:
+                                        the row's activation on it opens nothing
+  release    the row                    GTK selects (Ctrl adds or takes away)
+             the list, bubbling         the click opens what it left selected
+                                        (`ItemsTap.opens`): the first of its run,
+                                        not moved past the drag threshold, let go
+                                        on the row it was pressed on
+  Return     the list, capturing        alone, on a row holding the keyboard:
+                                        the selected item of a list selecting one
+                                        opens (`ItemsKey`); the row's own
+                                        activation never runs
+```
+
+A click on a control inside a row is the control's: its gesture claims the
+press, and the list hears no click. GTK's `activate` signal then comes from
+a screen reader's activation of a row alone, which opens it. The arrows stay
+GTK's own, which move the focus and select.
 
 ## Behind the rows
 

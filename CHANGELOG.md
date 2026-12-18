@@ -56,6 +56,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `--full` for the full page and `--format json` for tools. Maintainers run `stateui repo explain record`
   and `check`.
 
+- **A list's item opens by a click.** `.onItemActivated` hears a click on every desktop host, where it
+  heard a double-click on AppKit and GTK and on WinUI in a list that selects. A double-click opens the item
+  once. Return opens the selected item of a list selecting one, on the Web too, whose list now takes the
+  keyboard and moves its selection by the arrows. A list selecting many opens nothing by a click or Return.
+  Applications build as they stand; a handler that expected a double-click now runs on the first click.
+
 - **Picker selection.** A picker reflects the final value after a selection handler runs.
   Selecting a duplicate returns to the first matching position without a second event.
 

@@ -24,7 +24,7 @@ extension AppKitDriver {
             return nil
         case "scroll":
             return "the host's movement moved, not the clip view"
-        case "choose" where element == "ItemsView", "activate" where element == "an item of ItemsView":
+        case "choose" where element == "ItemsView":
             return "the collection's delegate told, no click"
         case "answer":
             return "the host's response called, no alert shown"

@@ -31,11 +31,12 @@ extension AppKitDriver {
         case (.endContent, let web as WebKitView):
             // As WebKit tells it when the page's process dies.
             web.navigationDelegate?.webViewWebContentProcessDidTerminate?(web)
-        case (.activate, _) where element.parent?.type == .itemsView:
+        case (.activate, _) where element.parent?.type == .itemsView, (.tap, _) where element.parent?.type == .itemsView:
+            // A click on the item's cell, as the collection takes it from the window.
+            let count = if case .tap(let count) = act { count } else { 1 }
             guard let items = (element.parent?.native as? AppKitElement)?.view as? AppKitItemsView,
-                  case .named(let identity) = element.id
+                  case .named(let identity) = element.id, items.clickForTesting(identity, count: count)
             else { throw DriverCannot(act, on: element) }
-            items.activateForTesting(identity)
         case (.choose(let place), let items as AppKitItemsView): items.chooseForTesting(place)
         case (.choose(let place), _) where element.type == .menuPicker:
             // The row chosen from the menu it stands in, as AppKit's menu performs an item's action.

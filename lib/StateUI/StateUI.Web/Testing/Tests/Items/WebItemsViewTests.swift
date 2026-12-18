@@ -71,6 +71,34 @@ final class WebItemsViewTests: XCTestCase {
         host.finish()
     }
 
+    /// A sheet an item opened gives the keyboard back to the list as it closes: the browser's own modal dialog returns
+    /// it to what held it before, and the list takes the keyboard.
+    func testASheetAnItemOpenedGivesTheKeyboardBackToTheList() throws {
+        WebRuntime.shared?.finish()
+        let selected = State<Int?>(wrappedValue: 1)
+        let shown = State(wrappedValue: false)
+        let host = WebRuntime.running {
+            ItemsView(0..<5) { Text("Item \($0)") }
+                .selection(selected.projectedValue)
+                .onItemActivated { _ in shown.wrappedValue = true }
+                .sheet(isPresented: shown.projectedValue) { Text("Account") }
+                .width(300).height(200)
+        }
+        let list = "document.querySelector('.stateui-items')"
+        host.settle { (try? WebBrowser.truth("!!\(list)?.querySelector('.stateui-item')", on: 0)) == true }
+        try WebBrowser.run(
+            "\(list).focus(); \(list).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))", on: 0)
+        host.settle { (try? WebBrowser.truth("!!document.querySelector('dialog[open]')", on: 0)) == true }
+        XCTAssertTrue(shown.wrappedValue, "Return opened the selected item")
+
+        shown.wrappedValue = false
+        host.settle { (try? WebBrowser.truth("!document.querySelector('dialog[open]')", on: 0)) == true }
+        XCTAssertEqual(
+            try WebBrowser.evaluate("document.activeElement === \(list) ? 'the list' : document.activeElement.tagName", on: 0),
+            "the list")
+        host.finish()
+    }
+
     /// A scroll to an item whose cell shows it already, no cell waiting, lets it go as it is asked: no cell comes to
     /// say it stands, and the caller would wait for a pass that never comes.
     func testAScrollToAnItemShownAlreadyLetsItGoAtOnce() throws {

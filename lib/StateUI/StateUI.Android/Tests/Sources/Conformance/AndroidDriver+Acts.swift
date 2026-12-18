@@ -17,7 +17,15 @@ extension AndroidDriver {
         let view = (element.native as? AndroidElement)?.view
         if let field = view as? AndroidDateFieldView, try performOnDateField(act, field) { return }
         switch (act, view) {
-        case (.activate, _) where element.parent?.type == .itemsView:
+        case (.pressKeys, _ as AndroidItemsView):
+            throw DriverCannot(
+                "\(act) on ItemsView",
+                because: "a list on Android opens an item by a tap: a key reaches a focused item's click, not the list")
+        case (.tap(let count), _) where element.parent?.type == .itemsView && count > 1:
+            throw DriverCannot(
+                "\(act) on an item of ItemsView",
+                because: "Android clicks a list's item on every tap: a touch's tap starts its own run")
+        case (.activate, _) where element.parent?.type == .itemsView, (.tap, _) where element.parent?.type == .itemsView:
             // A tap on the cell showing the item: its click, as the recycler's cell takes it.
             guard let items = (element.parent?.native as? AndroidElement)?.view as? AndroidItemsView,
                   case .named(let identity) = element.id, let cell = items.cellForTesting(identity)

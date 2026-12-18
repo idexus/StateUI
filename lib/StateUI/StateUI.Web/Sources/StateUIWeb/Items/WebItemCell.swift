@@ -21,6 +21,9 @@ final class WebItemCell: WebLayoutView, ItemHolder {
     /// A press on the cell, taken as a button takes one.
     var press = ButtonPress()
 
+    /// Whether a finger's tap was told and its click is still to come.
+    var fingerTapped = false
+
     init(_ entry: String) {
         self.entry = entry
         super.init(arrangement: .single)

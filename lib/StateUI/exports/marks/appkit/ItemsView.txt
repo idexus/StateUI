@@ -1,8 +1,8 @@
-# revision 12.1
+# revision 13.1
 ItemsView: ✅
 ItemsView.endReached: ✅
 ItemsView.endReachedWithin: ✅
-ItemsView.itemActivated: ✓ activate on an item of ItemsView: the collection's delegate told, no click
+ItemsView.itemActivated: ✅
 ItemsView.items: ✅
 ItemsView.itemsLayout: ✅
 ItemsView.itemsReachChanged: ✅

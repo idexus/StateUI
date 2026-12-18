@@ -5,7 +5,7 @@ source an observable vector of the list's identities and its item template
 an element factory of the relay's: each entry's cell is a panel of the
 host's, stood in an `ItemContainer`, holding the entry's subtree it asks the
 tree for through the host layer's `ItemHolders` ([items](../../host/items.md)).
-WinUI scrolls, reuses its containers, selects, invokes and tells Narrator.
+WinUI scrolls, reuses its containers, selects and tells Narrator.
 The list is a room: it asks for none, and stands where its layout puts it
 ([its room](#its-room)).
 
@@ -25,8 +25,8 @@ no sections: a header or a footer stands among the items, in a grid in a cell
 of its own, and a uniform grid gives every item the first one's height.
 
 The selection is WinUI's own - none, one or many - told back in the list's
-order; what the host selects is told nobody. An item is invoked by a click,
-or by Enter or Space on it, where something hears one opened. What stands in
+order; what the host selects is told nobody. A click opens an item, and
+Return the selected one ([a click and a key](#a-click-and-a-key)). What stands in
 view is told as the scroller's view changes and as its extent does: entries
 changed stand in view only once laid out, and the view may not move at all -
 a list cut short under a view standing past its new end is brought back by
@@ -41,6 +41,21 @@ identity still occupies one entry, and a line feed is part of its identity.
 Native strings own the callback's pointers until it returns; Swift copies
 the strings in that callback. Reading the native selection uses its count and
 one identity at each index, through the same boundary without separators.
+
+## A click and a key
+
+`ItemsView` would invoke an item by a tap where it selects none and by a
+double tap where it selects, and by Enter on any item
+(`ItemsView::CanRaiseItemInvoked`, `ItemContainer::OnTapped`, `OnKeyDown`);
+its container selects as a click is let go and follows the keyboard's
+focus with a selection of one. The container invokes on a tap or a double
+tap only where nothing took it, so the cell takes both: the relay hears a
+cell's `Tapped` as a run of one and its `DoubleTapped` as a run's second,
+and the host opens what the click left selected (`ItemsTap.opens`). Return
+alone on a container holding the keyboard is the list's, taken in the
+list's `PreviewKeyDown` before the container has it: the selected item of a
+list selecting one opens (`ItemsKey`). `ItemInvoked` still comes from
+Narrator's invoke, which opens the item; Space stays WinUI's own.
 
 ## Scrolling to an item
 

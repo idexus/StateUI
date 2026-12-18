@@ -147,6 +147,10 @@ final class WinUIDriver: HostDriver {
             guard let items = (element.parent?.native as? WinUIElement)?.view as? WinUIItemsView,
                   case .named(let identity) = element.id, items.activateForTesting(identity)
             else { throw DriverCannot(act, on: element) }
+        case (.tap(let count), _) where element.parent?.type == .itemsView:
+            guard let items = (element.parent?.native as? WinUIElement)?.view as? WinUIItemsView,
+                  case .named(let identity) = element.id, items.clickForTesting(identity, count: count)
+            else { throw DriverCannot(act, on: element) }
         case (.choose(let place), let items as WinUIItemsView): items.chooseForTesting(place)
         case (.scroll(let target), let items as WinUIItemsView): scroll(items, to: target)
         case (.activate, _): try activate(element, view)

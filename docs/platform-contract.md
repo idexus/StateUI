@@ -495,7 +495,7 @@ Every control, and every part an application, its windows and its pages are made
 | [Ellipse](controls/Ellipse.md) | 92 | 50 ✅ · 3 ☑️ · 38 ✓ · 1 – | 49 ✅ · 4 ☑️ · 38 ✓ · 1 – | 72 ✅ · 6 ☑️ · 11 ✓ · 2 – | 51 ✅ · 3 ☑️ · 31 ✓ · 7 – | 58 ✅ · 4 ☑️ · 23 ✓ · 7 – | 64 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [Grid](controls/Grid.md) | 101 | 59 ✅ · 2 ☑️ · 38 ✓ · 1 – | 56 ✅ · 3 ☑️ · 40 ✓ · 1 – | 81 ✅ · 5 ☑️ · 13 ✓ · 2 – | 64 ✅ · 3 ☑️ · 29 ✓ · 4 – | 66 ✅ · 2 ☑️ · 25 ✓ · 7 – | 74 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Image](controls/Image.md) | 88 | 45 ✅ · 3 ☑️ · 38 ✓ · 1 – | 46 ✅ · 3 ☑️ · 38 ✓ · 1 – | 68 ✅ · 5 ☑️ · 11 ✓ · 2 – | 48 ✅ · 2 ☑️ · 31 ✓ · 7 – | 54 ✅ · 3 ☑️ · 23 ✓ · 7 – | 60 ✅ · 2 ☑️ · 22 ✓ · 3 – |
-| [ItemsView](controls/ItemsView.md) | 102 | 52 ✅ · 3 ☑️ · 42 ✓ · 5 – | 50 ✅ · 3 ☑️ · 44 ✓ · 5 – | 79 ✅ · 5 ☑️ · 14 ✓ · 3 – | 61 ✅ · 3 ☑️ · 29 ✓ · 9 – | 64 ✅ · 2 ☑️ · 25 ✓ · 10 – | 71 ✅ · 2 ☑️ · 23 ✓ · 6 – |
+| [ItemsView](controls/ItemsView.md) | 102 | 53 ✅ · 3 ☑️ · 41 ✓ · 5 – | 50 ✅ · 3 ☑️ · 44 ✓ · 5 – | 79 ✅ · 5 ☑️ · 14 ✓ · 3 – | 61 ✅ · 3 ☑️ · 29 ✓ · 9 – | 64 ✅ · 2 ☑️ · 25 ✓ · 10 – | 71 ✅ · 2 ☑️ · 23 ✓ · 6 – |
 | [Layout](controls/Layout.md) | 100 | 55 ✅ · 2 ☑️ · 38 ✓ · 1 – | 54 ✅ · 3 ☑️ · 40 ✓ · 1 – | 77 ✅ · 5 ☑️ · 13 ✓ · 2 – | 61 ✅ · 3 ☑️ · 29 ✓ · 6 – | 61 ✅ · 2 ☑️ · 25 ✓ · 7 – | 73 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Line](controls/Line.md) | 93 | 51 ✅ · 3 ☑️ · 38 ✓ · 1 – | 51 ✅ · 3 ☑️ · 38 ✓ · 1 – | 74 ✅ · 5 ☑️ · 11 ✓ · 2 – | 53 ✅ · 2 ☑️ · 31 ✓ · 7 – | 60 ✅ · 3 ☑️ · 23 ✓ · 7 – | 66 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Map](controls/Map.md) | 92 | 48 ✅ · 3 ☑️ · 39 ✓ · 2 – | 48 ✅ · 3 ☑️ · 39 ✓ · 2 – | 92 🧩 | 92 🧩 | 92 🧩 | 92 🧩 |
@@ -523,8 +523,8 @@ Every control, and every part an application, its windows and its pages are made
 | [Toolbar](controls/Toolbar.md) | 88 | 41 ✅ · 4 ☑️ · 38 ✓ · 5 – | 43 ✅ · 4 ☑️ · 38 ✓ · 3 – | 64 ✅ · 6 ☑️ · 11 ✓ · 6 – | 46 ✅ · 4 ☑️ · 29 ✓ · 8 – | 52 ✅ · 4 ☑️ · 23 ✓ · 9 – | 60 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [WebView](controls/WebView.md) | 100 | 56 ✅ · 3 ☑️ · 39 ✓ · 2 – | 54 ✅ · 3 ☑️ · 41 ✓ · 2 – | 76 ✅ · 5 ☑️ · 13 ✓ · 5 – | 60 ✅ · 14 ✓ · 23 – | 65 ✅ · 3 ☑️ · 25 ✓ · 7 – | 67 ✅ · 2 ☑️ · 22 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 98 | 53 ✅ · 2 ☑️ · 41 ✓ · 1 – | 50 ✅ · 3 ☑️ · 43 ✓ · 1 – | 75 ✅ · 5 ☑️ · 15 ✓ · 3 – | 58 ✅ · 3 ☑️ · 32 ✓ · 4 – | 60 ✅ · 2 ☑️ · 28 ✓ · 7 – | 68 ✅ · 2 ☑️ · 25 ✓ · 3 – |
-| ✅ |  | 1899 | 1855 | 2567 | 2020 | 2162 | 2415 |
-| ✓ |  | 1382 | 1423 | 421 | 1030 | 866 | 772 |
+| ✅ |  | 1900 | 1855 | 2567 | 2020 | 2162 | 2415 |
+| ✓ |  | 1381 | 1423 | 421 | 1030 | 866 | 772 |
 | – |  | 94 | 98 | 195 | 238 | 262 | 140 |
 | **Met** | 3520 | **3375** | **3376** | **3183** | **3288** | **3290** | **3327** |
 | 🧩 |  | 0 | 0 | 92 | 92 | 92 | 92 |
@@ -656,7 +656,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [DatePicker](controls/DatePicker.md) | `date`, `onDateChanged` (`dateChanged`), `format`, `maximum`, `minimum` | 5 | 3 ✅ · 1 ✓ · 1 – | 4 ✅ | 2 ✅ · 3 ✓ | 4 ✅ · 1 ☑️ | 2 ✅ · 3 ☑️ | 4 ✅ |
 | [Grid](controls/Grid.md) | `columnSpacing`, `columns`, `rowSpacing`, `rows`, `safeAreaInset`, `insetCoveredChanged` | 6 | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ |
 | [Image](controls/Image.md) | `isAnimating`, `source` | 2 | 1 ✅ | 2 ✅ | 1 ✅ | 2 ✅ | 1 ✅ | 1 ✅ |
-| [ItemsView](controls/ItemsView.md) | `items`, `itemsLayout`, `selectionMode`, `selectedItems`, `selectedItemsChanged`, `itemActivated`, `endReachedWithin`, `endReached`, `itemsReachChanged` | 9 | 5 ✅ · 4 ✓ | 5 ✅ · 4 ✓ | 9 ✅ | 9 ✅ | 9 ✅ | 8 ✅ · 1 ✓ |
+| [ItemsView](controls/ItemsView.md) | `items`, `itemsLayout`, `selectionMode`, `selectedItems`, `selectedItemsChanged`, `itemActivated`, `endReachedWithin`, `endReached`, `itemsReachChanged` | 9 | 6 ✅ · 3 ✓ | 5 ✅ · 4 ✓ | 9 ✅ | 9 ✅ | 9 ✅ | 8 ✅ · 1 ✓ |
 | [Layout](controls/Layout.md) | `itemDismissed`, `itemDragUpdated`, `layout`, `mirrorsRightToLeft`, `parameters`, `settled` | 6 | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ |
 | [Line](controls/Line.md) | `from`, `to` | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
 | [Map](controls/Map.md) | `isScrollEnabled`, `showsTraffic`, `isZoomEnabled`, `onLocationClicked` (`locationClicked`), `region`, `showsUserLocation`, `imagery` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 🧩 | 7 🧩 | 7 🧩 | 7 🧩 |

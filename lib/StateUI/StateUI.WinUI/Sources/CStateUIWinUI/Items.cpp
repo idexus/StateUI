@@ -9,7 +9,10 @@
 
 #include "Relay.h"
 
+#include <winrt/Windows.System.h>
+#include <winrt/Windows.UI.Core.h>
 #include <winrt/Windows.UI.ViewManagement.h>
+#include <winrt/Microsoft.UI.Input.h>
 #include <winrt/Microsoft.UI.Dispatching.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.Provider.h>
@@ -143,6 +146,22 @@ namespace {
             auto panel = callbacks.itemCell(view, kind, &number);
             controls::ItemContainer container;
             if (panel) container.Child(as<xaml::UIElement>(panel));
+            if (panel && kind == StateUIItemKindItem) {
+                // A tap on an item is the list's, taken before its container would invoke the item on it; WinUI tells
+                // the second of a run as a double tap.
+                auto cell = as<xaml::UIElement>(panel);
+                auto list = view;
+                cell.Tapped(guarded("handling an item's Tapped",
+                    [list, number](IInspectable const &, xaml::Input::TappedRoutedEventArgs const &args) {
+                    args.Handled(true);
+                    callbacks.itemTapped(list, number, 1);
+                }));
+                cell.DoubleTapped(guarded("handling an item's DoubleTapped",
+                    [list, number](IInspectable const &, xaml::Input::DoubleTappedRoutedEventArgs const &args) {
+                    args.Handled(true);
+                    callbacks.itemTapped(list, number, 2);
+                }));
+            }
             made[winrt::get_abi(container)] = {number, kind, container};
             return container;
         }
@@ -262,6 +281,22 @@ extern "C" StateUIObjectRef stateui_winui_items_make(int64_t view) {
         list.ItemInvoked(guarded("handling ItemInvoked",
             [view](controls::ItemsView const &, controls::ItemsViewItemInvokedEventArgs const &args) {
             callbacks.itemInvoked(view, winrt::to_string(identity(args.InvokedItem())).c_str());
+        }));
+        // Return alone on an item holding the keyboard is the list's: it reaches no container, which would select and
+        // invoke the item whatever the list selects.
+        list.PreviewKeyDown(guarded("handling PreviewKeyDown",
+            [view](IInspectable const &, xaml::Input::KeyRoutedEventArgs const &args) {
+            using winrt::Microsoft::UI::Input::InputKeyboardSource;
+            using winrt::Windows::System::VirtualKey;
+            using winrt::Windows::UI::Core::CoreVirtualKeyStates;
+            if (args.Key() != VirtualKey::Enter || !args.OriginalSource().try_as<controls::ItemContainer>()) return;
+            auto down = [](VirtualKey key) {
+                auto state = static_cast<uint32_t>(InputKeyboardSource::GetKeyStateForCurrentThread(key));
+                return (state & static_cast<uint32_t>(CoreVirtualKeyStates::Down)) != 0;
+            };
+            if (down(VirtualKey::Control) || down(VirtualKey::Menu) || down(VirtualKey::Shift)) return;
+            args.Handled(true);
+            callbacks.itemsReturn(view);
         }));
         list.Loaded(guarded("handling Loaded", [view](IInspectable const &sender, xaml::RoutedEventArgs const &) {
             auto list = sender.as<controls::ItemsView>();

@@ -6,24 +6,35 @@ import AppKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// The collection view of an ItemsView: a double-click or Return opens the item, as on a Mac.
+/// The collection view of an ItemsView: AppKit selects as a click is let go, and the click then opens what it left
+/// selected; Return goes to the list first (`ItemsTap`, `ItemsKey`).
+/// Design: docs/design/platforms/appkit/items.md#a-click-and-a-key
 @MainActor
 final class AppKitCollectionView: NSCollectionView {
-    var onActivated: ((IndexPath) -> Void)?
+    /// A click let go on the item it was pressed on, at its index path - the `count`th of its run.
+    var onClicked: ((IndexPath, Int) -> Void)?
+    /// A key pressed alone while the collection holds the keyboard; whether the list took it.
+    var onKey: ((Key) -> Bool)?
+    private var pressed: IndexPath?
 
     override func mouseDown(with event: NSEvent) {
-        if event.clickCount == 2, let indexPath = indexPathForItem(at: convert(event.locationInWindow, from: nil)) {
-            onActivated?(indexPath)
-            return
-        }
+        pressed = indexPathForItem(at: convert(event.locationInWindow, from: nil))
         super.mouseDown(with: event)
     }
 
+    override func mouseUp(with event: NSEvent) {
+        super.mouseUp(with: event)
+        let released = indexPathForItem(at: convert(event.locationInWindow, from: nil))
+        defer { pressed = nil }
+        guard let released, released == pressed else { return }
+        onClicked?(released, event.clickCount)
+    }
+
     override func keyDown(with event: NSEvent) {
-        guard event.keyCode == 36 || event.keyCode == 76, let selected = selectionIndexPaths.min() else {
+        guard let pressed = AppKitShortcuts.shortcut(key: event.charactersIgnoringModifiers ?? "", modifiers: event.modifierFlags),
+              pressed.modifiers.isEmpty, onKey?(pressed.key) == true else {
             return super.keyDown(with: event)
         }
-        onActivated?(selected)
     }
 }
 
@@ -58,10 +69,9 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
         collection.backgroundColors = [.clear]
         collection.delegate = self
         lay(layoutShape)
-        collection.onActivated = { [weak self] indexPath in
-            guard let identity = self?.source.itemIdentifier(for: indexPath) else { return }
-            self?.holders.userActivated(identity)
-        }
+        collection.onClicked = { [weak self] indexPath, count in self?.clicked(indexPath, count: count) }
+        // Return alone is the list's; the arrows stay AppKit's own.
+        collection.onKey = { [weak self] key in key == .return && self?.holders.userPressed(key).isTaken == true }
         // Design: docs/design/platforms/appkit/views.md#scroll-bars
         scroller.scrollerStyle = .overlay
         scroller.documentView = collection
@@ -477,9 +487,33 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
     }
 
     /// The item of `identity` opened, as a double-click on it does.
-    func activateForTesting(_ identity: String) {
-        guard let indexPath = source.indexPath(for: identity) else { return }
-        collection.onActivated?(indexPath)
+    /// A click let go on the item at `indexPath` - the `count`th of its run - after AppKit selected for it: it opens
+    /// what the click left selected (`ItemsTap.opens`).
+    private func clicked(_ indexPath: IndexPath, count: Int) {
+        guard let identity = source.itemIdentifier(for: indexPath) else { return }
+        let selected = collection.selectionIndexPaths.compactMap { source.itemIdentifier(for: $0) }
+        if ItemsTap.opens(identity, in: holders.selectionMode, selected: selected, count: count) {
+            holders.userActivated(identity)
+        }
+    }
+
+    /// A quick run of `count` clicks on the item of `identity`, each pressed and let go at its middle and handed to
+    /// the collection as AppKit's window hands them; false where the item shows no cell.
+    func clickForTesting(_ identity: String, count: Int) -> Bool {
+        guard let indexPath = source.indexPath(for: identity), let window = collection.window,
+              let cell = collection.item(at: indexPath)?.view else { return false }
+        let point = cell.convert(NSPoint(x: cell.bounds.midX, y: cell.bounds.midY), to: nil)
+        for click in 1...max(count, 1) {
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                guard let event = NSEvent.mouseEvent(
+                    with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                    windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: click,
+                    pressure: type == .leftMouseDown ? 1 : 0)
+                else { return false }
+                if type == .leftMouseDown { collection.mouseDown(with: event) } else { collection.mouseUp(with: event) }
+            }
+        }
+        return true
     }
 
     /// Scrolls to `target`, kept within reach.

@@ -35,8 +35,8 @@ public enum ItemsViewContract: ElementContract {
     /// order they show.
     public static let selectedItemsChanged = ElementEvent<Self, [String]>("selectedItemsChanged", layer: .native)
 
-    /// The user opened an item - a tap on a phone, a double-click or Return on a
-    /// desktop - naming its identity.
+    /// The user opened an item - a tap or a click, once a quick run, where it changes no selection of many;
+    /// Return on the selected item of a list selecting one - naming its identity.
     public static let itemActivated = ElementEvent<Self, String>("itemActivated", layer: .adaptive)
 
     /// How many items may still follow the last one in view when `endReached`

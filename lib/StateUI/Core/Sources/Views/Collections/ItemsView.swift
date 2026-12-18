@@ -257,8 +257,8 @@ extension ItemsView {
         return copy
     }
 
-    /// Hears the user open an item - a tap on a phone, a double-click or Return
-    /// on a desktop - handed its identity.
+    /// Hears the user open an item - a tap or a click, once a quick run, where it changes no selection of many;
+    /// Return on the selected item of a list selecting one - handed its identity.
     public func onItemActivated(_ handler: @escaping @MainActor (ID) throws -> Void) -> Self {
         var copy = self
         copy.activated.append(GatedValueHandler(step: handler))

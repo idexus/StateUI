@@ -456,6 +456,12 @@ typedef struct {
     /// The user invoked an ItemsView's item.
     void (*itemInvoked)(int64_t view, char const *identity);
 
+    /// Return pressed alone on an ItemsView's item holding the keyboard, which the list takes.
+    void (*itemsReturn)(int64_t view);
+
+    /// An ItemsView's item tapped, its cell numbered `cell`: `run` 1, or 2 for the second tap of a run.
+    void (*itemTapped)(int64_t view, int64_t cell, int32_t run);
+
     /// The user took control of the viewport.
     void (*itemsUserScrolled)(int64_t view);
 

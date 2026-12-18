@@ -223,12 +223,38 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
                 again: true)
             return
         }
+        // What WinUI shows now, which a click opening an item reads.
+        selection?.selected = identities
         holders.userSelected(identities)
     }
 
+    /// An item invoked as WinUI invokes one with the cells taking every tap and the list every Return: by a screen
+    /// reader's or another automation's invoke.
     func invoked(_ identity: String) {
         guard !released else { return }
         holders.userActivated(identity)
+    }
+
+    /// A click on the item of `identity` - the `run`th of its run - after WinUI selected for it as it was let go: it
+    /// opens what it left selected (`ItemsTap.opens`). The cell takes the tap, so its container invokes nothing.
+    /// Design: docs/design/platforms/winui/items.md#a-click-and-a-key
+    func clicked(_ identity: String, run: Int) {
+        guard !released, holders.isItem(identity) else { return }
+        if ItemsTap.opens(identity, in: holders.selectionMode, selected: selection?.selected ?? [], count: run) {
+            holders.userActivated(identity)
+        }
+    }
+
+    /// A tap the cell numbered `cell` took - the `run`th, 2 a double tap's second.
+    func tapped(cell: Int64, run: Int) {
+        guard let identity = (WinUIView.find(cell) as? WinUIItemCell)?.identity else { return }
+        clicked(identity, run: run)
+    }
+
+    /// Return alone on an item holding the keyboard (`ItemsKey`): the selected item of a list selecting one opens.
+    func returnPressed() {
+        guard !released else { return }
+        holders.userPressed(.return)
     }
 
     /// The entries in view, told as the view or its extent changes: a bottom view beside the page follows them.
@@ -294,6 +320,18 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
         let items = holders.entries.sections.flatMap(\.items)
         guard items.indices.contains(place), let index = holders.identities.firstIndex(of: items[place]) else { return }
         stateui_winui_items_choose_as_user(list.handle, Int32(index))
+    }
+
+    /// A quick run of `count` clicks on the item of `identity`, as WinUI takes them: each let go selects it as its
+    /// container does, then the cell hears the tap - the second a double tap's; false where no cell holds it.
+    func clickForTesting(_ identity: String, count: Int) -> Bool {
+        guard let index = holders.identities.firstIndex(of: identity),
+              let cell = holders.holder(of: identity) as? WinUIItemCell else { return false }
+        for run in 1...max(count, 1) {
+            if holders.selectionMode != .none { stateui_winui_items_choose_as_user(list.handle, Int32(index)) }
+            tapped(cell: cell.number, run: min(run, 2))
+        }
+        return true
     }
 
     /// Opens the item of `identity` as Narrator does; false where no cell holds it.

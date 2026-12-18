@@ -697,7 +697,7 @@ final class GTKListening {
         return .eachAxis(x: threshold, y: threshold)
     }
 
-    private static func dragThreshold(of widget: GTKWidget) -> Double {
+    static func dragThreshold(of widget: GTKWidget) -> Double {
         var value = GValue()
         g_value_init(&value, g_type_from_name("gint"))
         defer { g_value_unset(&value) }

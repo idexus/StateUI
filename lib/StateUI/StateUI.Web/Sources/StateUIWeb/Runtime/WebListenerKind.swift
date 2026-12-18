@@ -35,4 +35,7 @@ enum WebListenerKind: Int32, CaseIterable {
     /// A press on the element, the pointer the element's until it lets go - but for one begun on a control inside,
     /// which is the control's - told at each phase (`WebRelay.eventPress`).
     case press
+    /// An arrow up or down, or Return, pressed alone on the element itself, not on a control inside it: 1 up, 2 down,
+    /// 3 Return, the event's one number.
+    case listKey
 }

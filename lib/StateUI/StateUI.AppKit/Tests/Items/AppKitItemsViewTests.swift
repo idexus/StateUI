@@ -40,6 +40,39 @@ private struct ChoosingPage: View {
     }
 }
 
+/// What a list opened, in order, and what stood selected as it did.
+private enum Opened {
+    nonisolated(unsafe) static var items: [Int] = []
+    nonisolated(unsafe) static var selectedAsOpened: [String] = []
+}
+
+/// Three items selecting one, the second selected, telling what it opens.
+private struct OpeningOnePage: View {
+    @State private var selected: Int? = 1
+
+    var body: some View {
+        ItemsView(0..<3) { Text("Item \($0)").padding(12) }
+            .selection($selected)
+            .onItemActivated {
+                Opened.items.append($0)
+                Opened.selectedAsOpened.append(selected.map(String.init) ?? "none")
+            }
+            .width(300).height(400)
+    }
+}
+
+/// Three items selecting many, the second selected, telling what it opens.
+private struct OpeningManyPage: View {
+    @State private var selected: Set<Int> = [1]
+
+    var body: some View {
+        ItemsView(0..<3) { Text("Item \($0)").padding(12) }
+            .selection($selected)
+            .onItemActivated { Opened.items.append($0) }
+            .width(300).height(400)
+    }
+}
+
 /// What the library said, as a test hears it.
 private final class Said: @unchecked Sendable {
     var complaints: [Complaint] = []
@@ -385,6 +418,82 @@ final class AppKitItemsViewTests: XCTestCase {
 
         XCTAssertEqual(astray, [])
         XCTAssertEqual(drawn()[ids[0]], stood[ids[1]], "row 0 ends where row 1 stood")
+    }
+
+    /// The list's collection once AppKit shows its cells.
+    private func collection(of host: AppKitRuntime) throws -> NSCollectionView {
+        let items = try XCTUnwrap(host.nativeViews(AppKitItemsView.self).first)
+        for _ in 0..<100 {
+            guard items.collection.visibleItems().isEmpty else { break }
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.01))
+            host.runtime.pump.turn()
+            host.windowsForTesting.first?.window?.layoutIfNeeded()
+        }
+        return items.collection
+    }
+
+    /// A click on the item at `place` - the `count`th of its run - pressed and let go at its middle.
+    private func click(_ place: Int, count: Int, in collection: NSCollectionView) throws {
+        let cell = try XCTUnwrap(collection.item(at: IndexPath(item: place, section: 0))?.view)
+        let window = try XCTUnwrap(collection.window)
+        let point = cell.convert(NSPoint(x: cell.bounds.midX, y: cell.bounds.midY), to: nil)
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            let event = try XCTUnwrap(NSEvent.mouseEvent(
+                with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: count,
+                pressure: type == .leftMouseDown ? 1 : 0))
+            if type == .leftMouseDown { collection.mouseDown(with: event) } else { collection.mouseUp(with: event) }
+        }
+    }
+
+    /// Return pressed alone on `collection`, as a keyboard sends it.
+    private func pressReturn(on collection: NSCollectionView) throws {
+        let window = try XCTUnwrap(collection.window)
+        collection.keyDown(with: try XCTUnwrap(NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+            windowNumber: window.windowNumber, context: nil, characters: "\r", charactersIgnoringModifiers: "\r",
+            isARepeat: false, keyCode: 36)))
+    }
+
+    /// A click opens the item it leaves selected - selected as its opening is heard - and the second click of a
+    /// double-click opens it no more.
+    /// Design: docs/design/platforms/appkit/items.md#a-click-and-a-key
+    func testAClickOpensTheItemItLeavesSelectedOnce() throws {
+        Opened.items = []
+        Opened.selectedAsOpened = []
+        let host = autoreleasepool { AppKitRuntime.running { OpeningOnePage() } }
+        defer { host.finish() }
+        let collection = try collection(of: host)
+
+        try click(2, count: 1, in: collection)
+        host.runtime.pump.turn()
+        XCTAssertEqual(Opened.items, [2], "one click opens the item")
+        XCTAssertEqual(Opened.selectedAsOpened, ["2"], "standing selected as it opens")
+        try click(2, count: 2, in: collection)
+        host.runtime.pump.turn()
+        XCTAssertEqual(Opened.items, [2], "the second click of a double-click")
+    }
+
+    /// Return opens the selected item of a list selecting one; in a list selecting many neither Return nor a click
+    /// opens anything.
+    /// Design: docs/design/platforms/appkit/items.md#a-click-and-a-key
+    func testReturnOpensTheSelectedItemOfAListSelectingOneAlone() throws {
+        Opened.items = []
+        let one = autoreleasepool { AppKitRuntime.running { OpeningOnePage() } }
+        let single = try collection(of: one)
+        try pressReturn(on: single)
+        one.runtime.pump.turn()
+        XCTAssertEqual(Opened.items, [1], "the selected item of a list selecting one")
+        one.finish()
+
+        Opened.items = []
+        let many = autoreleasepool { AppKitRuntime.running { OpeningManyPage() } }
+        defer { many.finish() }
+        let multiple = try collection(of: many)
+        try pressReturn(on: multiple)
+        try click(2, count: 1, in: multiple)
+        many.runtime.pump.turn()
+        XCTAssertEqual(Opened.items, [], "a list selecting many opens nothing")
     }
 }
 #endif

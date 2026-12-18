@@ -268,6 +268,12 @@ enum WinUICallbacks {
                 let identity = utf8.map { String(cString: $0) } ?? ""
                 MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.invoked(identity) }
             },
+            itemsReturn: { view in
+                MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.returnPressed() }
+            },
+            itemTapped: { view, cell, run in
+                MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.tapped(cell: cell, run: Int(run)) }
+            },
             itemsUserScrolled: { view in
                 MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.holders.userScrolled() }
             },

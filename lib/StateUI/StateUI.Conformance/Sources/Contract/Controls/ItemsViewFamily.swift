@@ -182,6 +182,86 @@
                 s.settle { !opened.values.isEmpty }
                 s.expect(opened.values, [2])
             },
+            ConformanceCase("aClickSelectsAndOpensTheItem", proves: [VerdictSubject(ItemsViewContract.itemActivated)]) { s in
+                let selected = State<Int?>(wrappedValue: nil)
+                let opened = Received<String>()
+                s.start(reducesMotion: true) {
+                    VStack {
+                        numbers().selection(selected.projectedValue)
+                            .onItemActivated { opened.values.append("\($0), \(selected.wrappedValue.map(String.init) ?? "none") selected") }
+                            .width(300).height(400).id("list")
+                    }
+                }
+                s.settle { (try? item(2, in: s)) != nil }
+
+                try s.perform(.tap(count: 1), on: item(2, in: s))
+                s.settle { !opened.values.isEmpty }
+                s.expect(opened.values, ["2, 2 selected"], "one click selects the item and opens it")
+            },
+            ConformanceCase("aDoubleClickOpensTheItemOnce", proves: [VerdictSubject(ItemsViewContract.itemActivated)]) { s in
+                let opened = Received<Int>()
+                s.start(reducesMotion: true) {
+                    VStack { numbers().onItemActivated { opened.values.append($0) }.width(300).height(400).id("list") }
+                }
+                s.settle { (try? item(2, in: s)) != nil }
+
+                try s.perform(.tap(count: 2), on: item(2, in: s))
+                s.settle { !opened.values.isEmpty }
+                s.turn()
+                s.expect(opened.values, [2], "a double-click opens it once: its second click no more")
+            },
+            ConformanceCase("aClickOnAListSelectingManyOpensNothing", proves: [VerdictSubject(ItemsViewContract.itemActivated)]) { s in
+                let selected = State<Set<Int>>(wrappedValue: [])
+                let opened = Received<Int>()
+                s.start(reducesMotion: true) {
+                    VStack {
+                        numbers().selection(selected.projectedValue).onItemActivated { opened.values.append($0) }
+                            .width(300).height(400).id("list")
+                    }
+                }
+                s.settle { (try? item(2, in: s)) != nil }
+
+                try s.perform(.tap(count: 1), on: item(2, in: s))
+                s.settle { selected.wrappedValue == [2] }
+                s.expect(selected.wrappedValue, [2], "the click selects")
+                s.expect(opened.values, [], "and opens nothing")
+            },
+            ConformanceCase("returnOpensTheSelectedItemOfAListSelectingOne", proves: [
+                VerdictSubject(ItemsViewContract.itemActivated),
+            ]) { s in
+                let selected = State<Int?>(wrappedValue: 3)
+                let opened = Received<Int>()
+                s.start(reducesMotion: true) {
+                    VStack {
+                        numbers().selection(selected.projectedValue).onItemActivated { opened.values.append($0) }
+                            .width(300).height(400).id("list")
+                    }
+                }
+                let list = try s.element("list")
+                s.settle { (try? item(3, in: s)) != nil }
+
+                try s.perform(.focus, on: list)
+                try s.perform(.pressKeys(KeyboardShortcut(.return, modifiers: [])), on: list)
+                s.settle { !opened.values.isEmpty }
+                s.expect(opened.values, [3], "Return opens the selected item")
+            },
+            ConformanceCase("returnOpensNothingInAListSelectingMany", proves: [VerdictSubject(ItemsViewContract.itemActivated)]) { s in
+                let selected = State<Set<Int>>(wrappedValue: [3])
+                let opened = Received<Int>()
+                s.start(reducesMotion: true) {
+                    VStack {
+                        numbers().selection(selected.projectedValue).onItemActivated { opened.values.append($0) }
+                            .width(300).height(400).id("list")
+                    }
+                }
+                let list = try s.element("list")
+                s.settle { (try? item(3, in: s)) != nil }
+
+                try s.perform(.focus, on: list)
+                try s.perform(.pressKeys(KeyboardShortcut(.return, modifiers: [])), on: list)
+                s.turn()
+                s.expect(opened.values, [], "which of many is not said")
+            },
             ConformanceCase("theEndIsHeardOnceAsTheUserNearsIt", proves: [
                 VerdictSubject(ItemsViewContract.endReached), VerdictSubject(ItemsViewContract.endReachedWithin),
             ]) { s in

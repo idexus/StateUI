@@ -14,13 +14,33 @@ header or a footer - are the host layer's three moments, `hold`, `show` and
 `endShowing` ([one cell an entry](../../host/items.md#one-cell-an-entry)).
 The user's selection is the collection's own - none, one or many as the
 tree says - told back in the list's order; what the tree selects is set
-inside `ProgramWrite` and told nobody. An item is opened by a double-click
-or by Return on the selected item, as on a Mac. A selected item is drawn on a
+inside `ProgramWrite` and told nobody. A click opens an item, and Return the
+selected one ([a click and a key](#a-click-and-a-key)). A selected item is drawn on a
 rounded band of the platform's accent at a fifth of its strength, over the
 page, as every host's list shows the user's selection; an item at rest draws
 nothing, and the page shows through. The selected content color is the
 accent at full strength, which stands as a block against a page of another
 color.
+
+## A click and a key
+
+The collection selects as a click is let go, not as it is pressed: its
+`mouseDown` returns at once and its `mouseUp` selects the item under it. So
+`AppKitCollectionView` decides a click after `super.mouseUp`, where the
+button is let go on the item it was pressed on, with the selection AppKit
+just made: the host layer's `ItemsTap.opens` opens the item of a list
+selecting none, the item the click left selected in a list selecting one,
+and nothing in a list selecting many, past the first click of a run, or
+where ⌘ took the item away ([a tap](../../host/items.md#a-tap)). The way a
+click selects stays AppKit's own: it replaces a selection of many, ⌘ adds
+or takes away, ⇧ extends.
+
+Return - or Enter on the keypad - pressed alone while the collection holds
+the keyboard goes to the list first (`ItemsKey`): it opens the selected item
+of a list selecting one; anything else goes on to AppKit. The arrows are
+AppKit's, which move the selection and bring it into view. The window
+offers a key to its key equivalents before the view holding the keyboard,
+so a button whose key is Return takes it first.
 
 ## The layout
 

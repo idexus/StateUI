@@ -271,6 +271,11 @@ final class GTKDriver: HostDriver {
             // A key a view takes, as the window's capturing controller hears it before any widget.
             return
         }
+        if case .pressKeys(let shortcut) = act, let items = (element.native as? GTKElement)?.view as? GTKItemsView {
+            // A key no view took goes on to the row holding the keyboard, which the list's controller hears first.
+            _ = items.takes(shortcut)
+            return
+        }
         if case .pressKeys(let shortcut) = act {
             // The shortcut's own action, run as its controller runs it for the key; a key nothing takes goes on to
             // the widget, which the driver does not follow.
@@ -333,6 +338,8 @@ final class GTKDriver: HostDriver {
         if let picker = view as? GTKPopoverPickerView, perform(act, on: picker) { return }
         if let view, input(act, on: view) { return }
         if act == .activate, let items = element.enclosing(type: .itemsView), try activateItem(element, in: items) { return }
+        if case .tap(let count) = act, let items = element.enclosing(type: .itemsView),
+           try clickItem(element, in: items, count: count) { return }
         switch (act, view) {
         // GTK lets a click reach no button that cannot be chosen.
         case (.activate, let button as GTKButtonView): if gtk_widget_is_sensitive(button.widget) != 0 { button.click() }
@@ -364,6 +371,10 @@ final class GTKDriver: HostDriver {
         case (.selectText(let selection), let editor as GTKTextEditorView):
             editor.select(start: selection.start, length: selection.count)
         case (.submit, let field as GTKTextFieldView): GTKTestHost.emit(field.widget.opaque, "activate")
+        // The list's rows hold the keyboard: GTK's list puts it on the row it keeps the focus on.
+        case (.focus, let items as GTKItemsView):
+            guard let list = items.list else { throw DriverCannot(act, on: element) }
+            gtk_widget_grab_focus(list)
         case (.focus, let view?): gtk_widget_grab_focus(view.widget)
         // Orca's press: the action a panel offers assistive technology.
         case (.accessibilityPress, let view?): gtk_widget_activate_action_variant(view.widget, GTKPanel.pressAction, nil)

@@ -43,6 +43,9 @@ final class WebItemsView: WebDOMView {
         content.attribute("class", "stateui-items-content")
         WebRelay.insert(content.node, into: node, at: 0)
         lay(.list())
+        // The keyboard reaches the list, which takes Return and the arrows as every host's does (`ItemsKey`).
+        attribute("tabindex", "0")
+        hear(.listKey) { [weak self] in self?.pressed() }
         // The user taking the list: where it stands is theirs.
         for event in ["wheel", "touchstart", "pointerdown", "keydown"] {
             listen(event) { [weak self] in self?.holders.userScrolled() }
@@ -121,15 +124,24 @@ final class WebItemsView: WebDOMView {
     private func makeCell(_ identity: String) -> WebItemCell {
         let cell = WebItemCell(identity)
         cell.across = shape.isAcross
-        // A press on an item taps it as a button takes one (`ButtonPress`); a click no pointer made taps at once.
+        // A finger's press taps an item as a button takes one (`ButtonPress`), each tap a run of its own; any other
+        // tap is its click - the pointer's, counted in its run as the page counts it, the keyboard's or a screen
+        // reader's, a run of one. A finger's click comes after the tap its press told.
         cell.hearPress { [weak self, weak cell] phase, at, size, byFinger in
             guard let self, let cell else { return }
             let over = ButtonPress.isOver(at, in: size, byFinger: byFinger)
-            if cell.press.step(phase, over: over).contains(.tapped) { holders.userTapped(cell.entry, count: 1) }
+            if phase == .began { cell.fingerTapped = false }
+            guard cell.press.step(phase, over: over).contains(.tapped), byFinger else { return }
+            cell.fingerTapped = true
+            holders.userTapped(cell.entry, count: 1)
         }
         cell.hear(.itemTap) { [weak self, weak cell] in
-            guard let self, let cell, WebRelay.eventClicks == 0 else { return }
-            holders.userTapped(cell.entry, count: 1)
+            guard let self, let cell else { return }
+            if cell.fingerTapped {
+                cell.fingerTapped = false
+                return
+            }
+            holders.userTapped(cell.entry, count: max(1, WebRelay.eventClicks))
         }
         WebRelay.watchNearness(cell.node, of: node, nearness)
         return cell
@@ -191,6 +203,20 @@ final class WebItemsView: WebDOMView {
     }
 
     /// Scrolls the entry `target` names into view, standing where its alignment says.
+    /// A key pressed on the list itself: what `ItemsKey` takes reaches nothing else, and an item it selects is
+    /// brought into view.
+    private func pressed() {
+        let key: Key = switch Int(WebRelay.eventDetail) {
+        case 1: .upArrow
+        case 2: .downArrow
+        default: .return
+        }
+        let press = holders.userPressed(key)
+        guard press.isTaken else { return }
+        WebRelay.takeEvent()
+        if let item = press.selected?.first { stand(ItemsScrollTarget(identity: item, alignment: .nearest)) }
+    }
+
     private func stand(_ target: ItemsScrollTarget?) {
         guard let target, let cell = made[target.identity] else { return }
         WebRelay.scrollIntoView(cell.node, alignment: target.alignment.rawValue)

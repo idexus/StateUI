@@ -26,6 +26,8 @@ extension WinUIDriver {
         case "pressDown", "drag", "lift", "cancelPress":
             return "the relay's report of the press handed to the host, no pointer sent"
         case "hover", "leave": return "the relay's report of the pointer handed to the host, no pointer sent"
+        case "tap" where Ability(ability).element == "an item of ItemsView":
+            return "the list's selection as a click makes it and the cell's tap handed to the host, no pointer sent"
         case "tap": return "the relay's report of the tap handed to the host, no pointer sent"
         case "longPress": return "the relay's report of the long press handed to the host, no pointer sent"
         case "pan": return "the relay's report of the press dragged handed to the host, no pointer sent"

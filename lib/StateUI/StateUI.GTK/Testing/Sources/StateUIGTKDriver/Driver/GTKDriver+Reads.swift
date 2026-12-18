@@ -422,6 +422,37 @@ extension GTKDriver {
         return true
     }
 
+    /// A quick run of `count` clicks on the item `element` stands in, as GTK's row runs them (`gtklistfactorywidget.c`,
+    /// 4.22): each press seen by the list first, the row activated on the second, the row's selection as it is let
+    /// go, then the list's own click.
+    func clickItem(_ element: MountedElement, in items: MountedElement, count: Int) throws -> Bool {
+        guard let view = (items.native as? GTKElement)?.view as? GTKItemsView, let list = view.list,
+              let input = view.listInput else { return false }
+        var item = element
+        while let parent = item.parent, parent !== items { item = parent }
+        guard let identity = view.holders.identity(of: item),
+              let place = view.holders.identities.firstIndex(of: identity),
+              let cell = view.made.values.first(where: { $0.place == place })
+        else { return false }
+        runtime?.layOut()
+        var middle = graphene_point_t(
+            x: Float(gtk_widget_get_width(cell.widget)) / 2, y: Float(gtk_widget_get_height(cell.widget)) / 2)
+        var at = graphene_point_t()
+        guard gtk_widget_compute_point(cell.widget, list, &middle, &at) != 0 else { return false }
+        let (x, y) = (Double(at.x), Double(at.y))
+        for run in 1...max(count, 1) {
+            GTKTestHost.emit(input.pressSeen, "pressed", [Double(run), x, y])
+            if run == 2 { GTKTestHost.emit(list.opaque, "activate", [Double(place)]) }
+            GTKTestHost.emit(input.click, "pressed", [Double(run), x, y])
+            if let mode = view.selectionMode, mode != .none {
+                var parts = [g_variant_new_uint32(guint32(place)), g_variant_new_boolean(0), g_variant_new_boolean(0)]
+                _ = gtk_widget_activate_action_variant(list, "list.select-item", g_variant_new_tuple(&parts, 3))
+            }
+            GTKTestHost.emit(input.click, "released", [Double(run), x, y])
+        }
+        return true
+    }
+
     // MARK: - Assistive technology
 
     /// What assistive technology meets of the view, as GTK holds it: GTK reads none back, so its own checks are asked

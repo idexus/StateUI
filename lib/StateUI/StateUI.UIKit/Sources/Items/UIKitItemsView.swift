@@ -458,8 +458,23 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     /// as a tap does.
     func chooseForTesting(_ place: Int) {
         let items = holders.entries.sections.flatMap(\.items)
-        guard collection.allowsSelection, items.indices.contains(place),
-              let indexPath = source.indexPath(for: items[place]) else { return }
+        guard items.indices.contains(place), let indexPath = source.indexPath(for: items[place]) else { return }
+        selectForTesting(indexPath)
+    }
+
+    /// A tap on the item of `identity`, as UIKit takes one: the collection selects it - or takes it away from a
+    /// selection of many - then performs its primary action where it has one.
+    func tapForTesting(_ identity: String) {
+        guard let indexPath = source.indexPath(for: identity) else { return }
+        selectForTesting(indexPath)
+        if collectionView(collection, canPerformPrimaryActionForItemAt: indexPath) {
+            collectionView(collection, performPrimaryActionForItemAt: indexPath)
+        }
+    }
+
+    /// The item at `indexPath` selected as a tap selects it, told to the delegate as UIKit tells it.
+    private func selectForTesting(_ indexPath: IndexPath) {
+        guard collection.allowsSelection else { return }
         if collection.indexPathsForSelectedItems?.contains(indexPath) == true, collection.allowsMultipleSelection {
             collection.deselectItem(at: indexPath, animated: false)
             collectionView(collection, didDeselectItemAt: indexPath)
@@ -467,12 +482,6 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
             collection.selectItem(at: indexPath, animated: false, scrollPosition: [])
             collectionView(collection, didSelectItemAt: indexPath)
         }
-    }
-
-    /// The item of `identity` opened, as a tap on it does.
-    func activateForTesting(_ identity: String) {
-        guard let indexPath = source.indexPath(for: identity) else { return }
-        collectionView(collection, performPrimaryActionForItemAt: indexPath)
     }
 
     /// Scrolls to `target`, kept within reach.
