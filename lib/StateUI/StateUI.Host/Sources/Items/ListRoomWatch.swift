@@ -27,6 +27,9 @@
         public var height: Double
         /// Whether the author set the list's own width or height to nought: a list folded on purpose.
         public var foldedByAuthor: Bool
+        /// Whether a split view's pane the list stands in stands with none of the room the list lacks: one the user
+        /// dragged shut.
+        public var foldedByUser: Bool
         /// The parent's name, the window's at the root.
         public var parent: String
         /// Who gave the list its room.
@@ -34,12 +37,13 @@
 
         /// A list's standing, as its toolkit laid it out.
         public init(entries: Int, inSight: Bool, width: Double, height: Double, foldedByAuthor: Bool,
-                    parent: String, giver: Giver) {
+                    foldedByUser: Bool, parent: String, giver: Giver) {
             self.entries = entries
             self.inSight = inSight
             self.width = width
             self.height = height
             self.foldedByAuthor = foldedByAuthor
+            self.foldedByUser = foldedByUser
             self.parent = parent
             self.giver = giver
         }
@@ -53,7 +57,7 @@
     /// The words to say for `standing`, where the list stands with no room now and nothing was said since it last
     /// had room; nil otherwise.
     public mutating func complaint(_ standing: Standing) -> String? {
-        let noRoom = standing.entries > 0 && standing.inSight && !standing.foldedByAuthor
+        let noRoom = standing.entries > 0 && standing.inSight && !standing.foldedByAuthor && !standing.foldedByUser
             && (standing.width <= 0 || standing.height <= 0)
         guard noRoom else {
             said = false

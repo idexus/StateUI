@@ -1267,7 +1267,8 @@ size written on its view is kept. A list has no height of its own, nor in a
 row a width: give it one, or a row of a grid that fills. A list with items that stands with no
 room once its page settles says so in the log, once, under
 `Complaint.Code.emptyViewport` - with its size, its parent and why. A list
-folded to nought by its own `.height(0)` says nothing.
+folded to nought by its own `.height(0)` says nothing, and neither does one in
+a split view's pane the user dragged shut.
 
 `ItemsView(sections:)` takes `ItemsSection`s, each known by its `.id` and each
 with a `.header` and a `.footer`; `.header` and `.footer` on the list stand

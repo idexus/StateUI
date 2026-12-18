@@ -107,6 +107,43 @@ final class AppKitSplitTests: XCTestCase {
         XCTAssertFalse(owner.splitPresentation?.isResizing == true)
     }
 
+    /// A list in a pane the user drags shut stands with no room by the user's choice and says nothing; the same list
+    /// in a pane that stands gave no word either.
+    func testAListInAPaneDraggedShutSaysNothing() throws {
+        final class Said: @unchecked Sendable { var words: [String] = [] }
+        let heard = Said()
+        Complaints.route(to: { if $0.code == .emptyViewport { heard.words.append($0.message) } })
+        defer { Complaints.route(to: nil) }
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            SplitView(.horizontal) {
+                Grid { ItemsView(0..<5) { Text("Row \($0)") } }.id("first")
+                Rectangle()
+            }
+            .width(206).height(160).id("split")
+        }
+        defer { host.finish() }
+        let owner = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("split")))
+        let layout = try XCTUnwrap(host.viewForTesting(id: .named("split")) as? AppKitSplitView)
+        layout.frame = NSRect(x: 0, y: 0, width: 206, height: 160)
+        let divider = try XCTUnwrap(owner.first(type: SplitDividerContract.nodeType))
+        let first = try XCTUnwrap(host.viewForTesting(id: .named("first")))
+        func settle() {
+            for _ in 0..<10 {
+                host.runtime.pump.turn()
+                layout.layoutSubtreeIfNeeded()
+                _ = host.runtime.frames.reportLaidOut()
+            }
+        }
+        settle()
+        XCTAssertGreaterThan(first.frame.width, 0)
+        _ = divider.hear(.drag(.began, x: 0, y: 0, from: .zero), in: host.runtime)
+        _ = divider.hear(.drag(.changed, x: -200, y: 0, from: .zero), in: host.runtime)
+        _ = divider.hear(.drag(.ended, x: -200, y: 0, from: .zero), in: host.runtime)
+        settle()
+        XCTAssertEqual(first.frame.width, 0, "the pane dragged shut")
+        XCTAssertEqual(heard.words, [], "the user's choice")
+    }
+
     func testTheHandleResizesOnlyItsNeighborsAndAChangedAxisKeepsTheNativeField() throws {
         let axis = State(wrappedValue: Orientation.horizontal)
         let host = AppKitRuntime.running {

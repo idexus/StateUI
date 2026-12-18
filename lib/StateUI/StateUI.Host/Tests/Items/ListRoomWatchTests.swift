@@ -8,10 +8,10 @@ import XCTest
 final class ListRoomWatchTests: XCTestCase {
     private func standing(
         entries: Int = 3, inSight: Bool = true, width: Double = 320, height: Double = 0, folded: Bool = false,
-        parent: String = "Stack", giver: ListRoomWatch.Giver = .stack
+        foldedByUser: Bool = false, parent: String = "Stack", giver: ListRoomWatch.Giver = .stack
     ) -> ListRoomWatch.Standing {
         ListRoomWatch.Standing(entries: entries, inSight: inSight, width: width, height: height,
-                               foldedByAuthor: folded, parent: parent, giver: giver)
+                               foldedByAuthor: folded, foldedByUser: foldedByUser, parent: parent, giver: giver)
     }
 
     /// Said once while it stands with no room, said again only after it had room between.
@@ -36,6 +36,7 @@ final class ListRoomWatchTests: XCTestCase {
         XCTAssertNil(watch.complaint(standing(entries: 0)))
         XCTAssertNil(watch.complaint(standing(inSight: false)))
         XCTAssertNil(watch.complaint(standing(folded: true)))
+        XCTAssertNil(watch.complaint(standing(foldedByUser: true)), "a pane the user dragged shut")
         XCTAssertNotNil(watch.complaint(standing()))
         XCTAssertNil(watch.complaint(standing(inSight: false)), "hidden ends the stretch")
         XCTAssertNotNil(watch.complaint(standing()), "shown again with no room")

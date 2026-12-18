@@ -188,8 +188,21 @@
             || element.number(VisualElementContract.width.token) == 0
         let standing = ListRoomWatch.Standing(
             entries: itemPositions.count, inSight: element.standsInSight, width: frame[2], height: frame[3],
-            foldedByAuthor: folded, parent: parent?.type.name ?? "window", giver: giver)
+            foldedByAuthor: folded, foldedByUser: Self.inAPaneShut(element, width: frame[2] <= 0),
+            parent: parent?.type.name ?? "window", giver: giver)
         if let words = room.complaint(standing) { runtime?.core.complain(words, code: .emptyViewport) }
+    }
+
+    /// Whether `element` stands in a split view's pane - itself or an element holding it - shut along the side it
+    /// lacks, `width` or else height: every element on the way up to the pane stands with none of it.
+    private static func inAPaneShut(_ element: MountedElement, width: Bool) -> Bool {
+        var each: MountedElement? = element
+        while let holder = each, let frame = holder.native.frameNumbers(), frame.count >= 4,
+              (width ? frame[2] : frame[3]) <= 0 {
+            if holder.parent?.type == .splitView { return true }
+            each = holder.parent
+        }
+        return false
     }
 
     /// Takes the entries the element carries now; the changes from the ones before, or nil where they stand.
