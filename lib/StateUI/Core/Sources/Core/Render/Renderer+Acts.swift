@@ -161,8 +161,11 @@ extension Renderer {
     }
 
     /// Reports a handler that threw, as an ordinary act - a complaint as its application's tree ends - and keeps
-    /// what it said with the run it threw in, for a test's window.
+    /// what it said with the run it threw in, for a test's window. A cancellation ends its run quietly, superseded or
+    /// not: an awaited act something later took over is no failure of the author's.
+    /// Design: docs/design/core/acts.md#a-call-ends-with-its-run
     func report(_ error: Error) {
+        guard !(error is CancellationError) else { return }
         let reason = String(describing: error)
         WindowDiagnostics.current?.failed(reason, origin: HandlerRun.current?.origin)
         handlerFailures.heard(reason, from: HandlerRun.current?.origin)

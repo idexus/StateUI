@@ -82,7 +82,7 @@ for a completion, for the same reason.
 A caller waiting for an answer waits in its run, and the run can end before
 the answer comes: a later event under `.cancelPrevious`, the element leaving,
 the task cancelled. The caller then stops waiting at once - it throws
-`CancellationError`, which a superseded run ends with quietly - its id is let
+`CancellationError`, which ends any run quietly - its id is let
 go of, so an answer coming later reaches no one, and the host is told to stop
 the call (`cancelCall`, the id as its argument, nobody waiting). The host
 stops what it can: a request is cancelled through the platform's own call, a

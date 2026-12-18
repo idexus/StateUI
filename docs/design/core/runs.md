@@ -157,8 +157,10 @@ orphaned - superseded the same way - when its element stops handling the event
 or leaves the tree; an orphaned run still waiting its turn never starts, and
 its task ends. Its task
 is cancelled, so `Task.sleep` and whatever else checks cancellation ends it,
-and a superseded run ending in `CancellationError` is not reported; another
-error it ends in is refused, as the rest of what it asks of the host is. A run
+and a run ending in `CancellationError` is not reported, superseded or not - an
+awaited act something later took over, a scroll another scroll took the list
+from, is no failure of the author's; another error a superseded run ends in is
+refused, as the rest of what it asks of the host is. A run
 superseded in its first step - before `GateRuns.start` has its task in hand: a
 task started through the same `.cancelPrevious` gate inside it, or its own
 render taking its element out - is cancelled as the task comes to hand. An element

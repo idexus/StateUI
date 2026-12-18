@@ -429,6 +429,25 @@ final class UIThreadTests: XCTestCase {
         XCTAssertEqual(acts.first?.arguments.first, .string("no route"))
     }
 
+    /// A cancellation out of a handler ends its run quietly, superseded or not: an awaited act something later took
+    /// over - a scroll another scroll took the list from - is no failure of the author's.
+    @MainActor
+    func testAHandlerThatThrowsItsCancellationIsNotReported() async throws {
+        let renders = Renders()
+
+        _ = drainedActs()
+
+        let patch = renders.render(
+            Button("Stop") { throw CancellationError() }
+                .node)
+
+        let id = try XCTUnwrap(patch.events?["clicked"])
+        XCTAssertTrue(renders.fire(id))
+        await settle()
+
+        XCTAssertFalse(drainedActs().contains { $0.name == "Application.handlerFailed" })
+    }
+
     // MARK: - The rule that keeps it true
 
     /// THE CORE MAKES NO PROMISE THE COMPILER CANNOT CHECK. Its state is the UI

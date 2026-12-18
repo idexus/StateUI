@@ -1393,6 +1393,18 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- **An awaited scroll to an item returns once the item stands.** `try await list.scroll(to:)` returned as the host
+  asked its list to scroll, before the glide and before the item's row was built, so the handler's next line - a
+  field in that row taking `focus()` - found nothing. It now returns once the item stands where it was asked, its row
+  built; a later scroll, the user moving the list, or the item or the list leaving ends it first with
+  `CancellationError`. On Android an item farther than a screen is jumped near and glided to the rest of the way, as
+  long as a near glide. [Interaction and actions](docs/interface/interaction-and-actions.md)
+- **A handler ending in `CancellationError` is not reported.** A cancellation out of a handler reported a handler
+  failure unless the run had been superseded; any cancellation now ends its run quietly.
+- **A chosen document's write says its own outcome.** A read-only document said `outcomeUnknown` on GTK and
+  `accessLost` on Android, a document whose grant was revoked said `readOnly` on Android, and a whole write that failed
+  on Apple's platforms said `outcomeUnknown` though nothing was touched; each now says `readOnly`, `accessLost` and
+  `failed`. [Interaction and actions](docs/interface/interaction-and-actions.md#update-a-selected-document)
 - **On WinUI a layout lets a press through its own background.** A layout with a `.background` and
   `.letsInputThrough(true)` took every press where it painted, and a `SplitView` let nothing through, holding its
   empty space to watch the pointer and its overflowing panes' scrollers; both now let a press on their empty space
