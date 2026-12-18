@@ -290,9 +290,11 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(clear, bar, accuracy: 0.5, "its first row clear of it")
     }
 
-    /// A page's rows let under its bar keep their author's padding beside the bar's depth: the first row stands that
-    /// far below the bar, and the other sides keep the padding alone.
+    /// A page's rows let under its bar keep their author's padding beside the bar's depth and the home indicator's:
+    /// the first row stands that far below the bar, the last that far above the indicator, the sides the padding alone.
     func testAPagesRowsLetUnderTheBarKeepTheirAuthorsPadding() throws {
+        WebBrowser.ask([("safeTop", .number(0)), ("safeBottom", .number(34))])
+        defer { WebBrowser.ask([("safeTop", .number(0)), ("safeBottom", .number(0))]) }
         let host = WebRuntime.running {
             Grid { ScrollView { Text("rows").height(2000) }.padding(20).id("rows") }.ignoresSafeArea(.all)
         }
@@ -304,7 +306,8 @@ final class WebLookTests: XCTestCase {
         let padding = { (side: String) in try WebBrowser.number("parseFloat(getComputedStyle(e).padding\(side))", on: node) }
         host.settle { (try? padding("Top")) == bar + 20 }
         XCTAssertEqual(try XCTUnwrap(padding("Top")), bar + 20, accuracy: 0.5, "the bar's depth and the author's padding")
-        for side in ["Left", "Right", "Bottom"] {
+        XCTAssertEqual(try XCTUnwrap(padding("Bottom")), 54, accuracy: 0.5, "the indicator's depth and the padding")
+        for side in ["Left", "Right"] {
             XCTAssertEqual(try XCTUnwrap(padding(side)), 20, accuracy: 0.5, "the author's padding \(side)")
         }
     }
