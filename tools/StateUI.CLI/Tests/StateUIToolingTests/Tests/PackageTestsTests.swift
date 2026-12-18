@@ -43,15 +43,44 @@ final class PackageTestsTests: XCTestCase {
         XCTAssertThrowsError(try PackageTests.select([a, b], names: nil, ids: ["missing"]))
     }
 
+    func testASkipIsReportedAndCountsOnceEvenWhenNothingRan() throws {
+        let event = #"{"payload":{"kind":"testSkipped","testID":"M.OneTests/testA/File.swift:8:2"}}"#
+        let darwin = "Test Case '-[M.OneTests testA]' skipped (0.001 seconds)."
+        let portable = "Test Case 'OneTests.testA' skipped (0.001 seconds)"
+        for (lines, events) in [([darwin], ""), ([portable], ""), ([], event)] {
+            let phases = PackageTests.results([a.id], lines: lines, succeeded: true, events: events)
+            XCTAssertEqual(SuiteResult(suite: "test", phases: phases).status, .skipped)
+            XCTAssertTrue(SuiteResult(suite: "test", phases: phases).passed)
+            XCTAssertEqual(try JSONValue(encoding: phases), .array([.object(["name": .string(a.id), "status": .string("skipped")])]))
+            let failed = PackageTests.results([a.id], lines: lines, succeeded: false, events: events)
+            XCTAssertFalse(SuiteResult(suite: "test", phases: failed).passed)
+            XCTAssertEqual(failed.first, phases.first)
+        }
+        for lines in [[darwin, darwin], [darwin, "Test Case 'OtherOneTests.testB' failed"], []] {
+            let phases = PackageTests.results([a.id], lines: lines, succeeded: true)
+            XCTAssertFalse(SuiteResult(suite: "test", phases: phases).passed)
+        }
+    }
+
+    func testASkipDoesNotHideTheOutcomeOfAnotherTest() {
+        let skip = "Test Case 'OneTests.testA' skipped (0.01 seconds)"
+        for outcome in [SuiteResult.Status.failed, .passed] {
+            let lines = [skip, "Test Case 'OtherOneTests.testB' \(outcome.rawValue) (0.1 seconds)"]
+            let phases = PackageTests.results([b.id, a.id], lines: lines, succeeded: true)
+            XCTAssertEqual(phases.map(\.status), [outcome, .skipped])
+            XCTAssertEqual(SuiteResult(suite: "test", phases: phases).status, outcome)
+        }
+    }
+
     func testEverySelectedTestMustFinishExactlyOnce() {
         let darwin = "Test Case '-[M.OneTests testA]' passed (0 seconds)"
         let portable = "Test Case 'OtherOneTests.testB' passed (0 seconds)"
         let ids = [a.id, b.id]
-        XCTAssertTrue(PackageTests.results(ids, lines: [darwin, portable], succeeded: true).allSatisfy(\.passed))
-        for lines in [[darwin], [darwin, darwin], [darwin, portable, portable], [darwin, "Test Case 'OtherOneTests.testB' skipped"]] {
-            XCTAssertFalse(PackageTests.results(ids, lines: lines, succeeded: true).allSatisfy(\.passed))
+        XCTAssertTrue(PackageTests.results(ids, lines: [darwin, portable], succeeded: true).allSatisfy { $0.status == .passed })
+        for lines in [[darwin], [darwin, darwin], [darwin, portable, portable], [darwin, "Test Case 'OtherOneTests.testB' failed"]] {
+            XCTAssertFalse(PackageTests.results(ids, lines: lines, succeeded: true).allSatisfy { $0.status == .passed })
         }
         let event = #"{"payload":{"kind":"testEnded","testID":"M.OneTests/testA/File.swift:8:2"}}"#
-        XCTAssertTrue(PackageTests.results([a.id], lines: [], succeeded: true, events: event).allSatisfy(\.passed))
+        XCTAssertTrue(PackageTests.results([a.id], lines: [], succeeded: true, events: event).allSatisfy { $0.status == .passed })
     }
 }

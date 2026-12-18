@@ -467,10 +467,11 @@ export const TestRunRequest = object<TestRunRequest>({
     suite: string, host: optional(HostFamily), device: optional(string), folderUri: optional(string), filter: optional(string), selectors: optional(array(string)), ids: optional(array(string)),
 });
 
-export interface SuitePhase { name: string; passed: boolean }
+export type SuiteStatus = "passed" | "failed" | "skipped";
+export interface SuitePhase { name: string; status: SuiteStatus }
 export interface SuiteResult { suite: string; phases: SuitePhase[]; artifactUri?: string; schemaVersion?: number; selected?: string[]; selectors?: string[] }
 export const SuiteResult = object<SuiteResult>({
-    suite: string, phases: array(object<SuitePhase>({ name: string, passed: boolean })), artifactUri: optional(string),
+    suite: string, phases: array(object<SuitePhase>({ name: string, status: oneOf<SuiteStatus>("passed", "failed", "skipped") })), artifactUri: optional(string),
     schemaVersion: optional(number), selected: optional(array(string)), selectors: optional(array(string)),
 });
 

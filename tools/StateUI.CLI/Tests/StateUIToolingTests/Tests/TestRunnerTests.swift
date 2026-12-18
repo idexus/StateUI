@@ -52,5 +52,25 @@ final class TestRunnerTests: XCTestCase {
             id: "Notes", detail: "", kind: .package, packageUri: "file:///Projects/Notes"), says: "Executed 0 tests")
         XCTAssertFalse(ran.passed)
     }
+
+    func testAProjectCanSkipATestWithAReasonButCancellationStillFails() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let swift = root.appendingPathComponent("swift")
+        let program = """
+        #!/bin/sh
+        read request
+        echo '{"schemaVersion":1,"suite":"desk","results":[{"id":"a","status":"skipped","reason":"offline"},{"id":"b","status":"cancelled","reason":"stopped"}]}'
+        """
+        try program.write(to: swift, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: swift.path)
+        let project = ProjectTests(suite: .init(id: "desk", runner: .project, product: "Driver"), root: root,
+                                   tools: ToolResolver(environment: ["SWIFT_BIN": swift.path]))
+        let log = Gathered()
+        let phases = try await project.run(["a", "b"], BuildReporter(output: log.add))
+        XCTAssertEqual(phases.map(\.status), [.skipped, .failed])
+        XCTAssertEqual(log.lines(of: .standardError), ["a: offline", "b: stopped"])
+    }
 }
 #endif

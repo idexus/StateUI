@@ -61,7 +61,7 @@ final class ConformanceRoundTests: XCTestCase {
         XCTAssertEqual(phases.map(\.name), [
             "host:appkit failed", "host:uikit tests", "host:android tests", "host:android marks android recorded", "documents rendered",
         ])
-        XCTAssertEqual(phases.map(\.passed), [false, false, true, true, true])
+        XCTAssertEqual(phases.map(\.status), [.failed, .failed, .passed, .passed, .passed])
         XCTAssertEqual(documents.count, 1)
     }
 
@@ -119,9 +119,9 @@ final class ConformanceRoundTests: XCTestCase {
     /// WHAT ANOTHER MACHINE ANSWERED OF A HOST is said under that host: its own phases by their names, what else it
     /// did - the documents of its copy - as its copy's, so the round's own documents are told apart.
     func testAnotherMachinesPhasesAreSaidAsItsCopys() {
-        let answered = [Phase(name: "host:gtk tests", passed: true), Phase(name: "documents rendered", passed: false)]
+        let answered = [Phase(name: "host:gtk tests", status: .skipped), Phase(name: "documents rendered", passed: false)]
         XCTAssertEqual(RemoteWork.phases(answered, of: .gtk, on: "Ubuntu"), [
-            Phase(name: "tests", passed: true), Phase(name: "documents rendered in Ubuntu's copy", passed: false),
+            Phase(name: "tests", status: .skipped), Phase(name: "documents rendered in Ubuntu's copy", passed: false),
         ])
     }
 }

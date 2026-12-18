@@ -3,15 +3,32 @@
 
 /// What a suite of the repository's own came to, phase by phase: its tests, then each record checked after them.
 public struct SuiteResult: Codable, Equatable, Sendable {
-    /// One phase and whether it passed.
-    public struct Phase: Codable, Equatable, Sendable {
-        public var name: String
-        public var passed: Bool
+    /// The outcome of a phase or a whole suite.
+    public enum Status: String, Codable, Sendable {
+        /// The phase completed successfully.
+        case passed
+        /// The runner explicitly skipped the phase.
+        case skipped
+        /// The phase failed or its result was missing.
+        case failed
+    }
 
-        /// Phase `name`, passed or not.
-        public init(name: String, passed: Bool) {
+    /// One phase of a run.
+    public struct Phase: Codable, Equatable, Sendable {
+        /// The phase name or selected test ID.
+        public var name: String
+        /// The outcome reported for this phase.
+        public var status: Status
+
+        /// A named phase with its reported outcome.
+        public init(name: String, status: Status) {
             self.name = name
-            self.passed = passed
+            self.status = status
+        }
+
+        /// A phase whose runner reports only success or failure.
+        public init(name: String, passed: Bool) {
+            self.init(name: name, status: passed ? .passed : .failed)
         }
     }
 
@@ -27,8 +44,14 @@ public struct SuiteResult: Codable, Equatable, Sendable {
     /// Exact IDs resolved before executing a selection.
     public var selected: [String]?
 
-    /// Whether every phase passed.
-    public var passed: Bool { phases.allSatisfy(\.passed) }
+    /// A failure takes precedence. A nonempty suite of only skipped phases is skipped.
+    public var status: Status {
+        if phases.contains(where: { $0.status == .failed }) { return .failed }
+        return phases.isEmpty || phases.contains(where: { $0.status == .passed }) ? .passed : .skipped
+    }
+
+    /// Whether the run completed without a failed phase.
+    public var passed: Bool { status != .failed }
 
     /// Suite `suite`'s phases, and what its build alone made.
     public init(suite: String, phases: [Phase], artifactUri: String? = nil) {

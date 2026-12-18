@@ -59,7 +59,8 @@ enum SuitesAtOnce {
             phases = [SuiteResult.Phase(name: "\(suite.id) failed", passed: false)]
         }
         let seconds = (ContinuousClock.now - started).components.seconds
-        report.notice("\(suite.id) \(phases.allSatisfy(\.passed) ? "passed" : "FAILED") in \(seconds) s")
+        let status = SuiteResult(suite: suite.id, phases: phases).status
+        report.notice("\(suite.id) \(status.label) in \(seconds) s")
         return phases
     }
 }

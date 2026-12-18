@@ -37,8 +37,9 @@ An application built as an AppKit head uses the `AppKit` trait and its own
 `.build/appkit` folder. For a local SwiftPM suite, `stateui repo test`
 applies `--configuration` and `--thread-sanitizer` to both discovery and
 execution. Sanitized builds use `.build/tsan`. The host command
-`stateui repo test --suite host:<host>` uses the checkout's host runner. The result is the
-suite's phases, each passed or not, and the run's output its events.
+`stateui repo test --suite host:<host>` uses the checkout's host runner.
+Each phase reports a `status` of `passed`, `skipped`, or `failed`. The run's
+events carry its output.
 
 The editor's Testing view holds each suite as an item, found again when the
 host or the folders change; a run goes through the suites one after another
@@ -54,7 +55,10 @@ test module name when no class or method matches. The original `filter` field
 carries a SwiftPM expression for packages. Do not mix the fields. A package
 selection holds its scratch directory from discovery through execution.
 The result includes `schemaVersion`, `selected` and one phase per ID.
-A missing or extra result fails the run. A remote plan cannot silently
+An explicit skip from XCTest, Swift Testing, or a project's runner accounts
+for one ID. A selection of only skipped tests succeeds and reports each
+skip. A failed process or a missing, duplicate, or extra result fails the
+run even when every reported test was skipped. A remote plan cannot silently
 drop a package filter. Use a host suite for a remote host.
 
 ## Project runners

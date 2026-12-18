@@ -10,6 +10,7 @@ import { Host } from "./hosts";
 import { pathToFileUri, ToolRequestError } from "./Tooling/client";
 import { ToolingClients } from "./Tooling/clients";
 import { problemOf, sayProblem } from "./Tooling/presentation";
+import { allSkipped, failedPhases } from "./Tooling/suiteResult";
 import { TestSuiteDescription } from "./Tooling/protocol";
 
 /** What the suites are found and run with. */
@@ -163,8 +164,17 @@ export class TestSuites implements vscode.Disposable {
                 if (ids && (result.selected?.length !== ids.length || !ids.every(id => result.selected?.includes(id)))) {
                     throw new Error("The tool did not confirm the requested tests.");
                 }
-                const phases = result.phases.filter((each) => !each.passed).map((each) => each.name);
-                if (phases.length === 0) {
+                const phases = failedPhases(result);
+                if (!testID && ids) {
+                    const skipped = new Set(result.phases.filter(phase => phase.status === "skipped").map(phase => phase.name));
+                    for (const child of children) {
+                        const id = this.found.get(child.id)?.testID;
+                        if (id && skipped.has(id)) { run.skipped(child); }
+                    }
+                }
+                if (allSkipped(result)) {
+                    run.skipped(item);
+                } else if (phases.length === 0) {
                     run.passed(item, Date.now() - began);
                 } else {
                     failed.push(suite.id);

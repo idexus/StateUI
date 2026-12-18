@@ -93,7 +93,7 @@ struct RepoCommand: AsyncParsableCommand {
                 passed = ran.passed
                 return ran
             }) { (ran: SuiteResult) in
-                (ran.phases.map { "\($0.passed ? "passed" : "FAILED")  \($0.name)" }
+                (ran.phaseLines
                     + (ran.artifactUri.map { ["built   \((try? FileURI.url($0).path) ?? $0)"] } ?? [])).joined(separator: "\n")
             }
             if !passed { throw ExitCode(ExitStatus.of(ToolingError(.toolFailed, "the suite failed"))) }
@@ -171,7 +171,7 @@ struct RepoCommand: AsyncParsableCommand {
                     passed = ran.passed
                     return ran
                 }) { (ran: SuiteResult) in
-                    ran.phases.map { "\($0.passed ? "passed" : "FAILED")  \($0.name)" }.joined(separator: "\n")
+                    ran.phaseLines.joined(separator: "\n")
                 }
                 if !passed { throw ExitCode(ExitStatus.of(ToolingError(.toolFailed, "the run failed"))) }
             }
@@ -214,7 +214,7 @@ struct RepoCommand: AsyncParsableCommand {
                     passed = ran.passed
                     return ran
                 }) { (ran: SuiteResult) in
-                    ran.phases.map { "\($0.passed ? "passed" : "FAILED")  \($0.name)" }.joined(separator: "\n")
+                    ran.phaseLines.joined(separator: "\n")
                 }
                 if !passed { throw ExitCode(ExitStatus.of(ToolingError(.toolFailed, "the records do not hold"))) }
             }
@@ -263,7 +263,7 @@ struct RepoCommand: AsyncParsableCommand {
             passed = ran.passed
             return ran
         }) { (ran: SuiteResult) in
-            ran.phases.map { "\($0.passed ? "passed" : "FAILED")  \($0.name)" }.joined(separator: "\n")
+            ran.phaseLines.joined(separator: "\n")
         }
         if !passed { throw ExitCode(ExitStatus.of(ToolingError(.toolFailed, "they do not hold"))) }
     }
@@ -286,7 +286,7 @@ struct RepoCommand: AsyncParsableCommand {
                     passed = ran.passed
                     return ran
                 }) { (ran: SuiteResult) in
-                    ran.phases.map { "\($0.passed ? "passed" : "FAILED")  \($0.name)" }.joined(separator: "\n")
+                    ran.phaseLines.joined(separator: "\n")
                 }
                 if !passed { throw ExitCode(ExitStatus.of(ToolingError(.toolFailed, "a module is over its budget"))) }
             }

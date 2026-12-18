@@ -304,7 +304,8 @@ stateui project library --release <release>
 ## Tests
 
 Expand a package in Testing to see its test cases. Expansion can build
-that package. Run a child to send its exact ID to the tool. Refresh after
+that package. Run a child to send its exact ID to the tool. If the runner
+skips the test, Testing marks it as skipped. Refresh after
 adding or renaming tests. A stale selection fails if the package no longer
 offers that ID. The [application testing guide](../../interface/testing.md)
 shows how to run the same case in a terminal.

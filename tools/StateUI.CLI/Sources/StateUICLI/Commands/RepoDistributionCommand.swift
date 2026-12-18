@@ -30,7 +30,7 @@ extension RepoCommand {
                     passed = ran.passed
                     return ran
                 }) { (ran: SuiteResult) in
-                    (ran.phases.map { "\($0.passed ? "passed" : "FAILED")  \($0.name)" }
+                    (ran.phaseLines
                         + (ran.artifactUri.map { ["archive \((try? FileURI.url($0).path) ?? $0)"] } ?? [])).joined(separator: "\n")
                 }
                 if !passed { throw ExitCode(ExitStatus.of(ToolingError(.toolFailed, "the distribution does not hold"))) }

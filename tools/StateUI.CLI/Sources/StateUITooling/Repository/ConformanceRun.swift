@@ -155,7 +155,7 @@ public struct ConformanceRun: Sendable {
             let id = "host:\(part.host.rawValue)"
             return (id, { reporter in
                 guard let run = part.run else { return [SuiteResult.Phase(name: "\(id) every family fresh", passed: true)] }
-                return try await run(reporter).map { SuiteResult.Phase(name: "\(id) \($0.name)", passed: $0.passed) }
+                return try await run(reporter).map { SuiteResult.Phase(name: "\(id) \($0.name)", status: $0.status) }
             })
         }
         var phases = try await SuitesAtOnce.run(suites, atOnce: atOnce, reporter: reporter)

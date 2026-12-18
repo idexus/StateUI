@@ -65,12 +65,12 @@ struct ProjectTests {
             throw ToolingError(.toolFailed, "Test results differ from the requested IDs for \(suite.id).")
         }
         return try results.sorted { $0.id < $1.id }.map { item in
-            guard item.status == "passed" || (["failed", "skipped", "cancelled"].contains(item.status)
-                    && item.reason?.isEmpty == false) else {
+            guard let status = item.status == "cancelled" ? .failed : SuiteResult.Status(rawValue: item.status),
+                  status == .passed || item.reason?.isEmpty == false else {
                 throw ToolingError(.toolFailed, "Invalid result for \(item.id).")
             }
             if let reason = item.reason { reporter.output(.init(stream: .standardError, text: "\(item.id): \(reason)")) }
-            return SuiteResult.Phase(name: item.id, passed: item.status == "passed")
+            return SuiteResult.Phase(name: item.id, status: status)
         }
     }
 }

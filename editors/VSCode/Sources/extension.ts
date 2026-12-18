@@ -25,7 +25,8 @@ import {
 import { TestSuites } from "./tests";
 import { writeEditorFiles } from "./projectGroup";
 import { editorCommandLine, hasExtensionSources } from "./reinstall";
-import { conformanceRequest, failedPhases, Rebuild } from "./conformance";
+import { failedPhases } from "./Tooling/suiteResult";
+import { conformanceRequest, Rebuild } from "./conformance";
 import { atLeast, debuggerFinding, Finding, lldbDapFinding, report, wasmDebuggingExtension, wasmDebuggingFinding } from "./toolchain";
 import { pathToFileUri } from "./Tooling/client";
 import { Architecture as ToolArchitecture, HostPlace, LaunchedApplication, NameKind, Settings } from "./Tooling/protocol";

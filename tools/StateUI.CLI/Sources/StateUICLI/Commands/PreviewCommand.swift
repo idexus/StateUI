@@ -93,13 +93,14 @@ struct PreviewCommand: AsyncParsableCommand {
             request.selectors = [test]
             let lines = Gathered()
             let ran = try await service.runTests(request, in: root, reporter: BuildReporter(output: lines.add))
-            passed = ran.passed && !ran.phases.isEmpty
+            passed = ran.status == .passed && !ran.phases.isEmpty
             var args = ["stateui", "preview", "--project", root.path, "--scenario", scenario, "--mode", mode.rawValue]
             if let host { args += ["--host", host.rawValue] }
             if let device { args += ["--device", device] }
             let errors = lines.lines(of: .standardOutput) + lines.lines(of: .standardError)
             let first = errors.first { $0.contains("error:") || $0.contains("failed:") }
-            let diagnostic = first.map { String($0.prefix(512)) } ?? ran.phases.first(where: { !$0.passed })?.name ?? "Missing result"
+            let diagnostic = first.map { String($0.prefix(512)) } ?? ran.phases.first(where: { $0.status == .failed })?.name
+                ?? (ran.status == .skipped ? "Scenario skipped" : "Missing result")
             let difference = passed ? nil : first.flatMap(Difference.init)
             let change = baseline.map { before in
                 if before.passed != passed { return passed ? "Now passes" : "Now fails" }

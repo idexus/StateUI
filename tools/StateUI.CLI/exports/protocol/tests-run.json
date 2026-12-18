@@ -21,7 +21,7 @@
     "phases" : [
       {
         "name" : "tests",
-        "passed" : true
+        "status" : "passed"
       }
     ],
     "suite" : "apps/Notes"

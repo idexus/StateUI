@@ -25,15 +25,15 @@
     "phases" : [
       {
         "name" : "host:android tests",
-        "passed" : true
+        "status" : "passed"
       },
       {
         "name" : "host:android marks android recorded",
-        "passed" : true
+        "status" : "passed"
       },
       {
         "name" : "documents rendered",
-        "passed" : true
+        "status" : "passed"
       }
     ],
     "suite" : "conformance:android"

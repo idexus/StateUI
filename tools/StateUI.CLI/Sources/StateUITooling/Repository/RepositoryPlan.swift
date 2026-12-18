@@ -89,7 +89,7 @@ public struct RepositoryPlan: Sendable {
                 for suite in TestDiscovery.appKitTests(id: package, in: folder) {
                     let ran = try await TestRunner(tools: tools, permit: permit).run(suite, device: nil, checkout: checkout, reporter: reporter)
                     let label = suite.id == package ? name : "\(name) head"
-                    phases.append(SuiteResult.Phase(name: "\(id) \(label)", passed: ran.passed))
+                    phases.append(SuiteResult.Phase(name: "\(id) \(label)", status: ran.status))
                 }
             }
             return phases
@@ -99,7 +99,7 @@ public struct RepositoryPlan: Sendable {
         }
         do {
             let ran = try await suites.run(host, device: devices[host], reporter: reporter)
-            return ran.phases.map { SuiteResult.Phase(name: "\(id) \($0.name)", passed: $0.passed) }
+            return ran.phases.map { SuiteResult.Phase(name: "\(id) \($0.name)", status: $0.status) }
         } catch let error as ToolingError where error.code == .invalidConfiguration || error.code == .missingToolchain {
             reporter.output(ProcessOutput(stream: .standardError, text: "\(id) not run: \(error.message)"))
             return [SuiteResult.Phase(name: "\(id) not run", passed: false)]

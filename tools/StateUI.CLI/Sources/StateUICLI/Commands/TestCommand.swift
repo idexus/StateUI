@@ -57,7 +57,7 @@ struct TestCommand: AsyncParsableCommand {
                 passed = ran.passed
                 return ran
             }) { (ran: SuiteResult) in
-                ran.phases.map { "\($0.passed ? "passed" : "FAILED")  \($0.name)" }.joined(separator: "\n")
+                ran.phaseLines.joined(separator: "\n")
             }
             if !passed { throw ExitCode(ExitStatus.of(ToolingError(.toolFailed, "the suite failed"))) }
         }

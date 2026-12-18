@@ -175,7 +175,7 @@ final class ConformanceRunTests: XCTestCase {
             reporter: BuildReporter())
         XCTAssertEqual(ran.suite, "conformance:appkit,winui,gtk")
         XCTAssertEqual(ran.phases.map(\.name), ["host:appkit tests", "host:winui tests", "host:gtk failed", "documents held"])
-        XCTAssertEqual(ran.phases.map(\.passed), [true, true, false, true])
+        XCTAssertEqual(ran.phases.map(\.status), [.passed, .passed, .failed, .passed])
         XCTAssertEqual(reached.withLock { $0 }.sorted(), ["gtk on Ubuntu, all, recorded false", "winui on Windows 11, all, recorded false"])
         XCTAssertEqual(listings.withLock { $0 }, 1, "the other machines listed once")
         XCTAssertEqual(stood.tests(forgetting: true).count, 2, "this machine's families, then the documents once")

@@ -130,12 +130,12 @@ struct PackageTests {
     }
 
     static func results(_ ids: [String], lines: [String], succeeded: Bool, events: String = "") -> [SuiteResult.Phase] {
-        var passed = Set<String>()
+        var outcomes: [String: SuiteResult.Status] = [:]
         var executed: [String] = []
         for line in lines where line.hasPrefix("Test Case '") {
             guard let quote = line.dropFirst(11).firstIndex(of: "'") else { continue }
             let status = line[line.index(after: quote)...]
-            guard !status.hasPrefix(" started") else { continue }
+            guard let word = status.split(separator: " ").first, word != "started", word != "started." else { continue }
             var name = String(line.dropFirst(11)[..<quote])
             if name.hasPrefix("-["), name.hasSuffix("]") {
                 name = String(name.dropFirst(2).dropLast()).replacingOccurrences(of: " ", with: "/")
@@ -143,7 +143,7 @@ struct PackageTests {
             let hits = ids.filter { $0 == name || $0.hasSuffix("." + name.replacingOccurrences(of: ".", with: "/")) }
             let id = hits.count == 1 ? hits[0] : name
             executed.append(id)
-            if status.hasPrefix(" passed") { passed.insert(id) }
+            outcomes[id] = SuiteResult.Status(rawValue: String(word)) ?? .failed
         }
         for event in events.split(separator: "\n") {
             guard let object = try? JSONSerialization.jsonObject(with: Data(event.utf8)) as? [String: Any],
@@ -152,9 +152,9 @@ struct PackageTests {
                   let test = payload["testID"] as? String, let slash = test.lastIndex(of: "/") else { continue }
             let name = String(test[..<slash])
             executed.append(name)
-            if kind == "testEnded" && succeeded { passed.insert(name) }
+            outcomes[name] = kind == "testSkipped" ? .skipped : (succeeded ? .passed : .failed)
         }
-        var phases = ids.map { SuiteResult.Phase(name: $0, passed: passed.contains($0)) }
+        var phases = ids.map { SuiteResult.Phase(name: $0, status: outcomes[$0] ?? .failed) }
         if !succeeded || executed.sorted() != ids.sorted() {
             phases.append(.init(name: "process and selected test coverage", passed: false))
         }

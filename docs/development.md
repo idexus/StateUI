@@ -346,8 +346,9 @@ A plan groups suites. Filter one suite directly. Separate exact names with
 commas and join a class and method with a slash. Every requested name must
 match. A host family selects all of its numbered parts. For a package,
 `--test-id` accepts an ID from its list. Use `--format json` for selected
-IDs and the pass or failure of each step. An empty selection or a missing
-result fails the command.
+IDs and each step's `status` (`passed`, `skipped`, or `failed`). A skipped
+test counts as a result and does not fail the command. An empty selection
+or a missing result fails the command.
 
 Add ordinary tests directly to their test target. For a new suite, declare
 its package and runner in [the checkout's manifest](design/tooling/repository.md#test-manifest).

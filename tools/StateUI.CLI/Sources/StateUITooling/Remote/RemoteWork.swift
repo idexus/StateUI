@@ -277,7 +277,7 @@ public struct RemoteWork: Sendable {
         return answered.map { phase in
             SuiteResult.Phase(
                 name: phase.name.hasPrefix(own) ? String(phase.name.dropFirst(own.count)) : "\(phase.name) in \(machine)'s copy",
-                passed: phase.passed)
+                status: phase.status)
         }
     }
 

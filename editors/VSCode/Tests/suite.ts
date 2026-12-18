@@ -25,7 +25,8 @@ import { machineOf } from "../Sources/machines";
 import { availableHosts, describe, Host, HostDescription, hosts, placeOf, reconsidered, worksAnew } from "../Sources/hosts";
 import { StateUIApi } from "../Sources/extension";
 import { editorCommandLine, hasExtensionSources } from "../Sources/reinstall";
-import { conformanceRequest, failedPhases } from "../Sources/conformance";
+import { failedPhases } from "../Sources/Tooling/suiteResult";
+import { conformanceRequest } from "../Sources/conformance";
 import { Architecture, packageDestination, toolArchitecture, windowsArchitecture } from "../Sources/packaging";
 import {
     atLeast, checkedPythonIn, debuggerFinding, Finding, lldbDapFailure, report, wasmDebuggingFinding,
@@ -1194,7 +1195,9 @@ export async function run(): Promise<void> {
                 && JSON.stringify(conformanceRequest("android", "changed", "serial"))
                     === JSON.stringify({ host: "android", selection: { changed: true }, record: true, device: "serial" })
                 && conformanceRequest("uikit", "all") === undefined
-                && failedPhases({ suite: "conformance:web", phases: [{ name: "tests", passed: true }, { name: "documents", passed: false }] })
+                && failedPhases({ suite: "conformance:web", phases: [
+                    { name: "tests", status: "passed" }, { name: "optional", status: "skipped" }, { name: "documents", status: "failed" },
+                ] })
                     .join() === "documents");
             check("the conformance rebuilds and the reinstall show in a StateUI checkout alone",
                 hidden("stateui.conformanceRebuildAll") && hidden("stateui.conformanceRebuildChanged")

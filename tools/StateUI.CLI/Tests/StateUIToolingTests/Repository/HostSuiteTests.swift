@@ -35,7 +35,7 @@ final class HostSuiteTests: XCTestCase {
         let result = try await HostSuite(checkout: root, environment: ["SWIFT_BIN": swift.path], permit: permit).run(.appkit)
 
         XCTAssertEqual(result.phases.map(\.name), ["tests", "api StateUIAppKit", "api StateUITesting"])
-        XCTAssertEqual(result.phases.map(\.passed), [true, false, true])
+        XCTAssertEqual(result.phases.map(\.status), [.passed, .failed, .passed])
         XCTAssertFalse(result.passed)
         let lines = try String(contentsOf: asked, encoding: .utf8).split(separator: "\n")
         XCTAssertTrue(lines.allSatisfy { $0.contains("update=none") }, lines.joined(separator: "\n"))
