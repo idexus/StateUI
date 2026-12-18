@@ -147,8 +147,13 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
 
     /// A native drag from one of the surface's descendants, in this application.
     static func operation(_ info: any NSDraggingInfo, in surface: NSView) -> NSDragOperation {
-        guard let source = info.draggingSource as? AppKitDragSource, source.carriesPart,
-              source.view?.isDescendant(of: surface) == true else { return [] }
+        operation(of: info.draggingSource as? AppKitDragSource, in: surface)
+    }
+
+    /// The operation a drag of `source`'s part is: a move where it carries a part from a view within `surface`,
+    /// else none.
+    static func operation(of source: AppKitDragSource?, in surface: NSView) -> NSDragOperation {
+        guard let source, source.carriesPart, source.view?.isDescendant(of: surface) == true else { return [] }
         return .move
     }
 

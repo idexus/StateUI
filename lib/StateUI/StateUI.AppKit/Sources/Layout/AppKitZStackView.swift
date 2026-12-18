@@ -51,12 +51,18 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
     /// Whether the surface's proposal refuses the value where it is dragged now: let go there, the picture slides back.
     var refusesLocalValue = false
 
+    /// What the surface answers a drag of `source`'s part where it stands now: nothing where its proposal refuses the
+    /// value, else a move of a part a view of its own carries.
+    func dropAnswer(for source: AppKitDragSource?) -> NSDragOperation {
+        refusesLocalValue ? [] : AppKitDragSource.operation(of: source, in: self)
+    }
+
     override func draggingEntered(_ sender: any NSDraggingInfo) -> NSDragOperation {
-        refusesLocalValue ? [] : AppKitDragSource.operation(sender, in: self)
+        dropAnswer(for: sender.draggingSource as? AppKitDragSource)
     }
 
     override func draggingUpdated(_ sender: any NSDraggingInfo) -> NSDragOperation {
-        refusesLocalValue ? [] : AppKitDragSource.operation(sender, in: self)
+        dropAnswer(for: sender.draggingSource as? AppKitDragSource)
     }
 
     override func performDragOperation(_ sender: any NSDraggingInfo) -> Bool {

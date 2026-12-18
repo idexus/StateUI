@@ -252,6 +252,12 @@ final class AppKitDriver: HostDriver {
             x: frame.minX, y: content.bounds.height - frame.maxY, width: frame.width, height: frame.height)
     }
 
+    /// The drag source of the first view within `element` that carries a part.
+    private static func partCarrier(in element: MountedElement) -> AppKitDragSource? {
+        if let source = (element.native as? AppKitElement)?.dragSource, source.carriesPart { return source }
+        return element.children.lazy.compactMap { partCarrier(in: $0) }.first
+    }
+
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
         layOutWindows()
         if property == .barScrollEdge { return Self.bandEdge(over: element.visiblePage) }
@@ -267,7 +273,8 @@ final class AppKitDriver: HostDriver {
         if element.type == .mapMarker { return try markerHolds(property, element) }
         if property == ZStackContract.localDropRefused.token,
            let surface = (element.native as? AppKitElement)?.view as? AppKitZStackView {
-            return surface.refusesLocalValue.memberValue
+            // What the surface answers the part its own view carries, as AppKit asks it while the drag moves.
+            return surface.dropAnswer(for: Self.partCarrier(in: element)).isEmpty.memberValue
         }
         if element.type == .textSpan { return try spanHolds(property, on: element) }
         if property == .fill, let shape = (element.native as? AppKitElement)?.view as? AppKitShapeView {
