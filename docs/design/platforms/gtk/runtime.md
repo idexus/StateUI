@@ -240,6 +240,15 @@ GIO's reason. A dialog dismissed answers nothing. A file is launched by
 application took it; an address with no scheme is taken by none. A test
 holds the dialog and the launches back in the host, which records them.
 
+### Replacing a document
+
+A chosen document's new contents are written by GIO's replace, which writes
+the file whole beside it and renames it over: a write that fails leaves the
+file as it was. So GIO's error says the outcome - permission denied is
+`readOnly`, not found `accessLost`, anything else `failed` - and never
+`outcomeUnknown`, which would send the application to check a file nothing
+touched.
+
 ## Kept values
 
 The desktop keeps no store an application can use without a schema
