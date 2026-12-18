@@ -40,7 +40,7 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
     private var items: [AppKitLayoutChild] = []
 
     override var isFlipped: Bool { true }
-    private var takesLocalValues = false
+    private(set) var takesLocalValues = false
 
     func takeLocalValues(_ take: Bool) {
         guard take != takesLocalValues else { return }

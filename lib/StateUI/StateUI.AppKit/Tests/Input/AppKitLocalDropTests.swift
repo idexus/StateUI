@@ -43,5 +43,40 @@ final class AppKitLocalDropTests: XCTestCase {
         XCTAssertEqual(phases, [.began, .changed, .ended])
         XCTAssertEqual(locations.last, Point(x: 90, y: 30))
     }
+
+    /// A part let go counts as let go only over its own surface: with its window in front there and the surface the
+    /// nearest under the point - not over another window covering it, nor beside the surface.
+    func testAPartIsLetGoOnlyOverItsOwnSurface() throws {
+        let area = LocalDrag<Int>()
+        let host = AppKitRuntime.running {
+            VStack {
+                ZStack {
+                    Surface().dragValue(17, in: area).id("source")
+                        .area(.absolute(Rect(x: 10, y: 10, width: 40, height: 40)))
+                }
+                .onLocalDropUpdated(in: area) { _ in }
+                .width(160).height(90).id("area")
+                Text("Beside").height(40)
+            }
+        }
+        defer {
+            host.finish()
+            AppKitDragSource.windowInFront = { NSWindow.windowNumber(at: $0, belowWindowWithWindowNumber: 0) }
+        }
+        host.runtime.pump.turn()
+        let surface = try XCTUnwrap(host.viewForTesting(id: .named("area")) as? AppKitZStackView)
+        let window = try XCTUnwrap(surface.window)
+        window.contentView?.layoutSubtreeIfNeeded()
+        let source = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("source"))?.native as? AppKitElement)
+        let native = try XCTUnwrap(source.dragSource)
+        let over = window.convertPoint(toScreen: surface.convert(NSPoint(x: 120, y: 60), to: nil))
+        let beside = window.convertPoint(toScreen: surface.convert(NSPoint(x: 80, y: 120), to: nil))
+
+        AppKitDragSource.windowInFront = { _ in window.windowNumber }
+        XCTAssertTrue(native.isOverItsSurface(over, in: window), "over its surface")
+        XCTAssertFalse(native.isOverItsSurface(beside, in: window), "beside the surface")
+        AppKitDragSource.windowInFront = { _ in window.windowNumber + 1 }
+        XCTAssertFalse(native.isOverItsSurface(over, in: window), "another window in front there")
+    }
 }
 #endif

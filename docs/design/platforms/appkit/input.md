@@ -287,7 +287,12 @@ an Escape alike; the event that ended it tells them apart -
 `NSApp.currentEvent` is the mouse-up of a release and the Escape's key-down
 of a cancel, even where the hand lets go a few milliseconds after the key.
 The pressed mouse buttons are no sign: read then, they are already up. A
-release goes to the host layer's rule as a release, decided by the point.
+release counts only over the part's own surface - this window in front at
+that point of the screen (`NSWindow.windowNumber(at:)`) and the nearest
+surface under it the one holding the part - and goes to the host layer's
+rule as a release, decided by the point. The trap is a window covering the
+surface: the point stands in the surface's room, and a mouse-up there would
+perform a drop the user let go over another application.
 
 ## Where a view stands
 

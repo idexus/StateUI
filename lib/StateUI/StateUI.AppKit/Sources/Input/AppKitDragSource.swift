@@ -138,9 +138,9 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
     func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
         guard carriesPart else { return ended() }
         guard let window = view?.window else { return }
-        // A drop the surface refused ends with no operation, as an Escape does: only a mouse-up is the user letting go.
-        // Design: docs/design/platforms/appkit/input.md#a-refused-drop-let-go
-        let released = NSApp.currentEvent?.type == .leftMouseUp
+        // A drop the surface refused ends with no operation, as an Escape does: only a mouse-up over the part's own
+        // surface is the user letting go there. Design: docs/design/platforms/appkit/input.md#a-refused-drop-let-go
+        let released = NSApp.currentEvent?.type == .leftMouseUp && isOverItsSurface(screenPoint, in: window)
         partEnded(at: window.convertPoint(fromScreen: screenPoint),
                   phase: LocalDropAnswer.end(dropped: !operation.isEmpty, released: released))
     }
@@ -178,6 +178,23 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
         guard let began else { return }
         self.began = nil
         dragged(phase, x: Double(now.x - began.window.x), y: Double(began.window.y - now.y), from: began.view)
+    }
+
+    /// The window standing in front at a point of the screen - another application's, or another of this one's,
+    /// covers the part's own; a test, whose windows the screen may not show, names its own.
+    static var windowInFront: (NSPoint) -> Int = { NSWindow.windowNumber(at: $0, belowWindowWithWindowNumber: 0) }
+
+    /// Whether `screenPoint` stands over the part's own surface: its window in front there, and the nearest surface
+    /// under the point the one holding the part.
+    func isOverItsSurface(_ screenPoint: NSPoint, in window: NSWindow) -> Bool {
+        guard Self.windowInFront(screenPoint) == window.windowNumber, let view, let content = window.contentView,
+              let superview = content.superview else { return false }
+        var under = content.hitTest(superview.convert(window.convertPoint(fromScreen: screenPoint), from: nil))
+        while let each = under {
+            if let surface = each as? AppKitZStackView, surface.takesLocalValues { return view.isDescendant(of: surface) }
+            under = each.superview
+        }
+        return false
     }
 
     /// A part's drag at `phase`, `x` across and `y` down from where it began, `from`, in the view's points.
