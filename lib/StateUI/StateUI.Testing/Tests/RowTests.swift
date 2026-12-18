@@ -58,6 +58,41 @@ import XCTest
         try await window.close()
     }
 
+    /// R22 trial: a handler that awaits the scroll to a record and asks its field for the keyboard at once - no turn
+    /// between - finds the field: the awaited scroll returns once the record's row stands. A sort between the request
+    /// and the arrival moves the record, never the request: the field focused is the record's, by identity.
+    func testAFieldTakesFocusTheMomentItsRecordsScrollReturns() async throws {
+        let list = Control<ItemsView<Int>>()
+        let fields = [49_999: Control<TextField>(), 0: Control<TextField>()]
+        let words = State(wrappedValue: "")
+        let ids = State(wrappedValue: Array(0..<50_000))
+        let seen = Heard()
+        let window = try await TestWindow(motionLaw: .none) {
+            VStack {
+                ItemsView(ids.wrappedValue) { id in
+                    if let field = fields[id] {
+                        TextField(words.projectedValue).control(field).accessibilityIdentifier("email.\(id)")
+                    } else { Text("Item \(id)") }
+                }.height(120).control(list)
+                Button("Go", policy: .ignoreWhileRunning) {
+                    try await list.scroll(to: 49_999)
+                    seen.values.append(try await fields[49_999]!.focus() ? "focused" : "refused")
+                }
+                .accessibilityIdentifier("go")
+                Button("Sort") { ids.wrappedValue.reverse() }.accessibilityIdentifier("sort")
+            }
+        }
+        try await window.element("go").perform(.activate)
+        XCTAssertEqual(seen.values, ["focused"], "the field stood as the scroll returned")
+        XCTAssertTrue(try window.element("email.49999").hasFocus(), "the record's own field")
+
+        try await window.element("sort").perform(.activate)
+        try await window.element("go").perform(.activate)
+        XCTAssertEqual(seen.values, ["focused", "focused"], "sorted, the request follows the record")
+        XCTAssertTrue(try window.element("email.49999").hasFocus(), "by identity, not by index")
+        try await window.close()
+    }
+
     func testTheLastFieldTakesFocusOnlyAfterItsRecordArrives() async throws {
         let list = Control<ItemsView<Int>>()
         let field = Control<TextField>()
@@ -231,4 +266,9 @@ import XCTest
         XCTAssertTrue(done.wrappedValue)
         try await window.close()
     }
+}
+
+/// What a handler saw, as a test reads it.
+private final class Heard: @unchecked Sendable {
+    var values: [String] = []
 }
