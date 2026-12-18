@@ -285,7 +285,10 @@ final class UIKitDriver: HostDriver {
         if element.type == .mapMarker { return try performOnMarker(act, element) }
         let view = (element.native as? UIKitElement)?.view
         switch (act, view) {
-        case (.pressKeys, _ as UIKitItemsView), (.focus, _ as UIKitItemsView):
+        case (.pressKeys(let shortcut), _ as UIKitItemsView) where shortcut.key == .return && shortcut.modifiers.isEmpty:
+            throw DriverCannot(
+                "\(act) on ItemsView", because: "Return is a desktop list's key: a list on UIKit opens an item by a tap")
+        case (.focus, _ as UIKitItemsView):
             throw DriverCannot(
                 "\(act) on ItemsView", because: "Return is a desktop list's key: a list on UIKit opens an item by a tap")
         case (.tap(let count), _) where element.parent?.type == .itemsView && count > 1:

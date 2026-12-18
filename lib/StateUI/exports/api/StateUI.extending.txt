@@ -647,6 +647,7 @@ swift.conformance NavigationStack: StateUI.BarElement
 swift.conformance NavigationStack: StateUI.BarScrollEdgeElement
 swift.conformance NavigationStack: StateUI.Element
 swift.conformance NavigationStack: StateUI.ElementView
+swift.conformance NavigationStack: StateUI.KeyboardElement
 swift.conformance NavigationStack: StateUI.ModifiableElement
 swift.conformance NavigationStack: StateUI.PropertyContainer
 swift.conformance NavigationStack: StateUI.ViewProperties
@@ -989,6 +990,7 @@ swift.conformance SidebarView: StateUI.BarElement
 swift.conformance SidebarView: StateUI.BarScrollEdgeElement
 swift.conformance SidebarView: StateUI.Element
 swift.conformance SidebarView: StateUI.ElementView
+swift.conformance SidebarView: StateUI.KeyboardElement
 swift.conformance SidebarView: StateUI.ModifiableElement
 swift.conformance SidebarView: StateUI.PropertyContainer
 swift.conformance SidebarView: StateUI.ViewProperties
@@ -1258,6 +1260,7 @@ swift.conformance TabView: StateUI.BarElement
 swift.conformance TabView: StateUI.BarScrollEdgeElement
 swift.conformance TabView: StateUI.Element
 swift.conformance TabView: StateUI.ElementView
+swift.conformance TabView: StateUI.KeyboardElement
 swift.conformance TabView: StateUI.ModifiableElement
 swift.conformance TabView: StateUI.PropertyContainer
 swift.conformance TabView: StateUI.ViewProperties

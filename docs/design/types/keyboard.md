@@ -64,8 +64,9 @@ takes the top sheet away.
 What can hold the keyboard takes the keys it names (`onKeyPressed`,
 `KeyboardElementContract.keysTaken`): a control taking the focus - the
 `FocusElement` tier, which wears this one - or a layout holding the view that
-does; a text, a picture or a shape wears neither, since none of them can ever
-hold it. The view hears the key with the keys held with it (`KeyPress`,
+does, or an arrangement - a stack of pages, tabs, a sidebar view - holding
+the page that holds it; a text, a picture, a shape or a surface wears
+neither, since none of them can ever hold it. The view hears the key with the keys held with it (`KeyPress`,
 the event `keyPressed` carrying both): Shift alone, as below. A key pressed reaches,
 out from the view holding the keyboard, the first view in sight and enabled
 taking it (`KeyPresses`) - the holder found among everything the window

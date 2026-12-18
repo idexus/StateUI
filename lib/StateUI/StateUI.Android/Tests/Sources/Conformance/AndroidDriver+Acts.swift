@@ -17,7 +17,7 @@ extension AndroidDriver {
         let view = (element.native as? AndroidElement)?.view
         if let field = view as? AndroidDateFieldView, try performOnDateField(act, field) { return }
         switch (act, view) {
-        case (.pressKeys, _ as AndroidItemsView):
+        case (.pressKeys(let shortcut), _ as AndroidItemsView) where shortcut.key == .return && shortcut.modifiers.isEmpty:
             throw DriverCannot(
                 "\(act) on ItemsView",
                 because: "Return is a desktop list's key: a list on Android opens an item by a tap")

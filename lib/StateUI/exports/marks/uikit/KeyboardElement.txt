@@ -1,4 +1,4 @@
-# revision 17.1
+# revision 18.1
 Button.keyPressed: ✓ pressKeys on Button: the window's or the main menu's key command performed, no key pressed
 Button.keysTaken: ✓ pressKeys on Button: the window's or the main menu's key command performed, no key pressed
 ColorPicker.keyPressed: ✓ pressKeys on ColorPicker: the window's or the main menu's key command performed, no key pressed
@@ -11,12 +11,16 @@ ItemsView.keyPressed: ✓ pressKeys on ItemsView: the window's or the main menu'
 ItemsView.keysTaken: ✓ pressKeys on ItemsView: the window's or the main menu's key command performed, no key pressed
 Layout.keyPressed: ✓ pressKeys on Layout: the window's or the main menu's key command performed, no key pressed
 Layout.keysTaken: ✓ pressKeys on Layout: the window's or the main menu's key command performed, no key pressed
+NavigationStack.keyPressed: ✓ pressKeys on NavigationStack: the window's or the main menu's key command performed, no key pressed
+NavigationStack.keysTaken: ✓ pressKeys on NavigationStack: the window's or the main menu's key command performed, no key pressed
 Picker.keyPressed: ✓ pressKeys on Picker: the window's or the main menu's key command performed, no key pressed
 Picker.keysTaken: ✓ pressKeys on Picker: the window's or the main menu's key command performed, no key pressed
 ScrollView.keyPressed: ✓ pressKeys on ScrollView: the window's or the main menu's key command performed, no key pressed
 ScrollView.keysTaken: ✓ pressKeys on ScrollView: the window's or the main menu's key command performed, no key pressed
 SearchField.keyPressed: ✓ pressKeys on SearchField: the window's or the main menu's key command performed, no key pressed
 SearchField.keysTaken: ✓ pressKeys on SearchField: the window's or the main menu's key command performed, no key pressed
+SidebarView.keyPressed: ✓ pressKeys on SidebarView: the window's or the main menu's key command performed, no key pressed
+SidebarView.keysTaken: ✓ pressKeys on SidebarView: the window's or the main menu's key command performed, no key pressed
 Slider.keyPressed: ✓ pressKeys on Slider: the window's or the main menu's key command performed, no key pressed
 Slider.keysTaken: ✓ pressKeys on Slider: the window's or the main menu's key command performed, no key pressed
 SplitDivider.keyPressed: ✓ pressKeys on SplitDivider: the window's or the main menu's key command performed, no key pressed
@@ -27,6 +31,8 @@ Stack.keyPressed: ✓ pressKeys on Stack: the window's or the main menu's key co
 Stack.keysTaken: ✓ pressKeys on Stack: the window's or the main menu's key command performed, no key pressed
 Stepper.keyPressed: ✓ pressKeys on Stepper: the window's or the main menu's key command performed, no key pressed
 Stepper.keysTaken: ✓ pressKeys on Stepper: the window's or the main menu's key command performed, no key pressed
+TabView.keyPressed: ✓ pressKeys on TabView: the window's or the main menu's key command performed, no key pressed
+TabView.keysTaken: ✓ pressKeys on TabView: the window's or the main menu's key command performed, no key pressed
 TextEditor.keyPressed: ✓ pressKeys on TextEditor: the window's or the main menu's key command performed, no key pressed
 TextEditor.keysTaken: ✓ pressKeys on TextEditor: the window's or the main menu's key command performed, no key pressed
 TextField.keyPressed: ✓ pressKeys on TextField: the window's or the main menu's key command performed, no key pressed

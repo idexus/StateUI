@@ -1344,7 +1344,8 @@ struct Documentation: View {
 
 ### A view's keys
 
-A control taking the focus, and a layout holding one, hears the keys it names
+A control taking the focus, and a layout or an arrangement holding one -
+a `NavigationStack`, a `TabView`, a `SidebarView` - hears the keys it names
 while it holds the keyboard:
 
 ```swift
@@ -1369,7 +1370,8 @@ struct Search: View {
 ```
 
 The nearest view naming a key takes it, out from the one holding the
-keyboard; with nothing holding it, the page's content does. A taken key
+keyboard; with nothing holding it, the page's content does, and so the
+arrangement the page stands in. A taken key
 reaches nothing else - the field above keeps its caret where it was - and
 every other key goes on as before. A text, a picture or a shape never holds
 the keyboard, so it offers no `onKeyPressed`. The handler is handed the key

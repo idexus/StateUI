@@ -966,6 +966,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### New
 
+- **A stack of pages, tabs and a sidebar view take keys.** `NavigationStack`, `TabView` and `SidebarView` offer
+  `.onKeyPressed`: the keys reach them out from the view holding the keyboard, or from the page's content where
+  nothing holds it, as they reach a layout - so a key taken for the whole stack is written once, on it.
+  [A view's keys](docs/interface/interaction-and-actions.md#a-views-keys)
 - **A test window's list rows stand at their measure.** A row of an `ItemsView` in a `TestWindow` stands at its own
   height, or at the measure a `TestLayout` gives its identifier, and the rows after it fill the room that is left; its
   cells are reused after a scroll, as a platform's are. A row nothing measures stands at the estimated row size, and

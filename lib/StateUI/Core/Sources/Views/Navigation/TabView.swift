@@ -44,7 +44,8 @@
 ///
 /// Each tab must be a distinct value. A page is keyed by its tab alone, so tabs
 /// can be reordered without their pages being rebuilt.
-public struct TabView<Tab: Hashable>: ElementView, Arrangement, BarElement, BarScrollEdgeElement, AutomationElement {
+public struct TabView<Tab: Hashable>: ElementView, Arrangement, BarElement, BarScrollEdgeElement, AutomationElement,
+    KeyboardElement {
     /// The node this page describes.
     public var node: Node
 

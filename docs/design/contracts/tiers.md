@@ -132,7 +132,8 @@ Swift protocols behind them refine each other.
   SubmitElement        SearchField, TextField
   ButtonMenuElement    Button, ToolbarButton
   RefreshElement       ItemsView, ScrollView
-  KeyboardElement      every FocusElement, every LayoutElement
+  KeyboardElement      every FocusElement, every LayoutElement,
+                       NavigationStack, SidebarView, TabView
   FocusElement         Button, ColorPicker, DatePicker, ItemsView, Link,
                        Picker, ScrollView, Slider, Stepper, TimePicker,
                        Toggle, WebView, every TextInput

@@ -14,6 +14,7 @@ public enum NavigationStackContract: ElementContract {
     /// automation finds it by its name.
     public static let tiers: [any Tier.Type] = [
         BarElementContract.self, BarScrollEdgeElementContract.self, PageElementContract.self, AutomationElementContract.self,
+        KeyboardElementContract.self,
     ]
 
     /// The user went back natively, leaving this many pages above the root.

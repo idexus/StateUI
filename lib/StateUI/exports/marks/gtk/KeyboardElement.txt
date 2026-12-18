@@ -1,4 +1,4 @@
-# revision 17.1
+# revision 18.1
 Button.keyPressed: ✓ pressKeys on Button: the shortcut controller's action run, no key event
 Button.keysTaken: ✓ pressKeys on Button: the shortcut controller's action run, no key event
 ColorPicker.keyPressed: ✓ pressKeys on ColorPicker: the shortcut controller's action run, no key event
@@ -11,12 +11,16 @@ ItemsView.keyPressed: ✓ pressKeys on ItemsView: the shortcut controller's acti
 ItemsView.keysTaken: ✓ pressKeys on ItemsView: the shortcut controller's action run, no key event
 Layout.keyPressed: ✓ pressKeys on Layout: the shortcut controller's action run, no key event
 Layout.keysTaken: ✓ pressKeys on Layout: the shortcut controller's action run, no key event
+NavigationStack.keyPressed: ✓ pressKeys on NavigationStack: the shortcut controller's action run, no key event
+NavigationStack.keysTaken: ✓ pressKeys on NavigationStack: the shortcut controller's action run, no key event
 Picker.keyPressed: ✓ pressKeys on Picker: the shortcut controller's action run, no key event
 Picker.keysTaken: ✓ pressKeys on Picker: the shortcut controller's action run, no key event
 ScrollView.keyPressed: ✓ pressKeys on ScrollView: the shortcut controller's action run, no key event
 ScrollView.keysTaken: ✓ pressKeys on ScrollView: the shortcut controller's action run, no key event
 SearchField.keyPressed: ✓ pressKeys on SearchField: the shortcut controller's action run, no key event
 SearchField.keysTaken: ✓ pressKeys on SearchField: the shortcut controller's action run, no key event
+SidebarView.keyPressed: ✓ pressKeys on SidebarView: the shortcut controller's action run, no key event
+SidebarView.keysTaken: ✓ pressKeys on SidebarView: the shortcut controller's action run, no key event
 Slider.keyPressed: ✓ pressKeys on Slider: the shortcut controller's action run, no key event
 Slider.keysTaken: ✓ pressKeys on Slider: the shortcut controller's action run, no key event
 SplitDivider.keyPressed: ✓ pressKeys on SplitDivider: the shortcut controller's action run, no key event
@@ -27,6 +31,8 @@ Stack.keyPressed: ✓ pressKeys on Stack: the shortcut controller's action run, 
 Stack.keysTaken: ✓ pressKeys on Stack: the shortcut controller's action run, no key event
 Stepper.keyPressed: ✓ pressKeys on Stepper: the shortcut controller's action run, no key event
 Stepper.keysTaken: ✓ pressKeys on Stepper: the shortcut controller's action run, no key event
+TabView.keyPressed: ✓ pressKeys on TabView: the shortcut controller's action run, no key event
+TabView.keysTaken: ✓ pressKeys on TabView: the shortcut controller's action run, no key event
 TextEditor.keyPressed: ✓ pressKeys on TextEditor: the shortcut controller's action run, no key event
 TextEditor.keysTaken: ✓ pressKeys on TextEditor: the shortcut controller's action run, no key event
 TextField.keyPressed: ✓ pressKeys on TextField: the shortcut controller's action run, no key event

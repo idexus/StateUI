@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// An element that can hold the keyboard - a control taking the focus, or a layout holding the view that does - and
-/// so hear the keys it takes.
+/// An element that can hold the keyboard - a control taking the focus, or a layout or an arrangement holding the view
+/// that does - and so hear the keys it takes.
 /// Design: docs/design/types/keyboard.md#a-views-keys
 public protocol KeyboardElement: View {}
 

@@ -1,4 +1,4 @@
-# revision 17.2
+# revision 18.2
 Button.keyPressed: ✅
 Button.keysTaken: ✅
 ColorPicker.keyPressed: ✅
@@ -11,12 +11,16 @@ ItemsView.keyPressed: ✅
 ItemsView.keysTaken: ✅
 Layout.keyPressed: ✅
 Layout.keysTaken: ✅
+NavigationStack.keyPressed: ✅
+NavigationStack.keysTaken: ✅
 Picker.keyPressed: ✅
 Picker.keysTaken: ✅
 ScrollView.keyPressed: ✅
 ScrollView.keysTaken: ✅
 SearchField.keyPressed: ✅
 SearchField.keysTaken: ✅
+SidebarView.keyPressed: ✅
+SidebarView.keysTaken: ✅
 Slider.keyPressed: ✅
 Slider.keysTaken: ✅
 SplitDivider.keyPressed: ✅
@@ -27,6 +31,8 @@ Stack.keyPressed: ✅
 Stack.keysTaken: ✅
 Stepper.keyPressed: ✅
 Stepper.keysTaken: ✅
+TabView.keyPressed: ✅
+TabView.keysTaken: ✅
 TextEditor.keyPressed: ✅
 TextEditor.keysTaken: ✅
 TextField.keyPressed: ✅

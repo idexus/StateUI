@@ -17,6 +17,16 @@
             + [keyedThroughTheKeyboard, keyedInASheetOverAStack]
     }
 
+    /// `element`'s specimen wearing `worn`, standing where its keys reach it with nothing holding the keyboard: a view
+    /// 80 by 40 as its page's content, an arrangement around its page - the page's content is what it holds.
+    @MainActor
+    static func standing(_ element: String, _ worn: [any Worn]) -> AnyView {
+        // What makes no view of its own - an arrangement - stands as the page.
+        guard Specimens.make(element, Dressing([])) != nil else { return Specimens.page(element, worn) }
+        return Specimens.view(
+            element, [Write(VisualElementContract.width, 80), Write(VisualElementContract.height, 40)] + worn)
+    }
+
     /// The keys an element takes reach it as its page's content, with nothing holding the keyboard, and a key it
     /// does not take, or one held with the platform's own key, does not.
     @MainActor
@@ -26,13 +36,12 @@
         ]) { s in
             let heard = Received<Key>()
             s.start {
-                Specimens.view(element, [
-                    Write(VisualElementContract.width, 80), Write(VisualElementContract.height, 40),
+                standing(element, [
                     Write(KeyboardElementContract.keysTaken, [Key.escape, .f5]),
                     HearTwo(KeyboardElementContract.keyPressed) { key, _ in heard.values.append(key) },
                 ])
             }
-            let view = try s.element("specimen")
+            let view = try s.specimen(element)
 
             try s.perform(.pressKeys(KeyboardShortcut(.escape, modifiers: [])), on: view)
             s.settle { heard.values == [.escape] }
@@ -60,15 +69,14 @@
             ]
             let heard = Received<String>()
             s.start {
-                Specimens.view(element, [
-                    Write(VisualElementContract.width, 80), Write(VisualElementContract.height, 40),
+                standing(element, [
                     Write(KeyboardElementContract.keysTaken, Array(names.keys)),
                     HearTwo(KeyboardElementContract.keyPressed) { key, held in
                         heard.values.append((names[key] ?? "?") + (held.contains(.shift) ? " with shift" : ""))
                     },
                 ])
             }
-            let view = try s.element("specimen")
+            let view = try s.specimen(element)
 
             let pressed: [(Key, KeyModifiers)] = [
                 (.tab, .shift), (.tab, []), (.space, []), (.home, []), (.end, []), (.pageUp, []), (.pageDown, []),
