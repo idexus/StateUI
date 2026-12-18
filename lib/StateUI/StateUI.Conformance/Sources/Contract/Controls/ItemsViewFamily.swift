@@ -224,6 +224,7 @@
                 try s.perform(.tap(count: 1), on: item(2, in: s))
                 s.settle { selected.wrappedValue == [2] }
                 s.expect(selected.wrappedValue, [2], "the click selects")
+                s.turn()
                 s.expect(opened.values, [], "and opens nothing")
             },
             ConformanceCase("returnOpensTheSelectedItemOfAListSelectingOne", proves: [
