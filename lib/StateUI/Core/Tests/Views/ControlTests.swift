@@ -334,7 +334,9 @@ final class ControlTests: XCTestCase {
                     Text("Bottom right")
                         .alignment(horizontal: .end, vertical: .bottom)
                 }
-                .onLocalDropUpdated(in: carry) { _ in }
+                .onLocalDrop(in: carry, proposing: { _ in 1 }, preview: State<Int?>(wrappedValue: nil).projectedValue) {
+                    _ in
+                }
                 .stroke(.lightGray)
                 .lineWidth(1)
                 .shape(.roundedRectangle(12))

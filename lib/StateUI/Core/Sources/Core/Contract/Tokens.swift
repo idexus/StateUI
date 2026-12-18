@@ -148,6 +148,7 @@ extension NodeType {
     static let date = DatePickerContract.date.token
     static let localDragScope = ViewContract.localDragScope.token
     static let localDropScope = ZStackContract.localDropScope.token
+    static let localDropRefused = ZStackContract.localDropRefused.token
     static let dragText = ViewContract.dragText.token
     static let droppedFileTypes = ViewContract.droppedFileTypes.token
     static let drawing = CanvasContract.drawing.token
