@@ -11,6 +11,9 @@ public struct SymbolExplanation: Codable, Sendable {
     let fingerprint: String
     let receiver: String
     let symbol: String
+    /// The declarations a name written for the receiver stands by - an alias of it, the functions making it - none
+    /// where the receiver is written as itself.
+    let written: [ReferenceIndex.Symbol]
     let arguments: [ReferenceIndex.Symbol]
     let members: [String: [String]]
     let context: String
@@ -39,6 +42,7 @@ public struct SymbolExplanation: Codable, Sendable {
         let summary = doc.first?.components(separatedBy: "\n\n").first?.replacingOccurrences(of: "\n", with: " ")
             .components(separatedBy: ". ").first
         section("NAME", [symbol + (summary.map { " — " + $0 } ?? "")])
+        section("WRITTEN", written.map { "\($0.signature)  - stands for \(receiver)" })
         if !members.isEmpty {
             for owner in members.keys.sorted(by: { ($0 == receiver ? 0 : 1, $0) < ($1 == receiver ? 0 : 1, $1) }) {
                 section(owner == receiver ? "MEMBERS" : "FROM \(owner)", members[owner] ?? [])
@@ -86,9 +90,12 @@ public struct SymbolExplanation: Codable, Sendable {
 }
 
 extension ReferenceIndex {
-    func answer(_ name: String, hosts: [String], revision: String?) throws -> SymbolExplanation {
+    func answer(_ asked: String, hosts: [String], revision: String?) throws -> SymbolExplanation {
         let types = Set(declarations.filter { ["swift.struct", "swift.class", "swift.enum", "swift.protocol",
             "swift.typealias", "swift.actor"].contains($0.kind) }.map(\.name))
+        let head = asked.components(separatedBy: ".")[0]
+        let standing = self.standing(for: head)
+        let name = standing.map { $0.type + asked.dropFirst(head.count) } ?? asked
         let receiver = types.contains(name) ? name : name.split(separator: ".").dropLast().joined(separator: ".")
         let requested = String(name.dropFirst(receiver.count + 1))
         guard types.contains(receiver) else {
@@ -120,6 +127,7 @@ extension ReferenceIndex {
                 if clauses.contains("Self.Modified == ModifiedContent<Self>"), owners.contains("ElementView") { continue }
             }
             if evidence.unavailable[receiver + "." + record.member] != nil { continue }
+            if owner == receiver, let fixed = standing?.fixed, Self.constrained(record, otherwiseThan: fixed) { continue }
             let label = String(record.name.dropFirst(owner.count + 1))
             available[owner, default: []].insert(label)
             if !requested.isEmpty, requested == record.member || requested == label { signatures.append(record) }
@@ -176,9 +184,68 @@ extension ReferenceIndex {
         let related = siblings.sorted { ($0.hasPrefix(key) ? 0 : 1, $0) < ($1.hasPrefix(key) ? 0 : 1, $1) }
         return SymbolExplanation(
             schema: Self.schema, revision: revision ?? manifest.revision, version: manifest.version, fingerprint: manifest.fingerprint,
-            receiver: receiver, symbol: name, arguments: signatures, members: requested.isEmpty ? available.mapValues { $0.sorted() } : [:],
+            receiver: receiver, symbol: asked, written: standing?.by ?? [], arguments: signatures, members: requested.isEmpty ? available.mapValues { $0.sorted() } : [:],
             context: context, direction: directions, host: hosts, support: proof.filter { hosts.contains($0.key) },
             example: example, test: recipe?.test, testSource: recipe?.code, run: recipe?.run, evidence: Array(Set(links)).sorted(), limits: limits,
             related: Array(related.prefix(8)), verification: manifest)
+    }
+
+    /// The type `written` stands for where it is no type itself: an alias's target, with the arguments it fixes by
+    /// the target's own parameter names, or the type every function of that name makes; and the declarations it
+    /// stands by. Nil for any other name.
+    /// Design: docs/design/tooling/explain.md#a-name-written-for-a-type
+    private func standing(for written: String) -> (type: String, fixed: [String: String], by: [Symbol])? {
+        let nominal = Set(declarations.filter { ["swift.struct", "swift.class", "swift.enum", "swift.protocol",
+            "swift.actor"].contains($0.kind) }.map(\.name))
+        if let alias = declarations.first(where: { $0.kind == "swift.typealias" && $0.name == written }) {
+            guard let target = alias.signature.components(separatedBy: " = ").dropFirst().first else { return nil }
+            let type = String(target.prefix { $0.isLetter || $0.isNumber || $0 == "_" })
+            guard nominal.contains(type) else { return nil }
+            let declared = declarations.first { $0.name == type && nominal.contains($0.name) && $0.kind != "swift.conformance" }
+            let parameters = declared.map { Self.arguments(after: type, in: $0.signature) } ?? []
+            let given = Self.arguments(after: type, in: target)
+            var fixed: [String: String] = [:]
+            for (parameter, argument) in zip(parameters, given) where parameter != argument { fixed[parameter] = argument }
+            return (type, fixed, [alias])
+        }
+        let makers = declarations.filter { $0.kind == "swift.func" && !$0.name.contains(".")
+            && $0.name.components(separatedBy: "(")[0] == written }
+        let made = Set(makers.compactMap { maker in
+            maker.signature.components(separatedBy: " -> ").last.map { String($0.prefix { $0.isLetter || $0.isNumber || $0 == "_" }) }
+        })
+        guard made.count == 1, let type = made.first, nominal.contains(type) else { return nil }
+        return (type, [:], makers.sorted { $0.name < $1.name })
+    }
+
+    /// The generic arguments written after `type` in `text`, at the top level of its angle brackets.
+    private static func arguments(after type: String, in text: String) -> [String] {
+        guard let start = text.range(of: type + "<") else { return [] }
+        var depth = 0
+        var current = ""
+        var found: [String] = []
+        for character in text[start.upperBound...] {
+            switch character {
+            case "<": depth += 1
+            case ">" where depth == 0:
+                found.append(current.trimmingCharacters(in: .whitespaces))
+                return found
+            case ">": depth -= 1
+            case "," where depth == 0:
+                found.append(current.trimmingCharacters(in: .whitespaces))
+                current = ""
+                continue
+            default: break
+            }
+            current.append(character)
+        }
+        return []
+    }
+
+    /// Whether `record` is declared in an extension requiring one of `fixed`'s parameters to be another argument.
+    private static func constrained(_ record: Symbol, otherwiseThan fixed: [String: String]) -> Bool {
+        guard let clause = record.signature.range(of: " in extension where ") else { return false }
+        return record.signature[clause.upperBound...].components(separatedBy: ", ").contains { requirement in
+            fixed.contains { requirement.hasPrefix($0.key + " == ") && requirement != $0.key + " == " + $0.value }
+        }
     }
 }

@@ -46,3 +46,16 @@ A binding argument is taken from the signature. A member mark comes from
 the contract and its evidence. A partial member does not prove a specific
 value. A missing mark or test is reported as a gap. The text renderer and
 the JSON envelope use the same answer.
+
+## A name written for a type
+
+An application writes some receivers by a name that is not their type:
+`Style<Button>()` is an alias of `Styling` with its scope fixed, and
+`VStack { … }` is a function making a `Stack`. Such a name answers as the
+type it stands for, read from the record alone: an alias by its target, a
+function by the type it returns, where every function of that name returns
+the same one. The answer names the declarations it stands by (`WRITTEN`).
+An alias fixing a parameter of its type leaves out the members declared for
+another value of it, so `Style.x` lists only what a whole style takes. A
+name standing for nothing in the record - an alias of a function type, two
+functions making two types - answers as before.

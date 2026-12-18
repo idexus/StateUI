@@ -51,8 +51,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   or `(.top)` to either key to refine a single edge.
 
 - **Offline reference.** `stateui explain TextEditor.selection` reads signatures, examples, tests and
-  platform evidence from the project's resolved StateUI checkout. Use `--full` for the full page
-  and `--format json` for tools. Maintainers run `stateui repo explain record` and `check`.
+  platform evidence from the project's resolved StateUI checkout. A name written for a type answers as
+  that type: `stateui explain Style.controlState` as `Styling`, `VStack.alignment` as `Stack`. Use
+  `--full` for the full page and `--format json` for tools. Maintainers run `stateui repo explain record`
+  and `check`.
 
 - **Picker selection.** A picker reflects the final value after a selection handler runs.
   Selecting a duplicate returns to the first matching position without a second event.

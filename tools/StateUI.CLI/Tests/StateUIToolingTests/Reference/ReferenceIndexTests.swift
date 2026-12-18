@@ -27,7 +27,14 @@ final class ReferenceIndexTests: XCTestCase {
             ("swift.conformance", "Field", "StateUI.Visible"),
             ("swift.method", "Words.color(_:)", "func color(_ value: Color) -> Self"),
             ("swift.method", "Words.color(_:)", "func color(_ state: Binding<Color>) -> Self in extension where Self : Visible"),
-            ("swift.method", "Words.secret()", "func secret() -> Self in extension where Self : Elsewhere")
+            ("swift.method", "Words.secret()", "func secret() -> Self in extension where Self : Elsewhere"),
+            ("swift.struct", "Scoped", "struct Scoped<Target, Scope> where Target : Words"),
+            ("swift.method", "Scoped.whole()", "func whole() -> Self in extension where Scope == Scopes.Whole"),
+            ("swift.method", "Scoped.part()", "func part() -> Self in extension where Scope == Scopes.Part"),
+            ("swift.method", "Scoped.either()", "func either() -> Self"),
+            ("swift.typealias", "Whole", "typealias Whole<Target> = Scoped<Target, Scopes.Whole> where Target : Words"),
+            ("swift.func", "Row()", "func Row() -> Field"),
+            ("swift.func", "Row(content:)", "func Row<Content>(content: () -> Content) -> Field where Content : Words"),
         ]
         let encoder = JSONEncoder()
         var lines = Data()
@@ -70,6 +77,63 @@ final class ReferenceIndexTests: XCTestCase {
             let decoded = try JSONDecoder().decode(SymbolExplanation.self, from: JSONEncoder().encode(item))
             XCTAssertEqual(decoded.text(full: true), item.text(full: true))
         }
+    }
+
+    /// A name written for a type answers as that type and says how it stands for it: an alias, with the arguments it
+    /// fixes - a member constrained to another scope left out - and a function making one.
+    func testAnAliasAndAFunctionAnswerAsTheTypeTheyName() throws {
+        let root = try fixture()
+        try write("one", to: root)
+        let index = try ReferenceIndex.load(root)
+        let whole = try index.answer("Whole.whole", hosts: [], revision: nil)
+        XCTAssertEqual(whole.receiver, "Scoped")
+        XCTAssertEqual(whole.arguments.map(\.name), ["Scoped.whole()"])
+        XCTAssertEqual(whole.written.map(\.name), ["Whole"])
+        XCTAssertTrue(whole.text(full: false).contains("typealias Whole<Target> = Scoped<Target, Scopes.Whole>"))
+        XCTAssertThrowsError(try index.answer("Whole.part", hosts: [], revision: nil), "another scope's member") { error in
+            XCTAssertTrue((error as? ToolingError)?.message.contains("See stateui explain Scoped") == true)
+        }
+        XCTAssertEqual(try index.answer("Whole", hosts: [], revision: nil).members["Scoped"], ["either()", "whole()"])
+        XCTAssertEqual(try index.answer("Scoped", hosts: [], revision: nil).members["Scoped"], ["either()", "part()", "whole()"])
+        let row = try index.answer("Row.color", hosts: [], revision: nil)
+        XCTAssertEqual(row.receiver, "Field")
+        XCTAssertEqual(row.arguments.count, 2)
+        XCTAssertEqual(row.written.map(\.name), ["Row()", "Row(content:)"])
+        XCTAssertEqual(try index.answer("Row", hosts: [], revision: nil).members["Words"], ["color(_:)"])
+        XCTAssertTrue(try index.answer("Field.color", hosts: [], revision: nil).written.isEmpty, "written as the type")
+    }
+
+    /// Every name the record has standing for a type - an alias of one, a function making one - answers as that type,
+    /// with a member of it: the spellings an application writes most (`Style<Button>()`, `VStack { }`) included.
+    func testEveryNameStandingForATypeAnswersWithItsMembers() throws {
+        let repository = URL(fileURLWithPath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let index = try ReferenceIndex.load(repository)
+        let types = Set(index.declarations.filter {
+            ["swift.struct", "swift.class", "swift.enum", "swift.protocol", "swift.actor"].contains($0.kind)
+        }.map(\.name))
+        var names: [String: String] = [:]
+        for symbol in index.declarations where !symbol.name.contains(".") {
+            let mark = symbol.kind == "swift.typealias" ? " = " : symbol.kind == "swift.func" ? " -> " : nil
+            guard let mark, let made = symbol.signature.components(separatedBy: mark).last?
+                .prefix(while: { $0.isLetter || $0.isNumber || $0 == "_" }), types.contains(String(made)) else { continue }
+            names[symbol.name.components(separatedBy: "(")[0]] = String(made)
+        }
+        XCTAssertEqual(names["Style"], "Styling")
+        XCTAssertEqual(names["HStack"], "Stack")
+        XCTAssertEqual(names["VStack"], "Stack")
+        for (name, type) in names.sorted(by: { $0.key < $1.key }) {
+            let whole = try index.answer(name, hosts: [], revision: nil)
+            XCTAssertEqual(whole.receiver, type, name)
+            let nested = Set(index.declarations.filter { $0.kind == "swift.typealias" }.map(\.name)).union(types)
+            let own = (whole.members[type] ?? whole.members.values.first ?? []).filter { !nested.contains(type + "." + $0) }
+            let member = try XCTUnwrap(own.first, name)
+            XCTAssertEqual(try index.answer(name + "." + member, hosts: [], revision: nil).receiver, type, name + "." + member)
+        }
+        XCTAssertNoThrow(try index.answer("Style.controlState", hosts: [], revision: nil))
+        XCTAssertNoThrow(try index.answer("Style.textColor", hosts: [], revision: nil))
+        XCTAssertNoThrow(try index.answer("VStack.alignment", hosts: [], revision: nil))
     }
 
     func testMissingStaleUnsupportedAndCorruptRecordsAreDifferent() throws {
