@@ -1627,7 +1627,9 @@ and a release over a refusal slides the picture back to its source. The proposal
 answer reaches the host as a member of the surface, `ZStackContract.localDropRefused`, carried by
 a state the drag area owns and read by no body: one turn after the move. A surface hearing the
 drag alone, with no proposal, takes every value (`LocalDropAnswer.refuses`). Moves go on being
-told under a refusal: they come from the same callback that answers, or from the source.
+told under a refusal: they come from the same callback that answers, or from the source. Where a
+toolkit asks the surface only as the drag moves - GTK - a refusal shown stale stands until the
+next move, not one turn.
 
 The end follows what the platform says, by one rule (`LocalDropAnswer.end`): a drop the platform
 made is a release, decided at the point; no drop is a cancel - unless the host can tell its user
