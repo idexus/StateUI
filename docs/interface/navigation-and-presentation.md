@@ -716,7 +716,10 @@ through the toolbar's own display mode, and an iPhone's bar shows a picture or
 words, so there the item keeps its picture alone. `shows(.textOnly)` asks for
 its words alone, its picture left out, on every platform; behind the overflow
 the item is an entry of its menu and shows its picture as every entry there.
-An item with no picture always shows its words.
+An item with no picture always shows its words. A phone's bar gives its room
+to its items first: on an iPhone and on Android, items whose words fill the
+bar leave the page's title no room, and it is not shown; a picture in place of
+the words keeps it.
 
 ```swift
 func add() {}
