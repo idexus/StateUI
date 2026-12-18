@@ -52,6 +52,7 @@
     "WebDisabledMenuTests",
     "WebTextUndoTests",
     "WebTextCompositionTests",
-    "WebTextSizeTests"
+    "WebTextSizeTests",
+    "WebNestedLayoutTests"
   ]
 }

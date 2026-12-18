@@ -37,6 +37,10 @@ extension WebElement {
         guard element.type == .layout, let view else { return }
         let said = element.writtenProgramSize()
         view.style("contain-intrinsic-size", said.map { "\(WebCSS.signedPixels($0.width)) \(WebCSS.signedPixels($0.height))" })
+        // A size written anew measures otherwise for the layout program placing this one.
+        guard said != writtenProgramSize else { return }
+        writtenProgramSize = said
+        if let runtime = host?.runtime { element.parent?.viewsSizedAnew(in: runtime) }
     }
 
     func orderChildren() {
@@ -72,6 +76,16 @@ extension WebElement {
     func measured(width: Double?, height: Double?) -> HostChildSize {
         if let split = element.splitPresentation {
             return HostChildSize(size: split.size(width: width, height: height), firstBaseline: nil)
+        }
+        // A layout its program sizes is measured by the program: its box is size-contained, and the page measures
+        // it as none until its size is written.
+        // Design: docs/design/platforms/web/layout.md#a-layout-measured-by-its-program
+        if element.layoutProgram != nil, view != nil {
+            let values = element.layoutValues, padding = element.insets(.padding)
+            let inner = values.offer(width).map { max(0, $0 - padding.start - padding.end) }
+            let own = element.programSize(inner) ?? Size(width: 0, height: 0)
+            let size = Size(width: own.width + padding.start + padding.end, height: own.height + padding.top + padding.bottom)
+            return HostChildSize(size: values.sized(size), firstBaseline: nil)
         }
         guard let placed = placedElement?.view else { return HostChildSize(size: .zero, firstBaseline: nil) }
         let size = placed.withOwnWords { WebRelay.fitting(placed.node, width: width) }

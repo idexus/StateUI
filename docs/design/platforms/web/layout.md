@@ -125,6 +125,18 @@ measured keeps its box and is hidden by `visibility: hidden` instead
 the keyboard's focus and of the accessibility tree; a view the application
 hides still goes by `hidden`, taking no room.
 
+## A layout measured by its program
+
+A layout its program sizes stands in a size-contained box, its size written on
+the box once the program says it (`contain-intrinsic-size`): the page measures
+such a box as nothing until then. So a layout measured by another layout's
+program answers by its own program - its padding and stated sizes around what
+the program says - never by the page; and a size written anew tells the
+program placing it that its view measures otherwise
+(`MountedElement.viewsSizedAnew`). The trap is a layout in a layout: measured
+by the page, the inner box answered nothing, the outer stood 0 high from its
+first frame and never heard the inner's size come (`WebNestedLayoutTests`).
+
 ## A change inside a child
 
 An element named by a patch only for what changed below it - an ItemsView's

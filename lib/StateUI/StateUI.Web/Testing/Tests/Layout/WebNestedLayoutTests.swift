@@ -1,0 +1,46 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) @testable import StateUI
+@_spi(Host) @testable import StateUIHost
+@testable import StateUIWeb
+import XCTest
+
+/// A layout's program measuring another layout: the outer stands as tall as the inner measures its words, from the
+/// first frame. The browser measures, so the suite runs it in one (the stateui tool's `WebSuite.inBrowser`).
+@MainActor
+final class WebNestedLayoutTests: XCTestCase {
+    override func setUp() async throws {
+        WebTestLoop.started
+        WebRuntime.shared?.finish()
+    }
+
+    func testALayoutMeasuringAnotherStandsAtItsSize() throws {
+        let words = "Words"
+        @ViewBuilder func measuring(_ content: some View) -> some View {
+            Layout([0]) { _ in
+                content
+            } placements: { context in
+                [Placement(context.bounds)]
+            }
+            .measure { context in context.subviews[0].sizeThatFits() }
+        }
+        let host = WebRuntime.running {
+            VStack {
+                measuring(measuring(Text(words).width(60)).accessibilityIdentifier("inner"))
+                    .accessibilityIdentifier("outer")
+            }
+        }
+        defer { host.finish() }
+        for _ in 0..<3 { host.step(); WebBrowser.pause() }
+        let line = try height("inner")
+        XCTAssertGreaterThan(line, 0)
+        XCTAssertEqual(try height("outer"), line, "the outer as tall as the inner")
+    }
+
+    /// The height of the element named `name`, in CSS pixels.
+    private func height(_ name: String) throws -> Double {
+        try XCTUnwrap(WebBrowser.number(
+            "document.querySelector('[data-identifier=\"\(name)\"]').getBoundingClientRect().height", on: 0))
+    }
+}

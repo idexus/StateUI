@@ -1401,6 +1401,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   back; it now does, in the editor holding the keyboard alone, as in a field, and a write of the editor's text by
   the application clears the editor's steps, so Undo never changes words the user did not type.
   [Controls and input](docs/interface/controls-and-input.md)
+- **On the Web a `Layout` measured by another `Layout` stands at its size.** The outer layout stood 0 high from
+  its first frame: the page measured the inner one's box as nothing until its program wrote its size, and the outer
+  never heard it come. A layout its program sizes is now measured by its program, and a size written anew tells the
+  layout around it. [Layout](docs/interface/layout.md)
 - **A local drop's refusal shows on the platform's own drag.** Where `onLocalDrop(in:proposing:preview:perform:)`
   proposes nothing, the drag answers with no operation - the no-drop cursor in GTK, in a browser and on Windows, the
   forbidden mark on iOS - where every point of the surface used to look taken; on a Mac a release over a refused point
