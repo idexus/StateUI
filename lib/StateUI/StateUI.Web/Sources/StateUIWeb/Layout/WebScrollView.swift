@@ -101,12 +101,12 @@ final class WebScrollView: WebLayoutView, FramedScroller {
 
     // MARK: - What it keeps clear
 
-    /// The author's padding, and what the scroller keeps clear of a view standing over it (`keepClear`).
-    private var authored: Insets?
-    private var clearance = Clearance.none
+    /// The author's padding, what the scroller keeps clear of a view standing over it (`keepClear`) and its page's
+    /// depths it runs under.
+    private var padded = WebScrollerPadding()
 
     override func setPadding(_ padding: Insets?) {
-        authored = padding
+        padded.authored = padding
         padDocument()
     }
 
@@ -118,14 +118,19 @@ final class WebScrollView: WebLayoutView, FramedScroller {
     var scrollClearances = ScrollClearances()
 
     func applyClearance(_ clearance: Clearance) {
-        guard clearance != self.clearance else { return }
-        self.clearance = clearance
+        guard clearance != padded.clearance else { return }
+        padded.clearance = clearance
+        padDocument()
+    }
+
+    func runUnder(_ depths: WebPageDepths) {
+        guard depths != padded.depths else { return }
+        padded.depths = depths
         padDocument()
     }
 
     private func padDocument() {
-        let (padding, scroll) = padding(keeping: clearance, beside: authored)
-        super.setPadding(padding)
-        for (side, length) in WebCSS.sides(scroll) { style("scroll-padding-\(side)", length) }
+        super.setPadding(padded.pixels(isRightToLeft ? .rightToLeft : .leftToRight))
+        padded.write(on: self)
     }
 }

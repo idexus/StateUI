@@ -206,7 +206,10 @@ sides. A page stands its content clear of what is left by its own padding -
 what stands in it then has nothing over that edge (`data-pads`) - but on an
 edge where the content lets itself under (`SafeAreaArithmetic.under`), where
 the content's scroller takes that padding instead, its rows scrolling under
-the bar's material, the first and the last clear of it. The page stands so
+the bar's material, the first and the last clear of it. The scroller writes
+its padding itself (`WebScrollerPadding`): the author's padding, what it keeps
+clear of a header over it and the page's depths on its logical sides, each
+side one sum, so none of them overwrites another. The page stands so
 again as it changes, and as a view it seeks its scroller through changes - its
 content, or a view a layout on the way holds alone (`roomSeekingScroller`):
 another view may be its scroller then. The overlays stand clear of all of

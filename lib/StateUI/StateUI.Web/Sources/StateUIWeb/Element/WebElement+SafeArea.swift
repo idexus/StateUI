@@ -29,15 +29,16 @@ extension WebElement {
         let scroller = element.pageScroller?.web.view
         let foot = bottomView?.height ?? 0
         let (standing, before) = (scroller.map(Self.standing) ?? .zero, scroller.map(Self.reach) ?? .zero)
-        let edges = [("top", under.top), ("left", under.left), ("bottom", under.bottom), ("right", under.right)]
-        for (edge, runsUnder) in edges {
-            let depth = edge == "bottom" && foot > 0
+        let depth = { (edge: String) in
+            edge == "bottom" && foot > 0
                 ? "calc(var(--stateui-over-bottom) + \(WebCSS.pixels(foot) ?? "0px"))" : "var(--stateui-over-\(edge))"
-            view.style("padding-\(edge)", runsUnder ? nil : depth)
-            scroller?.style("padding-\(edge)", runsUnder ? depth : nil)
-            // An item scrolled into view stands clear of the bars too: the browser aligns to its scroll padding.
-            scroller?.style("scroll-padding-\(edge)", runsUnder ? depth : nil)
         }
+        let edges = [("top", under.top), ("left", under.left), ("bottom", under.bottom), ("right", under.right)]
+        for (edge, runsUnder) in edges { view.style("padding-\(edge)", runsUnder ? nil : depth(edge)) }
+        // The scroller pads itself, its author's padding beside the depths; an item scrolled into view stands clear too.
+        (scroller as? any WebPageScroller)?.runUnder(WebPageDepths(
+            top: under.top ? depth("top") : nil, left: under.left ? depth("left") : nil,
+            bottom: under.bottom ? depth("bottom") : nil, right: under.right ? depth("right") : nil))
         if let scroller, let end = ScrollArithmetic.keptAtEnd(standing, reach: before, now: Self.reach(scroller)) {
             WebRelay.setNumber(scroller.node, "scrollLeft", end.x)
             WebRelay.setNumber(scroller.node, "scrollTop", end.y)

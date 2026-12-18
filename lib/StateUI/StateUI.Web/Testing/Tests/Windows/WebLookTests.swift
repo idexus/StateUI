@@ -290,6 +290,25 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(clear, bar, accuracy: 0.5, "its first row clear of it")
     }
 
+    /// A page's rows let under its bar keep their author's padding beside the bar's depth: the first row stands that
+    /// far below the bar, and the other sides keep the padding alone.
+    func testAPagesRowsLetUnderTheBarKeepTheirAuthorsPadding() throws {
+        let host = WebRuntime.running {
+            Grid { ScrollView { Text("rows").height(2000) }.padding(20).id("rows") }.ignoresSafeArea(.all)
+        }
+        let rows = { (host.runtime.tree.root?.first(id: .named("rows"))?.native as? WebElement)?.view?.node }
+        host.settle { rows() != nil }
+        let node = try XCTUnwrap(rows())
+        let bar = try XCTUnwrap(WebBrowser.number(
+            "document.querySelector('.stateui-window > .stateui-bar').getBoundingClientRect().height", on: 0))
+        let padding = { (side: String) in try WebBrowser.number("parseFloat(getComputedStyle(e).padding\(side))", on: node) }
+        host.settle { (try? padding("Top")) == bar + 20 }
+        XCTAssertEqual(try XCTUnwrap(padding("Top")), bar + 20, accuracy: 0.5, "the bar's depth and the author's padding")
+        for side in ["Left", "Right", "Bottom"] {
+            XCTAssertEqual(try XCTUnwrap(padding(side)), 20, accuracy: 0.5, "the author's padding \(side)")
+        }
+    }
+
     /// On a window too narrow for a sidebar beside its page the open sidebar is a drawer over the page with a top of
     /// its own: the bar's part over it stands as wide as the drawer, its name shown and its toggle over the drawer,
     /// as beside a page, on the drawer's own ground.

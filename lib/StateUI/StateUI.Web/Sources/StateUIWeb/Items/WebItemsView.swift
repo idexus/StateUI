@@ -201,8 +201,8 @@ final class WebItemsView: WebDOMView {
         super.release()
     }
 
-    /// What the list keeps clear of a view standing over it (`keepClear`).
-    private var clearance = Clearance.none
+    /// What the list keeps clear of a view standing over it (`keepClear`) and its page's depths it runs under.
+    private var padded = WebScrollerPadding()
 
     /// What runs as where it stands changes, whoever moved it.
     var standingChanged: (() -> Void)?
@@ -211,10 +211,19 @@ final class WebItemsView: WebDOMView {
 
     func applyClearance(_ clearance: Clearance) {
         holders.viewportInsets = clearance
-        guard clearance != self.clearance else { return }
-        self.clearance = clearance
-        let (padding, scroll) = padding(keeping: clearance)
-        for (side, length) in WebCSS.sides(padding) { style("padding-\(side)", length) }
-        for (side, length) in WebCSS.sides(scroll) { style("scroll-padding-\(side)", length) }
+        guard clearance != padded.clearance else { return }
+        padded.clearance = clearance
+        padded.write(on: self)
+    }
+
+    func runUnder(_ depths: WebPageDepths) {
+        guard depths != padded.depths else { return }
+        padded.depths = depths
+        padded.write(on: self)
+    }
+
+    override func setDirection(_ direction: LayoutDirection) {
+        super.setDirection(direction)
+        padded.write(on: self)
     }
 }

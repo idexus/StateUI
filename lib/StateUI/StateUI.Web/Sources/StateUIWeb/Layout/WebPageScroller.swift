@@ -9,17 +9,9 @@
 @MainActor
 protocol WebPageScroller: InsetScroller {
     var standingChanged: (() -> Void)? { get set }
-}
 
-extension WebDOMView {
-    /// The padding keeping `clearance` clear, beside `authored`; nil keeping nothing clear.
-    func padding(keeping clearance: Clearance, beside authored: Insets? = nil) -> (padding: Insets?, scroll: Insets?) {
-        guard clearance != .none else { return (authored, nil) }
-        let direction: LayoutDirection = isRightToLeft ? .rightToLeft : .leftToRight
-        return (
-            SafeAreaArithmetic.padding(authored ?? Insets(0), keeping: clearance, direction: direction),
-            SafeAreaArithmetic.padding(Insets(0), keeping: clearance, direction: direction))
-    }
+    /// Pads its document by `depths`, what stands over its page on each edge it runs under.
+    func runUnder(_ depths: WebPageDepths)
 }
 
 extension WebPageScroller where Self: WebDOMView {
