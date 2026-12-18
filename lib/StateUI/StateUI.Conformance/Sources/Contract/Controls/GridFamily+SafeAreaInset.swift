@@ -50,3 +50,43 @@ extension GridFamily {
         }
     }
 }
+
+extension GridFamily {
+    /// Content turned under its header and back keeps its first row where it stood on every frame: where the content
+    /// stands and what its scroller keeps clear of the header turn together, at once.
+    @MainActor
+    static var stillAsItTurns: ConformanceCase {
+        ConformanceCase("aRowStandsStillAsItsContentTurnsUnderItsHeader", proves: [
+            VerdictSubject(GridContract.safeAreaInset),
+        ]) { s in
+            let clock = DriverClock()
+            let under = State(wrappedValue: false)
+            s.start(clock: clock) {
+                Grid {
+                    ScrollView { Text("First row").height(900).id("row") }
+                }
+                .ignoresSafeArea(under.wrappedValue ? .top : [])
+                .safeAreaInset(.top) { Text("Header").height(30) }
+                .width(240).height(160)
+                .alignment(horizontal: .start, vertical: .top)
+            }
+            let row = try s.element("row")
+            s.frames(of: clock, until: 200)
+            s.settle { (try? s.place(of: row).y).map { $0 > 0 } == true }
+            let still = try s.place(of: row).y
+            var time = 200.0
+            for turn in [true, false] {
+                under.wrappedValue = turn
+                s.turn()
+                var seen = [try s.place(of: row).y]
+                for _ in 0..<8 {
+                    time += 40
+                    s.frames(of: clock, until: time)
+                    seen.append(try s.place(of: row).y)
+                }
+                s.expect(seen.allSatisfy { abs($0 - still) <= 1 }, true,
+                         "the first row stands still as the content turns \(turn ? "under" : "clear"): \(seen)")
+            }
+        }
+    }
+}
