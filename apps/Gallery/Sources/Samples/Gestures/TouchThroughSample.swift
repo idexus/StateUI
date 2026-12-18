@@ -29,10 +29,11 @@ struct TouchThroughSample: SampleContent, ExampleContent {
                     .height(120)
                     .onTapped { below += 1 }
 
-                // On top. Its own empty area lets taps through to the box below
-                // while the label inside still answers - or, with "Children too",
-                // the whole of it ignores input, the label included; disabled,
-                // the label still takes a tap and answers none.
+                // On top, on a faint ground of its own. Its empty area - the
+                // ground included - lets taps through to the box below while the
+                // label inside still answers - or, with "Children too", the whole
+                // of it ignores input, the label included; disabled, the label
+                // still takes a tap and answers none.
                 VStack {
                     // The child wears its own color and its own padding, so
                     // what is the child and what is the empty area around it
@@ -45,6 +46,7 @@ struct TouchThroughSample: SampleContent, ExampleContent {
                         .onTapped { child += 1 }
                 }
                 .padding(16)
+                .background(Palette.raised)
                 .letsInputThrough(!childrenToo)
                 .ignoresInput(childrenToo)
                 .isEnabled(!disabled)
@@ -72,8 +74,8 @@ struct TouchThroughSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text("`letsInputThrough(true)` takes only a layout's own empty area out of "
-                + "hit testing: a tap there reaches the box below, and the label inside "
-                + "still counts. It is what an overlay over a page wants.")
+                + "hit testing, its ground painted or not: a tap there reaches the box below, "
+                + "and the label inside still counts. It is what an overlay over a page wants.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 

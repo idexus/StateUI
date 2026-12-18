@@ -156,7 +156,7 @@ ToolbarLayersSample.swift 4d352a9d8e1a951e
 ToolbarSample.swift 90c93f669961008b
 ToolbarViewSample.swift 3dcd397dd90279b7
 TooltipSample.swift 7983736bc8309925
-TouchThroughSample.swift d1dbfdc1867a52e7
+TouchThroughSample.swift 5afc62227eb5c62f
 TransformSample.swift 6d33ddba095560eb
 TransitionSample.swift a6044c190cbec6b7
 TwoFingersSample.swift dda2d86effe743ac
