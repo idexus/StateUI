@@ -70,6 +70,27 @@ private final class Said: @unchecked Sendable {
 
 @MainActor
 final class UIKitItemsViewTests: XCTestCase {
+    func testOnlySingleSelectionFollowsKeyboardFocusWhenTheModeChanges() throws {
+        let mode = State(wrappedValue: SelectionMode.single)
+        let one = State<Int?>(wrappedValue: nil)
+        let many = State<Set<Int>>(wrappedValue: [])
+        let host = UIKitRuntime.running({
+            let list = ItemsView(0..<3) { Text("Item \($0)") }
+            let selecting = mode.wrappedValue == .single ? list.selection(one.projectedValue)
+                : mode.wrappedValue == .multiple ? list.selection(many.projectedValue) : list
+            selecting.width(300).height(200)
+        })
+        defer { host.finish() }
+        let list = try XCTUnwrap(host.views(UIKitItemsView.self).first)
+        for selection in [SelectionMode.single, .multiple, .single, .none, .single] {
+            mode.wrappedValue = selection
+            host.settle { list.modeForTesting == selection }
+            XCTAssertEqual(list.modeForTesting, selection)
+            XCTAssertEqual(list.collection.allowsFocus, selection == .single)
+            XCTAssertEqual(list.collection.selectionFollowsFocus, selection == .single)
+        }
+    }
+
     /// A list with entries that UIKit lays out with no room says so once the host rests: one in a column with no height of its own, one whose column was given none. A list given its
     /// height says nothing.
     func testAListLaidOutWithNoRoomIsSaidOnce() throws {

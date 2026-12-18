@@ -71,6 +71,26 @@ final class WebItemsViewTests: XCTestCase {
         host.finish()
     }
 
+    func testKeyboardFocusFollowsTheSelectedOptionInsteadOfFramingTheWholeList() throws {
+        WebRuntime.shared?.finish()
+        let selected = State<Int?>(wrappedValue: nil)
+        let host = WebRuntime.running {
+            ItemsView(0..<5) { Text("Item \($0)") }.selection(selected.projectedValue).width(300).height(200)
+        }
+        defer { host.finish() }
+        let list = "document.querySelector('.stateui-items')"
+        host.settle { (try? WebBrowser.truth("!!\(list)?.querySelector('.stateui-item')", on: 0)) == true }
+        try WebBrowser.run("\(list).focus()", on: 0)
+        XCTAssertTrue(try WebBrowser.truth("\(list).matches(':focus-visible') && getComputedStyle(\(list)).outlineStyle !== 'none'", on: 0))
+        for index in 0...1 {
+            try WebBrowser.run("\(list).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))", on: 0)
+            host.settle { selected.wrappedValue == index }
+            XCTAssertEqual(selected.wrappedValue, index)
+            XCTAssertEqual(try WebBrowser.evaluate("getComputedStyle(\(list)).outlineStyle", on: 0), "none")
+            XCTAssertTrue(try WebBrowser.truth("getComputedStyle(\(list).querySelector('[aria-selected=true]')).outlineStyle !== 'none'", on: 0))
+        }
+    }
+
     /// Return on a list holding the keyboard is the list's whole: it opens the selected item, and the window's main
     /// action beside it, whose key Return is, stays unpressed.
     func testReturnOnAListReachesNoMainActionBesideIt() throws {

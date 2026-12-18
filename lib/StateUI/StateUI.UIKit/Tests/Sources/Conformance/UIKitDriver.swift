@@ -285,12 +285,25 @@ final class UIKitDriver: HostDriver {
         if element.type == .mapMarker { return try performOnMarker(act, element) }
         let view = (element.native as? UIKitElement)?.view
         switch (act, view) {
-        case (.pressKeys(let shortcut), _ as UIKitItemsView) where shortcut.key == .return && shortcut.modifiers.isEmpty:
-            throw DriverCannot(
-                "\(act) on ItemsView", because: "Return is a desktop list's key: a list on UIKit opens an item by a tap")
-        case (.focus, _ as UIKitItemsView):
-            throw DriverCannot(
-                "\(act) on ItemsView", because: "Return is a desktop list's key: a list on UIKit opens an item by a tap")
+        case (.focus, let items as UIKitItemsView):
+            let list = items.collection
+            guard list.allowsFocus else {
+                throw DriverCannot("\(act) on ItemsView", because: "Only a single-selection list offers keyboard focus to its cells")
+            }
+            guard let focus = UIFocusSystem.focusSystem(for: list) else {
+                throw DriverCannot("\(act) on ItemsView", because: "No keyboard focus system is active in this window")
+            }
+            focus.requestFocusUpdate(to: list)
+            focus.updateFocusIfNeeded()
+        case (.pressKeys(let shortcut), let items as UIKitItemsView) where shortcut.key == .return && shortcut.modifiers.isEmpty:
+            let list = items.collection
+            guard let cell = UIFocusSystem.focusSystem(for: list)?.focusedItem as? UICollectionViewCell,
+                  let path = list.indexPath(for: cell) else {
+                throw DriverCannot("\(act) on ItemsView", because: "UIKit has no focused cell for a hardware key")
+            }
+            if list.delegate?.collectionView?(list, canPerformPrimaryActionForItemAt: path) == true {
+                list.delegate?.collectionView?(list, performPrimaryActionForItemAt: path)
+            }
         case (.tap(let count), _) where element.parent?.type == .itemsView && count > 1:
             throw DriverCannot(
                 "\(act) on an item of ItemsView",

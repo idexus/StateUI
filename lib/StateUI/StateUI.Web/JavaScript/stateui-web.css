@@ -767,6 +767,13 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
 .stateui-items[data-layout="row"] .stateui-item:empty { min-height: 0; min-width: var(--stateui-item-across); }
 .stateui-item[aria-selected] { cursor: pointer; border-radius: 8px; }
 .stateui-item[aria-selected="true"] { background: color-mix(in srgb, var(--stateui-accent) var(--stateui-selection-highlight), transparent); }
+.stateui-items:focus-visible:not([aria-multiselectable="true"]):has(> .stateui-items-content > .stateui-item[aria-selected="true"]) {
+  outline: none;
+}
+.stateui-items:focus-visible:not([aria-multiselectable="true"]) > .stateui-items-content > .stateui-item[aria-selected="true"] {
+  outline: 2px solid var(--stateui-accent);
+  outline-offset: -2px;
+}
 
 /* A web view: the browser's own frame over the room its layout gives it, the box taking no room of its own. */
 .stateui-frame { position: relative; min-width: 0; min-height: 0; background: white; }

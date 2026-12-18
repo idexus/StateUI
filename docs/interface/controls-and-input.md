@@ -1256,7 +1256,9 @@ selection lands on it, while a value the application writes is shown and
 reported to nobody. `.onSelectionChanged` hears the user's selection after the
 write, and its handler reads it from the state. `.onItemActivated` hears an item opened: a tap on a
 phone, a click on a desktop - once for a double-click - and Return on the
-selected item of a list selecting one. In a list selecting many a click
+selected item of a list selecting one. On an iPad with a hardware keyboard,
+Up and Down move the selection and Return opens the selected item.
+In a list selecting many a click
 changes the selection and opens nothing. Beside a window's main action,
 Return goes to the list holding the keyboard first, but on a Mac, where the
 main action takes it, as Mac applications do. The list's handle,

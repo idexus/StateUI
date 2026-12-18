@@ -68,6 +68,11 @@ taken and brings the item into view, nearest. A sheet an item opened is the
 browser's `<dialog>`, which gives the keyboard back to the list as it
 closes.
 
+Keyboard focus stays on the list. In single selection the selected option
+shows the focus outline inside its bounds, so it travels with the selection
+and the scroller does not clip it. With no selection or with multiple
+selection, the browser outlines the list itself.
+
 ## Scrolling to an item
 
 An item scrolled to is scrolled to at once, and again as the cells near it

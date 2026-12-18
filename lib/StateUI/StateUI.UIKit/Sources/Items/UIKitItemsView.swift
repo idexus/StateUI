@@ -134,6 +134,8 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
             self.mode = mode
             collection.allowsSelection = mode != .none
             collection.allowsMultipleSelection = mode == .multiple
+            collection.allowsFocus = mode == .single
+            collection.selectionFollowsFocus = mode == .single
         }
         select(holders.selected)
     }

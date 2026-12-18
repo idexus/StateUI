@@ -19,6 +19,12 @@ selects is selected inside `ProgramWrite` and told nobody. An item opened is
 the collection's primary action, which a tap performs - but not in a
 selection of many (`ItemsTap.opens`): where UIKit performs a primary action,
 a tap selects the item alone instead of adding it to the selection.
+
+In single selection, the collection allows cell focus and selection follows
+focus. On an iPad with a hardware keyboard, the arrow keys move the
+selection and UIKit scrolls the focused cell into view. Return invokes
+the cell's primary action. Moving focus alone never opens an item.
+
 `scrollTo` stands the item where its alignment says ([scrolling to an
 item](#scrolling-to-an-item)). The end reached is watched as the collection
 scrolls and lays out.
