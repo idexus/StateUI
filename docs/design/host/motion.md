@@ -350,8 +350,9 @@ explains.
 ## A room the safe area turned
 
 A view under a local header (`.safeAreaInset`) that turns where it stands
-against the safe area - `ignoresSafeArea` letting it under the header, or
-keeping it clear again - takes its new place at once, and its children
+against the header's own edge - `ignoresSafeArea` letting it under the
+header, or keeping it clear again; another edge moves nothing there and is
+no turn (`MountedElement.runsUnderItsHeader`) - takes its new place at once, and its children
 theirs (`TravelingLayouts.safeAreaTurned`), whatever its layout's motion:
 the depth its scroller keeps clear of the header turns at once too, so its
 rows stand where they stood. Were the place to travel while the depth

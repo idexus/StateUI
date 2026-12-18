@@ -90,6 +90,9 @@
     var insetCovered = false
     var insetBarHeight = 0.0
     weak var insetScroller: MountedElement?
+
+    /// Whether this element, a local header's content, runs under the header's edge, as last applied.
+    var runsUnderItsHeader = false
     var reportedFrame: [Double] = []
     var reportedPresentation: [Double] = []
     /// Whether the corner of the layout's frame last said was worked out while a place traveled.
@@ -789,8 +792,10 @@
         if !described, type == .page, value(.background) == nil, pageBackground != nil { presenting.insert(.background) }
         // Under a local header, its place and its children's arrive with the depth its scroller keeps clear.
         // Design: docs/design/host/motion.md#a-room-the-safe-area-turned
-        if described, changed.contains(.ignoresSafeArea), parent?.insetEdge != nil {
-            tree.travelingLayouts.safeAreaTurned(self)
+        if changed.contains(.ignoresSafeArea), let edge = parent?.insetEdge {
+            let under = ignoresSafeArea.contains(edge == .top ? .top : .bottom)
+            if described, under != runsUnderItsHeader { tree.travelingLayouts.safeAreaTurned(self) }
+            runsUnderItsHeader = under
         }
         if !applying.untouched { native.applied(changed: presenting, wasDescribed: described) }
         if insetEdge != nil || insetScroller != nil { applyLocalSafeArea() }

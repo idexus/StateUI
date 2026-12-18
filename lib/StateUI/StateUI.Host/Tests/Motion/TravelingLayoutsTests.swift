@@ -108,6 +108,28 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertEqual(arranged.rowView.placedFrame.height, 160, "its child's at once")
     }
 
+    /// A view turning an edge its header does not stand on - the bottom under a header at the top - stands as it stood,
+    /// marked for nothing: a later patch moving it travels.
+    func testATurnOfAnotherEdgeMarksNothing() throws {
+        let runtime = Self.runtime()
+        func panel(bottom: Bool) -> HostPatch {
+            var patch = Self.panel(under: false)
+            if bottom, case .arranged(var children) = patch.children {
+                children[0].properties = [.ignoresSafeArea: SafeAreaEdges.bottom.memberValue]
+                patch.children = .arranged(children)
+            }
+            return patch
+        }
+        runtime.tree.apply(panel(bottom: false), complete: true)
+        let arranged = try Arranged(runtime)
+        arranged.arrange(top: 35)
+        runtime.tree.apply(panel(bottom: true), complete: true)
+        runtime.tree.apply(panel(bottom: false), complete: true)
+        arranged.patched()
+        arranged.arrange(top: 0)
+        XCTAssertEqual(arranged.contentView.placedFrame.y, 35, "a move after it travels: the bottom marked nothing")
+    }
+
     /// A view no local header stands over turns where it stands against the safe area as any change moves it: its
     /// place travels.
     func testAPlaceTurnedWithNoHeaderTravels() throws {
