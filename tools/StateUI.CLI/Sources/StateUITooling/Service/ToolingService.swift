@@ -439,6 +439,10 @@ public struct ToolingService: Sendable {
             }
             return try await RemoteWork(guests: ParallelsGuests(), remotes: remotes).test(host, filter: filter, device: device, checkout: checkout, reporter: reporter)
         }
+        // A device a suite run here takes none of would go unsaid: refused, naming the road to another machine.
+        if let device, host == .web || host == .appkit {
+            throw ToolingError(.invalidConfiguration, "\(suite) runs on this Mac and takes no device, so --device \(device) would go unused. To run it on another machine, take it through the plan: `stateui repo test --plan native --suite \(suite) --device \(device)`.")
+        }
         return try await HostSuite(checkout: checkout).run(
             host, filter: filter, device: device, buildOnly: buildOnly, architecture: architecture, artifact: artifact, reporter: reporter)
     }

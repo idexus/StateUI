@@ -135,6 +135,24 @@ final class TestDiscoveryTests: XCTestCase {
         }
     }
 
+    /// A host suite this Mac runs without a device - the Web's, AppKit's - refuses a device named for it, naming the
+    /// plan that takes the suite to another machine, rather than running here with the device gone unsaid.
+    func testAHostSuiteTakingNoDeviceRefusesOne() async throws {
+        for marked in ["lib/StateUI.Head/Package.swift", "apps/HelloWorld/Package.swift"] { try write("", to: marked) }
+        try write(#"{ "schemaVersion": 1, "library": { "path": "." }, "projects": [] }"#, to: "stateui-workspace.json")
+        let service = ToolingService()
+        for suite in ["host:web", "host:appkit"] {
+            do {
+                _ = try await service.testSuite(suite, filter: nil, device: "Ubuntu", in: root, reporter: BuildReporter())
+                XCTFail("\(suite) ran on the Mac")
+            } catch let error as ToolingError {
+                XCTAssertEqual(error.code, .invalidConfiguration)
+                XCTAssertTrue(error.message.contains("takes no device"), error.message)
+                XCTAssertTrue(error.message.contains("--plan native --suite \(suite) --device Ubuntu"), error.message)
+            }
+        }
+    }
+
     /// On a Mac a GTK or WinUI conformance run goes to another machine, and one named by no guest or machine paired is
     /// refused before anything runs - alone and beside a host this machine runs, in the same words.
     func testAGuestsConformanceRunIsRefusedWithoutItsMachine() async throws {
