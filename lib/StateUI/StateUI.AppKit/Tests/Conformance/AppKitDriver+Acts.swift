@@ -171,6 +171,11 @@ extension AppKitDriver {
         case (.answerFiles(let names), _):
             guard let dialog = runtime?.fileToolkit.showing else { throw DriverCannot("answer a file dialog: none shows") }
             dialog.chooseForTesting(names.map { Self.files.appendingPathComponent($0) })
+        case (.lockFiles(let names), _):
+            for name in names {
+                let path = Self.files.appendingPathComponent(name).path
+                try FileManager.default.setAttributes([.posixPermissions: 0o444], ofItemAtPath: path)
+            }
         case (.goBack, _) where element.type == .navigationStack: try controller(of: element).toolbarForTesting
             .performForTesting(AppKitWindowToolbar.back)
         case (.goBack, _) where element.type == .window:

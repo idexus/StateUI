@@ -85,6 +85,10 @@ extension AndroidDriver {
                     .object(Java.strings(names.map { filesFolder + $0 })))
             }
             guard answered else { throw DriverCannot("answer a file dialog: none is held") }
+        case (.lockFiles(let names), _):
+            // The folder is the address of a file's document: its path follows the scheme.
+            let folder = filesFolder.hasPrefix("file://") ? String(filesFolder.dropFirst(7)) : filesFolder
+            for name in names where chmod(folder + name, 0o444) != 0 { throw DriverCannot(act, on: element) }
         case (.choose(let place), let picker as AndroidPickerView) where picker.kind != .menu:
             Java.callStatic(Self.testPicker, Self.chooseRadio, .object(picker.reference), .int(Int32(place)))
         case (.choose(let place), let picker as AndroidPickerView):

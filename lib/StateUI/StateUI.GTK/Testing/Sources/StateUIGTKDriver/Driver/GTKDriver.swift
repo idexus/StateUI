@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import CStateUIGTK
+import Glibc
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 @testable import StateUIGTK
@@ -290,6 +291,10 @@ final class GTKDriver: HostDriver {
         if case .answerFiles(let names) = act {
             guard let files = runtime?.fileToolkit, files.held != nil else { throw DriverCannot(act, on: element) }
             return files.chooseForTesting(names.map { Self.files + "/" + $0 })
+        }
+        if case .lockFiles(let names) = act {
+            for name in names where chmod(Self.files + "/" + name, 0o444) != 0 { throw DriverCannot(act, on: element) }
+            return
         }
         if act == .openMenu {
             guard let menu = (element.native as? GTKElement)?.view?.contextMenu else { throw DriverCannot(act, on: element) }

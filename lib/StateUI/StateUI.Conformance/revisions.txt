@@ -56,7 +56,7 @@ VisualElement 50
 Shape 6
 BorderElement 22
 TextInput 15
-Application 17
+Application 18
 TextSpan 6
 TextSpans 3
 Separator 4

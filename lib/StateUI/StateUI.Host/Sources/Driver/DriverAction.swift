@@ -98,6 +98,8 @@ import StateUI
     /// The file dialog the window shows answered by the files of these names in the driver's own folder - a save's
     /// place by one; none cancels it.
     case answerFiles([String])
+    /// The files of these names in the driver's own folder made read-only, as their owner makes them.
+    case lockFiles([String])
     /// The share sheet the window shows answered: shared to a target the user chose, or cancelled.
     case answerShare(shared: Bool)
     /// A web view's content ended, as the platform ends it when its process goes.
@@ -161,6 +163,7 @@ import StateUI
         case .switchBack: "switchBack"
         case .answer: "answer"
         case .answerFiles: "answerFiles"
+        case .lockFiles: "lockFiles"
         case .answerShare: "answerShare"
         case .endContent: "endContent"
         case .pressKeys: "pressKeys"

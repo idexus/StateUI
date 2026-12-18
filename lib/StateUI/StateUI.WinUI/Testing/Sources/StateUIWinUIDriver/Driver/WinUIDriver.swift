@@ -346,6 +346,10 @@ final class WinUIDriver: HostDriver {
             try state(of: element, inBackground: false, activated: true)
         case (.answer(let button, let words), _): try answer(button, typing: words, over: element)
         case (.answerFiles(let names), _): try answerFiles(names)
+        case (.lockFiles(let names), _):
+            for name in names {
+                try FileManager.default.setAttributes([.posixPermissions: 0o444], ofItemAtPath: Self.files + "\\" + name)
+            }
         case (.answerShare(let shared), _):
             guard runtime?.actToolkit.sharing != nil else { throw DriverCannot("answer a share sheet: none shows") }
             runtime?.actToolkit.answerShareForTesting(shared: shared)

@@ -221,6 +221,46 @@
                 s.settle { said.values.count == 2 }
                 s.expect(said.values, ["note.txt", "note.txt: Kept words"], "saved, then opened and read back")
             },
+            ConformanceCase("aReadOnlyFileRefusesItsReplacementAndKeepsItsBytes", proves: [
+                VerdictSubject(ApplicationContract.replaceFile)
+            ], needs: [
+                VerdictSubject(ApplicationContract.saveFile), VerdictSubject(ApplicationContract.openFiles),
+                VerdictSubject(ApplicationContract.readFile), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
+            ]) { s in
+                // The provider denies writing: the caller hears it said so, and the file stands as it was.
+                let said = Received<String>()
+                let text = FileType("Text", extensions: ["txt"])
+                s.start {
+                    WithSessions { window, _ in
+                        VStack {
+                            Button("Save", policy: .ignoreWhileRunning) {
+                                if try await window.saveFile([65], name: "locked", types: [text]) != nil {
+                                    said.values.append("saved")
+                                }
+                            }.id("save")
+                            Button("Write", policy: .ignoreWhileRunning) {
+                                guard let opened = try await window.openFile(types: [text]) else { return }
+                                do {
+                                    try await opened.replaceContents([66])
+                                    said.values.append("written")
+                                } catch { said.values.append(String(describing: error)) }
+                                said.values.append(String(decoding: try await opened.read(), as: UTF8.self))
+                            }.id("write")
+                        }
+                    }
+                }
+                let window = try s.element(ofType: WindowContract.nodeType)
+                try s.perform(.activate, on: s.element("save"))
+                try s.settle { try s.fileDialog() == .save }
+                try s.perform(.answerFiles(["locked.txt"]), on: window)
+                s.settle { !said.values.isEmpty }
+                try s.perform(.lockFiles(["locked.txt"]), on: window)
+                try s.perform(.activate, on: s.element("write"))
+                try s.settle { try s.fileDialog() == .open }
+                try s.perform(.answerFiles(["locked.txt"]), on: window)
+                s.settle { said.values.count == 3 }
+                s.expect(said.values, ["saved", "readOnly", "A"])
+            },
             ConformanceCase("aSelectedFileAcceptsAReplacementAndCanBeReadAgain", proves: [
                 VerdictSubject(ApplicationContract.replaceFile)
             ], needs: [

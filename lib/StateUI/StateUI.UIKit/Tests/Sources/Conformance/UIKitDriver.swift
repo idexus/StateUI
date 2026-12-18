@@ -399,6 +399,11 @@ final class UIKitDriver: HostDriver {
                 throw DriverCannot("answer a file dialog: none shows")
             }
             dialog.chooseForTesting(names.map { Self.files.appendingPathComponent($0) })
+        case (.lockFiles(let names), _):
+            for name in names {
+                let path = Self.files.appendingPathComponent(name).path
+                try FileManager.default.setAttributes([.posixPermissions: 0o444], ofItemAtPath: path)
+            }
         case (.openLink(let address), _):
             // The scene's delegate hands its URL contexts to the host's entry, which no driver can make.
             let window = element.type == .window ? element : element.enclosing(type: .window)

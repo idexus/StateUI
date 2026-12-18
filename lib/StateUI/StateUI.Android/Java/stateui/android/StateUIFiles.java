@@ -161,6 +161,15 @@ final class StateUIFiles {
         ui.post(() -> StateUIHost.filesChosen(ticket, addresses, names, failure));
     }
 
+    /** Whether the document at `address` opens for reading. */
+    private static boolean opensToRead(ContentResolver resolver, String address) {
+        try (InputStream stream = resolver.openInputStream(Uri.parse(address))) {
+            return stream != null;
+        } catch (Exception gone) {
+            return false;
+        }
+    }
+
     static void replaceContents(Context context, long ticket, String address, byte[] contents) {
         ContentResolver resolver = context.getContentResolver();
         new Thread(() -> {
@@ -173,7 +182,8 @@ final class StateUIFiles {
             } catch (SecurityException denied) {
                 error = started ? "outcomeUnknown" : "readOnly";
             } catch (java.io.FileNotFoundException lost) {
-                error = started ? "outcomeUnknown" : "accessLost";
+                // A document that still opens for reading is there, and denies writing.
+                error = started ? "outcomeUnknown" : opensToRead(resolver, address) ? "readOnly" : "accessLost";
             } catch (Exception failed) {
                 error = "outcomeUnknown";
             }
