@@ -148,9 +148,9 @@ class WinUILayoutView: WinUIView {
         paintBox()
     }
 
-    /// The box behind the children is hit as the layout's empty space is: letting a press through, it is not.
+    /// The box behind the children is hit as the layout's empty space is: said to let a press through, it is not.
     override func emptySpaceChanged() {
-        boxView?.setIgnoresInput(!takesEmptySpace)
+        boxView?.setIgnoresInput(letsEmptySpaceThrough)
     }
 
     /// Paints the box behind the children, made, remade for another outline, or let go of, and asks for an
@@ -168,7 +168,7 @@ class WinUILayoutView: WinUIView {
             let ellipse = outline == .ellipse
             if boxView?.isEllipse != ellipse {
                 boxView = WinUIBoxView(ellipse: ellipse)
-                boxView?.setIgnoresInput(!takesEmptySpace)
+                boxView?.setIgnoresInput(letsEmptySpaceThrough)
             }
             boxView?.paint(outline: outline, fill: fill, stroke: stroke, width: width)
         }

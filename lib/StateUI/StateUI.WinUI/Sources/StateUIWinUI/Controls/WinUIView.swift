@@ -548,6 +548,9 @@ class WinUIView {
     /// Whether the view, a layout, said what it does with a press where it draws nothing.
     private var saidEmptySpace = false
 
+    /// Whether the view, a layout, said it lets a press where it draws nothing through; a view that said nothing does not.
+    var letsEmptySpaceThrough: Bool { saidEmptySpace && !takesEmptySpace }
+
     /// What the layout says of a press where it draws nothing, as the relay takes it.
     private var emptySpace: StateUIEmptySpace { takesEmptySpace ? .taken : .letThrough }
 

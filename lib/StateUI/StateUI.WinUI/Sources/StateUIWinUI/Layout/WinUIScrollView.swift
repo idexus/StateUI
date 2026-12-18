@@ -73,6 +73,11 @@ final class WinUIScrollView: WinUILayoutView {
         configure()
     }
 
+    /// Whether a press where the content leaves the scroller empty goes through to what stands beneath.
+    func letPressesThrough(_ through: Bool) {
+        scroller.letPressesThrough(through)
+    }
+
     /// The content: one child, or several stacked down.
     @discardableResult
     override func setItems(_ items: [WinUILayoutChild]) -> Bool {

@@ -1234,6 +1234,10 @@ bool stateui_winui_pixels(StateUIObjectRef element, double const *points, int32_
 /// bits, 1 across and 2 down;
 /// each bar shown as its `StateUIScrollIndicatorVisibility` says.
 StateUIObjectRef stateui_winui_scroller_make(int64_t view);
+/// Whether the scroller `handle` is hit where its content leaves it empty - on WinUI's own ground, which a wheel over
+/// it scrolls - or lets a press there through to what stands beneath, `through` true, a wheel there scrolling nothing.
+void stateui_winui_scroller_let_through(StateUIObjectRef handle, bool through);
+
 void stateui_winui_scroller_set(StateUIObjectRef scroller, StateUIObjectRef content, int32_t orientations,
                                 int32_t verticalBar, int32_t horizontalBar);
 

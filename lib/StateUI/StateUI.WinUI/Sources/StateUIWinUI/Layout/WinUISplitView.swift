@@ -10,7 +10,8 @@ final class WinUISplitView: WinUILayoutView {
     let panes = WinUISplitDocument()
     let viewport = WinUIScrollView()
     private var room: Rect?
-    private var scrolls = false
+    /// Whether the panes overflow the split, which scrolls them in its own viewport.
+    private(set) var scrolls = false
 
     weak var split: SplitPresentation? {
         didSet {
@@ -58,6 +59,15 @@ final class WinUISplitView: WinUILayoutView {
         invalidateArrange()
     }
 
+    /// Letting a press through, the split lets one through its scrollers too - its own and each pane's - where their
+    /// content leaves them empty.
+    /// Design: docs/design/platforms/winui/input.md#a-layouts-empty-space
+    override func emptySpaceChanged() {
+        super.emptySpaceChanged()
+        viewport.letPressesThrough(letsEmptySpaceThrough)
+        panes.letsPressesThrough = letsEmptySpaceThrough
+    }
+
     override func contentSize(width: Double?, height: Double? = nil) -> Size {
         split?.size(width: width, height: height) ?? .zero
     }
@@ -96,6 +106,11 @@ final class WinUISplitView: WinUILayoutView {
 final class WinUISplitDocument: WinUITravelingLayout {
     let viewports = SplitViewports<WinUISplitPane>()
 
+    /// Whether a press where the panes' scrollers leave them empty reaches what stands beneath the split.
+    var letsPressesThrough = false {
+        didSet { for item in items { viewports[item.mount]?.letsPressesThrough = letsPressesThrough } }
+    }
+
     override func invalidateMeasurements() {
         super.invalidateMeasurements()
         invalidateArrange()
@@ -116,6 +131,7 @@ final class WinUISplitDocument: WinUITravelingLayout {
         let children = items.map { item in
             guard !(item.view is WinUISplitDividerView) else { return item }
             let pane = viewports.pane(for: item.mount, make: WinUISplitPane.init)
+            pane.letsPressesThrough = letsPressesThrough
             pane.document.setItems([item])
             pane.isElementShown = item.isShown
             return WinUILayoutChild(view: pane.viewport, values: item.values, isShown: item.isShown,

@@ -15,7 +15,7 @@
         Specimens.wearing(LayoutElementContract.self).flatMap { element in
             [
                 focusWithin(element), clipped(element), throughIt(element), throughItsGround(element),
-                underTheBars(element), clearOfTheKeyboard(element),
+                throughThoughItHears(element), underTheBars(element), clearOfTheKeyboard(element),
                 MemberCases.holds(LayoutElementContract.clipsContent, on: element, false, then: true),
                 MemberCases.holds(LayoutElementContract.letsInputThrough, on: element, false, then: true),
                 bodied(element), unbodied(element),
@@ -162,6 +162,36 @@ extension LayoutElementFamily {
             s.expect(try s.reaches(beneath, at: Point(x: 60, y: 60)), true, "let through its ground where it holds nothing")
             s.expect(try s.color(of: layout, at: Point(x: 60, y: 60)), shows: .red, "its ground still drawn there")
             s.expect(try s.reaches(s.element("inside"), at: Point(x: 20, y: 15)), true, "and its own button still taken")
+        }
+    }
+
+    /// A layout letting presses through lets one through where it holds nothing though it hears taps and offers a menu
+    /// there: what it hears comes from its children.
+    @MainActor
+    static func throughThoughItHears(_ element: String) -> ConformanceCase {
+        ConformanceCase("\(element).letsAPressThroughWhereItHoldsNothingThoughItHearsTaps", proves: [
+            VerdictSubject(LayoutElementContract.letsInputThrough, on: element),
+        ], needs: [VerdictSubject(ViewContract.tapped, on: element)]) { s in
+            s.start {
+                ZStack {
+                    Rectangle()
+                        .fill(.blue)
+                        .id("beneath")
+                    Holding.layout(element, through: true) {
+                        Text("Inside")
+                            .width(40)
+                            .height(30)
+                            .alignment(horizontal: .start, vertical: .top)
+                    }
+                    .onTapped {}
+                    .contextMenu { Button("Copy") {} }
+                }
+                .width(100).height(100)
+                .alignment(horizontal: .start, vertical: .top)
+            }
+            let beneath = try s.element("beneath")
+            try s.settle { try s.reaches(beneath, at: Point(x: 60, y: 60)) }
+            s.expect(try s.reaches(beneath, at: Point(x: 60, y: 60)), true, "let through where it holds nothing")
         }
     }
 

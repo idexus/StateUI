@@ -44,7 +44,11 @@ it. The stacks, the grid, the ZStack, a custom layout and a split view take
 their empty space; a spacer and a surface, which wear no layout's tier, do
 not. A split view hears the pointer across itself to show its dividers as
 it moves, so it held the clear brush whatever it said - the press in a
-pane's empty space was its own panel's.
+pane's empty space was its own panel's. Where a pane's content overflows,
+the pane - or the whole split - scrolls it in a `ScrollViewer`, whose own
+ground takes a press beside the content so a wheel there scrolls; a split
+letting presses through takes that ground away (`Background` none), and a
+wheel over a pane's empty space then scrolls nothing.
 
 A layout's own ground and outline stand on its box, a shape behind its
 children ([a box and its brush](drawing.md#a-box-and-its-brush)), and WinUI

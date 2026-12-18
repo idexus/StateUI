@@ -8,6 +8,11 @@
 final class WinUISplitPane: WinUILayoutView {
     var viewport: WinUISplitPane { self }
     private(set) var scroller: WinUIScrollView?
+
+    /// Whether a press where its scroller's content leaves it empty reaches what stands beneath the split.
+    var letsPressesThrough = false {
+        didSet { scroller?.letPressesThrough(letsPressesThrough) }
+    }
     var standingOffset: Point { scroller?.standing.offset ?? .zero }
     let document = WinUISplitPaneDocument()
     private var alignment: Point?
@@ -33,6 +38,7 @@ final class WinUISplitPane: WinUILayoutView {
         document.present(placement)
         if placement.overflows, scroller == nil {
             let scroll = WinUIScrollView()
+            scroll.letPressesThrough(letsPressesThrough)
             setChildren([scroll])
             scroll.placingLayout = self
             scroll.setItems([WinUILayoutChild(view: document)])

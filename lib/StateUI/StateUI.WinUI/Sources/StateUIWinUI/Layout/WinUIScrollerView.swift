@@ -29,6 +29,12 @@ final class WinUIScrollerView: WinUIView {
     }
 
     /// Moves the view to `target` at once; the scroller says where it stands once it has moved.
+    /// Whether a press where the content leaves the scroller empty goes through to what stands beneath; a wheel there
+    /// then scrolls nothing.
+    func letPressesThrough(_ through: Bool) {
+        stateui_winui_scroller_let_through(handle, through)
+    }
+
     func move(to target: Point) {
         stateui_winui_scroller_move(handle, target.x, target.y)
     }

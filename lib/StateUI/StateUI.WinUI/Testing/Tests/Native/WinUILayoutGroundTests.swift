@@ -59,6 +59,48 @@ final class WinUILayoutGroundTests: XCTestCase {
         }
     }
 
+    /// A surface painted over a button takes the press there: only a layout that said it lets presses through lets
+    /// them past its ground.
+    func testAPaintedSurfaceTakesThePressOverWhatStandsBeneath() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                ZStack {
+                    Button("Beneath") {}.width(100).height(100).id("beneath")
+                    Surface(.gray).id("surface")
+                }
+                .width(100).height(100)
+            }
+            let beneath = try XCTUnwrap(host.view(id: .named("beneath")))
+            host.layOut()
+            XCTAssertFalse(beneath.reaches(50, 50), "the surface takes the press")
+        }
+    }
+
+    /// A split view letting presses through lets one through a pane whose content overflows it, where the pane's own
+    /// scroller stands, as through one whose content fits.
+    func testASplitLetsAPressThroughAPaneItsContentOverflows() throws {
+        try onUIThread {
+            let host = WinUIRuntime.running {
+                ZStack {
+                    Rectangle().fill(.blue).id("beneath")
+                    SplitView(.horizontal) {
+                        Rectangle().fill(.green).width(30).minimumHeight(300).alignment(horizontal: .start, vertical: .top)
+                    }
+                    .letsInputThrough(true)
+                    .width(100).height(100)
+                }
+                .width(100).height(100)
+            }
+            let beneath = try XCTUnwrap(host.view(id: .named("beneath")))
+            host.layOut()
+            let split = try XCTUnwrap(host.views(WinUISplitView.self).first)
+            let content = try XCTUnwrap(host.runtime.tree.root?.first(type: .splitView)?.arrangedChildren.first)
+            let pane = split.panes.viewports[content.mount]
+            XCTAssertTrue(split.scrolls || pane?.scroller != nil, "a scroller stands for the content")
+            XCTAssertTrue(beneath.reaches(70, 50), "beside the content the pane scrolls")
+        }
+    }
+
     /// A layout letting presses through is hit on its empty space by none of what it listens for: a tap it hears comes
     /// from its children.
     func testALayoutLettingPressesThroughIsNotHitWhereItListens() throws {
