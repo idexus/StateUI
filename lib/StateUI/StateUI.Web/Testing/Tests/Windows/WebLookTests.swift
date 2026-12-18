@@ -312,23 +312,31 @@ final class WebLookTests: XCTestCase {
         }
     }
 
-    /// A field given no height stands its padding and border tall, as the browser keeps a form control, says the
-    /// height it stands, and its layout places what follows below it.
-    func testAFieldGivenNoHeightStandsItsFrameTallAndSaysSo() throws {
+    /// A view given no height stands its padding and border tall, as CSS keeps every box - a padded text as a field
+    /// its style pads - says the height it stands, and its layout places what follows below it.
+    func testAViewGivenNoHeightStandsItsPaddingTallAndSaysSo() throws {
         let words = State(wrappedValue: "Words")
         let host = WebRuntime.running {
             VStack {
                 TextField(words.projectedValue).height(0).id("field")
+                Text("x").padding(8).height(0).id("padded")
                 Text("After").id("after")
             }
         }
         let element = { (id: String) in host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement }
         host.settle { element("after")?.frameNumbers().map { $0[1] > 0 } == true }
-        let field = try XCTUnwrap(element("field")?.view?.node)
-        let stands = try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().height", on: field))
-        XCTAssertGreaterThan(stands, 0, "its padding and border")
-        XCTAssertEqual(try XCTUnwrap(element("field")?.frameNumbers())[3], stands, accuracy: 0.5, "the height it says")
-        XCTAssertEqual(try XCTUnwrap(element("after")?.frameNumbers())[1], stands, accuracy: 0.5, "what follows below it")
+        var top = 0.0
+        for id in ["field", "padded"] {
+            let node = try XCTUnwrap(element(id)?.view?.node)
+            let stands = try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().height", on: node))
+            XCTAssertGreaterThan(stands, 0, "\(id): its padding and border")
+            let frame = try XCTUnwrap(element(id)?.frameNumbers())
+            XCTAssertEqual(frame[1], top, accuracy: 0.5, "\(id): below what stands before it")
+            XCTAssertEqual(frame[3], stands, accuracy: 0.5, "\(id): the height it says")
+            top += stands
+        }
+        XCTAssertEqual(try XCTUnwrap(element("padded")?.frameNumbers())[3], 16, accuracy: 0.5, "a padded text")
+        XCTAssertEqual(try XCTUnwrap(element("after")?.frameNumbers())[1], top, accuracy: 0.5, "what follows below them")
     }
 
     /// On a window too narrow for a sidebar beside its page the open sidebar is a drawer over the page with a top of
