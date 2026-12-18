@@ -21,9 +21,15 @@ final class UIKitLocalDropTarget: NSObject, UIDropInteractionDelegate {
 
     func dropInteraction(_ interaction: UIDropInteraction, canHandle session: any UIDropSession) -> Bool { takes(session) }
 
+    /// What the surface answers a drag of the view `source` where it stands now: a move of one of its own descendants,
+    /// forbidden where its proposal refuses the value, and forbidden for any other view.
+    func operation(carrying source: UIView?) -> UIDropOperation {
+        guard let surface, let source, source.isDescendant(of: surface) else { return .forbidden }
+        return (surface as? UIKitZStackView)?.refusesLocalValue == true ? .forbidden : .move
+    }
+
     func dropInteraction(_ interaction: UIDropInteraction, sessionDidUpdate session: any UIDropSession) -> UIDropProposal {
-        let refused = (surface as? UIKitZStackView)?.refusesLocalValue == true
-        return UIDropProposal(operation: takes(session) && !refused ? .move : .forbidden)
+        UIDropProposal(operation: operation(carrying: session.localDragSession?.localContext as? UIView))
     }
 
     func dropInteraction(_ interaction: UIDropInteraction, performDrop session: any UIDropSession) {}

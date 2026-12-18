@@ -581,11 +581,19 @@ final class UIKitDriver: HostDriver {
         return key?.memberValue
     }
 
+    /// The first element within `element` that carries a local value.
+    private static func valueCarrier(in element: MountedElement) -> MountedElement? {
+        if element.carriesLocalValue { return element }
+        return element.children.lazy.compactMap { valueCarrier(in: $0) }.first
+    }
+
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
         if element.type == .window { return try windowHolds(property, element) }
         if property == ZStackContract.localDropRefused.token,
            let surface = (element.native as? UIKitElement)?.view as? UIKitZStackView {
-            return surface.refusesLocalValue.memberValue
+            // What the surface answers the view of its own that carries the value, as UIKit asks it while it moves.
+            let carrier = Self.valueCarrier(in: element).flatMap { ($0.native as? UIKitElement)?.view }
+            return (surface.localDropTarget.operation(carrying: carrier) == .forbidden).memberValue
         }
         if element.type == .toolbar, property == BarElementContract.barButtonStyle.token {
             if element.value(property).flatMap(BarButtonStyle.init(memberValue:)) == .rounded {
