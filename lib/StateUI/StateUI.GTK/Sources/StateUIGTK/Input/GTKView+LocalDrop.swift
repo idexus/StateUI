@@ -6,6 +6,12 @@ import CStateUIGTK
 @_spi(Host) import StateUIHost
 
 extension GTKView {
+    /// What the surface answers a drag where it stands now: a move where a part of its own is carried over it, none
+    /// where its proposal refuses the value or nothing of its own is carried.
+    func localDropAction(carrying part: Bool) -> GdkDragAction {
+        part && !refusesLocalValue ? GDK_ACTION_MOVE : GdkDragAction(rawValue: 0)
+    }
+
     /// Installs the native target for this surface's private drag values.
     func takeLocalValues(_ take: Bool) {
         if let controller = localDropController {
@@ -24,9 +30,9 @@ extension GTKView {
         let over: @convention(c) (UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, Double, Double, gpointer?) -> GdkDragAction = {
             _, _, x, y, data in
             MainActor.assumeIsolated {
-                GTKView.localPart(over: viewNumber(data), at: Point(x: x, y: y)) != nil
-                    && GTKView.find(viewNumber(data))?.refusesLocalValue != true
-            } ? GDK_ACTION_MOVE : GdkDragAction(rawValue: 0)
+                let part = GTKView.localPart(over: viewNumber(data), at: Point(x: x, y: y)) != nil
+                return GTKView.find(viewNumber(data))?.localDropAction(carrying: part) ?? GdkDragAction(rawValue: 0)
+            }
         }
         for signal in ["drag-enter", "drag-motion"] {
             g_signal_connect_data(

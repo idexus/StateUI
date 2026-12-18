@@ -374,7 +374,8 @@ final class GTKDriver: HostDriver {
 
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
         if property == ZStackContract.localDropRefused.token, let surface = (element.native as? GTKElement)?.view {
-            return surface.refusesLocalValue.memberValue
+            // What the surface answers a part of its own carried over it, as GTK asks it while the drag moves.
+            return (surface.localDropAction(carrying: true) == GdkDragAction(rawValue: 0)).memberValue
         }
         if property == .scrollEdge,
            let page = (element.enclosing(type: .page)?.native as? GTKElement)?.view as? GTKSingleChildView {
