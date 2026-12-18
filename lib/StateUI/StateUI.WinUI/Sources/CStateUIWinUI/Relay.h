@@ -6,28 +6,7 @@
 // Design: docs/design/platforms/winui/relay.md#the-c-surface
 #pragma once
 
-#define NOMINMAX
-#include <windows.h>
-#include <unknwn.h>
-// winbase.h's macro would rewrite a WinRT method of the same name.
-#undef GetCurrentTime
-
-#include <cstdio>
-#include <functional>
-#include <string>
-#include <string_view>
-#include <utility>
-#include <vector>
-
-#include <winrt/Windows.Foundation.h>
-#include <winrt/Windows.Foundation.Collections.h>
-#include <winrt/Windows.Foundation.Numerics.h>
-#include <winrt/Microsoft.UI.Xaml.h>
-#include <winrt/Microsoft.UI.Xaml.Controls.h>
-#include <winrt/Microsoft.UI.Xaml.Controls.Primitives.h>
-#include <winrt/Microsoft.UI.Xaml.Input.h>
-#include <winrt/Microsoft.UI.Xaml.Media.h>
-
+#include "Projection.h"
 #include "CStateUIWinUI.h"
 
 namespace stateui {

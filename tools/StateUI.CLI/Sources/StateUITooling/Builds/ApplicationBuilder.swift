@@ -173,13 +173,14 @@ public struct ApplicationBuilder: Sendable {
         let traits = context.traits.isEmpty ? [] : ["--traits", context.traits.joined(separator: ",")]
         let common = ["--package-path", context.head.path, "--scratch-path", context.scratch.path,
                       "--configuration", context.configuration.rawValue] + traits + target.arguments
-        let environment = target.environment.reduce(ProcessEnvironment.inherited) { $0.setting($1.key, to: $1.value) }
+        var environment = target.environment.reduce(ProcessEnvironment.inherited) { $0.setting($1.key, to: $1.value) }
         let compiler = target.compiler ?? tools.swift
         if context.host == .winui {
             // A running head holds its executable, which publishing writes again: it stops first.
             RunningPrograms.stop(runningFrom: ArtifactStore(application: context.application).folder(of: context.artifact))
-            try await WinUIProjection(library: context.library, packages: WinUIPackages(environment: self.environment), permit: permit)
-                .ready(reporter: reporter)
+            let projection = WinUIProjection(library: context.library, packages: WinUIPackages(environment: self.environment), permit: permit)
+            environment = try await projection.environment(
+                for: context.architecture, configuration: context.configuration, tools: tools, in: environment, reporter: reporter)
         }
         reporter.progress("building \(context.product)")
         let said = Gathered()

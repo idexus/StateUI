@@ -8,6 +8,8 @@ import PackageDescription
 // second library in the same process. It builds on Windows alone:
 // the stateui tool generates the C++/WinRT projection the relay includes, into
 // .projection/, and lays the Windows App SDK beside what is built.
+let precompiled = Context.environment["STATEUI_WINUI_PCH"].map { [CXXSetting.unsafeFlags(["-include-pch", $0])] } ?? []
+
 let package = Package(
     name: "StateUIWinUI",
     products: [
@@ -28,7 +30,7 @@ let package = Package(
             cxxSettings: [
                 .headerSearchPath("../../.projection"), .define("STATEUI_WINUI_RELAY"),
                 .define("_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH"),
-            ],
+            ] + precompiled,
             // An SVG is handed to WinUI from memory; a zone's offset is ICU's, and the kept values stand in the
             // user's local data; a canvas draws with Direct2D and DirectWrite on a Direct3D device.
             linkerSettings: [

@@ -27,7 +27,6 @@ struct WinUISuite {
     }
 
     func run(filter: String?, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> [SuiteResult.Phase] {
-        try await WinUIProjection(library: checkout, packages: packages, permit: permit).ready(reporter: reporter)
         var phases: [SuiteResult.Phase] = []
         if filter == nil, plan.entry.foundation == true {
             reporter.progress("testing the foundation on Windows")
@@ -38,24 +37,26 @@ struct WinUISuite {
         let lease = try await permit.hold(
             .folder(URL(fileURLWithPath: testing).appendingPathComponent(".build")), for: "the WinUI host's suite", reporter: reporter)
         defer { lease.release() }
+        let machine = Architecture(rawValue: Machine.current.architecture) ?? .arm64
+        let projection = WinUIProjection(library: checkout, packages: packages, permit: permit)
+        let build = try await projection.environment(for: machine, configuration: .debug, tools: tools, in: environment, reporter: reporter)
         reporter.progress("building the WinUI host's tests")
-        guard try await swift(["build", "--package-path", testing, "--build-tests"], environment, reporter, scratch: .held(lease)) else {
+        guard try await swift(["build", "--package-path", testing, "--build-tests"], build, reporter, scratch: .held(lease)) else {
             return phases + [SuiteResult.Phase(name: "tests", passed: false)]
         }
-        let products = try await ProductFolder.of(tools.swift, placing: ["--package-path", testing], environment: environment)
+        let products = try await ProductFolder.of(tools.swift, placing: ["--package-path", testing], environment: build)
         let modules = products.path
-        let machine = Architecture(rawValue: Machine.current.architecture) ?? .arm64
         reporter.progress("laying the Windows App SDK beside the test runner")
         try await WinUIHead.makeSelfContained(
             products, executables: ["\(plan.product)-test-runner.exe"], architecture: machine, machine: machine,
             dependencies: try await WinUIHead.resolvedDependencies(
-                of: URL(fileURLWithPath: testing), scratch: [], compiler: tools.swift, environment: environment),
+                of: URL(fileURLWithPath: testing), scratch: [], compiler: tools.swift, environment: build),
             packages: packages,
             compiler: try ApplicationBuilder.compilerPath(tools.swift), cache: products.appendingPathComponent("swift-runtime"),
             reporter: reporter)
         reporter.progress("testing the WinUI host")
         phases.append(SuiteResult.Phase(name: "tests", passed: try await swift(
-            ["test", "--package-path", testing, "--skip-build"] + narrowing(filter), environment, reporter, scratch: .held(lease))))
+            ["test", "--package-path", testing, "--skip-build"] + narrowing(filter), build, reporter, scratch: .held(lease))))
 
         guard api != .leftOut else { return phases }
 
