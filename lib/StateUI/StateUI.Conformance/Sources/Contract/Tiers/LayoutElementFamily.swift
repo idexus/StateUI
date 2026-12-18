@@ -166,12 +166,13 @@ extension LayoutElementFamily {
     }
 
     /// A layout letting presses through lets one through where it holds nothing though it hears taps and offers a menu
-    /// there: what it hears comes from its children.
+    /// there - it hears its own tap, and a press on its empty space runs none of its handlers.
     @MainActor
     static func throughThoughItHears(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).letsAPressThroughWhereItHoldsNothingThoughItHearsTaps", proves: [
             VerdictSubject(LayoutElementContract.letsInputThrough, on: element),
-        ], needs: [VerdictSubject(ViewContract.tapped, on: element)]) { s in
+        ], needs: [VerdictSubject(ViewContract.tapped, on: element), VerdictSubject(ViewContract.tapped, on: "Stack")]) { s in
+            let tapped = Received<Int>()
             s.start {
                 ZStack {
                     Rectangle()
@@ -183,15 +184,20 @@ extension LayoutElementFamily {
                             .height(30)
                             .alignment(horizontal: .start, vertical: .top)
                     }
-                    .onTapped {}
+                    .onTapped { tapped.values.append(1) }
                     .contextMenu { Button("Copy") {} }
                 }
                 .width(100).height(100)
                 .alignment(horizontal: .start, vertical: .top)
             }
             let beneath = try s.element("beneath")
+            // A screen reader's press runs the tap a tap runs, with no point to hit: the handler stands on the layout.
+            try s.perform(.accessibilityPress, on: s.element("layout"))
+            s.settle { tapped.values.count == 1 }
+            s.expect(tapped.values.count, 1, "the layout hears its own tap")
             try s.settle { try s.reaches(beneath, at: Point(x: 60, y: 60)) }
             s.expect(try s.reaches(beneath, at: Point(x: 60, y: 60)), true, "let through where it holds nothing")
+            s.expect(tapped.values.count, 1, "and the press let through runs none of its handlers")
         }
     }
 
