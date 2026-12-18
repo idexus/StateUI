@@ -103,8 +103,8 @@ final class WinUIGesturesTests: XCTestCase {
 
     /// Every layout is hit where it draws nothing, past its words - a row answering a tap and a stack answering
     /// nothing alike, as on every host - and one letting input through is hit only on its words.
-    func testALayoutIsHitWhereItDrawsNothingUnlessItLetsInputThrough() throws {
-        try onUIThread {
+    func testALayoutIsHitWhereItDrawsNothingUnlessItLetsInputThrough() {
+        onUIThread {
             let host = WinUIRuntime.running {
                 VStack {
                     HStack { Text("row") }.width(200).height(40).onTapped {}
