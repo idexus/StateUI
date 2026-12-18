@@ -56,10 +56,6 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `--full` for the full page and `--format json` for tools. Maintainers run `stateui repo explain record`
   and `check`.
 
-- **Instructions for coding agents.** `stateui new` writes a marked StateUI section into the application's
-  `AGENTS.md`; a workspace holds one section for all its applications, beside `stateui-workspace.json`.
-  `stateui project library` refreshes it. An application a workspace lists builds with the workspace's library.
-
 - **Picker selection.** A picker reflects the final value after a selection handler runs.
   Selecting a duplicate returns to the first matching position without a second event.
 
@@ -1876,6 +1872,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Tooling
 
+- `stateui new` writes a marked StateUI section into the application's `AGENTS.md`; a workspace holds one section
+  for all its applications, in the `AGENTS.md` beside `stateui-workspace.json`, and an application made in it has
+  none of its own. `stateui project library` refreshes the section. An application a workspace lists builds with the
+  workspace's library: `stateui project library` refuses it a checkout of its own.
 - Local SwiftPM suites accept `stateui repo test --suite <id> --configuration release` and
   `--thread-sanitizer`. A package filter can select a whole test module by its exact name.
 - `stateui repo test --filter` reads the same on every host: names a comma apart, each a test class, a class and
