@@ -1393,6 +1393,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- **Content let under a header and back keeps its rows still.** Turning `.ignoresSafeArea` on content under a
+  `.safeAreaInset` moved it on the layout's motion while the depth its scroller keeps clear of the header turned at
+  once, so the first row dropped by the header's depth and traveled back; the content now takes its place at once.
+  [Layout](docs/interface/layout.md)
 - **On the Web a page's scroller let under its bar keeps its author's padding.** A `ScrollView` with `.padding`
   in content that ignores the safe area lost that padding on every edge it ran under: the bar's depth took its place.
   It now stands beside it, the first row the padding's depth below the bar.

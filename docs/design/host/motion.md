@@ -347,6 +347,18 @@ child follows its room exactly: a paragraph wrapping anew moves what stands
 under it by a line on every step of a live resize, which no room's step
 explains.
 
+## A room the safe area turned
+
+A view that turns where it stands against the safe area - `ignoresSafeArea`
+letting it under a bar over it, or keeping it clear again - takes its new
+place at once, and its children theirs (`TravelingLayouts.safeAreaTurned`),
+whatever its layout's motion: the depth a scroller in it keeps clear of the
+bar turns at once too, so its rows stand where they stood. Were the place to
+travel while the depth turned at once, the first row would drop by the bar's
+depth and travel back. The turn is told as the patch carrying it is applied,
+before its layout arranges; each child's next place takes it once, and a
+later patch travels again.
+
 ## A sidebar sliding
 
 A host whose toolkit moves a sidebar view's pane by itself - the detail beside it

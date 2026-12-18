@@ -24,6 +24,48 @@ final class TravelingLayoutsTests: XCTestCase {
         layout.arrange([(view, 2, Self.row(0))])
         XCTAssertNotNil(layout.animator.animation(for: .placed(2)), "a later structural change uses its law again")
     }
+    /// A view turning where it stands against the safe area takes its place, and its children theirs, at once - as
+    /// the depth its scroller keeps clear of a bar over it turns at once - while a later patch travels again.
+    func testAPlaceTheSafeAreaTurnedArrives() throws {
+        let runtime = HostRuntime(clock: WoundClock(), reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.travelingLayouts.applicationLaw = .eased(.milliseconds(200), curve: .linear)
+        func panel(under: Bool) -> HostPatch {
+            var content = HostPatch(id: .named("content"), type: .grid)
+            if under { content.properties = [.ignoresSafeArea: SafeAreaEdges.top.memberValue] }
+            content.children = .arranged([HostPatch(id: .named("row"), type: .text)])
+            var panel = HostPatch(id: .named("panel"), type: .grid)
+            panel.children = .arranged([content])
+            return panel
+        }
+        runtime.tree.apply(panel(under: false), complete: true)
+        let root = try XCTUnwrap(runtime.tree.root)
+        let content = try XCTUnwrap(root.first(id: .named("content")))
+        let row = try XCTUnwrap(root.first(id: .named("row")))
+        let (outer, inner) = (TravelingPlaces(), TravelingPlaces())
+        (outer.travelingLayouts, inner.travelingLayouts) = (runtime.travelingLayouts, runtime.travelingLayouts)
+        let (contentView, rowView) = (Placed(), Placed())
+        func arrange(top: Double) {
+            let room = Rect(x: 0, y: top, width: 240, height: 160 - top)
+            outer.begin(width: 240, height: 160)
+            outer.place(contentView, mount: content.mount, at: room, values: LayoutValues(), natural: { _ in .zero }, enter: nil)
+            inner.begin(width: 240, height: room.height)
+            inner.place(rowView, mount: row.mount, at: Rect(x: 0, y: 0, width: 240, height: room.height),
+                        values: LayoutValues(), natural: { _ in .zero }, enter: nil)
+        }
+        arrange(top: 35)
+
+        runtime.tree.apply(panel(under: true), complete: true)
+        outer.patchArrived()
+        inner.patchArrived()
+        arrange(top: 0)
+        XCTAssertEqual(contentView.placedFrame, Rect(x: 0, y: 0, width: 240, height: 160), "its place at once")
+        XCTAssertEqual(rowView.placedFrame, Rect(x: 0, y: 0, width: 240, height: 160), "its child's at once")
+
+        outer.patchArrived()
+        arrange(top: 35)
+        XCTAssertEqual(contentView.placedFrame.y, 0, "a later patch travels from where it stands")
+    }
+
     /// A child a patch moves starts from where it stood, travels on the layout's law, and lands exactly on its new
     /// place; the first arrangement is an arrival.
     func testAChildAPatchMovesTravelsToItsNewPlace() {

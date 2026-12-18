@@ -784,6 +784,9 @@
         if !described, parent?.isEffectivelyEnabled == false { presenting.insert(.isEnabled) }
         if presenting.contains(.isEnabled) { presenting.formUnion(followingEnablement) }
         if !described, type == .page, value(.background) == nil, pageBackground != nil { presenting.insert(.background) }
+        // Its place and its children's arrive with the depth its scroller keeps clear.
+        // Design: docs/design/host/motion.md#a-room-the-safe-area-turned
+        if described, changed.contains(.ignoresSafeArea) { tree.travelingLayouts.safeAreaTurned(self) }
         if !applying.untouched { native.applied(changed: presenting, wasDescribed: described) }
         if insetEdge != nil || insetScroller != nil { applyLocalSafeArea() }
         described = true
