@@ -745,7 +745,11 @@ access (`accessLost`), export-only destinations (`unsupported`), a concurrent
 write to the same address (`conflict`) and failure before writing (`failed`).
 When the provider cannot confirm the result (`outcomeUnknown`), verify the
 destination before retrying. This check covers writes in the current session.
-It cannot detect edits made by another application.
+It cannot detect edits made by another application. A write whose caller
+stopped waiting - its window closed - still runs to the provider's answer, and
+the file takes no other write until then. A file chosen in an earlier run of
+the application is not held: its write fails with `accessLost` until the user
+chooses it again.
 
 
 The dialogs that open and save files are dialogs too, a window's and awaited the

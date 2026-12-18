@@ -507,6 +507,43 @@ final class HostActPerformerTests: XCTestCase {
         XCTAssertEqual(answers.replies[5], [DocumentWriteError.outcomeUnknown.memberValue])
     }
 
+    /// A write whose caller stopped waiting - its window closed, its run superseded - goes on to the provider's answer:
+    /// a write asked meanwhile, the user's next edit saved, is a conflict, and once it ends the file takes the next.
+    func testAWriteItsCallerLeftEndsBeforeTheFileTakesAnother() throws {
+        let (files, answers) = (Files(), Answers())
+        let acts = HostActPerformer(toolkit: Toolkit(), files: files, answers: answers, tree: { nil })
+        func write(_ n: Int, _ bytes: [UInt8]) {
+            acts.perform(HostActCall(act: .replaceFile, arguments: [report.memberValue, .bytes(bytes)], completion: n))
+        }
+        acts.perform(HostActCall(act: .openFiles, arguments: HostActCall.usersWindow + [[FileType]().memberValue, .bool(false)], completion: 1))
+        files.shown[0].answered(.success([report]))
+        write(2, [1])
+        acts.perform(HostActCall(act: .cancelCall, arguments: [.number(2)], completion: nil))
+        write(3, [1, 2])
+        XCTAssertEqual(answers.replies[3], [DocumentWriteError.conflict.memberValue], "the first write still runs")
+
+        try XCTUnwrap(files.finishWrite)(nil)
+        files.finishWrite = nil
+        write(4, [1, 2])
+        XCTAssertNil(answers.replies[4], "the file took the next write")
+        try XCTUnwrap(files.finishWrite)(nil)
+        XCTAssertEqual(answers.replies[4], [Optional<DocumentWriteError>.none.memberValue])
+    }
+
+    /// A file chosen in one run of the application is not held by the next: its write is refused as access lost
+    /// until the user chooses the file again.
+    func testAFileChosenInAnEarlierRunIsNotHeld() throws {
+        let (files, answers) = (Files(), Answers())
+        let earlier = HostActPerformer(toolkit: Toolkit(), files: files, answers: answers, tree: { nil })
+        earlier.perform(HostActCall(act: .openFiles, arguments: HostActCall.usersWindow + [[FileType]().memberValue, .bool(false)], completion: 1))
+        files.shown[0].answered(.success([report]))
+
+        let later = HostActPerformer(toolkit: Toolkit(), files: files, answers: answers, tree: { nil })
+        later.perform(HostActCall(act: .replaceFile, arguments: [report.memberValue, .bytes([1])], completion: 2))
+        XCTAssertEqual(answers.replies[2], [DocumentWriteError.accessLost.memberValue])
+        XCTAssertNil(files.finishWrite, "nothing reached the provider")
+    }
+
     /// A file dialog waits its turn among the questions, and a question behind it waits for it; its caller hears the
     /// files chosen, or why the toolkit failed.
     func testAFileDialogWaitsItsTurnAmongTheQuestions() throws {
