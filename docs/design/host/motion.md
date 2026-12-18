@@ -357,7 +357,9 @@ bar turns at once too, so its rows stand where they stood. Were the place to
 travel while the depth turned at once, the first row would drop by the bar's
 depth and travel back. The turn is told as the patch carrying it is applied,
 before its layout arranges; each child's next place takes it once, and a
-later patch travels again.
+later patch travels again. A turn no place took before the next patch is let
+go as that patch begins (`TravelingLayouts.patchBegins`), so it never swallows
+a travel the turn did not cause.
 
 ## A sidebar sliding
 

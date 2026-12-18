@@ -66,6 +66,36 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertEqual(contentView.placedFrame.y, 0, "a later patch travels from where it stands")
     }
 
+    /// A turn of the safe area no layout placed by before the next patch is let go: that patch moving the view travels.
+    func testATurnNoPlaceTookIsLetGoAsTheNextPatchBegins() throws {
+        let runtime = HostRuntime(clock: WoundClock(), reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.travelingLayouts.applicationLaw = .eased(.milliseconds(200), curve: .linear)
+        func panel(under: Bool) -> HostPatch {
+            var content = HostPatch(id: .named("content"), type: .grid)
+            if under { content.properties = [.ignoresSafeArea: SafeAreaEdges.top.memberValue] }
+            var panel = HostPatch(id: .named("panel"), type: .grid)
+            panel.children = .arranged([content])
+            return panel
+        }
+        runtime.tree.apply(panel(under: false), complete: true)
+        let content = try XCTUnwrap(runtime.tree.root?.first(id: .named("content")))
+        let places = TravelingPlaces()
+        places.travelingLayouts = runtime.travelingLayouts
+        let view = Placed()
+        func arrange(top: Double) {
+            places.begin(width: 240, height: 160)
+            places.place(view, mount: content.mount, at: Rect(x: 0, y: top, width: 240, height: 160 - top),
+                         values: LayoutValues(), natural: { _ in .zero }, enter: nil)
+        }
+        arrange(top: 35)
+        runtime.tree.apply(panel(under: true), complete: true)
+        runtime.tree.apply(panel(under: true), complete: true)
+
+        places.patchArrived()
+        arrange(top: 0)
+        XCTAssertEqual(view.placedFrame.y, 35, "a later patch travels from where it stands")
+    }
+
     /// A child a patch moves starts from where it stood, travels on the layout's law, and lands exactly on its new
     /// place; the first arrangement is an arrival.
     func testAChildAPatchMovesTravelsToItsNewPlace() {

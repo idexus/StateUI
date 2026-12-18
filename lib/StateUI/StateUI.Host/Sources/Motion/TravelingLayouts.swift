@@ -494,6 +494,11 @@ extension PlacedView {
         arrivals.formUnion(element.arrangedChildren.map(\.mount))
     }
 
+    /// A patch begins: the arrivals the last one turned and no place took are let go, so none swallows its travel.
+    func patchBegins() {
+        arrivals.removeAll()
+    }
+
     func moving(_ element: MountedElement) {
         transfers[element.mount] = ScopedLayoutMove(element)
         if transfers[element.mount] == nil { hide(element.mount) }

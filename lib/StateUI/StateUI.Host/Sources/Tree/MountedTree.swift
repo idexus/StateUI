@@ -446,6 +446,7 @@
         if patchTime == nil {
             patchTime = now()
             shared.patchBegins()
+            travelingLayouts.patchBegins()
         }
         if patchReducesMotion == nil { patchReducesMotion = reducesMotion() }
         let inspecting = core.inspecting
