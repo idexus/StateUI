@@ -235,6 +235,18 @@ final class Navigation {
         open(.home)
     }
 
+    /// Whether Escape goes back from the page on top: the Key presses sample's, the one page showing an arrangement
+    /// taking a key.
+    var escapeGoesBack: Bool {
+        path.last == .sample(KeyPressSample.id)
+    }
+
+    /// Back from the page on top, where Escape goes back from it - asked again as the key comes, so a second
+    /// Escape takes nothing more.
+    func goBackOnEscape() {
+        if escapeGoesBack { path.removeLast() }
+    }
+
     /// Whether a section is the one showing - what draws a menu row as chosen.
     ///
     /// Home answers this only when nothing is pushed over it: with a group on

@@ -7568,6 +7568,7 @@ enum Listings {
                 VStack {
                     TextField($query)
                         .placeholder("Search")
+                        .accessibilityIdentifier("keyPress.search")
 
                     Text(row == 0 ? "▸ Apples" : "Apples")
                     Text(row == 1 ? "▸ Bread" : "Bread")
@@ -9790,6 +9791,12 @@ enum Listings {
                 }
             }
         }
+        """#,
+        "MainPage.escape": #"""
+        // Sources/Gallery/MainPage.swift
+        // On the Key presses sample's page the window's arrangement takes Escape, wherever the keyboard stands,
+        // and goes back - unless a view nearer the keyboard names Escape too: the sample's own stack, in its field.
+        .onKeyPressed(nav.escapeGoesBack ? [.escape] : []) { _ in nav.goBackOnEscape() }
         """#,
         "MainPage.links": #"""
         // Sources/Gallery/MainPage.swift

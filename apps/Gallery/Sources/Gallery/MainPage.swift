@@ -81,6 +81,11 @@ struct MainPage: View {
         // sample's switch takes it away.
         .showsSidebarToggle(nav.$showsMenuButton)
         // listing: end
+        // listing: MainPage.escape
+        // On the Key presses sample's page the window's arrangement takes Escape, wherever the keyboard stands,
+        // and goes back - unless a view nearer the keyboard names Escape too: the sample's own stack, in its field.
+        .onKeyPressed(nav.escapeGoesBack ? [.escape] : []) { _ in nav.goBackOnEscape() }
+        // listing: end
         // listing: MainPage.bar
         // The gallery's own actions, declared once over every page of the
         // detail - the part a sidebar view's own stand in unless they say

@@ -11,6 +11,8 @@ struct KeyPressSample: SampleContent, ExampleContent {
     static let title = "Key presses"
     static let summary = "Keys a view takes while it holds the keyboard, or holds the view that does."
 
+    static var code: String { Listings.joined("KeyPressSample", "MainPage.escape") }
+
     // listing: KeyPressSample
     var body: some View {
         VStack {
@@ -20,6 +22,7 @@ struct KeyPressSample: SampleContent, ExampleContent {
             VStack {
                 TextField($query)
                     .placeholder("Search")
+                    .accessibilityIdentifier("keyPress.search")
 
                 Text(row == 0 ? "▸ Apples" : "Apples")
                 Text(row == 1 ? "▸ Bread" : "Bread")
@@ -43,7 +46,8 @@ struct KeyPressSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("The field never sees the keys the stack takes; every other key types as before.")
+        Text("The field never sees the keys the stack takes; every other key types as before. With the keyboard "
+            + "outside the field, Escape goes back: on this page the window's arrangement takes it.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }
