@@ -25,9 +25,10 @@ final class WebCSSSidesTests: XCTestCase {
     /// edge it stands clear of names no side.
     func testAPagesDepthsStandOnTheSidesItsDirectionNames() {
         let depths = WebPageDepths(top: "t", left: "l", bottom: "b", right: "r")
-        XCTAssertEqual(depths.sides(.leftToRight), ["inline-start": "l", "block-start": "t", "inline-end": "r", "block-end": "b"])
-        XCTAssertEqual(depths.sides(.rightToLeft), ["inline-start": "r", "block-start": "t", "inline-end": "l", "block-end": "b"])
-        XCTAssertEqual(WebPageDepths(top: "t").sides(.rightToLeft), ["block-start": "t"])
+        let sides = ["inline-start", "block-start", "inline-end", "block-end"]
+        XCTAssertEqual(sides.map { depths.depth(on: $0, .leftToRight) }, ["l", "t", "r", "b"])
+        XCTAssertEqual(sides.map { depths.depth(on: $0, .rightToLeft) }, ["r", "t", "l", "b"])
+        XCTAssertEqual(sides.map { WebPageDepths(top: "t").depth(on: $0, .rightToLeft) }, [nil, "t", nil, nil])
     }
 
     /// NO INSET SAYS NOTHING: each side none.

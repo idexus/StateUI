@@ -11,10 +11,16 @@ struct WebPageDepths: Equatable {
     var bottom: String?
     var right: String?
 
-    /// The depths by logical side, the start and the end `direction`'s.
-    func sides(_ direction: LayoutDirection) -> [String: String] {
+    /// The depth on the logical side `side` - CSS's `inline-start`, `block-start`, `inline-end` or `block-end` - the
+    /// start and the end `direction`'s.
+    func depth(on side: String, _ direction: LayoutDirection) -> String? {
         let (start, end) = direction == .rightToLeft ? (right, left) : (left, right)
-        return ["inline-start": start, "block-start": top, "inline-end": end, "block-end": bottom].compactMapValues { $0 }
+        switch side {
+        case "inline-start": return start
+        case "block-start": return top
+        case "inline-end": return end
+        default: return bottom
+        }
     }
 }
 
@@ -36,10 +42,13 @@ struct WebScrollerPadding {
     @MainActor
     func write(on view: WebDOMView) {
         let direction: LayoutDirection = view.isRightToLeft ? .rightToLeft : .leftToRight
-        let depth = depths.sides(direction)
         let scroll = clearance == .none ? nil : SafeAreaArithmetic.padding(Insets(0), keeping: clearance, direction: direction)
-        for (side, length) in WebCSS.sides(pixels(direction)) { view.style("padding-\(side)", Self.sum(length, depth[side])) }
-        for (side, length) in WebCSS.sides(scroll) { view.style("scroll-padding-\(side)", Self.sum(length, depth[side])) }
+        for (side, length) in WebCSS.sides(pixels(direction)) {
+            view.style("padding-\(side)", Self.sum(length, depths.depth(on: side, direction)))
+        }
+        for (side, length) in WebCSS.sides(scroll) {
+            view.style("scroll-padding-\(side)", Self.sum(length, depths.depth(on: side, direction)))
+        }
     }
 
     private static func sum(_ length: String?, _ depth: String?) -> String? {
