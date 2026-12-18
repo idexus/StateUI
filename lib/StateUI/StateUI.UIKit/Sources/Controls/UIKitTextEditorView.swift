@@ -84,7 +84,7 @@ final class UIKitTextEditorView: UITextView, UIKitTextInputView {
     }
 
     override func sizeThatFits(_ size: CGSize) -> CGSize {
-        guard growsWithText else { return CGSize(width: size.width.isFinite ? size.width : 0, height: lineTall) }
+        guard growsWithText else { return CGSize(width: size.width < .greatestFiniteMagnitude ? size.width : 0, height: lineTall) }
         return super.sizeThatFits(size)
     }
 

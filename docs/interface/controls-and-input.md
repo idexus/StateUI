@@ -1263,8 +1263,8 @@ own type.
 `.row(spacing:)` one beside another, scrolled across, or
 `.grid(minimumItemWidth:spacing:)` in as many columns as the width holds.
 An item is as tall as it asks in a list and as wide as it asks in a row; a
-size written on its view is kept. A list has no height of its own: give it
-one, or a row of a grid that fills. A list with items that stands with no
+size written on its view is kept. A list has no height of its own, nor in a
+row a width: give it one, or a row of a grid that fills. A list with items that stands with no
 room once its page settles says so in the log, once, under
 `Complaint.Code.emptyViewport` - with its size, its parent and why. A list
 folded to nought by its own `.height(0)` says nothing.
