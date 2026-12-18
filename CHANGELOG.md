@@ -65,8 +65,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   Applications build as they stand; a handler that expected a double-click now runs on the first click.
 
 - **A layout's view and a carousel's card open once by a double-click.** `Layout.onItemActivated` and
-  `CarouselView.onItemActivated` heard each click of a double-click on AppKit, GTK, WinUI and the Web; its second
-  click now opens nothing, as a list's does, and the first opens at once. A tap on a phone or a tablet opens on
+  `CarouselView.onItemActivated` heard each click of a double-click on AppKit, GTK, WinUI and the Web; a quick run
+  of clicks now opens once, at its first click, as a list's does. A tap on a phone or a tablet opens on
   every tap. Applications build as they stand; a handler a double-click ran twice now runs once.
 
 - **Picker selection.** A picker reflects the final value after a selection handler runs.

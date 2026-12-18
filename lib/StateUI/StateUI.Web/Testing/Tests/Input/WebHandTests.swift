@@ -105,6 +105,52 @@ final class WebHandTests: XCTestCase {
         driver.park()
     }
 
+    /// A LAYOUT'S VIEW THE HAND SWEPT OPENS NOTHING: a mouse double-clicking a view opens its item once; pressed on it,
+    /// dragged across so the view goes along under it and let go over it, the press is the hand's, and the click the
+    /// browser makes after it opens nothing.
+    func testALayoutsViewTheHandSweptOpensNothing() throws {
+        var opened: [Int] = []
+        let phase = State(wrappedValue: 0.0)
+        let host = WebRuntime.running {
+            Layout([0, 1, 2], parameters: phase.projectedValue) { _ in Rectangle().fill(.red) } placements: { _, at in
+                (0..<3).map { Placement(Rect(x: (Double($0) - at) * 100 + 40, y: 0, width: 60, height: 40)) }
+            }
+            .interaction(
+                .value(phase.projectedValue, gesture: .translation(.horizontal, unit: .points(100))).reversed(true)
+                    .range(0...2).snaps(.every(1)))
+            .onItemActivated { opened.append($0) }
+            .width(300).height(40)
+            .id("layout")
+            .alignment(horizontal: .start, vertical: .top)
+        }
+        defer { host.finish() }
+        let layout = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("layout")))
+        let view = try XCTUnwrap((layout.native as? WebElement)?.view)
+        let first = "document.querySelector('[data-taps]').getBoundingClientRect().x"
+        host.settle { (try? WebBrowser.number("e.getBoundingClientRect().width", on: view.node)) == 300 }
+        let (driver, box) = (WebDriver(), try WebDriver().box(of: view.node))
+        let stood = try XCTUnwrap(WebBrowser.number(first, on: 0))
+
+        driver.mouse("mousePressed", at: Point(x: 70, y: 20), in: box)
+        driver.mouse("mouseReleased", at: Point(x: 70, y: 20), in: box)
+        driver.mouse("mousePressed", at: Point(x: 70, y: 20), in: box, count: 2)
+        driver.mouse("mouseReleased", at: Point(x: 70, y: 20), in: box, count: 2)
+        host.settle { !opened.isEmpty }
+        XCTAssertEqual(opened, [0], "a double-click opens the item once")
+
+        driver.park()
+        driver.mouse("mousePressed", at: Point(x: 70, y: 20), in: box)
+        for step in 1...5 {
+            driver.mouse("mouseMoved", at: Point(x: 70 - Double(step) * 10, y: 20), in: box, held: true)
+        }
+        host.settle { (try? WebBrowser.number(first, on: 0)).map { $0 < stood - 30 } == true }
+        XCTAssertLessThan(try XCTUnwrap(WebBrowser.number(first, on: 0)), stood - 30, "the view went along under the hand")
+        driver.mouse("mouseReleased", at: Point(x: 20, y: 20), in: box)
+        for _ in 0..<10 { host.step() }
+        XCTAssertEqual(opened, [0], "let go over the view the hand swept: nothing more opens")
+        driver.park()
+    }
+
     /// ⌥/ALT AND A DRAG ARE TWO FINGERS: a mouse pressed with Alt and dragged twice as far from the layout's middle
     /// spreads its magnification twice as large - the press and its mirror about the middle.
     func testAnAltDragIsTwoFingers() throws {

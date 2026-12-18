@@ -66,7 +66,9 @@ the press never begins, the row neither lit nor tapped. A touch begun
 on a control inside - a button, a field - or on a view hearing its own taps is
 that one's, as UIKit keeps a control's touch from the gestures around it; one
 on the parts of a view that is a control is its own. UIKit's tap recognizer
-stays for a run of taps alone, which it counts by the touch's `tapCount`.
+stays for a run of taps alone, which it counts by the touch's `tapCount`; a
+view taking a tap a run it leaves to its press, every tap one, as a touch's tap
+starts its own run.
 
 ## A long press
 

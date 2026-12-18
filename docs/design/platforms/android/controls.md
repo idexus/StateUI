@@ -509,7 +509,8 @@ switch's turn (`ownsClick`) - keeps its click; its tap is the press all the
 same. Android's own click is no button's here: a finger that leaves the view
 and comes back clicks nothing, where the press taps. Where more taps make one, the listener counts
 quick taps near each other as Android measures a double tap - Android itself
-counts no run past two - and tells each with its place in its run. A press is
+counts no run past two - and tells each with its place in its run; a view taking
+a tap a run is left to its press, every tap one, as a touch's tap starts its own run. A press is
 told as it goes down, moves, lets go or is taken away, measured on the screen,
 since a view that follows its drag moves where its own touches are measured,
 with the same point in the view beside it, where a pan says it is (`at`);

@@ -28,7 +28,8 @@ pressed: iOS's WebKit scrolls a list under a finger and tells the page no
 cancel, the row riding along under the finger to its lift. A press begun on a control inside - a button, a field, a
 view hearing its own taps - is that control's. The element's `click` taps
 only where no pointer made it - the keyboard's, a screen reader's - or where
-the element counts a run of taps, as the page counts its clicks. A list's
+the element counts a run of taps, as the page counts its clicks - a view
+taking a tap a run answers its first. A list's
 item takes its tap by the same press.
 
 A button pressed leaves the keyboard with the field being typed in, as a

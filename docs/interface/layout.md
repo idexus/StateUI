@@ -1100,7 +1100,8 @@ zero. A swipe updates the index and writing it brings another card into
 view. The run stops at the first and the last card; it does not wrap
 around from one end to the other. `.onPositionChanged` reports a change of position.
 `.onItemActivated` reports the identity of the card the user activates: a
-tap on a phone, a click on a desktop - once for a double-click.
+tap on a phone, a click on a desktop - once for a quick run of clicks, a
+double-click.
 Cards follow reading order in right-to-left layouts.
 
 Give the carousel a bounded height or a `.fill` row in a `Grid`.
@@ -1389,7 +1390,7 @@ the hand it is the snap the run passes and the one it comes to rest on, and
 a hand taking the run on its way stops the movement. A tap activates the view
 drawn on top, and `.onItemActivated` is handed its item's identity, as a
 list's and a carousel's activation is - a click on a desktop opens it, once
-for a double-click; `.shade(_:)` darkens a far view by
+for a quick run of clicks; `.shade(_:)` darkens a far view by
 the `shade` its placement answers.
 
 By default, `Layout` keeps the same coordinates in right-to-left languages.

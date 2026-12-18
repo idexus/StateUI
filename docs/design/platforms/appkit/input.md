@@ -183,7 +183,7 @@ A press begun on a control inside that a click works - a button, a field -
 or on a view hearing its own taps is that one's; one on a text's words or a
 picture, which AppKit makes controls though they only show, is the view's, and
 one on the parts of a view that is a control is its own. AppKit's click recognizer stays for a run of taps alone, counting it
-by the event's `clickCount`.
+by the event's `clickCount` - and for a view taking a tap a run, whose first click it tells as the press lets go.
 
 ## A long press
 

@@ -55,7 +55,8 @@ event can stand at its address and pass for it.
 or of a finger, over the view, of a press that has not moved past GTK's drag
 threshold. GTK counts the run itself - the release's place in it - by the
 desktop's double-click time and distance; a view asking for `count` taps
-answers each time the run reaches a multiple of it. GTK stops counting a press
+answers each time the run reaches a multiple of it, and a view taking a tap a
+run at its first release. GTK stops counting a press
 as a click when it moves past the drag threshold, and also when it is held past
 the double-click time, and it still tells the release after either. The host
 takes the stop as a move only where the press now stands past the threshold

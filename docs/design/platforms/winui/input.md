@@ -85,7 +85,8 @@ once.
 WinUI tells a tap, and a second tap soon after as a double tap in place of a
 tap; these count a run of taps alone. The relay counts a quick run: a tap
 within the system's double-click time of the last one continues it. A view
-asking for `count` taps answers each time the run reaches a multiple of it.
+asking for `count` taps answers each time the run reaches a multiple of it,
+and a view taking a tap a run its first.
 
 ## A long press
 
