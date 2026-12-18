@@ -194,11 +194,11 @@
     }
 
     /// Whether `element` stands in a split view's pane - itself or an element holding it - shut along the side it
-    /// lacks, `width` or else height: every element on the way up to the pane stands with none of it.
-    private static func inAPaneShut(_ element: MountedElement, width: Bool) -> Bool {
+    /// lacks, `width` or else height: every element with a frame on the way up to the pane stands with none of it.
+    static func inAPaneShut(_ element: MountedElement, width: Bool) -> Bool {
         var each: MountedElement? = element
-        while let holder = each, let frame = holder.native.frameNumbers(), frame.count >= 4,
-              (width ? frame[2] : frame[3]) <= 0 {
+        while let holder = each {
+            if let frame = holder.native.frameNumbers(), frame.count >= 4, (width ? frame[2] : frame[3]) > 0 { return false }
             if holder.parent?.type == .splitView { return true }
             each = holder.parent
         }

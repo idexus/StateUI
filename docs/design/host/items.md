@@ -239,8 +239,9 @@ keep it through `ItemHolders`, reading the list's size from its view
 shown, not a variant laid out only to be measured - with entries, and not
 for one its author folded to nought with its own width or height, nor for
 one in a split view's pane the user dragged shut: where every element from
-the list up to the pane stands with none of the side the list lacks, the
-nought is the user's choice (`ItemHolders.inAPaneShut`). It
+the list up to the pane that has a frame - one with no view of its own is
+passed over - stands with none of the side the list lacks, across or down,
+the nought is the user's choice (`ItemHolders.inAPaneShut`). It
 speaks once while the list stands so, and again only after it had room.
 
 Only a settled layout counts. A layout's word (`frames.laidOut`) marks the

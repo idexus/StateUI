@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+@_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 import XCTest
 
@@ -40,6 +41,41 @@ final class ListRoomWatchTests: XCTestCase {
         XCTAssertNotNil(watch.complaint(standing()))
         XCTAssertNil(watch.complaint(standing(inSight: false)), "hidden ends the stretch")
         XCTAssertNotNil(watch.complaint(standing()), "shown again with no room")
+    }
+
+    /// A list stands in a pane the user shut where every element from it up to a split view's pane that has a frame
+    /// stands with none of the side it lacks - one with no view of its own passed over - across or down; not where
+    /// the pane has room, nor where no split view holds it.
+    @MainActor
+    func testAPaneShutIsFoundThroughWhatHasNoViewAcrossAndDown() throws {
+        let runtime = HostRuntime(clock: WoundClock(), reducesMotion: { false }, makeNative: { patch in
+            patch.id == .named("between") ? NoView(presentsView: false) : NoView()
+        }, log: { _ in })
+        func tree(_ holder: NodeType) -> HostPatch {
+            var between = HostPatch(id: .named("between"), type: .stack)
+            between.children = .arranged([HostPatch(id: .named("list"), type: .itemsView)])
+            var pane = HostPatch(id: .named("pane"), type: .grid)
+            pane.children = .arranged([between])
+            var split = HostPatch(id: .named("split"), type: holder)
+            split.children = .arranged([pane])
+            return split
+        }
+        for (holder, shut) in [(NodeType.splitView, true), (.stack, false)] {
+            runtime.tree.apply(tree(holder), complete: true)
+            let root = try XCTUnwrap(runtime.tree.root)
+            let list = try XCTUnwrap(root.first(id: .named("list")))
+            let frame = { (id: String, numbers: [Double]?) in (root.first(id: .named(id))?.native as? NoView)?.frame = numbers }
+            frame("between", nil)
+            frame("split", [0, 0, 206, 160, 0, 0, 0, 0])
+            frame("pane", [0, 0, 0, 160, 0, 0, 0, 0])
+            frame("list", [0, 0, 0, 160, 0, 0, 0, 0])
+            XCTAssertEqual(ItemHolders.inAPaneShut(list, width: true), shut, "\(holder): across, through a holder of no view")
+            frame("pane", [0, 0, 206, 0, 0, 0, 0, 0])
+            frame("list", [0, 0, 206, 0, 0, 0, 0, 0])
+            XCTAssertEqual(ItemHolders.inAPaneShut(list, width: false), shut, "\(holder): down")
+            frame("pane", [0, 0, 206, 160, 0, 0, 0, 0])
+            XCTAssertFalse(ItemHolders.inAPaneShut(list, width: false), "\(holder): a pane with room")
+        }
     }
 
     /// The words carry what the author needs to find the list: its size, its entries and its parent - and who gave
