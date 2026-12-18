@@ -26,7 +26,7 @@ extension ToolkitlessDriver {
         }
         let hearing = element.hearing
         guard !hearing.isDisjoint(with: [.taps, .pointer, .drags, .hand]) || element.handler(.clicked) != nil
-            || element.carriesLocalValue else {
+            || element.carriesLocalValue || TestCollection.row(at: element) != nil else {
             throw DriverCannot("pressDown on \(element.type.name)", because: "it listens for no press")
         }
         var made = ToolkitlessPress(element: element, down: point)
@@ -103,6 +103,8 @@ extension ToolkitlessDriver {
             element.send(.clicked, [], in: runtime)
         } else if hearing.contains(.taps) {
             element.hear(.tap(run: 1), in: runtime)
+        } else if point == made.down {
+            _ = tapItem(at: element, count: 1)
         }
     }
 

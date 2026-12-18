@@ -185,6 +185,13 @@ An act is made by its name and handed over; a test never takes one apart,
 so an act the window comes to offer changes no test. Two acts are equal
 where they do the same.
 
+Use `.activate` on a row's text to click the item and give its list the
+keyboard. A button inside the row keeps its own action. A double-click
+(`.tap(count: 2)`) opens the item once. In single selection,
+`try await window.perform(KeyPress(.downArrow))` moves the selection
+and `try await window.perform(KeyPress(.return))` opens the selected item.
+The [record detail test](../authoring/record-detail.md) exercises both paths.
+
 An error an action throws and nobody catches fails the act: `perform(_:)`
 throws a `TestFailure` saying it, and after a `send(_:)` the `flush()` or
 the clock's advance that ran the action does. A handler the action's write

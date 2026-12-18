@@ -282,6 +282,14 @@ an invented size on. Cells are reused: one still showing a row keeps it,
 one whose row left is given a row coming into view, and the rest end
 showing - the host layer's `hold` lets a cell's last entry go.
 
+A click on a passive part of a row gives the list the keyboard. The window
+passes the row's identity and the click count to `ItemHolders.userTapped`.
+The nearest control or tap handler keeps its own input. Headers and footers
+are outside the set of items. An explicit key handler takes its keys first.
+A focused list handles bare keys through `ItemHolders.userPressed` before
+the window tries its shortcuts. When the selection moves beyond the visible
+cells, the window lays out the new rows before the test reads them.
+
 ## What a view holds
 
 A read names a contract member - `TextElementContract.text`,

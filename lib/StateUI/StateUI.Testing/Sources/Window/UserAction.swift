@@ -40,7 +40,7 @@ public struct UserAction: Equatable, Sendable, CustomStringConvertible {
     /// Which act this is.
     let kind: Kind
 
-    /// A button's click, a link's, a menu's item chosen.
+    /// Clicks a button, link or list item, or chooses a menu entry.
     public static let activate = UserAction(kind: .activate)
 
     /// A quick run of taps on the view.

@@ -6,17 +6,22 @@ import StateUI
 struct RecordDetail: View {
     @State private var ids = [10, 20]
     @State private var selected: Int?
+    @State private var opened: Int?
 
     var body: some View {
         VStack {
             ItemsView(ids) { id in
-                Button("Show \(id)") { selected = id }.accessibilityIdentifier("show.\(id)")
-            }.height(120)
+                Text("Record \(id)").accessibilityIdentifier("record.\(id)")
+            }
+            .selection($selected)
+            .onItemActivated { opened = $0 }
+            .height(120)
             Button("Remove") {
-                ids.removeAll { $0 == selected }
+                ids.removeAll { $0 == opened }
                 selected = nil
+                opened = nil
             }.accessibilityIdentifier("remove")
-            Text(selected.map { "Record \($0)" } ?? "No selection").accessibilityIdentifier("detail")
+            Text(opened.map { "Record \($0)" } ?? "No selection").accessibilityIdentifier("detail")
         }
     }
 }

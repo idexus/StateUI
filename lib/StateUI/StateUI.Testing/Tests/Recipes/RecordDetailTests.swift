@@ -8,11 +8,16 @@ import XCTest
 @MainActor final class RecordDetailTests: XCTestCase {
     func testBehavior() async throws {
         let window = try await TestWindow { RecordDetail() }
-        try await window.element("show.10").perform(.activate)
+        try await window.element("record.10").perform(.activate)
         try window.element("detail").expect(TextElementContract.text, "Record 10")
+        try await window.perform(KeyPress(.downArrow))
+        try window.element("detail").expect(TextElementContract.text, "Record 10")
+        try await window.perform(KeyPress(.return))
+        try window.element("detail").expect(TextElementContract.text, "Record 20")
         try await window.element("remove").perform(.activate)
         try window.element("detail").expect(TextElementContract.text, "No selection")
-        XCTAssertEqual(try window.count("show.20"), 1)
+        XCTAssertEqual(try window.count("record.20"), 0)
+        XCTAssertEqual(try window.count("record.10"), 1)
         try await window.close()
     }
 }

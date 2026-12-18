@@ -108,10 +108,16 @@ final class ToolkitlessDriver: HostDriver {
         guard element.isEffectivelyEnabled else { throw DriverCannot("\(act) on \(element.type.name)", because: "it is disabled") }
         switch act {
         case .pressKeys(let shortcut):
+            if KeyPresses.press(shortcut.key, modifiers: shortcut.modifiers, focused: focused,
+                                front: presentations[element.mount]?.frontPage, in: runtime) { return }
+            if shortcut.modifiers.isEmpty, let focused, focused.acceptsAction,
+               let list = (focused.native as? ToolkitlessView)?.collection {
+                let press = list.items.userPressed(shortcut.key)
+                if let id = press.selected?.first, list.bringIntoView(id) { arrange() }
+                if press.isTaken { return }
+            }
             let typing = focused.map { WornMembers.element($0.type, wears: TextInputContract.self) == true } ?? false
-            guard KeyboardShortcuts.press(shortcut, under: element, in: runtime, typing: typing, focused: focused)
-                || KeyPresses.press(shortcut.key, modifiers: shortcut.modifiers, focused: focused,
-                                    front: presentations[element.mount]?.frontPage, in: runtime) else {
+            guard KeyboardShortcuts.press(shortcut, under: element, in: runtime, typing: typing, focused: focused) else {
                 throw DriverCannot("press \(shortcut)", because: "no active command or view took the key")
             }
         case .pressDown(let point):
@@ -121,8 +127,10 @@ final class ToolkitlessDriver: HostDriver {
         case .activate where element.handler(.clicked) != nil:
             element.send(.clicked, [], in: runtime)
         case .activate, .tap(count: 1):
+            if tapItem(at: element, count: 1) { return }
             guard element.hear(.tap(run: 1), in: runtime) else { throw DriverCannot(act, on: element) }
         case .tap(let count):
+            if tapItem(at: element, count: count) { return }
             for run in 1...max(count, 1) { element.hear(.tap(run: run), in: runtime) }
         case .toggle where WornMembers.element(element.type, wears: ToggleElementContract.self) != false:
             let on = element.value(.isOn)?.bool ?? false
@@ -224,6 +232,13 @@ final class ToolkitlessDriver: HostDriver {
             from: value, up: up, step: RangeArithmetic.step(element.number(StepperContract.step.token)),
             lower: ends.lower, upper: ends.upper)
         element.reportUserChange(RangeElementContract.value.token, .valueChanged, .number(stepped), in: runtime)
+    }
+
+    func tapItem(at element: MountedElement, count: Int) -> Bool {
+        guard let row = TestCollection.row(at: element) else { return false }
+        focus(row.list)
+        for run in 1...max(count, 1) { row.items.userTapped(row.id, count: run) }
+        return true
     }
 
     /// The keyboard moved to `element`: every element following the focus hears where it now is, as a host's

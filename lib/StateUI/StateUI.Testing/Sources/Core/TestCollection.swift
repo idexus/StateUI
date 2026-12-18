@@ -35,6 +35,28 @@
         items = ItemHolders(element, in: runtime)
     }
 
+    /// The item enclosing a passive part of a row. A control or a tap handler takes its own press.
+    static func row(at element: MountedElement) -> (list: MountedElement, items: ItemHolders, id: String)? {
+        var part = element
+        while let parent = part.parent {
+            guard !part.hearing.contains(.taps), part.handler(.clicked) == nil,
+                  WornMembers.element(part.type, wears: FocusElementContract.self) != true else { return nil }
+            if let list = (parent.native as? ToolkitlessView)?.collection {
+                guard let id = list.items.identity(of: part), list.items.isItem(id) else { return nil }
+                return (parent, list.items, id)
+            }
+            part = parent
+        }
+        return nil
+    }
+
+    /// A selection beyond the current cells brings its row into the next placement.
+    func bringIntoView(_ id: String) -> Bool {
+        guard !visible.contains(id), let index = items.identities.firstIndex(of: id) else { return false }
+        first = index
+        return true
+    }
+
     /// Where each shown row stands in `room`, one after another along the list, and whether it stands at the estimate.
     func places(in room: Rect) -> [(item: MountedElement, place: Rect, estimated: Bool)] {
         let across = items.layout.isAcross
