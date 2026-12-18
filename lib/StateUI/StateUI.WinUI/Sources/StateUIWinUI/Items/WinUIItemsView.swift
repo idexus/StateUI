@@ -197,6 +197,8 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
         let cell = WinUIItemCell()
         cell.across = shape.isAcross
         cell.owner = self
+        // An item's cell is hit across its whole room, so a click on its margin is the item's too.
+        if item { stateui_winui_take_empty_space(cell.handle, cell.number, .taken) }
         made.append(cell)
         return cell
     }

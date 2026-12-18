@@ -287,7 +287,7 @@ final class UIKitDriver: HostDriver {
         switch (act, view) {
         case (.pressKeys, _ as UIKitItemsView), (.focus, _ as UIKitItemsView):
             throw DriverCannot(
-                "\(act) on ItemsView", because: "a list on UIKit opens an item by a tap and takes no key of its own")
+                "\(act) on ItemsView", because: "Return is a desktop list's key: a list on UIKit opens an item by a tap")
         case (.tap(let count), _) where element.parent?.type == .itemsView && count > 1:
             throw DriverCannot(
                 "\(act) on an item of ItemsView",

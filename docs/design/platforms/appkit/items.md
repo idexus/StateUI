@@ -36,8 +36,9 @@ click selects stays AppKit's own: it replaces a selection of many, ⌘ adds
 or takes away, ⇧ extends.
 
 Return - or Enter on the keypad - pressed alone while the collection holds
-the keyboard goes to the list first (`ItemsKey`): it opens the selected item
-of a list selecting one; anything else goes on to AppKit. The arrows are
+the keyboard is the list's (`ItemsKey`): it opens the selected item of a
+list selecting one, and nothing else hears it; any other key goes on to
+AppKit. The arrows are
 AppKit's, which move the selection and bring it into view. The window
 offers a key to its key equivalents before the view holding the keyboard,
 so a button whose key is Return takes it first.

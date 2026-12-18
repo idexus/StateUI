@@ -3,9 +3,9 @@
 
 @_spi(Host) import StateUI
 
-/// What a key pressed on a list holding the keyboard does: Return opens the selected item of a list selecting one;
-/// down and up move a selection of one in a list to the next and the previous item. Any other key, mode or layout is
-/// left to whoever takes the key next.
+/// What a key pressed on a list holding the keyboard does: Return is the list's whole, and opens the selected item of
+/// a list selecting one; down and up move a selection of one in a list to the next and the previous item. Any other
+/// key, an arrow that moves nothing, is left to whoever takes the key next.
 /// Design: docs/design/host/items.md#a-key
 @_spi(Host) public struct ItemsKey: Equatable, Sendable {
     /// The items selected after the key; nil where the selection stays as it was.
@@ -34,8 +34,10 @@
         }
         self.selected = moved
         opens = opened
+        isTaken = key == .return || moved != nil
     }
 
-    /// Whether the list takes the key: it selects or opens something.
-    public var isTaken: Bool { selected != nil || opens != nil }
+    /// Whether the list takes the key: Return always - a toolkit's own list would open the row holding the keyboard
+    /// whatever the list selects - and an arrow where it moves the selection.
+    public let isTaken: Bool
 }

@@ -176,8 +176,10 @@ selected item of a list selecting one, and down and up move a selection of
 one in a list to the next and the previous item, from none to the first and
 the last, stopping at the ends. In a list selecting none or many Return
 opens nothing - none is selected, or which of many is not said - and the
-arrows are the toolkit's. A key the list does not take goes on to whoever
-takes it next. The order is the list's own (`ItemHolders`), never the
+arrows are the toolkit's. Return is the list's whole whatever it opens: a
+toolkit's own list would open the row holding the keyboard, whatever the
+list selects, so nothing else hears it. An arrow that moves nothing goes on
+to whoever takes it next. The order is the list's own (`ItemHolders`), never the
 cells on screen, so a header, a footer or an item not yet built is never
 skipped to or missed; the host brings an item a key selects into view.
 

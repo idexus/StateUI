@@ -81,7 +81,8 @@ final class ItemsRulesTests: XCTestCase {
         XCTAssertFalse(ItemsTap.opens("b", in: .multiple, selected: ["b"], count: 1))
     }
 
-    /// Return opens the selected item of a list selecting one, and nothing in a list selecting none or many.
+    /// Return opens the selected item of a list selecting one, and nothing in a list selecting none or many - which
+    /// takes it all the same.
     func testReturnOpensTheSelectedItemOfAListSelectingOne() {
         let items = ["a", "b", "c"]
         let one = ItemsKey(.return, items: items, layout: .list(), mode: .single, selected: ["b"])
@@ -96,7 +97,7 @@ final class ItemsRulesTests: XCTestCase {
         ] {
             XCTAssertNil(key.opens)
             XCTAssertNil(key.selected)
-            XCTAssertFalse(key.isTaken, "the key goes on to whoever takes it next")
+            XCTAssertTrue(key.isTaken, "Return is the list's whole: nothing else hears it")
         }
     }
 

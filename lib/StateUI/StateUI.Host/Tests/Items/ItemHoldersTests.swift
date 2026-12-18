@@ -534,10 +534,12 @@ final class ItemHoldersTests: XCTestCase {
         XCTAssertEqual(Heard.opened, [4])
     }
 
-    /// Return opens the selected item, which stands selected as its opening is heard; with none selected it is not
-    /// taken.
+    /// Return opens the selected item, which stands selected as its opening is heard; with none selected it opens
+    /// nothing, and the list takes it all the same.
     func testReturnOpensTheSelectedItem() {
-        XCTAssertFalse(holders.userPressed(.return).isTaken, "none selected")
+        let none = holders.userPressed(.return)
+        XCTAssertNil(none.opens, "none selected")
+        XCTAssertTrue(none.isTaken)
         holders.userSelected([token(3, in: holders)])
         XCTAssertTrue(holders.userPressed(.return).isTaken)
         XCTAssertEqual(Heard.opened, [3])

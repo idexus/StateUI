@@ -51,7 +51,10 @@ its container selects as a click is let go and follows the keyboard's
 focus with a selection of one. The container invokes on a tap or a double
 tap only where nothing took it, so the cell takes both: the relay hears a
 cell's `Tapped` as a run of one and its `DoubleTapped` as a run's second,
-and the host opens what the click left selected (`ItemsTap.opens`). Return
+and the host opens what the click left selected (`ItemsTap.opens`). The cell
+is hit across its whole room - painted clear, as a layout taking its empty
+space is - and a tap on a control inside it, a button or a field, is the
+control's and opens nothing. Return
 alone on a container holding the keyboard is the list's, taken in the
 list's `PreviewKeyDown` before the container has it: the selected item of a
 list selecting one opens (`ItemsKey`). `ItemInvoked` still comes from

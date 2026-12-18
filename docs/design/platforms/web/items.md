@@ -47,10 +47,26 @@ the size kept for it: a thousand rows stood in 863 points.
 ## A tap
 
 A tap on a cell, but for one on a control inside it, is the list's
-(`ItemsTap`): it opens the item, or selects it as the list selects. A list
+(`ItemsTap`): it opens the item, or selects it as the list selects. A
+finger's tap is its press's, each a run of its own; any other is the cell's
+`click` - the pointer's, counted in its run by the event's `detail` as the
+page counts a double-click, so the second click of one opens nothing; the
+keyboard's or a screen reader's, a run of one. A finger's press marks its
+tap told, so the click the browser sends after it is not a second. A list
 that selects is a listbox, each item an option, the selected ones marked
 `aria-selected` and tinted in the accent color
 ([the selection highlight](../../host/items.md#the-selection-highlight)).
+
+## A key
+
+The list takes the keyboard (`tabindex` 0), as a desktop's own list does.
+The relay hears an arrow up or down, or Enter, pressed alone on the list's
+node itself - not on a control inside a row (`listKey`) - and the host
+decides it (`ItemsKey`): Enter is the list's whole and opens the selected
+item of a list selecting one, and an arrow moving a selection of one is
+taken and brings the item into view, nearest. A sheet an item opened is the
+browser's `<dialog>`, which gives the keyboard back to the list as it
+closes.
 
 ## Scrolling to an item
 

@@ -432,18 +432,34 @@ final class AppKitItemsViewTests: XCTestCase {
         return items.collection
     }
 
-    /// A click on the item at `place` - the `count`th of its run - pressed and let go at its middle.
-    private func click(_ place: Int, count: Int, in collection: NSCollectionView) throws {
+    /// A click on the item at `place` - the `count`th of its run - pressed and let go at its middle, `held` held.
+    private func click(
+        _ place: Int, count: Int, held: NSEvent.ModifierFlags = [], in collection: NSCollectionView
+    ) throws {
         let cell = try XCTUnwrap(collection.item(at: IndexPath(item: place, section: 0))?.view)
         let window = try XCTUnwrap(collection.window)
         let point = cell.convert(NSPoint(x: cell.bounds.midX, y: cell.bounds.midY), to: nil)
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
             let event = try XCTUnwrap(NSEvent.mouseEvent(
-                with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                with: type, location: point, modifierFlags: held, timestamp: ProcessInfo.processInfo.systemUptime,
                 windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: count,
                 pressure: type == .leftMouseDown ? 1 : 0))
             if type == .leftMouseDown { collection.mouseDown(with: event) } else { collection.mouseUp(with: event) }
         }
+    }
+
+    /// A click with ⌘ held on the item a list selecting one holds selected takes it away, and opens nothing.
+    /// Design: docs/design/platforms/appkit/items.md#a-click-and-a-key
+    func testAClickTakingTheItemAwayOpensNothing() throws {
+        Opened.items = []
+        let host = autoreleasepool { AppKitRuntime.running { OpeningOnePage() } }
+        defer { host.finish() }
+        let collection = try collection(of: host)
+
+        try click(1, count: 1, held: .command, in: collection)
+        host.runtime.pump.turn()
+        XCTAssertEqual(collection.selectionIndexPaths, [], "⌘ took the item away")
+        XCTAssertEqual(Opened.items, [], "and the click opened nothing")
     }
 
     /// Return pressed alone on `collection`, as a keyboard sends it.

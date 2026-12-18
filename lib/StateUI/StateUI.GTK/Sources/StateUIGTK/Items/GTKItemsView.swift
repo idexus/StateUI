@@ -420,7 +420,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         let seen = gtk_gesture_click_new()!
         gtk_event_controller_set_propagation_phase(seen, GTK_PHASE_CAPTURE)
         connectSignal(UnsafeMutableRawPointer(seen), "pressed", number: number) { _, run, _, _, data in
-            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKItemsView)?.doubleClicked = run >= 2 }
+            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKItemsView)?.pressSeen(run: Int(run)) }
         }
         gtk_widget_add_controller(list, seen)
         let click = gtk_gesture_click_new()!
@@ -443,6 +443,19 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         }
         gtk_widget_add_controller(list, keys)
         listInput = (seen, click, keys)
+    }
+
+    /// A press seen before its row has it: a double-click's second marks the row's activation on it as no opening,
+    /// the mark let go once GTK has ended the event - a second press that activated nothing, a header's, leaves none
+    /// for a screen reader's activation after it.
+    private func pressSeen(run: Int) {
+        doubleClicked = run >= 2
+        guard doubleClicked else { return }
+        g_idle_add_full(G_PRIORITY_HIGH, { data in
+            let number = viewNumber(data)
+            MainActor.assumeIsolated { (GTKView.find(number) as? GTKItemsView)?.doubleClicked = false }
+            return 0
+        }, UnsafeMutableRawPointer(bitPattern: Int(number)), nil)
     }
 
     /// A click let go on the row it was pressed on, after the row selected for it: it opens what it left selected

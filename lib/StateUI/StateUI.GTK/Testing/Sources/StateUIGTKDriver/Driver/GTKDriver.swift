@@ -98,6 +98,9 @@ final class GTKDriver: HostDriver {
     /// What the driver reaches past GTK, through the host's own entry or record - ✓.
     func byHost(_ ability: String) -> String? {
         if Ability(ability).act == "pressKeys" { return "the shortcut controller's action run, no key event" }
+        if Ability(ability).act == "tap", Ability(ability).element == "an item of ItemsView" {
+            return "the list's gestures and the row's selection told as GTK's row runs them, no pointer"
+        }
         if Ability(ability).element == "a private drag source", ["pressDown", "drag", "lift", "cancelPress"].contains(Ability(ability).act) {
             return "the drag source's and the drop target's signals told by the driver, no drag GTK began"
         }

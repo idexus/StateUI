@@ -20,7 +20,7 @@ extension AndroidDriver {
         case (.pressKeys, _ as AndroidItemsView):
             throw DriverCannot(
                 "\(act) on ItemsView",
-                because: "a list on Android opens an item by a tap: a key reaches a focused item's click, not the list")
+                because: "Return is a desktop list's key: a list on Android opens an item by a tap")
         case (.tap(let count), _) where element.parent?.type == .itemsView && count > 1:
             throw DriverCannot(
                 "\(act) on an item of ItemsView",
