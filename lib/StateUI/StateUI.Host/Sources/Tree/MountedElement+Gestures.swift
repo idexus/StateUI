@@ -119,8 +119,9 @@ extension MountedElement {
             }
             pressedLocally(phase, at: point, size: size, in: runtime)
         case .tap(let run):
-            // The press its own drag took makes no tap, however its toolkit tells it.
-            guard !tapTaken else {
+            // The press its own drag took makes no tap, however its toolkit tells it; a tap no pointer made is no
+            // press's.
+            guard run == 0 || !tapTaken else {
                 tapTaken = false
                 return true
             }

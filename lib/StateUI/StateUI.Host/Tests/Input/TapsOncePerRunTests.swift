@@ -55,6 +55,19 @@ final class TapsOncePerRunTests: XCTestCase {
         XCTAssertEqual(taps, 1, "a press let go over it taps again")
     }
 
+    /// A TAP NO POINTER MADE IS NEVER TAKEN: a press let go away from the view takes the click its host counts, not
+    /// the keyboard's or a screen reader's tap after it.
+    func testATapNoPointerMadeIsNeverTaken() throws {
+        let (runtime, cell) = try running(countingClicks: true)
+
+        cell.hear(.press(.began, at: Point(x: 50, y: 20), size: size, byFinger: false), in: runtime)
+        cell.hear(.press(.ended, at: Point(x: 50, y: 300), size: size, byFinger: false), in: runtime)
+        cell.hear(.tap(run: 0), in: runtime)
+        settle(runtime)
+
+        XCTAssertEqual(taps, 1, "the keyboard's tap")
+    }
+
     /// A CLICK TOLD BEFORE ITS PRESS ENDS TAPS ONCE: a toolkit may tell the run first and the press's end after it.
     func testAClickToldBeforeItsPressEndsTapsOnce() throws {
         let (runtime, cell) = try running(countingClicks: true)
