@@ -51,6 +51,13 @@ namespace {
     };
     std::unordered_map<void *, std::unique_ptr<PartTarget>> partTargets;
 
+    /// What `surface` answers a part of its own dragged over it: none where its proposal refuses the part, else a move.
+    transfer::DataPackageOperation partOperation(xaml::UIElement const &surface) {
+        auto target = partTargets.find(winrt::get_abi(surface));
+        bool refused = target != partTargets.end() && target->second->refused;
+        return refused ? transfer::DataPackageOperation::None : transfer::DataPackageOperation::Move;
+    }
+
     /// The handlers a view hangs on its element, taken off as they go: its offer gone, or moved to another element.
     struct Hung {
         winrt::weak_ref<xaml::UIElement> on;
@@ -235,9 +242,7 @@ extern "C" void stateui_winui_take_parts(StateUIObjectRef handle, bool taking, b
             auto part = partElement.get();
             auto surface = sender.as<xaml::UIElement>();
             if (!partView || !part || !args.DataView().Contains(partFormat) || !within(part, surface)) return;
-            auto target = partTargets.find(winrt::get_abi(surface));
-            bool refused = target != partTargets.end() && target->second->refused;
-            args.AcceptedOperation(refused ? transfer::DataPackageOperation::None : transfer::DataPackageOperation::Move);
+            args.AcceptedOperation(partOperation(surface));
             args.Handled(true);
             auto at = args.GetPosition(nullptr);
             callbacks.partDragged(partView, StateUIGesturePhaseChanged, at.X, at.Y, 0, 0);
@@ -262,8 +267,7 @@ extern "C" void stateui_winui_refuse_parts(StateUIObjectRef handle, bool refusin
 
 extern "C" bool stateui_winui_refuses_parts(StateUIObjectRef handle) {
     try {
-        auto found = partTargets.find(winrt::get_abi(as<xaml::UIElement>(handle)));
-        return found != partTargets.end() && found->second->refused;
+        return partOperation(as<xaml::UIElement>(handle)) == transfer::DataPackageOperation::None;
     } catch (...) {
         report("reading a surface's refusal");
         return false;
