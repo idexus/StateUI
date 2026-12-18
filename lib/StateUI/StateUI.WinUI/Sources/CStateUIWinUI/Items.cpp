@@ -15,6 +15,7 @@
 #include <winrt/Microsoft.UI.Xaml.Automation.Provider.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <deque>
 #include <functional>
@@ -75,6 +76,19 @@ namespace {
         /// The item a scroll asked for before the list was loaded brings into view once it is: before, WinUI's list
         /// has no part to bring it with.
         std::function<void()> bringing;
+
+        /// Whether the program's bring is under way, and the scroll its scroller took for it - the last it named
+        /// bringing into view since: its end is the bring's.
+        bool bringingAsked = false;
+        int32_t bringingScroll = -1;
+
+        /// The item and alignment the program's bring asked for, where the scroll it took is to end, and how often it
+        /// was asked: a bring asked before the list's first frames are composed ends where it began.
+        int32_t bringingIndex = -1;
+        int32_t bringingAlignment = 0;
+        double bringingX = 0;
+        double bringingY = 0;
+        int32_t bringingTries = 0;
 
         /// The wait for the layout of cells just asked for or put aside, after which what stands in view is told.
         winrt::event_token laidOut{};
@@ -258,8 +272,39 @@ extern "C" StateUIObjectRef stateui_winui_items_make(int64_t view) {
                 cells->scrollerHandlers = 0;
                 winrt::weak_ref<controls::ItemsView> weak = list;
                 scroller.StateChanged(guarded("handling StateChanged",
-                    [view](controls::ScrollView const &sender, IInspectable const &) {
-                    if (sender.State() == controls::ScrollingInteractionState::Interaction) callbacks.itemsUserScrolled(view);
+                    [weak, view](controls::ScrollView const &sender, IInspectable const &) {
+                    if (sender.State() != controls::ScrollingInteractionState::Interaction) return;
+                    if (auto list = weak.get()) cellsOf(list)->bringingAsked = false;
+                    callbacks.itemsUserScrolled(view);
+                }));
+                scroller.BringingIntoView(guarded("handling BringingIntoView",
+                    [weak](controls::ScrollView const &, controls::ScrollingBringingIntoViewEventArgs const &args) {
+                    auto list = weak.get();
+                    if (!list) return;
+                    auto cells = cellsOf(list);
+                    if (!cells->bringingAsked) return;
+                    cells->bringingScroll = args.CorrelationId();
+                    cells->bringingX = args.TargetHorizontalOffset();
+                    cells->bringingY = args.TargetVerticalOffset();
+                }));
+                scroller.ScrollCompleted(guarded("handling ScrollCompleted",
+                    [weak, view](controls::ScrollView const &sender, controls::ScrollingScrollCompletedEventArgs const &args) {
+                    auto list = weak.get();
+                    if (!list) return;
+                    auto cells = cellsOf(list);
+                    if (!cells->bringingAsked || args.CorrelationId() != cells->bringingScroll) return;
+                    // A scroll that ended short of where its bring was to stand - asked before the list's first frames
+                    // were composed - is asked again, a few times at most.
+                    auto x = std::clamp(cells->bringingX, 0.0, sender.ScrollableWidth());
+                    auto y = std::clamp(cells->bringingY, 0.0, sender.ScrollableHeight());
+                    auto fellShort = std::abs(sender.HorizontalOffset() - x) > 1
+                        || std::abs(sender.VerticalOffset() - y) > 1;
+                    if (fellShort && ++cells->bringingTries < 3) {
+                        bring(list, cells->bringingIndex, cells->bringingAlignment, false);
+                        return;
+                    }
+                    cells->bringingAsked = false;
+                    callbacks.itemsBrought(view);
                 }));
                 scroller.PointerWheelChanged(guarded("handling PointerWheelChanged",
                     [view](IInspectable const &, xaml::Input::PointerRoutedEventArgs const &) {
@@ -416,6 +461,11 @@ extern "C" void stateui_winui_items_scroll_to(StateUIObjectRef handle, int32_t i
         cells->change([cells, weak, index, alignment, animated] {
             auto list = weak.get();
             if (!list) return;
+            cells->bringingAsked = true;
+            cells->bringingScroll = -1;
+            cells->bringingIndex = index;
+            cells->bringingAlignment = alignment;
+            cells->bringingTries = 0;
             // A list not loaded yet has nowhere to glide from: it brings the item once it is, unanimated.
             if (!list.IsLoaded()) {
                 cells->bringing = [weak, index, alignment] {
@@ -435,6 +485,7 @@ extern "C" void stateui_winui_items_release(StateUIObjectRef handle) {
         auto list = borrow<controls::ItemsView>(handle);
         auto cells = cellsOf(list);
         cells->released = true;
+        cells->bringingAsked = false;
         cells->waiting.clear();
         cells->bringing = nullptr;
         list.ItemsSource(nullptr);

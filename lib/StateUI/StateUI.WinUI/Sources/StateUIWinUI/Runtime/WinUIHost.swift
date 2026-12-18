@@ -271,6 +271,9 @@ enum WinUICallbacks {
             itemsUserScrolled: { view in
                 MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.holders.userScrolled() }
             },
+            itemsBrought: { view in
+                MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.brought() }
+            },
             itemsShowing: { view, first, last in
                 MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.showing(Int(first)...Int(last)) }
             },

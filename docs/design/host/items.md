@@ -198,8 +198,7 @@ leaving the entries, the list leaving the page (`MountedTree.deactivated`), an
 item the list no longer holds as the call arrives. A host whose toolkit stands
 the item itself - Android's recycler - says when it rests laid out after the
 program's scroll, and stands it again from the cells measured until the host
-layer lets it go. WinUI answers as it asks its list to bring the item, before
-the item stands: the matrix marks it so.
+layer lets it go; WinUI's list says when the scroll its bring took ends.
 
 Whether a scroll to an item glides is one rule,
 `ItemsScrollTarget.glides(reducingMotion:)`: it glides unless the user asks

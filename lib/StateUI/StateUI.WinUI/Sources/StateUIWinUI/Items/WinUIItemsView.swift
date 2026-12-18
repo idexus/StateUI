@@ -106,6 +106,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
     /// The tree's entries changed: every cell shows the subtree its entry has now (`ItemHolders.childrenChanged`).
     func childrenChanged() {
         holders.childrenChanged()
+        if !bringing { _ = holders.laidOut() }
     }
 
     /// WinUI's list places the items, so it takes the element's direction; this layout stands left to right.
@@ -243,13 +244,25 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
 
     // MARK: - Acts
 
-    /// Brings the item of `identity` where `alignment` says.
-    func scroll(to identity: String, alignment: ScrollAlignment) {
-        holders.userScrolled()
-        guard let place = holders.identities.firstIndex(of: identity) else { return }
+    /// Brings the item of `identity` where `alignment` says, answering `call` once it stands.
+    /// Design: docs/design/platforms/winui/items.md#scrolling-to-an-item
+    func scroll(to identity: String, alignment: ScrollAlignment, answering call: HostActCall?) {
+        holders.scroll(to: identity, alignment: alignment, answering: call)
+        guard holders.scrollTarget != nil, let place = holders.identities.firstIndex(of: identity) else { return }
+        bringing = true
         stateui_winui_items_scroll_to(
             list.handle, Int32(place), alignment.rawValue, ItemsScrollTarget.glides(reducingMotion: reducesMotion()))
     }
+
+    /// The scroll WinUI took to bring the item the program scrolled to ended: the host layer lets it go once its
+    /// cell shows its entry (`ItemHolders.laidOut`), now or as entries come.
+    func brought() {
+        bringing = false
+        _ = holders.laidOut()
+    }
+
+    /// Whether WinUI's bring of the item the program scrolled to is under way: the item stands nowhere yet.
+    private var bringing = false
 
     /// The list left: WinUI lets its cells go, and they leave with it.
     override func detach() {

@@ -42,6 +42,26 @@ Native strings own the callback's pointers until it returns; Swift copies
 the strings in that callback. Reading the native selection uses its count and
 one identity at each index, through the same boundary without separators.
 
+## Scrolling to an item
+
+The list brings an item where the alignment says by its own
+`StartBringItemIntoView`, gliding unless the user asks for less motion. Its
+container is realized at the first layout after - the item's cell shows it -
+before the list moves, so neither that layout nor an idle scroller says the
+item stands. The scroller names the scroll it takes for the bring
+(`BringingIntoView`, a correlation id) and ends it (`ScrollCompleted`, the same
+id) - for a far item it jumps, for a near one it glides, and an item standing
+already still takes a scroll of no distance. The relay tells the host as the
+last scroll named since the program's bring ends (`itemsBrought`); the host
+layer lets the item go and answers the scroll's caller then, or as the
+entries of the cells around it come
+([scrolling to an item](../../host/items.md#scrolling-to-an-item)). The host
+never brings the same item again to stand it from measured cells: a second
+bring asked before the first lands left the list where the item was not even
+built. A bring asked before the list's first frames are composed - a list just
+loaded - takes a scroll that ends where it began: the relay compares where the
+scroll ended with where `BringingIntoView` said it would stand, within the
+scroller's reach, and asks the bring again, unanimated, at most three times.
 ## Its room
 
 WinUI's `ScrollView`, the one an `ItemsView` holds, takes its viewport from

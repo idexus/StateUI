@@ -459,6 +459,9 @@ typedef struct {
     /// The user took control of the viewport.
     void (*itemsUserScrolled)(int64_t view);
 
+    /// The scroll an ItemsView took to bring the item the program scrolled to into view ended.
+    void (*itemsBrought)(int64_t view);
+
     /// An ItemsView's view changed: the places of the first and the last entry in it.
     void (*itemsShowing)(int64_t view, int32_t first, int32_t last);
 
@@ -1306,7 +1309,8 @@ void stateui_winui_items_set_padding(StateUIObjectRef items, double left, double
 void stateui_winui_items_set_selection(StateUIObjectRef items, int32_t mode, char const *const *selected, int32_t count,
                                        bool invokable);
 
-/// Brings the entry at `index` into view: at the start (0), the center (1), the end (2), or the nearest edge (3).
+/// Brings the entry at `index` into view: at the start (0), the center (1), the end (2), or the nearest edge (3) -
+/// telling `itemsBrought` once the scroll its scroller took for it ends.
 void stateui_winui_items_scroll_to(StateUIObjectRef items, int32_t index, int32_t alignment, bool animated);
 
 /// The ItemsView left: nothing waits, and every cell is let go.
