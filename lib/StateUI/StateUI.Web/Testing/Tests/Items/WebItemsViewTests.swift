@@ -70,4 +70,18 @@ final class WebItemsViewTests: XCTestCase {
         XCTAssertEqual(try roles(), "listbox|option", "the same items, selectable again")
         host.finish()
     }
+
+    /// A scroll to an item whose cell shows it already, no cell waiting, lets it go as it is asked: no cell comes to
+    /// say it stands, and the caller would wait for a pass that never comes.
+    func testAScrollToAnItemShownAlreadyLetsItGoAtOnce() throws {
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running { ItemsView(0..<40) { Text("Item \($0)") }.width(300).height(300) }
+        let list = try XCTUnwrap(host.views(WebItemsView.self).first)
+        let second = try XCTUnwrap(list.holders.entries.sections.first?.items.dropFirst().first)
+        host.settle { list.holders.holder(of: second)?.shown != nil }
+
+        list.scroll(to: second, alignment: .nearest, answering: nil)
+        XCTAssertNil(list.holders.scrollTarget, "let go as it was asked")
+        host.finish()
+    }
 }
