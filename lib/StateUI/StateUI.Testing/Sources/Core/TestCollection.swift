@@ -39,8 +39,7 @@
     static func row(at element: MountedElement) -> (list: MountedElement, items: ItemHolders, id: String)? {
         var part = element
         while let parent = part.parent {
-            guard !part.hearing.contains(.taps), part.handler(.clicked) == nil,
-                  WornMembers.element(part.type, wears: FocusElementContract.self) != true else { return nil }
+            guard isPassive(part) else { return nil }
             if let list = (parent.native as? ToolkitlessView)?.collection {
                 guard let id = list.items.identity(of: part), list.items.isItem(id) else { return nil }
                 return (parent, list.items, id)
@@ -48,6 +47,12 @@
             part = parent
         }
         return nil
+    }
+
+    /// Whether `part` hands a press on it to what holds it: it hears no tap, takes no click and is no control.
+    static func isPassive(_ part: MountedElement) -> Bool {
+        !part.hearing.contains(.taps) && part.handler(.clicked) == nil
+            && WornMembers.element(part.type, wears: FocusElementContract.self) != true
     }
 
     /// A selection beyond the current cells brings its row into the next placement.

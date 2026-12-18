@@ -200,6 +200,26 @@ final class UserActionTests: XCTestCase {
         XCTAssertEqual(try label.value(TextElementContract.text), "0.0 [1.0, 0.0]", "nothing reached the label")
     }
 
+    /// A tap on a view hearing none reaches the nearest view around it hearing taps, as a toolkit hands a click up;
+    /// a control's tap stays the control's.
+    func testATapReachesTheViewAroundItHearingTaps() async throws {
+        var taps = 0
+        let lit = State(wrappedValue: false)
+        let window = try await TestWindow {
+            HStack {
+                Text("Row").accessibilityIdentifier("words")
+                Toggle(lit.projectedValue).kind(.switch).accessibilityIdentifier("switch")
+            }
+            .onTapped { taps += 1 }
+        }
+
+        try await window.element("words").perform(.tap(count: 1))
+        XCTAssertEqual(taps, 1, "the words' tap is the row's")
+        try await window.element("switch").perform(.tap(count: 1))
+        XCTAssertEqual(taps, 1, "the switch's tap is its own")
+        try await window.close()
+    }
+
     /// The keyboard moved to a view leaves the last: each hears where it now is.
     func testTheFocusMovesFromViewToView() async throws {
         let window = try await TestWindow(motionLaw: .none) { FocusPage() }

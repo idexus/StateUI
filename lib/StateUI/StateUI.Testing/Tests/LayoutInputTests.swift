@@ -38,16 +38,17 @@ import XCTest
         try await turns(of: window) { opened.count == 1 }
         XCTAssertEqual(opened, ["one"], "a click opens the card in front")
         try await window.element("card.one").perform(.tap(count: 2))
-        // A second run would have begun with the first, in the same turn, its press shown as long.
-        try await turns(of: window) { opened.count > 2 }
+        try await turns(of: window) { opened.count == 2 }
+        // A second run would have begun with the first, in the same turn, its press shown as long: due as it opens.
+        try await turns(of: window, at: 10) { opened.count > 2 }
         XCTAssertEqual(opened, ["one", "one"], "a double-click opens it once")
         try await window.close()
     }
 
-    /// The window's turns until `done`, at most a hundred, a few milliseconds apart: a card shows its press a moment
-    /// before it opens.
-    private func turns(of window: TestWindow, until done: () -> Bool) async throws {
-        for _ in 0..<100 where !done() {
+    /// The window's turns until `done`, at `most` - a hundred - a few milliseconds apart: a card shows its press a
+    /// moment before it opens.
+    private func turns(of window: TestWindow, at most: Int = 100, until done: () -> Bool) async throws {
+        for _ in 0..<most where !done() {
             try await Task.sleep(for: .milliseconds(5))
             try await window.flush()
         }

@@ -235,12 +235,14 @@ final class ToolkitlessDriver: HostDriver {
         element.reportUserChange(RangeElementContract.value.token, .valueChanged, .number(stepped), in: runtime)
     }
 
-    /// The view a tap on `element` reaches: the nearest view hearing taps from it outward, as a toolkit hands a click
-    /// up to the view listening for it - none past a control, which takes its own click - else `element` itself.
+    /// The view a tap on `element` reaches: the nearest view hearing taps from it outward through passive parts, as a
+    /// toolkit hands a click up to the view listening for it - none past a control, which takes its own - else
+    /// `element` itself.
     static func tapTaker(of element: MountedElement) -> MountedElement {
         var each: MountedElement? = element
-        while let view = each, view.handler(.clicked) == nil {
+        while let view = each {
             if view.hearing.contains(.taps) { return view }
+            guard TestCollection.isPassive(view) else { return element }
             each = view.parent
         }
         return element
