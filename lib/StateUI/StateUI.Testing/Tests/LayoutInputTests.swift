@@ -48,7 +48,8 @@ import XCTest
     /// The window's turns until `done`, at `most` - a hundred - a few milliseconds apart: a card shows its press a
     /// moment before it opens.
     private func turns(of window: TestWindow, at most: Int = 100, until done: () -> Bool) async throws {
-        for _ in 0..<most where !done() {
+        for _ in 0..<most {
+            guard !done() else { break }
             try await Task.sleep(for: .milliseconds(5))
             try await window.flush()
         }

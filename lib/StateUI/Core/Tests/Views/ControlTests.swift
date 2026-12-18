@@ -643,6 +643,7 @@ final class ControlTests: XCTestCase {
                 // only way to check that each recognizer is asked for on its
                 // own terms.
                 .onTapped(count: 2) {}
+                .tapsOncePerRun()
                 .onLongPressed(minimum: .milliseconds(800)) {}
                 .onSwiped(directions: [.left, .up], threshold: 60) { _ in }
                 .onPanUpdated(touchCount: 1) { _ in }
