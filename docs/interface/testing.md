@@ -192,6 +192,11 @@ keyboard. A button inside the row keeps its own action. A double-click
 and `try await window.perform(KeyPress(.return))` opens the selected item.
 The [record detail test](../authoring/record-detail.md) exercises both paths.
 
+A tap on a view that hears none - the picture inside a layout's item, a
+carousel's card - reaches the nearest view around it that hears taps, as a
+click does; a control on the way keeps its own. A double-click there opens
+the item once.
+
 An error an action throws and nobody catches fails the act: `perform(_:)`
 throws a `TestFailure` saying it, and after a `send(_:)` the `flush()` or
 the clock's advance that ran the action does. A handler the action's write

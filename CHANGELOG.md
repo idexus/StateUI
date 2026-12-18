@@ -21,6 +21,7 @@ A test's sources move for an act made by its name (`UserAction`) and the test wi
 action's uncaught error now fails its act and a drag of a carried value clicks nothing, so tests build as they
 stand and some that passed in silence fail. A test can read a hidden or covered button but cannot click it.
 A press cancelled by hiding its target no longer clicks on release. Check the reason with `TestFailure.code`.
+A tap on a view that hears none reaches the view around it that hears taps, where it reached nothing before.
 The test window answers a control’s `focus()` and `unfocus()` requests. Read the result with `hasFocus()`.
 
 - **Rectangle corners follow the reading direction.** On `Rectangle`, its style and `CornerRadius.corners`,
