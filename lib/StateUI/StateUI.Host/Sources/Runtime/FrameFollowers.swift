@@ -128,7 +128,6 @@
     /// - Returns: whether anything was laid out to say.
     @discardableResult
     public func reportLaidOut() -> Bool {
-        runtime.travelingLayouts.laidOut()
         if layoutSinceCheck { roomsOwed = true }
         defer { if roomsOwed, runtime.displayCycle.isAtRest { checkRooms() } }
         guard moved else { return false }

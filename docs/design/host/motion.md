@@ -357,12 +357,12 @@ the depth its scroller keeps clear of the header turns at once too, so its
 rows stand where they stood. Were the place to travel while the depth
 turned at once, the first row would drop by the header's depth and travel
 back. The turn is told as the patch carrying it is applied, before its
-layout arranges; each child's next place takes it once, and a turn no
-place took is let go as the toolkit reports it laid out
-(`TravelingLayouts.laidOut`), so it never swallows a later travel. Another
-patch may come before a toolkit lays out - Android lays out a frame later,
-after the switch's own patch - so the turn waits for the pass, not for the
-next patch.
+layout arranges, and waits for the arrangement that places each view:
+neither another patch nor a toolkit's report of a pass ends it. Android lays
+out a frame later, after the switch's own patch; an iPad's split lays its
+panes out a pass after its page reports one - a turn let go at either was
+gone before its places were taken. A view gone takes its turn with it
+(`TravelingLayouts.remove(mount:)`).
 
 ## A sidebar sliding
 

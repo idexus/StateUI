@@ -92,8 +92,9 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertEqual(arranged.contentView.placedFrame.y, 0, "a later patch travels from where it stands")
     }
 
-    /// A turn no place took before its toolkit laid out is let go: a later patch moving the view travels.
-    func testATurnNoPlaceTookIsLetGoAsTheToolkitHasLaidOut() throws {
+    /// A turn waits for the arrangement that places its view, though the toolkit reports a pass that placed it not -
+    /// an iPad's split lays its panes out a pass after the page reports.
+    func testATurnWaitsForTheArrangementThatPlacesIt() throws {
         let runtime = Self.runtime()
         runtime.tree.apply(Self.panel(under: false), complete: true)
         let arranged = try Arranged(runtime)
@@ -103,7 +104,8 @@ final class TravelingLayoutsTests: XCTestCase {
 
         arranged.patched()
         arranged.arrange(top: 0)
-        XCTAssertEqual(arranged.contentView.placedFrame.y, 35, "a later patch travels from where it stands")
+        XCTAssertEqual(arranged.contentView.placedFrame.y, 0, "its place at once")
+        XCTAssertEqual(arranged.rowView.placedFrame.height, 160, "its child's at once")
     }
 
     /// A view no local header stands over turns where it stands against the safe area as any change moves it: its

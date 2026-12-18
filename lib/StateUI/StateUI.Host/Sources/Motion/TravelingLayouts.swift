@@ -487,16 +487,12 @@ extension PlacedView {
     private var arrivals: Set<UInt64> = []
 
     /// Notes that `element` turned where it stands against the safe area: its next place and its children's arrive,
-    /// as the depth a scroller in it keeps clear of a bar over it does, so its rows stand where they stood.
+    /// as the depth a scroller in it keeps clear of a bar over it does, so its rows stand where they stood. Each waits
+    /// for the arrangement that places it, whatever passes and patches come first.
     /// Design: docs/design/host/motion.md#a-room-the-safe-area-turned
     func safeAreaTurned(_ element: MountedElement) {
         arrivals.insert(element.mount)
         arrivals.formUnion(element.arrangedChildren.map(\.mount))
-    }
-
-    /// The toolkit laid out: a turn's arrivals no place took in that pass are let go, so none swallows a later travel.
-    func laidOut() {
-        arrivals.removeAll()
     }
 
     func moving(_ element: MountedElement) {
