@@ -206,6 +206,11 @@
         HostBoundary.raise(event, repeat each value)
     }
 
+    /// Whether this runtime said it realizes `member`, on any element.
+    public func realizes<Owner: Contract, Value>(_ member: ElementProperty<Owner, Value>) -> Bool {
+        HostBoundary.realizes(member)
+    }
+
     /// Tells the core what this runtime realizes before its first render: its registry's elements and members,
     /// and every element of the library's but those it names `unrealized`.
     /// Design: docs/design/core/contracts.md#unrealized-names

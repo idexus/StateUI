@@ -38,7 +38,7 @@ extension MountedElement {
     /// Design: docs/design/host/runtime.md#a-run-of-taps
     public var countsTapRuns: Bool {
         (whole(.tapCount) ?? 1) > 1
-            || (bool(.tapsOncePerRun) == true && HostBoundary.realizes(ViewContract.tapsOncePerRun))
+            || (bool(.tapsOncePerRun) == true && CoreLink().realizes(ViewContract.tapsOncePerRun))
     }
 
     /// How long a press stands still before the element is held, in milliseconds; nil for the platform's own time.
