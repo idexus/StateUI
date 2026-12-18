@@ -24,10 +24,14 @@ final class ListRoomWatchTests: XCTestCase {
         XCTAssertNotNil(watch.complaint(standing()), "nought again after room")
     }
 
-    /// A list with no width is as empty as one with no height; either says so.
-    func testNoWidthIsNoRoomEither() {
+    /// A list with no width is as empty as one with no height; either says so, and asks for the side it lacks.
+    func testNoWidthIsNoRoomEither() throws {
         var watch = ListRoomWatch()
-        XCTAssertNotNil(watch.complaint(standing(width: 0, height: 400)))
+        let across = try XCTUnwrap(watch.complaint(standing(width: 0, height: 400, parent: "Row")))
+        XCTAssertTrue(across.contains("Give the list a width"), across)
+        var down = ListRoomWatch()
+        let column = try XCTUnwrap(down.complaint(standing()))
+        XCTAssertTrue(column.contains("Give the list a height"), column)
     }
 
     /// Nothing is said for an empty list, one out of sight or one its author folded - and each is a stretch's end,

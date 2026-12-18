@@ -69,7 +69,8 @@
             + "\(Self.number(standing.height)) with \(standing.entries) \(standing.entries == 1 ? "entry" : "entries"), "
             + "so it shows none: "
             + Self.reason(standing.giver)
-            + ". Give the list a height, or stand it in a Grid that fills its room."
+            + ". Give the list a \(standing.width <= 0 && standing.height > 0 ? "width" : "height"), "
+            + "or stand it in a Grid that fills its room."
     }
 
     private static func reason(_ giver: Giver) -> String {
