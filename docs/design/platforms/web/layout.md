@@ -133,9 +133,13 @@ such a box as nothing until then. So a layout measured by another layout's
 program answers by its own program - its padding and stated sizes around what
 the program says - never by the page; and a size written anew tells the
 program placing it that its view measures otherwise
-(`MountedElement.viewsSizedAnew`). The trap is a layout in a layout: measured
-by the page, the inner box answered nothing, the outer stood 0 high from its
-first frame and never heard the inner's size come (`WebNestedLayoutTests`).
+(`MountedElement.viewsSizedAnew`), and that program writes its own size anew
+at once: its placements may stand as they were, so nothing else would write
+it. The trap is a layout in a layout: measured by the page, the inner box
+answered nothing, the outer stood 0 high from its first frame and never heard
+the inner's size come; then, its words grown, the inner wrote its new size,
+the outer measured it again and wrote nothing, standing at the old height
+with the inner cut to it (`WebNestedLayoutTests`).
 
 ## A change inside a child
 

@@ -37,10 +37,10 @@ extension WebElement {
         guard element.type == .layout, let view else { return }
         let said = element.writtenProgramSize()
         view.style("contain-intrinsic-size", said.map { "\(WebCSS.signedPixels($0.width)) \(WebCSS.signedPixels($0.height))" })
-        // A size written anew measures otherwise for the layout program placing this one.
+        // A size written anew measures otherwise for the layout program placing this one, which writes its own anew.
         guard said != writtenProgramSize else { return }
         writtenProgramSize = said
-        if let runtime = host?.runtime { element.parent?.viewsSizedAnew(in: runtime) }
+        if let runtime = host?.runtime { element.parent?.viewsSizedAnew(in: runtime)?.native.invalidateMeasurements() }
     }
 
     func orderChildren() {

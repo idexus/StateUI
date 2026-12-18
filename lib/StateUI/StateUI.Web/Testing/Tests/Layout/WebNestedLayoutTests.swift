@@ -38,6 +38,33 @@ final class WebNestedLayoutTests: XCTestCase {
         XCTAssertEqual(try height("outer"), line, "the outer as tall as the inner")
     }
 
+    /// The outer follows the inner as its words change: the inner measures them anew, and the outer's program,
+    /// which measured the inner, measures it again.
+    func testAnOuterLayoutFollowsTheInnerAsItsWordsChange() throws {
+        let words = State(wrappedValue: "Words")
+        @ViewBuilder func measuring(_ content: some View) -> some View {
+            Layout([0]) { _ in
+                content
+            } placements: { context in
+                [Placement(context.bounds)]
+            }
+            .measure { context in context.subviews[0].sizeThatFits() }
+        }
+        let host = WebRuntime.running {
+            VStack {
+                measuring(measuring(Text(words.wrappedValue).width(60)).accessibilityIdentifier("inner"))
+                    .accessibilityIdentifier("outer")
+            }
+        }
+        defer { host.finish() }
+        for _ in 0..<3 { host.step(); WebBrowser.pause() }
+        let line = try height("inner")
+        words.wrappedValue = "Words and many more words"
+        for _ in 0..<10 { host.step(); WebBrowser.pause() }
+        XCTAssertGreaterThan(try height("inner"), line * 1.5, "words wrapped over lines")
+        XCTAssertEqual(try height("outer"), try height("inner"), "the outer follows")
+    }
+
     /// The height of the element named `name`, in CSS pixels.
     private func height(_ name: String) throws -> Double {
         try XCTUnwrap(WebBrowser.number(

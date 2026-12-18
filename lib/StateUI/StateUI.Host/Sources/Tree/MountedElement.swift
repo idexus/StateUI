@@ -159,14 +159,17 @@
     /// The element's toolkit laid its view out again, or sized it anew, with nothing the tree changed - a picture
     /// that arrived: the nearest layout program from this element up measures its views again in the display's
     /// next frame, where one it measured now measures otherwise - and hears nothing where each answers as it did.
+    /// - Returns: the layout told, which measures otherwise itself; nil where none was.
     /// Design: docs/design/host/layout.md#a-view-its-toolkit-sized-anew
-    public func viewsSizedAnew(in runtime: HostRuntime) {
+    @discardableResult
+    public func viewsSizedAnew(in runtime: HostRuntime) -> MountedElement? {
         var each: MountedElement? = self
         while let element = each, element.layoutProgram == nil { each = element.parent }
-        guard let layout = each, layout.lifecycle == .active, layout.measuresOtherwise else { return }
+        guard let layout = each, layout.lifecycle == .active, layout.measuresOtherwise else { return nil }
 
         layout.saysItsMeasure()
         runtime.displayCycle.hold()
+        return layout
     }
 
     /// Whether a child the layout program measured answers another size now, in the room it was offered then.
