@@ -37,7 +37,7 @@ final class ApplicationMakerTests: XCTestCase {
 
         let model = files(under: helloWorld)
         XCTAssertFalse(model.isEmpty)
-        XCTAssertEqual(files(under: made).filter { $0 != "AGENTS.md" }, model.map { $0.replacingOccurrences(of: "HelloWorld", with: "Probe") }.sorted())
+        XCTAssertEqual(files(under: made), model.map { $0.replacingOccurrences(of: "HelloWorld", with: "Probe") }.sorted())
         for original in model where !original.hasSuffix("Package.swift") && original != "stateui.json" {
             let source = try Data(contentsOf: helloWorld.appendingPathComponent(original))
             let expected = String(data: source, encoding: .utf8).map {
@@ -71,8 +71,10 @@ final class ApplicationMakerTests: XCTestCase {
 
     /// An application made for some platforms has their heads alone, and the project says those hosts; none at all
     /// makes nothing.
-    func testUpdatingInstructionsPreservesTheProjectsOwnText() throws {
-        let target = try ApplicationMaker().make("Draft", in: folder(), from: ProjectReaderTests.repository)
+    func testUpdatingInstructionsPreservesTheProjectsOwnText() async throws {
+        let parent = try folder()
+        _ = try await ToolingService().createApplication("Draft", in: parent, from: ProjectReaderTests.repository)
+        let target = RealPath.of(parent).appendingPathComponent("Draft")
         let file = target.appendingPathComponent("AGENTS.md")
         let generated = try String(contentsOf: file, encoding: .utf8)
         XCTAssertTrue(generated.contains("stateui explain TextEditor.selection"))

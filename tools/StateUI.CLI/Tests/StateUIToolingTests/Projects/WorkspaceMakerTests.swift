@@ -117,7 +117,7 @@ final class WorkspaceMakerTests: XCTestCase {
         XCTAssertTrue(manifest.contains("path: \"\(path)\")"), manifest)
         XCTAssertTrue(manifest.contains("path: \"\(path)/lib/StateUI/StateUI.Testing\")"), manifest)
         let notes = demo.appendingPathComponent("Notes")
-        XCTAssertEqual(rewritten.map(\.path), (ApplicationManifest.manifests(of: notes) + [notes.appendingPathComponent("AGENTS.md"), demo.appendingPathComponent("stateui-workspace.json")]).map(\.path))
+        XCTAssertEqual(rewritten.map(\.path), (ApplicationManifest.manifests(of: notes) + [demo.appendingPathComponent("AGENTS.md"), demo.appendingPathComponent("stateui-workspace.json")]).map(\.path))
         XCTAssertEqual(ApplicationManifest.manifests(of: notes).count, 1 + HostFamily.allCases.count)
 
         let other = demo.appendingPathComponent("Notes/Package.swift")
@@ -129,12 +129,62 @@ final class WorkspaceMakerTests: XCTestCase {
         XCTAssertEqual(try text(demo.appendingPathComponent("stateui-workspace.json")), before)
     }
 
+    /// A workspace holds the one StateUI section of its applications, in the `AGENTS.md` beside its file: made with
+    /// the workspace, none in an application made in it, refreshed as the library changes - an application's own
+    /// marked section left as it stands - and the projects' own words kept.
+    func testAWorkspaceHoldsTheOneStateUISection() async throws {
+        let origin = try await GitFixture.repository(tagged: ["0.9.1"])
+        let parent = try folder()
+        _ = try await WorkspaceMaker().make(
+            "Demo", in: parent, library: .checkout(ProjectReaderTests.repository), application: "Notes")
+        let demo = RealPath.of(parent).appendingPathComponent("Demo")
+        let guide = demo.appendingPathComponent("AGENTS.md")
+        let made = try text(guide)
+        XCTAssertTrue(made.contains(AuthorInstructions.start) && made.contains(AuthorInstructions.end), made)
+        let library = ApplicationMaker.relativePath(from: demo, to: ProjectReaderTests.repository)
+        XCTAssertTrue(made.contains("`\(library)/docs/authoring/README.md`"), made)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: demo.appendingPathComponent("Notes/AGENTS.md").path))
+        _ = try await ToolingService().createApplication("Tasks", in: demo, from: nil)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: demo.appendingPathComponent("Tasks/AGENTS.md").path))
+
+        let own = "Our words\n\(AuthorInstructions.start)\nold\n\(AuthorInstructions.end)\n"
+        try Data(("Group rules\n" + made).utf8).write(to: guide)
+        try Data(own.utf8).write(to: demo.appendingPathComponent("Notes/AGENTS.md"))
+        var workspace = try XCTUnwrap(try Workspace.nearest(from: demo))
+        _ = try workspace.use(origin.folder)
+        let refreshed = try text(guide)
+        XCTAssertTrue(refreshed.hasPrefix("Group rules\n"), refreshed)
+        XCTAssertTrue(refreshed.contains("`\(ApplicationMaker.relativePath(from: demo, to: origin.folder))/docs/authoring/README.md`"), refreshed)
+        XCTAssertEqual(try text(demo.appendingPathComponent("Notes/AGENTS.md")), own, "an application's section is the workspace's")
+    }
+
+    /// An application listed in a workspace builds with the workspace's library: asked for another checkout of its
+    /// own, it is refused, and nothing is rewritten.
+    func testAnApplicationOfAWorkspaceTakesItsWorkspacesLibrary() async throws {
+        let origin = try await GitFixture.repository(tagged: ["0.9.1"])
+        let parent = try folder()
+        _ = try await WorkspaceMaker().make(
+            "Demo", in: parent, library: .checkout(ProjectReaderTests.repository), application: "Notes")
+        let notes = RealPath.of(parent).appendingPathComponent("Demo/Notes")
+        let before = try text(notes.appendingPathComponent("Package.swift"))
+        do {
+            _ = try await ToolingService().useLibrary(
+                in: notes.appendingPathComponent("Sources"), checkout: origin.folder, release: nil, repository: nil)
+            XCTFail("an application of a workspace took a checkout of its own")
+        } catch let error as ToolingError {
+            XCTAssertEqual(error.code, .invalidConfiguration)
+            XCTAssertTrue(error.message.contains("workspace"), error.message)
+        }
+        XCTAssertEqual(try text(notes.appendingPathComponent("Package.swift")), before)
+    }
+
     /// An application standing in no workspace takes another checkout in its manifest alone; a release, which a
     /// workspace's clone holds, is refused, and nothing is rewritten.
     func testAnApplicationTakesACheckoutOfItsOwn() async throws {
         let origin = try await GitFixture.repository(tagged: ["0.9.1"])
         let parent = try folder()
-        let made = try ApplicationMaker().make("Notes", in: parent, from: ProjectReaderTests.repository)
+        _ = try await ToolingService().createApplication("Notes", in: parent, from: ProjectReaderTests.repository)
+        let made = RealPath.of(parent).appendingPathComponent("Notes")
 
         let change = try await ToolingService().useLibrary(
             in: made.appendingPathComponent("Sources"), checkout: origin.folder, release: nil, repository: nil)

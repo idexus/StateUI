@@ -56,6 +56,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `--full` for the full page and `--format json` for tools. Maintainers run `stateui repo explain record`
   and `check`.
 
+- **Instructions for coding agents.** `stateui new` writes a marked StateUI section into the application's
+  `AGENTS.md`; a workspace holds one section for all its applications, beside `stateui-workspace.json`.
+  `stateui project library` refreshes it. An application a workspace lists builds with the workspace's library.
+
 - **Picker selection.** A picker reflects the final value after a selection handler runs.
   Selecting a duplicate returns to the first matching position without a second event.
 

@@ -12,10 +12,14 @@ who can change it, and how the test will tell the difference.
 | [Keep the detail tied to its ID](record-detail.md) | Deleting the selected ID clears the detail. |
 | [Retry a failed request once](retry-page.md) | Two quick clicks issue one request. |
 
-`stateui new` gives the application a marked section in `AGENTS.md`.
-Changing the checkout through the tool refreshes only that section.
-Keep local vocabulary, rules and project decisions outside the markers.
-An existing project without the section remains under your control.
+`stateui new` gives the application a marked section in `AGENTS.md`. A
+workspace has one section for all its applications, in the `AGENTS.md`
+beside `stateui-workspace.json`. Changing the library through the tool
+refreshes only that section. Keep local vocabulary, rules and project
+decisions outside the markers. An existing project without the section
+remains under your control. To add it, put an empty pair of markers,
+`<!-- stateui:begin -->` and `<!-- stateui:end -->`, in the project's
+`AGENTS.md`, and run `stateui project library --checkout <path>`.
 
 ## Working rule for coding agents
 

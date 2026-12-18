@@ -57,8 +57,12 @@ public struct ToolingService: Sendable {
         let made = try ApplicationMaker().make(name, identifier: identifier, platforms: platforms, in: parent, from: checkout)
         var created = [FileURI.string(made)]
         if workspace == nil {
-            // An application standing alone keeps what its builds and the tool write out of git, as a workspace does.
+            // An application standing alone keeps what its builds and the tool write out of git, and holds the StateUI
+            // section of its `AGENTS.md`, as a workspace does for those it lists.
             try Data(WorkspaceMaker.ignored(cloned: false).utf8).write(to: made.appendingPathComponent(".gitignore"))
+            if let (url, text) = try AuthorInstructions.change(in: made, checkout: checkout, create: true) {
+                try Data(text.utf8).write(to: url)
+            }
         }
         if workspace != nil {
             try workspace?.add(made)
@@ -85,8 +89,9 @@ public struct ToolingService: Sendable {
     }
 
     /// Makes `checkout` or `release` the library of the project `folder` stands in - `project/useLibrary`: the
-    /// application, whose manifest names a checkout from then on, else the workspace, every listed application's
-    /// manifest and its file naming a checkout or a release cloned into it.
+    /// application standing alone, whose manifest names a checkout from then on, else the workspace, every listed
+    /// application's manifest and its file naming a checkout or a release cloned into it. An application a workspace
+    /// lists builds with the workspace's.
     /// Design: docs/design/tooling/projects.md#a-library-changed
     public func useLibrary(in folder: URL, checkout: URL?, release: String?, repository: String?) async throws -> LibraryChange {
         let folder = RealPath.of(RealPath.lexical(folder))
@@ -98,10 +103,20 @@ public struct ToolingService: Sendable {
                     "A release is cloned into a workspace's StateUI/: name a checkout for \(application.lastPathComponent),"
                         + " or change its workspace's library.")
             }
+            if let workspace = try Workspace.nearest(from: application),
+               try workspace.applications().contains(where: { RealPath.of($0).path == RealPath.of(application).path }) {
+                throw ToolingError(
+                    .invalidConfiguration,
+                    "\(application.lastPathComponent) builds with its workspace's library: change it in"
+                        + " \(workspace.folder.path).")
+            }
             guard Checkout(at: named) != nil else {
                 throw ToolingError(.projectNotFound, "No StateUI checkout stands at \(named.path).")
             }
-            let rewritten = try ApplicationManifest.naming(named, in: application)
+            var rewritten = try ApplicationManifest.naming(named, in: application)
+            if let guide = try AuthorInstructions.change(in: application, checkout: named, create: false) {
+                rewritten.append(guide)
+            }
             for (manifest, text) in rewritten { try Data(text.utf8).write(to: manifest) }
             return LibraryChange(
                 projectUri: FileURI.string(application), library: ApplicationMaker.relativePath(from: application, to: named),

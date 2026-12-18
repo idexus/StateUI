@@ -192,9 +192,9 @@ whole, `D:/a/StateUI`.
 `stateui workspace create <name>` makes a workspace's folder - its name
 letters, digits, dots, hyphens and underscores, as every build tool takes a
 path - with its `stateui-workspace.json`, a `.gitignore` for what builds and
-tools write, and the library: a checkout on this machine, named by the path
-from the workspace, or a release cloned into the workspace's `StateUI/`, which
-Git then leaves out. Like an application, it is written beside its place and
+tools write, the StateUI section of its `AGENTS.md`, and the library: a
+checkout on this machine, named by the path from the workspace, or a release
+cloned into the workspace's `StateUI/`, which Git then leaves out. Like an application, it is written beside its place and
 moved into it whole. A first application made with it is listed at once.
 
 ## A library changed
@@ -208,7 +208,8 @@ checkout its manifest names from then on, by the path from it; in a
 workspace, a checkout or a release cloned into its `StateUI/`, which each
 listed application's manifest names, then the workspace's file. A release is a
 workspace's alone - its clone serves every application listed - so an
-application asking for one is refused. Every manifest is read before any is
+application asking for one is refused, and an application a workspace lists
+takes no checkout of its own. Every manifest is read before any is
 written; one naming its checkout in another form is refused by its file, and
 nothing changes. A release replaces the workspace's clone only where the clone
 holds no changes of its own.
@@ -217,6 +218,21 @@ The paths stay in each manifest because SwiftPM caches a manifest by its own
 text: a manifest reading a path from another file would go on resolving the
 checkout it read before. The workspace file declares the library its new
 applications take; the tool writes the manifests from it.
+
+## The StateUI section
+
+A project's `AGENTS.md` holds a section the tool writes between
+`<!-- stateui:begin -->` and `<!-- stateui:end -->` (`AuthorInstructions`):
+the version of the library, where its handbook stands and how to check a call
+against it. A group of applications has one: a workspace's stands in the
+`AGENTS.md` beside its `stateui-workspace.json`, made with the workspace, and
+an application made in it has none of its own. An application standing alone
+has its own, made with it. A library changed rewrites only the section, and
+only where both markers stand: a workspace's as its library changes, an
+application's as its own does - an application a workspace lists builds with
+the workspace's library, so its own checkout is refused. Words outside the
+markers are the project's, and a file without them stays the project's: an
+empty pair of markers asks for the section at the next change.
 
 ## A name checked
 

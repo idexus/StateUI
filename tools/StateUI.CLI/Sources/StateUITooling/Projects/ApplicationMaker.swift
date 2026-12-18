@@ -47,9 +47,6 @@ public struct ApplicationMaker: Sendable {
             for (manifest, text) in try ApplicationManifest.naming(checkout.root, in: staging) {
                 try Data(text.utf8).write(to: manifest)
             }
-            if let (url, text) = try AuthorInstructions.change(in: staging, checkout: checkout.root, create: true) {
-                try Data(text.utf8).write(to: url)
-            }
             try file.write(to: staging.appendingPathComponent(ApplicationFile.name))
             for host in HostFamily.allCases where platforms.map({ !$0.contains(host) }) ?? false {
                 try? files.removeItem(at: staging.appendingPathComponent("Platforms").appendingPathComponent(host.folder))

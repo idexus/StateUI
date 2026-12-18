@@ -5,7 +5,7 @@ import Foundation
 import StateUIToolingProtocol
 
 /// A new workspace: a folder with its `stateui-workspace.json`, the library it names - a checkout, or a release
-/// cloned into it - and a `.gitignore` for what builds write.
+/// cloned into it - a `.gitignore` for what builds write, and the StateUI section of its `AGENTS.md`.
 /// Design: docs/design/tooling/projects.md#a-new-workspace
 public struct WorkspaceMaker: Sendable {
     /// The StateUI a workspace's applications build with.
@@ -41,6 +41,7 @@ public struct WorkspaceMaker: Sendable {
         let staging = destination.deletingLastPathComponent()
             .appendingPathComponent(".\(name).stateui-new-\(UUID().uuidString.lowercased())")
         let path: String
+        let root: URL
         var cloned = false
         do {
             try files.createDirectory(at: staging, withIntermediateDirectories: true)
@@ -50,13 +51,18 @@ public struct WorkspaceMaker: Sendable {
                     throw ToolingError(.projectNotFound, "No StateUI checkout stands at \(checkout.path).")
                 }
                 path = ApplicationMaker.relativePath(from: destination, to: checkout)
+                root = checkout
             case .release(let release, let repository):
-                _ = try await ReleaseCatalog().clone(release, of: repository, into: staging.appendingPathComponent("StateUI"))
+                root = staging.appendingPathComponent("StateUI")
+                _ = try await ReleaseCatalog().clone(release, of: repository, into: root)
                 path = "StateUI"
                 cloned = true
             }
             try Self.ignored(cloned: cloned).write(to: staging.appendingPathComponent(".gitignore"), atomically: true, encoding: .utf8)
             try WorkspaceFile(library: .init(path: path), projects: []).write(to: staging.appendingPathComponent(WorkspaceFile.name))
+            if let (url, text) = try AuthorInstructions.change(in: staging, checkout: root, create: true) {
+                try Data(text.utf8).write(to: url)
+            }
             if files.fileExists(atPath: destination.path) { try files.removeItem(at: destination) }
             try files.moveItem(at: staging, to: destination)
         } catch {

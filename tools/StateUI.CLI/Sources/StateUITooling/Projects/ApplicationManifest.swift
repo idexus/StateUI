@@ -10,11 +10,7 @@ import StateUIToolingProtocol
 enum ApplicationManifest {
     /// The manifests of `application` naming `checkout`, each with its new text; those naming it already left out.
     static func naming(_ checkout: URL, in application: URL) throws -> [(manifest: URL, text: String)] {
-        var changed = try manifests(of: application).compactMap { try naming(checkout, manifest: $0) }
-        if let guide = try AuthorInstructions.change(in: application, checkout: checkout, create: false) {
-            changed.append(guide)
-        }
-        return changed
+        try manifests(of: application).compactMap { try naming(checkout, manifest: $0) }
     }
 
     /// The application's own manifest, then each of its heads'.

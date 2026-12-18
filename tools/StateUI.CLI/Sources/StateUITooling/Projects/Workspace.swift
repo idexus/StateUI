@@ -59,13 +59,14 @@ struct Workspace: Sendable {
     }
 
     /// Makes `checkout` the workspace's library: every listed application's manifest names it by the path from the
-    /// application, then the file does.
+    /// application, the StateUI section of the workspace's `AGENTS.md` says it, then the file does.
     ///
     /// - Returns: The files rewritten.
     /// - Throws: ``ToolingError`` `INVALID_CONFIGURATION` for a manifest naming its checkout in a form the tool does
     ///   not write - nothing is rewritten then.
     mutating func use(_ checkout: URL) throws -> [URL] {
-        let rewritten = try applications().flatMap { try ApplicationManifest.naming(checkout, in: $0) }
+        var rewritten = try applications().flatMap { try ApplicationManifest.naming(checkout, in: $0) }
+        if let guide = try AuthorInstructions.change(in: folder, checkout: checkout, create: false) { rewritten.append(guide) }
         for (manifest, text) in rewritten { try Data(text.utf8).write(to: manifest) }
         file.library = .init(path: ApplicationMaker.relativePath(from: folder, to: checkout))
         let own = folder.appendingPathComponent(WorkspaceFile.name)
