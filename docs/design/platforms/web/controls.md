@@ -224,6 +224,11 @@ where the browser sizes no field by its content. On iOS the page keeps
 its scale as a field takes the keyboard - Safari zooms into a field whose words
 are smaller than 16 points, and no native field does - by a viewport of at most
 scale 1, set on iOS alone, where the user's fingers still zoom the page.
+A field, an editor, a button and a picker stand no shorter than their padding
+and border - the browser keeps a form control's box that tall - so a height
+below it, `.height(0)` included, leaves 18 points for a field, an editor and a
+picker and 16 for a button; a toggle, a slider and a text go to nought. Each
+reports the height it stands, and its layout places by it.
 
 ## A field's selection
 

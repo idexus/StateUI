@@ -34,7 +34,10 @@ Text("Summary")
 
 A request is input to measurement, not a promise that the platform has that
 much room. Minimum and maximum values bound the request. The enclosing layout
-still decides the final rectangle.
+still decides the final rectangle. On the Web a field, an editor, a button and a
+picker stand no shorter than their own padding and border, as a browser's form
+controls do: a `.height(0)` there leaves them that tall, and the layout makes
+room for what they stand.
 
 `margin` is outside a view. `padding` is inside controls and containers that
 own content padding. `Insets` can be supplied as one value, horizontal and
