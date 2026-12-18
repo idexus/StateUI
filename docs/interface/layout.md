@@ -1044,7 +1044,9 @@ Put the inset on the page content inside a stack, tab, or sidebar pane.
 Applying it to the [arrangement](application-and-sessions.md#what-a-view-says-of-its-page)
 itself leaves the arrangement visible and reports the ignored inset.
 When a layout ignores the top safe area, its rows can scroll under the header
-and its first row stays clear at rest. `clipsContent` controls whether descendants may draw
+and its first row stays clear at rest. A header on a blur lets the rows show
+through as much as the platform's own material does; a header that must stay
+legible over them takes an opaque color. `clipsContent` controls whether descendants may draw
 outside the assigned rectangle, cut to the layout's shape where it names one.
 The [platform contract](../platform-contract.md) says where each is realized.
 
