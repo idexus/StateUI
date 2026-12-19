@@ -711,31 +711,43 @@ struct Draft: View {
     @State private var text = ""
     @State private var revision = 0
     @State private var savedRevision: Int?
+    @State private var writing = false
     @Environment(\.window) private var window
 
     var body: some View {
         VStack {
             TextEditor($text).onTextChanged { _ in revision += 1 }
             Button("Save as", policy: .ignoreWhileRunning, action: saveAs)
+                .isEnabled(!writing)
             Button("Save", policy: .ignoreWhileRunning, action: save)
-                .isEnabled(document != nil && revision != savedRevision)
+                .isEnabled(!writing && document != nil && revision != savedRevision)
         }
     }
 
     private func saveAs() async throws {
-        let writing = revision
+        writing = true
+        defer { writing = false }
+        let edit = revision
         if let file = try await window.saveFile(Array(text.utf8), name: "Draft.txt") {
             document = file
-            savedRevision = writing
+            savedRevision = edit
         }
     }
 
     private func save() async throws {
         guard let file = document else { return }
-        let writing = revision
-        try await file.replaceContents(Array(text.utf8))
+        writing = true
+        defer { writing = false }
+        let edit = revision
+        do {
+            try await file.replaceContents(Array(text.utf8))
+        } catch DocumentWriteError.unsupported {
+            // The provider only exports: the next save chooses a destination.
+            if document == file { document = nil }
+            return
+        }
         try Task.checkCancellation()
-        if document == file { savedRevision = writing }
+        if document == file { savedRevision = edit }
     }
 }
 ```
@@ -744,12 +756,17 @@ struct Draft: View {
 access (`accessLost`), export-only destinations (`unsupported`), a concurrent
 write to the same address (`conflict`) and failure before writing (`failed`).
 When the provider cannot confirm the result (`outcomeUnknown`), verify the
-destination before retrying. This check covers writes in the current session.
-It cannot detect edits made by another application. A write whose caller
-stopped waiting - its window closed - still runs to the provider's answer, and
-the file takes no other write until then. A file chosen in an earlier run of
-the application is not held: its write fails with `accessLost` until the user
-chooses it again.
+destination before retrying. A browser only exports: there `replaceContents`
+throws `unsupported` for every file, and the example lets the next save choose
+a destination.
+
+The `conflict` check covers `replaceContents` calls in the current session: a
+write whose caller stopped waiting - its window closed - still runs to the
+provider's answer, and the file takes no other `replaceContents` until then. A
+save dialog's write is not checked against them, so the example keeps both
+saves behind one gate (`writing`). Nothing detects edits made by another
+application. A file chosen in an earlier run of the application is not held:
+its write fails with `accessLost` until the user chooses it again.
 
 
 The dialogs that open and save files are dialogs too, a window's and awaited the

@@ -9,7 +9,7 @@ public enum DocumentWriteError: Int32, Error, Sendable, HostRepresentable {
     case accessLost = 2
     /// The destination can export a copy only.
     case unsupported = 3
-    /// Another write to this document is already in progress.
+    /// Another `replaceContents(_:)` of this document is already in progress; a save dialog's write is not counted.
     case conflict = 4
     /// The write failed before the provider could change the file.
     case failed = 5
