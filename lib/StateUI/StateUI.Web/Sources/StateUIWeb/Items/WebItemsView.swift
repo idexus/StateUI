@@ -212,7 +212,6 @@ final class WebItemsView: WebDOMView {
         stand(holders.laidOut())
     }
 
-    /// Scrolls the entry `target` names into view, standing where its alignment says.
     /// A key pressed on the list itself: what `ItemsKey` takes reaches nothing else, and an item it selects is
     /// brought into view.
     private func pressed() {
@@ -227,6 +226,7 @@ final class WebItemsView: WebDOMView {
         if let item = press.selected?.first { stand(ItemsScrollTarget(identity: item, alignment: .nearest)) }
     }
 
+    /// Scrolls the entry `target` names into view, standing where its alignment says.
     private func stand(_ target: ItemsScrollTarget?) {
         guard let target, let cell = made[target.identity] else { return }
         WebRelay.scrollIntoView(cell.node, alignment: target.alignment.rawValue)
