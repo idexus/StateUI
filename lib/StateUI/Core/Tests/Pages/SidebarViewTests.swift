@@ -74,6 +74,29 @@ final class SidebarViewTests: XCTestCase {
                        [.string("Sections"), .string("today")])
     }
 
+    /// A ground said of its pages stands over the sidebar view's own whichever road either took, as a later
+    /// modifier's does on one view: words said over its own state leave no channel; a state said over its own words is
+    /// the channel.
+    func testAGroundSaidOfItsPagesStandsOverItsOwnWhicheverRoad() {
+        let menu = State<Bool>(false)
+        let section = State<String>("today")
+        let ground = State<Color>(.red)
+        let key: PropertyKey = "BackgroundElement.background"
+        func channels(_ patch: HostPatch) -> [String] {
+            guard case .replace(let ties, _)? = patch.driven else { return [] }
+            return ties.keys.map(\.name)
+        }
+
+        let words = Renders().settled(flyout(menu.projectedValue, section.projectedValue)
+            .background(ground.projectedValue).pageBackground(.blue).node)
+        let state = Renders().settled(flyout(menu.projectedValue, section.projectedValue)
+            .background(.red).pageBackground(ground.projectedValue).node)
+
+        XCTAssertNotNil(words.properties[key], "the words stand")
+        XCTAssertFalse(channels(words).contains(key.name), "words said over its own state")
+        XCTAssertTrue(channels(state).contains(key.name), "a state said over its own words")
+    }
+
     /// Whether the pane is showing is a property, and it is the binding's
     /// value - nothing else says it, so there is nothing to disagree.
     func testWhetherItIsPresentedIsTheBindingsValue() {
