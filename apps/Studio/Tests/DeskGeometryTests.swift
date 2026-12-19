@@ -27,10 +27,11 @@ import StateUI
         XCTAssertNil(input.proposal(tab, phase: .changed, at: Point(x: 500, y: 500), direction: .leftToRight, session: desk))
     }
 
-    /// A drag belongs to the layout it began on: the layout shown in its other variant, or the source closed, while
-    /// the drag goes on, it proposes nothing more - a rotation in the middle of a drag moves nothing.
+    /// A drag belongs to the layout it began on: the layout shown in its other variant - even shown back - or the
+    /// source closed, while the drag goes on, it proposes nothing more - a rotation in the middle of a drag moves
+    /// nothing; a new drag proposes again.
     func testADragProposesNothingOnceTheLayoutItBeganOnChanged() throws {
-        for change in ["rotated", "closed"] {
+        for change in ["rotated", "rotated back", "closed"] {
             let desk = DeskSession(documents: StudioDocuments())
             desk.layout = .initial()
             let input = DeskGeometry()
@@ -43,15 +44,20 @@ import StateUI
             }
             XCTAssertNotNil(propose(.began), change)
             XCTAssertNotNil(propose(.changed), change)
-            if change == "rotated" {
-                desk.layout.show(.portrait)
-            } else {
+            if change == "closed" {
                 let ticket = try XCTUnwrap(desk.layout.closeTicket(tab))
                 desk.edit { $0.close(ticket) }
+            } else {
+                desk.layout.show(.portrait)
             }
             for group in desk.layout.current.groups { input.panels[group.id] = frame }
             XCTAssertNil(propose(.changed), change)
+            if change == "rotated back" {
+                desk.layout.show(.landscape)
+                XCTAssertNil(propose(.changed), "\(change): the layout shown back revives no refused drag")
+            }
             XCTAssertNil(propose(.ended), change)
+            if change == "rotated back" { XCTAssertNotNil(propose(.began), "\(change): a new drag proposes again") }
         }
     }
 
