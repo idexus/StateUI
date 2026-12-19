@@ -50,4 +50,22 @@ final class AndroidSuiteTests: XCTestCase {
         XCTAssertEqual(try AndroidSuite.unlisted(in: root, registry: "DeskRegistry.swift"), [], "the registry lists it")
         XCTAssertThrowsError(try AndroidSuite.unlisted(in: root, registry: "GoneRegistry.swift"))
     }
+
+    /// A REGISTRY NAMED BY ITS PATH WINS: the file at the manifest's path is the registry beside a namesake nested
+    /// elsewhere, and a bare name two files bear is refused rather than guessed.
+    func testARegistryAtItsPathWinsOverANestedNamesake() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("registry-\(UUID().uuidString)")
+        let other = root.appendingPathComponent("Archive")
+        try FileManager.default.createDirectory(at: other, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Data("final class DeskTests: XCTestCase {}".utf8).write(to: root.appendingPathComponent("DeskTests.swift"))
+        try Data("testCase(DeskTests.allTests)".utf8).write(to: other.appendingPathComponent("DeskRegistry.swift"))
+        try Data().write(to: root.appendingPathComponent("DeskRegistry.swift"))
+        XCTAssertEqual(try AndroidSuite.unlisted(in: root, registry: "DeskRegistry.swift"), ["DeskTests"], "the root registry lists nothing")
+        try FileManager.default.removeItem(at: root.appendingPathComponent("DeskRegistry.swift"))
+        let support = root.appendingPathComponent("Support")
+        try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
+        try Data().write(to: support.appendingPathComponent("DeskRegistry.swift"))
+        XCTAssertThrowsError(try AndroidSuite.unlisted(in: root, registry: "DeskRegistry.swift"), "two files bear the name")
+    }
 }
