@@ -344,6 +344,20 @@ public struct Node {
         describedReads.removeAll { $0.property == property }
     }
 
+    /// Takes the values and channels `later` sets over its own, `taken` of them, as a later modifier's are taken: a
+    /// value gives up every road its member had (`givesUp`), a channel the channels (`takesOver`).
+    /// Design: docs/design/views/bindings.md#a-later-modifier-wins
+    mutating func takeLater(_ later: Node, where taken: (PropertyKey) -> Bool = { _ in true }) {
+        for (property, value) in later.properties where taken(property) {
+            givesUp(property)
+            properties[property] = value
+        }
+        for (property, channel) in later.driven where taken(property) {
+            takesOver(property)
+            driven[property] = channel
+        }
+    }
+
     /// The members this node sets by any road.
     var setMembers: Set<PropertyKey> {
         Set(properties.keys).union(driven.keys).union(describedReads.compactMap(\.property))

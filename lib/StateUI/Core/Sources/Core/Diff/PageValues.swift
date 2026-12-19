@@ -18,8 +18,7 @@ final class PageValues {
     /// These values with `written` over them - what is written on a composed view over what its body says.
     func merged(under written: PageValues) -> PageValues {
         var node = self.node
-        node.properties.merge(written.node.properties) { _, wrote in wrote }
-        node.driven.merge(written.node.driven) { _, wrote in wrote }
+        node.takeLater(written.node)
 
         for (name, handlers) in written.node.events.sorted(by: { $0.key < $1.key }) {
             node.addHandlers(name, handlers)
@@ -32,8 +31,7 @@ final class PageValues {
 extension Node {
     /// Takes what the view a page shows says of the page: its values, channels and handlers.
     mutating func take(_ values: PageValues) {
-        properties.merge(values.node.properties) { _, said in said }
-        driven.merge(values.node.driven) { _, said in said }
+        takeLater(values.node)
 
         for (name, handlers) in values.node.events.sorted(by: { $0.key < $1.key }) {
             addHandlers(name, handlers)
@@ -56,8 +54,7 @@ extension Node {
             return
         }
 
-        for (key, value) in node.properties where taken.properties.contains(key) { properties[key] = value }
-        for (key, value) in node.driven where taken.properties.contains(key) { driven[key] = value }
+        takeLater(node) { taken.properties.contains($0) }
         for (name, handlers) in node.events.sorted(by: { $0.key < $1.key }) where taken.events.contains(name) {
             addHandlers(name, handlers)
         }

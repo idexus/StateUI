@@ -257,6 +257,30 @@ private struct Layered: View {
     }
 }
 
+/// A page's view titled inside a scope or an inset by one road - a state it is lent, or words - and outside it by the
+/// other, or not outside at all.
+private struct Crossed: View {
+    let wrapping: Wrapping
+    let name: Binding<String>
+    let innerBound: Bool
+    let outer: Bool
+
+    var body: some View {
+        if !outer { wrapped } else if innerBound { wrapped.pageTitle("Outer") } else { wrapped.pageTitle(name) }
+    }
+
+    @ViewBuilder private var wrapped: some View {
+        switch wrapping {
+        case .scope: content.identityScope(keeping: ["note"])
+        case .inset: content.safeAreaInset(.bottom) { Text("Bar") }
+        }
+    }
+
+    @ViewBuilder private var content: some View {
+        if innerBound { Text("Body").pageTitle(name) } else { Text("Body").pageTitle("Inner") }
+    }
+}
+
 /// A page's view titled inside a scope from a state it is lent, or with words of its own.
 private struct Switching: View {
     let name: Binding<String>
@@ -491,6 +515,27 @@ final class PageTests: XCTestCase {
             XCTAssertNil(neither.properties["PageElement.title"], "\(wrapping)")
             XCTAssertFalse(neither.replace, "\(wrapping): the page stands")
             XCTAssertTrue(neither.cleared.contains("PageElement.title"), "\(wrapping): and the title is taken off it")
+        }
+    }
+
+    /// A wrapper's own page value stands over its content's whichever road either took, as a later modifier's does on
+    /// one view: words over a state leave no channel; taken off, the content's state is the channel again; a state
+    /// over words is the channel.
+    func testAWrappersOwnPageValueStandsOverItsContentsWhicheverRoad() {
+        let name = State(wrappedValue: "Draft")
+        for wrapping in Wrapping.allCases {
+            let renders = Renders()
+            let words = renders.render(
+                Node.page(Crossed(wrapping: wrapping, name: name.projectedValue, innerBound: true, outer: true)))
+            let bare = renders.render(
+                Node.page(Crossed(wrapping: wrapping, name: name.projectedValue, innerBound: true, outer: false)))
+            let state = Renders().render(
+                Node.page(Crossed(wrapping: wrapping, name: name.projectedValue, innerBound: false, outer: true)))
+
+            XCTAssertEqual(words.properties["PageElement.title"], .string("Outer"), "\(wrapping)")
+            XCTAssertFalse(Self.channels(of: words).contains("PageElement.title"), "\(wrapping): words over a state")
+            XCTAssertEqual(Self.channels(of: bare), ["PageElement.title"], "\(wrapping): the words taken off")
+            XCTAssertEqual(Self.channels(of: state), ["PageElement.title"], "\(wrapping): a state over words")
         }
     }
 
