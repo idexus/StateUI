@@ -49,6 +49,13 @@ public struct ToolingService: Sendable {
         _ name: String, identifier: String? = nil, platforms: [HostFamily]? = nil, in parent: URL, from checkout: URL?
     ) async throws -> ProjectCreation {
         var workspace = try Workspace.nearest(from: parent)
+        // A workspace has one library: an application listed in it builds with that, never with a checkout of its own.
+        if let checkout, let workspace, let library = workspace.library, RealPath.of(checkout).path != RealPath.of(library).path {
+            throw ToolingError(
+                .invalidConfiguration,
+                "\(workspace.folder.path) builds with \(library.path): an application made in it does too. Change the"
+                    + " workspace's library (`stateui project library`), or make the application outside the workspace.")
+        }
         guard let checkout = checkout ?? workspace?.library ?? Checkout.holding(parent)?.root else {
             throw ToolingError(
                 .projectNotFound, "No StateUI checkout is named for \(parent.path): name one with --checkout, or in a"
@@ -110,7 +117,7 @@ public struct ToolingService: Sendable {
                     "\(application.lastPathComponent) builds with its workspace's library: change it in"
                         + " \(workspace.folder.path).")
             }
-            guard Checkout(at: named) != nil else {
+            guard Checkout.library(at: named) != nil else {
                 throw ToolingError(.projectNotFound, "No StateUI checkout stands at \(named.path).")
             }
             var rewritten = try ApplicationManifest.naming(named, in: application)
@@ -127,16 +134,26 @@ public struct ToolingService: Sendable {
                 .projectNotFound, "No StateUI application or stateui-workspace.json stands in or above \(folder.path).")
         }
         let library: URL
+        var cloned: ClonedRelease?
         switch chosen {
         case .checkout(let named):
-            guard Checkout(at: named) != nil else {
+            guard Checkout.library(at: named) != nil else {
                 throw ToolingError(.projectNotFound, "No StateUI checkout stands at \(named.path).")
             }
             library = named
         case .release(let release, let repository):
-            library = try await Self.replaceClone(in: workspace.folder, with: release, of: repository)
+            let clone = try await Self.replaceClone(in: workspace.folder, with: release, of: repository)
+            cloned = clone
+            library = clone.clone
         }
-        let rewritten = try workspace.use(library)
+        let rewritten: [URL]
+        do {
+            rewritten = try workspace.use(library)
+        } catch {
+            cloned?.undo()
+            throw error
+        }
+        cloned?.keep()
         return LibraryChange(
             projectUri: FileURI.string(workspace.folder), library: workspace.file.library?.path ?? "",
             changedUris: rewritten.map(FileURI.string))
@@ -150,11 +167,31 @@ public struct ToolingService: Sendable {
         }
     }
 
-    /// Clones `release` into `workspace`'s `StateUI/`, in place of a clone there with no changes of its own.
-    private static func replaceClone(in workspace: URL, with release: String, of repository: String) async throws -> URL {
+    /// A release cloned into a workspace's `StateUI/`, the clone it replaced kept aside until the change stands:
+    /// `keep()` lets that go, `undo()` puts it back, so a change refused after the clone leaves the workspace as it was.
+    /// Design: docs/design/tooling/projects.md#a-library-changed
+    private struct ClonedRelease {
+        let clone: URL
+        let aside: URL?
+
+        func keep() {
+            if let aside { try? FileManager.default.removeItem(at: aside) }
+        }
+
+        func undo() {
+            let files = FileManager.default
+            try? files.removeItem(at: clone)
+            if let aside { try? files.moveItem(at: aside, to: clone) }
+        }
+    }
+
+    /// Clones `release` into `workspace`'s `StateUI/`, in place of a clone there with no changes of its own, which
+    /// stands aside until the change is kept or undone.
+    private static func replaceClone(in workspace: URL, with release: String, of repository: String) async throws -> ClonedRelease {
         let files = FileManager.default
         let clone = workspace.appendingPathComponent("StateUI")
         let staging = workspace.appendingPathComponent(".StateUI.stateui-new-\(UUID().uuidString.lowercased())")
+        let aside = workspace.appendingPathComponent(".StateUI.stateui-old-\(UUID().uuidString.lowercased())")
         if files.fileExists(atPath: clone.path) {
             let changes = Gathered()
             let status = ProcessRequest(ToolResolver().git, arguments: ["-C", clone.path, "status", "--porcelain"])
@@ -165,13 +202,20 @@ public struct ToolingService: Sendable {
         }
         do {
             _ = try await ReleaseCatalog().clone(release, of: repository, into: staging)
-            if files.fileExists(atPath: clone.path) { try files.removeItem(at: clone) }
-            try files.moveItem(at: staging, to: clone)
         } catch {
             try? files.removeItem(at: staging)
             throw error
         }
-        return clone
+        let replacing = files.fileExists(atPath: clone.path)
+        if replacing { try files.moveItem(at: clone, to: aside) }
+        do {
+            try files.moveItem(at: staging, to: clone)
+        } catch {
+            try? files.removeItem(at: staging)
+            if replacing { try? files.moveItem(at: aside, to: clone) }
+            throw error
+        }
+        return ClonedRelease(clone: clone, aside: replacing ? aside : nil)
     }
 
     /// What this machine has of every component it needs - `toolchain/check` - and, where `query` names a guest, then

@@ -152,7 +152,10 @@ made, and reading a project never waits for one.
 A StateUI checkout is a folder holding the library's `Package.swift`, its
 heads' package (`lib/StateUI.Head`) and the starter (`apps/HelloWorld`) - a
 clone of the repository or of a release. The checkout an application builds
-with is the dependency SwiftPM resolves to one.
+with is the dependency SwiftPM resolves to one, and every library the tool is
+handed - a new application's, a workspace's, a release cloned - must be one
+(`Checkout.library(at:)`). A folder whose test manifest says it is the
+repository is a checkout for its tests alone (`Checkout(at:)`), never a library.
 
 Its release is the library's own, `ApplicationInfo.libraryVersion`, the
 release's one home. Where the checkout is a Git working tree, Git says the
@@ -177,9 +180,10 @@ The application is written beside its place, in a hidden folder, and moved
 into it whole: a refusal or a failure leaves nothing behind. Its manifest names
 the checkout by the path from the application, written from both folders' real
 paths, as SwiftPM resolves them - `../..` in a checkout's own `apps/`, so moving
-a whole workspace keeps every path. The checkout is the one named, else the
-workspace's `library`, else the checkout the folder stands in; the workspace
-lists the new application.
+a whole workspace keeps every path. The checkout is the workspace's `library`,
+else the one named, else the checkout the folder stands in; the workspace lists
+the new application. A workspace has one library: a checkout named in it that
+is not its library is refused, pointing at the workspace's library change.
 
 On macOS `URL.resolvingSymlinksInPath` leaves `/private` off a temporary
 folder's path while SwiftPM keeps it, so a path from it would climb one folder
@@ -212,7 +216,10 @@ application asking for one is refused, and an application a workspace lists
 takes no checkout of its own. Every manifest is read before any is
 written; one naming its checkout in another form is refused by its file, and
 nothing changes. A release replaces the workspace's clone only where the clone
-holds no changes of its own.
+holds no changes of its own. It is cloned beside it and takes its place, the
+replaced clone kept aside until every manifest and the guide are written: a
+refusal after the clone - a guide whose markers do not pair - puts it back, and
+the workspace builds with what it did.
 
 The paths stay in each manifest because SwiftPM caches a manifest by its own
 text: a manifest reading a path from another file would go on resolving the

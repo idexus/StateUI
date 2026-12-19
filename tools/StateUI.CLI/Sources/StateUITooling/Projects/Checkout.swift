@@ -10,19 +10,32 @@ struct Checkout: Sendable {
     /// Its root.
     let root: URL
 
-    /// The checkout at `directory`, where one stands: the library's manifest, its heads' package and the starter.
+    /// The checkout at `directory`, where one stands: the library's manifest, its heads' package and the starter - or,
+    /// for its tests alone, a test manifest saying it is the repository.
     init?(at directory: URL) {
         let files = FileManager.default
-        let marks = ["Package.swift", "lib/StateUI.Head/Package.swift", "apps/HelloWorld/Package.swift"]
         if files.fileExists(atPath: directory.appendingPathComponent(TestManifest.name).path),
            (try? TestManifest(directory))?.repository == true {
             root = directory
             return
         }
-        guard marks.allSatisfy({ files.fileExists(atPath: directory.appendingPathComponent($0).path) }) else {
+        guard let library = Self.library(at: directory) else { return nil }
+        root = library.root
+    }
+
+    private init(root: URL) {
+        self.root = root
+    }
+
+    /// The checkout at `directory` an application builds with: the library's manifest, its heads' package and the
+    /// starter - never a folder whose test manifest alone says it is the repository.
+    /// Design: docs/design/tooling/projects.md#a-checkout
+    static func library(at directory: URL) -> Checkout? {
+        let marks = ["Package.swift", "lib/StateUI.Head/Package.swift", "apps/HelloWorld/Package.swift"]
+        guard marks.allSatisfy({ FileManager.default.fileExists(atPath: directory.appendingPathComponent($0).path) }) else {
             return nil
         }
-        root = directory
+        return Checkout(root: directory)
     }
 
     /// The checkout `folder` stands in: itself, or the nearest folder above it that is one.

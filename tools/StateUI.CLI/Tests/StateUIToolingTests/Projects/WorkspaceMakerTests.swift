@@ -222,4 +222,65 @@ final class WorkspaceMakerTests: XCTestCase {
         }
         XCTAssertEqual(try text(demo.appendingPathComponent("StateUI/Package.swift")), "changed")
     }
+
+    /// A REFUSAL AFTER THE CLONE LEAVES THE RELEASE IT WOULD HAVE REPLACED: a guide whose markers do not pair is
+    /// refused once the new release is cloned, and the workspace's clone is the one it was.
+    func testARefusalAfterTheCloneLeavesTheReleaseItWouldReplace() async throws {
+        let first = try await GitFixture.repository(tagged: ["0.9.1"])
+        let second = try await GitFixture.repository(tagged: ["0.9.2"])
+        let parent = try folder()
+        _ = try await WorkspaceMaker().make("Desk", in: parent, library: .release("0.9.1", repository: first.url), application: nil)
+        let desk = RealPath.of(parent).appendingPathComponent("Desk")
+        let config = desk.appendingPathComponent("StateUI/.git/config")
+        let original = try Data(contentsOf: config)
+        try Data(AuthorInstructions.start.utf8).write(to: desk.appendingPathComponent("AGENTS.md"))
+        do {
+            _ = try await ToolingService().useLibrary(in: desk, checkout: nil, release: "0.9.2", repository: second.url)
+            XCTFail("a guide whose markers do not pair was taken")
+        } catch let error as ToolingError {
+            XCTAssertEqual(error.code, .invalidConfiguration)
+        }
+        XCTAssertEqual(try Data(contentsOf: config), original, "the clone is the release it was")
+        let left = try FileManager.default.contentsOfDirectory(atPath: desk.path).filter { $0.hasPrefix(".StateUI.") }
+        XCTAssertEqual(left, [], "nothing set aside stays")
+    }
+
+    /// A FOLDER OF TESTS ALONE IS NO LIBRARY: one whose test manifest says it is the repository, holding no library
+    /// package, is refused as a workspace's library, and the workspace keeps its own.
+    func testAFolderOfTestsAloneIsNoLibrary() async throws {
+        let parent = RealPath.of(try folder())
+        let tests = parent.appendingPathComponent("TestsOnly")
+        try FileManager.default.createDirectory(at: tests, withIntermediateDirectories: true)
+        try #"{"schemaVersion":1,"repository":true,"suites":[]}"#
+            .write(to: tests.appendingPathComponent(TestManifest.name), atomically: true, encoding: .utf8)
+        let file = parent.appendingPathComponent(WorkspaceFile.name)
+        try WorkspaceFile(library: .init(path: "Original"), projects: []).write(to: file)
+        do {
+            _ = try await ToolingService().useLibrary(in: parent, checkout: tests, release: nil, repository: nil)
+            XCTFail("a folder with no library package became the library")
+        } catch let error as ToolingError {
+            XCTAssertEqual(error.code, .projectNotFound)
+        }
+        XCTAssertEqual(try WorkspaceFile.read(file).library?.path, "Original")
+    }
+
+    /// AN APPLICATION MADE IN A WORKSPACE BUILDS WITH ITS LIBRARY: another checkout named for it is refused, nothing
+    /// made; the workspace's own, named, is taken.
+    func testAnApplicationMadeInAWorkspaceTakesNoOtherCheckout() async throws {
+        let origin = try await GitFixture.repository(tagged: ["0.9.1"])
+        let parent = try folder()
+        _ = try await WorkspaceMaker().make(
+            "Demo", in: parent, library: .checkout(ProjectReaderTests.repository), application: nil)
+        let demo = RealPath.of(parent).appendingPathComponent("Demo")
+        do {
+            _ = try await ToolingService().createApplication("Tasks", in: demo, from: origin.folder)
+            XCTFail("an application of a workspace took a checkout of its own")
+        } catch let error as ToolingError {
+            XCTAssertEqual(error.code, .invalidConfiguration)
+            XCTAssertTrue(error.message.contains("stateui project library"), error.message)
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: demo.appendingPathComponent("Tasks").path), "nothing made")
+        _ = try await ToolingService().createApplication("Tasks", in: demo, from: ProjectReaderTests.repository)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: demo.appendingPathComponent("Tasks/Package.swift").path))
+    }
 }

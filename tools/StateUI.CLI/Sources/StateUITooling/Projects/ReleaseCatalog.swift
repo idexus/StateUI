@@ -31,7 +31,7 @@ public struct ReleaseCatalog: Sendable {
         _ = try await git(
             ["-c", "advice.detachedHead=false", "clone", "--depth", "1", "--branch", release, repository, folder.path],
             doing: "clone \(release) of \(repository)")
-        guard let checkout = Checkout(at: folder) else {
+        guard let checkout = Checkout.library(at: folder) else {
             throw ToolingError(.incompatibleLibrary, "\(release) of \(repository) is no StateUI checkout.")
         }
         return checkout

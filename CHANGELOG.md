@@ -1955,7 +1955,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - `stateui new` writes a marked StateUI section into the application's `AGENTS.md`; a workspace holds one section
   for all its applications, in the `AGENTS.md` beside `stateui-workspace.json`, and an application made in it has
   none of its own. `stateui project library` refreshes the section. An application a workspace lists builds with the
-  workspace's library: `stateui project library` refuses it a checkout of its own.
+  workspace's library: `stateui project library` refuses it a checkout of its own, and `stateui new --checkout` in a
+  workspace refuses one other than the workspace's. A release that cannot become a workspace's library - its guide's
+  markers unpaired - leaves the clone it would have replaced, and a folder holding only a test manifest is no library.
 - Local SwiftPM suites accept `stateui repo test --suite <id> --configuration release` and
   `--thread-sanitizer`. A package filter can select a whole test module by its exact name.
 - `stateui repo test --filter` reads the same on every host: names a comma apart, each a test class, a class and

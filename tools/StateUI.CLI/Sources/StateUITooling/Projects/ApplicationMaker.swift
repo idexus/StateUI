@@ -33,7 +33,7 @@ public struct ApplicationMaker: Sendable {
         if let problem = Self.problem(with: name) { throw ToolingError(.invalidName, problem) }
         let file = ApplicationFile(identifier: identifier ?? "com.example.\(name.lowercased())", version: "1.0.0", build: 1)
         if let problem = file.problem { throw ToolingError(.invalidName, "\(name) cannot be made: \(problem)") }
-        guard let checkout = Checkout(at: RealPath.lexical(checkout)) else {
+        guard let checkout = Checkout.library(at: RealPath.lexical(checkout)) else {
             throw ToolingError(.projectNotFound, "No StateUI checkout stands at \(checkout.path).")
         }
         let files = FileManager.default

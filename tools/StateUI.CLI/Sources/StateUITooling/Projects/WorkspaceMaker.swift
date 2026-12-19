@@ -47,7 +47,7 @@ public struct WorkspaceMaker: Sendable {
             try files.createDirectory(at: staging, withIntermediateDirectories: true)
             switch library {
             case .checkout(let checkout):
-                guard Checkout(at: checkout) != nil else {
+                guard Checkout.library(at: checkout) != nil else {
                     throw ToolingError(.projectNotFound, "No StateUI checkout stands at \(checkout.path).")
                 }
                 path = ApplicationMaker.relativePath(from: destination, to: checkout)
