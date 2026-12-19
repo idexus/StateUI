@@ -1,4 +1,4 @@
-# revision 68.1
+# revision 69.1
 Button.area: ✅
 Button.interaction: ✓ pressDown on Button: the view's listening handed the recognizer's states, no touch sent
 Button.layoutFrameChanged: ✅
@@ -9,7 +9,7 @@ Button.rotationUpdated: ✓ rotate on Button: the view's listening handed the re
 Button.transitionID: ✅
 Canvas.interaction: ✓ pressDown on Canvas: the view's listening handed the recognizer's states, no touch sent
 Canvas.layoutFrameChanged: ✅
-Canvas.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+Canvas.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 Capsule.droppedFileTypes: ✓ dropFiles on Capsule: the drop interaction's handler told the driver's files, no drag session
 Capsule.filesDropped: ✓ dropFiles on Capsule: the drop interaction's handler told the driver's files, no drag session
 Capsule.gridColumnSpan: ✅
@@ -54,7 +54,7 @@ Layout.rotationUpdated: ✓ rotate on Layout: the view's listening handed the re
 Layout.transitionID: ✅
 Line.interaction: ✓ pressDown on Line: the view's listening handed the recognizer's states, no touch sent
 Line.layoutFrameChanged: ✅
-Line.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+Line.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 Map.droppedFileTypes: ✓ dropFiles on Map: the drop interaction's handler told the driver's files, no drag session
 Map.filesDropped: ✓ dropFiles on Map: the drop interaction's handler told the driver's files, no drag session
 Map.gridColumnSpan: ✅
@@ -110,7 +110,7 @@ Separator.layoutFrameChanged: ✅
 Separator.verticalAlignment: ✅
 Slider.interaction: ✓ pressDown on Slider: the view's listening handed the recognizer's states, no touch sent
 Slider.layoutFrameChanged: ✅
-Slider.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+Slider.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 Spacer.droppedFileTypes: ✓ dropFiles on Spacer: the drop interaction's handler told the driver's files, no drag session
 Spacer.filesDropped: ✓ dropFiles on Spacer: the drop interaction's handler told the driver's files, no drag session
 Spacer.gridColumnSpan: ✅
@@ -126,7 +126,7 @@ SplitView.rotationUpdated: ✓ rotate on SplitView: the view's listening handed 
 SplitView.transitionID: ✅
 Stack.interaction: ✓ pressDown on Stack: the view's listening handed the recognizer's states, no touch sent
 Stack.layoutFrameChanged: ✅
-Stack.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+Stack.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 Stepper.dragEnded: ✓ dragAndDrop on Stepper: the drag and drop interactions' handlers called, no drag session
 Stepper.dragStarting: ✓ dragAndDrop on Stepper: the drag and drop interactions' handlers called, no drag session
 Stepper.dragText: ✓ dragAndDrop on Stepper: the drag and drop interactions' handlers called, no drag session

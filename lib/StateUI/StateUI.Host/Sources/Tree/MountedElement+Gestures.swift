@@ -38,7 +38,7 @@ extension MountedElement {
     /// Design: docs/design/host/runtime.md#a-run-of-taps
     public var countsTapRuns: Bool {
         (whole(.tapCount) ?? 1) > 1
-            || (bool(.tapsOncePerRun) == true && CoreLink().realizes(ViewContract.tapsOncePerRun))
+            || (bool(.takesOneTapPerRun) == true && CoreLink().realizes(ViewContract.takesOneTapPerRun))
     }
 
     /// How long a press stands still before the element is held, in milliseconds; nil for the platform's own time.
@@ -126,7 +126,7 @@ extension MountedElement {
                 return true
             }
             let count = max(1, whole(.tapCount) ?? 1)
-            let taps = bool(.tapsOncePerRun) == true ? run <= 1 : run == 0 || run % count == 0
+            let taps = bool(.takesOneTapPerRun) == true ? run <= 1 : run == 0 || run % count == 0
             if taps { send(.tapped, [], in: runtime) }
         case .longPress:
             // A long press is no tap.

@@ -1,4 +1,4 @@
-# revision 68.1
+# revision 69.1
 Button.layoutFrameChanged: ✅
 Button.longPressed: ✓ longPress on Button: the view's listening handed the recognizer's states, no touch sent
 Button.margin: ✅
@@ -35,7 +35,7 @@ Ellipse.layoutFrameChanged: ✅
 Ellipse.localDragScope: ✓ pressDown on Ellipse: the view's listening handed the recognizer's states, no touch sent
 Grid.interaction: ✓ pressDown on Grid: the view's listening handed the recognizer's states, no touch sent
 Grid.layoutFrameChanged: ✅
-Grid.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+Grid.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 Image.droppedFileTypes: ✓ dropFiles on Image: the drop interaction's handler told the driver's files, no drag session
 Image.filesDropped: ✓ dropFiles on Image: the drop interaction's handler told the driver's files, no drag session
 Image.gridColumnSpan: ✅
@@ -83,7 +83,7 @@ Polygon.rotationUpdated: ✓ rotate on Polygon: the view's listening handed the 
 Polygon.transitionID: ✅
 Polyline.interaction: ✓ pressDown on Polyline: the view's listening handed the recognizer's states, no touch sent
 Polyline.layoutFrameChanged: ✅
-Polyline.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+Polyline.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 ProgressBar.droppedFileTypes: ✓ dropFiles on ProgressBar: the drop interaction's handler told the driver's files, no drag session
 ProgressBar.filesDropped: ✓ dropFiles on ProgressBar: the drop interaction's handler told the driver's files, no drag session
 ProgressBar.gridColumnSpan: ✅
@@ -162,7 +162,7 @@ Text.pinchUpdated: ✓ pinch on Text: the view's listening handed the recognizer
 Text.transition: ✅
 TextEditor.interaction: ✓ pressDown on TextEditor: the view's listening handed the recognizer's states, no touch sent
 TextEditor.layoutFrameChanged: ✅
-TextEditor.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+TextEditor.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 TextField.droppedFileTypes: ✓ dropFiles on TextField: the drop interaction's handler told the driver's files, no drag session
 TextField.filesDropped: ✓ dropFiles on TextField: the drop interaction's handler told the driver's files, no drag session
 TextField.gridColumnSpan: ✅

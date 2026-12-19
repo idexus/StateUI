@@ -1,4 +1,4 @@
-# revision 68.1
+# revision 69.1
 Button.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 Button.panUpdated: ✓ pan on Button: the view's listening handed the recognizer's states, no touch sent
 Button.pointerMoved: ✓ hover on Button: the view's listening handed the recognizer's states, no touch sent
@@ -24,7 +24,7 @@ ColorPicker.rotationUpdated: ✓ rotate on ColorPicker: the view's listening han
 ColorPicker.transitionID: ✅
 DatePicker.interaction: ✓ pressDown on DatePicker: the view's listening handed the recognizer's states, no touch sent
 DatePicker.layoutFrameChanged: ✅
-DatePicker.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+DatePicker.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 Ellipse.droppedFileTypes: ✓ dropFiles on Ellipse: the drop interaction's handler told the driver's files, no drag session
 Ellipse.filesDropped: ✓ dropFiles on Ellipse: the drop interaction's handler told the driver's files, no drag session
 Ellipse.gridColumnSpan: ✅
@@ -62,7 +62,7 @@ Map.layoutFrameChanged: ✅
 Map.localDragScope: ✓ pressDown on Map: the view's listening handed the recognizer's states, no touch sent
 Path.interaction: ✓ pressDown on Path: the view's listening handed the recognizer's states, no touch sent
 Path.layoutFrameChanged: ✅
-Path.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+Path.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 Picker.droppedFileTypes: ✓ dropFiles on Picker: the drop interaction's handler told the driver's files, no drag session
 Picker.filesDropped: ✓ dropFiles on Picker: the drop interaction's handler told the driver's files, no drag session
 Picker.gridColumnSpan: ✅
@@ -181,7 +181,7 @@ Toggle.horizontalAlignment: ✅
 Toggle.interaction: ✓ pressDown on Toggle: the view's listening handed the recognizer's states, no touch sent
 Toggle.isDraggable: ✓ dragAndDrop on Toggle: the drag and drop interactions' handlers called, no drag session
 Toggle.layoutFrameChanged: ✅
-Toggle.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+Toggle.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 Toggle.verticalAlignment: ✅
 Toolbar.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 Toolbar.panUpdated: ✓ pan on Toolbar: the view's listening handed the recognizer's states, no touch sent

@@ -1,4 +1,4 @@
-# revision 68.2
+# revision 69.2
 Button.area: ✅
 Button.interaction: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.layoutFrameChanged: ✅
@@ -9,7 +9,7 @@ Button.rotationUpdated: ✓ rotate on Button: handed to the host's recognizer or
 Button.transitionID: ✅
 Canvas.interaction: ✓ pressDown on Canvas: handed to the host's recognizer or handler, no NSEvent sent
 Canvas.layoutFrameChanged: ✅
-Canvas.tapsOncePerRun: ✓ tap on Canvas: handed to the host's recognizer or handler, no NSEvent sent
+Canvas.takesOneTapPerRun: ✓ tap on Canvas: handed to the host's recognizer or handler, no NSEvent sent
 Capsule.droppedFileTypes: ✓ dropFiles on Capsule: the window's drop routing told the driver's files, no dragging session
 Capsule.filesDropped: ✓ dropFiles on Capsule: the window's drop routing told the driver's files, no dragging session
 Capsule.gridColumnSpan: ✅
@@ -54,7 +54,7 @@ Layout.rotationUpdated: ✓ rotate on Layout: handed to the host's recognizer or
 Layout.transitionID: ✅
 Line.interaction: ✓ pressDown on Line: handed to the host's recognizer or handler, no NSEvent sent
 Line.layoutFrameChanged: ✅
-Line.tapsOncePerRun: ✓ tap on Line: handed to the host's recognizer or handler, no NSEvent sent
+Line.takesOneTapPerRun: ✓ tap on Line: handed to the host's recognizer or handler, no NSEvent sent
 Map.droppedFileTypes: ✓ dropFiles on Map: the window's drop routing told the driver's files, no dragging session
 Map.filesDropped: ✓ dropFiles on Map: the window's drop routing told the driver's files, no dragging session
 Map.gridColumnSpan: ✅
@@ -110,7 +110,7 @@ Separator.layoutFrameChanged: ✅
 Separator.verticalAlignment: ✅
 Slider.interaction: ✓ pressDown on Slider: handed to the host's recognizer or handler, no NSEvent sent
 Slider.layoutFrameChanged: ✅
-Slider.tapsOncePerRun: ✓ tap on Slider: handed to the host's recognizer or handler, no NSEvent sent
+Slider.takesOneTapPerRun: ✓ tap on Slider: handed to the host's recognizer or handler, no NSEvent sent
 Spacer.droppedFileTypes: ✓ dropFiles on Spacer: the window's drop routing told the driver's files, no dragging session
 Spacer.filesDropped: ✓ dropFiles on Spacer: the window's drop routing told the driver's files, no dragging session
 Spacer.gridColumnSpan: ✅
@@ -126,7 +126,7 @@ SplitView.rotationUpdated: ✓ rotate on SplitView: handed to the host's recogni
 SplitView.transitionID: ✅
 Stack.interaction: ✓ pressDown on Stack: handed to the host's recognizer or handler, no NSEvent sent
 Stack.layoutFrameChanged: ✅
-Stack.tapsOncePerRun: ✓ tap on Stack: handed to the host's recognizer or handler, no NSEvent sent
+Stack.takesOneTapPerRun: ✓ tap on Stack: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.dragEnded: ✓ dragAndDrop on Stepper: the drag source and the window's drop routing told by the driver, no dragging session
 Stepper.dragStarting: ✓ dragAndDrop on Stepper: the drag source and the window's drop routing told by the driver, no dragging session
 Stepper.dragText: ✓ dragAndDrop on Stepper: the drag source and the window's drop routing told by the driver, no dragging session

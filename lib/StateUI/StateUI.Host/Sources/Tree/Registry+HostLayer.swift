@@ -89,7 +89,7 @@ extension Registry {
     /// its own run.
     /// Design: docs/design/host/runtime.md#a-run-of-taps
     public func everyElementTakesOneTapPerRun() {
-        everyElementRealizes(ViewContract.tapsOncePerRun)
+        everyElementRealizes(ViewContract.takesOneTapPerRun)
     }
 
     /// The words a view shows while the pointer rests on it, which a toolkit showing tooltips holds on any view.

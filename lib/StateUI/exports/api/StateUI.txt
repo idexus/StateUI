@@ -4065,9 +4065,9 @@ swift.type.property ViewContract.splitLength: static let splitLength: ElementPro
 swift.type.property ViewContract.swipeDirections: static let swipeDirections: ElementProperty<ViewContract, ScreenDirections>
 swift.type.property ViewContract.swipeThreshold: static let swipeThreshold: ElementProperty<ViewContract, Double>
 swift.type.property ViewContract.swiped: static let swiped: ElementEvent<ViewContract, ScreenDirection>
+swift.type.property ViewContract.takesOneTapPerRun: static let takesOneTapPerRun: ElementProperty<ViewContract, Bool>
 swift.type.property ViewContract.tapCount: static let tapCount: ElementProperty<ViewContract, Int>
 swift.type.property ViewContract.tapped: static let tapped: ElementEvent<ViewContract, Void>
-swift.type.property ViewContract.tapsOncePerRun: static let tapsOncePerRun: ElementProperty<ViewContract, Bool>
 swift.type.property ViewContract.textDropped: static let textDropped: ElementEvent<ViewContract, String>
 swift.type.property ViewContract.transition: static let transition: ElementProperty<ViewContract, Transition>
 swift.type.property ViewContract.transitionID: static let transitionID: ElementProperty<ViewContract, Int>

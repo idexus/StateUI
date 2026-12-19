@@ -1,4 +1,4 @@
-# revision 68.1
+# revision 69.1
 Button.dragEnded: ✓ dragAndDrop on Button: the drag and drop interactions' handlers called, no drag session
 Button.dragStarting: ✓ dragAndDrop on Button: the drag and drop interactions' handlers called, no drag session
 Button.dragText: ✓ dragAndDrop on Button: the drag and drop interactions' handlers called, no drag session
@@ -51,7 +51,7 @@ Image.rotationUpdated: ✓ rotate on Image: the view's listening handed the reco
 Image.transitionID: ✅
 ItemsView.interaction: ✓ pressDown on ItemsView: the view's listening handed the recognizer's states, no touch sent
 ItemsView.layoutFrameChanged: ✅
-ItemsView.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+ItemsView.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 Layout.dragEnded: ✓ dragAndDrop on Layout: the drag and drop interactions' handlers called, no drag session
 Layout.dragStarting: ✓ dragAndDrop on Layout: the drag and drop interactions' handlers called, no drag session
 Layout.dragText: ✓ dragAndDrop on Layout: the drag and drop interactions' handlers called, no drag session
@@ -93,7 +93,7 @@ ProgressBar.rotationUpdated: ✓ rotate on ProgressBar: the view's listening han
 ProgressBar.transitionID: ✅
 Rectangle.interaction: ✓ pressDown on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.layoutFrameChanged: ✅
-Rectangle.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+Rectangle.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 ScrollView.droppedFileTypes: ✓ dropFiles on ScrollView: the drop interaction's handler told the driver's files, no drag session
 ScrollView.filesDropped: ✓ dropFiles on ScrollView: the drop interaction's handler told the driver's files, no drag session
 ScrollView.gridColumnSpan: ✅
@@ -126,7 +126,7 @@ Spacer.tapped: ✓ pressDown on Spacer: the view's listening handed the recogniz
 Spacer.transition: ✅
 Spinner.interaction: ✓ pressDown on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.layoutFrameChanged: ✅
-Spinner.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+Spinner.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 SplitView.dragEnded: ✓ dragAndDrop on SplitView: the drag and drop interactions' handlers called, no drag session
 SplitView.dragStarting: ✓ dragAndDrop on SplitView: the drag and drop interactions' handlers called, no drag session
 SplitView.dragText: ✓ dragAndDrop on SplitView: the drag and drop interactions' handlers called, no drag session
@@ -168,7 +168,7 @@ TextField.rotationUpdated: ✓ rotate on TextField: the view's listening handed 
 TextField.transitionID: ✅
 TimePicker.interaction: ✓ pressDown on TimePicker: the view's listening handed the recognizer's states, no touch sent
 TimePicker.layoutFrameChanged: ✅
-TimePicker.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+TimePicker.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 Toggle.dismissed: ✓ pressDown on Toggle: the view's listening handed the recognizer's states, no touch sent
 Toggle.layoutBody: ✅
 Toggle.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.

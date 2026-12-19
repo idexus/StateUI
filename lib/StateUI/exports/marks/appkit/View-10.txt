@@ -1,4 +1,4 @@
-# revision 68.2
+# revision 69.2
 Button.dragEnded: ✓ dragAndDrop on Button: the drag source and the window's drop routing told by the driver, no dragging session
 Button.dragStarting: ✓ dragAndDrop on Button: the drag source and the window's drop routing told by the driver, no dragging session
 Button.dragText: ✓ dragAndDrop on Button: the drag source and the window's drop routing told by the driver, no dragging session
@@ -51,7 +51,7 @@ Image.rotationUpdated: ✓ rotate on Image: handed to the host's recognizer or h
 Image.transitionID: ✅
 ItemsView.interaction: ✓ pressDown on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
 ItemsView.layoutFrameChanged: ✅
-ItemsView.tapsOncePerRun: ✓ tap on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
+ItemsView.takesOneTapPerRun: ✓ tap on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
 Layout.dragEnded: ✓ dragAndDrop on Layout: the drag source and the window's drop routing told by the driver, no dragging session
 Layout.dragStarting: ✓ dragAndDrop on Layout: the drag source and the window's drop routing told by the driver, no dragging session
 Layout.dragText: ✓ dragAndDrop on Layout: the drag source and the window's drop routing told by the driver, no dragging session
@@ -93,7 +93,7 @@ ProgressBar.rotationUpdated: ✓ rotate on ProgressBar: handed to the host's rec
 ProgressBar.transitionID: ✅
 Rectangle.interaction: ✓ pressDown on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.layoutFrameChanged: ✅
-Rectangle.tapsOncePerRun: ✓ tap on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
+Rectangle.takesOneTapPerRun: ✓ tap on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 ScrollView.droppedFileTypes: ✓ dropFiles on ScrollView: the window's drop routing told the driver's files, no dragging session
 ScrollView.filesDropped: ✓ dropFiles on ScrollView: the window's drop routing told the driver's files, no dragging session
 ScrollView.gridColumnSpan: ✅
@@ -126,7 +126,7 @@ Spacer.tapped: ✓ pressDown on Spacer: handed to the host's recognizer or handl
 Spacer.transition: ✅
 Spinner.interaction: ✓ pressDown on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.layoutFrameChanged: ✅
-Spinner.tapsOncePerRun: ✓ tap on Spinner: handed to the host's recognizer or handler, no NSEvent sent
+Spinner.takesOneTapPerRun: ✓ tap on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 SplitView.dragEnded: ✓ dragAndDrop on SplitView: the drag source and the window's drop routing told by the driver, no dragging session
 SplitView.dragStarting: ✓ dragAndDrop on SplitView: the drag source and the window's drop routing told by the driver, no dragging session
 SplitView.dragText: ✓ dragAndDrop on SplitView: the drag source and the window's drop routing told by the driver, no dragging session
@@ -168,7 +168,7 @@ TextField.rotationUpdated: ✓ rotate on TextField: handed to the host's recogni
 TextField.transitionID: ✅
 TimePicker.interaction: ✓ pressDown on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
 TimePicker.layoutFrameChanged: ✅
-TimePicker.tapsOncePerRun: ✓ tap on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
+TimePicker.takesOneTapPerRun: ✓ tap on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
 Toggle.dismissed: ✓ pressDown on Toggle: handed to the host's recognizer or handler, no NSEvent sent
 Toggle.layoutBody: ✅
 Toggle.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.

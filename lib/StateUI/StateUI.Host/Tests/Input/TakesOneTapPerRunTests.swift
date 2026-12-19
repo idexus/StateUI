@@ -9,7 +9,7 @@ import XCTest
 /// first of the run, told at once, and a press that ended with no tap of its own takes it; on a host of touch every
 /// press taps.
 @MainActor
-final class TapsOncePerRunTests: XCTestCase {
+final class TakesOneTapPerRunTests: XCTestCase {
     private let size = Size(width: 100, height: 40)
 
     override func tearDown() async throws {
@@ -138,7 +138,7 @@ private struct CellApplication: Application {
     var body: some Scene {
         WindowGroup {
             VStack {
-                ZStack { Text("Cell") }.onTapped { @MainActor in taps += 1 }.tapsOncePerRun().id("cell")
+                ZStack { Text("Cell") }.onTapped { @MainActor in taps += 1 }.takesOneTapPerRun().id("cell")
                 ZStack { Text("Row") }.onTapped { @MainActor in taps += 1 }.id("row")
             }
         }

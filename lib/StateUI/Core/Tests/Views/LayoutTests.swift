@@ -274,9 +274,9 @@ final class LayoutTests: XCTestCase {
         let layout = try XCTUnwrap(patch.first(.layout))
         let own = try XCTUnwrap(Renders().render(Text("tapped").onTapped {}.node).first(.text))
 
-        XCTAssertEqual(layout.children.map { $0.properties[ViewContract.tapsOncePerRun.token] }, [true.memberValue, true.memberValue])
+        XCTAssertEqual(layout.children.map { $0.properties[ViewContract.takesOneTapPerRun.token] }, [true.memberValue, true.memberValue])
         XCTAssertNotNil(own.events?[.tapped])
-        XCTAssertNil(own.properties[ViewContract.tapsOncePerRun.token])
+        XCTAssertNil(own.properties[ViewContract.takesOneTapPerRun.token])
     }
 
     /// THE LAYOUT TAKES WHAT EVERY LAYOUT ELEMENT TAKES, by the same modifiers and in its style, and nothing of it

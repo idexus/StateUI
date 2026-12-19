@@ -1,4 +1,4 @@
-# revision 68.2
+# revision 69.2
 Button.droppedFileTypes: ✓ dropFiles on Button: the window's drop routing told the driver's files, no dragging session
 Button.filesDropped: ✓ dropFiles on Button: the window's drop routing told the driver's files, no dragging session
 Button.gridColumnSpan: ✅
@@ -6,7 +6,7 @@ Button.gridRowSpan: ✅
 Button.heldChanged: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.interaction: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.layoutFrameChanged: ✅
-Button.tapsOncePerRun: ✓ tap on Button: handed to the host's recognizer or handler, no NSEvent sent
+Button.takesOneTapPerRun: ✓ tap on Button: handed to the host's recognizer or handler, no NSEvent sent
 Canvas.dragEnded: ✓ dragAndDrop on Canvas: the drag source and the window's drop routing told by the driver, no dragging session
 Canvas.dragStarting: ✓ dragAndDrop on Canvas: the drag source and the window's drop routing told by the driver, no dragging session
 Canvas.dragText: ✓ dragAndDrop on Canvas: the drag source and the window's drop routing told by the driver, no dragging session
@@ -104,7 +104,7 @@ Rectangle.rotationUpdated: ✓ rotate on Rectangle: handed to the host's recogni
 Rectangle.transitionID: ✅
 ScrollView.interaction: ✓ pressDown on ScrollView: handed to the host's recognizer or handler, no NSEvent sent
 ScrollView.layoutFrameChanged: ✅
-ScrollView.tapsOncePerRun: ✓ tap on ScrollView: handed to the host's recognizer or handler, no NSEvent sent
+ScrollView.takesOneTapPerRun: ✓ tap on ScrollView: handed to the host's recognizer or handler, no NSEvent sent
 SearchField.droppedFileTypes: ✓ dropFiles on SearchField: the window's drop routing told the driver's files, no dragging session
 SearchField.filesDropped: ✓ dropFiles on SearchField: the window's drop routing told the driver's files, no dragging session
 SearchField.gridColumnSpan: ✅
@@ -156,7 +156,7 @@ Surface.tapped: ✓ pressDown on Surface: handed to the host's recognizer or han
 Surface.transition: ✅
 Text.interaction: ✓ pressDown on Text: handed to the host's recognizer or handler, no NSEvent sent
 Text.layoutFrameChanged: ✅
-Text.tapsOncePerRun: ✓ tap on Text: handed to the host's recognizer or handler, no NSEvent sent
+Text.takesOneTapPerRun: ✓ tap on Text: handed to the host's recognizer or handler, no NSEvent sent
 TextEditor.dismissed: ✓ pressDown on TextEditor: handed to the host's recognizer or handler, no NSEvent sent
 TextEditor.layoutBody: ✅
 TextEditor.splitLength: ✅
@@ -190,7 +190,7 @@ Toggle.transition: ✅
 Toggle.transitionScope: ✅
 Toolbar.interaction: ✓ pressDown on Toolbar: handed to the host's recognizer or handler, no NSEvent sent
 Toolbar.layoutFrameChanged: ✅
-Toolbar.tapsOncePerRun: ✓ tap on Toolbar: handed to the host's recognizer or handler, no NSEvent sent
+Toolbar.takesOneTapPerRun: ✓ tap on Toolbar: handed to the host's recognizer or handler, no NSEvent sent
 WebView.layoutFrameChanged: ✅
 WebView.longPressed: ✓ longPress on WebView: handed to the host's recognizer or handler, no NSEvent sent
 WebView.margin: ✅

@@ -1,4 +1,4 @@
-# revision 68.2
+# revision 69.2
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 Button.dragEntered: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 Button.dragExited: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
@@ -32,7 +32,7 @@ DatePicker.rotationUpdated: ✓ rotate on DatePicker: handed to the host's recog
 DatePicker.transitionID: ✅
 Ellipse.interaction: ✓ pressDown on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
 Ellipse.layoutFrameChanged: ✅
-Ellipse.tapsOncePerRun: ✓ tap on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
+Ellipse.takesOneTapPerRun: ✓ tap on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
 Grid.dragEnded: ✓ dragAndDrop on Grid: the drag source and the window's drop routing told by the driver, no dragging session
 Grid.dragStarting: ✓ dragAndDrop on Grid: the drag source and the window's drop routing told by the driver, no dragging session
 Grid.dragText: ✓ dragAndDrop on Grid: the drag source and the window's drop routing told by the driver, no dragging session
@@ -71,7 +71,7 @@ Path.rotationUpdated: ✓ rotate on Path: handed to the host's recognizer or han
 Path.transitionID: ✅
 Picker.interaction: ✓ pressDown on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.layoutFrameChanged: ✅
-Picker.tapsOncePerRun: ✓ tap on Picker: handed to the host's recognizer or handler, no NSEvent sent
+Picker.takesOneTapPerRun: ✓ tap on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.droppedFileTypes: ✓ dropFiles on Polygon: the window's drop routing told the driver's files, no dragging session
 Polygon.filesDropped: ✓ dropFiles on Polygon: the window's drop routing told the driver's files, no dragging session
 Polygon.gridColumnSpan: ✅
@@ -181,7 +181,7 @@ Toggle.layoutFrameChanged: ✅
 Toggle.longPressDuration: ✅
 Toggle.presentationFrameChanged: ✅
 Toggle.rotationUpdated: ✓ rotate on Toggle: handed to the host's recognizer or handler, no NSEvent sent
-Toggle.tapsOncePerRun: ✓ tap on Toggle: handed to the host's recognizer or handler, no NSEvent sent
+Toggle.takesOneTapPerRun: ✓ tap on Toggle: handed to the host's recognizer or handler, no NSEvent sent
 Toggle.transitionID: ✅
 Toolbar.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 Toolbar.dragEntered: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session

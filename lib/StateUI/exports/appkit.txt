@@ -393,8 +393,8 @@ WebView
   splitLength
   swipeDirections
   swipeThreshold
+  takesOneTapPerRun
   tapCount
-  tapsOncePerRun
   tooltip
   transition
   transitionID

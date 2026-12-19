@@ -988,14 +988,14 @@
     @MainActor
     static func tappedOncePerRun(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).aRunOfClicksIsOneTap", proves: [
-            VerdictSubject(ViewContract.tapsOncePerRun, on: element),
+            VerdictSubject(ViewContract.takesOneTapPerRun, on: element),
         ], needs: [VerdictSubject(ViewContract.tapped, on: element)]) { s in
             let heard = Received<String>()
             s.start {
                 VStack {
                     Specimens.view(element, [
                         Write(VisualElementContract.width, 80), Write(VisualElementContract.height, 40),
-                        Write(ViewContract.tapsOncePerRun, true), HearBare(ViewContract.tapped) { heard.values.append("tapped") },
+                        Write(ViewContract.takesOneTapPerRun, true), HearBare(ViewContract.tapped) { heard.values.append("tapped") },
                     ])
                 }
                 .alignment(horizontal: .start)

@@ -1,4 +1,4 @@
-# revision 68.2
+# revision 69.2
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 Button.dragEntered: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 Button.dragExited: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
@@ -84,7 +84,7 @@ Picker.rotationUpdated: ✓ rotate on Picker: handed to the host's recognizer or
 Picker.transitionID: ✅
 Polygon.interaction: ✓ pressDown on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polygon.layoutFrameChanged: ✅
-Polygon.tapsOncePerRun: ✓ tap on Polygon: handed to the host's recognizer or handler, no NSEvent sent
+Polygon.takesOneTapPerRun: ✓ tap on Polygon: handed to the host's recognizer or handler, no NSEvent sent
 Polyline.droppedFileTypes: ✓ dropFiles on Polyline: the window's drop routing told the driver's files, no dragging session
 Polyline.filesDropped: ✓ dropFiles on Polyline: the window's drop routing told the driver's files, no dragging session
 Polyline.gridColumnSpan: ✅
@@ -156,7 +156,7 @@ Stepper.layoutBody: ✅
 Stepper.splitLength: ✅
 Surface.interaction: ✓ pressDown on Surface: handed to the host's recognizer or handler, no NSEvent sent
 Surface.layoutFrameChanged: ✅
-Surface.tapsOncePerRun: ✓ tap on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Surface.takesOneTapPerRun: ✓ tap on Surface: handed to the host's recognizer or handler, no NSEvent sent
 Text.tapCount: ✓ tap on Text: handed to the host's recognizer or handler, no NSEvent sent
 Text.tapped: ✓ pressDown on Text: handed to the host's recognizer or handler, no NSEvent sent
 Text.transition: ✅
@@ -186,7 +186,7 @@ Toggle.localDragScope: ✓ pressDown on Toggle: handed to the host's recognizer 
 Toggle.longPressDuration: ✅
 Toggle.presentationFrameChanged: ✅
 Toggle.rotationUpdated: ✓ rotate on Toggle: handed to the host's recognizer or handler, no NSEvent sent
-Toggle.tapsOncePerRun: ✓ tap on Toggle: handed to the host's recognizer or handler, no NSEvent sent
+Toggle.takesOneTapPerRun: ✓ tap on Toggle: handed to the host's recognizer or handler, no NSEvent sent
 Toggle.transitionID: ✅
 Toolbar.tapCount: ✓ tap on Toolbar: handed to the host's recognizer or handler, no NSEvent sent
 Toolbar.tapped: ✓ pressDown on Toolbar: handed to the host's recognizer or handler, no NSEvent sent

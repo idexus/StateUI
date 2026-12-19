@@ -303,7 +303,7 @@ enum WinUIRealization {
         .notPlanned(ViewContract.swipeThreshold, on: WebViewContract.self, reason: webViewTakesTheHand),
         .notPlanned(ViewContract.swiped, on: WebViewContract.self, reason: webViewTakesTheHand),
         .notPlanned(ViewContract.tapCount, on: WebViewContract.self, reason: webViewTakesTheHand),
-        .notPlanned(ViewContract.tapsOncePerRun, on: WebViewContract.self, reason: webViewTakesTheHand),
+        .notPlanned(ViewContract.takesOneTapPerRun, on: WebViewContract.self, reason: webViewTakesTheHand),
         .notPlanned(ViewContract.tapped, on: WebViewContract.self, reason: webViewTakesTheHand),
         .complete(SessionElementContract.activated, on: WindowContract.self),
         .partial(BackgroundElementContract.background, on: WindowContract.self, missing: "WinUI has no glass: a window of glass shows the desktop acrylic "

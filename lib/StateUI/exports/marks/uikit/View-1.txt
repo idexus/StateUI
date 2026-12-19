@@ -1,4 +1,4 @@
-# revision 68.1
+# revision 69.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Button.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Button.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
@@ -84,7 +84,7 @@ Picker.rotationUpdated: ✓ rotate on Picker: the view's listening handed the re
 Picker.transitionID: ✅
 Polygon.interaction: ✓ pressDown on Polygon: the view's listening handed the recognizer's states, no touch sent
 Polygon.layoutFrameChanged: ✅
-Polygon.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+Polygon.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 Polyline.droppedFileTypes: ✓ dropFiles on Polyline: the drop interaction's handler told the driver's files, no drag session
 Polyline.filesDropped: ✓ dropFiles on Polyline: the drop interaction's handler told the driver's files, no drag session
 Polyline.gridColumnSpan: ✅
@@ -156,7 +156,7 @@ Stepper.layoutBody: ✅
 Stepper.splitLength: ✅
 Surface.interaction: ✓ pressDown on Surface: the view's listening handed the recognizer's states, no touch sent
 Surface.layoutFrameChanged: ✅
-Surface.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+Surface.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 Text.tapCount: ✓ tap on Text: the view's listening handed the recognizer's states, no touch sent
 Text.tapped: ✓ pressDown on Text: the view's listening handed the recognizer's states, no touch sent
 Text.transition: ✅
@@ -186,7 +186,7 @@ Toggle.localDragScope: ✓ pressDown on Toggle: the view's listening handed the 
 Toggle.longPressDuration: ✅
 Toggle.presentationFrameChanged: ✅
 Toggle.rotationUpdated: ✓ rotate on Toggle: the view's listening handed the recognizer's states, no touch sent
-Toggle.tapsOncePerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+Toggle.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 Toggle.transitionID: ✅
 Toolbar.tapCount: ✓ tap on Toolbar: the view's listening handed the recognizer's states, no touch sent
 Toolbar.tapped: ✓ pressDown on Toolbar: the view's listening handed the recognizer's states, no touch sent

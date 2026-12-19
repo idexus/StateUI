@@ -1,4 +1,4 @@
-# revision 68.2
+# revision 69.2
 Button.dragEnded: ✓ dragAndDrop on Button: the drag source and the window's drop routing told by the driver, no dragging session
 Button.dragStarting: ✓ dragAndDrop on Button: the drag source and the window's drop routing told by the driver, no dragging session
 Button.dragText: ✓ dragAndDrop on Button: the drag source and the window's drop routing told by the driver, no dragging session
@@ -43,7 +43,7 @@ Grid.rotationUpdated: ✓ rotate on Grid: handed to the host's recognizer or han
 Grid.transitionID: ✅
 Image.interaction: ✓ pressDown on Image: handed to the host's recognizer or handler, no NSEvent sent
 Image.layoutFrameChanged: ✅
-Image.tapsOncePerRun: ✓ tap on Image: handed to the host's recognizer or handler, no NSEvent sent
+Image.takesOneTapPerRun: ✓ tap on Image: handed to the host's recognizer or handler, no NSEvent sent
 ItemsView.droppedFileTypes: ✓ dropFiles on ItemsView: the window's drop routing told the driver's files, no dragging session
 ItemsView.filesDropped: ✓ dropFiles on ItemsView: the window's drop routing told the driver's files, no dragging session
 ItemsView.gridColumnSpan: ✅
@@ -85,7 +85,7 @@ Polyline.rotationUpdated: ✓ rotate on Polyline: handed to the host's recognize
 Polyline.transitionID: ✅
 ProgressBar.interaction: ✓ pressDown on ProgressBar: handed to the host's recognizer or handler, no NSEvent sent
 ProgressBar.layoutFrameChanged: ✅
-ProgressBar.tapsOncePerRun: ✓ tap on ProgressBar: handed to the host's recognizer or handler, no NSEvent sent
+ProgressBar.takesOneTapPerRun: ✓ tap on ProgressBar: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.droppedFileTypes: ✓ dropFiles on Rectangle: the window's drop routing told the driver's files, no dragging session
 Rectangle.filesDropped: ✓ dropFiles on Rectangle: the window's drop routing told the driver's files, no dragging session
 Rectangle.gridColumnSpan: ✅
@@ -163,7 +163,7 @@ TextEditor.rotationUpdated: ✓ rotate on TextEditor: handed to the host's recog
 TextEditor.transitionID: ✅
 TextField.interaction: ✓ pressDown on TextField: handed to the host's recognizer or handler, no NSEvent sent
 TextField.layoutFrameChanged: ✅
-TextField.tapsOncePerRun: ✓ tap on TextField: handed to the host's recognizer or handler, no NSEvent sent
+TextField.takesOneTapPerRun: ✓ tap on TextField: handed to the host's recognizer or handler, no NSEvent sent
 TimePicker.droppedFileTypes: ✓ dropFiles on TimePicker: the window's drop routing told the driver's files, no dragging session
 TimePicker.filesDropped: ✓ dropFiles on TimePicker: the window's drop routing told the driver's files, no dragging session
 TimePicker.gridColumnSpan: ✅

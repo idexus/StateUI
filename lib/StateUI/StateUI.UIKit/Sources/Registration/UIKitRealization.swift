@@ -136,7 +136,7 @@ enum UIKitRealization {
         .complete(LayoutContract.settled),
         .partial(EnabledElementContract.isEnabled, on: MenuContract.self, missing: "UIKit holds no menu out of reach itself: each of its entries is."),
         .complete(LayoutElementContract.ignoresSafeArea),
-        .notPlanned(ViewContract.tapsOncePerRun,
+        .notPlanned(ViewContract.takesOneTapPerRun,
             reason: "A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap."),
         .partial(ViewContract.panTouchCount,
             missing: "The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off."),

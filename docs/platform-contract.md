@@ -470,9 +470,9 @@ of its own; no case gives them a verdict of their own, so no page marks them:
 | `swipeThreshold` | [View](controls/tiers/View.md) | property |
 | `onSwiped` (`swiped`) | [View](controls/tiers/View.md) | event |
 | `splitLength` | [View](controls/tiers/View.md) | property |
+| `takesOneTapPerRun` | [View](controls/tiers/View.md) | property |
 | `tapCount` | [View](controls/tiers/View.md) | property |
 | `onTapped` (`tapped`) | [View](controls/tiers/View.md) | event |
-| `tapsOncePerRun` | [View](controls/tiers/View.md) | property |
 | `transition` | [View](controls/tiers/View.md) | property |
 | `transitionID` | [View](controls/tiers/View.md) | property |
 | `transitionScope` | [View](controls/tiers/View.md) | property |
@@ -592,7 +592,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | --- | --- | --- |
 | [AutomationElement](controls/tiers/AutomationElement.md) | `accessibilityIdentifier` | 1 |
 | [VisualElement](controls/tiers/VisualElement.md) | `accessibilityActionPerformed`, `accessibilityActions`, `onAccessibilityAdjusted` (`accessibilityAdjusted`), `accessibilityHeading`, `accessibilityHint`, `accessibilityLabel`, `accessibilityPresence`, `accessibilityRole`, `accessibilityValue`, `layoutFrame`, `presentationFrame`, `height`, `ignoresInput`, `isVisible`, `layoutDirection`, `maximumHeight`, `maximumWidth`, `minimumHeight`, `minimumWidth`, `opacity`, `pivotX`, `pivotY`, `rotation`, `rotationX`, `rotationY`, `scale`, `scaleX`, `scaleY`, `tooltip`, `translationX`, `translationY`, `width`, `zIndex` | 33 |
-| [View](controls/tiers/View.md) | `allowsDrop`, `area`, `onDragEntered` (`dragEntered`), `onDragExited` (`dragExited`), `onDragStarting` (`dragStarting`), `dragText`, `onDropped` (`textDropped`), `droppedFileTypes`, `onDragEnded` (`dragEnded`), `onDismissed` (`dismissed`), `onDropped` (`filesDropped`), `heldChanged`, `layoutFrameChanged`, `presentationFrameChanged`, `gridColumn`, `gridColumnSpan`, `gridRow`, `gridRowSpan`, `onLongPressed` (`longPressed`), `longPressDuration`, `horizontalAlignment`, `interaction`, `isDraggable`, `localDragScope`, `margin`, `panTouchCount`, `onPanUpdated` (`panUpdated`), `layoutBody`, `onPinchUpdated` (`pinchUpdated`), `onPointerMoved` (`pointerMoved`), `onPointerPressed` (`pointerPressed`), `onPointerReleased` (`pointerReleased`), `onRotationUpdated` (`rotationUpdated`), `swipeDirections`, `swipeThreshold`, `onSwiped` (`swiped`), `splitLength`, `tapCount`, `onTapped` (`tapped`), `tapsOncePerRun`, `transition`, `transitionID`, `transitionScope`, `verticalAlignment` | 44 |
+| [View](controls/tiers/View.md) | `allowsDrop`, `area`, `onDragEntered` (`dragEntered`), `onDragExited` (`dragExited`), `onDragStarting` (`dragStarting`), `dragText`, `onDropped` (`textDropped`), `droppedFileTypes`, `onDragEnded` (`dragEnded`), `onDismissed` (`dismissed`), `onDropped` (`filesDropped`), `heldChanged`, `layoutFrameChanged`, `presentationFrameChanged`, `gridColumn`, `gridColumnSpan`, `gridRow`, `gridRowSpan`, `onLongPressed` (`longPressed`), `longPressDuration`, `horizontalAlignment`, `interaction`, `isDraggable`, `localDragScope`, `margin`, `panTouchCount`, `onPanUpdated` (`panUpdated`), `layoutBody`, `onPinchUpdated` (`pinchUpdated`), `onPointerMoved` (`pointerMoved`), `onPointerPressed` (`pointerPressed`), `onPointerReleased` (`pointerReleased`), `onRotationUpdated` (`rotationUpdated`), `swipeDirections`, `swipeThreshold`, `onSwiped` (`swiped`), `splitLength`, `takesOneTapPerRun`, `tapCount`, `onTapped` (`tapped`), `transition`, `transitionID`, `transitionScope`, `verticalAlignment` | 44 |
 | [LayoutElement](controls/tiers/LayoutElement.md) | `ignoresSafeArea`, `clipsContent`, `letsInputThrough`, `layoutBodies`, `onFocusWithinChanged` (`focusWithinChanged`) | 5 |
 | [StackElement](controls/tiers/StackElement.md) | `lineAlignment`, `lineSpacing`, `spacing`, `wraps` | 4 |
 | [TextInput](controls/tiers/TextInput.md) | `inputPurpose`, `isReadOnly`, `isSpellCheckEnabled`, `isTextPredictionEnabled`, `maximumLength`, `placeholderColor`, `selection`, `onSelectionChanged` (`selectionChanged`), `onTextChanged` (`textChanged`) | 9 |
@@ -760,13 +760,13 @@ realizes the element and each of its members.
 `showsSidebarToggle`, `showsTitle`, `showsTraffic`, `showsUserLocation`,
 `sidebarBackground`, `sidebarOverlayBackground`, `sidebarOverlays`, `source`,
 `spacing`, `splitLength`, `standsAlone`, `step`, `stroke`, `style`,
-`submitLabel`, `subtitle`, `swipeDirections`, `swipeThreshold`, `tapCount`,
-`tapsOncePerRun`, `text`, `textCase`, `textColor`, `textDecorations`,
-`textRole`, `time`, `tint`, `title`, `titlePosition`, `to`, `tooltip`,
-`transition`, `transitionID`, `transitionScope`, `translationX`, `translationY`,
-`userAgent`, `value`, `verticalAlignment`, `verticalScrollIndicator`,
-`verticalTextAlignment`, `width`, `windowKind`, `windowValue`, `wraps`, `x`,
-`y`, `zIndex`.
+`submitLabel`, `subtitle`, `swipeDirections`, `swipeThreshold`,
+`takesOneTapPerRun`, `tapCount`, `text`, `textCase`, `textColor`,
+`textDecorations`, `textRole`, `time`, `tint`, `title`, `titlePosition`, `to`,
+`tooltip`, `transition`, `transitionID`, `transitionScope`, `translationX`,
+`translationY`, `userAgent`, `value`, `verticalAlignment`,
+`verticalScrollIndicator`, `verticalTextAlignment`, `width`, `windowKind`,
+`windowValue`, `wraps`, `x`, `y`, `zIndex`.
 
 ### Events
 

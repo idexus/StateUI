@@ -1,5 +1,5 @@
-# revision 33.2
-Layout: ◐ waits on Grid.tapsOncePerRun
+# revision 34.2
+Layout: ◐ waits on Grid.takesOneTapPerRun
 Layout.itemDismissed: ✅
 Layout.itemDragUpdated: ✅
 Layout.layout: ✅

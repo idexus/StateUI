@@ -992,7 +992,7 @@ goes on where its next click lands on another, so a double click whose first
 click moved a layout opens nothing the second lands on. A touch's taps stay
 each view's own, as UIKit's and Android's are.
 
-A view taking a tap a run (`ViewContract.tapsOncePerRun`) - the holder of an
+A view taking a tap a run (`ViewContract.takesOneTapPerRun`) - the holder of an
 item a layout opens - hears the first tap of each run and no other, so a
 double-click opens its item once. The host counts the run after the fact, from
 the click it is told: the first click taps at once, and nothing waits to learn

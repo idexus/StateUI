@@ -751,7 +751,7 @@
                 s.expect(opened.values, [1], "one click opens the view's item")
             },
             ConformanceCase("aDoubleClickOnAViewOpensItsItemOnce", proves: [VerdictSubject(LayoutContract.self)],
-                            needs: [VerdictSubject(ViewContract.tapsOncePerRun, on: GridContract.self)]) { s in
+                            needs: [VerdictSubject(ViewContract.takesOneTapPerRun, on: GridContract.self)]) { s in
                 let opened = openedLayout(s)
                 s.settle { (try? s.element("layout"))?.children.count == 3 }
 

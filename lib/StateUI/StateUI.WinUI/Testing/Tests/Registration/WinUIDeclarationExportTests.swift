@@ -76,7 +76,7 @@ final class WinUIDeclarationExportTests: XCTestCase {
         let gestures = [
             "interaction", "panTouchCount", "panUpdated", "pinchUpdated", "pointerEntered",
             "pointerExited", "pointerMoved", "pointerPressed", "pointerReleased", "swipeDirections", "swipeThreshold",
-            "swiped", "tapCount", "tapped", "tapsOncePerRun",
+            "swiped", "tapCount", "tapped", "takesOneTapPerRun",
         ]
         for gesture in gestures {
             let judgment = register.judgment(of: gesture, on: "WebView", from: "View")

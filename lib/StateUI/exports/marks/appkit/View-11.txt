@@ -1,4 +1,4 @@
-# revision 68.2
+# revision 69.2
 Button.area: ✅
 Button.dismissed: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.interaction: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
@@ -12,7 +12,7 @@ Canvas.rotationUpdated: ✓ rotate on Canvas: handed to the host's recognizer or
 Canvas.transitionID: ✅
 Capsule.interaction: ✓ pressDown on Capsule: handed to the host's recognizer or handler, no NSEvent sent
 Capsule.layoutFrameChanged: ✅
-Capsule.tapsOncePerRun: ✓ tap on Capsule: handed to the host's recognizer or handler, no NSEvent sent
+Capsule.takesOneTapPerRun: ✓ tap on Capsule: handed to the host's recognizer or handler, no NSEvent sent
 ColorPicker.droppedFileTypes: ✓ dropFiles on ColorPicker: the window's drop routing told the driver's files, no dragging session
 ColorPicker.filesDropped: ✓ dropFiles on ColorPicker: the window's drop routing told the driver's files, no dragging session
 ColorPicker.gridColumnSpan: ✅
@@ -63,7 +63,7 @@ Line.rotationUpdated: ✓ rotate on Line: handed to the host's recognizer or han
 Line.transitionID: ✅
 Map.interaction: ✓ pressDown on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.layoutFrameChanged: ✅
-Map.tapsOncePerRun: ✓ tap on Map: handed to the host's recognizer or handler, no NSEvent sent
+Map.takesOneTapPerRun: ✓ tap on Map: handed to the host's recognizer or handler, no NSEvent sent
 Path.dragEnded: ✓ dragAndDrop on Path: the drag source and the window's drop routing told by the driver, no dragging session
 Path.dragStarting: ✓ dragAndDrop on Path: the drag source and the window's drop routing told by the driver, no dragging session
 Path.dragText: ✓ dragAndDrop on Path: the drag source and the window's drop routing told by the driver, no dragging session
@@ -119,7 +119,7 @@ Slider.rotationUpdated: ✓ rotate on Slider: handed to the host's recognizer or
 Slider.transitionID: ✅
 Spacer.interaction: ✓ pressDown on Spacer: handed to the host's recognizer or handler, no NSEvent sent
 Spacer.layoutFrameChanged: ✅
-Spacer.tapsOncePerRun: ✓ tap on Spacer: handed to the host's recognizer or handler, no NSEvent sent
+Spacer.takesOneTapPerRun: ✓ tap on Spacer: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.swipeDirections: ✓ pan on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.swipeThreshold: ✓ pan on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.swiped: ✓ pan on Spinner: handed to the host's recognizer or handler, no NSEvent sent
@@ -184,7 +184,7 @@ Toolbar.layoutBody: ✅
 Toolbar.splitLength: ✅
 WebView.interaction: ✓ pressDown on WebView: handed to the host's recognizer or handler, no NSEvent sent
 WebView.layoutFrameChanged: ✅
-WebView.tapsOncePerRun: ✓ tap on WebView: handed to the host's recognizer or handler, no NSEvent sent
+WebView.takesOneTapPerRun: ✓ tap on WebView: handed to the host's recognizer or handler, no NSEvent sent
 ZStack.droppedFileTypes: ✓ dropFiles on ZStack: the window's drop routing told the driver's files, no dragging session
 ZStack.filesDropped: ✓ dropFiles on ZStack: the window's drop routing told the driver's files, no dragging session
 ZStack.gridColumnSpan: ✅

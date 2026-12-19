@@ -1,4 +1,4 @@
-# revision 68.2
+# revision 69.2
 Button.layoutFrameChanged: ✅
 Button.longPressed: ✓ longPress on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.margin: ✅
@@ -35,7 +35,7 @@ Ellipse.layoutFrameChanged: ✅
 Ellipse.localDragScope: ✓ pressDown on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
 Grid.interaction: ✓ pressDown on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.layoutFrameChanged: ✅
-Grid.tapsOncePerRun: ✓ tap on Grid: handed to the host's recognizer or handler, no NSEvent sent
+Grid.takesOneTapPerRun: ✓ tap on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Image.droppedFileTypes: ✓ dropFiles on Image: the window's drop routing told the driver's files, no dragging session
 Image.filesDropped: ✓ dropFiles on Image: the window's drop routing told the driver's files, no dragging session
 Image.gridColumnSpan: ✅
@@ -83,7 +83,7 @@ Polygon.rotationUpdated: ✓ rotate on Polygon: handed to the host's recognizer 
 Polygon.transitionID: ✅
 Polyline.interaction: ✓ pressDown on Polyline: handed to the host's recognizer or handler, no NSEvent sent
 Polyline.layoutFrameChanged: ✅
-Polyline.tapsOncePerRun: ✓ tap on Polyline: handed to the host's recognizer or handler, no NSEvent sent
+Polyline.takesOneTapPerRun: ✓ tap on Polyline: handed to the host's recognizer or handler, no NSEvent sent
 ProgressBar.droppedFileTypes: ✓ dropFiles on ProgressBar: the window's drop routing told the driver's files, no dragging session
 ProgressBar.filesDropped: ✓ dropFiles on ProgressBar: the window's drop routing told the driver's files, no dragging session
 ProgressBar.gridColumnSpan: ✅
@@ -162,7 +162,7 @@ Text.pinchUpdated: ✓ pinch on Text: handed to the host's recognizer or handler
 Text.transition: ✅
 TextEditor.interaction: ✓ pressDown on TextEditor: handed to the host's recognizer or handler, no NSEvent sent
 TextEditor.layoutFrameChanged: ✅
-TextEditor.tapsOncePerRun: ✓ tap on TextEditor: handed to the host's recognizer or handler, no NSEvent sent
+TextEditor.takesOneTapPerRun: ✓ tap on TextEditor: handed to the host's recognizer or handler, no NSEvent sent
 TextField.droppedFileTypes: ✓ dropFiles on TextField: the window's drop routing told the driver's files, no dragging session
 TextField.filesDropped: ✓ dropFiles on TextField: the window's drop routing told the driver's files, no dragging session
 TextField.gridColumnSpan: ✅

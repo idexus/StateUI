@@ -163,8 +163,8 @@ public enum ViewContract: Tier {
 
     /// A quick run of taps on the view is one tap, its first: the rest of the run is no tap - an item a layout
     /// opens, opened once by a double-click.
-    public static let tapsOncePerRun = ElementProperty<Self, Bool>(
-        "tapsOncePerRun", layer: .structure, travels: false, cleared: false)
+    public static let takesOneTapPerRun = ElementProperty<Self, Bool>(
+        "takesOneTapPerRun", layer: .structure, travels: false, cleared: false)
 
     /// The view was tapped.
     public static let tapped = ElementEvent<Self, Void>("tapped", layer: .native)
@@ -177,5 +177,5 @@ public enum ViewContract: Tier {
     public static let splitLength = ElementProperty<Self, GridLength>("splitLength", layer: .stateUI)
 
     /// The tier's own members.
-    public static let members: [any ContractMember] = [allowsDrop, area, dragEntered, dragExited, dragStarting, dragText, textDropped, droppedFileTypes, dragEnded, dismissed, filesDropped, heldChanged, layoutFrameChanged, presentationFrameChanged, gridColumn, gridColumnSpan, gridRow, gridRowSpan, longPressed, longPressDuration, horizontalAlignment, interaction, isDraggable, localDragScope, margin, panTouchCount, panUpdated, layoutBody, pinchUpdated, pointerMoved, pointerPressed, pointerReleased, presentationSample, rotationUpdated, swipeDirections, swipeThreshold, swiped, splitLength, tapCount, tapped, tapsOncePerRun, transition, transitionID, transitionScope, verticalAlignment]
+    public static let members: [any ContractMember] = [allowsDrop, area, dragEntered, dragExited, dragStarting, dragText, textDropped, droppedFileTypes, dragEnded, dismissed, filesDropped, heldChanged, layoutFrameChanged, presentationFrameChanged, gridColumn, gridColumnSpan, gridRow, gridRowSpan, longPressed, longPressDuration, horizontalAlignment, interaction, isDraggable, localDragScope, margin, panTouchCount, panUpdated, layoutBody, pinchUpdated, pointerMoved, pointerPressed, pointerReleased, presentationSample, rotationUpdated, swipeDirections, swipeThreshold, swiped, splitLength, takesOneTapPerRun, tapCount, tapped, transition, transitionID, transitionScope, verticalAlignment]
 }

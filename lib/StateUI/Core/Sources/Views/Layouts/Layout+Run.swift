@@ -159,7 +159,7 @@ extension Layout {
                 }
             }
             // A double-click opens the item once: its second click is no tap.
-            return AnyView(tapped.tapsOncePerRun())
+            return AnyView(tapped.takesOneTapPerRun())
         }
 
         /// The view of `slot`, built now - again where a state it reads moved, the holder around it standing: its

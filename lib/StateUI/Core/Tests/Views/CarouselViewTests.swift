@@ -650,11 +650,11 @@ final class CarouselViewTests: XCTestCase {
         let opening = laid(renders, { self.carousel(5).onItemActivated { _ in }.node })
         let cards = try XCTUnwrap(find(.layout, in: opening.whole)).children
 
-        XCTAssertEqual(cards.map { $0.properties[ViewContract.tapsOncePerRun.token] }, Array(repeating: true.memberValue, count: 5))
+        XCTAssertEqual(cards.map { $0.properties[ViewContract.takesOneTapPerRun.token] }, Array(repeating: true.memberValue, count: 5))
 
         let still = laid(Renders(), { self.carousel(5).node })
         let stillCards = try XCTUnwrap(find(.layout, in: still.whole)).children
-        XCTAssertEqual(stillCards.compactMap { $0.properties[ViewContract.tapsOncePerRun.token] }, [])
+        XCTAssertEqual(stillCards.compactMap { $0.properties[ViewContract.takesOneTapPerRun.token] }, [])
     }
 
     /// EVERY HANDLER OF A GALLERY'S EVENT RUNS, in the order written: the card in front opened, and the position.

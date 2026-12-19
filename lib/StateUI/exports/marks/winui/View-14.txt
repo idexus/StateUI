@@ -1,4 +1,4 @@
-# revision 68.3
+# revision 69.3
 Button.heldChanged: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Button.presentationFrameChanged: ✅
 Button.swipeDirections: ✓ pan on Button: the relay's report of the press dragged handed to the host, no pointer sent
@@ -12,7 +12,7 @@ Canvas.gridRow: ✅
 Canvas.isDraggable: ✓ dragAndDrop on Canvas: the relay's drag reports told by the driver, no drag WinUI began
 Canvas.layoutFrameChanged: ✅
 Capsule.layoutBody: ✅
-Capsule.tapsOncePerRun: ✓ tap on Capsule: the relay's report of the tap handed to the host, no pointer sent
+Capsule.takesOneTapPerRun: ✓ tap on Capsule: the relay's report of the tap handed to the host, no pointer sent
 ColorPicker.panTouchCount: ✓ pan on ColorPicker: the relay's report of the press dragged handed to the host, no pointer sent
 ColorPicker.panUpdated: ✓ pan on ColorPicker: the relay's report of the press dragged handed to the host, no pointer sent
 ColorPicker.transition: ✅
@@ -22,7 +22,7 @@ Ellipse.swipeDirections: ✓ pan on Ellipse: the relay's report of the press dra
 Ellipse.swipeThreshold: ✓ pan on Ellipse: the relay's report of the press dragged handed to the host, no pointer sent
 Ellipse.swiped: ✓ pan on Ellipse: the relay's report of the press dragged handed to the host, no pointer sent
 Grid.layoutBody: ✅
-Grid.tapsOncePerRun: ✓ tap on Grid: the relay's report of the tap handed to the host, no pointer sent
+Grid.takesOneTapPerRun: ✓ tap on Grid: the relay's report of the tap handed to the host, no pointer sent
 Image.panTouchCount: ✓ pan on Image: the relay's report of the press dragged handed to the host, no pointer sent
 Image.panUpdated: ✓ pan on Image: the relay's report of the press dragged handed to the host, no pointer sent
 Image.transition: ✅
@@ -35,7 +35,7 @@ Layout.gridRow: ✅
 Layout.isDraggable: ✓ dragAndDrop on Layout: the relay's drag reports told by the driver, no drag WinUI began
 Layout.layoutFrameChanged: ✅
 Line.layoutBody: ✅
-Line.tapsOncePerRun: ✓ tap on Line: the relay's report of the tap handed to the host, no pointer sent
+Line.takesOneTapPerRun: ✓ tap on Line: the relay's report of the tap handed to the host, no pointer sent
 Map.panTouchCount: 🧩
 Map.panUpdated: 🧩
 Map.transition: 🧩
@@ -51,7 +51,7 @@ Picker.gridRow: ✅
 Picker.isDraggable: ✓ dragAndDrop on Picker: the relay's drag reports told by the driver, no drag WinUI began
 Picker.layoutFrameChanged: ✅
 Polygon.layoutBody: ✅
-Polygon.tapsOncePerRun: ✓ tap on Polygon: the relay's report of the tap handed to the host, no pointer sent
+Polygon.takesOneTapPerRun: ✓ tap on Polygon: the relay's report of the tap handed to the host, no pointer sent
 Polyline.panTouchCount: ✓ pan on Polyline: the relay's report of the press dragged handed to the host, no pointer sent
 Polyline.panUpdated: ✓ pan on Polyline: the relay's report of the press dragged handed to the host, no pointer sent
 Polyline.transition: ✅
@@ -69,7 +69,7 @@ ScrollView.gridRow: ✅
 ScrollView.isDraggable: ✓ dragAndDrop on ScrollView: the relay's drag reports told by the driver, no drag WinUI began
 ScrollView.layoutFrameChanged: ✅
 SearchField.layoutBody: ✅
-SearchField.tapsOncePerRun: ✓ tap on SearchField: the relay's report of the tap handed to the host, no pointer sent
+SearchField.takesOneTapPerRun: ✓ tap on SearchField: the relay's report of the tap handed to the host, no pointer sent
 Separator.heldChanged: ✓ pressDown on Separator: the relay's report of the press handed to the host, no pointer sent
 Slider.panTouchCount: ✓ pan on Slider: the relay's report of the press dragged handed to the host, no pointer sent
 Slider.panUpdated: ✓ pan on Slider: the relay's report of the press dragged handed to the host, no pointer sent
@@ -120,10 +120,10 @@ Toggle.layoutBody: ✅
 Toggle.layoutFrameChanged: ✅
 Toggle.panTouchCount: ✓ pan on Toggle: the relay's report of the press dragged handed to the host, no pointer sent
 Toggle.panUpdated: ✓ pan on Toggle: the relay's report of the press dragged handed to the host, no pointer sent
-Toggle.tapsOncePerRun: ✓ tap on Toggle: the relay's report of the tap handed to the host, no pointer sent
+Toggle.takesOneTapPerRun: ✓ tap on Toggle: the relay's report of the tap handed to the host, no pointer sent
 Toggle.transition: ✅
 Toolbar.layoutBody: ✅
-Toolbar.tapsOncePerRun: ✓ tap on Toolbar: the relay's report of the tap handed to the host, no pointer sent
+Toolbar.takesOneTapPerRun: ✓ tap on Toolbar: the relay's report of the tap handed to the host, no pointer sent
 WebView.presentationFrameChanged: ✅
 WebView.swipeDirections: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
 WebView.swipeThreshold: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).

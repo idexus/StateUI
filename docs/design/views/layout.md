@@ -189,7 +189,7 @@ no view, the differ matching them by identity alone. A shade is a built node
 and a tap a closure the item's value is caught in, which nothing compares, so
 a layout given either builds its holders as part of its own description.
 
-A holder opening its item takes a tap a run (`ViewContract.tapsOncePerRun`):
+A holder opening its item takes a tap a run (`ViewContract.takesOneTapPerRun`):
 a double-click opens the item once, where the host counts a pointer's clicks
 in runs ([runtime.md](../host/runtime.md#a-run-of-taps)), as it opens a list's.
 

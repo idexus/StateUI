@@ -1,4 +1,4 @@
-# revision 68.3
+# revision 69.3
 Button.dragEnded: ✓ dragAndDrop on Button: the relay's drag reports told by the driver, no drag WinUI began
 Button.dragStarting: ✓ dragAndDrop on Button: the relay's drag reports told by the driver, no drag WinUI began
 Button.dragText: ✓ dragAndDrop on Button: the relay's drag reports told by the driver, no drag WinUI began
@@ -11,7 +11,7 @@ Button.swipeDirections: ✓ pan on Button: the relay's report of the press dragg
 Button.swipeThreshold: ✓ pan on Button: the relay's report of the press dragged handed to the host, no pointer sent
 Button.swiped: ✓ pan on Button: the relay's report of the press dragged handed to the host, no pointer sent
 Canvas.layoutBody: ✅
-Canvas.tapsOncePerRun: ✓ tap on Canvas: the relay's report of the tap handed to the host, no pointer sent
+Canvas.takesOneTapPerRun: ✓ tap on Canvas: the relay's report of the tap handed to the host, no pointer sent
 Capsule.panTouchCount: ✓ pan on Capsule: the relay's report of the press dragged handed to the host, no pointer sent
 Capsule.panUpdated: ✓ pan on Capsule: the relay's report of the press dragged handed to the host, no pointer sent
 Capsule.transition: ✅
@@ -36,7 +36,7 @@ ItemsView.swipeDirections: ✓ pan on ItemsView: the relay's report of the press
 ItemsView.swipeThreshold: ✓ pan on ItemsView: the relay's report of the press dragged handed to the host, no pointer sent
 ItemsView.swiped: ✓ pan on ItemsView: the relay's report of the press dragged handed to the host, no pointer sent
 Layout.layoutBody: ✅
-Layout.tapsOncePerRun: ✓ tap on Layout: the relay's report of the tap handed to the host, no pointer sent
+Layout.takesOneTapPerRun: ✓ tap on Layout: the relay's report of the tap handed to the host, no pointer sent
 Line.panTouchCount: ✓ pan on Line: the relay's report of the press dragged handed to the host, no pointer sent
 Line.panUpdated: ✓ pan on Line: the relay's report of the press dragged handed to the host, no pointer sent
 Line.transition: ✅
@@ -49,7 +49,7 @@ Path.gridRow: ✅
 Path.isDraggable: ✓ dragAndDrop on Path: the relay's drag reports told by the driver, no drag WinUI began
 Path.layoutFrameChanged: ✅
 Picker.layoutBody: ✅
-Picker.tapsOncePerRun: ✓ tap on Picker: the relay's report of the tap handed to the host, no pointer sent
+Picker.takesOneTapPerRun: ✓ tap on Picker: the relay's report of the tap handed to the host, no pointer sent
 Polygon.panTouchCount: ✓ pan on Polygon: the relay's report of the press dragged handed to the host, no pointer sent
 Polygon.panUpdated: ✓ pan on Polygon: the relay's report of the press dragged handed to the host, no pointer sent
 Polygon.transition: ✅
@@ -66,7 +66,7 @@ Rectangle.gridRow: ✅
 Rectangle.isDraggable: ✓ dragAndDrop on Rectangle: the relay's drag reports told by the driver, no drag WinUI began
 Rectangle.layoutFrameChanged: ✅
 ScrollView.layoutBody: ✅
-ScrollView.tapsOncePerRun: ✓ tap on ScrollView: the relay's report of the tap handed to the host, no pointer sent
+ScrollView.takesOneTapPerRun: ✓ tap on ScrollView: the relay's report of the tap handed to the host, no pointer sent
 SearchField.panTouchCount: ✓ pan on SearchField: the relay's report of the press dragged handed to the host, no pointer sent
 SearchField.panUpdated: ✓ pan on SearchField: the relay's report of the press dragged handed to the host, no pointer sent
 SearchField.transition: ✅
@@ -94,7 +94,7 @@ Stepper.gridRow: ✅
 Stepper.isDraggable: ✓ dragAndDrop on Stepper: the relay's drag reports told by the driver, no drag WinUI began
 Stepper.layoutFrameChanged: ✅
 Surface.layoutBody: ✅
-Surface.tapsOncePerRun: ✓ tap on Surface: the relay's report of the tap handed to the host, no pointer sent
+Surface.takesOneTapPerRun: ✓ tap on Surface: the relay's report of the tap handed to the host, no pointer sent
 Text.dragEnded: ✓ dragAndDrop on Text: the relay's drag reports told by the driver, no drag WinUI began
 Text.dragStarting: ✓ dragAndDrop on Text: the relay's drag reports told by the driver, no drag WinUI began
 Text.dragText: ✓ dragAndDrop on Text: the relay's drag reports told by the driver, no drag WinUI began
@@ -114,12 +114,12 @@ TextField.gridRow: ✅
 TextField.isDraggable: ✓ dragAndDrop on TextField: the relay's drag reports told by the driver, no drag WinUI began
 TextField.layoutFrameChanged: ✅
 TimePicker.layoutBody: ✅
-TimePicker.tapsOncePerRun: ✓ tap on TimePicker: the relay's report of the tap handed to the host, no pointer sent
+TimePicker.takesOneTapPerRun: ✓ tap on TimePicker: the relay's report of the tap handed to the host, no pointer sent
 Toggle.heldChanged: ✓ pressDown on Toggle: the relay's report of the press handed to the host, no pointer sent
 Toggle.layoutBody: ✅
 Toggle.panTouchCount: ✓ pan on Toggle: the relay's report of the press dragged handed to the host, no pointer sent
 Toggle.panUpdated: ✓ pan on Toggle: the relay's report of the press dragged handed to the host, no pointer sent
-Toggle.tapsOncePerRun: ✓ tap on Toggle: the relay's report of the tap handed to the host, no pointer sent
+Toggle.takesOneTapPerRun: ✓ tap on Toggle: the relay's report of the tap handed to the host, no pointer sent
 Toggle.transition: ✅
 Toolbar.panTouchCount: ✓ pan on Toolbar: the relay's report of the press dragged handed to the host, no pointer sent
 Toolbar.panUpdated: ✓ pan on Toolbar: the relay's report of the press dragged handed to the host, no pointer sent
@@ -132,5 +132,5 @@ WebView.gridRow: ✅
 WebView.isDraggable: ✓ dragAndDrop on WebView: the relay's drag reports told by the driver, no drag WinUI began
 WebView.layoutFrameChanged: ✅
 ZStack.layoutBody: ✅
+ZStack.takesOneTapPerRun: ✓ tap on ZStack: the relay's report of the tap handed to the host, no pointer sent
 ZStack.tapped: ✓ pressDown on ZStack: the relay's report of the press handed to the host, no pointer sent
-ZStack.tapsOncePerRun: ✓ tap on ZStack: the relay's report of the tap handed to the host, no pointer sent

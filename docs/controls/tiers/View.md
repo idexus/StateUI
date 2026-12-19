@@ -61,9 +61,9 @@ How each of them realizes these members is on its own page.
 | `swipeThreshold` | property | `Double` | structure |
 | `onSwiped` (`swiped`) | event | `ScreenDirection` | native |
 | `splitLength` | property | `GridLength` | stateUI |
+| `takesOneTapPerRun` | property | `Bool` | structure |
 | `tapCount` | property | `Int` | structure |
 | `onTapped` (`tapped`) | event |  | native |
-| `tapsOncePerRun` | property | `Bool` | structure |
 | `transition` | property | `Transition` | stateUI |
 | `transitionID` | property | `Int` | stateUI |
 | `transitionScope` | property | `Int` | stateUI |

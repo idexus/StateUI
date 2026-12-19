@@ -1,10 +1,10 @@
-# revision 68.2
+# revision 69.2
 Button.interaction: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.layoutFrameChanged: ✅
 Button.longPressDuration: ✅
 Button.presentationFrameChanged: ✅
 Button.rotationUpdated: ✓ rotate on Button: handed to the host's recognizer or handler, no NSEvent sent
-Button.tapsOncePerRun: ✓ tap on Button: handed to the host's recognizer or handler, no NSEvent sent
+Button.takesOneTapPerRun: ✓ tap on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.transitionID: ✅
 Canvas.droppedFileTypes: ✓ dropFiles on Canvas: the window's drop routing told the driver's files, no dragging session
 Canvas.filesDropped: ✓ dropFiles on Canvas: the window's drop routing told the driver's files, no dragging session
@@ -50,7 +50,7 @@ ItemsView.layoutFrameChanged: ✅
 ItemsView.localDragScope: ✓ pressDown on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
 Layout.interaction: ✓ pressDown on Layout: handed to the host's recognizer or handler, no NSEvent sent
 Layout.layoutFrameChanged: ✅
-Layout.tapsOncePerRun: ✓ tap on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.takesOneTapPerRun: ✓ tap on Layout: handed to the host's recognizer or handler, no NSEvent sent
 Line.droppedFileTypes: ✓ dropFiles on Line: the window's drop routing told the driver's files, no dragging session
 Line.filesDropped: ✓ dropFiles on Line: the window's drop routing told the driver's files, no dragging session
 Line.gridColumnSpan: ✅
@@ -102,7 +102,7 @@ ScrollView.rotationUpdated: ✓ rotate on ScrollView: handed to the host's recog
 ScrollView.transitionID: ✅
 SearchField.interaction: ✓ pressDown on SearchField: handed to the host's recognizer or handler, no NSEvent sent
 SearchField.layoutFrameChanged: ✅
-SearchField.tapsOncePerRun: ✓ tap on SearchField: handed to the host's recognizer or handler, no NSEvent sent
+SearchField.takesOneTapPerRun: ✓ tap on SearchField: handed to the host's recognizer or handler, no NSEvent sent
 Separator.layoutFrameChanged: ✅
 Separator.longPressed: ✓ longPress on Separator: handed to the host's recognizer or handler, no NSEvent sent
 Separator.margin: ✅
@@ -128,7 +128,7 @@ Spinner.layoutFrameChanged: ✅
 Spinner.localDragScope: ✓ pressDown on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 SplitView.interaction: ✓ pressDown on SplitView: handed to the host's recognizer or handler, no NSEvent sent
 SplitView.layoutFrameChanged: ✅
-SplitView.tapsOncePerRun: ✓ tap on SplitView: handed to the host's recognizer or handler, no NSEvent sent
+SplitView.takesOneTapPerRun: ✓ tap on SplitView: handed to the host's recognizer or handler, no NSEvent sent
 SplitView.transitionID: ✅
 Stack.droppedFileTypes: ✓ dropFiles on Stack: the window's drop routing told the driver's files, no dragging session
 Stack.filesDropped: ✓ dropFiles on Stack: the window's drop routing told the driver's files, no dragging session

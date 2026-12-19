@@ -1,4 +1,4 @@
-# revision 68.2
+# revision 69.2
 Button.dismissed: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.layoutBody: ✅
 Button.splitLength: ✅
@@ -17,7 +17,7 @@ Capsule.rotationUpdated: ✓ rotate on Capsule: handed to the host's recognizer 
 Capsule.transitionID: ✅
 ColorPicker.interaction: ✓ pressDown on ColorPicker: handed to the host's recognizer or handler, no NSEvent sent
 ColorPicker.layoutFrameChanged: ✅
-ColorPicker.tapsOncePerRun: ✓ tap on ColorPicker: handed to the host's recognizer or handler, no NSEvent sent
+ColorPicker.takesOneTapPerRun: ✓ tap on ColorPicker: handed to the host's recognizer or handler, no NSEvent sent
 DatePicker.droppedFileTypes: ✓ dropFiles on DatePicker: the window's drop routing told the driver's files, no dragging session
 DatePicker.filesDropped: ✓ dropFiles on DatePicker: the window's drop routing told the driver's files, no dragging session
 DatePicker.gridColumnSpan: ✅
@@ -111,7 +111,7 @@ SearchField.layoutBody: ✅
 SearchField.splitLength: ✅
 Separator.interaction: ✓ pressDown on Separator: handed to the host's recognizer or handler, no NSEvent sent
 Separator.layoutFrameChanged: ✅
-Separator.tapsOncePerRun: ✓ tap on Separator: handed to the host's recognizer or handler, no NSEvent sent
+Separator.takesOneTapPerRun: ✓ tap on Separator: handed to the host's recognizer or handler, no NSEvent sent
 Slider.area: ✅
 Slider.interaction: ✓ pressDown on Slider: handed to the host's recognizer or handler, no NSEvent sent
 Slider.layoutFrameChanged: ✅
@@ -137,7 +137,7 @@ Stack.localDragScope: ✓ pressDown on Stack: handed to the host's recognizer or
 Stack.transitionID: ✅
 Stepper.interaction: ✓ pressDown on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.layoutFrameChanged: ✅
-Stepper.tapsOncePerRun: ✓ tap on Stepper: handed to the host's recognizer or handler, no NSEvent sent
+Stepper.takesOneTapPerRun: ✓ tap on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Surface.layoutFrameChanged: ✅
 Surface.longPressed: ✓ longPress on Surface: handed to the host's recognizer or handler, no NSEvent sent
 Surface.margin: ✅
@@ -194,4 +194,4 @@ WebView.rotationUpdated: ✓ rotate on WebView: handed to the host's recognizer 
 WebView.transitionID: ✅
 ZStack.interaction: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
 ZStack.layoutFrameChanged: ✅
-ZStack.tapsOncePerRun: ✓ tap on ZStack: handed to the host's recognizer or handler, no NSEvent sent
+ZStack.takesOneTapPerRun: ✓ tap on ZStack: handed to the host's recognizer or handler, no NSEvent sent

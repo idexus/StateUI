@@ -49,7 +49,7 @@ Page 11
 PageElement 8
 IconElement 9
 BackgroundElement 16
-View 68
+View 69
 RefreshElement 2
 EnabledElement 20
 VisualElement 50
@@ -93,7 +93,7 @@ FilledShape 4
 AutomationElement 22
 LayoutElement 25
 PaddingElement 12
-Layout 33
+Layout 34
 FocusElement 16
 ScrollView 9
 Slider 5
