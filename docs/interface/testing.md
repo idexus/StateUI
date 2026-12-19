@@ -201,8 +201,10 @@ An error an action throws and nobody catches fails the act: `perform(_:)`
 throws a `TestFailure` saying it, and after a `send(_:)` the `flush()` or
 the clock's advance that ran the action does. A handler the action's write
 raised counts as the action's. A dialog asked of the window - `confirm`, an
-alert - has nobody to answer it in a test's window, so the action asking it
-throws, and the act fails the same way. Each error is said once. What the
+alert - that its configuration does not answer (`TestResponses`, in
+[Script services](#script-services)) throws in the action asking it, and the
+act fails the same way; a script's mismatch and the action's own error fail
+the act together. Each error is said once. What the
 page does by itself - as it appears, in a service it began, as it leaves -
 is no act's: its error fails no act.
 
@@ -545,5 +547,7 @@ kept: `window.presentation(id)` answers how that view stands later, nil
 once it is off the page, and `generation` tells one mounting of a view from
 the next. It reads what StateUI decided, the same on every platform, and
 proves nothing of a platform's pixels. Nor does a window with no toolkit
-size anything: a view a layout measures (`sizeThatFits(width:height:)`) answers nought
-in it, so arithmetic of measured sizes is proved on a platform.
+size anything of its own: a view a layout measures
+(`sizeThatFits(width:height:)`) answers nought in it but for the sizes a
+`TestLayout` gives, so arithmetic of other measured sizes is proved on a
+platform.

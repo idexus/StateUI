@@ -11,8 +11,9 @@ is what a host's driver does on its toolkit. It links no conformance suite.
 
 A `TestWindow` uses StateUI's core and the host layer without a platform
 toolkit. Each view's native half keeps nothing, so
-what a view holds is what the tree gave it, and measures nought, so a layout
-program reading its views' sizes reads none; the page hears it is shown as a
+what a view holds is what the tree gave it, and measures nought but for the
+size its window's `TestLayout` gives it, so a layout program reading its
+views' sizes reads those alone; the page hears it is shown as a
 host's window tells it (`ShownWindow`), so what it does on appearing
 is done as the window opens; and a user's act is the report a
 host makes of it - a click the button's `clicked`, words typed the field's
@@ -33,8 +34,9 @@ a color keeps its opacity only where the picker chooses it
 (`ColorChoiceArithmetic.reported`); and the keyboard moved to a view leaves the last,
 each element following the focus told where it now is, as a host tells it.
 A question or a
-file the page asks for is answered as a host answers an act it cannot
-perform. One window stands at a time, as the core runs one application; a new
+file the page asks for is answered by the window's script where its
+configuration gives one (`TestResponses`), else as a host answers an act it
+cannot perform. One window stands at a time, as the core runs one application; a new
 window closes the last (`HostDriver.close`), whose views are found no more.
 
 Its views stand where the host layer places them, as a host's do. A
@@ -158,9 +160,10 @@ act:
 ```
 
 So an action that throws fails its act, as does a handler the action's write
-raised; a question a test's window answers nobody - `confirm`, an alert -
-throws in the action asking it, and fails the act the same way, the refusal
-naming the act asked for. Each error is said once, and the native driver’s global record drops earlier failures when read. The page's own work - its
+raised; a question the window's configuration does not answer - `confirm`, an
+alert - throws in the action asking it, and fails the act the same way, the
+refusal naming the act asked for; a script's mismatch fails the act with the
+action's errors taken in the same step, said together. Each error is said once, and the native driver’s global record drops earlier failures when read. The page's own work - its
 appearing, a service it began, its farewell - descends from no act: its
 error fails no opening, no act and no closing, and a later window hears
 nothing of an earlier one's. A host's window (`TestWindow(driver:)`) keeps
@@ -243,9 +246,12 @@ A view carrying a value to its surface (`dragValue(_:in:)`,
 `MountedElement.localDropTarget`) goes down though it listens for no press,
 and let go where it went down it is still the view's click. Moved from there
 it is the drag of the value, which a host begins where the view and its
-surface stand; the window places no view, so it refuses the move - a failure
-naming the view, its surface and the frames missing - and ends the press as
-cancelled: the lift after it finds no press, and clicks nothing.
+surface stand. A window with no `TestLayout` places no view, so it refuses
+the move - a failure naming the view, its surface and the frames missing -
+and ends the press as cancelled: the lift after it finds no press, and clicks
+nothing. One with a `TestLayout` places its views and carries the drag: let
+go on its surface the drag lands, beyond it the host cancels it
+(`LocalDropAnswer.lands`), and `TestElement.drag(to:at:)` says which.
 
 ## What a view presents
 

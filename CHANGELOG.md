@@ -120,8 +120,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   [StateUI-authored layouts](docs/interface/layout.md#stateui-authored-layouts)
 - **A custom layout is a `LayoutElement`; a padding is the layouts' own.** `LayoutElement` asks that a view's
   modifiers give the view back (`Modified == Self`) rather than that it be an `ElementView`, so `Layout` wears it:
-  `.clipsContent`, `.letsInputThrough`, `.ignoresSafeArea`, `.onFocusWithinChanged`, a border, a key press and a style
-  of its own now stand on it. `PaddingElement` is no longer part of `LayoutElement`: `Stack`, `ZStack`, `Grid` and
+  `.clipsContent`, `.letsInputThrough`, `.ignoresSafeArea`, `.onFocusWithinChanged`, a border and a style of its own
+  now stand on it. `PaddingElement` is no longer part of `LayoutElement`: `Stack`, `ZStack`, `Grid` and
   `SplitView` take a padding as before, a `Layout` takes none - it stands its views from its own top left. An
   extension's element that arranges children names `ElementView` beside `LayoutElement`, and `PaddingElement` where
   it takes a padding; a helper writing `.padding` on `some LayoutElement` asks for `some LayoutElement &
@@ -178,19 +178,22 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **An action's uncaught error fails the act that ran it.** In a test's window an error that an action throws and
   nobody catches now fails its act - `perform(_:)`, or the `flush()` or the clock's advance after a `send(_:)` - as
   a `TestFailure` saying the error, once; the act returned as though nothing had happened. A handler the action's
-  write raised counts as the action's. A dialog asked in a test's window (`confirm`, an alert) has nobody to
-  answer it and throws in its action, so such an act fails too, naming the act asked for. Where a test means the
+  write raised counts as the action's. A dialog asked in a test's window (`confirm`, an alert) that its configuration
+  does not answer (`TestResponses`) throws in its action, so such an act fails too, naming the act asked for; a
+  script's mismatch and the action's own error fail the act together, in one failure. Where a test means the
   error, expect it - `do { try await button.perform(.activate) } catch let failure as TestFailure { … }`; where
   the action is to go on, catch the error in the action. What the page does by itself - as it appears, in its own
   service, as it leaves - fails no act, as before.
   [Testing](docs/interface/testing.md)
 - **A drag of a carried value clicks nothing in a test.** A press dragged on a view with `dragValue(_:in:)` and
-  let go clicked the view. The drag is now refused, saying that a test's window lays no view out, and the press
-  ends there; a press let go where it went down is still the click. Write `.activate` where a test means the
-  click.
+  let go clicked the view. In a window made with no layout the drag is now refused, saying that the window lays no
+  view out, and the press ends there; a press let go where it went down is still the click. Write `.activate`
+  where a test means the click. A window made with a `TestLayout` measures its views and carries the drag to its
+  surface (`TestElement.drag(to:at:)`), which says whether it was delivered or cancelled.
   [Testing](docs/interface/testing.md)
-- **A test's window is made one way.** `TestWindow(motionLaw:clock:_:)` is its one initializer, `clock` left out
-  where the window runs its frames itself: `TestWindow(motionLaw: .none) { … }` and `TestWindow(clock: clock) { … }`
+- **A test's window is made one way.** `TestWindow(motionLaw:clock:_:)` makes a window with no layout and no
+  scripted services, `TestWindow(configuration:motionLaw:clock:_:)` one measured by a `TestLayout` and answered by
+  `TestResponses`; `clock` is left out where the window runs its frames itself: `TestWindow(motionLaw: .none) { … }` and `TestWindow(clock: clock) { … }`
   are written as before. A reference by its full name, `TestWindow.init(motionLaw:_:)`, is written
   `TestWindow.init(motionLaw:clock:_:)`. What the library comes to offer arrives as a parameter with a default,
   so a call keeps building; a function's full name is no part of that promise.
@@ -982,9 +985,31 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 - **A test window's list rows stand at their measure.** A row of an `ItemsView` in a `TestWindow` stands at its own
   height, or at the measure a `TestLayout` gives its identifier, and the rows after it fill the room that is left; its
-  cells are reused after a scroll, as a platform's are. A row nothing measures stands at the estimated row size, and
-  its `frame()` says what would measure it instead of returning an invented size.
+  cells are reused after a scroll, as a platform's are. A list's spacing stands between its rows and a grid's columns
+  side by side, and a program's `scroll(to:alignment:)` stands its item where its alignment says, returning once it
+  stands. A row nothing measures stands at the estimated row size, and its `frame()` says what would measure it
+  instead of returning an invented size.
   [Testing](docs/interface/testing.md)
+- **A list says which items its user sees.** `ItemsView.onVisibleItemsChanged(_:)` hands the identities of the items
+  in its viewport, in data order - headers, footers and rows built beyond it left out - as they change, and
+  `preservesScrollPosition(true)` keeps the first visible item where it stands as the records change.
+  [Observe the viewport](docs/interface/controls-and-input.md#observe-the-viewport)
+- **Frames by a key of your own.** `frameKey(_:)` names a view's frame by a value of the application's, independent
+  of its identity, and the nearest `onFramesChanged(for:_:)` of that key's type receives every named frame together
+  as a `FrameSet` in its own space: `frameSet[key]` the whole rectangle, `visible(_:)` the part its clips show,
+  `contains(_:in:)` a point's test, `revision` its count of changes.
+  [Drag and drop](docs/interface/interaction-and-actions.md#drag-and-drop)
+- **A chosen file's contents are replaced in place.** `ChosenFile.replaceContents(_:)` writes new bytes to a document
+  the user chose, and says why it could not as a `DocumentWriteError`: read-only, access lost, a destination that
+  only exports, another write to the same address, a failure before writing - or `outcomeUnknown`, where the
+  provider cannot say whether the bytes landed.
+  [Update a selected document](docs/interface/interaction-and-actions.md#update-a-selected-document)
+- **A scenario a test repeats; a second window in a test's application.** `TestScenario(id:intent:page:steps:)`
+  names a page and its steps once, and `run(configuration:)` plays them and returns each step's result.
+  `TestApplication.openWindow()` opens one more window of the application's default window group, as *File ▸ New
+  Window* does.
+  [Repeat a scenario](docs/interface/testing.md#repeat-a-scenario),
+  [Test a scene with two windows](docs/interface/testing.md#test-a-scene-with-two-windows)
 - **A list with no room says so.** A list with items that stands with no room once its page settles says
   so in the log, once, under `Complaint.Code.emptyViewport`: its size, its parent and why - on every host and in a
   test window alike. A list in a column with no height of its own is one, on the platforms where a column gives it
@@ -1419,12 +1444,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A double click opens one item where its first click moves another under it.** On Windows and Linux a double
   click's second click started a run of its own when it landed on another view, so a layout's item the first click
   had moved under the pointer opened too; a run of clicks on views counting runs is now their window's, whichever
-  view a click lands on.
+  view a click lands on. A finger's taps stay each view's own, as on every touch platform.
   [Interaction and actions](docs/interface/interaction-and-actions.md)
 - **A key pressed while an input method composes words is the method's.** On a Mac, on an iPad or iPhone with a
   keyboard, on Linux and on the Web, a field naming the arrows or Escape took them from Japanese or Chinese input
   choosing a word, and a button's bare Escape acted on them; while words are composed the field hears none of them and no
-  shortcut acts, a key held with Command or Control excepted.
+  shortcut acts, a key held with Command, Control or Alt (Option) excepted.
   [Interaction and actions](docs/interface/interaction-and-actions.md#a-fields-keys)
 - **A shortcut on an entry of a button's menu chooses it on every platform.** An entry of a `Menu` in content or of
   a button's `.menu` only showed its keys while the menu stood closed: on a Mac pressing them chose nothing, on Windows
