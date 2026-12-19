@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 @_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
 import CStateUIGTK
 
 /// A keyboard shortcut as GTK spells one: a key value - the character the key writes, or GDK's own for a key writing
@@ -40,11 +41,12 @@ enum GTKShortcuts {
         return KeyboardShortcut(key, modifiers: held)
     }
 
-    /// Whether a field holding the keyboard in `widget`'s window is being typed into.
+    /// What the field holding the keyboard in `widget`'s window does with keys (`Typing`): the user typing into a
+    /// text or a text view, or no field holding it.
     @MainActor
-    static func typing(in widget: GTKWidget) -> Bool {
-        guard let root = gtk_widget_get_root(widget), let held = gtk_root_get_focus(root) else { return false }
-        return types(into: held)
+    static func typing(in widget: GTKWidget) -> Typing {
+        guard let root = gtk_widget_get_root(widget), let held = gtk_root_get_focus(root) else { return .none }
+        return types(into: held) ? .words : .none
     }
 
     /// Whether `widget` is one the user types into: a text, a text view.

@@ -33,14 +33,24 @@ number - and its modifiers' bits.
 A shortcut needs no modifier: `keyboardShortcut("1", modifiers: [])` presses
 its button on the key alone. Such a key is also what a field takes, so a
 character's key or Return held with neither the platform's own key nor Alt -
-alone, or with Shift - gives way to typing (`KeyboardShortcuts.givesWayToTyping`):
-while a field the user types into holds the keyboard, the key types there, or
-Return ends what was typed, and the shortcut does not act. Another key writing
-no character - Escape, the arrows, F5 - and a shortcut held with the platform's
-own key or Alt act whatever holds the keyboard. Android, GTK and WinUI hand a key to the view holding the keyboard
-first; AppKit offers it to the window's key equivalents first, UIKit to its key
+alone, or with Shift - gives way to typing (`KeyboardShortcuts.givesWay`, the
+field's `Typing`): while a field the user types into holds the keyboard, the
+key types there, or Return ends what was typed, and the shortcut does not act.
+Another key writing no character - Escape, the arrows, F5 - and a shortcut
+held with the platform's own key or Alt act whatever holds the keyboard.
+Android, GTK and WinUI hand a key to the view holding the keyboard first;
+AppKit offers it to the window's key equivalents first, UIKit to its key
 commands and the page to its listener - so each host asks whether a field is
 being typed into before a shortcut giving way acts.
+
+While an input method composes words in the field (`Typing.composing`) every
+key held with neither the platform's own key nor Alt is the method's - Escape
+throws the words away, the arrows go through its candidates, Return commits
+them: the field's own key handler (`KeyPresses`) hears none of them and no
+shortcut acts on them, the window's key road giving them back to the toolkit.
+AppKit tells it by the field editor's marked text and the page by the key's
+`isComposing`, or the key number 229 Safari sends; UIKit, Android, WinUI and
+GTK tell typing alone.
 
 ## A button's role
 

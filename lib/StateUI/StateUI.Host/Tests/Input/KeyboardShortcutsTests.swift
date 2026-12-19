@@ -222,7 +222,7 @@ final class KeyboardShortcutsTests: XCTestCase {
         XCTAssertEqual(KeyboardShortcuts.target(of: save, under: root)?.id, .named("far.save"), "read first")
         let typed = try field("quiet.field", root)
         XCTAssertEqual(KeyboardShortcuts.target(of: save, under: root, focused: typed)?.id, .named("loud.save"))
-        XCTAssertTrue(KeyboardShortcuts.press(save, under: root, in: runtime, typing: true, focused: typed))
+        XCTAssertTrue(KeyboardShortcuts.press(save, under: root, in: runtime, typing: .words, focused: typed))
     }
 
     /// Where a toolkit holds each element's own shortcut, one stated more than once is the host layer's: sent to the
@@ -255,7 +255,7 @@ final class KeyboardShortcutsTests: XCTestCase {
                 KeyboardShortcuts.pressStatedTwice(KeyboardShortcut("g"), under: root, in: runtime, focused: second),
                 "stated once: the toolkit's")
             XCTAssertFalse(KeyboardShortcuts.pressStatedTwice(
-                KeyboardShortcut("1", modifiers: []), under: root, in: runtime, typing: true, focused: second),
+                KeyboardShortcut("1", modifiers: []), under: root, in: runtime, typing: .words, focused: second),
                 "a bare key, the field's")
         }
     }
@@ -269,22 +269,46 @@ final class KeyboardShortcutsTests: XCTestCase {
     /// A character's key or Return, alone or with Shift, is what a field being typed into takes; held with the
     /// platform's own key or Alt, or another key writing no character, it stays a shortcut there.
     func testABareCharactersShortcutGivesWayToTyping() throws {
-        XCTAssertTrue(KeyboardShortcuts.givesWayToTyping(KeyboardShortcut("1", modifiers: [])))
-        XCTAssertTrue(KeyboardShortcuts.givesWayToTyping(KeyboardShortcut("a", modifiers: [.shift])))
-        XCTAssertTrue(KeyboardShortcuts.givesWayToTyping(KeyboardShortcut(.return, modifiers: [])))
-        XCTAssertTrue(KeyboardShortcuts.givesWayToTyping(KeyboardShortcut(.return, modifiers: [.shift])))
-        XCTAssertFalse(KeyboardShortcuts.givesWayToTyping(KeyboardShortcut(.return)))
-        XCTAssertFalse(KeyboardShortcuts.givesWayToTyping(KeyboardShortcut("s")))
-        XCTAssertFalse(KeyboardShortcuts.givesWayToTyping(KeyboardShortcut("s", modifiers: [.alt])))
-        XCTAssertFalse(KeyboardShortcuts.givesWayToTyping(KeyboardShortcut(.f5, modifiers: [])))
-        XCTAssertFalse(KeyboardShortcuts.givesWayToTyping(KeyboardShortcut(.escape, modifiers: [])))
+        XCTAssertTrue(KeyboardShortcuts.givesWay(KeyboardShortcut("1", modifiers: []), to: .words))
+        XCTAssertTrue(KeyboardShortcuts.givesWay(KeyboardShortcut("a", modifiers: [.shift]), to: .words))
+        XCTAssertTrue(KeyboardShortcuts.givesWay(KeyboardShortcut(.return, modifiers: []), to: .words))
+        XCTAssertTrue(KeyboardShortcuts.givesWay(KeyboardShortcut(.return, modifiers: [.shift]), to: .words))
+        XCTAssertFalse(KeyboardShortcuts.givesWay(KeyboardShortcut(.return), to: .words))
+        XCTAssertFalse(KeyboardShortcuts.givesWay(KeyboardShortcut("s"), to: .words))
+        XCTAssertFalse(KeyboardShortcuts.givesWay(KeyboardShortcut("s", modifiers: [.alt]), to: .words))
+        XCTAssertFalse(KeyboardShortcuts.givesWay(KeyboardShortcut(.f5, modifiers: []), to: .words))
+        XCTAssertFalse(KeyboardShortcuts.givesWay(KeyboardShortcut(.escape, modifiers: []), to: .words))
 
         let one = KeyboardShortcut("1", modifiers: [])
         let runtime = mount([element("one", .button, one), element("save", .button, save)])
         let root = try XCTUnwrap(runtime.tree.root)
         XCTAssertEqual(KeyboardShortcuts.stated(under: root), [one, save])
-        XCTAssertEqual(KeyboardShortcuts.stated(under: root, typing: true), [save], "the bare one is the field's")
-        XCTAssertFalse(KeyboardShortcuts.press(one, under: root, in: runtime, typing: true))
+        XCTAssertEqual(KeyboardShortcuts.stated(under: root, typing: .words), [save], "the bare one is the field's")
+        XCTAssertFalse(KeyboardShortcuts.press(one, under: root, in: runtime, typing: .words))
+    }
+
+    /// While an input method composes words in the field holding the keyboard, every key is the method's - Escape
+    /// and the arrows too - but one held with the platform's own key or Alt, which stays a shortcut; with no field
+    /// holding the keyboard no key gives way.
+    func testEveryKeyGivesWayToWordsBeingComposed() throws {
+        let escape = KeyboardShortcut(.escape, modifiers: []), down = KeyboardShortcut(.downArrow, modifiers: [])
+        XCTAssertTrue(KeyboardShortcuts.givesWay(escape, to: .composing))
+        XCTAssertTrue(KeyboardShortcuts.givesWay(down, to: .composing))
+        XCTAssertTrue(KeyboardShortcuts.givesWay(KeyboardShortcut(.f5, modifiers: [.shift]), to: .composing))
+        XCTAssertFalse(KeyboardShortcuts.givesWay(save, to: .composing))
+        XCTAssertFalse(KeyboardShortcuts.givesWay(KeyboardShortcut("s", modifiers: [.alt]), to: .composing))
+        XCTAssertFalse(KeyboardShortcuts.givesWay(escape, to: .none))
+        XCTAssertFalse(KeyboardShortcuts.givesWay(KeyboardShortcut("1", modifiers: []), to: .none))
+
+        var cancel = element("cancel", .button, nil)
+        cancel.properties[ButtonContract.role.token] = ButtonRole.cancel.memberValue
+        let runtime = mount([cancel, element("save", .button, save)])
+        let root = try XCTUnwrap(runtime.tree.root)
+        XCTAssertEqual(KeyboardShortcuts.stated(under: root, typing: .composing), [save], "Escape is the method's")
+        XCTAssertFalse(KeyboardShortcuts.press(escape, under: root, in: runtime, typing: .composing))
+        XCTAssertFalse(KeyboardShortcuts.pressStatedTwice(escape, under: root, in: runtime, typing: .composing, focused: nil))
+        XCTAssertTrue(KeyboardShortcuts.press(save, under: root, in: runtime, typing: .composing))
+        XCTAssertTrue(KeyboardShortcuts.press(escape, under: root, in: runtime, typing: .words), "committed, Escape acts")
     }
 
     /// A button's role gives it a key unless it states one of its own: Return its window's main action, Escape the
@@ -306,7 +330,7 @@ final class KeyboardShortcutsTests: XCTestCase {
         XCTAssertEqual(KeyboardShortcuts.stated(under: root), [returnKey, escape, save])
         XCTAssertEqual(KeyboardShortcuts.target(of: returnKey, under: root)?.id, .named("save"))
         XCTAssertEqual(KeyboardShortcuts.target(of: escape, under: root)?.id, .named("cancel"))
-        XCTAssertEqual(KeyboardShortcuts.stated(under: root, typing: true), [escape, save], "Return is the field's")
+        XCTAssertEqual(KeyboardShortcuts.stated(under: root, typing: .words), [escape, save], "Return is the field's")
     }
 
     /// A bar item written on an arrangement stands with it - in the arrangement's slots, not among its pages - and

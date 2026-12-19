@@ -55,12 +55,16 @@
         return zip(stating, distances).filter { $0.1 == least }.map(\.0)
     }
 
-    /// Whether `shortcut` gives way to typing: a character's key or Return held with neither the platform's own key
-    /// nor Alt - alone, or with Shift - is what a field holding the keyboard takes, a character or the end of what
-    /// was typed, not a shortcut there.
-    public static func givesWayToTyping(_ shortcut: KeyboardShortcut) -> Bool {
-        (shortcut.key.character != nil || shortcut.key.named == .return)
-            && shortcut.modifiers.isDisjoint(with: [.primary, .alt])
+    /// Whether `shortcut` gives way to what the field holding the keyboard does (`typing`): held with neither the
+    /// platform's own key nor Alt - alone, or with Shift - a character's key or Return is a field's, a character or
+    /// the end of what was typed, and every key is an input method's while it composes words; not a shortcut there.
+    public static func givesWay(_ shortcut: KeyboardShortcut, to typing: Typing) -> Bool {
+        guard shortcut.modifiers.isDisjoint(with: [.primary, .alt]) else { return false }
+        switch typing {
+        case .none: return false
+        case .words: return shortcut.key.character != nil || shortcut.key.named == .return
+        case .composing: return true
+        }
     }
 
     /// The shortcut a button presses on: the one it states, else its role's - Return for its window's main action,
@@ -75,12 +79,12 @@
     }
 
     /// Every shortcut the elements in sight under `root` state, once each, in reading order - those giving way to
-    /// typing left out while a field holds the keyboard (`typing`): what a window offers a toolkit holding its
+    /// what the field holding the keyboard does left out (`typing`): what a window offers a toolkit holding its
     /// shortcuts on the window rather than on each control.
-    public static func stated(under root: MountedElement, typing: Bool = false) -> [KeyboardShortcut] {
+    public static func stated(under root: MountedElement, typing: Typing = .none) -> [KeyboardShortcut] {
         var found: [KeyboardShortcut] = []
         for shortcut in actors(under: root).compactMap(\.keyboardShortcut) where !found.contains(shortcut) {
-            if typing, givesWayToTyping(shortcut) { continue }
+            if givesWay(shortcut, to: typing) { continue }
             found.append(shortcut)
         }
         return found
@@ -100,13 +104,13 @@
     }
 
     /// A pressed `shortcut` reaching the element under `root` it acts on (`act(on:in:)`), nearest the element holding
-    /// the keyboard (`focused`) - unless it gives way to typing while a field holds it (`typing`). Whether one took it.
+    /// the keyboard (`focused`) - unless it gives way to what that field does (`typing`). Whether one took it.
     @discardableResult
     public static func press(
-        _ shortcut: KeyboardShortcut, under root: MountedElement, in runtime: HostRuntime, typing: Bool = false,
+        _ shortcut: KeyboardShortcut, under root: MountedElement, in runtime: HostRuntime, typing: Typing = .none,
         focused: MountedElement? = nil
     ) -> Bool {
-        if typing, givesWayToTyping(shortcut) { return false }
+        if givesWay(shortcut, to: typing) { return false }
         guard let target = target(of: shortcut, under: root, focused: focused) else { return false }
         act(on: target, in: runtime)
         return true
@@ -114,13 +118,13 @@
 
     /// A pressed `shortcut` more than one element in sight under `root` states, where a toolkit holds each element's
     /// own: sent to the one nearest the keyboard (`press`), and spent even where that one is disabled, so the toolkit
-    /// hands it to no other. False for one stated once, and for a bare key a field being typed into takes - the
-    /// toolkit's.
+    /// hands it to no other. False for one stated once, and for a key giving way to what the field holding the
+    /// keyboard does (`typing`) - the toolkit's.
     public static func pressStatedTwice(
-        _ shortcut: KeyboardShortcut, under root: MountedElement, in runtime: HostRuntime, typing: Bool = false,
+        _ shortcut: KeyboardShortcut, under root: MountedElement, in runtime: HostRuntime, typing: Typing = .none,
         focused: MountedElement?
     ) -> Bool {
-        if typing, givesWayToTyping(shortcut) { return false }
+        if givesWay(shortcut, to: typing) { return false }
         guard stating(shortcut, under: root).count > 1 else { return false }
         if let target = target(of: shortcut, under: root, focused: focused) { act(on: target, in: runtime) }
         return true

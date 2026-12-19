@@ -4,6 +4,7 @@
 #if os(macOS)
 import AppKit
 @_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
 
 /// A keyboard shortcut as AppKit spells one: a key equivalent - the character the key writes, or the function key's
 /// own - and the modifier flags held with it, Command for the platform's own key.
@@ -23,6 +24,13 @@ enum AppKitShortcuts {
     /// equivalent is spelled with.
     static func typed(of shortcut: KeyboardShortcut) -> String {
         shortcut.key.named == .delete ? "\u{7f}" : equivalent(of: shortcut).key
+    }
+
+    /// What the view holding `responder`'s keyboard does with keys (`Typing`): an input method composing words in a
+    /// field - marked text - the user typing into one, or neither.
+    @MainActor static func typing(_ responder: NSResponder?) -> Typing {
+        guard let text = responder as? NSText else { return .none }
+        return (text as? NSTextView)?.hasMarkedText() == true ? .composing : .words
     }
 
     /// The shortcut a key equivalent and its flags spell; nil for no key.

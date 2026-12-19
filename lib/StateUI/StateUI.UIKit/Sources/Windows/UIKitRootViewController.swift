@@ -24,7 +24,7 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
     /// The shortcuts the window's tree states - those giving way to typing left out while a field is typed into
     /// - and what a pressed one does: UIKit holds a key command on a responder, not on a control, so the window's
     /// root offers every one of them.
-    var shortcuts: (_ typing: Bool) -> [KeyboardShortcut] = { _ in [] }
+    var shortcuts: (_ typing: Typing) -> [KeyboardShortcut] = { _ in [] }
     var onShortcut: ((KeyboardShortcut) -> Void)?
 
     /// The keys the views holding the keyboard take (`KeyPresses`), and what a pressed one does: offered before the
@@ -35,7 +35,7 @@ final class UIKitRootViewController: UIViewController, UIAdaptivePresentationCon
     override var keyCommands: [UIKeyCommand]? {
         let taken = keys().flatMap { key in [KeyModifiers(), .shift].map { KeyboardShortcut(key, modifiers: $0) } }
         return taken.map { UIKitShortcuts.command($0, action: #selector(pressedKey(_:))) }
-            + shortcuts(UIKitFocus.isTyping).filter { !taken.contains($0) }
+            + shortcuts(UIKitFocus.typing).filter { !taken.contains($0) }
                 .map { UIKitShortcuts.command($0, action: #selector(pressedShortcut(_:))) }
     }
 

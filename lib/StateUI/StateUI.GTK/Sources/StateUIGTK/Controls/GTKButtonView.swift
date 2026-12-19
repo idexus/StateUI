@@ -122,7 +122,7 @@ final class GTKButtonView: GTKView {
     /// is typed into, when the key goes on to the field. Whether it took the key.
     private func shortcutPressed() -> Bool {
         guard gtk_widget_is_sensitive(widget) != 0 else { return false }
-        if let stated, KeyboardShortcuts.givesWayToTyping(stated), GTKShortcuts.typing(in: widget) { return false }
+        if let stated, KeyboardShortcuts.givesWay(stated, to: GTKShortcuts.typing(in: widget)) { return false }
         return gtk_widget_activate(widget) != 0
     }
 

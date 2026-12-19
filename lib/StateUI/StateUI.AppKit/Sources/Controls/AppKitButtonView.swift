@@ -213,12 +213,12 @@ final class AppKitButtonView: NSButton, AppKitPictureResolving {
     }
 
     /// AppKit offers a key to the window's key equivalents before the view holding the keyboard: one giving way to
-    /// typing is passed over while a field is being typed into, so the key types (`KeyboardShortcuts`).
+    /// what that field does is passed over - the key types, or the input method composing words takes it
+    /// (`KeyboardShortcuts.givesWay`).
     /// Design: docs/design/types/keyboard.md#a-key-typed
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
-        if window?.firstResponder is NSText,
-           let shortcut = AppKitShortcuts.shortcut(key: keyEquivalent, modifiers: keyEquivalentModifierMask),
-           KeyboardShortcuts.givesWayToTyping(shortcut) {
+        if let shortcut = AppKitShortcuts.shortcut(key: keyEquivalent, modifiers: keyEquivalentModifierMask),
+           KeyboardShortcuts.givesWay(shortcut, to: AppKitShortcuts.typing(window?.firstResponder)) {
             return false
         }
         return super.performKeyEquivalent(with: event)

@@ -319,7 +319,7 @@ final class UIKitDriver: HostDriver {
                           UIKitShortcuts.shortcut(of: $0) == shortcut
                       }),
                       !command.attributes.contains(.disabled),
-                      !(KeyboardShortcuts.givesWayToTyping(shortcut) && UIKitFocus.isTyping) {
+                      !KeyboardShortcuts.givesWay(shortcut, to: UIKitFocus.typing) {
                 root.chooseMenuEntry(command)
             }
         case (.tap(let count), let map as UIKitMapView):

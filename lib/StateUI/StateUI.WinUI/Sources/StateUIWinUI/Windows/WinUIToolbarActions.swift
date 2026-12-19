@@ -75,7 +75,7 @@ struct WinUIToolbarActions {
                         // Words on the bar stand as they are; behind "more", an entry nobody can choose.
                         places, leading, zip(actions, places).map { $0.isLabel ? $1 >= 0 : $0.isEnabled },
                         spelled.map(\.key), spelled.map(\.modifiers),
-                        actions.map { $0.shortcut.map(KeyboardShortcuts.givesWayToTyping) ?? false },
+                        actions.map { $0.shortcut.map { KeyboardShortcuts.givesWay($0, to: .words) } ?? false },
                         actions.map { $0.isLabel ? -2 : $0.isOn.map { $0 ? 1 : 0 } ?? -1 },
                         zip(actions, places).map { action, place in action.menu?.standing(behind: place < 0) ?? 0 },
                         capsules, Int32(actions.count))

@@ -41,6 +41,29 @@ final class WebKeyboardTests: XCTestCase {
         host.finish()
     }
 
+    /// A key pressed while an input method composes the field's words is the input method's - Safari tells it as the
+    /// key of number 229 - though the field names it; once the words are committed the field takes it.
+    func testAKeyWhileWordsAreComposedIsTheInputMethods() throws {
+        WebRuntime.shared?.finish()
+        var taken: [Key] = []
+        let host = WebRuntime.running { TextField("").onKeyPressed([.downArrow]) { taken.append($0.key) } }
+        host.step()
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        try WebBrowser.run("e.querySelector('input, textarea')?.focus() ?? e.focus()", on: field.node)
+        host.step()
+
+        let input = "(e.querySelector('input, textarea') ?? e)"
+        try WebBrowser.run("\(input).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', isComposing: true, bubbles: true, cancelable: true }))", on: field.node)
+        try WebBrowser.run("\(input).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', keyCode: 229, bubbles: true, cancelable: true }))", on: field.node)
+        for _ in 0..<3 { host.step() }
+        XCTAssertEqual(taken, [], "the field took a key the input method composes with")
+
+        try WebBrowser.run("\(input).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }))", on: field.node)
+        for _ in 0..<3 { host.step() }
+        XCTAssertEqual(taken, [.downArrow])
+        host.finish()
+    }
+
     /// A menu that closes gives the keyboard back to what held it as the menu opened, not to the page's body.
     func testAClosedMenuGivesTheKeyboardBack() throws {
         WebRuntime.shared?.finish()

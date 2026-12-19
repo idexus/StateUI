@@ -9,12 +9,13 @@
 /// Design: docs/design/types/keyboard.md#a-fields-keys
 @_spi(Host) @MainActor public enum KeyPresses {
     /// The element a pressed `key` reaches: `focused`, the element holding the keyboard, where it is in sight, enabled
-    /// and names the key - else Escape a divider the hand moves takes in `page`'s tree; nil where none does, and for a
-    /// key held with the platform's own key or Alt, which is a shortcut's.
+    /// and names the key - else Escape a divider the hand moves takes in `page`'s tree; nil where none does, for a
+    /// key held with the platform's own key or Alt, which is a shortcut's, and while an input method composes words
+    /// (`typing`), whose keys are the method's.
     public static func target(
-        of key: Key, modifiers: KeyModifiers, focused: MountedElement?, page: MountedElement?
+        of key: Key, modifiers: KeyModifiers, focused: MountedElement?, page: MountedElement?, typing: Typing = .none
     ) -> MountedElement? {
-        guard modifiers.isDisjoint(with: [.primary, .alt]) else { return nil }
+        guard modifiers.isDisjoint(with: [.primary, .alt]), typing != .composing else { return nil }
         // A divider the hand moves takes Escape wherever the keyboard stands, the drag taking no focus.
         // Design: docs/design/host/layout.md#resizable-splits
         if key == .escape, let held = heldDivider(from: focused ?? page) { return held }
@@ -49,9 +50,10 @@
     }
 
     /// Every key a press would take, once each, in StateUI's order: the keys `focused` names where it is in sight
-    /// and enabled, and Escape while a divider the hand moves stands in `page`'s tree - what a toolkit holding its keys
-    /// on the window rather than on each view offers.
-    public static func taken(focused: MountedElement?, page: MountedElement?) -> [Key] {
+    /// and enabled, and Escape while a divider the hand moves stands in `page`'s tree - none while an input method
+    /// composes words (`typing`); what a toolkit holding its keys on the window rather than on each view offers.
+    public static func taken(focused: MountedElement?, page: MountedElement?, typing: Typing = .none) -> [Key] {
+        guard typing != .composing else { return [] }
         var keys: [Key] = heldDivider(from: focused ?? page) == nil ? [] : [.escape]
         if let focused, focused.standsInSight, focused.isEffectivelyEnabled {
             keys += focused.value(.keysTaken).flatMap([Key].init(memberValue:)) ?? []
@@ -63,9 +65,11 @@
     /// lets the key go no further.
     @discardableResult
     public static func press(
-        _ key: Key, modifiers: KeyModifiers, focused: MountedElement?, page: MountedElement?, in runtime: HostRuntime
+        _ key: Key, modifiers: KeyModifiers, focused: MountedElement?, page: MountedElement?, typing: Typing = .none,
+        in runtime: HostRuntime
     ) -> Bool {
-        guard let target = target(of: key, modifiers: modifiers, focused: focused, page: page) else { return false }
+        guard let target = target(of: key, modifiers: modifiers, focused: focused, page: page, typing: typing)
+        else { return false }
         if target.type == SplitDividerContract.nodeType, let split = target.parent?.splitPresentation {
             return split.press(key, on: target, in: runtime)
         }

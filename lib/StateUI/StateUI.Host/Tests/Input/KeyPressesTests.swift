@@ -94,6 +94,18 @@ final class KeyPressesTests: XCTestCase {
         XCTAssertNil(KeyPresses.target(of: .upArrow, modifiers: [.alt], focused: field, page: page))
     }
 
+    /// WHILE AN INPUT METHOD COMPOSES WORDS THE FIELD HEARS NONE OF ITS KEYS: they are the method's; the words
+    /// committed, the field takes them again.
+    func testAFieldComposingWordsTakesNoKey() throws {
+        let (_, page) = try page()
+        let field = named("field", in: page)
+        XCTAssertNil(KeyPresses.target(of: .upArrow, modifiers: [], focused: field, page: page, typing: .composing))
+        XCTAssertEqual(KeyPresses.taken(focused: field, page: page, typing: .composing), [])
+        XCTAssertEqual(KeyPresses.target(of: .upArrow, modifiers: [], focused: field, page: page, typing: .words)?.id,
+                       .named("field"))
+        XCTAssertNotEqual(KeyPresses.taken(focused: field, page: page, typing: .words), [])
+    }
+
     /// WITH NOTHING HOLDING THE KEYBOARD NO VIEW HEARS: the key is a shortcut's.
     func testWithNothingHoldingTheKeyboardNoViewHears() throws {
         let (_, page) = try page()

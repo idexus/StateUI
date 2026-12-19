@@ -156,7 +156,7 @@ final class GTKWindowController {
     private func choose(by shortcut: KeyboardShortcut) -> Bool {
         guard let element, let runtime,
               let target = KeyboardShortcuts.target(of: shortcut, under: element), target.type != .button,
-              !(KeyboardShortcuts.givesWayToTyping(shortcut) && GTKShortcuts.typing(in: window.widget))
+              !KeyboardShortcuts.givesWay(shortcut, to: GTKShortcuts.typing(in: window.widget))
         else { return false }
         KeyboardShortcuts.act(on: target, in: runtime)
         return true

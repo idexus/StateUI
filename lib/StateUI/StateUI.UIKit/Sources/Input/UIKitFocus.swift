@@ -3,6 +3,7 @@
 
 #if os(iOS)
 import UIKit
+@_spi(Host) import StateUIHost
 
 /// The responder holding the keyboard, found as UIKit finds the target of an action sent to none.
 @MainActor
@@ -16,9 +17,10 @@ enum UIKitFocus {
         return found
     }
 
-    /// Whether a field holding the keyboard is being typed into.
-    static var isTyping: Bool {
-        find() is UITextInput
+    /// What the field holding the keyboard does with keys (`Typing`): the user typing into one, or no field holding
+    /// it.
+    static var typing: Typing {
+        find() is UITextInput ? .words : .none
     }
 
     fileprivate static func report(_ responder: UIResponder) {

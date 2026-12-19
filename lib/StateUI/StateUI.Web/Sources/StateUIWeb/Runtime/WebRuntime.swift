@@ -144,14 +144,14 @@ final class WebRuntime {
     /// out from the element holding the focus, else from the page in front; where one takes it, nothing else hears
     /// the key.
     private func pressedKey() {
-        let told = (0...3).map { Int32(WebRelay.eventNumber($0)) }
+        let told = (0...4).map { Int32(WebRelay.eventNumber($0)) }
         guard let pressed = WebShortcuts.shortcut(named: told[0], written: told[1], physical: told[3], held: told[2]),
               let window = runtime.tree.root?.first(type: .window),
               let controller = roster.windows.first(where: { $0.0 === window })?.1
         else { return }
         guard KeyPresses.press(
             pressed.key, modifiers: pressed.modifiers, focused: holder(under: window),
-            page: controller.shownWindow.frontPage, in: runtime)
+            page: controller.shownWindow.frontPage, typing: WebShortcuts.typing(told[4]), in: runtime)
         else { return }
         WebRelay.takeEvent()
     }
@@ -163,7 +163,8 @@ final class WebRuntime {
         guard let shortcut = WebShortcuts.shortcut(named: told[0], written: told[1], physical: told[4], held: told[2]),
               let window = runtime.tree.root?.first(type: .window),
               KeyboardShortcuts.press(
-                  shortcut, under: window, in: runtime, typing: told[3] != 0, focused: holder(under: window))
+                  shortcut, under: window, in: runtime, typing: WebShortcuts.typing(told[3]),
+                  focused: holder(under: window))
         else { return }
         WebRelay.takeEvent()
     }

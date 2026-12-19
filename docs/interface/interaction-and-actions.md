@@ -1385,7 +1385,9 @@ Home, End, Page Up and Page Down. `.onKeyPressed([.escape], policy:
 .ignoreWhileRunning) { _ in try await close() }` takes a handler that awaits.
 
 The arrows and Escape come from a hardware keyboard: an on-screen keyboard has
-few such keys, and on Android its first Escape puts it away. A search field on
+few such keys, and on Android its first Escape puts it away. While an input
+method composes words in the field - choosing a word for Japanese or Chinese -
+every key is the method's: the field hears none of them and no shortcut acts. A search field on
 a page's bar is the bar's own and takes no keys: `.onKeyPressed` on it is left
 out and said in debug.
 

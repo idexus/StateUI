@@ -2,12 +2,19 @@
 // SPDX-License-Identifier: Apache-2.0
 
 @_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
 
 /// A keyboard shortcut as the page spells one: as the relay tells a key pressed - a key writing no character by
 /// StateUI's number, a character by its code point, the keys held by their bits - and as `aria-keyshortcuts` names
 /// it, Command on Apple's platforms and Control elsewhere for the platform's own key.
 /// Design: docs/design/types/keyboard.md#on-each-platform
 enum WebShortcuts {
+    /// What the field holding the keyboard does, as the page tells it: 2 an input method composing its words, 1 the
+    /// user typing into it, 0 no field holding the keyboard.
+    static func typing(_ told: Int32) -> Typing {
+        told == 2 ? .composing : told == 1 ? .words : .none
+    }
+
     /// The shortcut a key pressed spells; nil for one naming no key.
     static func shortcut(named: Int32, written: Int32, physical: Int32, held: Int32) -> KeyboardShortcut? {
         let key: Key

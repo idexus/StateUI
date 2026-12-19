@@ -123,6 +123,6 @@ struct WinUIMenu {
         icons.append(icon)
         destructive.append(isDestructive)
         shortcuts.append(shortcut)
-        givingWay.append(givesWay || shortcut.map(KeyboardShortcuts.givesWayToTyping) == true)
+        givingWay.append(givesWay || shortcut.map { KeyboardShortcuts.givesWay($0, to: .words) } == true)
     }
 }

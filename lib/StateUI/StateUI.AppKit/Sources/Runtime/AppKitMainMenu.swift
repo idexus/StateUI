@@ -13,8 +13,9 @@ final class AppKitMainMenu: NSMenu {
     override func performKeyEquivalent(with event: NSEvent) -> Bool {
         let key = event.charactersIgnoringModifiers ?? "", modifiers = event.modifierFlags, number = event.windowNumber
         let typed = MainActor.assumeIsolated {
-            (NSApp.window(withWindowNumber: number) ?? NSApp.keyWindow)?.firstResponder is NSText
-                && AppKitShortcuts.shortcut(key: key, modifiers: modifiers).map(KeyboardShortcuts.givesWayToTyping) == true
+            let typing = AppKitShortcuts.typing((NSApp.window(withWindowNumber: number) ?? NSApp.keyWindow)?.firstResponder)
+            return AppKitShortcuts.shortcut(key: key, modifiers: modifiers)
+                .map { KeyboardShortcuts.givesWay($0, to: typing) } == true
         }
         return !typed && super.performKeyEquivalent(with: event)
     }

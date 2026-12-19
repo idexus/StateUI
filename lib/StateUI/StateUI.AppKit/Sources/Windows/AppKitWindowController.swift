@@ -349,14 +349,14 @@ extension AppKitWindowController {
     func takesKey(_ key: String, _ modifiers: NSEvent.ModifierFlags, in window: NSWindow?) -> Bool {
         guard let element, let runtime = host?.runtime, let pressed = AppKitShortcuts.shortcut(key: key, modifiers: modifiers)
         else { return false }
-        let responder = window?.firstResponder
+        let responder = window?.firstResponder, typing = AppKitShortcuts.typing(responder)
         let holder = KeyPresses.holder(under: element) { held in
             (held.native as? AppKitElement)?.view.map { AppKitFocus.holds($0, responder) } ?? false
         }
         return KeyPresses.press(
-            pressed.key, modifiers: pressed.modifiers, focused: holder, page: shownWindow.frontPage, in: runtime)
-            || KeyboardShortcuts.pressStatedTwice(
-                pressed, under: element, in: runtime, typing: responder is NSText, focused: holder)
+            pressed.key, modifiers: pressed.modifiers, focused: holder, page: shownWindow.frontPage, typing: typing,
+            in: runtime)
+            || KeyboardShortcuts.pressStatedTwice(pressed, under: element, in: runtime, typing: typing, focused: holder)
     }
 
     /// A key equivalent no view took reaching the toggle, the bar's item or the button menu's entry stating it
@@ -371,7 +371,7 @@ extension AppKitWindowController {
               [.toggle, .toolbarButton, .toolbarToggle].contains(target.type)
                 || KeyboardShortcuts.isButtonMenuEntry(target)
         else { return false }
-        if window?.firstResponder is NSText, KeyboardShortcuts.givesWayToTyping(shortcut) { return false }
+        if KeyboardShortcuts.givesWay(shortcut, to: AppKitShortcuts.typing(window?.firstResponder)) { return false }
         KeyboardShortcuts.act(on: target, in: runtime)
         return true
     }
