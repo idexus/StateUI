@@ -32,4 +32,38 @@ final class TestCommandTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: invoked.path), "a local run started with an unused device")
         #endif
     }
+
+    /// A PACKAGE OR A PROJECT RUNS HERE: declared on a device, it is refused - never run here green for a device
+    /// it never used.
+    func testAPackageOrAProjectDeclaredOnADeviceIsRefused() async throws {
+        #if os(macOS)
+        for runner in ["project", "swiftpm"] {
+            let root = FileManager.default.temporaryDirectory.appendingPathComponent("destination-\(UUID().uuidString)")
+            try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: root) }
+            let json = #"{"schemaVersion":1,"suites":[{"id":"desk","runner":"\#(runner)","package":".","product":"Probe","onDevice":true}]}"#
+            try Data(json.utf8).write(to: root.appendingPathComponent("stateui-tests.json"))
+            let (swift, marker) = (root.appendingPathComponent("swift"), root.appendingPathComponent("local"))
+            let script = """
+                #!/bin/sh
+                echo "$*" > '\(marker.path)'
+                case "$1" in
+                  test) echo "Test Case '-[M.OneTests testA]' passed (0.01 seconds)."; echo 'Executed 1 test, with 0 failures' ;;
+                  run) read request
+                       case "$request" in
+                         *list*) echo '{"schemaVersion":1,"suite":"desk","tests":[{"id":"a","name":"First","selectors":["OneTests/testA"]}]}' ;;
+                         *) echo '{"schemaVersion":1,"suite":"desk","results":[{"id":"a","status":"passed"}]}' ;;
+                       esac ;;
+                esac
+                """
+            try Data(script.utf8).write(to: swift)
+            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: swift.path)
+            let result = try await ProcessRunner().run(ProcessRequest(
+                .path(Stateui.path), arguments: ["test", "run", "--suite", "desk", "--device", "Unused"],
+                environment: .inherited.setting("SWIFT_BIN", to: swift.path), workingDirectory: root.path, timeout: .seconds(30)))
+            XCTAssertFalse(result.succeeded, "\(runner) said green for a device it never used")
+            XCTAssertFalse(FileManager.default.fileExists(atPath: marker.path), "\(runner) ran here")
+        }
+        #endif
+    }
 }

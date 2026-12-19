@@ -324,7 +324,7 @@ public struct ToolingService: Sendable {
                 .run(names: request.selectors, ids: request.ids, reporter: reporter)
         }
         // A package run here takes no device - its project's runner neither: refused before anything opens it.
-        if suite.kind != .host, !suite.onDevice, let device = request.device {
+        if suite.kind != .host, let device = request.device {
             throw ToolingError(.invalidConfiguration, "\(suite.id) runs here and takes no device, so --device \(device) would go unused.")
         }
         if let manifest = try TestManifest.nearest(folder),

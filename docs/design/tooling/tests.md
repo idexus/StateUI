@@ -28,7 +28,9 @@ the same entries. A project may supply its own manifest. Without one,
 
 A suite is named by its package's path from the folder, the folder's own name
 for its root, and says whether it runs on a device (`onDevice`), so a client
-asks for one only when such a suite runs.
+asks for one only when such a suite runs. Only a host's suite runs on one: a
+manifest declaring `onDevice` on a package or a project is refused, and a
+device named for either is refused before anything runs.
 
 ## How one runs
 

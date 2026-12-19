@@ -103,6 +103,10 @@ struct TestManifest: Sendable {
         var ids = Set<String>()
         for suite in suites {
             guard !suite.id.isEmpty, ids.insert(suite.id).inserted else { throw invalid("Invalid or duplicate suite \(suite.id).") }
+            // Only a host's suite runs on a device; a package's runner and a project's run here, and take none.
+            guard suite.onDevice != true || suite.runner == .host else {
+                throw invalid("\(suite.id) runs here: onDevice stands on a host's suite alone.")
+            }
             if suite.runner != .heads {
                 guard let path = suite.package, !path.isEmpty else { throw invalid("Missing package for \(suite.id).") }
                 if path != "." { _ = try FolderFiles.place(path, in: root) }

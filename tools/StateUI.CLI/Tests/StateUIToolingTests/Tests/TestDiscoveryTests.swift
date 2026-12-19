@@ -200,4 +200,18 @@ final class TestDiscoveryTests: XCTestCase {
             XCTAssertTrue(error.message.contains("Unused"), "refused by its device, before the runner: \(error.message)")
         }
     }
+
+    /// ONLY A HOST'S SUITE RUNS ON A DEVICE: a manifest declaring one on a package or a project is refused.
+    func testOnlyAHostsSuiteIsDeclaredOnADevice() throws {
+        for runner in ["swiftpm", "project"] {
+            let root = FileManager.default.temporaryDirectory.appendingPathComponent("discover-\(UUID().uuidString)")
+            try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: root) }
+            let json = #"{"schemaVersion":1,"suites":[{"id":"desk","runner":"\#(runner)","package":".","product":"Probe","onDevice":true}]}"#
+            try Data(json.utf8).write(to: root.appendingPathComponent(TestManifest.name))
+            XCTAssertThrowsError(try TestManifest(root), runner) { error in
+                XCTAssertEqual((error as? ToolingError)?.code, .invalidConfiguration)
+            }
+        }
+    }
 }
