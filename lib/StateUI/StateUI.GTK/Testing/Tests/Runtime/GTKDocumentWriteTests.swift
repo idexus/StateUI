@@ -20,7 +20,7 @@ final class GTKDocumentWriteTests: XCTestCase {
         try FileManager.default.setAttributes([.posixPermissions: 0o444], ofItemAtPath: locked.path)
         defer { try? FileManager.default.setAttributes([.posixPermissions: 0o644], ofItemAtPath: locked.path) }
 
-        try onUIThread {
+        onUIThread {
             let host = GTKRuntime.running { Text("Files") }
             var said: [String] = []
             @MainActor func write(_ name: String) {

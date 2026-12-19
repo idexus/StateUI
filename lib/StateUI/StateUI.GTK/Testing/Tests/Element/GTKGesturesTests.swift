@@ -165,7 +165,7 @@ final class GTKGesturesTests: XCTestCase {
     /// opens nothing more: the run is the window's, whichever view the pointer lets go on, where GTK counts each
     /// widget's presses apart.
     func testARunOfClicksIsTheWindowsWhicheverViewItLandsOn() throws {
-        try onUIThread {
+        onUIThread {
             @MainActor final class Opened { var items: [Int] = [] }
             let opened = Opened()
             let host = GTKRuntime.running {
