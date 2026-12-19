@@ -1970,6 +1970,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   same process turned it red, and a whole package whose every test was skipped says skipped, as one skipped test
   does. `stateui preview` refuses a scenario whose test its runner answers with several, and splits a mismatch at
   its own `, got `, so words a value holds stay in that value.
+- Discovery refuses two suites found under one ID, where a terminal took the first and an editor the last; a
+  project's selector takes its whole group whatever its IDs spell; an Android suite's registry is the file the
+  manifest names, never one whose name ends the same; and the heads build every application of the workspace though
+  the portable plan names none - heads that build no application fail.
 - A Web page says which pictures the application holds - the tool writes the names of the files in
   `Resources/Images` into it - so a picture is looked up and fetched once; a drawing asked for by a bitmap's name
   cost a fetch that failed first.

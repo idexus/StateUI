@@ -90,8 +90,9 @@ struct PackageTests {
                 }
             }
             guard !hits.isEmpty else { throw ToolingError(.invalidConfiguration, "No test matched \(name).") }
+            // SwiftPM's IDs say their module: one class in two of them is ambiguous. A project's IDs are its runner's.
             let classes = Set(hits.filter { $0.id.hasSuffix("." + $0.name) }.map { $0.id.prefix { $0 != "/" } })
-            guard classes.count <= 1 else {
+            guard !swiftPM || classes.count <= 1 else {
                 throw ToolingError(.invalidConfiguration, "Ambiguous \(name). Use --test-id: \(hits.map(\.id).joined(separator: ", ")).")
             }
             chosen.formUnion(hits.map(\.id))

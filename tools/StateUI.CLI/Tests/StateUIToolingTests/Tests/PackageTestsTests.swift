@@ -100,4 +100,12 @@ final class PackageTestsTests: XCTestCase {
         XCTAssertEqual(PackageTests.results([ids[0]], lines: [], succeeded: true, events: known + "\n" + ended).map(\.status),
                        [.passed], "an issue it knew of fails nothing")
     }
+
+    /// A PROJECT'S IDS ARE ITS RUNNER'S: two tests a project's selector answers, their IDs spelled as SwiftPM's would
+    /// be, are its group, never ambiguous.
+    func testAProjectsSelectorTakesItsGroupWhateverItsIDsSpell() throws {
+        let entries = [TestEntry(id: "Desk.Open", name: "Open", selectors: ["Smoke"]),
+                       TestEntry(id: "Desk.Save", name: "Save", selectors: ["Smoke"])]
+        XCTAssertEqual(try PackageTests.select(entries, names: ["Smoke"], ids: nil, swiftPM: false), ["Desk.Open", "Desk.Save"])
+    }
 }

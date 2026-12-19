@@ -171,4 +171,17 @@ final class TestDiscoveryTests: XCTestCase {
         }
     }
     #endif
+
+    /// TWO SUITES FOUND AS ONE ID ARE REFUSED: a package found by its folder whose name another suite's id holds -
+    /// a terminal would take the first, an editor the last.
+    func testTwoSuitesFoundAsOneIDAreRefused() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("discover-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let json = #"{"schemaVersion":1,"repository":true,"suites":[{"id":"unit","runner":"swiftpm","package":"Desk"},{"id":"Desk","runner":"project","package":"Driver","product":"Probe"}]}"#
+        try Data(json.utf8).write(to: root.appendingPathComponent(TestManifest.name))
+        XCTAssertThrowsError(try TestManifest(root).discover(nil, elsewhere: false)) { error in
+            XCTAssertEqual((error as? ToolingError)?.code, .invalidConfiguration)
+        }
+    }
 }

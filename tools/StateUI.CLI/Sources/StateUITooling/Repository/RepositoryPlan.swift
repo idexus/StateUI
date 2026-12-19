@@ -100,7 +100,8 @@ public struct RepositoryPlan: Sendable {
                     phases.append(SuiteResult.Phase(name: "\(id) \(label)", status: ran.status))
                 }
             }
-            return phases
+            // Heads that built no application proved nothing.
+            return phases.isEmpty ? [SuiteResult.Phase(name: "\(id) built no application", passed: false)] : phases
         }
         guard let host = entry.host else {
             throw ToolingError(.invalidConfiguration, "Unsupported runner for \(id).")

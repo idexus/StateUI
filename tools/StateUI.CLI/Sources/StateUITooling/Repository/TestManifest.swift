@@ -80,7 +80,9 @@ struct TestManifest: Sendable {
         repository = file.repository == true
         var expanded = file.plans ?? Plans(portable: [])
         var apps: [Suite] = []
-        if expanded.portable.contains("@applications") {
+        // The workspace's applications are the heads' to build as much as the portable plan's to test.
+        let expands = expanded.portable.contains("@applications")
+        if expands || file.suites.contains(where: { $0.runner == .heads }) {
             let workspace = try WorkspaceFile.read(root.appendingPathComponent(WorkspaceFile.name))
             apps = workspace.projects.map {
                 Suite(id: root.appendingPathComponent($0).lastPathComponent.lowercased(), runner: .swiftpm, package: $0)
@@ -88,7 +90,7 @@ struct TestManifest: Sendable {
             expanded.portable = expanded.portable.flatMap { $0 == "@applications" ? apps.map(\.id) : [$0] }
         }
         applications = apps
-        suites = file.suites + apps
+        suites = file.suites + (expands ? apps : [])
         plans = expanded
         checks = file.checks ?? [:]
         scenarios = file.scenarios ?? []

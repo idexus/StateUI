@@ -83,6 +83,11 @@ extension TestManifest {
                 listed.append(item)
             }
         }
+        // An ID is a suite's alone: a terminal takes the first of two, an editor keeps the last.
+        let ids = listed.map(\.id)
+        if let twice = ids.first(where: { id in ids.filter { $0 == id }.count > 1 }) {
+            throw ToolingError(.invalidConfiguration, "Two suites here are found as \(twice): give one of them another id or folder.")
+        }
         return TestSuiteList(host: host, suites: listed)
     }
 

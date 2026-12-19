@@ -92,4 +92,21 @@ final class RepositoryPlanTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: asked.path), "nothing ran")
         #endif
     }
+
+    /// THE HEADS BUILD THE WORKSPACE'S APPLICATIONS WITHOUT THE PORTABLE PLAN NAMING THEM, AND BUILDING NONE FAILS:
+    /// a heads suite that found no application proved nothing.
+    func testTheHeadsFindTheWorkspacesApplicationsAndBuildingNoneFails() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("heads-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let json = #"{"schemaVersion":1,"repository":true,"suites":[{"id":"apps:appkit","runner":"heads"}],"plans":{"portable":[],"native":{"macos":["apps:appkit"],"linux":["apps:appkit"],"windows":["apps:appkit"]}}}"#
+        try Data(json.utf8).write(to: root.appendingPathComponent(TestManifest.name))
+        try WorkspaceFile(projects: ["apps/Desk"]).write(to: root.appendingPathComponent(WorkspaceFile.name))
+        XCTAssertEqual(try TestManifest(root).applications.compactMap(\.package), ["apps/Desk"])
+
+        try WorkspaceFile(projects: []).write(to: root.appendingPathComponent(WorkspaceFile.name))
+        let ran = try await RepositoryPlan(checkout: root, permit: BuildPermit(folder: root.appendingPathComponent("state")))
+            .run(.native, only: "apps:appkit", reporter: BuildReporter())
+        XCTAssertEqual(ran.phases, [SuiteResult.Phase(name: "apps:appkit built no application", passed: false)])
+    }
 }

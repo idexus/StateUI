@@ -33,4 +33,21 @@ final class AndroidSuiteTests: XCTestCase {
         XCTAssertEqual(AndroidSuite.settings(beforeTestsOn: "emulator-5554"), [["settings", "put", "global", "hide_error_dialogs", "1"]])
         XCTAssertEqual(AndroidSuite.settings(beforeTestsOn: "190a991d"), [])
     }
+
+    /// THE REGISTRY IS THE FILE THE MANIFEST NAMES: one whose name only ends the same accounts for no class, and a
+    /// registry missing is said, never read as listing nothing.
+    func testTheRegistryIsTheFileTheManifestNamesWhole() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("registry-\(UUID().uuidString)")
+        let support = root.appendingPathComponent("Support")
+        try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try Data("final class DeskTests: XCTestCase {}".utf8).write(to: root.appendingPathComponent("DeskTests.swift"))
+        try Data("testCase(DeskTests.allTests)".utf8).write(to: root.appendingPathComponent("OldDeskRegistry.swift"))
+        try Data().write(to: support.appendingPathComponent("DeskRegistry.swift"))
+        XCTAssertEqual(try AndroidSuite.unlisted(in: root, registry: "DeskRegistry.swift"), ["DeskTests"], "the decoy lists it")
+        try Data("testCase(DeskTests.allTests)".utf8).write(to: support.appendingPathComponent("DeskRegistry.swift"))
+        try Data().write(to: root.appendingPathComponent("OldDeskRegistry.swift"))
+        XCTAssertEqual(try AndroidSuite.unlisted(in: root, registry: "DeskRegistry.swift"), [], "the registry lists it")
+        XCTAssertThrowsError(try AndroidSuite.unlisted(in: root, registry: "GoneRegistry.swift"))
+    }
 }

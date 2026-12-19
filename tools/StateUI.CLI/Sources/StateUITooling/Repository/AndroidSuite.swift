@@ -95,8 +95,11 @@ struct AndroidSuite {
         guard let registry else { throw ToolingError(.invalidConfiguration, "Missing test registry.") }
         let files = FileManager.default
         let paths = ((files.enumerator(atPath: sources.path)?.allObjects as? [String]) ?? []).filter { $0.hasSuffix(".swift") }.sorted()
-        let runner = paths.first { $0.hasSuffix(registry) }
-            .flatMap { try? String(contentsOf: sources.appendingPathComponent($0), encoding: .utf8) } ?? ""
+        // The registry is the file the manifest names, whole - never one whose name ends the same.
+        guard let found = paths.first(where: { $0 == registry || ($0 as NSString).lastPathComponent == registry }),
+              let runner = try? String(contentsOf: sources.appendingPathComponent(found), encoding: .utf8) else {
+            throw ToolingError(.invalidConfiguration, "No test registry \(registry) in \(sources.path).")
+        }
         var missing: [String] = []
         for path in paths {
             let text = try String(contentsOf: sources.appendingPathComponent(path), encoding: .utf8)
