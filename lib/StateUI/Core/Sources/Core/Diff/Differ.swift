@@ -324,6 +324,12 @@ final class Differ {
         return taken
     }
 
+    /// A surviving surface can lose its drop or change its owner without leaving the tree.
+    func replaceDrop(_ old: LocalDropOwner?, with new: LocalDropOwner?) {
+        guard let old, old.area != new?.area || old.previews != new?.previews else { return }
+        leaving.append(old.end)
+    }
+
     /// Drops the handlers and engines of an element that left the tree, and of
     /// everything under it, and books its `.onDestroying` - a page standing
     /// shown its `.onDisappearing` first.
@@ -377,6 +383,7 @@ final class Differ {
         }
 
         // Its `.onDestroying`, once its subtree's is booked - innermost first.
+        replaceDrop(node.localDrop, with: nil)
         leaving.append(contentsOf: node.destroying)
     }
 

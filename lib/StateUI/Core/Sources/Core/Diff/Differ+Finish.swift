@@ -71,6 +71,8 @@ extension Differ {
             : work.pageValues
 
         // What it runs as it leaves: this build's closures, the newest; and what it hears.
+        replaceDrop(work.previous?.localDrop, with: node.localDrop)
+        result.localDrop = node.localDrop
         result.destroying = node.destroying
         result.hostEvents = node.hostEvents
 

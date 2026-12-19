@@ -562,6 +562,149 @@ final class LocalDragPressTests: XCTestCase {
         XCTAssertEqual(performed, [2], "the surviving surface still accepts the same operation")
         try await window.close()
     }
+
+    /// A surviving surface releases its previous preview as soon as the area changes.
+    func testAReplacedAreaClearsItsPreviewBeforeRemoval() async throws {
+        let old = LocalDrag<Int>(), new = LocalDrag<Int>()
+        let original = State<Int?>(wrappedValue: nil), replacement = State<Int?>(wrappedValue: nil)
+        let swap = State(wrappedValue: false), show = State(wrappedValue: true)
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            ZStack {
+                if show.wrappedValue {
+                    let area = swap.wrappedValue ? new : old
+                    ZStack {
+                        Button("Token") {}.dragValue(1, in: area).accessibilityIdentifier("token")
+                    }.onLocalDrop(in: area, proposing: { _ in 2 },
+                                  preview: swap.wrappedValue ? replacement.projectedValue : original.projectedValue) { _ in }
+                }
+            }
+        }
+        let token = try window.element("token")
+        try token.send(.pressDown(at: Point(x: 10, y: 10)))
+        try token.send(.drag(to: Point(x: 80, y: 30)))
+        try await window.flush()
+        XCTAssertEqual(original.wrappedValue, 2)
+        swap.wrappedValue = true
+        try await window.flush()
+        XCTAssertNil(original.wrappedValue)
+        show.wrappedValue = false
+        try await window.flush()
+        XCTAssertEqual(try window.count("token"), 0)
+        XCTAssertNil(original.wrappedValue, "the previous area still owns a removed surface's preview")
+        try await window.close()
+    }
+
+    private let layout = TestLayout(size: Size(width: 200, height: 100))
+
+    private func start(_ window: TestWindow) async throws {
+        let token = try window.element("token")
+        try token.send(.pressDown(at: Point(x: 10, y: 10)))
+        try token.send(.drag(to: Point(x: 80, y: 30)))
+        try await window.flush()
+    }
+
+    /// A subsequent drag needs no reference to the old area to start with a clean preview.
+    func testAReleasedAreaLeavesNoPreviewForTheNextDrag() async throws {
+        let area = State(wrappedValue: LocalDrag<Int>())
+        weak let previous = area.wrappedValue
+        let one = State<Int?>(wrappedValue: nil), two = State<Int?>(wrappedValue: nil)
+        let swap = State(wrappedValue: false)
+        let first = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            let current = area.wrappedValue
+            ZStack {
+                Button("First") {}.dragValue(1, in: current).accessibilityIdentifier("token")
+            }.onLocalDrop(in: current, proposing: { $0.value },
+                          preview: swap.wrappedValue ? two.projectedValue : one.projectedValue) { _ in }
+        }
+        try await start(first)
+        XCTAssertEqual(one.wrappedValue, 1)
+        area.wrappedValue = LocalDrag<Int>()
+        swap.wrappedValue = true
+        try await first.flush()
+        try await first.close()
+        XCTAssertNil(previous, "the old area was released")
+        let b = LocalDrag<Int>()
+        let next = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            ZStack {
+                Button("Next") {}.dragValue(2, in: b).accessibilityIdentifier("token")
+            }.onLocalDrop(in: b, proposing: { $0.value }, preview: two.projectedValue) { _ in }
+        }
+        try await start(next)
+        XCTAssertEqual(two.wrappedValue, 2)
+        XCTAssertNil(one.wrappedValue, "the old claim survived even the next drag")
+        try next.element("token").send(.cancelPress)
+        try await next.flush()
+        try await next.close()
+    }
+
+    /// An idle area no longer refuses a drop after cancellation through its replacement.
+    func testACancelledAreaReturnsWithoutRefusal() async throws {
+        let first = LocalDrag<Int>(), replacement = LocalDrag<Int>()
+        let preview = State<Int?>(wrappedValue: nil), swap = State(wrappedValue: false)
+        let layout = TestLayout(size: Size(width: 200, height: 100))
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            let area = swap.wrappedValue ? replacement : first
+            ZStack {
+                Button("Token") {}.dragValue(1, in: area).accessibilityIdentifier("token")
+            }.onLocalDrop(in: area, proposing: { _ in nil as Int? }, preview: preview.projectedValue) { _ in }
+                .accessibilityIdentifier("surface")
+        }
+        let token = try window.element("token")
+        let surface = try window.element("surface")
+        try token.send(.pressDown(at: Point(x: 10, y: 10)))
+        try token.send(.drag(to: Point(x: 80, y: 30)))
+        try await window.flush()
+        XCTAssertEqual(try surface.value(ZStackContract.localDropRefused), true, "refusal while dragging")
+        swap.wrappedValue = true
+        try await window.flush()
+        try token.send(.cancelPress)
+        try await window.flush()
+        XCTAssertNotEqual(try surface.value(ZStackContract.localDropRefused), true, "the replacement is idle")
+        swap.wrappedValue = false
+        try await window.flush()
+        XCTAssertNotEqual(try surface.value(ZStackContract.localDropRefused), true, "the old area is idle after cancellation")
+        try await window.close()
+    }
+
+    private weak var preview: State<Int?>?
+    private weak var oldArea: LocalDrag<Int>?
+
+    private func closeAfterRebinding(drag: Bool) async throws {
+        let area = State(wrappedValue: LocalDrag<Int>())
+        oldArea = area.wrappedValue
+        let first = State<Int?>(wrappedValue: nil), second = State<Int?>(wrappedValue: nil)
+        preview = first
+        let swap = State(wrappedValue: false)
+        let layout = TestLayout(size: Size(width: 200, height: 100))
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            let current = area.wrappedValue
+            ZStack {
+                Button("Token") {}.dragValue(1, in: current).accessibilityIdentifier("token")
+            }.onLocalDrop(in: current, proposing: { $0.value },
+                          preview: swap.wrappedValue ? second.projectedValue : first.projectedValue) { _ in }
+        }
+        if drag {
+            let token = try window.element("token")
+            try token.send(.pressDown(at: Point(x: 10, y: 10)))
+            try token.send(.drag(to: Point(x: 80, y: 30)))
+            try await window.flush()
+            XCTAssertEqual(first.wrappedValue, 1)
+        }
+        area.wrappedValue = LocalDrag<Int>()
+        swap.wrappedValue = true
+        try await window.flush()
+        try await window.close()
+    }
+
+    /// A claim retains neither the area nor its preview state after teardown.
+    func testADragReleasesItsPreviewStateWithItsWindow() async throws {
+        try await closeAfterRebinding(drag: false)
+        XCTAssertNil(oldArea)
+        XCTAssertNil(preview, "control without a drag")
+        try await closeAfterRebinding(drag: true)
+        XCTAssertNil(oldArea)
+        XCTAssertTrue(preview == nil, "the preview state is retained after its area and window died")
+    }
 }
 
 @MainActor

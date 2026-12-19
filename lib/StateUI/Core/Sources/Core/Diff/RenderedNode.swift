@@ -98,6 +98,8 @@ final class RenderedNode {
     /// The values behind the numbers it raised at its last build, with each number, by the member it stands in.
     var raised: [PropertyKey: (value: Any, number: Int)] = [:]
 
+    var localDrop: LocalDropOwner?
+
     /// What `.onDestroying` runs as it leaves: its last build's closures.
     var destroying: [EventHandler] = []
 

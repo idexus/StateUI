@@ -452,7 +452,8 @@ the drag. The payload stays in this application.
 Use `.onLocalDrop(in:proposing:preview:perform:)` when release must
 match a preview. Propose a comparable operation, or nil to refuse.
 The surface evaluates it again on release and clears the preview before
-performing a still-matching operation. Include the identity of the target
+performing a still-matching operation. Replacing the area or removing the
+surface clears its preview and refusal. Include the identity of the target
 in the operation when a reorder could change what the same index means. Where the proposal
 is nil, the platform's own drag shows the refusal - the no-drop cursor in a browser and on
 Windows, the forbidden mark on iOS - a turn after the drag reaches the point; GTK shows its

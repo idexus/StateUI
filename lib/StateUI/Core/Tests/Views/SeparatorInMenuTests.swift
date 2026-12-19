@@ -140,7 +140,7 @@ final class SeparatorInMenuTests: XCTestCase {
             "properties", "children", "producer", "split", "events", "driven", "motion", "motionDeclarations",
             "watches", "created", "destroying", "hostEvents", "engines", "programs", "control", "itemIdentities",
             "shownReadings", "frameRequest", "environments", "describedReads", "controlStates", "controlStateListeners", "composed",
-            "pageValues", "raises", "identityKeys", "parksScopedViews", "wrapsPageContent",
+            "pageValues", "raises", "localDrop", "identityKeys", "parksScopedViews", "wrapsPageContent",
         ]
         let fields = Set(Mirror(reflecting: Separator().node).children.compactMap(\.label))
         XCTAssertEqual(fields.subtracting(whoItIs).subtracting(saidBeside), [], "a field nobody weighed")

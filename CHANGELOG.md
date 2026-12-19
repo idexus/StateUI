@@ -1459,6 +1459,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- A local drop clears its preview and refusal when its surface changes area or leaves.
+  Ending the drag also releases the preview state.
+
 - A test window reveals the selected item when an arrow key moves past a gap,
   including at the clamped end of a list.
 

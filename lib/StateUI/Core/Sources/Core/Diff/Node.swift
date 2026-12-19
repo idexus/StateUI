@@ -416,6 +416,8 @@ public struct Node {
     /// What `.onCreated` runs, in written order (ModifiableElement+Lifetime.swift).
     var created: [EventHandler] = []
 
+    var localDrop: LocalDropOwner?
+
     /// What `.onDestroying` runs, in written order.
     var destroying: [EventHandler] = []
 

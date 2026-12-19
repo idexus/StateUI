@@ -13,36 +13,21 @@ public final class LocalDrag<Value> {
     fileprivate var carried: Value?
     /// Whether the surface's proposal refuses the value where it is dragged now, which its host shows natively.
     @State fileprivate var refused = false
-    /// The drag running in this area: its token while it runs, and where it proposed what.
-    fileprivate var session: Int?
-    fileprivate var written: (place: PreviewPlace, proposed: Any)?
-
-    /// Starts this area's drag where none runs - ending a drag still standing elsewhere, as its window holds one drag
-    /// at a time - and answers its token.
-    fileprivate func begin() -> Int {
-        if let session { return session }
-        for (number, end) in LocalDragSessions.running where number != self.number { end() }
-        let token = LocalDragSessions.next()
-        session = token
-        LocalDragSessions.running[number] = { [weak self] in self?.end() }
-        return token
-    }
+    private var written: PreviewClaim?
 
     /// Writes `operation` to `preview` for this area's drag: the place becomes its claim, and a place it claimed
     /// before - a surface described again with another binding - is cleared first.
     /// Design: docs/design/host/runtime.md#one-owner-of-a-surfaces-drop
     fileprivate func propose<Operation: Equatable>(_ operation: Operation?, to preview: Binding<Operation?>) {
-        let token = begin()
         let place = PreviewPlace(preview.lends)
-        if let written, written.place != place { LocalDragSessions.release(written.place, by: token) }
+        if written?.place != place { written?.release() }
         preview.wrappedValue = operation
-        guard let operation else {
-            LocalDragSessions.release(place, by: token, clearing: false)
-            written = nil
-            return
+        written = operation.map { proposed in
+            PreviewClaim(place: place, proposed: proposed) {
+                if preview.wrappedValue != nil { preview.wrappedValue = nil }
+            }
         }
-        LocalDragSessions.claims[place] = (token, { if preview.wrappedValue != nil { preview.wrappedValue = nil } })
-        written = (place, operation)
+        if operation == nil { PreviewClaim.withdraw(place) }
     }
 
     /// What this area's drag last proposed - what its lift is held to, whatever the binding holds now.
@@ -52,11 +37,10 @@ public final class LocalDrag<Value> {
 
     /// Ends this area's drag: the preview it still claims is cleared - one another drag wrote since is not.
     fileprivate func end() {
-        if let token = session, let written { LocalDragSessions.release(written.place, by: token) }
+        written?.release()
         written = nil
-        session = nil
         carried = nil
-        LocalDragSessions.running[number] = nil
+        refused = false
     }
 }
 
@@ -80,27 +64,36 @@ private struct PreviewPlace: Hashable {
     }
 }
 
-/// The local drags running, by area, and who claims each preview binding: a drag's preview is its own to clear.
+/// The mounted surface keeps its owner until replacement or removal.
+struct LocalDropOwner {
+    let area: Int
+    var previews = false
+    let end: EventHandler
+}
+
+/// Only the latest writer may clear a preview. The registry holds no application closures.
 /// Design: docs/design/host/runtime.md#one-owner-of-a-surfaces-drop
-@MainActor private enum LocalDragSessions {
-    static var running: [Int: @MainActor () -> Void] = [:]
-    static var claims: [PreviewPlace: (session: Int, clear: @MainActor () -> Void)] = [:]
-    private static var made = 0
+@MainActor private final class PreviewClaim {
+    private static var writers: [PreviewPlace: ObjectIdentifier] = [:]
+    let place: PreviewPlace
+    let proposed: Any
+    private let clear: @MainActor () -> Void
 
-    static func next() -> Int {
-        made += 1
-        return made
+    init(place: PreviewPlace, proposed: Any, clear: @escaping @MainActor () -> Void) {
+        self.place = place
+        self.proposed = proposed
+        self.clear = clear
+        Self.writers[place] = ObjectIdentifier(self)
     }
 
-    /// Lets go of `place` where the drag `token` still claims it, clearing what it wrote there unless told not to.
-    static func release(_ place: PreviewPlace, by token: Int, clearing: Bool = true) {
-        guard claims[place]?.session == token, let claim = claims.removeValue(forKey: place) else { return }
-        if clearing { claim.clear() }
+    static func withdraw(_ place: PreviewPlace) {
+        writers[place] = nil
     }
 
-    /// A drag ended on a surface whose area carries none - its owner changed while it ran: the drag it was ends.
-    static func endOrphans() {
-        for (_, end) in running { end() }
+    func release() {
+        guard Self.writers[place] == ObjectIdentifier(self) else { return }
+        Self.withdraw(place)
+        clear()
     }
 }
 
@@ -136,20 +129,16 @@ extension ZStack {
                 area.propose(proposed, to: preview)
                 area.refused = proposed == nil
             case .ended:
-                area.refused = false
                 let last = area.proposed(Operation.self)
                 let current = proposal(update)
                 area.end()
                 if let last, last == current { try perform(last) }
             case .cancelled:
-                area.refused = false
                 area.end()
             }
         }
         .plain(ZStackContract.localDropRefused.token, by: area.$refused)
-        .modified { node in
-            node.destroying.append { area.end() }
-        }
+        .modified { $0.localDrop?.previews = true }
     }
 
     /// Receives a drag of a descendant's value within this surface. The handler takes one `LocalDropUpdate`: the
@@ -172,17 +161,11 @@ extension ZStack {
             }
             node.write(ZStackContract.localDropScope, area.number)
             node.addHandler(ZStackContract.localDropUpdated) { phase, point, direction in
-                guard let value = area.carried else {
-                    if phase == .ended || phase == .cancelled { LocalDragSessions.endOrphans() }
-                    return
-                }
+                guard let value = area.carried else { return }
                 if phase == .ended || phase == .cancelled { area.carried = nil }
                 try handler(LocalDropUpdate(value: value, phase: phase, at: point, layoutDirection: direction))
             }
-            node.destroying.append {
-                area.carried = nil
-                area.refused = false
-            }
+            node.localDrop = LocalDropOwner(area: area.number, end: { area.end() })
         }
     }
 }
