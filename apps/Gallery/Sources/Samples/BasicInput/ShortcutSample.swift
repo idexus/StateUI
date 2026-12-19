@@ -1,7 +1,7 @@
 import StateUI
 
-/// Keyboard shortcuts on buttons, a menu bar's entry and a bar's item: Command or Control with S, with Shift too,
-/// and a key alone.
+/// Keyboard shortcuts on buttons, a button menu's entry, a menu bar's entry and a bar's item: Command or Control
+/// with S, with Shift too, and a key alone.
 struct ShortcutSample: SampleContent {
     static let id = "shortcut"
     static let title = "Keyboard shortcut"
@@ -13,7 +13,7 @@ struct ShortcutSample: SampleContent {
 }
 
 /// Shortcuts on buttons, a menu's entry and a bar's item.
-private struct ShortcutKeys: ExampleContent {
+struct ShortcutKeys: ExampleContent {
     // listing: ShortcutKeys
     @State private var saved = 0
     @State private var last = "nothing yet"
@@ -21,7 +21,7 @@ private struct ShortcutKeys: ExampleContent {
 
     var body: some View {
         VStack {
-            Text("Press Command or Control with S, with Shift and S, with Shift and E, then 1 or 2 alone.")
+            Text("Press Command or Control with S, with Shift and S, E or D, then 1 or 2 alone.")
                 .font(.size(14))
 
             HStack {
@@ -35,16 +35,24 @@ private struct ShortcutKeys: ExampleContent {
                 // A key alone is a shortcut too.
                 Button("First") { pressed("First") }
                     .keyboardShortcut("1", modifiers: [])
+
+                // A menu's entry takes its shortcut while the menu stays closed.
+                Menu("More") {
+                    Button("Duplicate") { pressed("Duplicate") }
+                        .keyboardShortcut("d", modifiers: [.primary, .shift])
+                }
             }
             .spacing(12)
 
             // While this field is typed into, 1 and 2 write themselves.
             TextField($note)
                 .placeholder("Type here")
+                .accessibilityIdentifier("shortcut.note")
 
             Text("Pressed \(saved) time\(saved == 1 ? "" : "s"), last: \(last)")
                 .font(.size(13))
                 .textColor(Palette.accent)
+                .accessibilityIdentifier("shortcut.last")
                 // A context menu shows the shortcut; the menu bar's entry acts on it.
                 .contextMenu {
                     Button("Export…") { pressed("Export from the context menu") }

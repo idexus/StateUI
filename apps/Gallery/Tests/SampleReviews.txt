@@ -129,7 +129,7 @@ SemanticsSample.swift 8b8c7dd490545215
 ShapesSample.swift b0fb9c214eeb86cb
 ShareSample.swift dffac75bab7d27e5
 SheetsSample.swift 8a49e9dee9ded621
-ShortcutSample.swift ba9e38c534f6174e
+ShortcutSample.swift f36079547c1eedf3
 SidebarViewSample.swift 6a54da262bf2f618
 SizingSample.swift a3e08c6932cdc100
 SliderSample.swift 7e9d6b9dec8aaa01
