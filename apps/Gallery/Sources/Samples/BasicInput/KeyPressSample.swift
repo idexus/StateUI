@@ -46,7 +46,8 @@ struct KeyPressSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("The keys the field takes never type into it; every other key types as before.")
+        Text("The keys the field takes never type into it; every other key types as before. The arrows and "
+            + "Escape come from a hardware keyboard; on Android an on-screen keyboard's first Escape puts it away.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }
