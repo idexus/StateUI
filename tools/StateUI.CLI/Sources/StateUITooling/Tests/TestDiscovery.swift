@@ -77,16 +77,8 @@ struct TestRunner {
     let tools: ToolResolver
     var permit = BuildPermit()
 
-    /// Runs `suite`, a host's on `device` where it runs on one, the checkout's suites from `checkout`, `filter`ed where
-    /// given.
-    func run(
-        _ suite: TestSuiteDescription, device: String?, filter: String? = nil, checkout: URL?, reporter: BuildReporter
-    ) async throws -> SuiteResult {
-        if suite.kind == .host, let host = suite.host {
-            guard let checkout else { throw ToolingError(.projectNotFound, "A host's suite runs in a StateUI checkout.") }
-            let ran = try await HostSuite(checkout: checkout, permit: permit).run(host, filter: filter, device: device, reporter: reporter)
-            return SuiteResult(suite: suite.id, phases: ran.phases)
-        }
+    /// Runs the package `suite` here, `filter`ed where given; a host's suite goes `ToolingService.testSuite`'s road.
+    func run(_ suite: TestSuiteDescription, filter: String? = nil, reporter: BuildReporter) async throws -> SuiteResult {
         let package = try FileURI.url(suite.packageUri)
         let environment = ProcessEnvironment.inherited.removing(
             "STATEUI_UPDATE_EXPORTS", "STATEUI_UPDATE_DOCS", "STATEUI_UPDATE_SAMPLES", "STATEUI_STALE_ONLY")

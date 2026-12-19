@@ -57,9 +57,17 @@ public struct RepositoryPlan: Sendable {
         if let only, !ids.contains(only) {
             throw ToolingError(.invalidConfiguration, "The \(kind.rawValue) plan here holds \(ids.joined(separator: ", ")); not \(only).")
         }
-        let devices = device != nil && ids.contains(where: { $0 == "host:uikit" || $0 == "host:android" })
+        let running = ids.filter { only == nil || only == $0 }
+        let takesDevice = running.contains { $0 == "host:uikit" || $0 == "host:android" }
+        // A device no suite here takes names a machine this one does not know: it is refused, never run here instead.
+        if let device, !takesDevice {
+            throw ToolingError(
+                .invalidConfiguration,
+                "No guest of this Mac or machine paired is \(device), and no suite run here takes a device - `stateui devices` lists them.")
+        }
+        let devices = device != nil && takesDevice
             ? try Self.devices(device, uikit: await Self.listed(.uikit), android: await Self.listed(.android)) : [:]
-        let suites: [SuitesAtOnce.Suite] = ids.filter { only == nil || only == $0 }.map { id in
+        let suites: [SuitesAtOnce.Suite] = running.map { id in
             (id, { reporter in try await phases(of: id, in: manifest, devices: devices, reporter: reporter) })
         }
         return SuiteResult(suite: "plan:\(kind.rawValue)", phases: try await SuitesAtOnce.run(suites, atOnce: atOnce, reporter: reporter))
@@ -87,7 +95,7 @@ public struct RepositoryPlan: Sendable {
                 let name = app.id
                 let folder = checkout.appendingPathComponent(package)
                 for suite in TestDiscovery.appKitTests(id: package, in: folder) {
-                    let ran = try await TestRunner(tools: tools, permit: permit).run(suite, device: nil, checkout: checkout, reporter: reporter)
+                    let ran = try await TestRunner(tools: tools, permit: permit).run(suite, reporter: reporter)
                     let label = suite.id == package ? name : "\(name) head"
                     phases.append(SuiteResult.Phase(name: "\(id) \(label)", status: ran.status))
                 }

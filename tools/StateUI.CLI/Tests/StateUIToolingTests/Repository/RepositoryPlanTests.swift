@@ -66,4 +66,30 @@ final class RepositoryPlanTests: XCTestCase {
         XCTAssertEqual(try RepositoryPlan.devices(nil, uikit: uikit, android: android), [:])
         XCTAssertThrowsError(try RepositoryPlan.devices("Pixel 9", uikit: uikit, android: android))
     }
+
+    /// A DEVICE NO SUITE HERE TAKES IS REFUSED: a machine's name written wrong never runs the plan on this one
+    /// instead, green as if the machine had.
+    func testADeviceNoSuiteHereTakesIsRefused() async throws {
+        #if !os(Windows)
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("plan-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let json = #"{"schemaVersion":1,"repository":true,"suites":[{"id":"desk","runner":"swiftpm","package":"."}],"plans":{"portable":["desk"]}}"#
+        try json.write(to: root.appendingPathComponent(TestManifest.name), atomically: true, encoding: .utf8)
+        let (swift, asked) = (root.appendingPathComponent("swift"), root.appendingPathComponent("asked"))
+        try "#!/bin/sh\necho \"$*\" >> '\(asked.path)'\necho 'Executed 1 test, with 0 failures'\n"
+            .write(to: swift, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: swift.path)
+        let plan = RepositoryPlan(
+            checkout: root, environment: ["SWIFT_BIN": swift.path], permit: BuildPermit(folder: root.appendingPathComponent("state")))
+
+        do {
+            _ = try await plan.run(.portable, only: "desk", device: "Ubuntuu", reporter: BuildReporter())
+            XCTFail("the plan ran here for a machine nobody knows")
+        } catch let error as ToolingError {
+            XCTAssertEqual(error.code, .invalidConfiguration)
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: asked.path), "nothing ran")
+        #endif
+    }
 }

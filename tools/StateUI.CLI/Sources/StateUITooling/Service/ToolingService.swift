@@ -287,12 +287,15 @@ public struct ToolingService: Sendable {
         if suite.onDevice, request.device == nil {
             throw ToolingError(.invalidConfiguration, "\(suite.id) runs on a device: name it.")
         }
-        if suite.kind == .host, let host = suite.host, suite.onDevice {
+        // A host's suite goes the repository's one road: where it runs, and whether its device is taken.
+        if suite.kind == .host, let host = suite.host {
             let ran = try await testSuite("host:\(host.rawValue)", filter: request.filter, device: request.device, in: folder, reporter: reporter)
             return SuiteResult(suite: suite.id, phases: ran.phases)
         }
-        return try await TestRunner(tools: ToolResolver()).run(
-            suite, device: request.device, filter: request.filter, checkout: Checkout.holding(folder)?.root, reporter: reporter)
+        if let device = request.device {
+            throw ToolingError(.invalidConfiguration, "\(suite.id) runs here and takes no device, so --device \(device) would go unused.")
+        }
+        return try await TestRunner(tools: ToolResolver()).run(suite, filter: request.filter, reporter: reporter)
     }
 
     /// What an editor's language server indexes `host`'s code with - `index/describe`: its scratch folder, and the
@@ -455,7 +458,7 @@ public struct ToolingService: Sendable {
             return try await RemoteWork(guests: ParallelsGuests(), remotes: remotes).test(host, filter: filter, device: device, checkout: checkout, reporter: reporter)
         }
         // A device a suite run here takes none of would go unsaid: refused, naming the road to another machine.
-        if let device, host == .web || host == .appkit {
+        if let device, host != .uikit, host != .android {
             throw ToolingError(.invalidConfiguration, "\(suite) runs on this Mac and takes no device, so --device \(device) would go unused. To run it on another machine, take it through the plan: `stateui repo test --plan native --suite \(suite) --device \(device)`.")
         }
         return try await HostSuite(checkout: checkout).run(

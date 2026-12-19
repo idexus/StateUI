@@ -20,7 +20,7 @@ final class TestRunnerTests: XCTestCase {
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: swift.path)
         let permit = BuildPermit(folder: root.appendingPathComponent("state"))
         let ran = try await TestRunner(tools: ToolResolver(environment: ["SWIFT_BIN": swift.path]), permit: permit)
-            .run(suite, device: nil, filter: filter, checkout: nil, reporter: BuildReporter())
+            .run(suite, filter: filter, reporter: BuildReporter())
         XCTAssertEqual(permit.holders, [], "its scratch folder let go")
         return (ran.passed, try String(contentsOf: asked, encoding: .utf8))
     }
