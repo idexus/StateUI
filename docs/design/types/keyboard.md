@@ -96,8 +96,9 @@ stating the same key. A key held with the platform's own key or Alt is a
 shortcut's; Shift is the key's. The library's own divider takes its arrows
 the same way while it holds the keyboard, and Escape while the hand moves it.
 A search field on a page's bar is `ToolbarSearchField`, the bar's, which wears
-no `KeyboardElement`: its keys are the bar's native field's, and a key handler
-written on it is left out and said in debug.
+no `KeyboardElement`: its keys are the bar's native field's, and one written
+with a key handler stands on no bar, said in debug, as one hearing
+`.onTextChanged` does.
 Every host
 offers a window's keys before the view holding the keyboard has them:
 AppKit's one key monitor, before AppKit dispatches a key (`AppKitWindow`) -

@@ -1405,9 +1405,11 @@ The arrows and Escape come from a hardware keyboard: an on-screen keyboard has
 few such keys, and on Android its first Escape puts it away. While an input
 method composes words in the field - choosing a word for Japanese or Chinese -
 every key is the method's on a Mac, an iPhone or iPad, Linux and the Web: the
-field hears none of them and no shortcut acts. A search field on
-a page's bar is the bar's own and takes no keys: `.onKeyPressed` on it is left
-out and said in debug.
+field hears none of them, and a shortcut acts only held with the platform's
+own key - Command on a Mac, Control elsewhere - or Alt (Option). A search field
+on a page's bar is the bar's own and takes no keys: written with
+`.onKeyPressed`, it stands on no bar, which is said in debug - a field that
+takes keys stands in the page.
 
 ## Tooltips
 
