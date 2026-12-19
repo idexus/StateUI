@@ -61,13 +61,16 @@ struct WebTestSelection {
     /// package is said, never run as none.
     func missing(_ listed: [String], filter: TestFilter?) -> [String] {
         let conformance = "\(plan.product).\(plan.conformance)"
-        return (filter?.names ?? [plan.conformance] + inBrowser).filter { name in
+        // A class the manifest names is a class with a test listed; a family stands only for a name a filter gives.
+        func holds(_ name: String, family: Bool) -> Bool {
             let named = "\(plan.product).\(name)"
-            let family = "\(conformance)/test\(name)"
-            return !listed.contains { test in
-                test == named || test.hasPrefix(named + "/")
-                    || test.hasPrefix(family) && test.dropFirst(family.count).allSatisfy(\.isNumber)
+            let test = "\(conformance)/test\(name)"
+            return listed.contains { listed in
+                listed == named || listed.hasPrefix(named + "/")
+                    || family && listed.hasPrefix(test) && listed.dropFirst(test.count).allSatisfy(\.isNumber)
             }
         }
+        guard let filter else { return ([plan.conformance] + inBrowser).filter { !holds($0, family: false) } }
+        return filter.names.filter { !holds($0, family: true) }
     }
 }

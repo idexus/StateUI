@@ -107,4 +107,14 @@ final class WebSuiteTests: XCTestCase {
         let whole = listed + selection.inBrowser.map { "\(plan.product).\($0)/testOne" }
         XCTAssertEqual(selection.missing(whole, filter: nil), [], "every class listed: \(first) among them")
     }
+
+    /// A CLASS THE BROWSER RUNS IS A CLASS: a conformance test named like a missing browser class stands in for none.
+    func testABrowserClassIsNoConformanceTestOfItsName() throws {
+        let plan = try HostTestPlan(RepositoryPlanTests.root, .web)
+        let selection = try WebTestSelection(plan)
+        let missing = try XCTUnwrap(selection.inBrowser.first)
+        var listed = selection.inBrowser.dropFirst().map { "\(plan.product).\($0)/testOther" }
+        listed.append("\(plan.product).\(plan.conformance)/test\(missing)")
+        XCTAssertEqual(selection.missing(listed, filter: nil), [missing])
+    }
 }
