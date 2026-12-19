@@ -195,7 +195,7 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
     /// Whether `screenPoint` stands over the part's own surface: its window in front there, and the nearest surface
     /// under the point the one holding the part.
     func isOverItsSurface(_ screenPoint: NSPoint, in window: NSWindow) -> Bool {
-        guard Self.windowInFront(screenPoint) == window.windowNumber, let view, let content = window.contentView,
+        guard Self.windowInFront(screenPoint) == window.windowNumber, view != nil, let content = window.contentView,
               let superview = content.superview else { return false }
         var under = content.hitTest(superview.convert(window.convertPoint(fromScreen: screenPoint), from: nil))
         while let each = under {
