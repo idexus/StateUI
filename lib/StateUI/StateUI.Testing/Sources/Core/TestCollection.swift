@@ -121,9 +121,18 @@
                 return found
             }
             func rowExtent(_ row: Int) -> Double { rows.entries(in: row).map(entryExtent).max() ?? 0 }
+            // Where the rows before a scroll's item stand is read, not measured: what is known, else the estimate.
+            let kept = items.contentSize(of: Cell(), across: across, width: across ? nil : size.width, showing: false) {
+                .zero
+            }
+            func knownExtent(_ index: Int) -> Double {
+                measured[index] ?? extents[identities[index]] ?? (across ? kept.width : kept.height)
+            }
             let target = items.scrollTarget.map { ($0.identity, $0.alignment) } ?? nearing.map { ($0, .nearest) }
             if let (identity, alignment) = target, let index = identities.firstIndex(of: identity) {
-                first = stand(index, alignment, rows: rows, length: length, extent: entryExtent, rowExtent: rowExtent)
+                first = stand(index, alignment, rows: rows, length: length, extent: knownExtent) { row in
+                    rows.entries(in: row).map(knownExtent).max() ?? 0
+                }
             }
             // The window stays full at the list's end: rows before the first come in.
             var shown: [Int] = []

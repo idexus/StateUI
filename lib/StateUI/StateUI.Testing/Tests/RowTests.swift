@@ -316,6 +316,85 @@ import XCTest
         try await window.close()
     }
 
+    /// A grid's header stands across its columns and its row as tall as its tallest item; a row of items keeps its
+    /// spacing along it.
+    func testAGridsHeaderSpansItsColumnsAndARowIsItsTallestItem() async throws {
+        let configuration = TestConfiguration(layout: TestLayout(size: Size(width: 210, height: 300)))
+        let grid = try await TestWindow(configuration: configuration, motionLaw: .none) {
+            ItemsView(sections: [
+                ItemsSection(0..<4) { id in
+                    Text("Item \(id)").height(id == 1 ? 60 : 40).accessibilityIdentifier("item.\(id)")
+                }.header { Text("Head").height(20).accessibilityIdentifier("head") },
+            ]).layout(.grid(minimumItemWidth: 100, spacing: 10))
+        }
+        let head = try grid.element("head").frame()
+        XCTAssertEqual(head.width, 210, "the header spans the columns")
+        XCTAssertEqual(try grid.element("item.0").frame().y - head.y, 20, "the first row stands under the header")
+        XCTAssertEqual(try grid.element("item.2").frame().y - head.y, 20 + 60 + 10, "the row is its tallest item tall")
+        try await grid.close()
+
+        let row = try await TestWindow(configuration: configuration, motionLaw: .none) {
+            ItemsView(0..<4) { id in Text("Item \(id)").width(50).accessibilityIdentifier("item.\(id)") }
+                .layout(.row(spacing: 8))
+        }
+        XCTAssertEqual(try row.element("item.1").frame().x - row.element("item.0").frame().x, 58, "spacing along the row")
+        try await row.close()
+    }
+
+    /// The start stands an item first, the center in the middle, and nearest moves the least that shows it whole.
+    func testEachAlignmentStandsItsItem() async throws {
+        let list = Control<ItemsView<Int>>()
+        var visible: [Int] = []
+        let layout = TestLayout(size: Size(width: 200, height: 200))
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            VStack {
+                ItemsView(0..<100) { id in Text("Item \(id)").height(40) }
+                    .height(120).control(list).onVisibleItemsChanged { visible = $0 }
+                Button("Start", policy: .ignoreWhileRunning) { try await list.scroll(to: 10, alignment: .start) }
+                    .accessibilityIdentifier("start")
+                Button("Center", policy: .ignoreWhileRunning) { try await list.scroll(to: 20, alignment: .center) }
+                    .accessibilityIdentifier("center")
+                Button("Near", policy: .ignoreWhileRunning) { try await list.scroll(to: 30) }
+                    .accessibilityIdentifier("near")
+            }
+        }
+        try await window.element("start").perform(.activate)
+        XCTAssertEqual(visible, [10, 11, 12], "the item first")
+        try await window.element("center").perform(.activate)
+        XCTAssertEqual(visible, [19, 20, 21], "the item in the middle")
+        try await window.element("near").perform(.activate)
+        XCTAssertEqual(visible, [28, 29, 30], "the least move that shows it whole: it stands last")
+        try await window.close()
+    }
+
+    /// A scroll to an item a list with no room can never show waits without holding the window up, and ends
+    /// cancelled as the list leaves.
+    func testAScrollThatCannotStandEndsCancelledWithItsList() async throws {
+        let list = Control<ItemsView<Int>>()
+        let ended = Heard()
+        let window = try await TestWindow(
+            configuration: .init(layout: TestLayout(size: Size(width: 200, height: 200))), motionLaw: .none
+        ) {
+            VStack {
+                ItemsView(0..<100) { id in Text("Item \(id)").height(40) }.height(0).control(list)
+                Button("Go", policy: .ignoreWhileRunning) {
+                    do {
+                        try await list.scroll(to: 50)
+                        ended.values.append("stood")
+                    } catch {
+                        ended.values.append(error is CancellationError ? "cancelled" : "\(error)")
+                    }
+                }.accessibilityIdentifier("go")
+            }
+        }
+        try window.element("go").send(.activate)
+        try await window.flush()
+        XCTAssertEqual(ended.values, [], "the item stands nowhere yet")
+        try await window.close()
+        for _ in 0..<50 where ended.values.isEmpty { await Task.yield() }
+        XCTAssertEqual(ended.values, ["cancelled"])
+    }
+
     /// A program's scroll stands its item where its alignment says: nearest moves nothing for an item wholly in
     /// view, the end stands the item at the list's end.
     func testAScrollStandsItsItemWhereItsAlignmentSays() async throws {
