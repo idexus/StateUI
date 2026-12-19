@@ -48,6 +48,7 @@
     private var laid: [String: Rect] = [:]
     /// The entry a selection brings into view at the next pass, as a scroll to it nearest stands it.
     private var nearing: String?
+    private var pending: (target: ItemsScrollTarget, anchor: String, lead: Double)?
 
     init(_ element: MountedElement, in runtime: HostRuntime) {
         items = ItemHolders(element, in: runtime)
@@ -104,6 +105,7 @@
         guard !identities.isEmpty else {
             if !visible.isEmpty { (visible, laid) = ([], [:]); reuseCells(for: []) }
             _ = items.childrenChanged()
+            pending = nil
             _ = items.laidOut()
             return
         }
@@ -113,6 +115,12 @@
             items.entries, count: identities.count, layout: items.layout, cross: across ? size.height : size.width)
         // A row a cell came to hold already built - one near the view before - is measured in the next pass, as a
         // toolkit lays out again what its cells now show; the passes are bounded.
+        let target = items.scrollTarget ?? nearing.map { ItemsScrollTarget(identity: $0, alignment: .nearest) }
+        if pending?.target != target {
+            pending = target.map { ($0, identities[min(first, identities.count - 1)], lead) }
+        }
+        let origin = pending.map { (identities.firstIndex(of: $0.anchor) ?? first, $0.lead) } ?? (first, lead)
+        let targetIndex = target.flatMap { identities.firstIndex(of: $0.identity) }
         for _ in 0..<4 {
             unheld = []
             var measured: [Int: Double] = [:]
@@ -131,11 +139,9 @@
             func knownExtent(_ index: Int) -> Double {
                 measured[index] ?? extents[identities[index]] ?? (across ? kept.width : kept.height)
             }
-            let target = items.scrollTarget.map { ($0.identity, $0.alignment) } ?? nearing.map { ($0, .nearest) }
-            let targetIndex = target.flatMap { identities.firstIndex(of: $0.0) }
             var stood: (Int, Double)?
-            if let (_, alignment) = target, let index = targetIndex {
-                (first, lead) = stand(index, alignment, rows: rows, length: length, extent: knownExtent) { row in
+            if let alignment = target?.alignment, let index = targetIndex {
+                (first, lead) = stand(index, alignment, rows: rows, length: length, extent: knownExtent, from: origin) { row in
                     rows.entries(in: row).map(knownExtent).max() ?? 0
                 }
                 stood = (first, lead)
@@ -143,7 +149,7 @@
             var shown: [Int] = []
             var filled = -lead
             var row = rows.places[min(first, identities.count - 1)].row
-            while row < rows.count, filled < length {
+            while length > 0, row < rows.count, filled < length {
                 filled += (shown.isEmpty ? 0 : rows.before[row]) + rowExtent(row)
                 shown.append(row)
                 row += 1
@@ -180,9 +186,9 @@
             _ = items.childrenChanged()
             // What this pass measured may differ from what the target stood by: it stands again on the measures.
             var moved = false
-            if let (_, alignment) = target, let index = targetIndex, let stood {
+            if let alignment = target?.alignment, let index = targetIndex, let stood {
                 let measuredExtent = { (index: Int) in self.extents[identities[index]] ?? knownExtent(index) }
-                let again = stand(index, alignment, rows: rows, length: length, extent: measuredExtent, from: stood) { row in
+                let again = stand(index, alignment, rows: rows, length: length, extent: measuredExtent, from: origin) { row in
                     rows.entries(in: row).map(measuredExtent).max() ?? 0
                 }
                 moved = again.0 != stood.0 || abs(again.1 - stood.1) > 0.001
@@ -191,6 +197,7 @@
         }
         nearing = nil
         _ = items.laidOut()
+        if items.scrollTarget == nil { pending = nil }
     }
 
     /// The first entry of the row standing where `alignment` puts the entry at `index` along the list `length` long,
@@ -198,9 +205,9 @@
     /// shown now where it stands already.
     private func stand(
         _ index: Int, _ alignment: ScrollAlignment, rows: TestRows, length: Double, extent: (Int) -> Double,
-        from standing: (Int, Double)? = nil, rowExtent: (Int) -> Double
+        from standing: (Int, Double), rowExtent: (Int) -> Double
     ) -> (Int, Double) {
-        let (first, lead) = standing ?? (self.first, self.lead)
+        let (first, lead) = standing
         let (target, now) = (rows.places[index].row, rows.places[min(first, rows.places.count - 1)].row)
         var starts: [Double] = []
         var at = 0.0

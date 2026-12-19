@@ -544,6 +544,36 @@ import XCTest
         }
         try await window.close()
     }
+
+    /// A shorter or taller target reaches the far edge on either axis.
+    func testAMeasuredInteriorRowAlignsFromTheOriginalViewport() async throws {
+        for horizontal in [false, true] {
+            for alignment in [ScrollAlignment.end, .nearest] {
+                for extent in [20.0, 70.0] {
+                    let list = Control<ItemsView<Int>>()
+                    let layout = TestLayout(size: Size(width: 100, height: 200))
+                    let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+                        VStack {
+                            ItemsView(0..<20) { id in
+                                let length = id == 9 ? extent : 40
+                                Text("Item \(id)").width(horizontal ? length : 100).height(horizontal ? 100 : length)
+                                    .accessibilityIdentifier("item.\(id)")
+                            }.layout(horizontal ? .row(spacing: 0) : .list(spacing: 0))
+                                .height(100).control(list).accessibilityIdentifier("list")
+                            Button("Go", policy: .ignoreWhileRunning) { try await list.scroll(to: 9, alignment: alignment) }
+                                .accessibilityIdentifier("go")
+                        }
+                    }
+                    try await window.element("go").perform(.activate)
+                    let view = try window.element("list").frame()
+                    let target = try window.element("item.9").frame()
+                    let end = horizontal ? target.x + target.width - view.x : target.y + target.height - view.y
+                    XCTAssertEqual(end, 100, accuracy: 0.001, "horizontal \(horizontal), \(alignment), extent \(extent)")
+                    try await window.close()
+                }
+            }
+        }
+    }
 }
 
 /// What a handler saw, as a test reads it.

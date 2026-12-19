@@ -983,8 +983,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A test window's list rows stand at their measure.** A row of an `ItemsView` in a `TestWindow` stands at its own
   height, or at the measure a `TestLayout` gives its identifier, and the rows after it fill the room that is left; its
   cells are reused after a scroll, as a platform's are. A list's spacing stands between its rows and a grid's columns
-  side by side, and a program's `scroll(to:alignment:)` stands its item where its alignment says, returning once it
-  stands. A row nothing measures stands at the estimated row size, and its `frame()` says what would measure it
+  side by side. Once the target is measured, `scroll(to:alignment:)` resolves `.nearest` from the row and offset
+  visible before the request, within the list’s scroll range. A row nothing measures stands at the estimated row size, and its `frame()` says what would measure it
   instead of returning an invented size.
   [Testing](docs/interface/testing.md)
 - **A list says which items its user sees.** `ItemsView.onVisibleItemsChanged(_:)` hands the identities of the items
