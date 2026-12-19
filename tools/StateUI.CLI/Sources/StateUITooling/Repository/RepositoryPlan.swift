@@ -80,8 +80,8 @@ public struct RepositoryPlan: Sendable {
         if let arguments = manifest.testing(id) {
             let environment = ProcessEnvironment.inherited.removing(
                 "STATEUI_UPDATE_EXPORTS", "STATEUI_UPDATE_DOCS", "STATEUI_UPDATE_SAMPLES", "STATEUI_STALE_ONLY", "STATEUI_FILTER")
-            let passed = try await TestRun.swift(tools.swift, arguments, environment, reporter, scratch: .leased(permit))
-            return [SuiteResult.Phase(name: id, passed: passed)]
+            let status = try await TestRun.status(tools.swift, arguments, environment, reporter, scratch: .leased(permit))
+            return [SuiteResult.Phase(name: id, status: status)]
         }
         let entry = try manifest.suite(id)
         if entry.runner == .project {

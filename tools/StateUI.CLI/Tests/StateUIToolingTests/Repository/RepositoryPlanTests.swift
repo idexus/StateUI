@@ -109,4 +109,27 @@ final class RepositoryPlanTests: XCTestCase {
             .run(.native, only: "apps:appkit", reporter: BuildReporter())
         XCTAssertEqual(ran.phases, [SuiteResult.Phase(name: "apps:appkit built no application", passed: false)])
     }
+
+    /// A WHOLE PACKAGE THROUGH ITS PLAN KEEPS ITS SKIP: the plan's phase takes the run's status, as the package run
+    /// alone does.
+    func testAWholePackageThroughItsPlanKeepsItsSkip() async throws {
+        #if !os(Windows)
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("plan-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let json = #"{"schemaVersion":1,"suites":[{"id":"desk","runner":"swiftpm","package":"."}],"plans":{"portable":["desk"]}}"#
+        try Data(json.utf8).write(to: root.appendingPathComponent(TestManifest.name))
+        let swift = root.appendingPathComponent("swift")
+        try """
+            #!/bin/sh
+            echo "Test Case '-[M.OptionalTests testOne]' skipped (0.001 seconds)."
+            echo 'Executed 1 test, with 1 test skipped and 0 failures (0 unexpected)'
+            """.write(to: swift, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: swift.path)
+        let plan = RepositoryPlan(
+            checkout: root, environment: ["SWIFT_BIN": swift.path], permit: BuildPermit(folder: root.appendingPathComponent("state")))
+        let result = try await plan.run(.portable, only: "desk", reporter: BuildReporter())
+        XCTAssertEqual(result.status, .skipped, "the plan keeps the skip")
+        #endif
+    }
 }

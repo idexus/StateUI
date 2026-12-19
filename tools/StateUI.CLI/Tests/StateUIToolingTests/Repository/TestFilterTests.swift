@@ -66,7 +66,7 @@ final class TestFilterTests: XCTestCase {
     func testEveryNameAnswersATestTheRunReported() throws {
         let reported = ReportedTest.reported(in: [
             "Test Case '-[StateUIAppKitTests.AppKitColorTests testRed]' passed (0.01 seconds).",
-            "Test Case 'GTKConformanceTests.testButton2' started at 2026-12-19 21:12:51.960",
+            "Test Case 'GTKConformanceTests.testButton2' passed (0.001 seconds)",
             "Test Case 'AndroidConformanceTests.testShortcutElement@1/2' passed",
             "[3/9] Testing StateUIWinUITests.WinUIItemsViewTests/testARowIsNamed",
             "Executed 4 tests, with 0 failures",
@@ -79,5 +79,21 @@ final class TestFilterTests: XCTestCase {
         XCTAssertEqual(try TestFilter("ShortcutElement").unmatched(by: reported, conformance: "AndroidConformanceTests"), [])
         let longer = ReportedTest.reported(in: ["Test Case 'GTKConformanceTests.testButtonElement' passed"])
         XCTAssertEqual(try TestFilter("Button").unmatched(by: longer, conformance: "GTKConformanceTests"), ["Button"])
+    }
+
+    /// A RECORD QUOTED IN A TEST'S OUTPUT ANSWERS NO NAME: only a runner's record whole at its line's start says a
+    /// test ran - for a host's filter and a manifest's check alike.
+    func testARecordQuotedInATestsOutputAnswersNoName() throws {
+        let lines = [
+            "Test Case '-[M.LiveTests testOutput]' started.",
+            "captured example: Test Case '-[M.MissingTests testGone]' failed (0.01 seconds).",
+            "Test Case '-[M.LiveTests testOutput]' passed (0.01 seconds).",
+            "Executed 1 test, with 0 failures",
+        ]
+        let names = try TestFilter("LiveTests,MissingTests")
+        let said = ReportedTest.reported(in: lines)
+        XCTAssertEqual(said.map(\.type), ["LiveTests"])
+        XCTAssertFalse(TestRun.matched(names, by: said, conformance: "ConformanceTests", BuildReporter()), "a host's filter")
+        XCTAssertFalse(TestRun.matched(names, by: said, BuildReporter()), "a manifest's check")
     }
 }

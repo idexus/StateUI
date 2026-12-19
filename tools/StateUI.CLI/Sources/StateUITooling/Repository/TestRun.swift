@@ -75,9 +75,10 @@ enum TestRun {
         return arguments.first == "test" && skippedAll(lines) ? .skipped : .passed
     }
 
-    /// Whether every test case XCTest reported in `lines` was skipped - a run of skips proves no test passed.
+    /// Whether every test `lines` report finished, XCTest's and Swift Testing's alike, was skipped - a run of skips
+    /// proves no test passed.
     static func skippedAll(_ lines: [String]) -> Bool {
-        let words = lines.compactMap { $0.firstMatch(of: /Test Case '[^']*' (?<word>passed|failed|skipped)/)?.word }
+        let words = ReportedTest.outcomes(in: lines)
         return !words.isEmpty && words.allSatisfy { $0 == "skipped" }
     }
 

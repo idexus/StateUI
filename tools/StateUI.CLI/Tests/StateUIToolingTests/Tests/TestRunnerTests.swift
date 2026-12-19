@@ -96,5 +96,18 @@ final class TestRunnerTests: XCTestCase {
         XCTAssertTrue(result.passed, "a skip fails nothing")
         #endif
     }
+
+    /// A SWIFT TEST PASSING BESIDE A SKIPPED XCTEST KEEPS THE RUN PASSED: the skip rule reads both frameworks' tests,
+    /// never Swift Testing's summary of its run as a test.
+    func testASwiftTestPassingBesideASkippedXCTestKeepsTheRunPassed() {
+        let skipped = ["Test Case '-[M.OptionalTests testOne]' skipped (0.001 seconds).",
+                       "Executed 1 test, with 1 test skipped and 0 failures (0 unexpected)"]
+        XCTAssertTrue(TestRun.skippedAll(skipped))
+        XCTAssertFalse(TestRun.skippedAll(skipped + ["✔ Test success() passed after 0.001 seconds.",
+                                                     "✔ Test run with 1 test in 0 suites passed after 0.001 seconds."]),
+                       "a Swift Testing case passed")
+        XCTAssertTrue(TestRun.skippedAll(["➜ Test later() skipped: \"offline\"", "✔ Test run with 1 test passed after 0.001 seconds."]),
+                      "a Swift test skipped alone")
+    }
 }
 #endif
