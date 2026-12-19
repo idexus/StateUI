@@ -55,7 +55,8 @@ enum AndroidDisplacedFocus {
     /// the focus back.
     static func squeezing(_ view: AndroidView) {
         guard claim == nil, Java.callBool(view.outermost, JavaAPI.hasFocus),
-              let root = AndroidRuntime.shared?.runtime.tree.root, let focused = focusedElement(in: root),
+              let root = AndroidRuntime.shared?.runtime.tree.root,
+              let focused = KeyPresses.holder(under: root, holds: holdsFocus),
               let focusedView = (focused.native as? AndroidElement)?.view else { return }
         claim = Claim(element: focused, view: focusedView.number)
     }
@@ -98,13 +99,9 @@ enum AndroidDisplacedFocus {
         }
     }
 
-    /// The element whose own view holds the focus, the deepest such in `element`.
-    private static func focusedElement(in element: MountedElement) -> MountedElement? {
-        for child in element.children {
-            if let found = focusedElement(in: child) { return found }
-        }
-        guard let view = (element.native as? AndroidElement)?.view, Java.callBool(view.outermost, JavaAPI.hasFocus)
-        else { return nil }
-        return element
+    /// Whether `element`'s own view holds the focus or holds the view that does.
+    private static func holdsFocus(_ element: MountedElement) -> Bool {
+        guard let view = (element.native as? AndroidElement)?.view else { return false }
+        return Java.callBool(view.outermost, JavaAPI.hasFocus)
     }
 }

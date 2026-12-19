@@ -463,8 +463,9 @@ arrangement forgets it at its end, so nothing holds a view gone for good.
 
 A view a layout gives no room while it holds the focus - an editor a rotation
 squeezes for a moment - loses it as well: Android drops the focus of a view
-placed with no size and hands it on. The element holding it claims it back by
-its mount, holding no view: at the end of the host's own work it asks for the
+placed with no size and hands it on. The element holding it - found as the
+keys find theirs (`KeyPresses.holder`), a sheet an arrangement keeps apart
+from its pages included - claims it back by its mount, holding no view: at the end of the host's own work it asks for the
 focus again, which Android grants once the view has room. A focus moving
 inside the host's work - an arrangement, a placement, an element taking its
 values - is Android's and goes unheard, the claimer's loss included; one
