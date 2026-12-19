@@ -184,4 +184,20 @@ final class TestDiscoveryTests: XCTestCase {
             XCTAssertEqual((error as? ToolingError)?.code, .invalidConfiguration)
         }
     }
+
+    /// A PROJECT'S RUNNER TAKES NO DEVICE: one named for a project run here is refused before the runner is reached.
+    func testAProjectsRunnerRefusesAnUnusedDevice() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("discover-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let json = #"{"schemaVersion":1,"suites":[{"id":"desk","runner":"project","package":"Missing","product":"Probe"}]}"#
+        try Data(json.utf8).write(to: root.appendingPathComponent(TestManifest.name))
+        do {
+            _ = try await ToolingService().runTests(TestRunRequest(suite: "desk", host: nil, device: "Unused"), in: root, reporter: BuildReporter())
+            XCTFail("a project run took an unused device")
+        } catch let error as ToolingError {
+            XCTAssertEqual(error.code, .invalidConfiguration)
+            XCTAssertTrue(error.message.contains("Unused"), "refused by its device, before the runner: \(error.message)")
+        }
+    }
 }

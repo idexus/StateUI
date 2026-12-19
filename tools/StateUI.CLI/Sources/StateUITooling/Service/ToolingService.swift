@@ -323,6 +323,10 @@ public struct ToolingService: Sendable {
             return try await Self.package(suite, manifest: TestManifest.nearest(folder))
                 .run(names: request.selectors, ids: request.ids, reporter: reporter)
         }
+        // A package run here takes no device - its project's runner neither: refused before anything opens it.
+        if suite.kind != .host, !suite.onDevice, let device = request.device {
+            throw ToolingError(.invalidConfiguration, "\(suite.id) runs here and takes no device, so --device \(device) would go unused.")
+        }
         if let manifest = try TestManifest.nearest(folder),
            manifest.suites.contains(where: { $0.id == suite.id && $0.runner == .project }) {
             guard request.filter == nil else { throw ToolingError(.invalidConfiguration, "Use selectors or IDs for a project runner.") }
@@ -335,9 +339,6 @@ public struct ToolingService: Sendable {
         if suite.kind == .host, let host = suite.host {
             let ran = try await testSuite("host:\(host.rawValue)", filter: request.filter, device: request.device, in: folder, reporter: reporter)
             return SuiteResult(suite: suite.id, phases: ran.phases)
-        }
-        if let device = request.device {
-            throw ToolingError(.invalidConfiguration, "\(suite.id) runs here and takes no device, so --device \(device) would go unused.")
         }
         return try await TestRunner(tools: ToolResolver()).run(suite, filter: request.filter, reporter: reporter)
     }
