@@ -131,6 +131,44 @@ final class KeyPressesTests: XCTestCase {
         XCTAssertNil(KeyPresses.holder(under: page) { _ in false })
     }
 
+    /// A field dropped from the tree takes no key, though a reference kept from before it left still names it: the
+    /// key goes on to whatever else would take it.
+    func testAFieldDroppedTakesNoKey() throws {
+        let runtime = HostRuntime.still()
+        var stack = element("stack", .stack, takes: [])
+        stack.children = .arranged([element("field", .textField, takes: [.escape])])
+        runtime.tree.apply(stack, complete: true)
+        let root = try XCTUnwrap(runtime.tree.root)
+        let former = try XCTUnwrap(root.first(id: .named("field")))
+        XCTAssertEqual(KeyPresses.taken(focused: former, page: root), [.escape], "standing, it takes Escape")
+
+        stack.children = .arranged([])
+        runtime.tree.apply(stack, complete: false)
+
+        XCTAssertEqual(KeyPresses.taken(focused: former, page: root), [])
+        XCTAssertNil(KeyPresses.target(of: .escape, modifiers: [], focused: former, page: root))
+        XCTAssertFalse(KeyPresses.press(.escape, modifiers: [], focused: former, page: root, in: runtime))
+    }
+
+    /// A field kept as it leaves holds no keyboard and takes no key, though its view may hold the platform's focus
+    /// until its exit ends.
+    func testAFieldKeptAsItLeavesTakesNoKey() throws {
+        let runtime = HostRuntime.still()
+        var stack = element("stack", .stack, takes: [])
+        stack.children = .arranged([element("field", .textField, takes: [.escape])])
+        runtime.tree.apply(stack, complete: true)
+        let root = try XCTUnwrap(runtime.tree.root)
+        let leaving = try XCTUnwrap(root.first(id: .named("field")))
+
+        leaving.deactivate(kept: true)
+        defer { leaving.release() }
+
+        XCTAssertEqual(leaving.lifecycle, .exiting)
+        XCTAssertNil(KeyPresses.holder(under: root) { $0 === leaving }, "nobody's keyboard holder")
+        XCTAssertEqual(KeyPresses.taken(focused: leaving, page: root), [])
+        XCTAssertFalse(KeyPresses.press(.escape, modifiers: [], focused: leaving, page: root, in: runtime))
+    }
+
     /// The keys a view takes cross once each, in StateUI's order, whatever order they were named in.
     func testTheKeysTakenCrossInOneOrder() {
         let keys: [Key] = ["b", .escape, "a", .upArrow, "b"]

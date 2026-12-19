@@ -159,6 +159,24 @@ final class KeyboardShortcutsTests: XCTestCase {
         XCTAssertEqual(KeyboardShortcuts.target(of: save, under: root)?.id, .named("first.save"))
     }
 
+    /// A button that left presses nothing on its shortcut, kept as it leaves or not: the key goes on, and one staying
+    /// beside it is the only one stating it.
+    func testAButtonThatLeftPressesNothing() throws {
+        let runtime = mount([element("leaving", .button, save), element("staying", .button, save)])
+        let root = try XCTUnwrap(runtime.tree.root)
+        let leaving = try XCTUnwrap(root.first(id: .named("leaving")))
+        let staying = try XCTUnwrap(root.first(id: .named("staying")))
+
+        leaving.deactivate(kept: true)
+        defer { leaving.release() }
+
+        XCTAssertEqual(KeyboardShortcuts.stating(save, under: root).map(\.id), [.named("staying")])
+        XCTAssertEqual(KeyboardShortcuts.target(of: save, under: root)?.id, .named("staying"))
+        staying.deactivate()
+        XCTAssertNil(KeyboardShortcuts.target(of: save, under: root))
+        XCTAssertFalse(KeyboardShortcuts.press(save, under: root, in: runtime), "nothing took it")
+    }
+
     /// Two stating the shortcut as near the keyboard: the first in reading order takes it, and the press says so -
     /// which acts is then not the application's choice. A context menu's entry nearer still only shows its shortcut.
     /// Its own key: a complaint is said once a process.

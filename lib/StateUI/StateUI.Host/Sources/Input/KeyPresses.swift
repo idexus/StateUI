@@ -8,8 +8,8 @@
 /// holds the keyboard, whose keys are the shortcuts'.
 /// Design: docs/design/types/keyboard.md#a-fields-keys
 @_spi(Host) @MainActor public enum KeyPresses {
-    /// The element a pressed `key` reaches: `focused`, the element holding the keyboard, where it is in sight, enabled
-    /// and names the key - else Escape a divider the hand moves takes in `page`'s tree; nil where none does, for a
+    /// The element a pressed `key` reaches: `focused`, the element holding the keyboard, where it takes an action -
+    /// standing, in sight and enabled (`acceptsAction`) - and names the key - else Escape a divider the hand moves takes in `page`'s tree; nil where none does, for a
     /// key held with the platform's own key or Alt, which is a shortcut's, and while an input method composes words
     /// (`typing`), whose keys are the method's.
     public static func target(
@@ -19,7 +19,7 @@
         // A divider the hand moves takes Escape wherever the keyboard stands, the drag taking no focus.
         // Design: docs/design/host/layout.md#resizable-splits
         if key == .escape, let held = heldDivider(from: focused ?? page) { return held }
-        guard let focused, focused.takes(key), focused.standsInSight, focused.isEffectivelyEnabled else { return nil }
+        guard let focused, focused.takes(key), focused.acceptsAction else { return nil }
         return focused
     }
 
@@ -41,21 +41,22 @@
 
     /// The element holding the keyboard under `root`: the deepest that `holds` it, as its toolkit says whether a
     /// view holds the keyboard or holds the view that does, among everything `root` holds - a sheet an arrangement
-    /// keeps apart from its pages included; nil for none.
+    /// keeps apart from its pages included; nil for none. A view that left holds none, its view's focus kept or not.
     public static func holder(under root: MountedElement, holds: (MountedElement) -> Bool) -> MountedElement? {
+        guard root.lifecycle == .active else { return nil }
         for child in root.held {
             if let found = holder(under: child, holds: holds) { return found }
         }
         return holds(root) ? root : nil
     }
 
-    /// Every key a press would take, once each, in StateUI's order: the keys `focused` names where it is in sight
-    /// and enabled, and Escape while a divider the hand moves stands in `page`'s tree - none while an input method
+    /// Every key a press would take, once each, in StateUI's order: the keys `focused` names where it takes an action
+    /// (`acceptsAction`), and Escape while a divider the hand moves stands in `page`'s tree - none while an input method
     /// composes words (`typing`); what a toolkit holding its keys on the window rather than on each view offers.
     public static func taken(focused: MountedElement?, page: MountedElement?, typing: Typing = .none) -> [Key] {
         guard typing != .composing else { return [] }
         var keys: [Key] = heldDivider(from: focused ?? page) == nil ? [] : [.escape]
-        if let focused, focused.standsInSight, focused.isEffectivelyEnabled {
+        if let focused, focused.acceptsAction {
             keys += focused.value(.keysTaken).flatMap([Key].init(memberValue:)) ?? []
         }
         return Key.ordered(keys)

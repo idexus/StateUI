@@ -152,6 +152,8 @@
             return shown[ObjectIdentifier(window)]?.contains(ObjectIdentifier(element)) == true
         }
         func walk(_ element: MountedElement) {
+            // A view that left states no shortcut, nor does anything under it.
+            guard element.lifecycle == .active else { return }
             if acts(element), element.keyboardShortcut != nil, element.standsInSight, stands(element) {
                 found.append(element)
             }
