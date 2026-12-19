@@ -42,7 +42,7 @@
     /// The first entry the window shows, a row's first.
     var first = 0
     /// How far that row stands above the window's start: a scroll stands an item where its alignment says, a row
-    /// partly hidden before it.
+    /// partly hidden before it - or, negative, the gap before the row showing.
     var lead = 0.0
     /// Where each entry the window shows stands from the window's start, as the last pass laid it.
     private var laid: [String: Rect] = [:]
@@ -132,10 +132,13 @@
                 measured[index] ?? extents[identities[index]] ?? (across ? kept.width : kept.height)
             }
             let target = items.scrollTarget.map { ($0.identity, $0.alignment) } ?? nearing.map { ($0, .nearest) }
-            if let (identity, alignment) = target, let index = identities.firstIndex(of: identity) {
+            let targetIndex = target.flatMap { identities.firstIndex(of: $0.0) }
+            var stood: (Int, Double)?
+            if let (_, alignment) = target, let index = targetIndex {
                 (first, lead) = stand(index, alignment, rows: rows, length: length, extent: knownExtent) { row in
                     rows.entries(in: row).map(knownExtent).max() ?? 0
                 }
+                stood = (first, lead)
             }
             var shown: [Int] = []
             var filled = -lead
@@ -175,7 +178,16 @@
                 reuseCells(for: names)
             }
             _ = items.childrenChanged()
-            guard unheld.contains(where: { items.holder(of: $0)?.shown != nil }) else { break }
+            // What this pass measured may differ from what the target stood by: it stands again on the measures.
+            var moved = false
+            if let (_, alignment) = target, let index = targetIndex, let stood {
+                let measuredExtent = { (index: Int) in self.extents[identities[index]] ?? knownExtent(index) }
+                let again = stand(index, alignment, rows: rows, length: length, extent: measuredExtent, from: stood) { row in
+                    rows.entries(in: row).map(measuredExtent).max() ?? 0
+                }
+                moved = again.0 != stood.0 || abs(again.1 - stood.1) > 0.001
+            }
+            guard moved || unheld.contains(where: { items.holder(of: $0)?.shown != nil }) else { break }
         }
         nearing = nil
         _ = items.laidOut()
@@ -186,8 +198,9 @@
     /// shown now where it stands already.
     private func stand(
         _ index: Int, _ alignment: ScrollAlignment, rows: TestRows, length: Double, extent: (Int) -> Double,
-        rowExtent: (Int) -> Double
+        from standing: (Int, Double)? = nil, rowExtent: (Int) -> Double
     ) -> (Int, Double) {
+        let (first, lead) = standing ?? (self.first, self.lead)
         let (target, now) = (rows.places[index].row, rows.places[min(first, rows.places.count - 1)].row)
         var starts: [Double] = []
         var at = 0.0
@@ -198,8 +211,10 @@
         }
         guard let place = alignment.place(of: starts[target], length: extent(index), in: length, at: starts[now] + lead)
         else { return (first, lead) }
-        let row = min(starts.lastIndex { $0 <= max(0, place) + 0.001 } ?? 0, target)
-        return (rows.starts[row], max(0, place - starts[row]))
+        // The first row shown reaches into the window: a place in the gap after a row stands the next one first.
+        let offset = max(0, place)
+        let row = min(starts.indices.first { starts[$0] + rowExtent($0) > offset + 0.001 } ?? target, target)
+        return (rows.starts[row], offset - starts[row])
     }
 
     /// The cells still showing a row keep it; the others are given the rows come into view, and the rest end showing.

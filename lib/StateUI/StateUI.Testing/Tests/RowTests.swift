@@ -465,6 +465,85 @@ import XCTest
         XCTAssertEqual(try window.element("item.2").frame().y - first.y, 70, "the second row must clear the wrapped first row")
         try await window.close()
     }
+
+    /// AN END STANDS ON WHAT IS MEASURED: a last item taller than the estimate stands at the window's end once measured,
+    /// along either axis, aligned to its end or nearest.
+    func testEndAndNearestStandOnTheMeasuredLastExtent() async throws {
+        for horizontal in [false, true] {
+            for alignment in [ScrollAlignment.end, .nearest] {
+                for lastExtent in [40.0, 70.0] {
+                    let list = Control<ItemsView<Int>>()
+                    let layout = TestLayout(size: Size(width: 100, height: 200))
+                    let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+                        VStack {
+                            ItemsView(0..<10) { id in
+                                let extent = id == 9 ? lastExtent : 40
+                                Text("Item \(id)").width(horizontal ? extent : 100).height(horizontal ? 100 : extent)
+                                    .accessibilityIdentifier("item.\(id)")
+                            }.layout(horizontal ? .row(spacing: 0) : .list(spacing: 0))
+                                .height(100).control(list).accessibilityIdentifier("list")
+                            Button("Go", policy: .ignoreWhileRunning) { try await list.scroll(to: 9, alignment: alignment) }
+                                .accessibilityIdentifier("go")
+                        }
+                    }
+                    try await window.element("go").perform(.activate)
+                    let view = try window.element("list").frame()
+                    let last = try window.element("item.9").frame()
+                    let end = horizontal ? last.x + last.width - view.x : last.y + last.height - view.y
+                    XCTAssertEqual(end, 100, accuracy: 0.001, "horizontal \(horizontal), \(alignment), last extent \(lastExtent)")
+                    try await window.close()
+                }
+            }
+        }
+    }
+
+    /// THE FIRST ROW SHOWN REACHES INTO THE WINDOW: an alignment's place in the gap after a row stands the next one
+    /// first, so Up selects a row the window then reveals.
+    func testUpRevealsARowAboveTheGapBeforeTheFirst() async throws {
+        let list = Control<ItemsView<Int>>()
+        let selection = State<Int?>(wrappedValue: 8)
+        var visible: [Int] = []
+        let layout = TestLayout(size: Size(width: 200, height: 200))
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            VStack {
+                ItemsView(0..<10) { id in Text("Item \(id)").height(40).accessibilityIdentifier("item.\(id)") }
+                    .layout(.list(spacing: 10)).height(95).selection(selection.projectedValue)
+                    .control(list).onVisibleItemsChanged { visible = $0 }.accessibilityIdentifier("list")
+                Button("End", policy: .ignoreWhileRunning) { try await list.scroll(to: 9, alignment: .end) }
+                    .accessibilityIdentifier("end")
+            }
+        }
+        try await window.element("end").perform(.activate)
+        XCTAssertEqual(visible, [8, 9])
+        try await window.element("list").perform(.focus)
+        try await window.perform(KeyPress(.upArrow))
+        XCTAssertEqual(selection.wrappedValue, 7)
+        XCTAssertTrue(visible.contains(7), "Up selected row 7 but left it entirely above the viewport")
+        try await window.close()
+    }
+
+    /// A HEADER, A FOOTER AND A LONE ITEM MEASURE AT THEIR OWN WIDTHS: the width each spans, not a column's.
+    func testHeadersFootersAndALoneItemMeasureAtTheirOwnWidths() async throws {
+        var layout = TestLayout(size: Size(width: 210, height: 400))
+        for name in ["head", "tail", "item.0", "item.1", "item.2"] {
+            layout.measure(name) { proposal in
+                let width = proposal.width ?? 0
+                return TestMeasure(size: Size(width: width, height: width / 5))
+            }
+        }
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            ItemsView(sections: [
+                ItemsSection(0..<3) { id in Text("Item \(id)").accessibilityIdentifier("item.\(id)") }
+                    .header { Text("Head").accessibilityIdentifier("head") }
+                    .footer { Text("Tail").accessibilityIdentifier("tail") }
+            ]).layout(.grid(minimumItemWidth: 100, spacing: 10))
+        }
+        for name in ["head", "tail", "item.0", "item.1", "item.2"] {
+            let frame = try window.element(name).frame()
+            XCTAssertEqual(frame.height, name.hasPrefix("item.") ? 20 : 42, name)
+        }
+        try await window.close()
+    }
 }
 
 /// What a handler saw, as a test reads it.
