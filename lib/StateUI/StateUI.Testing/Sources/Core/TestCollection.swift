@@ -29,7 +29,12 @@
     /// The rows a pass gave the estimate as no cell held them yet.
     private var unheld: Set<String> = []
 
+    /// The first entry the window shows, a row's first.
     var first = 0
+    /// Where each entry the window shows stands from the window's start, as the last pass laid it.
+    private var laid: [String: Rect] = [:]
+    /// The entry a selection brings into view at the next pass, as a scroll to it nearest stands it.
+    private var nearing: String?
 
     init(_ element: MountedElement, in runtime: HostRuntime) {
         items = ItemHolders(element, in: runtime)
@@ -57,56 +62,81 @@
 
     /// A selection beyond the current cells brings its row into the next placement.
     func bringIntoView(_ id: String) -> Bool {
-        guard !visible.contains(id), let index = items.identities.firstIndex(of: id) else { return false }
-        first = index
+        guard !visible.contains(id), items.identities.contains(id) else { return false }
+        nearing = id
         return true
     }
 
-    /// Where each shown row stands in `room`, one after another along the list, and whether it stands at the estimate.
+    /// Where each shown row stands in `room`, as the last pass laid it, and whether it stands at the estimate.
     func places(in room: Rect) -> [(item: MountedElement, place: Rect, estimated: Bool)] {
-        let across = items.layout.isAcross
-        var shift = 0.0
-        return cells.compactMap { cell in
-            guard let identity = cell.identity else { return nil }
-            let extent = extents[identity] ?? ItemHolders.estimatedExtent(across: across)
-            defer { shift += extent }
-            guard let item = cell.shown else { return nil }
-            let place = Rect(x: room.x + (across ? shift : 0), y: room.y + (across ? 0 : shift),
-                             width: across ? extent : room.width, height: across ? room.height : extent)
-            return (item, place, estimated.contains(identity))
+        cells.compactMap { cell in
+            guard let identity = cell.identity, let item = cell.shown, let place = laid[identity] else { return nil }
+            return (item, Rect(x: room.x + place.x, y: room.y + place.y, width: place.width, height: place.height),
+                    estimated.contains(identity))
         }
     }
 
-    /// Holds the rows that fill `size` from the first shown, each measured by `measure` where it is built - a reused
-    /// cell given another entry, as a platform's collection gives one.
+    /// Holds the rows that fill `size` from the first shown - a program's scroll standing its item where its
+    /// alignment says (`ScrollAlignment.place`) - each measured by `measure` where it is built, a reused cell given
+    /// another entry as a platform's collection gives one.
     func display(in size: Size, measure: (MountedElement) -> Size) {
         _ = items.takeEntries()
+        let identities = items.identities
+        guard !identities.isEmpty else {
+            if !visible.isEmpty { (visible, laid) = ([], [:]); reuseCells(for: []) }
+            _ = items.childrenChanged()
+            _ = items.laidOut()
+            return
+        }
         let across = items.layout.isAcross
         let length = across ? size.width : size.height
-        let cross = across ? size.height : size.width
-        let identities = items.identities
-        if let target = items.scrollTarget, let index = identities.firstIndex(of: target.identity) {
-            first = index
-        }
-        first = min(first, max(0, identities.count - 1))
+        let rows = TestRows(items.entries, count: identities.count, layout: items.layout, cross: across ? size.height : size.width)
         // A row a cell came to hold already built - one near the view before - is measured in the next pass, as a
         // toolkit lays out again what its cells now show; the passes are bounded.
         for _ in 0..<4 {
             unheld = []
-            var names: [String] = []
-            var filled = 0.0
-            var index = first
-            while index < identities.count, filled < length {
-                names.append(identities[index])
-                filled += extent(of: identities[index], across: across, cross: cross, measure: measure)
-                index += 1
+            var measured: [Int: Double] = [:]
+            func entryExtent(_ index: Int) -> Double {
+                if let known = measured[index] { return known }
+                let found = self.extent(
+                    of: identities[index], across: across, cross: rows.places[index].crossLength, measure: measure)
+                measured[index] = found
+                return found
+            }
+            func rowExtent(_ row: Int) -> Double { rows.entries(in: row).map(entryExtent).max() ?? 0 }
+            let target = items.scrollTarget.map { ($0.identity, $0.alignment) } ?? nearing.map { ($0, .nearest) }
+            if let (identity, alignment) = target, let index = identities.firstIndex(of: identity) {
+                first = stand(index, alignment, rows: rows, length: length, extent: entryExtent, rowExtent: rowExtent)
             }
             // The window stays full at the list's end: rows before the first come in.
-            while filled < length, first > 0 {
-                first -= 1
-                names.insert(identities[first], at: 0)
-                filled += extent(of: identities[first], across: across, cross: cross, measure: measure)
+            var shown: [Int] = []
+            var filled = 0.0
+            var row = rows.places[min(first, identities.count - 1)].row
+            while row < rows.count, filled < length {
+                filled += (shown.isEmpty ? 0 : rows.before[row]) + rowExtent(row)
+                shown.append(row)
+                row += 1
             }
+            while filled < length, let top = shown.first, top > 0 {
+                filled += rows.before[top] + rowExtent(top - 1)
+                shown.insert(top - 1, at: 0)
+            }
+            if let top = shown.first { first = rows.starts[top] }
+            var names: [String] = []
+            var places: [String: Rect] = [:]
+            var along = 0.0
+            for (place, row) in shown.enumerated() {
+                if place > 0 { along += rows.before[row] }
+                for index in rows.entries(in: row) {
+                    let (cell, size) = (rows.places[index], entryExtent(index))
+                    names.append(identities[index])
+                    places[identities[index]] = across
+                        ? Rect(x: along, y: cell.crossStart, width: size, height: cell.crossLength)
+                        : Rect(x: cell.crossStart, y: along, width: cell.crossLength, height: size)
+                }
+                along += rowExtent(row)
+            }
+            laid = places
             if names != visible {
                 visible = names
                 reuseCells(for: names)
@@ -114,7 +144,29 @@
             _ = items.childrenChanged()
             guard unheld.contains(where: { items.holder(of: $0)?.shown != nil }) else { break }
         }
+        nearing = nil
         _ = items.laidOut()
+    }
+
+    /// The first entry of the row standing where `alignment` puts the entry at `index` along the list `length` long -
+    /// the first row wholly past that place, so the entry stands whole; the first shown now where it stands already.
+    private func stand(
+        _ index: Int, _ alignment: ScrollAlignment, rows: TestRows, length: Double, extent: (Int) -> Double,
+        rowExtent: (Int) -> Double
+    ) -> Int {
+        let (target, now) = (rows.places[index].row, rows.places[min(first, rows.places.count - 1)].row)
+        var starts: [Double] = []
+        var at = 0.0
+        for row in 0...max(target, now) {
+            if row > 0 { at += rows.before[row] }
+            starts.append(at)
+            at += rowExtent(row)
+        }
+        guard let place = alignment.place(of: starts[target], length: extent(index), in: length, at: starts[now]) else {
+            return first
+        }
+        let row = starts.firstIndex { $0 >= place - 0.001 } ?? target
+        return rows.starts[min(row, target)]
     }
 
     /// The cells still showing a row keep it; the others are given the rows come into view, and the rest end showing.

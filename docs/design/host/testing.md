@@ -284,6 +284,17 @@ an invented size on. Cells are reused: one still showing a row keeps it,
 one whose row left is given a row coming into view, and the rest end
 showing - the host layer's `hold` lets a cell's last entry go.
 
+The entries stand in rows as the host layer sets a collection with no
+sections out (`ItemsSpans`, `TestRows`): a list's spacing before each row,
+a grid's columns side by side - as many as hold its narrowest width - each
+entry as wide as its columns, a header or a footer across them all. A row
+is as tall as its tallest entry. A program's scroll goes through the host
+layer as a host's does (`ItemHolders.scroll(to:alignment:answering:)`):
+each pass stands the item where its alignment says
+(`ScrollAlignment.place`), from the rows' measures and the estimate of
+those not built, the window starting at the first row wholly past that
+place, and the caller resumes once a cell shows the item (`laidOut`).
+
 A click on a passive part of a row gives the list the keyboard. The window
 passes the row's identity and the click count to `ItemHolders.userTapped`.
 The nearest control or tap handler keeps its own input. Headers and footers

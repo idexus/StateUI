@@ -266,6 +266,50 @@ import XCTest
         XCTAssertTrue(done.wrappedValue)
         try await window.close()
     }
+
+    /// A list's spacing stands between its rows and a grid's columns side by side, as the host layer sets them out:
+    /// which items are visible and where each stands follow.
+    func testSpacingAndAGridsColumnsSetWhereItemsStand() async throws {
+        let configuration = TestConfiguration(layout: TestLayout(size: Size(width: 210, height: 90)))
+        for grid in [false, true] {
+            var visible: [Int] = []
+            let window = try await TestWindow(configuration: configuration, motionLaw: .none) {
+                ItemsView(0..<30) { id in Text("Item \(id)").height(40).accessibilityIdentifier("item.\(id)") }
+                    .layout(grid ? .grid(minimumItemWidth: 100, spacing: 10) : .list(spacing: 10))
+                    .onVisibleItemsChanged { visible = $0 }
+            }
+            let first = try window.element("item.0").frame()
+            let next = try window.element("item.1").frame()
+            XCTAssertEqual(next.y - first.y, grid ? 0 : 50, grid ? "side by side" : "the spacing between rows")
+            XCTAssertEqual(next.x - first.x, grid ? 110 : 0, grid ? "a column and the spacing along" : "one column")
+            XCTAssertEqual(visible, grid ? [0, 1, 2, 3] : [0, 1])
+            try await window.close()
+        }
+    }
+
+    /// A program's scroll stands its item where its alignment says: nearest moves nothing for an item wholly in
+    /// view, the end stands the item at the list's end.
+    func testAScrollStandsItsItemWhereItsAlignmentSays() async throws {
+        let list = Control<ItemsView<Int>>()
+        var visible: [Int] = []
+        let layout = TestLayout(size: Size(width: 200, height: 200))
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            VStack {
+                ItemsView(0..<100) { id in Text("Item \(id)").height(40) }
+                    .height(120).control(list).onVisibleItemsChanged { visible = $0 }
+                Button("Near", policy: .ignoreWhileRunning) { try await list.scroll(to: 1) }
+                    .accessibilityIdentifier("near")
+                Button("End", policy: .ignoreWhileRunning) { try await list.scroll(to: 40, alignment: .end) }
+                    .accessibilityIdentifier("end")
+            }
+        }
+        XCTAssertEqual(visible, [0, 1, 2])
+        try await window.element("near").perform(.activate)
+        XCTAssertEqual(visible, [0, 1, 2], "an item wholly in view moves nothing")
+        try await window.element("end").perform(.activate)
+        XCTAssertEqual(visible, [38, 39, 40], "the item at the list's end")
+        try await window.close()
+    }
 }
 
 /// What a handler saw, as a test reads it.

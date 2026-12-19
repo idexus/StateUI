@@ -295,14 +295,16 @@ extension ToolkitlessDriver: RuntimeToolkit {
         if let runtime, call.act == .scrollTo {
             do {
                 let element = try runtime.tree.element(for: call)
-                guard let list = (element.native as? ToolkitlessView)?.collection,
-                      let id = call.arguments.value(1)?.string, let index = list.items.identities.firstIndex(of: id) else {
-                    runtime.core.fail(call, "The selected item is unavailable", log: { _ in })
+                guard let list = (element.native as? ToolkitlessView)?.collection else {
+                    runtime.core.fail(call, "The list is unavailable", log: { _ in })
                     return
                 }
-                list.first = index
+                // The host layer holds the item and answers once it stands where its alignment says, as a host's.
+                list.items.scroll(
+                    to: call.arguments.value(1)?.string ?? "",
+                    alignment: call.arguments.value(2).flatMap(ScrollAlignment.init(memberValue:)) ?? .nearest,
+                    answering: call)
                 arrange()
-                runtime.core.reply(call, [])
             } catch {
                 runtime.core.fail(call, error.reason, log: { _ in })
             }
