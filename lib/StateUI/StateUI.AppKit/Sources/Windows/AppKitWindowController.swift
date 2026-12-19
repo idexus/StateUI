@@ -342,9 +342,9 @@ final class AppKitWindowController: NSWindowController {
 }
 
 extension AppKitWindowController {
-    /// A key a view takes, pressed in this window or a sheet over it, handed to that view (`KeyPresses`): out from the
-    /// view holding the keyboard, else from the page in front - and a shortcut stated more than once, sent by the
-    /// host layer before AppKit hands it to the first button stating it. Whether one took it.
+    /// A key a view takes, pressed in this window or a sheet over it, handed to that view (`KeyPresses`): the view
+    /// holding the keyboard, or for Escape a divider the hand moves on the page in front - and a shortcut stated more
+    /// than once, sent by the host layer before AppKit hands it to the first button stating it. Whether one took it.
     /// Design: docs/design/types/keyboard.md#on-each-platform
     func takesKey(_ key: String, _ modifiers: NSEvent.ModifierFlags, in window: NSWindow?) -> Bool {
         guard let element, let runtime = host?.runtime, let pressed = AppKitShortcuts.shortcut(key: key, modifiers: modifiers)

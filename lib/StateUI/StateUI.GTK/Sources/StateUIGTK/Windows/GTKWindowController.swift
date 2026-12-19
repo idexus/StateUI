@@ -133,9 +133,9 @@ final class GTKWindowController {
         shortcuts.hold(KeyboardShortcuts.stated(under: element))
     }
 
-    /// A key a view takes, sent to it (`KeyPresses`): out from the view holding the focus, else from the page in
-    /// front - and a shortcut stated more than once, sent by the host layer before GTK hands it to a button's own
-    /// controller. Whether one took it.
+    /// A key a view takes, sent to it (`KeyPresses`): the view holding the focus, or for Escape a divider the hand
+    /// moves on the page in front - and a shortcut stated more than once, sent by the host layer before GTK hands it
+    /// to a button's own controller. Whether one took it.
     /// Design: docs/design/types/keyboard.md#on-each-platform
     private func take(_ pressed: KeyboardShortcut) -> Bool {
         guard let element, let runtime else { return false }

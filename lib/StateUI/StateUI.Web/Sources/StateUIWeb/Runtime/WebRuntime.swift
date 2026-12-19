@@ -141,8 +141,8 @@ final class WebRuntime {
     }
 
     /// A key going down before the element holding the keyboard has it, sent to a view taking it (`KeyPresses`) -
-    /// out from the element holding the focus, else from the page in front; where one takes it, nothing else hears
-    /// the key.
+    /// the element holding the focus, or for Escape a divider the hand moves on the page in front; where one takes
+    /// it, nothing else hears the key.
     private func pressedKey() {
         let told = (0...4).map { Int32(WebRelay.eventNumber($0)) }
         guard let pressed = WebShortcuts.shortcut(named: told[0], written: told[1], physical: told[3], held: told[2]),

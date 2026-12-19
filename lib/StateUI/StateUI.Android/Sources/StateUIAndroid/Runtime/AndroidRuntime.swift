@@ -509,9 +509,9 @@ final class AndroidRuntime {
         return .pop(stack)
     }
 
-    /// A key going down or up before any view has it: down, sent to a view taking it (`KeyPresses`) - out from the
-    /// view holding the keyboard, else from the page in front - and kept, so its going up is taken too. Whether one
-    /// took it.
+    /// A key going down or up before any view has it: down, sent to a view taking it (`KeyPresses`) - the view
+    /// holding the keyboard, or for Escape a divider the hand moves on the page in front - and kept, so its going up
+    /// is taken too. Whether one took it.
     func taken(down: Bool, code: Int32, character: Int32, meta: Int32) -> Bool {
         guard down else { return takenKeys.remove(code) != nil }
         guard let pressed = AndroidShortcuts.shortcut(code: code, character: character, meta: meta),
