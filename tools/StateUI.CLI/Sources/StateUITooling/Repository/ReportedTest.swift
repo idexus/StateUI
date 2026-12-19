@@ -9,19 +9,13 @@ struct ReportedTest: Hashable, Sendable {
     let type: String
     let method: String
 
-    /// The tests `lines` report ran: XCTest's case finished on Apple's platforms (`Test Case '-[Module.Class test]'
-    /// passed`) and elsewhere (`Test Case 'Class.test' failed`), and SwiftPM's parallel progress (`[1/9] Testing
-    /// Module.Class/test`) - each a record whole at its line's start, never one a test's own output quotes.
+    /// The tests `lines` report ran: a test's record (`records(in:)`) naming its class, and SwiftPM's parallel
+    /// progress (`[1/9] Testing Module.Class/test`), each a whole line.
     static func reported(in lines: [String]) -> Set<ReportedTest> {
-        var found = Set<ReportedTest>()
+        var found = Set(records(in: lines).compactMap(\.test))
         for line in lines {
-            let record = line.drop { $0.isWhitespace }
-            if let match = record.prefixMatch(of: /Test Case '-\[(?<type>[\w.]+) (?<method>\w+)\]' (?:passed|failed|skipped)/) {
-                found.insert(ReportedTest(qualified: match.type, method: match.method))
-            } else if let match = record.prefixMatch(
-                of: /Test Case '(?<type>[\w.]+)\.(?<method>\w+)(?:@[^']*)?' (?:passed|failed|skipped)/) {
-                found.insert(ReportedTest(qualified: match.type, method: match.method))
-            } else if let match = record.prefixMatch(of: /\[\d+\/\d+\] Testing (?<type>[\w.]+)\/(?<method>\w+)/) {
+            let record = line.trimmingCharacters(in: .whitespaces)
+            if let match = record.wholeMatch(of: /\[\d+\/\d+\] Testing (?<type>[\w.]+)\/(?<method>\w+)/) {
                 found.insert(ReportedTest(qualified: match.type, method: match.method))
             }
         }
@@ -29,14 +23,37 @@ struct ReportedTest: Hashable, Sendable {
     }
 
     /// How the tests `lines` report finished - `passed`, `failed` or `skipped` - XCTest's cases and Swift Testing's
-    /// tests alike, each a record whole at its line's start; Swift Testing's summary of its run is no test.
+    /// tests alike; Swift Testing's summary of its run, a start and anything else a test prints is no record.
     static func outcomes(in lines: [String]) -> [Substring] {
+        records(in: lines).map(\.outcome)
+    }
+
+    /// A test's record in a run's output - each a whole line, read to its end: XCTest's case on Apple's platforms
+    /// (`Test Case '-[Module.Class test]' passed (0.010 seconds).`) and elsewhere (`Test Case 'Class.test' failed
+    /// (0.010 seconds)`, Android's without the time), and Swift Testing's test as it ends (`✔ Test name() passed after
+    /// 0.010 seconds.`, `➜ Test name() skipped.`), its outcome at the end past any words of its name.
+    /// Design: docs/design/tooling/tests.md#every-name-matches
+    static func records(in lines: [String]) -> [(test: ReportedTest?, outcome: Substring)] {
         lines.compactMap { line in
-            let record = line.drop { $0.isWhitespace }
-            if let match = record.prefixMatch(of: /Test Case '[^']*' (?<word>passed|failed|skipped)/) { return match.word }
-            guard let match = record.prefixMatch(of: /\S+ Test (?<name>.+?) (?<word>passed|failed|skipped)\b/),
-                  !match.name.hasPrefix("run with") else { return nil }
-            return match.word
+            let record = Substring(line.trimmingCharacters(in: .whitespaces))
+            if let match = record.wholeMatch(
+                of: /Test Case '-\[(?<type>[\w.]+) (?<method>\w+)\]' (?<word>passed|failed|skipped) \([\d.]+ seconds\)\./) {
+                return (ReportedTest(qualified: match.type, method: match.method), match.word)
+            }
+            if let match = record.wholeMatch(
+                of: /Test Case '(?<type>[\w.]+)\.(?<method>\w+)(?:@\d+\/\d+)?' (?<word>passed|failed|skipped)(?: \([\d.]+ seconds\))?\.?/) {
+                return (ReportedTest(qualified: match.type, method: match.method), match.word)
+            }
+            // Swift Testing's record: one symbol, then the test; its summary is `Test run with …`.
+            guard let symbol = record.first, !symbol.isASCII, record.dropFirst().hasPrefix(" Test "),
+                  !record.dropFirst(" Test ".count + 1).hasPrefix("run with") else { return nil }
+            let test = record.dropFirst(" Test ".count + 1)
+            if let match = test.wholeMatch(
+                of: /.+ (?<word>passed|failed) after [\d.]+ seconds(?: with \d+[^.]*)?\./) {
+                return (nil, match.word)
+            }
+            if let match = test.wholeMatch(of: /.+ (?<word>skipped)(?:: ".*")?\.?/) { return (nil, match.word) }
+            return nil
         }
     }
 

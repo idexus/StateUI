@@ -69,12 +69,14 @@ test answers proves nothing, and beside one that does it would pass unseen. A
 package lists its tests and refuses such a name before it runs
 (`PackageTests.select`). A host suite and a manifest's check filter inside
 SwiftPM or inside their test application, so the run says which tests ran -
-XCTest's cases finished, SwiftPM's parallel progress, each a record whole at its
-line's start, never one a test's own output quotes - and every name is held to
-them afterwards (`ReportedTest`, `TestFilter.unmatched`): a family is answered
-by its tests in the conformance class, numbered parts included. A run whose
-every test - XCTest's and Swift Testing's alike - was skipped says skipped,
-through its plan as alone (`TestRun.status`). A check the
+XCTest's cases finished, SwiftPM's parallel progress, Swift Testing's tests
+ended, each a whole line read to its end as its runner writes it, its outcome
+last - never words a test prints that begin or end like one - and every name is
+held to them afterwards (`ReportedTest.records`, `TestFilter.unmatched`): a
+family is answered by its tests in the conformance class, numbered parts
+included. A run whose every test - XCTest's and Swift Testing's alike - was
+skipped says skipped, through its plan as alone (`TestRun.status`). The Web's
+inventory reads a name the same way (`WebTestSelection.answers`). A check the
 manifest names carries its selectors with its arguments
 (`TestManifest.check(_:)`), so none of them is left out unseen.
 

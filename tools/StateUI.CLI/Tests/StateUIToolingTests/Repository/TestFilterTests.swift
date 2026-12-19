@@ -96,4 +96,21 @@ final class TestFilterTests: XCTestCase {
         XCTAssertFalse(TestRun.matched(names, by: said, conformance: "ConformanceTests", BuildReporter()), "a host's filter")
         XCTAssertFalse(TestRun.matched(names, by: said, BuildReporter()), "a manifest's check")
     }
+
+    /// A RECORD IS A WHOLE LINE: words after a case's outcome - a diagnostic that begins like one - answer no name, on a
+    /// host's filter or a manifest's check; the records each runner writes do.
+    func testARecordIsAWholeLine() throws {
+        let said = ReportedTest.reported(in: [
+            "Test Case '-[M.MissingTests testGone]' passed last week but was not selected today.",
+            "Test Case 'M.LoadTests.testLoad' failed to load the fixture and was never run.",
+            "Test Case '-[M.LiveTests testOutput]' passedness",
+            "Test Case '-[M.AppleTests testA]' passed (0.010 seconds).",
+            "Test Case 'LinuxTests.testB' failed (0.012 seconds)",
+            "Test Case 'AndroidConformanceTests.testButton@1/2' passed",
+            "[3/9] Testing StateUIWinUITests.WinUITests/testC",
+        ])
+        XCTAssertEqual(Set(said.map(\.type)), ["AppleTests", "LinuxTests", "AndroidConformanceTests", "WinUITests"])
+        XCTAssertFalse(TestRun.matched(try TestFilter("MissingTests"), by: said, conformance: "ConformanceTests", BuildReporter()))
+        XCTAssertFalse(TestRun.matched(try TestFilter("LoadTests"), by: said, BuildReporter()))
+    }
 }

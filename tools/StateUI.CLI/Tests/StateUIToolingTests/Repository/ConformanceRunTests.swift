@@ -59,9 +59,9 @@ final class ConformanceRunTests: XCTestCase {
             let programs = [
                 // What it ran answers the family a round asks for, the host's declarations and the documents' check.
                 swift: "echo \"$*\" >> '\(asked.path)'\ncase \"$*\" in *--show-bin-path*) echo '\(root.path)/bin' ;; test*)"
-                    + " echo \"Test Case '-[T.AppKitConformanceTests testButton]' passed\";"
-                    + " echo \"Test Case '-[T.AppKitDeclarationExportTests testOne]' passed\";"
-                    + " echo \"Test Case '-[T.ControlDictionaryTests testOne]' passed\"; echo 'Executed 3 tests, with 0 failures' ;; esac",
+                    + " echo \"Test Case '-[T.AppKitConformanceTests testButton]' passed (0.01 seconds).\";"
+                    + " echo \"Test Case '-[T.AppKitDeclarationExportTests testOne]' passed (0.01 seconds).\";"
+                    + " echo \"Test Case '-[T.ControlDictionaryTests testOne]' passed (0.01 seconds).\"; echo 'Executed 3 tests, with 0 failures' ;; esac",
                 root.appendingPathComponent("bin/stateui-conformance-metadata"): "cat \"\(status.path)-$4\"",
             ]
             for (program, script) in programs {

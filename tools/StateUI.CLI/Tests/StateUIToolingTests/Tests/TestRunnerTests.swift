@@ -109,5 +109,17 @@ final class TestRunnerTests: XCTestCase {
         XCTAssertTrue(TestRun.skippedAll(["➜ Test later() skipped: \"offline\"", "✔ Test run with 1 test passed after 0.001 seconds."]),
                       "a Swift test skipped alone")
     }
+
+    /// A SWIFT TEST'S OUTCOME IS AT ITS RECORD'S END: a diagnostic that says "passed", or a test named for skipping,
+    /// changes nothing; a known issue and a skip's reason are read as Swift Testing writes them.
+    func testASwiftTestsOutcomeIsAtItsRecordsEnd() {
+        let skipped = ["Test Case '-[M.OptionalTests testOne]' skipped (0.001 seconds)."]
+        XCTAssertTrue(TestRun.skippedAll(skipped + ["note: Test server passed its health check"]), "a diagnostic is no test")
+        XCTAssertFalse(TestRun.skippedAll(skipped + [#"✔ Test "reads skipped records" passed after 0.001 seconds."#]),
+                       "a name holding skipped")
+        XCTAssertFalse(TestRun.skippedAll(skipped + ["✔ Test known() passed after 0.001 seconds with 1 known issue."]))
+        XCTAssertTrue(TestRun.skippedAll(skipped + [#"➜ Test later() skipped: "offline""#, "◇ Test later() started."]))
+        XCTAssertEqual(ReportedTest.outcomes(in: ["✘ Test broken() failed after 0.002 seconds with 1 issue."]), ["failed"])
+    }
 }
 #endif
