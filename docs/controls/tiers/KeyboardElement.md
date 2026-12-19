@@ -22,5 +22,5 @@ How each of them realizes these members is on its own page.
 
 | Member | Kind | Value | Layer |
 | --- | --- | --- | --- |
-| `keyPressed` | event | `(Key, KeyModifiers)` | native |
+| `onKeyPressed` (`keyPressed`) | event | `(Key, KeyModifiers)` | native |
 | `keysTaken` | property | `[Key]` | structure |

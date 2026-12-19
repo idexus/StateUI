@@ -162,4 +162,13 @@ final class ReferenceIndexTests: XCTestCase {
         try Data(#"{"schema":999}"#.utf8).write(to: index.appendingPathComponent("manifest.json"))
         fails("UNKNOWN_SCHEMA")
     }
+
+    /// A MODIFIER ANSWERS WITH ITS EVENT'S VERDICTS: `TextEditor.onKeyPressed` reads the hosts' marks of the event it
+    /// hears, `keyPressed`, which its dictionary row names it by.
+    func testAModifierAnswersWithItsEventsVerdicts() throws {
+        let index = try ReferenceIndex.load(ProjectReaderTests.repository)
+        let expected = try XCTUnwrap(index.evidence.marks["TextEditor.keyPressed"]?["appkit"])
+        let answer = try index.answer("TextEditor.onKeyPressed", hosts: ["appkit"], revision: nil)
+        XCTAssertEqual(answer.support["appkit"], expected)
+    }
 }

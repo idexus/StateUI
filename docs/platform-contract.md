@@ -633,7 +633,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [ContentModeElement](controls/tiers/ContentModeElement.md) | `contentMode` | 1 |
 | [TintElement](controls/tiers/TintElement.md) | `tint` | 1 |
 | [LanguageElement](controls/tiers/LanguageElement.md) | `language` | 1 |
-| [KeyboardElement](controls/tiers/KeyboardElement.md) | `keyPressed`, `keysTaken` | 2 |
+| [KeyboardElement](controls/tiers/KeyboardElement.md) | `onKeyPressed` (`keyPressed`), `keysTaken` | 2 |
 | [FocusElement](controls/tiers/FocusElement.md) | `isFocusedChanged` | 1 |
 | [RefreshElement](controls/tiers/RefreshElement.md) | `isRefreshEnabled`, `isRefreshing`, `onRefreshRequested` (`refreshRequested`) | 3 |
 | [BarElement](controls/tiers/BarElement.md) | `barBackground`, `barForegroundColor`, `barButtonStyle`, `barGroupSpacing` | 4 |

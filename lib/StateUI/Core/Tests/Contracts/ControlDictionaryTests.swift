@@ -302,6 +302,17 @@ final class ControlDictionaryTests: XCTestCase {
         }
     }
 
+    /// A modifier that hands its handler to a helper of its file is the event's spelling all the same: a field's
+    /// `keyPressed` is heard through `onKeyPressed`, and its row says so.
+    func testAModifierHandingItsHandlerToAHelperNamesItsEvent() throws {
+        XCTAssertEqual(try ControlDictionary.handlerSpellings()["keyPressed"], ["onKeyPressed"])
+        let dictionary = try ControlDictionary()
+        let field = dictionary.page(of: TextFieldContract.self).text
+        XCTAssertTrue(field.contains("<code>onKeyPressed</code> (<code>keyPressed</code>)"), "a field's key handler")
+        let divider = dictionary.page(of: SplitDividerContract.self).text
+        XCTAssertFalse(divider.contains("<code>onKeyPressed</code>"), "the library's own divider offers no modifier")
+    }
+
     /// An event an element takes in its initializer is named on its page by the initializer's label, never by a
     /// modifier the element does not offer: a button's `clicked` is its `action:`.
     func testAnEventTakenInTheInitializerIsNamedByItsLabel() throws {

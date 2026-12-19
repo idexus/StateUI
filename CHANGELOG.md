@@ -1958,6 +1958,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - The tooling API is 2.0: a suite's phase says its `status` - passed, skipped or failed - alone, where API 1.0 said
   `passed`, and a tool and an editor of 0.9 refuse a partner of 1.x at `initialize`, asking for the `stateui` of the
   extension's release. A script reading a result's JSON reads `status`.
+- `stateui explain` answers a modifier with its event's verdicts - `TextEditor.onKeyPressed` with `keyPressed`'s,
+  which the control dictionary now names it by - and links a Gallery sample only where it calls the member on that
+  receiver, where two words standing anywhere in one file linked it.
 - `stateui new` writes a marked StateUI section into the application's `AGENTS.md`; a workspace holds one section
   for all its applications, in the `AGENTS.md` beside `stateui-workspace.json`, and an application made in it has
   none of its own. `stateui project library` refreshes the section. An application a workspace lists builds with the

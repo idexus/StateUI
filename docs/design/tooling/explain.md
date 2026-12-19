@@ -15,7 +15,11 @@ and line order breaking ties.
 and conformance from the application, extension and testing surfaces. The
 compiler symbol graph supplies documentation and relative source locations.
 `evidence.json` links checked blocks, the control dictionary, host verdicts,
-Gallery samples and the recipes in `docs/authoring`. A recipe names the
+Gallery samples and the recipes in `docs/authoring`. A member joins its
+dictionary row by the name the row gives it - the `on…` modifier where an
+event is heard through one - and a Gallery sample shows `Receiver.member` only
+where the member is called on a chain that begins `Receiver(`, never where the
+two words merely stand in one file (`ReferenceBuilder.members(calledOn:in:)`). A recipe names the
 symbols it covers in an HTML comment beginning with `stateui-explain`.
 Its test link and run command come from the page itself. The publisher
 never runs a command read from prose.

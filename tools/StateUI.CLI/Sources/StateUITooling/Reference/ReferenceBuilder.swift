@@ -125,11 +125,13 @@ struct ReferenceBuilder {
             guard let start = content.range(of: "static let id = \"") else { continue }
             let id = String(content[start.upperBound...].prefix { $0 != "\"" && $0 != "\n" })
             guard !id.isEmpty else { continue }
-            let words = content.split { !$0.isLetter && !$0.isNumber && $0 != "_" }.map(String.init)
-            let tokens = Set(words)
+            var called: [String: Set<String>] = [:]
             for name in proof.contracts.keys {
                 let components = name.components(separatedBy: ".")
-                guard components.count == 2, tokens.contains(components[0]), tokens.contains(components[1]) else { continue }
+                guard components.count == 2 else { continue }
+                let members = called[components[0]] ?? Self.members(calledOn: components[0], in: content)
+                called[components[0]] = members
+                guard members.contains(components[1]) else { continue }
                 proof.gallery[name, default: []].append(id)
             }
         }
@@ -157,5 +159,66 @@ struct ReferenceBuilder {
             }
         }
         return proof
+    }
+}
+
+extension ReferenceBuilder {
+    /// The members called on `receiver` in `source`: each `.name` on a chain beginning `Receiver(` - its modifiers,
+    /// past its arguments and trailing closures - never a word standing elsewhere in the file.
+    /// Design: docs/design/tooling/explain.md#records
+    static func members(calledOn receiver: String, in source: String) -> Set<String> {
+        let characters = Array(source)
+        let name = Array(receiver + "(")
+        func identifier(_ character: Character) -> Bool { character.isLetter || character.isNumber || character == "_" }
+        /// The index past the group opening at `start`, its strings and nested groups passed over.
+        func pastGroup(_ start: Int) -> Int {
+            var (index, depth, quoted, escaped) = (start, 0, false, false)
+            while index < characters.count {
+                let character = characters[index]
+                index += 1
+                if quoted {
+                    if escaped { escaped = false } else if character == "\\" { escaped = true } else if character == "\"" { quoted = false }
+                } else if character == "\"" {
+                    quoted = true
+                } else if "([{".contains(character) {
+                    depth += 1
+                } else if ")]}".contains(character) {
+                    depth -= 1
+                    if depth == 0 { return index }
+                }
+            }
+            return index
+        }
+        /// The index of the next character that is no space and no comment from `start`.
+        func skipped(_ start: Int) -> Int {
+            var index = start
+            while index < characters.count {
+                if characters[index].isWhitespace { index += 1; continue }
+                if characters[index] == "/", index + 1 < characters.count, characters[index + 1] == "/" {
+                    while index < characters.count, characters[index] != "\n" { index += 1 }
+                    continue
+                }
+                break
+            }
+            return index
+        }
+        var found = Set<String>()
+        var start = 0
+        while start + name.count <= characters.count {
+            defer { start += 1 }
+            guard Array(characters[start..<start + name.count]) == name, start == 0 || !identifier(characters[start - 1]) else { continue }
+            var index = pastGroup(start + receiver.count)
+            while true {
+                index = skipped(index)
+                guard index < characters.count else { break }
+                if characters[index] == "{" { index = pastGroup(index); continue }
+                guard characters[index] == ".", index + 1 < characters.count, identifier(characters[index + 1]) else { break }
+                var end = index + 1
+                while end < characters.count, identifier(characters[end]) { end += 1 }
+                found.insert(String(characters[index + 1..<end]))
+                index = end < characters.count && characters[end] == "(" ? pastGroup(end) : end
+            }
+        }
+        return found
     }
 }

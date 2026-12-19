@@ -73,6 +73,10 @@ struct ControlDictionary {
     static let rendered = "<!-- Run stateui repo docs update to render this page from the contracts "
         + "and the host verdicts in lib/StateUI/exports/marks. -->"
 
+    /// The elements the library makes itself, which no view an application writes becomes - a split's divider: its
+    /// events are the library's, named by their member alone, never by a modifier no application can write there.
+    static let madeByTheLibrary: Set<String> = ["SplitDivider"]
+
     /// The sources outside Views/ that declare an element's `on…` modifiers.
     static let modifierSources: Set<String> = [
         "SceneElement.swift", "ApplicationSession.swift", "SceneSession.swift", "WindowSession.swift",
@@ -234,6 +238,7 @@ struct ControlDictionary {
             for member in contract.members {
                 var described = describe(member)
                 if let label = initializerEvents[name]?[member.name] { described[0] = "`\(label):` (`\(member.name)`)" }
+                if Self.madeByTheLibrary.contains(name) { described[0] = "`\(member.name)`" }
                 var cells = described.map { "<td>\(Self.html($0))</td>" }
                 var notes: [String: String] = [:]
 
@@ -754,13 +759,16 @@ struct ControlDictionary {
     /// The `on…` modifier each event is heard through, read from the sources
     /// declaring the elements' modifiers: `onClicked` hears `clicked`. A
     /// modifier hears the first event its body registers - by its token or by
-    /// its member - its body running to the next function declared.
+    /// its member - its body running to the next function declared; one that
+    /// hands its handler to a helper of its file hears what the helper registers.
     static func handlerSpellings() throws -> [String: Set<String>] {
         let kinds = memberKinds()
         let declared = try NSRegularExpression(pattern: #"public func (on\w+)\("#)
+        let helper = try NSRegularExpression(pattern: #"\bfunc (\w+)\("#)
         let boundary = try NSRegularExpression(pattern: #"\bfunc\b"#)
         let token = try NSRegularExpression(pattern: #"addHandler\(\.(\w+)"#)
         let member = try NSRegularExpression(pattern: #"\b(?:addHandler|onEvent)\(\s*(\w+)\.(\w+)"#)
+        let call = try NSRegularExpression(pattern: #"\b(\w+)\("#)
         var spellings: [String: Set<String>] = [:]
 
         for source in try SourceTree.allSources()
@@ -769,25 +777,35 @@ struct ControlDictionary {
             let nsText = text as NSString
             let whole = NSRange(location: 0, length: nsText.length)
             let starts = boundary.matches(in: text, range: whole).map { $0.range.location }
-
-            for function in declared.matches(in: text, range: whole) {
+            func body(of function: NSTextCheckingResult) -> NSRange {
                 let end = starts.first { $0 >= NSMaxRange(function.range) } ?? nsText.length
-                let body = NSRange(location: function.range.location, length: end - function.range.location)
+                return NSRange(location: function.range.location, length: end - function.range.location)
+            }
+            /// The first event `range` registers itself.
+            func registered(in range: NSRange) -> String? {
                 var heard: [(at: Int, event: String)] = []
-
-                for match in token.matches(in: text, range: body) {
+                for match in token.matches(in: text, range: range) {
                     heard.append((match.range.location, nsText.substring(with: match.range(at: 1))))
                 }
-
-                for match in member.matches(in: text, range: body) {
+                for match in member.matches(in: text, range: range) {
                     let contract = nsText.substring(with: match.range(at: 1))
                     let name = nsText.substring(with: match.range(at: 2))
-
                     if kinds[contract]?[name] == .event { heard.append((match.range.location, name)) }
                 }
+                return heard.min(by: { $0.at < $1.at })?.event
+            }
+            var helpers: [String: String] = [:]
+            for function in helper.matches(in: text, range: whole) {
+                let name = nsText.substring(with: function.range(at: 1))
+                if helpers[name] == nil, let event = registered(in: body(of: function)) { helpers[name] = event }
+            }
 
-                if let first = heard.min(by: { $0.at < $1.at }) {
-                    spellings[first.event, default: []].insert(nsText.substring(with: function.range(at: 1)))
+            for function in declared.matches(in: text, range: whole) {
+                let range = body(of: function)
+                let called = call.matches(in: text, range: NSRange(location: NSMaxRange(function.range), length: NSMaxRange(range) - NSMaxRange(function.range)))
+                    .lazy.compactMap { helpers[nsText.substring(with: $0.range(at: 1))] }.first
+                if let event = registered(in: range) ?? called {
+                    spellings[event, default: []].insert(nsText.substring(with: function.range(at: 1)))
                 }
             }
         }
