@@ -69,6 +69,9 @@
     /// The entries the collection shows, as last taken.
     public private(set) var entries = ItemsEntries(sections: [])
 
+    /// The item a pointer's press under way began on (`pressBegan(on:)`).
+    private var pressedItem: String?
+
     /// Every entry's identity in the order it shows.
     public private(set) var identities: [String] = []
 
@@ -428,6 +431,19 @@
         let ordered = Set(identities).filter(isItem).sorted { positions[$0, default: 0] < positions[$1, default: 0] }
         guard ordered != selected, let element, let runtime else { return }
         element.send(.selectedItemsChanged, [.strings(ordered)], in: runtime)
+    }
+
+    /// A pointer pressed the list on the item of `identity`, nil for none: the only item its click, let go, may open.
+    public func pressBegan(on identity: String?) {
+        pressedItem = identity
+    }
+
+    /// The pointer let go on the item of `identity`: that item where the press began on it - a row whose record changed
+    /// under the press is the click of neither - else nil.
+    public func pressEnded(on identity: String?) -> String? {
+        defer { pressedItem = nil }
+        guard let identity, identity == pressedItem, isItem(identity) else { return nil }
+        return identity
     }
 
     /// The user tapped the item of `identity` - the `count`th tap of its run - where the toolkit's collection

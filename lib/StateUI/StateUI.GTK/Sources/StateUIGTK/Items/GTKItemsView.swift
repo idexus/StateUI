@@ -425,7 +425,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         gtk_widget_add_controller(list, seen)
         let click = gtk_gesture_click_new()!
         connectSignal(UnsafeMutableRawPointer(click), "pressed", number: number) { _, _, x, y, data in
-            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKItemsView)?.clickFrom = Point(x: x, y: y) }
+            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKItemsView)?.pressed(at: Point(x: x, y: y)) }
         }
         connectSignal(UnsafeMutableRawPointer(click), "released", number: number) { _, run, x, y, data in
             MainActor.assumeIsolated {
@@ -458,13 +458,19 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         }, UnsafeMutableRawPointer(bitPattern: Int(number)), nil)
     }
 
-    /// A click let go on the row it was pressed on, after the row selected for it: it opens what it left selected
+    /// A press on the list at `point`: the item under it is the only one its click may open, by its identity.
+    private func pressed(at point: Point) {
+        clickFrom = point
+        holders.pressBegan(on: identity(under: point))
+    }
+
+    /// A click let go on the item it was pressed on, after the row selected for it: it opens what it left selected
     /// (`ItemsTap.opens`); a press that moved - a drag - opens nothing.
     private func clicked(run: Int, at point: Point) {
         defer { clickFrom = nil }
         guard !released, let from = clickFrom,
               !dragDistance.isPassed(by: Point(x: point.x - from.x, y: point.y - from.y)),
-              let identity = identity(under: point), identity == self.identity(under: from), holders.isItem(identity)
+              let identity = holders.pressEnded(on: identity(under: point))
         else { return }
         if ItemsTap.opens(identity, in: holders.selectionMode, selected: selectedIdentities, count: run) {
             holders.userActivated(identity)

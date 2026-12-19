@@ -13,20 +13,18 @@ import AppKit
 final class AppKitCollectionView: NSCollectionView {
     /// A click let go on the item it was pressed on, at its index path - the `count`th of its run.
     var onClicked: ((IndexPath, Int) -> Void)?
+    /// A press begun on the item at an index path, nil for none.
+    var onPressed: ((IndexPath?) -> Void)?
     /// A key pressed alone while the collection holds the keyboard; whether the list took it.
     var onKey: ((Key) -> Bool)?
-    private var pressed: IndexPath?
-
     override func mouseDown(with event: NSEvent) {
-        pressed = indexPathForItem(at: convert(event.locationInWindow, from: nil))
+        onPressed?(indexPathForItem(at: convert(event.locationInWindow, from: nil)))
         super.mouseDown(with: event)
     }
 
     override func mouseUp(with event: NSEvent) {
         super.mouseUp(with: event)
-        let released = indexPathForItem(at: convert(event.locationInWindow, from: nil))
-        defer { pressed = nil }
-        guard let released, released == pressed else { return }
+        guard let released = indexPathForItem(at: convert(event.locationInWindow, from: nil)) else { return }
         onClicked?(released, event.clickCount)
     }
 
@@ -70,6 +68,11 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
         collection.delegate = self
         lay(layoutShape)
         collection.onClicked = { [weak self] indexPath, count in self?.clicked(indexPath, count: count) }
+        // The press is the item's it began on, by its identity, whatever stands at its place by the release.
+        collection.onPressed = { [weak self] indexPath in
+            guard let self else { return }
+            holders.pressBegan(on: indexPath.flatMap { self.source.itemIdentifier(for: $0) })
+        }
         // Return alone is the list's; the arrows stay AppKit's own.
         collection.onKey = { [weak self] key in key == .return && self?.holders.userPressed(key).isTaken == true }
         // Design: docs/design/platforms/appkit/views.md#scroll-bars
@@ -490,7 +493,7 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
     /// A click let go on the item at `indexPath` - the `count`th of its run - after AppKit selected for it: it opens
     /// what the click left selected (`ItemsTap.opens`).
     private func clicked(_ indexPath: IndexPath, count: Int) {
-        guard let identity = source.itemIdentifier(for: indexPath) else { return }
+        guard let identity = holders.pressEnded(on: source.itemIdentifier(for: indexPath)) else { return }
         let selected = collection.selectionIndexPaths.compactMap { source.itemIdentifier(for: $0) }
         if ItemsTap.opens(identity, in: holders.selectionMode, selected: selected, count: count) {
             holders.userActivated(identity)

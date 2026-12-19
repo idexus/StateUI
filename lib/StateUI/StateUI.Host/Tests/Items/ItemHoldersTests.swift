@@ -622,6 +622,26 @@ final class ItemHoldersTests: XCTestCase {
         XCTAssertEqual(reader.said, 1)
     }
 
+    /// A click opens the item its press began on, by identity: let go on another - or where the record under the press
+    /// changed - it opens nothing; a press begun on no item opens none.
+    func testAClickIsTheItemItsPressBeganOn() throws {
+        PlainListApplication.register()
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let holders = ItemHolders(try XCTUnwrap(runtime.tree.root?.first(type: .itemsView)), in: runtime)
+        holders.takeEntries()
+        let (one, four) = (try XCTUnwrap(holders.identities.dropFirst().first), try XCTUnwrap(holders.identities.dropFirst(4).first))
+
+        holders.pressBegan(on: one)
+        XCTAssertEqual(holders.pressEnded(on: one), one, "let go where it began")
+        holders.pressBegan(on: one)
+        XCTAssertNil(holders.pressEnded(on: four), "the record under the press changed")
+        XCTAssertNil(holders.pressEnded(on: one), "the press ended once")
+        holders.pressBegan(on: nil)
+        XCTAssertNil(holders.pressEnded(on: one), "begun on no item")
+    }
+
     /// A list its bars cover whole - meeting across its height, or across its width - shows no item: a row standing
     /// under them is not reported visible, and it is again once they part.
     func testAListItsBarsCoverWholeShowsNoItem() throws {
