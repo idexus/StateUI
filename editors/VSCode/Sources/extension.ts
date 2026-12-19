@@ -684,7 +684,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<StateU
 
             // Where its StateUI comes from: a release cloned into the group, or the local checkout - a release no
             // older than the stateui tool builds (its `Release.oldestUsable`), whatever the setting says.
-            const releaseFloor = "0.8.6";
+            const releaseFloor = "0.9.0";
             const configured = vscode.workspace.getConfiguration("stateui").get<string>("minimumRelease", releaseFloor);
             const minimum = atLeast(configured, releaseFloor) ? configured : releaseFloor;
             let release = given?.release;

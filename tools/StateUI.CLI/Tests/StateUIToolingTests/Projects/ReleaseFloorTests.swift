@@ -3,6 +3,7 @@
 
 import Foundation
 @testable import StateUITooling
+import StateUIToolingProtocol
 import XCTest
 
 /// The oldest release the tool makes an application from is the editor's too: the editor offers no release the tool
@@ -20,5 +21,19 @@ final class ReleaseFloorTests: XCTestCase {
         let floor = source.firstMatch(of: #/const releaseFloor = "([0-9.]+)"/#).map { String($0.1) }
         XCTAssertEqual(floor, Release.oldestUsable, "the editor's floor, the least it offers whatever the setting says")
         XCTAssertNotNil(source.firstMatch(of: #/get<string>\("minimumRelease", releaseFloor\)/#), "the setting's fallback")
+    }
+
+    /// A RELEASE BELOW THE FLOOR IS REFUSED BEFORE IT IS CLONED: 0.8.6 - its WinUI relay without `Projection.h`, no
+    /// authoring guide - is no release this tool builds, and nothing is fetched for it.
+    func testAReleaseBelowTheFloorIsRefusedBeforeItIsCloned() async throws {
+        XCTAssertEqual(Release.oldestUsable, "0.9.0")
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("floor-\(UUID().uuidString)")
+        do {
+            _ = try await ReleaseCatalog().clone("0.8.6", of: "https://example.invalid/StateUI.git", into: folder)
+            XCTFail("a release below the floor was cloned")
+        } catch let error as ToolingError {
+            XCTAssertEqual(error.code, .incompatibleLibrary)
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: folder.path), "nothing fetched")
     }
 }

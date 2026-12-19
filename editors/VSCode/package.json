@@ -49,9 +49,9 @@
         },
         "stateui.minimumRelease": {
           "type": "string",
-          "default": "0.8.6",
+          "default": "0.9.0",
           "pattern": "^\\d+\\.\\d+\\.\\d+$",
-          "markdownDescription": "The oldest StateUI release **StateUI: New Project Group** offers to clone into a group. It only raises the floor: `0.8.6`, the first whose heads are packages of their own, each naming its host by a trait, as this extension builds them, is offered at the least."
+          "markdownDescription": "The oldest StateUI release **StateUI: New Project Group** offers to clone into a group. It only raises the floor: `0.9.0`, the release this extension and its `stateui` tool build, is offered at the least."
         }
       }
     },

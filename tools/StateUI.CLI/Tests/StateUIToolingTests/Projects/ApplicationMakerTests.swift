@@ -81,10 +81,12 @@ final class ApplicationMakerTests: XCTestCase {
         let authored = "Custom vocabulary\n" + generated + "My tests\n"
         try Data(authored.utf8).write(to: file)
         XCTAssertNil(try AuthorInstructions.change(in: target, checkout: ProjectReaderTests.repository, create: false))
-        let replacement = try XCTUnwrap(try AuthorInstructions.change(in: target, checkout: folder(), create: false))
+        let other = try folder()
+        let replacement = try XCTUnwrap(try AuthorInstructions.change(in: target, checkout: other, create: false))
         XCTAssertTrue(replacement.1.hasPrefix("Custom vocabulary\n"))
         XCTAssertTrue(replacement.1.hasSuffix("My tests\n"))
-        XCTAssertFalse(replacement.1.contains("stateui explain"))
+        XCTAssertTrue(replacement.1.contains("`\(ApplicationMaker.relativePath(from: target, to: other))/docs/authoring/README.md`"),
+                      "the section names the other checkout")
         try Data("Manual".utf8).write(to: file)
         XCTAssertNil(try AuthorInstructions.change(in: target, checkout: ProjectReaderTests.repository, create: false))
     }

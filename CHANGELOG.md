@@ -1952,6 +1952,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Tooling
 
+- The tool builds with StateUI 0.9.0 and newer - before 1.0 a tool builds its own release - and the editor offers no
+  older release: an application on 0.8.6 moves with `stateui project library`, and the guide a new application gets
+  always points at `stateui explain`.
 - `stateui new` writes a marked StateUI section into the application's `AGENTS.md`; a workspace holds one section
   for all its applications, in the `AGENTS.md` beside `stateui-workspace.json`, and an application made in it has
   none of its own. `stateui project library` refreshes the section. An application a workspace lists builds with the

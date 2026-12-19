@@ -24,7 +24,7 @@ final class WorkspaceMakerTests: XCTestCase {
 
         let origin = try await GitFixture.repository(tagged: ["0.8.5", "0.8.6", "0.9.1", "0.10.0", "v2"])
         let releases = try await ReleaseCatalog().releases(of: origin.url, from: Release.oldestUsable)
-        XCTAssertEqual(releases, ["0.10.0", "0.9.1", "0.8.6"])
+        XCTAssertEqual(releases, ["0.10.0", "0.9.1"])
     }
 
     /// A workspace building with a checkout names it by the path from the workspace, lists its first application,

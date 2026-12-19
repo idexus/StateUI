@@ -21,15 +21,12 @@ enum AuthorInstructions {
         let original = exists ? try String(contentsOf: file, encoding: .utf8) : ""
         let base = ApplicationMaker.relativePath(from: folder, to: checkout)
         let version = Checkout(at: checkout)?.release ?? "local checkout"
-        let hasIndex = FileManager.default.fileExists(atPath: checkout.appendingPathComponent(ReferenceIndex.location + "/manifest.json").path)
-        let lookup = hasIndex ? "Run `stateui explain TextEditor.selection` for signatures and a checked example." :
-            "Read public declarations in `\(base)/lib/StateUI/exports/api/StateUI.txt`."
         let block = """
         \(start)
         ## StateUI \(version)
 
         Read `\(base)/docs/authoring/README.md` in the checkout this project builds with.
-        Check the receiver, binding and event source against this version. \(lookup)
+        Check the receiver, binding and event source against this version. Run `stateui explain TextEditor.selection` for signatures and a checked example.
         Use `stateui test list` to find the project's suites and `stateui test run --suite <id>` to run one.
         Verify the result with a test that would fail if the behavior changed.
         \(end)
