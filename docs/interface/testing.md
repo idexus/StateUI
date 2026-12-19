@@ -309,7 +309,9 @@ reports `.emptyViewport` - by the rule every host keeps. A list its own
 For a local drag use `try await source.drag(to: target, at: .end)`.
 `TestDropPoint` names the center, an edge inset ten percent, or an exact
 point. Start and end follow reading order. `TestDropResult` distinguishes
-refusal, cancellation and delivery. `.delivered` describes input to the surface. Check the application state
+refusal - a target under no surface of the source's - cancellation - a view
+gone or moved during the drag, or a point beyond the surface, where a host
+cancels the drag - and delivery. `.delivered` describes input to the surface. Check the application state
 separately to verify the decision. To change it during the gesture, send
 a press and a move, flush, change the state, then send a lift or cancel.
 

@@ -36,9 +36,9 @@ public enum TestDropPoint: Sendable {
 public enum TestDropResult: Sendable, Equatable {
     /// The drag ended on its surface.
     case delivered
-    /// The destination is inactive or outside the source's surface.
+    /// The destination is inactive, or stands under no surface of the source's.
     case refused
-    /// A participant left or moved away during the drag.
+    /// A participant left or moved away during the drag, or the drag was let go beyond its surface.
     case cancelled
 }
 
