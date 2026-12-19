@@ -334,4 +334,13 @@ private struct MovingHandlePage: View {
             Button("Next") { step += 1 }.accessibilityIdentifier("moving.next")
         }
     }
+
+    /// A VIEW'S NAME IS WRITTEN AS A LITERAL: a quote it holds is escaped, so a failure's words say where the name
+    /// ends; a plain name reads as ever.
+    func testAViewsNameIsWrittenAsALiteral() async throws {
+        let window = try await TestWindow(motionLaw: .none) { Text("Words") }
+        XCTAssertEqual("\(try window.element("form.name"))", #"the view "form.name""#)
+        XCTAssertEqual("\(try window.element(#"next", Text.text"#))", #"the view "next\", Text.text""#)
+        try await window.close()
+    }
 }

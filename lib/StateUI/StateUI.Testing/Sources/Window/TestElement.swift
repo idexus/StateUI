@@ -178,12 +178,13 @@ public struct TestElement {
 }
 
 extension TestElement: @MainActor CustomStringConvertible {
-    /// How a failure names the element: by its identifier, or as the view its handle is pinned on.
+    /// How a failure names the element: by its identifier - written as a Swift literal, so a quote it holds is
+    /// escaped and a reader finds where the name ends - or as the view its handle is pinned on.
     public var description: String {
         switch finding {
         case .window(let mount): "window \(mount)"
-        case .identifier(let identifier): "the view \"\(identifier)\""
-        case .descendant(let parent, let name): "\(parent) → the view \"\(name)\""
+        case .identifier(let identifier): "the view \(String(reflecting: identifier))"
+        case .descendant(let parent, let name): "\(parent) → the view \(String(reflecting: name))"
         case .control: "the view the handle is pinned on"
         }
     }
