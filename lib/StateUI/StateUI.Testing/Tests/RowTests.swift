@@ -287,6 +287,35 @@ import XCTest
         }
     }
 
+    /// A row its cell gave up stands nowhere, though the list keeps it built near the view: its frame is no visible
+    /// target, and the row the cell shows now stands in its place.
+    func testARowItsCellGaveUpStandsNowhere() async throws {
+        let selection = State<Int?>(wrappedValue: 1)
+        var visible: [Int] = []
+        var frames: FrameSet<Int>?
+        let configuration = TestConfiguration(layout: TestLayout(size: Size(width: 200, height: 80)))
+        let window = try await TestWindow(configuration: configuration, motionLaw: .none) {
+            ZStack {
+                ItemsView(0..<50) { id in
+                    Text("Item \(id)").height(40).frameKey(id).accessibilityIdentifier("row.\(id)")
+                }.selection(selection.projectedValue).onVisibleItemsChanged { visible = $0 }
+                    .accessibilityIdentifier("list")
+            }.onFramesChanged(for: Int.self) { frames = $0 }
+        }
+        XCTAssertEqual(visible, [0, 1])
+        XCTAssertNotNil(frames?.visible(0))
+
+        try await window.element("list").perform(.focus)
+        try await window.perform(KeyPress(.downArrow))
+
+        XCTAssertEqual(selection.wrappedValue, 2)
+        XCTAssertTrue(visible.contains(2))
+        XCTAssertFalse(visible.contains(0))
+        XCTAssertNotNil(frames?.visible(2))
+        XCTAssertNil(frames?.visible(0), "the row given up is no visible target")
+        try await window.close()
+    }
+
     /// A program's scroll stands its item where its alignment says: nearest moves nothing for an item wholly in
     /// view, the end stands the item at the list's end.
     func testAScrollStandsItsItemWhereItsAlignmentSays() async throws {

@@ -13,10 +13,20 @@
         weak var shown: MountedElement?
 
         func hold(_ identity: String, _ item: MountedElement?) {
+            if shown !== item { unplaceShown() }
             self.identity = identity
             shown = item
         }
-        func letGo() { identity = nil; shown = nil }
+        func letGo() {
+            unplaceShown()
+            identity = nil
+            shown = nil
+        }
+
+        /// The row the cell gives up stands nowhere, though the list keeps it built: no frame finds it in its place.
+        private func unplaceShown() {
+            (shown?.native as? ToolkitlessView)?.placed = nil
+        }
     }
 
     let items: ItemHolders
