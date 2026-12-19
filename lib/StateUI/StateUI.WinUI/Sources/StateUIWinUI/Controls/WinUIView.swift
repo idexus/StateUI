@@ -599,12 +599,13 @@ class WinUIView {
     /// The press the view heard, on its way to a drag by the host layer's rule.
     private var press = DragRecognition(distance: WinUIView.dragDistance)
 
-    /// The system's double click, as a run of taps.
-    static let doubleTap: TapRun = {
+    /// The system's double click as it stands now, as a run of taps: read at each tap, so a setting the user changed
+    /// holds from the next.
+    static var doubleTap: TapRun {
         var tap = [0.5, 2.0]
         stateui_winui_double_tap(&tap)
         return TapRun(interval: .milliseconds(Int((tap[0] * 1000).rounded())), slop: tap[1])
-    }()
+    }
 
     /// The system's drag distance, in DIPs.
     private static let dragDistance: DragRecognition.Distance = {
@@ -654,11 +655,15 @@ class WinUIView {
     /// the press's.
     func heardTap(at point: Point, time: Duration, byFinger: Bool) {
         guard let tapRun else { return }
-        heard(.tap(run: byFinger ? fingerTaps.tapped(at: point, time: time) : tapRun(point, time)))
+        guard byFinger else { return heard(.tap(run: tapRun(point, time))) }
+        var run = TapRun(WinUIView.doubleTap, after: fingerTaps)
+        let place = run.tapped(at: point, time: time)
+        fingerTaps = run
+        heard(.tap(run: place))
     }
 
-    /// A finger's run of taps on the view, as Windows measures its double tap.
-    private var fingerTaps = WinUIView.doubleTap
+    /// A finger's run of taps on the view, as Windows measures its double tap; nil before a finger's first tap.
+    private var fingerTaps: TapRun?
 
     /// A tap's place in its window's run, at a point in the window at a time; nil where the view counts no runs.
     var tapRun: ((Point, Duration) -> Int)?
