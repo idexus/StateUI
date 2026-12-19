@@ -7,12 +7,12 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
-The first seventeen entries below come first for whoever moves over. The compiler names every place for twelve of
-them; five build as they stand and change what runs.
+The entries below come first for whoever moves over. The compiler names every place for most of them; the two
+paragraphs here name those that build as they stand and change what runs.
 
 An application's sources move for a key handler standing on the field it serves, where a view sits, where a text's
 lines sit and a scroller's bars, each named by its axis, a close that may be refused (`WindowError.closeRefused`), a field's caret and
-selection as one value, a local drop's handler taking one value and a complaint as a value; a layout's own
+selection as one value and a complaint as a value; a layout's own
 `.measure` is handed a height it was not handed before, so it builds as it stands and may measure otherwise; a list's
 item opens on a desktop by one click, and a layout's view and a carousel's card once by a double-click, so an
 application builds as it stands, opens a list's item sooner and a card no more than once.
@@ -29,14 +29,14 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   and the other controls take none, and a key pressed while no field holds the keyboard reaches no view - it is a
   shortcut's. Move a handler from a stack onto the field inside it. A key of the whole window - Escape going back,
   F5 - is a shortcut of the button or menu entry doing it, a bare key too: `.keyboardShortcut(.escape, modifiers: [])`.
+  `FocusElement` no longer wears `KeyboardElement`, so a helper generic over `T: FocusElement` that calls
+  `.onKeyPressed` is generic over `T: TextInput` - or `KeyboardElement` - where the compiler names it.
   [A field's keys](docs/interface/interaction-and-actions.md#a-fields-keys)
 
 - **Rectangle corners follow the reading direction.** On `Rectangle`, its style and `CornerRadius.corners`,
   replace `topLeft:topRight:bottomLeft:bottomRight:` with `topStart:topEnd:bottomStart:bottomEnd:`.
   Remove manual swaps in right-to-left layouts. A uniform radius stays the same.
 
-- **Local drop updates.** Rename `ZStack.onLocalDrop(in:_:)` to `onLocalDropUpdated(in:_:)`.
-  Use `.changed` for previews and commit only on `.ended`.
 - **Map locations.** Rename `Map.onLocationTapped` to `onLocationClicked`, including the `policy:` and `gate:`
   forms. Map providers declare and raise `MapContract.locationClicked` in place of `locationTapped`.
   Marker selection and details still have their own events. `View.onTapped(count:)` keeps its name.
@@ -75,7 +75,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A layout's view and a carousel's card open once by a double-click.** `Layout.onItemActivated` and
   `CarouselView.onItemActivated` heard each click of a double-click on AppKit, GTK, WinUI and the Web; a quick run
   of clicks now opens once, at its first click, as a list's does. A tap on a phone or a tablet opens on
-  every tap. Applications build as they stand; a handler a double-click ran twice now runs once.
+  every tap. Applications build as they stand; a handler a double-click ran twice now runs once. For a host: such a
+  view wears `ViewContract.takesOneTapPerRun`, and the run its window counts in the host layer takes the rest away.
 
 - **Picker selection.** A picker reflects the final value after a selection handler runs.
   Selecting a duplicate returns to the first matching position without a second event.
@@ -158,16 +159,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   layout out to, where it was always nil: a layout taller in a narrower room now stands so there too, and a branch
   written `if let width = proposal.width` now runs. The first ask, before the page is laid out, still hands none.
   [A layout that measures](docs/interface/layout.md#a-layout-that-measures)
-- **A local drop's handler takes one value.** `onLocalDropUpdated(in:_:)` hands its handler a `LocalDropUpdate` - `value`,
-  `phase`, `at` and `layoutDirection` - where it handed the four apart. Write `{ drop in … drop.phase … }` where
-  `{ value, phase, point, direction in … }` stood, and a function passed as the handler takes
-  `(_ drop: LocalDropUpdate<Value>)`; the compiler names each such closure, "contextual closure type … expects 1
-  argument, but 4 were used in closure body". A handler now takes one value everywhere but a change's pair, what
-  stood and what stands, so a part the library comes to add breaks no closure.
-  [Interaction and actions](docs/interface/interaction-and-actions.md)
 - **A complaint is a value with a code.** `Complaints.route(to:)` hands its closure a `Complaint` - `message`, the
-  words, and `code`, a `Complaint.Code` naming the complaint (`.repeatedIdentity`, `.supersededRun`, `.elementGone`;
-  nil where the library has given it none yet) - where it handed the words as a `String`. A route that interpolates
+  words, and `code`, a `Complaint.Code` naming the complaint (`.repeatedIdentity`, `.supersededRun`, `.elementGone`,
+  `.unsupportedContext` for what a context leaves out; nil where the library has given it none yet) - where it handed the words as a `String`. A route that interpolates
   what it hears builds as before and now prints the code in brackets before the words; one that keeps or hands on
   the words writes `complaint.message` where the compiler says "cannot convert value of type 'Complaint' to
   expected argument type 'String'", and a function of a `String` passed as the route is wrapped,
@@ -243,8 +237,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `ChoiceElementContract`, which `PickerContract` wears, where they were `PickerContract`'s own: an extension reading
   them writes `ChoiceElementContract.options`. A host's verdicts for them stand in the `ChoiceElement` family.
 - **A context leaves out what it cannot draw, and the command stays.** A `Button` written in a menu with a window's
-  role (`.primary`, `.cancel`), a menu of its own or a context menu is the menu's command, those left out by name,
-  where it stood in no menu; on a bar a window's role is left out the same way. A context menu on a toggle, a
+  role (`.primary`, `.cancel`) is the menu's command, the role left out by name, where it stood in no menu; on a bar a window's role is left out the same way. A context menu on a toggle, a
   submenu or a bar's words is left out by name, and so is being enabled on a bar's words. A bar's words carry their
   name for automation, `.accessibilityIdentifier`, as its buttons do - `ToolbarLabelContract` wears
   `AutomationElementContract` - where it kept them off the bar. Only what would silently break still keeps a view
@@ -333,8 +326,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A command in a menu is a `Button`.** `MenuItem("Save").onClicked { save() }` is `Button("Save") { save() }`
   written in the menu - a menu bar's, a submenu, a context menu, a button's menu: its words and being enabled, each
   from a state too (`.isEnabled($canSave)`), its picture, its shortcut and its action with its gate go with it,
-  and `.role(.destructive)` stays destructive. A window's role, a menu of its own or no words keep it out, said so -
-  a command opening entries of its own is a `Menu`; a list of submenus, `[Menu]`, stands as written. `MenuItem` stays the element a host is handed, made by a
+  and `.role(.destructive)` stays destructive. A window's role is left out by name and the command stays; no words
+  keep it out, said so. One with a menu of its own or a context menu opens a submenu: its action first, each menu's
+  visible entries after a separator. A list of submenus, `[Menu]`, stands as written. `MenuItem` stays the element a host is handed, made by a
   host or a conformance case alone.
   [Menu bars and context menus](docs/interface/navigation-and-presentation.md#menu-bars-and-context-menus)
 
@@ -385,8 +379,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `.hidesWithSidebar(_:)` on either answer a `ToolbarLabel`, which only a bar takes; it keeps those two, `.id(_:)`
   and the look modifiers, and has no initializer of its own. A bar's `Text` keeps its words, its `.id(_:)` and the look a bar's item wears - the
   words' color and font, a background, a border, padding - shown where StateUI draws the bar, the Web's, and left
-  to the platform's own look elsewhere, as a bar's buttons are; `Style<ToolbarLabel>` styles it, and a style of
-  `Text` reaches no bar. What a bar cannot show - a line limit, a look from a state, a style key of `Text` - is left
+  to the platform's own look elsewhere, as a bar's buttons are; `Style<Text>(.toolbarText)` styles it - and
+  `Style<Label>(.toolbarLabel)` words with a picture - while a plain style of `Text` reaches no bar. What a bar cannot show - a line limit, a look from a state, a style key of `Text` - is left
   out, and what no bar honors - a handler, being enabled, a name for automation, being shown as a state says -
   keeps the words off the bar; StateUI names each. `Text($status)` on a bar is read from its state as the bar is
   described: a write changes the bar's words without building the page again. The element words on a bar are
@@ -689,7 +683,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   type `"Surface"`. A shape's `fill` stays what paints its inside. The dictionary's page and every host's marks
   follow.
 - **A page's bottom view says what it is.** The view a page stands at its foot is declared by
-  `.bottomView(scrollEdge:_:)`, where it was `.bottomBar(scrollEdge:_:)`, beside the title view - its contract
+  `.bottomView(scrollEdge:_:)`, where it was `.bottomBar(scrollEdge:_:)` - its contract
   `BottomViewContract` and its node type `"BottomView"`; the bar a page's `.toolbar(.bottom)` items stand on is the one
   bottom bar. For a host, the place it stands in is `BottomViewPlace` and a page's is `chromeBottomView`, where they
   were `BottomBarPlace` and `chromeBottomBar`. The dictionary's page and every host's marks follow.
@@ -999,6 +993,27 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   of its identity, and the nearest `onFramesChanged(for:_:)` of that key's type receives every named frame together
   as a `FrameSet` in its own space: `frameSet[key]` the whole rectangle, `visible(_:)` the part its clips show,
   `contains(_:in:)` a point's test, `revision` its count of changes.
+  [Drag and drop](docs/interface/interaction-and-actions.md#drag-and-drop)
+- **A menu's or a bar's commands written once.** A helper returns the same builder content as its caller and stands
+  inside it as its own: `@MenuBuilder` hands `MenuEntries`, `@ToolbarGroupBuilder` items of one group
+  (`ToolbarGroupContent`) and `@ToolbarBuilder` whole groups (`ToolbarContent`); an empty one adds nothing, and a
+  menu leaves out the separators its pieces leave leading, trailing or repeated.
+  [Reuse commands in a panel](docs/interface/navigation-and-presentation.md#reuse-commands-in-a-panel)
+- **Whether the platform honors one case of a member.** `device.honors(_:on:value:)` answers whether the host
+  realizes one case of a closed vocabulary on an element - a bar's plain buttons,
+  `device.honors(BarElementContract.barButtonStyle, on: ToolbarContract.self, value: .plain)`; a member it realizes
+  only in part answers false without a case's evidence.
+  [Check one appearance](docs/interface/navigation-and-presentation.md#check-one-appearance)
+- **A layout measures a child it does not stand.** `Placement.measureOnly`, among the placements a `Layout` returns,
+  keeps a child measured - its size read as the others' are - but neither drawn nor reached, so a layout choosing
+  among variants by their sizes stands one and measures them all, on every host.
+  [Layout](docs/interface/layout.md)
+- **A value dragged within a window.** A `LocalDrag<Value>` names an area: `.dragValue(_:in:)` lets the hand carry a
+  view's value, and the ZStack around the area's sources receives it. `onLocalDropUpdated(in:_:)` hears each
+  `LocalDropUpdate` - `value`, `phase`, `at`, `layoutDirection` - and `onLocalDrop(in:proposing:preview:perform:)`
+  decides: its proposal answers each move with an operation, or nil to refuse, which the platform's own drag shows
+  (`ZStackContract.localDropRefused` for a host); its preview binding holds the operation proposed; and a release
+  performs it only where the proposal, asked again, still equals the preview.
   [Drag and drop](docs/interface/interaction-and-actions.md#drag-and-drop)
 - **A chosen file's contents are replaced in place.** `ChosenFile.replaceContents(_:)` writes new bytes to a document
   the user chose, and says why it could not as a `DocumentWriteError`: read-only, access lost, a destination that
