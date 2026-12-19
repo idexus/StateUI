@@ -17,10 +17,11 @@ enum UIKitFocus {
         return found
     }
 
-    /// What the field holding the keyboard does with keys (`Typing`): the user typing into one, or no field holding
-    /// it.
+    /// What the field holding the keyboard does with keys (`Typing`): an input method composing words in it - marked
+    /// text - the user typing into one, or no field holding it.
     static var typing: Typing {
-        find() is UITextInput ? .words : .none
+        guard let field = find() as? UITextInput else { return .none }
+        return field.markedTextRange != nil ? .composing : .words
     }
 
     fileprivate static func report(_ responder: UIResponder) {

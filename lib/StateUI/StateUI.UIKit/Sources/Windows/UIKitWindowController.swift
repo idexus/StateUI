@@ -117,17 +117,19 @@ final class UIKitWindowController {
         }
         root.onShortcut = { [weak runtime, weak element] shortcut in
             guard let runtime, let element else { return }
-            KeyboardShortcuts.press(shortcut, under: element, in: runtime, focused: Self.keyboardHolder(under: element))
+            KeyboardShortcuts.press(
+                shortcut, under: element, in: runtime, typing: UIKitFocus.typing, focused: Self.keyboardHolder(under: element))
         }
         root.keys = { [weak self, weak element] in
             guard let self, let element else { return [] }
-            return KeyPresses.taken(focused: Self.keyboardHolder(under: element), page: shownWindow.frontPage)
+            return KeyPresses.taken(
+                focused: Self.keyboardHolder(under: element), page: shownWindow.frontPage, typing: UIKitFocus.typing)
         }
         root.onKey = { [weak self, weak runtime, weak element] pressed in
             guard let self, let runtime, let element else { return }
             KeyPresses.press(
                 pressed.key, modifiers: pressed.modifiers, focused: Self.keyboardHolder(under: element),
-                page: shownWindow.frontPage, in: runtime)
+                page: shownWindow.frontPage, typing: UIKitFocus.typing, in: runtime)
         }
         root.onMenuEntry = { [weak runtime, weak element] mount in
             guard let runtime, let entry = element?.first(mount: mount), entry.isEffectivelyEnabled else { return }
