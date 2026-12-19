@@ -150,24 +150,15 @@ namespace {
                 // A tap on an item is the list's, taken before its container would invoke the item on it; WinUI tells
                 // the second of a run as a double tap.
                 // A tap on a control inside the item - a button, a field - is the control's: it opens nothing.
-                auto onControl = [](IInspectable const &source, IInspectable const &cell) {
-                    auto step = source.try_as<xaml::DependencyObject>();
-                    auto stop = cell.try_as<xaml::DependencyObject>();
-                    while (step && step != stop) {
-                        if (step.try_as<controls::Control>()) return true;
-                        step = xaml::Media::VisualTreeHelper::GetParent(step);
-                    }
-                    return false;
-                };
                 auto cell = as<xaml::UIElement>(panel);
                 auto list = view;
                 cell.Tapped(guarded("handling an item's Tapped",
-                    [list, number, onControl](IInspectable const &sender, xaml::Input::TappedRoutedEventArgs const &args) {
+                    [list, number](IInspectable const &sender, xaml::Input::TappedRoutedEventArgs const &args) {
                     args.Handled(true);
                     if (!onControl(args.OriginalSource(), sender)) callbacks.itemTapped(list, number, 1);
                 }));
                 cell.DoubleTapped(guarded("handling an item's DoubleTapped",
-                    [list, number, onControl](IInspectable const &sender, xaml::Input::DoubleTappedRoutedEventArgs const &args) {
+                    [list, number](IInspectable const &sender, xaml::Input::DoubleTappedRoutedEventArgs const &args) {
                     args.Handled(true);
                     if (!onControl(args.OriginalSource(), sender)) callbacks.itemTapped(list, number, 2);
                 }));

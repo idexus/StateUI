@@ -347,6 +347,19 @@ namespace stateui {
         char const *const *titles, bool const *enabled, char const *const *identifiers, char const *const *icons,
         bool const *destructive, int32_t const *keys, int32_t const *modifiers, bool const *givesWay, int32_t count);
 
+    /// Whether a tap whose `source` is under `owner` landed on a control inside it - a button, a field - which takes
+    /// the tap as its own: the owner hears none of it.
+    inline bool onControl(winrt::Windows::Foundation::IInspectable const &source,
+                          winrt::Windows::Foundation::IInspectable const &owner) {
+        auto step = source.try_as<xaml::DependencyObject>();
+        auto stop = owner.try_as<xaml::DependencyObject>();
+        while (step && step != stop) {
+            if (step.try_as<controls::Control>()) return true;
+            step = xaml::Media::VisualTreeHelper::GetParent(step);
+        }
+        return false;
+    }
+
     /// Whether `element` is one of a window's layers over its rows - its sheets or its overlays - and no row's own.
     inline bool isLayer(xaml::FrameworkElement const &element) {
         auto name = winrt::unbox_value_or<winrt::hstring>(element.Tag(), L"");

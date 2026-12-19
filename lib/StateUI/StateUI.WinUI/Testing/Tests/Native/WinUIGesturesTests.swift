@@ -226,6 +226,46 @@ final class WinUIGesturesTests: XCTestCase {
         }
     }
 
+    /// A real click on a button inside a layout's card is the button's: the card opens nothing, and a click on the
+    /// card's own part opens it.
+    func testARealClickOnAButtonInACardIsTheButtons() throws {
+        try onUIThread {
+            @MainActor final class Heard { var opened: [Int] = []; var pressed = 0 }
+            let heard = Heard()
+            let host = WinUIRuntime.running {
+                Layout([0]) { _ in
+                    Button("Pin") { heard.pressed += 1 }.width(60).height(32)
+                } placements: { _ in
+                    [Placement(Rect(x: 0, y: 0, width: 140, height: 60))]
+                }
+                .onItemActivated { heard.opened.append($0) }
+                .width(140).height(60)
+            }
+            let window = try XCTUnwrap(host.window).handle
+            guard stateui_winui_window_bring_forward(window) else { return XCTFail(Self.notInFront) }
+            WinUITestHost.pump(0.3)
+            let pin = try XCTUnwrap(host.views(WinUIButtonView.self).first)
+            let card = try XCTUnwrap(host.views(WinUIView.self).first { $0.hearing.contains(.taps) && $0 !== pin })
+            @MainActor func click(_ view: WinUIView, at point: Point) {
+                for down in [true, false] {
+                    XCTAssertTrue(stateui_winui_send_mouse(window, view.handle, point.x, point.y, down), "the mouse reaches it")
+                    WinUITestHost.pump(0.03)
+                }
+            }
+
+            click(pin, at: Point(x: 10, y: 10))
+            host.settle { heard.pressed == 1 }
+            WinUITestHost.pump(0.3)
+            XCTAssertEqual(heard.pressed, 1, "the click pressed Pin")
+            XCTAssertEqual(heard.opened, [], "Pin owns this click")
+
+            WinUITestHost.pump(1)
+            click(card, at: Point(x: 120, y: 50))
+            host.settle { !heard.opened.isEmpty }
+            XCTAssertEqual(heard.opened, [0], "the card's own part opens it")
+        }
+    }
+
     /// A view listens for what its handlers ask, and stops once it leaves the tree.
     func testAViewListensForWhatItsHandlersAskAndStopsAsItLeaves() throws {
         try onUIThread {

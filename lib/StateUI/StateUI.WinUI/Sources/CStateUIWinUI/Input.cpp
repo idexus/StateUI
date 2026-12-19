@@ -306,14 +306,15 @@ namespace {
     void listen(xaml::UIElement const &element, int64_t view, Listening &entry) {
         entry.tapped = element.Tapped(guarded("handling Tapped",
             [view](IInspectable const &sender, input::TappedRoutedEventArgs const &args) {
-            if (!listener(view, StateUIHearingTaps)) return;
+            // A tap on a control inside the view - a button, a field - is the control's.
+            if (!listener(view, StateUIHearingTaps) || onControl(args.OriginalSource(), sender)) return;
             args.Handled(true);
             tap(view, args.GetPosition(nullptr), args.PointerDeviceType() == winrt::Microsoft::UI::Input::PointerDeviceType::Touch);
         }));
         entry.doubleTapped = element.DoubleTapped(
             guarded("handling DoubleTapped",
                 [view](IInspectable const &sender, input::DoubleTappedRoutedEventArgs const &args) {
-                if (!listener(view, StateUIHearingTaps)) return;
+                if (!listener(view, StateUIHearingTaps) || onControl(args.OriginalSource(), sender)) return;
                 args.Handled(true);
                 tap(view, args.GetPosition(nullptr), args.PointerDeviceType() == winrt::Microsoft::UI::Input::PointerDeviceType::Touch);
             }));
