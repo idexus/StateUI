@@ -36,7 +36,14 @@ final class UIKitScopedEditorTests: XCTestCase {
         let editor = try XCTUnwrap(host.views(UIKitTextEditorView.self).first, "an editor stands")
         for side in [true, false, true] {
             left.wrappedValue = side
-            host.settle { editor.window != nil && editor.bounds.height > 0 }
+            let panel = side ? "Original" : "Review"
+            @MainActor func standsInItsPanel() -> Bool {
+                guard let caption = caption(panel, among: host.views(UIKitTextView.self)),
+                      let holder = nearest(UIScrollView.self, holding: editor) else { return false }
+                return caption.isDescendant(of: holder)
+            }
+            host.settle { standsInItsPanel() && editor.window != nil && editor.bounds.height > 0 }
+            XCTAssertTrue(standsInItsPanel(), "in the panel named \(panel)")
             XCTAssertIdentical(host.views(UIKitTextEditorView.self).first, editor, "the same editor")
             XCTAssertNotNil(editor.window, "in a window")
             let shown = editor.convert(editor.bounds, to: nil)
@@ -126,7 +133,14 @@ final class UIKitScopedEditorTests: XCTestCase {
         XCTAssertEqual(range.wrappedValue, TextSelection(start: 1), "the state keeps the caret it had")
         for side in [false, true] {
             left.wrappedValue = side
-            host.settle { editor.window != nil && editor.bounds.height > 0 }
+            let destination = side ? "Review" : "Original"
+            @MainActor func standsInItsSplit() -> Bool {
+                guard let caption = caption(destination, among: host.views(UIKitTextView.self)),
+                      let split = nearest(UIKitSplitView.self, holding: editor) else { return false }
+                return caption.isDescendant(of: split)
+            }
+            host.settle { standsInItsSplit() && editor.window != nil && editor.bounds.height > 0 }
+            XCTAssertTrue(standsInItsSplit(), "moved into the split showing \(destination)")
             XCTAssertIdentical(host.views(UIKitTextEditorView.self).first, editor, "the same editor")
             XCTAssertTrue(editor.isFirstResponder, "moved \(side ? "back" : "across")")
             XCTAssertEqual(editor.text, "AかB", "moved \(side ? "back" : "across")")
@@ -143,5 +157,20 @@ final class UIKitScopedEditorTests: XCTestCase {
         XCTAssertEqual(range.wrappedValue, TextSelection(start: 2))
         XCTAssertEqual(editor.selectedRange, NSRange(location: 2, length: 0))
         XCTAssertTrue(editor.isFirstResponder)
+    }
+
+    /// The caption reading `words` that stands in a window.
+    private func caption(_ words: String, among captions: [UIKitTextView]) -> UIKitTextView? {
+        captions.first { $0.text == words && $0.window != nil }
+    }
+
+    /// The nearest view of `type` holding `view`.
+    private func nearest<Holder: UIView>(_ type: Holder.Type, holding view: UIView) -> Holder? {
+        var next = view.superview
+        while let candidate = next {
+            if let holder = candidate as? Holder { return holder }
+            next = candidate.superview
+        }
+        return nil
     }
 }
