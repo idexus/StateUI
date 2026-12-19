@@ -1,6 +1,6 @@
 import StateUI
 
-/// A stack holding a field, taking the arrows and Escape while the field holds the keyboard.
+/// A field taking the arrows and Escape while it holds the keyboard.
 struct KeyPressSample: SampleContent, ExampleContent {
     // listing: KeyPressSample
     @State private var query = ""
@@ -9,9 +9,7 @@ struct KeyPressSample: SampleContent, ExampleContent {
 
     static let id = "keyPress"
     static let title = "Key presses"
-    static let summary = "Keys a view takes while it holds the keyboard, or holds the view that does."
-
-    static var code: String { Listings.joined("KeyPressSample", "MainPage.escape") }
+    static let summary = "Keys a field takes while it holds the keyboard."
 
     // listing: KeyPressSample
     var body: some View {
@@ -22,6 +20,17 @@ struct KeyPressSample: SampleContent, ExampleContent {
             VStack {
                 TextField($query)
                     .placeholder("Search")
+                    // The field takes these keys while it holds the keyboard. Page Up and Page Down go to the
+                    // ends; Tab goes down a row, and back up with Shift held.
+                    .onKeyPressed([.upArrow, .downArrow, .pageUp, .pageDown, .tab, .escape]) { press in
+                        switch press.key {
+                        case .escape: query = ""
+                        case .pageUp: row = 0
+                        case .pageDown: row = 2
+                        case .tab: row = min(2, max(0, row + (press.modifiers.contains(.shift) ? -1 : 1)))
+                        default: row = min(2, max(0, row + (press.key == .upArrow ? -1 : 1)))
+                        }
+                    }
                     .accessibilityIdentifier("keyPress.search")
 
                 Text(row == 0 ? "▸ Apples" : "Apples")
@@ -29,25 +38,13 @@ struct KeyPressSample: SampleContent, ExampleContent {
                 Text(row == 2 ? "▸ Cheese" : "Cheese")
             }
             .spacing(6)
-            // The stack holds the field, so these keys are its while the field holds the keyboard. Page Up and
-            // Page Down go to the ends; Tab goes down a row, and back up with Shift held.
-            .onKeyPressed([.upArrow, .downArrow, .pageUp, .pageDown, .tab, .escape]) { press in
-                switch press.key {
-                case .escape: query = ""
-                case .pageUp: row = 0
-                case .pageDown: row = 2
-                case .tab: row = min(2, max(0, row + (press.modifiers.contains(.shift) ? -1 : 1)))
-                default: row = min(2, max(0, row + (press.key == .upArrow ? -1 : 1)))
-                }
-            }
         }
         .spacing(16)
     }
     // listing: end
 
     var notes: (any View)? {
-        Text("The field never sees the keys the stack takes; every other key types as before. With the keyboard "
-            + "outside the field, Escape goes back: on this page the window's arrangement takes it.")
+        Text("The keys the field takes never type into it; every other key types as before.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }

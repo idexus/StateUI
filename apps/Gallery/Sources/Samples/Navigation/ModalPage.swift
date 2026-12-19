@@ -34,17 +34,17 @@ struct ModalPage: View {
                 .textColor(Palette.subtle)
                 .textAlignment(horizontal: .center)
 
-            // The field holds the keyboard in the sheet; the stack holding it takes the arrows.
+            // The field holds the keyboard in the sheet and takes the arrows itself.
             VStack {
                 TextField($query)
                     .placeholder("Type here: Up and Down move the mark")
+                    .onKeyPressed([.upArrow, .downArrow]) { press in mark = press.key == .upArrow ? 0 : 1 }
 
                 Text(mark == 0 ? "▸ One    Two" : "One    ▸ Two")
                     .font(.size(13))
                     .textAlignment(horizontal: .center)
             }
             .spacing(6)
-            .onKeyPressed([.upArrow, .downArrow]) { press in mark = press.key == .upArrow ? 0 : 1 }
 
             Button("Close") { shown = false }
                 .alignment(horizontal: .center)

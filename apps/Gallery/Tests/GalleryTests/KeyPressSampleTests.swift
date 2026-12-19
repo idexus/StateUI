@@ -6,66 +6,33 @@ import StateUI
 import StateUITesting
 import XCTest
 
-/// The window's arrangement takes Escape on the Key presses sample's page alone, and goes back from it: wherever the
-/// keyboard stands, unless a view nearer it - the sample's own stack - takes the key first.
+/// The Key presses sample's field takes the arrows and Escape while it holds the keyboard, and nothing takes them
+/// while no field does.
 @MainActor final class KeyPressSampleTests: XCTestCase {
-    private let sample: [Route] = [.group("basicInput"), .sample(KeyPressSample.id)]
-
-    /// ESCAPE TAKES THE SAMPLE'S PAGE OFF THE STACK, ONCE: the group's page under it takes no Escape.
-    func testEscapeGoesBackFromTheSampleOnce() async throws {
-        let (window, nav) = try await opened(sample)
-
-        try await window.perform(KeyPress(.escape))
-        XCTAssertEqual(nav.path, [.group("basicInput")])
-        await assertTakesNoEscape(window)
-        XCTAssertEqual(nav.path, [.group("basicInput")], "a second Escape takes nothing more")
-        try await window.close()
-    }
-
-    /// ANOTHER SAMPLE'S PAGE TAKES NO ESCAPE: the Gallery goes back by Escape on the one sample showing it.
-    func testAnotherSamplesPageTakesNoEscape() async throws {
-        let (window, nav) = try await opened([.group("basicInput"), .sample("shortcut")])
-
-        await assertTakesNoEscape(window)
-        XCTAssertEqual(nav.path, [.group("basicInput"), .sample("shortcut")])
-        try await window.close()
-    }
-
-    /// THE NEAREST VIEW NAMING ESCAPE TAKES IT: in the field the sample's stack empties it; on a row of the menu the
-    /// window's arrangement goes back.
-    func testTheNearestViewNamingEscapeTakesIt() async throws {
-        let (window, nav) = try await opened(sample, menuOpen: true)
+    /// THE FIELD TAKES ITS KEYS: Down is taken, and Escape empties the field.
+    func testTheFieldTakesTheArrowsAndEscape() async throws {
+        let window = try await TestWindow(motionLaw: .none) { KeyPressSample() }
         let field = try window.element("keyPress.search")
 
         try await field.perform(.focus)
         try await field.perform(.type("bread"))
+        // A key nothing takes fails the act: Down is the field's.
+        try await window.perform(KeyPress(.downArrow))
         try await window.perform(KeyPress(.escape))
-        XCTAssertEqual(try field.value(TextElementContract.text), "", "the sample's stack empties the field")
-        XCTAssertEqual(nav.path, sample, "and the page stays")
-
-        try await window.element("menu.fundamentals").perform(.focus)
-        try await window.perform(KeyPress(.escape))
-        XCTAssertEqual(nav.path, [.group("basicInput")], "from the menu, Escape goes back")
+        XCTAssertEqual(try field.value(TextElementContract.text), "", "Escape empties the field")
         try await window.close()
     }
 
-    private func opened(_ path: [Route], menuOpen: Bool = false) async throws -> (TestWindow, Navigation) {
-        let (nav, bar) = (Navigation(), WindowBarState())
-        nav.path = path
-        nav.menuOpen = menuOpen
-        let catalog = Catalog(nav: nav, style: SessionStyle(), bar: bar, log: WindowLog(), editors: WindowEditors())
-        let window = try await TestWindow(motionLaw: .none) {
-            MainPage(catalog: catalog, nav: nav, style: SessionStyle(), log: WindowLog(), bar: bar)
-        }
-        return (window, nav)
-    }
+    /// WITH NO FIELD HOLDING THE KEYBOARD NOTHING TAKES A KEY: the sample's keys are the field's alone.
+    func testNothingTakesAKeyWhileTheFieldHoldsNoKeyboard() async throws {
+        let window = try await TestWindow(motionLaw: .none) { KeyPressSample() }
 
-    private func assertTakesNoEscape(_ window: TestWindow, line: UInt = #line) async {
         do {
-            try await window.perform(KeyPress(.escape))
-            XCTFail("a view took Escape", line: line)
+            try await window.perform(KeyPress(.downArrow))
+            XCTFail("a view took the key")
         } catch {
-            XCTAssertTrue("\(error)".contains("no active command or view took the key"), "\(error)", line: line)
+            XCTAssertTrue("\(error)".contains("no active command or view took the key"), "\(error)")
         }
+        try await window.close()
     }
 }

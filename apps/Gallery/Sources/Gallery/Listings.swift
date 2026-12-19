@@ -7568,6 +7568,17 @@ enum Listings {
                 VStack {
                     TextField($query)
                         .placeholder("Search")
+                        // The field takes these keys while it holds the keyboard. Page Up and Page Down go to the
+                        // ends; Tab goes down a row, and back up with Shift held.
+                        .onKeyPressed([.upArrow, .downArrow, .pageUp, .pageDown, .tab, .escape]) { press in
+                            switch press.key {
+                            case .escape: query = ""
+                            case .pageUp: row = 0
+                            case .pageDown: row = 2
+                            case .tab: row = min(2, max(0, row + (press.modifiers.contains(.shift) ? -1 : 1)))
+                            default: row = min(2, max(0, row + (press.key == .upArrow ? -1 : 1)))
+                            }
+                        }
                         .accessibilityIdentifier("keyPress.search")
 
                     Text(row == 0 ? "▸ Apples" : "Apples")
@@ -7575,17 +7586,6 @@ enum Listings {
                     Text(row == 2 ? "▸ Cheese" : "Cheese")
                 }
                 .spacing(6)
-                // The stack holds the field, so these keys are its while the field holds the keyboard. Page Up and
-                // Page Down go to the ends; Tab goes down a row, and back up with Shift held.
-                .onKeyPressed([.upArrow, .downArrow, .pageUp, .pageDown, .tab, .escape]) { press in
-                    switch press.key {
-                    case .escape: query = ""
-                    case .pageUp: row = 0
-                    case .pageDown: row = 2
-                    case .tab: row = min(2, max(0, row + (press.modifiers.contains(.shift) ? -1 : 1)))
-                    default: row = min(2, max(0, row + (press.key == .upArrow ? -1 : 1)))
-                    }
-                }
             }
             .spacing(16)
         }
@@ -9792,12 +9792,6 @@ enum Listings {
             }
         }
         """#,
-        "MainPage.escape": #"""
-        // Sources/Gallery/MainPage.swift
-        // On the Key presses sample's page the window's arrangement takes Escape, wherever the keyboard stands,
-        // and goes back - unless a view nearer the keyboard names Escape too: the sample's own stack, in its field.
-        .onKeyPressed(nav.escapeGoesBack ? [.escape] : []) { _ in nav.goBackOnEscape() }
-        """#,
         "MainPage.links": #"""
         // Sources/Gallery/MainPage.swift
         // A link the application is asked to open, given to this window: the
@@ -10405,17 +10399,17 @@ enum Listings {
                         .textColor(Palette.subtle)
                         .textAlignment(horizontal: .center)
 
-                    // The field holds the keyboard in the sheet; the stack holding it takes the arrows.
+                    // The field holds the keyboard in the sheet and takes the arrows itself.
                     VStack {
                         TextField($query)
                             .placeholder("Type here: Up and Down move the mark")
+                            .onKeyPressed([.upArrow, .downArrow]) { press in mark = press.key == .upArrow ? 0 : 1 }
 
                         Text(mark == 0 ? "▸ One    Two" : "One    ▸ Two")
                             .font(.size(13))
                             .textAlignment(horizontal: .center)
                     }
                     .spacing(6)
-                    .onKeyPressed([.upArrow, .downArrow]) { press in mark = press.key == .upArrow ? 0 : 1 }
 
                     Button("Close") { shown = false }
                         .alignment(horizontal: .center)
