@@ -117,4 +117,28 @@ final class WebSuiteTests: XCTestCase {
         listed.append("\(plan.product).\(plan.conformance)/test\(missing)")
         XCTAssertEqual(selection.missing(listed, filter: nil), [missing])
     }
+
+    /// A CLASS A FILTER NAMES STAYS A CLASS: missing, it is said - never stood in for by a conformance test of its name -
+    /// and listed, it runs, not that test.
+    func testAClassAFilterNamesStaysAClass() throws {
+        let plan = try HostTestPlan(RepositoryPlanTests.root, .web)
+        let web = try WebTestSelection(plan)
+        let name = try XCTUnwrap(web.inBrowser.first)
+        let filter = try TestFilter(name)
+        let method = "\(plan.product).\(plan.conformance)/test\(name)"
+        XCTAssertEqual(web.missing([method], filter: filter), [name], "an explicit class is missing")
+        let requested = "\(plan.product).\(name)"
+        XCTAssertEqual(web.split([method, requested + "/testReal"], filter: filter).browser,
+                       [requested], "run the actual class when both exist")
+    }
+
+    /// A CLASS IS LISTED BY ITS TESTS: a heading with no test under it lists none.
+    func testAClassHeadingAloneListsNoTest() throws {
+        let plan = try HostTestPlan(RepositoryPlanTests.root, .web)
+        let web = try WebTestSelection(plan)
+        let name = try XCTUnwrap(web.inBrowser.first)
+        let listed = ["\(plan.product).\(plan.conformance)/testButton", "\(plan.product).\(name)"]
+            + web.inBrowser.dropFirst().map { "\(plan.product).\($0)/testOther" }
+        XCTAssertEqual(web.missing(listed, filter: nil), [name], "the class has no listed method")
+    }
 }

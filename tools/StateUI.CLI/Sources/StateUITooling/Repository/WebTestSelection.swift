@@ -28,6 +28,17 @@ struct WebTestSelection {
         inBrowser = spec.classes
     }
 
+    /// The tests in `listed` a name answers, as every host reads one (`TestFilter`): a class ending in Tests its tests,
+    /// `Class/test` that test, and a family - a name of neither form - its test in the conformance class, numbered parts
+    /// included.
+    func answers(_ name: String, in listed: [String]) -> [String] {
+        let named = "\(plan.product).\(name)"
+        if name.contains("/") { return listed.filter { $0 == named } }
+        if name.hasSuffix("Tests") { return listed.filter { $0.hasPrefix(named + "/") } }
+        let family = "\(plan.product).\(plan.conformance)/test\(name)"
+        return listed.filter { $0.hasPrefix(family) && $0.dropFirst(family.count).allSatisfy(\.isNumber) }
+    }
+
     /// The tests `listed` split where they run - the browser's the conformance families and the host's classes that
     /// need one, Node's the rest - or, `filter`ed, the class, test or family it names where it belongs.
     func split(_ listed: [String], filter: TestFilter?) -> (node: [String], browser: [String]) {
@@ -40,18 +51,18 @@ struct WebTestSelection {
         var node: [String] = []
         var browser: [String] = []
         for name in filter.names {
+            let named = "\(plan.product).\(name)"
             // The conformance class whole is every family, each a program of its own, as an unfiltered run has them:
             // one program holding them all strands the handlers its later families resume.
-            if "\(plan.product).\(name)" == conformance {
+            if named == conformance {
                 browser += listed.filter { $0.hasPrefix(conformance + "/") }
-                continue
+            } else if !name.contains("/"), !name.hasSuffix("Tests") {
+                browser += answers(name, in: listed)
+            } else if needsBrowser(named) {
+                browser.append(named)
+            } else {
+                node.append(named)
             }
-            // A family's name selects its test, or each of its parts: `testVisualElement1`, …
-            let family = listed.filter { test in
-                test.hasPrefix("\(conformance)/test\(name)") && test.dropFirst("\(conformance)/test\(name)".count).allSatisfy(\.isNumber)
-            }
-            let named = "\(plan.product).\(name)"
-            if !family.isEmpty { browser += family } else if needsBrowser(named) { browser.append(named) } else { node.append(named) }
         }
         return (node, browser)
     }
@@ -60,17 +71,6 @@ struct WebTestSelection {
     /// conformance class and every class the browser runs, so an empty listing lacks them and a class gone from the
     /// package is said, never run as none.
     func missing(_ listed: [String], filter: TestFilter?) -> [String] {
-        let conformance = "\(plan.product).\(plan.conformance)"
-        // A class the manifest names is a class with a test listed; a family stands only for a name a filter gives.
-        func holds(_ name: String, family: Bool) -> Bool {
-            let named = "\(plan.product).\(name)"
-            let test = "\(conformance)/test\(name)"
-            return listed.contains { listed in
-                listed == named || listed.hasPrefix(named + "/")
-                    || family && listed.hasPrefix(test) && listed.dropFirst(test.count).allSatisfy(\.isNumber)
-            }
-        }
-        guard let filter else { return ([plan.conformance] + inBrowser).filter { !holds($0, family: false) } }
-        return filter.names.filter { !holds($0, family: true) }
+        (filter?.names ?? [plan.conformance] + inBrowser).filter { answers($0, in: listed).isEmpty }
     }
 }
