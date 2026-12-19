@@ -1650,11 +1650,16 @@ move and the lift; a cancellation only clears its refusal and its preview, askin
 nothing. Each area takes a ZStack of its own around its sources, since a source's drag goes to the
 nearest surface around it and only where that surface is of its own area.
 
-The preview belongs to the drag that wrote it. The area keeps where its drag wrote a proposal and how
-to clear it (`LocalDrag.propose`): a surface described again with another binding clears the old one
-as it writes the new, and a lift, a cancellation or the surface's removal clears what the drag wrote
-- never a value another area's drag wrote to a binding both share, which an idle surface leaving
-would otherwise erase from under a drag still running.
+The preview belongs to the drag that wrote it. A drag has a token while it runs, and each preview
+binding a claim - the token of the drag that last proposed through it, and how to clear it
+(`LocalDragSessions`): a surface described again with another binding clears its old claim as it
+writes the new one, and a lift, a cancellation or the surface's removal clears what the drag still
+claims - never a value another drag proposed since through a binding both share. A lift is held to
+what its drag proposed, not to what the binding holds when it comes. A window holds one drag at a
+time, so a drag beginning ends one left running, and an end the host sends to a surface whose area
+carries nothing - its area changed while the drag ran - ends the drag that ran. A surface given
+another area and another binding mid-drag and removed before the host says anything more leaves
+its old claim to the next drag, which ends it: no description keeps the old area to end it by.
 
 ### A refusal shown by the platform
 

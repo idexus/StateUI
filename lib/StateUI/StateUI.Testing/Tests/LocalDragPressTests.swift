@@ -457,6 +457,78 @@ final class LocalDragPressTests: XCTestCase {
         try await window.close()
     }
 
+    /// A LIFT IS HELD TO WHAT ITS DRAG PROPOSED: a binding described in mid-drag that holds another value lends the
+    /// lift nothing - the drag proposed 2, the lift's proposal is 3, and nothing runs.
+    func testALiftIsHeldToWhatItsDragProposed() async throws {
+        let area = LocalDrag<Int>()
+        let original = State<Int?>(wrappedValue: nil), replacement = State<Int?>(wrappedValue: 3)
+        let swap = State(wrappedValue: false)
+        var performed: [Int] = []
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 200, height: 100))), motionLaw: .none) {
+            ZStack {
+                Button("Token") {}.dragValue(1, in: area).accessibilityIdentifier("token")
+            }.onLocalDrop(in: area, proposing: { _ in swap.wrappedValue ? 3 : 2 },
+                          preview: swap.wrappedValue ? replacement.projectedValue : original.projectedValue) { performed.append($0) }
+        }
+        let token = try window.element("token")
+        try token.send(.pressDown(at: Point(x: 10, y: 10)))
+        try token.send(.drag(to: Point(x: 80, y: 30)))
+        try await window.flush()
+        XCTAssertEqual(original.wrappedValue, 2)
+        swap.wrappedValue = true
+        try await window.flush()
+        try token.send(.lift)
+        try await window.flush()
+        XCTAssertNil(original.wrappedValue)
+        XCTAssertEqual(performed, [], "the drag proposed only 2 before release")
+        try await window.close()
+    }
+
+    /// A CANCELLED DRAG LEAVES THE NEXT ONE'S PREVIEW: an area whose surface changed area while its drag ran ends with
+    /// the host's cancel, and once idle, its leaving clears nothing the next drag wrote to the binding both share.
+    func testACancelledDragLeavesTheNextDragsPreview() async throws {
+        let first = LocalDrag<Int>(), temporary = LocalDrag<Int>(), second = LocalDrag<Int>()
+        let swap = State(wrappedValue: false), show = State(wrappedValue: true)
+        let shared = State<Int?>(wrappedValue: nil)
+        var performed: [Int] = []
+        let window = try await TestWindow(configuration: .init(layout: TestLayout(size: Size(width: 200, height: 100))), motionLaw: .none) {
+            ZStack {
+                if show.wrappedValue {
+                    let area = swap.wrappedValue ? temporary : first
+                    ZStack {
+                        Button("First") {}.dragValue(1, in: area).accessibilityIdentifier("first")
+                    }.onLocalDrop(in: area, proposing: { $0.value }, preview: shared.projectedValue) { _ in }
+                }
+                ZStack {
+                    Button("Second") {}.dragValue(2, in: second).accessibilityIdentifier("second")
+                }.onLocalDrop(in: second, proposing: { $0.value }, preview: shared.projectedValue) { performed.append($0) }
+            }
+        }
+        let a = try window.element("first")
+        try a.send(.pressDown(at: Point(x: 10, y: 10)))
+        try a.send(.drag(to: Point(x: 80, y: 30)))
+        try await window.flush()
+        XCTAssertEqual(shared.wrappedValue, 1)
+        swap.wrappedValue = true
+        try await window.flush()
+        try a.send(.cancelPress)
+        try await window.flush()
+        swap.wrappedValue = false
+        try await window.flush()
+        let b = try window.element("second")
+        try b.send(.pressDown(at: Point(x: 10, y: 10)))
+        try b.send(.drag(to: Point(x: 80, y: 30)))
+        try await window.flush()
+        XCTAssertEqual(shared.wrappedValue, 2)
+        show.wrappedValue = false
+        try await window.flush()
+        XCTAssertEqual(shared.wrappedValue, 2, "the cancelled drag cleared the next drag's preview")
+        try b.send(.lift)
+        try await window.flush()
+        XCTAssertEqual(performed, [2], "the second drag must still commit")
+        try await window.close()
+    }
+
     /// AN IDLE SURFACE LEAVING CLEARS NOTHING: two areas sharing one preview binding, the one that proposed nothing
     /// leaves, and the other's drag keeps its proposal and performs it on the lift.
     func testAnIdleSurfaceLeavingKeepsAnotherSurfacesPreview() async throws {

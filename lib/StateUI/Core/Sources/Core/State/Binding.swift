@@ -57,13 +57,6 @@ public struct Binding<Value> {
         }
     }
 
-    /// The part of its state the binding lends; nil where it lends the state whole. With `storage`, where it writes:
-    /// two bindings of one place answer alike.
-    var partPath: PartPath? {
-        if case .part(let part) = lending { return part.path }
-        return nil
-    }
-
     /// The storage this lends as it stands when asked - what a conversion keeps of its source: the storage the
     /// binding was made from, held, which answers the one it was given up for at an adoption while that stands,
     /// whether or not the box the binding was made from still does.
