@@ -80,8 +80,14 @@
     /// alignment says (`ScrollAlignment.place`) - each measured by `measure` where it is built, a reused cell given
     /// another entry as a platform's collection gives one.
     func display(in size: Size, measure: (MountedElement) -> Size) {
-        _ = items.takeEntries()
+        let changed = items.takeEntries() != nil
         let identities = items.identities
+        // The measures of rows gone go with them.
+        if changed {
+            let current = Set(identities)
+            extents = extents.filter { current.contains($0.key) }
+            estimated.formIntersection(current)
+        }
         guard !identities.isEmpty else {
             if !visible.isEmpty { (visible, laid) = ([], [:]); reuseCells(for: []) }
             _ = items.childrenChanged()

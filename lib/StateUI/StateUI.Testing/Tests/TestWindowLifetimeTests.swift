@@ -3,10 +3,34 @@
 
 import XCTest
 @_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
 @_spi(Host) @testable import StateUITesting
 
 @MainActor
 final class TestWindowLifetimeTests: XCTestCase {
+    /// A list's model keeps the measures of the rows it holds alone: rows replaced one after another leave nothing of
+    /// theirs behind.
+    func testAListKeepsNoMeasureOfRowsGone() async throws {
+        let ids = State(wrappedValue: [0])
+        let layout = TestLayout(size: Size(width: 180, height: 80))
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            ItemsView(ids.wrappedValue) { _ in Text("Unmeasured") }.accessibilityIdentifier("feed")
+        }
+        let element = try window.element("feed").mounted()
+        let list = try XCTUnwrap((element.native as? ToolkitlessView)?.collection)
+        for id in 1...32 {
+            ids.wrappedValue = [id]
+            try await window.flush()
+        }
+        let current = Set(list.items.identities)
+        XCTAssertEqual(current.count, 1)
+        XCTAssertTrue(list.estimated.isSubset(of: current), "rows at the estimate")
+        for table in Mirror(reflecting: list).children.compactMap({ $0.value as? [String: Double] }) {
+            XCTAssertTrue(Set(table.keys).isSubset(of: current), "row measures")
+        }
+        try await window.close()
+    }
+
     func testDroppingTheLastWindowEndsItsPageService() async throws {
         let gate = Gate(.runConcurrently)
         var destroyed = 0
