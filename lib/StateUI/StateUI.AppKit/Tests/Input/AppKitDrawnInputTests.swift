@@ -357,6 +357,11 @@ final class AppKitDrawnInputTests: XCTestCase {
         @objc func click(_ sender: Any?) { count += 1 }
     }
 
+    /// Whether a drag began, as its watcher heard it.
+    @MainActor private final class Began {
+        var value = false
+    }
+
     private func clickThroughTheWindow(watched: Bool, heard: ((EventKey) -> Void)? = nil) throws -> Int {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.titled],
                               backing: .buffered, defer: false)
@@ -414,10 +419,12 @@ final class AppKitDrawnInputTests: XCTestCase {
         dragged.addGestureRecognizer(source)
         window.orderFront(nil)
         let point = button.convert(NSPoint(x: 40, y: 15), to: nil)
-        var began = false
-        // The source starts the drag and resets itself at once: its state is watched as it moves.
-        let watched = source.observe(\.state, options: [.new]) { recognizer, _ in
-            if recognizer.state == .began { began = true }
+        let began = Began()
+        // The source starts the drag and resets itself at once: its state is watched as it moves, and read on the
+        // main thread, which changes it (KVO's new value does not bridge to the state).
+        nonisolated(unsafe) let watchedSource = source
+        let watched = source.observe(\.state, options: [.new]) { _, _ in
+            MainActor.assumeIsolated { if watchedSource.state == .began { began.value = true } }
         }
         defer { watched.invalidate() }
         let steps: [(NSEvent.EventType, Double)] = [
@@ -430,8 +437,8 @@ final class AppKitDrawnInputTests: XCTestCase {
                 eventNumber: 0, clickCount: 1, pressure: 1)))
             RunLoop.current.run(until: Date().addingTimeInterval(0.05))
         }
-        XCTAssertEqual(sessions, began ? 1 : 0, "a session asked for as the drag began, once")
-        return (clicked.count, began)
+        XCTAssertEqual(sessions, began.value ? 1 : 0, "a session asked for as the drag began, once")
+        return (clicked.count, began.value)
     }
 
     func testWatchingThePointerLeavesANativeButtonItsClick() throws {
