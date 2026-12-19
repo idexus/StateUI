@@ -325,6 +325,15 @@ is handed over only once they stand written - or the act fails with
 Windows' reason. A file is read beside the UI thread too. A chosen file's
 address is its path.
 
+A chosen document is replaced through a temporary file beside it, which
+`ReplaceFileW` puts in the document's place. When that fails, Windows' error
+says what stands. A rename that could not finish
+(`ERROR_UNABLE_TO_MOVE_REPLACEMENT` and its `_2`) may leave the new bytes in
+the temporary file alone: the write's outcome is unknown, and the file stays
+for the application to find. Any other error leaves the document and the
+temporary file under their own names: the write failed, and the temporary
+file goes.
+
 A file or an address is launched through `Launcher`, which answers whether
 an application took it. Every answer reaches the host on the UI thread, by
 the ticket the call was given.

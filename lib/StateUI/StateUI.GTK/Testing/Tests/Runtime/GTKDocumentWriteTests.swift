@@ -34,5 +34,7 @@ final class GTKDocumentWriteTests: XCTestCase {
                                            "locked.txt: Optional(StateUI.DocumentWriteError.readOnly)"])
         }
         XCTAssertEqual(try Data(contentsOf: locked), Data([1, 2, 3]), "the denied file keeps its bytes")
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["locked.txt"],
+                       "a denied write leaves no file beside the document")
     }
 }

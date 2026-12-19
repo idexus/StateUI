@@ -172,6 +172,14 @@ namespace {
         }));
     }
 
+    /// What a failed `ReplaceFileW` left: only a failed rename may leave the new bytes in the temporary file alone,
+    /// an unknown outcome that keeps it; every other failure leaves both files under their own names.
+    /// Design: docs/design/platforms/winui/runtime.md#files
+    std::string replacementFailure(DWORD error) {
+        return error == ERROR_UNABLE_TO_MOVE_REPLACEMENT || error == ERROR_UNABLE_TO_MOVE_REPLACEMENT_2
+            ? "outcomeUnknown" : "failed";
+    }
+
     /// Tells the host, on the UI thread, whether what was launched under `ticket` was taken.
     void launchAnswer(int64_t ticket, bool taken) {
         runOnUIThread([ticket, taken] { callbacks.launchAnswered(ticket, taken); });
@@ -224,7 +232,8 @@ extern "C" void stateui_winui_replace_file(int64_t ticket, char const *path, uin
                 else if (attributes & FILE_ATTRIBUTE_READONLY) failure = "readOnly";
                 else if (!directory.empty() && GetTempFileNameW(directory.c_str(), L"sui", 0, temporary)) {
                     if (write(winrt::to_string(winrt::hstring(temporary)), bytes).empty()) {
-                        failure = ReplaceFileW(target.c_str(), temporary, nullptr, 0, nullptr, nullptr) ? "" : "outcomeUnknown";
+                        if (ReplaceFileW(target.c_str(), temporary, nullptr, 0, nullptr, nullptr)) failure = "";
+                        else failure = replacementFailure(GetLastError());
                     }
                     if (failure == "failed") DeleteFileW(temporary);
                 }
