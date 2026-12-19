@@ -46,4 +46,28 @@ final class ReferenceBuilderTests: XCTestCase {
             """#
         XCTAssertEqual(ReferenceBuilder.members(calledOn: "TextEditor", in: sample), ["font", "height"])
     }
+
+    /// A LINE COMMENT ENDS AT ANY NEWLINE: on a checkout whose lines end CRLF, the next line is code.
+    func testALineCommentEndsAtAnyNewline() {
+        let source = "// TextEditor($words).padding(10)\r\nTextEditor($words).isEnabled(false)\r\n"
+        XCTAssertEqual(ReferenceBuilder.members(calledOn: "TextEditor", in: source), ["isEnabled"])
+    }
+
+    /// AN INTERPOLATION ENDS ITS CHAIN: what follows the string is the string's, not the call inside it.
+    func testAnInterpolationEndsItsChain() {
+        let members = ReferenceBuilder.members(calledOn: "TextEditor", in: #"let result = "\(TextEditor($words).height(90))".isEmpty"#)
+        XCTAssertEqual(members, ["height"])
+    }
+
+    /// A REGEX LITERAL IS TEXT: a quote inside one opens no string, so the comment after it stays a comment.
+    func testARegexLiteralIsText() {
+        let source = ##"""
+            let quote = #/"/#
+            let words = /a"b/
+            // " is a quote. TextEditor($words).isEnabled(false)
+            TextEditor($words).height(90)
+            let half = width / 2 // TextEditor($w).padding(1)
+            """##
+        XCTAssertEqual(ReferenceBuilder.members(calledOn: "TextEditor", in: source), ["height"])
+    }
 }

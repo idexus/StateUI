@@ -222,12 +222,13 @@ extension ReferenceBuilder {
         return found
     }
 
-    /// `source` with its comments and the text of its string literals - raw ones too - blanked, every character in
-    /// its place; what an interpolation holds stays, as it is code.
+    /// `source` with its comments and the text of its string and regex literals - raw ones too - blanked, every
+    /// character in its place; what an interpolation holds stays, as it is code, and the end of a literal or an
+    /// interpolation stands as `;`, so no chain reads across it.
     static func code(of source: String) -> [Character] {
         var characters = Array(source)
-        /// A literal's end: its quotes, one or three, and the `#`s of a raw one.
-        struct Closing { let quotes: Int; let hashes: Int }
+        /// A literal's end: its quotes - one or three - or a regex's slash, and the `#`s of a raw one.
+        struct Closing { let delimiter: String; let hashes: Int; let interpolates: Bool }
         enum Mode { case code, line, block(Int), text(Closing), interpolation(Int) }
         var mode = Mode.code
         var stack: [Mode] = []
@@ -237,17 +238,28 @@ extension ReferenceBuilder {
             let start = index + offset
             return start + wanted.count <= characters.count && Array(characters[start..<(start + wanted.count)]) == wanted
         }
-        func blank(_ count: Int) {
-            for offset in 0..<min(count, characters.count - index) where characters[index + offset] != "\n" {
-                characters[index + offset] = " "
+        func blank(_ count: Int, ending: Bool = false) {
+            for offset in 0..<min(count, characters.count - index) where !characters[index + offset].isNewline {
+                characters[index + offset] = ending && offset == count - 1 ? ";" : " "
             }
             index += count
+        }
+        /// Where an expression may begin: a bare `/` there opens a regex, elsewhere it divides.
+        func expressionStarts() -> Bool {
+            var before = index - 1
+            while before >= 0, characters[before].isWhitespace { before -= 1 }
+            return before < 0 || "(,=:[{;!&|?".contains(characters[before])
         }
         func opening() -> Closing? {
             var hashes = 0
             while index + hashes < characters.count, characters[index + hashes] == "#" { hashes += 1 }
-            guard at("\"", from: hashes) else { return nil }
-            return Closing(quotes: at("\"\"\"", from: hashes) ? 3 : 1, hashes: hashes)
+            if at("\"\"\"", from: hashes) { return Closing(delimiter: "\"\"\"", hashes: hashes, interpolates: true) }
+            if at("\"", from: hashes) { return Closing(delimiter: "\"", hashes: hashes, interpolates: true) }
+            if at("/", from: hashes), !at("//", from: hashes), !at("/*", from: hashes), hashes > 0 || expressionStarts(),
+               !(hashes == 0 && index + 1 < characters.count && characters[index + 1].isWhitespace) {
+                return Closing(delimiter: "/", hashes: hashes, interpolates: false)
+            }
+            return nil
         }
         while index < characters.count {
             switch mode {
@@ -255,16 +267,19 @@ extension ReferenceBuilder {
                 if case .interpolation(let depth) = mode {
                     if characters[index] == "(" { mode = .interpolation(depth + 1) }
                     if characters[index] == ")" {
-                        if depth == 0 { mode = stack.popLast() ?? .code; blank(1); continue }
+                        if depth == 0 { mode = stack.popLast() ?? .code; blank(1, ending: true); continue }
                         mode = .interpolation(depth - 1)
                     }
                 }
                 if at("//") { stack.append(mode); mode = .line; blank(2) }
                 else if at("/*") { stack.append(mode); mode = .block(1); blank(2) }
-                else if let closing = opening() { stack.append(mode); mode = .text(closing); blank(closing.hashes + closing.quotes) }
-                else { index += 1 }
+                else if let closing = opening() {
+                    stack.append(mode)
+                    mode = .text(closing)
+                    blank(closing.hashes + closing.delimiter.count)
+                } else { index += 1 }
             case .line:
-                if characters[index] == "\n" { mode = stack.popLast() ?? .code; index += 1 } else { blank(1) }
+                if characters[index].isNewline { mode = stack.popLast() ?? .code; index += 1 } else { blank(1) }
             case .block(let depth):
                 if at("*/") {
                     blank(2)
@@ -272,10 +287,10 @@ extension ReferenceBuilder {
                 } else if at("/*") { mode = .block(depth + 1); blank(2) } else { blank(1) }
             case .text(let closing):
                 let escape = "\\" + String(repeating: "#", count: closing.hashes)
-                let end = String(repeating: "\"", count: closing.quotes) + String(repeating: "#", count: closing.hashes)
-                if at(escape + "(") { stack.append(mode); mode = .interpolation(0); blank(escape.count + 1) }
+                let end = closing.delimiter + String(repeating: "#", count: closing.hashes)
+                if closing.interpolates, at(escape + "(") { stack.append(mode); mode = .interpolation(0); blank(escape.count + 1) }
                 else if at(escape) { blank(escape.count + 1) }
-                else if at(end) { blank(end.count); mode = stack.popLast() ?? .code }
+                else if at(end) { blank(end.count, ending: true); mode = stack.popLast() ?? .code }
                 else { blank(1) }
             }
         }
