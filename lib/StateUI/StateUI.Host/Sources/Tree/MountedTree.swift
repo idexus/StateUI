@@ -664,6 +664,7 @@
         waitingPopovers[element.mount] = nil
         sheets[element.mount] = nil
         element.cells?.left()
+        frameCollectors.remove(element.mount)
         presents(element, [], before: states)
         left(element.mount)
         changes.left(element.mount)
