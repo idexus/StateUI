@@ -188,9 +188,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   [Testing](docs/interface/testing.md)
 - **A test's window is made with or without its configuration.** `TestWindow(motionLaw:clock:_:)` makes a window
   with no layout and no scripted services, `TestWindow(configuration:motionLaw:clock:_:)` one measured by a
-  `TestLayout` and answered by `TestResponses`; `clock` is left out where the window runs its frames itself:
-  `TestWindow(motionLaw: .none) { … }` and `TestWindow(clock: clock) { … }` are written as before. A reference by its
-  full name, `TestWindow.init(motionLaw:_:)`, is written `TestWindow.init(motionLaw:clock:_:)`. What the library
+  `TestLayout` and answered by `TestResponses`. `clock` is new, left out where the window runs its frames itself;
+  0.8.6's `TestWindow(motion: .none) { … }` is written `TestWindow(motionLaw: .none) { … }`, and `TestWindow { … }`
+  as before. A reference by its full name, 0.8.6's `TestWindow.init(motion:_:)`, is written
+  `TestWindow.init(motionLaw:clock:_:)`. What the library
   comes to offer arrives as a parameter with a default, so a call keeps building; a function's full name is no
   part of that promise.
   [Testing](docs/interface/testing.md)
