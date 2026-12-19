@@ -39,7 +39,7 @@ private struct LoadingList: ExampleContent {
             }
             .onVisibleItemsChanged { visible = $0 }
             .preservesScrollPosition(true)
-            // Within five items of the end, thirty more - one load at a time:
+            // Within five items of the end, thirty more up to three hundred - one load at a time:
             // reaching the end again while one runs lets that go. Other items
             // swaps them for as many others, and the end asks again.
             .onEndReached(within: 5, policy: .ignoreWhileRunning) {
@@ -47,7 +47,7 @@ private struct LoadingList: ExampleContent {
 
                 loading = true
                 try await Task.sleep(for: .milliseconds(400))
-                count += 30
+                count = min(count + 30, 300)
                 loading = false
             }
             .gridRow(2)

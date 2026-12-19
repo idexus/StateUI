@@ -4956,21 +4956,19 @@ enum Listings {
         @State private var saved: ChosenFile?
         @State private var answer = "nothing opened or saved yet"
         @State private var dropping = false
+        @State private var writing = false
 
         var body: some View {
             VStack {
                 TextEditor($words)
                     .height(96)
 
-                // The contents go first; nil is a cancel.
-                Button("Save…", policy: .ignoreWhileRunning) {
-                    let text = FileType("Text", extensions: ["txt"])
-                    saved = try await window.saveFile(Array(words.utf8), name: "Note", types: [text])
-                    answer = saved.map { "saved as \($0.name)" } ?? "cancelled"
-                }
+                // One write at a time: neither button acts while the other's write runs.
+                Button("Save…", policy: .ignoreWhileRunning, action: saveToNewFile)
+                    .isEnabled(!writing)
 
                 Button("Update saved file", policy: .ignoreWhileRunning, action: updateSavedFile)
-                    .isEnabled(saved != nil)
+                    .isEnabled(!writing && saved != nil)
 
                 // No file longer than 1 KB is read whole: one byte past it says it is longer.
                 Button("Open…", policy: .ignoreWhileRunning) {
@@ -5017,9 +5015,23 @@ enum Listings {
             .spacing(12)
         }
 
+        // The contents go first; nil is a cancel, which keeps the file saved before.
+        private func saveToNewFile() async throws {
+            writing = true
+            defer { writing = false }
+            let text = FileType("Text", extensions: ["txt"])
+            guard let file = try await window.saveFile(Array(words.utf8), name: "Note", types: [text]) else {
+                return answer = "cancelled"
+            }
+            saved = file
+            answer = "saved as \(file.name)"
+        }
+
         // The words written now go to the file saved before; a later edit stays unsaved.
         private func updateSavedFile() async throws {
             guard let target = saved else { return }
+            writing = true
+            defer { writing = false }
             let snapshot = words
             do {
                 try await target.replaceContents(Array(snapshot.utf8))
@@ -9293,7 +9305,7 @@ enum Listings {
                 }
                 .onVisibleItemsChanged { visible = $0 }
                 .preservesScrollPosition(true)
-                // Within five items of the end, thirty more - one load at a time:
+                // Within five items of the end, thirty more up to three hundred - one load at a time:
                 // reaching the end again while one runs lets that go. Other items
                 // swaps them for as many others, and the end asks again.
                 .onEndReached(within: 5, policy: .ignoreWhileRunning) {
@@ -9301,7 +9313,7 @@ enum Listings {
 
                     loading = true
                     try await Task.sleep(for: .milliseconds(400))
-                    count += 30
+                    count = min(count + 30, 300)
                     loading = false
                 }
                 .gridRow(2)
