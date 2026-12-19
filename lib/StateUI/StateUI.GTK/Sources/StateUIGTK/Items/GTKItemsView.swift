@@ -683,7 +683,8 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
     /// measured; whether to wait a frame more.
     private func settleAFrame() -> Bool {
         settlingFrames -= 1
-        guard !released, let target = holders.scrollTarget else {
+        // A glide a newer scroll began stands its item as it ends (`glided`): no earlier frame stands it first.
+        guard !released, glide == nil, let target = holders.scrollTarget else {
             settlingFrames = 0
             return false
         }

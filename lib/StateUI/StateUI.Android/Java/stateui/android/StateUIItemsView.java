@@ -226,6 +226,13 @@ final class StateUIItemsView extends RecyclerView {
         Integer position = positions.get(identity);
         LinearLayoutManager manager = (LinearLayoutManager) getLayoutManager();
         if (position == null || manager == null) return;
+        // A newer request supersedes all an earlier one left under way: its glide, its jump waiting for the layout,
+        // and the stand it queued after it.
+        if (settling != null || reaching) {
+            settling = null;
+            manager.scrollToPositionWithOffset(RecyclerView.NO_POSITION, LinearLayoutManager.INVALID_OFFSET);
+        }
+        if (manager.isSmoothScrolling()) stopScroll();
         reaching = false;
         // A list not laid out yet has nowhere to glide from: it stands the item once it is. An item not laid out
         // - come a moment ago past the end - is laid out first, a room beyond the list's own, and glides there.
