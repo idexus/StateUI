@@ -20,6 +20,8 @@ struct KeyPressSample: SampleContent, ExampleContent {
             VStack {
                 TextField($query)
                     .placeholder("Search")
+                    // A word suggestion standing in the field would take the arrows and Escape first.
+                    .isTextPredictionEnabled(false)
                     // The field takes these keys while it holds the keyboard. Page Up and Page Down go to the
                     // ends; Tab goes down a row, and back up with Shift held.
                     .onKeyPressed([.upArrow, .downArrow, .pageUp, .pageDown, .tab, .escape]) { press in

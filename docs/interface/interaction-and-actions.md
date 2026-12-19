@@ -1370,8 +1370,11 @@ struct Search: View {
 
 The field takes a key it names before it types, moves its caret or ends its
 words with it, and before a shortcut stating the same key; every other key goes
-on as before. No view around the field hears its keys, and while no field holds
-the keyboard no view hears a key at all: such a key is a shortcut's. A key of
+on as before. A word suggestion the platform shows in the field takes the
+arrows and Escape first - on a Mac, after a word is typed - so a field taking
+them while its user types says `.isTextPredictionEnabled(false)`. No view
+around the field hears its keys, and while no field holds the keyboard no view
+hears a key at all: such a key is a shortcut's. A key of
 the whole window - Escape going back, F5 refreshing - is a button's or a menu
 entry's shortcut, a bare key too: `.keyboardShortcut(.escape, modifiers: [])`.
 The handler is handed the key and the keys held with it (`KeyPress`): Shift,

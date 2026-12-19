@@ -7568,6 +7568,8 @@ enum Listings {
                 VStack {
                     TextField($query)
                         .placeholder("Search")
+                        // A word suggestion standing in the field would take the arrows and Escape first.
+                        .isTextPredictionEnabled(false)
                         // The field takes these keys while it holds the keyboard. Page Up and Page Down go to the
                         // ends; Tab goes down a row, and back up with Shift held.
                         .onKeyPressed([.upArrow, .downArrow, .pageUp, .pageDown, .tab, .escape]) { press in
@@ -10403,6 +10405,7 @@ enum Listings {
                     VStack {
                         TextField($query)
                             .placeholder("Type here: Up and Down move the mark")
+                            .isTextPredictionEnabled(false)
                             .onKeyPressed([.upArrow, .downArrow]) { press in mark = press.key == .upArrow ? 0 : 1 }
 
                         Text(mark == 0 ? "▸ One    Two" : "One    ▸ Two")
