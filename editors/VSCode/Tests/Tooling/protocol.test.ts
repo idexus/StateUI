@@ -108,7 +108,7 @@ test("the extension's client speaks to the tool: queries, an operation's events 
     }
     const client = await ToolingClient.start({ executable, folder: repository, clientVersion: "test" });
     try {
-        assert.strictEqual(client.initialized.apiVersion, "1.0");
+        assert.strictEqual(client.initialized.apiVersion, "2.0");
         assert.strictEqual((await client.request("server/info", {})).server.name, "stateui");
         const project = await client.request("project/describe", {});
         assert.deepStrictEqual(project.applications.map((each) => each.name), ["Gallery", "HelloWorld", "Studio"]);

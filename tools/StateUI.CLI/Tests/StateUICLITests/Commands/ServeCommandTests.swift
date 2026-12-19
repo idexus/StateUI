@@ -13,7 +13,7 @@ import Glibc
 
 final class ServeCommandTests: XCTestCase {
     private static let initialize = #"{"jsonrpc":"2.0","id":"1","method":"initialize","params":{"#
-        + #""apiVersions":[{"major":1,"minMinor":0,"maxMinor":0}],"client":{"name":"test","version":"1"},"#
+        + #""apiVersions":[{"major":\#(Release.apiVersions[0].major),"minMinor":0,"maxMinor":0}],"client":{"name":"test","version":"1"},"#
         + #""workspaceUri":"file:///w"}}"#
 
     private func frame(_ json: String) -> Data {

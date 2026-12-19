@@ -15,8 +15,9 @@ public enum Release {
     /// whose test manifest, WinUI relay header (`Projection.h`) and authoring guide it reads - the editor's floor too.
     public static let oldestUsable = "0.9.0"
 
-    /// The tooling API versions this tool speaks.
-    public static let apiVersions = [APIVersionRange(major: 1, minMinor: 0, maxMinor: 0)]
+    /// The tooling API versions this tool speaks: 2.0, whose suite phases say their `status` alone - a client of 1.x
+    /// reads another shape and is refused at `initialize`.
+    public static let apiVersions = [APIVersionRange(major: 2, minMinor: 0, maxMinor: 0)]
 
     /// The newest API version this tool speaks, which its one-shot answers are written in.
     public static var newestAPIVersion: String { apiVersions[apiVersions.count - 1].newest }

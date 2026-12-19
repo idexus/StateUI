@@ -35,7 +35,7 @@ final class VersionCommandTests: XCTestCase {
 
         XCTAssertTrue(result.succeeded)
         XCTAssertEqual(output, [
-            "stateui \(Release.version), API 1.0, \(machine.system) \(machine.architecture)", "hosts: \(hosts.isEmpty ? "none" : hosts)",
+            "stateui \(Release.version), API \(Release.newestAPIVersion), \(machine.system) \(machine.architecture)", "hosts: \(hosts.isEmpty ? "none" : hosts)",
         ])
     }
 

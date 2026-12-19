@@ -563,4 +563,4 @@ export type ParamsOf<K extends keyof Methods> = Methods[K] extends Query<infer P
 export type ResultOf<K extends keyof Methods> = Methods[K] extends Query<unknown, infer R> | Mutation<unknown, infer R> ? R : never;
 
 /** The API versions the extension speaks. */
-export const apiVersions: APIVersionRange[] = [{ major: 1, minMinor: 0, maxMinor: 0 }];
+export const apiVersions: APIVersionRange[] = [{ major: 2, minMinor: 0, maxMinor: 0 }];

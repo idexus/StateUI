@@ -13,7 +13,7 @@
     "result" : {
       "apiVersions" : [
         {
-          "major" : 1,
+          "major" : 2,
           "maxMinor" : 0,
           "minMinor" : 0
         }

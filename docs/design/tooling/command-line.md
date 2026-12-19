@@ -13,7 +13,7 @@ In `json` and `jsonl`, standard output holds the envelope and nothing else, so
 a program reads it without filtering:
 
 ```text
-{"apiVersion":"1.0","result":{...}}
+{"apiVersion":"2.0","result":{...}}
 ```
 
 The envelope is the message an editor receives for the same request, written

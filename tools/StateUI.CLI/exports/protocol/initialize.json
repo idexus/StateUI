@@ -6,7 +6,7 @@
     "params" : {
       "apiVersions" : [
         {
-          "major" : 1,
+          "major" : 2,
           "maxMinor" : 0,
           "minMinor" : 0
         }
@@ -22,7 +22,7 @@
     "id" : "1",
     "jsonrpc" : "2.0",
     "result" : {
-      "apiVersion" : "1.0",
+      "apiVersion" : "2.0",
       "capabilities" : {
         "methods" : [
           "application/build",
