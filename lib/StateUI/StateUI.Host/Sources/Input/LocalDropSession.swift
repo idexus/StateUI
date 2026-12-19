@@ -98,7 +98,8 @@ extension MountedElement {
         }
         let at = Point(x: session.start.x + x - frame[4], y: session.start.y + y - frame[5])
         session.at = at
-        let inside = LocalDropAnswer.lands(at: at, onSurfaceOf: Size(width: frame[2], height: frame[3]))
+        let size = Size(width: frame[2], height: frame[3])
+        let inside = LocalDropAnswer.lands(at: at, onSurfaceOf: size)
         let step: GesturePhase = phase == .ended && !inside ? .cancelled : phase
         let event = ZStackContract.localDropUpdated.token
         let payload = MemberValues.encode(step, at, target.layoutDirection)

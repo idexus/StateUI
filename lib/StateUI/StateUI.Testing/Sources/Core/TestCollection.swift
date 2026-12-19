@@ -106,7 +106,8 @@
         }
         let across = items.layout.isAcross
         let length = across ? size.width : size.height
-        let rows = TestRows(items.entries, count: identities.count, layout: items.layout, cross: across ? size.height : size.width)
+        let rows = TestRows(
+            items.entries, count: identities.count, layout: items.layout, cross: across ? size.height : size.width)
         // A row a cell came to hold already built - one near the view before - is measured in the next pass, as a
         // toolkit lays out again what its cells now show; the passes are bounded.
         for _ in 0..<4 {

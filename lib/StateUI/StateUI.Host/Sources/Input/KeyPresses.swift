@@ -8,10 +8,11 @@
 /// holds the keyboard, whose keys are the shortcuts'.
 /// Design: docs/design/types/keyboard.md#a-fields-keys
 @_spi(Host) @MainActor public enum KeyPresses {
-    /// The element a pressed `key` reaches: `focused`, the element holding the keyboard, where it takes an action -
-    /// standing, in sight and enabled (`acceptsAction`) - and names the key - else Escape a divider the hand moves takes in `page`'s tree; nil where none does, for a
-    /// key held with the platform's own key or Alt, which is a shortcut's, and while an input method composes words
-    /// (`typing`), whose keys are the method's.
+    /// The element a pressed `key` reaches: Escape a divider the hand moves in `page`'s tree first, wherever the
+    /// keyboard stands; else `focused`, the element holding the keyboard, where it takes an action - standing, in
+    /// sight and enabled (`acceptsAction`) - and names the key; nil where none does, for a key held with the
+    /// platform's own key or Alt, which is a shortcut's, and while an input method composes words (`typing`), whose
+    /// keys are the method's.
     public static func target(
         of key: Key, modifiers: KeyModifiers, focused: MountedElement?, page: MountedElement?, typing: Typing = .none
     ) -> MountedElement? {
