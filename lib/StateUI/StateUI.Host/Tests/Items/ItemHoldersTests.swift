@@ -622,6 +622,38 @@ final class ItemHoldersTests: XCTestCase {
         XCTAssertEqual(reader.said, 1)
     }
 
+    /// A list its bars cover whole - meeting across its height, or across its width - shows no item: a row standing
+    /// under them is not reported visible, and it is again once they part.
+    func testAListItsBarsCoverWholeShowsNoItem() throws {
+        var reports: [[Int]] = []
+        Renderer.shared.setApplication(OneWindowApplication {
+            ItemsView([7]) { _ in Text("Seven") }.onVisibleItemsChanged { reports.append($0) }
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        let items = ItemHolders(list, in: runtime)
+        items.takeEntries()
+        let cell = Cell()
+        items.hold(try XCTUnwrap(items.identities.first), in: cell)
+        let frame: [Double] = [0, 0, 100, 100, 0, 0, 0, 0]
+        try XCTUnwrap(list.native as? NoView).frame = frame
+        try XCTUnwrap(cell.shown?.placed?.native as? NoView).frame = frame
+        items.reportVisible()
+        XCTAssertEqual(reports.last, [7], "uncovered, the row shows")
+
+        items.viewportInsets = Clearance(top: 50, left: 0, bottom: 50, right: 0)
+        items.reportVisible()
+        XCTAssertEqual(reports.last, [], "the bars meet across its height")
+        items.viewportInsets = Clearance(top: 0, left: 60, bottom: 0, right: 60)
+        items.reportVisible()
+        XCTAssertEqual(reports.last, [], "they cross across its width")
+        items.viewportInsets = .none
+        items.reportVisible()
+        XCTAssertEqual(reports, [[7], [], [7]])
+    }
+
     /// The highlight behind a selected item is the accent's hue at a fifth of its strength, packed as a toolkit
     /// takes it.
     func testASelectedItemsHighlightIsTheAccentAtAFifth() {

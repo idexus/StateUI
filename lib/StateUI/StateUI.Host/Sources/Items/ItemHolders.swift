@@ -115,12 +115,13 @@
               let frame = element.native.frameNumbers(), frame.count >= 6 else { return }
         let across = layout.isAcross
         var hits: [(index: Int, id: String, offset: Double)] = []
-        if element.standsInSight, frame[2] > 0, frame[3] > 0 {
+        let edges = viewportInsets
+        // Bars meeting or crossing leave no room uncovered: nothing in it is seen.
+        if element.standsInSight, frame[2] - edges.left - edges.right > 0, frame[3] - edges.top - edges.bottom > 0 {
             for id in held {
                 guard let index = itemPositions[id], let view = holders[id]?.shown?.placed,
                       let box = view.native.frameNumbers(), box.count >= 6, box[2] > 0, box[3] > 0 else { continue }
                 let x = box[4] - frame[4], y = box[5] - frame[5]
-                let edges = viewportInsets
                 guard x < frame[2] - edges.right, x + box[2] > edges.left,
                       y < frame[3] - edges.bottom, y + box[3] > edges.top else { continue }
                 hits.append((index, id, across ? x : y))
