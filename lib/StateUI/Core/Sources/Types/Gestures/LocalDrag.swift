@@ -13,6 +13,38 @@ public final class LocalDrag<Value> {
     fileprivate var carried: Value?
     /// Whether the surface's proposal refuses the value where it is dragged now, which its host shows natively.
     @State fileprivate var refused = false
+    /// The preview this area's drag wrote and stands until the drag ends: where, and how to clear it.
+    fileprivate var written: WrittenPreview?
+
+    /// Writes `operation` to `preview` for this area's drag, clearing first a preview it wrote elsewhere - a surface
+    /// described again with another binding leaves none behind.
+    /// Design: docs/design/host/runtime.md#one-owner-of-a-surfaces-drop
+    fileprivate func propose<Operation: Equatable>(_ operation: Operation?, to preview: Binding<Operation?>) {
+        let place = WrittenPreview.Place(state: ObjectIdentifier(preview.storage), part: preview.partPath)
+        if let written, written.place != place { clearPreview() }
+        preview.wrappedValue = operation
+        written = operation == nil ? nil : WrittenPreview(place: place) {
+            if preview.wrappedValue != nil { preview.wrappedValue = nil }
+        }
+    }
+
+    /// Clears the preview this area's drag wrote, and no other: a surface that proposed nothing clears nothing.
+    fileprivate func clearPreview() {
+        guard let standing = written else { return }
+        written = nil
+        standing.clear()
+    }
+}
+
+/// A preview a drag wrote: the binding's place, and the write that clears it.
+@MainActor private struct WrittenPreview {
+    struct Place: Equatable {
+        let state: ObjectIdentifier
+        let part: PartPath?
+    }
+
+    let place: Place
+    let clear: @MainActor () -> Void
 }
 
 @MainActor private enum LocalDragNumbers {
@@ -39,7 +71,8 @@ extension View {
 extension ZStack {
     /// Previews a local operation and commits it once only if release still proposes that operation.
     /// Return nil to refuse. Cancellation and release clear the preview before any action runs, and the surface's
-    /// removal clears it. It is the surface's one drop: a later drop declared on the same surface takes its place.
+    /// removal clears the preview its drag wrote - no other surface's. It is the surface's one drop: a later drop
+    /// declared on the same surface takes its place.
     public func onLocalDrop<Value, Operation: Equatable>(
         in area: LocalDrag<Value>,
         proposing proposal: @escaping @MainActor (LocalDropUpdate<Value>) -> Operation?,
@@ -51,22 +84,23 @@ extension ZStack {
         onLocalDropUpdated(in: area) { update in
             switch update.phase {
             case .began, .changed:
-                preview.wrappedValue = proposal(update)
-                area.refused = preview.wrappedValue == nil
+                let proposed = proposal(update)
+                area.propose(proposed, to: preview)
+                area.refused = proposed == nil
             case .ended:
                 area.refused = false
                 let last = preview.wrappedValue
                 let current = proposal(update)
-                preview.wrappedValue = nil
+                area.clearPreview()
                 if let last, last == current { try perform(last) }
             case .cancelled:
                 area.refused = false
-                preview.wrappedValue = nil
+                area.clearPreview()
             }
         }
         .plain(ZStackContract.localDropRefused.token, by: area.$refused)
         .modified { node in
-            node.destroying.append { if preview.wrappedValue != nil { preview.wrappedValue = nil } }
+            node.destroying.append { area.clearPreview() }
         }
     }
 

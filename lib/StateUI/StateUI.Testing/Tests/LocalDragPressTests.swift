@@ -392,6 +392,104 @@ final class LocalDragPressTests: XCTestCase {
         }
         try await window.close()
     }
+
+    /// A PREVIEW IS ITS DRAG'S: a surface described again with another binding while its drag runs leaves none of
+    /// what the drag wrote once it is removed.
+    func testASurfaceDescribedWithAnotherBindingLeavesNoPreviewOnRemoval() async throws {
+        let area = LocalDrag<Int>()
+        let original = State<Int?>(wrappedValue: nil)
+        let replacement = State<Int?>(wrappedValue: nil)
+        let show = State(wrappedValue: true)
+        let swap = State(wrappedValue: false)
+        let layout = TestLayout(size: Size(width: 200, height: 100))
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            ZStack {
+                if show.wrappedValue {
+                    ZStack {
+                        Button("Token") {}.dragValue(1, in: area).accessibilityIdentifier("token")
+                    }.onLocalDrop(in: area, proposing: { _ in 2 },
+                                  preview: swap.wrappedValue ? replacement.projectedValue : original.projectedValue) { _ in }
+                }
+            }
+        }
+        let token = try window.element("token")
+        try token.send(.pressDown(at: Point(x: 10, y: 10)))
+        try token.send(.drag(to: Point(x: 80, y: 30)))
+        try await window.flush()
+        XCTAssertEqual(original.wrappedValue, 2)
+        swap.wrappedValue = true
+        try await window.flush()
+        show.wrappedValue = false
+        try await window.flush()
+        XCTAssertEqual(try window.count("token"), 0)
+        XCTAssertNil(original.wrappedValue, "the preview actually written by this drag survived removal")
+        try await window.close()
+    }
+
+    /// A PREVIEW MOVES WITH ITS BINDING: described again with another binding, the drag's next move writes there and
+    /// clears what it wrote before; the lift clears the new one.
+    func testAPreviewMovesToTheBindingTheSurfaceNowGives() async throws {
+        let area = LocalDrag<Int>()
+        let original = State<Int?>(wrappedValue: nil)
+        let replacement = State<Int?>(wrappedValue: nil)
+        let swap = State(wrappedValue: false)
+        let window = try await TestWindow(
+            configuration: .init(layout: TestLayout(size: Size(width: 200, height: 100))), motionLaw: .none) {
+            ZStack {
+                Button("Token") {}.dragValue(1, in: area).accessibilityIdentifier("token")
+            }.onLocalDrop(in: area, proposing: { _ in 2 },
+                          preview: swap.wrappedValue ? replacement.projectedValue : original.projectedValue) { _ in }
+        }
+        let token = try window.element("token")
+        try token.send(.pressDown(at: Point(x: 10, y: 10)))
+        try token.send(.drag(to: Point(x: 80, y: 30)))
+        try await window.flush()
+        XCTAssertEqual(original.wrappedValue, 2)
+        swap.wrappedValue = true
+        try await window.flush()
+        try token.send(.drag(to: Point(x: 90, y: 40)))
+        try await window.flush()
+        XCTAssertNil(original.wrappedValue, "the old binding's preview cleared")
+        XCTAssertEqual(replacement.wrappedValue, 2)
+        try token.send(.lift)
+        try await window.flush()
+        XCTAssertNil(replacement.wrappedValue, "the lift clears the new one")
+        try await window.close()
+    }
+
+    /// AN IDLE SURFACE LEAVING CLEARS NOTHING: two areas sharing one preview binding, the one that proposed nothing
+    /// leaves, and the other's drag keeps its proposal and performs it on the lift.
+    func testAnIdleSurfaceLeavingKeepsAnotherSurfacesPreview() async throws {
+        let first = LocalDrag<Int>()
+        let second = LocalDrag<Int>()
+        let preview = State<Int?>(wrappedValue: nil)
+        let shown = State(wrappedValue: true)
+        var performed: [Int] = []
+        let layout = TestLayout(size: Size(width: 200, height: 100))
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            ZStack {
+                if shown.wrappedValue {
+                    ZStack { Text("Idle").dragValue(1, in: first) }
+                        .onLocalDrop(in: first, proposing: { $0.value }, preview: preview.projectedValue) { _ in }
+                }
+                ZStack {
+                    Button("Token") {}.dragValue(2, in: second).accessibilityIdentifier("token")
+                }.onLocalDrop(in: second, proposing: { $0.value }, preview: preview.projectedValue) { performed.append($0) }
+            }
+        }
+        let token = try window.element("token")
+        try token.send(.pressDown(at: Point(x: 10, y: 10)))
+        try token.send(.drag(to: Point(x: 80, y: 30)))
+        try await window.flush()
+        XCTAssertEqual(preview.wrappedValue, 2)
+        shown.wrappedValue = false
+        try await window.flush()
+        XCTAssertEqual(preview.wrappedValue, 2, "the removed surface never proposed this operation")
+        try token.send(.lift)
+        try await window.flush()
+        XCTAssertEqual(performed, [2], "the surviving surface still accepts the same operation")
+        try await window.close()
+    }
 }
 
 @MainActor
