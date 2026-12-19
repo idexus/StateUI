@@ -601,6 +601,13 @@ characters and tells the tree what the host layer's rule lets through
 words and selection are written inside `ProgramWrite`, in which the
 platform's call arrives.
 
+An input method that finishes its composition as it stands changes no words,
+and the platform reports none. The relay's input connection hands the field's
+words on as typed, no longer composed (`StateUIHost.textChanged`), only where
+a composing span stood: the field's bound then cuts them, and the caret after
+them is told once. Finishing where nothing was composed tells nothing, so a
+caret the program put is never reported as the user's.
+
 ## A field's outline
 
 A field the tree outlines or shapes (`stroke`, `lineWidth`, `shape`) is drawn

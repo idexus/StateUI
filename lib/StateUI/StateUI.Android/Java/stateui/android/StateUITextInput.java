@@ -35,8 +35,9 @@ final class StateUITextInput extends EditText {
     }
 
     /**
-     * The input method's connection, which tells the Swift view as a composition ends: committed as it stood, it
-     * changes no words and moves no selection, and the caret after it is told then.
+     * The input method's connection, which tells the Swift view the words as a composition ends: committed as it
+     * stood, it changes no words the platform reports, and the field's bound and the caret after it are applied and
+     * told then. Finishing where nothing was composed tells nothing.
      */
     @Override
     public InputConnection onCreateInputConnection(EditorInfo info) {
@@ -45,8 +46,11 @@ final class StateUITextInput extends EditText {
         return new InputConnectionWrapper(connection, true) {
             @Override
             public boolean finishComposingText() {
+                boolean composing = BaseInputConnection.getComposingSpanStart(StateUITextInput.this.getText()) != -1;
                 boolean finished = super.finishComposingText();
-                if (view != 0) StateUIHost.selectionChanged(view, getSelectionStart(), getSelectionEnd(), false);
+                if (view != 0 && composing) {
+                    StateUIHost.textChanged(view, StateUITextInput.this.getText().toString(), false);
+                }
                 return finished;
             }
         };
