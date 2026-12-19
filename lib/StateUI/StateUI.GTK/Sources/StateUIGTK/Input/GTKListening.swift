@@ -150,7 +150,12 @@ final class GTKListening {
             nonisolated(unsafe) let gesture = gesture
             MainActor.assumeIsolated {
                 let click = OpaquePointer(gesture)
-                let pointer = GTKListening.onWindow(click).map { ($0, Duration.milliseconds(gtk_event_controller_get_current_event_time(click))) }
+                // A finger's taps are its view's own run - GTK's count; a pointer's are its window's.
+                let device: OpaquePointer? = gtk_event_controller_get_current_event_device(click)
+                let finger = device.map { gdk_device_get_source($0) == GDK_SOURCE_TOUCHSCREEN } ?? false
+                let pointer = finger ? nil : GTKListening.onWindow(click).map {
+                    ($0, Duration.milliseconds(gtk_event_controller_get_current_event_time(click)))
+                }
                 GTKListening.find(number)?.tapReleased(click, run: Int(run), at: Point(x: x, y: y), pointer: pointer)
             }
         }
@@ -172,8 +177,9 @@ final class GTKListening {
     }
 
     /// A press let go: a tap where it has not moved and is let go over the view, claimed so no view around it
-    /// answers it too - its place in its run the window's (`tapRun`), from where the pointer let go on the window
-    /// and when; GTK's own count (`run`) is the gesture's alone, and stands where no event tells the pointer.
+    /// answers it too - a pointer's place in its run the window's (`tapRun`), from where it let go on the window and
+    /// when; GTK's own count (`run`) is the gesture's alone, and stands for a finger, whose taps are each view's own,
+    /// and where no event tells the pointer.
     /// Design: docs/design/host/runtime.md#a-run-of-taps
     func tapReleased(_ gesture: OpaquePointer?, run: Int, at point: Point, pointer: (at: Point, time: Duration)? = nil) {
         defer { tapMoved = false }

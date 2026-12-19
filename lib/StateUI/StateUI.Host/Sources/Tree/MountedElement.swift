@@ -230,6 +230,9 @@
     var retainedExits: [MountedElement] = []
     var presentedOrder: [MountedElement]?
 
+    /// A window's run of a pointer's taps, its last tap; nil before one (`placeInRun(ofTapAt:time:measured:)`).
+    var windowTapRun: TapRun?
+
     /// How many of the numbers its exit moves are still on their way; whether an element leaving above it took
     /// its exit over.
     var exitsRunning = 0

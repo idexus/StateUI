@@ -83,8 +83,11 @@ would leave every view's tap unheard. Assistive technology's invoke taps at
 once.
 
 WinUI tells a tap, and a second tap soon after as a double tap in place of a
-tap; these count a run of taps alone. The relay counts a quick run: a tap
-within the system's double-click time of the last one continues it. A view
+tap; these count a run of taps alone. The relay tells each with its time, its
+point in the window and whether a finger made it, and the host layer counts
+the run: a pointer's by the window, within the system's double-click time and
+rectangle of the last tap (`runtime.md`, a run of taps), a finger's by the
+view. A view
 asking for `count` taps answers each time the run reaches a multiple of it,
 and a view taking a tap a run its first.
 

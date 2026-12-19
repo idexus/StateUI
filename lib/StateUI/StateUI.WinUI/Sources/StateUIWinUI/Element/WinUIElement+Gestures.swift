@@ -13,10 +13,10 @@ extension WinUIElement {
             guard let self, let host else { return false }
             return element.hear(heard, in: host.runtime)
         }
-        // The run is the window's, as Windows counts a double click (`WindowTapRuns`).
+        // A pointer's run is the window's, as Windows counts a double click (`placeInRun`).
         view.tapRun = element.countsTapRuns ? { [weak self] point, time in
-            guard let self, let host, let window = element.enclosing(type: .window) else { return 1 }
-            return host.runtime.tapRuns.tapped(in: window, at: point, time: time, measured: WinUIView.doubleTap)
+            guard let self, let window = element.enclosing(type: .window) else { return 1 }
+            return window.placeInRun(ofTapAt: point, time: time, measured: WinUIView.doubleTap)
         } : nil
         // A private value is dragged as WinUI's own drag and drop, its picture under the pointer.
         let carried = element.carriesLocalValue

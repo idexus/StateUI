@@ -17,6 +17,38 @@ final class TapRunTests: XCTestCase {
         XCTAssertEqual(run.tapped(at: Point(x: 200, y: 100), time: .milliseconds(-4000)), 1, "too far")
     }
 
+    /// A native clock that turned over between two taps - GTK's milliseconds wrap past 2^32, WinUI's relay's past
+    /// 2^31 - starts a run, a whole second having passed: only time going forward carries a run on.
+    func testAClockTurnedOverStartsARun() {
+        let point = Point(x: 18, y: 27)
+        for (before, after) in [(Int(Int32.max) - 500, Int(Int32.min) + 499), (Int(UInt32.max) - 500, 499)] {
+            var run = TapRun(interval: .milliseconds(300), slop: 4)
+            XCTAssertEqual(run.tapped(at: point, time: .milliseconds(before)), 1)
+            XCTAssertEqual(run.tapped(at: point, time: .milliseconds(after)), 1, "a second passed as the clock turned")
+            XCTAssertEqual(run.tapped(at: point, time: .milliseconds(after + 100)), 2)
+        }
+    }
+
+    /// A window's run is measured as the platform measures its double click as each tap comes: a time or a distance
+    /// the user changed while the window stood holds from the next tap.
+    @MainActor func testAWindowsRunIsMeasuredAsEachTapComes() throws {
+        let runtime = HostRuntime.still()
+        runtime.tree.apply(HostPatch(id: .named("main"), type: .window), complete: true)
+        let window = try XCTUnwrap(runtime.tree.root)
+        let slow = TapRun(interval: .milliseconds(500), slop: 8)
+        let fast = TapRun(interval: .milliseconds(150), slop: 2)
+        func click(_ ms: Int, _ x: Double, _ measured: TapRun) -> Int {
+            window.placeInRun(ofTapAt: Point(x: x, y: 1), time: .milliseconds(ms), measured: measured)
+        }
+
+        XCTAssertEqual(click(0, 0, slow), 1)
+        XCTAssertEqual(click(400, 0, slow), 2)
+        XCTAssertEqual(click(2000, 0, fast), 1)
+        XCTAssertEqual(click(2300, 0, fast), 1, "the new time is 150 ms")
+        XCTAssertEqual(click(4000, 0, fast), 1)
+        XCTAssertEqual(click(4100, 5, fast), 1, "the new distance is two points")
+    }
+
     /// A run is the window's: a second tap at the same place in the window carries it on whichever view it lands
     /// on, and a tap in another window starts that window's own.
     @MainActor func testARunIsTheWindowsWhicheverViewATapLandsOn() throws {
@@ -29,12 +61,12 @@ final class TapRunTests: XCTestCase {
         let measured = TapRun(interval: .milliseconds(500), slop: 4)
         let at = Point(x: 40, y: 30)
 
-        XCTAssertEqual(runtime.tapRuns.tapped(in: first, at: at, time: .milliseconds(100), measured: measured), 1)
+        XCTAssertEqual(first.placeInRun(ofTapAt: at, time: .milliseconds(100), measured: measured), 1)
         XCTAssertEqual(
-            runtime.tapRuns.tapped(in: first, at: at, time: .milliseconds(300), measured: measured), 2,
+            first.placeInRun(ofTapAt: at, time: .milliseconds(300), measured: measured), 2,
             "the next tap there goes on with the run, the view under it another")
         XCTAssertEqual(
-            runtime.tapRuns.tapped(in: second, at: at, time: .milliseconds(350), measured: measured), 1,
+            second.placeInRun(ofTapAt: at, time: .milliseconds(350), measured: measured), 1,
             "another window's run its own")
     }
 }

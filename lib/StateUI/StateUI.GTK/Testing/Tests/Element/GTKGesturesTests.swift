@@ -189,6 +189,12 @@ final class GTKGesturesTests: XCTestCase {
             cells[1].tapReleased(nil, run: 1, at: inCell, pointer: (onWindow, .milliseconds(5_000)))
             _ = GTKTestHost.pump(until: { opened.items.count == 2 }, within: 1)
             XCTAssertEqual(opened.items, [0, 1], "a click of its own opens the item under it")
+
+            // A finger tells no pointer on the window: its tap is its view's own, GTK's count of the widget.
+            cells[0].tapReleased(nil, run: 1, at: inCell, pointer: nil)
+            cells[1].tapReleased(nil, run: 1, at: inCell, pointer: nil)
+            _ = GTKTestHost.pump(until: { opened.items.count == 4 }, within: 1)
+            XCTAssertEqual(opened.items, [0, 1, 0, 1], "each finger's tap opens the item under it")
         }
     }
 

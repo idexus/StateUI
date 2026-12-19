@@ -21,13 +21,22 @@
         self.slop = slop
     }
 
+    /// A run measured as `measured` measures it now, going on from `earlier`'s last tap - a window's, whose user may
+    /// change the double click between two taps.
+    public init(_ measured: TapRun, after earlier: TapRun?) {
+        self.init(interval: measured.interval, slop: measured.slop)
+        last = earlier?.last
+    }
+
     /// A tap at `point`, in points, at `time` on the pointer's clock - the platform's own time of the event, from
     /// any start: its place in its run, from one.
     public mutating func tapped(at point: Point, time: Duration) -> Int {
         let count = last.map { last in
             let near = ((point.x - last.point.x) * (point.x - last.point.x)
                 + (point.y - last.point.y) * (point.y - last.point.y)).squareRoot() <= slop
-            return near && time - last.time <= interval ? last.count + 1 : 1
+            // Only time going forward carries a run on: a native clock that turned over since starts one.
+            let elapsed = time - last.time
+            return near && elapsed >= .zero && elapsed <= interval ? last.count + 1 : 1
         } ?? 1
         last = (time, point, count)
         return count

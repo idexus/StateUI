@@ -980,19 +980,25 @@ the pointer's clock and where it landed, and the host layer counts the run
 (`TapRun`): a tap carries the run on where it comes within the platform's
 double tap of the last - Android's double-tap timeout and slop, Windows'
 double-click time and rectangle - and starts one otherwise, so two quick taps
-far apart are two single taps on both.
+far apart are two single taps on both. Only time going forward carries a run
+on: a native clock's milliseconds wrap - GTK's past 2^32, WinUI's relay's past
+2^31 - and a tap told after the turn starts a run.
 
 A pointer's run is its window's, as a desktop counts a double click: AppKit's
 click count and a browser's `detail` are the window's already, and WinUI and
-GTK count it by the window too (`WindowTapRuns`, one `TapRun` a window, fed
-the tap's point in the window) - WinUI from the point its relay tells, GTK
-from where the pointer let go on the window and when, in place of its click
-gesture's own count, which is each widget's alone. A run begun on one view
+GTK count it by the window too - the window's own element keeps its last tap
+(`placeInRun(ofTapAt:time:measured:)`), so the run ends with the window, and
+each tap brings the double click as the platform measures it then, a setting
+changed while the window stands holding from the next tap. WinUI feeds it the
+point its relay tells, GTK where the pointer let go on the window and when, in
+place of its click gesture's own count, which is each widget's alone. A run begun on one view
 goes on where its next click lands on another, so a double click whose first
 click moved a layout opens nothing the second lands on. On WinUI and GTK only
 a view counting runs feeds the window's run: a click on a button is no part of
 it, where AppKit's click count and a browser's `detail` hold every click. A
-touch's taps stay each view's own, as UIKit's and Android's are.
+touch's taps stay each view's own, as UIKit's and Android's are: WinUI's relay
+says a finger tapped, and the view counts its own run; a touchscreen's tap on
+GTK tells no pointer on the window, and its click gesture's count stands.
 
 A view taking a tap a run (`ViewContract.takesOneTapPerRun`) - the holder of an
 item a layout opens - hears the first tap of each run and no other, so a

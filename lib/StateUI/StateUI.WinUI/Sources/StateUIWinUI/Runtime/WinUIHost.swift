@@ -125,7 +125,8 @@ enum WinUICallbacks {
                 }
                 if what == .tap {
                     return MainActor.assumeIsolated {
-                        WinUIView.find(view)?.heardTap(at: Point(x: x, y: y), time: .milliseconds(Int(phase)))
+                        WinUIView.find(view)?.heardTap(
+                            at: Point(x: x, y: y), time: .milliseconds(Int(phase)), byFinger: scale != 0)
                     }
                 }
                 if what == .buttonPress {

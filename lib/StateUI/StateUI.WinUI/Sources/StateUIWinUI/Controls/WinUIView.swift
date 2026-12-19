@@ -649,12 +649,16 @@ class WinUIView {
         _ = onHeard?(heard)
     }
 
-    /// A tap the relay says landed at `point` in the view's window at `time`, its place in the window's run counted
-    /// by the host layer's rule (`tapRun`) - where the view counts runs; a single tap is the press's.
-    func heardTap(at point: Point, time: Duration) {
+    /// A tap the relay says landed at `point` in the view's window at `time`: a pointer's place in the window's run
+    /// (`tapRun`), a finger's in the view's own, as a touch's taps are - where the view counts runs; a single tap is
+    /// the press's.
+    func heardTap(at point: Point, time: Duration, byFinger: Bool) {
         guard let tapRun else { return }
-        heard(.tap(run: tapRun(point, time)))
+        heard(.tap(run: byFinger ? fingerTaps.tapped(at: point, time: time) : tapRun(point, time)))
     }
+
+    /// A finger's run of taps on the view, as Windows measures its double tap.
+    private var fingerTaps = WinUIView.doubleTap
 
     /// A tap's place in its window's run, at a point in the window at a time; nil where the view counts no runs.
     var tapRun: ((Point, Duration) -> Int)?

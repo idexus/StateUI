@@ -53,8 +53,10 @@ event can stand at its address and pass for it.
 
 `GtkGestureClick` stays for a run of taps: its release of the primary button,
 or of a finger, over the view, of a press that has not moved past GTK's drag
-threshold. GTK counts the run itself - the release's place in it - by the
-desktop's double-click time and distance; a view asking for `count` taps
+threshold. A pointer's run is its window's, counted by the host layer from
+where it let go on the window and when, by the desktop's double-click time and
+distance (`runtime.md`, a run of taps); a finger's is its widget's, GTK's own
+count of the gesture. A view asking for `count` taps
 answers each time the run reaches a multiple of it, and a view taking a tap a
 run at its first release. GTK stops counting a press
 as a click when it moves past the drag threshold, and also when it is held past

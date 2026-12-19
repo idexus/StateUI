@@ -66,8 +66,8 @@ typedef enum {
     StateUIHearingLongPresses = 64,
 } StateUIHearing;
 
-/// What a view heard: a tap, at (x, y) DIPs of the view, when in milliseconds from the relay's first - Swift counts
-/// the run; the pointer at (x, y) DIPs of the view; a pinch's `StateUIGesturePhase`, its scale since the last, at (x, y) as shares of the
+/// What a view heard: a tap, at (x, y) DIPs of its window, when in milliseconds from the relay's first, 1 in the
+/// scale's place where a finger tapped - Swift counts the run; the pointer at (x, y) DIPs of the view; a pinch's `StateUIGesturePhase`, its scale since the last, at (x, y) as shares of the
 /// view's size; a rotation's `StateUIGesturePhase` and its degrees clockwise since the last, in the scale's
 /// place; a wheel turned with Control, as Windows tells a trackpad's pinch, its notches in the scale's place - or,
 /// over a layout WinUI's own scroller hears, the scale it scales for it; a long press, at (x, y) DIPs of the view; a

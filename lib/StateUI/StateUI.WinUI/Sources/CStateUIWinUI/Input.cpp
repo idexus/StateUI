@@ -92,13 +92,13 @@ namespace {
                 height > 0 ? static_cast<float>(point.Y / height) : 0.5f};
     }
 
-    /// A tap, when - in milliseconds from the relay's first - and where it landed in its window, in DIPs - WinUI
-    /// tells a second tap soon after the first as a double tap in its place: Swift counts the window's run
-    /// (WindowTapRuns), whichever element the tap lands on.
-    void tap(int64_t view, Point point) {
+    /// A tap, when - in milliseconds from the relay's first - and where it landed in its window, in DIPs, and whether
+    /// a finger made it - WinUI tells a second tap soon after the first as a double tap in its place: Swift counts a
+    /// pointer's run by the window, whichever element the tap lands on (placeInRun), a finger's by the view.
+    void tap(int64_t view, Point point, bool finger) {
         if (!listener(view, StateUIHearingTaps)) return;
         static ULONGLONG const first = GetTickCount64();
-        tell(view, StateUIHeardTap, static_cast<int32_t>(GetTickCount64() - first), point);
+        tell(view, StateUIHeardTap, static_cast<int32_t>(GetTickCount64() - first), point, finger ? 1 : 0);
     }
 
     /// The view each pointer's press a tap is made of stands on: the first to hear it, a view around it leaving it.
@@ -308,14 +308,14 @@ namespace {
             [view](IInspectable const &sender, input::TappedRoutedEventArgs const &args) {
             if (!listener(view, StateUIHearingTaps)) return;
             args.Handled(true);
-            tap(view, args.GetPosition(nullptr));
+            tap(view, args.GetPosition(nullptr), args.PointerDeviceType() == winrt::Microsoft::UI::Input::PointerDeviceType::Touch);
         }));
         entry.doubleTapped = element.DoubleTapped(
             guarded("handling DoubleTapped",
                 [view](IInspectable const &sender, input::DoubleTappedRoutedEventArgs const &args) {
                 if (!listener(view, StateUIHearingTaps)) return;
                 args.Handled(true);
-                tap(view, args.GetPosition(nullptr));
+                tap(view, args.GetPosition(nullptr), args.PointerDeviceType() == winrt::Microsoft::UI::Input::PointerDeviceType::Touch);
             }));
         // A finger or a pen held: WinUI tells a mouse button held as no long press.
         entry.holding = element.Holding(guarded("handling Holding",

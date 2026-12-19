@@ -16,11 +16,11 @@ extension GTKElement {
         view.handSpace = { [weak self] in (self?.element.handSpace?.native as? GTKElement)?.view?.widget }
         // A private value is dragged as GTK's own drag and drop, the widget's picture under the pointer.
         let carried = element.carriesLocalValue
-        // The run is the window's, as a desktop counts a double click (`WindowTapRuns`).
+        // A pointer's run is the window's, as a desktop counts a double click (`placeInRun`).
         let widget = view.widget
         let tapRun: ((Point, Duration) -> Int)? = element.countsTapRuns ? { [weak self] point, time in
-            guard let self, let host, let window = element.enclosing(type: .window) else { return 1 }
-            return host.runtime.tapRuns.tapped(in: window, at: point, time: time, measured: GTKListening.doubleClick(of: widget))
+            guard let self, let window = element.enclosing(type: .window) else { return 1 }
+            return window.placeInRun(ofTapAt: point, time: time, measured: GTKListening.doubleClick(of: widget))
         } : nil
         view.hear(
             carried ? element.hearing.subtracting([.drags]) : element.hearing, longPressAfter: element.longPressDuration,
