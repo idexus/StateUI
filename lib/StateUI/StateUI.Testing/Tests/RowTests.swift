@@ -391,7 +391,10 @@ import XCTest
         try await window.flush()
         XCTAssertEqual(ended.values, [], "the item stands nowhere yet")
         try await window.close()
-        for _ in 0..<50 where ended.values.isEmpty { await Task.yield() }
+        for _ in 0..<50 {
+            guard ended.values.isEmpty else { break }
+            await Task.yield()
+        }
         XCTAssertEqual(ended.values, ["cancelled"])
     }
 
