@@ -1451,6 +1451,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   choosing a word, and a button's bare Escape acted on them; while words are composed the field hears none of them and no
   shortcut acts, a key held with Command, Control or Alt (Option) excepted.
   [Interaction and actions](docs/interface/interaction-and-actions.md#a-fields-keys)
+- **A bare Space shortcut gives way to a field being typed into.** A button's `.keyboardShortcut(.space,
+  modifiers: [])` - a player's play and pause - pressed the button while the user typed a space in a field, and the
+  space was not written. Space now gives way there as a character's key does, and presses the button wherever no
+  field is being typed into.
+  [Interaction and actions](docs/interface/interaction-and-actions.md#keyboard-shortcuts)
 - **A shortcut on an entry of a button's menu chooses it on every platform.** An entry of a `Menu` in content or of
   a button's `.menu` only showed its keys while the menu stood closed: on a Mac pressing them chose nothing, on Windows
   only Escape alone chose it. They now choose it as they choose a menu bar's entry, while a field holds the keyboard

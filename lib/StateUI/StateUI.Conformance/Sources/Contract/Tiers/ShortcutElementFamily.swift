@@ -26,6 +26,8 @@
                             .id("open")
                         Button("One") { heard.values.append("one") }.keyboardShortcut("1", modifiers: [])
                             .id("one")
+                        Button("Play") { heard.values.append("play") }.keyboardShortcut(.space, modifiers: [])
+                            .id("play")
                     }
                 }
 
@@ -39,6 +41,10 @@
                 try s.perform(.pressKeys(KeyboardShortcut("1", modifiers: [])), on: s.element("one"))
                 s.settle { heard.values == ["save", "one"] }
                 s.expect(heard.values, ["save", "one"], "a key held with nothing is a shortcut too")
+
+                try s.perform(.pressKeys(KeyboardShortcut(.space, modifiers: [])), on: s.element("play"))
+                s.settle { heard.values == ["save", "one", "play"] }
+                s.expect(heard.values, ["save", "one", "play"], "Space alone too, no field holding the keyboard")
             },
             ConformanceCase("Button.aBareShortcutGivesWayToAFieldBeingTypedInto", proves: [
                 VerdictSubject(ShortcutElementContract.keyboardShortcut, on: ButtonContract.self),
