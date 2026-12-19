@@ -88,7 +88,7 @@ struct TestRunner {
         }
         if let filter { arguments += ["--filter", filter] }
         reporter.progress("testing \(suite.id)")
-        let passed = try await TestRun.swift(tools.swift, arguments, environment, reporter, scratch: .leased(permit))
-        return SuiteResult(suite: suite.id, phases: [SuiteResult.Phase(name: "tests", passed: passed)])
+        let status = try await TestRun.status(tools.swift, arguments, environment, reporter, scratch: .leased(permit))
+        return SuiteResult(suite: suite.id, phases: [SuiteResult.Phase(name: "tests", status: status)])
     }
 }

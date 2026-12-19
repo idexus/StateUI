@@ -40,13 +40,35 @@ struct PreviewCommand: AsyncParsableCommand {
         let actual: String
 
         init?(_ line: String) {
-            guard let match = line.firstMatch(of: /Step ([0-9]+), (.+?) expected (.+), got (.+)/),
-                  let step = Int(match.1) else { return nil }
+            guard let match = line.firstMatch(of: /Step ([0-9]+), (.+?) expected (.+)/), let step = Int(match.1),
+                  let (expected, value) = Self.split(match.3) else { return nil }
             self.step = step
             target = String(match.2)
-            expected = String(match.3)
-            let value = String(match.4)
+            self.expected = expected
             actual = line.contains("caught error: \"") && value.hasSuffix("\"") ? String(value.dropLast()) : value
+        }
+
+        /// `written` - `<expected>, got <actual>`, each a value's `String(describing:)` as `TestElement.expect` says
+        /// it - split at the first `, got ` outside quotes and brackets, so words a value holds never move it.
+        static func split(_ written: Substring) -> (String, String)? {
+            var (depth, quoted, escaped) = (0, false, false)
+            var index = written.startIndex
+            while index < written.endIndex {
+                let character = written[index]
+                if quoted {
+                    if escaped { escaped = false } else if character == "\\" { escaped = true } else if character == "\"" { quoted = false }
+                } else if character == "\"" {
+                    quoted = true
+                } else if character == "(" || character == "[" {
+                    depth += 1
+                } else if character == ")" || character == "]" {
+                    depth -= 1
+                } else if depth == 0, written[index...].hasPrefix(", got ") {
+                    return (String(written[..<index]), String(written[written.index(index, offsetBy: 6)...]))
+                }
+                index = written.index(after: index)
+            }
+            return nil
         }
     }
 
@@ -93,6 +115,10 @@ struct PreviewCommand: AsyncParsableCommand {
             request.selectors = [test]
             let lines = Gathered()
             let ran = try await service.runTests(request, in: root, reporter: BuildReporter(output: lines.add))
+            // A scenario is one test: a selector its runner answers with several proves none of them in particular.
+            if let selected = ran.selected, selected.count != 1 {
+                throw ToolingError(.invalidConfiguration, "\(test) selects \(selected.count) tests of \(entry.suite) (\(selected.joined(separator: ", "))): a scenario names one.")
+            }
             passed = ran.status == .passed && !ran.phases.isEmpty
             var args = ["stateui", "preview", "--project", root.path, "--scenario", scenario, "--mode", mode.rawValue]
             if let host { args += ["--host", host.rawValue] }

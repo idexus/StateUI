@@ -35,6 +35,15 @@ enum TestRun {
         _ swift: ProcessExecutable, _ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter,
         scratch: Scratch, names: TestFilter? = nil, conformance: String? = nil
     ) async throws -> Bool {
+        try await status(swift, arguments, environment, reporter, scratch: scratch, names: names, conformance: conformance) != .failed
+    }
+
+    /// What a run of `swift` says, as `swift(_:_:_:_:scratch:names:conformance:)` holds it: failed, else skipped
+    /// where every test case it reported was skipped, else passed.
+    static func status(
+        _ swift: ProcessExecutable, _ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter,
+        scratch: Scratch, names: TestFilter? = nil, conformance: String? = nil
+    ) async throws -> SuiteResult.Status {
         let folder = BuildResource.folder(Self.scratch(of: arguments))
         let leased: BuildPermit.Lease?
         switch scratch {
@@ -55,14 +64,21 @@ enum TestRun {
                 reporter.output(line)
             })
         try Task.checkCancellation()
-        guard result.succeeded else { return false }
+        guard result.succeeded else { return .failed }
         let lines = said.lines(of: .standardOutput) + said.lines(of: .standardError)
         if arguments.first == "test", !ranAny(lines) {
             let why = arguments.contains("--filter") ? "No test matched the filter" : "No test ran"
             reporter.output(ProcessOutput(stream: .standardError, text: "\(why): a run of none proves nothing."))
-            return false
+            return .failed
         }
-        return matched(names, by: ReportedTest.reported(in: lines), conformance: conformance, reporter)
+        guard matched(names, by: ReportedTest.reported(in: lines), conformance: conformance, reporter) else { return .failed }
+        return arguments.first == "test" && skippedAll(lines) ? .skipped : .passed
+    }
+
+    /// Whether every test case XCTest reported in `lines` was skipped - a run of skips proves no test passed.
+    static func skippedAll(_ lines: [String]) -> Bool {
+        let words = lines.compactMap { $0.firstMatch(of: /Test Case '[^']*' (?<word>passed|failed|skipped)/)?.word }
+        return !words.isEmpty && words.allSatisfy { $0 == "skipped" }
     }
 
     /// Runs the check the manifest names - its arguments, each of its selectors held to the tests it ran.

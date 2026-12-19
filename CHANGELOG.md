@@ -1966,6 +1966,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   one that runs fails the run, where it passed unseen.
 - A `--device` no suite run here takes is refused before anything runs: a guest's name written wrong no longer runs
   the plan on this Mac and answers green, and `stateui test run` of a host's suite, or of a package, says so too.
+- A run says what each test did: a Swift Testing test fails by an issue of its own, where an XCTest failing in the
+  same process turned it red, and a whole package whose every test was skipped says skipped, as one skipped test
+  does. `stateui preview` refuses a scenario whose test its runner answers with several, and splits a mismatch at
+  its own `, got `, so words a value holds stay in that value.
 - A Web page says which pictures the application holds - the tool writes the names of the files in
   `Resources/Images` into it - so a picture is looked up and fetched once; a drawing asked for by a bitmap's name
   cost a fetch that failed first.

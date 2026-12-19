@@ -83,4 +83,21 @@ final class PackageTestsTests: XCTestCase {
         let event = #"{"payload":{"kind":"testEnded","testID":"M.OneTests/testA/File.swift:8:2"}}"#
         XCTAssertTrue(PackageTests.results([a.id], lines: [], succeeded: true, events: event).allSatisfy { $0.status == .passed })
     }
+
+    /// A SWIFT TEST FAILS BY ITS OWN ISSUE: an XCTest failing in the same process leaves it green, and its own
+    /// unexpected issue fails it - one it knew of does not.
+    func testASwiftTestFailsByItsOwnIssueAlone() {
+        let ids = ["M.OneTests/testA", "M.OtherTests/testB"]
+        let ended = #"{"payload":{"kind":"testEnded","testID":"M.OneTests/testA/File.swift:8:2"}}"#
+        let failed = ["Test Case '-[M.OtherTests testB]' failed (0.01 seconds)."]
+        let phases = PackageTests.results(ids, lines: failed, succeeded: false, events: ended)
+        XCTAssertEqual(phases.prefix(2).map(\.status), [.passed, .failed], "another test's failure is not its own")
+        XCTAssertFalse(SuiteResult(suite: "mixed", phases: phases).passed)
+        let issue = #"{"payload":{"kind":"issueRecorded","testID":"M.OneTests/testA/File.swift:8:2","issue":{"isKnown":false}}}"#
+        let own = PackageTests.results([ids[0]], lines: [], succeeded: false, events: issue + "\n" + ended)
+        XCTAssertEqual(own.first?.status, .failed, "its own issue fails it")
+        let known = issue.replacingOccurrences(of: "false", with: "true")
+        XCTAssertEqual(PackageTests.results([ids[0]], lines: [], succeeded: true, events: known + "\n" + ended).map(\.status),
+                       [.passed], "an issue it knew of fails nothing")
+    }
 }

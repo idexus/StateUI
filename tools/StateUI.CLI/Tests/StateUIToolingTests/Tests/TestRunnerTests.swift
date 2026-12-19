@@ -72,5 +72,29 @@ final class TestRunnerTests: XCTestCase {
         XCTAssertEqual(phases.map(\.status), [.skipped, .failed])
         XCTAssertEqual(log.lines(of: .standardError), ["a: offline", "b: stopped"])
     }
+
+    /// A WHOLE PACKAGE ALL SKIPPED IS SKIPPED: its run says skipped, as its one test run alone does, never a pass of
+    /// no test passing.
+    func testAWholePackageAllSkippedIsSkipped() async throws {
+        #if !os(Windows)
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("runner-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let script = """
+            #!/bin/sh
+            echo "Test Case '-[M.OptionalTests testOne]' skipped (0.001 seconds)."
+            echo 'Executed 1 test, with 1 test skipped and 0 failures (0 unexpected)'
+            """
+        let swift = root.appendingPathComponent("swift")
+        try script.write(to: swift, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: swift.path)
+        let suite = TestSuiteDescription(id: "desk", detail: "", kind: .package, packageUri: FileURI.string(root))
+        let result = try await TestRunner(
+            tools: ToolResolver(environment: ["SWIFT_BIN": swift.path]), permit: BuildPermit(folder: root.appendingPathComponent("state")))
+            .run(suite, reporter: BuildReporter())
+        XCTAssertEqual(result.status, .skipped)
+        XCTAssertTrue(result.passed, "a skip fails nothing")
+        #endif
+    }
 }
 #endif
