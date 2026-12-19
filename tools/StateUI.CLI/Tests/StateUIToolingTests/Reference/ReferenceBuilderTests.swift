@@ -31,4 +31,19 @@ final class ReferenceBuilderTests: XCTestCase {
         XCTAssertEqual(ReferenceBuilder.members(calledOn: "TextEditor", in: source), ["font", "isEnabled"])
         XCTAssertEqual(ReferenceBuilder.members(calledOn: "Editor", in: source), [], "a name inside another is none")
     }
+
+    /// A COMMENT OR A STRING CALLS NOTHING: their text is blanked before the chains are read - an interpolation, and
+    /// what follows a raw string, are code again.
+    func testACommentOrAStringCallsNothing() {
+        let sample = #"""
+            // TextEditor($words).isEnabled(false)
+            /* TextEditor($words).tooltip("a") */
+            let help = "TextEditor($words).isEnabled(false)"
+            let raw = #"TextEditor($w).padding(1) "quoted" "#
+            let shown = "\(TextEditor($words).font(.body))"
+            TextEditor($words).height(90)
+            Button("Go") {}.isEnabled(false)
+            """#
+        XCTAssertEqual(ReferenceBuilder.members(calledOn: "TextEditor", in: sample), ["font", "height"])
+    }
 }

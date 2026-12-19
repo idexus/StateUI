@@ -167,7 +167,7 @@ extension ReferenceBuilder {
     /// past its arguments and trailing closures - never a word standing elsewhere in the file.
     /// Design: docs/design/tooling/explain.md#records
     static func members(calledOn receiver: String, in source: String) -> Set<String> {
-        let characters = Array(source)
+        let characters = code(of: source)
         let name = Array(receiver + "(")
         func identifier(_ character: Character) -> Bool { character.isLetter || character.isNumber || character == "_" }
         /// The index past the group opening at `start`, its strings and nested groups passed over.
@@ -220,5 +220,65 @@ extension ReferenceBuilder {
             }
         }
         return found
+    }
+
+    /// `source` with its comments and the text of its string literals - raw ones too - blanked, every character in
+    /// its place; what an interpolation holds stays, as it is code.
+    static func code(of source: String) -> [Character] {
+        var characters = Array(source)
+        /// A literal's end: its quotes, one or three, and the `#`s of a raw one.
+        struct Closing { let quotes: Int; let hashes: Int }
+        enum Mode { case code, line, block(Int), text(Closing), interpolation(Int) }
+        var mode = Mode.code
+        var stack: [Mode] = []
+        var index = 0
+        func at(_ text: String, from offset: Int = 0) -> Bool {
+            let wanted = Array(text)
+            let start = index + offset
+            return start + wanted.count <= characters.count && Array(characters[start..<(start + wanted.count)]) == wanted
+        }
+        func blank(_ count: Int) {
+            for offset in 0..<min(count, characters.count - index) where characters[index + offset] != "\n" {
+                characters[index + offset] = " "
+            }
+            index += count
+        }
+        func opening() -> Closing? {
+            var hashes = 0
+            while index + hashes < characters.count, characters[index + hashes] == "#" { hashes += 1 }
+            guard at("\"", from: hashes) else { return nil }
+            return Closing(quotes: at("\"\"\"", from: hashes) ? 3 : 1, hashes: hashes)
+        }
+        while index < characters.count {
+            switch mode {
+            case .code, .interpolation:
+                if case .interpolation(let depth) = mode {
+                    if characters[index] == "(" { mode = .interpolation(depth + 1) }
+                    if characters[index] == ")" {
+                        if depth == 0 { mode = stack.popLast() ?? .code; blank(1); continue }
+                        mode = .interpolation(depth - 1)
+                    }
+                }
+                if at("//") { stack.append(mode); mode = .line; blank(2) }
+                else if at("/*") { stack.append(mode); mode = .block(1); blank(2) }
+                else if let closing = opening() { stack.append(mode); mode = .text(closing); blank(closing.hashes + closing.quotes) }
+                else { index += 1 }
+            case .line:
+                if characters[index] == "\n" { mode = stack.popLast() ?? .code; index += 1 } else { blank(1) }
+            case .block(let depth):
+                if at("*/") {
+                    blank(2)
+                    mode = depth == 1 ? stack.popLast() ?? .code : .block(depth - 1)
+                } else if at("/*") { mode = .block(depth + 1); blank(2) } else { blank(1) }
+            case .text(let closing):
+                let escape = "\\" + String(repeating: "#", count: closing.hashes)
+                let end = String(repeating: "\"", count: closing.quotes) + String(repeating: "#", count: closing.hashes)
+                if at(escape + "(") { stack.append(mode); mode = .interpolation(0); blank(escape.count + 1) }
+                else if at(escape) { blank(escape.count + 1) }
+                else if at(end) { blank(end.count); mode = stack.popLast() ?? .code }
+                else { blank(1) }
+            }
+        }
+        return characters
     }
 }
