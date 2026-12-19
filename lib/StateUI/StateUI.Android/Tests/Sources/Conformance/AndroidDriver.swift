@@ -106,6 +106,9 @@ final class AndroidDriver: HostDriver {
         clock: DriverClock?, reducesMotion: Bool, _ application: @escaping @MainActor () -> any Application
     ) -> MountedTree {
         close()
+        // Every case stands in touch mode, the state a finger leaves: a key sent from outside the test takes the
+        // whole system out of it, and there a focus taken away comes back.
+        if !TestWindow.inTouchMode { TestWindow.touchMode(true) }
         written.listen()
         Renderer.shared.setApplication(application())
         let window = TestContext.window!
