@@ -15,7 +15,6 @@ public enum TabViewContract: ElementContract {
     /// automation finds them by their name.
     public static let tiers: [any Tier.Type] = [
         BarElementContract.self, BarScrollEdgeElementContract.self, PageElementContract.self, AutomationElementContract.self,
-        KeyboardElementContract.self,
     ]
 
     /// Which tab is showing, counted from zero; -1 where the selection names a tab that is not there.

@@ -50,7 +50,7 @@ struct SplitDivider: View {
         return holder
     }
 
-    private struct DividerElement: ElementView, FocusElement {
+    private struct DividerElement: ElementView, FocusElement, KeyboardElement {
         var node: Node
 
         init(after: ElementID?) {

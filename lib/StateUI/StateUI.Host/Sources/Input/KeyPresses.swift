@@ -3,27 +3,23 @@
 
 @_spi(Host) import StateUI
 
-/// A key pressed in a window reaching the view taking it (`KeyboardElement.onKeyPressed`), decided alike on every
-/// host: the view holding the keyboard and those holding it, nearest first; with nothing holding the keyboard, the
-/// content of the page in front and those holding it.
+/// A key pressed in a window reaching the field taking it (`KeyboardElement.onKeyPressed`), decided alike on every
+/// host: the field holding the keyboard, where it names the key - no element around it, and nothing while no field
+/// holds the keyboard, whose keys are the shortcuts'.
 /// Design: docs/design/types/keyboard.md#a-views-keys
 @_spi(Host) @MainActor public enum KeyPresses {
-    /// The element a pressed `key` reaches, walking out from `focused` - else the content of `front`, the page in
-    /// front - the first in sight and enabled taking it; nil where none does, and for a key held with the platform's
-    /// own key or Alt, which is a shortcut's.
+    /// The element a pressed `key` reaches: `focused`, the element holding the keyboard, where it is in sight, enabled
+    /// and names the key - else Escape a divider the hand moves takes in `page`'s tree; nil where none does, and for a
+    /// key held with the platform's own key or Alt, which is a shortcut's.
     public static func target(
-        of key: Key, modifiers: KeyModifiers, focused: MountedElement?, front: MountedElement?
+        of key: Key, modifiers: KeyModifiers, focused: MountedElement?, page: MountedElement?
     ) -> MountedElement? {
         guard modifiers.isDisjoint(with: [.primary, .alt]) else { return nil }
         // A divider the hand moves takes Escape wherever the keyboard stands, the drag taking no focus.
         // Design: docs/design/host/layout.md#resizable-splits
-        if key == .escape, let held = heldDivider(from: start(focused: focused, front: front)) { return held }
-        var each = start(focused: focused, front: front)
-        while let element = each {
-            if element.takes(key), element.standsInSight, element.isEffectivelyEnabled { return element }
-            each = element.parent
-        }
-        return nil
+        if key == .escape, let held = heldDivider(from: focused ?? page) { return held }
+        guard let focused, focused.takes(key), focused.standsInSight, focused.isEffectivelyEnabled else { return nil }
+        return focused
     }
 
     /// The divider a hand is moving in the tree `element` stands in; nil while none moves.
@@ -42,12 +38,6 @@
         return nil
     }
 
-    /// Where a key's walk out begins: the view holding the keyboard, else the content of the page in front - what an
-    /// anchor there holds, past what is declared on the page for its chrome.
-    private static func start(focused: MountedElement?, front: MountedElement?) -> MountedElement? {
-        focused ?? front.map { $0.arrangedChildren.first ?? $0 }
-    }
-
     /// The element holding the keyboard under `root`: the deepest that `holds` it, as its toolkit says whether a
     /// view holds the keyboard or holds the view that does, among everything `root` holds - a sheet an arrangement
     /// keeps apart from its pages included; nil for none.
@@ -58,16 +48,13 @@
         return holds(root) ? root : nil
     }
 
-    /// Every key a press would take, walking out from `focused` - else the content of `front` - once each, in
-    /// StateUI's order: what a toolkit holding its keys on the window rather than on each view offers.
-    public static func taken(focused: MountedElement?, front: MountedElement?) -> [Key] {
-        var keys: [Key] = heldDivider(from: start(focused: focused, front: front)) == nil ? [] : [.escape]
-        var each = start(focused: focused, front: front)
-        while let element = each {
-            if element.standsInSight, element.isEffectivelyEnabled {
-                keys += element.value(.keysTaken).flatMap([Key].init(memberValue:)) ?? []
-            }
-            each = element.parent
+    /// Every key a press would take, once each, in StateUI's order: the keys `focused` names where it is in sight
+    /// and enabled, and Escape while a divider the hand moves stands in `page`'s tree - what a toolkit holding its keys
+    /// on the window rather than on each view offers.
+    public static func taken(focused: MountedElement?, page: MountedElement?) -> [Key] {
+        var keys: [Key] = heldDivider(from: focused ?? page) == nil ? [] : [.escape]
+        if let focused, focused.standsInSight, focused.isEffectivelyEnabled {
+            keys += focused.value(.keysTaken).flatMap([Key].init(memberValue:)) ?? []
         }
         return Key.ordered(keys)
     }
@@ -76,9 +63,9 @@
     /// lets the key go no further.
     @discardableResult
     public static func press(
-        _ key: Key, modifiers: KeyModifiers, focused: MountedElement?, front: MountedElement?, in runtime: HostRuntime
+        _ key: Key, modifiers: KeyModifiers, focused: MountedElement?, page: MountedElement?, in runtime: HostRuntime
     ) -> Bool {
-        guard let target = target(of: key, modifiers: modifiers, focused: focused, front: front) else { return false }
+        guard let target = target(of: key, modifiers: modifiers, focused: focused, page: page) else { return false }
         if target.type == SplitDividerContract.nodeType, let split = target.parent?.splitPresentation {
             return split.press(key, on: target, in: runtime)
         }

@@ -5,8 +5,8 @@
 @_spi(Host) @testable import StateUIHost
 import XCTest
 
-/// How every host routes a pressed key to the view taking it: out from the view holding the keyboard, else from
-/// the page in front.
+/// How every host routes a pressed key: to the field holding the keyboard where it takes it - no view around it, and
+/// none while nothing holds the keyboard.
 @MainActor
 final class KeyPressesTests: XCTestCase {
     private func element(_ id: String, _ type: NodeType, takes keys: [Key], enabled: Bool = true) -> HostPatch {
@@ -68,7 +68,7 @@ final class KeyPressesTests: XCTestCase {
         XCTAssertEqual(stack.slots.map(\.type), [.sheet], "the stack keeps the sheet apart from its pages")
         let holder = KeyPresses.holder(under: stack) { $0 === field }
         XCTAssertTrue(holder === field, "the field in the sheet holds the keyboard")
-        XCTAssertTrue(KeyPresses.target(of: .upArrow, modifiers: [], focused: holder, front: front) === field)
+        XCTAssertTrue(KeyPresses.target(of: .upArrow, modifiers: [], focused: holder, page: front) === field)
         withExtendedLifetime(runtime) {}
     }
 
@@ -79,55 +79,43 @@ final class KeyPressesTests: XCTestCase {
         XCTAssertTrue(field.reportedFocus, "the field in the sheet heard where the focus stands")
     }
 
-    func testAKeyReachesTheNearestViewTakingItOutFromTheKeyboard() throws {
+    /// A KEY REACHES THE FIELD HOLDING THE KEYBOARD ALONE: the stack around it naming Escape and the button beside it
+    /// naming "x" hear neither.
+    func testAKeyReachesTheFieldHoldingTheKeyboardAlone() throws {
         let (_, page) = try page()
         let field = named("field", in: page)
-        XCTAssertEqual(KeyPresses.target(of: .upArrow, modifiers: [], focused: field, front: page)?.id, .named("field"))
-        XCTAssertEqual(KeyPresses.target(of: .escape, modifiers: [], focused: field, front: page)?.id, .named("list"),
-                       "the view holding the field")
-        XCTAssertEqual(KeyPresses.target(of: .upArrow, modifiers: [.shift], focused: field, front: page)?.id,
+        XCTAssertEqual(KeyPresses.target(of: .upArrow, modifiers: [], focused: field, page: page)?.id, .named("field"))
+        XCTAssertNil(KeyPresses.target(of: .escape, modifiers: [], focused: field, page: page), "no view around it")
+        XCTAssertEqual(KeyPresses.target(of: .upArrow, modifiers: [.shift], focused: field, page: page)?.id,
                        .named("field"), "Shift is the key's")
-        XCTAssertNil(KeyPresses.target(of: "x", modifiers: [], focused: field, front: page), "a view beside it hears none")
-        XCTAssertNil(KeyPresses.target(of: .upArrow, modifiers: [.primary], focused: field, front: page),
+        XCTAssertNil(KeyPresses.target(of: "x", modifiers: [], focused: field, page: page), "a view beside it hears none")
+        XCTAssertNil(KeyPresses.target(of: .upArrow, modifiers: [.primary], focused: field, page: page),
                      "held with the platform's own key, a shortcut's")
-        XCTAssertNil(KeyPresses.target(of: .upArrow, modifiers: [.alt], focused: field, front: page))
+        XCTAssertNil(KeyPresses.target(of: .upArrow, modifiers: [.alt], focused: field, page: page))
     }
 
-    func testWithNothingHoldingTheKeyboardThePagesContentHears() throws {
+    /// WITH NOTHING HOLDING THE KEYBOARD NO VIEW HEARS: the key is a shortcut's.
+    func testWithNothingHoldingTheKeyboardNoViewHears() throws {
         let (_, page) = try page()
-        XCTAssertEqual(KeyPresses.target(of: .escape, modifiers: [], focused: nil, front: page)?.id, .named("list"))
-        XCTAssertNil(KeyPresses.target(of: .upArrow, modifiers: [], focused: nil, front: page), "the field holds nothing")
-    }
-
-    /// With nothing holding the keyboard, the content an anchor holds on the page in front hears: the view a composed
-    /// view shows, which takes what is written on the composed view.
-    func testThePagesContentAnAnchorHoldsHears() throws {
-        var anchor = element("anchor", .anchor, takes: [])
-        anchor.children = .arranged([element("board", .stack, takes: [.escape]), element("sheet", .sheet, takes: [])])
-        var page = element("page", .page, takes: [])
-        page.children = .arranged([anchor])
-        let runtime = HostRuntime.still()
-        runtime.tree.apply(page, complete: true)
-        let front = try XCTUnwrap(runtime.tree.root)
-
-        XCTAssertEqual(KeyPresses.target(of: .escape, modifiers: [], focused: nil, front: front)?.id, .named("board"))
-        XCTAssertEqual(KeyPresses.taken(focused: nil, front: front), [.escape])
+        XCTAssertNil(KeyPresses.target(of: .escape, modifiers: [], focused: nil, page: page))
+        XCTAssertNil(KeyPresses.target(of: .upArrow, modifiers: [], focused: nil, page: page))
+        XCTAssertEqual(KeyPresses.taken(focused: nil, page: page), [])
     }
 
     func testADisabledViewTakesNoKey() throws {
         let (_, page) = try page()
-        XCTAssertNil(KeyPresses.target(of: .return, modifiers: [], focused: named("off", in: page), front: page))
+        XCTAssertNil(KeyPresses.target(of: .return, modifiers: [], focused: named("off", in: page), page: page))
     }
 
-    /// The element holding the keyboard is the deepest the toolkit says holds it; the keys a press would take are
-    /// those of every view out from it.
-    func testTheHolderIsTheDeepestAndTheKeysTakenAreItsAndAroundIt() throws {
+    /// The element holding the keyboard is the deepest the toolkit says holds it; the keys a press would take are its
+    /// own.
+    func testTheHolderIsTheDeepestAndTheKeysTakenAreItsOwn() throws {
         let (_, page) = try page()
         let holds: Set<ElementID> = [.named("page"), .named("list"), .named("field")]
         let holder = KeyPresses.holder(under: page) { holds.contains($0.id) }
         XCTAssertEqual(holder?.id, .named("field"))
-        XCTAssertEqual(KeyPresses.taken(focused: holder, front: page), [.escape, .upArrow, .downArrow])
-        XCTAssertEqual(KeyPresses.taken(focused: nil, front: page), [.escape], "the page's content alone")
+        XCTAssertEqual(KeyPresses.taken(focused: holder, page: page), [.upArrow, .downArrow])
+        XCTAssertEqual(KeyPresses.taken(focused: nil, page: page), [], "none while nothing holds the keyboard")
         XCTAssertNil(KeyPresses.holder(under: page) { _ in false })
     }
 

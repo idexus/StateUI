@@ -145,7 +145,7 @@ final class GTKWindowController {
             return focus == widget || gtk_widget_is_ancestor(focus, widget) != 0
         }
         return KeyPresses.press(
-            pressed.key, modifiers: pressed.modifiers, focused: holder, front: shownWindow.frontPage, in: runtime)
+            pressed.key, modifiers: pressed.modifiers, focused: holder, page: shownWindow.frontPage, in: runtime)
             || KeyboardShortcuts.pressStatedTwice(
                 pressed, under: element, in: runtime, typing: GTKShortcuts.typing(in: window.widget), focused: holder)
     }

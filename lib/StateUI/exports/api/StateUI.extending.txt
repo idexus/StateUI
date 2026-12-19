@@ -89,7 +89,6 @@ swift.conformance Button: StateUI.ElementView
 swift.conformance Button: StateUI.FocusElement
 swift.conformance Button: StateUI.FontElement
 swift.conformance Button: StateUI.IconPlacementElement
-swift.conformance Button: StateUI.KeyboardElement
 swift.conformance Button: StateUI.LetterSpacingElement
 swift.conformance Button: StateUI.LineBreakElement
 swift.conformance Button: StateUI.ModifiableElement
@@ -177,7 +176,6 @@ swift.conformance ColorPicker: StateUI.ColorPickerProperties
 swift.conformance ColorPicker: StateUI.Element
 swift.conformance ColorPicker: StateUI.ElementView
 swift.conformance ColorPicker: StateUI.FocusElement
-swift.conformance ColorPicker: StateUI.KeyboardElement
 swift.conformance ColorPicker: StateUI.ModifiableElement
 swift.conformance ColorPicker: StateUI.PropertyContainer
 swift.conformance ColorPicker: StateUI.StyleTarget
@@ -233,7 +231,6 @@ swift.conformance DatePicker: StateUI.Element
 swift.conformance DatePicker: StateUI.ElementView
 swift.conformance DatePicker: StateUI.FocusElement
 swift.conformance DatePicker: StateUI.FontElement
-swift.conformance DatePicker: StateUI.KeyboardElement
 swift.conformance DatePicker: StateUI.ModifiableElement
 swift.conformance DatePicker: StateUI.PopupElement
 swift.conformance DatePicker: StateUI.PropertyContainer
@@ -327,7 +324,6 @@ swift.conformance FilledShapeProperties: StateUI.ViewProperties
 swift.conformance FilledShapeProperties: StateUI.VisualElementProperties
 swift.conformance FocusElement: StateUI.AutomationElement
 swift.conformance FocusElement: StateUI.Element
-swift.conformance FocusElement: StateUI.KeyboardElement
 swift.conformance FocusElement: StateUI.ModifiableElement
 swift.conformance FocusElement: StateUI.PropertyContainer
 swift.conformance FocusElement: StateUI.ViewProperties
@@ -359,7 +355,6 @@ swift.conformance Grid: StateUI.BorderElement
 swift.conformance Grid: StateUI.Element
 swift.conformance Grid: StateUI.ElementView
 swift.conformance Grid: StateUI.GridProperties
-swift.conformance Grid: StateUI.KeyboardElement
 swift.conformance Grid: StateUI.LayoutElement
 swift.conformance Grid: StateUI.LayoutProperties
 swift.conformance Grid: StateUI.ModifiableElement
@@ -423,7 +418,6 @@ swift.conformance ItemsLayout: StateUI.HostRepresentable
 swift.conformance ItemsView: StateUI.AutomationElement
 swift.conformance ItemsView: StateUI.Element
 swift.conformance ItemsView: StateUI.FocusElement
-swift.conformance ItemsView: StateUI.KeyboardElement
 swift.conformance ItemsView: StateUI.ModifiableElement
 swift.conformance ItemsView: StateUI.PropertyContainer
 swift.conformance ItemsView: StateUI.PropertyContainer where ID : Hashable
@@ -471,7 +465,6 @@ swift.conformance LanguageTag: StateUI.HostRepresentable
 swift.conformance Layout: StateUI.AutomationElement
 swift.conformance Layout: StateUI.BorderElement
 swift.conformance Layout: StateUI.Element
-swift.conformance Layout: StateUI.KeyboardElement
 swift.conformance Layout: StateUI.LayoutElement
 swift.conformance Layout: StateUI.LayoutProperties
 swift.conformance Layout: StateUI.ModifiableElement
@@ -491,7 +484,6 @@ swift.conformance LayoutDirection: StateUI.StateChoice
 swift.conformance LayoutElement: StateUI.AutomationElement
 swift.conformance LayoutElement: StateUI.BorderElement
 swift.conformance LayoutElement: StateUI.Element
-swift.conformance LayoutElement: StateUI.KeyboardElement
 swift.conformance LayoutElement: StateUI.LayoutProperties
 swift.conformance LayoutElement: StateUI.ModifiableElement
 swift.conformance LayoutElement: StateUI.PropertyContainer
@@ -547,7 +539,6 @@ swift.conformance Link: StateUI.ElementView
 swift.conformance Link: StateUI.FocusElement
 swift.conformance Link: StateUI.FontElement
 swift.conformance Link: StateUI.IconPlacementElement
-swift.conformance Link: StateUI.KeyboardElement
 swift.conformance Link: StateUI.LetterSpacingElement
 swift.conformance Link: StateUI.LineBreakElement
 swift.conformance Link: StateUI.ModifiableElement
@@ -597,7 +588,6 @@ swift.conformance Menu: StateUI.Element
 swift.conformance Menu: StateUI.ElementView
 swift.conformance Menu: StateUI.FocusElement
 swift.conformance Menu: StateUI.FontElement
-swift.conformance Menu: StateUI.KeyboardElement
 swift.conformance Menu: StateUI.LetterSpacingElement
 swift.conformance Menu: StateUI.LineBreakElement
 swift.conformance Menu: StateUI.ModifiableElement
@@ -647,7 +637,6 @@ swift.conformance NavigationStack: StateUI.BarElement
 swift.conformance NavigationStack: StateUI.BarScrollEdgeElement
 swift.conformance NavigationStack: StateUI.Element
 swift.conformance NavigationStack: StateUI.ElementView
-swift.conformance NavigationStack: StateUI.KeyboardElement
 swift.conformance NavigationStack: StateUI.ModifiableElement
 swift.conformance NavigationStack: StateUI.PropertyContainer
 swift.conformance NavigationStack: StateUI.ViewProperties
@@ -702,7 +691,6 @@ swift.conformance Picker: StateUI.Element
 swift.conformance Picker: StateUI.ElementView
 swift.conformance Picker: StateUI.FocusElement
 swift.conformance Picker: StateUI.FontElement
-swift.conformance Picker: StateUI.KeyboardElement
 swift.conformance Picker: StateUI.ModifiableElement
 swift.conformance Picker: StateUI.PlaceholderElement
 swift.conformance Picker: StateUI.PopupElement
@@ -915,7 +903,6 @@ swift.conformance ScrollView: StateUI.BorderElement
 swift.conformance ScrollView: StateUI.Element
 swift.conformance ScrollView: StateUI.ElementView
 swift.conformance ScrollView: StateUI.FocusElement
-swift.conformance ScrollView: StateUI.KeyboardElement
 swift.conformance ScrollView: StateUI.ModifiableElement
 swift.conformance ScrollView: StateUI.PaddingElement
 swift.conformance ScrollView: StateUI.PropertyContainer
@@ -990,7 +977,6 @@ swift.conformance SidebarView: StateUI.BarElement
 swift.conformance SidebarView: StateUI.BarScrollEdgeElement
 swift.conformance SidebarView: StateUI.Element
 swift.conformance SidebarView: StateUI.ElementView
-swift.conformance SidebarView: StateUI.KeyboardElement
 swift.conformance SidebarView: StateUI.ModifiableElement
 swift.conformance SidebarView: StateUI.PropertyContainer
 swift.conformance SidebarView: StateUI.ViewProperties
@@ -1003,7 +989,6 @@ swift.conformance Slider: StateUI.AutomationElement
 swift.conformance Slider: StateUI.Element
 swift.conformance Slider: StateUI.ElementView
 swift.conformance Slider: StateUI.FocusElement
-swift.conformance Slider: StateUI.KeyboardElement
 swift.conformance Slider: StateUI.ModifiableElement
 swift.conformance Slider: StateUI.PressElement
 swift.conformance Slider: StateUI.PropertyContainer
@@ -1053,7 +1038,6 @@ swift.conformance SplitView: StateUI.BorderElement
 swift.conformance SplitView: StateUI.DividedElement
 swift.conformance SplitView: StateUI.Element
 swift.conformance SplitView: StateUI.ElementView
-swift.conformance SplitView: StateUI.KeyboardElement
 swift.conformance SplitView: StateUI.LayoutElement
 swift.conformance SplitView: StateUI.LayoutProperties
 swift.conformance SplitView: StateUI.ModifiableElement
@@ -1069,7 +1053,6 @@ swift.conformance Stack: StateUI.AutomationElement
 swift.conformance Stack: StateUI.BorderElement
 swift.conformance Stack: StateUI.Element
 swift.conformance Stack: StateUI.ElementView
-swift.conformance Stack: StateUI.KeyboardElement
 swift.conformance Stack: StateUI.LayoutElement
 swift.conformance Stack: StateUI.LayoutProperties
 swift.conformance Stack: StateUI.ModifiableElement
@@ -1086,7 +1069,6 @@ swift.conformance StackContract: StateUI.ElementContract
 swift.conformance StackElement: StateUI.AutomationElement
 swift.conformance StackElement: StateUI.BorderElement
 swift.conformance StackElement: StateUI.Element
-swift.conformance StackElement: StateUI.KeyboardElement
 swift.conformance StackElement: StateUI.LayoutElement
 swift.conformance StackElement: StateUI.LayoutProperties
 swift.conformance StackElement: StateUI.ModifiableElement
@@ -1111,7 +1093,6 @@ swift.conformance Stepper: StateUI.AutomationElement
 swift.conformance Stepper: StateUI.Element
 swift.conformance Stepper: StateUI.ElementView
 swift.conformance Stepper: StateUI.FocusElement
-swift.conformance Stepper: StateUI.KeyboardElement
 swift.conformance Stepper: StateUI.ModifiableElement
 swift.conformance Stepper: StateUI.PropertyContainer
 swift.conformance Stepper: StateUI.RangeElement
@@ -1260,7 +1241,6 @@ swift.conformance TabView: StateUI.BarElement
 swift.conformance TabView: StateUI.BarScrollEdgeElement
 swift.conformance TabView: StateUI.Element
 swift.conformance TabView: StateUI.ElementView
-swift.conformance TabView: StateUI.KeyboardElement
 swift.conformance TabView: StateUI.ModifiableElement
 swift.conformance TabView: StateUI.PropertyContainer
 swift.conformance TabView: StateUI.ViewProperties
@@ -1413,7 +1393,6 @@ swift.conformance TimePicker: StateUI.Element
 swift.conformance TimePicker: StateUI.ElementView
 swift.conformance TimePicker: StateUI.FocusElement
 swift.conformance TimePicker: StateUI.FontElement
-swift.conformance TimePicker: StateUI.KeyboardElement
 swift.conformance TimePicker: StateUI.ModifiableElement
 swift.conformance TimePicker: StateUI.PopupElement
 swift.conformance TimePicker: StateUI.PropertyContainer
@@ -1440,7 +1419,6 @@ swift.conformance Toggle: StateUI.ElementView
 swift.conformance Toggle: StateUI.FocusElement
 swift.conformance Toggle: StateUI.FontElement
 swift.conformance Toggle: StateUI.IconPlacementElement
-swift.conformance Toggle: StateUI.KeyboardElement
 swift.conformance Toggle: StateUI.ModifiableElement
 swift.conformance Toggle: StateUI.PaddingElement
 swift.conformance Toggle: StateUI.PropertyContainer
@@ -1568,7 +1546,6 @@ swift.conformance WebView: StateUI.AutomationElement
 swift.conformance WebView: StateUI.Element
 swift.conformance WebView: StateUI.ElementView
 swift.conformance WebView: StateUI.FocusElement
-swift.conformance WebView: StateUI.KeyboardElement
 swift.conformance WebView: StateUI.ModifiableElement
 swift.conformance WebView: StateUI.PropertyContainer
 swift.conformance WebView: StateUI.StyleTarget
@@ -1591,7 +1568,6 @@ swift.conformance ZStack: StateUI.AutomationElement
 swift.conformance ZStack: StateUI.BorderElement
 swift.conformance ZStack: StateUI.Element
 swift.conformance ZStack: StateUI.ElementView
-swift.conformance ZStack: StateUI.KeyboardElement
 swift.conformance ZStack: StateUI.LayoutElement
 swift.conformance ZStack: StateUI.LayoutProperties
 swift.conformance ZStack: StateUI.ModifiableElement
@@ -2043,7 +2019,7 @@ swift.protocol Element: @MainActor protocol Element
 swift.protocol ElementContract: protocol ElementContract : WornContract
 swift.protocol ElementView: @MainActor protocol ElementView : View where Self == Self.Modified, Self.Body == Never
 swift.protocol FilledShapeProperties: @MainActor protocol FilledShapeProperties : ShapeProperties
-swift.protocol FocusElement: @MainActor protocol FocusElement : KeyboardElement
+swift.protocol FocusElement: @MainActor protocol FocusElement : View
 swift.protocol FontElement: @MainActor protocol FontElement : PropertyContainer
 swift.protocol GridProperties: @MainActor protocol GridProperties : PropertyContainer
 swift.protocol HostRepresentable: protocol HostRepresentable
@@ -2052,7 +2028,7 @@ swift.protocol ImageProperties: @MainActor protocol ImageProperties : PropertyCo
 swift.protocol ItemElement: @MainActor protocol ItemElement : AutomationElement, ShortcutElement
 swift.protocol KeyboardElement: @MainActor protocol KeyboardElement : View
 swift.protocol LaneValue: protocol LaneValue : CarriedValue
-swift.protocol LayoutElement: @MainActor protocol LayoutElement : BorderElement, KeyboardElement, LayoutProperties where Self == Self.Modified
+swift.protocol LayoutElement: @MainActor protocol LayoutElement : BorderElement, LayoutProperties, View where Self == Self.Modified
 swift.protocol LayoutProperties: @MainActor protocol LayoutProperties : ViewProperties
 swift.protocol LetterSpacingElement: @MainActor protocol LetterSpacingElement : PropertyContainer
 swift.protocol LineBreakElement: @MainActor protocol LineBreakElement : PropertyContainer
@@ -2225,7 +2201,6 @@ swift.type.property EnabledElementContract.members: static let members: [any Con
 swift.type.property FilledShapeContract.members: static let members: [any ContractMember]
 swift.type.property FilledShapeContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property FocusElementContract.members: static let members: [any ContractMember]
-swift.type.property FocusElementContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property FontElementContract.members: static let members: [any ContractMember]
 swift.type.property Grid.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property GridContract.layer: static let layer: ElementLayer

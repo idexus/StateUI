@@ -159,20 +159,23 @@ final class WebKeyboardTests: XCTestCase {
         XCTAssertEqual(reached, ["Copy", "S", "M", "Fit", "Copy"], "the heading passed, the rows and the rest reached")
     }
 
-    /// An open menu holds the keyboard though the page takes the arrows, Enter and Escape itself: the page's keys are
-    /// for the page, not for a menu standing over it.
-    func testAMenuKeepsItsKeysFromAPageTakingThem() throws {
+    /// An open menu holds the keyboard though the field it opened from takes the arrows, Enter and Escape itself: the
+    /// field's keys are the field's while it holds the keyboard, not a menu's standing over it.
+    func testAMenuKeepsItsKeysFromAFieldTakingThem() throws {
         WebRuntime.shared?.finish()
         var taken: [Key] = []
         let host = WebRuntime.running {
             VStack {
+                TextField("").onKeyPressed([.downArrow, .upArrow, .return, .escape]) { taken.append($0.key) }
                 Text("Row").contextMenu {
                     Button("Copy")
                     Button("Paste")
                 }
             }
-            .onKeyPressed([.downArrow, .upArrow, .return, .escape]) { taken.append($0.key) }
         }
+        host.step()
+        let field = try XCTUnwrap(host.views(WebTextInputView.self).first)
+        try WebBrowser.run("e.querySelector('input, textarea')?.focus() ?? e.focus()", on: field.node)
         host.step()
         let row = try XCTUnwrap(host.views(WebTextView.self).first)
         try WebBrowser.run("e.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true }))", on: row.node)

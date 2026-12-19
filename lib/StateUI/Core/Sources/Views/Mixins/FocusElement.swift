@@ -3,7 +3,7 @@
 
 /// An element that takes the keyboard focus itself - a field, a button, a list - and so holds the keyboard: what
 /// a handle's `focus()` reaches and a style's `.focused` state follows.
-public protocol FocusElement: KeyboardElement {}
+public protocol FocusElement: View {}
 
 extension FocusElement {
     /// Whether the platform has given this control the focus, written into the

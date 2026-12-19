@@ -373,7 +373,7 @@ The language a branch of the interface is written in: the one a screen reader sp
 
 ## From [KeyboardElement](tiers/KeyboardElement.md)
 
-An element that can hold the keyboard - a control taking the focus, or a layout or an arrangement holding the view that does - and so hear the keys it takes.
+A field the user types into, which hears the keys it takes while it holds the keyboard.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>

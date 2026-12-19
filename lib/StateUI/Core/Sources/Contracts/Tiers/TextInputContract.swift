@@ -8,7 +8,9 @@ public enum TextInputContract: Tier {
     public static let name = "TextInput"
 
     /// A field is a view.
-    public static let tiers: [any Tier.Type] = [ViewContract.self, FocusElementContract.self, PlaceholderElementContract.self]
+    public static let tiers: [any Tier.Type] = [
+        ViewContract.self, FocusElementContract.self, KeyboardElementContract.self, PlaceholderElementContract.self,
+    ]
 
     /// What the text is for, which picks the on-screen keyboard.
     public static let inputPurpose = ElementProperty<Self, InputPurpose>("inputPurpose", layer: .adaptive)

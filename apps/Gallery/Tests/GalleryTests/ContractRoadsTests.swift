@@ -470,9 +470,13 @@ final class ContractRoadsTests: XCTestCase {
             closed: #"_ = Menu("File") { Rectangle() }"#,
             open: #"_ = Menu("File") { Button("New") {} }"#),
         Road(
-            name: "keys taken by a view that never holds the keyboard",
-            closed: #"_ = Text("Row").onKeyPressed([.upArrow]) { _ in }"#,
-            open: #"_ = VStack { Text("Row") }.onKeyPressed([.upArrow]) { _ in }"#),
+            name: "keys taken by a view the user types into nothing",
+            closed: #"_ = VStack { TextField("") }.onKeyPressed([.upArrow]) { _ in }"#,
+            open: #"_ = TextField("").onKeyPressed([.upArrow]) { _ in }"#),
+        Road(
+            name: "keys taken by a list rather than a field",
+            closed: #"_ = ItemsView([1]) { Text("\($0)") }.onKeyPressed([.upArrow]) { _ in }"#,
+            open: #"_ = TextEditor("").onKeyPressed([.upArrow]) { _ in }"#),
         Road(
             name: "the keyboard heard on a view that never takes it",
             closed: """

@@ -63,7 +63,7 @@ Separator 4
 Canvas 4
 Rectangle 7
 Stepper 8
-KeyboardElement 20
+KeyboardElement 22
 LineBreakElement 3
 winui LineBreakElement 2
 LineHeightElement 2

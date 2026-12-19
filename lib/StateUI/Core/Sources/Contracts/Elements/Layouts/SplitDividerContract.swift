@@ -9,7 +9,7 @@ public enum SplitDividerContract: ElementContract {
     /// Each platform presents the divider and its input using its own toolkit.
     public static let layer: ElementLayer = .adaptive
     /// A divider takes keyboard focus and hears the keys that adjust its neighbors.
-    public static let tiers: [any Tier.Type] = [FocusElementContract.self]
+    public static let tiers: [any Tier.Type] = [FocusElementContract.self, KeyboardElementContract.self]
     /// The panel immediately before this divider in logical order.
     @_spi(Host) public static let after = ElementProperty<Self, ElementID>("after", layer: .structure, travels: false)
     /// The divider entered a different presentation state.

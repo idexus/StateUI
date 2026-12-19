@@ -8,7 +8,7 @@ public protocol LayoutProperties: ViewProperties {}
 /// Use this constraint for shared layout modifiers. To supply your own placement rule, build a `Layout`; you
 /// create one, you do not conform a type to it. A padding is `PaddingElement`'s, which the stacks, `Grid` and
 /// `SplitView` take and a `Layout` does not.
-public protocol LayoutElement: View, LayoutProperties, BorderElement, KeyboardElement where Modified == Self {}
+public protocol LayoutElement: View, LayoutProperties, BorderElement where Modified == Self {}
 
 extension LayoutProperties {
     /// Whether a child drawn outside the layout's bounds is cut off at them.

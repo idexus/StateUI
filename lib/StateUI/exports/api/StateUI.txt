@@ -3153,7 +3153,7 @@ swift.protocol PersistentValue: protocol PersistentValue
 swift.protocol PointsShape: @MainActor protocol PointsShape : PropertyContainer
 swift.protocol Scene: @MainActor protocol Scene
 swift.protocol Shape: @MainActor protocol Shape : ContentModeElement, ElementView, ShapeProperties
-swift.protocol TextInput: @MainActor protocol TextInput : ElementView, FocusElement, PlaceholderElement, TextInputProperties
+swift.protocol TextInput: @MainActor protocol TextInput : ElementView, FocusElement, KeyboardElement, PlaceholderElement, TextInputProperties
 swift.protocol Tier: protocol Tier : WornContract
 swift.protocol ToolbarItem: @MainActor protocol ToolbarItem : Element
 swift.protocol View: @MainActor protocol View : ViewProperties, Views, VisualElement where Self.Modified : View

@@ -318,9 +318,9 @@ hears it chosen. A menu goes as any element an entry of it stands for leaves the
 page - an item's or a submenu's: a view's context menu as its menu does, a bar
 item's as the item does, the bar's More as the page whose items and menus it
 lists does, the system's Edit menu a page joins among them, whose entries no
-element stands for - so no entry acts for an element gone. An open menu holds the keyboard: the page's own keys - a
-view taking the arrows, Enter or Escape - pass it by, so its arrows go
-through its items whatever the page takes, and as it goes the browser gives
+element stands for - so no entry acts for an element gone. An open menu holds the keyboard: a field's own keys - a
+field taking the arrows, Enter or Escape - pass it by, so its arrows go
+through its items whatever the field takes, and as it goes the browser gives
 the keyboard back to what held it. A popover is kept in the window whole,
 under what opened it, above where there is no room under, at the pointer
 for a context menu.

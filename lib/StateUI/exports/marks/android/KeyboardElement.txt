@@ -1,47 +1,9 @@
-# revision 20.1
-Button.keyPressed: ✓ pressKeys on Button: the key event no view took handed to the host as the application's activity hands it
-Button.keysTaken: ✓ pressKeys on Button: the key event no view took handed to the host as the application's activity hands it
-ColorPicker.keyPressed: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
-ColorPicker.keysTaken: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
-DatePicker.keyPressed: ✓ pressKeys on DatePicker: the key event no view took handed to the host as the application's activity hands it
-DatePicker.keysTaken: ✓ pressKeys on DatePicker: the key event no view took handed to the host as the application's activity hands it
-Grid.keyPressed: ✓ pressKeys on Grid: the key event no view took handed to the host as the application's activity hands it
-Grid.keysTaken: ✓ pressKeys on Grid: the key event no view took handed to the host as the application's activity hands it
-ItemsView.keyPressed: ✓ pressKeys on ItemsView: the key event no view took handed to the host as the application's activity hands it
-ItemsView.keysTaken: ✓ pressKeys on ItemsView: the key event no view took handed to the host as the application's activity hands it
-Layout.keyPressed: ✓ pressKeys on Layout: the key event no view took handed to the host as the application's activity hands it
-Layout.keysTaken: ✓ pressKeys on Layout: the key event no view took handed to the host as the application's activity hands it
-NavigationStack.keyPressed: ✓ pressKeys on NavigationStack: the key event no view took handed to the host as the application's activity hands it
-NavigationStack.keysTaken: ✓ pressKeys on NavigationStack: the key event no view took handed to the host as the application's activity hands it
-Picker.keyPressed: ✓ pressKeys on Picker: the key event no view took handed to the host as the application's activity hands it
-Picker.keysTaken: ✓ pressKeys on Picker: the key event no view took handed to the host as the application's activity hands it
-ScrollView.keyPressed: ✓ pressKeys on ScrollView: the key event no view took handed to the host as the application's activity hands it
-ScrollView.keysTaken: ✓ pressKeys on ScrollView: the key event no view took handed to the host as the application's activity hands it
+# revision 22.1
 SearchField.keyPressed: ✓ pressKeys on SearchField: the key event no view took handed to the host as the application's activity hands it
 SearchField.keysTaken: ✓ pressKeys on SearchField: the key event no view took handed to the host as the application's activity hands it
-SidebarView.keyPressed: ✓ pressKeys on SidebarView: the key event no view took handed to the host as the application's activity hands it
-SidebarView.keysTaken: ✓ pressKeys on SidebarView: the key event no view took handed to the host as the application's activity hands it
-Slider.keyPressed: ✓ pressKeys on Slider: the key event no view took handed to the host as the application's activity hands it
-Slider.keysTaken: ✓ pressKeys on Slider: the key event no view took handed to the host as the application's activity hands it
 SplitDivider.keyPressed: ✓ pressKeys on SplitDivider: the key event no view took handed to the host as the application's activity hands it
 SplitDivider.keysTaken: ✓ pressKeys on SplitDivider: the key event no view took handed to the host as the application's activity hands it
-SplitView.keyPressed: ✓ pressKeys on SplitView: the key event no view took handed to the host as the application's activity hands it
-SplitView.keysTaken: ✓ pressKeys on SplitView: the key event no view took handed to the host as the application's activity hands it
-Stack.keyPressed: ✓ pressKeys on Stack: the key event no view took handed to the host as the application's activity hands it
-Stack.keysTaken: ✓ pressKeys on Stack: the key event no view took handed to the host as the application's activity hands it
-Stepper.keyPressed: ✓ pressKeys on Stepper: the key event no view took handed to the host as the application's activity hands it
-Stepper.keysTaken: ✓ pressKeys on Stepper: the key event no view took handed to the host as the application's activity hands it
-TabView.keyPressed: ✓ pressKeys on TabView: the key event no view took handed to the host as the application's activity hands it
-TabView.keysTaken: ✓ pressKeys on TabView: the key event no view took handed to the host as the application's activity hands it
 TextEditor.keyPressed: ✓ pressKeys on TextEditor: the key event no view took handed to the host as the application's activity hands it
 TextEditor.keysTaken: ✓ pressKeys on TextEditor: the key event no view took handed to the host as the application's activity hands it
 TextField.keyPressed: ✓ pressKeys on TextField: the key event no view took handed to the host as the application's activity hands it
 TextField.keysTaken: ✓ pressKeys on TextField: the key event no view took handed to the host as the application's activity hands it
-TimePicker.keyPressed: ✓ pressKeys on TimePicker: the key event no view took handed to the host as the application's activity hands it
-TimePicker.keysTaken: ✓ pressKeys on TimePicker: the key event no view took handed to the host as the application's activity hands it
-Toggle.keyPressed: ✓ pressKeys on Toggle: the key event no view took handed to the host as the application's activity hands it
-Toggle.keysTaken: ✓ pressKeys on Toggle: the key event no view took handed to the host as the application's activity hands it
-WebView.keyPressed: ✓ pressKeys on WebView: the key event no view took handed to the host as the application's activity hands it
-WebView.keysTaken: ✓ pressKeys on WebView: the key event no view took handed to the host as the application's activity hands it
-ZStack.keyPressed: ✓ pressKeys on ZStack: the key event no view took handed to the host as the application's activity hands it
-ZStack.keysTaken: ✓ pressKeys on ZStack: the key event no view took handed to the host as the application's activity hands it

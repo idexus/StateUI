@@ -7,7 +7,7 @@
 public protocol TextInputProperties: ViewProperties {}
 
 /// A view the user types into.
-public protocol TextInput: ElementView, TextInputProperties, FocusElement, PlaceholderElement {}
+public protocol TextInput: ElementView, TextInputProperties, FocusElement, KeyboardElement, PlaceholderElement {}
 
 extension TextInput {
     /// Reports the range after a user selection, even without a selection binding.

@@ -65,20 +65,24 @@ takes the top sheet away.
 
 ## A view's keys
 
-What can hold the keyboard takes the keys it names (`onKeyPressed`,
-`KeyboardElementContract.keysTaken`): a control taking the focus - the
-`FocusElement` tier, which wears this one - or a layout holding the view that
-does, or an arrangement - a stack of pages, tabs, a sidebar view - holding
-the page that holds it; a text, a picture, a shape or a surface wears
-neither, since none of them can ever hold it. The view hears the key with the keys held with it (`KeyPress`,
-the event `keyPressed` carrying both): Shift alone, as below. A key pressed reaches,
-out from the view holding the keyboard, the first view in sight and enabled
-taking it (`KeyPresses`) - the holder found among everything the window
-holds, a sheet an arrangement keeps apart from its pages included; with
-nothing holding the keyboard, the content of
-the page in front and the views holding it. The view takes the key: neither
-the field holding the keyboard nor a shortcut gets it. A key held with the
-platform's own key or Alt is a shortcut's; Shift is the key's. Every host
+A field the user types into takes the keys it names (`onKeyPressed`,
+`KeyboardElementContract.keysTaken`): `TextField`, `SearchField` and
+`TextEditor` wear the tier - what takes the keyboard alike on every platform,
+by a click or a tap - and nothing else does: no layout, arrangement, list or
+other control. The field hears the key with the keys held with it (`KeyPress`,
+the event `keyPressed` carrying both): Shift alone, as below. A key pressed
+reaches the field holding the keyboard where it is in sight, enabled and names
+the key (`KeyPresses`) - the holder found among everything the window holds, a
+sheet an arrangement keeps apart from its pages included - and goes no
+further: no view around the field hears it, and while no field holds the
+keyboard no view does. Such a key is a shortcut's, a button's or a menu
+entry's, as a window's keys are on every platform - Escape going back is a
+bare-key shortcut on the button that goes back. The field takes the key before
+it types, moves its caret or ends its words with it, and before a shortcut
+stating the same key. A key held with the platform's own key or Alt is a
+shortcut's; Shift is the key's. The library's own divider takes its arrows
+the same way while it holds the keyboard, and Escape while the hand moves it.
+Every host
 offers a window's keys before the view holding the keyboard has them:
 AppKit's one key monitor, before AppKit dispatches a key (`AppKitWindow`) -
 a window's own key equivalents never see an arrow a field holds - UIKit's window

@@ -28,25 +28,16 @@ final class KeyPressTests: XCTestCase {
         XCTAssertEqual(heard.presses, [KeyPress(.tab, modifiers: .shift), KeyPress(.tab), KeyPress(.pageDown)])
     }
 
-    /// An arrangement holds the page that holds the keyboard, so it takes keys as a layout does: a stack of pages,
-    /// tabs and a sidebar view each wear the keyboard's tier and write the keys they name.
-    func testAnArrangementTakesTheKeysItNames() throws {
-        func takesKeys<Element: KeyboardElement>(_ element: Element) -> Element { element }
-        let arrangements: [(NodeType, any View)] = [
-            (NavigationStackContract.nodeType, takesKeys(NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                Text("Root")
-            } destination: { _ in Text("Pushed") }).onKeyPressed([.escape]) { _ in }),
-            (TabViewContract.nodeType, takesKeys(TabView([0, 1]) { Text("Tab \($0)") }).onKeyPressed([.escape]) { _ in }),
-            (SidebarViewContract.nodeType,
-             takesKeys(SidebarView { Text("Sidebar") } detail: { Text("Detail") }).onKeyPressed([.escape]) { _ in }),
-        ]
-        for (type, view) in arrangements {
-            XCTAssertEqual(WornMembers.element(type, wears: KeyboardElementContract.self), true, type.name)
-            let patch = Renders().render(AnyView(view).node)
-            let taken = patch.properties[KeyboardElementContract.keysTaken.token].flatMap([Key].init(memberValue:))
-            XCTAssertEqual(taken, [.escape], type.name)
-            XCTAssertNotNil(patch.events?["keyPressed"], type.name)
+    /// ONLY WHAT THE USER TYPES INTO TAKES KEYS - and the divider the library makes: no layout, arrangement or other
+    /// control wears the keyboard's tier, so a key while no field holds the keyboard is a shortcut's.
+    func testOnlyTheFieldsTakeKeys() {
+        var wearing: [String] = []
+        for contract in LibraryContracts.elements where contract.worn.contains(where: { $0 == KeyboardElementContract.self }) {
+            wearing.append(contract.nodeType.name)
         }
+        wearing.sort()
+
+        XCTAssertEqual(wearing, ["SearchField", "SplitDivider", "TextEditor", "TextField"])
     }
 
     /// A space and a tab are one key each whichever way they are written: by name, or as the character.

@@ -1344,9 +1344,8 @@ struct Documentation: View {
 
 ### A view's keys
 
-A control taking the focus, and a layout or an arrangement holding one -
-a `NavigationStack`, a `TabView`, a `SidebarView` - hears the keys it names
-while it holds the keyboard:
+A field the user types into - `TextField`, `SearchField`, `TextEditor` -
+hears the keys it names while it holds the keyboard:
 
 ```swift
 struct Search: View {
@@ -1356,30 +1355,30 @@ struct Search: View {
     var body: some View {
         VStack {
             TextField($query)
+                .onKeyPressed([.upArrow, .downArrow, .tab, .escape]) { press in
+                    switch press.key {
+                    case .escape: query = ""
+                    case .tab: row += press.modifiers.contains(.shift) ? -1 : 1
+                    default: row += press.key == .upArrow ? -1 : 1
+                    }
+                }
             Text("Row \(row)")
-        }
-        .onKeyPressed([.upArrow, .downArrow, .tab, .escape]) { press in
-            switch press.key {
-            case .escape: query = ""
-            case .tab: row += press.modifiers.contains(.shift) ? -1 : 1
-            default: row += press.key == .upArrow ? -1 : 1
-            }
         }
     }
 }
 ```
 
-The nearest view naming a key takes it, out from the one holding the
-keyboard; with nothing holding it, the page's content does, and so the
-arrangement the page stands in. A taken key
-reaches nothing else - the field above keeps its caret where it was - and
-every other key goes on as before. A text, a picture or a shape never holds
-the keyboard, so it offers no `onKeyPressed`. The handler is handed the key
-and the keys held with it (`KeyPress`): Shift, where it was - Tab and
-Shift-Tab are one key told apart by it. A key held with the platform's own key
-or Alt belongs to shortcuts. Besides letters, digits, Return, Escape, Delete,
-the arrows and F1 to F12, a view takes Tab, Space, Home, End, Page Up and Page
-Down. `.onKeyPressed([.escape], policy:
+The field takes a key it names before it types, moves its caret or ends its
+words with it, and before a shortcut stating the same key; every other key goes
+on as before. No view around the field hears its keys, and while no field holds
+the keyboard no view hears a key at all: such a key is a shortcut's. A key of
+the whole window - Escape going back, F5 refreshing - is a button's or a menu
+entry's shortcut, a bare key too: `.keyboardShortcut(.escape, modifiers: [])`.
+The handler is handed the key and the keys held with it (`KeyPress`): Shift,
+where it was - Tab and Shift-Tab are one key told apart by it. A key held with
+the platform's own key or Alt belongs to shortcuts. Besides letters, digits,
+Return, Escape, Delete, the arrows and F1 to F12, a field takes Tab, Space,
+Home, End, Page Up and Page Down. `.onKeyPressed([.escape], policy:
 .ignoreWhileRunning) { _ in try await close() }` takes a handler that awaits.
 
 ## Tooltips

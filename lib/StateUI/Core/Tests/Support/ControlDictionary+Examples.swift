@@ -1060,14 +1060,13 @@ extension ControlDictionary {
             """#),
 
         (KeyboardElementContract.self, #"""
+            @State var query = ""
             @State var row = 0
 
-            VStack {
-                Text("Row \(row)")
-            }
-            .onKeyPressed([.upArrow, .downArrow]) { press in
-                row += press.key == .upArrow ? -1 : 1
-            }
+            TextField($query)
+                .onKeyPressed([.upArrow, .downArrow]) { press in
+                    row += press.key == .upArrow ? -1 : 1
+                }
             """#),
 
         (BarElementContract.self, #"""

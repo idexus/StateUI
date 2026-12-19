@@ -8,7 +8,7 @@ public enum LayoutElementContract: Tier {
 
     /// A layout is a view, and keeps space inside itself.
     public static let tiers: [any Tier.Type] = [
-        ViewContract.self, BorderElementContract.self, KeyboardElementContract.self,
+        ViewContract.self, BorderElementContract.self,
     ]
 
     /// The edges the layout runs under what stands over its page on.

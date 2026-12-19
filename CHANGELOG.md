@@ -7,11 +7,11 @@ over. StateUI is before 1.0: a release may break what the one before it promised
 
 ### Breaking changes
 
-The first sixteen entries below come first for whoever moves over. The compiler names every place for eleven of them;
-five build as they stand and change what runs.
+The first seventeen entries below come first for whoever moves over. The compiler names every place for twelve of
+them; five build as they stand and change what runs.
 
-An application's sources move for where a view sits, where a text's lines sit and a scroller's bars, each named by
-its axis, a close that may be refused (`WindowError.closeRefused`), a field's caret and
+An application's sources move for a key handler standing on the field it serves, where a view sits, where a text's
+lines sit and a scroller's bars, each named by its axis, a close that may be refused (`WindowError.closeRefused`), a field's caret and
 selection as one value, a local drop's handler taking one value and a complaint as a value; a layout's own
 `.measure` is handed a height it was not handed before, so it builds as it stands and may measure otherwise; a list's
 item opens on a desktop by one click, and a layout's view and a carousel's card once by a double-click, so an
@@ -23,6 +23,13 @@ stand and some that passed in silence fail. A test can read a hidden or covered 
 A press cancelled by hiding its target no longer clicks on release. Check the reason with `TestFailure.code`.
 A tap on a view that hears none reaches the view around it that hears taps, where it reached nothing before.
 The test window answers a control’s `focus()` and `unfocus()` requests. Read the result with `hasFocus()`.
+
+- **A key belongs to the field the user types into.** `.onKeyPressed` stands on `TextField`, `SearchField` and
+  `TextEditor` alone and hears a key while the field holds the keyboard; a stack, a grid, a `Layout`, a list, a button
+  and the other controls take none, and a key pressed while no field holds the keyboard reaches no view - it is a
+  shortcut's. Move a handler from a stack onto the field inside it. A key of the whole window - Escape going back,
+  F5 - is a shortcut of the button or menu entry doing it, a bare key too: `.keyboardShortcut(.escape, modifiers: [])`.
+  [A view's keys](docs/interface/interaction-and-actions.md#a-views-keys)
 
 - **Rectangle corners follow the reading direction.** On `Rectangle`, its style and `CornerRadius.corners`,
   replace `topLeft:topRight:bottomLeft:bottomRight:` with `topStart:topEnd:bottomStart:bottomEnd:`.
@@ -973,10 +980,6 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### New
 
-- **A stack of pages, tabs and a sidebar view take keys.** `NavigationStack`, `TabView` and `SidebarView` offer
-  `.onKeyPressed`: the keys reach them out from the view holding the keyboard, or from the page's content where
-  nothing holds it, as they reach a layout - so a key taken for the whole stack is written once, on it.
-  [A view's keys](docs/interface/interaction-and-actions.md#a-views-keys)
 - **A test window's list rows stand at their measure.** A row of an `ItemsView` in a `TestWindow` stands at its own
   height, or at the measure a `TestLayout` gives its identifier, and the rows after it fill the room that is left; its
   cells are reused after a scroll, as a platform's are. A row nothing measures stands at the estimated row size, and

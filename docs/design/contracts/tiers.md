@@ -13,10 +13,10 @@ Swift protocols behind them refine each other.
   |-- VisualElement  (+ EnabledElement, BackgroundElement, StyledElement)
   |   |                                  size, visibility, transform, input, accessibility
   |   |-- View  (+ HoverElement)         place in a layout, margin, gestures, drag and drop, frame
-  |   |   |-- LayoutElement  (+ BorderElement, KeyboardElement)
+  |   |   |-- LayoutElement  (+ BorderElement)
   |   |   |   |                          safe area, clipping, own box, input through empty space
   |   |   |   '-- StackElement           spacing between children
-  |   |   |-- TextInput  (+ FocusElement, PlaceholderElement)
+  |   |   |-- TextInput  (+ FocusElement, KeyboardElement, PlaceholderElement)
   |   |   |                              text limits, caret, keyboard
   |   |   '-- Shape  (+ ContentModeElement)
   |   |       |                          stroke, dashes and ends, a transform of its own drawing
@@ -55,8 +55,8 @@ Swift protocols behind them refine each other.
   SubmitElement                          a submission, and its key's caption
   ButtonMenuElement                      a menu a button opens
   RefreshElement                         a refresh the user pulls
-  KeyboardElement                        keys taken while it holds the keyboard
-  '-- FocusElement                       the keyboard put on it and taken off
+  FocusElement                           the keyboard put on it and taken off
+  KeyboardElement                        keys a field takes while it holds the keyboard
   PageElement  (+ BackgroundElement, IconElement)
                                          a title, an icon, a link its window is given
   BarElement                             a bar's look: its material, colors, buttons
@@ -132,8 +132,8 @@ Swift protocols behind them refine each other.
   SubmitElement        SearchField, TextField
   ButtonMenuElement    Button, ToolbarButton
   RefreshElement       ItemsView, ScrollView
-  KeyboardElement      every FocusElement, every LayoutElement,
-                       NavigationStack, SidebarView, TabView
+  KeyboardElement      every TextInput (SearchField, TextEditor, TextField),
+                       and the library's SplitDivider
   FocusElement         Button, ColorPicker, DatePicker, ItemsView, Link,
                        Picker, ScrollView, Slider, Stepper, TimePicker,
                        Toggle, WebView, every TextInput

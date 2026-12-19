@@ -11,8 +11,6 @@ TextField("Name")
     .isFocused(into: $editing)
 ```
 
-Wears: [KeyboardElement](KeyboardElement.md)
-
 Worn by: [Button](../Button.md) · [ColorPicker](../ColorPicker.md) · [DatePicker](../DatePicker.md) · [ItemsView](../ItemsView.md) · [Picker](../Picker.md) · [ScrollView](../ScrollView.md) · [SearchField](../SearchField.md) · [Slider](../Slider.md) · [SplitDivider](../SplitDivider.md) · [Stepper](../Stepper.md) · [TextEditor](../TextEditor.md) · [TextField](../TextField.md) · [TimePicker](../TimePicker.md) · [Toggle](../Toggle.md) · [WebView](../WebView.md)
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Mixins/FocusElementContract.swift`.

@@ -52,20 +52,20 @@ final class SplitDividerFocusTests: XCTestCase {
     func testEscapePutsThePanesBackWhereverTheKeyboardStands() throws {
         let (runtime, field, divider, split) = try running()
         let room = Rect(x: 0, y: 0, width: 208, height: 60)
-        XCTAssertFalse(KeyPresses.taken(focused: field, front: nil).contains(.escape), "no drag: Escape is no split's")
-        XCTAssertFalse(KeyPresses.press(.escape, modifiers: [], focused: field, front: nil, in: runtime))
+        XCTAssertFalse(KeyPresses.taken(focused: field, page: nil).contains(.escape), "no drag: Escape is no split's")
+        XCTAssertFalse(KeyPresses.press(.escape, modifiers: [], focused: field, page: nil, in: runtime))
 
         XCTAssertTrue(split.hear(.drag(.began, x: 0, y: 0, from: .zero), on: divider, in: runtime))
         XCTAssertTrue(split.hear(.drag(.changed, x: 30, y: 0, from: .zero), on: divider, in: runtime))
         _ = split.places(in: room)
         XCTAssertEqual(split.slots[0]?.width, 130)
-        XCTAssertTrue(KeyPresses.taken(focused: field, front: nil).contains(.escape), "a drag under way takes Escape")
-        XCTAssertTrue(KeyPresses.press(.escape, modifiers: [], focused: field, front: nil, in: runtime))
+        XCTAssertTrue(KeyPresses.taken(focused: field, page: nil).contains(.escape), "a drag under way takes Escape")
+        XCTAssertTrue(KeyPresses.press(.escape, modifiers: [], focused: field, page: nil, in: runtime))
         _ = split.places(in: room)
         XCTAssertEqual(split.slots.compactMap { $0?.width }, [100, 100], "the panes back")
         XCTAssertNil(split.drag)
         XCTAssertNil(try XCTUnwrap(runtime.tree.root?.first(type: .splitView)).value(SplitViewContract.adjustments.token),
                      "nothing written")
-        XCTAssertFalse(KeyPresses.taken(focused: field, front: nil).contains(.escape), "the drag over, Escape goes on")
+        XCTAssertFalse(KeyPresses.taken(focused: field, page: nil).contains(.escape), "the drag over, Escape goes on")
     }
 }

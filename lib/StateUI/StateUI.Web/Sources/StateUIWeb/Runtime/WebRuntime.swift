@@ -151,7 +151,7 @@ final class WebRuntime {
         else { return }
         guard KeyPresses.press(
             pressed.key, modifiers: pressed.modifiers, focused: holder(under: window),
-            front: controller.shownWindow.frontPage, in: runtime)
+            page: controller.shownWindow.frontPage, in: runtime)
         else { return }
         WebRelay.takeEvent()
     }

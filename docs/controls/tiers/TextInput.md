@@ -15,7 +15,7 @@ TextField($email)
     .onSelectionChanged { selected = $0.count }
 ```
 
-Wears: [View](View.md) · [FocusElement](FocusElement.md) · [PlaceholderElement](PlaceholderElement.md)
+Wears: [View](View.md) · [FocusElement](FocusElement.md) · [KeyboardElement](KeyboardElement.md) · [PlaceholderElement](PlaceholderElement.md)
 
 Worn by: [SearchField](../SearchField.md) · [TextEditor](../TextEditor.md) · [TextField](../TextField.md)
 

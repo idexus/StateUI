@@ -121,13 +121,13 @@ final class UIKitWindowController {
         }
         root.keys = { [weak self, weak element] in
             guard let self, let element else { return [] }
-            return KeyPresses.taken(focused: Self.keyboardHolder(under: element), front: shownWindow.frontPage)
+            return KeyPresses.taken(focused: Self.keyboardHolder(under: element), page: shownWindow.frontPage)
         }
         root.onKey = { [weak self, weak runtime, weak element] pressed in
             guard let self, let runtime, let element else { return }
             KeyPresses.press(
                 pressed.key, modifiers: pressed.modifiers, focused: Self.keyboardHolder(under: element),
-                front: shownWindow.frontPage, in: runtime)
+                page: shownWindow.frontPage, in: runtime)
         }
         root.onMenuEntry = { [weak runtime, weak element] mount in
             guard let runtime, let entry = element?.first(mount: mount), entry.isEffectivelyEnabled else { return }

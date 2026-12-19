@@ -77,12 +77,11 @@ import StateUITesting
         let open = State(wrappedValue: false)
         let window = try await TestWindow(motionLaw: .none) {
             VStack {
-                TextField("").accessibilityIdentifier("field")
+                TextField("").onKeyPressed([.escape]) { _ in seen.append("escape") }.accessibilityIdentifier("field")
                 Button("Save") { seen.append("main") }.keyboardShortcut("s")
                 Button("Type") { seen.append("letter") }.keyboardShortcut("x", modifiers: [])
                 Button("Disabled") {}.keyboardShortcut("d").isEnabled(false)
             }
-            .onKeyPressed([.escape]) { _ in seen.append("escape") }
             .sheet(isPresented: open.projectedValue) {
                 Button("Sheet") { seen.append("sheet") }.keyboardShortcut("s")
             }

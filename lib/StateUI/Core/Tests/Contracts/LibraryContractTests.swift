@@ -232,7 +232,7 @@ final class LibraryContractTests: XCTestCase {
         ])
         XCTAssertEqual(StackElementContract.worn.map { $0.name }, [
             "StackElement", "LayoutElement", "View", "VisualElement", "AutomationElement", "EnabledElement", "BackgroundElement",
-            "StyledElement", "LanguageElement", "HoverElement", "BorderElement", "KeyboardElement",
+            "StyledElement", "LanguageElement", "HoverElement", "BorderElement",
         ])
     }
 

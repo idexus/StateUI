@@ -17,7 +17,7 @@ public enum SidebarViewContract: ElementContract {
     /// pages have theirs.
     public static let tiers: [any Tier.Type] = [
         BarElementContract.self, BarScrollEdgeElementContract.self, BackgroundElementContract.self, OpenedLinkElementContract.self,
-        WindowCloseElementContract.self, AutomationElementContract.self, KeyboardElementContract.self,
+        WindowCloseElementContract.self, AutomationElementContract.self,
     ]
 
     /// Whether the sidebar is showing.
