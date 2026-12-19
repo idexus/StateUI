@@ -41,6 +41,9 @@
 
     /// The first entry the window shows, a row's first.
     var first = 0
+    /// How far that row stands above the window's start: a scroll stands an item where its alignment says, a row
+    /// partly hidden before it.
+    var lead = 0.0
     /// Where each entry the window shows stands from the window's start, as the last pass laid it.
     private var laid: [String: Rect] = [:]
     /// The entry a selection brings into view at the next pass, as a scroll to it nearest stands it.
@@ -87,9 +90,9 @@
     }
 
     /// Holds the rows that fill `size` from the first shown - a program's scroll standing its item where its
-    /// alignment says (`ScrollAlignment.place`) - each measured by `measure` where it is built, a reused cell given
-    /// another entry as a platform's collection gives one.
-    func display(in size: Size, measure: (MountedElement) -> Size) {
+    /// alignment says (`ScrollAlignment.place`) - each measured by `measure` where it is built, at the length its
+    /// cell has across, a reused cell given another entry as a platform's collection gives one.
+    func display(in size: Size, measure: (MountedElement, Double) -> Size) {
         let changed = items.takeEntries() != nil
         let identities = items.identities
         // The measures of rows gone go with them.
@@ -130,27 +133,31 @@
             }
             let target = items.scrollTarget.map { ($0.identity, $0.alignment) } ?? nearing.map { ($0, .nearest) }
             if let (identity, alignment) = target, let index = identities.firstIndex(of: identity) {
-                first = stand(index, alignment, rows: rows, length: length, extent: knownExtent) { row in
+                (first, lead) = stand(index, alignment, rows: rows, length: length, extent: knownExtent) { row in
                     rows.entries(in: row).map(knownExtent).max() ?? 0
                 }
             }
-            // The window stays full at the list's end: rows before the first come in.
             var shown: [Int] = []
-            var filled = 0.0
+            var filled = -lead
             var row = rows.places[min(first, identities.count - 1)].row
             while row < rows.count, filled < length {
                 filled += (shown.isEmpty ? 0 : rows.before[row]) + rowExtent(row)
                 shown.append(row)
                 row += 1
             }
-            while filled < length, let top = shown.first, top > 0 {
-                filled += rows.before[top] + rowExtent(top - 1)
-                shown.insert(top - 1, at: 0)
+            // The window stays full at the list's end: rows before the first come in, the last standing at its end.
+            if filled < length {
+                filled += lead
+                while filled < length, let top = shown.first, top > 0 {
+                    filled += rows.before[top] + rowExtent(top - 1)
+                    shown.insert(top - 1, at: 0)
+                }
+                lead = max(0, filled - length)
             }
             if let top = shown.first { first = rows.starts[top] }
             var names: [String] = []
             var places: [String: Rect] = [:]
-            var along = 0.0
+            var along = -lead
             for (place, row) in shown.enumerated() {
                 if place > 0 { along += rows.before[row] }
                 for index in rows.entries(in: row) {
@@ -174,12 +181,13 @@
         _ = items.laidOut()
     }
 
-    /// The first entry of the row standing where `alignment` puts the entry at `index` along the list `length` long -
-    /// the first row wholly past that place, so the entry stands whole; the first shown now where it stands already.
+    /// The first entry of the row standing where `alignment` puts the entry at `index` along the list `length` long,
+    /// and how far that row stands above the window - the row holding that place, so the entry stands whole; the first
+    /// shown now where it stands already.
     private func stand(
         _ index: Int, _ alignment: ScrollAlignment, rows: TestRows, length: Double, extent: (Int) -> Double,
         rowExtent: (Int) -> Double
-    ) -> Int {
+    ) -> (Int, Double) {
         let (target, now) = (rows.places[index].row, rows.places[min(first, rows.places.count - 1)].row)
         var starts: [Double] = []
         var at = 0.0
@@ -188,11 +196,10 @@
             starts.append(at)
             at += rowExtent(row)
         }
-        guard let place = alignment.place(of: starts[target], length: extent(index), in: length, at: starts[now]) else {
-            return first
-        }
-        let row = starts.firstIndex { $0 >= place - 0.001 } ?? target
-        return rows.starts[min(row, target)]
+        guard let place = alignment.place(of: starts[target], length: extent(index), in: length, at: starts[now] + lead)
+        else { return (first, lead) }
+        let row = min(starts.lastIndex { $0 <= max(0, place) + 0.001 } ?? 0, target)
+        return (rows.starts[row], max(0, place - starts[row]))
     }
 
     /// The cells still showing a row keep it; the others are given the rows come into view, and the rest end showing.
@@ -219,12 +226,12 @@
 
     /// The room a row takes along the list: what it measures where it is built, else the room the items last took,
     /// the estimate before any - and such a row is said to stand at the estimate.
-    private func extent(of identity: String, across: Bool, cross: Double, measure: (MountedElement) -> Size) -> Double {
+    private func extent(of identity: String, across: Bool, cross: Double, measure: (MountedElement, Double) -> Size) -> Double {
         let holder: any ItemHolder = cells.first { $0.identity == identity } ?? Cell()
         let item = items.item(identity)
         let showing = item != nil && holder.identity == identity
         let size = items.contentSize(of: holder, across: across, width: across ? nil : cross, showing: showing) {
-            item.map(measure) ?? .zero
+            item.map { measure($0, cross) } ?? .zero
         }
         var along = across ? size.width : size.height
         if showing, along > 0 {

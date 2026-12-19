@@ -418,6 +418,50 @@ import XCTest
         XCTAssertEqual(visible, [38, 39, 40], "the item at the list's end")
         try await window.close()
     }
+
+    /// AN END STANDS WHOLE: a list whose window ends between rows stands the last row at its end, the row before it
+    /// partly hidden, never the last clipped.
+    func testEndStandsTheLastRowWholeWhenTheWindowEndsBetweenRows() async throws {
+        let list = Control<ItemsView<Int>>()
+        let layout = TestLayout(size: Size(width: 200, height: 200))
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            VStack {
+                ItemsView(0..<10) { id in
+                    Text("Item \(id)").height(40).accessibilityIdentifier("item.\(id)")
+                }.height(100).control(list).accessibilityIdentifier("list")
+                Button("End", policy: .ignoreWhileRunning) { try await list.scroll(to: 9, alignment: .end) }
+                    .accessibilityIdentifier("end")
+            }
+        }
+        try await window.element("end").perform(.activate)
+        let view = try window.element("list").frame()
+        let last = try window.element("item.9").frame()
+        XCTAssertEqual(view.height, 100)
+        XCTAssertEqual(last.height, 40)
+        XCTAssertLessThanOrEqual(last.y + last.height - view.y, view.height, "end returned with the last row clipped")
+        try await window.close()
+    }
+
+    /// A GRID MEASURES AT ITS COLUMN: an item is measured at the width of its column, and the next row starts past
+    /// what it measured there.
+    func testAGridMeasuresEachItemAtItsColumnWidth() async throws {
+        var layout = TestLayout(size: Size(width: 210, height: 200))
+        for id in 0..<4 {
+            layout.measure("item.\(id)") { proposal in
+                let width = proposal.width ?? 0
+                return TestMeasure(size: Size(width: width, height: width < 150 ? 60 : 30))
+            }
+        }
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            ItemsView(0..<4) { id in Text("Item \(id)").accessibilityIdentifier("item.\(id)") }
+                .layout(.grid(minimumItemWidth: 100, spacing: 10))
+        }
+        let first = try window.element("item.0").frame()
+        XCTAssertEqual(first.width, 100)
+        XCTAssertEqual(first.height, 60, "the cell wraps at 100 points, not the 210-point viewport")
+        XCTAssertEqual(try window.element("item.2").frame().y - first.y, 70, "the second row must clear the wrapped first row")
+        try await window.close()
+    }
 }
 
 /// What a handler saw, as a test reads it.

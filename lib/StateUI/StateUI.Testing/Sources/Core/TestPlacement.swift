@@ -75,8 +75,8 @@ extension ToolkitlessDriver {
             view.collection = list
             let size = Size(width: room?.width ?? values.width ?? 0, height: room?.height ?? values.height ?? 0)
             let across = list.items.layout.isAcross
-            list.display(in: size) { item in
-                Self(element: item, layout: layout).size(offered: across ? nil : size.width, height: across ? size.height : nil)
+            list.display(in: size) { item, cross in
+                Self(element: item, layout: layout).size(offered: across ? nil : cross, height: across ? cross : nil)
             }
             if let bounds {
                 for row in list.places(in: bounds) {
