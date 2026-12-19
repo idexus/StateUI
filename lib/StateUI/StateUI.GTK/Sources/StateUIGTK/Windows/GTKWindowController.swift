@@ -144,10 +144,11 @@ final class GTKWindowController {
             guard let focus, let widget = (held.native as? GTKElement)?.view?.widget else { return false }
             return focus == widget || gtk_widget_is_ancestor(focus, widget) != 0
         }
+        let typing = GTKShortcuts.typing(in: window.widget)
         return KeyPresses.press(
-            pressed.key, modifiers: pressed.modifiers, focused: holder, page: shownWindow.frontPage, in: runtime)
-            || KeyboardShortcuts.pressStatedTwice(
-                pressed, under: element, in: runtime, typing: GTKShortcuts.typing(in: window.widget), focused: holder)
+            pressed.key, modifiers: pressed.modifiers, focused: holder, page: shownWindow.frontPage, typing: typing,
+            in: runtime)
+            || KeyboardShortcuts.pressStatedTwice(pressed, under: element, in: runtime, typing: typing, focused: holder)
     }
 
     /// A toggle, a bar's item or a menu bar's entry reached by a shortcut pressed in the window

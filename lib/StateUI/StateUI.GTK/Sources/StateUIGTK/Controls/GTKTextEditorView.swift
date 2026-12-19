@@ -51,6 +51,10 @@ final class GTKTextEditorView: GTKView, GTKTextInputView {
         connectSignal(UnsafeMutableRawPointer(buffer), "changed", number: number) { _, data in
             MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKTextEditorView)?.changed() }
         }
+        connectSignal(UnsafeMutableRawPointer(view), "preedit-changed", number: number) {
+            (editor: UnsafeMutableRawPointer?, preedit: UnsafeMutableRawPointer?, _: gpointer?) in
+            GTKShortcuts.preeditChanged(editor, preedit)
+        }
         connectSelectionMark(UnsafeMutableRawPointer(buffer), number: number) { _, _, mark, data in
             MainActor.assumeIsolated {
                 guard let editor = GTKView.find(viewNumber(data)) as? GTKTextEditorView,

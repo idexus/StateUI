@@ -18,3 +18,11 @@ static inline char *stateui_test_accessible_property_is_number(void *accessible,
 static inline char *stateui_test_accessible_state_is(void *accessible, int state, int on) {
     return gtk_test_accessible_check_state(accessible, state, on);
 }
+
+// GObject's emit by name, which takes the signal's arguments as a variable list: a text widget told its input method's
+// words under composition changed, as the input method tells it.
+extern void g_signal_emit_by_name(void *instance, const char *signal, ...);
+
+static inline void stateui_test_preedit_changed(void *widget, const char *preedit) {
+    g_signal_emit_by_name(widget, "preedit-changed", preedit);
+}

@@ -48,9 +48,10 @@ key held with neither the platform's own key nor Alt is the method's - Escape
 throws the words away, the arrows go through its candidates, Return commits
 them: the field's own key handler (`KeyPresses`) hears none of them and no
 shortcut acts on them, the window's key road giving them back to the toolkit.
-AppKit tells it by the field editor's marked text, UIKit by the field's, and
-the page by the key's `isComposing`, or the key number 229 Safari sends;
-Android, WinUI and GTK tell typing alone.
+AppKit tells it by the field editor's marked text, UIKit by the field's, GTK
+by the words its input method tells a text or a text view are under
+composition (`preedit-changed`), and the page by the key's `isComposing`, or
+the key number 229 Safari sends; Android and WinUI tell typing alone.
 
 ## A button's role
 

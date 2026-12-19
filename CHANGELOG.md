@@ -1417,8 +1417,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 ### Fixed
 
 - **A key pressed while an input method composes words is the method's.** On a Mac, on an iPad or iPhone with a
-  keyboard and on the Web, a field naming the arrows or Escape took them from Japanese or Chinese input choosing a
-  word, and a button's bare Escape acted on them; while words are composed the field hears none of them and no
+  keyboard, on Linux and on the Web, a field naming the arrows or Escape took them from Japanese or Chinese input
+  choosing a word, and a button's bare Escape acted on them; while words are composed the field hears none of them and no
   shortcut acts, a key held with Command or Control excepted.
   [Interaction and actions](docs/interface/interaction-and-actions.md#a-fields-keys)
 - **A shortcut on an entry of a button's menu chooses it on every platform.** An entry of a `Menu` in content or of

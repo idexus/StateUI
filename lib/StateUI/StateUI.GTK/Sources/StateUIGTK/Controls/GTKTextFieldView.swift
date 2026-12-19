@@ -58,6 +58,10 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
         connect("activate") { _, data in
             MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKTextFieldView)?.onSubmitted?() }
         }
+        connectSignal(UnsafeMutableRawPointer(words), "preedit-changed", number: number) {
+            (text: UnsafeMutableRawPointer?, preedit: UnsafeMutableRawPointer?, _: gpointer?) in
+            GTKShortcuts.preeditChanged(text, preedit)
+        }
         connectSignal(UnsafeMutableRawPointer(words), "insert-text", number: number) {
             (_: UnsafeMutableRawPointer?, typed: UnsafePointer<CChar>?, bytes: Int32, place: UnsafeMutablePointer<Int32>?,
              data: gpointer?) in

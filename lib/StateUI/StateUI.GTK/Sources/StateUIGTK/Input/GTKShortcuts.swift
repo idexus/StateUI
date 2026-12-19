@@ -41,13 +41,27 @@ enum GTKShortcuts {
         return KeyboardShortcut(key, modifiers: held)
     }
 
-    /// What the field holding the keyboard in `widget`'s window does with keys (`Typing`): the user typing into a
-    /// text or a text view, or no field holding it.
+    /// What the field holding the keyboard in `widget`'s window does with keys (`Typing`): an input method composing
+    /// words in a text or a text view (`preeditChanged`), the user typing into one, or no field holding it.
     @MainActor
     static func typing(in widget: GTKWidget) -> Typing {
-        guard let root = gtk_widget_get_root(widget), let held = gtk_root_get_focus(root) else { return .none }
-        return types(into: held) ? .words : .none
+        guard let root = gtk_widget_get_root(widget), let held = gtk_root_get_focus(root), types(into: held) else {
+            return .none
+        }
+        return g_object_get_data(held.of(GObject.self), composingKey) != nil ? .composing : .words
     }
+
+    /// A text or a text view told by its input method that the words under composition are `preedit` now: the widget
+    /// holds whether one composes words in it - none once they are committed or thrown away.
+    static func preeditChanged(_ widget: UnsafeMutableRawPointer?, _ preedit: UnsafeMutableRawPointer?) {
+        guard let widget else { return }
+        let composing = preedit.map { $0.assumingMemoryBound(to: CChar.self).pointee != 0 } ?? false
+        g_object_set_data(
+            widget.assumingMemoryBound(to: GObject.self), composingKey, composing ? UnsafeMutableRawPointer(bitPattern: 1) : nil)
+    }
+
+    /// The key a text widget holds its composing under.
+    private static let composingKey = "stateui-composing"
 
     /// Whether `widget` is one the user types into: a text, a text view.
     static func types(into widget: GTKWidget) -> Bool {
