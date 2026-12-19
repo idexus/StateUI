@@ -25,7 +25,7 @@ final class AppKitPressRecognizer: NSGestureRecognizer {
     }
 
     override func mouseDown(with event: NSEvent) {
-        guard !pressing, isOwn(event), let at = point(of: event) else { return }
+        guard !pressing, Self.isOwn(event, on: view), let at = point(of: event) else { return }
         pressing = true
         press(.began, at: at)
     }
@@ -73,9 +73,9 @@ final class AppKitPressRecognizer: NSGestureRecognizer {
         return view.drawnPoint(fromWindow: event.locationInWindow).map(view.topLeft)
     }
 
-    /// Whether the press `event` begins is the view's own: not one on a control inside it a click works, nor on a
+    /// Whether the press `event` begins is `view`'s own: not one on a control inside it a click works, nor on a
     /// view inside it that hears its own taps; one on the parts of a view that is a control is its own.
-    private func isOwn(_ event: NSEvent) -> Bool {
+    static func isOwn(_ event: NSEvent, on view: NSView?) -> Bool {
         guard let view, !(view.standingControl is NSControl), let superview = view.superview else { return true }
         guard let above = superview.drawnPoint(fromWindow: event.locationInWindow), let place = view.undrawn(above)
         else { return false }
