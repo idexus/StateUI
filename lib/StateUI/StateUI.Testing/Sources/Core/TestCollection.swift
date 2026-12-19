@@ -31,7 +31,7 @@
 
     let items: ItemHolders
     private var cells: [Cell] = []
-    private var visible: [String] = []
+    private var held: [String] = []
     private var extents: [String: Double] = [:]
 
     /// The rows standing at the estimate: nothing measured them, so their frames say what is missing.
@@ -74,9 +74,9 @@
             && WornMembers.element(part.type, wears: FocusElementContract.self) != true
     }
 
-    /// A selection beyond the current cells brings its row into the next placement.
+    /// A selection outside the viewport brings its row into the next placement.
     func bringIntoView(_ id: String) -> Bool {
-        guard !visible.contains(id), items.identities.contains(id) else { return false }
+        guard !items.isVisible(id), items.identities.contains(id) else { return false }
         nearing = id
         return true
     }
@@ -103,7 +103,7 @@
             estimated.formIntersection(current)
         }
         guard !identities.isEmpty else {
-            if !visible.isEmpty { (visible, laid) = ([], [:]); reuseCells(for: []) }
+            if !held.isEmpty { (held, laid) = ([], [:]); reuseCells(for: []) }
             _ = items.childrenChanged()
             pending = nil
             _ = items.laidOut()
@@ -179,8 +179,8 @@
                 along += rowExtent(row)
             }
             laid = places
-            if names != visible {
-                visible = names
+            if names != held {
+                held = names
                 reuseCells(for: names)
             }
             _ = items.childrenChanged()

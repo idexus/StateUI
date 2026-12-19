@@ -1459,6 +1459,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- A test window reveals the selected item when an arrow key moves past a gap,
+  including at the clamped end of a list.
+
 - **A double click opens one item where its first click moves another under it.** On Windows and Linux a double
   click's second click started a run of its own when it landed on another view, so a layout's item the first click
   had moved under the pointer opened too; a run of clicks on views counting runs is now their window's, whichever
@@ -2100,6 +2103,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- A test window reveals the selected item when an arrow key moves past a gap,
+  including at the clamped end of a list.
+
 - The tool: a checkout named by a path that begins as the old one did - `../..` changed to `../../StateUI` - is
   written once in an application's manifest; it was written twice, `../../StateUI/StateUI`.
 - The tool: `stateui repo test --plan native --device <device>` gives the device to the suite whose host it is a device
@@ -2435,6 +2441,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- A test window reveals the selected item when an arrow key moves past a gap,
+  including at the clamped end of a list.
+
 - State: a report through a conversion asks its sources, as every road a value comes in by does - a value a source
   refuses, such as a window's value another window holds, lands nowhere and the control goes back to it; a report
   into two sources refusing together lands whole or not at all; a refusal two links up a chain lands on no link; and
@@ -2542,6 +2551,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- A test window reveals the selected item when an arrow key moves past a gap,
+  including at the clamped end of a list.
+
 - Numbers: a number that is none - NaN or infinite - is no value to a view, and a number past what a toolkit counts
   no longer ends the process: a range's ends, a line limit, a prompt's bound, a grid's tracks, a day outside the
   years 1 to 9999, a font weight, a wheel, a hand, a map region off the globe, a stepped number on the Web, and sizes
@@ -2632,6 +2644,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `$width`, `$height`, `application.$colorScheme`, `localization.$language`).
 
 ### Fixed
+
+- A test window reveals the selected item when an arrow key moves past a gap,
+  including at the clamped end of a list.
 
 - Identity: no key holds a NUL, a value stands in one place under one provider, a rebuilt element's key stands once
   on its walk, and a host's tokens stand apart from an author's ids.
@@ -2741,6 +2756,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   it as its readme.
 
 ### Fixed
+
+- A test window reveals the selected item when an arrow key moves past a gap,
+  including at the clamped end of a list.
 
 - A chain of conversions follows its first source, a way back no longer written goes, and a conversion nobody read
   lets its source go.
@@ -2937,6 +2955,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- A test window reveals the selected item when an arrow key moves past a gap,
+  including at the clamped end of a list.
+
 - A tapped view presses as a button on every host, and a single tap is pressed as a button is; a press that traveled
   is no tap, a touch catching a moving or springing list presses no row, and a held finger's menu stays as it lifts.
 - A placed opacity no longer wakes UIKit's focus system: with a hardware keyboard, a motion layout and the Home
@@ -2991,6 +3012,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   read: Apple's system log, WinUI's debugger output, GLib's log, logcat, the browser's console.
 
 ### Fixed
+
+- A test window reveals the selected item when an arrow key moves past a gap,
+  including at the clamped end of a list.
 
 - Words held to some lines end with an ellipsis on every host.
 - A navigation path change moves alike on every host: a push brings its last page in however many came, a pop
@@ -3063,6 +3087,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - `STATEUI_PROBE=1` times a runtime's stages, once a second; on the Web also what the page spends.
 
 ### Fixed
+
+- A test window reveals the selected item when an arrow key moves past a gap,
+  including at the clamped end of a list.
 
 - Some 140 defects a module-by-module audit found, each with the test that would have caught it, in the core,
   the host layer, every host, the conformance runner and the tools. Among them: a carried view keeps its body's

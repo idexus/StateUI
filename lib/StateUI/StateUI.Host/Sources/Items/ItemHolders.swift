@@ -113,22 +113,31 @@
     private var visible: [String]?
     private var anchor: (id: String, offset: Double)?
 
+    /// Whether the frame of this item overlaps the uncovered viewport with positive area.
+    public func isVisible(_ id: String) -> Bool {
+        guard let frame = element?.native.frameNumbers(), frame.count >= 6 else { return false }
+        return visibleOrigin(of: id, in: frame) != nil
+    }
+
+    private func visibleOrigin(of id: String, in frame: [Double]) -> Point? {
+        let edges = viewportInsets
+        guard element?.standsInSight == true, frame[2] > edges.left + edges.right, frame[3] > edges.top + edges.bottom,
+              let view = holders[id]?.shown?.placed, let box = view.native.frameNumbers(),
+              box.count >= 6, box[2] > 0, box[3] > 0 else { return nil }
+        let x = box[4] - frame[4], y = box[5] - frame[5]
+        guard x < frame[2] - edges.right, x + box[2] > edges.left,
+              y < frame[3] - edges.bottom, y + box[3] > edges.top else { return nil }
+        return Point(x: x, y: y)
+    }
+
     func reportVisible() {
         guard let element, let request = element.frameRequest, request.items != nil || request.preserveItem,
               let frame = element.native.frameNumbers(), frame.count >= 6 else { return }
         let across = layout.isAcross
         var hits: [(index: Int, id: String, offset: Double)] = []
-        let edges = viewportInsets
-        // Bars meeting or crossing leave no room uncovered: nothing in it is seen.
-        if element.standsInSight, frame[2] - edges.left - edges.right > 0, frame[3] - edges.top - edges.bottom > 0 {
-            for id in held {
-                guard let index = itemPositions[id], let view = holders[id]?.shown?.placed,
-                      let box = view.native.frameNumbers(), box.count >= 6, box[2] > 0, box[3] > 0 else { continue }
-                let x = box[4] - frame[4], y = box[5] - frame[5]
-                guard x < frame[2] - edges.right, x + box[2] > edges.left,
-                      y < frame[3] - edges.bottom, y + box[3] > edges.top else { continue }
-                hits.append((index, id, across ? x : y))
-            }
+        for id in held {
+            guard let index = itemPositions[id], let point = visibleOrigin(of: id, in: frame) else { continue }
+            hits.append((index, id, across ? point.x : point.y))
         }
         hits.sort { $0.index < $1.index }
         if let waiting = restoring, request.preserveItem {

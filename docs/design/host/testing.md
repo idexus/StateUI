@@ -301,6 +301,8 @@ each pass stands the item where its alignment says
 (`ScrollAlignment.place`), from the rows' measures and the estimate of
 those not built, the window starting at the first row wholly past that
 place, and the caller resumes once a cell shows the item (`laidOut`).
+For `.nearest`, every measurement pass uses the first row and offset from
+before the request, including passes that wait for a cell to be built.
 
 A click on a passive part of a row gives the list the keyboard. The window
 passes the row's identity and the click count to `ItemHolders.userTapped`.
@@ -308,7 +310,10 @@ The nearest control or tap handler keeps its own input. Headers and footers
 are outside the set of items.
 A focused list handles bare keys through `ItemHolders.userPressed` before
 the window tries its shortcuts. When the selection moves beyond the visible
-cells, the window lays out the new rows before the test reads them.
+items, the window lays out the new rows before the test reads them.
+Keyboard reveal and visibility reports both require positive overlap between
+the item's frame and the uncovered viewport. A cell held for measurement
+can lie entirely outside it.
 
 ## What a view holds
 

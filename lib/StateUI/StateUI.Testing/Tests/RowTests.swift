@@ -574,6 +574,33 @@ import XCTest
             }
         }
     }
+
+    /// A held row outside the viewport still needs revealing on either side.
+    func testAKeyRevealsRowsBeyondTheTrailingGapOrClampedStart() async throws {
+        for up in [true, false] {
+            let list = Control<ItemsView<Int>>()
+            let selection = State<Int?>(wrappedValue: up ? 8 : 1)
+            var visible: [Int] = []
+            let layout = TestLayout(size: Size(width: 200, height: 200))
+            let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+                VStack {
+                    ItemsView(0..<10) { id in Text("Item \(id)").height(40).accessibilityIdentifier("item.\(id)") }
+                        .layout(.list(spacing: 10)).height(95).selection(selection.projectedValue)
+                        .control(list).onVisibleItemsChanged { visible = $0 }.accessibilityIdentifier("list")
+                    Button("Last", policy: .ignoreWhileRunning) { try await list.scroll(to: 9, alignment: .start) }
+                        .accessibilityIdentifier("last")
+                }
+            }
+            if up { try await window.element("last").perform(.activate) }
+            XCTAssertEqual(visible, up ? [8, 9] : [0, 1])
+            try await window.element("list").perform(.focus)
+            try await window.perform(KeyPress(up ? .upArrow : .downArrow))
+            let target = up ? 7 : 2
+            XCTAssertEqual(selection.wrappedValue, target)
+            XCTAssertTrue(visible.contains(target), "selected row \(target) is still outside visible rows \(visible)")
+            try await window.close()
+        }
+    }
 }
 
 /// What a handler saw, as a test reads it.
