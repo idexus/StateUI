@@ -9313,7 +9313,7 @@ enum Listings {
 
                     loading = true
                     try await Task.sleep(for: .milliseconds(400))
-                    count = min(count + 30, 300)
+                    count += max(0, min(30, 300 - count))
                     loading = false
                 }
                 .gridRow(2)

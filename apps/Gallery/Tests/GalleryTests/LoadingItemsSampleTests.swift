@@ -27,4 +27,36 @@ import XCTest
         try await load.run()
         XCTAssertEqual(try count(), 300, "a load past 280 stops at three hundred")
     }
+
+    /// A LOAD NEVER DROPS AN ITEM: earlier items put first while a load waits, the load adds what is left of its
+    /// three hundred - nothing past it - and every item that stood stands after it.
+    func testALoadNeverDropsTheItemsThatStood() async throws {
+        let list = try XCTUnwrap(LoadingItemsSample().examples.first).view
+        func nodes(_ node: Node) -> [Node] { [node] + node.children.flatMap { nodes($0) } }
+        func page() -> [Node] { nodes(list.node.built) }
+        func has(_ word: String) -> Bool {
+            page().contains { $0.properties[TextElementContract.text.token]?.string == word }
+        }
+        func earlier() async throws {
+            let button = try XCTUnwrap(page().first { $0.properties[TextElementContract.text.token]?.string == "Earlier" })
+            try await XCTUnwrap(button.events[ClickElementContract.clicked.token]?.first).run()
+        }
+        func standsItem29() throws -> Bool {
+            let item = try XCTUnwrap(page().first { $0.itemIdentities != nil })
+            return !(item.itemIdentities?(29) ?? []).isEmpty
+        }
+        for _ in 0..<5 { try await earlier() }
+        XCTAssertTrue(try standsItem29())
+        let load = try XCTUnwrap(page().compactMap { $0.events[ItemsViewContract.endReached.token]?.first }.first)
+        let pending = Task { @MainActor in try await load.run() }
+        for _ in 0..<100 {
+            guard !has("Loading") else { break }
+            await Task.yield()
+        }
+        XCTAssertTrue(has("Loading"))
+        try await earlier()
+        XCTAssertTrue(try standsItem29())
+        try await pending.value
+        XCTAssertTrue(try standsItem29(), "a load drops no item that stood")
+    }
 }

@@ -82,7 +82,7 @@ LightTableSample.swift 86b926bfb77d1d70
 LinkSample.swift 05cab404b58c2426
 LinksSample.swift c5a62977aae4b61e
 LivingLayoutSample.swift 082f6518fbf3d5e0
-LoadingItemsSample.swift 5c79a41ac07ca2d3
+LoadingItemsSample.swift b735637be76bd019
 LocalDropSample.swift 3d664d8953f48e93
 LocalizationSample.swift e3b52c61ec4e610d
 LongPressSample.swift 9b5a84f308735640
