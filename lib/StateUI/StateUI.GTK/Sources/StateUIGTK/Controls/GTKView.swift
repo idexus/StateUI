@@ -346,10 +346,14 @@ class GTKView {
 
     /// Offers and takes what `offered` says of a drag, `heard` hearing it.
     /// Design: docs/design/platforms/gtk/input.md#a-drag-between-views
-    func offer(_ offered: DragAndDropOffer, carriesPart: Bool = false, _ heard: @escaping (HeardInput) -> Void) {
+    func offer(
+        _ offered: DragAndDropOffer, carriesPart: Bool = false, owner: @escaping () -> GTKWidget? = { nil },
+        _ heard: @escaping (HeardInput) -> Void
+    ) {
         guard offered != (dragAndDrop?.offered ?? .none) || carriesPart || dragAndDrop != nil else { return }
         let dragAndDrop = dragAndDrop ?? GTKDragAndDrop(widget: widget, number: number)
         dragAndDrop.heard = heard
+        dragAndDrop.owner = owner
         dragAndDrop.offer(offered, carriesPart: carriesPart)
         self.dragAndDrop = offered == .none && !carriesPart ? nil : dragAndDrop
     }

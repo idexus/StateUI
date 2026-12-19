@@ -82,6 +82,7 @@ class WinUIView {
 
     isolated deinit {
         takeLocalValues(false)
+        stateui_winui_part_owner(handle, nil)
         if saidEmptySpace { stateui_winui_take_empty_space(handle, number, .unsaid) }
         Self.live.release(number)
         stateui_winui_release(handle)
@@ -801,6 +802,7 @@ class WinUIView {
     /// overrides this lets go of what every view holds first, then of its own.
     func detach() {
         takeLocalValues(false)
+        stateui_winui_part_owner(handle, nil)
         hear([]) { _ in false }
         setFocusChanged(nil)
         offer(.none) { _ in }

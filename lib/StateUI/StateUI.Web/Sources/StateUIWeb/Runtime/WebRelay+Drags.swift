@@ -18,6 +18,11 @@ extension WebRelay {
         }
     }
 
+    /// The surface `owner` owns the part `element` drags, as the host layer says; 0 for none.
+    static func partOwner(_ element: Int32, _ owner: Int32) {
+        stateui_web_part_owner(element, owner)
+    }
+
     /// The surface's proposal refuses its part where it is dragged now, or takes it.
     static func refuseParts(_ element: Int32, _ refusing: Bool) {
         stateui_web_refuse_parts(element, refusing ? 1 : 0)

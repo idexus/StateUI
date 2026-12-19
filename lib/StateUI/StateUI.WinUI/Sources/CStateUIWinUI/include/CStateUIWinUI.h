@@ -1570,6 +1570,12 @@ void stateui_winui_take_parts(StateUIObjectRef element, bool taking, bool otherD
 void stateui_winui_refuse_parts(StateUIObjectRef element, bool refusing);
 bool stateui_winui_refuses_parts(StateUIObjectRef element);
 
+/// The surface owning the private part `part`, as the host layer says; NULL for none - no other surface takes it.
+void stateui_winui_part_owner(StateUIObjectRef part, StateUIObjectRef surface);
+
+/// Whether the relay offers to move the private part `source` drags over the surface `target` - what a test reads.
+bool stateui_winui_offers_part_move(StateUIObjectRef source, StateUIObjectRef target);
+
 /// Whether `element` can be dragged and takes drops, as its view's offer set them - what a test reads.
 void stateui_winui_drag_read(StateUIObjectRef element, bool *canDrag, bool *allowsDrop);
 

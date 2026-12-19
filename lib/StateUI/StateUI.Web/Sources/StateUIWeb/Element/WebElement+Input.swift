@@ -74,6 +74,8 @@ extension WebElement {
             guard let self, let host else { return }
             element.hear(heard, in: host.runtime)
         }
+        // The surface owning the part is the host layer's to say: the one its source offers it to, no surface around.
+        WebRelay.partOwner(view.node, (element.localDropTarget?.native as? WebElement)?.view?.node ?? 0)
     }
 
     /// The DOM's pointer events, and what each says to the element.

@@ -40,6 +40,8 @@ extension UIKitElement {
             element.hear(heard, in: host.runtime)
         }
         dragAndDrop.offer(offered, carriesPart: carried)
+        // The surface owning the part is the host layer's to say: the one its source offers it to, no surface around.
+        dragAndDrop.owner = { [weak self] in (self?.element.localDropTarget?.native as? UIKitElement)?.view }
         self.dragAndDrop = offered == .none && !carried ? nil : dragAndDrop
     }
 }

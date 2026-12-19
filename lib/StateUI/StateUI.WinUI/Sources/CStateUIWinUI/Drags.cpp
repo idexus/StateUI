@@ -33,6 +33,17 @@ namespace {
     int64_t partView = 0;
     winrt::weak_ref<xaml::UIElement> partElement;
 
+    /// The surface owning each part, as Swift tells it from the host layer (`localDropTarget`): no surface around the
+    /// owner, nor one of another scope, takes the part.
+    std::unordered_map<void *, winrt::weak_ref<xaml::UIElement>> partOwners;
+
+    /// Whether `surface` owns `part`.
+    bool owns(xaml::UIElement const &surface, xaml::UIElement const &part) {
+        auto found = partOwners.find(winrt::get_abi(part));
+        auto owner = found == partOwners.end() ? nullptr : found->second.get();
+        return owner && owner == surface;
+    }
+
     /// Whether `part` stands within `surface`.
     bool within(xaml::UIElement const &part, xaml::UIElement const &surface) {
         for (xaml::DependencyObject node = part; node; node = xaml::Media::VisualTreeHelper::GetParent(node)) {
@@ -241,7 +252,7 @@ extern "C" void stateui_winui_take_parts(StateUIObjectRef handle, bool taking, b
         auto over = [](IInspectable const &sender, xaml::DragEventArgs const &args) {
             auto part = partElement.get();
             auto surface = sender.as<xaml::UIElement>();
-            if (!partView || !part || !args.DataView().Contains(partFormat) || !within(part, surface)) return;
+            if (!partView || !part || !args.DataView().Contains(partFormat) || !owns(surface, part)) return;
             args.AcceptedOperation(partOperation(surface));
             args.Handled(true);
             auto at = args.GetPosition(nullptr);
@@ -262,6 +273,31 @@ extern "C" void stateui_winui_refuse_parts(StateUIObjectRef handle, bool refusin
         if (found != partTargets.end()) found->second->refused = refusing;
     } catch (...) {
         report("refusing a surface's parts");
+    }
+}
+
+extern "C" void stateui_winui_part_owner(StateUIObjectRef part, StateUIObjectRef surface) {
+    try {
+        auto key = winrt::get_abi(as<xaml::UIElement>(part));
+        if (!surface) {
+            partOwners.erase(key);
+            return;
+        }
+        partOwners[key] = winrt::make_weak(as<xaml::UIElement>(surface));
+    } catch (...) {
+        report("telling a part its surface");
+    }
+}
+
+extern "C" bool stateui_winui_offers_part_move(StateUIObjectRef source, StateUIObjectRef target) {
+    try {
+        auto part = as<xaml::UIElement>(source);
+        auto surface = as<xaml::UIElement>(target);
+        return partTargets.contains(winrt::get_abi(surface)) && owns(surface, part)
+            && partOperation(surface) == transfer::DataPackageOperation::Move;
+    } catch (...) {
+        report("reading the move offered for a private source");
+        return false;
     }
 }
 

@@ -51,6 +51,29 @@ final class LocalDropTests: XCTestCase {
         XCTAssertEqual(ended, 1)
     }
 
+    /// The surface owning a source is the nearest around it - one of another scope between owns it not, nor does the
+    /// surface of its own scope around that: nobody owns it, and it carries no private value.
+    func testASurfaceOfAnotherScopeBetweenLeavesTheSourceUnowned() throws {
+        Renderer.shared.setApplication(OneWindowApplication { [self] in
+            ZStack {
+                ZStack {
+                    Text("note").id("source").dragValue(Note(number: 7), in: self.area)
+                }
+                .onLocalDropUpdated(in: self.other) { _ in }.id("inner")
+            }
+            .onLocalDropUpdated(in: self.area) { _ in }.id("outer")
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let source = try XCTUnwrap(runtime.tree.root?.first(id: .named("source")))
+        let outer = try XCTUnwrap(runtime.tree.root?.first(id: .named("outer")))
+
+        XCTAssertNil(source.localDropTarget, "the nearest surface is of another scope")
+        XCTAssertFalse(source.carriesLocalValue)
+        XCTAssertFalse(source.localDropTarget === outer, "the surface of its scope around that owns it not")
+    }
+
     /// A surface hearing the drag alone, with no proposal, takes every value: no refusal is shown.
     func testASurfaceWithNoProposalTakesEveryValue() throws {
         let area = try XCTUnwrap(runtime.tree.root?.first(id: .named("area")))

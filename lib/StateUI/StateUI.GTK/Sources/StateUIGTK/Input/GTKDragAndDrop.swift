@@ -124,7 +124,7 @@ final class GTKDragAndDrop {
     @discardableResult
     func preparePart(_ source: OpaquePointer?, at point: Point) -> Bool {
         // GTK also prepares enclosing drag sources after the deepest one began.
-        if let deeper = Self.carried, deeper !== self, deeper.belongs(to: widget) { return false }
+        if let deeper = Self.carried, deeper !== self, deeper.stands(in: widget) { return false }
         pressedInWidget = point
         let box = GTKView.boxOrigin(of: widget)
         from = Point(x: point.x - box.x, y: point.y - box.y)
@@ -142,9 +142,18 @@ final class GTKDragAndDrop {
         dragged(.began, x: 0, y: 0, from: from)
     }
 
-    /// Whether the part stands in `surface`, whose target takes it.
+    /// Whether `surface` owns the part, as the host layer says (`owner`): no surface around it, nor one of another
+    /// scope - which so takes no part in the drag and says no place of it.
     func belongs(to surface: GTKWidget) -> Bool {
-        gtk_widget_is_ancestor(widget, surface) != 0
+        owner() == surface
+    }
+
+    /// The widget of the surface the part belongs to, as the host layer says (`localDropTarget`); nil for none.
+    var owner: () -> GTKWidget? = { nil }
+
+    /// Whether the part's widget stands inside `other`'s.
+    func stands(in other: GTKWidget) -> Bool {
+        gtk_widget_is_ancestor(widget, other) != 0
     }
 
     /// The part's drag stands at `point` of `surface`'s widget.

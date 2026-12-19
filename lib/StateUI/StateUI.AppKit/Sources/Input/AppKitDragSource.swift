@@ -150,12 +150,15 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
         operation(of: info.draggingSource as? AppKitDragSource, in: surface)
     }
 
-    /// The operation a drag of `source`'s part is: a move where it carries a part from a view within `surface`,
-    /// else none.
+    /// The operation a drag of `source`'s part is: a move over the surface owning it (`owner`), else none - a surface
+    /// around the owner, or one of another scope, owns nothing of it.
     static func operation(of source: AppKitDragSource?, in surface: NSView) -> NSDragOperation {
-        guard let source, source.carriesPart, source.view?.isDescendant(of: surface) == true else { return [] }
+        guard let source, source.carriesPart, let owner = source.owner(), owner === surface else { return [] }
         return .move
     }
+
+    /// The view of the surface the part belongs to, as the host layer says (`localDropTarget`); nil for none.
+    var owner: () -> NSView? = { nil }
 
     /// What a part's drag carries: its kind alone, which no other view takes.
     static func carriedPart() -> NSPasteboardItem {
@@ -196,7 +199,7 @@ final class AppKitDragSource: NSPanGestureRecognizer, NSDraggingSource {
               let superview = content.superview else { return false }
         var under = content.hitTest(superview.convert(window.convertPoint(fromScreen: screenPoint), from: nil))
         while let each = under {
-            if let surface = each as? AppKitZStackView, surface.takesLocalValues { return view.isDescendant(of: surface) }
+            if let surface = each as? AppKitZStackView, surface.takesLocalValues { return surface === owner() }
             under = each.superview
         }
         return false

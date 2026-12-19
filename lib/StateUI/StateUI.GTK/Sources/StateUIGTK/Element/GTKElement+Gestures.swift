@@ -25,6 +25,9 @@ extension GTKElement {
         view.hear(
             carried ? element.hearing.subtracting([.drags]) : element.hearing, longPressAfter: element.longPressDuration,
             countingRuns: tapRun, heard)
-        view.offer(element.dragAndDropOffer, carriesPart: carried) { _ = heard($0) }
+        // The surface owning the part is the host layer's to say: the one its source offers it to, no surface around.
+        view.offer(element.dragAndDropOffer, carriesPart: carried, owner: { [weak self] in
+            (self?.element.localDropTarget?.native as? GTKElement)?.view?.widget
+        }) { _ = heard($0) }
     }
 }

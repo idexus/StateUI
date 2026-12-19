@@ -343,6 +343,8 @@ STATEUI_WEB(offer_drag) void stateui_web_offer_drag(
     int32_t listener);
 /// The element, a local drop surface, takes a part of its own dragged over it: `offer_drag`'s part, told its way.
 STATEUI_WEB(take_parts) void stateui_web_take_parts(int32_t element, int32_t taking);
+/// The surface owning the part `element` drags, as the host layer says; 0 for none, which no surface takes.
+STATEUI_WEB(part_owner) void stateui_web_part_owner(int32_t element, int32_t owner);
 /// The surface's proposal refuses its part where it is dragged now (`refusing`), or takes it: the drop it shows.
 STATEUI_WEB(refuse_parts) void stateui_web_refuse_parts(int32_t element, int32_t refusing);
 STATEUI_WEB(drag_words) int32_t stateui_web_drag_words(void);

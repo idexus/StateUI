@@ -68,6 +68,14 @@ final class UIKitDragAndDrop: NSObject, UIDragInteractionDelegate, UIDropInterac
     /// The kind a part's drag carries: nothing another view takes, the drag's own in this process.
     static let partKind = "org.stateui.local-value"
 
+    /// The view of the surface the part belongs to, as the host layer says (`localDropTarget`); nil for none.
+    var owner: () -> UIView? = { nil }
+
+    /// The view of the surface owning the part `source` drags; nil where it drags none.
+    static func owner(of source: UIView) -> UIView? {
+        source.interactions.lazy.compactMap { ($0 as? UIDragInteraction)?.delegate as? UIKitDragAndDrop }.first?.owner()
+    }
+
     /// What the view hears of a drag, told as UIKit's interactions tell it.
     func hearForTesting(_ input: HeardInput) {
         heard(input)

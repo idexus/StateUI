@@ -3,6 +3,7 @@
 
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
+import CStateUIWinUI
 
 /// The user's input to the view, heard by the host layer's rule (`MountedElement.hearing`, `hear`).
 /// Design: docs/design/platforms/winui/input.md
@@ -22,5 +23,8 @@ extension WinUIElement {
         let carried = element.carriesLocalValue
         view.hear(carried ? element.hearing.subtracting([.drags]) : element.hearing, way: element.handWay, heard)
         view.offer(element.dragAndDropOffer, carriesPart: carried) { _ = heard($0) }
+        // The surface owning the part is the host layer's to say: the one its source offers it to, no surface around.
+        let owner = carried ? (element.localDropTarget?.native as? WinUIElement)?.view?.handle : nil
+        stateui_winui_part_owner(view.handle, owner)
     }
 }

@@ -166,6 +166,8 @@ extension AppKitElement {
         dragSource = installed(dragSource, offered.words != nil || carried, on: view) { AppKitDragSource(onHeard: heard) }
         dragSource?.words = offered.words ?? ""
         dragSource?.carriesPart = carried
+        // The surface owning the part is the host layer's to say: the one its source offers it to, no surface around.
+        dragSource?.owner = { [weak self] in (self?.element.localDropTarget?.native as? AppKitElement)?.view }
 
         if hearing.contains(.pointer) {
             let recognizer = pointerRecognizer ?? AppKitPointerRecognizer(onHeard: heard)

@@ -13,18 +13,18 @@ final class UIKitLocalDropTarget: NSObject, UIDropInteractionDelegate {
         self.surface = surface
     }
 
-    /// Whether the local source stands inside this surface.
+    /// Whether this surface owns the local source's part: the host layer's owner, no surface around it.
     func takes(_ session: any UIDropSession) -> Bool {
         guard let surface, let source = session.localDragSession?.localContext as? UIView else { return false }
-        return source.isDescendant(of: surface)
+        return UIKitDragAndDrop.owner(of: source) === surface
     }
 
     func dropInteraction(_ interaction: UIDropInteraction, canHandle session: any UIDropSession) -> Bool { takes(session) }
 
-    /// What the surface answers a drag of the view `source` where it stands now: a move of one of its own descendants,
-    /// forbidden where its proposal refuses the value, and forbidden for any other view.
+    /// What the surface answers a drag of the view `source` where it stands now: a move of a part it owns, forbidden
+    /// where its proposal refuses the value, and forbidden for any other.
     func operation(carrying source: UIView?) -> UIDropOperation {
-        guard let surface, let source, source.isDescendant(of: surface) else { return .forbidden }
+        guard let surface, let source, UIKitDragAndDrop.owner(of: source) === surface else { return .forbidden }
         return (surface as? UIKitZStackView)?.refusesLocalValue == true ? .forbidden : .move
     }
 
