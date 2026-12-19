@@ -32,10 +32,11 @@ number - and its modifiers' bits.
 
 A shortcut needs no modifier: `keyboardShortcut("1", modifiers: [])` presses
 its button on the key alone. Such a key is also what a field takes, so a
-character's key or Return held with neither the platform's own key nor Alt -
-alone, or with Shift - gives way to typing (`KeyboardShortcuts.givesWay`, the
-field's `Typing`): while a field the user types into holds the keyboard, the
-key types there, or Return ends what was typed, and the shortcut does not act.
+character's key, Space or Return held with neither the platform's own key nor
+Alt - alone, or with Shift - gives way to typing (`KeyboardShortcuts.givesWay`,
+the field's `Typing`): while a field the user types into holds the keyboard,
+the key types there - Space its space - or Return ends what was typed, and the
+shortcut does not act.
 Another key writing no character - Escape, the arrows, F5 - and a shortcut
 held with the platform's own key or Alt act whatever holds the keyboard.
 Android, GTK and WinUI hand a key to the view holding the keyboard first;

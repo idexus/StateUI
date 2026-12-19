@@ -49,6 +49,8 @@
                         TextField("").id("field")
                         Button("One") { heard.values.append("one") }.keyboardShortcut("1", modifiers: [])
                             .id("one")
+                        Button("Play") { heard.values.append("play") }.keyboardShortcut(.space, modifiers: [])
+                            .id("play")
                     }
                 }
                 let field = try s.element("field")
@@ -56,8 +58,9 @@
                 try s.perform(.focus, on: field)
                 try s.settle { try s.focused(field) }
                 try s.perform(.pressKeys(KeyboardShortcut("1", modifiers: [])), on: s.element("one"))
+                try s.perform(.pressKeys(KeyboardShortcut(.space, modifiers: [])), on: s.element("play"))
                 s.turn()
-                s.expect(heard.values, [], "the key is the field's, the button stays as it was")
+                s.expect(heard.values, [], "the keys are the field's - Space writes one too - the buttons stay as they were")
             },
             ConformanceCase("Button.aBareKeyThatTypesNothingPressesItWhileAnEditorHoldsTheKeyboard", proves: [
                 VerdictSubject(ShortcutElementContract.keyboardShortcut, on: ButtonContract.self),

@@ -284,11 +284,14 @@ final class KeyboardShortcutsTests: XCTestCase {
         XCTAssertEqual(KeyboardShortcut(.return, modifiers: [.primary, .shift]).description, "primary+shift+return")
     }
 
-    /// A character's key or Return, alone or with Shift, is what a field being typed into takes; held with the
+    /// A character's key, Space or Return, alone or with Shift, is what a field being typed into takes; held with the
     /// platform's own key or Alt, or another key writing no character, it stays a shortcut there.
     func testABareCharactersShortcutGivesWayToTyping() throws {
         XCTAssertTrue(KeyboardShortcuts.givesWay(KeyboardShortcut("1", modifiers: []), to: .words))
         XCTAssertTrue(KeyboardShortcuts.givesWay(KeyboardShortcut("a", modifiers: [.shift]), to: .words))
+        XCTAssertTrue(KeyboardShortcuts.givesWay(KeyboardShortcut(" ", modifiers: []), to: .words), "Space writes one")
+        XCTAssertTrue(KeyboardShortcuts.givesWay(KeyboardShortcut(.space, modifiers: [.shift]), to: .words))
+        XCTAssertFalse(KeyboardShortcuts.givesWay(KeyboardShortcut(.space, modifiers: [.primary]), to: .words))
         XCTAssertTrue(KeyboardShortcuts.givesWay(KeyboardShortcut(.return, modifiers: []), to: .words))
         XCTAssertTrue(KeyboardShortcuts.givesWay(KeyboardShortcut(.return, modifiers: [.shift]), to: .words))
         XCTAssertFalse(KeyboardShortcuts.givesWay(KeyboardShortcut(.return), to: .words))
