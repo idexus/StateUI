@@ -55,6 +55,7 @@ final class AppKitFieldKeysTests: XCTestCase {
         driver.turn()
 
         XCTAssertEqual(field.lifecycle, .exiting, "the clock stands: the field is kept as it leaves")
+        XCTAssertTrue(window.firstResponder is NSTextView, "its editor still holds AppKit's focus")
         let offered = try XCTUnwrap(AppKitWindow.offered(escape), "the window's monitor leaves the key")
         XCTAssertTrue(window.performKeyEquivalent(with: offered), "Escape is the way out's")
         driver.turn()
