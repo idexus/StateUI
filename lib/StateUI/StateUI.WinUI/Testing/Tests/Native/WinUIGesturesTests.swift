@@ -165,6 +165,44 @@ final class WinUIGesturesTests: XCTestCase {
         }
     }
 
+    /// The relay tells a real click's point in its window: a real click opens a layout's item, and a real double
+    /// click on another opens it once - Windows' own mouse, through the relay's own taps.
+    func testARealClickOpensAnItemAndARealDoubleClickOpensItOnce() throws {
+        try onUIThread {
+            @MainActor final class Opened { var items: [Int] = [] }
+            let opened = Opened()
+            let host = WinUIRuntime.running {
+                Layout([0, 1]) { _ in Rectangle().fill(.red) } placements: { _ in
+                    (0..<2).map { Placement(Rect(x: Double($0) * 30, y: 10, width: 20, height: 20)) }
+                }
+                .onItemActivated { opened.items.append($0) }
+                .width(100).height(40)
+            }
+            let window = try XCTUnwrap(host.window).handle
+            guard stateui_winui_window_bring_forward(window) else { return XCTFail(Self.notInFront) }
+            WinUITestHost.pump(0.3)
+            let cells = host.views(WinUIView.self).filter { $0.hearing.contains(.taps) }
+            XCTAssertEqual(cells.count, 2)
+            @MainActor func click(_ cell: WinUIView) {
+                for down in [true, false] {
+                    XCTAssertTrue(stateui_winui_send_mouse(window, cell.handle, 10, 10, down), "the mouse reaches the item")
+                    WinUITestHost.pump(0.03)
+                }
+            }
+
+            click(cells[0])
+            host.settle { opened.items == [0] }
+            XCTAssertEqual(opened.items, [0], "a real click opens the item")
+
+            WinUITestHost.pump(1)
+            click(cells[1])
+            click(cells[1])
+            WinUITestHost.pump(0.3)
+            host.settle { opened.items.count > 1 }
+            XCTAssertEqual(opened.items, [0, 1], "a real double click opens it once")
+        }
+    }
+
     /// A view listens for what its handlers ask, and stops once it leaves the tree.
     func testAViewListensForWhatItsHandlersAskAndStopsAsItLeaves() throws {
         try onUIThread {

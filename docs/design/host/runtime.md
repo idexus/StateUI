@@ -989,8 +989,10 @@ the tap's point in the window) - WinUI from the point its relay tells, GTK
 from where the pointer let go on the window and when, in place of its click
 gesture's own count, which is each widget's alone. A run begun on one view
 goes on where its next click lands on another, so a double click whose first
-click moved a layout opens nothing the second lands on. A touch's taps stay
-each view's own, as UIKit's and Android's are.
+click moved a layout opens nothing the second lands on. On WinUI and GTK only
+a view counting runs feeds the window's run: a click on a button is no part of
+it, where AppKit's click count and a browser's `detail` hold every click. A
+touch's taps stay each view's own, as UIKit's and Android's are.
 
 A view taking a tap a run (`ViewContract.takesOneTapPerRun`) - the holder of an
 item a layout opens - hears the first tap of each run and no other, so a
