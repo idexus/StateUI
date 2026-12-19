@@ -1342,7 +1342,7 @@ struct Documentation: View {
 }
 ```
 
-### A view's keys
+### A field's keys
 
 A field the user types into - `TextField`, `SearchField`, `TextEditor` -
 hears the keys it names while it holds the keyboard:

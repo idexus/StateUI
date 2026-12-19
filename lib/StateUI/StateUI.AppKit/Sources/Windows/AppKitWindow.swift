@@ -6,7 +6,7 @@ import AppKit
 
 /// A window of the host's, a scene's or a sheet's. The application's one monitor of keys going down sees a key
 /// before AppKit dispatches it, and one a view of the window takes (`KeyboardElement.onKeyPressed`) goes no further.
-/// Design: docs/design/types/keyboard.md#a-views-keys
+/// Design: docs/design/types/keyboard.md#a-fields-keys
 final class AppKitWindow: NSWindow {
     var takesKey: ((_ key: String, _ modifiers: NSEvent.ModifierFlags) -> Bool)?
 

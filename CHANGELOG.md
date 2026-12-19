@@ -29,7 +29,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   and the other controls take none, and a key pressed while no field holds the keyboard reaches no view - it is a
   shortcut's. Move a handler from a stack onto the field inside it. A key of the whole window - Escape going back,
   F5 - is a shortcut of the button or menu entry doing it, a bare key too: `.keyboardShortcut(.escape, modifiers: [])`.
-  [A view's keys](docs/interface/interaction-and-actions.md#a-views-keys)
+  [A field's keys](docs/interface/interaction-and-actions.md#a-fields-keys)
 
 - **Rectangle corners follow the reading direction.** On `Rectangle`, its style and `CornerRadius.corners`,
   replace `topLeft:topRight:bottomLeft:bottomRight:` with `topStart:topEnd:bottomStart:bottomEnd:`.

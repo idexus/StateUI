@@ -6,7 +6,7 @@
 /// A key pressed in a window reaching the field taking it (`KeyboardElement.onKeyPressed`), decided alike on every
 /// host: the field holding the keyboard, where it names the key - no element around it, and nothing while no field
 /// holds the keyboard, whose keys are the shortcuts'.
-/// Design: docs/design/types/keyboard.md#a-views-keys
+/// Design: docs/design/types/keyboard.md#a-fields-keys
 @_spi(Host) @MainActor public enum KeyPresses {
     /// The element a pressed `key` reaches: `focused`, the element holding the keyboard, where it is in sight, enabled
     /// and names the key - else Escape a divider the hand moves takes in `page`'s tree; nil where none does, and for a

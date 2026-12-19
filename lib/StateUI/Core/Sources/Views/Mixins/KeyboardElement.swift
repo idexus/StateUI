@@ -3,7 +3,7 @@
 
 /// A field the user types into - `TextField`, `SearchField`, `TextEditor` - which hears the keys it takes while it holds
 /// the keyboard.
-/// Design: docs/design/types/keyboard.md#a-views-keys
+/// Design: docs/design/types/keyboard.md#a-fields-keys
 public protocol KeyboardElement: View {}
 
 extension KeyboardElement {

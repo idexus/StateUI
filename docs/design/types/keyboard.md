@@ -64,7 +64,7 @@ invokes one accelerator for a key and finds the window's own Escape first, so
 its window hands Escape to the host, which presses the way out in sight, else
 takes the top sheet away.
 
-## A view's keys
+## A field's keys
 
 A field the user types into takes the keys it names (`onKeyPressed`,
 `KeyboardElementContract.keysTaken`): `TextField`, `SearchField` and

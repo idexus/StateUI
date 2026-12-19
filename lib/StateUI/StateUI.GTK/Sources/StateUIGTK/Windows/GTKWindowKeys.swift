@@ -7,7 +7,7 @@ import CStateUIGTK
 
 /// A window's keys before the widget holding the focus has them: a key controller on the window in the capture
 /// phase, which asks `onPressed` whether a view takes the key (`KeyPresses`) and stops it where one does.
-/// Design: docs/design/types/keyboard.md#a-views-keys
+/// Design: docs/design/types/keyboard.md#a-fields-keys
 @MainActor
 final class GTKWindowKeys {
     /// What a pressed key does; whether a view took it.
