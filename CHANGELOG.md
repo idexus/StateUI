@@ -1961,7 +1961,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - `stateui repo test --filter` reads the same on every host: names a comma apart, each a test class, a class and
   one of its tests (`Class/test`) or a conformance family, and a name selects exactly what it names - `Button` no
   test of `ButtonMenu`. Write `--filter AppKitPageTests,AppKitMotionTests` where `'AppKitPageTests|AppKitMotionTests'`
-  stood. The tool rejects regular expressions and suggests the corresponding names.
+  stood. The tool rejects regular expressions and suggests the corresponding names. Every name must answer a test
+  the run reported - on every host, and in each check the manifest names - so a class gone or written wrong beside
+  one that runs fails the run, where it passed unseen.
 - A Web page says which pictures the application holds - the tool writes the names of the files in
   `Resources/Images` into it - so a picture is looked up and fetched once; a drawing asked for by a bitmap's name
   cost a fetch that failed first.

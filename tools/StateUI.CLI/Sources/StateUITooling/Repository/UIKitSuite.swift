@@ -95,7 +95,9 @@ struct UIKitSuite {
         }))
         onSimulator.release()
         // A filter that matched nothing proves nothing.
-        var phases = [SuiteResult.Phase(name: "tests", passed: summary.passed && !(filter != nil && summary.ranNone))]
+        let names = try filter.map(TestFilter.init)
+        let matched = TestRun.matched(names, by: summary.reported, conformance: plan.conformance, reporter)
+        var phases = [SuiteResult.Phase(name: "tests", passed: summary.passed && !(filter != nil && summary.ranNone) && matched)]
         guard api != .leftOut else { return phases }
 
         reporter.progress("checking the API records")
@@ -104,7 +106,7 @@ struct UIKitSuite {
                 .setting("STATEUI_API_MODULES", to: binaries.path).setting("STATEUI_API_TRIPLE", to: triple)
                 .setting("STATEUI_API_SDK", to: sdk.path).setting("STATEUI_API_ARGUMENTS", to: "")
             let passed = try await TestRun.swift(
-                tools.swift, TestManifest(checkout).arguments(for: "api.module"),
+                tools.swift, TestManifest(checkout).check("api.module"),
                 held, reporter, scratch: .leased(permit))
             phases.append(SuiteResult.Phase(name: "api \(module)", passed: passed))
         }
@@ -115,11 +117,17 @@ struct UIKitSuite {
     final class Summary: Sendable {
         private let last = Mutex<String?>(nil)
 
+        private let tests = Mutex<Set<ReportedTest>>([])
+
         func read(_ line: String) {
             let text = line.trimmingCharacters(in: .whitespacesAndNewlines)
+            tests.withLock { $0.formUnion(ReportedTest.reported(in: [text])) }
             guard text.firstMatch(of: /^Executed \d+ tests?, with \d+ failures?/) != nil else { return }
             last.withLock { $0 = text }
         }
+
+        /// The tests it said ran.
+        var reported: Set<ReportedTest> { tests.withLock { $0 } }
 
         /// Whether it said its tests ran with no failure.
         var passed: Bool { last.withLock { $0?.contains(" with 0 failures") ?? false } }

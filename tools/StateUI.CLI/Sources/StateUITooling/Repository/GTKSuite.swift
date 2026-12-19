@@ -16,14 +16,14 @@ struct GTKSuite {
     /// What the API phase does with its records: holds them, writes them, or is left out of the run.
     var api = APIRecords.held
 
-    func run(filter: String?, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> [SuiteResult.Phase] {
+    func run(filter: TestFilter?, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> [SuiteResult.Phase] {
         // Every machine meets one desktop: a user who chose the accent, as GNOME's from 47 on.
         let desktop = environment.setting("ADW_DEBUG_ACCENT_COLOR", to: "blue")
         var phases: [SuiteResult.Phase] = []
         if filter == nil, plan.entry.foundation == true {
             reporter.progress("testing the foundation on Linux")
             phases.append(SuiteResult.Phase(name: "foundation", passed: try await swift(
-                TestManifest(checkout).arguments(for: "foundation"), desktop, reporter, scratch: .leased(permit))))
+                TestManifest(checkout).check("foundation"), desktop, reporter, scratch: .leased(permit))))
         }
         let testing = plan.package.path
         let lease = try await permit.hold(
@@ -31,7 +31,8 @@ struct GTKSuite {
         defer { lease.release() }
         reporter.progress("testing the GTK host")
         phases.append(SuiteResult.Phase(name: "tests", passed: try await swift(
-            ["test", "--package-path", testing] + (filter.map { ["--filter", $0] } ?? []), desktop, reporter, scratch: .held(lease))))
+            ["test", "--package-path", testing] + (filter.map { ["--filter", $0.expression(conformance: plan.conformance)] } ?? []),
+            desktop, reporter, scratch: .held(lease), names: filter)))
 
         guard api != .leftOut else { return phases }
 
@@ -48,15 +49,22 @@ struct GTKSuite {
                 .setting("STATEUI_API_MODULES", to: modules).setting("STATEUI_API_TRIPLE", to: "").setting("STATEUI_API_SDK", to: "")
                 .setting("STATEUI_API_ARGUMENTS", to: arguments.joined(separator: "\n"))
             phases.append(SuiteResult.Phase(name: "api \(module)", passed: try await swift(
-                TestManifest(checkout).arguments(for: "api.module"), held, reporter,
+                TestManifest(checkout).check("api.module"), held, reporter,
                 scratch: .leased(permit))))
         }
         return phases
     }
 
     private func swift(
-        _ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter, scratch: TestRun.Scratch
+        _ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter, scratch: TestRun.Scratch,
+        names: TestFilter? = nil
     ) async throws -> Bool {
-        try await TestRun.swift(tools.swift, arguments, environment, reporter, scratch: scratch)
+        try await TestRun.swift(tools.swift, arguments, environment, reporter, scratch: scratch, names: names, conformance: plan.conformance)
+    }
+
+    private func swift(
+        _ check: TestManifest.CheckRun, _ environment: ProcessEnvironment, _ reporter: BuildReporter, scratch: TestRun.Scratch
+    ) async throws -> Bool {
+        try await TestRun.swift(tools.swift, check, environment, reporter, scratch: scratch)
     }
 }

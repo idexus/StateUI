@@ -22,7 +22,11 @@ final class HostSuiteTests: XCTestCase {
         let script = """
             #!/bin/sh
             echo "$* update=${STATEUI_UPDATE_EXPORTS:-none} module=${STATEUI_API_MODULE:-none}" >> '\(asked.path)'
-            case "$*" in *--show-bin-path*) echo '\(root.path)/bin' ;; test*) echo 'Executed 1 test, with 0 failures' ;; esac
+            case "$*" in
+              *--show-bin-path*) echo '\(root.path)/bin' ;;
+              test*) echo "Test Case '-[StateUITests.APISurfaceTests testTheModuleAHostsScriptNamesIsItsRecord]' passed (0.01 seconds)."
+                     echo 'Executed 1 test, with 0 failures' ;;
+            esac
             [ "$STATEUI_API_MODULE" = StateUIAppKit ] && exit 1
             exit 0
             """
@@ -54,7 +58,11 @@ final class HostSuiteTests: XCTestCase {
         let script = """
             #!/bin/sh
             echo "$*" >> '\(asked.path)'
-            case "$*" in *--show-bin-path*) echo '\(root.path)/bin' ;; test*) echo 'Executed 1 test, with 0 failures' ;; esac
+            case "$*" in
+              *--show-bin-path*) echo '\(root.path)/bin' ;;
+              test*) echo "Test Case '-[StateUIAppKitTests.AppKitConformanceTests testButton]' passed (0.01 seconds)."
+                     echo 'Executed 1 test, with 0 failures' ;;
+            esac
             exit 0
             """
         try script.write(to: swift, atomically: true, encoding: .utf8)
@@ -141,5 +149,28 @@ final class HostSuiteTests: XCTestCase {
         XCTAssertFalse(passed.ranNone)
     }
     #endif
+
+    /// EVERY NAME MUST MATCH: a name no test answers fails the run beside one that does - a class gone, or written
+    /// wrong, never passes unseen.
+    func testANameNoTestAnswersFailsBesideOneThatDoes() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("suite-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        try RepositoryPlanTests.copyPlan(to: root)
+        let swift = root.appendingPathComponent("swift")
+        let script = """
+            #!/bin/sh
+            echo "Test Case '-[StateUIAppKitTests.AppKitColorTests testRed]' passed (0.01 seconds)."
+            echo 'Executed 1 test, with 0 failures'
+            """
+        try script.write(to: swift, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: swift.path)
+        let suite = HostSuite(checkout: root, environment: ["SWIFT_BIN": swift.path], permit: BuildPermit(folder: root.appendingPathComponent("state")))
+
+        let control = try await suite.run(.appkit, filter: "AppKitColorTests", api: .leftOut)
+        XCTAssertTrue(control.passed, "the name the run answers")
+        let ran = try await suite.run(.appkit, filter: "AppKitColorTests,AbsentTests", api: .leftOut)
+        XCTAssertFalse(ran.passed, "AbsentTests matched nothing")
+    }
 }
 #endif

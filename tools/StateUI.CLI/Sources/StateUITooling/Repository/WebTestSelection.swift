@@ -57,10 +57,11 @@ struct WebTestSelection {
     }
 
     /// What `filter` asks for that `listed` holds no test of - a family, a class or a test; unfiltered, the
-    /// conformance class, so an empty listing lacks it.
+    /// conformance class and every class the browser runs, so an empty listing lacks them and a class gone from the
+    /// package is said, never run as none.
     func missing(_ listed: [String], filter: TestFilter?) -> [String] {
         let conformance = "\(plan.product).\(plan.conformance)"
-        return (filter?.names ?? [plan.conformance]).filter { name in
+        return (filter?.names ?? [plan.conformance] + inBrowser).filter { name in
             let named = "\(plan.product).\(name)"
             let family = "\(conformance)/test\(name)"
             return !listed.contains { test in

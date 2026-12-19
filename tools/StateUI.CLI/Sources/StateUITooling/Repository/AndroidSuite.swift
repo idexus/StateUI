@@ -246,6 +246,10 @@ struct AndroidSuite {
             reporter.output(ProcessOutput(stream: .standardError, text: "No test matched \(filter ?? ""): a run of none proves nothing."))
             return false
         }
+        let lines = said.lines(of: .standardOutput) + said.lines(of: .standardError)
+        guard TestRun.matched(try filter.map(TestFilter.init), by: ReportedTest.reported(in: lines), conformance: plan.conformance, reporter) else {
+            return false
+        }
         if !summary.contains(" with 0 failures") {
             // What the system did to the tests' window, said, so a failure nobody watched names its cause.
             let log = await ToolOutput.standardOutput(adb, ["-s", device.id, "logcat", "-d", "-v", "time"]) ?? ""
@@ -355,7 +359,7 @@ struct AndroidSuite {
             .setting("STATEUI_API_MODULES", to: built.binaries.path).setting("STATEUI_API_TRIPLE", to: built.triple)
             .setting("STATEUI_API_SDK", to: value("sdkRootPath")).setting("STATEUI_API_ARGUMENTS", to: arguments.joined(separator: "\n"))
         return try await TestRun.swift(
-            tools.swift, TestManifest(checkout).arguments(for: "api.module"),
+            tools.swift, TestManifest(checkout).check("api.module"),
             held, reporter, scratch: .leased(permit))
     }
 }

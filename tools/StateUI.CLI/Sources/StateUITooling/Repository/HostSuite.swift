@@ -40,7 +40,7 @@ public struct HostSuite: Sendable {
         let environment = ProcessEnvironment.inherited.forAPIRecord(recording ? .recorded : .held)
             .removing("STATEUI_API_MODULE", "STATEUI_API_MODULES", "STATEUI_API_ARGUMENTS")
         let held = try await TestRun.swift(
-            tools.swift, TestManifest(checkout).arguments(for: "api.check"), environment, reporter, scratch: .leased(permit))
+            tools.swift, TestManifest(checkout).check("api.check"), environment, reporter, scratch: .leased(permit))
         return SuiteResult(suite: "api:StateUI", phases: [SuiteResult.Phase(name: recording ? "api StateUI recorded" : "api StateUI", passed: held)])
     }
 
@@ -83,7 +83,7 @@ public struct HostSuite: Sendable {
             #if os(Windows)
             let phases = try await WinUISuite(
                 plan: plan, checkout: checkout, tools: tools, permit: permit, api: api, packages: WinUIPackages(environment: environment))
-                .run(filter: named?.expression(conformance: plan.conformance), environment: checked, reporter: reporter)
+                .run(filter: named, environment: checked, reporter: reporter)
             return SuiteResult(suite: "host:winui", phases: phases)
             #else
             throw ToolingError(.invalidConfiguration, "The WinUI host's suite runs on Windows.")
@@ -92,7 +92,7 @@ public struct HostSuite: Sendable {
         if host == .gtk {
             #if os(Linux)
             let phases = try await GTKSuite(plan: plan, checkout: checkout, tools: tools, permit: permit, api: api)
-                .run(filter: named?.expression(conformance: plan.conformance), environment: checked, reporter: reporter)
+                .run(filter: named, environment: checked, reporter: reporter)
             return SuiteResult(suite: "host:gtk", phases: phases)
             #else
             throw ToolingError(.invalidConfiguration, "The GTK host's suite runs on Linux.")
@@ -123,7 +123,8 @@ public struct HostSuite: Sendable {
         defer { lease.release() }
         reporter.progress("testing the AppKit host")
         let tests = try await run(
-            ["test", "--package-path", package] + (named.map { ["--filter", $0.expression(conformance: plan.conformance)] } ?? []), checked, reporter, scratch: .held(lease))
+            ["test", "--package-path", package] + (named.map { ["--filter", $0.expression(conformance: plan.conformance)] } ?? []), checked, reporter,
+            scratch: .held(lease), names: named, conformance: plan.conformance)
         var phases = [SuiteResult.Phase(name: "tests", passed: tests)]
         guard api != .leftOut else { return SuiteResult(suite: "host:\(host.rawValue)", phases: phases) }
 
@@ -134,7 +135,7 @@ public struct HostSuite: Sendable {
                 .setting("STATEUI_API_MODULES", to: modules).setting("STATEUI_API_TRIPLE", to: "").setting("STATEUI_API_SDK", to: "")
                 .setting("STATEUI_API_ARGUMENTS", to: "")
             let held = try await run(
-                TestManifest(checkout).arguments(for: "api.module"),
+                TestManifest(checkout).check("api.module"),
                 environment, reporter, scratch: .leased(permit))
             phases.append(SuiteResult.Phase(name: "api \(module)", passed: held))
         }
@@ -142,8 +143,15 @@ public struct HostSuite: Sendable {
     }
 
     private func run(
-        _ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter, scratch: TestRun.Scratch
+        _ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter, scratch: TestRun.Scratch,
+        names: TestFilter? = nil, conformance: String? = nil
     ) async throws -> Bool {
-        try await TestRun.swift(tools.swift, arguments, environment, reporter, scratch: scratch)
+        try await TestRun.swift(tools.swift, arguments, environment, reporter, scratch: scratch, names: names, conformance: conformance)
+    }
+
+    private func run(
+        _ check: TestManifest.CheckRun, _ environment: ProcessEnvironment, _ reporter: BuildReporter, scratch: TestRun.Scratch
+    ) async throws -> Bool {
+        try await TestRun.swift(tools.swift, check, environment, reporter, scratch: scratch)
     }
 }

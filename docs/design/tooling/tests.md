@@ -61,6 +61,20 @@ skip. A failed process or a missing, duplicate, or extra result fails the
 run even when every reported test was skipped. A remote plan cannot silently
 drop a package filter. Use a host suite for a remote host.
 
+## Every name matches
+
+A filter's names are exact - a class, `Class/test`, a host's conformance
+family - and each must answer at least one test, or the run fails: a name no
+test answers proves nothing, and beside one that does it would pass unseen. A
+package lists its tests and refuses such a name before it runs
+(`PackageTests.select`). A host suite and a manifest's check filter inside
+SwiftPM or inside their test application, so the run says which tests ran -
+XCTest's cases, SwiftPM's parallel progress - and every name is held to them
+afterwards (`ReportedTest`, `TestFilter.unmatched`): a family is answered by
+its tests in the conformance class, numbered parts included. A check the
+manifest names carries its selectors with its arguments
+(`TestManifest.check(_:)`), so none of them is left out unseen.
+
 ## Project runners
 
 A SwiftPM application normally needs only a test target. For custom

@@ -44,11 +44,11 @@ struct ReferenceRecorder: Sendable {
     }
 
     private func verify(_ role: String, input: URL) async throws {
-        let arguments = try TestManifest(root).arguments(for: role)
+        let check = try TestManifest(root).check(role)
         let env = ProcessEnvironment.inherited.removing("STATEUI_UPDATE_EXPORTS", "STATEUI_UPDATE_DOCS", "STATEUI_UPDATE_SAMPLES")
             .setting("STATEUI_EXPLAIN_EXAMPLES", to: input.path)
         reporter.progress("checking \(role)")
-        guard try await TestRun.swift(tools.swift, arguments, env, reporter, scratch: .leased(BuildPermit())) else {
+        guard try await TestRun.swift(tools.swift, check, env, reporter, scratch: .leased(BuildPermit())) else {
             throw ToolingError(.toolFailed, "The \(role) check failed. The reference was not updated.")
         }
     }

@@ -422,8 +422,9 @@ verdict held, then its API record:
 stateui repo test --suite host:android --device emulator-5554
 ```
 
-`--filter <names>` narrows a UIKit or an Android run to the tests whose
-`Case.test` name holds one of the names, split at commas.
+`--filter <names>` narrows a UIKit or an Android run as it narrows every
+suite: exact names a comma apart, `Class/test` for one test, and each must
+match.
 
 The WinUI host's suite runs on Windows, the Windows App SDK laid beside its
 test runner first, every test in a process of its own: the foundation's

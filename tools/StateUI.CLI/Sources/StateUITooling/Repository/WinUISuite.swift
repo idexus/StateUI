@@ -20,18 +20,18 @@ struct WinUISuite {
 
     /// SwiftPM runs each selected test in a separate process. WinUI keeps the GDI objects of
     /// every window a test closes, and a process holds only so many - and no conformance unless asked.
-    private func narrowing(_ filter: String?) -> [String] {
+    private func narrowing(_ filter: TestFilter?) -> [String] {
         let implicit = plan.entry.explicitConformance == true ? ["--skip", plan.conformance] : []
         let workers = plan.entry.isolated == true ? ["--parallel", "--num-workers", "1"] : []
-        return (filter.map { ["--filter", $0] } ?? implicit) + workers
+        return (filter.map { ["--filter", $0.expression(conformance: plan.conformance)] } ?? implicit) + workers
     }
 
-    func run(filter: String?, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> [SuiteResult.Phase] {
+    func run(filter: TestFilter?, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> [SuiteResult.Phase] {
         var phases: [SuiteResult.Phase] = []
         if filter == nil, plan.entry.foundation == true {
             reporter.progress("testing the foundation on Windows")
             phases.append(SuiteResult.Phase(name: "foundation", passed: try await swift(
-                TestManifest(checkout).arguments(for: "foundation"), environment, reporter, scratch: .leased(permit))))
+                TestManifest(checkout).check("foundation"), environment, reporter, scratch: .leased(permit))))
         }
         let testing = plan.package.path
         let lease = try await permit.hold(
@@ -56,7 +56,8 @@ struct WinUISuite {
             reporter: reporter)
         reporter.progress("testing the WinUI host")
         phases.append(SuiteResult.Phase(name: "tests", passed: try await swift(
-            ["test", "--package-path", testing, "--skip-build"] + narrowing(filter), build, reporter, scratch: .held(lease))))
+            ["test", "--package-path", testing, "--skip-build"] + narrowing(filter), build, reporter, scratch: .held(lease),
+            names: filter)))
 
         guard api != .leftOut else { return phases }
 
@@ -69,15 +70,22 @@ struct WinUISuite {
                 .setting("STATEUI_API_MODULES", to: modules).setting("STATEUI_API_TRIPLE", to: "").setting("STATEUI_API_SDK", to: "")
                 .setting("STATEUI_API_ARGUMENTS", to: arguments.joined(separator: "\n"))
             phases.append(SuiteResult.Phase(name: "api \(module)", passed: try await swift(
-                TestManifest(checkout).arguments(for: "api.module"), held, reporter,
+                TestManifest(checkout).check("api.module"), held, reporter,
                 scratch: .leased(permit))))
         }
         return phases
     }
 
     private func swift(
-        _ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter, scratch: TestRun.Scratch
+        _ arguments: [String], _ environment: ProcessEnvironment, _ reporter: BuildReporter, scratch: TestRun.Scratch,
+        names: TestFilter? = nil
     ) async throws -> Bool {
-        try await TestRun.swift(tools.swift, arguments, environment, reporter, scratch: scratch)
+        try await TestRun.swift(tools.swift, arguments, environment, reporter, scratch: scratch, names: names, conformance: plan.conformance)
+    }
+
+    private func swift(
+        _ check: TestManifest.CheckRun, _ environment: ProcessEnvironment, _ reporter: BuildReporter, scratch: TestRun.Scratch
+    ) async throws -> Bool {
+        try await TestRun.swift(tools.swift, check, environment, reporter, scratch: scratch)
     }
 }

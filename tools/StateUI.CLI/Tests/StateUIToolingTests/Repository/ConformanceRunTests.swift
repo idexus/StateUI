@@ -57,7 +57,11 @@ final class ConformanceRunTests: XCTestCase {
             try FileManager.default.createDirectory(at: root.appendingPathComponent("bin"), withIntermediateDirectories: true)
             try RepositoryPlanTests.copyPlan(to: root)
             let programs = [
-                swift: "echo \"$*\" >> '\(asked.path)'\ncase \"$*\" in *--show-bin-path*) echo '\(root.path)/bin' ;; test*) echo 'Executed 1 test, with 0 failures' ;; esac",
+                // What it ran answers the family a round asks for, the host's declarations and the documents' check.
+                swift: "echo \"$*\" >> '\(asked.path)'\ncase \"$*\" in *--show-bin-path*) echo '\(root.path)/bin' ;; test*)"
+                    + " echo \"Test Case '-[T.AppKitConformanceTests testButton]' passed\";"
+                    + " echo \"Test Case '-[T.AppKitDeclarationExportTests testOne]' passed\";"
+                    + " echo \"Test Case '-[T.ControlDictionaryTests testOne]' passed\"; echo 'Executed 3 tests, with 0 failures' ;; esac",
                 root.appendingPathComponent("bin/stateui-conformance-metadata"): "cat \"\(status.path)-$4\"",
             ]
             for (program, script) in programs {

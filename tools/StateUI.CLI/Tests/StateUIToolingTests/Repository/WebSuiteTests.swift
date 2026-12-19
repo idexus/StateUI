@@ -29,7 +29,7 @@ final class WebSuiteTests: XCTestCase {
             let selected = try current.split([test], filter: TestFilter(name))
             XCTAssertEqual(selected.browser, ["\(plan.product).\(name)"])
             XCTAssertTrue(selected.node.isEmpty)
-            XCTAssertEqual(try TestManifest(root).arguments(for: "docs.check").last, "\\.\(name)/")
+            XCTAssertEqual(try TestManifest(root).check("docs.check").arguments.last, "\\.\(name)/")
         }
     }
 
@@ -58,10 +58,11 @@ final class WebSuiteTests: XCTestCase {
     /// listing that came back empty, as a failed or a timed-out one does, lacks every family: no test ran, so the
     /// run cannot pass.
     func testWhatIsListedNothingOfIsSaid() throws {
-        XCTAssertEqual(try selection.missing(listed, filter: nil), [])
+        let browser = try selection.inBrowser.map { "StateUIWebTests.\($0)/testOne" }
+        XCTAssertEqual(try selection.missing(listed + browser, filter: nil), [])
         XCTAssertEqual(try selection.missing(listed, filter: try TestFilter("Button,WebLookTests,WebRelayTests/testOne")), [])
         XCTAssertEqual(try selection.missing(listed, filter: try TestFilter("Bogus,Slider")), ["Bogus"])
-        XCTAssertEqual(try selection.missing([], filter: nil), ["WebConformanceTests"])
+        XCTAssertEqual(try selection.missing([], filter: nil), try ["WebConformanceTests"] + selection.inBrowser)
         XCTAssertEqual(try selection.missing([], filter: try TestFilter(HostTestPlan(RepositoryPlanTests.root, .web).filter(["Button"]))), ["Button"])
     }
 
@@ -93,5 +94,17 @@ final class WebSuiteTests: XCTestCase {
         XCTAssertTrue(try selection.split(parted, filter: try TestFilter("Button,VisualElement")) == ([], [
             "StateUIWebTests.WebConformanceTests/testButton", "StateUIWebTests.WebConformanceTests/testVisualElement1",
             "StateUIWebTests.WebConformanceTests/testVisualElement2"]))
+    }
+
+    /// AN UNFILTERED RUN LACKS NO BROWSER CLASS UNSEEN: a class the manifest's browser order names and the package
+    /// no longer lists is missing, as the conformance class is, never run as none.
+    func testAnUnfilteredListingLacksABrowserClassItHoldsNot() throws {
+        let plan = try HostTestPlan(RepositoryPlanTests.root, .web)
+        let selection = try WebTestSelection(plan)
+        let first = try XCTUnwrap(selection.inBrowser.first)
+        let listed = ["\(plan.product).\(plan.conformance)/testButton"]
+        XCTAssertEqual(selection.missing(listed, filter: nil), selection.inBrowser)
+        let whole = listed + selection.inBrowser.map { "\(plan.product).\($0)/testOne" }
+        XCTAssertEqual(selection.missing(whole, filter: nil), [], "every class listed: \(first) among them")
     }
 }

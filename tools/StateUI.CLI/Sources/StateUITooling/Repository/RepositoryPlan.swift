@@ -115,18 +115,30 @@ extension TestManifest {
 }
 
 extension TestManifest {
-    func arguments(for role: String) throws -> [String] {
+    /// A check the manifest names, as a run takes it: its `swift test` arguments and the selectors each of which must
+    /// answer a test it ran - none for a check of a whole module.
+    struct CheckRun: Sendable {
+        let arguments: [String]
+        let names: TestFilter?
+    }
+
+    /// The check the manifest names for `role`.
+    /// Design: docs/design/tooling/tests.md#every-name-matches
+    func check(_ role: String) throws -> CheckRun {
         guard let check = checks[role], let relative = try suite(check.suite).package else {
             throw ToolingError(.invalidConfiguration, "Missing test role \(role).")
         }
         let path = relative == "." ? root : root.appendingPathComponent(relative)
         let expression: String
+        let names: TestFilter?
         if let module = check.module, !module.isEmpty {
             expression = "^" + NSRegularExpression.escapedPattern(for: module) + "\\."
+            names = nil
         } else {
-            let selectors = try TestFilter((check.selectors ?? []).joined(separator: ",")).names
-            expression = selectors.map { "\\." + $0 + ($0.contains("/") ? "$" : "/") }.joined(separator: "|")
+            let selectors = try TestFilter((check.selectors ?? []).joined(separator: ","))
+            expression = selectors.names.map { "\\." + $0 + ($0.contains("/") ? "$" : "/") }.joined(separator: "|")
+            names = selectors
         }
-        return ["test", "--package-path", path.path, "--filter", expression]
+        return CheckRun(arguments: ["test", "--package-path", path.path, "--filter", expression], names: names)
     }
 }

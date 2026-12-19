@@ -17,7 +17,7 @@ struct Handbook {
         let environment = update ? base.setting("STATEUI_UPDATE_DOCS", to: "1") : base.removing("STATEUI_UPDATE_DOCS")
         reporter.progress(update ? "rendering the control dictionary and the platform contract" : "holding the documents to the marks")
         let passed = try await TestRun.swift(
-            tools.swift, TestManifest(checkout).arguments(for: "docs.check"), environment, reporter,
+            tools.swift, TestManifest(checkout).check("docs.check"), environment, reporter,
             scratch: .leased(permit))
         return SuiteResult.Phase(name: update ? "documents rendered" : "documents held", passed: passed)
     }
@@ -28,7 +28,7 @@ struct Handbook {
         let base = ProcessEnvironment.inherited
         let environment = update ? base.setting("STATEUI_UPDATE_SAMPLES", to: "1") : base.removing("STATEUI_UPDATE_SAMPLES")
         reporter.progress(update ? "writing the samples' listings and their review" : "holding the samples' listings to their code")
-        let tests = try TestManifest(checkout).arguments(for: update ? "samples.update" : "samples.check")
+        let tests = try TestManifest(checkout).check(update ? "samples.update" : "samples.check")
         let passed = try await TestRun.swift(
             tools.swift, tests, environment, reporter,
             scratch: .leased(permit))

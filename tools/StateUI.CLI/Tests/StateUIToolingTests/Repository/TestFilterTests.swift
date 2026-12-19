@@ -59,4 +59,25 @@ final class TestFilterTests: XCTestCase {
         XCTAssertEqual(try HostTestPlan(RepositoryPlanTests.root, .web).filter(["Button"]), "Button")
         XCTAssertEqual(try HostTestPlan(RepositoryPlanTests.root, .web).filter(nil), "WebConformanceTests")
     }
+
+    /// EVERY NAME ANSWERS A TEST THE RUN REPORTED: XCTest's two forms and SwiftPM's progress each name a test by its
+    /// class and method; a class is answered by any of its tests, `Class/test` by that one, a family by its numbered
+    /// parts in the conformance class - and never by a longer name that begins with it.
+    func testEveryNameAnswersATestTheRunReported() throws {
+        let reported = ReportedTest.reported(in: [
+            "Test Case '-[StateUIAppKitTests.AppKitColorTests testRed]' passed (0.01 seconds).",
+            "Test Case 'GTKConformanceTests.testButton2' started at 2026-12-19 21:12:51.960",
+            "Test Case 'AndroidConformanceTests.testShortcutElement@1/2' passed",
+            "[3/9] Testing StateUIWinUITests.WinUIItemsViewTests/testARowIsNamed",
+            "Executed 4 tests, with 0 failures",
+        ])
+        XCTAssertEqual(reported.count, 4)
+        let filter = try TestFilter(
+            "AppKitColorTests,WinUIItemsViewTests/testARowIsNamed,Button,Toggle,AbsentTests,AppKitColorTests/testBlue")
+        XCTAssertEqual(filter.unmatched(by: reported, conformance: "GTKConformanceTests"),
+                       ["Toggle", "AbsentTests", "AppKitColorTests/testBlue"])
+        XCTAssertEqual(try TestFilter("ShortcutElement").unmatched(by: reported, conformance: "AndroidConformanceTests"), [])
+        let longer = ReportedTest.reported(in: ["Test Case 'GTKConformanceTests.testButtonElement' passed"])
+        XCTAssertEqual(try TestFilter("Button").unmatched(by: longer, conformance: "GTKConformanceTests"), ["Button"])
+    }
 }

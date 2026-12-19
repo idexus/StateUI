@@ -100,7 +100,7 @@ struct WebSuite {
             .setting("STATEUI_API_SDK", to: value("sdkRootPath"))
             .setting("STATEUI_API_ARGUMENTS", to: ["-resource-dir", value("swiftResourcesPath"), "-Xcc", "-fmodule-map-file=\(map)"].joined(separator: "\n"))
         return try await TestRun.swift(
-            tools.swift, TestManifest(checkout).arguments(for: "api.module"),
+            tools.swift, TestManifest(checkout).check("api.module"),
             held, reporter, scratch: .leased(permit))
     }
 }
