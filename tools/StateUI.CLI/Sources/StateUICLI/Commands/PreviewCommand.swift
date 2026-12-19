@@ -40,12 +40,31 @@ struct PreviewCommand: AsyncParsableCommand {
         let actual: String
 
         init?(_ line: String) {
-            guard let match = line.firstMatch(of: /Step ([0-9]+), (.+?) expected (.+)/), let step = Int(match.1),
-                  let (expected, value) = Self.split(match.3) else { return nil }
+            guard let match = line.firstMatch(of: /Step ([0-9]+), (.+)/), let step = Int(match.1),
+                  let (target, rest) = Self.target(match.2), let (expected, value) = Self.split(rest) else { return nil }
             self.step = step
-            target = String(match.2)
+            self.target = target
             self.expected = expected
             actual = line.contains("caught error: \"") && value.hasSuffix("\"") ? String(value.dropLast()) : value
+        }
+
+        /// `written` - `<view>, <Owner.member> expected <values>` - split after the member, the first `, Owner.member
+        /// expected ` outside quotes: a view's name quoted in it never moves the split.
+        static func target(_ written: Substring) -> (String, Substring)? {
+            var (quoted, escaped) = (false, false)
+            var index = written.startIndex
+            while index < written.endIndex {
+                let character = written[index]
+                if quoted {
+                    if escaped { escaped = false } else if character == "\\" { escaped = true } else if character == "\"" { quoted = false }
+                } else if character == "\"" {
+                    quoted = true
+                } else if let member = written[index...].prefixMatch(of: /, \w+\.\w+(?= expected )/) {
+                    return (String(written[..<member.range.upperBound]), written[member.range.upperBound...].dropFirst(" expected ".count))
+                }
+                index = written.index(after: index)
+            }
+            return nil
         }
 
         /// `written` - `<expected>, got <actual>`, each a value's `String(describing:)` as `TestElement.expect` says
