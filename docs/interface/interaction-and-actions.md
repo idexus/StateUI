@@ -454,9 +454,10 @@ match a preview. Propose a comparable operation, or nil to refuse.
 The surface evaluates it again on release and clears the preview before
 performing a still-matching operation. Include the identity of the target
 in the operation when a reorder could change what the same index means. Where the proposal
-is nil, the platform's own drag shows the refusal - the no-drop cursor in GTK, in a browser and
-on Windows, the forbidden mark on iOS - a turn after the drag reaches the point; on a Mac the
-picture slides back as a refused drag is let go, and Android marks none. A release there performs nothing, as the proposal decides. A surface takes one drop: declared twice on one
+is nil, the platform's own drag shows the refusal - the no-drop cursor in a browser and on
+Windows, the forbidden mark on iOS - a turn after the drag reaches the point; GTK shows its
+no-drop cursor once the drag moves again after it; on a Mac the picture slides back as a
+refused drag is let go, and Android marks none. A release there performs nothing, as the proposal decides. A surface takes one drop: declared twice on one
 ZStack, the later declaration owns it, the earlier is left out, and the
 library says so (`UNSUPPORTED_CONTEXT`). Give each area a ZStack of its own
 around its sources.
@@ -1105,7 +1106,7 @@ struct Panels: View {
 
 Nearest is the fewest steps from the view holding the keyboard to a view
 holding both. The nearest one disabled presses nothing - not the other
-panel's; with the keyboard in no view, the first in reading order takes it.
+panel's; with the keyboard in no view, the first enabled one in reading order takes it.
 Two as near the keyboard are said in debug as the key is pressed: which of
 them acts is then not yours to choose.
 
@@ -1180,6 +1181,10 @@ is given, by a style or itself, takes the place of its role's, and
 shortcut the button states takes the place of its role's key. Return belongs
 to a field being typed into - it ends the words there, and `.onSubmitted`
 hears it - so the main action takes Return while no field holds the keyboard.
+A focused button presses itself on Return on Android, Linux, Windows and the
+Web. A list holding the keyboard opens its selected item on Return before the
+main action on Linux, Windows and the Web, and after it on a Mac, whose window
+offers its shortcuts first.
 
 ### A button's menu
 
@@ -1372,6 +1377,7 @@ struct Search: View {
     var body: some View {
         VStack {
             TextField($query)
+                .isTextPredictionEnabled(false)
                 .onKeyPressed([.upArrow, .downArrow, .tab, .escape]) { press in
                     switch press.key {
                     case .escape: query = ""

@@ -1645,7 +1645,8 @@ either declared again on the same ZStack replaces the earlier one: its area, its
 perform. The earlier owner hears nothing, so it can leave no preview standing, and two performs
 can never follow one lift. The library says so (`UNSUPPORTED_CONTEXT`), as it says of any modifier
 left out where it was declared. A decision needs no watcher beside it: its proposal hears every
-update. Each area takes a ZStack of its own around its sources, since a source's drag goes to the
+move and the lift; a cancellation only clears its refusal and its preview, asking the proposal
+nothing. Each area takes a ZStack of its own around its sources, since a source's drag goes to the
 nearest surface around it and only where that surface is of its own area.
 
 ### A refusal shown by the platform
