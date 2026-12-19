@@ -827,8 +827,10 @@ button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: no
   :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-tab-strip > button:hover { color: var(--stateui-text); }
 }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-tab-strip > button[aria-selected="true"] { color: var(--stateui-accent); border-bottom-color: var(--stateui-accent); }
-/* A covered tab is laid out unseen, so a page sized by its own frame knows it before it shows. */
+/* A covered tab is laid out unseen, so a page sized by its own frame knows it before it shows; nothing in it is drawn,
+   whatever its own rule shows. */
 .stateui-tab-pages > [data-covered] { visibility: hidden !important; overflow: clip; }
+.stateui-tab-pages > [data-covered] * { visibility: hidden !important; }
 .stateui-stack > [data-arriving] { animation: stateui-arrive 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .stateui-stack > [data-returning] { animation: stateui-return 0.22s cubic-bezier(0.2, 0.8, 0.2, 1); }
 
@@ -1167,8 +1169,9 @@ a.stateui-button:where(:not(.stateui-link)) { text-decoration: none; box-sizing:
 [data-lets-through] > :not([data-lets-through]) { pointer-events: auto; }
 /* A view ignoring input lets a press through, and so does everything in it, a layout's children included. */
 [data-ignores-input], [data-ignores-input] * { pointer-events: none !important; }
-/* A view a layout only measures keeps its box to be measured, and is neither drawn nor reached. */
-[data-measured-only] { visibility: hidden !important; pointer-events: none !important; }
+/* A view a layout only measures keeps its box to be measured, and is neither drawn nor reached - nor is anything in it,
+   whatever its own rule shows. */
+[data-measured-only], [data-measured-only] * { visibility: hidden !important; pointer-events: none !important; }
 
 /* A picture: as large as itself, its proportions binding neither length. */
 .stateui-picture { contain: size; }

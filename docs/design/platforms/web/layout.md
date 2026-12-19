@@ -121,7 +121,9 @@ A layout choosing among variants measures each and stands one
 lays out, and an element hidden by `hidden` - `display: none` - has none: it
 measures nothing, and a choice made by its size goes wrong. So a view only
 measured keeps its box and is hidden by `visibility: hidden` instead
-(`data-measured-only`), which also takes it out of the pointer's reach, of
+(`data-measured-only`), everything in it hidden with it - a descendant whose
+own rule shows it, a running ring, would paint through an inherited
+`hidden` - which also takes it out of the pointer's reach, of
 the keyboard's focus and of the accessibility tree; a view the application
 hides still goes by `hidden`, taking no room.
 

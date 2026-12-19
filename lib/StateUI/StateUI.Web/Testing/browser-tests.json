@@ -3,6 +3,7 @@
   "classes": [
     "WebCardButtonTests",
     "WebLocalDropOwnerTests",
+    "WebHiddenRingTests",
     "WebDrawnChildrenTests",
     "WebGesturePaceTests",
     "WebRequestTests",
