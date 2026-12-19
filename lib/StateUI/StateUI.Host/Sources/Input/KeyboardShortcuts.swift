@@ -97,10 +97,15 @@
             && element.enclosing(type: .menuBar) == nil && element.enclosing(type: .contextMenu) == nil
     }
 
-    /// Every shortcut the entries of a menu bar under `root` state, once each: what a toolkit whose menu bar holds its
-    /// entries' shortcuts itself keeps off the window.
+    /// Every shortcut the entries of a menu bar under `root` state and nothing else in sight does, once each: what a
+    /// toolkit whose menu bar holds its entries' shortcuts itself keeps off the window. One a view states too stays the
+    /// window's, which hands it to the element nearest the keyboard.
+    /// Design: docs/design/types/keyboard.md#in-a-window
     public static func onMenuBar(under root: MountedElement) -> Set<KeyboardShortcut> {
-        Set(actors(under: root).filter { $0.enclosing(type: .menuBar) != nil }.compactMap(\.keyboardShortcut))
+        let found = actors(under: root)
+        let onBar = found.filter { $0.enclosing(type: .menuBar) != nil }.compactMap(\.keyboardShortcut)
+        let elsewhere = found.filter { $0.enclosing(type: .menuBar) == nil }.compactMap(\.keyboardShortcut)
+        return Set(onBar).subtracting(elsewhere)
     }
 
     /// A pressed `shortcut` reaching the element under `root` it acts on (`act(on:in:)`), nearest the element holding
@@ -114,6 +119,16 @@
         guard let target = target(of: shortcut, under: root, focused: focused) else { return false }
         act(on: target, in: runtime)
         return true
+    }
+
+    /// Whether the list holding the keyboard (`focused`) takes the bare key of `shortcut` itself (`ItemHolders.takes`)
+    /// before any shortcut does - where the platform hands a key to the view holding the keyboard first: GTK, WinUI,
+    /// the page; AppKit offers the window's key equivalents first.
+    /// Design: docs/design/types/keyboard.md#in-a-window
+    public static func listTakes(_ shortcut: KeyboardShortcut, focused: MountedElement?) -> Bool {
+        guard shortcut.modifiers.isEmpty, let focused, focused.type == .itemsView, focused.acceptsAction,
+              let list = focused.cells else { return false }
+        return list.takes(shortcut.key)
     }
 
     /// A pressed `shortcut` more than one element in sight under `root` states, where a toolkit holds each element's

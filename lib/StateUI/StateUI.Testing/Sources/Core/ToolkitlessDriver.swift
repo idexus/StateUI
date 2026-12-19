@@ -110,8 +110,8 @@ final class ToolkitlessDriver: HostDriver {
         case .pressKeys(let shortcut):
             if KeyPresses.press(shortcut.key, modifiers: shortcut.modifiers, focused: focused,
                                 page: presentations[element.mount]?.frontPage, in: runtime) { return }
-            if shortcut.modifiers.isEmpty, let focused, focused.acceptsAction,
-               let list = (focused.native as? ToolkitlessView)?.collection {
+            if KeyboardShortcuts.listTakes(shortcut, focused: focused),
+               let list = (focused?.native as? ToolkitlessView)?.collection {
                 let press = list.items.userPressed(shortcut.key)
                 if let id = press.selected?.first, list.bringIntoView(id) { arrange() }
                 if press.isTaken { return }

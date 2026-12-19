@@ -148,7 +148,9 @@ final class GTKWindowController {
         return KeyPresses.press(
             pressed.key, modifiers: pressed.modifiers, focused: holder, page: shownWindow.frontPage, typing: typing,
             in: runtime)
-            || KeyboardShortcuts.pressStatedTwice(pressed, under: element, in: runtime, typing: typing, focused: holder)
+            // A key the list holding the keyboard takes goes on to its own controller, before any window shortcut.
+            || !KeyboardShortcuts.listTakes(pressed, focused: holder)
+            && KeyboardShortcuts.pressStatedTwice(pressed, under: element, in: runtime, typing: typing, focused: holder)
     }
 
     /// A toggle, a bar's item or a menu bar's entry reached by a shortcut pressed in the window

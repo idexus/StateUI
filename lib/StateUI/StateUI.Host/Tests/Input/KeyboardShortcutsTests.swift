@@ -85,6 +85,20 @@ final class KeyboardShortcutsTests: XCTestCase {
         XCTAssertEqual(KeyboardShortcuts.stated(under: root), [save, export])
     }
 
+    /// A shortcut a menu bar's entry and a view in sight both state is the window's, not the bar's alone: the window
+    /// hands it to the one nearest the keyboard.
+    func testAShortcutTheBarAndAViewStateIsTheWindows() throws {
+        var file = HostPatch(id: .named("file"), type: .menu)
+        file.children = .arranged([element("document", .menuItem, save)])
+        var bar = HostPatch(id: .named("bar"), type: .menuBar)
+        bar.children = .arranged([file])
+        let runtime = mount([element("panel", .button, save), bar])
+        let root = try XCTUnwrap(runtime.tree.root)
+
+        XCTAssertEqual(KeyboardShortcuts.onMenuBar(under: root), [], "the button states it too")
+        XCTAssertEqual(KeyboardShortcuts.stated(under: root), [save])
+    }
+
     /// An entry of a button's menu - a `Menu` in content, a button's own `.menu` - is told apart from a menu bar's and
     /// a context menu's, and a shortcut chooses it: a toolkit holding no shortcut there leaves it to the window.
     func testAButtonsMenuEntryIsToldApartAndChosen() throws {
@@ -157,6 +171,30 @@ final class KeyboardShortcutsTests: XCTestCase {
             KeyboardShortcuts.target(of: save, under: root, focused: try field("first.field", root))?.id,
             .named("first.save"))
         XCTAssertEqual(KeyboardShortcuts.target(of: save, under: root)?.id, .named("first.save"))
+    }
+
+    /// The list holding the keyboard takes its bare keys itself - Return always, an arrow where it moves the selection -
+    /// before a window's shortcut where the platform hands a key to the view first; a key held with another, or any
+    /// key of a view that is no list, is the shortcuts'.
+    func testTheListHoldingTheKeyboardTakesItsKeysFirst() throws {
+        let selected = State<Int?>(wrappedValue: 1)
+        Renderer.shared.setApplication(OneWindowApplication {
+            ItemsView([1, 2, 3]) { Text("\($0)") }.selection(selected.projectedValue).id("list")
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        let holders = ItemHolders(list, in: runtime)
+        holders.takeEntries()
+
+        XCTAssertTrue(KeyboardShortcuts.listTakes(KeyboardShortcut(.return, modifiers: []), focused: list))
+        XCTAssertTrue(KeyboardShortcuts.listTakes(KeyboardShortcut(.downArrow, modifiers: []), focused: list))
+        XCTAssertFalse(KeyboardShortcuts.listTakes(KeyboardShortcut(.return), focused: list), "held with another")
+        XCTAssertFalse(KeyboardShortcuts.listTakes(KeyboardShortcut(.escape, modifiers: []), focused: list))
+        XCTAssertFalse(KeyboardShortcuts.listTakes(KeyboardShortcut(.return, modifiers: []), focused: runtime.tree.root))
+        XCTAssertFalse(KeyboardShortcuts.listTakes(KeyboardShortcut(.return, modifiers: []), focused: nil))
+        withExtendedLifetime(holders) {}
     }
 
     /// A button that left presses nothing on its shortcut, kept as it leaves or not: the key goes on, and one staying

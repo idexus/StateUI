@@ -439,6 +439,11 @@
         if tap.opens { userActivated(identity) }
     }
 
+    /// Whether the list, holding the keyboard, takes `key` (`ItemsKey`): Return, an arrow moving its selection.
+    public func takes(_ key: Key) -> Bool {
+        ItemsKey(key, items: entries.sections.flatMap(\.items), layout: layout, mode: selectionMode, selected: selected).isTaken
+    }
+
     /// The user pressed `key` on the list holding the keyboard (`ItemsKey`); an item it opens stands selected as its
     /// opening is heard. What the key did: the host brings an item it selects into view.
     @discardableResult

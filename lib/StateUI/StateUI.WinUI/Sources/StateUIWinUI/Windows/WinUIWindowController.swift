@@ -189,8 +189,9 @@ final class WinUIWindowController {
             let typing: Typing = holder.map { WornMembers.element($0.type, wears: TextInputContract.self) == true } == true ? .words : .none
             return KeyPresses.press(
                 pressed.key, modifiers: pressed.modifiers, focused: holder, page: shownWindow.frontPage, in: runtime)
-                || KeyboardShortcuts.pressStatedTwice(
-                    pressed, under: element, in: runtime, typing: typing, focused: holder)
+                // A key the list holding the keyboard takes goes on to it, before any window shortcut.
+                || !KeyboardShortcuts.listTakes(pressed, focused: holder)
+                && KeyboardShortcuts.pressStatedTwice(pressed, under: element, in: runtime, typing: typing, focused: holder)
         }
         chrome.escape = { [weak element] in
             element.map { KeyboardShortcuts.press(KeyboardShortcut(.escape, modifiers: []), under: $0, in: runtime) } ?? false
