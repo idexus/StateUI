@@ -216,6 +216,35 @@ final class TestWindowTests: XCTestCase {
 
         XCTAssertTrue(held.returned, "the service's own work holds no act")
     }
+
+    #if canImport(ObjectiveC)
+    /// The window suite includes the actual mismatch exercise for escaped names.
+    func testAViewNameFailureRunsInTheWindowSuite() {
+        let cases = TestWindowTests.defaultTestSuite.tests.map(\.name)
+        XCTAssertTrue(cases.contains { $0.contains("testAViewNotThereOrTwiceThereFails") }, "control")
+        XCTAssertTrue(cases.contains { $0.contains("testAViewsNameIsWrittenAsALiteral") },
+                      "the producer guard is absent from the XCTest suite")
+    }
+    #endif
+
+    /// A failed expectation quotes both identifiers and keeps its values on the same line.
+    func testAViewsNameIsWrittenAsALiteral() async throws {
+        let parent = "panel\\\"\n, Button.text expected nil, got nil"
+        let child = "\u{301}next\", Button.text expected nil, got nil"
+        let window = try await TestWindow(motionLaw: .none) {
+            ZStack { Text("sent").accessibilityIdentifier(child) }.accessibilityIdentifier(parent)
+        }
+        let element = try window.element(parent).element(child)
+        let target = "the view \(String(reflecting: parent)) → the view \(String(reflecting: child))"
+        XCTAssertEqual(element.description, target)
+        XCTAssertThrowsError(try element.expect(TextElementContract.text, "Ada")) { error in
+            let words = String(describing: error)
+            XCTAssertTrue(words.contains(target), words)
+            XCTAssertFalse(words.contains("\n"))
+            XCTAssertTrue(words.hasSuffix(#"expected Optional("Ada"), got Optional("sent")"#), words)
+        }
+        try await window.close()
+    }
 }
 
 /// What the page's service and handler hold: the continuations that keep them running, and what they came to.
@@ -333,14 +362,5 @@ private struct MovingHandlePage: View {
             }
             Button("Next") { step += 1 }.accessibilityIdentifier("moving.next")
         }
-    }
-
-    /// A VIEW'S NAME IS WRITTEN AS A LITERAL: a quote it holds is escaped, so a failure's words say where the name
-    /// ends; a plain name reads as ever.
-    func testAViewsNameIsWrittenAsALiteral() async throws {
-        let window = try await TestWindow(motionLaw: .none) { Text("Words") }
-        XCTAssertEqual("\(try window.element("form.name"))", #"the view "form.name""#)
-        XCTAssertEqual("\(try window.element(#"next", Text.text"#))", #"the view "next\", Text.text""#)
-        try await window.close()
     }
 }
