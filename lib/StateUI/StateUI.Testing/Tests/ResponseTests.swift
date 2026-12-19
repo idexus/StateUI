@@ -71,6 +71,22 @@ import XCTest
         try await window.close()
     }
 
+    /// A mismatch of the script and a handler's error in the same act fail it once, saying both: the error is not
+    /// left for a check nobody makes.
+    func testAMismatchAndAHandlersErrorFailTheActTogether() async throws {
+        let window = try await TestWindow(configuration: .init(responses: TestResponses())) { FailingAfterAsking() }
+        var failure: TestFailure?
+        do { try await window.element("run").perform(.activate); XCTFail("the act fails") }
+        catch { failure = error as? TestFailure }
+
+        let said = try XCTUnwrap(failure).description
+        XCTAssertTrue(said.contains("confirm"), said)
+        XCTAssertTrue(said.contains("draftWriteFailed"), said)
+        XCTAssertEqual(failure?.code, .handlerFailed)
+        XCTAssertNoThrow(try window.checkForUnhandledErrors(), "said once")
+        try await window.close()
+    }
+
     func testEvenACaughtMismatchFailsAndUnusedAnswersAreReported() async throws {
         var script = TestResponses()
         script.saveFile { _ in nil }
@@ -101,6 +117,19 @@ private struct Services: View {
               try await window.saveFile([7], name: "note.txt") == nil else { return }
         let response = try await app.send(HTTPRequest("https://example.test", method: .post, body: [8]))
         result = "\(name) \(file.name) \(response.status)"
+    }
+}
+
+/// A button asking to confirm, then throwing whatever the answer.
+private struct FailingAfterAsking: View {
+    enum Failure: Error { case draftWriteFailed }
+    @Environment(\.window) private var window
+
+    var body: some View {
+        Button("Run", policy: .ignoreWhileRunning) {
+            _ = try? await window.confirm("Continue?")
+            throw Failure.draftWriteFailed
+        }.accessibilityIdentifier("run")
     }
 }
 

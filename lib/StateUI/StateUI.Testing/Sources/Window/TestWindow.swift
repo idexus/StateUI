@@ -330,7 +330,13 @@ public final class TestWindow {
     func failIfHandlersFailed(since mark: Int, _ when: String) throws {
         let reasons = driver is ToolkitlessDriver
             ? diagnostics.takeFailures(since: mark) : HostBoundary.takeHandlerFailures(since: mark)
-        try (driver as? ToolkitlessDriver)?.verifyReplies(closing: false)
+        // A mismatch of the script fails the act with the errors taken here, said together, none left unsaid.
+        do { try (driver as? ToolkitlessDriver)?.verifyReplies(closing: false) }
+        catch let mismatch as TestFailure where !reasons.isEmpty {
+            throw TestFailure(
+                code: .handlerFailed,
+                description: "\(mismatch.description); a handler failed \(when): \(reasons.joined(separator: "; "))")
+        }
         try report(reasons, when)
     }
 
