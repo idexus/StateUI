@@ -44,6 +44,51 @@ final class AppKitLocalDropTests: XCTestCase {
         XCTAssertEqual(locations.last, Point(x: 90, y: 30))
     }
 
+    /// The surface taken away during AppKit's drag clears its preview, and the part let go after performs nothing.
+    func testASurfaceTakenAwayDuringTheDragClearsItsPreview() throws {
+        let area = LocalDrag<Int>()
+        let preview = State<Int?>(wrappedValue: nil)
+        let showing = State(wrappedValue: true)
+        var performed = 0
+        let host = AppKitRuntime.running {
+            VStack {
+                if showing.wrappedValue {
+                    ZStack {
+                        Surface().dragValue(17, in: area).id("source")
+                            .area(.absolute(Rect(x: 10, y: 10, width: 40, height: 40)))
+                    }
+                    .onLocalDrop(in: area, proposing: { _ in 2 }, preview: preview.projectedValue) { _ in performed += 1 }
+                    .width(160).height(90).id("area")
+                }
+            }
+        }
+        defer { host.finish() }
+        host.runtime.pump.turn()
+        let surface = try XCTUnwrap(host.viewForTesting(id: .named("area")) as? AppKitZStackView)
+        surface.frame.size = NSSize(width: 160, height: 90)
+        surface.layoutSubtreeIfNeeded()
+        // The test holds what AppKit's drag session holds - the drag source - and not the element it came from.
+        let (native, start) = try { () throws -> (AppKitDragSource, NSPoint) in
+            let source = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("source"))?.native as? AppKitElement)
+            let view = try XCTUnwrap(source.view)
+            return (try XCTUnwrap(source.dragSource), view.convert(NSPoint(x: 5, y: 5), to: nil))
+        }()
+        let destination = surface.convert(NSPoint(x: 90, y: 30), to: nil)
+        native.partBegan(at: start)
+        native.partMoved(to: destination)
+        host.runtime.pump.turn()
+        XCTAssertEqual(preview.wrappedValue, 2, "the surface proposes")
+
+        showing.wrappedValue = false
+        host.runtime.pump.turn()
+        XCTAssertNil(host.runtime.tree.root?.first(id: .named("area")), "the surface is taken away")
+        XCTAssertNil(preview.wrappedValue, "a surface taken away proposes nothing")
+
+        native.partEnded(at: destination, phase: .ended)
+        host.runtime.pump.turn()
+        XCTAssertEqual(performed, 0, "nothing is performed")
+    }
+
     /// A part let go counts as let go only over its own surface: with its window in front there and the surface the
     /// nearest under the point - not over another window covering it, nor beside the surface.
     func testAPartIsLetGoOnlyOverItsOwnSurface() throws {

@@ -38,8 +38,8 @@ extension View {
 
 extension ZStack {
     /// Previews a local operation and commits it once only if release still proposes that operation.
-    /// Return nil to refuse. Cancellation and release clear the preview before any action runs. It is the
-    /// surface's one drop: a later drop declared on the same surface takes its place.
+    /// Return nil to refuse. Cancellation and release clear the preview before any action runs, and the surface's
+    /// removal clears it. It is the surface's one drop: a later drop declared on the same surface takes its place.
     public func onLocalDrop<Value, Operation: Equatable>(
         in area: LocalDrag<Value>,
         proposing proposal: @escaping @MainActor (LocalDropUpdate<Value>) -> Operation?,
@@ -65,6 +65,9 @@ extension ZStack {
             }
         }
         .plain(ZStackContract.localDropRefused.token, by: area.$refused)
+        .modified { node in
+            node.destroying.append { if preview.wrappedValue != nil { preview.wrappedValue = nil } }
+        }
     }
 
     /// Receives a drag of a descendant's value within this surface. The handler takes one `LocalDropUpdate`: the

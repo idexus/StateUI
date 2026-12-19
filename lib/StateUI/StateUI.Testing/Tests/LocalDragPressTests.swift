@@ -83,6 +83,38 @@ final class LocalDragPressTests: XCTestCase {
         }
     }
 
+    /// The surface taken away during the drag clears its preview: the proposal it showed is nobody's, and nothing is
+    /// performed.
+    func testASurfaceTakenAwayDuringTheDragClearsItsPreview() async throws {
+        let area = LocalDrag<Int>()
+        let preview = State<Int?>(wrappedValue: nil)
+        let showing = State(wrappedValue: true)
+        let layout = TestLayout(size: Size(width: 200, height: 100))
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            ZStack {
+                if showing.wrappedValue {
+                    ZStack {
+                        Button("Token") {}.dragValue(1, in: area).accessibilityIdentifier("token")
+                    }.onLocalDrop(in: area, proposing: { _ in 2 }, preview: preview.projectedValue) { _ in
+                        XCTFail("a surface taken away performs nothing")
+                    }
+                }
+            }
+        }
+        let token = try window.element("token")
+        try token.send(.pressDown(at: down))
+        try token.send(.drag(to: Point(x: 80, y: 30)))
+        try await window.flush()
+        XCTAssertEqual(preview.wrappedValue, 2, "the surface proposes")
+
+        showing.wrappedValue = false
+        try await window.flush()
+
+        XCTAssertEqual(try window.count("token"), 0)
+        XCTAssertNil(preview.wrappedValue, "a surface taken away proposes nothing")
+        try await window.close()
+    }
+
     /// A perform that throws ran once, after the preview was cleared: its error is said, nothing runs it again, and
     /// the next drag is decided afresh.
     func testAPerformThatThrowsRunsOnceAndTheNextDragIsDecidedAfresh() async throws {
