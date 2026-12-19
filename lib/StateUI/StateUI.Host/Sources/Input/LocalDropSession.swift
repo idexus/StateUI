@@ -46,6 +46,12 @@ final class LocalDropSession {
     public static func end(dropped: Bool, released: Bool?) -> GesturePhase {
         dropped || released == true ? .ended : .cancelled
     }
+
+    /// Whether a drag let go at `point`, from the top left of a surface `size` big, lands on it: let go beyond it, the
+    /// drag is cancelled.
+    public static func lands(at point: Point, onSurfaceOf size: Size) -> Bool {
+        point.x >= 0 && point.y >= 0 && point.x < size.width && point.y < size.height
+    }
 }
 
 extension MountedElement {
@@ -92,7 +98,7 @@ extension MountedElement {
         }
         let at = Point(x: session.start.x + x - frame[4], y: session.start.y + y - frame[5])
         session.at = at
-        let inside = at.x >= 0 && at.y >= 0 && at.x < frame[2] && at.y < frame[3]
+        let inside = LocalDropAnswer.lands(at: at, onSurfaceOf: Size(width: frame[2], height: frame[3]))
         let step: GesturePhase = phase == .ended && !inside ? .cancelled : phase
         let event = ZStackContract.localDropUpdated.token
         let payload = MemberValues.encode(step, at, target.layoutDirection)

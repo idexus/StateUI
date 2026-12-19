@@ -71,9 +71,15 @@ extension TestElement {
                 try await window.flush()
                 return .cancelled
             }
+            // Let go beyond its surface, the host cancels the drag, by the host layer's rule.
+            let lands = surface.native.frameNumbers().map { numbers in
+                LocalDropAnswer.lands(
+                    at: Point(x: end.x + p.x - numbers[4], y: end.y + p.y - numbers[5]),
+                    onSurfaceOf: Size(width: numbers[2], height: numbers[3]))
+            } ?? false
             try send(.lift)
             try await window.flush()
-            return .delivered
+            return lands ? .delivered : .cancelled
         } catch {
             if window.pressedAt != nil { try? send(.cancelPress) }
             throw error

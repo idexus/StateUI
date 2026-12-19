@@ -115,6 +115,34 @@ final class LocalDragPressTests: XCTestCase {
         try await window.close()
     }
 
+    /// A drag let go beyond its surface, over a view that stands past the surface's edge, is cancelled by the host:
+    /// the helper says so, as the surface hears it.
+    func testADragLetGoBeyondItsSurfaceIsCancelled() async throws {
+        let area = LocalDrag<Int>()
+        var phases: [GesturePhase] = []
+        let window = try await TestWindow(
+            configuration: .init(layout: TestLayout(size: Size(width: 240, height: 100))), motionLaw: .none
+        ) {
+            ZStack {
+                Button("Token") {}.dragValue(1, in: area).accessibilityIdentifier("source")
+                    .area(.absolute(Rect(x: 0, y: 0, width: 20, height: 20)))
+                Text("Outside").accessibilityIdentifier("target")
+                    .area(.absolute(Rect(x: 90, y: 0, width: 60, height: 40)))
+            }
+            .width(100).height(80).accessibilityIdentifier("surface")
+            .onLocalDropUpdated(in: area) { phases.append($0.phase) }
+        }
+        let target = try window.element("target")
+        let (frame, surface) = (try target.frame(), try window.element("surface").frame())
+        XCTAssertGreaterThan(frame.x + frame.width / 2, surface.x + surface.width, "the target's middle is past the edge")
+
+        let result = try await window.element("source").drag(to: target)
+
+        XCTAssertEqual(result, .cancelled)
+        XCTAssertEqual(phases.last, .cancelled, "as the surface heard it")
+        try await window.close()
+    }
+
     /// A perform that throws ran once, after the preview was cleared: its error is said, nothing runs it again, and
     /// the next drag is decided afresh.
     func testAPerformThatThrowsRunsOnceAndTheNextDragIsDecidedAfresh() async throws {
