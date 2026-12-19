@@ -22,7 +22,7 @@ struct DeskTools: View {
                 addTasks
                 help
             }
-            if panel.selected != nil { maximize }
+            if panel.selected != nil { maximize(byKey: true) }
         }
         .barButtonStyle(.plain)
         .barBackground(.transparent)
@@ -59,15 +59,19 @@ struct DeskTools: View {
         Button(session.word(.addTasks)) { session.edit { $0.open(.tool(.tasks), at: .panel(panel.id)) } }.icon(.add)
     }
     private var help: Link { Link(session.word(.help), address: "https://stateui.dev") }
-    private var maximize: Button {
+    /// Maximize, or a maximized panel's Restore - which takes Escape, the way back to the whole desk, where it
+    /// states its key (`byKey`).
+    private func maximize(byKey: Bool) -> Button {
         let on = session.layout.current.maximized.values.contains(panel.id)
-        return Button(on ? session.word(.restore) : session.word(.maximize)) { session.edit { $0.maximize(panel.id) } }
+        let button = Button(on ? session.word(.restore) : session.word(.maximize)) { session.edit { $0.maximize(panel.id) } }
             .icon(on ? .restore : .maximize)
+        return on && byKey ? button.keyboardShortcut(.escape, modifiers: []) : button
     }
 
-    /// The panel menu: its tabs where the header lists none, and the bar's commands. Its Save takes ⌘S only while
-    /// the bar is folded into it (`savesByKey`), so a panel always states the key once.
-    func menu(listingTabs: Bool, savesByKey: Bool) -> Menu {
+    /// The panel menu: its tabs where the header lists none, and the bar's commands. Its Save takes ⌘S and a
+    /// maximized panel's Restore Escape only while the bar is folded into it (`statesKeys`), so a panel always states
+    /// each key once.
+    func menu(listingTabs: Bool, statesKeys: Bool) -> Menu {
         Menu(session.word(.menu)) {
             if listingTabs, !panel.tabs.isEmpty {
                 Menu(session.word(.tabs)) {
@@ -79,7 +83,7 @@ struct DeskTools: View {
             }
             if case .source(let file) = item {
                 Menu(session.word(.save)) {
-                    if savesByKey {
+                    if statesKeys {
                         Button(session.word(.save)) { session.documents[file].save() }.keyboardShortcut("s")
                     } else {
                         Button(session.word(.save)) { session.documents[file].save() }
@@ -95,7 +99,7 @@ struct DeskTools: View {
                 addTasks
                 help
             }
-            if panel.selected != nil { maximize }
+            if panel.selected != nil { maximize(byKey: statesKeys) }
             Separator()
             splits
             moves

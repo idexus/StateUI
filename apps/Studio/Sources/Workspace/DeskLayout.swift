@@ -141,12 +141,6 @@ struct DeskLayout: Equatable {
         else { activate(group); current.maximized[scope] = group }
     }
 
-    mutating func restoreMaximized() {
-        let group = current.active
-        guard let scope = current.maximized.first(where: { $0.value == group })?.key ?? current.maximized.keys.sorted().last else { return }
-        current.maximized[scope] = nil
-    }
-
     mutating func show(_ next: DeskVariant) {
         guard next != variant else { return }
         let was = current

@@ -1,5 +1,5 @@
 import XCTest
-import StateUI
+@_spi(Host) @testable import StateUI
 @testable import StudioUI
 
 final class DeskBehaviorTests: XCTestCase {
@@ -89,6 +89,32 @@ final class DeskBehaviorTests: XCTestCase {
         XCTAssertEqual(desk.variant, .portrait)
         XCTAssertEqual(desk.current.groups.count, 2)
         XCTAssertFalse(desk.openings.values.contains(.tool(.files)))
+    }
+
+    /// A MAXIMIZED PANEL'S RESTORE TAKES ESCAPE, the way back to the whole desk - a shortcut of the button, as a
+    /// window's key is, stated once: on the bar, or in the menu the bar is folded into; a panel standing in the desk
+    /// offers no Escape.
+    @MainActor func testAMaximizedPanelsRestoreTakesEscape() throws {
+        let session = DeskSession(documents: StudioDocuments())
+        session.layout = .initial()
+        let panel = try XCTUnwrap(session.layout.current.groups.first { $0.selected != nil })
+        let escape = KeyboardShortcut(.escape, modifiers: []).memberValue
+        func count(_ node: Node) -> Int {
+            let built = node.built
+            let own = built.properties[ShortcutElementContract.keyboardShortcut.token] == escape ? 1 : 0
+            return own + built.children.map(count).reduce(0, +)
+        }
+        func escapes(_ panel: DeskNode) -> Int { count(DeskTools(session: session, panel: panel).node) }
+
+        XCTAssertEqual(escapes(panel), 0, "a panel standing in the desk")
+        session.edit { $0.maximize(panel.id) }
+        let maximized = try XCTUnwrap(session.layout.current.nodes[panel.id])
+        XCTAssertEqual(escapes(maximized), 1, "its Restore on the bar takes Escape")
+        let menu = { (statesKeys: Bool) in
+            DeskTools(session: session, panel: maximized).menu(listingTabs: false, statesKeys: statesKeys).node
+        }
+        XCTAssertEqual(count(menu(false)), 0, "the menu beside the bar states it not, so the panel states it once")
+        XCTAssertEqual(count(menu(true)), 1, "the menu the bar is folded into states it")
     }
 
     func testThePanelMenuIsAlwaysPresentAndTheLocalToolbarFitsWithoutOverflow() {
