@@ -56,7 +56,7 @@ itself.
 
 The host's own suite in Node and the conformance suite in a headless browser
 (`stateui repo test --suite host:web`), its verdicts the Web's column, last on
-2026-11-29; HelloWorld and the Gallery served by `stateui run` and run,
+2026-12-19; HelloWorld and the Gallery served by `stateui run` and run,
 HelloWorld under VS Code's debugger in Chrome, on 2026-11-14.
 
 | | |
@@ -111,7 +111,7 @@ and x64, started with no Swift on the search path.
 
 ## A Linux machine: GTK 4, Web
 
-Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the portable plan (the core 1932, the host layer 1259, the conformance runner, application testing, the Gallery, HelloWorld, the stateui tool 269); GTK's suite (350); GTK's whole conformance run, recorded; the editor extension's suite (99), with the WebAssembly DWARF Debugging extension installed. On 2026-11-14, last: F5 on HelloWorldGTK, the tool's distribution packaged, read back and run with no Swift on the search path, and the Web's suite in Node. On 2026-12-16 the Web's suite (`stateui repo test --plan native --suite host:web --device Ubuntu`): its API record and its tests in Node pass; in Chromium 158 the browser run is not proven - the page's renderer crashed in two of three runs, and the one whole run passed every case but Toolbar's `madeHoldingNothingItStandsNotShown`. The Web's column is the Mac's.
+Last verified 2026-11-29, on Swift 6.4.2, through `stateui repo test`: the portable plan (the core 1932, the host layer 1259, the conformance runner, application testing, the Gallery, HelloWorld, the stateui tool 269); GTK's suite (350); GTK's whole conformance run, recorded; the editor extension's suite (99), with the WebAssembly DWARF Debugging extension installed. On 2026-11-14, last: F5 on HelloWorldGTK, the tool's distribution packaged, read back and run with no Swift on the search path, and the Web's suite in Node. On 2026-12-16 the Web's suite (`stateui repo test --plan native --suite host:web --device Ubuntu`): its API record and its tests in Node pass; in Chromium 158 the page's renderer crashed in two of three runs, and the one whole run passed every case but Toolbar's `madeHoldingNothingItStandsNotShown`; on 2026-12-18 the same Chromium ran the whole suite green - 1268 cases, that one among them - and the runner now says a crash's last browser lines. The Web's column is the Mac's.
 
 | | |
 | --- | --- |
@@ -142,7 +142,8 @@ flags, and SwiftPM leaves the flag out.
 ### Web
 
 The host's own suite in Node; the conformance suite and the host's browser tests in
-headless Chromium, which crashes mid-run here (above). HelloWorld and the Gallery
+headless Chromium, whole and green here on 2026-12-18, its earlier crashes not seen again
+(above). HelloWorld and the Gallery
 were last served and run here on Ubuntu 24.04, on 2026-10-05.
 
 | | |
