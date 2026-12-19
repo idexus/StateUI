@@ -258,7 +258,10 @@
                 let list = try s.element("list")
                 s.settle { (try? item(3, in: s)) != nil }
 
+                // Return reaches a list holding the keyboard as in a list selecting one, where it opens.
                 try s.perform(.focus, on: list)
+                try s.settle { try s.focused(list) }
+                s.expect(try s.focused(list), true, "the list holds the keyboard")
                 try s.perform(.pressKeys(KeyboardShortcut(.return, modifiers: [])), on: list)
                 s.turn()
                 s.expect(opened.values, [], "which of many is not said")
