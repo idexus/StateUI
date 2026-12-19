@@ -123,7 +123,8 @@ final class BuildPermitTests: XCTestCase {
     }
 
     /// EVERY BUILD HOLDS THE FOLDER IT BUILDS IN: a source of the tool that runs SwiftPM's `build` or `test` runs it
-    /// through `TestRun.swift`, which takes the lease or is handed it, or holds the scratch folder itself.
+    /// through `TestRun.swift` or `TestRun.status`, which take the lease or are handed it, or holds the scratch folder
+    /// itself.
     func testEverySourceBuildingHoldsItsScratchFolder() throws {
         let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Sources/StateUITooling")
@@ -137,7 +138,8 @@ final class BuildPermitTests: XCTestCase {
             let text = try String(contentsOf: sources.appendingPathComponent(path), encoding: .utf8)
             read += 1
             guard text.contains(#/\["(build|test)"/#), !elsewhere.contains(URL(fileURLWithPath: path).lastPathComponent) else { continue }
-            if !text.contains("TestRun.swift(") && !text.contains("permit.hold(.folder(") && !text.contains("scratch: scratch") {
+            let leased = text.contains("TestRun.swift(") || text.contains("TestRun.status(")
+            if !leased && !text.contains("permit.hold(.folder(") && !text.contains("scratch: scratch") {
                 unheld.append(path)
             }
         }
