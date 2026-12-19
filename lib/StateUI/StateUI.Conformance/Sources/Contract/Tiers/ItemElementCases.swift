@@ -27,7 +27,8 @@ enum ItemElementCases {
                 chosenByItsShortcut(element),
                 givesWayToTyping(element),
             ]
-        } + following.flatMap(outOfReachByItsState) + ["MenuItem", "MenuToggle"].map(chosenInAButtonsMenuByItsShortcut)
+        } + following.flatMap(outOfReachByItsState) + ["MenuItem", "MenuToggle"].flatMap { [chosenInAButtonsMenuByItsShortcut($0, inSheet: false),
+                                                     chosenInAButtonsMenuByItsShortcut($0, inSheet: true)] }
     }
 
     /// The items an author enables from a state: a menu's command and setting, a bar's action and setting.
@@ -249,17 +250,17 @@ extension ItemElementCases {
     }
 
     /// A shortcut chooses an entry of a button's menu, as it chooses a menu bar's, while an editor holds the keyboard:
-    /// one with the platform's own key, and Escape alone, which writes nothing.
+    /// one with the platform's own key, and Escape alone, which writes nothing - on a page, and on a sheet over it.
     @MainActor
-    static func chosenInAButtonsMenuByItsShortcut(_ element: String) -> ConformanceCase {
-        ConformanceCase("\(element).aShortcutChoosesTheEntryOfAButtonsMenu", proves: [
+    static func chosenInAButtonsMenuByItsShortcut(_ element: String, inSheet: Bool) -> ConformanceCase {
+        ConformanceCase("\(element).aShortcutChoosesTheEntryOfAButtonsMenu\(inSheet ? "InASheet" : "")", proves: [
             VerdictSubject(ShortcutElementContract.keyboardShortcut, on: element),
         ], needs: [
             choosing(element),
             VerdictSubject(FocusElementContract.focus, on: "TextEditor"),
         ]) { s in
             let heard = Received<String>()
-            s.start {
+            @MainActor @ViewBuilder func page() -> some View {
                 VStack {
                     TextEditor("").id("editor")
                     Menu("More") {
@@ -278,6 +279,14 @@ extension ItemElementCases {
                     .id("more")
                 }
             }
+            s.start {
+                if inSheet {
+                    Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) { page() }
+                } else {
+                    page()
+                }
+            }
+            s.settle { (try? s.element("editor")) != nil }
             let editor = try s.element("editor")
 
             try s.perform(.focus, on: editor)
@@ -285,6 +294,8 @@ extension ItemElementCases {
             try s.perform(.pressKeys(KeyboardShortcut("s", modifiers: [.primary, .shift])), on: s.element("save"))
             s.settle { heard.values == ["save"] }
             s.expect(heard.values, ["save"], "the shortcut chooses the entry of the button's menu")
+            // A sheet's own Escape is the platform's to decide: the sheet takes the shortcut with the platform's key.
+            guard !inSheet else { return }
 
             try s.perform(.pressKeys(KeyboardShortcut(.escape, modifiers: [])), on: s.element("back"))
             s.settle { heard.values == ["save", "back"] }

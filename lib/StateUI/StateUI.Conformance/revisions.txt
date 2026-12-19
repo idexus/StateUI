@@ -173,7 +173,7 @@ SplitView 12
 DividedElement 3
 SplitDivider 5
 uikit ContentModeElement 2
-ShortcutElement 9
+ShortcutElement 10
 Spacer 3
 ToolbarSpacer 2
 IconPlacementElement 3

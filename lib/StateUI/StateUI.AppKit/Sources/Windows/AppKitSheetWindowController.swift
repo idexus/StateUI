@@ -47,6 +47,10 @@ final class AppKitSheetWindowController: NSWindowController, NSWindowDelegate {
         window.takesKey = { [weak owner, weak window] key, modifiers in
             owner?.takesKey(key, modifiers, in: window) ?? false
         }
+        // A key equivalent no view of the sheet took reaches what states it, as in its window.
+        content.unclaimedKey = { [weak owner, weak window] event in
+            owner?.actsByShortcut(on: event, in: window) ?? false
+        }
         focusWatch = window.observe(\.firstResponder) { [weak self] _, _ in
             MainActor.assumeIsolated { self?.stateUIOwner?.focusMoved() }
         }

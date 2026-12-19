@@ -359,11 +359,12 @@ extension AppKitWindowController {
             || KeyboardShortcuts.pressStatedTwice(pressed, under: element, in: runtime, typing: typing, focused: holder)
     }
 
-    /// A key equivalent no view took reaching the toggle, the bar's item or the button menu's entry stating it
-    /// (`KeyboardShortcuts.act`): AppKit holds no shortcut on a switch, a toolbar's item or an entry of a button's
-    /// menu, and a check box takes the same road as a switch. A button's and a menu bar entry's are AppKit's own.
+    /// A key equivalent no view of `window` - this one, or a sheet over it - took reaching the toggle, the bar's item or
+    /// the button menu's entry stating it (`KeyboardShortcuts.act`): AppKit holds no shortcut on a switch, a toolbar's
+    /// item or an entry of a button's menu, and a check box takes the same road as a switch. A button's and a menu bar
+    /// entry's are AppKit's own.
     /// Design: docs/design/types/keyboard.md#on-each-platform
-    func actsByShortcut(on event: NSEvent) -> Bool {
+    func actsByShortcut(on event: NSEvent, in window: NSWindow? = nil) -> Bool {
         guard let element, let runtime = host?.runtime,
               let shortcut = AppKitShortcuts.shortcut(
                 key: event.charactersIgnoringModifiers ?? "", modifiers: event.modifierFlags),
@@ -371,7 +372,9 @@ extension AppKitWindowController {
               [.toggle, .toolbarButton, .toolbarToggle].contains(target.type)
                 || KeyboardShortcuts.isButtonMenuEntry(target)
         else { return false }
-        if KeyboardShortcuts.givesWay(shortcut, to: AppKitShortcuts.typing(window?.firstResponder)) { return false }
+        if KeyboardShortcuts.givesWay(shortcut, to: AppKitShortcuts.typing((window ?? self.window)?.firstResponder)) {
+            return false
+        }
         KeyboardShortcuts.act(on: target, in: runtime)
         return true
     }
