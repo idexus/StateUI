@@ -161,6 +161,37 @@ final class GTKGesturesTests: XCTestCase {
         }
     }
 
+    /// A double click whose second click lands on another of a layout's items - the first having moved it there -
+    /// opens nothing more: the run is the window's, whichever view the pointer lets go on, where GTK counts each
+    /// widget's presses apart.
+    func testARunOfClicksIsTheWindowsWhicheverViewItLandsOn() throws {
+        try onUIThread {
+            @MainActor final class Opened { var items: [Int] = [] }
+            let opened = Opened()
+            let host = GTKRuntime.running {
+                Layout([0, 1]) { _ in Rectangle().fill(.red) } placements: { _ in
+                    (0..<2).map { Placement(Rect(x: Double($0) * 30, y: 10, width: 20, height: 20)) }
+                }
+                .onItemActivated { opened.items.append($0) }
+                .width(100).height(40)
+            }
+            defer { host.finish() }
+            let cells = host.views(GTKView.self).compactMap(\.listening).filter { $0.tapRun != nil }
+            XCTAssertEqual(cells.count, 2, "each item's view counts its runs")
+            let (inCell, onWindow) = (Point(x: 10, y: 10), Point(x: 15, y: 20))
+
+            cells[0].tapReleased(nil, run: 1, at: inCell, pointer: (onWindow, .milliseconds(1_000)))
+            cells[1].tapReleased(nil, run: 1, at: inCell, pointer: (onWindow, .milliseconds(1_200)))
+            _ = GTKTestHost.pump(until: { !opened.items.isEmpty }, within: 1)
+            GTKTestHost.pump(0.2)
+            XCTAssertEqual(opened.items, [0], "the double click's second click opens nothing")
+
+            cells[1].tapReleased(nil, run: 1, at: inCell, pointer: (onWindow, .milliseconds(5_000)))
+            _ = GTKTestHost.pump(until: { opened.items.count == 2 }, within: 1)
+            XCTAssertEqual(opened.items, [0, 1], "a click of its own opens the item under it")
+        }
+    }
+
     /// GTK waits from half to twice its long-press time and refuses any other factor: a view's time beyond
     /// either stands at that end. A long press is no tap as it lets go; the next press taps again.
     func testALongPressWaitsWithinGTKsRangeAndIsNoTap() throws {

@@ -1416,6 +1416,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- **A double click opens one item where its first click moves another under it.** On Windows and Linux a double
+  click's second click started a run of its own when it landed on another view, so a layout's item the first click
+  had moved under the pointer opened too; a pointer's run of clicks is its window's now, as on a Mac and the Web.
+  [Interaction and actions](docs/interface/interaction-and-actions.md)
 - **A key pressed while an input method composes words is the method's.** On a Mac, on an iPad or iPhone with a
   keyboard, on Linux and on the Web, a field naming the arrows or Escape took them from Japanese or Chinese input
   choosing a word, and a button's bare Escape acted on them; while words are composed the field hears none of them and no

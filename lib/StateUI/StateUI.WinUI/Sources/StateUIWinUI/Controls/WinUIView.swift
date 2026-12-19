@@ -599,11 +599,8 @@ class WinUIView {
     /// The press the view heard, on its way to a drag by the host layer's rule.
     private var press = DragRecognition(distance: WinUIView.dragDistance)
 
-    /// The run of taps the view heard, by the host layer's rule, as Windows measures its double click.
-    private var taps = WinUIView.doubleTap
-
     /// The system's double click, as a run of taps.
-    private static let doubleTap: TapRun = {
+    static let doubleTap: TapRun = {
         var tap = [0.5, 2.0]
         stateui_winui_double_tap(&tap)
         return TapRun(interval: .milliseconds(Int((tap[0] * 1000).rounded())), slop: tap[1])
@@ -652,15 +649,15 @@ class WinUIView {
         _ = onHeard?(heard)
     }
 
-    /// A tap the relay says landed at `point` in the view at `time`, its place in its run counted by the host
-    /// layer's rule (`TapRun`) - where the view counts runs; a single tap is the press's.
+    /// A tap the relay says landed at `point` in the view's window at `time`, its place in the window's run counted
+    /// by the host layer's rule (`tapRun`) - where the view counts runs; a single tap is the press's.
     func heardTap(at point: Point, time: Duration) {
-        guard countsRuns else { return }
-        heard(.tap(run: taps.tapped(at: point, time: time)))
+        guard let tapRun else { return }
+        heard(.tap(run: tapRun(point, time)))
     }
 
-    /// Whether the view counts a run of taps.
-    var countsRuns = false
+    /// A tap's place in its window's run, at a point in the window at a time; nil where the view counts no runs.
+    var tapRun: ((Point, Duration) -> Int)?
 
     /// A press the relay says stands on the view at `phase`, at `point` in it: taken as a button takes one by the
     /// host layer's rule.

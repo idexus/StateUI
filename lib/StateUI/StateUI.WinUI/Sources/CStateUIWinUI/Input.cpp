@@ -92,8 +92,9 @@ namespace {
                 height > 0 ? static_cast<float>(point.Y / height) : 0.5f};
     }
 
-    /// A tap, when - in milliseconds from the relay's first - and where it landed in its element, in DIPs - WinUI
-    /// tells a second tap soon after the first as a double tap in its place: Swift counts the run (TapRun).
+    /// A tap, when - in milliseconds from the relay's first - and where it landed in its window, in DIPs - WinUI
+    /// tells a second tap soon after the first as a double tap in its place: Swift counts the window's run
+    /// (WindowTapRuns), whichever element the tap lands on.
     void tap(int64_t view, Point point) {
         if (!listener(view, StateUIHearingTaps)) return;
         static ULONGLONG const first = GetTickCount64();
@@ -307,14 +308,14 @@ namespace {
             [view](IInspectable const &sender, input::TappedRoutedEventArgs const &args) {
             if (!listener(view, StateUIHearingTaps)) return;
             args.Handled(true);
-            tap(view, args.GetPosition(sender.as<xaml::UIElement>()));
+            tap(view, args.GetPosition(nullptr));
         }));
         entry.doubleTapped = element.DoubleTapped(
             guarded("handling DoubleTapped",
                 [view](IInspectable const &sender, input::DoubleTappedRoutedEventArgs const &args) {
                 if (!listener(view, StateUIHearingTaps)) return;
                 args.Handled(true);
-                tap(view, args.GetPosition(sender.as<xaml::UIElement>()));
+                tap(view, args.GetPosition(nullptr));
             }));
         // A finger or a pen held: WinUI tells a mouse button held as no long press.
         entry.holding = element.Holding(guarded("handling Holding",

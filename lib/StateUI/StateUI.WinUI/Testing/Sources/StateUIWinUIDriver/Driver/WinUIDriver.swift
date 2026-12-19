@@ -278,7 +278,7 @@ final class WinUIDriver: HostDriver {
         case (.tap(let count), let view?) where view.hearing.contains(.taps):
             let middle = Point(x: (view.placed?.width ?? 0) / 2, y: (view.placed?.height ?? 0) / 2)
             for run in 1...max(count, 1) {
-                if view.countsRuns {
+                if view.tapRun != nil {
                     view.heard(.tap(run: run))
                 } else {
                     view.heardButtonPress(.began, at: middle, byFinger: false)

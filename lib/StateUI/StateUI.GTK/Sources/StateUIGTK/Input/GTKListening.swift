@@ -25,8 +25,9 @@ final class GTKListening {
     private var tapMoved = false
     private var tapHeld = false
 
-    /// Whether the view counts a run of taps, which GTK's click counts; a single tap is the press's.
-    var countsRuns = false
+    /// A tap's place in its window's run, at a point in the window at a time on the pointer's clock; nil where the
+    /// view counts no runs - a single tap is then the press's.
+    var tapRun: ((Point, Duration) -> Int)?
 
     /// Where the press on the view began, while one stands and is the view's own; whether a finger presses.
     private var pressFrom: Point?
@@ -148,7 +149,9 @@ final class GTKListening {
             let number = viewNumber(data)
             nonisolated(unsafe) let gesture = gesture
             MainActor.assumeIsolated {
-                GTKListening.find(number)?.tapReleased(OpaquePointer(gesture), run: Int(run), at: Point(x: x, y: y))
+                let click = OpaquePointer(gesture)
+                let pointer = GTKListening.onWindow(click).map { ($0, Duration.milliseconds(gtk_event_controller_get_current_event_time(click))) }
+                GTKListening.find(number)?.tapReleased(click, run: Int(run), at: Point(x: x, y: y), pointer: pointer)
             }
         }
         return click
@@ -169,14 +172,29 @@ final class GTKListening {
     }
 
     /// A press let go: a tap where it has not moved and is let go over the view, claimed so no view around it
-    /// answers it too.
-    func tapReleased(_ gesture: OpaquePointer?, run: Int, at point: Point) {
+    /// answers it too - its place in its run the window's (`tapRun`), from where the pointer let go on the window
+    /// and when; GTK's own count (`run`) is the gesture's alone, and stands where no event tells the pointer.
+    /// Design: docs/design/host/runtime.md#a-run-of-taps
+    func tapReleased(_ gesture: OpaquePointer?, run: Int, at point: Point, pointer: (at: Point, time: Duration)? = nil) {
         defer { tapMoved = false }
         guard !tapMoved, !tapHeld, gtk_widget_contains(widget, point.x, point.y) != 0 else { return }
 
-        guard countsRuns else { return }
+        guard let tapRun else { return }
         if let gesture { gtk_gesture_set_state(gesture, GTK_EVENT_SEQUENCE_CLAIMED) }
-        tell(.tap(run: run))
+        tell(.tap(run: pointer.map { tapRun($0.at, $0.time) } ?? run))
+    }
+
+    /// The double click of `widget`'s settings, as a run of taps: its time and its distance.
+    static func doubleClick(of widget: GTKWidget) -> TapRun {
+        func setting(_ name: String) -> Int32 {
+            var value = GValue()
+            g_value_init(&value, g_type_from_name("gint"))
+            defer { g_value_unset(&value) }
+            g_object_get_property(UnsafeMutablePointer<GObject>(gtk_widget_get_settings(widget)), name, &value)
+            return g_value_get_int(&value)
+        }
+        return TapRun(
+            interval: .milliseconds(Int(setting("gtk-double-click-time"))), slop: Double(setting("gtk-double-click-distance")))
     }
 
     // MARK: - A press as a button takes it

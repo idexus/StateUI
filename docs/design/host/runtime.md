@@ -982,6 +982,16 @@ double tap of the last - Android's double-tap timeout and slop, Windows'
 double-click time and rectangle - and starts one otherwise, so two quick taps
 far apart are two single taps on both.
 
+A pointer's run is its window's, as a desktop counts a double click: AppKit's
+click count and a browser's `detail` are the window's already, and WinUI and
+GTK count it by the window too (`WindowTapRuns`, one `TapRun` a window, fed
+the tap's point in the window) - WinUI from the point its relay tells, GTK
+from where the pointer let go on the window and when, in place of its click
+gesture's own count, which is each widget's alone. A run begun on one view
+goes on where its next click lands on another, so a double click whose first
+click moved a layout opens nothing the second lands on. A touch's taps stay
+each view's own, as UIKit's and Android's are.
+
 A view taking a tap a run (`ViewContract.tapsOncePerRun`) - the holder of an
 item a layout opens - hears the first tap of each run and no other, so a
 double-click opens its item once. The host counts the run after the fact, from

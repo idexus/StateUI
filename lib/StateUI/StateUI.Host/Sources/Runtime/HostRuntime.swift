@@ -27,6 +27,9 @@
     /// A layout's children traveling to their new places.
     public let travelingLayouts: TravelingLayouts
 
+    /// The runs of taps a pointer makes in each window (`WindowTapRuns`).
+    public let tapRuns = WindowTapRuns()
+
     /// Sidebar views' sidebars sliding in and out, where a host slides them itself.
     public let sidebarSlides: SidebarSlides
 

@@ -136,6 +136,35 @@ final class WinUIGesturesTests: XCTestCase {
         XCTAssertEqual(WinUIView.told([.presses, .hand]), [.taps, .hand], "a press with no tap is told as a tap's press")
     }
 
+    /// A double click whose second click lands on another of a layout's items - the first having moved it there -
+    /// opens nothing more: the run is the window's, as Windows counts a double click, whichever view a click lands on.
+    func testARunOfClicksIsTheWindowsWhicheverViewItLandsOn() throws {
+        try onUIThread {
+            final class Opened { var items: [Int] = [] }
+            let opened = Opened()
+            let host = WinUIRuntime.running {
+                Layout([0, 1]) { _ in Rectangle().fill(.red) } placements: { _ in
+                    (0..<2).map { Placement(Rect(x: Double($0) * 30, y: 10, width: 20, height: 20)) }
+                }
+                .onItemActivated { opened.items.append($0) }
+                .width(100).height(40)
+            }
+            let cells = host.views(WinUIView.self).filter { $0.hearing.contains(.taps) }
+            XCTAssertEqual(cells.count, 2, "each item's view hears its taps")
+            let at = Point(x: 15, y: 20)
+
+            cells[0].heardTap(at: at, time: .milliseconds(1_000))
+            cells[1].heardTap(at: at, time: .milliseconds(1_200))
+            host.settle { !opened.items.isEmpty }
+            host.settle { false }
+            XCTAssertEqual(opened.items, [0], "the double click's second click opens nothing")
+
+            cells[1].heardTap(at: at, time: .milliseconds(5_000))
+            host.settle { opened.items.count == 2 }
+            XCTAssertEqual(opened.items, [0, 1], "a click of its own opens the item under it")
+        }
+    }
+
     /// A view listens for what its handlers ask, and stops once it leaves the tree.
     func testAViewListensForWhatItsHandlersAskAndStopsAsItLeaves() throws {
         try onUIThread {
