@@ -187,7 +187,8 @@ where they do the same.
 
 Use `.activate` on a row's text to click the item and give its list the
 keyboard. A button inside the row keeps its own action. A double-click
-(`.tap(count: 2)`) opens the item once. In single selection,
+(`.tap(count: 2)`) opens the item once - in a list selecting one or none; in
+a list selecting several it opens nothing. In single selection,
 `try await window.perform(KeyPress(.downArrow))` moves the selection
 and `try await window.perform(KeyPress(.return))` opens the selected item.
 The [record detail test](../authoring/record-detail.md) exercises both paths.
@@ -204,7 +205,8 @@ raised counts as the action's. A dialog asked of the window - `confirm`, an
 alert - that its configuration does not answer (`TestResponses`, in
 [Script services](#script-services)) throws in the action asking it, and the
 act fails the same way; a script's mismatch and the action's own error fail
-the act together. Each error is said once. What the
+the act together. Each error is said once. A `CancellationError` fails
+nothing: it ends its action quietly, as a run something later took over ends. What the
 page does by itself - as it appears, in a service it began, as it leaves -
 is no act's: its error fails no act.
 
@@ -250,10 +252,10 @@ process log suppresses repeats. The first 1,000 are kept, followed by a
 notice if more arrived. For example, check for `.unsupportedContext` when a
 search field is left out of a standalone toolbar.
 
-An uncaught handler error also produces a `.handlerFailed` complaint. For
-example, a page may ask to scroll when it opens. If the driver cannot scroll
-and the handler throws, the test can still inspect the page and use its
-controls. Read `window.complaints` to check for that diagnostic. The process
+An uncaught handler error other than a `CancellationError` also produces a
+`.handlerFailed` complaint. For example, a page may ask to scroll when it
+opens. If the driver cannot scroll and the handler throws, the test can still
+inspect the page and use its controls. Read `window.complaints` to check for that diagnostic. The process
 route installed with `Complaints.route` receives only the first occurrence
 of the same message.
 

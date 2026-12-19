@@ -159,7 +159,7 @@ act:
                         act sent                    that ran the handler fails
 ```
 
-So an action that throws fails its act, as does a handler the action's write
+So an action that throws fails its act - a `CancellationError` excepted - as does a handler the action's write
 raised; a question the window's configuration does not answer - `confirm`, an
 alert - throws in the action asking it, and fails the act the same way, the
 refusal naming the act asked for; a script's mismatch fails the act with the
@@ -173,7 +173,8 @@ The toolkitless driver runs inside its window’s `WindowDiagnostics` task
 local. Its handlers inherit that record, including teardown work. Taking
 the failures since a step’s mark leaves earlier errors available to
 `checkForUnhandledErrors()`. The renderer reports uncaught handler errors to that same window as
-`Complaint.Code.handlerFailed`, including errors during teardown.
+`Complaint.Code.handlerFailed`, including errors during teardown; a `CancellationError` ends its run quietly and
+is reported nowhere (`Renderer.report`).
 The complaint buffer sees each report before
 global logging removes duplicates. Detached work outside the window’s
 tasks has no window to report to.
