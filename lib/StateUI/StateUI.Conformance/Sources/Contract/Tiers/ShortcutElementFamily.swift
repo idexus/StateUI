@@ -59,6 +59,25 @@
                 s.turn()
                 s.expect(heard.values, [], "the key is the field's, the button stays as it was")
             },
+            ConformanceCase("Button.aBareKeyThatTypesNothingPressesItWhileAnEditorHoldsTheKeyboard", proves: [
+                VerdictSubject(ShortcutElementContract.keyboardShortcut, on: ButtonContract.self),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self), VerdictSubject(FocusElementContract.focus, on: "TextEditor")]) { s in
+                let heard = Received<String>()
+                s.start {
+                    VStack {
+                        TextEditor("").id("editor")
+                        Button("Restore") { heard.values.append("restore") }.keyboardShortcut(.escape, modifiers: [])
+                            .id("restore")
+                    }
+                }
+                let editor = try s.element("editor")
+
+                try s.perform(.focus, on: editor)
+                try s.settle { try s.focused(editor) }
+                try s.perform(.pressKeys(KeyboardShortcut(.escape, modifiers: [])), on: s.element("restore"))
+                s.settle { heard.values == ["restore"] }
+                s.expect(heard.values, ["restore"], "Escape writes nothing in the editor: it presses the button")
+            },
             nearestTheKeyboard(secondEnabled: true),
             nearestTheKeyboard(secondEnabled: false),
         ] + Specimens.forms[ToggleContract.name, default: []].map(turns)

@@ -7,8 +7,8 @@
 /// on - the one nearest the keyboard.
 /// Design: docs/design/types/keyboard.md#in-a-window
 @_spi(Host) @MainActor public enum KeyboardShortcuts {
-    /// What a shortcut acts on: a button, a toggle, a bar's item, or an entry of a menu bar - never a context menu's
-    /// entry, whose shortcut the platform only shows beside it.
+    /// What a shortcut acts on: a button, a toggle, a bar's item, or an entry of a menu bar or of a button's menu -
+    /// never a context menu's entry, whose shortcut the platform only shows beside it.
     public static func acts(_ element: MountedElement) -> Bool {
         switch element.type {
         case .button, .toggle, .toolbarButton, .toolbarToggle: true
@@ -84,6 +84,13 @@
             found.append(shortcut)
         }
         return found
+    }
+
+    /// Whether `element` is an entry of a button's menu - a `Menu` standing in content, or a button's own `.menu` -
+    /// rather than a menu bar's or a context menu's: what a toolkit holding no shortcut there leaves to the window.
+    public static func isButtonMenuEntry(_ element: MountedElement) -> Bool {
+        [.menuItem, .menuToggle].contains(element.type)
+            && element.enclosing(type: .menuBar) == nil && element.enclosing(type: .contextMenu) == nil
     }
 
     /// Every shortcut the entries of a menu bar under `root` state, once each: what a toolkit whose menu bar holds its

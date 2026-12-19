@@ -2,8 +2,9 @@
 
 A keyboard shortcut is a key pressed with the keys held with it, written on
 the control it acts as: `Button("Save") { save() }.keyboardShortcut("s")`. It presses a
-button and chooses a bar's item or a menu bar's entry while its window is in
-front; on a context menu's entry the platform only shows it beside the words.
+button and chooses a bar's item or an entry of a menu bar or of a button's
+menu while its window is in front; on a context menu's entry the platform
+only shows it beside the words.
 
 ## A key
 
@@ -186,12 +187,13 @@ the key even where that one is disabled. A shortcut stated once stays the
 toolkit's own.
 
 A menu bar's entry and a bar's item are held the same way where the toolkit
-holds a shortcut on one: AppKit's key equivalent on the menu's item, WinUI's
-accelerator on the menu bar's item and on the bar's button, UIKit's key command
-in the main menu - which the window's root then leaves out of its own. Where
-the toolkit holds none - AppKit's toolbar item, GTK's menus and header bar,
-Android's bar - the window holds them: AppKit's content view after its key
-equivalents, a GTK shortcut controller on the window (`GTKWindowShortcuts`),
+holds a shortcut on one: AppKit's key equivalent on the menu bar's item,
+WinUI's accelerator on the item of a menu bar or of a button's menu and on
+the bar's button, UIKit's key command in the main menu - which the window's root then leaves out of its
+own. Where the toolkit holds none - AppKit's toolbar item and an entry of a
+button's menu, whose key equivalent there only shows, GTK's menus and header
+bar, Android's bar - the window holds them: AppKit's content view
+after its key equivalents, a GTK shortcut controller on the window (`GTKWindowShortcuts`),
 Android's keys no view takes; the host layer then chooses the item. A toggle
 goes the same way: AppKit's switch holds no key equivalent and its check box
 takes the switch's road, so one press is one turn whichever form it is made

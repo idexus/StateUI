@@ -1416,6 +1416,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- **A shortcut on an entry of a button's menu chooses it on every platform.** On a Mac and on Windows an entry of a
+  `Menu` in content or of a button's `.menu` only showed its keys, and pressing them chose nothing while the menu stood
+  closed; they now choose it as they choose a menu bar's entry, while a field holds the keyboard too. A context menu's
+  entry still only shows them. [Interaction and actions](docs/interface/interaction-and-actions.md#keyboard-shortcuts)
 - **An awaited scroll to an item returns once the item stands.** `try await list.scroll(to:)` returned as the host
   asked its list to scroll, before the glide and before the item's row was built, so the handler's next line - a
   field in that row taking `focus()` - found nothing. It now returns once the item stands where it was asked, its row

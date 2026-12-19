@@ -27,7 +27,7 @@ enum ItemElementCases {
                 chosenByItsShortcut(element),
                 givesWayToTyping(element),
             ]
-        } + following.flatMap(outOfReachByItsState)
+        } + following.flatMap(outOfReachByItsState) + ["MenuItem", "MenuToggle"].map(chosenInAButtonsMenuByItsShortcut)
     }
 
     /// The items an author enables from a state: a menu's command and setting, a bar's action and setting.
@@ -245,6 +245,50 @@ extension ItemElementCases {
             try s.perform(.pressKeys(KeyboardShortcut("c")), on: s.element("copy"))
             s.turn()
             s.expect(heard.values, ["save"], "a context menu's entry only shows its shortcut")
+        }
+    }
+
+    /// A shortcut chooses an entry of a button's menu, as it chooses a menu bar's, while an editor holds the keyboard:
+    /// one with the platform's own key, and Escape alone, which writes nothing.
+    @MainActor
+    static func chosenInAButtonsMenuByItsShortcut(_ element: String) -> ConformanceCase {
+        ConformanceCase("\(element).aShortcutChoosesTheEntryOfAButtonsMenu", proves: [
+            VerdictSubject(ShortcutElementContract.keyboardShortcut, on: element),
+        ], needs: [
+            choosing(element),
+            VerdictSubject(FocusElementContract.focus, on: "TextEditor"),
+        ]) { s in
+            let heard = Received<String>()
+            s.start {
+                VStack {
+                    TextEditor("").id("editor")
+                    Menu("More") {
+                        if element == "MenuToggle" {
+                            MenuToggle("Save", isOn: false).keyboardShortcut("s", modifiers: [.primary, .shift])
+                                .onToggled { _ in heard.values.append("save") }.id("save")
+                            MenuToggle("Back", isOn: false).keyboardShortcut(.escape, modifiers: [])
+                                .onToggled { _ in heard.values.append("back") }.id("back")
+                        } else {
+                            Button("Save") { heard.values.append("save") }
+                                .keyboardShortcut("s", modifiers: [.primary, .shift]).id("save")
+                            Button("Back") { heard.values.append("back") }.keyboardShortcut(.escape, modifiers: [])
+                                .id("back")
+                        }
+                    }
+                    .id("more")
+                }
+            }
+            let editor = try s.element("editor")
+
+            try s.perform(.focus, on: editor)
+            try s.settle { try s.focused(editor) }
+            try s.perform(.pressKeys(KeyboardShortcut("s", modifiers: [.primary, .shift])), on: s.element("save"))
+            s.settle { heard.values == ["save"] }
+            s.expect(heard.values, ["save"], "the shortcut chooses the entry of the button's menu")
+
+            try s.perform(.pressKeys(KeyboardShortcut(.escape, modifiers: [])), on: s.element("back"))
+            s.settle { heard.values == ["save", "back"] }
+            s.expect(heard.values, ["save", "back"], "Escape alone chooses it while the editor holds the keyboard")
         }
     }
 

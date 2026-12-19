@@ -11,9 +11,9 @@ public protocol ShortcutElement: PropertyContainer {}
 extension ShortcutElement {
     /// Keys that choose the element from the keyboard while its window is in
     /// front: `key` with `modifiers` - the platform's Command or Control unless
-    /// said otherwise. A button, a bar's item and a menu bar's entry are chosen
-    /// by them, a toggle turned as a click turns it; a context menu's entry
-    /// shows them beside its words.
+    /// said otherwise. A button, a bar's item and an entry of a menu bar or of
+    /// a button's menu are chosen by them, a toggle turned as a click turns
+    /// it; a context menu's entry shows them beside its words.
     ///
     ///     Button("Send") { send() }.keyboardShortcut(.return, modifiers: [])
     ///     Button("Share") { share() }.keyboardShortcut("s", modifiers: [.primary, .shift])

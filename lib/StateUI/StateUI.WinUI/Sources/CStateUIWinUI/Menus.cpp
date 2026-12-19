@@ -53,8 +53,8 @@ namespace {
     }
 
     /// Writes a menu's flat entries into the lists they belong to, each of its `StateUIMenuEntry` kind. On a bar, a menu
-    /// at the top is one of the bar's own. An item's shortcut is WinUI's accelerator on a bar, whose words WinUI shows beside it; a context
-    /// menu's item only shows its words, its accelerator held disabled.
+    /// at the top is one of the bar's own. An item's shortcut is WinUI's accelerator on a bar and in a button's menu, whose words WinUI
+    /// shows beside it; a context menu's item only shows its words, its accelerator held disabled.
     struct Writer {
         int64_t view;
         controls::MenuBar bar{nullptr};
@@ -63,6 +63,8 @@ namespace {
         int32_t chosen = 0;
         /// Whether this writing still stands (`writing`).
         std::shared_ptr<bool> standing = std::make_shared<bool>(true);
+        /// Whether a context menu is written, whose items only show their shortcuts.
+        bool showsShortcutsOnly = false;
         /// The rows of the picker's group being written - each held weakly with the mark it was written with - and
         /// the name the group's rows share; none outside a group.
         std::shared_ptr<std::vector<std::pair<winrt::weak_ref<controls::RadioMenuFlyoutItem>, bool>>> rows;
@@ -122,7 +124,7 @@ namespace {
                                            L"MenuFlyoutItemForegroundPressed"});
                 if (key != 0) {
                     auto held = accelerator(key, modifiers, givesWay);
-                    if (!bar) {
+                    if (showsShortcutsOnly) {
                         held.IsEnabled(false);
                         item.KeyboardAcceleratorTextOverride(acceleratorText(key, modifiers));
                     }
@@ -251,6 +253,7 @@ extern "C" void stateui_winui_set_context_menu(
             controls::MenuFlyout flyout;
             Writer writer{view, nullptr, {flyout.Items()}, menuActions(snapshot)};
             writer.standing = writing(winrt::get_abi(element), Slot::context);
+            writer.showsShortcutsOnly = true;
             for (int32_t index = 0; index < count; ++index) {
                 writer.write(kinds[index], titles[index], enabled[index], identifiers[index], icons[index],
                              destructive[index], keys[index], modifiers[index], givesWay[index]);

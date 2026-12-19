@@ -85,6 +85,35 @@ final class KeyboardShortcutsTests: XCTestCase {
         XCTAssertEqual(KeyboardShortcuts.stated(under: root), [save, export])
     }
 
+    /// An entry of a button's menu - a `Menu` in content, a button's own `.menu` - is told apart from a menu bar's and
+    /// a context menu's, and a shortcut chooses it: a toolkit holding no shortcut there leaves it to the window.
+    func testAButtonsMenuEntryIsToldApartAndChosen() throws {
+        let (back, export, copy) = (
+            KeyboardShortcut(.escape, modifiers: []), KeyboardShortcut("e"), KeyboardShortcut("c"))
+        var more = HostPatch(id: .named("more"), type: .menu)
+        more.children = .arranged([element("back", .menuItem, back)])
+        var held = HostPatch(id: .named("held"), type: .buttonMenu)
+        held.children = .arranged([element("saveAs", .menuToggle, save)])
+        var button = element("button", .button, nil)
+        button.children = .arranged([held])
+        var file = HostPatch(id: .named("file"), type: .menu)
+        file.children = .arranged([element("export", .menuItem, export)])
+        var bar = HostPatch(id: .named("bar"), type: .menuBar)
+        bar.children = .arranged([file])
+        var context = HostPatch(id: .named("context"), type: .contextMenu)
+        context.children = .arranged([element("copy", .menuItem, copy)])
+        var row = HostPatch(id: .named("row"), type: .text)
+        row.children = .arranged([context])
+        let root = try XCTUnwrap(mount([more, button, bar, row]).tree.root)
+        let entries = ["back", "saveAs", "export", "copy", "button"].map { name in
+            root.first(id: .named(name)).map(KeyboardShortcuts.isButtonMenuEntry) ?? false
+        }
+
+        XCTAssertEqual(entries, [true, true, false, false, false], "a button's menu's two forms, and no other")
+        XCTAssertEqual(KeyboardShortcuts.target(of: back, under: root)?.id, .named("back"))
+        XCTAssertEqual(KeyboardShortcuts.target(of: save, under: root)?.id, .named("saveAs"))
+    }
+
     /// Two panels, a field and a button stating the shortcut in each; `secondEnabled` false disables the second's.
     private func panels(secondEnabled: Bool = true) -> [HostPatch] {
         ["first", "second"].map { name in

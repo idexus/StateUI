@@ -359,9 +359,9 @@ extension AppKitWindowController {
                 pressed, under: element, in: runtime, typing: responder is NSText, focused: holder)
     }
 
-    /// A key equivalent no view took reaching the toggle or the bar's item stating it (`KeyboardShortcuts.act`):
-    /// AppKit holds no shortcut on a switch or a toolbar's item, and a check box takes the same road as a switch. A
-    /// button's and a menu bar entry's are AppKit's own.
+    /// A key equivalent no view took reaching the toggle, the bar's item or the button menu's entry stating it
+    /// (`KeyboardShortcuts.act`): AppKit holds no shortcut on a switch, a toolbar's item or an entry of a button's
+    /// menu, and a check box takes the same road as a switch. A button's and a menu bar entry's are AppKit's own.
     /// Design: docs/design/types/keyboard.md#on-each-platform
     func actsByShortcut(on event: NSEvent) -> Bool {
         guard let element, let runtime = host?.runtime,
@@ -369,6 +369,7 @@ extension AppKitWindowController {
                 key: event.charactersIgnoringModifiers ?? "", modifiers: event.modifierFlags),
               let target = KeyboardShortcuts.target(of: shortcut, under: element),
               [.toggle, .toolbarButton, .toolbarToggle].contains(target.type)
+                || KeyboardShortcuts.isButtonMenuEntry(target)
         else { return false }
         if window?.firstResponder is NSText, KeyboardShortcuts.givesWayToTyping(shortcut) { return false }
         KeyboardShortcuts.act(on: target, in: runtime)

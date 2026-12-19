@@ -1093,9 +1093,9 @@ Two as near the keyboard are said in debug as the key is pressed: which of
 them acts is then not yours to choose.
 
 A toggle takes a shortcut the same way and turns as a click turns it, against
-what it shows. A menu bar's entry and a bar's item take one too, and the
-shortcut chooses them as a click does; a menu shows it beside the entry's
-words:
+what it shows. A bar's item and an entry of a menu bar or of a button's menu
+take one too, and the shortcut chooses them as a click does; a menu shows it
+beside the entry's words:
 
 ```swift
 struct Document: View {
