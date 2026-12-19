@@ -979,7 +979,8 @@ its count. Where it counts none, the relay tells each tap with its time on
 the pointer's clock and where it landed, and the host layer counts the run
 (`TapRun`): a tap carries the run on where it comes within the platform's
 double tap of the last - Android's double-tap timeout and slop, Windows'
-double-click time and rectangle - and starts one otherwise, so two quick taps
+double-click time and a radius of half its double-click width - and starts
+one otherwise, so two quick taps
 far apart are two single taps on both. Only time going forward carries a run
 on: a native clock's milliseconds wrap - GTK's past 2^32, WinUI's relay's past
 2^31 - and a tap told after the turn starts a run.

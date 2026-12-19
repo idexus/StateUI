@@ -1180,11 +1180,12 @@ is given, by a style or itself, takes the place of its role's, and
 `Style<Button>(role:)` styles a role in an application's own look. A
 shortcut the button states takes the place of its role's key. Return belongs
 to a field being typed into - it ends the words there, and `.onSubmitted`
-hears it - so the main action takes Return while no field holds the keyboard.
-A focused button presses itself on Return on Android, Linux, Windows and the
-Web. A list holding the keyboard opens its selected item on Return before the
-main action on Linux, Windows and the Web, and after it on a Mac, whose window
-offers its shortcuts first.
+hears it - so the main action takes Return while no field holds the keyboard
+and nothing holding it takes the key first. A focused button presses itself on
+Return on Android, Linux, Windows and the Web. A list holding the keyboard
+takes Return before the main action on Linux, Windows and the Web - in every
+selection, opening the selected item of a list selecting one - and only a
+Return the window's shortcuts leave on a Mac, whose window offers them first.
 
 ### A button's menu
 
@@ -1412,7 +1413,8 @@ few such keys, and on Android its first Escape puts it away. While an input
 method composes words in the field - choosing a word for Japanese or Chinese -
 every key is the method's on a Mac, an iPhone or iPad, Linux and the Web: the
 field hears none of them, and a shortcut acts only held with the platform's
-own key - Command on a Mac, Control elsewhere - or Alt (Option). A search field
+own key - Command on a Mac, an iPhone, an iPad and an Apple device's browser,
+Control elsewhere - or Alt (Option). A search field
 on a page's bar is the bar's own and takes no keys: written with
 `.onKeyPressed`, it stands on no bar, which is said in debug - a field that
 takes keys stands in the page.

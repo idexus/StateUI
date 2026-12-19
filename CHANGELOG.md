@@ -17,7 +17,8 @@ selection as one value and a complaint as a value; a layout's own
 item opens on a desktop by one click, and a layout's view and a carousel's card once by a double-click, so an
 application builds as it stands, opens a list's item sooner and a card no more than once.
 
-A test's sources move for an act made by its name (`UserAction`) and the test window's one initializer; an
+A test's sources move for an act made by its name (`UserAction`) and the test window's two initializers - its
+clock taken beside its motion law, its layout and scripted services, each optional, one configuration; an
 action's uncaught error now fails its act and a drag of a carried value clicks nothing, so tests build as they
 stand and some that passed in silence fail. A test can read a hidden or covered button but cannot click it.
 A press cancelled by hiding its target no longer clicks on release. Check the reason with `TestFailure.code`.
@@ -318,8 +319,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   with it, and `.role(.destructive)` stays destructive. `.placement` and `.hidesWithSidebar` place it and give back a
   `PlacedButton` - a `Menu`'s a `PlacedMenu` - the button with its place, which takes what the button takes, in any
   order, and a style key of `ToolbarButton`; what a view alone takes - a gesture, a handle, a page's furniture - is
-  said before it, and no stack takes it. A window's role, a handle or neither words nor a picture keep
-  it off the bar; a width or a style key of `Button` is left out, said by name. `ToolbarButton` stays the element a
+  said before it, and no stack takes it. A handle or neither words nor a picture keep it off the bar, and a
+  window's role is left out by name, the button staying; a width or a style key of `Button` is left out, said by name. `ToolbarButton` stays the element a
   host is handed and the target of a bar's style, made by a host or a conformance case alone.
   [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
 
