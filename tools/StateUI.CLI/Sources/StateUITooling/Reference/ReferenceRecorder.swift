@@ -126,16 +126,14 @@ struct ReferenceRecorder: Sendable {
                 throw ReferenceIndex.issue("STALE_INDEX", "The compiler or handbook evidence differs. Run stateui repo explain record.")
             }
         } else {
+            if let current = try? ReferenceIndex.load(root), current.manifest.files == checks {
+                return "Reference unchanged (\(symbols.count) declarations)."
+            }
             let library = await checkout.library(runner: ProcessRunner(), tools: tools)
             let manifest = ReferenceIndex.Manifest(
                 schema: ReferenceIndex.schema, version: library.release ?? "unknown", revision: library.revision,
                 fingerprint: digest, files: checks, swift: info?["compilerVersion"] as? String ?? "unknown",
                 target: target, tool: Release.version, features: [], conditions: ["DEBUG", "SWIFT_PACKAGE"])
-            if let current = try? ReferenceIndex.load(root), current.manifest.files == checks,
-               current.manifest.swift == manifest.swift, current.manifest.target == target,
-               current.manifest.version == manifest.version, current.manifest.tool == manifest.tool {
-                return "Reference unchanged (\(symbols.count) declarations)."
-            }
             try files.createDirectory(at: directory, withIntermediateDirectories: true)
             for name in records.keys.sorted() {
                 try records[name]!.write(to: directory.appendingPathComponent(name), options: .atomic)

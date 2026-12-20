@@ -13,7 +13,8 @@ select the tests. The manifest checks use the configured runner's text
 as [evidence of execution](tests.md#every-name-matches). They assume
 separate runner phases, complete and uninterrupted records within the
 process line limit, and no user output that looks like a record or its
-ending. Plain text cannot establish the source of such output. A pass
+ending. These checks recognize a subset of runner output. Plain text
+cannot identify the author of a matching line. A pass
 or failure with a known parameterized signature needs the recorder's
 case count. A display name alone leaves the signature unknown.
 
@@ -50,8 +51,13 @@ build target and generator version. The recorded revision is the base of
 the producing checkout. An answer also names the revision found locally.
 The source fingerprint covers local edits and new files under the API,
 samples, handbook and evidence roots. Generated records have their own
-checksums and do not enter that fingerprint. Record files are replaced
-atomically, the manifest last. A reader refuses mixed or stale generations.
+checksums and do not enter that fingerprint. Both `record` and `check`
+validate the source fingerprint and the files on disk against the
+manifest, then compare the generated record checksums. When they match,
+`record` leaves all three files untouched across commits and toolchains.
+The revision and build details describe the run that produced the files.
+A stale source fingerprint or a missing or damaged file requires a new
+recording. Each replacement is atomic, with the manifest written last.
 
 A missing symbol can have a migration in the selected checkout's
 `CHANGELOG.md`. A `stateui-rename` marker names the exact source and

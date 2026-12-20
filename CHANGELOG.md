@@ -1968,6 +1968,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Tooling
 
+- `stateui repo explain record` leaves a valid manifest untouched when the
+  source fingerprint and both generated records match, even on a different
+  commit or toolchain. `check` verifies the sources and records by content.
+
 - UIKit applications and simulator tests link with the bundle's
   `Frameworks` runpath. Assembly reports missing required `@rpath`
   dylibs and a missing bundle runpath before signing.
@@ -1992,7 +1996,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   seconds fit in `Int` without leading zeros. Text parsing assumes separate
   runner phases, complete and uninterrupted records within the process
   line limit, and no user output that mimics a record or its ending.
-  Plain text cannot tell who printed such a line.
+  Plain text cannot tell who printed such a line. This fallback can miss
+  results in other formats.
   SwiftPM accepts timed XCTest cases with the
   final period on Apple platforms. SwiftPM progress and numbered Android
   parts count only within their totals. Only Android accepts untimed cases.

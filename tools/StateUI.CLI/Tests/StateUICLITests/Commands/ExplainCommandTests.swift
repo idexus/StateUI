@@ -8,11 +8,7 @@ import XCTest
 
 final class ExplainCommandTests: XCTestCase {
     #if os(macOS)
-    /// With only the system shims on PATH, the extractor itself diagnoses the absent fixture module.
-    func testARecorderFindsXcodesExtractorOutsideThePath() async throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: root) }
+    private func checkingTools(in root: URL) throws -> URL {
         let roles = ["api.check", "explain.recipes", "explain.examples", "docs.check"]
         let checks = Dictionary(uniqueKeysWithValues: roles.map { ($0, ["suite": "fixture", "module": "Fixture"]) })
         let plan: [String: Any] = ["schemaVersion": 1, "repository": true, "checks": checks,
@@ -26,6 +22,84 @@ final class ExplainCommandTests: XCTestCase {
         """
         try stub.write(to: swift, atomically: true, encoding: .utf8)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: swift.path)
+        return swift
+    }
+
+    /// Across a commit outside the index, identical records keep the producing manifest even on another compiler.
+    func testARecordWithTheSameContentLeavesTheManifestUntouched() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let api = root.appendingPathComponent("lib/StateUI/exports/api")
+        let index = root.appendingPathComponent("lib/StateUI/exports/explain")
+        let manifest = index.appendingPathComponent("manifest.json")
+        let files = FileManager.default
+        try files.createDirectory(at: api, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: root) }
+        let swift = try checkingTools(in: root)
+        for module in ["StateUI", "StateUI.extending", "StateUITesting"] {
+            let text = module == "StateUI" ? "swift.struct Field: struct Field" : ""
+            try Data(text.utf8).write(to: api.appendingPathComponent(module + ".txt"))
+        }
+        func tool(_ name: String, _ body: String) throws {
+            let url = root.appendingPathComponent(name)
+            try Data(("#!/bin/sh\n" + body).utf8).write(to: url)
+            try files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.path)
+        }
+        try tool("swiftc", #"echo '{"compilerVersion":"one","target":{"triple":"arm64-apple-macosx"}}'"#)
+        try tool("swift-symbolgraph-extract", """
+            while [ "$1" != "-output-dir" ]; do shift || exit 1; done
+            echo '{"symbols":[{"pathComponents":["Field"],"declarationFragments":[{"spelling":"struct Field"}]}]}' > "$2/StateUI.symbols.json"
+            """)
+        let environment = ProcessEnvironment.inherited.setting("SWIFT_BIN", to: swift.path)
+        @discardableResult
+        func run(_ path: String, _ arguments: [String], failingWith reason: String? = nil) async throws -> String {
+            let output = Gathered()
+            let request = ProcessRequest(.path(path), arguments: arguments, environment: environment,
+                                         workingDirectory: root.path, timeout: .seconds(60))
+            let result = try await ProcessRunner().run(request, output: output.add)
+            let errors = output.lines(of: .standardError).joined(separator: "\n")
+            XCTAssertEqual(result.succeeded, reason == nil, errors)
+            if let reason { XCTAssertTrue(errors.contains(reason), errors) }
+            return output.lines(of: .standardOutput).joined(separator: "\n")
+        }
+        let git = "/usr/bin/git"
+        let commit = ["-c", "user.name=Test", "-c", "user.email=test@example.org", "commit", "-qm"]
+        try await run(git, ["init", "-q"])
+        try await run(git, ["add", "lib", "stateui-tests.json"])
+        try await run(git, commit + ["The fixture has one field"])
+        let first = try await run(git, ["rev-parse", "HEAD"])
+        let record = ["repo", "explain", "record"]
+        try await run(Stateui.path, record)
+        let bytes = try Data(contentsOf: manifest)
+        XCTAssertTrue(String(decoding: bytes, as: UTF8.self).contains(first))
+        let stamp = Date(timeIntervalSince1970: 1_000_000)
+        try files.setAttributes([.modificationDate: stamp], ofItemAtPath: manifest.path)
+        try Data("notes".utf8).write(to: root.appendingPathComponent("notes.txt"))
+        try await run(git, ["add", "notes.txt"])
+        try await run(git, commit + ["The fixture has notes"])
+        let next = try await run(git, ["rev-parse", "HEAD"])
+        XCTAssertNotEqual(first, next)
+        try await run(Stateui.path, record)
+        XCTAssertEqual(try Data(contentsOf: manifest), bytes)
+        try tool("swiftc", #"echo '{"compilerVersion":"two","target":{"triple":"arm64-apple-macosx"}}'"#)
+        try await run(Stateui.path, record)
+        XCTAssertEqual(try Data(contentsOf: manifest), bytes)
+        XCTAssertEqual(try files.attributesOfItem(atPath: manifest.path)[.modificationDate] as? Date, stamp)
+        let check = ["repo", "explain", "check"]
+        try await run(Stateui.path, check)
+        try Data().write(to: index.appendingPathComponent("evidence.json"))
+        try await run(Stateui.path, check, failingWith: "Missing or changed record")
+        try await run(Stateui.path, record)
+        try await run(Stateui.path, check)
+        try Data("changed".utf8).write(to: root.appendingPathComponent("README.md"))
+        try await run(Stateui.path, check, failingWith: "The checkout has changed")
+    }
+
+    /// With only the system shims on PATH, the extractor itself diagnoses the absent fixture module.
+    func testARecorderFindsXcodesExtractorOutsideThePath() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let swift = try checkingTools(in: root)
         let environment = ProcessEnvironment.inherited.setting("PATH", to: "/usr/bin:/bin").setting("SWIFT_BIN", to: swift.path)
         let output = Gathered()
         let request = ProcessRequest(.path(Stateui.path), arguments: ["repo", "explain", "check"],

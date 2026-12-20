@@ -80,7 +80,8 @@ A selected package needs exactly one recognized completion per qualified ID.
 For text results, this check assumes separate runner phases and complete,
 uninterrupted records within the process line limit. It also assumes user
 output never imitates a record or its ending. Plain text alone cannot
-identify who printed such a line.
+identify who printed such a line. The fallback covers only the forms
+described here and can miss results outside them.
 Selection, duplicate checks, pending events and result counts distinguish
 the original Unicode scalars. For example, a precomposed é and an e
 followed by a combining acute accent can identify different Swift methods.
