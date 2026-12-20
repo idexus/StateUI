@@ -70,4 +70,36 @@ final class TestSelectionTests: XCTestCase {
         XCTAssertTrue(selection.selects("AndroidDeclarationExportTests.testTheHostsDeclarationsStand"))
         XCTAssertFalse(selection.selects("AndroidPagesTests.testOne"))
     }
+
+    /// Class, individual and unfiltered dispatch keep the selected bodies in registration order.
+    func testASelectionDispatchesEveryBodyOnce() {
+        let first = "testCaf\u{e9}"
+        let second = "testCafe\u{301}"
+        let both = "PriceTests/\(first),PriceTests/\(second)"
+        for (filter, expected) in [("PriceTests", [1, 2]), ("", [1, 2]), (both, [1, 2]),
+                                   ("PriceTests/" + first, [1]), ("PriceTests/" + second, [2])] {
+            let selection = TestSelection(filter)
+            var pending = PendingTests<() -> Void>()
+            var calls: [Int] = []
+            for (method, value) in [(first, 1), (second, 2)] {
+                let title = "PriceTests." + method
+                if selection.selects(title) { pending.append(title) { calls.append(value) } }
+            }
+            for title in pending.titles { pending.take(title)?() }
+            XCTAssertEqual(calls, expected, filter)
+            XCTAssertTrue(pending.titles.isEmpty)
+        }
+    }
+
+    /// An unexpected or repeated callback cannot consume a pending test.
+    func testACallbackMustMatchTheNextItem() {
+        var pending = PendingTests<Int>()
+        pending.append("Tests.testCaf\u{E9}", 1)
+        pending.append("Tests.testCafe\u{301}", 2)
+        XCTAssertNil(pending.take("Tests.testCafe\u{301}"))
+        XCTAssertEqual(pending.take("Tests.testCaf\u{E9}"), 1)
+        XCTAssertNil(pending.take("Tests.testCaf\u{E9}"))
+        XCTAssertEqual(pending.take("Tests.testCafe\u{301}"), 2)
+        XCTAssertNil(pending.take("Tests.testCafe\u{301}"))
+    }
 }

@@ -1994,8 +1994,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   preserve Node IDs with ordinary Swift class and method names, including
   superscripts and interior dollar signs. A decoding replacement cannot
   supply a browser method. Unrecognized slash-separated IDs are reported.
-  The tool and mobile runners distinguish canonically equivalent Swift
-  test names by their Unicode scalars. Selection and coverage preserve
+  The tool and mobile selectors compare Swift test names by Unicode scalar.
+  Android dispatches selected bodies in order, checking each callback
+  against the exact title. Missing or unexpected callbacks fail the run. Selection and coverage preserve
   U+200B and split at scalar delimiters. Numbered family parts use ASCII digits.
   Android checks each class’s own literal test list and the runner’s
   registrations, ignoring comments and spacing. It quotes the filter for the

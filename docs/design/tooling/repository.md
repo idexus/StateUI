@@ -103,7 +103,12 @@ setting back after, as it was. On an emulator it turns the system's error
 dialogs off (`hide_error_dialogs`), as CI does: a loaded emulator's own
 "isn't responding" dialog takes the tests' window's focus, and Android reads
 the clipboard only to the window in focus; a phone's settings stay its
-owner's. The device's log says each test as it ends;
+owner's. Instrumentation returns each title on the UI thread in the order planned.
+`PendingTests` takes the next body only when the title matches byte for
+byte. Canonically equivalent names keep separate bodies. Unexpected
+callbacks and items still pending at the end fail the run.
+
+The device's log says each test as it ends;
 `am instrument` says `Executed N tests, with M failures`, which decides the
 tests' phase, and a failure is followed by what the system did to the tests'
 window. `--filter` is handed to the runner and stops the run there: a part

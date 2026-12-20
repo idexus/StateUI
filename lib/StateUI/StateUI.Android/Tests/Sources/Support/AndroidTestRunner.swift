@@ -125,8 +125,8 @@ enum AndroidTestRunner {
         return functions.RegisterNatives(env, runner, &methods, jint(methods.count)) == JNI_OK
     }
 
-    /// The items planned, by name, each with what it runs.
-    nonisolated(unsafe) private static var planned: [String: XCTestCase] = [:]
+    /// The selected tests in the order sent to instrumentation.
+    nonisolated(unsafe) private static var planned = PendingTests<XCTestCase>()
 
     /// What the runs said, and how many ran and failed.
     nonisolated(unsafe) private static let observer = ReportingObserver()
@@ -186,7 +186,7 @@ enum AndroidTestRunner {
     private static func plan(filter: String) -> [String] {
         let selection = TestSelection(filter)
         let wanted = { (title: String) in selection.selects(title) }
-        var items: [String] = []
+        planned = PendingTests()
         for entry in testCases {
             for (name, test) in entry.allTests {
                 let title = "\(entry.testCaseClass).\(name)"
@@ -196,26 +196,28 @@ enum AndroidTestRunner {
                     let count = (family.cases.count + casesAnItem - 1) / casesAnItem
                     for number in 1...count where wanted("\(title)@\(number)/\(count)") {
                         let item = "\(title)@\(number)/\(count)"
-                        planned[item] = AndroidConformanceTests(name: "\(name)@\(number)/\(count)") { testCase in
+                        planned.append(item, AndroidConformanceTests(name: "\(name)@\(number)/\(count)") { testCase in
                             try (testCase as! AndroidConformanceTests).conform(
                                 family, part: Conformance.Part(number, of: count))
-                        }
-                        items.append(item)
+                        })
                     }
                 } else if wanted(title) {
-                    planned[title] = entry.testCaseClass.init(name: name, testClosure: test)
-                    items.append(title)
+                    planned.append(title, entry.testCaseClass.init(name: name, testClosure: test))
                 }
             }
         }
-        return items
+        return planned.titles
     }
 
     private static func run(item: jstring?) {
         nonisolated(unsafe) let item = item
         MainActor.assumeIsolated {
             let name = Java.text(item)
-            guard let test = planned.removeValue(forKey: name) else { return }
+            guard let test = planned.take(name) else {
+                failed += 1
+                observer.lines.append("Unexpected test callback: \(name)")
+                return
+            }
             let began = ContinuousClock.now
             test.run()
             executed += test.testRun?.executionCount ?? 0
@@ -229,6 +231,11 @@ enum AndroidTestRunner {
     }
 
     private static func end(env: UnsafeMutablePointer<JNIEnv?>) -> jstring? {
+        let remaining = planned.titles
+        if !remaining.isEmpty {
+            failed += remaining.count
+            observer.lines.append("Tests without callbacks: \(remaining.joined(separator: ", "))")
+        }
         observer.lines.append("Executed \(executed) tests, with \(failed) failures")
         let report = observer.lines.joined(separator: "\n")
         print(report)
