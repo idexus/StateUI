@@ -1980,6 +1980,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   preserve Node IDs with ordinary Swift class and method names, including
   superscripts, and report unrecognized slash-separated IDs.
 
+- `stateui repo explain` uses the symbol graph extractor beside the compiler.
+  On macOS it resolves the system compiler through `xcrun`.
+
 - The Gallery index recognizes single-line regex literals ending in an escaped
   space after `return` or `=`. A division operator passed as an argument
   before a closing parenthesis leaves the next call visible to the scanner.

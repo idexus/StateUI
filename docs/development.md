@@ -547,7 +547,10 @@ mark means.
 Run `stateui repo explain record` after changing public declarations, the
 handbook examples, recipes, Gallery samples or platform evidence. Commit
 the records under `lib/StateUI/exports/explain/` with their inputs. Verify
-them with `stateui repo explain check`. The [authoring guide](authoring/README.md#look-up-a-symbol-offline)
+them with `stateui repo explain check`. Both commands need
+`swift-symbolgraph-extract` beside the selected compiler. On macOS the
+system Swift tools use the Xcode selected by `xcrun`.
+The [authoring guide](authoring/README.md#look-up-a-symbol-offline)
 shows how to read a symbol from an application. The [record format](design/tooling/explain.md)
 describes the inputs and checks.
 

@@ -32,13 +32,34 @@ struct ReferenceRecorder: Sendable {
         let sdk: String
     }
 
-    private func program(_ name: String, _ arguments: [String]) async throws -> String {
+    /// The compiler and its extractor must read the same module format.
+    /// Design: docs/design/tooling/explain.md#records
+    private func compiler() async throws -> URL {
+        guard let swiftc = tools.toolchainProgram("swiftc") else {
+            throw ToolingError(.toolFailed, "Cannot find swiftc in the selected Swift toolchain.")
+        }
+        #if os(macOS)
+        if swiftc.path == "/usr/bin/swiftc" {
+            guard let found = await ToolOutput.standardOutput(.path("/usr/bin/xcrun"), ["--find", "swiftc"]),
+                  found.hasPrefix("/") else {
+                throw ToolingError(.toolFailed, "xcrun cannot locate swiftc in the selected Xcode toolchain.")
+            }
+            return URL(fileURLWithPath: found)
+        }
+        #endif
+        return swiftc
+    }
+
+    private func program(_ executable: URL, _ arguments: [String]) async throws -> String {
         let output = Gathered()
-        let binary = tools.toolchainProgram(name).map { ProcessExecutable.path($0.path) } ?? .name(name)
+        let name = executable.lastPathComponent
+        guard files.isExecutableFile(atPath: executable.path) else {
+            throw ToolingError(.toolFailed, "Cannot run \(name) in the selected Swift toolchain at \(executable.path).")
+        }
         let result = try await ProcessRunner().run(
-            ProcessRequest(binary, arguments: arguments, workingDirectory: root.path, timeout: .seconds(180)), output: output.add)
+            ProcessRequest(.path(executable.path), arguments: arguments, workingDirectory: root.path, timeout: .seconds(180)), output: output.add)
         guard result.succeeded else {
-            throw ToolingError(.toolFailed, "\(name): \(output.lines(of: .standardError).suffix(8).joined(separator: "\n"))")
+            throw ToolingError(.toolFailed, "\(name): \(output.lines(of: .standardError).prefix(8).joined(separator: "\n"))")
         }
         return output.lines(of: .standardOutput).joined(separator: "\n")
     }
@@ -66,7 +87,10 @@ struct ReferenceRecorder: Sendable {
         _ = try await (api, recipes, examples)
         try await verify("docs.check", input: input)
         let data = try JSONDecoder().decode(Inputs.self, from: Data(contentsOf: input))
-        let targetInfo = try await program("swiftc", ["-print-target-info"])
+        let swiftc = try await compiler()
+        let suffix = swiftc.pathExtension.isEmpty ? "" : "." + swiftc.pathExtension
+        let extractor = swiftc.deletingLastPathComponent().appendingPathComponent("swift-symbolgraph-extract" + suffix)
+        let targetInfo = try await program(swiftc, ["-print-target-info"])
         let info = try JSONSerialization.jsonObject(with: Data(targetInfo.utf8)) as? [String: Any]
         guard var target = (info?["target"] as? [String: Any])?["triple"] as? String else {
             throw ToolingError(.toolFailed, "swiftc did not report its target.")
@@ -82,7 +106,7 @@ struct ReferenceRecorder: Sendable {
                         "-skip-synthesized-members", "-output-dir", scratch.path]
             if !data.sdk.isEmpty { args += ["-sdk", data.sdk] }
             args += ["-Xcc", "-fmodule-map-file=" + root.appendingPathComponent("lib/StateUI/StateUI.Host/CStateUIHost/module.modulemap").path]
-            _ = try await program("swift-symbolgraph-extract", args)
+            _ = try await program(extractor, args)
         }
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]

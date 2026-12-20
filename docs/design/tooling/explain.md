@@ -3,6 +3,10 @@
 ## Records
 
 `stateui repo explain record` runs the checkout's API and example checks.
+The recorder finds `swiftc` beside the selected Swift executable or on
+the search path. On macOS, `xcrun --find swiftc` resolves the system shim.
+The recorder runs `swift-symbolgraph-extract` from that compiler's directory.
+An absent or nonexecutable extractor stops generation and names its path.
 The `explain.examples` and `explain.recipes` roles in `stateui-tests.json`
 select the tests. The Gallery's handbook test supplies the same source
 blocks and wrappers it compiles. In the reference run it removes the

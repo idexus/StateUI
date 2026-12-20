@@ -7,6 +7,36 @@ import StateUIToolingProtocol
 import XCTest
 
 final class ExplainCommandTests: XCTestCase {
+    #if os(macOS)
+    /// With only the system shims on PATH, the extractor itself diagnoses the absent fixture module.
+    func testARecorderFindsXcodesExtractorOutsideThePath() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let roles = ["api.check", "explain.recipes", "explain.examples", "docs.check"]
+        let checks = Dictionary(uniqueKeysWithValues: roles.map { ($0, ["suite": "fixture", "module": "Fixture"]) })
+        let plan: [String: Any] = ["schemaVersion": 1, "repository": true, "checks": checks,
+                                  "suites": [["id": "fixture", "runner": "swiftpm", "package": "."]]]
+        try JSONSerialization.data(withJSONObject: plan).write(to: root.appendingPathComponent("stateui-tests.json"))
+        let swift = root.appendingPathComponent("swift")
+        let stub = """
+        #!/bin/sh
+        echo '{"module":".","examples":[],"sdk":""}' > "$STATEUI_EXPLAIN_EXAMPLES"
+        echo "Executed 1 test, with 0 failures"
+        """
+        try stub.write(to: swift, atomically: true, encoding: .utf8)
+        try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: swift.path)
+        let environment = ProcessEnvironment.inherited.setting("PATH", to: "/usr/bin:/bin").setting("SWIFT_BIN", to: swift.path)
+        let output = Gathered()
+        let request = ProcessRequest(.path(Stateui.path), arguments: ["repo", "explain", "check"],
+                                     environment: environment, workingDirectory: root.path, timeout: .seconds(60))
+        let result = try await ProcessRunner().run(request, output: output.add)
+        let errors = output.lines(of: .standardError).joined(separator: "\n")
+        XCTAssertFalse(result.succeeded)
+        XCTAssertTrue(errors.contains("swift-symbolgraph-extract:") && errors.contains("StateUI"), errors)
+    }
+    #endif
+
     private static let repository = URL(fileURLWithPath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
