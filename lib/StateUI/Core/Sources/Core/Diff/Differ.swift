@@ -220,6 +220,7 @@ final class Differ {
 
     private func revisitContents(_ rendered: RenderedNode, walking: Bool, standingAlready: Bool)
         -> (node: RenderedNode, patch: HostPatch) {
+        Renderer.shared.visited += 1
         if let placeholder = rendered.placeholder {
             if rendered.scopedEntries != nil {
                 return element(id: rendered.id, rendered: rendered, node: placeholder, forced: true,

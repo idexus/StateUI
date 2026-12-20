@@ -38,9 +38,9 @@ final class Bench {
     var work: Work {
         let tally = HostBoundary.tally
         return Work(
-            renders: tally.renders, built: tally.built, walks: tally.walks, texts: tally.texts, made: calls.made,
-            applied: calls.applied, arranged: calls.arranged, presented: calls.presented, placed: calls.placed,
-            left: calls.left)
+            renders: tally.renders, built: tally.built, walks: tally.walks, texts: tally.texts, visited: tally.visited,
+            made: calls.made, applied: calls.applied, arranged: calls.arranged, presented: calls.presented,
+            placed: calls.placed, left: calls.left)
     }
 
     /// The first element of `type`.

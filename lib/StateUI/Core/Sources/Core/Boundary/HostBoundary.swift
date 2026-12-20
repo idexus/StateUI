@@ -436,7 +436,7 @@
         return HostTally(
             renders: renderer.renders, empty: renderer.emptyRenders,
             refused: renderer.refusedWrites, alive: renderer.liveNodes, runs: GateRuns.underWay,
-            built: renderer.built, walks: renderer.walks, texts: renderer.texts)
+            built: renderer.built, walks: renderer.walks, texts: renderer.texts, visited: renderer.visited)
     }
 
     /// Reports a native event: its handlers start at once on `MainActor`, each

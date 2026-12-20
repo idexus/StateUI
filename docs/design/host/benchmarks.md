@@ -37,6 +37,7 @@ CI runs that once on macOS, beside the suites.
   built      composed views' bodies built
   walks      views walked for their state and inputs
   texts      identities named with a text
+  visited    kept elements entered to look for what a write changed
   made       native halves made                         the bench's
   applied    patches applied to a native half           native halves
   arranged   children arranged again by a frame
@@ -45,7 +46,7 @@ CI runs that once on macOS, beside the suites.
   left       native halves let go as their element left
 ```
 
-The first four are the core's, kept for the tally (core/diagnostics.md). The
+The first five are the core's, kept for the tally (core/diagnostics.md). The
 rest are the calls the host layer makes on a native half - each a toolkit's
 call on a native host, a relay's on the Web and Android - so they count what
 a host pays for, whatever its toolkit.

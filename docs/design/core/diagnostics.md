@@ -20,6 +20,8 @@ is in invalidation.md.
   texts      how many identities the renders named with a text: a walked
              part, a statement, a conversion, a layout slot, an author's
              identity described, an ItemsView's entry
+  visited    how many kept elements the renders entered to look for what a
+             write changed (identity-and-diffing.md)
 ```
 
 `empty` is how a write that should have asked for nothing is found; `refused`
@@ -34,7 +36,7 @@ through `HostBoundary.tally` - a Swift runtime writes it with its own totals
 under `STATEUI_TALLY=1` (host/patches.md): this side has no environment to
 read.
 
-`built`, `walks` and `texts` are the renders' work rather than what stands:
+`built`, `walks`, `texts` and `visited` are the renders' work rather than what stands:
 the host layer's benchmarks count each gesture's share of them
 (host/benchmarks.md), and a tally line leaves them out.
 
