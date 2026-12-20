@@ -1459,6 +1459,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- A list preserving its scroll position waits for held cells to finish
+  layout before accepting the leading item's offset after a prepend.
+
 - A local drop clears its preview and refusal when its surface changes area or leaves.
   Ending the drag also releases the preview state.
 

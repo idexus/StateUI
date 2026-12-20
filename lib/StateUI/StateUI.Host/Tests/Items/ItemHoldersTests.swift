@@ -70,6 +70,7 @@ private struct ChangingPage: View {
 private final class Cell: ItemHolder {
     var identity: String?
     var shown: MountedElement?
+    var needsItemLayout = false
 
     func hold(_ identity: String, _ item: MountedElement?) {
         self.identity = identity
@@ -640,6 +641,56 @@ final class ItemHoldersTests: XCTestCase {
         XCTAssertNil(holders.pressEnded(on: one), "the press ended once")
         holders.pressBegan(on: nil)
         XCTAssertNil(holders.pressEnded(on: one), "begun on no item")
+    }
+
+    /// A prepend keeps the measured inset even if the anchor looks right before another cell gets its entry.
+    func testAPrependedListKeepsItsOffsetThroughALateCellMeasurement() throws {
+        let data = State(wrappedValue: [7, 8])
+        Renderer.shared.setApplication(OneWindowApplication {
+            ItemsView(data.wrappedValue) { Text("\($0)") }.preservesScrollPosition(true)
+        })
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+        let items = ItemHolders(list, in: runtime)
+        items.takeEntries()
+        let anchor = try XCTUnwrap(items.identities.first)
+        let cell = Cell()
+        items.hold(anchor, in: cell)
+        try XCTUnwrap(list.native as? NoView).frame = [0, 0, 100, 120, 0, 0, 0, 0]
+        let row = try XCTUnwrap(cell.shown?.placed?.native as? NoView)
+        row.frame = [0, 0, 100, 52, 0, -17, 0, 0]
+        var shifts: [Double] = []
+        items.bringItem = { _ in XCTFail("the anchor is already visible") }
+        items.shiftContent = { shifts.append($0) }
+        items.reportVisible()
+
+        data.wrappedValue = [6, 7, 8]
+        runtime.pump.turn()
+        XCTAssertNotNil(items.takeEntries())
+        XCTAssertEqual(items.identities.dropFirst().first, anchor)
+        let preceding = Cell()
+        let added = try XCTUnwrap(items.identities.first)
+        items.hold(added, in: preceding)
+        let entry = try XCTUnwrap(preceding.shown)
+        preceding.hold(added, nil)
+        items.reportVisible()
+        XCTAssertTrue(shifts.isEmpty)
+        preceding.hold(added, entry)
+        preceding.needsItemLayout = true
+        row.frame = [0, 0, 100, 52, 0, -28, 0, 0]
+        items.reportVisible()
+        XCTAssertTrue(shifts.isEmpty, "the cell has its entry but still shows its estimate")
+        preceding.needsItemLayout = false
+        row.frame = [0, 0, 100, 52, 0, -36, 0, 0]
+        items.reportVisible()
+        XCTAssertEqual(shifts, [-19])
+        row.frame = [0, 0, 100, 52, 0, -17, 0, 0]
+        items.reportVisible()
+        row.frame = [0, 0, 100, 52, 0, -22, 0, 0]
+        items.reportVisible()
+        XCTAssertEqual(shifts, [-19], "once measured, the list is free to move")
     }
 
     /// A list its bars cover whole - meeting across its height, or across its width - shows no item: a row standing

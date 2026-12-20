@@ -115,6 +115,7 @@ final class UIKitItemsViewTests: XCTestCase {
         XCTAssertFalse(said.emptyViewports.contains { $0.contains("4 entries") }, "the list given its height")
     }
 
+    /// The first visible record keeps its measured partial offset once the new cells have laid out.
     @MainActor
     func testPrependingKeepsTheVisibleIDAndPartialOffset() throws {
         let data = State(wrappedValue: Array(50..<130))
@@ -129,21 +130,44 @@ final class UIKitItemsViewTests: XCTestCase {
         defer { host.finish() }
         let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
         let collection = items.collection
-        func leadingOffset(_ item: Int) -> Double? {
-            collection.layoutAttributesForItem(at: IndexPath(item: item, section: 0))
-                .map { $0.frame.minY - collection.bounds.minY }
+        func measuredRow(_ item: Int) -> CGRect? {
+            host.layOut()
+            host.frame()
+            let path = IndexPath(item: item, section: 0)
+            guard let cell = collection.cellForItem(at: path) as? UIKitItemCell,
+                  cell.holder.shown != nil, !cell.holder.needsItemLayout,
+                  let frame = collection.layoutAttributesForItem(at: path)?.frame,
+                  frame.height > 0, cell.frame == frame, frame.intersects(collection.bounds)
+            else { return nil }
+            return frame.offsetBy(dx: 0, dy: -collection.bounds.minY)
         }
-        host.settle { host.frame(); return reports.last?.first == 50 }
+        func visibleRecords(startingAt firstID: Int) -> [Int] {
+            collection.indexPathsForVisibleItems.map { firstID + $0.item }.sorted()
+        }
+        host.settle { measuredRow(0) != nil && reports.last?.first == 50 }
+        let first = try XCTUnwrap(measuredRow(0))
         XCTAssertEqual(reports.last?.first, 50)
-        collection.contentOffset = CGPoint(x: 0, y: 17)
-        host.settle { host.frame(); return reports.last?.count == 4 }
-        let offset = try XCTUnwrap(leadingOffset(0))
-        XCTAssertEqual(offset, -17, accuracy: 1)
+        let inset = (first.height / 2).rounded()
+        collection.contentOffset.y += inset
+        host.settle {
+            guard let row = measuredRow(0) else { return false }
+            return abs(row.minY - (first.minY - inset)) <= 1 && reports.last == visibleRecords(startingAt: 50)
+        }
+        let offset = try XCTUnwrap(measuredRow(0)).minY
+        XCTAssertEqual(offset, first.minY - inset, accuracy: 1)
+        XCTAssertLessThan(offset, 0)
+        XCTAssertGreaterThan(offset, -first.height)
         let original = try XCTUnwrap(reports.last)
+        XCTAssertEqual(original.first, 50)
+        XCTAssertEqual(original, visibleRecords(startingAt: 50))
         data.wrappedValue = Array(0..<130)
-        host.settle { host.frame(); return abs((leadingOffset(50) ?? 1000) - offset) <= 1 && reports.last == original }
+        host.settle {
+            guard let row = measuredRow(50), collection.numberOfItems(inSection: 0) == 130 else { return false }
+            return abs(row.minY - offset) <= 1 && visibleRecords(startingAt: 0) == original && reports.last == original
+        }
+        XCTAssertEqual(visibleRecords(startingAt: 0), original)
         XCTAssertEqual(reports.last, original)
-        XCTAssertEqual(try XCTUnwrap(leadingOffset(50)), offset, accuracy: 1)
+        XCTAssertEqual(try XCTUnwrap(measuredRow(50)).minY, offset, accuracy: 1)
     }
 
     /// A tap extends a selection of many - UIKit performs no primary action there, which would select the item alone -

@@ -11,6 +11,9 @@
     /// The entry whose subtree the cell shows, where it shows one.
     var shown: MountedElement? { get }
 
+    /// Whether the toolkit still has to lay out this cell's entry.
+    var needsItemLayout: Bool { get }
+
     /// Holds the entry of `identity`, showing `item`'s subtree, or nothing until it is built.
     func hold(_ identity: String, _ item: MountedElement?)
 
@@ -19,6 +22,9 @@
 }
 
 @_spi(Host) extension ItemHolder {
+    /// A cell that lays out at once has no pending pass.
+    public var needsItemLayout: Bool { false }
+
     /// Whether the cell is to show `item` anew, its view `showing` a subtree or not: another entry than it shows, an
     /// entry where its view shows nothing, or nothing where its view shows one.
     public func showsAnew(_ item: MountedElement?, viewShowing showing: Bool) -> Bool {
@@ -141,8 +147,13 @@
         }
         hits.sort { $0.index < $1.index }
         if let waiting = restoring, request.preserveItem {
-            restoring = nil
             let hit = hits.first { $0.id == waiting.id }
+            // The cell's layout reports the next frame. An estimate spends no correction and proves no landing.
+            // Design: docs/design/host/items.md#the-visible-rows
+            if (hit != nil || waiting.attempts > 0), holders.contains(where: {
+                $0.key == $0.value.identity && ($0.value.shown == nil || $0.value.needsItemLayout)
+            }) { return }
+            restoring = nil
             let delta = (hit?.offset ?? waiting.offset) - waiting.offset
             if waiting.attempts < 3, hit == nil || abs(delta) > 0.001 {
                 restoring = (waiting.id, waiting.offset, waiting.attempts + 1)

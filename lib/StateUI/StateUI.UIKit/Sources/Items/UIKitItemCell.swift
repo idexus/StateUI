@@ -23,6 +23,8 @@ final class UIKitItemHolder: ItemHolder {
     private let itemView = UIKitSingleChildView()
     weak var collection: ItemHolders?
 
+    var needsItemLayout: Bool { itemView.window != nil && itemView.layer.needsLayout() }
+
     /// The cell, which UIKit measures again when told its size may have changed.
     private weak var cell: UIView?
 

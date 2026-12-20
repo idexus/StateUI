@@ -254,8 +254,10 @@ frame cannot contribute a hit.
 For a change of records, keep the first visible ID and its leading offset.
 If the ID disappeared, look forward in the old order, then backward.
 The toolkit can bring the record into view and correct the offset as
-estimates give way to measurements. Correction is bounded and yields to
-a new scroll request. Verify the item's frame relative to the viewport.
+estimates give way to measurements. After bringing the item into view,
+the host waits for held entries and pending cell layouts before accepting
+or correcting the offset. The next layout reports the new frames.
+Only actual moves spend the correction budget. A new scroll takes over. Verify the item's frame relative to the viewport.
 The absolute scroll offset can include estimates for unmeasured rows.
 
 ## A list with no room
