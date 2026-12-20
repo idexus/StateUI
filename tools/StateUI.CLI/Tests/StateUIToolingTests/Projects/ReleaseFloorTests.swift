@@ -9,6 +9,15 @@ import XCTest
 /// The oldest release the tool makes an application from is the editor's too: the editor offers no release the tool
 /// refuses, and refuses none the tool takes.
 final class ReleaseFloorTests: XCTestCase {
+    /// The current release notes give one minimum for the tool and editor.
+    func testAReleaseHasOneDocumentedToolFloor() throws {
+        let file = ProjectReaderTests.repository.appendingPathComponent("CHANGELOG.md")
+        let changes = try String(contentsOf: file, encoding: .utf8)
+        let section = try XCTUnwrap(changes.components(separatedBy: "\n## ").first { $0.hasPrefix(Release.version + " - ") })
+        let floors = section.matches(of: /The tool builds (?:with StateUI |releases from )([0-9]+\.[0-9]+\.[0-9]+)/)
+        XCTAssertEqual(floors.map { String($0.1) }, [Release.oldestUsable])
+    }
+
     func testTheEditorsOldestReleaseIsTheTools() throws {
         let editor = ProjectReaderTests.repository.appendingPathComponent("editors/VSCode")
         let manifest = try JSONSerialization.jsonObject(

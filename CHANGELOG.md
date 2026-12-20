@@ -2022,8 +2022,6 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   for it - `STATEUI_TALLY=1 stateui run --host gtk --device "Ubuntu 26"` on a Mac tallies on the guest; it handed
   the guest service's own. `application/run` takes them as `environment`. What is handed arrives whole on every
   platform - a page's parameter encoded, an Android extra quoted - and a debugger's run is handed them too.
-- The tool builds releases from 0.8.6 on - the first whose heads are packages of their own - and refuses an older
-  one before anything is cloned; the editor's least release is the same.
 - `stateui doctor --host gtk` asks for GTK 4.20 or newer, the least the GTK host is written against.
 - An editor's service interrupted ends with status 130, as every command does; it ended with 6, as a client lost.
 - A release is a tag named three numbers whole: a tag ending in them - `archive/refs/tags/9.0.0` - is none.
