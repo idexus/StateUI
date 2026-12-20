@@ -76,6 +76,11 @@ extension Differ {
         result.destroying = node.destroying
         result.hostEvents = node.hostEvents
 
+        // What an identity scope it holds came to, and what a walk asks of it before entering it.
+        result.scopedEntries = work.scoped?.current
+        result.identityKeys = node.identityKeys
+        result.summarize()
+
         return (result, work.patch)
     }
 

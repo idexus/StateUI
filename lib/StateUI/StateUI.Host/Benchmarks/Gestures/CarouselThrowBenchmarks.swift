@@ -26,7 +26,7 @@ final class CarouselThrowBenchmarks: XCTestCase {
         }
 
         XCTAssertEqual(work, Work(
-            renders: 1, built: 1, walks: 0, texts: 0, visited: 67, made: 0, applied: 0, arranged: 0, presented: 25,
+            renders: 1, built: 1, walks: 0, texts: 0, visited: 6, made: 0, applied: 0, arranged: 0, presented: 25,
             placed: 300, left: 0))
     }
 }

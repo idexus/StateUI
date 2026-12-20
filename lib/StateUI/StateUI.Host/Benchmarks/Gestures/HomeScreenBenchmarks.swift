@@ -28,7 +28,7 @@ final class HomeScreenBenchmarks: XCTestCase {
         bench.frames(for: 1_000)
 
         XCTAssertEqual(work, Work(
-            renders: 12, built: 36, walks: 12, texts: 0, visited: 4_080, made: 0, applied: 60, arranged: 0,
+            renders: 12, built: 36, walks: 12, texts: 0, visited: 48, made: 0, applied: 60, arranged: 0,
             presented: 80, placed: 3_840, left: 0))
     }
 }

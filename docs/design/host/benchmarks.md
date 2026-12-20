@@ -46,7 +46,12 @@ CI runs that once on macOS, beside the suites.
   left       native halves let go as their element left
 ```
 
-The first five are the core's, kept for the tally (core/diagnostics.md). The
+The first five are the core's, kept for the tally (core/diagnostics.md). A
+render enters the path to what it builds and no kept element beside it
+([a subtree nobody reads](../core/identity-and-diffing.md#a-subtree-nobody-reads)):
+four elements a render on the home screen, in the stack turned over and in
+the rows scrolled. Entering every kept element took 340 a render on the home
+screen - 4,080 for the gesture - and 804 in the stack, 16,080. The
 rest are the calls the host layer makes on a native half - each a toolkit's
 call on a native host, a relay's on the Web and Android - so they count what
 a host pays for, whatever its toolkit.

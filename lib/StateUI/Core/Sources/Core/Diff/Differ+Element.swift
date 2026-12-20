@@ -75,10 +75,7 @@ extension Differ {
             sizes.describe(in: &work.node.properties, previously: work.previous?.properties[.adjustments], into: &work.patch)
         }
         describesPageRoot = false
-        let result = finish(work, children: children)
-        result.node.scopedEntries = work.scoped?.current
-        result.node.identityKeys = work.node.identityKeys
-        return result
+        return finish(work, children: children)
     }
 
     /// The element's own steps before its children: a page's view described, a split's room prepared, its own
@@ -560,6 +557,8 @@ extension Differ {
             type: rendered.type, insteadOf: rendered)
         rendered.placeholder = node
 
+        // Walked for what changed below it, unless nothing there asks this walk for a visit.
+        if rendered.rests(for: changed) { return (rendered, HostPatch(id: rendered.id, type: rendered.type)) }
         return revisit(rendered, walking: false, standingAlready: true)
     }
 

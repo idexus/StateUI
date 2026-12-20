@@ -212,6 +212,7 @@ final class Differ {
            let old = scoped.previous[key], old.rendered === rendered, scoped.reserves(key) {
             _ = scoped.claim(key)
             let result = revisitContents(rendered, walking: walking, standingAlready: false)
+            result.node.standAsScopeEntry()
             scoped.current[key] = .init(written: old.written, rendered: result.node, parent: standing, providers: scope)
             return result
         }
@@ -272,8 +273,11 @@ final class Differ {
         defer { if rendered.contentOwner != nil { owners.removeLast() } }
 
         var changedChildren: [HostPatch] = []
+        var entered = false
 
-        for (index, child) in rendered.children.enumerated() {
+        // A child nothing at or below reads the changes, holding nothing every walk visits, stands as it is.
+        for (index, child) in rendered.children.enumerated() where !child.rests(for: changed) {
+            entered = true
             let (node, childPatch) = revisit(child)
             rendered.children[index] = node
 
@@ -281,6 +285,9 @@ final class Differ {
                 changedChildren.append(childPatch)
             }
         }
+
+        // What stands below it may read other states now: it says so again, as every element above it does.
+        if entered { rendered.summarize() }
 
         if !changedChildren.isEmpty {
             patch.children = .changed(changedChildren)

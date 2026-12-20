@@ -515,7 +515,8 @@ the values it wears read it - which is correct precisely because the walk got
 there: the parent was left alone, so nobody computed newer inputs. A parent that is rebuilt writes fresh
 placeholders for its children, and those go through the full `element` path.
 A clean walk moves nothing: a child's place among its siblings is its
-parent's business.
+parent's business. It enters only the elements a write can reach
+([a subtree nobody reads](#a-subtree-nobody-reads)).
 
 An element keeps what the clean walk needs to build it without its parent:
 a composed view keeps its placeholder, a container keeps its node with the
@@ -531,6 +532,52 @@ follow - the user's press, the pointer, a bound enablement - whether the
 states are its own or its style's, known once the style is applied. A change
 of those starts at the element, and the view that returned it is not built:
 a press or a bound `isEnabled` handed on describes the control alone.
+
+## A subtree nobody reads
+
+A walk enters a kept element only where something at or below it can ask for
+work. Every element says two things of its subtree (`RenderedNode.readBelow`,
+`visitedAlways`):
+
+```text
+  the states read at and below it   exactly, as a set, while they are no
+                                    more than eight (`SubtreeReads.limit`);
+                                    past that, `many`
+  whether every walk visits it      it, or something below it, is one of
+                                    the three every walk asks again
+```
+
+A child whose set holds none of the written states, and which not every walk
+visits, stands as it is: the walk does not enter it, pushes nothing for it and
+makes no patch of it. A view is asked the same as it is carried, so a parent
+built again over carried views enters none that nothing was written below. An
+element whose set is `many` is entered, and its children asked one by one.
+
+The set is exact, so the same write enters the same elements on every run and
+every machine, and the tally's `visited` (diagnostics.md) is a number a test
+asserts. A hashed mask would not give that: nearly every element of a themed
+application reads the theme, and a state sharing the theme's bit would enter
+nearly all of them, in one launch and not the next.
+
+Three things are visited by every walk, whatever was written, so the path to
+each is always entered:
+
+- a view refused its place, asked again
+  ([one value in two places](#one-value-in-two-places));
+- a view holding an `@Environment` slot: its place goes on record again, in
+  the tree's order, for a view built later in the walk to be checked against;
+- an identity scope's holder, built again by every walk, and each entry of
+  the scope, claimed as the walk reaches it - an entry not reached would be
+  parked while it stands on screen.
+
+The summary is said in two places. An element is made in one (`finish`),
+which works it out from the element's reads and its children's summaries. Its
+reads are fixed for its life, so afterwards only a child can change it, and
+children change only as a clean walk writes back the ones it entered: every
+element the walk entered a child of says its summary again on the way back
+up. All the way up, not at the parent of what was built alone - an element two
+levels above a view that came to read another state says so too, or a write
+of that state never reaches the view.
 
 ## Containers run their own content
 

@@ -80,6 +80,7 @@ extension Differ {
     @inline(never)
     private func record(_ child: RenderedNode, from work: ElementWork, in scope: ScopedIdentities,
                         key: AuthoredIdentity, parked: Bool) {
+        child.standAsScopeEntry()
         if parked, let old = scope.previous[key] {
             scope.current[key] = .init(written: old.written, rendered: child, parent: standing, providers: old.providers)
         } else {

@@ -175,6 +175,15 @@ final class RenderedNode {
     /// Its readings of what it shows, held while it stands.
     var shown: [ShownReading] = []
 
+    /// The states read at and below it, and whether something there is entered by every walk: what a walk asks
+    /// before it enters the element.
+    /// Design: docs/design/core/identity-and-diffing.md#a-subtree-nobody-reads
+    private(set) var readBelow = SubtreeReads.states([])
+    private(set) var visitedAlways = false
+
+    /// Whether an identity scope holds it as an entry, claimed again as each walk reaches it.
+    private(set) var isScopeEntry = false
+
     /// One element as the host has it. Made by the differ.
     init(
         id: ElementID,
@@ -225,6 +234,28 @@ final class RenderedNode {
 
         // And one of the living, for the tally's `alive`.
         Renderer.shared.nodeBorn()
+    }
+
+    /// Whether one of its views holds an `@Environment` slot, placed again by every walk.
+    var holdsSlots: Bool { views.contains { !$0.slots.isEmpty } }
+
+    /// Says again what a walk asks of it, from what it is and what its children say: as it is made, and after a
+    /// walk entered a child of it.
+    func summarize() {
+        readBelow = SubtreeReads(own: reads, children: children)
+        visitedAlways = refused || scopedEntries != nil || isScopeEntry || holdsSlots
+            || children.contains { $0.visitedAlways }
+    }
+
+    /// An identity scope holds it as an entry from now on.
+    func standAsScopeEntry() {
+        isScopeEntry = true
+        visitedAlways = true
+    }
+
+    /// Whether a walk for `changed` finds nothing to do at or below it.
+    func rests(for changed: Set<ObjectIdentifier>) -> Bool {
+        !visitedAlways && readBelow.isDisjoint(with: changed)
     }
 
     isolated deinit {

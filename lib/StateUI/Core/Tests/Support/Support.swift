@@ -157,6 +157,7 @@ final class Renders {
 
         let result = differ.reconcile(rendered, with: tree, styles: styles, changed: changed)
         rendered = result.node
+        checkSummaries()
         runFired()
         return result.patch
     }
@@ -176,6 +177,47 @@ final class Renders {
         }
         rendered.map { walk($0, under: []) }
         return worn
+    }
+
+    /// Every element of the standing tree, parents first.
+    var elements: [RenderedNode] {
+        func walk(_ node: RenderedNode) -> [RenderedNode] { [node] + node.children.flatMap(walk) }
+        return rendered.map(walk) ?? []
+    }
+
+    /// Fails where an element of the standing tree says of its subtree something other than what the subtree comes
+    /// to, worked out again from the leaves, or a scope's entry standing in the tree does not say it is one. Run
+    /// after every render, so every test rendering here guards what a walk skips by.
+    private func checkSummaries() {
+        guard let rendered else { return }
+
+        // The states read at and below, nil past the limit; and whether something there is visited by every walk.
+        func check(_ node: RenderedNode) -> (reads: Set<ObjectIdentifier>?, always: Bool) {
+            var reads: Set<ObjectIdentifier>? = node.reads
+            var always = node.refused || node.scopedEntries != nil || node.isScopeEntry || node.holdsSlots
+            for child in node.children {
+                let below = check(child)
+                reads = below.reads.flatMap { reads?.union($0) }
+                always = always || below.always
+            }
+            if let all = reads, all.count > SubtreeReads.limit { reads = nil }
+            let comes = reads.map(SubtreeReads.states) ?? .many
+            if node.readBelow != comes || node.visitedAlways != always {
+                XCTFail("the element \(node.id) says \(node.readBelow), always visited: \(node.visitedAlways); "
+                    + "its subtree comes to \(comes), always visited: \(always)")
+            }
+            return (reads, always)
+        }
+        _ = check(rendered)
+
+        let standing = elements
+        let inTree = Set(standing.map(ObjectIdentifier.init))
+        for holder in standing {
+            for entry in (holder.scopedEntries ?? [:]).values
+            where inTree.contains(ObjectIdentifier(entry.rendered)) && !entry.rendered.isScopeEntry {
+                XCTFail("the element \(entry.rendered.id) is an entry of the scope \(holder.id) and does not say so")
+            }
+        }
     }
 
     /// The words every element of the standing tree says, in the tree's order: what a sparse patch leaves out.
@@ -230,6 +272,7 @@ final class Renders {
             differ.reconcile(rendered, with: tree, styles: styles, changed: changed))
 
         rendered = result.node
+        checkSummaries()
         return result.patch
     }
 
@@ -241,6 +284,7 @@ final class Renders {
         differ.written = Renderer.shared.pendingWrites
         let result = differ.revisit(rendered!, changed: changed)
         rendered = result.node
+        checkSummaries()
         runFired()
         return result.patch
     }
@@ -253,6 +297,7 @@ final class Renders {
     func renderFromScratch(_ tree: Node) -> HostPatch {
         let result = differ.reconcile(rendered, with: tree, describeAll: true)
         rendered = result.node
+        checkSummaries()
         runFired()
         return result.patch
     }
