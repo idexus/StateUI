@@ -557,6 +557,56 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.evaluate(look, on: 0), "shaped as they are, on a ground, as tall, its magnifier")
     }
 
+    /// A search opened from its magnifier stands across the bar's end beside the way back, and nothing of the bar - the
+    /// way back, the sidebar's toggle, the title, an action - stands under it or over it: on a stack's bar and over a
+    /// sidebar view's detail alike.
+    func testAnOpenedSearchCoversNothingOfItsBar() throws {
+        WebBrowser.ask([("density", .number(3)), ("width", .number(390))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+        let query = State(wrappedValue: "")
+        let stack = {
+            NavigationStack(State(wrappedValue: [1]).projectedValue) {
+                Text("Root").pageTitle("Root")
+            } destination: { _ in
+                Text("Rows \(query.wrappedValue)").pageTitle("Search on the bar").pageTitlePosition(.start).toolbar {
+                    Button("About") {}
+                    Button("Home") {}
+                    SearchField(query.projectedValue).placeholder("Search the list")
+                }
+            }
+        }
+        let covered = """
+            (() => {
+              const bar = document.querySelector('.stateui-window > .stateui-bar');
+              if (bar?.getAttribute('data-search') !== 'opened') return 'not opened';
+              const slot = bar.querySelector('.stateui-bar-search').getBoundingClientRect();
+              const shown = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e);
+                return r.width > 0 && r.height > 0 && s.visibility === 'visible' && !e.closest('[hidden]'); };
+              const meets = (r) => r.left < slot.right - 0.5 && slot.left < r.right - 0.5
+                && r.top < slot.bottom - 0.5 && slot.top < r.bottom - 0.5;
+              const under = [...bar.querySelectorAll('button, .stateui-bar-words')]
+                .filter((e) => !e.closest('.stateui-bar-search') && shown(e) && meets(e.getBoundingClientRect()))
+                .map((e) => e.getAttribute('aria-label') || e.innerText.trim());
+              return under.length ? under.join(', ') : 'nothing';
+            })()
+            """
+        let open = "document.querySelector('.stateui-window > .stateui-bar button[aria-label=Search]')?.click()"
+        for (name, sidebar) in [("a stack's bar", false), ("a sidebar view's bar", true)] {
+            let host = WebRuntime.running {
+                if sidebar {
+                    SidebarView { Text("Samples").pageTitle("Gallery") } detail: { stack() }
+                        .showsSidebar(State(wrappedValue: false).projectedValue)
+                } else {
+                    stack()
+                }
+            }
+            host.settle { (try? WebBrowser.evaluate("\(open) ? 'pressed' : 'none'", on: 0)) == "pressed" }
+            host.settle { (try? WebBrowser.evaluate(covered, on: 0)) != "not opened" }
+            XCTAssertEqual(try WebBrowser.evaluate(covered, on: 0), "nothing", "the opened search over \(name)")
+            host.finish()
+        }
+    }
+
     /// THE BAR'S SEARCH FOLDS BEFORE ANY ACTION LEAVES: on a wide bar the field stands at its end; on a phone's bar it
     /// is the magnifier, the actions all standing; pressed, the field opens across the bar holding the keyboard, and
     /// let go empty it folds again.
