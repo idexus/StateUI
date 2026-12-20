@@ -282,7 +282,8 @@ extension AppKitDriver {
         }
         return try completedColors(of: element, at: points) {
             view.window?.contentView?.layoutSubtreeIfNeeded()
-            let size = view.bounds.size
+            let bounds = view.bounds
+            let size = bounds.size
             let (width, height) = (Int(size.width.rounded(.up)), Int(size.height.rounded(.up)))
             guard width > 0, height > 0 else { return nil }
             guard let space = CGColorSpace(name: CGColorSpace.sRGB),
@@ -290,11 +291,13 @@ extension AppKitDriver {
                     data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4, space: space,
                     bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
                   let data = context.data else { throw DriverCannot("allocate a bitmap for \(element.type.name)") }
-            view.displayIgnoringOpacity(view.bounds, in: NSGraphicsContext(cgContext: context, flipped: false))
+            context.translateBy(x: -bounds.minX, y: -bounds.minY)
+            view.displayIgnoringOpacity(bounds, in: NSGraphicsContext(cgContext: context, flipped: false))
             defer { withExtendedLifetime(context) {} }
             let frame = DrawingFrame(width: size.width, height: size.height)
             let bytes = UnsafeRawBufferPointer(start: data, count: context.bytesPerRow * context.height)
-            return frame.colors(of: element.type, at: points, rgba: bytes)
+            let samples = points.map { Point(x: $0.x - bounds.minX, y: $0.y - bounds.minY) }
+            return frame.colors(of: element.type, at: samples, rgba: bytes)
         }
     }
 

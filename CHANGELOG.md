@@ -1965,9 +1965,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Tooling
 
-- The Canvas check requires a sample inside the current drawable frame
-  before a transparent pixel can prove Clear. The missing-file check
-  samples an explicit frame so it can observe an empty picture.
+- The Canvas check requires a sample inside the reported drawing area.
+  AppKit accounts for the bounds origin when drawing and reading the
+  bitmap, so a point outside shifted bounds cannot prove Clear. The
+  missing-file check samples an explicit frame to observe an empty picture.
 
 - Package runs separate Swift Testing JSON events at LF, including CRLF.
   Unicode separators inside a message stay in the event, even above 64 KiB.

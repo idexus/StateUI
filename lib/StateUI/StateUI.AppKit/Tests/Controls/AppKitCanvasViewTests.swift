@@ -24,8 +24,14 @@ final class AppKitCanvasViewTests: XCTestCase {
         }
     }
 
-    private func checkClear(side: CGFloat) throws {
-        let driver = CollapsedCanvas(side: side)
+    /// A shifted canvas must contain the sample that proves Clear.
+    func testAShiftedCanvasNeedsAnInBoundsPixel() throws {
+        try checkClear(side: 40, origin: NSPoint(x: 25, y: 0))
+        try checkClear(side: 40, origin: NSPoint(x: 0, y: 25))
+    }
+
+    private func checkClear(side: CGFloat, origin: NSPoint = .zero) throws {
+        let driver = ResizedCanvas(side: side, origin: origin)
         defer { driver.close() }
         var messages: [String] = []
         let index = try XCTUnwrap(CanvasFamily.cases.firstIndex { $0.name == "aDrawingTheTreeEmptiesLeavesTheCanvasBare" })
@@ -35,14 +41,18 @@ final class AppKitCanvasViewTests: XCTestCase {
         XCTAssertTrue(messages.first?.contains(": cannot obtain a complete drawing of Canvas") == true, "\(messages)")
     }
 
-    @MainActor private final class CollapsedCanvas: HostDriver {
+    @MainActor private final class ResizedCanvas: HostDriver {
         let driver = AppKitDriver()
         var host: String { driver.host }
         var register: HostRegister { driver.register }
         var cannot: [String: String] { driver.cannot }
         func reason(cannot ability: String) -> String? { driver.reason(cannot: ability) }
         let side: CGFloat
-        init(side: CGFloat) { self.side = side }
+        let origin: NSPoint
+        init(side: CGFloat, origin: NSPoint) {
+            self.side = side
+            self.origin = origin
+        }
         var lostFrame = false
         var cleared = false
         func start(clock: DriverClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View) -> MountedTree {
@@ -54,7 +64,7 @@ final class AppKitCanvasViewTests: XCTestCase {
         func close() { driver.close() }
         func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? { try driver.held(property, on: element) }
         func perform(_ act: DriverAction, on element: MountedElement) throws {
-            // Simulate a broken Clear that collapses the canvas and leaves the red drawing in place.
+            // Simulate a broken Clear that changes the bounds and leaves the red drawing in place.
             XCTAssertEqual(act, .activate)
             cleared = true
         }
@@ -62,10 +72,19 @@ final class AppKitCanvasViewTests: XCTestCase {
             guard cleared else { return try driver.color(of: element, at: point) }
             let view = try XCTUnwrap((element.native as? AppKitElement)?.view)
             let frame = view.frame
-            defer { view.frame = frame }
+            let bounds = view.bounds
+            defer {
+                view.frame = frame
+                view.bounds = bounds
+            }
             XCTAssertNotNil(try driver.color(of: element, at: point))
             view.frame = NSRect(x: 0, y: 0, width: side, height: side)
-            if side > 0 {
+            view.setBoundsOrigin(origin)
+            if origin != .zero {
+                let ink = NSPoint(x: origin.x > 0 ? 30 : 20, y: origin.y > 0 ? 30 : 20)
+                XCTAssertTrue(view.bounds.contains(ink))
+                XCTAssertNotNil(try driver.color(of: element, at: Point(x: ink.x, y: ink.y)), "red must still be visible")
+            } else if side > 0 {
                 XCTAssertNotNil(try driver.color(of: element, at: Point(x: 5, y: 5)), "red must still be visible")
             }
             lostFrame = !view.bounds.contains(NSPoint(x: point.x, y: point.y))

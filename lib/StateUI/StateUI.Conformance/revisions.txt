@@ -60,7 +60,7 @@ Application 18
 TextSpan 6
 TextSpans 3
 Separator 4
-Canvas 5
+Canvas 6
 Rectangle 7
 Stepper 8
 KeyboardElement 22
