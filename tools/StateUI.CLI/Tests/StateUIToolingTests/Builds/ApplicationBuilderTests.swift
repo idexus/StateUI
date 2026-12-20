@@ -182,6 +182,7 @@ final class ApplicationBuilderTests: XCTestCase {
         let said = try String(contentsOf: bench.arguments, encoding: .utf8)
         XCTAssertTrue(said.contains("--triple arm64-apple-ios26.4-simulator"), said)
         XCTAssertTrue(said.contains("--sdk ") && said.contains("iPhoneSimulator"), said)
+        XCTAssertTrue(said.contains("-Xlinker -rpath -Xlinker @executable_path/Frameworks"), said)
         let plist = try XCTUnwrap(try PropertyListSerialization.propertyList(
             from: Data(contentsOf: try FileURI.url(XCTUnwrap(built.bundleUri)).appendingPathComponent("Info.plist")), format: nil)
             as? [String: Any])

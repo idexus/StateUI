@@ -1965,6 +1965,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Tooling
 
+- UIKit applications and simulator tests link with the bundle's
+  `Frameworks` runpath. Assembly reports missing required `@rpath`
+  dylibs and a missing bundle runpath before signing.
+
 - The Canvas check requires a sample inside the reported drawing area.
   AppKit accounts for the bounds origin when drawing and reading the
   bitmap, so a point outside shifted bounds cannot prove Clear. The
@@ -1983,9 +1987,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   alone leaves the signature unknown. Plain skips need no count.
   The reader checks the result mark and issue counts. Counts and whole
   seconds fit in `Int` without leading zeros. Text parsing assumes separate
-  runner phases and complete, uninterrupted records within the process
-  line limit. It cannot distinguish user output that mimics a record or
-  its ending.
+  runner phases, complete and uninterrupted records within the process
+  line limit, and no user output that mimics a record or its ending.
+  Plain text cannot tell who printed such a line.
   SwiftPM accepts timed XCTest cases with the
   final period on Apple platforms. SwiftPM progress and numbered Android
   parts count only within their totals. Only Android accepts untimed cases.

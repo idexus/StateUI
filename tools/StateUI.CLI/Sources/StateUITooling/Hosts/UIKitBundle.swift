@@ -39,6 +39,9 @@ public struct UIKitBundle: Sendable {
     /// their artwork changed.
     public var work: URL
 
+    /// Libraries provided by the simulator platform to a test application.
+    var platformLibraries: URL?
+
     /// The bundle of `application`'s `product` as SwiftPM laid it in `binaries` for `platform`.
     public init(
         application: URL, name: String, product: String, binaries: URL, identity: ApplicationFile, minimumSystem: String,
@@ -63,7 +66,7 @@ public struct UIKitBundle: Sendable {
 
     /// Assembles the bundle in `staging`, signed as `signing` says, and answers its folder.
     ///
-    /// - Throws: ``ToolingError`` `TOOL_FAILED` where `actool` or `codesign` refused.
+    /// - Throws: ``ToolingError`` `TOOL_FAILED` for a missing linked library, a missing runpath, or a failed tool.
     public func assemble(in staging: URL, signing: Signing) async throws -> URL {
         let files = FileManager.default
         let bundle = staging.appendingPathComponent(bundlePath)
@@ -77,8 +80,7 @@ public struct UIKitBundle: Sendable {
         for library in libraries {
             try files.copyItem(at: binaries.appendingPathComponent(library), to: frameworks.appendingPathComponent(library))
         }
-        // SwiftPM's rpaths point into its own folders; the bundle's libraries stand in Frameworks.
-        _ = try? await ToolStep.run(.name("install_name_tool"), ["-add_rpath", "@executable_path/Frameworks", program.path])
+        try await UIKitLibraries.verify(program, in: frameworks, platform: platformLibraries)
 
         let images = application.appendingPathComponent("Resources/Images")
         if files.fileExists(atPath: images.path) {

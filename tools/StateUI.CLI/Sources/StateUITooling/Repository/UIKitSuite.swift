@@ -48,8 +48,8 @@ struct UIKitSuite {
         let (frameworks, libraries) = ("\(platform)/Developer/Library/Frameworks", "\(platform)/Developer/usr/lib")
         let found = [("-F", frameworks), ("-I", libraries)].flatMap { ["-Xswiftc", $0.0, "-Xswiftc", $0.1] }
             + [("-F", frameworks), ("-L", libraries), ("-rpath", frameworks), ("-rpath", libraries)].flatMap { ["-Xlinker", $0.0, "-Xlinker", $0.1] }
-        let common = ["--package-path", package.path, "--scratch-path", context.scratch.path, "--configuration", "debug",
-                      "--triple", triple, "--sdk", sdk.path] + found
+        let common = ["--package-path", package.path, "--scratch-path", context.scratch.path, "--configuration", "debug"]
+            + BuildTarget.uiKitArguments(triple: triple, sdk: sdk) + found
         let lease = try await permit.hold(.folder(context.scratch), for: "the UIKit host's suite", reporter: reporter)
         defer { lease.release() }
         reporter.progress("building the UIKit host's tests")
@@ -63,9 +63,11 @@ struct UIKitSuite {
         let staging = work.appendingPathComponent("suite")
         try? FileManager.default.removeItem(at: staging)
         try FileManager.default.createDirectory(at: staging, withIntermediateDirectories: true)
-        let bundle = try await UIKitBundle(
+        var application = UIKitBundle(
             application: package, name: product, product: product, binaries: binaries, identity: Self.identity,
-            minimumSystem: Doctor.appleFloor, platform: .iOSSimulator, work: work).assemble(in: staging, signing: .adHoc)
+            minimumSystem: Doctor.appleFloor, platform: .iOSSimulator, work: work)
+        application.platformLibraries = URL(fileURLWithPath: libraries)
+        let bundle = try await application.assemble(in: staging, signing: .adHoc)
 
         // The suite stands as a screen reader does: UIKit's accessibility answers for its controls as for a VoiceOver
         // user. Written after the build, so a simulator just booted for the first time has settled.

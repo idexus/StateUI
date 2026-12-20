@@ -9,14 +9,15 @@ lookup returns `/usr/bin/swiftc`. It looks for `swift-symbolgraph-extract`
 in the resulting compiler directory. If the extractor is missing or cannot
 execute, the diagnostic names the path it tried.
 The `explain.examples` and `explain.recipes` roles in `stateui-tests.json`
-select the tests. These checks use the [runner evidence rules](tests.md#every-name-matches).
-These manifest checks use the configured runner's text output. They
-assume separate runner phases and complete, uninterrupted records within
-the process line limit. A pass or failure with a known parameterized
-signature needs the recorder's case count. A display name alone leaves
-the signature unknown.
-The reader cannot distinguish user output that imitates a runner record
-or its ending. The Gallery's handbook test supplies the same source
+select the tests. The manifest checks use the configured runner's text
+as [evidence of execution](tests.md#every-name-matches). They assume
+separate runner phases, complete and uninterrupted records within the
+process line limit, and no user output that looks like a record or its
+ending. Plain text cannot establish the source of such output. A pass
+or failure with a known parameterized signature needs the recorder's
+case count. A display name alone leaves the signature unknown.
+
+The Gallery's handbook test supplies the same source
 blocks and wrappers it compiles. In the reference run it removes the
 Gallery import. A compiler reference associates each call with the
 declaring protocol and, where known, the concrete receiver. A missing

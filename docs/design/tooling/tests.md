@@ -65,10 +65,9 @@ drop a package filter. Use a host suite for a remote host.
 
 ## Every name matches
 
-A filter's names are exact - a class, `Class/test`, a host's conformance
-family - and each must answer at least one test, or the run fails: a name no
-test answers proves nothing, and beside one that does it would pass unseen. A
-package lists its tests and refuses such a name before it runs
+A filter names a class, `Class/test` or a host's conformance family
+exactly. Each name needs evidence of at least one matching test.
+A package lists its tests and rejects an unknown name before it runs
 (`PackageTests.select`). A host suite and a manifest's check filter inside
 SwiftPM or inside their test application. `TestReport` reads each complete
 record once. SwiftPM reports timed XCTest cases and parallel progress with
@@ -76,11 +75,12 @@ a qualified test ID. A bracketed Apple case ends in a period. Only Android
 reports bare outcomes, with exactly one class and method, optionally
 followed by a numbered part. Progress and part numbers
 start at one, fit in `Int` and cannot exceed their stated total. A positive
-runner summary can prove execution but cannot supply a missing name.
+runner summary counts as evidence of execution but supplies no missing name.
 A selected package needs exactly one recognized completion per qualified ID.
-This check assumes complete runner records and a separate phase for
-each runner. Text from the test process that imitates a record or its
-ending is indistinguishable from runner output.
+For text results, this check assumes separate runner phases and complete,
+uninterrupted records within the process line limit. It also assumes user
+output never imitates a record or its ending. Plain text alone cannot
+identify who printed such a line.
 Selection, duplicate checks, pending events and result counts distinguish
 the original Unicode scalars. For example, a precomposed é and an e
 followed by a combining acute accent can identify different Swift methods.
@@ -134,9 +134,8 @@ A skip ends with a period or a quoted reason. A whole-test cancellation takes th
 skip mark and a duration, with optional nonfatal counts and the same
 two endings. Each counts once as skipped. Names and reasons can span
 lines. A name closes at a quote with a matching suffix, a reason at a
-line ending in a quote. This assumes separate runner phases, uninterrupted
-records within the process line limit and no user text imitating a record
-or its ending. Plain text cannot distinguish those cases.
+line ending in a quote. The same assumptions apply to every line of a
+multiline record.
 A package reporting only skips is skipped on its own and through a plan
 (`TestRun.status`).
 

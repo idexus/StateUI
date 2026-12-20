@@ -100,6 +100,12 @@ struct BuildTarget: Sendable {
             compiler: .path(compiler.path), environment: ["ANDROID_NDK_ROOT": ndk.path], android: (swiftSDK, ndk))
     }
 
+    #if os(macOS)
+    static func uiKitArguments(triple: String, sdk: AppleSDK) -> [String] {
+        ["--triple", triple, "--sdk", sdk.path] + UIKitLibraries.linkerArguments
+    }
+    #endif
+
     /// A UIKit head for the destination `device` names among `listed`: its SDK, triple and a device's signing; no
     /// destination or signing is `INVALID_CONFIGURATION`, no SDK `MISSING_TOOLCHAIN`.
     static func uiKit(
@@ -114,7 +120,7 @@ struct BuildTarget: Sendable {
         let architecture = architecture ?? (destination.kind == .device ? .arm64 : machine)
         var target = BuildTarget(
             architecture: architecture, sdk: sdk, destination: destination,
-            arguments: ["--triple", platform.triple(architecture, floor: Doctor.appleFloor), "--sdk", sdk.path])
+            arguments: uiKitArguments(triple: platform.triple(architecture, floor: Doctor.appleFloor), sdk: sdk))
         if destination.kind == .device {
             target.signing = .development(try await DevelopmentSigning.find(identifier: identifier, device: destination.udid))
         }
