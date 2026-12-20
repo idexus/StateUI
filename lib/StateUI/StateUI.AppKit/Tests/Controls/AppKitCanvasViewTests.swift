@@ -13,7 +13,19 @@ import XCTest
 final class AppKitCanvasViewTests: XCTestCase {
     /// A canvas without a drawable frame cannot prove Clear even while its red instructions remain.
     func testAnUnavailableAppKitCanvasCannotProveClear() throws {
-        let driver = CollapsedCanvas()
+        let app = NSApplication.shared
+        let saved = app.appearance
+        defer { app.appearance = saved }
+        for name in [NSAppearance.Name.aqua, .darkAqua] {
+            app.appearance = try XCTUnwrap(NSAppearance(named: name))
+            XCTAssertEqual(app.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]), name)
+            try checkClear(side: 0)
+            try checkClear(side: 10)
+        }
+    }
+
+    private func checkClear(side: CGFloat) throws {
+        let driver = CollapsedCanvas(side: side)
         defer { driver.close() }
         var messages: [String] = []
         let index = try XCTUnwrap(CanvasFamily.cases.firstIndex { $0.name == "aDrawingTheTreeEmptiesLeavesTheCanvasBare" })
@@ -29,6 +41,8 @@ final class AppKitCanvasViewTests: XCTestCase {
         var register: HostRegister { driver.register }
         var cannot: [String: String] { driver.cannot }
         func reason(cannot ability: String) -> String? { driver.reason(cannot: ability) }
+        let side: CGFloat
+        init(side: CGFloat) { self.side = side }
         var lostFrame = false
         var cleared = false
         func start(clock: DriverClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View) -> MountedTree {
@@ -50,8 +64,11 @@ final class AppKitCanvasViewTests: XCTestCase {
             let frame = view.frame
             defer { view.frame = frame }
             XCTAssertNotNil(try driver.color(of: element, at: point))
-            view.frame = .zero
-            lostFrame = view.bounds.isEmpty
+            view.frame = NSRect(x: 0, y: 0, width: side, height: side)
+            if side > 0 {
+                XCTAssertNotNil(try driver.color(of: element, at: Point(x: 5, y: 5)), "red must still be visible")
+            }
+            lostFrame = !view.bounds.contains(NSPoint(x: point.x, y: point.y))
             return try driver.color(of: element, at: point)
         }
     }

@@ -95,7 +95,7 @@ of its members each meets, and why a cell is empty.
 | [BottomView](controls/BottomView.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Button](controls/Button.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ButtonMenu](controls/ButtonMenu.md) | structure | ✅ | ◐ | ✅ | ✅ | ✅ | ✅ |
-| [Canvas](controls/Canvas.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Canvas](controls/Canvas.md) | native | ✅ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ |
 | [Capsule](controls/Capsule.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ColorPicker](controls/ColorPicker.md) | native | ✅ | ✅ | – | ✅ | ✅ | ✅ |
 | [ContextMenu](controls/ContextMenu.md) | structure | ◐ | ◐ | ✅ | ✅ | ✅ | ✅ |
@@ -489,7 +489,7 @@ Every control, and every part an application, its windows and its pages are made
 | Control | Members | AppKit | UIKit | Android Views | WinUI 3 | GTK 4 | Web |
 | --- | ---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | [Button](controls/Button.md) | 119 | 68 ✅ · 3 ☑️ · 42 ✓ · 4 – | 69 ✅ · 2 ☑️ · 41 ✓ · 6 – | 89 ✅ · 8 ☑️ · 13 ✓ · 6 – | 77 ✅ · 3 ☑️ · 33 ✓ · 6 – | 82 ✅ · 3 ☑️ · 27 ✓ · 7 – | 91 ✅ · 2 ☑️ · 23 ✓ · 3 – |
-| [Canvas](controls/Canvas.md) | 86 | 43 ✅ · 3 ☑️ · 39 ✓ · 1 – | 43 ✅ · 3 ☑️ · 38 ✓ · 2 – | 65 ✅ · 5 ☑️ · 11 ✓ · 4 – | 45 ✅ · 3 ☑️ · 31 ✓ · 6 – | 53 ✅ · 3 ☑️ · 23 ✓ · 7 – | 59 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Canvas](controls/Canvas.md) | 86 | 43 ✅ · 3 ☑️ · 39 ✓ · 1 – | 42 ✅ · 3 ☑️ · 38 ✓ · 2 – | 64 ✅ · 5 ☑️ · 11 ✓ · 4 – | 44 ✅ · 3 ☑️ · 31 ✓ · 6 – | 52 ✅ · 3 ☑️ · 23 ✓ · 7 – | 58 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Capsule](controls/Capsule.md) | 93 | 50 ✅ · 3 ☑️ · 39 ✓ · 1 – | 49 ✅ · 4 ☑️ · 38 ✓ · 2 – | 72 ✅ · 6 ☑️ · 11 ✓ · 3 – | 51 ✅ · 3 ☑️ · 32 ✓ · 7 – | 59 ✅ · 4 ☑️ · 23 ✓ · 7 – | 65 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [ColorPicker](controls/ColorPicker.md) | 91 | 47 ✅ · 3 ☑️ · 39 ✓ · 2 – | 44 ✅ · 3 ☑️ · 38 ✓ · 6 – | 91 – | 52 ✅ · 3 ☑️ · 30 ✓ · 6 – | 58 ✅ · 3 ☑️ · 23 ✓ · 7 – | 63 ✅ · 2 ☑️ · 22 ✓ · 4 – |
 | [DatePicker](controls/DatePicker.md) | 103 | 52 ✅ · 3 ☑️ · 40 ✓ · 8 – | 45 ✅ · 2 ☑️ · 38 ✓ · 14 – | 76 ✅ · 6 ☑️ · 14 ✓ · 5 – | 62 ✅ · 5 ☑️ · 30 ✓ · 6 – | 67 ✅ · 6 ☑️ · 23 ✓ · 7 – | 71 ✅ · 2 ☑️ · 22 ✓ · 7 – |
@@ -524,10 +524,10 @@ Every control, and every part an application, its windows and its pages are made
 | [Toolbar](controls/Toolbar.md) | 89 | 41 ✅ · 4 ☑️ · 39 ✓ · 5 – | 43 ✅ · 4 ☑️ · 38 ✓ · 4 – | 64 ✅ · 6 ☑️ · 11 ✓ · 7 – | 46 ✅ · 4 ☑️ · 30 ✓ · 8 – | 53 ✅ · 4 ☑️ · 23 ✓ · 9 – | 61 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [WebView](controls/WebView.md) | 99 | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 54 ✅ · 3 ☑️ · 39 ✓ · 3 – | 76 ✅ · 5 ☑️ · 11 ✓ · 6 – | 58 ✅ · 14 ✓ · 24 – | 66 ✅ · 3 ☑️ · 23 ✓ · 7 – | 66 ✅ · 2 ☑️ · 22 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 97 | 51 ✅ · 2 ☑️ · 42 ✓ · 1 – | 50 ✅ · 3 ☑️ · 41 ✓ · 2 – | 75 ✅ · 5 ☑️ · 13 ✓ · 4 – | 56 ✅ · 3 ☑️ · 33 ✓ · 4 – | 61 ✅ · 2 ☑️ · 26 ✓ · 7 – | 67 ✅ · 2 ☑️ · 25 ✓ · 3 – |
-| ✅ |  | 1868 | 1855 | 2567 | 1988 | 2197 | 2417 |
+| ✅ |  | 1868 | 1854 | 2566 | 1987 | 2196 | 2416 |
 | ✓ |  | 1417 | 1391 | 391 | 1064 | 834 | 772 |
 | – |  | 94 | 134 | 228 | 239 | 262 | 140 |
-| **Met** | 3524 | **3379** | **3380** | **3186** | **3291** | **3293** | **3329** |
+| **Met** | 3524 | **3379** | **3379** | **3185** | **3290** | **3292** | **3328** |
 | 🧩 |  | 0 | 0 | 93 | 93 | 93 | 93 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -652,7 +652,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | --- | --- | --- | :---: | :---: | :---: | :---: | :---: | :---: |
 | [BottomView](controls/BottomView.md) | `scrollEdge` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ☑️ | 1 ✅ |
 | [Button](controls/Button.md) | `role`, `kind`, `address` | 3 | 2 ✅ · 1 ✓ | 2 ✅ · 1 ✓ | 2 ☑️ · 1 ✓ | 2 ✅ · 1 ✓ | 2 ✅ · 1 ✓ | 2 ✅ · 1 ✓ |
-| [Canvas](controls/Canvas.md) | `drawing` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
+| [Canvas](controls/Canvas.md) | `drawing` | 1 | 1 ✅ |  |  |  |  |  |
 | [ColorPicker](controls/ColorPicker.md) | `choosesOpacity`, `color`, `onColorChanged` (`colorChanged`) | 3 | 3 ✅ | 3 ✅ | 3 – | 3 ✅ | 3 ✅ | 2 ✅ · 1 – |
 | [DatePicker](controls/DatePicker.md) | `date`, `onDateChanged` (`dateChanged`), `format`, `maximum`, `minimum` | 5 | 3 ✅ · 1 ✓ · 1 – | 4 ✅ | 2 ✅ · 3 ✓ | 4 ✅ · 1 ☑️ | 2 ✅ · 3 ☑️ | 4 ✅ |
 | [Grid](controls/Grid.md) | `columnSpacing`, `columns`, `rowSpacing`, `rows`, `safeAreaInset`, `insetCoveredChanged` | 6 | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ |

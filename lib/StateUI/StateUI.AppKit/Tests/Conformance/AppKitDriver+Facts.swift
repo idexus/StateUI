@@ -292,15 +292,9 @@ extension AppKitDriver {
                   let data = context.data else { throw DriverCannot("allocate a bitmap for \(element.type.name)") }
             view.displayIgnoringOpacity(view.bounds, in: NSGraphicsContext(cgContext: context, flipped: false))
             defer { withExtendedLifetime(context) {} }
-            return points.map { point -> Color? in
-                guard point.x >= 0, point.y >= 0, point.x < size.width, point.y < size.height else { return nil }
-                let offset = (Int(point.y) * width + Int(point.x)) * 4
-                let pixel = data.advanced(by: offset).assumingMemoryBound(to: UInt8.self)
-                let alpha = Int(pixel[3])
-                guard alpha > 127 else { return nil }
-                func channel(_ index: Int) -> Int { min(255, Int(pixel[index]) * 255 / alpha) }
-                return Color(red: channel(0), green: channel(1), blue: channel(2))
-            }
+            let frame = DrawingFrame(width: size.width, height: size.height)
+            let bytes = UnsafeRawBufferPointer(start: data, count: context.bytesPerRow * context.height)
+            return frame.colors(of: element.type, at: points, rgba: bytes)
         }
     }
 

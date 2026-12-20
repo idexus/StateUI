@@ -270,7 +270,10 @@ final class AndroidDriver: HostDriver {
         }
         let pixels = points.flatMap { [Int32($0.x * 2), Int32($0.y * 2)] }
         return try completedARGB(of: element, at: points, premultiplied: false) {
-            Java.frame {
+            let frame = DrawingFrame(width: Double(Java.callInt(view.reference, JavaAPI.getWidth)) / 2,
+                                     height: Double(Java.callInt(view.reference, JavaAPI.getHeight)) / 2)
+            guard frame.covers(points, of: element.type) else { return [] }
+            return Java.frame {
                 guard let shown = Java.callStaticObject(
                     Self.testPixels, Self.pixels, .object(view.reference), .object(Java.ints(pixels)))
                 else { return nil }

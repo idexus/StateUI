@@ -248,6 +248,13 @@ which answers `shows` and is never compared with a color whole: whole, an
 edge's smoothing may keep it from ever matching, and a `settle` waiting on it
 would run out and fail the case, its time the whole of the settle's steps.
 
+Canvas checks sample inside the current drawable frame. A point on the
+right or bottom edge lies outside. A shrunken frame cannot prove Clear
+by returning no color at an unavailable point. Other controls can still
+be queried outside their bounds. AppKit and UIKit convert points to the
+bitmap's coordinates and share the premultiplied RGBA reader in
+`DrawingFrame`.
+
 AppKit, UIKit, Android and GTK use `HostDriver.completedColors` for pending
 drawings. A pending or short sample gets at most 150 host steps. A permanent
 read failure throws `DriverCannot` immediately. In the Android and GTK ARGB

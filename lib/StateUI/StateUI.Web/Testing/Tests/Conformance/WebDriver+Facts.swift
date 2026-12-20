@@ -75,6 +75,8 @@ extension WebDriver {
     func colors(of element: MountedElement, at points: [Point]) throws -> [Color?] {
         guard let view = (element.native as? WebElement)?.view else { throw DriverCannot("read the color of \(element.type.name)") }
         let box = try box(of: view.node)
+        let frame = DrawingFrame(width: box.width, height: box.height)
+        guard frame.covers(points, of: element.type) else { throw DriverCannot("obtain a complete drawing of \(element.type.name)") }
         // The points of the view's frame, which a picture filling its room reaches past.
         let at = points.map { Point(x: box.x + view.reach + $0.x, y: box.y + view.reach + $0.y) }
         let shown = try pixels(at)

@@ -23,7 +23,7 @@ extension GTKDriver {
         let positions = points.map { ($0.x, $0.y) }
         return try completedARGB(of: element, at: points, premultiplied: true) {
             runtime?.layOut()
-            return GTKTestHost.drawing(of: view.widget, at: positions)
+            return GTKTestHost.drawing(of: view.widget, at: positions, type: element.type)
         }
     }
 }

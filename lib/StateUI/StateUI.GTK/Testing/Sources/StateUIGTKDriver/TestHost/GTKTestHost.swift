@@ -298,12 +298,14 @@ extension GTKTestHost {
     }
 
     /// An empty frame waits for layout. A missing frame reports a rendering failure.
-    static func drawing(of widget: GTKWidget, at points: [(Double, Double)]) -> [UInt32]? {
+    static func drawing(of widget: GTKWidget, at points: [(Double, Double)], type: NodeType? = nil) -> [UInt32]? {
         // The widget's whole box includes CSS padding and border.
         var own = graphene_rect_t()
         _ = gtk_widget_compute_bounds(widget, widget, &own)
         let width = Int(own.size.width.rounded())
         let height = Int(own.size.height.rounded())
+        let frame = DrawingFrame(width: Double(width), height: Double(height))
+        if let type, !frame.covers(points.map { Point(x: $0.0, y: $0.1) }, of: type) { return [] }
         var bounds = graphene_rect_t()
         guard width > 0, height > 0, let parent = gtk_widget_get_parent(widget),
               gtk_widget_compute_bounds(widget, parent, &bounds) != 0,

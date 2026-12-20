@@ -1965,7 +1965,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Tooling
 
-- AppKit, Android and GTK conformance checks require a complete drawing
+- The Canvas check requires a sample inside the current drawable frame
   before a transparent pixel can prove Clear. The missing-file check
   samples an explicit frame so it can observe an empty picture.
 

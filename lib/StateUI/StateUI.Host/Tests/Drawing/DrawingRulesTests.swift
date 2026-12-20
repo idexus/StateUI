@@ -11,6 +11,22 @@ final class DrawingRulesTests: XCTestCase {
     private let red = Color(red: 255, green: 0, blue: 0).memberValue
     private let blue = Color(red: 0, green: 0, blue: 255).memberValue
 
+    /// A transparent pixel proves an empty canvas only inside the current drawable area.
+    func testACanvasNeedsEveryPointInsideItsDrawing() {
+        let frame = DrawingFrame(width: 1.5, height: 1)
+        let canvas = CanvasContract.nodeType
+        let points = [Point.zero, Point(x: 1, y: 0)]
+        let pixels: [UInt8] = [127, 0, 0, 127, 128, 64, 0, 128]
+        pixels.withUnsafeBytes { bytes in
+            XCTAssertEqual(frame.colors(of: canvas, at: points, rgba: bytes), [nil, Color(red: 255, green: 127, blue: 0)])
+            for outside in [Point(x: -0.1, y: 0), Point(x: 1.5, y: 0), Point(x: 1, y: 1)] {
+                XCTAssertNil(frame.colors(of: canvas, at: points + [outside], rgba: bytes))
+                XCTAssertEqual(frame.colors(of: ImageContract.nodeType, at: [outside], rgba: bytes), [nil])
+            }
+            XCTAssertNil(frame.colors(of: canvas, at: points, rgba: UnsafeRawBufferPointer(rebasing: bytes.dropLast())))
+        }
+    }
+
     /// A bare color is one color; a gradient's stops stand between 0 and 1, and it runs top to bottom where it
     /// gives no geometry; its first color is what a line of one color draws.
     func testABrushIsReadAsTheTreeSendsIt() {

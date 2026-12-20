@@ -130,6 +130,9 @@ extension WinUIDriver {
         // A shape or a picture renders only what it draws, from the first thing drawn; a layout renders whole from
         // its corner, so a point of any other view is read in the layout placing it, where StateUI placed the view.
         runtime?.layOut()
+        let size = view.laidOutFrame
+        let frame = DrawingFrame(width: size.width, height: size.height)
+        guard frame.covers([point], of: element.type) else { throw DriverCannot("obtain a complete drawing of \(element.type.name)") }
         let placing = view is WinUILayoutView ? nil : view.placingLayout
         let room = placing ?? view
         let place = placing.map { _ in (point.x + view.placedFrame.x, point.y + view.placedFrame.y) } ?? (point.x, point.y)

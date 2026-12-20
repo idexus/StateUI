@@ -40,7 +40,8 @@ public final class TestPixels {
         int[] colors = new int[points.length / 2];
         Activity activity = activity(view.getContext());
         if (activity == null) return null;
-        if (view.getWidth() <= 0 || view.getHeight() <= 0 || !view.isAttachedToWindow()) return new int[0];
+        int width = view.getWidth(), height = view.getHeight();
+        if (width <= 0 || height <= 0 || !view.isAttachedToWindow()) return new int[0];
         // The one rectangle holding every point inside the view, which one copy reads.
         int left = Integer.MAX_VALUE, top = Integer.MAX_VALUE, right = -1, bottom = -1;
         for (int i = 0; i + 1 < points.length; i += 2) {
@@ -54,6 +55,7 @@ public final class TestPixels {
         // The window draws on the display's next frames, which come as the thread's messages run.
         view.getRootView().invalidate();
         TestLooper.run(100);
+        if (width != view.getWidth() || height != view.getHeight() || !view.isAttachedToWindow()) return new int[0];
 
         int[] corner = new int[2];
         view.getLocationInWindow(corner);

@@ -57,15 +57,13 @@ extension UIKitDriver {
         guard complete, let image = drawn.cgImage else { return nil }
         context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
         defer { withExtendedLifetime(context) {} }
-        return points.map { point -> Color? in
+        let frame = DrawingFrame(width: size.width, height: size.height)
+        let bytes = UnsafeRawBufferPointer(start: data, count: context.bytesPerRow * context.height)
+        let samples = points.map { point in
             let at = view.convert(CGPoint(x: point.x, y: point.y), from: shown)
-            guard at.x >= 0, at.y >= 0, at.x < size.width, at.y < size.height else { return nil }
-            let pixel = data.advanced(by: (Int(at.y) * width + Int(at.x)) * 4).assumingMemoryBound(to: UInt8.self)
-            let alpha = Int(pixel[3])
-            guard alpha > 127 else { return nil }
-            func channel(_ index: Int) -> Int { min(255, Int(pixel[index]) * 255 / alpha) }
-            return Color(red: channel(0), green: channel(1), blue: channel(2))
+            return Point(x: at.x, y: at.y)
         }
+        return frame.colors(of: element.type, at: samples, rgba: bytes)
     }
 
     /// The bar at `edge` of `page`: at its top read from its navigation item - its leading and trailing groups, the
