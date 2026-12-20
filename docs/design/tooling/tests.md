@@ -79,14 +79,19 @@ runner summary can prove execution but cannot supply a missing name.
 A selected package needs exactly one completion per qualified ID.
 
 Swift Testing events determine package outcomes when available. XCTest
-cases come from the text outside the Swift Testing run. The text fallback
-recognizes native and portable terminal records, including passes with
-known issues. A quoted name ends at a closing quote next to the record's
-suffix, so an interior line can contain an XCTest example. The reader
-assumes the runners print separate phases and that user output does not
-imitate a complete runner record or a closing suffix. Plain text cannot
-distinguish those cases. A package reporting only skips is skipped on its
-own and through a plan (`TestRun.status`).
+cases come from text outside the Swift Testing run. In the text fallback,
+a quoted name may span lines. A timed result can follow the closing quote
+directly or after `with N test case(s)`. The Mac known-issue mark requires
+a pass with a positive known-issue count. An issue diagnostic supplies no
+result. A skip reason that begins with a quote continues until a line ends
+with a closing quote, optionally followed by a period. The reader counts
+that skip once. A summary supplies no individual completion.
+
+This assumes separate runner phases, uninterrupted records and no user
+text that imitates a runner record or its ending, including the final
+quote of a skip reason. Plain text cannot distinguish those cases.
+A package reporting only skips is skipped on its own and through a plan
+(`TestRun.status`).
 
 The Web's inventory and commands use the same parsed methods (`WebTestSelection.resolve`).
 A listing keeps Unicode class and method names. An unfiltered run reports

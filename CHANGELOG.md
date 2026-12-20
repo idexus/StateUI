@@ -1966,8 +1966,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 ### Tooling
 
 - Package runs use Swift Testing events when available. The text fallback
-  recognizes Mac passes with known issues and quoted multiline names. It
-  assumes user output does not imitate runner records or their endings.
+  reads named parameterized results, Mac passes with known issues and
+  quoted skip reasons that span lines. It assumes separate runner phases
+  and no user text that imitates a runner record or its closing lines.
   SwiftPM accepts timed XCTest cases with the
   final period on Apple platforms. SwiftPM progress and numbered Android
   parts count only within their totals. Only Android accepts untimed cases.
@@ -1977,8 +1978,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   Node test names and report malformed method IDs.
 
 - The Gallery index recognizes single-line regex literals ending in an escaped
-  space after `return` or `=`. It keeps calls after a division operator passed
-  as a function argument.
+  space after `return` or `=`. A division operator passed as an argument
+  before a closing parenthesis leaves the next call visible to the scanner.
 
 - The tool builds with StateUI 0.9.0 and newer - before 1.0 a tool builds its own release - and the editor offers no
   older release: an application on 0.8.6 moves with `stateui project library`, and the guide a new application gets
@@ -1987,8 +1988,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `passed`, and a tool and an editor of 0.9 refuse a partner of 1.x at `initialize`, asking for the `stateui` of the
   extension's release. A script reading a result's JSON reads `status`.
 - `stateui explain` answers a modifier with its event's verdicts - `TextEditor.onKeyPressed` with `keyPressed`'s,
-  which the control dictionary now names it by - and links a Gallery sample only where it calls the member on that
-  receiver, where two words standing anywhere in one file linked it.
+  which the control dictionary now names it by - and looks for Gallery examples on call chains that start with the
+  receiver's name. The scan cannot resolve aliases or infer types.
 - `stateui new` writes a marked StateUI section into the application's `AGENTS.md`; a workspace holds one section
   for all its applications, in the `AGENTS.md` beside `stateui-workspace.json`, and an application made in it has
   none of its own. `stateui project library` refreshes the section. An application a workspace lists builds with the

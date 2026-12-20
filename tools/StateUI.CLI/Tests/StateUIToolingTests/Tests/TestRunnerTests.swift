@@ -9,6 +9,73 @@ import XCTest
 
 /// A package's suite run with a stand-in for SwiftPM that writes what it was asked.
 final class TestRunnerTests: XCTestCase {
+    private let skipped = "Test Case '-[M.OptionalTests testOne]' skipped (0.001 seconds)."
+    private let start = "\u{1007c8}  Test run started."
+    private let known = "\u{100882}  Test \"multiple values\" with 2 test cases passed after 0.001 seconds with 2 known issues."
+
+    /// A named test reports the number of cases between its name and its result.
+    func testANamedParameterizedKnownPassBesideASkip() {
+        let diagnostic = "\u{100882}  Test \"multiple values\" recorded a known issue with 1 argument value → 1 at Judgment5NativeTests.swift:16:50: Issue recorded"
+        XCTAssertFalse(TestRun.ranAny([diagnostic]))
+        XCTAssertFalse(TestRun.ranAny([diagnostic + " passed after 0.001 seconds with 1 known issue."]))
+        XCTAssertTrue(TestRun.ranAny([known]), "the parameterized known pass disappeared")
+        XCTAssertFalse(TestRun.skippedAll([skipped, start, diagnostic, known]), "only the XCTest skip survived")
+        let single = "\u{100882}  Test \"one value\" with 1 test case passed after 0.001 seconds with 1 known issue."
+        for pass in [single, known] {
+            XCTAssertEqual(TestReport([skipped, start, diagnostic, pass]).finished.map(\.status), [.skipped, .passed])
+        }
+        let event = #"{"payload":{"kind":"testEnded","testID":"M.Cases/known(_:)/File.swift:16:2"}}"#
+        XCTAssertEqual(TestReport([skipped, start, diagnostic, known], events: event).finished.map(\.status), [.skipped, .passed])
+    }
+
+    /// The complete native run still proves execution in the text fallback.
+    func testAParameterizedPassDoesNotConsumeTheSummary() {
+        let lines = [
+            start, "\u{100135}  Testing Library Version: 2084", "\u{100135}  Target Platform: arm64e-apple-macos14.0",
+            "\u{1007c8}  Suite Judgment5ParameterTests started.",
+            "\u{1007c8}  Test \"positive\" started.",
+            "\u{1007c8}  Test case passing 1 argument value → 1 to \"positive\" started.",
+            "\u{1007c8}  Test case passing 1 argument value → 2 to \"positive\" started.",
+            "\u{10105b}  Test \"positive\" with 2 test cases passed after 0.001 seconds.",
+            "\u{10105b}  Suite Judgment5ParameterTests passed after 0.001 seconds.",
+            "\u{10105b}  Test run with 1 test in 1 suite passed after 0.001 seconds."
+        ]
+        var reader = SwiftTestTranscript()
+        let records = lines.compactMap { reader.read($0) }
+        guard case .summary = records.last else { return XCTFail("missing summary") }
+        XCTAssertEqual(TestReport(lines).finished.map(\.status), [.passed])
+        XCTAssertTrue(TestRun.ranAny(lines), "both the parameterized pass and its summary disappeared")
+        XCTAssertFalse(TestRun.skippedAll([skipped] + lines), "a passing run became all skipped")
+    }
+
+    /// A skip reason that spans two lines ends before the next test.
+    func testAReasonCannotSwallowTheFollowingPass() {
+        let lines = [start, "\u{10065f}  Test \"offline\" skipped: \"requires network", "try again later\"",
+                     "\u{1007c8}  Test \"an ordinary pass\" started.",
+                     "\u{10105b}  Test \"an ordinary pass\" passed after 0.001 seconds."]
+        XCTAssertTrue(TestRun.ranAny(lines), "the skip reason swallowed the next pass")
+        XCTAssertFalse(TestRun.skippedAll([skipped] + lines), "the next pass was lost beside an XCTest skip")
+        XCTAssertEqual(TestReport(lines).finished.map(\.status), [.skipped, .passed])
+    }
+
+    /// A reason on an unnamed test owns its interior lines until the final quote.
+    func testASkipReasonEndsBeforeTheNextResult() {
+        let pass = "\u{10105b}  Test \"an ordinary pass\" passed after 0.001 seconds."
+        let lines = ["\u{10065f}  Test offline() skipped: \"requires network", pass, "try again later\""]
+        XCTAssertFalse(TestRun.ranAny(Array(lines.dropLast())))
+        XCTAssertEqual(TestReport(lines + [pass]).finished.map(\.status), [.skipped, .passed])
+    }
+
+    /// The case count belongs to a complete result after the closing quote.
+    func testACaseCountAloneCannotCloseAName() {
+        for suffix in ["with 1 test case", "with x test cases passed after 1 seconds.",
+                       "with 1 test cases passed after 1 seconds.", "with 2 test case passed after 1 seconds.",
+                       "with 2 test cases passed after 1 seconds. tail", "with 2 test cases passed after 1.2.3 seconds."] {
+            XCTAssertFalse(TestRun.ranAny(["✔ Test \"positive\" " + suffix]), suffix)
+        }
+        XCTAssertFalse(TestRun.ranAny(["✔ Test \"positive with 2 test cases passed after 1 seconds."]))
+    }
+
     private let knownPass = "\u{100882}  Test \"known issue\" passed after 0.001 seconds with 1 known issue."
     private let knownSummary = "\u{100882}  Test run with 2 tests in 1 suite passed after 0.001 seconds with 1 known issue."
 

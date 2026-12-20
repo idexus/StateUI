@@ -21,9 +21,11 @@ event is heard through one - and the Gallery index looks for calls on chains beg
 `Receiver(` (`ReferenceBuilder.members(calledOn:in:)`). This lexical scan
 skips comments and recognized literals while retaining string interpolations.
 It looks for bare regexes after expression introducers such as `return` and
-`=`. A closing slash must be on the same line, before an unmatched closing
-parenthesis and without unescaped trailing whitespace. Ambiguous operators
-and complex patterns can still require reading the sample.
+`=`. The opening slash must touch the pattern. The scanner takes the first
+unescaped slash on the same line, stopping at an unmatched closing
+parenthesis. A trailing space must be escaped. These rules identify
+candidate calls by spelling. They cannot resolve aliases, infer receiver
+types or disambiguate every operator and regex character class.
 
 A recipe names the symbols it covers in an HTML comment beginning with
 `stateui-explain`.

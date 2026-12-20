@@ -25,12 +25,20 @@ struct SwiftTestTranscript {
         }
     }
 
+    private enum Continuation {
+        case name(Mark), reason
+    }
+
     private var running = false
-    private var quoted: Mark?
+    private var continuation: Continuation?
 
     /// A nil result leaves the line to another runner. A display name can span several lines.
     mutating func read(_ text: String) -> Record? {
-        if let quoted { return finish(text[...], mark: quoted) }
+        switch continuation {
+        case .name(let mark): return finish(text[...], mark: mark)
+        case .reason: return finishReason(text[...])
+        case nil: break
+        }
         guard let mark = Mark(text.first),
               let record = text.dropFirst().wholeMatch(of: /[ ]{1,2}Test (.+)/) else {
             return running ? .other : nil
@@ -41,31 +49,46 @@ struct SwiftTestTranscript {
             return .other
         }
         if body.first == "\"" {
-            quoted = mark
+            continuation = .name(mark)
             return finish(body.dropFirst(), mark: mark)
         }
         return finish(body, mark: mark)
     }
 
+    private mutating func finishReason(_ text: Substring) -> Record {
+        guard text.hasSuffix("\"") || text.hasSuffix("\".") else {
+            continuation = .reason
+            return .other
+        }
+        continuation = nil
+        return .outcome(.skipped)
+    }
+
     private mutating func finish(_ body: Substring, mark: Mark) -> Record {
+        let quoted = continuation != nil
         if mark == .start {
-            if body.hasSuffix("\" started.") { quoted = nil }
+            if body.hasSuffix("\" started.") { continuation = nil }
             return .other
         }
         if mark == .skip {
-            guard let skip = body.wholeMatch(of: /(.+) skipped(?:: ".*")?\.?/),
-                  quoted == nil || skip.1.last == "\"" else { return .other }
-            quoted = nil
+            guard let skip = body.wholeMatch(of: /(.+?) skipped(?:\.|: "(.*))?/),
+                  !quoted || skip.1.last == "\"" else { return .other }
+            if let reason = skip.2 { return finishReason(reason) }
+            continuation = nil
             return .outcome(.skipped)
         }
-        guard let result = body.wholeMatch(of: /(.+) (passed|failed) after [0-9]+(?:\.[0-9]+)? seconds(?: with ([0-9]+) (known )?issues?)?\./),
-              quoted == nil || result.1.last == "\"" else {
-            if quoted != nil, mark == .known || mark == .fail,
-               body.wholeMatch(of: /.*" recorded (?:a known|an) issue(?: .*)?/) != nil { quoted = nil }
+        if mark == .known || mark == .fail,
+           let issue = body.wholeMatch(of: /(.+) recorded (?:a known|an) issue(?: .*)?/),
+           !quoted || issue.1.last == "\"" {
+            continuation = nil
             return .other
         }
-        let summary = quoted == nil && result.1.hasPrefix("run with ")
-        quoted = nil
+        guard let result = body.wholeMatch(of: /(.+) (passed|failed) after [0-9]+(?:\.[0-9]+)? seconds(?: with ([0-9]+) (known )?issues?)?\./),
+              !quoted || result.1.wholeMatch(of: /.*"(?: with (?:1 test case|(?:[2-9]|[1-9][0-9]+) test cases))?/) != nil else {
+            return .other
+        }
+        let summary = !quoted && result.1.hasPrefix("run with ")
+        continuation = nil
         if summary { running = false }
         let status: SuiteResult.Status
         switch (mark, result.2) {
