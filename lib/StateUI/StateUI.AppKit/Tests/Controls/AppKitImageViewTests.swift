@@ -7,6 +7,7 @@ import AppKit
 @_spi(Host) @testable import StateUIHost
 @testable import StateUIAppKit
 @_spi(Host) import StateUIApple
+@_spi(Host) import StateUIConformance
 import XCTest
 
 /// A drawing that takes as long as a test says: it says when it has begun, and ends when it is told to.
@@ -30,6 +31,22 @@ private final class SlowDrawing: NSImageRep, @unchecked Sendable {
 
 @MainActor
 final class AppKitImageViewTests: XCTestCase {
+    /// The missing file has a drawable area for the pixel verdict even though it has no intrinsic size.
+    func testAnIntentionallyMissingFileStillProvesTheImageCase() throws {
+        let subject = "aPictureTheApplicationDoesNotHaveShowsNothing"
+        let index = try XCTUnwrap(ImageFamily.cases.firstIndex { $0.name == subject })
+        let driver = AppKitDriver()
+        defer { driver.close() }
+        var messages: [String] = []
+        Conformance.run(ImageFamily.self, part: .init(index + 1, of: ImageFamily.cases.count), on: driver,
+                        report: { XCTFail($0.message) }, log: { messages.append($0) })
+        let image = try XCTUnwrap(driver.runtime?.runtime.tree.root?.first(id: .named("image")))
+        let view = try XCTUnwrap((image.native as? AppKitElement)?.view)
+        XCTAssertEqual(HostPicture(image.value(ImageContract.source.token)), .file("nowhere.png"))
+        XCTAssertFalse(view.bounds.isEmpty, "no drawing can complete at zero size")
+        XCTAssertTrue(messages.first?.hasSuffix(": passed") == true, "missing file lost its verdict")
+    }
+
     /// Every icon names an SF Symbol the platform draws.
     func testEveryIconIsAnSFSymbol() {
         for icon in PlatformIcon.allCases {

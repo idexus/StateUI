@@ -13,13 +13,17 @@ import CStateUIGTK
 extension GTKDriver {
     /// The color `element` shows at `point`, in its own coordinates, as GTK renders it; nil where it shows nothing.
     func color(of element: MountedElement, at point: Point) throws -> Color? {
+        try colors(of: element, at: [point])[0]
+    }
+
+    func colors(of element: MountedElement, at points: [Point]) throws -> [Color?] {
         guard let view = (element.native as? GTKElement)?.view else {
             throw DriverCannot("read the color of \(element.type.name)")
         }
-        runtime?.layOut()
-        guard let pixel = view.pixels(at: [(point.x, point.y)]).first, pixel >> 24 != 0 else { return nil }
-        let alpha = Int(pixel >> 24)
-        let channel = { (shift: UInt32) in min(255, Int((pixel >> shift) & 0xFF) * 255 / alpha) }
-        return Color(red: channel(16), green: channel(8), blue: channel(0), opacity: Double(alpha) / 255)
+        let positions = points.map { ($0.x, $0.y) }
+        return try completedARGB(of: element, at: points, premultiplied: true) {
+            runtime?.layOut()
+            return GTKTestHost.drawing(of: view.widget, at: positions)
+        }
     }
 }

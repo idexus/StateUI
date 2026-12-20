@@ -6,10 +6,56 @@ import AppKit
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 @testable import StateUIAppKit
+@_spi(Host) import StateUIConformance
 import XCTest
 
 @MainActor
 final class AppKitCanvasViewTests: XCTestCase {
+    /// A canvas without a drawable frame cannot prove Clear even while its red instructions remain.
+    func testAnUnavailableAppKitCanvasCannotProveClear() throws {
+        let driver = CollapsedCanvas()
+        defer { driver.close() }
+        var messages: [String] = []
+        let index = try XCTUnwrap(CanvasFamily.cases.firstIndex { $0.name == "aDrawingTheTreeEmptiesLeavesTheCanvasBare" })
+        Conformance.run(CanvasFamily.self, part: .init(index + 1, of: CanvasFamily.cases.count), on: driver,
+                        report: { XCTFail($0.message) }, log: { messages.append($0) })
+        XCTAssertTrue(driver.lostFrame)
+        XCTAssertTrue(messages.first?.contains(": cannot obtain a complete drawing of Canvas") == true, "\(messages)")
+    }
+
+    @MainActor private final class CollapsedCanvas: HostDriver {
+        let driver = AppKitDriver()
+        var host: String { driver.host }
+        var register: HostRegister { driver.register }
+        var cannot: [String: String] { driver.cannot }
+        func reason(cannot ability: String) -> String? { driver.reason(cannot: ability) }
+        var lostFrame = false
+        var cleared = false
+        func start(clock: DriverClock?, reducesMotion: Bool, @ViewBuilder _ page: @escaping @MainActor () -> any View) -> MountedTree {
+            driver.start(clock: clock, reducesMotion: reducesMotion, page)
+        }
+        func step() { driver.step() }
+        func turn() { driver.turn() }
+        func frame() { driver.frame() }
+        func close() { driver.close() }
+        func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? { try driver.held(property, on: element) }
+        func perform(_ act: DriverAction, on element: MountedElement) throws {
+            // Simulate a broken Clear that collapses the canvas and leaves the red drawing in place.
+            XCTAssertEqual(act, .activate)
+            cleared = true
+        }
+        func color(of element: MountedElement, at point: Point) throws -> Color? {
+            guard cleared else { return try driver.color(of: element, at: point) }
+            let view = try XCTUnwrap((element.native as? AppKitElement)?.view)
+            let frame = view.frame
+            defer { view.frame = frame }
+            XCTAssertNotNil(try driver.color(of: element, at: point))
+            view.frame = .zero
+            lostFrame = view.bounds.isEmpty
+            return try driver.color(of: element, at: point)
+        }
+    }
+
     @MainActor
     func testEveryDrawingCommandDecodesInAuthoredOrder() throws {
         let element = Canvas {

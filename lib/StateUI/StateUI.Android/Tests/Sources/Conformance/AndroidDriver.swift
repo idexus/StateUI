@@ -268,17 +268,14 @@ final class AndroidDriver: HostDriver {
         guard let view = (element.native as? AndroidElement)?.view else {
             throw DriverCannot("read the color of \(element.type.name)")
         }
-        let argbs: [Int32] = Java.frame {
-            let pixels = points.flatMap { [Int32($0.x * 2), Int32($0.y * 2)] }
-            guard let shown = Java.callStaticObject(
-                Self.testPixels, Self.pixels, .object(view.reference), .object(Java.ints(pixels)))
-            else { return [] }
-            return Java.intsOf(shown)
-        }
-        guard argbs.count == points.count else { throw DriverCannot("read the colors of \(element.type.name)") }
-        return argbs.map { argb in
-            let argb = UInt32(bitPattern: argb)
-            return argb >> 24 > 0x80 ? Self.color(argb | 0xFF00_0000) : nil
+        let pixels = points.flatMap { [Int32($0.x * 2), Int32($0.y * 2)] }
+        return try completedARGB(of: element, at: points, premultiplied: false) {
+            Java.frame {
+                guard let shown = Java.callStaticObject(
+                    Self.testPixels, Self.pixels, .object(view.reference), .object(Java.ints(pixels)))
+                else { return nil }
+                return Java.intsOf(shown).map { UInt32(bitPattern: $0) }
+            }
         }
     }
 

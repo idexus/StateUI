@@ -333,6 +333,25 @@ extension HostDriver {
         throw DriverCannot("obtain a complete drawing of \(element.type.name)")
     }
 
+    /// Reads one ARGB frame. A missing relay fails immediately and a short frame waits for the next step.
+    public func completedARGB(
+        of element: MountedElement, at points: [Point], premultiplied: Bool, read: () throws -> [UInt32]?
+    ) throws -> [Color?] {
+        try completedColors(of: element, at: points) {
+            guard let frame = try read() else { throw DriverCannot("read the colors of \(element.type.name)") }
+            return frame.map { pixel -> Color? in
+                let alpha = Int(pixel >> 24)
+                guard alpha > (premultiplied ? 0 : 128) else { return nil }
+                func channel(_ shift: Int) -> Int {
+                    let value = Int((pixel >> shift) & 255)
+                    return premultiplied ? min(255, value * 255 / alpha) : value
+                }
+                return Color(red: channel(16), green: channel(8), blue: channel(0),
+                             opacity: premultiplied ? Double(alpha) / 255 : 1)
+            }
+        }
+    }
+
     /// Each point's color, read one at a time.
     public func colors(of element: MountedElement, at points: [Point]) throws -> [Color?] {
         try points.map { try color(of: element, at: $0) }

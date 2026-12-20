@@ -61,7 +61,8 @@ and a host outside the selected project have separate error codes.
 Members are grouped by owner. Conditional signatures retain their constraints.
 A binding argument is taken from the signature. A member mark comes from
 the contract and its evidence. A partial member does not prove a specific
-value. A missing mark or test is reported as a gap. The text renderer and
+value. The index reports the recorded host verdicts. Recording it does not rerun
+native conformance cases. A missing mark or test is reported as a gap. The text renderer and
 the JSON envelope use the same answer.
 
 ## A name written for a type

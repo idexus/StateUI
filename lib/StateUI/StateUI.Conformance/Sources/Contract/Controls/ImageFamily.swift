@@ -142,13 +142,16 @@
             ]) { s in
                 let frames = Received<[Double]>()
                 s.start {
-                    VStack { Image("nowhere.png").onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("image") }
-                        .alignment(horizontal: .start, vertical: .top)
+                    VStack {
+                        Image("nowhere.png").width(20).height(20)
+                            .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("image")
+                    }
+                    .alignment(horizontal: .start, vertical: .top)
                 }
                 let image = try s.element("image")
-                s.settle { !frames.values.isEmpty }
-
-                s.expect(try s.color(of: image, at: Point(x: 0, y: 0)), nil, "nothing drawn")
+                s.settle { frames.values.last.map(ViewFrameReport.size) == [20, 20] }
+                s.expect(frames.values.last.map(ViewFrameReport.size), [20, 20])
+                s.expect(try s.color(of: image, at: Point(x: 10, y: 10)), nil, "nothing drawn")
             },
             ConformanceCase("aPictureTheTreeChangesToOneTheApplicationDoesNotHaveTakesNoRoom", proves: [
                 VerdictSubject(ImageContract.source),

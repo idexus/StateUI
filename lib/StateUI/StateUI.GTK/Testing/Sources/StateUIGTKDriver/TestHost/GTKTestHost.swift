@@ -290,7 +290,16 @@ extension GTKTestHost {
     /// The colors GTK draws `widget` in at `points`, in its own coordinates, as premultiplied ARGB: the widget
     /// drawn afresh from its parent, as a frame's paint draws it, and rendered by its window's renderer.
     static func pixels(of widget: GTKWidget, at points: [(Double, Double)]) -> [UInt32] {
-        // The widget's whole box, its CSS padding and border included, which its width and height leave out.
+        guard let frame = drawing(of: widget, at: points), frame.count == points.count else {
+            XCTFail("GTK could not draw the requested pixels")
+            return []
+        }
+        return frame
+    }
+
+    /// An empty frame waits for layout. A missing frame reports a rendering failure.
+    static func drawing(of widget: GTKWidget, at points: [(Double, Double)]) -> [UInt32]? {
+        // The widget's whole box includes CSS padding and border.
         var own = graphene_rect_t()
         _ = gtk_widget_compute_bounds(widget, widget, &own)
         let width = Int(own.size.width.rounded())
@@ -299,15 +308,17 @@ extension GTKTestHost {
         guard width > 0, height > 0, let parent = gtk_widget_get_parent(widget),
               gtk_widget_compute_bounds(widget, parent, &bounds) != 0,
               let native = gtk_widget_get_native(widget), let renderer = gtk_native_get_renderer(native)
-        else { return points.map { _ in 0 } }
-
+        else { return [] }
+        guard gtk_widget_get_mapped(widget) != 0 else { return [] }
         let snapshot = gtk_snapshot_new()
+        var clear = GdkRGBA()
+        gtk_snapshot_append_color(snapshot, &clear, &bounds)
         gtk_widget_snapshot_child(parent, widget, snapshot)
-        guard let node = gtk_snapshot_free_to_node(snapshot) else { return points.map { _ in 0 } }
+        guard let node = gtk_snapshot_free_to_node(snapshot) else { return nil }
         defer { gsk_render_node_unref(node) }
         var viewport = graphene_rect_t(
             origin: bounds.origin, size: graphene_size_t(width: Float(width), height: Float(height)))
-        guard let texture = gsk_renderer_render_texture(renderer, node, &viewport) else { return points.map { _ in 0 } }
+        guard let texture = gsk_renderer_render_texture(renderer, node, &viewport) else { return nil }
         defer { g_object_unref(UnsafeMutableRawPointer(texture)) }
 
         var bytes = [UInt8](repeating: 0, count: width * height * 4)

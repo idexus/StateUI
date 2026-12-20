@@ -35,23 +35,12 @@ public final class TestPixels {
         copying.start();
     }
 
-    /**
-     * The color the window shows at (`x`, `y`) of the view's pixels, as ARGB - what the user sees, the render
-     * thread's clips and outlines included - once the window has drawn what stands now; 0 where the window's own
-     * `NOTHING` shows, where it lies outside the view, or where the window could not be read.
-     */
-    public static int color(View view, int x, int y) {
-        return colors(view, new int[] {x, y})[0];
-    }
-
-    /**
-     * The colors the window shows at each point of the view's pixels - `points` holds x, y, x, y and on - as
-     * `color` reads one, every one from a single copy of the window: one frame waited for, however many points.
-     */
+    /** One ARGB frame, empty while pending, null on failure. Zero denotes the window background or an outside point. */
     public static int[] colors(View view, int[] points) {
         int[] colors = new int[points.length / 2];
         Activity activity = activity(view.getContext());
-        if (activity == null) return colors;
+        if (activity == null) return null;
+        if (view.getWidth() <= 0 || view.getHeight() <= 0 || !view.isAttachedToWindow()) return new int[0];
         // The one rectangle holding every point inside the view, which one copy reads.
         int left = Integer.MAX_VALUE, top = Integer.MAX_VALUE, right = -1, bottom = -1;
         for (int i = 0; i + 1 < points.length; i += 2) {
@@ -72,25 +61,31 @@ public final class TestPixels {
         Rect source = new Rect(corner[0] + left, corner[1] + top, corner[0] + right + 1, corner[1] + bottom + 1);
         CountDownLatch copied = new CountDownLatch(1);
         int[] result = {PixelCopy.ERROR_UNKNOWN};
-        PixelCopy.request(activity.getWindow(), source, drawn, done -> {
-            result[0] = done;
-            copied.countDown();
-        }, new Handler(copying.getLooper()));
         try {
-            copied.await(2, TimeUnit.SECONDS);
+            PixelCopy.request(activity.getWindow(), source, drawn, done -> {
+                result[0] = done;
+                copied.countDown();
+            }, new Handler(copying.getLooper()));
+            if (!copied.await(2, TimeUnit.SECONDS)) return null;
         } catch (InterruptedException interrupted) {
-            drawn.recycle();
-            return colors;
+            Thread.currentThread().interrupt();
+            return null;
+        } catch (IllegalArgumentException unavailable) {
+            return null;
         }
-        if (result[0] == PixelCopy.SUCCESS) {
+        try {
+            if (result[0] == PixelCopy.ERROR_SOURCE_NO_DATA) return new int[0];
+            if (result[0] != PixelCopy.SUCCESS) return null;
             for (int i = 0; i + 1 < points.length; i += 2) {
-                if (!inside(view, points[i], points[i + 1])) continue;
-                int color = drawn.getPixel(points[i] - left, points[i + 1] - top);
+                int x = points[i], y = points[i + 1];
+                if (x < left || x > right || y < top || y > bottom) continue;
+                int color = drawn.getPixel(x - left, y - top);
                 colors[i / 2] = color == NOTHING ? 0 : color;
             }
+            return colors;
+        } finally {
+            drawn.recycle();
         }
-        drawn.recycle();
-        return colors;
     }
 
     private static boolean inside(View view, int x, int y) {

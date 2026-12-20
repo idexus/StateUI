@@ -1965,6 +1965,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Tooling
 
+- AppKit, Android and GTK conformance checks require a complete drawing
+  before a transparent pixel can prove Clear. The missing-file check
+  samples an explicit frame so it can observe an empty picture.
+
 - Package runs separate Swift Testing JSON events at LF, including CRLF.
   Unicode separators inside a message stay in the event, even above 64 KiB.
   Warnings and known issues leave a test passed. A cancellation counts

@@ -9,6 +9,38 @@ import XCTest
 /// A driver that holds no keyboard and performs nothing passes no case needing the keyboard: a case proves its key
 /// reached a view that holds it, not merely that nothing happened.
 @MainActor final class IdleDriverTests: XCTestCase {
+    /// A failed Android window copy after the red frame cannot prove Clear.
+    func testAnUnavailableAndroidDrawingCannotProveClear() throws {
+        try checkRelay(premultiplied: false)
+    }
+
+    /// Missing GTK renderer or texture data cannot prove Clear.
+    func testAnUnavailableGTKDrawingCannotProveClear() throws {
+        try checkRelay(premultiplied: true)
+    }
+
+    private func checkRelay(premultiplied: Bool) throws {
+        let example = try XCTUnwrap(CanvasFamily.cases.first { $0.name == "aDrawingTheTreeEmptiesLeavesTheCanvasBare" })
+        for frame: [UInt32]? in [nil, [], [0]] {
+            let driver = IdleDriver()
+            driver.canvas = true
+            driver.relay = premultiplied
+            driver.frameAfterClear = frame
+            let harness = CaseHarness(driver: driver, case: example.name, report: { _ in })
+            if frame == [0] {
+                try example.body(harness)
+                XCTAssertEqual(harness.failures, 0)
+            } else {
+                XCTAssertThrowsError(try example.body(harness)) { error in
+                    XCTAssertEqual((error as? DriverCannot)?.ability, frame == nil
+                        ? "read the colors of Canvas" : "obtain a complete drawing of Canvas")
+                }
+            }
+            XCTAssertEqual(driver.changes, 1)
+            XCTAssertEqual(driver.steps, frame == [] ? 150 : 0)
+        }
+    }
+
     /// Clear needs a completed transparent pixel. A pending drawing proves neither transparency nor ink.
     func testAnIncompleteDrawingCannotProveTheCanvasCleared() throws {
         let example = try XCTUnwrap(CanvasFamily.cases.first { $0.name == "aDrawingTheTreeEmptiesLeavesTheCanvasBare" })
@@ -67,6 +99,8 @@ import XCTest
         let cannot: [String: String] = [:]
         let runtime = HostRuntime(clock: Clock(), reducesMotion: { true }, makeNative: { _ in Row() }, log: { _ in })
 
+        var relay: Bool?
+        var frameAfterClear: [UInt32]?
         var canvas = false
         var unavailable: Int?
         var steps = 0
@@ -76,6 +110,11 @@ import XCTest
         var ready = false
 
         func color(of element: MountedElement, at point: Point) throws -> Color? {
+            if let relay {
+                return try completedARGB(of: element, at: [point], premultiplied: relay) {
+                    changes == 0 ? [0xffff0000] : frameAfterClear
+                }[0]
+            }
             if canvas {
                 return try completedColors(of: element, at: [point]) {
                     guard ready, changes != unavailable else { return nil }
