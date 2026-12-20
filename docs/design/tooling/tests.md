@@ -70,14 +70,17 @@ family - and each must answer at least one test, or the run fails: a name no
 test answers proves nothing, and beside one that does it would pass unseen. A
 package lists its tests and refuses such a name before it runs
 (`PackageTests.select`). A host suite and a manifest's check filter inside
-SwiftPM or inside their test application, so the run says which tests ran -
-XCTest's cases finished, SwiftPM's parallel progress, Swift Testing's tests
-ended, each a whole line read to its end as its runner writes it, its outcome
-last - never words a test prints that begin or end like one - and every name is
-held to them afterwards (`ReportedTest.records`, `TestFilter.unmatched`): a
-family is answered by its tests in the conformance class, numbered parts
-included. A run whose every test - XCTest's and Swift Testing's alike - was
-skipped says skipped, through its plan as alone (`TestRun.status`). The Web's
+SwiftPM or inside their test application. `TestReport` reads each complete
+record once. SwiftPM reports timed XCTest cases and parallel progress with
+a qualified test ID. Only Android reports bare outcomes, including numbered
+parts. A positive runner summary can prove execution but cannot supply a
+missing name. A selected package needs exactly one completion per qualified ID.
+
+For Swift Testing, package runs use the event stream when available.
+The text reader pairs each native or portable terminal symbol with its outcome
+and joins lines inside a quoted display name. A package that reports only
+skips is skipped both on its own and through a plan (`TestRun.status`).
+The Web's
 inventory and commands use the same parsed methods (`WebTestSelection.resolve`).
 Each listed method needs a class and a method name. Unfiltered browser entries
 always name classes, including names without the `Tests` suffix. A check the

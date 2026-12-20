@@ -1960,6 +1960,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Tooling
 
+- Package runs use Swift Testing events to distinguish passes from skips, including
+  tests with multiline names. SwiftPM filters require timed XCTest results or
+  complete progress records. Only Android accepts untimed XCTest results.
+
 - Web test discovery requires a method for each configured browser class, even
   when a conformance family has the same name.
 

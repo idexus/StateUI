@@ -56,7 +56,7 @@ final class PackageTestsTests: XCTestCase {
             XCTAssertFalse(SuiteResult(suite: "test", phases: failed).passed)
             XCTAssertEqual(failed.first, phases.first)
         }
-        for lines in [[darwin, darwin], [darwin, "Test Case 'OtherOneTests.testB' failed"], []] {
+        for lines in [[darwin, darwin], [darwin, "Test Case 'OtherOneTests.testB' failed (0.01 seconds)"], []] {
             let phases = PackageTests.results([a.id], lines: lines, succeeded: true)
             XCTAssertFalse(SuiteResult(suite: "test", phases: phases).passed)
         }
@@ -77,7 +77,7 @@ final class PackageTestsTests: XCTestCase {
         let portable = "Test Case 'OtherOneTests.testB' passed (0 seconds)"
         let ids = [a.id, b.id]
         XCTAssertTrue(PackageTests.results(ids, lines: [darwin, portable], succeeded: true).allSatisfy { $0.status == .passed })
-        for lines in [[darwin], [darwin, darwin], [darwin, portable, portable], [darwin, "Test Case 'OtherOneTests.testB' failed"]] {
+        for lines in [[darwin], [darwin, darwin], [darwin, portable, portable], [darwin, "Test Case 'OtherOneTests.testB' failed (0.01 seconds)"]] {
             XCTAssertFalse(PackageTests.results(ids, lines: lines, succeeded: true).allSatisfy { $0.status == .passed })
         }
         let event = #"{"payload":{"kind":"testEnded","testID":"M.OneTests/testA/File.swift:8:2"}}"#
@@ -107,5 +107,24 @@ final class PackageTestsTests: XCTestCase {
         let entries = [TestEntry(id: "Desk.Open", name: "Open", selectors: ["Smoke"]),
                        TestEntry(id: "Desk.Save", name: "Save", selectors: ["Smoke"])]
         XCTAssertEqual(try PackageTests.select(entries, names: ["Smoke"], ids: nil, swiftPM: false), ["Desk.Open", "Desk.Save"])
+    }
+
+    /// Only a completed test can answer a selected ID.
+    func testASelectedPackageRequiresACompleteRecord() {
+        let id = "M.MissingTests/testGone"
+        let lines = ["Test Case '-[M.MissingTests testGone]' passed last week but was not selected today."]
+        let result = PackageTests.results([id], lines: lines, succeeded: true)
+        XCTAssertFalse(result.allSatisfy { $0.status == .passed }, "the selected package credited a historical line")
+    }
+
+    /// Module names disambiguate identical methods. A repeated result cannot cover a different module.
+    func testAQualifiedRecordCoversOnlyItsOwnModule() {
+        let ids = ["One.Cases/testValue", "Two.Cases/testValue"]
+        let one = "Test Case '-[One.Cases testValue]' passed (0.01 seconds)."
+        let two = "Test Case 'Two.Cases.testValue' passed (0.01 seconds)"
+        XCTAssertTrue(PackageTests.results(ids, lines: [one, two], succeeded: true).allSatisfy { $0.status == .passed })
+        for lines in [[one, one], [one, "Test Case 'Cases.testValue' passed (0.01 seconds)"]] {
+            XCTAssertTrue(PackageTests.results(ids, lines: lines, succeeded: true).contains { $0.status == .failed })
+        }
     }
 }

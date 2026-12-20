@@ -133,31 +133,12 @@ struct PackageTests {
     static func results(_ ids: [String], lines: [String], succeeded: Bool, events: String = "") -> [SuiteResult.Phase] {
         var outcomes: [String: SuiteResult.Status] = [:]
         var executed: [String] = []
-        for line in lines where line.hasPrefix("Test Case '") {
-            guard let quote = line.dropFirst(11).firstIndex(of: "'") else { continue }
-            let status = line[line.index(after: quote)...]
-            guard let word = status.split(separator: " ").first, word != "started", word != "started." else { continue }
-            var name = String(line.dropFirst(11)[..<quote])
-            if name.hasPrefix("-["), name.hasSuffix("]") {
-                name = String(name.dropFirst(2).dropLast()).replacingOccurrences(of: " ", with: "/")
-            }
-            let hits = ids.filter { $0 == name || $0.hasSuffix("." + name.replacingOccurrences(of: ".", with: "/")) }
+        for result in TestReport(lines, events: events).finished {
+            guard let name = result.id else { continue }
+            let hits = ids.filter { $0 == name || (!name.contains(".") && $0.hasSuffix("." + name)) }
             let id = hits.count == 1 ? hits[0] : name
             executed.append(id)
-            outcomes[id] = SuiteResult.Status(rawValue: String(word)) ?? .failed
-        }
-        // A Swift test fails by an issue of its own it did not expect, never by another test's in the process.
-        let payloads = events.split(separator: "\n").compactMap { event -> (kind: String, test: String, known: Bool)? in
-            guard let object = try? JSONSerialization.jsonObject(with: Data(event.utf8)) as? [String: Any],
-                  let payload = object["payload"] as? [String: Any], let kind = payload["kind"] as? String,
-                  let test = payload["testID"] as? String, let slash = test.lastIndex(of: "/") else { return nil }
-            let known = (payload["issue"] as? [String: Any])?["isKnown"] as? Bool ?? false
-            return (kind, String(test[..<slash]), known)
-        }
-        let failing = Set(payloads.filter { $0.kind == "issueRecorded" && !$0.known }.map(\.test))
-        for (kind, name, _) in payloads where kind == "testEnded" || kind == "testSkipped" {
-            executed.append(name)
-            outcomes[name] = kind == "testSkipped" ? .skipped : (failing.contains(name) ? .failed : .passed)
+            outcomes[id] = result.status
         }
         var phases = ids.map { SuiteResult.Phase(name: $0, status: outcomes[$0] ?? .failed) }
         if !succeeded || executed.sorted() != ids.sorted() {

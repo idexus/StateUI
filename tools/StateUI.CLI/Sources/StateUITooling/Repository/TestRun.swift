@@ -56,9 +56,13 @@ enum TestRun {
             leased = nil
         }
         defer { leased?.release() }
+        let stream = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let package = arguments.first == "test" && names == nil && conformance == nil
+        let request = package ? arguments + ["--event-stream-output-path", stream.path] : arguments
+        defer { if package { try? FileManager.default.removeItem(at: stream) } }
         let said = Gathered()
         let result = try await ProcessRunner().run(
-            ProcessRequest(swift, arguments: arguments, environment: environment),
+            ProcessRequest(swift, arguments: request, environment: environment),
             output: { line in
                 said.add(line)
                 reporter.output(line)
@@ -66,20 +70,21 @@ enum TestRun {
         try Task.checkCancellation()
         guard result.succeeded else { return .failed }
         let lines = said.lines(of: .standardOutput) + said.lines(of: .standardError)
-        if arguments.first == "test", !ranAny(lines) {
+        let events = package ? (try? String(contentsOf: stream, encoding: .utf8)) : nil
+        let report = TestReport(lines, events: events ?? "")
+        if arguments.first == "test", !report.ranAny {
             let why = arguments.contains("--filter") ? "No test matched the filter" : "No test ran"
             reporter.output(ProcessOutput(stream: .standardError, text: "\(why): a run of none proves nothing."))
             return .failed
         }
-        guard matched(names, by: ReportedTest.reported(in: lines), conformance: conformance, reporter) else { return .failed }
-        return arguments.first == "test" && skippedAll(lines) ? .skipped : .passed
+        guard matched(names, by: report.names, conformance: conformance, reporter) else { return .failed }
+        return arguments.first == "test" && report.skippedAll ? .skipped : .passed
     }
 
     /// Whether every test `lines` report finished, XCTest's and Swift Testing's alike, was skipped - a run of skips
     /// proves no test passed.
     static func skippedAll(_ lines: [String]) -> Bool {
-        let words = ReportedTest.outcomes(in: lines)
-        return !words.isEmpty && words.allSatisfy { $0 == "skipped" }
+        TestReport(lines).skippedAll
     }
 
     /// Runs the check the manifest names - its arguments, each of its selectors held to the tests it ran.
@@ -105,9 +110,6 @@ enum TestRun {
     /// Whether SwiftPM reported any tests in `lines`: XCTest's count, Swift Testing's, or a parallel
     /// run's progress.
     static func ranAny(_ lines: [String]) -> Bool {
-        lines.contains {
-            $0.contains(#/Executed [1-9][0-9]* tests?/#) || $0.contains(#/Test run with [1-9][0-9]* tests?/#)
-                || $0.contains(#/^\[[0-9]+/[0-9]+\] Testing /#)
-        }
+        TestReport(lines).ranAny
     }
 }

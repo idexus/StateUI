@@ -22,7 +22,10 @@ final class TestRunnerTests: XCTestCase {
         let ran = try await TestRunner(tools: ToolResolver(environment: ["SWIFT_BIN": swift.path]), permit: permit)
             .run(suite, filter: filter, reporter: BuildReporter())
         XCTAssertEqual(permit.holders, [], "its scratch folder let go")
-        return (ran.passed, try String(contentsOf: asked, encoding: .utf8))
+        let command = try String(contentsOf: asked, encoding: .utf8)
+        let path = try XCTUnwrap(command.firstRange(of: " --event-stream-output-path "))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: String(command[path.upperBound...].dropLast())))
+        return (ran.passed, String(command[..<path.lowerBound]) + "\n")
     }
 
     /// An application built as an AppKit head enables its trait, in a scratch folder of its own; every other package
@@ -30,19 +33,19 @@ final class TestRunnerTests: XCTestCase {
     func testAnAppKitBuildEnablesItsTraitAndKeepsItsOwnFolder() async throws {
         let package = URL(fileURLWithPath: "/Projects/Notes")
         let appKit = try await run(TestSuiteDescription(
-            id: "Notes", detail: "", kind: .package, packageUri: FileURI.string(package), host: .appkit), says: "Executed 1 test")
+            id: "Notes", detail: "", kind: .package, packageUri: FileURI.string(package), host: .appkit), says: "Executed 1 test, with 0 failures")
         XCTAssertTrue(appKit.passed)
         XCTAssertEqual(appKit.asked, "test --package-path /Projects/Notes --traits AppKit --scratch-path /Projects/Notes/.build/appkit\n")
 
         let plain = try await run(TestSuiteDescription(
-            id: "Notes", detail: "", kind: .package, packageUri: FileURI.string(package)), says: "Executed 1 test")
+            id: "Notes", detail: "", kind: .package, packageUri: FileURI.string(package)), says: "Executed 1 test, with 0 failures")
         XCTAssertEqual(plain.asked, "test --package-path /Projects/Notes\n")
     }
 
     /// A run `filter`ed runs only the tests the filter matches.
     func testAFilteredRunAsksForItsTestsAlone() async throws {
         let filtered = try await run(TestSuiteDescription(
-            id: "Notes", detail: "", kind: .package, packageUri: "file:///Projects/Notes"), says: "Executed 1 test", filter: "NotesTests")
+            id: "Notes", detail: "", kind: .package, packageUri: "file:///Projects/Notes"), says: "Executed 1 test, with 0 failures", filter: "NotesTests")
         XCTAssertEqual(filtered.asked, "test --package-path /Projects/Notes --filter NotesTests\n")
     }
 
@@ -119,7 +122,58 @@ final class TestRunnerTests: XCTestCase {
                        "a name holding skipped")
         XCTAssertFalse(TestRun.skippedAll(skipped + ["✔ Test known() passed after 0.001 seconds with 1 known issue."]))
         XCTAssertTrue(TestRun.skippedAll(skipped + [#"➜ Test later() skipped: "offline""#, "◇ Test later() started."]))
-        XCTAssertEqual(ReportedTest.outcomes(in: ["✘ Test broken() failed after 0.002 seconds with 1 issue."]), ["failed"])
+        XCTAssertEqual(TestReport(["✘ Test broken() failed after 0.002 seconds with 1 issue."]).finished.map(\.status), [.failed])
+    }
+
+    /// Information records describe no outcome.
+    func testADiagnosticCannotTurnASkipIntoAPass() {
+        let lines = ["Test Case '-[M.OptionalTests testOne]' skipped (0.001 seconds).",
+                     "ℹ Test server passed after 0.001 seconds.",
+                     "Executed 1 test, with 1 test skipped and 0 failures"]
+        XCTAssertTrue(TestRun.skippedAll(lines), "an information line turned the only skip into a pass")
+    }
+
+    /// A progress message must name a test.
+    func testAProgressPrefixAloneProvesNothing() {
+        XCTAssertFalse(TestRun.ranAny(["[1/3] Testing the connection to the server"]), "no runner named a test")
+    }
+
+    /// A native skip is a completed test.
+    func testANativeSwiftSkipCounts() {
+        let line = "\u{10065f}  Test \"a skipped test\" skipped: \"offline\""
+        XCTAssertTrue(TestRun.skippedAll([line]), "the only Swift Testing result on this Mac is a skip")
+    }
+
+    /// A native pass contributes even when XCTest only skipped.
+    func testANativeSwiftPassCountsBesideAnXCTestSkip() {
+        let lines = ["Test Case '-[M.OptionalTests testOne]' skipped (0.001 seconds).",
+                     "\u{10105b}  Test \"reads skipped records\" passed after 0.001 seconds."]
+        XCTAssertFalse(TestRun.skippedAll(lines), "the Mac's Swift Testing pass was lost")
+    }
+
+    /// A line break inside a display name belongs to the same test.
+    func testAMultilineDisplayNameKeepsItsOutcome() {
+        let lines = ["Test Case '-[M.OptionalTests testOne]' skipped (0.001 seconds).",
+                     "✔ Test \"reads skipped", "records\" passed after 0.001 seconds."]
+        XCTAssertFalse(TestRun.skippedAll(lines), "the display name spans two output lines")
+    }
+
+    /// A Swift Testing event identifies a test even when the displayed text suggests a different result.
+    func testAStreamedSkipOutweighsAmbiguousText() {
+        let event = #"{"payload":{"kind":"testSkipped","testID":"M.Cases/example()/File.swift:8:2"}}"#
+        let report = TestReport(["✔ Test example() passed after 0.001 seconds."], events: event)
+        XCTAssertTrue(report.skippedAll)
+        XCTAssertEqual(report.finished.map(\.id), ["M.Cases/example()"])
+    }
+
+    /// The symbol, terminal word and decimal duration must agree.
+    func testATerminalRecordNeedsItsOwnSymbolAndTime() {
+        let rejected = ["◇ Test name() passed after 1 seconds.", "✔ Test name() skipped.",
+                        "➜ Test name() passed after 1 seconds.", "✔ Test name() passed after 1.2.3 seconds.",
+                        "reported: Executed 2 tests, with 0 failures", "Executed 2 tests last week"]
+        XCTAssertFalse(TestRun.ranAny(rejected))
+        let failure = "\u{100884}  Test name() failed after 0.001 seconds with 1 issue."
+        XCTAssertEqual(TestReport([failure]).finished.map(\.status), [.failed])
     }
 }
 #endif

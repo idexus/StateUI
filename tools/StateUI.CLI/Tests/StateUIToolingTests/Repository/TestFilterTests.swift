@@ -67,17 +67,20 @@ final class TestFilterTests: XCTestCase {
         let reported = ReportedTest.reported(in: [
             "Test Case '-[StateUIAppKitTests.AppKitColorTests testRed]' passed (0.01 seconds).",
             "Test Case 'GTKConformanceTests.testButton2' passed (0.001 seconds)",
-            "Test Case 'AndroidConformanceTests.testShortcutElement@1/2' passed",
             "[3/9] Testing StateUIWinUITests.WinUIItemsViewTests/testARowIsNamed",
             "Executed 4 tests, with 0 failures",
-        ])
+        ]).union(ReportedTest.reported(in: ["Test Case 'AndroidConformanceTests.testShortcutElement@1/2' passed"], runner: .android))
         XCTAssertEqual(reported.count, 4)
+        let bare = ["Test Case 'SampleTests.testOne' passed"]
+        XCTAssertTrue(ReportedTest.reported(in: bare).isEmpty)
+        XCTAssertEqual(ReportedTest.reported(in: bare, runner: .android).count, 1)
+        XCTAssertTrue(ReportedTest.reported(in: [bare[0] + "."], runner: .android).isEmpty)
         let filter = try TestFilter(
             "AppKitColorTests,WinUIItemsViewTests/testARowIsNamed,Button,Toggle,AbsentTests,AppKitColorTests/testBlue")
         XCTAssertEqual(filter.unmatched(by: reported, conformance: "GTKConformanceTests"),
                        ["Toggle", "AbsentTests", "AppKitColorTests/testBlue"])
         XCTAssertEqual(try TestFilter("ShortcutElement").unmatched(by: reported, conformance: "AndroidConformanceTests"), [])
-        let longer = ReportedTest.reported(in: ["Test Case 'GTKConformanceTests.testButtonElement' passed"])
+        let longer = ReportedTest.reported(in: ["Test Case 'GTKConformanceTests.testButtonElement' passed (0.01 seconds)"])
         XCTAssertEqual(try TestFilter("Button").unmatched(by: longer, conformance: "GTKConformanceTests"), ["Button"])
     }
 
@@ -106,11 +109,28 @@ final class TestFilterTests: XCTestCase {
             "Test Case '-[M.LiveTests testOutput]' passedness",
             "Test Case '-[M.AppleTests testA]' passed (0.010 seconds).",
             "Test Case 'LinuxTests.testB' failed (0.012 seconds)",
-            "Test Case 'AndroidConformanceTests.testButton@1/2' passed",
             "[3/9] Testing StateUIWinUITests.WinUITests/testC",
-        ])
+        ]).union(ReportedTest.reported(in: ["Test Case 'AndroidConformanceTests.testButton@1/2' passed"], runner: .android))
         XCTAssertEqual(Set(said.map(\.type)), ["AppleTests", "LinuxTests", "AndroidConformanceTests", "WinUITests"])
         XCTAssertFalse(TestRun.matched(try TestFilter("MissingTests"), by: said, conformance: "ConformanceTests", BuildReporter()))
         XCTAssertFalse(TestRun.matched(try TestFilter("LoadTests"), by: said, BuildReporter()))
+    }
+
+    /// A time placeholder supplies no evidence for a requested host class.
+    func testAHostRecordNeedsADuration() throws {
+        let lines = ["Test Case '-[M.LiveTests testReal]' passed (0.001 seconds).",
+                     "Test Case '-[M.MissingTests testGone]' passed (... seconds).",
+                     "Executed 1 test, with 0 failures"]
+        XCTAssertFalse(TestRun.matched(try TestFilter("LiveTests,MissingTests"), by: ReportedTest.reported(in: lines),
+                                        conformance: "ConformanceTests", BuildReporter()), "a placeholder is not a time")
+    }
+
+    /// An untimed sentence cannot cover a missing SwiftPM check.
+    func testAManifestCheckRequiresATimedResult() throws {
+        let lines = ["Test Case 'LiveTests.testReal' passed (0.001 seconds)",
+                     "Test Case 'MissingTests.testGone' passed.",
+                     "Executed 1 test, with 0 failures"]
+        XCTAssertFalse(TestRun.matched(try TestFilter("LiveTests,MissingTests"), by: ReportedTest.reported(in: lines),
+                                        BuildReporter()), "an untimed sentence covered a missing check")
     }
 }

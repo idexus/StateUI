@@ -256,7 +256,7 @@ struct AndroidSuite {
             return false
         }
         let lines = said.lines(of: .standardOutput) + said.lines(of: .standardError)
-        guard TestRun.matched(try filter.map(TestFilter.init), by: ReportedTest.reported(in: lines), conformance: plan.conformance, reporter) else {
+        guard TestRun.matched(try filter.map(TestFilter.init), by: ReportedTest.reported(in: lines, runner: .android), conformance: plan.conformance, reporter) else {
             return false
         }
         if !summary.contains(" with 0 failures") {

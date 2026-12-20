@@ -114,22 +114,48 @@ final class RepositoryPlanTests: XCTestCase {
     /// alone does.
     func testAWholePackageThroughItsPlanKeepsItsSkip() async throws {
         #if !os(Windows)
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("plan-\(UUID().uuidString)")
+        let status = try await run(skipped)
+        XCTAssertEqual(status, .skipped, "the plan keeps the skip")
+        #endif
+    }
+
+    #if !os(Windows)
+    private func run(_ lines: [String]) async throws -> SuiteResult.Status {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("run-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
         let json = #"{"schemaVersion":1,"suites":[{"id":"desk","runner":"swiftpm","package":"."}],"plans":{"portable":["desk"]}}"#
         try Data(json.utf8).write(to: root.appendingPathComponent(TestManifest.name))
         let swift = root.appendingPathComponent("swift")
-        try """
-            #!/bin/sh
-            echo "Test Case '-[M.OptionalTests testOne]' skipped (0.001 seconds)."
-            echo 'Executed 1 test, with 1 test skipped and 0 failures (0 unexpected)'
-            """.write(to: swift, atomically: true, encoding: .utf8)
+        let script = "#!/bin/sh\ncat <<'OUTPUT'\n" + lines.joined(separator: "\n") + "\nOUTPUT\n"
+        try Data(script.utf8).write(to: swift)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: swift.path)
-        let plan = RepositoryPlan(
-            checkout: root, environment: ["SWIFT_BIN": swift.path], permit: BuildPermit(folder: root.appendingPathComponent("state")))
-        let result = try await plan.run(.portable, only: "desk", reporter: BuildReporter())
-        XCTAssertEqual(result.status, .skipped, "the plan keeps the skip")
-        #endif
+        let plan = RepositoryPlan(checkout: root, environment: ["SWIFT_BIN": swift.path],
+                                  permit: BuildPermit(folder: root.appendingPathComponent("state")))
+        return try await plan.run(.portable, only: "desk", reporter: BuildReporter()).status
     }
+
+    private let skipped = ["Test Case '-[M.OptionalTests testOne]' skipped (0.001 seconds).",
+                           "Executed 1 test, with 1 test skipped and 0 failures (0 unexpected)"]
+
+    /// A diagnostic contributes no passing result.
+    func testAPlanIgnoresInformationBesideASkip() async throws {
+        let status = try await run(skipped + ["ℹ Test server passed after 0.001 seconds."])
+        XCTAssertEqual(status, .skipped, "the only completed test was skipped")
+    }
+
+    /// A passing Swift test makes a mixed run pass.
+    func testAPlanCountsNativeSwiftPasses() async throws {
+        let status = try await run(skipped + ["\u{1007c8}  Test \"reads skipped records\" started.",
+                                             "\u{10105b}  Test \"reads skipped records\" passed after 0.001 seconds.",
+                                             "\u{10105b}  Test run with 1 test in 1 suite passed after 0.001 seconds."])
+        XCTAssertEqual(status, .passed, "Swift Testing ran and passed beside the skipped XCTest")
+    }
+
+    /// A successful process must still run a test.
+    func testAPlanRejectsProgressShapedProse() async throws {
+        let status = try await run(["[1/3] Testing the connection to the server"])
+        XCTAssertEqual(status, .failed, "the plan ran zero tests")
+    }
+    #endif
 }

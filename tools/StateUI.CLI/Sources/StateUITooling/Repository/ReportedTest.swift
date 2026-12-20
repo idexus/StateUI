@@ -2,64 +2,141 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import Foundation
+import StateUIToolingProtocol
 
-/// A test as a run reports it: its class, its module left out, and its method, a numbered part's `@1/2` left out.
-/// Design: docs/design/tooling/tests.md#every-name-matches
+/// A host filter compares the last component of the class name. A package keeps the qualified ID.
 struct ReportedTest: Hashable, Sendable {
-    let type: String
+    let qualified: String
     let method: String
+    var type: String { String(qualified.split(separator: ".").last ?? "") }
+    var id: String { qualified + "/" + method }
 
-    /// The tests `lines` report ran: a test's record (`records(in:)`) naming its class, and SwiftPM's parallel
-    /// progress (`[1/9] Testing Module.Class/test`), each a whole line.
-    static func reported(in lines: [String]) -> Set<ReportedTest> {
-        var found = Set(records(in: lines).compactMap(\.test))
+    static func reported(in lines: [String], runner: TestReport.Runner = .swiftPM) -> Set<ReportedTest> {
+        TestReport(lines, runner: runner).names
+    }
+}
+
+/// A runner's execution evidence, with one completion per occurrence for selected packages.
+/// Design: docs/design/tooling/tests.md#every-name-matches
+struct TestReport {
+    enum Runner { case swiftPM, android }
+    typealias Status = SuiteResult.Status
+    struct Completion {
+        let id: String?
+        let status: Status
+    }
+
+    private(set) var names = Set<ReportedTest>()
+    private(set) var finished: [Completion] = []
+    private var counted = false
+    var ranAny: Bool { counted || !names.isEmpty || !finished.isEmpty }
+    var skippedAll: Bool { !finished.isEmpty && finished.allSatisfy { $0.status == .skipped } }
+
+    init(_ lines: [String], runner: Runner = .swiftPM, events: String = "") {
+        let streamed = Self.swiftResults(events)
+        var continuation: String?
         for line in lines {
-            let record = line.trimmingCharacters(in: .whitespaces)
-            if let match = record.wholeMatch(of: /\[\d+\/\d+\] Testing (?<type>[\w.]+)\/(?<method>\w+)/) {
-                found.insert(ReportedTest(qualified: match.type, method: match.method))
+            let text = line.trimmingCharacters(in: .whitespacesAndNewlines)
+            if let start = continuation {
+                continuation = nil
+                let joined = start + " " + text
+                if let result = Self.swiftResult(joined) {
+                    finished.append(result)
+                    continue
+                }
+                if !text.contains("\""), !text.hasPrefix("Test Case '"), Self.symbol(text.first) == nil {
+                    continuation = joined
+                    continue
+                }
+            }
+            if let (test, status) = Self.xctest(text, runner: runner) {
+                names.insert(test)
+                finished.append(Completion(id: test.id, status: status))
+                continue
+            }
+            guard runner == .swiftPM else { continue }
+            if let progress = text.wholeMatch(of: /\[[1-9][0-9]*\/[1-9][0-9]*\] Testing (\w+(?:\.\w+)+)\/(\w+)/) {
+                names.insert(ReportedTest(qualified: String(progress.1), method: String(progress.2)))
+            } else if text.wholeMatch(of: /Executed [1-9][0-9]* tests?, with (?:[0-9]+ tests? skipped and )?[0-9]+ failures?(?: \([0-9]+ unexpected\))?(?: in [0-9]+(?:\.[0-9]+)?(?: \([0-9]+(?:\.[0-9]+)?\))? seconds)?/) != nil {
+                counted = true
+            } else if streamed == nil, let body = Self.swiftBody(text) {
+                if body.hasPrefix("run with ") {
+                    if body.wholeMatch(of: /run with [1-9][0-9]* tests?(?: in [0-9]+ suites?)? passed after [0-9]+(?:\.[0-9]+)? seconds(?: with [0-9]+ known issues?)?\./) != nil,
+                       Self.symbol(text.first) == .passed { counted = true }
+                } else if let result = Self.swiftResult(text) {
+                    finished.append(result)
+                } else if body.first == "\"", !body.dropFirst().contains("\"") {
+                    continuation = text
+                }
             }
         }
-        return found
-    }
-
-    /// How the tests `lines` report finished - `passed`, `failed` or `skipped` - XCTest's cases and Swift Testing's
-    /// tests alike; Swift Testing's summary of its run, a start and anything else a test prints is no record.
-    static func outcomes(in lines: [String]) -> [Substring] {
-        records(in: lines).map(\.outcome)
-    }
-
-    /// A test's record in a run's output - each a whole line, read to its end: XCTest's case on Apple's platforms
-    /// (`Test Case '-[Module.Class test]' passed (0.010 seconds).`) and elsewhere (`Test Case 'Class.test' failed
-    /// (0.010 seconds)`, Android's without the time), and Swift Testing's test as it ends (`✔ Test name() passed after
-    /// 0.010 seconds.`, `➜ Test name() skipped.`), its outcome at the end past any words of its name.
-    /// Design: docs/design/tooling/tests.md#every-name-matches
-    static func records(in lines: [String]) -> [(test: ReportedTest?, outcome: Substring)] {
-        lines.compactMap { line in
-            let record = Substring(line.trimmingCharacters(in: .whitespaces))
-            if let match = record.wholeMatch(
-                of: /Test Case '-\[(?<type>[\w.]+) (?<method>\w+)\]' (?<word>passed|failed|skipped) \([\d.]+ seconds\)\./) {
-                return (ReportedTest(qualified: match.type, method: match.method), match.word)
-            }
-            if let match = record.wholeMatch(
-                of: /Test Case '(?<type>[\w.]+)\.(?<method>\w+)(?:@\d+\/\d+)?' (?<word>passed|failed|skipped)(?: \([\d.]+ seconds\))?\.?/) {
-                return (ReportedTest(qualified: match.type, method: match.method), match.word)
-            }
-            // Swift Testing's record: one symbol, then the test; its summary is `Test run with …`.
-            guard let symbol = record.first, !symbol.isASCII, record.dropFirst().hasPrefix(" Test "),
-                  !record.dropFirst(" Test ".count + 1).hasPrefix("run with") else { return nil }
-            let test = record.dropFirst(" Test ".count + 1)
-            if let match = test.wholeMatch(
-                of: /.+ (?<word>passed|failed) after [\d.]+ seconds(?: with \d+[^.]*)?\./) {
-                return (nil, match.word)
-            }
-            if let match = test.wholeMatch(of: /.+ (?<word>skipped)(?:: ".*")?\.?/) { return (nil, match.word) }
-            return nil
+        guard let streamed else { return }
+        finished += streamed
+        for result in streamed {
+            guard let id = result.id, let slash = id.lastIndex(of: "/") else { continue }
+            names.insert(ReportedTest(qualified: String(id[..<slash]), method: String(id[id.index(after: slash)...])))
         }
     }
 
-    private init(qualified: Substring, method: Substring) {
-        type = String(qualified.split(separator: ".").last ?? qualified)
-        self.method = String(method)
+    private static func xctest(_ text: String, runner: Runner) -> (ReportedTest, Status)? {
+        guard text.hasPrefix("Test Case '") else { return nil }
+        if runner == .android {
+            guard let m = text.wholeMatch(of: /Test Case '(\w+)\.(\w+)(?:@[1-9][0-9]*\/[1-9][0-9]*)?' (passed|failed)/) else { return nil }
+            return (ReportedTest(qualified: String(m.1), method: String(m.2)), m.3 == "passed" ? .passed : .failed)
+        }
+        guard let m = text.wholeMatch(of: /Test Case '([^']+)' (passed|failed|skipped) \([0-9]+(?:\.[0-9]+)? seconds\)\.?/),
+              let status = Status(rawValue: String(m.2)) else { return nil }
+        if let apple = m.1.wholeMatch(of: /-\[(\w+(?:\.\w+)*) (\w+)\]/) {
+            return (ReportedTest(qualified: String(apple.1), method: String(apple.2)), status)
+        }
+        guard let other = m.1.wholeMatch(of: /(\w+(?:\.\w+)*)\.(\w+)/) else { return nil }
+        return (ReportedTest(qualified: String(other.1), method: String(other.2)), status)
+    }
+
+    private static func symbol(_ mark: Character?) -> Status? {
+        switch mark {
+        case "✔", "\u{10105b}": .passed
+        case "➜", "\u{10065f}": .skipped
+        case "✘", "\u{100884}": .failed
+        default: nil
+        }
+    }
+
+    private static func swiftBody(_ text: String) -> Substring? {
+        guard symbol(text.first) != nil else { return nil }
+        let rest = text.dropFirst()
+        if rest.hasPrefix("  Test ") { return rest.dropFirst(7) }
+        if rest.hasPrefix(" Test ") { return rest.dropFirst(6) }
+        return nil
+    }
+
+    private static func swiftResult(_ text: String) -> Completion? {
+        guard let status = symbol(text.first), let body = swiftBody(text) else { return nil }
+        if status == .skipped {
+            guard body.wholeMatch(of: /.+ skipped(?:: ".*")?\.?/) != nil else { return nil }
+        } else {
+            guard let m = body.wholeMatch(of: /.+ (passed|failed) after [0-9]+(?:\.[0-9]+)? seconds(?: with [0-9]+ (?:known )?issues?)?\./),
+                  m.1 == status.rawValue else { return nil }
+        }
+        return Completion(id: nil, status: status)
+    }
+
+    private static func swiftResults(_ events: String) -> [Completion]? {
+        var began = false
+        let payloads = events.split(separator: "\n").compactMap { event -> (kind: String, test: String, known: Bool)? in
+            guard let object = try? JSONSerialization.jsonObject(with: Data(event.utf8)) as? [String: Any],
+                  let payload = object["payload"] as? [String: Any], let kind = payload["kind"] as? String else { return nil }
+            if kind == "runStarted" { began = true }
+            guard let test = payload["testID"] as? String, let slash = test.lastIndex(of: "/") else { return nil }
+            let known = (payload["issue"] as? [String: Any])?["isKnown"] as? Bool ?? false
+            return (kind, String(test[..<slash]), known)
+        }
+        guard began || !payloads.isEmpty else { return nil }
+        let failing = Set(payloads.filter { $0.kind == "issueRecorded" && !$0.known }.map(\.test))
+        return payloads.compactMap { kind, name, _ in
+            guard kind == "testEnded" || kind == "testSkipped" else { return nil }
+            return Completion(id: name, status: kind == "testSkipped" ? .skipped : (failing.contains(name) ? .failed : .passed))
+        }
     }
 }
 
