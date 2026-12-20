@@ -114,13 +114,13 @@ enum LinkContentCases {
         ]) { s in
             let (holds, heard) = (State(wrappedValue: true), Received<String>())
             s.start { LinkRow(holds: holds, words: State(wrappedValue: "Documentation"), heard: heard) }
-            try s.settle { try s.place(of: s.element("words")).width > 0 }
+            guard try s.waitForPlacement(of: s.element("words")) else { return }
 
             holds.wrappedValue = false
             try s.settle { try !s.isShown("words") }
             try s.settle { try s.held(TextElementContract.text, on: s.element("row")) == "Documentation" }
             s.expect(try s.held(TextElementContract.text, on: s.element("row")), "Documentation", "its words again")
-            try s.settle { try s.place(of: s.element("row")).width > 0 }
+            guard try s.waitForPlacement(of: s.element("row")) else { return }
             try s.perform(.activate, on: s.element("row"))
             try s.settle { try s.launched() == ["https://example.com/docs"] && heard.values == ["opened"] }
             s.turn()
@@ -129,7 +129,7 @@ enum LinkContentCases {
 
             holds.wrappedValue = true
             try s.settle { try s.isShown("words") }
-            s.expect(try s.place(of: s.element("words")).width > 0, true, "content given back stands again")
+            try s.waitForPlacement(of: s.element("words"))
         }
     }
 

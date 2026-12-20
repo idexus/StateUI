@@ -169,7 +169,7 @@ private struct ContentRow: View {
                 try s.perform(.activate, on: s.element("row"))
             }
             s.start { ContentRow(form: form, holds: holds, heard: heard) }
-            try s.settle { try s.place(of: s.element("words")).width > 0 }
+            guard try s.waitForPlacement(of: s.element("words")) else { return }
             try ask()
             s.settle { heard.values == [answer] }
             s.expect(heard.values, [answer], "its action with content")
@@ -179,14 +179,14 @@ private struct ContentRow: View {
             try s.settle { try s.held(TextElementContract.text, on: s.element("row")) == "Account" }
             s.expect(try s.held(TextElementContract.text, on: s.element("row")), "Account", "its words again")
             // The control made anew answers once it stands: no hand reaches one before that.
-            try s.settle { try s.place(of: s.element("row")).width > 0 }
+            guard try s.waitForPlacement(of: s.element("row")) else { return }
             try ask()
             s.settle { heard.values == [answer, answer] }
             s.expect(heard.values, [answer, answer], "and its action still")
 
             holds.wrappedValue = true
             try s.settle { try s.isShown("words") }
-            s.expect(try s.place(of: s.element("words")).width > 0, true, "content given back stands again")
+            try s.waitForPlacement(of: s.element("words"))
         }
     }
 }

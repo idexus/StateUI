@@ -467,13 +467,7 @@
                 let field = try s.element("name")
                 let mounted = field.mount
 
-                try s.settle {
-                    do {
-                        let frame = try s.place(of: field)
-                        return frame.width > 0 && frame.height > 0
-                    } catch is NotPlaced { return false }
-                }
-                guard s.failures == 0 else { return }
+                guard try s.waitForPlacement(of: field) else { return }
                 try s.perform(.focus, on: field)
                 try s.settle { try s.focused(field) }
                 try s.perform(.type("Ada"), on: field)

@@ -142,20 +142,20 @@ enum ToggleContentCases {
         ]) { s in
             let (holds, on) = (State(wrappedValue: true), State(wrappedValue: false))
             s.start { SettingRow(form: form, holds: holds, on: on) }
-            try s.settle { try s.place(of: s.element("words")).width > 0 }
+            guard try s.waitForPlacement(of: s.element("words")) else { return }
 
             holds.wrappedValue = false
             try s.settle { try !s.isShown("words") }
             try s.settle { try s.held(TextElementContract.text, on: s.element("row")) == "Notifications" }
             s.expect(try s.held(TextElementContract.text, on: s.element("row")), "Notifications", "its words again")
-            try s.settle { try s.place(of: s.element("row")).width > 0 }
+            guard try s.waitForPlacement(of: s.element("row")) else { return }
             try s.perform(.toggle, on: s.element("row"))
             s.settle { on.wrappedValue }
             s.expect(on.wrappedValue, true, "and it turns still")
 
             holds.wrappedValue = true
             try s.settle { try s.isShown("words") }
-            s.expect(try s.place(of: s.element("words")).width > 0, true, "content given back stands again")
+            try s.waitForPlacement(of: s.element("words"))
         }
     }
 

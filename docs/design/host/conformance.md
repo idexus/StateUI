@@ -223,6 +223,12 @@ heard at one time and its speed read over a frame, and the session fails
 one started without it - a driver whose steps cross processes, as the Web's
 do, would hand a busy machine's pace to the speed.
 
+A mounted control can still be waiting for its window. Before input,
+`waitForPlacement` asks for a nonempty frame on each turn. Only
+`NotPlaced` means attachment is pending. Other errors, including a failed
+layout pass, reach the case immediately. A wait that fails stops the
+case before it sends input to the control.
+
 A wait, a session's or a test's own, asks once a step and stops as it holds:
 `for _ in 0..<n { guard waiting else { break }; step() }`. Under a `where`
 clause the loop skips its step but goes on asking to its bound, and a

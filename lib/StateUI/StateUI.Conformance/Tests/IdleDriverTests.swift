@@ -125,9 +125,27 @@ import XCTest
         }
     }
 
+    /// Replacing content can mount the new control before its view joins the window. Only a placed row takes input.
+    func testAControlReplacingItsContentWaitsForPlacementBeforeInput() throws {
+        for example in [ControlContentElementFamily.gone(.button), ToggleContentCases.gone(.checkbox),
+                        ToggleContentCases.gone(.button), LinkContentCases.gone] {
+            let driver = IdleDriver()
+            driver.content = true
+            defer {
+                driver.runtime.tree.root?.leave()
+                _ = Renderer.shared.clearApplication(expected: Renderer.shared.applicationRegistration)
+            }
+            let harness = CaseHarness(driver: driver, case: example.name, report: { _ in })
+            XCTAssertNoThrow(try example.body(harness), example.name)
+            XCTAssertTrue(driver.delayedRow, example.name)
+            XCTAssertTrue(driver.actedOnReplacement, example.name)
+            XCTAssertEqual(harness.failures, 0, harness.firstFailure ?? example.name)
+        }
+    }
+
     private enum LayoutError: Error { case cycle, focusRequested }
 
-    /// A mounted list or image with no toolkit. Each change supplies one frame after a step.
+    /// A host without a toolkit. A step supplies a pending frame or attaches a waiting view.
     @MainActor private final class IdleDriver: HostDriver {
         let host = "Idle"
         let register = HostRegister(records: [])
@@ -135,6 +153,12 @@ import XCTest
         let runtime = HostRuntime(clock: Clock(), reducesMotion: { true }, makeNative: { _ in Row() }, log: { _ in })
 
         var layout: ((MountedElement) throws -> Rect)?
+        var content = false
+        var pending: MountedElement?
+        var placed: MountedElement?
+        var delayedRow = false
+        var actedOnReplacement = false
+        var addresses: [String] = []
         var requestedFocus = false
         var relay: Bool?
         var frameAfterClear: [UInt32]?
@@ -170,6 +194,12 @@ import XCTest
 
         func start(clock: DriverClock?, reducesMotion: Bool,
                    @ViewBuilder _ page: @escaping @MainActor () -> any View) -> MountedTree {
+            if content {
+                Renderer.shared.setApplication(OneWindowApplication(page: page))
+                runtime.connectWindow()
+                runtime.pump.turn()
+                return runtime.tree
+            }
             if layout != nil {
                 runtime.tree.apply(HostPatch(id: .named("name"), type: TextFieldContract.nodeType), complete: true)
                 return runtime.tree
@@ -191,19 +221,51 @@ import XCTest
             return runtime.tree
         }
         func place(of element: MountedElement) throws -> Rect {
+            if content {
+                guard placed === element else {
+                    pending = element
+                    if element.id == .named("row") { delayedRow = true }
+                    throw NotPlaced(element)
+                }
+                return Rect(x: 0, y: 0, width: 120, height: 32)
+            }
             guard let layout else { throw DriverCannot("read a frame") }
             return try layout(element)
         }
         func focused(_ element: MountedElement) throws -> Bool { false }
         func perform(_ act: DriverAction, on element: MountedElement) throws {
+            if content {
+                if runtime.tree.root?.first(id: .named("words")) == nil {
+                    guard placed === element else { throw NotPlaced(element) }
+                    actedOnReplacement = true
+                }
+                if act == .toggle {
+                    element.reportUserChange(ToggleElementContract.isOn.token, ToggleElementContract.toggled.token, .bool(true), in: runtime)
+                } else if act == .activate {
+                    if let address = ButtonForm.address(of: element) { addresses.append(address) }
+                    element.send(.clicked, [], in: runtime)
+                }
+                return
+            }
             if layout != nil, act == .focus {
                 requestedFocus = true
                 throw LayoutError.focusRequested
             }
             if canvas || pictures, act == .activate { changes += 1; ready = false }
         }
-        func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? { element.value(property) }
-        func step() { steps += 1; ready = true }
+        func launched() throws -> [String] { addresses }
+        func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
+            if content, property == VisualElementContract.isVisible.token { return .bool(true) }
+            return element.value(property)
+        }
+        func step() {
+            steps += 1
+            ready = true
+            if content {
+                if let pending { placed = pending; self.pending = nil }
+                runtime.pump.turn()
+            }
+        }
         func turn() {}
         func frame() {}
         func close() {}

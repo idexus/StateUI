@@ -412,6 +412,21 @@
         return try driven { try driver.place(of: element) }
     }
 
+    /// Waits for a mounted view to join its window and receive a nonempty frame before input.
+    /// Design: docs/design/host/conformance.md#a-session
+    @discardableResult
+    func waitForPlacement(
+        of element: @autoclosure () throws -> MountedElement, file: StaticString = #filePath, line: UInt = #line
+    ) throws -> Bool {
+        try settle(file: file, line: line) {
+            do {
+                let frame = try place(of: element())
+                return frame.width > 0 && frame.height > 0
+            } catch is NotPlaced { return false }
+        }
+        return failures == 0
+    }
+
     /// The rectangle around what `element`'s view draws in its window, every transform on it and above it in.
     public func drawnRect(of element: MountedElement) throws -> Rect {
         note("read where \(element.type.name) is drawn", element: element.type.name)
