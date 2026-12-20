@@ -47,10 +47,12 @@ struct PackageTests {
         let (ok, lines) = try await output(args + ["list"], reporter: reporter)
         guard ok else { throw ToolingError(.toolFailed, "Could not list \(suite.id).") }
         let entries = lines.compactMap { line -> TestEntry? in
-            guard let slash = line.firstIndex(of: "/"), !line[..<slash].contains(where: \.isWhitespace),
-                  let dot = line[..<slash].firstIndex(of: "."), dot != line.startIndex else { return nil }
-            let name = String(line[line.index(after: dot)...])
-            return TestEntry(id: line, name: name, selectors: [String(name.prefix { $0 != "/" }), name])
+            let scalars = line.unicodeScalars
+            guard let slash = scalars.firstIndex(of: "/"), !scalars[..<slash].contains(where: { $0.properties.isWhitespace }),
+                  let dot = scalars[..<slash].firstIndex(of: "."), dot != scalars.startIndex else { return nil }
+            let start = scalars.index(after: dot)
+            let name = String(scalars[start...])
+            return TestEntry(id: line, name: name, selectors: [String(scalars[start..<slash]), name])
         }
         guard Set(entries.map(\.id)).count == entries.count else {
             throw ToolingError(.invalidConfiguration, "Duplicate IDs in \(suite.id).")
@@ -91,7 +93,7 @@ struct PackageTests {
             }
             guard !hits.isEmpty else { throw ToolingError(.invalidConfiguration, "No test matched \(name).") }
             // SwiftPM's IDs say their module: one class in two of them is ambiguous. A project's IDs are its runner's.
-            let classes = Set(hits.filter { $0.id.hasSuffix("." + $0.name) }.map { $0.id.prefix { $0 != "/" } })
+            let classes = Set(hits.filter { $0.id.hasSuffix("." + $0.name) }.map { String($0.id.unicodeScalars.prefix { $0 != "/" }) })
             guard !swiftPM || classes.count <= 1 else {
                 throw ToolingError(.invalidConfiguration, "Ambiguous \(name). Use --test-id: \(hits.map(\.id).joined(separator: ", ")).")
             }

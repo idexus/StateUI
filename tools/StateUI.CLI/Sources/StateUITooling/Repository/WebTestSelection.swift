@@ -22,7 +22,7 @@ struct WebTestSelection {
         let url = try FolderFiles.place(file, in: plan.package)
         guard let data = try? Data(contentsOf: url), let spec = try? JSONDecoder().decode(Browser.self, from: data),
               spec.schemaVersion == 1, Set(spec.classes).count == spec.classes.count,
-              spec.classes.allSatisfy({ $0.wholeMatch(of: /[A-Za-z_][A-Za-z0-9_]*/) != nil }) else {
+              spec.classes.allSatisfy({ SwiftIdentifier.accepts($0[...].unicodeScalars) }) else {
             throw ToolingError(.invalidConfiguration, "Invalid browser test order at \(url.path).")
         }
         inBrowser = spec.classes
@@ -63,14 +63,12 @@ struct WebTestSelection {
         var node = filter == nil ? methods.filter { !classes.contains($0.type) }.map(\.id) : []
         var browser: [String] = []
         for name in filter?.names ?? classes {
-            let parts = name.split(separator: "/")
+            let parts = name.unicodeScalars.split(separator: "/").map(String.init)
             let type = String(parts[0])
             let family = filter != nil && parts.count == 1 && !type.hasSuffix("Tests")
             let matches = methods.filter { method in
                 if family {
-                    let prefix = "test" + name
-                    return method.type == plan.conformance && method.name.hasPrefix(prefix)
-                        && method.name.dropFirst(prefix.count).allSatisfy(\.isNumber)
+                    return method.type == plan.conformance && TestFilter.matchesFamily(name, method: method.name)
                 }
                 return method.type == type && (parts.count == 1 || method.name == parts[1])
             }

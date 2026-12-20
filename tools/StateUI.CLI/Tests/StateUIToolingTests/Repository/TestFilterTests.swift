@@ -8,6 +8,34 @@ import XCTest
 
 /// One filter on every host: names a comma apart, each a class, a class's test or a conformance family.
 final class TestFilterTests: XCTestCase {
+    /// Progress, timed XCTest and Android reports agree on ordinary Swift components.
+    func testAProgressRecordCanNameTheSameTestAsATimedCase() throws {
+        for name in ["PriceTests/testPrice$USD", "Price$Tests/testValue", "²Tests/test²", "Case/\u{200D}test"] {
+            let id = "Desk." + name
+            let dotted = name.unicodeScalars.split(separator: "/").map(String.init).joined(separator: ".")
+            let timed = "Test Case 'Desk.\(dotted)' passed (0.001 seconds)"
+            XCTAssertEqual(TestReport([timed]).names.map(\.id), [id])
+            XCTAssertEqual(TestReport(["[1/1] Testing " + id]).names.map(\.id), [id])
+            XCTAssertEqual(TestReport(["Test Case '\(dotted)' passed"], runner: .android).names.map(\.id), [name])
+        }
+        for name in ["_/_", "1Tests/test", "A/1test", "A/\u{301}test", "A/test()", "A/test/extra"] {
+            XCTAssertTrue(TestReport(["[1/1] Testing Desk." + name]).names.isEmpty)
+            XCTAssertThrowsError(try TestFilter(name))
+        }
+    }
+
+    /// SwiftPM filters match literal dollars in the class, method and conformance class.
+    func testASelectorEscapesItsComponentsForSwiftPM() throws {
+        let expression = try TestFilter("Price$Tests,TaxTests/test$USD,Button").expression(conformance: "UI$Tests")
+        for id in ["M.Price$Tests/test", "M.TaxTests/test$USD", "M.UI$Tests/testButton2"] {
+            XCTAssertNotNil(id.range(of: expression, options: .regularExpression), id)
+        }
+        XCTAssertNil("M.UI$Tests/testButton²".range(of: expression, options: .regularExpression))
+        let filter = try TestFilter("Button")
+        let said = TestReport(["[1/1] Testing M.UI$Tests/testButton²"]).names
+        XCTAssertEqual(filter.unmatched(by: said, conformance: "UI$Tests"), ["Button"])
+    }
+
     /// Impossible progress proves neither execution nor coverage.
     func testAProgressCountCannotExceedTheTotal() throws {
         let line = "[2/1] Testing M.MissingTests/testGone"

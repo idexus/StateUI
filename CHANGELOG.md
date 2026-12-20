@@ -1988,7 +1988,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   preserve Node IDs with ordinary Swift class and method names, including
   superscripts and interior dollar signs. A decoding replacement cannot
   supply a browser method. Unrecognized slash-separated IDs are reported.
-  Timed XCTest results apply the same check to class and method names.
+  Browser configuration, exact selectors, SwiftPM progress, Android
+  reports and timed XCTest results accept the same ordinary Swift names.
+  Host and manifest filters escape literal dollars in SwiftPM expressions.
 
 - `stateui repo explain` looks for the symbol graph extractor beside the
   selected compiler. On macOS it resolves `/usr/bin/swiftc` through `xcrun`.

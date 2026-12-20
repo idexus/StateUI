@@ -8,7 +8,7 @@ import StateUIToolingProtocol
 struct ReportedTest: Hashable, Sendable {
     let qualified: String
     let method: String
-    var type: String { String(qualified.split(separator: ".").last ?? "") }
+    var type: String { qualified.unicodeScalars.split(separator: ".").last.map(String.init) ?? "" }
     var id: String { qualified + "/" + method }
 
     static func reported(in lines: [String], runner: TestReport.Runner = .swiftPM) -> Set<ReportedTest> {
@@ -52,9 +52,10 @@ struct TestReport {
                 continue
             }
             guard runner == .swiftPM else { continue }
-            if let progress = text.wholeMatch(of: /\[([^\]]+)\] Testing (\w+(?:\.\w+)+)\/(\w+)/),
-               Self.validCounter(progress.1) {
-                names.insert(ReportedTest(qualified: String(progress.2), method: String(progress.3)))
+            if let progress = text.prefixMatch(of: /\[([^\]]+)\] Testing[ ]/.matchingSemantics(.unicodeScalar)),
+               Self.validCounter(progress.1),
+               let test = Self.ordinary(text[progress.range.upperBound...], separator: "/", qualified: true) {
+                names.insert(test)
             } else if text.wholeMatch(of: /Executed [1-9][0-9]* tests?, with (?:[0-9]+ tests? skipped and )?[0-9]+ failures?(?: \([0-9]+ unexpected\))?(?: in [0-9]+(?:\.[0-9]+)?(?: \([0-9]+(?:\.[0-9]+)?\))? seconds)?/) != nil {
                 counted = true
             }
@@ -62,8 +63,9 @@ struct TestReport {
         guard let streamed else { return }
         finished += streamed
         for result in streamed {
-            guard let id = result.id, let slash = id.lastIndex(of: "/") else { continue }
-            names.insert(ReportedTest(qualified: String(id[..<slash]), method: String(id[id.index(after: slash)...])))
+            guard let id = result.id, let slash = id.unicodeScalars.firstIndex(of: "/") else { continue }
+            names.insert(ReportedTest(qualified: String(id.unicodeScalars[..<slash]),
+                                      method: String(id.unicodeScalars[id.unicodeScalars.index(after: slash)...])))
         }
     }
 
@@ -74,24 +76,30 @@ struct TestReport {
     }
 
     private static func xctest(_ text: String, runner: Runner) -> (ReportedTest, Status)? {
-        guard text.hasPrefix("Test Case '") else { return nil }
+        guard text.utf8.starts(with: "Test Case '".utf8) else { return nil }
         if runner == .android {
-            guard let m = text.wholeMatch(of: /Test Case '(\w+)\.(\w+)(?:@([^']+))?' (passed|failed)/),
-                  m.3.map(validCounter) ?? true else { return nil }
-            return (ReportedTest(qualified: String(m.1), method: String(m.2)), m.4 == "passed" ? .passed : .failed)
+            guard let m = text.wholeMatch(of: /Test Case '([^'@]+)(?:@([^']+))?' (passed|failed)/.matchingSemantics(.unicodeScalar)),
+                  m.2.map(validCounter) ?? true, let test = ordinary(m.1, separator: "."), !test.qualified.contains(".") else { return nil }
+            return (test, m.3 == "passed" ? .passed : .failed)
         }
-        guard let m = text.wholeMatch(of: /Test Case '([^']+)' (passed|failed|skipped) \([0-9]+(?:\.[0-9]+)? seconds\)\.?/),
+        guard let m = text.wholeMatch(of: /Test Case '([^']+)' (passed|failed|skipped) \([0-9]+(?:\.[0-9]+)? seconds\)\.?/.matchingSemantics(.unicodeScalar)),
               let status = Status(rawValue: String(m.2)) else { return nil }
-        let apple = m.1.hasPrefix("-[")
+        let apple = m.1.utf8.starts(with: "-[".utf8)
         if apple, !m.1.hasSuffix("]") || !text.hasSuffix(".") { return nil }
-        let name = apple ? m.1.dropFirst(2).dropLast() : m.1
+        let name = apple ? Substring(m.1.unicodeScalars.dropFirst(2).dropLast()) : m.1
+        guard let test = ordinary(name, separator: apple ? " " : ".") else { return nil }
+        return (test, status)
+    }
+
+    private static func ordinary(_ name: Substring, separator: Unicode.Scalar, qualified: Bool = false) -> ReportedTest? {
         let scalars = name.unicodeScalars
-        guard let separator = scalars.lastIndex(of: apple ? " " : ".") else { return nil }
-        let type = scalars[..<separator]
-        let method = scalars[scalars.index(after: separator)...]
-        guard type.split(separator: ".", omittingEmptySubsequences: false).allSatisfy(SwiftIdentifier.accepts),
+        guard let index = scalars.lastIndex(of: separator) else { return nil }
+        let type = scalars[..<index]
+        let method = scalars[scalars.index(after: index)...]
+        let parts = type.split(separator: ".", omittingEmptySubsequences: false)
+        guard !qualified || parts.count > 1, parts.allSatisfy(SwiftIdentifier.accepts),
               SwiftIdentifier.accepts(method) else { return nil }
-        return (ReportedTest(qualified: String(type), method: String(method)), status)
+        return ReportedTest(qualified: String(type), method: String(method))
     }
 
     private static func swiftResults(_ events: String) -> [Completion]? {
@@ -135,12 +143,12 @@ extension TestFilter {
     func unmatched(by reported: Set<ReportedTest>, conformance: String? = nil) -> [String] {
         names.filter { name in
             !reported.contains { test in
-                if let slash = name.firstIndex(of: "/") {
-                    return test.type == name[..<slash] && test.method == name[name.index(after: slash)...]
+                let parts = name.unicodeScalars.split(separator: "/")
+                if parts.count == 2 {
+                    return test.type == String(parts[0]) && test.method == String(parts[1])
                 }
                 guard let conformance, !name.hasSuffix("Tests") else { return test.type == name }
-                return test.type == conformance && test.method.hasPrefix("test" + name)
-                    && test.method.dropFirst(4 + name.count).allSatisfy(\.isNumber)
+                return test.type == conformance && Self.matchesFamily(name, method: test.method)
             }
         }
     }

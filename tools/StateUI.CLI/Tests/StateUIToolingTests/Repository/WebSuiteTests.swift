@@ -6,6 +6,36 @@ import Foundation
 import XCTest
 
 final class WebSuiteTests: XCTestCase {
+    /// A configured browser class and its exact selectors use the names already accepted by Node.
+    func testABrowserClassUsesTheSameNameAsTheListing() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try RepositoryPlanTests.copyPlan(to: root)
+        let plan = try HostTestPlan(root, .web)
+        let browser = plan.package.appendingPathComponent(try XCTUnwrap(plan.entry.browser))
+        try FileManager.default.createDirectory(at: browser.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try #"{"schemaVersion":1,"classes":["Price$Tests"]}"#.write(to: browser, atomically: true, encoding: .utf8)
+        let prefix = plan.product + "."
+        let name = "Price$Tests/testPrice$USD"
+        let listed = [prefix + plan.conformance + "/testOne", prefix + name]
+        XCTAssertEqual(try selection.resolve(listed, filter: nil).runs.node, [prefix + name])
+        let web = try WebTestSelection(plan)
+        XCTAssertEqual(web.resolve(listed, filter: nil).missing, [])
+        XCTAssertTrue(web.resolve(listed, filter: nil).runs.browser.contains(prefix + "Price$Tests"))
+        XCTAssertEqual(try web.resolve(listed, filter: TestFilter(name)).runs.browser, [prefix + name])
+    }
+
+    /// The exact spelling of a listed method also selects it.
+    func testAnExactWebSelectorCanAskForALegalListedMethod() throws {
+        let web = try selection
+        for name in ["PriceTests/testPrice$USD", "Price$Tests/testValue", "²Tests/test²", "Case/\u{200D}test"] {
+            let id = web.plan.product + "." + name
+            XCTAssertEqual(web.resolve([id], filter: nil).runs.node, [id])
+            XCTAssertEqual(try web.resolve([id], filter: TestFilter(name)).runs.node, [id])
+        }
+    }
+
     /// The compiler accepts a dollar after the head of either name in an XCTest ID.
     func testADollarInPrice$USD() throws {
         let web = try selection
@@ -121,7 +151,7 @@ final class WebSuiteTests: XCTestCase {
         let plan = try HostTestPlan(root, .web)
         try FileManager.default.createDirectory(at: plan.package, withIntermediateDirectories: true)
         let browser = plan.package.appendingPathComponent(try XCTUnwrap(plan.entry.browser))
-        for name in ["FirstTests", "SecondTests"] {
+        for name in ["FirstTests", "SecondTests", "Price$Tests"] {
             try original.replacingOccurrences(of: "ControlDictionaryTests", with: name)
                 .write(to: manifest, atomically: true, encoding: .utf8)
             try #"{"schemaVersion":1,"classes":["\#(name)"]}"#.write(to: browser, atomically: true, encoding: .utf8)
@@ -130,7 +160,8 @@ final class WebSuiteTests: XCTestCase {
             let selected = try current.resolve([test], filter: TestFilter(name)).runs
             XCTAssertEqual(selected.browser, ["\(plan.product).\(name)"])
             XCTAssertTrue(selected.node.isEmpty)
-            XCTAssertEqual(try TestManifest(root).check("docs.check").arguments.last, "\\.\(name)/")
+            let expression = try XCTUnwrap(TestManifest(root).check("docs.check").arguments.last)
+            XCTAssertNotNil(test.range(of: expression, options: .regularExpression), expression)
         }
     }
 

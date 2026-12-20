@@ -112,7 +112,9 @@ struct TestManifest: Sendable {
                 if path != "." { _ = try FolderFiles.place(path, in: root) }
             }
             if suite.runner == .host {
-                guard let host = suite.host, suite.id == "host:" + host.rawValue, suite.conformance?.wholeMatch(of: /[A-Za-z_][A-Za-z0-9_]*Tests/) != nil else {
+                guard let host = suite.host, suite.id == "host:" + host.rawValue,
+                      let type = suite.conformance, type.hasSuffix("Tests"),
+                      SwiftIdentifier.accepts(type[...].unicodeScalars) else {
                     throw invalid("Invalid host suite \(suite.id).")
                 }
             }

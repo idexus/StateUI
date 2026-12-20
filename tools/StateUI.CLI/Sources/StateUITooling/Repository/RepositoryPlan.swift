@@ -145,7 +145,7 @@ extension TestManifest {
             names = nil
         } else {
             let selectors = try TestFilter((check.selectors ?? []).joined(separator: ","))
-            expression = selectors.names.map { "\\." + $0 + ($0.contains("/") ? "$" : "/") }.joined(separator: "|")
+            expression = selectors.expression()
             names = selectors
         }
         return CheckRun(arguments: ["test", "--package-path", path.path, "--filter", expression], names: names)

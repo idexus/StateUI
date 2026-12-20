@@ -14,12 +14,16 @@ public struct TestFilter: Equatable, Sendable {
     ///
     /// - Throws: ``ToolingError`` `INVALID_CONFIGURATION` for malformed names or regular expressions.
     public init(_ written: String) throws {
-        names = written.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-        let name = /[A-Za-z_][A-Za-z0-9_]*(\/[A-Za-z_][A-Za-z0-9_]*)?/
-        guard !names.isEmpty, let wrong = names.first(where: { (try? name.wholeMatch(in: $0)) == nil }) else {
-            guard names.isEmpty else { return }
+        names = written.unicodeScalars.split(separator: ",")
+            .map { String($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        guard !names.isEmpty else {
             throw ToolingError(.invalidConfiguration, "Name a class, Class/test, package test module or host conformance family.")
         }
+        let wrong = names.first { name in
+            let parts = name.unicodeScalars.split(separator: "/", omittingEmptySubsequences: false)
+            return parts.count > 2 || !parts.allSatisfy(SwiftIdentifier.accepts)
+        }
+        guard let wrong else { return }
         throw ToolingError(
             .invalidConfiguration,
             "Invalid test name \"\(wrong)\". For multiple names, write A,B in place of A|B.")
@@ -31,20 +35,31 @@ public struct TestFilter: Equatable, Sendable {
     /// The SwiftPM expression for a host suite: a class's tests, a class's one test, a
     /// family's conformance test with its numbered parts.
     public func expression(conformance: String) -> String {
+        expression(hostConformance: conformance)
+    }
+
+    func expression(hostConformance: String? = nil) -> String {
         names.map { name in
-            if name.contains("/") { return "\\.\(name)$" }
-            return name.hasSuffix("Tests") ? "\\.\(name)/" : "\\.\(conformance)/test\(name)[0-9]*$"
+            let parts = name.unicodeScalars.split(separator: "/").map { NSRegularExpression.escapedPattern(for: String($0)) }
+            if parts.count == 2 { return "\\." + parts.joined(separator: "/") + "$" }
+            guard let hostConformance, !name.hasSuffix("Tests") else { return "\\." + parts[0] + "/" }
+            return "\\." + NSRegularExpression.escapedPattern(for: hostConformance) + "/test" + parts[0] + "[0-9]*$"
         }
         .joined(separator: "|")
     }
 
+    static func matchesFamily(_ family: String, method: String) -> Bool {
+        let prefix = ("test" + family).utf8
+        return method.utf8.starts(with: prefix) && method.utf8.dropFirst(prefix.count).allSatisfy { (48...57).contains($0) }
+    }
+
     /// Whether the names ask for a conformance family, or for the conformance class `conformance` whole.
     public func namesConformance(_ conformance: String) -> Bool {
-        names.contains { !$0.contains("/") && (!$0.hasSuffix("Tests") || $0 == conformance) }
+        names.contains { !$0.unicodeScalars.contains("/") && (!$0.hasSuffix("Tests") || $0 == conformance) }
     }
 
     /// Whether the names ask for the class `named`, whole or one test of it.
     public func names(class named: String) -> Bool {
-        names.contains { $0 == named || $0.hasPrefix(named + "/") }
+        names.contains { $0 == named || $0.unicodeScalars.starts(with: (named + "/").unicodeScalars) }
     }
 }
