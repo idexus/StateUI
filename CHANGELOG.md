@@ -1974,8 +1974,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   Warnings and known issues leave a test passed. A cancellation counts
   as one skip unless the test also reports a failure.
   The text fallback reads Mac, portable and Windows marks, quoted names,
-  backticked parameter labels and multiline skip reasons. Counts have no
-  leading zeroes. This assumes separate phases, uninterrupted records
+  backticked parameter labels and multiline skip or cancellation reasons.
+  It checks the mark against the result and the error, warning and known
+  issue counts. Counts have no leading zeroes. This assumes separate phases, uninterrupted records
   within the process line limit and no user text that mimics a record or
   its ending.
   SwiftPM accepts timed XCTest cases with the

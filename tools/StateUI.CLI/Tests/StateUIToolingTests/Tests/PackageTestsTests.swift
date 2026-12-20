@@ -7,6 +7,105 @@ import StateUIToolingProtocol
 import XCTest
 
 final class PackageTestsTests: XCTestCase {
+    /// A verbose display name can carry its function name. Detail, suite and argument lines add no results.
+    func testAVerboseNameAndDiagnosticsBelongToOneTest() {
+        let name = "\"\u{301}sum\" (aka 'total(_:)')"
+        let lines = ["◇ Test run started.", "◇ Suite Totals started.", "◇ Test \(name) started.",
+                     "◇ Test case passing 1 argument n → 3 to \(name) started.",
+                     "⚠\u{fe0e} Test \(name) recorded a warning with 1 argument n → 3 at T.swift:1:1: Issue recorded",
+                     "▲ Test \(name) recorded a warning: Issue recorded", "↳ first", "→ second", "± difference",
+                     "⎙ Attached 'result' to \(name).", "✔ Test case passing 1 argument n → 3 to \(name) passed after 0.001 seconds.",
+                     "✔ Test \(name) with 1 test case passed after 0.001 seconds with 2 warnings.",
+                     "✔ Suite Totals passed after 0.001 seconds with 2 warnings.",
+                     "✔ Test run with 1 test in 1 suite passed after 0.001 seconds with 2 warnings."]
+        XCTAssertEqual(TestReport(lines).finished.map(\.status), [.passed])
+    }
+
+    /// Real Mac records keep Unicode data inside names, labels, diagnostics and reasons.
+    func testACapturedRunKeepsEveryCompletion() throws {
+        for (file, expected) in [
+            ("warning", ["skipped", "passed"]),
+            ("tip-label", ["skipped", "passed"]),
+            ("tip-unicode", ["skipped", "passed", "passed"]),
+            ("producer8", ["skipped", "passed", "skipped", "skipped", "passed",
+                           "skipped", "passed", "passed", "skipped", "passed"])
+        ] {
+            var reader = OutputLines()
+            let lines = reader.take(try capture(file + ".txt").utf8)
+            XCTAssertEqual(TestReport(lines).finished.map(\.status.rawValue), expected, file)
+            XCTAssertFalse(TestRun.skippedAll(lines), file)
+            XCTAssertTrue(TestRun.ranAny([try XCTUnwrap(lines.last)]), file)
+        }
+    }
+
+    /// The same eight combinations of errors, warnings and known issues end tests and runs.
+    func testACompletionMatchesTheRunnerSymbolAndIssueList() {
+        let next = "Test Case 'Other.testOne' passed (0.001 seconds)"
+        for marks in [["◇", "✔", "━", "✘"], ["◊", "√", "-", "×"],
+                      ["\u{1007c8}", "\u{10105b}", "\u{100882}", "\u{100884}"]] {
+            for (index, totals) in [
+                (1, ""), (1, " with 1 warning"), (2, " with 2 known issues"),
+                (2, " with 2 warnings and 1 known issue"), (3, " with 1 issue"),
+                (3, " with 2 issues (including 1 warning)"), (3, " with 3 issues (including 2 known issues)"),
+                (3, " with 4 issues (including 2 warnings and 1 known issue)")
+            ] {
+                let status = index == 3 ? "failed" : "passed"
+                let ending = " \(status) after 0.001 seconds\(totals)."
+                let mark = marks[index]
+                let summary = "\(mark) Test run with 1 test in 1 suite" + ending
+                let lines = ["\(marks[0]) Test run started.", "\(mark) Test verify()" + ending, summary, next]
+                XCTAssertEqual(TestReport(lines).finished.map(\.status.rawValue), [status, "passed"], summary)
+                XCTAssertEqual(TestReport(lines).names.map(\.id), ["Other/testOne"], summary)
+                XCTAssertEqual(TestRun.ranAny([summary]), index != 3, summary)
+                for other in marks where other != mark {
+                    XCTAssertFalse(TestRun.ranAny(["\(other) Test verify()" + ending]), other + ending)
+                }
+            }
+        }
+        for bad in ["× Test example() failed after 0.001 seconds.", "➜ Test example() skipped",
+                    "√ Test example() passed after 0.001 seconds with 01 warning.",
+                    "√ Test example() passed after 0.001 seconds with 2 warning.",
+                    "× Test example() failed after 0.001 seconds with 2 issues (including 1 warning and 1 known issue).",
+                    "× Test example() failed after 0.001 seconds with 2 issues (including 9223372036854775808 warnings)."] {
+            XCTAssertFalse(TestRun.ranAny([bad]), bad)
+        }
+    }
+
+    /// A quote and a following combining mark are separate scalars, including across physical lines.
+    func testAQuotedNameOrReasonCanStartWithAnAccent() {
+        let pass = "✔ Test \"\u{301}display\" passed after 0.001 seconds."
+        for reason in ["➜ Test accent() skipped: \"\u{301}accent\"",
+                       "➜ Test \"quote\" skipped: \"\u{301}first\u{2028}second\""] {
+            XCTAssertEqual(TestReport([reason, pass]).finished.map(\.status), [.skipped, .passed])
+        }
+        XCTAssertEqual(TestReport(["◇ Test \"\u{301}first", "last\" started.", pass]).finished.map(\.status), [.passed])
+    }
+
+    /// Cancellation has a duration, optional nonfatal issues and an optional quoted reason.
+    func testACancelledNameDoesNotConsumeTheFollowingPass() {
+        let pass = "✔ Test later() passed after 0.001 seconds."
+        for mark in ["➜", "\u{10065f}"] {
+            for ending in [["."], [": \"stopped\""], [" with 1 warning: \"\u{301}stop", "here\""],
+                           [" with 1 warning and 1 known issue."]] {
+                let line = "\(mark) Test \"cancelled\" was cancelled after 0.001 seconds" + ending[0]
+                let lines = ["◇ Test \"cancelled\" started.", line] + ending.dropFirst() + [pass]
+                XCTAssertEqual(TestReport(Array(lines)).finished.map(\.status), [.skipped, .passed], line)
+                XCTAssertFalse(TestRun.skippedAll(Array(lines)))
+            }
+        }
+    }
+
+    /// Each parameter needs a placeholder, ordinary identifier or legal raw label.
+    func testAFunctionAndItsLabelsAreSwiftNames() {
+        for name in ["123()", "total(1st:)", "total(a,b:)", "total(`price\\invalid label`:)",
+                     "total(`  `:)", "total(`a\tb`:)", "total(`a\u{a0}b`:)", "total(``:)", "total(`++`:)", "total(`→`:)"] {
+            XCTAssertFalse(TestRun.ranAny(["√ Test \(name) passed after 0.001 seconds."]), name)
+        }
+        for name in ["cost(`price (USD)`:)", "total(`\u{301}x`:)", "cost(_:a$1:)", "`total cost`(`a ) b`:)"] {
+            XCTAssertTrue(TestRun.ranAny(["√ Test \(name) with 2 test cases passed after 0.001 seconds."]), name)
+        }
+    }
+
     /// A warning leaves the selected test passed, including details with a literal line separator.
     func testAWarningLeavesTheSelectedTestPassed() throws {
         let ids = ["offline()", "amounts()"].map { "StateUIToolingTests.Judgment8WarningTests/" + $0 }

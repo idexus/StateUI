@@ -11,15 +11,16 @@ struct SwiftTestTranscript {
     }
 
     private enum Mark {
-        case start, pass, known, fail, skip
+        case start, pass, known, fail, skip, warning
 
-        init?(_ character: Character?) {
-            switch character {
+        init?(_ scalar: Unicode.Scalar?) {
+            switch scalar {
             case "◇", "◊", "\u{1007c8}": self = .start
             case "✔", "√", "\u{10105b}": self = .pass
             case "━", "-", "\u{100882}": self = .known
             case "✘", "×", "\u{100884}": self = .fail
             case "➜", "\u{10065f}": self = .skip
+            case "⚠", "▲", "\u{1001ff}": self = .warning
             default: return nil
             }
         }
@@ -34,50 +35,44 @@ struct SwiftTestTranscript {
 
     /// A nil result leaves the line to another runner. A display name can span several lines.
     mutating func read(_ text: String) -> Record? {
+        var body = text[...].unicodeScalars
         switch continuation {
-        case .name(let mark): return displayName(text[...], mark: mark)
-        case .reason: return finishReason(text[...])
+        case .name(let mark): return displayName(body, mark: mark)
+        case .reason: return finishReason(body)
         case nil: break
         }
-        guard let mark = Mark(text.first), let prefix = text.dropFirst().prefixMatch(of: /[ ]{1,2}Test[ ]/) else {
-            return running ? .other : nil
-        }
-        let body = text[prefix.range.upperBound...]
-        if mark == .start, body == "run started." {
+        guard let mark = Mark(body.popFirst()) else { return running ? .other : nil }
+        if mark == .warning { _ = body.take("\u{fe0e}") }
+        guard body.take(" Test ") || body.take("  Test ") else { return running ? .other : nil }
+        if mark == .start, body.take("run started."), body.isEmpty {
             running = true
             return .other
         }
-        if body.first == "\"" {
+        if body.take("\"") {
             continuation = .name(mark)
-            return displayName(body.dropFirst(), mark: mark)
+            return displayName(body, mark: mark)
         }
-        if let summary = body.prefixMatch(of: /run with ([0-9]+) test(s?)(?: in ([0-9]+) suite(s?))?/),
-           let tests = count(summary.1, plural: summary.2),
-           summary.3.map({ count($0, plural: summary.4 ?? "") != nil }) ?? true,
-           let status = timed(body[summary.range.upperBound...], mark: mark) {
+        if body.take("run with ") {
+            guard let tests = body.countOf("test"), body.take(" in "), body.countOf("suite") != nil,
+                  mark != .skip, let status = timed(&body, mark: mark), body.take("."), body.isEmpty else { return .other }
             running = false
             return status == .passed && tests > 0 ? .summary : .other
         }
-        let function = /(?:`[^`]+`|[^\s"()`:]+)\((?:(?:`[^`]+`|[^\s"()`:]+):)*\)/
-        guard let name = body.prefixMatch(of: function) else { return .other }
-        return ending(body[name.range.upperBound...], mark: mark) ?? .other
+        guard body.functionName() else { return .other }
+        return ending(body, mark: mark) ?? .other
     }
 
-    private func count(_ digits: Substring, plural: Substring) -> Int? {
-        guard digits == "0" || digits.first != "0", let value = Int(digits),
-              (value == 1) == plural.isEmpty else { return nil }
-        return value
-    }
-
-    private mutating func displayName(_ body: Substring, mark: Mark) -> Record {
+    private mutating func displayName(_ body: Scalars, mark: Mark) -> Record {
         for quote in body.indices where body[quote] == "\"" {
-            if let record = ending(body[body.index(after: quote)...], mark: mark) { return record }
+            var tail = body[body.index(after: quote)...]
+            if tail.take(" (aka '"), !(tail.functionName() && tail.take("')")) { continue }
+            if let record = ending(tail, mark: mark) { return record }
         }
         return .other
     }
 
-    private mutating func finishReason(_ text: Substring) -> Record {
-        guard text.hasSuffix("\"") || text.hasSuffix("\".") else {
+    private mutating func finishReason(_ text: Scalars) -> Record {
+        guard text.last == "\"" else {
             continuation = .reason
             return .other
         }
@@ -85,50 +80,111 @@ struct SwiftTestTranscript {
         return .outcome(.skipped)
     }
 
-    /// The same suffix follows a closing display quote or the function's parameter list.
-    private mutating func ending(_ text: Substring, mark: Mark) -> Record? {
-        let record: Record
-        switch mark {
-        case .start:
-            guard text == " started." else { return nil }
-            record = .other
-        case .skip:
-            let prefix = " skipped: \""
-            if text.hasPrefix(prefix) { return finishReason(text.dropFirst(prefix.count)) }
-            guard text == " skipped" || text == " skipped." else { return nil }
-            record = .outcome(.skipped)
-        case .pass, .known, .fail:
-            if mark != .pass, text.prefixMatch(of: /[ ]recorded (?:a known|an) issue(?: |$)/) != nil {
-                record = .other
-            } else {
-                var suffix = text
-                if let cases = text.prefixMatch(of: /[ ]with ([0-9]+) test case(s?)/) {
-                    guard let total = count(cases.1, plural: cases.2), total > 0 else { return nil }
-                    suffix = text[cases.range.upperBound...]
-                }
-                guard let status = timed(suffix, mark: mark) else { return nil }
-                record = .outcome(status)
-            }
+    private mutating func ending(_ text: Scalars, mark: Mark) -> Record? {
+        var tail = text
+        if mark == .start && tail.take(" started.") && tail.isEmpty
+            || mark == .warning && tail.take(" recorded a warning")
+            || mark == .known && tail.take(" recorded a known issue")
+            || mark == .fail && tail.take(" recorded an issue") {
+            continuation = nil
+            return .other
         }
+        let status: SuiteResult.Status
+        if mark == .skip, tail.take(" skipped") {
+            status = .skipped
+        } else {
+            if tail.take(" with ") {
+                guard mark != .skip, let count = tail.countOf("test case"), count > 0 else { return nil }
+            }
+            guard let result = timed(&tail, mark: mark) else { return nil }
+            status = result
+        }
+        if mark == .skip, tail.take(": \"") { return finishReason(tail) }
+        guard tail.take("."), tail.isEmpty else { return nil }
         continuation = nil
-        return record
+        return .outcome(status)
     }
 
-    private func timed(_ text: Substring, mark: Mark) -> SuiteResult.Status? {
-        guard let result = text.wholeMatch(of: /[ ](passed|failed) after [0-9]+(?:\.[0-9]+)? seconds(?: with ([1-9][0-9]*) (known )?issue(s?)(?: \(including ([1-9][0-9]*) known issue(s?)\))?)?\./) else {
-            return nil
-        }
-        if let total = result.2 {
-            guard let all = count(total, plural: result.4 ?? ""), all > 0 else { return nil }
-            if let known = result.5 {
-                guard mark == .fail, let part = count(known, plural: result.6 ?? ""), part > 0, part < all else { return nil }
-            }
-        }
-        switch (mark, result.1) {
-        case (.pass, "passed") where result.2 == nil || result.3 != nil: return .passed
-        case (.known, "passed") where result.3 != nil: return .passed
-        case (.fail, "failed") where result.3 == nil: return .failed
+    private func timed(_ tail: inout Scalars, mark: Mark) -> SuiteResult.Status? {
+        let status: SuiteResult.Status
+        switch mark {
+        case .pass, .known: status = .passed
+        case .fail: status = .failed
+        case .skip: status = .skipped
         default: return nil
         }
+        let verb = status == .skipped ? "was cancelled" : status.rawValue
+        guard tail.take(" \(verb) after "), tail.digits() != nil else { return nil }
+        if tail.take("."), tail.digits() == nil { return nil }
+        guard tail.take(" seconds") else { return nil }
+        if !tail.take(" with ") { return mark == .fail || mark == .known ? nil : status }
+        if mark == .fail {
+            guard let total = tail.countOf("issue"), total > 0 else { return nil }
+            if tail.take(" (including ") {
+                guard let counts = tail.nonfatalCounts(), tail.take(")"),
+                      counts.warnings < total, counts.known < total - counts.warnings else { return nil }
+            }
+        } else {
+            guard let counts = tail.nonfatalCounts(), mark == .skip || (mark == .known) == (counts.known > 0) else { return nil }
+        }
+        return status
+    }
+}
+
+private typealias Scalars = Substring.UnicodeScalarView
+
+private extension Scalars {
+    mutating func take(_ token: String) -> Bool {
+        guard starts(with: token.unicodeScalars) else { return false }
+        self = dropFirst(token.unicodeScalars.count)
+        return true
+    }
+
+    mutating func digits() -> Scalars? {
+        let number = prefix { (48...57).contains($0.value) }
+        guard !number.isEmpty else { return nil }
+        self = self[number.endIndex...]
+        return number
+    }
+
+    mutating func countOf(_ noun: String) -> Int? {
+        var tail = self
+        guard let digits = tail.digits(), digits.first != "0" || digits.count == 1,
+              let number = Int(String(digits)), tail.take(" " + noun),
+              tail.take("s") == (number != 1) else { return nil }
+        self = tail
+        return number
+    }
+
+    mutating func nonfatalCounts() -> (warnings: Int, known: Int)? {
+        let warnings = countOf("warning")
+        if let warnings {
+            guard warnings > 0 else { return nil }
+            if !take(" and ") { return (warnings, 0) }
+        }
+        guard let known = countOf("known issue"), known > 0 else { return nil }
+        return (warnings ?? 0, known)
+    }
+
+    mutating func functionName() -> Bool {
+        guard identifier(before: "(") else { return false }
+        while !take(")") {
+            guard identifier(before: ":") else { return false }
+        }
+        return true
+    }
+
+    mutating func identifier(before delimiter: Unicode.Scalar) -> Bool {
+        if take("`") {
+            let raw = prefix { $0 != "`" }
+            guard SwiftIdentifier.acceptsRaw(raw) else { return false }
+            self = self[raw.endIndex...]
+            guard take("`") else { return false }
+        } else {
+            let name = prefix { $0 != delimiter }
+            guard SwiftIdentifier.accepts(name) || delimiter == ":" && name.elementsEqual(["_"]) else { return false }
+            self = self[name.endIndex...]
+        }
+        return popFirst() == delimiter
     }
 }

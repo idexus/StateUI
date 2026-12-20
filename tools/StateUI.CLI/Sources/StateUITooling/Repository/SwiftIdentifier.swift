@@ -1,9 +1,44 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// The Swift compiler's scalar ranges for ordinary test names.
+/// The Swift compiler's scalar ranges for ordinary and raw test names.
 /// Design: docs/design/tooling/tests.md#every-name-matches
 enum SwiftIdentifier {
+    static func acceptsRaw(_ scalars: Substring.UnicodeScalarView) -> Bool {
+        var hasName = false
+        for scalar in scalars {
+            switch scalar.value {
+            case 0...31, 0x7F, 0x5C, 0x60: return false
+            case 0x20, 0x200E, 0x200F: continue
+            default:
+                if scalar.properties.isWhitespace { return false }
+                hasName = true
+            }
+        }
+        return hasName && !isOperator(scalars)
+    }
+
+    private static func isOperator(_ name: Substring.UnicodeScalarView) -> Bool {
+        guard let first = name.first, operatorHead(first) else { return false }
+        return name.dropFirst().allSatisfy { scalar in
+            switch scalar.value {
+            case 0x300...0x36F, 0x1DC0...0x1DFF, 0x20D0...0x20FF, 0xFE00...0xFE0F,
+                 0xFE20...0xFE2F, 0xE0100...0xE01EF: true
+            default: operatorHead(scalar)
+            }
+        }
+    }
+
+    private static func operatorHead(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.value {
+        case 0xA1...0xA7, 0xA9, 0xAB, 0xAC, 0xAE, 0xB0...0xB1, 0xB6, 0xBB, 0xBF, 0xD7, 0xF7,
+             0x2016...0x2017, 0x2020...0x2027, 0x2030...0x203E, 0x2041...0x2053, 0x2055...0x205E,
+             0x2190...0x23FF, 0x2500...0x2775, 0x2794...0x2BFF, 0x2E00...0x2E7F, 0x3001...0x3003,
+             0x3008...0x3020, 0x3030: true
+        default: "/=-+!*%<>&|^~?.".unicodeScalars.contains(scalar)
+        }
+    }
+
     static func accepts(_ scalars: Substring.UnicodeScalarView) -> Bool {
         guard let first = scalars.first, head(first.value), first != "_" || scalars.count > 1 else { return false }
         return scalars.dropFirst().allSatisfy {

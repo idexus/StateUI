@@ -322,7 +322,7 @@ final class TestRunnerTests: XCTestCase {
         XCTAssertTrue(TestRun.skippedAll(skipped + ["note: Test server passed its health check"]), "a diagnostic is no test")
         XCTAssertFalse(TestRun.skippedAll(skipped + [#"✔ Test "reads skipped records" passed after 0.001 seconds."#]),
                        "a name holding skipped")
-        XCTAssertFalse(TestRun.skippedAll(skipped + ["✔ Test known() passed after 0.001 seconds with 1 known issue."]))
+        XCTAssertFalse(TestRun.skippedAll(skipped + ["━ Test known() passed after 0.001 seconds with 1 known issue."]))
         XCTAssertTrue(TestRun.skippedAll(skipped + [#"➜ Test later() skipped: "offline""#, "◇ Test later() started."]))
         XCTAssertEqual(TestReport(["✘ Test broken() failed after 0.002 seconds with 1 issue."]).finished.map(\.status), [.failed])
     }

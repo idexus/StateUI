@@ -1,0 +1,27 @@
+􀟈  Test run started.
+􀄵  Testing Library Version: 2084
+􀄵  Target Platform: arm64e-apple-macos14.0
+􀟈  Suite Judgment8ProducerTests started.
+􀙟  Test offline() skipped: "offline"
+􀟈  Test "warning" started.
+􀇿  Test "warning" recorded a warning at Judgment8ProducerTests.swift:9:51: Issue recorded
+􀄵  attention
+􁁛  Test "warning" passed after 0.001 seconds with 1 warning.
+􀟈  Test "cancelled" started.
+􀙟  Test "cancelled" was cancelled after 0.001 seconds: "stopped"
+􀙟  Test accent() skipped: "́accent"
+􀟈  Test "́display" started.
+􁁛  Test "́display" passed after 0.001 seconds.
+􀙟  Test separator() skipped: "a b"
+􀟈  Test cost(`price (USD)`:) started.
+􀟈  Test case passing 1 argument value → 1 to cost(`price (USD)`:) started.
+􀟈  Test case passing 1 argument value → 2 to cost(`price (USD)`:) started.
+􁁛  Test cost(`price (USD)`:) with 2 test cases passed after 0.001 seconds.
+􀟈  Test "total cost" started.
+􀟈  Test case passing 1 argument value → 1 to "total cost" started.
+􁁛  Test "total cost" with 1 test case passed after 0.001 seconds.
+􀙟  Test empty(_:) skipped: "No test cases found."
+􀟈  Test later() started.
+􁁛  Test later() passed after 0.001 seconds.
+􁁛  Suite Judgment8ProducerTests passed after 0.001 seconds with 1 warning.
+􁁛  Test run with 10 tests in 1 suite passed after 0.002 seconds with 1 warning.

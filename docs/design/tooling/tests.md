@@ -91,24 +91,30 @@ text from the process. XCTest cases come from outside the Swift Testing phase.
 
 The text fallback reads the Mac, portable and Windows
 [runner marks](https://github.com/swiftlang/swift-testing/blob/main/Sources/Testing/Events/Recorder/Event.Symbol.swift).
-A function ends after its parameter list. A backticked label can contain
-spaces and parentheses. The same suffix follows a quoted display name.
-A timed result can follow directly or after a positive case count
-(`with 1 test case` or `with 2 test cases`). Counts agree with their nouns,
-fit in `Int` and have no leading zeroes. A zero-test summary closes the
-phase without proving execution. A known-issue mark requires a pass with
-a positive known-issue count. A failure can include a smaller known-issue
-subtotal in parentheses. Issue diagnostics and run summaries supply no
-individual completions.
+The [runner formatter](https://github.com/swiftlang/swift-testing/blob/main/Sources/Testing/Events/Recorder/Event.HumanReadableOutputRecorder.swift)
+writes a quoted display name, optionally followed by its function in
+verbose output, or a function with its parameter list. Delimiters are
+Unicode scalars, even beside a combining mark. Ordinary labels follow
+Swift identifier rules or use `_`. Raw names and labels in backticks
+can contain spaces and parentheses. They exclude backslashes, controls,
+forbidden whitespace, all-whitespace spellings and operators.
 
-A display name can span lines. Only a quote followed by a matching suffix
-ends it, so the word `skipped` inside the name can be ordinary text. A
-quoted skip reason continues until a line ends with a quote and an optional
-period. The reader counts that skip once. This assumes separate runner
-phases, physical lines within the process limit, uninterrupted records
-and no user text that imitates a record or
-its ending, including a closing name with its suffix or the final quote
-of a reason. Plain text cannot distinguish those cases.
+The same timed ending follows a name, a name with a positive case count
+or a run with test and suite counts. Counts agree with their nouns,
+fit in `Int` and have no leading zeroes. A zero-test summary closes the
+phase without proving execution. A plain pass may have warnings. A pass
+with known issues takes the known-issue mark, with any warnings listed
+first. A failure requires a positive issue total exceeding any warning
+and known-issue subtotals combined. Starts, argument records, diagnostics,
+attachments, suite results and summaries supply no individual completions.
+
+A skip ends with a period or a quoted reason. A cancellation takes the
+skip mark and a duration, with optional nonfatal counts and the same
+two endings. Each counts once as skipped. Names and reasons can span
+lines. A name closes at a quote with a matching suffix, a reason at a
+line ending in a quote. This assumes separate runner phases, uninterrupted
+records within the process line limit and no user text imitating a record
+or its ending. Plain text cannot distinguish those cases.
 A package reporting only skips is skipped on its own and through a plan
 (`TestRun.status`).
 
