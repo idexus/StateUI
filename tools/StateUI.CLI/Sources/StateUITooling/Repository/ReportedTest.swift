@@ -92,7 +92,10 @@ struct TestReport {
 
     private static func swiftResults(_ events: String) -> [Completion]? {
         var began = false
-        let payloads = events.split(whereSeparator: \.isNewline).compactMap { event -> (kind: String, test: String, known: Bool)? in
+        var reader = OutputLines(limit: .max)
+        var records = reader.take(events.utf8)
+        if let last = reader.finish() { records.append(last) }
+        let payloads = records.compactMap { event -> (kind: String, test: String, known: Bool)? in
             guard let object = try? JSONSerialization.jsonObject(with: Data(event.utf8)) as? [String: Any],
                   let payload = object["payload"] as? [String: Any], let kind = payload["kind"] as? String else { return nil }
             if kind == "runStarted" { began = true }

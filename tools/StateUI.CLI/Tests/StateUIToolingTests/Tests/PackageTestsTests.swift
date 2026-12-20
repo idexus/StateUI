@@ -7,6 +7,21 @@ import StateUIToolingProtocol
 import XCTest
 
 final class PackageTestsTests: XCTestCase {
+    /// LF alone separates JSON events, even for messages longer than a process output chunk.
+    func testASkipMessageSurvivesItsUnicodeSeparator() {
+        let began = #"{"kind":"event","payload":{"kind":"runStarted"},"version":"6.4.0"}"#
+        let name = "DeskTests.OptionalTests/separator()"
+        for content in ["first\u{2028}second", "a\u{85}b\u{2029}c", String(repeating: "x", count: 70_000), "first second"] {
+            let skip = #"{"kind":"event","payload":{"kind":"testSkipped","messages":[{"symbol":"skip","text":"Test separator() skipped: \"\#(content)\""}],"testID":"DeskTests.OptionalTests\/separator()\/File.swift:17:6"},"version":"6.4.0"}"#
+            for ending in ["\n", "\r\n", "\r\r\n"] {
+                let events = began + ending + skip + ending
+                let result = PackageTests.results([name], lines: [], succeeded: true, events: events)
+                XCTAssertEqual(result.map(\.status.rawValue), ["skipped"], ending.debugDescription)
+                XCTAssertEqual(TestReport([], events: began + ending + skip).finished.map(\.id), [name])
+            }
+        }
+    }
+
     /// The listed ID and the event stream agree across LF, CRLF and a twice-translated newline.
     func testAWindowsSkipCoversItsListedID() {
         let id = "DeskTests.OptionalTests/omitted()"

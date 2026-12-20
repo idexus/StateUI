@@ -78,8 +78,12 @@ start at one, fit in `Int` and cannot exceed their stated total. A positive
 runner summary can prove execution but cannot supply a missing name.
 A selected package needs exactly one completion per qualified ID.
 
-Swift Testing events determine package outcomes when available. The tool
-reads LF and CRLF records in the event file and the process streams. XCTest
+A decoded Swift Testing run start or test event makes the event stream
+authoritative for Swift Testing outcomes. Only LF separates JSON records.
+The reader drops carriage returns before LF and accepts a final record
+without LF. Unicode separators inside strings remain data. The 64 KiB
+[process output limit](processes.md#output-comes-in-lines) applies only to
+text from the process. XCTest
 cases come from text outside the Swift Testing run. In the text fallback,
 a function's parameter list or the closing quote of a display name ends
 the name. A timed result can follow directly or after a positive case count

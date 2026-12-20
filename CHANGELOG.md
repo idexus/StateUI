@@ -1965,7 +1965,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Tooling
 
-- Package runs read Swift Testing events with LF or CRLF line endings.
+- Package runs separate Swift Testing JSON events at LF, including CRLF.
+  Unicode separators inside a message stay in the event, even above 64 KiB.
   The text fallback recognizes timed results after a function name or a
   quoted display name, including case counts, Mac passes with known issues
   and failures with a known-issue subtotal. A quoted skip reason can span
