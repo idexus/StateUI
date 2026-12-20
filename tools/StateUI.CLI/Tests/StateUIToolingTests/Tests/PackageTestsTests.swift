@@ -60,7 +60,7 @@ final class PackageTestsTests: XCTestCase {
         let method = "M.Case/testCaf\u{E9}"
         let other = "M.Case/testCafe\u{301}"
         let signature = "M.Suite/total(_:)"
-        let filters = PackageTests.filters([signature, method])
+        let filters = try PackageInventory(xctest: [method], swiftTesting: [signature]).filters([signature, method])
         XCTAssertEqual(filters.count, 2)
         let cases = try XCTUnwrap(filters.first)
         let functions = try XCTUnwrap(filters.last)
@@ -177,7 +177,7 @@ final class PackageTestsTests: XCTestCase {
         XCTAssertEqual(TestReport(lines).finished.map(\.status), [.skipped, .passed, .passed, .skipped, .passed, .passed])
         let actual = TestReport([], events: stream).finished
         func statuses(_ name: String) -> [String] {
-            actual.filter { $0.id == "StateUIToolingTests.Judgment9ProducerTests/" + name }.map(\.status.rawValue)
+            actual.filter { $0.id?.hasPrefix("StateUIToolingTests.Judgment9ProducerTests/" + name + "/") == true }.map(\.status.rawValue)
         }
         XCTAssertEqual(statuses("mixed(_:)"), ["passed"])
         XCTAssertEqual(statuses("stopped()"), ["skipped"])
@@ -295,7 +295,7 @@ final class PackageTestsTests: XCTestCase {
     /// The runner sends both cancellation and end for one occurrence.
     func testACancellationEndsInOneSkippedPhase() throws {
         let events = try capture("stream-92826.jsonl")
-        let id = "StateUIToolingTests.Judgment8ProducerTests/cancelled()"
+        let id = "StateUIToolingTests.Judgment8ProducerTests/cancelled()/Judgment8ProducerTests.swift:10:6"
         let report = TestReport(["✔ Test cancelled() passed after 0.001 seconds."], events: events)
         XCTAssertEqual(report.finished.filter { $0.id == id }.map(\.status), [.skipped])
         XCTAssertEqual(report.finished.count, 10)
@@ -425,7 +425,7 @@ final class PackageTestsTests: XCTestCase {
                 let events = began + ending + skip + ending
                 let result = PackageTests.results([name], lines: [], succeeded: true, events: events)
                 XCTAssertEqual(result.map(\.status.rawValue), ["skipped"], ending.debugDescription)
-                XCTAssertEqual(TestReport([], events: began + ending + skip).finished.map(\.id), [name])
+                XCTAssertEqual(TestReport([], events: began + ending + skip).finished.map(\.id), [name + "/File.swift:17:6"])
             }
         }
     }
@@ -582,6 +582,75 @@ final class PackageTestsTests: XCTestCase {
         XCTAssertTrue(PackageTests.results(ids, lines: [one, two], succeeded: true).allSatisfy { $0.status == .passed })
         for lines in [[one, one], [one, "Test Case 'Cases.testValue' passed (0.01 seconds)"]] {
             XCTAssertTrue(PackageTests.results(ids, lines: lines, succeeded: true).contains { $0.status == .failed })
+        }
+    }
+
+    private func overloads() throws -> [String] {
+        try capture("overloads.txt").split(separator: "\n").map(String.init)
+    }
+
+    /// The selected overloads stay with the runner that listed them.
+    func testALocatedFunctionReachesSwiftTesting() throws {
+        let ids = try overloads()
+        let inventory = try PackageInventory(xctest: [], swiftTesting: ids)
+        let selected = try PackageTests.select(inventory.entries, names: ["Judgment11OverloadTests"], ids: nil)
+        XCTAssertEqual(selected, Array(ids.prefix(2)))
+        let groups = inventory.filters(selected)
+        XCTAssertEqual(groups.count, 1)
+        XCTAssertEqual(groups.first?.first, "--disable-xctest", "the location sent both overloads to XCTest")
+        for id in ids {
+            let filter = try XCTUnwrap(inventory.filters([id]).first?.last)
+            XCTAssertNotNil(id.range(of: filter, options: .regularExpression))
+            XCTAssertNil((id + "/Extra.swift:1:1").range(of: filter, options: .regularExpression))
+        }
+        XCTAssertThrowsError(try PackageInventory(xctest: [ids[0]], swiftTesting: ids))
+    }
+
+    /// The location distinguishes completions even in reverse order.
+    func testALocationDisambiguatesCompletions() throws {
+        let ids = Array(try overloads().prefix(2))
+        let prefix = "StateUIToolingTests.Judgment11OverloadTests/total(_:)"
+        func ended(_ id: String) -> String {
+            #"{"kind":"event","payload":{"kind":"testEnded","testID":"\#(id)"}}"#
+        }
+        let stream = ids.reversed().map(ended).joined(separator: "\n")
+        let exact = PackageTests.results(ids, lines: [], succeeded: true, events: stream)
+        XCTAssertEqual(exact.map(\.status.rawValue), ["passed", "passed"], "the event IDs match discovery byte for byte")
+        let duplicate = [ids[0], ids[0]].map(ended).joined(separator: "\n")
+        XCTAssertTrue(PackageTests.results(ids, lines: [], succeeded: true, events: duplicate).contains { $0.status == .failed })
+        let extra = stream + "\n" + ended(ids[0])
+        XCTAssertEqual(PackageTests.results(ids, lines: [], succeeded: true, events: extra).last?.status, .failed)
+        let wrong = ended(prefix + "/Other.swift:1:2")
+        XCTAssertEqual(PackageTests.results([ids[0]], lines: [], succeeded: true, events: wrong).first?.status, .failed)
+        XCTAssertEqual(PackageTests.results([prefix], lines: [], succeeded: true, events: ended(ids[0])).map(\.status.rawValue), ["passed"])
+    }
+
+    /// An exact event wins even when an unlocated entry shares the same spelling.
+    func testALocationFallbackNeedsOneUnqualifiedListing() throws {
+        let ids = try overloads()
+        let base = "StateUIToolingTests.Judgment11OverloadTests/total(_:)"
+        let entries = [base, ids[0]]
+        func results(_ name: String, _ listed: [String]) -> [SuiteResult.Status] {
+            let event = #"{"payload":{"kind":"testEnded","testID":"\#(name)"}}"#
+            return PackageTests.results([base], lines: [], succeeded: true, events: event, listed: listed).map(\.status)
+        }
+        XCTAssertEqual(results(base, entries), [.passed])
+        XCTAssertEqual(results(ids[0], entries), [.failed, .failed])
+        XCTAssertEqual(results(ids[1], entries), [.failed, .failed])
+        XCTAssertEqual(results(base + "/extra", [base]), [.failed, .failed])
+        XCTAssertEqual(results(ids[0], [base]), [.passed])
+    }
+
+    /// The first overload's failure stays with its location across a reversed completion order.
+    func testAnOverloadKeepsItsOwnFailure() throws {
+        let ids = try overloads()
+        for pair in [Array(ids.prefix(2)), Array(ids.suffix(2))] {
+            let events = [
+                #"{"payload":{"kind":"issueRecorded","testID":"\#(pair[0])"}}"#,
+                #"{"payload":{"kind":"testEnded","testID":"\#(pair[1])"}}"#,
+                #"{"payload":{"kind":"testEnded","testID":"\#(pair[0])"}}"#
+            ].joined(separator: "\n")
+            XCTAssertEqual(PackageTests.results(pair, lines: [], succeeded: true, events: events).map(\.status), [.failed, .passed])
         }
     }
 }

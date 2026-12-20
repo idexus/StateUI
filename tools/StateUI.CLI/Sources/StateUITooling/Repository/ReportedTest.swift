@@ -130,7 +130,7 @@ struct TestReport {
                 began = true
                 pending.removeAll()
             }
-            guard let test = payload["testID"] as? String, let slash = test.unicodeScalars.lastIndex(of: "/") else { continue }
+            guard let test = payload["testID"] as? String, test.unicodeScalars.contains("/") else { continue }
             began = true
             let key = TestName(test)
             switch kind {
@@ -143,7 +143,7 @@ struct TestReport {
                 if pending[key] == nil { pending[key] = .skipped }
             case "testEnded", "testSkipped":
                 let status = pending.removeValue(forKey: key) ?? (kind == "testSkipped" ? .skipped : .passed)
-                results.append(Completion(id: String(test.unicodeScalars[..<slash]), status: status))
+                results.append(Completion(id: test, status: status))
             default: break
             }
         }

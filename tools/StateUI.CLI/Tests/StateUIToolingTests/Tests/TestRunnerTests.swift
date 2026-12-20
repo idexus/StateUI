@@ -365,7 +365,7 @@ final class TestRunnerTests: XCTestCase {
         let event = #"{"payload":{"kind":"testSkipped","testID":"M.Cases/example()/File.swift:8:2"}}"#
         let report = TestReport(["✔ Test example() passed after 0.001 seconds."], events: event)
         XCTAssertTrue(report.skippedAll)
-        XCTAssertEqual(report.finished.map(\.id), ["M.Cases/example()"])
+        XCTAssertEqual(report.finished.map(\.id), ["M.Cases/example()/File.swift:8:2"])
     }
 
     /// The symbol, terminal word and decimal duration must agree.

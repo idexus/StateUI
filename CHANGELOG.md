@@ -1983,8 +1983,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   alone leaves the signature unknown. Plain skips need no count.
   The reader checks the result mark and issue counts. Counts and whole
   seconds fit in `Int` without leading zeros. Text parsing assumes separate
-  phases and complete records within the process line limit. It cannot
-  distinguish user output that mimics a record or its ending.
+  runner phases and complete, uninterrupted records within the process
+  line limit. It cannot distinguish user output that mimics a record or
+  its ending.
   SwiftPM accepts timed XCTest cases with the
   final period on Apple platforms. SwiftPM progress and numbered Android
   parts count only within their totals. Only Android accepts untimed cases.
@@ -2002,10 +2003,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   registrations. Quotes inside regexes leave declarations visible. Explicit
   getters, modifiers after `static` and owner-qualified methods are accepted.
   Unreadable lists for declared methods stop preflight with a diagnostic.
-  Android quotes the filter for the
-  device shell and accepts only class and method in each reported name.
-  Selected package runs separate XCTest scalar filters from Swift Testing
-  filters. The tool checks each result against the original spelling.
+  Android quotes the filter for the device shell. Reported names contain
+  a class and method, optionally followed by a numbered part.
+  Selected package runs use the runner that listed each ID. Swift Testing
+  overloads keep their listed source locations through filtering and result
+  matching. An event location can be omitted from the match only for an
+  unambiguous ID listed without one.
 
 - `stateui repo explain` looks for the symbol graph extractor beside the
   selected compiler. On macOS it resolves `/usr/bin/swiftc` through `xcrun`.

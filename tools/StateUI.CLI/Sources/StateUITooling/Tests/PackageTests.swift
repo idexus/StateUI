@@ -42,22 +42,16 @@ struct PackageTests {
         return (result.succeeded, log.lines(of: .standardOutput) + (args.last == "list" ? [] : log.lines(of: .standardError)))
     }
 
-    private func inventory(_ args: [String], reporter: BuildReporter) async throws -> [TestEntry] {
-        if let project { return try await ProjectTests(suite: project, root: FileURI.url(suite.packageUri), tools: tools).list(reporter) }
-        let (ok, lines) = try await output(args + ["list"], reporter: reporter)
-        guard ok else { throw ToolingError(.toolFailed, "Could not list \(suite.id).") }
-        let entries = lines.compactMap { line -> TestEntry? in
-            let scalars = line.unicodeScalars
-            guard let slash = scalars.firstIndex(of: "/"), !scalars[..<slash].contains(where: { $0.properties.isWhitespace }),
-                  let dot = scalars[..<slash].firstIndex(of: "."), dot != scalars.startIndex else { return nil }
-            let start = scalars.index(after: dot)
-            let name = String(scalars[start...])
-            return TestEntry(id: line, name: name, selectors: [String(scalars[start..<slash]), name])
+    private func inventory(_ args: [String], reporter: BuildReporter) async throws -> PackageInventory {
+        if let project {
+            let runner = try ProjectTests(suite: project, root: FileURI.url(suite.packageUri), tools: tools)
+            return PackageInventory(project: try await runner.list(reporter))
         }
-        guard Set(entries.map { TestName($0.id) }).count == entries.count else {
-            throw ToolingError(.invalidConfiguration, "Duplicate IDs in \(suite.id).")
-        }
-        return entries
+        let (listedCases, cases) = try await output(args + ["--disable-swift-testing", "list"], reporter: reporter)
+        guard listedCases else { throw ToolingError(.toolFailed, "Could not list XCTest cases in \(suite.id).") }
+        let (listedFunctions, functions) = try await output(args + ["--skip-build", "--disable-xctest", "list"], reporter: reporter)
+        guard listedFunctions else { throw ToolingError(.toolFailed, "Could not list Swift Testing functions in \(suite.id).") }
+        return try PackageInventory(xctest: cases, swiftTesting: functions)
     }
 
     private func lease(_ args: [String], _ reporter: BuildReporter) async throws -> BuildPermit.Lease {
@@ -68,7 +62,7 @@ struct PackageTests {
         let args = try arguments()
         let held = try await lease(args, reporter)
         defer { held.release() }
-        return try await inventory(args, reporter: reporter)
+        return try await inventory(args, reporter: reporter).entries
     }
 
     static func select(_ entries: [TestEntry], names: [String]?, ids: [String]?, swiftPM: Bool = true) throws -> [String] {
@@ -112,8 +106,8 @@ struct PackageTests {
         }
         let held = try await lease(args, reporter)
         defer { held.release() }
-        let entries = try await inventory(args, reporter: reporter)
-        let selected = try Self.select(entries, names: names, ids: ids, swiftPM: project == nil)
+        let inventory = try await inventory(args, reporter: reporter)
+        let selected = try Self.select(inventory.entries, names: names, ids: ids, swiftPM: project == nil)
         let phases: [SuiteResult.Phase]
         if let project {
             phases = try await ProjectTests(suite: project, root: FileURI.url(suite.packageUri), tools: tools).run(selected, reporter)
@@ -122,14 +116,14 @@ struct PackageTests {
             defer { try? FileManager.default.removeItem(at: stream) }
             var lines: [String] = []
             var ok = true
-            for filter in Self.filters(selected) {
+            for filter in inventory.filters(selected) {
                 let (passed, output) = try await output(
                     args + ["--skip-build"] + filter + ["--event-stream-output-path", stream.path], reporter: reporter)
                 lines += output
                 ok = ok && passed
             }
             let events = (try? String(contentsOf: stream, encoding: .utf8)) ?? ""
-            phases = Self.results(selected, lines: lines, succeeded: ok, events: events)
+            phases = Self.results(selected, lines: lines, succeeded: ok, events: events, listed: inventory.entries.map(\.id))
         }
         var result = SuiteResult(suite: suite.id, phases: phases)
         result.selected = selected
@@ -138,31 +132,30 @@ struct PackageTests {
         return result
     }
 
-    /// Swift Testing lists a function signature and appends its source location during execution.
-    /// Design: docs/design/tooling/tests.md#every-name-matches
-    static func filters(_ ids: [String]) -> [[String]] {
-        func pattern(_ names: [String]) -> String {
-            "^(" + names.map(NSRegularExpression.escapedPattern(for:)).joined(separator: "|") + ")"
-        }
-        let cases = ids.filter { $0.unicodeScalars.last != ")" }
-        let functions = ids.filter { $0.unicodeScalars.last == ")" }
-        var result: [[String]] = []
-        if !cases.isEmpty { result.append(XCTestFilter(pattern(cases) + "$").arguments) }
-        if !functions.isEmpty { result.append(["--disable-xctest", "--filter", pattern(functions) + "(/.*)?$"]) }
-        return result
-    }
-
     private static func hasName(_ name: String, in id: String) -> Bool {
         id.unicodeScalars.reversed().starts(with: ("." + name).unicodeScalars.reversed())
     }
 
-    static func results(_ ids: [String], lines: [String], succeeded: Bool, events: String = "") -> [SuiteResult.Phase] {
+    static func results(
+        _ ids: [String], lines: [String], succeeded: Bool, events: String = "", listed: [String]? = nil
+    ) -> [SuiteResult.Phase] {
+        let discovery = listed ?? ids
+        let exact = Set(discovery.map(TestName.init))
+        let located = Set(discovery.compactMap(PackageInventory.withoutLocation).map(TestName.init))
         var outcomes: [TestName: SuiteResult.Status] = [:]
         var executed: [TestName] = []
         for result in TestReport(lines, events: events).finished {
             guard let name = result.id else { continue }
-            let hits = ids.filter { TestName($0) == TestName(name) || (!name.unicodeScalars.contains(".") && hasName(name, in: $0)) }
-            let id = TestName(hits.count == 1 ? hits[0] : name)
+            var id = TestName(name)
+            if !exact.contains(id) {
+                if let base = PackageInventory.withoutLocation(name).map(TestName.init),
+                   exact.contains(base), !located.contains(base), PackageInventory.withoutLocation(base.text) == nil {
+                    id = base
+                } else if !name.unicodeScalars.contains(".") {
+                    let hits = ids.filter { hasName(name, in: $0) }
+                    if hits.count == 1 { id = TestName(hits[0]) }
+                }
+            }
             executed.append(id)
             outcomes[id] = result.status
         }

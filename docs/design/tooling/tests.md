@@ -77,12 +77,16 @@ reports bare outcomes, with exactly one class and method, optionally
 followed by a numbered part. Progress and part numbers
 start at one, fit in `Int` and cannot exceed their stated total. A positive
 runner summary can prove execution but cannot supply a missing name.
-A selected package needs exactly one completion per qualified ID.
+A selected package needs exactly one recognized completion per qualified ID.
+This check assumes complete runner records and a separate phase for
+each runner. Text from the test process that imitates a record or its
+ending is indistinguishable from runner output.
 Selection, duplicate checks, pending events and result counts distinguish
 the original Unicode scalars. For example, a precomposed é and an e
 followed by a combining acute accent can identify different Swift methods.
 `TestName` compares and hashes their UTF-8 bytes and keeps the original
-string for display. The mobile runners compare scalar sequences directly.
+string for display. The mobile selectors compare scalar sequences directly.
+Android checks callbacks against the ordered titles it sent to instrumentation.
 
 A decoded Swift Testing run start or test event makes the event stream
 authoritative for Swift Testing outcomes. An issue's `isFailure` decides.
@@ -147,12 +151,17 @@ BMP range ends at U+FFF8, so a decoding replacement (U+FFFD) cannot
 supply a name. A lone underscore or `()` supplies no name. Web discovery
 does not parse raw identifiers with spaces or operators. Host and manifest
 checks run XCTest with scalar matching (`(?u)`). Swift Testing rejects
-this regex mode. In a selected package, SwiftPM lists XCTest methods
-by name and Swift Testing functions with a final parameter list.
-The tool runs each selected group separately under the same build lease.
-It allows a source location suffix only for Swift Testing and verifies
-each result against the original scalar spelling. Swift Testing controls
-which functions its own regex runs. An extra result fails the selection. Unicode whitespace
+this regex mode. For a selected package, the tool lists XCTest and
+Swift Testing separately under one build lease. Each selection runs
+with the runner that listed its ID. Discovery can include a source
+location to distinguish overloads. That location stays in the filter
+and the result. A function listed without one allows a trailing
+`/File.swift:line:column` at execution.
+
+The reader matches complete event IDs first. It removes a location only
+when discovery lists the unlocated ID and no located variant of it.
+Missing, repeated and extra completions fail coverage. Swift Testing
+controls which functions its own regex runs. Unicode whitespace
 around selectors and records is trimmed by scalar. U+200B stays in the name.
 A joiner next to a delimiter cannot hide a comma, slash, dot or bracket.
 Android quotes the validated filter for the device shell and checks coverage

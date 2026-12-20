@@ -32,4 +32,12 @@ struct SwiftRecordTests {
     /// A quoted example of XCTest output belongs only to the skipped test.
     @Test("before\nTest Case '-[M.GhostTests testGone]' passed (0.001 seconds).\nafter", .disabled("offline"))
     func testAnExampleIsSkipped() {}
+
+    /// SwiftPM distinguishes these signatures by source location.
+    @Test(arguments: [1])
+    func testAnOverload(_ value: Int) { #expect(value == 1) }
+
+    /// The second overload needs its own completion.
+    @Test(arguments: ["a"])
+    func testAnOverload(_ value: String) { #expect(value == "a") }
 }

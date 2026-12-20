@@ -39,9 +39,7 @@ final class PreviewCommandTests: XCTestCase {
         return (process.succeeded, said.withLock { $0.joined(separator: "\n") })
     }
 
-    /// A MISMATCH SPLITS AT ITS OWN `, got `: words a value holds never move a part of it to the other side.
-    func testAMismatchKeepsEachValueWhole() async throws {
-        #if os(macOS)
+    private func replyDifference(_ message: String) async throws -> [String: Any] {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("preview-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
@@ -50,15 +48,25 @@ final class PreviewCommandTests: XCTestCase {
         let (passed, output) = try await preview(["--scenario", "reply", "--format", "json"], in: root, swift: #"""
             #!/bin/sh
             case "$*" in
-              *list*) echo 'M.ReplyTests/testText' ;;
-              *) echo 'Reply.swift:12: error: Step 2, reply, Text.text expected Optional("Ada"), got Optional("sent, got reply")'
+              *--disable-xctest*list*) exit 0 ;;
+              *--disable-swift-testing*list*) echo 'M.ReplyTests/testText' ;;
+              *--disable-swift-testing*--filter*)
+                 printf '%s\n' 'Reply.swift:12: error: Step 2, \#(message)'
                  echo "Test Case '-[M.ReplyTests testText]' failed (0.01 seconds)."
                  exit 1 ;;
+              *) exit 2 ;;
             esac
             """#)
         XCTAssertFalse(passed)
         let envelope = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(output.utf8)) as? [String: Any])
-        let difference = try XCTUnwrap((envelope["result"] as? [String: Any])?["difference"] as? [String: Any])
+        return try XCTUnwrap((envelope["result"] as? [String: Any])?["difference"] as? [String: Any], output)
+    }
+
+    /// A MISMATCH SPLITS AT ITS OWN `, got `: words a value holds never move a part of it to the other side.
+    func testAMismatchKeepsEachValueWhole() async throws {
+        #if os(macOS)
+        let difference = try await replyDifference(
+            #"reply, Text.text expected Optional("Ada"), got Optional("sent, got reply")"#)
         XCTAssertEqual(difference["step"] as? Int, 2)
         XCTAssertEqual(difference["expected"] as? String, #"Optional("Ada")"#)
         XCTAssertEqual(difference["actual"] as? String, #"Optional("sent, got reply")"#)
@@ -89,23 +97,8 @@ final class PreviewCommandTests: XCTestCase {
     /// A VIEW'S NAME HOLDING " expected " MOVES NO FIELD: the target runs to its member, past what its quotes hold.
     func testAViewsNameHoldingExpectedMovesNoField() async throws {
         #if os(macOS)
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("preview-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: root) }
-        let json = #"{"schemaVersion":1,"suites":[{"id":"desk","runner":"swiftpm","package":"."}],"scenarios":[{"id":"reply","intent":"See the reply","initial":"Empty","suite":"desk","test":"ReplyTests/testText"}]}"#
-        try Data(json.utf8).write(to: root.appendingPathComponent("stateui-tests.json"))
-        let (passed, output) = try await preview(["--scenario", "reply", "--format", "json"], in: root, swift: #"""
-            #!/bin/sh
-            case "$*" in
-              *list*) echo 'M.ReplyTests/testText' ;;
-              *) echo 'Reply.swift:12: error: Step 2, the view "next expected reply", Text.text expected Optional("Ada"), got Optional("sent, got reply")'
-                 echo "Test Case '-[M.ReplyTests testText]' failed (0.01 seconds)."
-                 exit 1 ;;
-            esac
-            """#)
-        XCTAssertFalse(passed)
-        let envelope = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(output.utf8)) as? [String: Any])
-        let difference = try XCTUnwrap((envelope["result"] as? [String: Any])?["difference"] as? [String: Any])
+        let difference = try await replyDifference(
+            #"the view "next expected reply", Text.text expected Optional("Ada"), got Optional("sent, got reply")"#)
         XCTAssertEqual(difference["target"] as? String, #"the view "next expected reply", Text.text"#)
         XCTAssertEqual(difference["expected"] as? String, #"Optional("Ada")"#)
         XCTAssertEqual(difference["actual"] as? String, #"Optional("sent, got reply")"#)
@@ -115,23 +108,8 @@ final class PreviewCommandTests: XCTestCase {
     /// A VIEW'S NAME HOLDING A QUOTE MOVES NO FIELD: the producer escapes it, so the target ends where the name does.
     func testAViewsNameHoldingAQuoteMovesNoField() async throws {
         #if os(macOS)
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("preview-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        defer { try? FileManager.default.removeItem(at: root) }
-        let json = #"{"schemaVersion":1,"suites":[{"id":"desk","runner":"swiftpm","package":"."}],"scenarios":[{"id":"reply","intent":"See the reply","initial":"Empty","suite":"desk","test":"ReplyTests/testText"}]}"#
-        try Data(json.utf8).write(to: root.appendingPathComponent("stateui-tests.json"))
-        let (passed, output) = try await preview(["--scenario", "reply", "--format", "json"], in: root, swift: #"""
-            #!/bin/sh
-            case "$*" in
-              *list*) echo 'M.ReplyTests/testText' ;;
-              *) echo 'Reply.swift:12: error: Step 2, the view "next\", Button.text expected Optional(\"bogus\"), got \"reply", Text.text expected Optional("Ada"), got Optional("sent")'
-                 echo "Test Case '-[M.ReplyTests testText]' failed (0.01 seconds)."
-                 exit 1 ;;
-            esac
-            """#)
-        XCTAssertFalse(passed)
-        let envelope = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(output.utf8)) as? [String: Any])
-        let difference = try XCTUnwrap((envelope["result"] as? [String: Any])?["difference"] as? [String: Any])
+        let difference = try await replyDifference(
+            #"the view "next\", Button.text expected Optional(\"bogus\"), got \"reply", Text.text expected Optional("Ada"), got Optional("sent")"#)
         XCTAssertEqual(difference["target"] as? String,
                        #"the view "next\", Button.text expected Optional(\"bogus\"), got \"reply", Text.text"#)
         XCTAssertEqual(difference["expected"] as? String, #"Optional("Ada")"#)

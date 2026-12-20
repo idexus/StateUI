@@ -10,8 +10,9 @@ in the resulting compiler directory. If the extractor is missing or cannot
 execute, the diagnostic names the path it tried.
 The `explain.examples` and `explain.recipes` roles in `stateui-tests.json`
 select the tests. These checks use the [runner evidence rules](tests.md#every-name-matches).
-Text output assumes separate phases and complete, uninterrupted records
-within the process line limit. A pass or failure with a known parameterized
+These manifest checks use the configured runner's text output. They
+assume separate runner phases and complete, uninterrupted records within
+the process line limit. A pass or failure with a known parameterized
 signature needs the recorder's case count. A display name alone leaves
 the signature unknown.
 The reader cannot distinguish user output that imitates a runner record
