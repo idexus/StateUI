@@ -103,7 +103,7 @@ of its members each meets, and why a cell is empty.
 | [DatePicker](controls/DatePicker.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Ellipse](controls/Ellipse.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Grid](controls/Grid.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Image](controls/Image.md) | native | ✅ | ⌛ | ⌛ | ⌛ | ⌛ | ⌛ |
+| [Image](controls/Image.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ItemsView](controls/ItemsView.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Layout](controls/Layout.md) | stateUI | ✅ | ◐ | ◐ | ✅ | ✅ | ✅ |
 | [Line](controls/Line.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -495,7 +495,7 @@ Every control, and every part an application, its windows and its pages are made
 | [DatePicker](controls/DatePicker.md) | 103 | 52 ✅ · 3 ☑️ · 40 ✓ · 8 – | 45 ✅ · 2 ☑️ · 38 ✓ · 14 – | 76 ✅ · 6 ☑️ · 14 ✓ · 5 – | 62 ✅ · 5 ☑️ · 30 ✓ · 6 – | 67 ✅ · 6 ☑️ · 23 ✓ · 7 – | 71 ✅ · 2 ☑️ · 22 ✓ · 7 – |
 | [Ellipse](controls/Ellipse.md) | 93 | 50 ✅ · 3 ☑️ · 39 ✓ · 1 – | 49 ✅ · 4 ☑️ · 38 ✓ · 2 – | 72 ✅ · 6 ☑️ · 11 ✓ · 3 – | 51 ✅ · 3 ☑️ · 32 ✓ · 7 – | 59 ✅ · 4 ☑️ · 23 ✓ · 7 – | 65 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [Grid](controls/Grid.md) | 100 | 57 ✅ · 2 ☑️ · 39 ✓ · 1 – | 56 ✅ · 3 ☑️ · 38 ✓ · 2 – | 81 ✅ · 5 ☑️ · 11 ✓ · 3 – | 62 ✅ · 3 ☑️ · 30 ✓ · 4 – | 67 ✅ · 2 ☑️ · 23 ✓ · 7 – | 73 ✅ · 2 ☑️ · 22 ✓ · 3 – |
-| [Image](controls/Image.md) | 89 | 45 ✅ · 3 ☑️ · 39 ✓ · 1 – | 44 ✅ · 3 ☑️ · 38 ✓ · 2 – | 67 ✅ · 5 ☑️ · 11 ✓ · 3 – | 46 ✅ · 2 ☑️ · 32 ✓ · 7 – | 54 ✅ · 3 ☑️ · 23 ✓ · 7 – | 60 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Image](controls/Image.md) | 89 | 45 ✅ · 3 ☑️ · 39 ✓ · 1 – | 46 ✅ · 3 ☑️ · 38 ✓ · 2 – | 68 ✅ · 5 ☑️ · 11 ✓ · 3 – | 48 ✅ · 2 ☑️ · 32 ✓ · 7 – | 55 ✅ · 3 ☑️ · 23 ✓ · 7 – | 61 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [ItemsView](controls/ItemsView.md) | 101 | 51 ✅ · 3 ☑️ · 42 ✓ · 5 – | 50 ✅ · 3 ☑️ · 42 ✓ · 6 – | 79 ✅ · 5 ☑️ · 12 ✓ · 4 – | 59 ✅ · 3 ☑️ · 30 ✓ · 9 – | 65 ✅ · 2 ☑️ · 23 ✓ · 10 – | 70 ✅ · 2 ☑️ · 23 ✓ · 6 – |
 | [Layout](controls/Layout.md) | 99 | 53 ✅ · 2 ☑️ · 39 ✓ · 1 – | 54 ✅ · 3 ☑️ · 38 ✓ · 2 – | 77 ✅ · 5 ☑️ · 11 ✓ · 3 – | 59 ✅ · 3 ☑️ · 30 ✓ · 6 – | 62 ✅ · 2 ☑️ · 23 ✓ · 7 – | 72 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Line](controls/Line.md) | 94 | 51 ✅ · 3 ☑️ · 39 ✓ · 1 – | 51 ✅ · 3 ☑️ · 38 ✓ · 2 – | 74 ✅ · 5 ☑️ · 11 ✓ · 3 – | 53 ✅ · 2 ☑️ · 32 ✓ · 7 – | 61 ✅ · 3 ☑️ · 23 ✓ · 7 – | 67 ✅ · 2 ☑️ · 22 ✓ · 3 – |
@@ -524,10 +524,10 @@ Every control, and every part an application, its windows and its pages are made
 | [Toolbar](controls/Toolbar.md) | 89 | 41 ✅ · 4 ☑️ · 39 ✓ · 5 – | 43 ✅ · 4 ☑️ · 38 ✓ · 4 – | 64 ✅ · 6 ☑️ · 11 ✓ · 7 – | 46 ✅ · 4 ☑️ · 30 ✓ · 8 – | 53 ✅ · 4 ☑️ · 23 ✓ · 9 – | 61 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [WebView](controls/WebView.md) | 99 | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 54 ✅ · 3 ☑️ · 39 ✓ · 3 – | 76 ✅ · 5 ☑️ · 11 ✓ · 6 – | 58 ✅ · 14 ✓ · 24 – | 66 ✅ · 3 ☑️ · 23 ✓ · 7 – | 66 ✅ · 2 ☑️ · 22 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 97 | 51 ✅ · 2 ☑️ · 42 ✓ · 1 – | 50 ✅ · 3 ☑️ · 41 ✓ · 2 – | 75 ✅ · 5 ☑️ · 13 ✓ · 4 – | 56 ✅ · 3 ☑️ · 33 ✓ · 4 – | 61 ✅ · 2 ☑️ · 26 ✓ · 7 – | 67 ✅ · 2 ☑️ · 25 ✓ · 3 – |
-| ✅ |  | 1868 | 1853 | 2566 | 1986 | 2196 | 2416 |
+| ✅ |  | 1868 | 1855 | 2567 | 1988 | 2197 | 2417 |
 | ✓ |  | 1417 | 1391 | 391 | 1064 | 834 | 772 |
 | – |  | 94 | 134 | 228 | 239 | 262 | 140 |
-| **Met** | 3524 | **3379** | **3378** | **3185** | **3289** | **3292** | **3328** |
+| **Met** | 3524 | **3379** | **3380** | **3186** | **3291** | **3293** | **3329** |
 | 🧩 |  | 0 | 0 | 93 | 93 | 93 | 93 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -656,7 +656,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [ColorPicker](controls/ColorPicker.md) | `choosesOpacity`, `color`, `onColorChanged` (`colorChanged`) | 3 | 3 ✅ | 3 ✅ | 3 – | 3 ✅ | 3 ✅ | 2 ✅ · 1 – |
 | [DatePicker](controls/DatePicker.md) | `date`, `onDateChanged` (`dateChanged`), `format`, `maximum`, `minimum` | 5 | 3 ✅ · 1 ✓ · 1 – | 4 ✅ | 2 ✅ · 3 ✓ | 4 ✅ · 1 ☑️ | 2 ✅ · 3 ☑️ | 4 ✅ |
 | [Grid](controls/Grid.md) | `columnSpacing`, `columns`, `rowSpacing`, `rows`, `safeAreaInset`, `insetCoveredChanged` | 6 | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ |
-| [Image](controls/Image.md) | `isAnimating`, `source` | 2 | 1 ✅ |  |  |  |  |  |
+| [Image](controls/Image.md) | `isAnimating`, `source` | 2 | 1 ✅ | 2 ✅ | 1 ✅ | 2 ✅ | 1 ✅ | 1 ✅ |
 | [ItemsView](controls/ItemsView.md) | `items`, `itemsLayout`, `selectionMode`, `selectedItems`, `selectedItemsChanged`, `itemActivated`, `endReachedWithin`, `endReached`, `itemsReachChanged` | 9 | 6 ✅ · 3 ✓ | 5 ✅ · 4 ✓ | 9 ✅ | 9 ✅ | 9 ✅ | 8 ✅ · 1 ✓ |
 | [Layout](controls/Layout.md) | `itemDismissed`, `itemDragUpdated`, `layout`, `mirrorsRightToLeft`, `parameters`, `settled` | 6 | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ | 6 ✅ |
 | [Line](controls/Line.md) | `from`, `to` | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
