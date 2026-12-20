@@ -44,8 +44,10 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends pkg-config libgtk-4-dev libadwaita-1-dev \
             libwebkitgtk-6.0-dev librsvg2-common xvfb xauth dbus fonts-ubuntu
-          mkdir -p "$HOME/.config/gtk-4.0"
-          printf '[Settings]\ngtk-font-name=Ubuntu Sans 11\n' > "$HOME/.config/gtk-4.0/settings.ini"
+          useradd --create-home tester
+          chown -R tester "$GITHUB_WORKSPACE"
+          install -d -o tester /home/tester/.config/gtk-4.0
+          printf '[Settings]\ngtk-font-name=Ubuntu Sans 11\n' > /home/tester/.config/gtk-4.0/settings.ini
 
       - name: Report the toolchain
         run: swift --version
@@ -54,5 +56,5 @@ jobs:
         env:
           WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: "1"
         run: |
-          swift build --package-path tools/StateUI.CLI --product stateui
-          dbus-run-session -- xvfb-run -a env GDK_BACKEND=x11 tools/StateUI.CLI/.build/debug/stateui repo test --suite host:gtk
+          runuser -u tester -- swift build --package-path tools/StateUI.CLI --product stateui
+          runuser -u tester -- dbus-run-session -- xvfb-run -a env GDK_BACKEND=x11 tools/StateUI.CLI/.build/debug/stateui repo test --suite host:gtk

@@ -7,6 +7,18 @@ import XCTest
 /// Authors and CI run tests through StateUI. SwiftPM can bootstrap the CLI's own tests.
 @MainActor
 final class TestingInstructionsTests: XCTestCase {
+    /// The GTK permission cases run under an account that cannot override file modes.
+    func testAGTKRunDropsContainerPrivileges() throws {
+        let workflow = SourceTree.repository.appendingPathComponent(".github/workflows/gtk.yml")
+        let lines = try String(contentsOf: workflow, encoding: .utf8).split(whereSeparator: \.isNewline)
+        let runs = lines.filter { $0.contains("repo test --suite host:gtk") }
+        XCTAssertFalse(runs.isEmpty)
+        for run in runs {
+            XCTAssertTrue(run.trimmingCharacters(in: .whitespaces).hasPrefix("runuser -u tester -- "),
+                          "GTK needs an unprivileged user for read-only file tests: \(run)")
+        }
+    }
+
     func testOnlyTheCLIBootstrapUsesTheDirectCommand() throws {
         let root = SourceTree.repository
         let files = try SourceTree.files(under: root, entering: { path in
