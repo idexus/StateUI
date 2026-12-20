@@ -6,6 +6,30 @@ import Foundation
 import XCTest
 
 final class WebSuiteTests: XCTestCase {
+    /// XCTest discovers a compiled Swift name containing a superscript. Node receives its original bytes.
+    func testAreaInM²() throws {
+        let web = try selection
+        let method = String(#function.dropLast(2))
+        XCTAssertEqual(method, "testAreaInM²")
+        let id = "\(web.plan.product).AreaTests/\(method)"
+        let others = ([web.plan.conformance] + web.inBrowser).map { "\(web.plan.product).\($0)/testFirst" }
+        let result = web.resolve(others + [id], filter: nil)
+        XCTAssertEqual(result.missing, [], "a Swift method was rejected")
+        XCTAssertEqual(result.runs.node.map { Array($0.utf8) }, [Array(id.utf8)], "Node lost the method")
+    }
+
+    /// Swift heads can join the preceding separator in a grapheme. Combining marks need a head.
+    func testASwiftNameStartsAtTheScalarAfterTheSeparator() throws {
+        let web = try selection
+        let valid = ["²Tests/test²", "Case/test\u{20D0}", "Case/\u{200D}test", "\u{200D}Case/test"]
+        let invalid = ["Case/\u{301}bad", "Case/\u{20D0}bad", "Case/\u{1FFFE}", "Case/_"]
+        let prefix = web.plan.product + "."
+        let others = ([web.plan.conformance] + web.inBrowser).map { prefix + $0 + "/testFirst" }
+        let result = web.resolve(others + (valid + invalid).map { prefix + $0 }, filter: nil)
+        XCTAssertEqual(result.missing, invalid.map { prefix + $0 })
+        XCTAssertEqual(result.runs.node.map { Array($0.utf8) }, valid.map { Array((prefix + $0).utf8) })
+    }
+
     /// A parenthesized empty argument list alone names no test method.
     func testABrowserClassNeedsAMethodIdentifier() throws {
         let web = try selection

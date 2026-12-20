@@ -28,28 +28,47 @@ struct WebTestSelection {
         inBrowser = spec.classes
     }
 
+    func lists(_ id: String) -> Bool {
+        id.utf8.starts(with: (plan.product + ".").utf8)
+    }
+
     private struct Method {
         let id: String
         let type: String
         let name: String
 
         init?(_ id: String, product: String) {
-            guard id.hasPrefix(product + ".") else { return nil }
-            let parts = id.dropFirst(product.count + 1).split(separator: "/", omittingEmptySubsequences: false)
+            let parts = id.unicodeScalars.dropFirst(product.unicodeScalars.count + 1)
+                .split(separator: "/", omittingEmptySubsequences: false)
             guard parts.count == 2, parts.allSatisfy(Self.identifier) else { return nil }
             self.id = id
             type = String(parts[0])
             name = String(parts[1])
         }
 
-        private static func identifier(_ part: Substring) -> Bool {
-            guard let first = part.unicodeScalars.first, part != "_" else { return false }
-            func symbol(_ scalar: Unicode.Scalar) -> Bool {
-                scalar.properties.isEmoji && scalar.properties.generalCategory == .otherSymbol
+        /// Swift's ordinary identifier heads and continuation scalars.
+        /// Design: docs/design/tooling/tests.md#every-name-matches
+        private static func identifier(_ scalars: Substring.UnicodeScalarView) -> Bool {
+            guard let first = scalars.first, head(first.value), first != "_" || scalars.count > 1 else { return false }
+            return scalars.dropFirst().allSatisfy {
+                switch $0.value {
+                case 48...57, 0x300...0x36F, 0x1DC0...0x1DFF, 0x20D0...0x20FF, 0xFE20...0xFE2F: true
+                default: head($0.value)
+                }
             }
-            guard first == "_" || first.properties.isXIDStart || symbol(first) else { return false }
-            return part.unicodeScalars.dropFirst().allSatisfy {
-                $0.properties.isXIDContinue || symbol($0) || $0 == "\u{200D}" || $0.properties.isEmojiModifier
+        }
+
+        private static func head(_ value: UInt32) -> Bool {
+            switch value {
+            case 65...90, 95, 97...122,
+                 0xA8, 0xAA, 0xAD, 0xAF, 0xB2...0xB5, 0xB7...0xBA, 0xBC...0xBE, 0xC0...0xD6, 0xD8...0xF6,
+                 0xF8...0x2FF, 0x370...0x167F, 0x1681...0x180D, 0x180F...0x1DBF, 0x1E00...0x1FFF,
+                 0x200B...0x200D, 0x202A...0x202E, 0x203F...0x2040, 0x2054, 0x2060...0x20CF, 0x2100...0x218F,
+                 0x2460...0x24FF, 0x2776...0x2793, 0x2C00...0x2DFF, 0x2E80...0x2FFF, 0x3004...0x3007,
+                 0x3021...0x302F, 0x3031...0x303F, 0x3040...0xD7FF, 0xF900...0xFD3D, 0xFD40...0xFDCF,
+                 0xFDF0...0xFE1F, 0xFE30...0xFE44, 0xFE47...0xFFFD: true
+            case 0x10000...0xEFFFD: value & 0xFFFF <= 0xFFFD
+            default: false
             }
         }
     }
@@ -61,9 +80,9 @@ struct WebTestSelection {
         var methods: [Method] = []
         var missing: [String] = []
         for id in listed {
-            if let method = Method(id, product: plan.product) {
+            if lists(id), let method = Method(id, product: plan.product) {
                 methods.append(method)
-            } else if filter == nil, id.contains("/") {
+            } else if filter == nil, id.unicodeScalars.contains("/") {
                 missing.append(id)
             }
         }

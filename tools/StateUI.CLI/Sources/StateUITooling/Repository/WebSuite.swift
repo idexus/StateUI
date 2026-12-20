@@ -45,10 +45,10 @@ struct WebSuite {
         }
         let program = "\(products)/\(plan.product)-test-runner.wasm"
         let runner = testing.appendingPathComponent("JavaScript").path
-        let listed = (await ToolOutput.standardOutput(.name("node"), ["\(runner)/run.mjs", relay, program, "--list-tests"]) ?? "")
-            .split(separator: "\n").map(String.init).filter { $0.hasPrefix("\(plan.product).") }
-        // A listing that failed or ran out of time lists nothing, and a name it holds nothing of runs nothing.
         let selection = try WebTestSelection(plan)
+        let listed = (await ToolOutput.standardOutput(.name("node"), ["\(runner)/run.mjs", relay, program, "--list-tests"]) ?? "")
+            .split(whereSeparator: \.isNewline).map(String.init).filter(selection.lists)
+        // A listing that failed or ran out of time lists nothing, and a name it holds nothing of runs nothing.
         let (missing, (inNode, inBrowser)) = selection.resolve(listed, filter: filter)
         guard missing.isEmpty else {
             reporter.progress("no test listed for \(missing.joined(separator: ", "))")
