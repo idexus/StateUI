@@ -362,6 +362,59 @@ final class AppKitDrawnInputTests: XCTestCase {
         var value = false
     }
 
+    /// A window created away from the screen is brought in front before the first press.
+    func testAButtonWindowComesOnScreenBeforeInput() throws {
+        let window = NSWindow(contentRect: NSRect(x: -10000, y: -10000, width: 300, height: 200),
+                              styleMask: [.titled], backing: .buffered, defer: false)
+        defer { window.orderOut(nil) }
+        try requireClickTarget(window)
+        XCTAssertTrue(window.isVisible)
+        if !NSScreen.screens.isEmpty {
+            XCTAssertTrue(NSScreen.screens.contains { $0.visibleFrame.contains(window.frame) })
+            XCTAssertTrue(NSApp.isActive && window.isKeyWindow)
+        }
+        XCTAssertTrue(NSApp.orderedWindows.first(where: { $0.isVisible }) === window)
+    }
+
+    /// The button has to be in the front window before AppKit routes the press.
+    private func requireClickTarget(_ window: NSWindow) throws {
+        let app = NSApplication.shared
+        if app.activationPolicy() == .prohibited, app.setActivationPolicy(.accessory) {
+            addTeardownBlock { @MainActor in _ = NSApplication.shared.setActivationPolicy(.prohibited) }
+        }
+        let hasScreen = !NSScreen.screens.isEmpty
+        if hasScreen { window.center() }
+        app.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+        window.orderFrontRegardless()
+        let deadline = Date().addingTimeInterval(2)
+        while Date() < deadline {
+            if window.isVisible, app.orderedWindows.first(where: { $0.isVisible }) === window,
+               !hasScreen || (app.isActive && window.isKeyWindow) { return }
+            RunLoop.current.run(until: Date().addingTimeInterval(0.01))
+        }
+        guard app.isActive else { throw ClickFailure.inactiveApplication }
+        throw ClickFailure.windowNotFrontmostOrKey
+    }
+
+    /// XCTest can route a native press without activation. The button must then prove delivery itself.
+    private func clicks(_ clicked: Clicked, dragged: Bool = false) throws -> Int {
+        if !dragged {
+            let deadline = Date().addingTimeInterval(2)
+            while clicked.count == 0, Date() < deadline {
+                RunLoop.current.run(until: Date().addingTimeInterval(0.01))
+            }
+            if clicked.count == 0, !NSApplication.shared.isActive {
+                throw ClickFailure.inactiveApplicationReceivedNoClick
+            }
+        }
+        return clicked.count
+    }
+
+    private enum ClickFailure: Error {
+        case inactiveApplication, windowNotFrontmostOrKey, inactiveApplicationReceivedNoClick
+    }
+
     private func clickThroughTheWindow(watched: Bool, heard: ((EventKey) -> Void)? = nil) throws -> Int {
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.titled],
                               backing: .buffered, defer: false)
@@ -379,7 +432,7 @@ final class AppKitDrawnInputTests: XCTestCase {
         dragged.addGestureRecognizer(pan)
         let pointer = AppKitPointerRecognizer { if case .pointer(let event, _, _) = $0 { heard?(event) } }
         if watched { pointer.install(on: outer) }
-        window.orderFront(nil)
+        try requireClickTarget(window)
         let point = button.convert(NSPoint(x: 40, y: 15), to: nil)
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
             window.sendEvent(try XCTUnwrap(NSEvent.mouseEvent(
@@ -387,13 +440,14 @@ final class AppKitDrawnInputTests: XCTestCase {
                 windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)))
             RunLoop.current.run(until: Date().addingTimeInterval(0.05))
         }
-        return clicked.count
+        return try clicks(clicked)
     }
 
     /// A click whose hand moves a point, on a native button in a view a drag starts from: the button's, not the
     /// drag's; moved past the drag's distance, the press drags the view and clicks nothing.
     func testAClickMovedAPointInADraggedViewIsTheButtons() throws {
-        XCTAssertEqual(try pressed(movingBy: 1).clicks, 1, "the click moved a point stays the button's")
+        let click = try pressed(movingBy: 1)
+        XCTAssertEqual(click.clicks, 1, "the click moved a point stays the button's")
         let dragged = try pressed(movingBy: 10)
         XCTAssertEqual(dragged.clicks, 0, "a press dragged is no click")
         XCTAssertTrue(dragged.dragBegan, "and it drags the view")
@@ -417,7 +471,7 @@ final class AppKitDrawnInputTests: XCTestCase {
         var sessions = 0
         source.startsSession = { _, _, _, _ in sessions += 1 }
         dragged.addGestureRecognizer(source)
-        window.orderFront(nil)
+        try requireClickTarget(window)
         let point = button.convert(NSPoint(x: 40, y: 15), to: nil)
         let began = Began()
         // The source starts the drag and resets itself at once: its state is watched as it moves, and read on the
@@ -438,14 +492,16 @@ final class AppKitDrawnInputTests: XCTestCase {
             RunLoop.current.run(until: Date().addingTimeInterval(0.05))
         }
         XCTAssertEqual(sessions, began.value ? 1 : 0, "a session asked for as the drag began, once")
-        return (clicked.count, began.value)
+        return (try clicks(clicked, dragged: began.value), began.value)
     }
 
+    /// Watching the pointer preserves the same native click as the unwatched control.
     func testWatchingThePointerLeavesANativeButtonItsClick() throws {
-        XCTAssertEqual(try clickThroughTheWindow(watched: false), 1, "the control: clicked with no watcher")
+        let control = try clickThroughTheWindow(watched: false)
+        XCTAssertEqual(control, 1, "the control: clicked with no watcher")
         var told: [EventKey] = []
-        XCTAssertEqual(
-            try clickThroughTheWindow(watched: true) { told.append($0) }, 1, "clicked with the pointer watched above it")
+        let watched = try clickThroughTheWindow(watched: true) { told.append($0) }
+        XCTAssertEqual(watched, 1, "clicked with the pointer watched above it")
         XCTAssertEqual(told.filter { $0 != .pointerMoved }, [.pointerPressed, .pointerReleased], "and the watcher told the press")
     }
 
