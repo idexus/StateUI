@@ -89,7 +89,7 @@ struct AndroidSuite {
         return SuiteResult(suite: "host:android", phases: phases)
     }
 
-    /// The tests no list names, so none would run: a `func test` its file's `allTests` leaves out, a case the runner
+    /// The tests no list names, so none would run: a `func test` its class's `allTests` leaves out, a case the runner
     /// does not name.
     static func unlisted(in sources: URL, registry: String?) throws -> [String] {
         guard let registry else { throw ToolingError(.invalidConfiguration, "Missing test registry.") }
@@ -103,26 +103,19 @@ struct AndroidSuite {
                 ? "No test registry \(registry) in \(sources.path)."
                 : "\(named.count) files are named \(registry) in \(sources.path): name the registry by its path.")
         }
-        guard let runner = try? String(contentsOf: sources.appendingPathComponent(found), encoding: .utf8) else {
-            throw ToolingError(.invalidConfiguration, "No test registry \(registry) in \(sources.path).")
-        }
-        var missing: [String] = []
+        var declarations = AndroidTestRegistry()
         for path in paths {
             let text = try String(contentsOf: sources.appendingPathComponent(path), encoding: .utf8)
-            missing += unlisted(in: text, runner: runner)
+            declarations.read(text, runner: path == found)
         }
-        return missing
+        return declarations.missing
     }
 
-    /// The tests of the source `text` no list names: its own `allTests`, the runner's `testCase(...)`.
     static func unlisted(in text: String, runner: String) -> [String] {
-        let tests = text.matches(of: /func\s+(test[^\s(]*)\s*\(\s*\)/.matchingSemantics(.unicodeScalar))
-            .map(\.1).filter { SwiftIdentifier.accepts($0.unicodeScalars) }.map(String.init)
-            .filter { !text.contains("(\"\($0)\", \($0))") }
-        let cases = text.matches(of: /class\s+([^\s:]+)\s*:\s*XCTestCase\b/.matchingSemantics(.unicodeScalar))
-            .map(\.1).filter { SwiftIdentifier.accepts($0.unicodeScalars) }.map(String.init)
-            .filter { !runner.contains("testCase(\($0).allTests)") }
-        return tests + cases
+        var declarations = AndroidTestRegistry()
+        declarations.read(text)
+        declarations.read(runner, runner: true)
+        return declarations.missing
     }
 
     // MARK: Building

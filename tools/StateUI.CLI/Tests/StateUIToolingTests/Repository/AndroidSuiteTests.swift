@@ -7,6 +7,141 @@ import StateUIToolingProtocol
 import XCTest
 
 final class AndroidSuiteTests: XCTestCase {
+    /// Quoted examples, unrelated arrays and local functions supply no registrations.
+    func testAListBelongsToTheRegistryItDeclares() {
+        let source = ##"""
+            final class PriceTests: XCTestCase {
+                static let samples = [("testTax", testTax)]
+                static let allTests = [/* outer /* nested */ ("testTax", testTax) */]
+                let example = #"""
+                    func testGhost() {}
+                    ("testTax", testTax)
+                    """#
+                func helper() { func testLocal() {} }
+            }
+            extension PriceTests { func testTax() {} }
+            """##
+        let runner = #"""
+            let example = "testCase(PriceTests.allTests)"
+            let unused = [testCase(PriceTests.allTests)]
+            let testCases: [XCTestCaseEntry] = []
+            """#
+        XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: runner), ["testTax", "PriceTests"])
+    }
+
+    /// An extension can supply the method in another source file.
+    func testAListMatchesTheMethodsOfItsExtensions() {
+        var registry = AndroidTestRegistry()
+        registry.read("extension Prices { func testTax() {} func testPrice() {} }")
+        registry.read(#"class Prices: XCTestCase { static let allTests = [("testTax", /* rate */ testTax)] }"#)
+        registry.read("let testCases = [testCase( Prices /* list */ . allTests )]", runner: true)
+        XCTAssertEqual(registry.missing, ["testPrice"])
+    }
+
+    /// Only live entries in the list and runner register a test.
+    func testACommentCannotRegisterAMethodOrClass() {
+        let source = """
+            final class PriceTests: XCTestCase {
+                static var allTests: [(String, (PriceTests) -> () throws -> Void)] {
+                    [
+                        ("testPrice", testPrice),
+                        // ("testTax", testTax),
+                    ]
+                }
+                func testPrice() {}
+                func testTax() {}
+            }
+            """
+        let runner = "testCase(PriceTests.allTests)"
+        XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: runner), ["testTax"],
+                       "the commented tuple hid an unregistered method")
+        let full = source.replacingOccurrences(of: "// ", with: "")
+        XCTAssertEqual(AndroidSuite.unlisted(in: full, runner: runner), [])
+        XCTAssertEqual(AndroidSuite.unlisted(in: full, runner: "// " + runner), ["PriceTests"],
+                       "the commented class would never run")
+    }
+
+    /// Both missing registrations are reported together.
+    func testACommentCannotSupplyBothRegistrations() {
+        let source = """
+            final class Price$Tests: XCTestCase {
+                static let allTests = [
+                    ("testValue", testValue),
+                    // ("testPrice$USD", testPrice$USD),
+                ]
+                func testValue() {}
+                func testPrice$USD() {}
+            }
+            """
+        let runner = "// testCase(Price$Tests.allTests),"
+        XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: runner), ["testPrice$USD", "Price$Tests"],
+                       "commented entries supplied both registrations")
+    }
+
+    /// A sibling class can declare the same method.
+    func testARegistrationBelongsToItsOwnClass() {
+        let source = """
+            final class EastTests: XCTestCase {
+                static let allTests = [("testPrice$USD", testPrice$USD)]
+                func testPrice$USD() {}
+            }
+            final class WestTests: XCTestCase {
+                static let allTests = [("testPrice", testPrice)]
+                func testPrice() {}
+                func testPrice$USD() {}
+            }
+            """
+        let runner = "testCase(EastTests.allTests), testCase(WestTests.allTests)"
+        XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: runner), ["testPrice$USD"],
+                       "the other class supplied the registration")
+    }
+
+    /// Comments between tokens leave the declarations visible.
+    func testADeclarationCanHaveTrivia() {
+        let source = "final class Price$Tests /* billing */ : XCTestCase { func testPrice$USD /* legacy */ () {} }"
+        XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: ""), ["testPrice$USD", "Price$Tests"],
+                       "an inline comment hid both declarations")
+    }
+
+    /// Commented examples introduce no tests.
+    func testACommentCannotDeclareAMethod() {
+        let source = """
+            final class PriceTests: XCTestCase {
+                static let allTests = [("testValue", testValue)]
+                func testValue() {}
+                // func testPrice$USD() {}
+            }
+            """
+        XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: "testCase(PriceTests.allTests)"), [],
+                       "a comment blocked the suite")
+    }
+
+    /// Spacing between tokens is immaterial in both lists.
+    func testARegistrationAllowsSwiftWhitespace() {
+        let source = """
+            final class PriceTests: XCTestCase {
+                static let allTests = [("testPrice$USD",testPrice$USD)]
+                func testPrice$USD() {}
+            }
+            """
+        XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: "testCase( PriceTests.allTests )"), [],
+                       "valid registrations were rejected")
+    }
+
+    /// A computed list can use compact tuples.
+    func testACompactComputedListRegistersItsMethods() {
+        let source = """
+            final class PriceTests: XCTestCase {
+                static var allTests: [(String, (PriceTests) -> () throws -> Void)] {
+                    [("testPrice$USD",testPrice$USD)]
+                }
+                func testPrice$USD() {}
+            }
+            """
+        XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: "testCase(PriceTests.allTests)"), [],
+                       "a registered test blocked the suite")
+    }
+
     /// Executable shell fixtures retain the interpreter and both provenance lines.
     func testAShellFixtureCarriesBothSPDXLines() throws {
         let root = RepositoryPlanTests.root.appendingPathComponent("tools/StateUI.CLI/Tests/Fixtures/Android")
@@ -30,7 +165,7 @@ final class AndroidSuiteTests: XCTestCase {
                                ("Price\u{600}", "testPrice\u{200B}")] {
             let source = "final class \(type): XCTestCase { func \(method)() {} }"
             XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: ""), [method, type])
-            let listed = source + " (\"\(method)\", \(method))"
+            let listed = source + " extension \(type) { static var allTests: [Entry] { [(\"\(method)\", \(method))] } }"
             XCTAssertEqual(AndroidSuite.unlisted(in: listed, runner: "testCase(\(type).allTests)"), [])
         }
     }
@@ -66,7 +201,6 @@ final class AndroidSuiteTests: XCTestCase {
             """
         let runner = "testCase(AndroidSliderTests.allTests),"
         XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: runner), ["testForgotten", "AndroidLostTests"])
-        XCTAssertEqual(AndroidSuite.unlisted(in: "func testOne() {} (\"testOne\", testOne)", runner: ""), [])
     }
 
     /// Two verdict files compare by their verdicts, whatever revision each stood at.

@@ -1994,9 +1994,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   supply a browser method. Unrecognized slash-separated IDs are reported.
   Exact filters preserve U+200B and split at scalar delimiters on the Mac
   and in the mobile runners. Numbered family parts use ASCII digits.
-  Android checks ordinary Swift declarations in the registry scan, quotes
-  the filter for the device shell and accepts only class and method in
-  each reported name. Host and manifest filters escape literal dollars
+  Android checks each class’s own literal test list and the runner’s
+  registrations, ignoring comments and spacing. It quotes the filter for the
+  device shell and accepts only class and method in each reported name. Host and manifest filters escape literal dollars
   in SwiftPM expressions.
 
 - `stateui repo explain` looks for the symbol graph extractor beside the

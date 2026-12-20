@@ -48,11 +48,13 @@ enum SwiftIdentifier {
 
     static func accepts(_ scalars: Substring.UnicodeScalarView) -> Bool {
         guard let first = scalars.first, head(first.value), first != "_" || scalars.count > 1 else { return false }
-        return scalars.dropFirst().allSatisfy {
-            switch $0.value {
-            case 0x24, 48...57, 0x300...0x36F, 0x1DC0...0x1DFF, 0x20D0...0x20FF, 0xFE20...0xFE2F: true
-            default: head($0.value)
-            }
+        return scalars.dropFirst().allSatisfy(continuation)
+    }
+
+    static func continuation(_ scalar: Unicode.Scalar) -> Bool {
+        switch scalar.value {
+        case 0x24, 48...57, 0x300...0x36F, 0x1DC0...0x1DFF, 0x20D0...0x20FF, 0xFE20...0xFE2F: true
+        default: head(scalar.value)
         }
     }
 

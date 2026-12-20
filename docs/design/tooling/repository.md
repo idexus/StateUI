@@ -86,9 +86,15 @@ are held to their API records for the simulator's triple and SDK.
 
 A view exists only in an application's process, so Android's tests are a
 test APK, `lib/StateUI/StateUI.Android/Tests`, run by its instrumentation.
-Before anything is built, every `func test` must stand in its file's
-`allTests` and every case in the runner's list: one no list names would
-never run, and the suite refuses to start. `--suite host:android` builds the
+Before building, the tool checks the suite's literal registration lists.
+Each direct `XCTestCase` class needs a `testCase(Type.allTests)` entry in
+the runner. Each zero-argument `test…` method in the class or its extensions
+needs a matching string and function in that class's static `allTests`
+array, stored or returned directly. The scanner groups Swift tokens and
+ignores whitespace and comments, including nested block comments. Quoted
+text supplies only the literal name in a tuple. The check assumes ordinary
+identifiers, literal spellings and unconditional lists. It does not evaluate
+build conditions or generated code. `--suite host:android` builds the
 test APK for the device's ABI - an Android head (android-heads.md) - installs
 it on the device or emulator `--device` names (a virtual device not running
 booted first), clears the verdicts an earlier run left, keeps the screen on
