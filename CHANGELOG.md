@@ -1958,6 +1958,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   a bottom view growing below it - before WinUI had moved the scroller, one sent to its end came to rest short of
   its new end, and one sent away from its end went back to it.
 
+- **An awaited scroll in a test window waits for room on both axes.** Removing
+  the folded list cancels the request.
+
 ### Tooling
 
 - Package runs use Swift Testing events to distinguish passes from skips, including

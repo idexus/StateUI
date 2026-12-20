@@ -367,6 +367,78 @@ import XCTest
         try await window.close()
     }
 
+    /// A scroll on either axis waits for a visible viewport and resumes when the list opens.
+    func testAScrollWaitsForRoomAcrossTheList() async throws {
+        for horizontal in [false, true] {
+            let list = Control<ItemsView<Int>>()
+            let cross = State(wrappedValue: 0.0)
+            var seen: [Int] = []
+            var began = false, returned = false
+            let layout = TestLayout(size: Size(width: 200, height: 200))
+            let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+                VStack {
+                    ItemsView(0..<30) { id in
+                        Text("Row \(id)").width(40).height(40)
+                    }.layout(horizontal ? .row(spacing: 0) : .list(spacing: 0))
+                        .width(horizontal ? 100 : cross.wrappedValue).height(horizontal ? cross.wrappedValue : 100)
+                        .control(list).onVisibleItemsChanged { seen = $0 }.accessibilityIdentifier("list")
+                    Button("Go", policy: .ignoreWhileRunning) {
+                        began = true
+                        try await list.scroll(to: 19, alignment: .nearest)
+                        returned = true
+                    }.accessibilityIdentifier("go")
+                }
+            }
+            try window.element("go").send(.activate)
+            try await window.flush()
+            let frame = try window.element("list").frame()
+            XCTAssertEqual(horizontal ? frame.height : frame.width, 0)
+            XCTAssertTrue(began)
+            XCTAssertTrue(seen.isEmpty)
+            XCTAssertFalse(returned, "scroll completed with zero cross extent, horizontal \(horizontal)")
+            cross.wrappedValue = 100
+            try await window.flush()
+            XCTAssertTrue(seen.contains(19))
+            XCTAssertTrue(returned)
+            try await window.close()
+        }
+    }
+
+    /// Removing a folded list cancels the call even when the target had a cell before it folded.
+    func testAFoldedListCancelsItsPendingScrollOnRemoval() async throws {
+        let list = Control<ItemsView<Int>>()
+        let width = State(wrappedValue: 100.0)
+        let shown = State(wrappedValue: true)
+        let ended = Heard()
+        let layout = TestLayout(size: Size(width: 200, height: 200))
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            VStack {
+                if shown.wrappedValue {
+                    ItemsView(0..<30) { id in Text("Row \(id)").height(40) }
+                        .width(width.wrappedValue).height(100).control(list)
+                }
+                Button("Go", policy: .ignoreWhileRunning) {
+                    ended.values.append("began")
+                    do {
+                        try await list.scroll(to: 1)
+                        ended.values.append("stood")
+                    } catch is CancellationError {
+                        ended.values.append("cancelled")
+                    }
+                }.accessibilityIdentifier("go")
+            }
+        }
+        width.wrappedValue = 0
+        try await window.flush()
+        try window.element("go").send(.activate)
+        try await window.flush()
+        XCTAssertEqual(ended.values, ["began"])
+        shown.wrappedValue = false
+        try await window.flush()
+        XCTAssertEqual(ended.values, ["began", "cancelled"])
+        try await window.close()
+    }
+
     /// A scroll to an item a list with no room can never show waits without holding the window up, and ends
     /// cancelled as the list leaves.
     func testAScrollThatCannotStandEndsCancelledWithItsList() async throws {

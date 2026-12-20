@@ -301,6 +301,10 @@ each pass stands the item where its alignment says
 (`ScrollAlignment.place`), from the rows' measures and the estimate of
 those not built, the window starting at the first row wholly past that
 place, and the caller resumes once a cell shows the item (`laidOut`).
+A list holds no cells while either dimension is zero. A pending scroll
+keeps its anchor until the list has room or the request is cancelled.
+Without a `TestLayout`, the scroll axis still needs a length. An unspecified
+cross dimension lets the window build rows without assigning frames.
 For `.nearest`, every measurement pass uses the first row and offset from
 before the request, including passes that wait for a cell to be built.
 

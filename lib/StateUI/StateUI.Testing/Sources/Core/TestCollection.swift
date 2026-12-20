@@ -90,10 +90,10 @@
         }
     }
 
-    /// Holds the rows that fill `size` from the first shown - a program's scroll standing its item where its
+    /// Holds the rows that fill the viewport from the first shown - a program's scroll standing its item where its
     /// alignment says (`ScrollAlignment.place`) - each measured by `measure` where it is built, at the length its
     /// cell has across, a reused cell given another entry as a platform's collection gives one.
-    func display(in size: Size, measure: (MountedElement, Double) -> Size) {
+    func display(width: Double?, height: Double?, measure: (MountedElement, Double) -> Size) {
         let changed = items.takeEntries() != nil
         let identities = items.identities
         // The measures of rows gone go with them.
@@ -102,23 +102,25 @@
             extents = extents.filter { current.contains($0.key) }
             estimated.formIntersection(current)
         }
-        guard !identities.isEmpty else {
+        let target = items.scrollTarget ?? nearing.map { ItemsScrollTarget(identity: $0, alignment: .nearest) }
+        if identities.isEmpty {
+            pending = nil
+        } else if pending?.target != target {
+            pending = target.map { ($0, identities[min(first, identities.count - 1)], lead) }
+        }
+        let across = items.layout.isAcross
+        let cross = across ? height : width
+        guard !identities.isEmpty, let length = across ? width : height, length > 0,
+              cross.map({ $0 > 0 }) ?? true else {
             if !held.isEmpty { (held, laid) = ([], [:]); reuseCells(for: []) }
             _ = items.childrenChanged()
-            pending = nil
             _ = items.laidOut()
             return
         }
-        let across = items.layout.isAcross
-        let length = across ? size.width : size.height
         let rows = TestRows(
-            items.entries, count: identities.count, layout: items.layout, cross: across ? size.height : size.width)
+            items.entries, count: identities.count, layout: items.layout, cross: cross ?? 0)
         // A row a cell came to hold already built - one near the view before - is measured in the next pass, as a
         // toolkit lays out again what its cells now show; the passes are bounded.
-        let target = items.scrollTarget ?? nearing.map { ItemsScrollTarget(identity: $0, alignment: .nearest) }
-        if pending?.target != target {
-            pending = target.map { ($0, identities[min(first, identities.count - 1)], lead) }
-        }
         let origin = pending.map { (identities.firstIndex(of: $0.anchor) ?? first, $0.lead) } ?? (first, lead)
         let targetIndex = target.flatMap { identities.firstIndex(of: $0.identity) }
         for _ in 0..<4 {
@@ -133,7 +135,7 @@
             }
             func rowExtent(_ row: Int) -> Double { rows.entries(in: row).map(entryExtent).max() ?? 0 }
             // Where the rows before a scroll's item stand is read, not measured: what is known, else the estimate.
-            let kept = items.contentSize(of: Cell(), across: across, width: across ? nil : size.width, showing: false) {
+            let kept = items.contentSize(of: Cell(), across: across, width: across ? nil : width, showing: false) {
                 .zero
             }
             func knownExtent(_ index: Int) -> Double {
@@ -149,7 +151,7 @@
             var shown: [Int] = []
             var filled = -lead
             var row = rows.places[min(first, identities.count - 1)].row
-            while length > 0, row < rows.count, filled < length {
+            while row < rows.count, filled < length {
                 filled += (shown.isEmpty ? 0 : rows.before[row]) + rowExtent(row)
                 shown.append(row)
                 row += 1
