@@ -89,7 +89,30 @@ final class WinUIDriver: HostDriver {
     ]
 
     /// The host the driver started last.
-    var runtime: WinUIRuntime?
+    var runtime: WinUIRuntime? {
+        didSet { layoutFailure = nil }
+    }
+
+    // Design: docs/design/platforms/winui/layout.md#a-layout-that-does-not-settle
+    private var layoutFailure: LayoutFailure?
+
+    func didLayOut(_ result: Int32) {
+        if result != 0, layoutFailure == nil { layoutFailure = LayoutFailure(code: result) }
+    }
+
+    func checkLayout() throws {
+        if let layoutFailure { throw layoutFailure }
+    }
+
+    private struct LayoutFailure: Error, CustomStringConvertible {
+        let code: Int32
+
+        var description: String {
+            let value = UInt32(bitPattern: code)
+            let cause = value == 0x88000fa8 || value == 0x802b0014 ? " (XAML layout cycle)" : ""
+            return "WinUI UpdateLayout failed with 0x" + String(value, radix: 16) + cause
+        }
+    }
 
     /// Where the press on a private value began, while the driver holds it.
     var heldPart: Point?
@@ -119,7 +142,7 @@ final class WinUIDriver: HostDriver {
     }
 
     func step() {
-        if let runtime { runtime.step() }
+        if let runtime { didLayOut(runtime.step()) }
         else {
             WinUITestHost.pump(0.002)
             _ = HostBoundary.runJobs()
@@ -136,7 +159,7 @@ final class WinUIDriver: HostDriver {
     }
 
     func frame() {
-        runtime?.frame()
+        if let runtime { didLayOut(runtime.frame()) }
     }
 
     func perform(_ act: DriverAction, on element: MountedElement) throws {
@@ -371,9 +394,11 @@ final class WinUIDriver: HostDriver {
 
     /// Where the element's view stands in its window's content, as WinUI laid it out - an item in its cell included.
     func place(of element: MountedElement) throws -> Rect {
+        try checkLayout()
         guard let view = (element.native as? WinUIElement)?.view else {
             throw DriverCannot("read where \(element.type.name) stands")
         }
+        guard stateui_winui_is_loaded(view.handle) else { throw NotPlaced(element) }
         let (corner, size) = (view.origin, view.laidOutFrame)
         return Rect(x: corner.x, y: corner.y, width: size.width, height: size.height)
     }

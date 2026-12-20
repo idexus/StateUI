@@ -108,6 +108,12 @@ settle](../../host/layout.md#a-layout-that-does-not-settle)), and the
 application goes on, the pass ended where it stood. Any other exception goes
 on to end the process as before.
 
+An explicit `UpdateLayout` returns its HRESULT through the relay. The
+conformance driver keeps the first failure of a test frame until it
+replaces or closes the runtime. Reading placement or focus then reports
+the failed call and its code. The adaptive row waits for the field to
+have a nonempty native frame before requesting focus.
+
 ## A place between passes
 
 A child's `Arrange` written outside its parent's arrangement does nothing, so

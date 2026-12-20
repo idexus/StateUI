@@ -13,6 +13,27 @@ import XCTest
 private let said = Mutex<[String]>([])
 
 final class WinUILayoutCycleTests: XCTestCase {
+    /// A failed frame reaches both the placement and keyboard reads even after a later pass succeeds.
+    func testAFailedLayoutEndsTheWaitWithItsHRESULT() throws {
+        try onUIThread {
+            let driver = WinUIDriver()
+            let name = State(wrappedValue: "")
+            let tree = driver.start(clock: nil, reducesMotion: true) { TextField(name.projectedValue).id("field") }
+            defer { if driver.runtime != nil { driver.close() } }
+            let field = try XCTUnwrap(tree.root?.first(id: .named("field")))
+            driver.didLayOut(Int32(bitPattern: 0x88000fa8))
+            driver.didLayOut(0)
+            XCTAssertThrowsError(try driver.place(of: field)) {
+                XCTAssertTrue(String(describing: $0).contains("0x88000fa8"))
+            }
+            XCTAssertThrowsError(try driver.focused(field)) {
+                XCTAssertTrue(String(describing: $0).contains("XAML layout cycle"))
+            }
+            driver.close()
+            XCTAssertNoThrow(try driver.checkLayout())
+        }
+    }
+
     /// A window whose layout never settles is complained of, and the application goes on: WinUI gives up on it with
     /// a layout cycle, which would end the process.
     /// Design: docs/design/platforms/winui/layout.md#a-layout-that-does-not-settle

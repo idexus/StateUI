@@ -696,8 +696,8 @@ bool stateui_winui_projection(StateUIObjectRef element, double *matrix);
 /// Asks WinUI to arrange the element again - a place in the air lands only in a pass.
 void stateui_winui_invalidate_arrange(StateUIObjectRef element);
 
-/// Runs WinUI's layout pass over the element's tree now, as its next frame would.
-void stateui_winui_update_layout(StateUIObjectRef element);
+/// Runs WinUI's layout pass now. Returns zero on success or the HRESULT of the failed pass.
+int32_t stateui_winui_update_layout(StateUIObjectRef element);
 
 /// Moves, turns and scales the element where its layout put it: DIPs and degrees, about the point
 /// (`centerX`, `centerY`) of it, in DIPs.

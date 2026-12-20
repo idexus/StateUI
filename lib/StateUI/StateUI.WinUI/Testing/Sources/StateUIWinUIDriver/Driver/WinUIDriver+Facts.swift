@@ -48,6 +48,7 @@ extension WinUIDriver {
     }
 
     func focused(_ element: MountedElement) throws -> Bool {
+        try checkLayout()
         guard let view = (element.native as? WinUIElement)?.view else { throw DriverCannot("read the focus of \(element.type.name)") }
         return stateui_winui_focused(view.handle)
     }
@@ -56,7 +57,8 @@ extension WinUIDriver {
         guard let native = element.native as? WinUIElement, let view = native.view else {
             throw DriverCannot("read what reaches \(element.type.name)")
         }
-        runtime?.layOut()
+        if let runtime { didLayOut(runtime.layOut()) }
+        try checkLayout()
         // The point is of the element's laid-out rectangle, no transform in it.
         let corner = native.windowCorner ?? view.origin
         return stateui_winui_reaches(view.handle, corner.x + point.x, corner.y + point.y)
@@ -129,7 +131,8 @@ extension WinUIDriver {
         guard let view = (element.native as? WinUIElement)?.view else { throw DriverCannot("read the color of \(element.type.name)") }
         // A shape or a picture renders only what it draws, from the first thing drawn; a layout renders whole from
         // its corner, so a point of any other view is read in the layout placing it, where StateUI placed the view.
-        runtime?.layOut()
+        if let runtime { didLayOut(runtime.layOut()) }
+        try checkLayout()
         let size = view.laidOutFrame
         let frame = DrawingFrame(width: size.width, height: size.height)
         guard frame.covers([point], of: element.type) else { throw DriverCannot("obtain a complete drawing of \(element.type.name)") }

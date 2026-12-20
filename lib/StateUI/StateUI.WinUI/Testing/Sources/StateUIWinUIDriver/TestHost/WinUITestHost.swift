@@ -149,15 +149,17 @@ extension WinUIRuntime {
     }
 
     /// One display frame at the clock's time, then the layout pass WinUI runs in it.
-    func frame() {
+    @discardableResult
+    func frame() -> Int32 {
         runtime.displayCycle.frame(now: frameClock.now())
-        layOut()
+        return layOut()
     }
 
     /// Runs WinUI's layout pass over the shown tree now.
-    func layOut() {
-        let root = window?.content ?? WinUITestHost.window.content
-        if let root { stateui_winui_update_layout(root.handle) }
+    @discardableResult
+    func layOut() -> Int32 {
+        guard let root = window?.content ?? WinUITestHost.window.content else { return 0 }
+        return stateui_winui_update_layout(root.handle)
     }
 
     /// Turns until `done` holds: a handler resumed on the pool comes back to the UI thread's queue.
@@ -170,11 +172,12 @@ extension WinUIRuntime {
 
     /// One bounded step: the thread's messages a moment - WinUI's frames among them - the jobs, a turn, and the
     /// frame a held clock waits for.
-    func step() {
+    @discardableResult
+    func step() -> Int32 {
         WinUITestHost.pump(0.01)
         _ = runtime.core.runJobs()
         runtime.pump.turn()
-        if frameClock.held { frame() }
+        return frameClock.held ? frame() : 0
     }
 
     /// Every view of `type` in the tree, in order.

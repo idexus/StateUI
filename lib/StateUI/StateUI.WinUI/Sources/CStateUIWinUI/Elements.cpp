@@ -295,11 +295,12 @@ extern "C" void stateui_winui_set_language(StateUIObjectRef handle, char const *
     }
 }
 
-extern "C" void stateui_winui_update_layout(StateUIObjectRef handle) {
+extern "C" int32_t stateui_winui_update_layout(StateUIObjectRef handle) {
     try {
         as<xaml::UIElement>(handle).UpdateLayout();
+        return 0;
     } catch (...) {
-        report("laying out");
+        return report("laying out");
     }
 }
 

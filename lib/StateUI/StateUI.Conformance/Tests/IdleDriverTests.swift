@@ -92,6 +92,41 @@ import XCTest
         XCTAssertGreaterThan(harness.failures, 0, "a list that never held the keyboard proves nothing of Return")
     }
 
+    /// A failed layout must reach the row case before it sends focus or waits for the keyboard.
+    func testAFailedLayoutEndsTheRowCaseBeforeFocus() throws {
+        let example = try XCTUnwrap(LayoutFamily.cases.first { $0.name == "aRowTurnedColumnKeepsItsFieldsAndTheKeyboard" })
+        let driver = IdleDriver()
+        driver.layout = { _ in throw LayoutError.cycle }
+        let harness = CaseHarness(driver: driver, case: example.name, report: { _ in })
+        XCTAssertThrowsError(try example.body(harness)) {
+            XCTAssertEqual($0 as? LayoutError, .cycle)
+        }
+        XCTAssertFalse(driver.requestedFocus)
+        XCTAssertEqual(driver.steps, 0)
+        XCTAssertEqual(harness.failures, 0, harness.firstFailure ?? example.name)
+    }
+
+    /// The field can be mounted before it has a native frame. Focus waits for a nonempty one.
+    func testARowWaitsForItsFieldToBePlacedBeforeFocus() throws {
+        let example = try XCTUnwrap(LayoutFamily.cases.first { $0.name == "aRowTurnedColumnKeepsItsFieldsAndTheKeyboard" })
+        for attached in [false, true] {
+            let driver = IdleDriver()
+            driver.layout = { [unowned driver] field in
+                guard attached || driver.ready else { throw NotPlaced(field) }
+                return Rect(x: 0, y: 0, width: 150, height: driver.ready ? 32 : 0)
+            }
+            let harness = CaseHarness(driver: driver, case: example.name, report: { _ in })
+            XCTAssertThrowsError(try example.body(harness)) {
+                XCTAssertEqual($0 as? LayoutError, .focusRequested)
+            }
+            XCTAssertTrue(driver.ready)
+            XCTAssertTrue(driver.requestedFocus)
+            XCTAssertEqual(harness.failures, 0)
+        }
+    }
+
+    private enum LayoutError: Error { case cycle, focusRequested }
+
     /// A mounted list or image with no toolkit. Each change supplies one frame after a step.
     @MainActor private final class IdleDriver: HostDriver {
         let host = "Idle"
@@ -99,6 +134,8 @@ import XCTest
         let cannot: [String: String] = [:]
         let runtime = HostRuntime(clock: Clock(), reducesMotion: { true }, makeNative: { _ in Row() }, log: { _ in })
 
+        var layout: ((MountedElement) throws -> Rect)?
+        var requestedFocus = false
         var relay: Bool?
         var frameAfterClear: [UInt32]?
         var canvas = false
@@ -133,6 +170,10 @@ import XCTest
 
         func start(clock: DriverClock?, reducesMotion: Bool,
                    @ViewBuilder _ page: @escaping @MainActor () -> any View) -> MountedTree {
+            if layout != nil {
+                runtime.tree.apply(HostPatch(id: .named("name"), type: TextFieldContract.nodeType), complete: true)
+                return runtime.tree
+            }
             if canvas || pictures {
                 var patch = HostPatch(id: .named("root"), type: StackContract.nodeType)
                 patch.children = .arranged([HostPatch(id: .named(canvas ? "canvas" : "image"),
@@ -149,8 +190,16 @@ import XCTest
             runtime.tree.apply(patch, complete: true)
             return runtime.tree
         }
+        func place(of element: MountedElement) throws -> Rect {
+            guard let layout else { throw DriverCannot("read a frame") }
+            return try layout(element)
+        }
         func focused(_ element: MountedElement) throws -> Bool { false }
         func perform(_ act: DriverAction, on element: MountedElement) throws {
+            if layout != nil, act == .focus {
+                requestedFocus = true
+                throw LayoutError.focusRequested
+            }
             if canvas || pictures, act == .activate { changes += 1; ready = false }
         }
         func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? { element.value(property) }
