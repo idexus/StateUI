@@ -13,24 +13,26 @@ final class WebWakeTests: XCTestCase {
         WebTestLoop.started
     }
 
-    /// The first part of a long wait ending, the program finds its time not come: nothing kept for later runs, and
-    /// the page is asked again for the rest, in parts as before.
-    func testTheEndOfAWaitsFirstPartAsksForTheRest() throws {
+    /// A delayed first timer asks for the rest of the wait without waking the sleeper.
+    func testADelayedFirstTimerAsksForTheRestOfTheWait() throws {
         let host = WebRuntime.running { Text("Waiting") }
         defer { host.finish() }
-        // The page's timer as it would be past its first part: the first long one ends at once, the rest as asked.
-        _ = try WebBrowser.evaluate("""
-            (globalThis.asked = [], globalThis.endedEarly = 0, globalThis.timerAsBefore = setTimeout,
-             globalThis.setTimeout = (run, delay, ...rest) => {
-               if (delay < 1e9) return timerAsBefore(run, delay, ...rest);
-               asked.push(delay);
-               if (endedEarly > 0) return timerAsBefore(run, delay, ...rest);
-               endedEarly += 1;
-               return timerAsBefore(() => { asked.push('ended'); run() }, 0, ...rest);
-             },
-             '')
-            """, on: 0)
-        defer { _ = try? WebBrowser.evaluate("(globalThis.setTimeout = timerAsBefore, '')", on: 0) }
+        // Design: docs/design/platforms/web/runtime.md#the-relay
+        try WebBrowser.run("""
+            globalThis.waitTest = { timer: setTimeout, asked: [], ended: false };
+            globalThis.setTimeout = (run, delay, ...rest) => {
+              const test = waitTest, timer = test.timer;
+              if (delay < 1e9) return timer(run, delay, ...rest);
+              test.asked.push(delay);
+              if (test.ended) return timer(run, delay, ...rest);
+              return timer(() => {
+                test.ended = true;
+                test.asked.push('ended');
+                run();
+              }, 250, ...rest);
+            }
+            """)
+        defer { try? WebBrowser.run("globalThis.setTimeout = waitTest.timer; delete globalThis.waitTest") }
         var woke = false
         let sleeper = Task { @MainActor in
             try await Task.sleep(for: .seconds(30 * 86_400))
@@ -38,12 +40,18 @@ final class WebWakeTests: XCTestCase {
         }
         defer { sleeper.cancel() }
 
-        for _ in 0..<5 { host.step() }
+        let deadline = ContinuousClock.now + .seconds(5)
+        while try !WebBrowser.truth("waitTest.asked.length > 0", on: 0), ContinuousClock.now < deadline {
+            host.step()
+        }
+        while try !WebBrowser.truth("waitTest.ended", on: 0), ContinuousClock.now < deadline {
+            WebBrowser.pause()
+        }
 
-        XCTAssertEqual(try WebBrowser.evaluate("String(endedEarly)", on: 0), "1", "the first part ended")
-        let asked = try XCTUnwrap(WebBrowser.evaluate("asked.join(',')", on: 0)).split(separator: ",")
-        XCTAssertEqual(asked.prefix(3), ["2147483647", "ended", "2147483647"], "the first part, then the rest: \(asked)")
-        XCTAssertEqual(Set(asked.filter { $0 != "ended" }), ["2147483647"], "every part as long as a timer counts")
+        let asked = try XCTUnwrap(WebBrowser.evaluate("waitTest.asked.join(',')", on: 0)).split(separator: ",")
+        let ended = try XCTUnwrap(asked.firstIndex(of: "ended"), "the timer never fired: \(asked)")
+        XCTAssertEqual(Set(asked[..<ended]), ["2147483647"], "the first part: \(asked)")
+        XCTAssertEqual(Set(asked.dropFirst(ended + 1)), ["2147483647"], "the rest: \(asked)")
         XCTAssertFalse(woke, "nothing kept for later ran before its time")
     }
 

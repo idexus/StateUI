@@ -76,6 +76,12 @@ replaces the one asked for before: at once where work is left, or when a
 sleep comes due. One thread runs everything, and the browser's event loop is
 its loop ([WebAssembly](../../core/concurrency.md#webassembly)).
 
+The wake test delays the first long timer across frames. Once the timer
+is armed, the test lets the page run until the callback fires, with a
+deadline. A synthetic host step would enter Swift again and replace the
+pending timer. Each request before and after the callback must use the
+browser's maximum delay while the sleeper still has that much time left.
+
 The browser raises some events from inside a call: a frame's document loads
 as its element is put in the page, in the middle of the turn that lays the
 page out - and that turn runs in the body of the call that asked for it, a
