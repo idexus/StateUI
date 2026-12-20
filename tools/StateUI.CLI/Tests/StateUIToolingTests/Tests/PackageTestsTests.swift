@@ -73,7 +73,7 @@ final class PackageTestsTests: XCTestCase {
     }
 
     func testEverySelectedTestMustFinishExactlyOnce() {
-        let darwin = "Test Case '-[M.OneTests testA]' passed (0 seconds)"
+        let darwin = "Test Case '-[M.OneTests testA]' passed (0 seconds)."
         let portable = "Test Case 'OtherOneTests.testB' passed (0 seconds)"
         let ids = [a.id, b.id]
         XCTAssertTrue(PackageTests.results(ids, lines: [darwin, portable], succeeded: true).allSatisfy { $0.status == .passed })

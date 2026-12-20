@@ -72,9 +72,11 @@ package lists its tests and refuses such a name before it runs
 (`PackageTests.select`). A host suite and a manifest's check filter inside
 SwiftPM or inside their test application. `TestReport` reads each complete
 record once. SwiftPM reports timed XCTest cases and parallel progress with
-a qualified test ID. Only Android reports bare outcomes, including numbered
-parts. A positive runner summary can prove execution but cannot supply a
-missing name. A selected package needs exactly one completion per qualified ID.
+a qualified test ID. A bracketed Apple case ends in a period. Only Android
+reports bare outcomes, including numbered parts. Progress and part numbers
+start at one, fit in `Int` and cannot exceed their stated total. A positive
+runner summary can prove execution but cannot supply a missing name.
+A selected package needs exactly one completion per qualified ID.
 
 For Swift Testing, package runs use the event stream when available.
 The text reader pairs each native or portable terminal symbol with its outcome

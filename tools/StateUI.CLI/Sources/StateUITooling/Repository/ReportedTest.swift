@@ -55,8 +55,9 @@ struct TestReport {
                 continue
             }
             guard runner == .swiftPM else { continue }
-            if let progress = text.wholeMatch(of: /\[[1-9][0-9]*\/[1-9][0-9]*\] Testing (\w+(?:\.\w+)+)\/(\w+)/) {
-                names.insert(ReportedTest(qualified: String(progress.1), method: String(progress.2)))
+            if let progress = text.wholeMatch(of: /\[([^\]]+)\] Testing (\w+(?:\.\w+)+)\/(\w+)/),
+               Self.validCounter(progress.1) {
+                names.insert(ReportedTest(qualified: String(progress.2), method: String(progress.3)))
             } else if text.wholeMatch(of: /Executed [1-9][0-9]* tests?, with (?:[0-9]+ tests? skipped and )?[0-9]+ failures?(?: \([0-9]+ unexpected\))?(?: in [0-9]+(?:\.[0-9]+)?(?: \([0-9]+(?:\.[0-9]+)?\))? seconds)?/) != nil {
                 counted = true
             } else if streamed == nil, let body = Self.swiftBody(text) {
@@ -78,15 +79,23 @@ struct TestReport {
         }
     }
 
+    private static func validCounter(_ pair: Substring) -> Bool {
+        guard let match = pair.wholeMatch(of: /([1-9][0-9]*)\/([1-9][0-9]*)/),
+              let current = Int(match.1), let total = Int(match.2) else { return false }
+        return current <= total
+    }
+
     private static func xctest(_ text: String, runner: Runner) -> (ReportedTest, Status)? {
         guard text.hasPrefix("Test Case '") else { return nil }
         if runner == .android {
-            guard let m = text.wholeMatch(of: /Test Case '(\w+)\.(\w+)(?:@[1-9][0-9]*\/[1-9][0-9]*)?' (passed|failed)/) else { return nil }
-            return (ReportedTest(qualified: String(m.1), method: String(m.2)), m.3 == "passed" ? .passed : .failed)
+            guard let m = text.wholeMatch(of: /Test Case '(\w+)\.(\w+)(?:@([^']+))?' (passed|failed)/),
+                  m.3.map(validCounter) ?? true else { return nil }
+            return (ReportedTest(qualified: String(m.1), method: String(m.2)), m.4 == "passed" ? .passed : .failed)
         }
         guard let m = text.wholeMatch(of: /Test Case '([^']+)' (passed|failed|skipped) \([0-9]+(?:\.[0-9]+)? seconds\)\.?/),
               let status = Status(rawValue: String(m.2)) else { return nil }
         if let apple = m.1.wholeMatch(of: /-\[(\w+(?:\.\w+)*) (\w+)\]/) {
+            guard text.hasSuffix(".") else { return nil }
             return (ReportedTest(qualified: String(apple.1), method: String(apple.2)), status)
         }
         guard let other = m.1.wholeMatch(of: /(\w+(?:\.\w+)*)\.(\w+)/) else { return nil }

@@ -8,6 +8,44 @@ import XCTest
 
 /// One filter on every host: names a comma apart, each a class, a class's test or a conformance family.
 final class TestFilterTests: XCTestCase {
+    /// Impossible progress proves neither execution nor coverage.
+    func testAProgressCountCannotExceedTheTotal() throws {
+        let line = "[2/1] Testing M.MissingTests/testGone"
+        XCTAssertFalse(TestRun.ranAny([line]), "impossible progress proved a run")
+        XCTAssertFalse(TestRun.matched(try TestFilter("MissingTests"), by: ReportedTest.reported(in: [line]),
+                                       BuildReporter()), "impossible progress covered a missing check")
+    }
+
+    /// Only a part the Android runner can emit answers its family.
+    func testANumberedAndroidPartMustExist() throws {
+        let filter = try TestFilter("Button")
+        for (number, valid) in [(1, true), (2, true), (3, false)] {
+            let line = "Test Case 'AndroidConformanceTests.testButton@\(number)/2' passed"
+            let report = ReportedTest.reported(in: [line], runner: .android)
+            XCTAssertEqual(filter.unmatched(by: report, conformance: "AndroidConformanceTests").isEmpty,
+                           valid, "part \(number) of 2")
+        }
+    }
+
+    /// Only the complete Apple case answers a host filter.
+    func testAnAppleCaseRequiresItsFinalPeriod() throws {
+        let text = "Test Case '-[M.MissingTests testGone]' passed (0.001 seconds)"
+        XCTAssertTrue(ReportedTest.reported(in: [text + "."]).count == 1)
+        XCTAssertFalse(TestRun.matched(try TestFilter("MissingTests"), by: ReportedTest.reported(in: [text]),
+                                       BuildReporter()), "the Apple case lost its final period")
+    }
+
+    /// Progress and Android parts share the same positive, representable bounds.
+    func testACounterMustFitWithinItsRun() {
+        let overflow = String(UInt.max)
+        for pair in ["0/1", "1/0", "1/\(overflow)", "\(overflow)/\(overflow)"] {
+            XCTAssertFalse(TestRun.ranAny(["[\(pair)] Testing M.Cases/testOne"]), pair)
+            let line = "Test Case 'AndroidConformanceTests.testButton@\(pair)' passed"
+            XCTAssertTrue(ReportedTest.reported(in: [line], runner: .android).isEmpty, pair)
+        }
+        XCTAssertTrue(TestRun.ranAny(["[2/2] Testing M.Cases/testOne"]))
+    }
+
     /// The names are read as written, spaces around them dropped.
     func testNamesAreReadACommaApart() throws {
         let filter = try TestFilter("AppKitPageTests, Button ,AppKitPageTests/testOne")
