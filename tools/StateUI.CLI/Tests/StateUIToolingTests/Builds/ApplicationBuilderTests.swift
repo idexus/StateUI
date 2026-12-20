@@ -114,6 +114,17 @@ final class ApplicationBuilderTests: XCTestCase {
         }
     }
 
+    /// Only a release link may compact relocations because a debugger needs the original code offsets.
+    func testAReleaseWebHeadAloneCompactsRelocations() async throws {
+        let compiler = ToolResolver(environment: try bench().environment).swift
+        for configuration in [BuildConfiguration.debug, .release] {
+            let target = try await BuildTarget.web(compiler: compiler, configuration: configuration)
+            let flags = target.arguments
+            let compact = zip(flags, flags.dropFirst()).contains { $0 == "-Xlinker" && $1 == "--compress-relocations" }
+            XCTAssertEqual(compact, configuration == .release, "\(configuration): \(flags)")
+        }
+    }
+
     /// The traits a request names are enabled on the head, once each and in one order, and a build with them is
     /// published apart from the build without: the head built both ways stands both ways at once.
     func testARequestsTraitsAreEnabledOnTheHeadAndPublishedApart() async throws {

@@ -11,13 +11,15 @@ never its Embedded `_wasm-embedded` sibling, which StateUI is not written
 for. The SDK names the build's context (builds.md); `stateui doctor --host
 web` says where to get one that is missing.
 
-A debug module keeps its DWARF, which the browser's debugger reads to stop
-on a line of Swift; a release module is linked without it (`-Xlinker
---strip-debug`, HelloWorld's 14.5 MB rather than 23.7), as it is the page's
-first download. The tool passes that flag to a release build itself: a
-library's linker settings conditioned on a configuration reach a product in
-every configuration under SwiftPM's build system, so the head's manifest
-cannot say it.
+A debug module keeps its DWARF and the code offsets the debugger uses
+to stop on a line of Swift. A release link strips DWARF with `--strip-debug`
+and uses `--compress-relocations` to remove padding from the code section
+once the linker knows the final addresses. This changes code offsets, so
+the two flags belong together. Function names remain available for traps.
+
+The tool supplies both flags only for release builds. SwiftPM can apply a
+library's configuration-specific linker settings to the product in every
+configuration, including debug.
 
 ## The page
 

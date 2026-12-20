@@ -1972,6 +1972,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   source fingerprint and both generated records match, even on a different
   commit or toolchain. `check` verifies the sources and records by content.
 
+- Release Web builds compact relocation targets to reduce the module
+  download. They keep function names for trap reports. Debug builds
+  preserve code offsets and DWARF for source breakpoints.
+
 - UIKit applications and simulator tests link with the bundle's
   `Frameworks` runpath. Assembly reads Mach-O load commands in process
   before signing. It checks required `@rpath` dylibs and, when they are
