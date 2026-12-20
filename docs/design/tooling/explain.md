@@ -9,7 +9,10 @@ lookup returns `/usr/bin/swiftc`. It looks for `swift-symbolgraph-extract`
 in the resulting compiler directory. If the extractor is missing or cannot
 execute, the diagnostic names the path it tried.
 The `explain.examples` and `explain.recipes` roles in `stateui-tests.json`
-select the tests. The Gallery's handbook test supplies the same source
+select the tests. These checks use the [runner evidence rules](tests.md#every-name-matches).
+Text output assumes separate phases and complete, uninterrupted records.
+The reader cannot distinguish user output that imitates a runner record
+or its ending. The Gallery's handbook test supplies the same source
 blocks and wrappers it compiles. In the reference run it removes the
 Gallery import. A compiler reference associates each call with the
 declaring protocol and, where known, the concrete receiver. A missing
@@ -61,8 +64,10 @@ and a host outside the selected project have separate error codes.
 Members are grouped by owner. Conditional signatures retain their constraints.
 A binding argument is taken from the signature. A member mark comes from
 the contract and its evidence. A partial member does not prove a specific
-value. The index reports the recorded host verdicts. Recording it does not rerun
-native conformance cases. A missing mark or test is reported as a gap. The text renderer and
+value. The index copies the recorded host verdicts without rerunning
+native cases or checking each mark against the family's current revision.
+Check freshness with `stateui repo conformance status`. A missing mark or
+test is reported as a gap. The text renderer and
 the JSON envelope use the same answer.
 
 ## A name written for a type

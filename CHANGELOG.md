@@ -1971,13 +1971,17 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 - Package runs separate Swift Testing JSON events at LF, including CRLF.
   Unicode separators inside a message stay in the event, even above 64 KiB.
-  Warnings and known issues leave a test passed. A cancellation counts
-  as one skip unless the test also reports a failure.
+  An explicit failure takes precedence over severity and known status.
+  A whole-test `testCancelled` counts as one skip unless the test fails.
+  Individual `testCaseCancelled` events leave the parent verdict intact,
+  even when all cases are cancelled.
   The text fallback reads Mac, portable and Windows marks, quoted names,
   backticked parameter labels and multiline skip or cancellation reasons.
-  It checks the mark against the result and the error, warning and known
-  issue counts. Counts have no leading zeroes. This assumes separate phases, uninterrupted records
-  within the process line limit and no user text that mimics a record or
+  Repeated starts leave later results visible. A known signature limits
+  case counts to parameterized tests and timed cancellation to other tests.
+  The reader checks the result mark and issue counts. Counts and whole
+  seconds fit in `Int` without leading zeros. This assumes separate phases,
+  uninterrupted records within the process line limit and no user text that mimics a record or
   its ending.
   SwiftPM accepts timed XCTest cases with the
   final period on Apple platforms. SwiftPM progress and numbered Android

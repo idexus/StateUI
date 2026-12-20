@@ -7,6 +7,78 @@ import StateUIToolingProtocol
 import XCTest
 
 final class PackageTestsTests: XCTestCase {
+    /// A plain or aliased empty parameter list rules out a case count.
+    func testACaseCountRequiresParameters() {
+        for name in ["check()", "\"named\" (aka 'check()')"] {
+            let line = "✔ Test \(name) with 2 test cases passed after 0.001 seconds."
+            XCTAssertFalse(TestRun.ranAny([line]), line)
+        }
+    }
+
+    /// A parameterized function can be disabled but cannot end in a timed cancellation.
+    func testATimedCancellationRequiresANonparameterizedFunction() {
+        for name in ["check(_:)", "\"named\" (aka 'check(_:)')"] {
+            let line = "➜ Test \(name) was cancelled after 0.001 seconds."
+            XCTAssertFalse(TestRun.ranAny([line]), line)
+        }
+        XCTAssertEqual(TestReport(["➜ Test check(_:) skipped."]).finished.map(\.status.rawValue), ["skipped"])
+        XCTAssertTrue(TestRun.ranAny(["✔ Test check(_:) with 2 test cases passed after 0.001 seconds."]))
+    }
+
+    /// The runner prints representable seconds without leading zeros.
+    func testADurationHasBoundedUnpaddedSeconds() {
+        for duration in ["00.001", "01.234", "9223372036854775808.001", String(repeating: "9", count: 100) + ".001",
+                         "0." + String(repeating: "9", count: 100), "0.12", "0.1234"] {
+            for name in ["check()", "run with 1 test in 1 suite"] {
+                XCTAssertFalse(TestRun.ranAny(["✔ Test \(name) passed after \(duration) seconds."]), duration)
+            }
+        }
+        XCTAssertTrue(TestRun.ranAny(["✔ Test check() passed after \(Int.max).001 seconds."]))
+    }
+
+    /// A malformed repetition inside a multiline name cannot expose an embedded result.
+    func testARepetitionNeedsAnUnpaddedIterationAboveOneAndAFinalPeriod() {
+        for suffix in ["0).", "1).", "02).", "2)", "2). more", "9223372036854775808)."] {
+            let lines = ["◇ Test \"amount\" started (repetition " + suffix, "✔ Test hidden() passed after 0.001 seconds.",
+                         "end\" started.", "➜ Test later() skipped."]
+            XCTAssertEqual(TestReport(lines).finished.map(\.status), [.skipped], suffix)
+        }
+    }
+
+    /// A repeated start ends at its period and contributes no outcome.
+    func testARepeatedStartLeavesThePassAndNextXCTestVisible() {
+        let lines = ["◇ Test run started.", "➜ Test offline() skipped.",
+                     "◇ Test \"amount\" started.", "◇ Test \"amount\" started (repetition 2).",
+                     "✔ Test \"amount\" passed after 0.001 seconds.",
+                     "✔ Test run with 2 tests in 1 suite passed after 0.001 seconds.",
+                     "Test Case 'Other.testOne' passed (0.001 seconds)"]
+        XCTAssertFalse(TestReport(Array(lines.dropLast())).skippedAll, "repeat consumed the pass")
+        XCTAssertEqual(TestReport(lines).names.map(\.id), ["Other/testOne"])
+    }
+
+    /// A cancellation after a repeated start belongs to the repeated test.
+    func testARepeatedStartLeavesCancellationVisible() {
+        let lines = ["◇ Test \"check\" started.", "◇ Test \"check\" started (repetition 2).",
+                     "➜ Test \"check\" was cancelled after 0.001 seconds: \"off\"",
+                     "✔ Test later() passed after 0.001 seconds."]
+        XCTAssertEqual(TestReport(lines).finished.map(\.status.rawValue), ["skipped", "passed"])
+    }
+
+    /// Individual cancelled arguments leave the enclosing test with its own verdict.
+    func testACaseCancellationPreservesTheParentVerdict() throws {
+        let stream = try capture("stream9-84248.jsonl")
+        var reader = OutputLines()
+        let lines = reader.take(try capture("producer9.txt").utf8)
+        XCTAssertEqual(TestReport(lines).finished.map(\.status), [.skipped, .passed, .passed, .skipped, .passed, .passed])
+        let actual = TestReport([], events: stream).finished
+        func statuses(_ name: String) -> [String] {
+            actual.filter { $0.id == "StateUIToolingTests.Judgment9ProducerTests/" + name }.map(\.status.rawValue)
+        }
+        XCTAssertEqual(statuses("mixed(_:)"), ["passed"])
+        XCTAssertEqual(statuses("stopped()"), ["skipped"])
+        XCTAssertEqual(statuses("all(_:)"), ["passed"])
+    }
+
     /// A verbose display name can carry its function name. Detail, suite and argument lines add no results.
     func testAVerboseNameAndDiagnosticsBelongToOneTest() {
         let name = "\"\u{301}sum\" (aka 'total(_:)')"

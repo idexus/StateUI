@@ -58,15 +58,19 @@ struct SwiftTestTranscript {
             running = false
             return status == .passed && tests > 0 ? .summary : .other
         }
-        guard body.functionName() else { return .other }
-        return ending(body, mark: mark) ?? .other
+        guard let parameters = body.functionName() else { return .other }
+        return ending(body, mark: mark, parameters: parameters) ?? .other
     }
 
     private mutating func displayName(_ body: Scalars, mark: Mark) -> Record {
         for quote in body.indices where body[quote] == "\"" {
             var tail = body[body.index(after: quote)...]
-            if tail.take(" (aka '"), !(tail.functionName() && tail.take("')")) { continue }
-            if let record = ending(tail, mark: mark) { return record }
+            var parameters = Parameters.unknown
+            if tail.take(" (aka '") {
+                guard let signature = tail.functionName(), tail.take("')") else { continue }
+                parameters = signature
+            }
+            if let record = ending(tail, mark: mark, parameters: parameters) { return record }
         }
         return .other
     }
@@ -80,10 +84,18 @@ struct SwiftTestTranscript {
         return .outcome(.skipped)
     }
 
-    private mutating func ending(_ text: Scalars, mark: Mark) -> Record? {
+    private mutating func ending(_ text: Scalars, mark: Mark, parameters: Parameters) -> Record? {
         var tail = text
-        if mark == .start && tail.take(" started.") && tail.isEmpty
-            || mark == .warning && tail.take(" recorded a warning")
+        if mark == .start {
+            guard tail.take(" started") else { return nil }
+            if tail.take(" (repetition ") {
+                guard parameters != .present, let iteration = tail.number(), iteration > 1, tail.take(")") else { return nil }
+            }
+            guard tail.take("."), tail.isEmpty else { return nil }
+            continuation = nil
+            return .other
+        }
+        if mark == .warning && tail.take(" recorded a warning")
             || mark == .known && tail.take(" recorded a known issue")
             || mark == .fail && tail.take(" recorded an issue") {
             continuation = nil
@@ -93,8 +105,9 @@ struct SwiftTestTranscript {
         if mark == .skip, tail.take(" skipped") {
             status = .skipped
         } else {
+            guard mark != .skip || parameters != .present else { return nil }
             if tail.take(" with ") {
-                guard mark != .skip, let count = tail.countOf("test case"), count > 0 else { return nil }
+                guard mark != .skip, parameters != .empty, let count = tail.countOf("test case"), count > 0 else { return nil }
             }
             guard let result = timed(&tail, mark: mark) else { return nil }
             status = result
@@ -114,9 +127,8 @@ struct SwiftTestTranscript {
         default: return nil
         }
         let verb = status == .skipped ? "was cancelled" : status.rawValue
-        guard tail.take(" \(verb) after "), tail.digits() != nil else { return nil }
-        if tail.take("."), tail.digits() == nil { return nil }
-        guard tail.take(" seconds") else { return nil }
+        guard tail.take(" \(verb) after "), tail.number() != nil,
+              tail.take("."), tail.digits()?.count == 3, tail.take(" seconds") else { return nil }
         if !tail.take(" with ") { return mark == .fail || mark == .known ? nil : status }
         if mark == .fail {
             guard let total = tail.countOf("issue"), total > 0 else { return nil }
@@ -130,6 +142,8 @@ struct SwiftTestTranscript {
         return status
     }
 }
+
+private enum Parameters { case unknown, empty, present }
 
 private typealias Scalars = Substring.UnicodeScalarView
 
@@ -147,10 +161,14 @@ private extension Scalars {
         return number
     }
 
+    mutating func number() -> Int? {
+        guard let digits = digits(), digits.first != "0" || digits.count == 1 else { return nil }
+        return Int(String(digits))
+    }
+
     mutating func countOf(_ noun: String) -> Int? {
         var tail = self
-        guard let digits = tail.digits(), digits.first != "0" || digits.count == 1,
-              let number = Int(String(digits)), tail.take(" " + noun),
+        guard let number = tail.number(), tail.take(" " + noun),
               tail.take("s") == (number != 1) else { return nil }
         self = tail
         return number
@@ -166,12 +184,13 @@ private extension Scalars {
         return (warnings ?? 0, known)
     }
 
-    mutating func functionName() -> Bool {
-        guard identifier(before: "(") else { return false }
-        while !take(")") {
-            guard identifier(before: ":") else { return false }
-        }
-        return true
+    mutating func functionName() -> Parameters? {
+        guard identifier(before: "(") else { return nil }
+        if take(")") { return .empty }
+        repeat {
+            guard identifier(before: ":") else { return nil }
+        } while !take(")")
+        return .present
     }
 
     mutating func identifier(before delimiter: Unicode.Scalar) -> Bool {

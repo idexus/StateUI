@@ -80,9 +80,12 @@ A selected package needs exactly one completion per qualified ID.
 
 A decoded Swift Testing run start or test event makes the event stream
 authoritative for Swift Testing outcomes. An issue's `isFailure` decides.
-When absent, warnings and known issues are nonfatal. A cancellation waits
-for the test's end and counts once as skipped unless the test reports an
-error. Each completion consumes that occurrence's pending status.
+When absent, warnings and known issues are nonfatal. A whole-test
+`testCancelled` waits for `testEnded` and counts once as skipped unless
+the test reports an error. Each completion consumes that occurrence's
+pending status. A `testCaseCancelled` event belongs to one case.
+The parameterized test keeps its own verdict and can pass without errors
+even when every case is cancelled.
 Only LF separates JSON records.
 The reader drops carriage returns before LF and accepts a final record
 without LF. Unicode separators inside strings remain data. The 64 KiB
@@ -99,16 +102,23 @@ Swift identifier rules or use `_`. Raw names and labels in backticks
 can contain spaces and parentheses. They exclude backslashes, controls,
 forbidden whitespace, all-whitespace spellings and operators.
 
+A repeated test can start with `◇ Test "amount" started (repetition 2).` The
+iteration fits in `Int`, exceeds one and has no leading zeros. Argument
+starts carry their own repetitions. Neither start adds a completion.
+
 The same timed ending follows a name, a name with a positive case count
-or a run with test and suite counts. Counts agree with their nouns,
-fit in `Int` and have no leading zeroes. A zero-test summary closes the
-phase without proving execution. A plain pass may have warnings. A pass
+or a run with test and suite counts. A signature, including a verbose
+alias, permits a case count only with parameters and a timed cancellation
+only without them. A display name alone leaves this unknown. Counts agree
+with their nouns. Counts and whole seconds fit in a nonnegative `Int`
+without leading zeros. The fractional part has three digits. A zero-test
+summary closes the phase without proving execution. A plain pass may have warnings. A pass
 with known issues takes the known-issue mark, with any warnings listed
 first. A failure requires a positive issue total exceeding any warning
 and known-issue subtotals combined. Starts, argument records, diagnostics,
 attachments, suite results and summaries supply no individual completions.
 
-A skip ends with a period or a quoted reason. A cancellation takes the
+A skip ends with a period or a quoted reason. A whole-test cancellation takes the
 skip mark and a duration, with optional nonfatal counts and the same
 two endings. Each counts once as skipped. Names and reasons can span
 lines. A name closes at a quote with a matching suffix, a reason at a
