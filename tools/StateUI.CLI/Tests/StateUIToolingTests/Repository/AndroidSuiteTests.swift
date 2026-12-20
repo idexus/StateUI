@@ -7,6 +7,23 @@ import StateUIToolingProtocol
 import XCTest
 
 final class AndroidSuiteTests: XCTestCase {
+    /// Executable shell fixtures retain the interpreter and both provenance lines.
+    func testAShellFixtureCarriesBothSPDXLines() throws {
+        let root = RepositoryPlanTests.root.appendingPathComponent("tools/StateUI.CLI/Tests/Fixtures/Android")
+        for path in ["platform-tools/adb", "build-tools/1/aapt2"] {
+            let file = root.appendingPathComponent(path)
+            #if !os(Windows)
+            XCTAssertTrue(FileManager.default.isExecutableFile(atPath: file.path))
+            #endif
+            let lines = try String(contentsOf: file, encoding: .utf8).components(separatedBy: "\n")
+            XCTAssertEqual(lines.first, "#!/bin/sh")
+            XCTAssertTrue(lines.dropFirst().starts(with: [
+                "# SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors",
+                "# SPDX-License-Identifier: Apache-2.0"
+            ]), "missing SPDX lines in " + path)
+        }
+    }
+
     /// The registry scans complete Swift identifiers in both declarations.
     func testAnAndroidRegistryFindsUnlistedTests() {
         for (type, method) in [("Price$Tests", "testPrice$USD"), ("\u{200D}PriceTests", "test²\u{600}"),

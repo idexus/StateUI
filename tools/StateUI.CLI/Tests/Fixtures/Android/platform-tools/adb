@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+# SPDX-License-Identifier: Apache-2.0
 # Local fixture. Model the adb client's space join and shell expansion for one literal instrument command.
 if [ "$3 $4 $5" = "shell am instrument" ]; then
     shift 3
