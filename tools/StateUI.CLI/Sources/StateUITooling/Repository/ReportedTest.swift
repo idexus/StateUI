@@ -34,20 +34,17 @@ struct TestReport {
 
     init(_ lines: [String], runner: Runner = .swiftPM, events: String = "") {
         let streamed = Self.swiftResults(events)
-        var continuation: String?
+        var transcript = SwiftTestTranscript()
         for line in lines {
             let text = line.trimmingCharacters(in: .whitespacesAndNewlines)
-            if let start = continuation {
-                continuation = nil
-                let joined = start + " " + text
-                if let result = Self.swiftResult(joined) {
-                    finished.append(result)
-                    continue
+            if runner == .swiftPM, let record = transcript.read(text) {
+                guard streamed == nil else { continue }
+                switch record {
+                case .summary: counted = true
+                case .outcome(let status): finished.append(Completion(id: nil, status: status))
+                case .other: break
                 }
-                if !text.contains("\""), !text.hasPrefix("Test Case '"), Self.symbol(text.first) == nil {
-                    continuation = joined
-                    continue
-                }
+                continue
             }
             if let (test, status) = Self.xctest(text, runner: runner) {
                 names.insert(test)
@@ -60,15 +57,6 @@ struct TestReport {
                 names.insert(ReportedTest(qualified: String(progress.2), method: String(progress.3)))
             } else if text.wholeMatch(of: /Executed [1-9][0-9]* tests?, with (?:[0-9]+ tests? skipped and )?[0-9]+ failures?(?: \([0-9]+ unexpected\))?(?: in [0-9]+(?:\.[0-9]+)?(?: \([0-9]+(?:\.[0-9]+)?\))? seconds)?/) != nil {
                 counted = true
-            } else if streamed == nil, let body = Self.swiftBody(text) {
-                if body.hasPrefix("run with ") {
-                    if body.wholeMatch(of: /run with [1-9][0-9]* tests?(?: in [0-9]+ suites?)? passed after [0-9]+(?:\.[0-9]+)? seconds(?: with [0-9]+ known issues?)?\./) != nil,
-                       Self.symbol(text.first) == .passed { counted = true }
-                } else if let result = Self.swiftResult(text) {
-                    finished.append(result)
-                } else if body.first == "\"", !body.dropFirst().contains("\"") {
-                    continuation = text
-                }
             }
         }
         guard let streamed else { return }
@@ -100,34 +88,6 @@ struct TestReport {
         }
         guard let other = m.1.wholeMatch(of: /(\w+(?:\.\w+)*)\.(\w+)/) else { return nil }
         return (ReportedTest(qualified: String(other.1), method: String(other.2)), status)
-    }
-
-    private static func symbol(_ mark: Character?) -> Status? {
-        switch mark {
-        case "✔", "\u{10105b}": .passed
-        case "➜", "\u{10065f}": .skipped
-        case "✘", "\u{100884}": .failed
-        default: nil
-        }
-    }
-
-    private static func swiftBody(_ text: String) -> Substring? {
-        guard symbol(text.first) != nil else { return nil }
-        let rest = text.dropFirst()
-        if rest.hasPrefix("  Test ") { return rest.dropFirst(7) }
-        if rest.hasPrefix(" Test ") { return rest.dropFirst(6) }
-        return nil
-    }
-
-    private static func swiftResult(_ text: String) -> Completion? {
-        guard let status = symbol(text.first), let body = swiftBody(text) else { return nil }
-        if status == .skipped {
-            guard body.wholeMatch(of: /.+ skipped(?:: ".*")?\.?/) != nil else { return nil }
-        } else {
-            guard let m = body.wholeMatch(of: /.+ (passed|failed) after [0-9]+(?:\.[0-9]+)? seconds(?: with [0-9]+ (?:known )?issues?)?\./),
-                  m.1 == status.rawValue else { return nil }
-        }
-        return Completion(id: nil, status: status)
     }
 
     private static func swiftResults(_ events: String) -> [Completion]? {

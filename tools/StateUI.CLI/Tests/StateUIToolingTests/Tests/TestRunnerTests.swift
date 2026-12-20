@@ -9,6 +9,56 @@ import XCTest
 
 /// A package's suite run with a stand-in for SwiftPM that writes what it was asked.
 final class TestRunnerTests: XCTestCase {
+    private let knownPass = "\u{100882}  Test \"known issue\" passed after 0.001 seconds with 1 known issue."
+    private let knownSummary = "\u{100882}  Test run with 2 tests in 1 suite passed after 0.001 seconds with 1 known issue."
+
+    /// A native pass with a known issue counts beside an XCTest skip.
+    func testANativeKnownIssuePassBesideASkip() {
+        let skip = "Test Case '-[M.SometimesTests testOptional]' skipped (0.001 seconds)."
+        XCTAssertTrue(TestRun.skippedAll([skip]))
+        XCTAssertFalse(TestRun.skippedAll([skip, knownPass, knownSummary]))
+    }
+
+    /// Either complete native pass record proves execution independently.
+    func testANativeKnownIssuePassAndSummaryProveExecution() {
+        XCTAssertTrue(TestRun.ranAny([knownPass]))
+        XCTAssertTrue(TestRun.ranAny([knownSummary]))
+        let skip = "\u{10065f}  Test disabledWithoutAnExplanation() skipped."
+        XCTAssertEqual(TestReport([skip, knownPass, knownSummary]).finished.map(\.status), [.skipped, .passed])
+    }
+
+    /// The known-issue mark also introduces diagnostics. Only a terminal pass with a known issue counts.
+    func testAKnownIssueDiagnosticProvesNothing() {
+        let lines = ["\u{100882}  Test \"known issue\" recorded a known issue at Judgment4SymbolTests.swift:12:66: Issue recorded",
+                     "\u{100882}  Test example() passed after 0.001 seconds.",
+                     "\u{100882}  Test run with 2 tests in 1 suite passed after 0.001 seconds.",
+                     "\u{100882}  Test example() passed after 0.001 seconds with 0 known issues."]
+        XCTAssertFalse(TestRun.ranAny(lines))
+    }
+
+    /// An interior quote before a line break does not terminate a display name.
+    func testAQuotedNameContinuesAfterAnInteriorQuote() {
+        let skip = "Test Case '-[M.OptionalTests testOne]' skipped (0.001 seconds)."
+        let lines = [skip, "\u{10105b}  Test \"reads \"quoted\"", "records\" passed after 0.001 seconds."]
+        XCTAssertFalse(TestRun.skippedAll(lines), "the quoted multiline pass disappeared")
+    }
+
+    /// A quoted display name requires a closing quote before the outcome.
+    func testAnUnclosedDisplayNameCannotProveAPass() {
+        XCTAssertFalse(TestRun.ranAny(["✔ Test \"this never passed after 0.001 seconds."]),
+                       "a fragment of the display name proved execution")
+    }
+
+    /// A start and a skip can both wrap a line that resembles an independent result.
+    func testAQuotedStartAndSkipKeepTheirInteriorLines() {
+        let line = "Test Case '-[M.GhostTests testGone]' passed (0.001 seconds)."
+        let start = ["\u{1007c8}  Test \"reads \"quoted\"", line, "records\" started."]
+        XCTAssertFalse(TestRun.ranAny(start))
+        let skip = ["\u{10065f}  Test \"reads \"quoted\"", line, "records\" skipped: \"offline\""]
+        XCTAssertTrue(TestRun.skippedAll(start + skip))
+        XCTAssertFalse(TestRun.ranAny(["➜ Test \"unfinished skipped."]))
+    }
+
     private func run(_ suite: TestSuiteDescription, says: String, filter: String? = nil) async throws -> (passed: Bool, asked: String) {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("runner-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }

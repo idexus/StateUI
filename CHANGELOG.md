@@ -1963,8 +1963,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Tooling
 
-- Package runs use Swift Testing events to distinguish passes from skips, including
-  tests with multiline names. SwiftPM accepts timed XCTest cases with the
+- Package runs use Swift Testing events when available. The text fallback
+  recognizes Mac passes with known issues and quoted multiline names. It
+  assumes user output does not imitate runner records or their endings.
+  SwiftPM accepts timed XCTest cases with the
   final period on Apple platforms. SwiftPM progress and numbered Android
   parts count only within their totals. Only Android accepts untimed cases.
 

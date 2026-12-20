@@ -78,12 +78,17 @@ start at one, fit in `Int` and cannot exceed their stated total. A positive
 runner summary can prove execution but cannot supply a missing name.
 A selected package needs exactly one completion per qualified ID.
 
-For Swift Testing, package runs use the event stream when available.
-The text reader pairs each native or portable terminal symbol with its outcome
-and joins lines inside a quoted display name. A package that reports only
-skips is skipped both on its own and through a plan (`TestRun.status`).
-The Web's
-inventory and commands use the same parsed methods (`WebTestSelection.resolve`).
+Swift Testing events determine package outcomes when available. XCTest
+cases come from the text outside the Swift Testing run. The text fallback
+recognizes native and portable terminal records, including passes with
+known issues. A quoted name ends at a closing quote next to the record's
+suffix, so an interior line can contain an XCTest example. The reader
+assumes the runners print separate phases and that user output does not
+imitate a complete runner record or a closing suffix. Plain text cannot
+distinguish those cases. A package reporting only skips is skipped on its
+own and through a plan (`TestRun.status`).
+
+The Web's inventory and commands use the same parsed methods (`WebTestSelection.resolve`).
 A listing keeps Unicode class and method names. An unfiltered run reports
 a method ID it cannot route, including an empty component or an extra
 separator. Unfiltered browser entries

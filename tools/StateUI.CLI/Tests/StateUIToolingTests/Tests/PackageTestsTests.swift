@@ -7,6 +7,25 @@ import StateUIToolingProtocol
 import XCTest
 
 final class PackageTestsTests: XCTestCase {
+    /// A quoted line contributes no XCTest result with or without Swift Testing events.
+    func testARecordInsideANameIsNotASecondTest() {
+        let line = "Test Case '-[M.GhostTests testGone]' passed (0.001 seconds)."
+        let lines = ["\u{10065f}  Test \"before", line, "after\" skipped: \"offline\""]
+        let event = #"{"payload":{"kind":"testSkipped","testID":"M.Cases/example()/File.swift:8:2"}}"#
+        let phases = PackageTests.results(["M.Cases/example()"], lines: lines, succeeded: true, events: event)
+        XCTAssertTrue(SuiteResult(suite: "Only", phases: phases).passed, "display text became an extra XCTest result")
+        XCTAssertTrue(TestRun.skippedAll(lines), "display text turned the only skip into a pass")
+    }
+
+    /// Only the XCTest phase supplies XCTest results in a mixed run.
+    func testASwiftTranscriptCannotSupplyAnXCTestCompletion() {
+        let line = "Test Case '-[M.OneTests testA]' passed (0.001 seconds)."
+        let lines = [line, "\u{1007c8}  Test run started.", line, "\u{10105b}  Test example() passed after 0.001 seconds."]
+        let event = #"{"payload":{"kind":"testSkipped","testID":"M.Cases/example()/File.swift:8:2"}}"#
+        let phases = PackageTests.results([a.id, "M.Cases/example()"], lines: lines, succeeded: true, events: event)
+        XCTAssertEqual(phases.map(\.status), [.passed, .skipped])
+    }
+
     let a = TestEntry(id: "M.OneTests/testA", name: "OneTests/testA", selectors: ["OneTests", "OneTests/testA"])
     let b = TestEntry(id: "M.OtherOneTests/testB", name: "OtherOneTests/testB", selectors: ["OtherOneTests", "OtherOneTests/testB"])
 
