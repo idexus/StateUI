@@ -102,11 +102,13 @@ struct SwiftTestTranscript {
             return .other
         }
         let status: SuiteResult.Status
+        var hasCount = false
         if mark == .skip, tail.take(" skipped") {
             status = .skipped
         } else {
             guard mark != .skip || parameters != .present else { return nil }
-            if tail.take(" with ") {
+            hasCount = tail.take(" with ")
+            if hasCount {
                 guard mark != .skip, parameters != .empty, let count = tail.countOf("test case"), count > 0 else { return nil }
             }
             guard let result = timed(&tail, mark: mark) else { return nil }
@@ -115,6 +117,7 @@ struct SwiftTestTranscript {
         if mark == .skip, tail.take(": \"") { return finishReason(tail) }
         guard tail.take("."), tail.isEmpty else { return nil }
         continuation = nil
+        if parameters == .present && status != .skipped && !hasCount { return .other }
         return .outcome(status)
     }
 

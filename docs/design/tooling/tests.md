@@ -112,10 +112,12 @@ A repeated test can start with `◇ Test "amount" started (repetition 2).` The
 iteration fits in `Int`, exceeds one and has no leading zeros. Argument
 starts carry their own repetitions. Neither start adds a completion.
 
-The same timed ending follows a name, a name with a positive case count
-or a run with test and suite counts. A signature, including a verbose
-alias, permits a case count only with parameters and a timed cancellation
-only without them. A display name alone leaves this unknown. Counts agree
+For a function or verbose alias with parameters, the reader requires a
+positive case count on passes and failures. This assumes a complete run
+with test data. An empty parameter list rules out a case count. Only a
+parameterless signature permits a timed cancellation. A plain skip works
+with either signature. A display name alone leaves the signature unknown,
+so a pass or failure can have a count or omit it. Counts agree
 with their nouns. Counts and whole seconds fit in a nonnegative `Int`
 without leading zeros. The fractional part has three digits. A zero-test
 summary closes the phase without proving execution. A plain pass may have warnings. A pass

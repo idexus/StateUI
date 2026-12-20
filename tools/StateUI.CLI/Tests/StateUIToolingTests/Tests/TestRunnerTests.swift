@@ -78,7 +78,7 @@ final class TestRunnerTests: XCTestCase {
 
     /// The mark and the issue count agree with the timed outcome.
     func testATimedOutcomeMatchesItsIssueCounts() {
-        for name in ["\"positive\"", "positive(_:)"] {
+        for name in ["\"positive\"", "positive(_:) with 2 test cases"] {
             for (mark, ending, status) in [
                 ("✔", "passed after 0.001 seconds.", "passed"),
                 ("\u{100882}", "passed after 0.001 seconds with 1 known issue.", "passed"),

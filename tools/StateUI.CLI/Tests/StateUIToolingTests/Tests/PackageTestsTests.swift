@@ -7,6 +7,54 @@ import StateUIToolingProtocol
 import XCTest
 
 final class PackageTestsTests: XCTestCase {
+    /// Missing counts invalidate failures and known-issue passes without hiding the next test.
+    func testAParameterizedOutcomeNeedsACountEvenWithIssues() {
+        for name in ["check(_:)", "\"amount\" (aka 'check(_:)')"] {
+            for (mark, ending, status) in [("✘", "failed after 0.001 seconds with 1 issue.", "failed"),
+                                           ("━", "passed after 0.001 seconds with 1 known issue.", "passed")] {
+                let start = "◇ Test \(name) started."
+                let next = "✔ Test next() passed after 0.001 seconds."
+                let valid = "\(mark) Test \(name) with 1 test case \(ending)"
+                let invalid = "\(mark) Test \(name) \(ending)"
+                XCTAssertEqual(TestReport([start, valid]).finished.map(\.status.rawValue), [status])
+                XCTAssertEqual(TestReport([start, invalid, next]).finished.map(\.status), [.passed])
+            }
+        }
+        XCTAssertEqual(TestReport(["✔ Test \"amount\" passed after 0.001 seconds."]).finished.map(\.status), [.passed])
+    }
+
+    /// The recorder distinguishes completed, skipped and merely listed functions.
+    func testACapturedInventoryAloneSuppliesNoCompletion() throws {
+        let stream = try capture("stream10-58334.jsonl")
+        let report = TestReport([], events: stream)
+        XCTAssertEqual(report.finished.map(\.status), [.skipped, .passed, .skipped, .passed])
+        let missing = "StateUIToolingTests.Judgment10ProducerTests/cancelled(_:)"
+        XCTAssertTrue(PackageTests.results([missing], lines: [], succeeded: true, events: stream).first?.status == .failed)
+        let lines = try capture("count10.txt").components(separatedBy: "\n")
+        XCTAssertEqual(TestReport(lines).finished.map(\.status), [.passed, .passed, .skipped])
+    }
+
+    /// Deleting only the recorded count invalidates the completion.
+    func testACapturedPassNeedsItsCaseCount() throws {
+        let log = try capture("count10.txt").components(separatedBy: "\n")
+        let start = try XCTUnwrap(log.firstIndex { $0.hasSuffix("Test check(_:) started.") })
+        let end = try XCTUnwrap(log.firstIndex { $0.contains("Test check(_:) with 1 test case passed") })
+        let lines = Array(log[start...end])
+        XCTAssertEqual(TestReport(lines).finished.map(\.status.rawValue), ["passed"])
+        let changed = lines.map { $0.replacingOccurrences(of: " with 1 test case", with: "") }
+        XCTAssertFalse(TestReport(changed).ranAny, "the only case count was removed from the Mac record")
+    }
+
+    /// A verbose alias carries the same signature as a plain name.
+    func testAStartedParameterizedFunctionReportsItsCaseCount() {
+        for name in ["check(_:)", "\"amount\" (aka 'check(_:)')"] {
+            let lines = ["◇ Test run started.", "◇ Test \(name) started.",
+                         "◇ Test case passing 1 argument n → 3 to \(name) started.",
+                         "✔ Test \(name) passed after 0.001 seconds."]
+            XCTAssertTrue(TestReport(lines).finished.isEmpty, "missing case count proved a pass for \(name)")
+        }
+    }
+
     /// A mixed selection isolates the scalar XCTest expression from Swift Testing.
     func testAMixedSelectionKeepsEachRunnersFilter() throws {
         let method = "M.Case/testCaf\u{E9}"
@@ -352,10 +400,10 @@ final class PackageTestsTests: XCTestCase {
         XCTAssertEqual(TestReport(records).finished.map(\.status), [.skipped, .passed])
         XCTAssertFalse(TestRun.skippedAll(records))
         for name in ["total(_:`price (in dollars)`:)", "`total cost`(`a ) b`:)"] {
-            XCTAssertTrue(TestRun.ranAny(["✔ Test \(name) passed after 0.001 seconds."]), name)
+            XCTAssertTrue(TestRun.ranAny(["✔ Test \(name) with 2 test cases passed after 0.001 seconds."]), name)
         }
         for name in ["total(`cost:)", "total(price in dollars:)", "total(():)"] {
-            XCTAssertFalse(TestRun.ranAny(["✔ Test \(name) passed after 0.001 seconds."]), name)
+            XCTAssertFalse(TestRun.ranAny(["✔ Test \(name) with 2 test cases passed after 0.001 seconds."]), name)
         }
     }
 

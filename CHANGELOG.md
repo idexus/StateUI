@@ -1977,12 +1977,13 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   even when all cases are cancelled.
   The text fallback reads Mac, portable and Windows marks, quoted names,
   backticked parameter labels and multiline skip or cancellation reasons.
-  Repeated starts leave later results visible. A known signature limits
-  case counts to parameterized tests and timed cancellation to other tests.
+  Repeated starts leave later results visible. A known parameterized
+  signature requires a case count on passes and failures. A display name
+  alone leaves the signature unknown. Plain skips need no count.
   The reader checks the result mark and issue counts. Counts and whole
-  seconds fit in `Int` without leading zeros. This assumes separate phases,
-  uninterrupted records within the process line limit and no user text that mimics a record or
-  its ending.
+  seconds fit in `Int` without leading zeros. Text parsing assumes separate
+  phases and complete records within the process line limit. It cannot
+  distinguish user output that mimics a record or its ending.
   SwiftPM accepts timed XCTest cases with the
   final period on Apple platforms. SwiftPM progress and numbered Android
   parts count only within their totals. Only Android accepts untimed cases.
