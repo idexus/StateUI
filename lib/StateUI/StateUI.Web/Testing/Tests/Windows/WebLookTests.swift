@@ -557,9 +557,9 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.evaluate(look, on: 0), "shaped as they are, on a ground, as tall, its magnifier")
     }
 
-    /// A search opened from its magnifier stands across the bar's end beside the way back, and nothing of the bar - the
-    /// way back, the sidebar's toggle, the title, an action - stands under it or over it: on a stack's bar and over a
-    /// sidebar view's detail alike.
+    /// A search opened from its magnifier stands across the bar's end beside the way back, a bar's spacing apart from
+    /// it, and nothing of the bar - the way back, the sidebar's toggle, the title, an action - stands under it, over it
+    /// or against it: on a stack's bar and over a sidebar view's detail alike.
     func testAnOpenedSearchCoversNothingOfItsBar() throws {
         WebBrowser.ask([("density", .number(3)), ("width", .number(390))])
         defer { WebBrowser.ask([("density", .number(1))]) }
@@ -579,14 +579,16 @@ final class WebLookTests: XCTestCase {
             (() => {
               const bar = document.querySelector('.stateui-window > .stateui-bar');
               if (bar?.getAttribute('data-search') !== 'opened') return 'not opened';
-              const slot = bar.querySelector('.stateui-bar-search').getBoundingClientRect();
+              const search = bar.querySelector('.stateui-bar-search'), slot = search.getBoundingClientRect();
               const shown = (e) => { const r = e.getBoundingClientRect(), s = getComputedStyle(e);
                 return r.width > 0 && r.height > 0 && s.visibility === 'visible' && !e.closest('[hidden]'); };
-              const meets = (r) => r.left < slot.right - 0.5 && slot.left < r.right - 0.5
+              // Closer than a bar's spacing beside the field is against it.
+              const meets = (r) => r.left < slot.right + 7.5 && slot.left - 7.5 < r.right
                 && r.top < slot.bottom - 0.5 && slot.top < r.bottom - 0.5;
-              const under = [...bar.querySelectorAll('button, .stateui-bar-words')]
-                .filter((e) => !e.closest('.stateui-bar-search') && shown(e) && meets(e.getBoundingClientRect()))
-                .map((e) => e.getAttribute('aria-label') || e.innerText.trim());
+              const under = [...bar.querySelectorAll('button, .stateui-bar-words, .stateui-bar-group')]
+                .filter((e) => !e.closest('.stateui-bar-search') && !e.contains(search) && shown(e)
+                  && meets(e.getBoundingClientRect()))
+                .map((e) => e.getAttribute('aria-label') || e.innerText.trim() || e.className);
               return under.length ? under.join(', ') : 'nothing';
             })()
             """
