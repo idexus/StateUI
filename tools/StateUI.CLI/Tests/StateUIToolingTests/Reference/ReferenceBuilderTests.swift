@@ -7,6 +7,29 @@ import XCTest
 
 /// What the reference links a member to: its dictionary row and the Gallery samples calling it.
 final class ReferenceBuilderTests: XCTestCase {
+    /// An escaped space can end a returned pattern before the next genuine call.
+    func testAReturnedRegexEndsAfterAnEscapedSpace() throws {
+        let pattern = #"TextEditor(x).isEnabled(false)\ "#
+        _ = try Regex(pattern)
+        let code = "return /" + pattern + "/\nTextEditor(x).height(90)"
+        XCTAssertEqual(ReferenceBuilder.members(calledOn: "TextEditor", in: code), ["height"])
+    }
+
+    /// The index skips the same assigned literal that Swift compiles.
+    func testAnAssignedRegexEndsAfterAnEscapedSpace() {
+        let pattern = /TextEditor(x).isEnabled(false)\ /
+        XCTAssertNotNil("TextEditorx.isEnabledfalse ".wholeMatch(of: pattern))
+        let source = #"let pattern = /TextEditor(x).isEnabled(false)\ /"#
+        XCTAssertTrue(ReferenceBuilder.members(calledOn: "TextEditor", in: source).isEmpty,
+                      "the assigned literal contributed a call")
+    }
+
+    /// A later division on the same line cannot close an operator argument.
+    func testAnOperatorValueEndsBeforeALaterDivision() {
+        let code = "let size = [2, 4].reduce(32, /); TextEditor(x).height(size / 2)"
+        XCTAssertEqual(ReferenceBuilder.members(calledOn: "TextEditor", in: code), ["height"])
+    }
+
     /// A SAMPLE SHOWS A MEMBER CALLED ON ITS RECEIVER: `TextEditor.isEnabled` links the sample writing it on an
     /// editor, never one where a button wears it beside an editor.
     func testASampleShowsAMemberCalledOnItsReceiver() throws {

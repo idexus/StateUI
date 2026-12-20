@@ -17,12 +17,13 @@ compiler symbol graph supplies documentation and relative source locations.
 `evidence.json` links checked blocks, the control dictionary, host verdicts,
 Gallery samples and the recipes in `docs/authoring`. A member joins its
 dictionary row by the name the row gives it - the `on…` modifier where an
-event is heard through one - and a Gallery sample shows `Receiver.member` only
-where the member is called on a chain that begins `Receiver(`, never where the
-two words merely stand in one file (`ReferenceBuilder.members(calledOn:in:)`).
-The scanner skips comments and literal text once, retaining code inside
-string interpolations. A bare regex starts where an expression can begin
-and needs a matching slash on the same line.
+event is heard through one - and the Gallery index looks for calls on chains beginning with
+`Receiver(` (`ReferenceBuilder.members(calledOn:in:)`). This lexical scan
+skips comments and recognized literals while retaining string interpolations.
+It looks for bare regexes after expression introducers such as `return` and
+`=`. A closing slash must be on the same line, before an unmatched closing
+parenthesis and without unescaped trailing whitespace. Ambiguous operators
+and complex patterns can still require reading the sample.
 
 A recipe names the symbols it covers in an HTML comment beginning with
 `stateui-explain`.

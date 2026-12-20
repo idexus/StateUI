@@ -222,8 +222,10 @@ extension ReferenceBuilder {
             }
             var cursor = index + 1
             var depth = 0
+            var trailingSpace = false
             while cursor < characters.count, !characters[cursor].isNewline {
-                switch characters[cursor] {
+                let character = characters[cursor]
+                switch character {
                 case "\\":
                     cursor += 1
                     guard cursor < characters.count, !characters[cursor].isNewline else { return nil }
@@ -231,9 +233,10 @@ extension ReferenceBuilder {
                 case ")":
                     guard depth > 0 else { return nil }
                     depth -= 1
-                case "/": return characters[cursor - 1].isWhitespace ? nil : cursor + 1
+                case "/": return trailingSpace ? nil : cursor + 1
                 default: break
                 }
+                trailingSpace = character.isWhitespace
                 cursor += 1
             }
             return nil
