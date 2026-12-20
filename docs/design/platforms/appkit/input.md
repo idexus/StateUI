@@ -160,12 +160,13 @@ press until it knows it is no drag, so a native button below it, in a split
 whose dividers watch the pointer, lost its click (`AppKitDrawnInputTests`,
 `testWatchingThePointerLeavesANativeButtonItsClick`).
 
-A frontmost window can remain inactive and non-key. The click tests first
-send a press and release to the same button under an AppKit pan alone.
-They wait for the action. If AppKit delivers no action in a non-key
-window, the test reports a skip with the window and hit target. Once
-that control click succeeds, a missing click under the pointer watcher
-or drag source fails the test.
+A frontmost window can remain inactive and non-key. The tests first
+check the same button under an AppKit pan alone. A click needs the button
+action. A drag needs the native pan to begin at the tested distance,
+since a window can deliver a click even when it drops movement. If the
+native event is missing in a non-key window, the test reports a skip with
+the window and hit target. After that check, missing input under a
+StateUI recognizer fails the test.
 
 ## A press dragged
 

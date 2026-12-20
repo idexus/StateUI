@@ -358,17 +358,22 @@ final class AppKitDrawnInputTests: XCTestCase {
     }
 
     /// Whether a drag began, as its watcher heard it.
-    @MainActor private final class Began {
+    @MainActor private final class Began: NSObject {
         var value = false
+        @objc func pan(_ sender: NSPanGestureRecognizer) {
+            if sender.state == .began { value = true }
+        }
     }
 
     private final class NonKeyWindow: NSWindow {
         override var canBecomeKey: Bool { false }
         var refusesPress = false
+        var refusesDrag = false
         var refused = false
 
         override func sendEvent(_ event: NSEvent) {
-            if refusesPress, !isKeyWindow, event.type == .leftMouseDown {
+            if !isKeyWindow, (refusesPress && event.type == .leftMouseDown)
+                || (refusesDrag && event.type == .leftMouseDragged) {
                 refused = true
                 return
             }
@@ -433,18 +438,22 @@ final class AppKitDrawnInputTests: XCTestCase {
     }
 
     // Design: docs/design/platforms/appkit/input.md#the-pointer-watched
-    private func requireNativeClick(
-        _ button: NSButton, in window: NSWindow, countedBy clicked: Clicked
+    private func requireNativePress(
+        _ button: NSButton, in window: NSWindow, countedBy clicked: Clicked, draggingBy distance: Double? = nil
     ) throws -> NSPanGestureRecognizer {
         let parent = try XCTUnwrap(button.superview)
-        let pan = NSPanGestureRecognizer(target: nil, action: nil)
+        let began = Began()
+        let pan = NSPanGestureRecognizer(target: began, action: #selector(Began.pan(_:)))
         pan.delaysPrimaryMouseButtonEvents = true
         parent.addGestureRecognizer(pan)
         let nonKey = !window.isKeyWindow
-        let context = try press(button, in: window) { clicked.count > 0 }
-        try XCTSkipIf(clicked.count == 0 && nonKey,
-                      "AppKit did not deliver the native control click before installing StateUI recognizers. " + context)
-        XCTAssertEqual(clicked.count, 1, context)
+        let context = try press(button, in: window, movingBy: distance) { began.value || clicked.count > 0 }
+        let dragging = distance != nil
+        let delivered = dragging ? began.value : clicked.count > 0
+        try XCTSkipIf(!delivered && nonKey,
+                      "AppKit did not deliver the native \(dragging ? "drag" : "click") before installing StateUI recognizers. " + context)
+        XCTAssertEqual(began.value, dragging, context)
+        XCTAssertEqual(clicked.count, dragging ? 0 : 1, context)
         clicked.count = 0
         return pan
     }
@@ -487,7 +496,7 @@ final class AppKitDrawnInputTests: XCTestCase {
         outer.addSubview(dragged)
         dragged.addSubview(button)
         try requireClickTarget(window, screen: screen)
-        _ = try requireNativeClick(button, in: window, countedBy: clicked)
+        _ = try requireNativePress(button, in: window, countedBy: clicked)
         guard watched else { return }
         var told: [EventKey] = []
         let pointer = AppKitPointerRecognizer { if case .pointer(let event, _, _) = $0 { told.append(event) } }
@@ -504,9 +513,22 @@ final class AppKitDrawnInputTests: XCTestCase {
         try checkPress(movingBy: 10, drags: true)
     }
 
-    private func checkPress(movingBy distance: Double, drags: Bool) throws {
-        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200), styleMask: [.titled],
-                              backing: .buffered, defer: false)
+    /// A non-key window can deliver the click but drop the drag before the native pan begins.
+    func testADragRequiresNativeMovementEvenWhenTheButtonClicks() throws {
+        let window = NonKeyWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200),
+                                  styleMask: .titled, backing: .buffered, defer: false)
+        window.refusesDrag = true
+        XCTAssertThrowsError(try checkPress(movingBy: 10, drags: true, window: window)) { error in
+            XCTAssertTrue(error is XCTSkip, "\(error)")
+        }
+        XCTAssertTrue(window.refused)
+    }
+
+    private func checkPress(
+        movingBy distance: Double, drags: Bool,
+        window: NSWindow = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200),
+                                    styleMask: .titled, backing: .buffered, defer: false)
+    ) throws {
         defer { window.orderOut(nil) }
         let dragged = NSView(frame: NSRect(x: 0, y: 0, width: 300, height: 200))
         let clicked = Clicked()
@@ -515,7 +537,7 @@ final class AppKitDrawnInputTests: XCTestCase {
         window.contentView = dragged
         dragged.addSubview(button)
         try requireClickTarget(window)
-        let pan = try requireNativeClick(button, in: window, countedBy: clicked)
+        let pan = try requireNativePress(button, in: window, countedBy: clicked, draggingBy: drags ? distance : nil)
         dragged.removeGestureRecognizer(pan)
         let source = AppKitDragSource { _ in }
         source.words = "dragged"
