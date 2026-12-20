@@ -70,4 +70,35 @@ final class ReferenceBuilderTests: XCTestCase {
             """##
         XCTAssertEqual(ReferenceBuilder.members(calledOn: "TextEditor", in: source), ["height"])
     }
+
+    /// One quote in a raw regex cannot open a string through the following comment.
+    func testARawRegexEndsBeforeTheFollowingComment() {
+        let source = ##"""
+            let quote = #/"/#
+            // " TextEditor($words).isEnabled(false)
+            TextEditor($words).height(90)
+            """##
+        XCTAssertEqual(ReferenceBuilder.members(calledOn: "TextEditor", in: source), ["height"])
+    }
+
+    /// A returned literal contributes no calls to the sample index.
+    func testAReturnedBareRegexIsNotACall() {
+        func pattern() -> Regex<(Substring, Substring, Substring)> { return /TextEditor(x).isEnabled(false)/ }
+        _ = pattern()
+        let source = """
+            func pattern() -> Regex<(Substring, Substring, Substring)> { return /TextEditor(x).isEnabled(false)/ }
+            TextEditor($words).height(90)
+            """
+        XCTAssertEqual(ReferenceBuilder.members(calledOn: "TextEditor", in: source).sorted(), ["height"])
+    }
+
+    /// A function argument can be the division operator itself.
+    func testADivisionOperatorValueDoesNotBeginARegex() {
+        XCTAssertEqual([2, 4].reduce(32, /), 4)
+        let source = """
+            let size = [2, 4].reduce(32, /)
+            TextEditor($words).height(90)
+            """
+        XCTAssertEqual(ReferenceBuilder.members(calledOn: "TextEditor", in: source), ["height"])
+    }
 }

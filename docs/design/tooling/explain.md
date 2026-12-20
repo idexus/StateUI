@@ -19,8 +19,13 @@ Gallery samples and the recipes in `docs/authoring`. A member joins its
 dictionary row by the name the row gives it - the `on…` modifier where an
 event is heard through one - and a Gallery sample shows `Receiver.member` only
 where the member is called on a chain that begins `Receiver(`, never where the
-two words merely stand in one file (`ReferenceBuilder.members(calledOn:in:)`). A recipe names the
-symbols it covers in an HTML comment beginning with `stateui-explain`.
+two words merely stand in one file (`ReferenceBuilder.members(calledOn:in:)`).
+The scanner skips comments and literal text once, retaining code inside
+string interpolations. A bare regex starts where an expression can begin
+and needs a matching slash on the same line.
+
+A recipe names the symbols it covers in an HTML comment beginning with
+`stateui-explain`.
 Its test link and run command come from the page itself. The publisher
 never runs a command read from prose.
 

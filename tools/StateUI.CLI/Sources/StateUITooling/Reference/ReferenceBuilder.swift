@@ -167,98 +167,83 @@ extension ReferenceBuilder {
     /// past its arguments and trailing closures - never a word standing elsewhere in the file.
     /// Design: docs/design/tooling/explain.md#records
     static func members(calledOn receiver: String, in source: String) -> Set<String> {
-        let characters = code(of: source)
-        let name = Array(receiver + "(")
-        func identifier(_ character: Character) -> Bool { character.isLetter || character.isNumber || character == "_" }
-        /// The index past the group opening at `start`, its strings and nested groups passed over.
+        let tokens = tokens(in: source)
         func pastGroup(_ start: Int) -> Int {
-            var (index, depth, quoted, escaped) = (start, 0, false, false)
-            while index < characters.count {
-                let character = characters[index]
-                index += 1
-                if quoted {
-                    if escaped { escaped = false } else if character == "\\" { escaped = true } else if character == "\"" { quoted = false }
-                } else if character == "\"" {
-                    quoted = true
-                } else if "([{".contains(character) {
-                    depth += 1
-                } else if ")]}".contains(character) {
+            var depth = 0
+            for index in start..<tokens.count {
+                switch tokens[index] {
+                case "(", "[", "{": depth += 1
+                case ")", "]", "}":
                     depth -= 1
-                    if depth == 0 { return index }
+                    if depth == 0 { return index + 1 }
+                default: break
                 }
             }
-            return index
+            return tokens.count
         }
-        /// The index of the next character that is no space and no comment from `start`.
-        func skipped(_ start: Int) -> Int {
-            var index = start
-            while index < characters.count {
-                if characters[index].isWhitespace { index += 1; continue }
-                if characters[index] == "/", index + 1 < characters.count, characters[index + 1] == "/" {
-                    while index < characters.count, characters[index] != "\n" { index += 1 }
-                    continue
-                }
-                break
-            }
-            return index
-        }
+
         var found = Set<String>()
-        var start = 0
-        while start + name.count <= characters.count {
-            defer { start += 1 }
-            guard Array(characters[start..<start + name.count]) == name, start == 0 || !identifier(characters[start - 1]) else { continue }
-            var index = pastGroup(start + receiver.count)
-            while true {
-                index = skipped(index)
-                guard index < characters.count else { break }
-                if characters[index] == "{" { index = pastGroup(index); continue }
-                guard characters[index] == ".", index + 1 < characters.count, identifier(characters[index + 1]) else { break }
-                var end = index + 1
-                while end < characters.count, identifier(characters[end]) { end += 1 }
-                found.insert(String(characters[index + 1..<end]))
-                index = end < characters.count && characters[end] == "(" ? pastGroup(end) : end
+        for start in tokens.indices where tokens[start] == receiver && start + 1 < tokens.count && tokens[start + 1] == "(" {
+            var index = pastGroup(start + 1)
+            while index < tokens.count {
+                if tokens[index] == "{" { index = pastGroup(index); continue }
+                guard tokens[index] == ".", index + 1 < tokens.count,
+                      let first = tokens[index + 1].first, first.isLetter || first == "_" else { break }
+                found.insert(tokens[index + 1])
+                index += 2
+                if index < tokens.count, tokens[index] == "(" { index = pastGroup(index) }
             }
         }
         return found
     }
 
-    /// `source` with its comments and the text of its string and regex literals - raw ones too - blanked, every
-    /// character in its place; what an interpolation holds stays, as it is code, and the end of a literal or an
-    /// interpolation stands as `;`, so no chain reads across it.
-    static func code(of source: String) -> [Character] {
-        var characters = Array(source)
-        /// A literal's end: its quotes - one or three - or a regex's slash, and the `#`s of a raw one.
+    /// Literal boundaries separate chains. An interpolation contains ordinary Swift tokens.
+    private static func tokens(in source: String) -> [String] {
+        let characters = Array(source)
+        var tokens: [String] = []
         struct Closing { let delimiter: String; let hashes: Int; let interpolates: Bool }
         enum Mode { case code, line, block(Int), text(Closing), interpolation(Int) }
         var mode = Mode.code
         var stack: [Mode] = []
         var index = 0
         func at(_ text: String, from offset: Int = 0) -> Bool {
-            let wanted = Array(text)
-            let start = index + offset
-            return start + wanted.count <= characters.count && Array(characters[start..<(start + wanted.count)]) == wanted
+            characters.dropFirst(index + offset).starts(with: text)
         }
-        func blank(_ count: Int, ending: Bool = false) {
-            for offset in 0..<min(count, characters.count - index) where !characters[index + offset].isNewline {
-                characters[index + offset] = ending && offset == count - 1 ? ";" : " "
-            }
+        func skip(_ count: Int, ending: Bool = false) {
+            if ending { tokens.append(";") }
             index += count
         }
-        /// Where an expression may begin: a bare `/` there opens a regex, elsewhere it divides.
-        func expressionStarts() -> Bool {
-            var before = index - 1
-            while before >= 0, characters[before].isWhitespace { before -= 1 }
-            return before < 0 || "(,=:[{;!&|?".contains(characters[before])
+        func identifier(_ c: Character) -> Bool { c.isLetter || c.isNumber || c == "_" || c == "$" }
+        func bareRegexEnd() -> Int? {
+            guard index + 1 < characters.count, !characters[index + 1].isWhitespace else { return nil }
+            if let last = tokens.last {
+                let keywords = ["return", "throw", "case", "yield", "try", "await", "in", "where", "if", "guard", "while"]
+                guard keywords.contains(last) || "([{:;,=!?&|+-*%<>~^".contains(last) else { return nil }
+            }
+            var cursor = index + 1
+            var depth = 0
+            while cursor < characters.count, !characters[cursor].isNewline {
+                switch characters[cursor] {
+                case "\\":
+                    cursor += 1
+                    guard cursor < characters.count, !characters[cursor].isNewline else { return nil }
+                case "(": depth += 1
+                case ")":
+                    guard depth > 0 else { return nil }
+                    depth -= 1
+                case "/": return characters[cursor - 1].isWhitespace ? nil : cursor + 1
+                default: break
+                }
+                cursor += 1
+            }
+            return nil
         }
         func opening() -> Closing? {
             var hashes = 0
             while index + hashes < characters.count, characters[index + hashes] == "#" { hashes += 1 }
             if at("\"\"\"", from: hashes) { return Closing(delimiter: "\"\"\"", hashes: hashes, interpolates: true) }
             if at("\"", from: hashes) { return Closing(delimiter: "\"", hashes: hashes, interpolates: true) }
-            if at("/", from: hashes), !at("//", from: hashes), !at("/*", from: hashes), hashes > 0 || expressionStarts(),
-               !(hashes == 0 && index + 1 < characters.count && characters[index + 1].isWhitespace) {
-                return Closing(delimiter: "/", hashes: hashes, interpolates: false)
-            }
+            if hashes > 0, at("/", from: hashes) { return Closing(delimiter: "/", hashes: hashes, interpolates: false) }
             return nil
         }
         while index < characters.count {
@@ -267,33 +252,41 @@ extension ReferenceBuilder {
                 if case .interpolation(let depth) = mode {
                     if characters[index] == "(" { mode = .interpolation(depth + 1) }
                     if characters[index] == ")" {
-                        if depth == 0 { mode = stack.popLast() ?? .code; blank(1, ending: true); continue }
+                        if depth == 0 { mode = stack.popLast() ?? .code; skip(1, ending: true); continue }
                         mode = .interpolation(depth - 1)
                     }
                 }
-                if at("//") { stack.append(mode); mode = .line; blank(2) }
-                else if at("/*") { stack.append(mode); mode = .block(1); blank(2) }
+                if at("//") { stack.append(mode); mode = .line; skip(2) }
+                else if at("/*") { stack.append(mode); mode = .block(1); skip(2) }
+                else if characters[index] == "/", let end = bareRegexEnd() { skip(end - index, ending: true) }
                 else if let closing = opening() {
                     stack.append(mode)
                     mode = .text(closing)
-                    blank(closing.hashes + closing.delimiter.count)
-                } else { index += 1 }
+                    skip(closing.hashes + closing.delimiter.count)
+                } else if identifier(characters[index]) {
+                    let start = index
+                    repeat { index += 1 } while index < characters.count && identifier(characters[index])
+                    tokens.append(String(characters[start..<index]))
+                } else {
+                    if !characters[index].isWhitespace { tokens.append(String(characters[index])) }
+                    index += 1
+                }
             case .line:
-                if characters[index].isNewline { mode = stack.popLast() ?? .code; index += 1 } else { blank(1) }
+                if characters[index].isNewline { mode = stack.popLast() ?? .code; index += 1 } else { skip(1) }
             case .block(let depth):
                 if at("*/") {
-                    blank(2)
+                    skip(2)
                     mode = depth == 1 ? stack.popLast() ?? .code : .block(depth - 1)
-                } else if at("/*") { mode = .block(depth + 1); blank(2) } else { blank(1) }
+                } else if at("/*") { mode = .block(depth + 1); skip(2) } else { skip(1) }
             case .text(let closing):
                 let escape = "\\" + String(repeating: "#", count: closing.hashes)
                 let end = closing.delimiter + String(repeating: "#", count: closing.hashes)
-                if closing.interpolates, at(escape + "(") { stack.append(mode); mode = .interpolation(0); blank(escape.count + 1) }
-                else if at(escape) { blank(escape.count + 1) }
-                else if at(end) { blank(end.count, ending: true); mode = stack.popLast() ?? .code }
-                else { blank(1) }
+                if closing.interpolates, at(escape + "(") { stack.append(mode); mode = .interpolation(0); skip(escape.count + 1, ending: true) }
+                else if at(escape) { skip(escape.count + 1) }
+                else if at(end) { skip(end.count, ending: true); mode = stack.popLast() ?? .code }
+                else { skip(1) }
             }
         }
-        return characters
+        return tokens
     }
 }

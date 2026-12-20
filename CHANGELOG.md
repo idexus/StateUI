@@ -1960,6 +1960,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Tooling
 
+- The Gallery index ignores calls inside returned regex literals and keeps calls
+  following a division operator passed as a function argument.
+
 - The tool builds with StateUI 0.9.0 and newer - before 1.0 a tool builds its own release - and the editor offers no
   older release: an application on 0.8.6 moves with `stateui project library`, and the guide a new application gets
   always points at `stateui explain`.
