@@ -364,6 +364,27 @@ final class AppKitDrawnInputTests: XCTestCase {
 
     private final class NonKeyWindow: NSWindow {
         override var canBecomeKey: Bool { false }
+        var refusesPress = false
+        var refused = false
+
+        override func sendEvent(_ event: NSEvent) {
+            if refusesPress, !isKeyWindow, event.type == .leftMouseDown {
+                refused = true
+                return
+            }
+            super.sendEvent(event)
+        }
+    }
+
+    /// A non-key window that drops the press as an inactive application can must report an unavailable click.
+    func testAWindowThatRefusesNativeClicksReportsTheMissingPrecondition() throws {
+        let window = NonKeyWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 200),
+                                  styleMask: .titled, backing: .buffered, defer: false)
+        window.refusesPress = true
+        XCTAssertThrowsError(try clickThroughTheWindow(watched: true, window: window)) { error in
+            XCTAssertTrue(error is XCTSkip, "\(error)")
+        }
+        XCTAssertTrue(window.refused)
     }
 
     /// A front window that cannot become key still delivers a press directly to its button.
@@ -387,7 +408,7 @@ final class AppKitDrawnInputTests: XCTestCase {
         XCTAssertTrue(NSApp.orderedWindows.first(where: { $0.isVisible }) === window)
     }
 
-    /// The window can receive direct events even if the application cannot activate.
+    /// Bring the window in front even where the application cannot activate.
     private func requireClickTarget(_ window: NSWindow, screen: NSRect? = NSScreen.main?.visibleFrame) throws {
         let app = NSApplication.shared
         if let screen, screen.width >= window.frame.width, screen.height >= window.frame.height {
@@ -411,7 +432,26 @@ final class AppKitDrawnInputTests: XCTestCase {
         "active=\(NSApp.isActive) key=\(window.isKeyWindow) frame=\(window.frame) hit=\(String(describing: hit))"
     }
 
-    private func press(_ button: NSButton, in window: NSWindow, movingBy distance: Double? = nil) throws -> String {
+    // Design: docs/design/platforms/appkit/input.md#the-pointer-watched
+    private func requireNativeClick(
+        _ button: NSButton, in window: NSWindow, countedBy clicked: Clicked
+    ) throws -> NSPanGestureRecognizer {
+        let parent = try XCTUnwrap(button.superview)
+        let pan = NSPanGestureRecognizer(target: nil, action: nil)
+        pan.delaysPrimaryMouseButtonEvents = true
+        parent.addGestureRecognizer(pan)
+        let nonKey = !window.isKeyWindow
+        let context = try press(button, in: window) { clicked.count > 0 }
+        try XCTSkipIf(clicked.count == 0 && nonKey,
+                      "AppKit did not deliver the native control click before installing StateUI recognizers. " + context)
+        XCTAssertEqual(clicked.count, 1, context)
+        clicked.count = 0
+        return pan
+    }
+
+    private func press(
+        _ button: NSButton, in window: NSWindow, movingBy distance: Double? = nil, until delivered: () -> Bool
+    ) throws -> String {
         let point = button.convert(NSPoint(x: button.bounds.midX, y: button.bounds.midY), to: nil)
         let hit = window.contentView?.hitTest(point)
         let context = diagnostics(window, hit: hit)
@@ -424,7 +464,10 @@ final class AppKitDrawnInputTests: XCTestCase {
                 with: type, location: NSPoint(x: point.x + dx, y: point.y), modifierFlags: [],
                 timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
                 eventNumber: 0, clickCount: 1, pressure: 1)))
-            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        }
+        let deadline = Date().addingTimeInterval(2)
+        while !delivered(), Date() < deadline {
+            _ = RunLoop.current.run(mode: .default, before: deadline)
         }
         return context
     }
@@ -443,18 +486,15 @@ final class AppKitDrawnInputTests: XCTestCase {
         window.contentView = outer
         outer.addSubview(dragged)
         dragged.addSubview(button)
-        let pan = NSPanGestureRecognizer(target: nil, action: nil)
-        pan.delaysPrimaryMouseButtonEvents = true
-        dragged.addGestureRecognizer(pan)
+        try requireClickTarget(window, screen: screen)
+        _ = try requireNativeClick(button, in: window, countedBy: clicked)
+        guard watched else { return }
         var told: [EventKey] = []
         let pointer = AppKitPointerRecognizer { if case .pointer(let event, _, _) = $0 { told.append(event) } }
-        if watched { pointer.install(on: outer) }
-        try requireClickTarget(window, screen: screen)
-        let context = try press(button, in: window)
+        pointer.install(on: outer)
+        let context = try press(button, in: window) { clicked.count > 0 }
         XCTAssertEqual(clicked.count, 1, context)
-        if watched {
-            XCTAssertEqual(told.filter { $0 != .pointerMoved }, [.pointerPressed, .pointerReleased], context)
-        }
+        XCTAssertEqual(told.filter { $0 != .pointerMoved }, [.pointerPressed, .pointerReleased], context)
     }
 
     /// A click whose hand moves a point, on a native button in a view a drag starts from: the button's, not the
@@ -474,13 +514,15 @@ final class AppKitDrawnInputTests: XCTestCase {
         button.frame = NSRect(x: 40, y: 40, width: 80, height: 30)
         window.contentView = dragged
         dragged.addSubview(button)
+        try requireClickTarget(window)
+        let pan = try requireNativeClick(button, in: window, countedBy: clicked)
+        dragged.removeGestureRecognizer(pan)
         let source = AppKitDragSource { _ in }
         source.words = "dragged"
         // A real session would wait for the system's mouse to be let go, which a test has none of.
         var sessions = 0
         source.startsSession = { _, _, _, _ in sessions += 1 }
         dragged.addGestureRecognizer(source)
-        try requireClickTarget(window)
         let began = Began()
         // The source starts the drag and resets itself at once: its state is watched as it moves, and read on the
         // main thread, which changes it (KVO's new value does not bridge to the state).
@@ -489,7 +531,9 @@ final class AppKitDrawnInputTests: XCTestCase {
             MainActor.assumeIsolated { if watchedSource.state == .began { began.value = true } }
         }
         defer { watched.invalidate() }
-        let context = try press(button, in: window, movingBy: distance)
+        let context = try press(button, in: window, movingBy: distance) {
+            drags ? sessions > 0 : clicked.count > 0
+        }
         XCTAssertEqual(sessions, drags ? 1 : 0, context)
         XCTAssertEqual(began.value, drags, context)
         XCTAssertEqual(clicked.count, drags ? 0 : 1, context)
