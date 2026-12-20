@@ -29,9 +29,12 @@
                 .alignment(horizontal: .start, vertical: .top)
             }
             let image = try s.element("image")
-            try s.settle { try s.color(of: image, at: Point(x: 2, y: 1)) != nil }
-            s.expect(try s.color(of: image, at: Point(x: 2, y: 1)), shows: Color(red: 255, green: 0, blue: 0),
-                     "its own red, not the tint")
+            var pixel: ShownColor?
+            try s.settle {
+                pixel = try s.color(of: image, at: Point(x: 2, y: 1))
+                return pixel != nil
+            }
+            s.expect(pixel, shows: Color(red: 255, green: 0, blue: 0), "the red pixel from the encoded image")
         }
     }
 
@@ -54,19 +57,25 @@
                 .alignment(horizontal: .start, vertical: .top)
             }
             let grid = stride(from: 1.0, to: 32, by: 1).flatMap { x in stride(from: 1.0, to: 32, by: 1).map { Point(x: x, y: $0) } }
-            let ink = { try s.colors(of: s.element("image"), at: grid).compactMap { $0 } }
-            let drawn = { (color: Color) in try ink().contains { $0.shows(color) } }
+            var ink: [ShownColor] = []
+            func drawn(_ color: Color) -> Bool { ink.contains { $0.shows(color) } }
+            @MainActor func waitForDrawing(_ ready: () -> Bool) throws {
+                try s.settle {
+                    ink = try s.colors(of: s.element("image"), at: grid).compactMap { $0 }
+                    return !ink.isEmpty && ready()
+                }
+            }
 
-            try s.settle { try drawn(red) }
-            s.expect(try drawn(red), true, "drawn in its tint")
+            try waitForDrawing { drawn(red) }
+            s.expect(drawn(red), true, "drawn in its tint")
             try s.perform(.activate, on: s.element("change"))
-            try s.settle { try drawn(blue) }
-            s.expect(try drawn(blue), true, "in the tint it changes to")
-            s.expect(try drawn(red), false, "the first tint gone")
+            try waitForDrawing { drawn(blue) && !drawn(red) }
+            s.expect(drawn(blue), true, "in the tint it changes to")
+            s.expect(drawn(red), false, "the first tint gone")
             try s.perform(.activate, on: s.element("change"))
-            try s.settle { try !drawn(blue) && !ink().isEmpty }
-            s.expect(try drawn(blue) || drawn(red), false, "the tint taken away: neither left on it")
-            s.expect(try ink().isEmpty, false, "still drawn, in the words' color")
+            try waitForDrawing { !drawn(blue) && !drawn(red) }
+            s.expect(drawn(blue) || drawn(red), false, "the tint taken away: neither left on it")
+            s.expect(ink.isEmpty, false, "still drawn, in the words' color")
         }
     }
 }

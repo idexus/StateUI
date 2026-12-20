@@ -9,6 +9,18 @@ import XCTest
 /// A driver that holds no keyboard and performs nothing passes no case needing the keyboard: a case proves its key
 /// reached a view that holds it, not merely that nothing happened.
 @MainActor final class IdleDriverTests: XCTestCase {
+    /// Each tint is judged on the frame that completed the wait. A later draw may still be pending.
+    func testATintUsesTheCompletedFrameForEveryPixel() throws {
+        for example in [TintElementFamily.anIconIsDrawnInItsTint, TintElementFamily.aPictureOfItsOwnKeepsItsColors] {
+            let driver = IdleDriver()
+            driver.pictures = true
+            let harness = CaseHarness(driver: driver, case: example.name, report: { _ in })
+            try example.body(harness)
+            XCTAssertEqual(harness.failures, 0, harness.firstFailure ?? example.name)
+            XCTAssertEqual(driver.reads, driver.changes + 1, "one completed frame for each appearance")
+        }
+    }
+
     func testReturnInAListSelectingManyNeedsTheListToHoldTheKeyboard() throws {
         let example = try XCTUnwrap(ItemsViewFamily.cases.first { $0.name == "returnOpensNothingInAListSelectingMany" })
         let harness = CaseHarness(driver: IdleDriver(), case: example.name, report: { _ in })
@@ -20,15 +32,38 @@ import XCTest
         XCTAssertGreaterThan(harness.failures, 0, "a list that never held the keyboard proves nothing of Return")
     }
 
-    /// A list of four, the last selected, mounted with no toolkit: it is never focused and performs nothing.
+    /// A mounted list or image with no toolkit. Each change supplies one frame after a step.
     @MainActor private final class IdleDriver: HostDriver {
         let host = "Idle"
         let register = HostRegister(records: [])
         let cannot: [String: String] = [:]
         let runtime = HostRuntime(clock: Clock(), reducesMotion: { true }, makeNative: { _ in Row() }, log: { _ in })
 
+        var pictures = false
+        var changes = 0
+        var reads = 0
+        var ready = false
+
+        func color(of element: MountedElement, at point: Point) throws -> Color? {
+            guard ready else { return nil }
+            ready = false
+            reads += 1
+            return [Color(red: 255, green: 0, blue: 0), Color(red: 0, green: 0, blue: 255), .black][changes]
+        }
+
+        func colors(of element: MountedElement, at points: [Point]) throws -> [Color?] {
+            Array(repeating: try color(of: element, at: .zero), count: points.count)
+        }
+
         func start(clock: DriverClock?, reducesMotion: Bool,
                    @ViewBuilder _ page: @escaping @MainActor () -> any View) -> MountedTree {
+            if pictures {
+                var patch = HostPatch(id: .named("root"), type: StackContract.nodeType)
+                patch.children = .arranged([HostPatch(id: .named("image"), type: ImageContract.nodeType),
+                                            HostPatch(id: .named("change"), type: ButtonContract.nodeType)])
+                runtime.tree.apply(patch, complete: true)
+                return runtime.tree
+            }
             let ids = ["zero", "one", "two", "three"]
             var patch = HostPatch(id: .named("list"), type: ItemsViewContract.nodeType)
             patch.properties[ItemsViewContract.items.token] = ItemsEntries(sections: [.init("s", items: ids)]).memberValue
@@ -38,9 +73,11 @@ import XCTest
             return runtime.tree
         }
         func focused(_ element: MountedElement) throws -> Bool { false }
-        func perform(_ act: DriverAction, on element: MountedElement) throws {}
+        func perform(_ act: DriverAction, on element: MountedElement) throws {
+            if pictures, act == .activate { changes += 1 }
+        }
         func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? { element.value(property) }
-        func step() {}
+        func step() { ready = true }
         func turn() {}
         func frame() {}
         func close() {}

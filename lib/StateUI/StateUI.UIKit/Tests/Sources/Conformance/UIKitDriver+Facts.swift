@@ -14,36 +14,51 @@ extension UIKitDriver {
     /// nothing opaque is drawn there. A page is read on its controller's view, which its background stands on.
     /// Design: docs/design/platforms/uikit/conformance.md#what-the-driver-reads
     func color(of element: MountedElement, at point: Point) throws -> Color? {
+        try colors(of: element, at: [point])[0]
+    }
+
+    /// Every point in a sample comes from the same completed drawing.
+    func colors(of element: MountedElement, at points: [Point]) throws -> [Color?] {
         guard let native = element.native as? UIKitElement, let shown = native.view else {
             throw DriverCannot("read the color of \(element.type.name)")
         }
         runtime?.layOut()
         let view = (native.controller as? UIKitPageController)?.view ?? shown
-        let at = view.convert(CGPoint(x: point.x, y: point.y), from: shown)
-        let point = Point(x: at.x, y: at.y)
+        if let image = view as? UIKitImageView, image.image == nil {
+            switch HostPicture(element.value(ImageContract.source.token)) {
+            case .icon(let icon): throw DriverCannot("draw the missing platform icon \(icon)")
+            case .bytes: throw DriverCannot("draw the image from its encoded bytes")
+            default: break
+            }
+        }
         let size = view.bounds.size
         let (width, height) = (Int(size.width.rounded(.up)), Int(size.height.rounded(.up)))
-        guard point.x >= 0, point.y >= 0, point.x < size.width, point.y < size.height, width > 0, height > 0,
-              let space = CGColorSpace(name: CGColorSpace.sRGB),
+        let empty = [Color?](repeating: nil, count: points.count)
+        guard width > 0, height > 0, !points.isEmpty else { return empty }
+        guard let space = CGColorSpace(name: CGColorSpace.sRGB),
               let context = CGContext(
                 data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4, space: space,
-                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
-        else { return nil }
+                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+              let data = context.data else { throw DriverCannot("allocate a bitmap for \(element.type.name)") }
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.preferredRange = .standard
+        var complete = false
         let drawn = UIGraphicsImageRenderer(size: size, format: format).image { _ in
-            view.drawHierarchy(in: view.bounds, afterScreenUpdates: true)
+            complete = view.drawHierarchy(in: view.bounds, afterScreenUpdates: true)
         }
-        guard let image = drawn.cgImage, let data = context.data else { return nil }
+        guard complete, let image = drawn.cgImage else { return empty }
         context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
-        // A bitmap context's rows stand in memory from its top.
-        let pixel = data.advanced(by: min(height - 1, Int(point.y)) * width * 4 + min(width - 1, Int(point.x)) * 4)
-            .assumingMemoryBound(to: UInt8.self)
-        let alpha = Int(pixel[3])
-        guard alpha > 127 else { return nil }
-        func channel(_ index: Int) -> Int { min(255, Int(pixel[index]) * 255 / alpha) }
-        return Color(red: channel(0), green: channel(1), blue: channel(2))
+        defer { withExtendedLifetime(context) {} }
+        return points.map { point -> Color? in
+            let at = view.convert(CGPoint(x: point.x, y: point.y), from: shown)
+            guard at.x >= 0, at.y >= 0, at.x < size.width, at.y < size.height else { return nil }
+            let pixel = data.advanced(by: (Int(at.y) * width + Int(at.x)) * 4).assumingMemoryBound(to: UInt8.self)
+            let alpha = Int(pixel[3])
+            guard alpha > 127 else { return nil }
+            func channel(_ index: Int) -> Int { min(255, Int(pixel[index]) * 255 / alpha) }
+            return Color(red: channel(0), green: channel(1), blue: channel(2))
+        }
     }
 
     /// The bar at `edge` of `page`: at its top read from its navigation item - its leading and trailing groups, the

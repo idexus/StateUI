@@ -58,7 +58,11 @@ letters the host layer's runs place it at (`TextRunPlace`). A text view takes
 input while the user can edit or select it,
 and is read only while they can select it and not edit it. A color at a point is read from the screen: the view drawn as the
 screen shows it into a bitmap in sRGB - a page's on its controller's view,
-which its background stands on behind its bars. Whether a touch reaches a view is the
+which its background stands on behind its bars. A grid of points shares one
+hierarchy drawing after screen updates. An incomplete drawing supplies no
+pixels. The tint cases wait for ink and check the same sample that satisfied
+the wait. A missing platform icon or undecodable image is reported at the
+image view. Whether a touch reaches a view is the
 window's own hit testing at that point.
 
 A layout's box and a shape's paint are layers UIKit holds: a box's fill and
