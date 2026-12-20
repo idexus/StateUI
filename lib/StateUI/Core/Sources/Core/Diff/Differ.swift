@@ -228,7 +228,7 @@ final class Differ {
             let moved = !rendered.reads.isDisjoint(with: changed)
             let from = moved
                 ? Self.start(of: rendered, changed: changed)
-                : rendered.refused ? 0 : stand(rendered.views[...], at: standing + [rendered.id])
+                : rendered.refused ? 0 : stand(rendered.views[...], at: standingAlready ? standing : standing + [rendered.id])
 
             if moved || rendered.refused || from < rendered.views.count {
                 return element(

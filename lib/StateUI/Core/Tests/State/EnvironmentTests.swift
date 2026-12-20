@@ -177,6 +177,16 @@ private struct Placed: View {
     var body: some View { VStack { shared.button }.environment(providing.session) }
 }
 
+/// Holds a button in a property and stands it under a provider of its own.
+private struct Lending: View {
+    let own: Session
+    let held: NameButton
+
+    var body: some View {
+        VStack { held.environment(own) }
+    }
+}
+
 @MainActor
 final class EnvironmentTests: XCTestCase {
     override func setUp() async throws {
@@ -551,6 +561,25 @@ final class EnvironmentTests: XCTestCase {
         XCTAssertTrue(renders.fire(clicked))
         XCTAssertEqual(a.visits, 1)
         XCTAssertEqual(b.visits, 0)
+    }
+
+    /// A view its holder keeps in a property and stands under a provider of its own stands there as the holder is
+    /// carried: its slots are placed where they were placed as it was built.
+    func testAHeldViewUnderItsHoldersProviderStandsAsTheHolderIsCarried() {
+        let renders = Renders()
+        let outer = Session(), own = Session()
+        outer.name = "outer"
+        own.name = "own"
+        let lending = Lending(own: own, held: NameButton())
+        func tree() -> Node { stack([lending.environment(outer).node], id: "root") }
+
+        let first = renders.render(tree())
+        XCTAssertEqual(clicks("own", in: first).count, 1)
+        XCTAssertEqual(anchors(in: first), [])
+
+        let again = renders.render(tree())
+        XCTAssertEqual(anchors(in: again), [], "the held view stands as its holder is carried")
+        XCTAssertEqual(renders.words(), ["own"], "showing what its holder provides")
     }
 
     func testAProvidedObjectsStateIsHandedOnByItsOwnBinding() {
