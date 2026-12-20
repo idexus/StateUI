@@ -22,6 +22,14 @@ extension UIKitDriver {
         guard let native = element.native as? UIKitElement, let shown = native.view else {
             throw DriverCannot("read the color of \(element.type.name)")
         }
+        return try completedColors(of: element, at: points) {
+            try drawing(of: element, in: native, shown: shown, at: points)
+        }
+    }
+
+    private func drawing(
+        of element: MountedElement, in native: UIKitElement, shown: UIView, at points: [Point]
+    ) throws -> [Color?]? {
         runtime?.layOut()
         let view = (native.controller as? UIKitPageController)?.view ?? shown
         if let image = view as? UIKitImageView, image.image == nil {
@@ -33,8 +41,7 @@ extension UIKitDriver {
         }
         let size = view.bounds.size
         let (width, height) = (Int(size.width.rounded(.up)), Int(size.height.rounded(.up)))
-        let empty = [Color?](repeating: nil, count: points.count)
-        guard width > 0, height > 0, !points.isEmpty else { return empty }
+        guard width > 0, height > 0 else { return nil }
         guard let space = CGColorSpace(name: CGColorSpace.sRGB),
               let context = CGContext(
                 data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4, space: space,
@@ -47,7 +54,7 @@ extension UIKitDriver {
         let drawn = UIGraphicsImageRenderer(size: size, format: format).image { _ in
             complete = view.drawHierarchy(in: view.bounds, afterScreenUpdates: true)
         }
-        guard complete, let image = drawn.cgImage else { return empty }
+        guard complete, let image = drawn.cgImage else { return nil }
         context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
         defer { withExtendedLifetime(context) {} }
         return points.map { point -> Color? in

@@ -9,6 +9,34 @@ import XCTest
 /// A driver that holds no keyboard and performs nothing passes no case needing the keyboard: a case proves its key
 /// reached a view that holds it, not merely that nothing happened.
 @MainActor final class IdleDriverTests: XCTestCase {
+    /// Clear needs a completed transparent pixel. A pending drawing proves neither transparency nor ink.
+    func testAnIncompleteDrawingCannotProveTheCanvasCleared() throws {
+        let example = try XCTUnwrap(CanvasFamily.cases.first { $0.name == "aDrawingTheTreeEmptiesLeavesTheCanvasBare" })
+        for afterClear in [true, false] {
+            let driver = IdleDriver()
+            driver.canvas = true
+            driver.unavailable = afterClear ? 1 : 0
+            let harness = CaseHarness(driver: driver, case: example.name, report: { _ in })
+            XCTAssertThrowsError(try example.body(harness)) { error in
+                XCTAssertEqual((error as? DriverCannot)?.ability, "obtain a complete drawing of Canvas")
+            }
+            XCTAssertEqual(driver.changes, afterClear ? 1 : 0)
+            XCTAssertEqual(driver.steps, afterClear ? 151 : 150, "150 retries plus the initial red frame when available")
+        }
+    }
+
+    /// A step can complete either the first red drawing or the transparent drawing after Clear.
+    func testACompletedDrawingSuppliesBothInkAndTransparency() throws {
+        let example = try XCTUnwrap(CanvasFamily.cases.first { $0.name == "aDrawingTheTreeEmptiesLeavesTheCanvasBare" })
+        let driver = IdleDriver()
+        driver.canvas = true
+        let harness = CaseHarness(driver: driver, case: example.name, report: { _ in })
+        try example.body(harness)
+        XCTAssertEqual(harness.failures, 0, harness.firstFailure ?? example.name)
+        XCTAssertEqual(driver.changes, 1)
+        XCTAssertEqual(driver.steps, 2)
+    }
+
     /// Each tint is judged on the frame that completed the wait. A later draw may still be pending.
     func testATintUsesTheCompletedFrameForEveryPixel() throws {
         for example in [TintElementFamily.anIconIsDrawnInItsTint, TintElementFamily.aPictureOfItsOwnKeepsItsColors] {
@@ -39,12 +67,21 @@ import XCTest
         let cannot: [String: String] = [:]
         let runtime = HostRuntime(clock: Clock(), reducesMotion: { true }, makeNative: { _ in Row() }, log: { _ in })
 
+        var canvas = false
+        var unavailable: Int?
+        var steps = 0
         var pictures = false
         var changes = 0
         var reads = 0
         var ready = false
 
         func color(of element: MountedElement, at point: Point) throws -> Color? {
+            if canvas {
+                return try completedColors(of: element, at: [point]) {
+                    guard ready, changes != unavailable else { return nil }
+                    return [changes == 0 ? .red : nil]
+                }[0]
+            }
             guard ready else { return nil }
             ready = false
             reads += 1
@@ -57,9 +94,10 @@ import XCTest
 
         func start(clock: DriverClock?, reducesMotion: Bool,
                    @ViewBuilder _ page: @escaping @MainActor () -> any View) -> MountedTree {
-            if pictures {
+            if canvas || pictures {
                 var patch = HostPatch(id: .named("root"), type: StackContract.nodeType)
-                patch.children = .arranged([HostPatch(id: .named("image"), type: ImageContract.nodeType),
+                patch.children = .arranged([HostPatch(id: .named(canvas ? "canvas" : "image"),
+                                                      type: canvas ? CanvasContract.nodeType : ImageContract.nodeType),
                                             HostPatch(id: .named("change"), type: ButtonContract.nodeType)])
                 runtime.tree.apply(patch, complete: true)
                 return runtime.tree
@@ -74,10 +112,10 @@ import XCTest
         }
         func focused(_ element: MountedElement) throws -> Bool { false }
         func perform(_ act: DriverAction, on element: MountedElement) throws {
-            if pictures, act == .activate { changes += 1 }
+            if canvas || pictures, act == .activate { changes += 1; ready = false }
         }
         func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? { element.value(property) }
-        func step() { ready = true }
+        func step() { steps += 1; ready = true }
         func turn() {}
         func frame() {}
         func close() {}

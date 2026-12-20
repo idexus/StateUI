@@ -248,6 +248,11 @@ which answers `shows` and is never compared with a color whole: whole, an
 edge's smoothing may keep it from ever matching, and a `settle` waiting on it
 would run out and fail the case, its time the whole of the settle's steps.
 
+A driver that can receive an incomplete drawing uses `HostDriver.completedColors`.
+It retries a missing or short sample for at most 150 host steps, then reports
+the unavailable drawing through `DriverCannot`. Only a complete sample can
+supply a transparent pixel as evidence that a drawing is clear.
+
 A run of points is read at once (`CaseHarness.colors`, `shows(_:on:at:)` with
 points): a host that reads its window a frame at a time reads every point
 from one frame, where one at a time would wait a frame for each - on Android

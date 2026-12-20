@@ -320,6 +320,19 @@ extension HostDriver {
         throw DriverCannot("read the color of \(element.type.name)")
     }
 
+    /// Retries unavailable drawings for up to 150 host steps. Only a completed sample can report transparent pixels.
+    /// Design: docs/design/host/conformance.md#a-color-drawn
+    public func completedColors(
+        of element: MountedElement, at points: [Point], draw: () throws -> [Color?]?
+    ) throws -> [Color?] {
+        guard !points.isEmpty else { return [] }
+        for attempt in 0...150 {
+            if let pixels = try draw(), pixels.count == points.count { return pixels }
+            if attempt < 150 { step() }
+        }
+        throw DriverCannot("obtain a complete drawing of \(element.type.name)")
+    }
+
     /// Each point's color, read one at a time.
     public func colors(of element: MountedElement, at points: [Point]) throws -> [Color?] {
         try points.map { try color(of: element, at: $0) }

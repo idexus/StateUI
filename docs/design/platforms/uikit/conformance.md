@@ -59,8 +59,9 @@ input while the user can edit or select it,
 and is read only while they can select it and not edit it. A color at a point is read from the screen: the view drawn as the
 screen shows it into a bitmap in sRGB - a page's on its controller's view,
 which its background stands on behind its bars. A grid of points shares one
-hierarchy drawing after screen updates. An incomplete drawing supplies no
-pixels. The tint cases wait for ink and check the same sample that satisfied
+hierarchy drawing after screen updates. An empty view size, an incomplete draw or a missing
+bitmap makes the sample unavailable. The driver retries for up to 150 steps,
+then reports that it cannot obtain a complete drawing. The tint cases wait for ink and check the same sample that satisfied
 the wait. A missing platform icon or undecodable image is reported at the
 image view. Whether a touch reaches a view is the
 window's own hit testing at that point.
