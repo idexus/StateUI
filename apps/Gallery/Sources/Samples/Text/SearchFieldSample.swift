@@ -70,7 +70,7 @@ struct SearchFieldSample: SampleContent, ExampleContent {
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("For a search field on the page's toolbar, see Search in the Navigation group.")
+            Text("For the page's search on its bar, see Search on the bar in the Navigation group.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
         }

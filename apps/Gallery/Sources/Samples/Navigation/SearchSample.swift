@@ -1,6 +1,6 @@
 import StateUI
 
-/// A toolbar search field filters the rows on its page.
+/// A search field standing in the page's stack filters the rows below it; a match opens its page.
 struct SearchSample: SampleContent, ExampleContent {
     // listing: SearchSample
     /// Where the gallery is: choosing a suggestion pushes a page.
@@ -15,17 +15,24 @@ struct SearchSample: SampleContent, ExampleContent {
 
     static let id = "search"
     static let title = "Search"
-    static let summary = "Search by the first letters of a name, then open a match."
+    static let summary = "A search field in the page, above the rows it filters; a match opens its page."
 
     // listing: SearchSample
     var body: some View {
         VStack {
             // The query and the matches are read here, so every keystroke
-            // in the bar builds this closure.
+            // in the field builds this closure.
             DebugInfoLabel()
 
-            Text("Try “Be” in the toolbar search field.")
+            Text("Try “Be” in the search field.")
                 .font(.size(14))
+
+            // The field stands in the stack like any other view, above the
+            // rows it filters.
+            SearchField($query)
+                .accessibilityIdentifier("search.query")
+                .accessibilityLabel("Search the list")
+                .placeholder("Search the list")
 
             VStack {
                 ForEach(matches) { item in
@@ -47,16 +54,12 @@ struct SearchSample: SampleContent, ExampleContent {
                 .alignment(horizontal: .center)
         }
         .spacing(12)
-        .toolbar {
-            SearchField($query)
-                .accessibilityIdentifier("search.query")
-                .placeholder("Search the list")
-        }
     }
     // listing: end
 
     var notes: (any View)? {
-        Text("The toolbar search and the rows share one query. Clear it from the page to show every row again.")
+        Text("The field and the rows share one query; choose a row to open its page. For the page's search on its bar, "
+            + "see Search on the bar.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }

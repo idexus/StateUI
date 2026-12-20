@@ -13572,11 +13572,18 @@ enum Listings {
         var body: some View {
             VStack {
                 // The query and the matches are read here, so every keystroke
-                // in the bar builds this closure.
+                // in the field builds this closure.
                 DebugInfoLabel()
 
-                Text("Try “Be” in the toolbar search field.")
+                Text("Try “Be” in the search field.")
                     .font(.size(14))
+
+                // The field stands in the stack like any other view, above the
+                // rows it filters.
+                SearchField($query)
+                    .accessibilityIdentifier("search.query")
+                    .accessibilityLabel("Search the list")
+                    .placeholder("Search the list")
 
                 VStack {
                     ForEach(matches) { item in
@@ -13598,11 +13605,6 @@ enum Listings {
                     .alignment(horizontal: .center)
             }
             .spacing(12)
-            .toolbar {
-                SearchField($query)
-                    .accessibilityIdentifier("search.query")
-                    .placeholder("Search the list")
-            }
         }
 
         /// What the query matches - everything when there is no query: these rows
