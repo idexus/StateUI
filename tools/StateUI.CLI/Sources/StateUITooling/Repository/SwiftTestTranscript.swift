@@ -15,10 +15,10 @@ struct SwiftTestTranscript {
 
         init?(_ character: Character?) {
             switch character {
-            case "◇", "\u{1007c8}": self = .start
-            case "✔", "\u{10105b}": self = .pass
-            case "\u{100882}": self = .known
-            case "✘", "\u{100884}": self = .fail
+            case "◇", "◊", "\u{1007c8}": self = .start
+            case "✔", "√", "\u{10105b}": self = .pass
+            case "━", "-", "\u{100882}": self = .known
+            case "✘", "×", "\u{100884}": self = .fail
             case "➜", "\u{10065f}": self = .skip
             default: return nil
             }
@@ -35,24 +35,45 @@ struct SwiftTestTranscript {
     /// A nil result leaves the line to another runner. A display name can span several lines.
     mutating func read(_ text: String) -> Record? {
         switch continuation {
-        case .name(let mark): return finish(text[...], mark: mark)
+        case .name(let mark): return displayName(text[...], mark: mark)
         case .reason: return finishReason(text[...])
         case nil: break
         }
-        guard let mark = Mark(text.first),
-              let record = text.dropFirst().wholeMatch(of: /[ ]{1,2}Test (.+)/) else {
+        guard let mark = Mark(text.first), let prefix = text.dropFirst().prefixMatch(of: /[ ]{1,2}Test[ ]/) else {
             return running ? .other : nil
         }
-        let body = record.1
+        let body = text[prefix.range.upperBound...]
         if mark == .start, body == "run started." {
             running = true
             return .other
         }
         if body.first == "\"" {
             continuation = .name(mark)
-            return finish(body.dropFirst(), mark: mark)
+            return displayName(body.dropFirst(), mark: mark)
         }
-        return finish(body, mark: mark)
+        if let summary = body.prefixMatch(of: /run with ([0-9]+) test(s?)(?: in ([0-9]+) suite(s?))?/),
+           let tests = count(summary.1, plural: summary.2),
+           summary.3.map({ count($0, plural: summary.4 ?? "") != nil }) ?? true,
+           let status = timed(body[summary.range.upperBound...], mark: mark) {
+            running = false
+            return status == .passed && tests > 0 ? .summary : .other
+        }
+        let function = /(?:`[^`]+`|[^\s"()`:]+)\((?:(?:`[^`]+`|[^\s"()`:]+):)*\)/
+        guard let name = body.prefixMatch(of: function) else { return .other }
+        return ending(body[name.range.upperBound...], mark: mark) ?? .other
+    }
+
+    private func count(_ digits: Substring, plural: Substring) -> Int? {
+        guard digits == "0" || digits.first != "0", let value = Int(digits),
+              (value == 1) == plural.isEmpty else { return nil }
+        return value
+    }
+
+    private mutating func displayName(_ body: Substring, mark: Mark) -> Record {
+        for quote in body.indices where body[quote] == "\"" {
+            if let record = ending(body[body.index(after: quote)...], mark: mark) { return record }
+        }
+        return .other
     }
 
     private mutating func finishReason(_ text: Substring) -> Record {
@@ -64,21 +85,6 @@ struct SwiftTestTranscript {
         return .outcome(.skipped)
     }
 
-    private mutating func finish(_ body: Substring, mark: Mark) -> Record {
-        if case .name = continuation {
-            for quote in body.indices where body[quote] == "\"" {
-                if let record = ending(body[body.index(after: quote)...], mark: mark) { return record }
-            }
-        } else if let summary = body.wholeMatch(of: /run with ([0-9]+) tests?(?: in [0-9]+ suites?)?( .+)/),
-                  let status = timed(summary.2, mark: mark) {
-            running = false
-            return status == .passed && (Int(summary.1) ?? 0) > 0 ? .summary : .other
-        } else if let function = body.prefixMatch(of: /[^\s"(]+\([^()\s]*\)/) {
-            return ending(body[function.range.upperBound...], mark: mark) ?? .other
-        }
-        return .other
-    }
-
     /// The same suffix follows a closing display quote or the function's parameter list.
     private mutating func ending(_ text: Substring, mark: Mark) -> Record? {
         let record: Record
@@ -87,15 +93,19 @@ struct SwiftTestTranscript {
             guard text == " started." else { return nil }
             record = .other
         case .skip:
-            guard let skip = text.wholeMatch(of: /[ ]skipped(?:\.|: "(.*))?/) else { return nil }
-            if let reason = skip.1 { return finishReason(reason) }
+            let prefix = " skipped: \""
+            if text.hasPrefix(prefix) { return finishReason(text.dropFirst(prefix.count)) }
+            guard text == " skipped" || text == " skipped." else { return nil }
             record = .outcome(.skipped)
         case .pass, .known, .fail:
-            if mark != .pass, text.wholeMatch(of: /[ ]recorded (?:a known|an) issue(?: .*)?/) != nil {
+            if mark != .pass, text.prefixMatch(of: /[ ]recorded (?:a known|an) issue(?: |$)/) != nil {
                 record = .other
             } else {
-                let count = text.prefixMatch(of: /[ ]with (?:1 test case|(?:[2-9]|[1-9][0-9]+) test cases)/)
-                let suffix = text[(count?.range.upperBound ?? text.startIndex)...]
+                var suffix = text
+                if let cases = text.prefixMatch(of: /[ ]with ([0-9]+) test case(s?)/) {
+                    guard let total = count(cases.1, plural: cases.2), total > 0 else { return nil }
+                    suffix = text[cases.range.upperBound...]
+                }
                 guard let status = timed(suffix, mark: mark) else { return nil }
                 record = .outcome(status)
             }
@@ -109,10 +119,9 @@ struct SwiftTestTranscript {
             return nil
         }
         if let total = result.2 {
-            guard (total == "1") == (result.4 == "") else { return nil }
+            guard let all = count(total, plural: result.4 ?? ""), all > 0 else { return nil }
             if let known = result.5 {
-                guard mark == .fail, (known == "1") == (result.6 == ""),
-                      let all = Int(total), let part = Int(known), part < all else { return nil }
+                guard mark == .fail, let part = count(known, plural: result.6 ?? ""), part > 0, part < all else { return nil }
             }
         }
         switch (mark, result.1) {

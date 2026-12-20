@@ -1967,11 +1967,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 - Package runs separate Swift Testing JSON events at LF, including CRLF.
   Unicode separators inside a message stay in the event, even above 64 KiB.
-  The text fallback recognizes timed results after a function name or a
-  quoted display name, including case counts, Mac passes with known issues
-  and failures with a known-issue subtotal. A quoted skip reason can span
-  lines. This assumes separate runner phases, uninterrupted records and
-  no user text that imitates a record or its closing lines.
+  The text fallback reads Mac, portable and Windows marks, quoted names,
+  backticked parameter labels and multiline skip reasons. Counts have no
+  leading zeroes. This assumes separate phases, uninterrupted records
+  within the process line limit and no user text that mimics a record or
+  its ending.
   SwiftPM accepts timed XCTest cases with the
   final period on Apple platforms. SwiftPM progress and numbered Android
   parts count only within their totals. Only Android accepts untimed cases.
@@ -1981,8 +1981,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   preserve Node IDs with ordinary Swift class and method names, including
   superscripts, and report unrecognized slash-separated IDs.
 
-- `stateui repo explain` uses the symbol graph extractor beside the compiler.
-  On macOS it resolves the system compiler through `xcrun`.
+- `stateui repo explain` looks for the symbol graph extractor beside the
+  selected compiler. On macOS it resolves `/usr/bin/swiftc` through `xcrun`.
 
 - The Gallery index recognizes single-line regex literals ending in an escaped
   space after `return` or `=`. A division operator passed as an argument

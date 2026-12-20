@@ -83,20 +83,26 @@ authoritative for Swift Testing outcomes. Only LF separates JSON records.
 The reader drops carriage returns before LF and accepts a final record
 without LF. Unicode separators inside strings remain data. The 64 KiB
 [process output limit](processes.md#output-comes-in-lines) applies only to
-text from the process. XCTest
-cases come from text outside the Swift Testing run. In the text fallback,
-a function's parameter list or the closing quote of a display name ends
-the name. A timed result can follow directly or after a positive case count
-(`with 1 test case` or `with 2 test cases`). The mark must agree with the
-outcome. The Mac known-issue mark requires a pass with a positive count.
-A failure can include a smaller known-issue subtotal in parentheses.
-Issue diagnostics and run summaries supply no individual completions.
+text from the process. XCTest cases come from outside the Swift Testing phase.
+
+The text fallback reads the Mac, portable and Windows
+[runner marks](https://github.com/swiftlang/swift-testing/blob/main/Sources/Testing/Events/Recorder/Event.Symbol.swift).
+A function ends after its parameter list. A backticked label can contain
+spaces and parentheses. The same suffix follows a quoted display name.
+A timed result can follow directly or after a positive case count
+(`with 1 test case` or `with 2 test cases`). Counts agree with their nouns,
+fit in `Int` and have no leading zeroes. A zero-test summary closes the
+phase without proving execution. A known-issue mark requires a pass with
+a positive known-issue count. A failure can include a smaller known-issue
+subtotal in parentheses. Issue diagnostics and run summaries supply no
+individual completions.
 
 A display name can span lines. Only a quote followed by a matching suffix
 ends it, so the word `skipped` inside the name can be ordinary text. A
 quoted skip reason continues until a line ends with a quote and an optional
 period. The reader counts that skip once. This assumes separate runner
-phases, uninterrupted records and no user text that imitates a record or
+phases, physical lines within the process limit, uninterrupted records
+and no user text that imitates a record or
 its ending, including a closing name with its suffix or the final quote
 of a reason. Plain text cannot distinguish those cases.
 A package reporting only skips is skipped on its own and through a plan

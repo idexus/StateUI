@@ -7,6 +7,87 @@ import StateUIToolingProtocol
 import XCTest
 
 final class PackageTestsTests: XCTestCase {
+    /// The three symbol sets share one grammar for results and diagnostics.
+    func testARunnerMarkAgreesWithItsRecord() {
+        let cases: [(String, SuiteResult.Status?)] = [
+            ("\u{10065f}  Test offline() skipped: \"offline\"", .skipped),
+            ("\u{10105b}  Test total(`price in dollars`:) with 2 test cases passed after 0.001 seconds.", .passed),
+            ("\u{100882}  Test \"known issue\" passed after 0.001 seconds with 1 known issue.", .passed),
+            ("\u{100884}  Test \"mixed results\" with 2 test cases failed after 0.001 seconds with 2 issues (including 1 known issue).", .failed),
+            ("✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.", nil),
+            ("√ Test run with 0 tests in 0 suites passed after 0.001 seconds.", nil),
+            ("━ Test known() passed after 0.001 seconds with 1 known issue.", .passed),
+            ("- Test known() passed after 0.001 seconds with 1 known issue.", .passed),
+            ("× Test broken() failed after 0.001 seconds with 1 issue.", .failed),
+            ("➜ Test later() skipped.", .skipped),
+            ("- Test known() passed after 0.001 seconds.", nil),
+            ("× Test broken() passed after 0.001 seconds.", nil),
+            ("√ Test broken() failed after 0.001 seconds with 1 issue.", nil),
+        ]
+        for (line, status) in cases {
+            XCTAssertEqual(TestReport([line]).finished.map(\.status), [status].compactMap { $0 }, line)
+        }
+    }
+
+    /// The Windows zero summary closes its phase without counting a test. A positive run counts once.
+    func testAWindowsRunHasAPhaseAndAPass() {
+        let start = "◊ Test run started."
+        let zero = "√ Test run with 0 tests in 0 suites passed after 0.001 seconds."
+        let pass = "√ Test total(_:) with 2 test cases passed after 0.001 seconds."
+        let summary = "√ Test run with 1 test in 1 suite passed after 0.001 seconds."
+        let other = "Test Case 'Other.testOne' passed (0.001 seconds)"
+        for ending in ["\n", "\r\n", "\r\r\n"] {
+            var output = OutputLines()
+            let records = [start, other, zero, start, pass, summary]
+            let lines = output.take((records.joined(separator: ending) + ending).utf8)
+            XCTAssertEqual(TestReport(lines).finished.map(\.status), [.passed])
+            XCTAssertTrue(TestReport(lines).names.isEmpty)
+            XCTAssertEqual(TestReport([start, pass, summary]).finished.map(\.status), [.passed])
+            XCTAssertFalse(TestRun.ranAny([zero]))
+            XCTAssertTrue(TestRun.ranAny([summary]))
+            XCTAssertEqual(TestReport([start, zero, other]).names.first?.method, "testOne")
+        }
+    }
+
+    /// A Unicode separator in a quoted reason stays inside its physical record.
+    func testASkipMessageWithAUnicodeSeparatorInText() {
+        let records = [
+            "\u{1007c8}  Test run started.",
+            "\u{10065f}  Test \"counts skipped: \"zero\" by default\" skipped: \"first\u{2028}second\"",
+            "\u{1007c8}  Test \"later\" started.",
+            "\u{10105b}  Test \"later\" passed after 0.001 seconds."
+        ]
+        XCTAssertEqual(TestReport(records).finished.map(\.status), [.skipped, .passed])
+    }
+
+    /// Only unquoted parentheses delimit the parameters of a runner function.
+    func testAParameterLabelDoesNotHideThePassBesideASkip() {
+        let records = [
+            "\u{1007c8}  Test run started.",
+            "\u{10065f}  Test offline() skipped: \"offline\"",
+            "\u{1007c8}  Test total(`price in dollars`:) started.",
+            "\u{1007c8}  Test case passing 1 argument price → 1 to total(`price in dollars`:) started.",
+            "\u{1007c8}  Test case passing 1 argument price → 2 to total(`price in dollars`:) started.",
+            "\u{10105b}  Test total(`price in dollars`:) with 2 test cases passed after 0.001 seconds."
+        ]
+        XCTAssertEqual(TestReport(records).finished.map(\.status), [.skipped, .passed])
+        XCTAssertFalse(TestRun.skippedAll(records))
+        for name in ["total(_:`price (in dollars)`:)", "`total cost`(`a ) b`:)"] {
+            XCTAssertTrue(TestRun.ranAny(["✔ Test \(name) passed after 0.001 seconds."]), name)
+        }
+        for name in ["total(`cost:)", "total(price in dollars:)", "total(():)"] {
+            XCTAssertFalse(TestRun.ranAny(["✔ Test \(name) passed after 0.001 seconds."]), name)
+        }
+    }
+
+    /// Counts have no leading zeroes and agree with the noun they quantify.
+    func testAPaddedCountIsNotARunnerSummary() {
+        for counts in ["01 test in 1 suite", "00 tests", "1 test in 01 suite", "1 tests", "2 tests in 1 suites"] {
+            let line = "✔ Test run with \(counts) passed after 0.001 seconds."
+            XCTAssertFalse(TestRun.ranAny([line]), line)
+        }
+    }
+
     /// LF alone separates JSON events, even for messages longer than a process output chunk.
     func testASkipMessageSurvivesItsUnicodeSeparator() {
         let began = #"{"kind":"event","payload":{"kind":"runStarted"},"version":"6.4.0"}"#
