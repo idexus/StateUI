@@ -484,8 +484,8 @@ final class LocalDragPressTests: XCTestCase {
         try await window.close()
     }
 
-    /// A CANCELLED DRAG LEAVES THE NEXT ONE'S PREVIEW: an area whose surface changed area while its drag ran ends with
-    /// the host's cancel, and once idle, its leaving clears nothing the next drag wrote to the binding both share.
+    /// Changing the surface's owner ends the drag. A late host cancellation is harmless, and removing
+    /// the idle surface leaves the next drag's preview intact.
     func testACancelledDragLeavesTheNextDragsPreview() async throws {
         let first = LocalDrag<Int>(), temporary = LocalDrag<Int>(), second = LocalDrag<Int>()
         let swap = State(wrappedValue: false), show = State(wrappedValue: true)
@@ -511,8 +511,10 @@ final class LocalDragPressTests: XCTestCase {
         XCTAssertEqual(shared.wrappedValue, 1)
         swap.wrappedValue = true
         try await window.flush()
+        XCTAssertNil(shared.wrappedValue, "the owner change ends the drag before cancellation")
         try a.send(.cancelPress)
         try await window.flush()
+        XCTAssertNil(shared.wrappedValue, "the late cancellation leaves the preview clear")
         swap.wrappedValue = false
         try await window.flush()
         let b = try window.element("second")
