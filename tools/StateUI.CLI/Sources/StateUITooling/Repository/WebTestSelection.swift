@@ -34,11 +34,23 @@ struct WebTestSelection {
         let name: String
 
         init?(_ id: String, product: String) {
-            guard id.hasPrefix(product + "."),
-                  let match = id.dropFirst(product.count + 1).wholeMatch(of: /([^.,\/\s]+)\/([^.,\/\s]+)/) else { return nil }
+            guard id.hasPrefix(product + ".") else { return nil }
+            let parts = id.dropFirst(product.count + 1).split(separator: "/", omittingEmptySubsequences: false)
+            guard parts.count == 2, parts.allSatisfy(Self.identifier) else { return nil }
             self.id = id
-            type = String(match.1)
-            name = String(match.2)
+            type = String(parts[0])
+            name = String(parts[1])
+        }
+
+        private static func identifier(_ part: Substring) -> Bool {
+            guard let first = part.unicodeScalars.first, part != "_" else { return false }
+            func symbol(_ scalar: Unicode.Scalar) -> Bool {
+                scalar.properties.isEmoji && scalar.properties.generalCategory == .otherSymbol
+            }
+            guard first == "_" || first.properties.isXIDStart || symbol(first) else { return false }
+            return part.unicodeScalars.dropFirst().allSatisfy {
+                $0.properties.isXIDContinue || symbol($0) || $0 == "\u{200D}" || $0.properties.isEmojiModifier
+            }
         }
     }
 

@@ -94,10 +94,12 @@ A package reporting only skips is skipped on its own and through a plan
 (`TestRun.status`).
 
 The Web's inventory and commands use the same parsed methods (`WebTestSelection.resolve`).
-A listing keeps Unicode class and method names. An unfiltered run reports
-a method ID it cannot route, including an empty component or an extra
-separator. Unfiltered browser entries
-always name classes, including names without the `Tests` suffix. A check the
+A method ID has the form `Product.Class/method`. Class and method names
+use Unicode identifier characters, underscores and emoji. A digit cannot
+start a name, and a lone underscore or `()` supplies no name. Unfiltered
+runs pass Node IDs through with their original spelling and report
+unroutable IDs containing a slash. Configured browser entries name
+classes, including names without the `Tests` suffix. A check the
 manifest names carries its selectors with its arguments
 (`TestManifest.check(_:)`), so none of them is left out unseen.
 

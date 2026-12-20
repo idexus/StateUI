@@ -6,6 +6,31 @@ import Foundation
 import XCTest
 
 final class WebSuiteTests: XCTestCase {
+    /// A parenthesized empty argument list alone names no test method.
+    func testABrowserClassNeedsAMethodIdentifier() throws {
+        let web = try selection
+        let name = try XCTUnwrap(web.inBrowser.first(where: { $0.hasSuffix("Tests") }))
+        let id = "\(web.plan.product).\(name)/()"
+        let filter = try TestFilter(name)
+        let result = web.resolve([id], filter: filter)
+        XCTAssertEqual(result.missing, [name], "punctuation supplied the missing class")
+        XCTAssertTrue(result.runs.browser.isEmpty, "a class without a method was scheduled")
+        let controls = ([web.plan.conformance] + web.inBrowser.filter { $0 != name }).map {
+            "\(web.plan.product).\($0)/testReal"
+        }
+        let all = web.resolve(controls + [id], filter: nil)
+        XCTAssertTrue(all.missing.contains(id))
+        XCTAssertTrue(all.missing.contains(name), "an unfiltered run credited an empty method")
+    }
+
+    /// Node receives the listed scalars even when a precomposed spelling compares equal.
+    func testADecomposedNameReachesNodeByteForByte() throws {
+        let web = try selection
+        let id = "\(web.plan.product).E\u{301}cranTests/testE\u{301}cran"
+        let result = web.resolve([id], filter: nil)
+        XCTAssertEqual(result.runs.node.map { Array($0.utf8) }, [Array(id.utf8)])
+    }
+
     /// Discovery preserves the Unicode spelling of each listed Node method.
     func testAnUnfilteredNodeSuiteKeepsAUnicodeClass() throws {
         let plan = try HostTestPlan(RepositoryPlanTests.root, .web)
@@ -22,7 +47,8 @@ final class WebSuiteTests: XCTestCase {
     func testAnUnroutableMethodIsReportedByID() throws {
         let web = try selection
         let product = web.plan.product
-        let ids = ["/testA", "Cases/", "Cases/testA/extra", "Cases/testA,testB"].map { "\(product).\($0)" }
+        let ids = ["/testA", "Cases/", "Cases/testA/extra", "Cases/testA,testB", "()/testA",
+                   "Cases/testA()", "Cases/12", "1Bad/testA", "Cases/a-b", "Cases/!!!"].map { "\(product).\($0)" }
         let listed = ([web.plan.conformance] + web.inBrowser).map { "\(product).\($0)/testOne" }
         let result = web.resolve(listed + ids, filter: nil)
         XCTAssertEqual(result.missing, ids)

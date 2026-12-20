@@ -1973,9 +1973,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   final period on Apple platforms. SwiftPM progress and numbered Android
   parts count only within their totals. Only Android accepts untimed cases.
 
-- Web test discovery requires a method for each configured browser class, even
-  when a conformance family has the same name. Unfiltered runs preserve Unicode
-  Node test names and report malformed method IDs.
+- Web test discovery requires a method identifier for each configured browser
+  class. An empty argument list alone cannot supply one. Unfiltered runs
+  preserve the original spelling of Unicode Node IDs and report malformed
+  slash-separated IDs.
 
 - The Gallery index recognizes single-line regex literals ending in an escaped
   space after `return` or `=`. A division operator passed as an argument
