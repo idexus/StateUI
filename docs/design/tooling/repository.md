@@ -86,15 +86,32 @@ are held to their API records for the simulator's triple and SDK.
 
 A view exists only in an application's process, so Android's tests are a
 test APK, `lib/StateUI/StateUI.Android/Tests`, run by its instrumentation.
-Before building, the tool checks the suite's literal registration lists.
-Each direct `XCTestCase` class needs a `testCase(Type.allTests)` entry in
-the runner. Each zero-argument `test…` method in the class or its extensions
-needs a matching string and function in that class's static `allTests`
-array, stored or returned directly. The scanner groups Swift tokens and
-ignores whitespace and comments, including nested block comments. Quoted
-text supplies only the literal name in a tuple. The check assumes ordinary
-identifiers, literal spellings and unconditional lists. It does not evaluate
-build conditions or generated code. `--suite host:android` builds the
+Before building, the tool checks top-level classes that directly inherit
+`XCTestCase` or `XCTest.XCTestCase`. Each needs a `testCase(Type.allTests)`
+entry in the runner's literal `testCases` array. The reader also accepts
+a file containing just these calls separated by commas. An extension of
+a nested type contributes nothing to the enclosing class.
+
+For each zero-argument `test…` method in the class or its extensions,
+the tool checks the static `allTests` array. It accepts a stored literal
+or a single array returned by an implicit or explicit getter, with
+optional `return`. Declaration modifiers such as `nonisolated(unsafe)`
+can follow `static`. Each pair needs an unescaped, single-line label
+matching the ordinary Swift method identifier exactly. A method can
+appear alone or qualified with the declaring type or `Self`. A class
+without such methods can generate cases, as the vocabulary walk does.
+Only its registration in the runner is checked.
+
+The reader skips nested comments and groups strings, including multiline,
+raw and interpolated strings, and regex literals as single tokens.
+Use bare regexes in expression positions such as after `=`, `return`
+or an opening delimiter. Use matching pound delimiters for multiline
+patterns or ambiguous slashes. The reader assumes ordinary identifiers
+and unconditional declarations. It reports the source file for unclosed
+literals or groups, conditional declarations and lists it cannot read.
+It does not expand macros, resolve type aliases or evaluate expressions.
+
+`--suite host:android` builds the
 test APK for the device's ABI - an Android head (android-heads.md) - installs
 it on the device or emulator `--device` names (a virtual device not running
 booted first), clears the verdicts an earlier run left, keeps the screen on

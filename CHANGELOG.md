@@ -1996,10 +1996,13 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   supply a browser method. Unrecognized slash-separated IDs are reported.
   The tool and mobile selectors compare Swift test names by Unicode scalar.
   Android dispatches selected bodies in order, checking each callback
-  against the exact title. Missing or unexpected callbacks fail the run. Selection and coverage preserve
-  U+200B and split at scalar delimiters. Numbered family parts use ASCII digits.
+  against the exact title. Missing or unexpected callbacks fail the run.
+  Selection and coverage preserve U+200B and split at scalar delimiters. Numbered family parts use ASCII digits.
   Android checks each class’s own literal test list and the runner’s
-  registrations, ignoring comments and spacing. It quotes the filter for the
+  registrations. Quotes inside regexes leave declarations visible. Explicit
+  getters, modifiers after `static` and owner-qualified methods are accepted.
+  Unreadable lists for declared methods stop preflight with a diagnostic.
+  Android quotes the filter for the
   device shell and accepts only class and method in each reported name.
   Selected package runs separate XCTest scalar filters from Swift Testing
   filters. The tool checks each result against the original spelling.

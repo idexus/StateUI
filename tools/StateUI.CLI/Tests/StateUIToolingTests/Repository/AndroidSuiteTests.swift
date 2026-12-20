@@ -8,7 +8,7 @@ import XCTest
 
 final class AndroidSuiteTests: XCTestCase {
     /// Quoted examples, unrelated arrays and local functions supply no registrations.
-    func testAListBelongsToTheRegistryItDeclares() {
+    func testAListBelongsToTheRegistryItDeclares() throws {
         let source = ##"""
             final class PriceTests: XCTestCase {
                 static let samples = [("testTax", testTax)]
@@ -26,20 +26,20 @@ final class AndroidSuiteTests: XCTestCase {
             let unused = [testCase(PriceTests.allTests)]
             let testCases: [XCTestCaseEntry] = []
             """#
-        XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: runner), ["testTax", "PriceTests"])
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: runner), ["testTax", "PriceTests"])
     }
 
     /// An extension can supply the method in another source file.
-    func testAListMatchesTheMethodsOfItsExtensions() {
+    func testAListMatchesTheMethodsOfItsExtensions() throws {
         var registry = AndroidTestRegistry()
-        registry.read("extension Prices { func testTax() {} func testPrice() {} }")
-        registry.read(#"class Prices: XCTestCase { static let allTests = [("testTax", /* rate */ testTax)] }"#)
-        registry.read("let testCases = [testCase( Prices /* list */ . allTests )]", runner: true)
-        XCTAssertEqual(registry.missing, ["testPrice"])
+        try registry.read("extension Prices { func testTax() {} func testPrice() {} }")
+        try registry.read(#"class Prices: XCTestCase { static let allTests = [("testTax", /* rate */ testTax)] }"#)
+        try registry.read("let testCases = [testCase( Prices /* list */ . allTests )]", runner: true)
+        XCTAssertEqual(try registry.missing, ["testPrice"])
     }
 
     /// Only live entries in the list and runner register a test.
-    func testACommentCannotRegisterAMethodOrClass() {
+    func testACommentCannotRegisterAMethodOrClass() throws {
         let source = """
             final class PriceTests: XCTestCase {
                 static var allTests: [(String, (PriceTests) -> () throws -> Void)] {
@@ -53,16 +53,16 @@ final class AndroidSuiteTests: XCTestCase {
             }
             """
         let runner = "testCase(PriceTests.allTests)"
-        XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: runner), ["testTax"],
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: runner), ["testTax"],
                        "the commented tuple hid an unregistered method")
         let full = source.replacingOccurrences(of: "// ", with: "")
-        XCTAssertEqual(AndroidSuite.unlisted(in: full, runner: runner), [])
-        XCTAssertEqual(AndroidSuite.unlisted(in: full, runner: "// " + runner), ["PriceTests"],
+        XCTAssertEqual(try AndroidSuite.unlisted(in: full, runner: runner), [])
+        XCTAssertEqual(try AndroidSuite.unlisted(in: full, runner: "// " + runner), ["PriceTests"],
                        "the commented class would never run")
     }
 
     /// Both missing registrations are reported together.
-    func testACommentCannotSupplyBothRegistrations() {
+    func testACommentCannotSupplyBothRegistrations() throws {
         let source = """
             final class Price$Tests: XCTestCase {
                 static let allTests = [
@@ -74,12 +74,12 @@ final class AndroidSuiteTests: XCTestCase {
             }
             """
         let runner = "// testCase(Price$Tests.allTests),"
-        XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: runner), ["testPrice$USD", "Price$Tests"],
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: runner), ["testPrice$USD", "Price$Tests"],
                        "commented entries supplied both registrations")
     }
 
     /// A sibling class can declare the same method.
-    func testARegistrationBelongsToItsOwnClass() {
+    func testARegistrationBelongsToItsOwnClass() throws {
         let source = """
             final class EastTests: XCTestCase {
                 static let allTests = [("testPrice$USD", testPrice$USD)]
@@ -92,19 +92,19 @@ final class AndroidSuiteTests: XCTestCase {
             }
             """
         let runner = "testCase(EastTests.allTests), testCase(WestTests.allTests)"
-        XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: runner), ["testPrice$USD"],
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: runner), ["testPrice$USD"],
                        "the other class supplied the registration")
     }
 
     /// Comments between tokens leave the declarations visible.
-    func testADeclarationCanHaveTrivia() {
+    func testADeclarationCanHaveTrivia() throws {
         let source = "final class Price$Tests /* billing */ : XCTestCase { func testPrice$USD /* legacy */ () {} }"
-        XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: ""), ["testPrice$USD", "Price$Tests"],
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: ""), ["testPrice$USD", "Price$Tests"],
                        "an inline comment hid both declarations")
     }
 
     /// Commented examples introduce no tests.
-    func testACommentCannotDeclareAMethod() {
+    func testACommentCannotDeclareAMethod() throws {
         let source = """
             final class PriceTests: XCTestCase {
                 static let allTests = [("testValue", testValue)]
@@ -112,24 +112,24 @@ final class AndroidSuiteTests: XCTestCase {
                 // func testPrice$USD() {}
             }
             """
-        XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: "testCase(PriceTests.allTests)"), [],
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: "testCase(PriceTests.allTests)"), [],
                        "a comment blocked the suite")
     }
 
     /// Spacing between tokens is immaterial in both lists.
-    func testARegistrationAllowsSwiftWhitespace() {
+    func testARegistrationAllowsSwiftWhitespace() throws {
         let source = """
             final class PriceTests: XCTestCase {
                 static let allTests = [("testPrice$USD",testPrice$USD)]
                 func testPrice$USD() {}
             }
             """
-        XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: "testCase( PriceTests.allTests )"), [],
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: "testCase( PriceTests.allTests )"), [],
                        "valid registrations were rejected")
     }
 
     /// A computed list can use compact tuples.
-    func testACompactComputedListRegistersItsMethods() {
+    func testACompactComputedListRegistersItsMethods() throws {
         let source = """
             final class PriceTests: XCTestCase {
                 static var allTests: [(String, (PriceTests) -> () throws -> Void)] {
@@ -138,7 +138,7 @@ final class AndroidSuiteTests: XCTestCase {
                 func testPrice$USD() {}
             }
             """
-        XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: "testCase(PriceTests.allTests)"), [],
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: "testCase(PriceTests.allTests)"), [],
                        "a registered test blocked the suite")
     }
 
@@ -160,13 +160,13 @@ final class AndroidSuiteTests: XCTestCase {
     }
 
     /// The registry scans complete Swift identifiers in both declarations.
-    func testAnAndroidRegistryFindsUnlistedTests() {
+    func testAnAndroidRegistryFindsUnlistedTests() throws {
         for (type, method) in [("Price$Tests", "testPrice$USD"), ("\u{200D}PriceTests", "test²\u{600}"),
                                ("Price\u{600}", "testPrice\u{200B}")] {
             let source = "final class \(type): XCTestCase { func \(method)() {} }"
-            XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: ""), [method, type])
+            XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: ""), [method, type])
             let listed = source + " extension \(type) { static var allTests: [Entry] { [(\"\(method)\", \(method))] } }"
-            XCTAssertEqual(AndroidSuite.unlisted(in: listed, runner: "testCase(\(type).allTests)"), [])
+            XCTAssertEqual(try AndroidSuite.unlisted(in: listed, runner: "testCase(\(type).allTests)"), [])
         }
     }
 
@@ -190,7 +190,7 @@ final class AndroidSuiteTests: XCTestCase {
     #endif
 
     /// A test its file's `allTests` leaves out, and a case the runner does not name, would never run: both are found.
-    func testWhatNoListNamesIsFound() {
+    func testWhatNoListNamesIsFound() throws {
         let source = """
             final class AndroidSliderTests: XCTestCase {
                 static let allTests = [("testValue", testValue)]
@@ -200,7 +200,7 @@ final class AndroidSuiteTests: XCTestCase {
             final class AndroidLostTests: XCTestCase {}
             """
         let runner = "testCase(AndroidSliderTests.allTests),"
-        XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: runner), ["testForgotten", "AndroidLostTests"])
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: runner), ["testForgotten", "AndroidLostTests"])
     }
 
     /// Two verdict files compare by their verdicts, whatever revision each stood at.
@@ -249,5 +249,155 @@ final class AndroidSuiteTests: XCTestCase {
         try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
         try Data().write(to: support.appendingPathComponent("DeskRegistry.swift"))
         XCTAssertThrowsError(try AndroidSuite.unlisted(in: root, registry: "DeskRegistry.swift"), "two files bear the name")
+    }
+
+    private let runner = "let testCases = [testCase(PriceTests.allTests)]"
+
+    /// A nested type has its own registrations.
+    func testANestedExtensionCannotListAnOuterMethod() throws {
+        let source = """
+            final class PriceTests: XCTestCase {
+                struct Helper {}
+                func testTax() {}
+                func testTotal() {}
+                static var allTests: [(String, (PriceTests) -> () -> Void)] { [("testTotal", testTotal)] }
+            }
+            """
+        let nested = """
+
+            extension PriceTests.Helper {
+                func testTax() {}
+                static var allTests: [(String, (PriceTests.Helper) -> () -> Void)] { [("testTax", testTax)] }
+            }
+            """
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: runner), ["testTax"])
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source + nested, runner: runner), ["testTax"],
+                       "the nested helper supplied the outer class's missing tuple")
+    }
+
+    /// A quote in a regex leaves subsequent methods visible.
+    func testARegexCannotHideADeclaration() throws {
+        XCTAssertNotNil("\"".firstMatch(of: #/"/#))
+        let source = ##"""
+            final class PriceTests: XCTestCase {
+                static var allTests: [(String, (PriceTests) -> () -> Void)] { [("testTotal", testTotal)] }
+                func testTotal() { _ = #/"/# }
+                func testTax() {}
+            }
+            """##
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: runner), ["testTax"],
+                       "a regex swallowed the unregistered method")
+    }
+
+    /// A quote in a regex leaves the literal list visible.
+    func testARegexCannotHideARegistration() throws {
+        let source = ##"""
+            final class PriceTests: XCTestCase {
+                func testTotal() { _ = #/"/# }
+                static var allTests: [(String, (PriceTests) -> () -> Void)] { [("testTotal", testTotal)] }
+            }
+            """##
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: runner), [],
+                       "a regex hid a live registration")
+    }
+
+    /// A read-only property can spell out its getter.
+    func testAGetterCanReturnTheLiteralList() throws {
+        let source = """
+            final class PriceTests: XCTestCase {
+                func testTotal() {}
+                static var allTests: [(String, (PriceTests) -> () -> Void)] {
+                    get { return [("testTotal", testTotal)] }
+                }
+            }
+            """
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: runner), [],
+                       "an explicit getter returning the literal list was rejected")
+    }
+
+    /// A stored list can declare its isolation after static.
+    func testAStaticListAllowsFurtherModifiers() throws {
+        let source = """
+            final class PriceTests: XCTestCase {
+                func testTotal() {}
+                static nonisolated(unsafe) let allTests = [("testTotal", testTotal)]
+            }
+            """
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: runner), [],
+                       "a declaration modifier hid the stored list")
+    }
+
+    /// Only a method of the declaring type can supply the tuple.
+    func testAQualifiedMethodNamesItsOwner() throws {
+        let source = """
+            final class PriceTests: XCTestCase {
+                static var allTests: [(String, (PriceTests) -> () -> Void)] {
+                    [("testQualified", PriceTests.testQualified), ("testPlain", testPlain)]
+                }
+                func testQualified() {}
+                func testPlain() {}
+            }
+            """
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: runner), [])
+        let foreign = source.replacingOccurrences(of: "PriceTests.testQualified", with: "Other.testQualified")
+        XCTAssertEqual(try AndroidSuite.unlisted(in: foreign, runner: runner), ["testQualified"])
+    }
+
+    /// Quotes, delimiters and apparent declarations inside literals never enter either list.
+    func testALiteralIsOpaqueInEachRegistryFile() throws {
+        let literals = ###"""
+            let a = /"/
+            let b = ##/" /# { /* " /##
+            let c = #/
+                " [ { func testGhost() {}
+                /#
+            let d = "\(String(describing: #/"/#))"
+            let e = #"""
+                testCase(PriceTests.allTests) " } /* func testExtra() {}
+                """#
+            let f = 6 / 3 / 2
+            let g = 6/3/2
+            let h = /a\/"/
+            """###
+        let source = """
+            class PriceTests: XCTestCase {
+                \(literals)
+                func testTax() {}
+                static let allTests = []
+            }
+            """
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: literals + "\n" + runner), ["testTax"])
+        XCTAssertEqual(try AndroidSuite.unlisted(in: source, runner: literals + "\nlet testCases = []"),
+                       ["testTax", "PriceTests"])
+    }
+
+    /// Unsupported source and dynamic lists stop preflight with the source path.
+    func testARegistryRejectsUnreadableSource() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let file = root.appendingPathComponent("Registry.swift")
+        for text in ["let r = #/unfinished", "let testCases = makeCases()",
+                     "let testCases = [testCase(PriceTests.allTests)].filter { _ in false }",
+                     "class PriceTests: XCTestCase { func testTax() {} static var allTests: [Entry] { get { return makeList() } } }",
+                     "class PriceTests: XCTestCase { func testTax() {} static let allTests = [makeEntry()] }",
+                     "class PriceTests: XCTestCase { func `test value`() {} }",
+                     "#if DEBUG\nlet testCases = []\n#endif"] {
+            let source = text.hasPrefix("class ") ? text + "\n" + runner : text
+            try Data(source.utf8).write(to: file)
+            XCTAssertThrowsError(try AndroidSuite.unlisted(in: root, registry: file.lastPathComponent), text) { error in
+                XCTAssertTrue((error as? ToolingError)?.message.contains("Registry.swift: Cannot read") == true)
+            }
+        }
+    }
+
+    /// A generated walk has no test methods until an extension declares one.
+    func testAGeneratedWalkStillChecksItsExtensions() throws {
+        var registry = AndroidTestRegistry()
+        try registry.read("class PriceTests: XCTestCase { static var allTests: [Entry] { parts.map(makeEntry) } }")
+        try registry.read(runner, runner: true)
+        XCTAssertEqual(try registry.missing, [])
+        try registry.read("extension PriceTests { func testTax() {} }")
+        XCTAssertThrowsError(try registry.missing)
     }
 }

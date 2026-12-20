@@ -106,16 +106,19 @@ struct AndroidSuite {
         var declarations = AndroidTestRegistry()
         for path in paths {
             let text = try String(contentsOf: sources.appendingPathComponent(path), encoding: .utf8)
-            declarations.read(text, runner: path == found)
+            do { try declarations.read(text, runner: path == found, path: path) }
+            catch let error as ToolingError {
+                throw ToolingError(error.code, "\(path): \(error.message)")
+            }
         }
-        return declarations.missing
+        return try declarations.missing
     }
 
-    static func unlisted(in text: String, runner: String) -> [String] {
+    static func unlisted(in text: String, runner: String) throws -> [String] {
         var declarations = AndroidTestRegistry()
-        declarations.read(text)
-        declarations.read(runner, runner: true)
-        return declarations.missing
+        try declarations.read(text)
+        try declarations.read(runner, runner: true)
+        return try declarations.missing
     }
 
     // MARK: Building
