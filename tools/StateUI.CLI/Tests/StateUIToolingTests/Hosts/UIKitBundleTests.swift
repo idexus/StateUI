@@ -37,6 +37,32 @@ final class UIKitBundleTests: XCTestCase {
             minimumSystem: "26.4", platform: platform, work: root.appendingPathComponent("work"))
     }
 
+    /// A large executable can be checked even when no external inspector is on the search path.
+    func testALargeImageNeedsNoExternalLibraryInspector() throws {
+        let bundle = try bundle()
+        let program = bundle.binaries.appendingPathComponent(bundle.product)
+        let file = try FileHandle(forWritingTo: program)
+        try file.truncate(atOffset: 512 * 1024 * 1024)
+        try file.close()
+        let path = ProcessInfo.processInfo.environment["PATH"]
+        TestEnvironment.set("PATH", bundle.binaries.path)
+        defer { TestEnvironment.set("PATH", path) }
+        try UIKitLibraries.verify(program, in: bundle.binaries, platform: nil)
+    }
+
+    /// A truncated command table or an invalid string offset cannot hide a dependency.
+    func testAMalformedImageStopsAssembly() throws {
+        let bundle = try bundle()
+        let program = bundle.binaries.appendingPathComponent(bundle.product)
+        for size: UInt32 in [0, 8, 16, 32] {
+            let words: [UInt32] = [0xfeedfacf, 0x0100000c, 0, 2, 1, 16, 0, 0, 0x8000001c, size, 16, 0]
+            try words.withUnsafeBytes { try Data($0).write(to: program) }
+            XCTAssertThrowsError(try UIKitLibraries.verify(program, in: bundle.binaries, platform: nil)) { error in
+                XCTAssertEqual((error as? ToolingError)?.code, .toolFailed)
+            }
+        }
+    }
+
     /// Two assemblies from one build each carry a loadable chain of libraries. A missing link stops assembly.
     func testAReusedBuildSuppliesEveryLinkedLibraryAtAssembly() async throws {
         var bundle = try bundle()
@@ -74,8 +100,7 @@ final class UIKitBundleTests: XCTestCase {
         for staging in ["phone", "tablet"] {
             let folder = try await bundle.assemble(in: bundle.work.appendingPathComponent(staging), signing: .adHoc)
             let program = folder.appendingPathComponent(bundle.product)
-            let commands = try await ToolStep.run(.name("otool"), ["-l", program.path])
-            XCTAssertTrue(commands.contains("path @executable_path/Frameworks (offset "), staging)
+            XCTAssertTrue(try MachOLibraries(program).paths.contains("@executable_path/Frameworks"), staging)
             for name in [core, host] {
                 XCTAssertTrue(FileManager.default.fileExists(atPath: folder.appendingPathComponent("Frameworks/" + name).path), name)
             }

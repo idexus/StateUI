@@ -38,7 +38,9 @@ the Dock and opens its own links.
 `<Product>.app` holds the head at its root and the dynamic libraries
 SwiftPM builds beside it in `Frameworks`. The application and simulator
 suite both link with the runpath `@executable_path/Frameworks`. Before
-signing, assembly reads the staged Mach-O load commands with `otool -l`.
+signing, assembly maps each staged Mach-O image with `macho_for_each_slice`
+and reads its 64-bit load commands in process. Each path must end inside
+its command. No external inspector or process timeout gates this check.
 It follows required `@rpath` dylibs through their dependencies, including
 reexports. A missing library or missing bundle runpath stops assembly.
 The suite can also load support libraries from the simulator platform's

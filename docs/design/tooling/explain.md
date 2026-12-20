@@ -14,7 +14,8 @@ as [evidence of execution](tests.md#every-name-matches). They assume
 separate runner phases, complete and uninterrupted records within the
 process line limit, and no user output that looks like a record or its
 ending. These checks recognize a subset of runner output. Plain text
-cannot identify the author of a matching line. A pass
+cannot identify the author of a matching line, so a matching line from
+application code can satisfy a check even if the test never runs. A pass
 or failure with a known parameterized signature needs the recorder's
 case count. A display name alone leaves the signature unknown.
 

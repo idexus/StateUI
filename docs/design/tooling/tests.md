@@ -69,9 +69,10 @@ A filter names a class, `Class/test` or a host's conformance family
 exactly. Each name needs evidence of at least one matching test.
 A package lists its tests and rejects an unknown name before it runs
 (`PackageTests.select`). A host suite and a manifest's check filter inside
-SwiftPM or inside their test application. `TestReport` reads each complete
-record once. SwiftPM reports timed XCTest cases and parallel progress with
-a qualified test ID. A bracketed Apple case ends in a period. Only Android
+SwiftPM or inside their test application. `TestReport` counts each
+recognized text record once. A matching line of user output can supply
+false evidence or appear to duplicate a result. SwiftPM reports timed
+XCTest cases and parallel progress with a qualified test ID. A bracketed Apple case ends in a period. Only Android
 reports bare outcomes, with exactly one class and method, optionally
 followed by a numbered part. Progress and part numbers
 start at one, fit in `Int` and cannot exceed their stated total. A positive

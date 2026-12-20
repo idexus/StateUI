@@ -80,7 +80,7 @@ public struct UIKitBundle: Sendable {
         for library in libraries {
             try files.copyItem(at: binaries.appendingPathComponent(library), to: frameworks.appendingPathComponent(library))
         }
-        try await UIKitLibraries.verify(program, in: frameworks, platform: platformLibraries)
+        try UIKitLibraries.verify(program, in: frameworks, platform: platformLibraries)
 
         let images = application.appendingPathComponent("Resources/Images")
         if files.fileExists(atPath: images.path) {
