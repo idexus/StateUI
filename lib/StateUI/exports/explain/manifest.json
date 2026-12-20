@@ -11,9 +11,9 @@
     "symbols.jsonl" : "ff480760d29b92cf0ea7e2e8dec61c12df8cb367d40c39cbf009da77dcbf07d6"
   },
   "fingerprint" : "b193f42b0c4a0976f3792629751843df096b0c67f509b8d23830c99bf99dc8e2",
-  "revision" : "db0815a1ea2f7e93e8c3451dd1383dfcf069bf54",
+  "revision" : "10fbad330b4778e2203a73a63142daa7e5bf4664",
   "schema" : 1,
-  "swift" : "Apple Swift version 6.4.2 (swift-6.4.2-RELEASE)",
+  "swift" : "Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)",
   "target" : "arm64-apple-macosx26.6",
   "tool" : "0.9.0",
   "version" : "0.9.0"
