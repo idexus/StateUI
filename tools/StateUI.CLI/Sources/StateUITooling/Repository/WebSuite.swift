@@ -49,12 +49,11 @@ struct WebSuite {
             .split(separator: "\n").map(String.init).filter { $0.hasPrefix("\(plan.product).") }
         // A listing that failed or ran out of time lists nothing, and a name it holds nothing of runs nothing.
         let selection = try WebTestSelection(plan)
-        let missing = selection.missing(listed, filter: filter)
+        let (missing, (inNode, inBrowser)) = selection.resolve(listed, filter: filter)
         guard missing.isEmpty else {
             reporter.progress("no test listed for \(missing.joined(separator: ", "))")
             return phases + [SuiteResult.Phase(name: "tests listed", passed: false)]
         }
-        let (inNode, inBrowser) = selection.split(listed, filter: filter)
         if !inNode.isEmpty {
             reporter.progress("running the Web host's tests in Node")
             phases.append(SuiteResult.Phase(name: "tests in Node", passed: try await node(

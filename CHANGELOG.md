@@ -1960,6 +1960,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Tooling
 
+- Web test discovery requires a method for each configured browser class, even
+  when a conformance family has the same name.
+
 - The Gallery index ignores calls inside returned regex literals and keeps calls
   following a division operator passed as a function argument.
 

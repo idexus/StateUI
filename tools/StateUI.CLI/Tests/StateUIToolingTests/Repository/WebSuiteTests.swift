@@ -26,7 +26,7 @@ final class WebSuiteTests: XCTestCase {
             try #"{"schemaVersion":1,"classes":["\#(name)"]}"#.write(to: browser, atomically: true, encoding: .utf8)
             let current = try WebTestSelection(plan)
             let test = "\(plan.product).\(name)/testOne"
-            let selected = try current.split([test], filter: TestFilter(name))
+            let selected = try current.resolve([test], filter: TestFilter(name)).runs
             XCTAssertEqual(selected.browser, ["\(plan.product).\(name)"])
             XCTAssertTrue(selected.node.isEmpty)
             XCTAssertEqual(try TestManifest(root).check("docs.check").arguments.last, "\\.\(name)/")
@@ -41,7 +41,7 @@ final class WebSuiteTests: XCTestCase {
     /// Unfiltered, Node runs the host's own tests a page with a DOM enough for; a browser runs every conformance
     /// family and the host's classes that run a host.
     func testTheTestsSplitWhereTheyRun() throws {
-        let (node, browser) = try selection.split(listed, filter: nil)
+        let (node, browser) = try selection.resolve(listed, filter: nil).runs
         XCTAssertEqual(node, ["StateUIWebTests.WebRelayTests/testOne"])
         XCTAssertTrue(browser.starts(with: ["StateUIWebTests.WebConformanceTests/testButton", "StateUIWebTests.WebConformanceTests/testSlider"]))
         XCTAssertTrue(browser.contains("StateUIWebTests.WebLookTests"))
@@ -50,7 +50,7 @@ final class WebSuiteTests: XCTestCase {
     /// Every family, as `conformance run --all` asks for the class whole, runs each in a program of its own: one
     /// program holding them all strands the handlers its later families resume.
     func testEveryFamilyRunsApartWhenTheClassIsAskedWhole() throws {
-        XCTAssertTrue(try selection.split(listed, filter: try TestFilter(HostTestPlan(RepositoryPlanTests.root, .web).filter(nil))) == ([], [
+        XCTAssertTrue(try selection.resolve(listed, filter: try TestFilter(HostTestPlan(RepositoryPlanTests.root, .web).filter(nil))).runs == ([], [
             "StateUIWebTests.WebConformanceTests/testButton", "StateUIWebTests.WebConformanceTests/testSlider"]))
     }
 
@@ -59,18 +59,18 @@ final class WebSuiteTests: XCTestCase {
     /// run cannot pass.
     func testWhatIsListedNothingOfIsSaid() throws {
         let browser = try selection.inBrowser.map { "StateUIWebTests.\($0)/testOne" }
-        XCTAssertEqual(try selection.missing(listed + browser, filter: nil), [])
-        XCTAssertEqual(try selection.missing(listed, filter: try TestFilter("Button,WebLookTests,WebRelayTests/testOne")), [])
-        XCTAssertEqual(try selection.missing(listed, filter: try TestFilter("Bogus,Slider")), ["Bogus"])
-        XCTAssertEqual(try selection.missing([], filter: nil), try ["WebConformanceTests"] + selection.inBrowser)
-        XCTAssertEqual(try selection.missing([], filter: try TestFilter(HostTestPlan(RepositoryPlanTests.root, .web).filter(["Button"]))), ["Button"])
+        XCTAssertEqual(try selection.resolve(listed + browser, filter: nil).missing, [])
+        XCTAssertEqual(try selection.resolve(listed, filter: try TestFilter("Button,WebLookTests,WebRelayTests/testOne")).missing, [])
+        XCTAssertEqual(try selection.resolve(listed, filter: try TestFilter("Bogus,Slider")).missing, ["Bogus"])
+        XCTAssertEqual(try selection.resolve([], filter: nil).missing, try ["WebConformanceTests"] + selection.inBrowser)
+        XCTAssertEqual(try selection.resolve([], filter: try TestFilter(HostTestPlan(RepositoryPlanTests.root, .web).filter(["Button"]))).missing, ["Button"])
     }
 
     /// A name is listed only whole: a family, class or test whose name another's begins with stands in for nothing.
     func testANameIsListedOnlyWhole() throws {
         let listed = ["StateUIWebTests.WebConformanceTests/testButtonMenu2", "StateUIWebTests.WebLookTestsExtra/testPaint",
                       "StateUIWebTests.WebRelayTests/testOneMore"]
-        let missing = try selection.missing(listed, filter: try TestFilter("Button,WebLookTests,WebRelayTests/testOne,ButtonMenu"))
+        let missing = try selection.resolve(listed, filter: try TestFilter("Button,WebLookTests,WebRelayTests/testOne,ButtonMenu")).missing
         XCTAssertEqual(Set(missing), ["Button", "WebLookTests", "WebRelayTests/testOne"])
     }
 
@@ -79,19 +79,19 @@ final class WebSuiteTests: XCTestCase {
         let (browser, node) = ("StateUIWebTests.WebLookTests/testPaint", "StateUIWebTests.WebLookTestsExtra/testOther")
         let listed = [browser, "StateUIWebTests.WebLookTests/testColors", node]
         let filter = try TestFilter("WebLookTests/testPaint, WebLookTestsExtra/testOther")
-        XCTAssertEqual(try selection.missing(listed, filter: filter), [])
-        XCTAssertTrue(try selection.split(listed, filter: filter) == ([node], [browser]))
+        XCTAssertEqual(try selection.resolve(listed, filter: filter).missing, [])
+        XCTAssertTrue(try selection.resolve(listed, filter: filter).runs == ([node], [browser]))
     }
 
     /// A filter names a family, a class or a test, which runs where it belongs.
     func testAFilterRunsWhereItBelongs() throws {
-        XCTAssertTrue(try selection.split(listed, filter: try TestFilter("Button")) == ([], ["StateUIWebTests.WebConformanceTests/testButton"]))
-        XCTAssertTrue(try selection.split(listed, filter: try TestFilter("WebLookTests")) == ([], ["StateUIWebTests.WebLookTests"]))
-        XCTAssertTrue(try selection.split(listed, filter: try TestFilter("WebRelayTests/testOne")) == (["StateUIWebTests.WebRelayTests/testOne"], []))
+        XCTAssertTrue(try selection.resolve(listed, filter: try TestFilter("Button")).runs == ([], ["StateUIWebTests.WebConformanceTests/testButton"]))
+        XCTAssertTrue(try selection.resolve(listed, filter: try TestFilter("WebLookTests")).runs == ([], ["StateUIWebTests.WebLookTests"]))
+        XCTAssertTrue(try selection.resolve(listed, filter: try TestFilter("WebRelayTests/testOne")).runs == (["StateUIWebTests.WebRelayTests/testOne"], []))
         // Families, a list of them: each its test, or its parts.
         let parted = listed + ["StateUIWebTests.WebConformanceTests/testVisualElement1", "StateUIWebTests.WebConformanceTests/testVisualElement2",
                                "StateUIWebTests.WebConformanceTests/testButtonMenu"]
-        XCTAssertTrue(try selection.split(parted, filter: try TestFilter("Button,VisualElement")) == ([], [
+        XCTAssertTrue(try selection.resolve(parted, filter: try TestFilter("Button,VisualElement")).runs == ([], [
             "StateUIWebTests.WebConformanceTests/testButton", "StateUIWebTests.WebConformanceTests/testVisualElement1",
             "StateUIWebTests.WebConformanceTests/testVisualElement2"]))
     }
@@ -103,9 +103,9 @@ final class WebSuiteTests: XCTestCase {
         let selection = try WebTestSelection(plan)
         let first = try XCTUnwrap(selection.inBrowser.first)
         let listed = ["\(plan.product).\(plan.conformance)/testButton"]
-        XCTAssertEqual(selection.missing(listed, filter: nil), selection.inBrowser)
+        XCTAssertEqual(selection.resolve(listed, filter: nil).missing, selection.inBrowser)
         let whole = listed + selection.inBrowser.map { "\(plan.product).\($0)/testOne" }
-        XCTAssertEqual(selection.missing(whole, filter: nil), [], "every class listed: \(first) among them")
+        XCTAssertEqual(selection.resolve(whole, filter: nil).missing, [], "every class listed: \(first) among them")
     }
 
     /// A CLASS THE BROWSER RUNS IS A CLASS: a conformance test named like a missing browser class stands in for none.
@@ -115,7 +115,7 @@ final class WebSuiteTests: XCTestCase {
         let missing = try XCTUnwrap(selection.inBrowser.first)
         var listed = selection.inBrowser.dropFirst().map { "\(plan.product).\($0)/testOther" }
         listed.append("\(plan.product).\(plan.conformance)/test\(missing)")
-        XCTAssertEqual(selection.missing(listed, filter: nil), [missing])
+        XCTAssertEqual(selection.resolve(listed, filter: nil).missing, [missing])
     }
 
     /// A CLASS A FILTER NAMES STAYS A CLASS: missing, it is said - never stood in for by a conformance test of its name -
@@ -126,9 +126,9 @@ final class WebSuiteTests: XCTestCase {
         let name = try XCTUnwrap(web.inBrowser.first)
         let filter = try TestFilter(name)
         let method = "\(plan.product).\(plan.conformance)/test\(name)"
-        XCTAssertEqual(web.missing([method], filter: filter), [name], "an explicit class is missing")
+        XCTAssertEqual(web.resolve([method], filter: filter).missing, [name], "an explicit class is missing")
         let requested = "\(plan.product).\(name)"
-        XCTAssertEqual(web.split([method, requested + "/testReal"], filter: filter).browser,
+        XCTAssertEqual(web.resolve([method, requested + "/testReal"], filter: filter).runs.browser,
                        [requested], "run the actual class when both exist")
     }
 
@@ -139,6 +139,36 @@ final class WebSuiteTests: XCTestCase {
         let name = try XCTUnwrap(web.inBrowser.first)
         let listed = ["\(plan.product).\(plan.conformance)/testButton", "\(plan.product).\(name)"]
             + web.inBrowser.dropFirst().map { "\(plan.product).\($0)/testOther" }
-        XCTAssertEqual(web.missing(listed, filter: nil), [name], "the class has no listed method")
+        XCTAssertEqual(web.resolve(listed, filter: nil).missing, [name], "the class has no listed method")
+    }
+
+    /// A listed class needs a method after the slash.
+    func testASeparatorAloneListsNoMethod() throws {
+        let plan = try HostTestPlan(RepositoryPlanTests.root, .web)
+        let web = try WebTestSelection(plan)
+        let name = try XCTUnwrap(web.inBrowser.first)
+        let listed = ["\(plan.product).\(name)/"]
+        let result = web.resolve(listed, filter: try TestFilter(name))
+        XCTAssertEqual(result.missing, [name], "the method name is empty")
+        XCTAssertTrue(result.runs.browser.isEmpty)
+    }
+
+    /// A configured class has its own inventory even when a family shares its name.
+    func testAnUnfilteredBrowserEntryIsAlwaysAClass() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("web-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        try RepositoryPlanTests.copyPlan(to: root)
+        let plan = try HostTestPlan(root, .web)
+        try FileManager.default.createDirectory(at: plan.package, withIntermediateDirectories: true)
+        let file = plan.package.appendingPathComponent(try XCTUnwrap(plan.entry.browser))
+        try Data(#"{"schemaVersion":1,"classes":["Paint"]}"#.utf8).write(to: file)
+        let web = try WebTestSelection(plan)
+        let live = "\(plan.product).\(plan.conformance)/testButton"
+        let family = "\(plan.product).\(plan.conformance)/testPaint"
+        let paint = "\(plan.product).Paint/testColors"
+        XCTAssertEqual(web.resolve([live, paint], filter: nil).missing, [], "the configured class has a method")
+        XCTAssertEqual(web.resolve([live, family], filter: nil).missing, ["Paint"], "a family hid the missing browser class")
+        XCTAssertEqual(try web.resolve([live, family], filter: TestFilter("Paint")).missing, [])
     }
 }

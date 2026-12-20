@@ -78,7 +78,9 @@ held to them afterwards (`ReportedTest.records`, `TestFilter.unmatched`): a
 family is answered by its tests in the conformance class, numbered parts
 included. A run whose every test - XCTest's and Swift Testing's alike - was
 skipped says skipped, through its plan as alone (`TestRun.status`). The Web's
-inventory reads a name the same way (`WebTestSelection.answers`). A check the
+inventory and commands use the same parsed methods (`WebTestSelection.resolve`).
+Each listed method needs a class and a method name. Unfiltered browser entries
+always name classes, including names without the `Tests` suffix. A check the
 manifest names carries its selectors with its arguments
 (`TestManifest.check(_:)`), so none of them is left out unseen.
 

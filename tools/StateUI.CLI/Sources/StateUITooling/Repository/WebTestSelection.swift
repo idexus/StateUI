@@ -28,49 +28,49 @@ struct WebTestSelection {
         inBrowser = spec.classes
     }
 
-    /// The tests in `listed` a name answers, as every host reads one (`TestFilter`): a class ending in Tests its tests,
-    /// `Class/test` that test, and a family - a name of neither form - its test in the conformance class, numbered parts
-    /// included.
-    func answers(_ name: String, in listed: [String]) -> [String] {
-        let named = "\(plan.product).\(name)"
-        if name.contains("/") { return listed.filter { $0 == named } }
-        if name.hasSuffix("Tests") { return listed.filter { $0.hasPrefix(named + "/") } }
-        let family = "\(plan.product).\(plan.conformance)/test\(name)"
-        return listed.filter { $0.hasPrefix(family) && $0.dropFirst(family.count).allSatisfy(\.isNumber) }
+    private struct Method {
+        let id: String
+        let type: String
+        let name: String
+
+        init?(_ id: String, product: String) {
+            guard id.hasPrefix(product + "."),
+                  let match = id.dropFirst(product.count + 1).wholeMatch(of: /([A-Za-z_]\w*)\/([A-Za-z_]\w*)/) else { return nil }
+            self.id = id
+            type = String(match.1)
+            name = String(match.2)
+        }
     }
 
-    /// The tests `listed` split where they run - the browser's the conformance families and the host's classes that
-    /// need one, Node's the rest - or, `filter`ed, the class, test or family it names where it belongs.
-    func split(_ listed: [String], filter: TestFilter?) -> (node: [String], browser: [String]) {
-        let conformance = "\(plan.product).\(plan.conformance)"
-        let browserClasses = [conformance] + inBrowser.map { "\(plan.product).\($0)" }
-        let needsBrowser = { (test: String) in browserClasses.contains { test == $0 || test.hasPrefix($0 + "/") } }
-        guard let filter else {
-            return (listed.filter { !needsBrowser($0) }, listed.filter { $0.hasPrefix(conformance + "/") } + inBrowser.map { "\(plan.product).\($0)" })
-        }
-        var node: [String] = []
+    /// The inventory and the commands come from the same matching methods.
+    /// Design: docs/design/tooling/tests.md#every-name-matches
+    func resolve(_ listed: [String], filter: TestFilter?) -> (missing: [String], runs: (node: [String], browser: [String])) {
+        let methods = listed.compactMap { Method($0, product: plan.product) }
+        let classes = [plan.conformance] + inBrowser
+        var missing: [String] = []
+        var node = filter == nil ? methods.filter { !classes.contains($0.type) }.map(\.id) : []
         var browser: [String] = []
-        for name in filter.names {
-            let named = "\(plan.product).\(name)"
-            // The conformance class whole is every family, each a program of its own, as an unfiltered run has them:
-            // one program holding them all strands the handlers its later families resume.
-            if named == conformance {
-                browser += listed.filter { $0.hasPrefix(conformance + "/") }
-            } else if !name.contains("/"), !name.hasSuffix("Tests") {
-                browser += answers(name, in: listed)
-            } else if needsBrowser(named) {
-                browser.append(named)
+        for name in filter?.names ?? classes {
+            let parts = name.split(separator: "/")
+            let type = String(parts[0])
+            let family = filter != nil && parts.count == 1 && !type.hasSuffix("Tests")
+            let matches = methods.filter { method in
+                if family {
+                    let prefix = "test" + name
+                    return method.type == plan.conformance && method.name.hasPrefix(prefix)
+                        && method.name.dropFirst(prefix.count).allSatisfy(\.isNumber)
+                }
+                return method.type == type && (parts.count == 1 || method.name == parts[1])
+            }
+            guard !matches.isEmpty else { missing.append(name); continue }
+            if family || name == plan.conformance {
+                browser += matches.map(\.id)
+            } else if classes.contains(type) {
+                browser.append("\(plan.product).\(name)")
             } else {
-                node.append(named)
+                node.append("\(plan.product).\(name)")
             }
         }
-        return (node, browser)
-    }
-
-    /// What `filter` asks for that `listed` holds no test of - a family, a class or a test; unfiltered, the
-    /// conformance class and every class the browser runs, so an empty listing lacks them and a class gone from the
-    /// package is said, never run as none.
-    func missing(_ listed: [String], filter: TestFilter?) -> [String] {
-        (filter?.names ?? [plan.conformance] + inBrowser).filter { answers($0, in: listed).isEmpty }
+        return (missing, (node, browser))
     }
 }
