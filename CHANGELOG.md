@@ -1979,7 +1979,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - Web test discovery requires a method identifier for each configured browser
   class. An empty argument list alone cannot supply one. Unfiltered runs
   preserve Node IDs with ordinary Swift class and method names, including
-  superscripts, and report unrecognized slash-separated IDs.
+  superscripts and interior dollar signs. A decoding replacement cannot
+  supply a browser method. Unrecognized slash-separated IDs are reported.
+  Timed XCTest results apply the same check to class and method names.
 
 - `stateui repo explain` looks for the symbol graph extractor beside the
   selected compiler. On macOS it resolves `/usr/bin/swiftc` through `xcrun`.

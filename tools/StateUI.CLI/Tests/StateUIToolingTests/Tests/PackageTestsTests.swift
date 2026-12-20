@@ -7,6 +7,15 @@ import StateUIToolingProtocol
 import XCTest
 
 final class PackageTestsTests: XCTestCase {
+    /// A discovered Swift name must also cover its selected ID when XCTest reports it.
+    func testADollarInAnXCTestNameSurvivesSelection() {
+        let id = "Desk.Price$Tests/testPrice$USD"
+        for name in ["-[Desk.Price$Tests testPrice$USD]", "Desk.Price$Tests.testPrice$USD"] {
+            let line = "Test Case '\(name)' passed (0.001 seconds)."
+            XCTAssertEqual(PackageTests.results([id], lines: [line], succeeded: true).map(\.status), [.passed])
+        }
+    }
+
     /// The three symbol sets share one grammar for results and diagnostics.
     func testARunnerMarkAgreesWithItsRecord() {
         let cases: [(String, SuiteResult.Status?)] = [

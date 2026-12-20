@@ -6,6 +6,33 @@ import Foundation
 import XCTest
 
 final class WebSuiteTests: XCTestCase {
+    /// The compiler accepts a dollar after the head of either name in an XCTest ID.
+    func testADollarInPrice$USD() throws {
+        let web = try selection
+        let prefix = web.plan.product + "."
+        let others = ([web.plan.conformance] + web.inBrowser).map { prefix + $0 + "/testFirst" }
+        let method = String(#function.dropLast(2))
+        XCTAssertEqual(method, "testADollarInPrice$USD")
+        let ids = [prefix + "PriceTests/" + method, prefix + "Price$Tests/testValue"]
+        let result = web.resolve(others + ids, filter: nil)
+        XCTAssertEqual(result.missing, [])
+        XCTAssertEqual(result.runs.node.map { Array($0.utf8) }, ids.map { Array($0.utf8) })
+    }
+
+    /// An invalid byte cannot supply the only method of a configured browser class.
+    func testAnInvalidByteCannotSupplyABrowserMethod() throws {
+        let web = try selection
+        let type = try XCTUnwrap(web.inBrowser.first)
+        let prefix = web.plan.product + "."
+        let others = ([web.plan.conformance] + web.inBrowser.filter { $0 != type }).map { prefix + $0 + "/testFirst" }
+        var lines = OutputLines()
+        let invalid = try XCTUnwrap(lines.take(Array((prefix + type + "/").utf8) + [0xFF, 0x0A]).first)
+        XCTAssertEqual(invalid, prefix + type + "/\u{FFFD}")
+        let result = web.resolve(others + [invalid], filter: nil)
+        XCTAssertEqual(result.missing, [invalid, type])
+        XCTAssertFalse(result.runs.browser.contains(prefix + type))
+    }
+
     /// XCTest discovers a compiled Swift name containing a superscript. Node receives its original bytes.
     func testAreaInM²() throws {
         let web = try selection
@@ -21,8 +48,9 @@ final class WebSuiteTests: XCTestCase {
     /// Swift heads can join the preceding separator in a grapheme. Combining marks need a head.
     func testASwiftNameStartsAtTheScalarAfterTheSeparator() throws {
         let web = try selection
-        let valid = ["²Tests/test²", "Case/test\u{20D0}", "Case/\u{200D}test", "\u{200D}Case/test"]
-        let invalid = ["Case/\u{301}bad", "Case/\u{20D0}bad", "Case/\u{1FFFE}", "Case/_"]
+        let valid = ["Case/\u{FFF8}", "Case/\u{1FFFD}", "²Tests/test²", "Case/test\u{20D0}", "Case/\u{200D}test", "\u{200D}Case/test"]
+        let invalid = ["$Case/test", "Case/$test", "Case/\u{FFF9}", "Case/a\u{FFFD}",
+                       "Case/\u{301}bad", "Case/\u{20D0}bad", "Case/\u{1FFFE}", "Case/_"]
         let prefix = web.plan.product + "."
         let others = ([web.plan.conformance] + web.inBrowser).map { prefix + $0 + "/testFirst" }
         let result = web.resolve(others + (valid + invalid).map { prefix + $0 }, filter: nil)

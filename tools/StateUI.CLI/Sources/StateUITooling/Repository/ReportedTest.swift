@@ -82,12 +82,16 @@ struct TestReport {
         }
         guard let m = text.wholeMatch(of: /Test Case '([^']+)' (passed|failed|skipped) \([0-9]+(?:\.[0-9]+)? seconds\)\.?/),
               let status = Status(rawValue: String(m.2)) else { return nil }
-        if let apple = m.1.wholeMatch(of: /-\[(\w+(?:\.\w+)*) (\w+)\]/) {
-            guard text.hasSuffix(".") else { return nil }
-            return (ReportedTest(qualified: String(apple.1), method: String(apple.2)), status)
-        }
-        guard let other = m.1.wholeMatch(of: /(\w+(?:\.\w+)*)\.(\w+)/) else { return nil }
-        return (ReportedTest(qualified: String(other.1), method: String(other.2)), status)
+        let apple = m.1.hasPrefix("-[")
+        if apple, !m.1.hasSuffix("]") || !text.hasSuffix(".") { return nil }
+        let name = apple ? m.1.dropFirst(2).dropLast() : m.1
+        let scalars = name.unicodeScalars
+        guard let separator = scalars.lastIndex(of: apple ? " " : ".") else { return nil }
+        let type = scalars[..<separator]
+        let method = scalars[scalars.index(after: separator)...]
+        guard type.split(separator: ".", omittingEmptySubsequences: false).allSatisfy(SwiftIdentifier.accepts),
+              SwiftIdentifier.accepts(method) else { return nil }
+        return (ReportedTest(qualified: String(type), method: String(method)), status)
     }
 
     private static func swiftResults(_ events: String) -> [Completion]? {

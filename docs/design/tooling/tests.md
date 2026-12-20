@@ -109,11 +109,13 @@ A package reporting only skips is skipped on its own and through a plan
 (`TestRun.status`).
 
 The Web's inventory and commands use the same parsed methods (`WebTestSelection.resolve`).
-A method ID has the form `Product.Class/method`. Class and method names
-follow Swift's [ordinary identifier grammar](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/lexicalstructure/#Identifiers)
-for heads and continuation scalars. An ASCII digit cannot start a name.
-A lone underscore or `()` supplies no name. Discovery does not parse raw
-identifiers with spaces or operators. Unfiltered
+A method ID has the form `Product.Class/method`. Web discovery and timed
+XCTest results check ordinary class and method names against the Swift
+[lexer's scalar ranges](https://github.com/swiftlang/swift/blob/main/lib/Parse/Lexer.cpp).
+An ASCII digit or `$` can continue a name but cannot start it. The final
+BMP range ends at U+FFF8, so a decoding replacement (U+FFFD) cannot
+supply a name. A lone underscore or `()` supplies no name. Discovery does
+not parse raw identifiers with spaces or operators. Unfiltered
 runs pass Node IDs through with their original spelling and report
 unroutable IDs containing a slash. Configured browser entries name
 classes, including names without the `Tests` suffix. A check the

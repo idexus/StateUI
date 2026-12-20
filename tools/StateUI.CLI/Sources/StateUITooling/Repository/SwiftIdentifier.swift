@@ -1,0 +1,30 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+/// The Swift compiler's scalar ranges for ordinary test names.
+/// Design: docs/design/tooling/tests.md#every-name-matches
+enum SwiftIdentifier {
+    static func accepts(_ scalars: Substring.UnicodeScalarView) -> Bool {
+        guard let first = scalars.first, head(first.value), first != "_" || scalars.count > 1 else { return false }
+        return scalars.dropFirst().allSatisfy {
+            switch $0.value {
+            case 0x24, 48...57, 0x300...0x36F, 0x1DC0...0x1DFF, 0x20D0...0x20FF, 0xFE20...0xFE2F: true
+            default: head($0.value)
+            }
+        }
+    }
+
+    private static func head(_ value: UInt32) -> Bool {
+        switch value {
+        case 65...90, 95, 97...122,
+             0xA8, 0xAA, 0xAD, 0xAF, 0xB2...0xB5, 0xB7...0xBA, 0xBC...0xBE, 0xC0...0xD6, 0xD8...0xF6,
+             0xF8...0x2FF, 0x370...0x167F, 0x1681...0x180D, 0x180F...0x1DBF, 0x1E00...0x1FFF,
+             0x200B...0x200D, 0x202A...0x202E, 0x203F...0x2040, 0x2054, 0x2060...0x20CF, 0x2100...0x218F,
+             0x2460...0x24FF, 0x2776...0x2793, 0x2C00...0x2DFF, 0x2E80...0x2FFF, 0x3004...0x3007,
+             0x3021...0x302F, 0x3031...0x303F, 0x3040...0xD7FF, 0xF900...0xFD3D, 0xFD40...0xFDCF,
+             0xFDF0...0xFE1F, 0xFE30...0xFE44, 0xFE47...0xFFF8: true
+        case 0x10000...0xEFFFD: value & 0xFFFF <= 0xFFFD
+        default: false
+        }
+    }
+}
