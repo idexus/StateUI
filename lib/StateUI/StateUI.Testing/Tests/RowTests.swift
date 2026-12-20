@@ -404,6 +404,120 @@ import XCTest
         }
     }
 
+    /// A stack gives a hidden child no place even when the child requests a size.
+    func testAnUnplacedListWaitsForItsFrame() async throws {
+        for horizontal in [false, true] {
+            let list = Control<ItemsView<Int>>()
+            let shown = State(wrappedValue: false)
+            var seen: [Int] = []
+            var began = false, returned = false
+            let layout = TestLayout(size: Size(width: 200, height: 200))
+            let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+                VStack {
+                    ItemsView(0..<30) { id in
+                        Text("Row \(id)").width(40).height(40).accessibilityIdentifier("item.\(id)")
+                    }.layout(horizontal ? .row(spacing: 0) : .list(spacing: 0))
+                        .width(100).height(100).isVisible(shown.wrappedValue)
+                        .control(list).onVisibleItemsChanged { seen = $0 }.accessibilityIdentifier("list")
+                    Button("Go", policy: .ignoreWhileRunning) {
+                        began = true
+                        try await list.scroll(to: 19, alignment: .nearest)
+                        returned = true
+                    }.accessibilityIdentifier("go")
+                }
+            }
+            try window.element("go").send(.activate)
+            try await window.flush()
+            XCTAssertTrue(began)
+            XCTAssertEqual(try window.count("list"), 1)
+            XCTAssertThrowsError(try window.element("list").frame())
+            XCTAssertTrue(seen.isEmpty)
+            XCTAssertFalse(returned, "scroll returned without a list frame, horizontal \(horizontal)")
+            shown.wrappedValue = true
+            try await window.flush()
+            XCTAssertTrue(returned)
+            XCTAssertTrue(seen.contains(19))
+            XCTAssertNoThrow(try window.element("item.19").frame())
+            try await window.close()
+        }
+    }
+
+    /// Losing a frame releases the cells but preserves the first row's offset for a pending nearest scroll.
+    func testAnUnplacedListKeepsAPartialRowAcrossAPrepend() async throws {
+        let list = Control<ItemsView<Int>>()
+        let shown = State(true)
+        let ids = State(Array(50..<100))
+        let layout = TestLayout(size: Size(width: 200, height: 200))
+        var returned = false
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            VStack {
+                ItemsView(ids.wrappedValue) { id in
+                    Text("Row \(id)").height(40).accessibilityIdentifier("item.\(id)")
+                }.layout(.list(spacing: 0)).width(100).height(90).isVisible(shown.wrappedValue)
+                    .control(list).accessibilityIdentifier("list")
+                Button("End", policy: .ignoreWhileRunning) { try await list.scroll(to: 52, alignment: .end) }
+                    .accessibilityIdentifier("end")
+                Button("Near", policy: .ignoreWhileRunning) {
+                    try await list.scroll(to: 51, alignment: .nearest)
+                    returned = true
+                }.accessibilityIdentifier("near")
+            }
+        }
+        try await window.element("end").perform(.activate)
+        func offset() throws -> Double {
+            try window.element("item.50").frame().y - window.element("list").frame().y
+        }
+        XCTAssertEqual(try offset(), -30, accuracy: 0.001)
+        shown.wrappedValue = false
+        try await window.flush()
+        try window.element("near").send(.activate)
+        try await window.flush()
+        ids.wrappedValue = Array(0..<100)
+        try await window.flush()
+        XCTAssertFalse(returned)
+        shown.wrappedValue = true
+        try await window.flush()
+        XCTAssertTrue(returned)
+        XCTAssertEqual(try offset(), -30, accuracy: 0.001)
+        try await window.close()
+    }
+
+    /// A nearest scroll preserves the original first row across a prepend while folded.
+    func testAnAnchorSurvivesAChangeWhileFolded() async throws {
+        let list = Control<ItemsView<Int>>()
+        let width = State(wrappedValue: 100.0)
+        let ids = State(wrappedValue: Array(50..<100))
+        var seen: [Int] = []
+        var returned = false
+        let layout = TestLayout(size: Size(width: 200, height: 200))
+        let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
+            VStack {
+                ItemsView(ids.wrappedValue) { id in Text("Row \(id)").height(40) }
+                    .layout(.list(spacing: 0)).width(width.wrappedValue).height(80)
+                    .control(list).onVisibleItemsChanged { seen = $0 }.accessibilityIdentifier("list")
+                Button("Go", policy: .ignoreWhileRunning) {
+                    try await list.scroll(to: 50, alignment: .nearest)
+                    returned = true
+                }.accessibilityIdentifier("go")
+            }
+        }
+        XCTAssertEqual(seen, [50, 51])
+        width.wrappedValue = 0
+        try await window.flush()
+        XCTAssertEqual(try window.element("list").frame().width, 0)
+        try window.element("go").send(.activate)
+        try await window.flush()
+        XCTAssertFalse(returned)
+        ids.wrappedValue = Array(0..<100)
+        try await window.flush()
+        XCTAssertFalse(returned)
+        width.wrappedValue = 100
+        try await window.flush()
+        XCTAssertTrue(returned)
+        XCTAssertEqual(seen, [50, 51])
+        try await window.close()
+    }
+
     /// Removing a folded list cancels the call even when the target had a cell before it folded.
     func testAFoldedListCancelsItsPendingScrollOnRemoval() async throws {
         let list = Control<ItemsView<Int>>()

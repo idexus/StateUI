@@ -145,6 +145,9 @@ public final class TestWindow {
         self.clock = clock
         Self.standing?.beginClose()
         if !(driver is ToolkitlessDriver) { HostBoundary.keepHandlerFailures() }
+        // End the previous registration before setting the new window's law.
+        // Design: docs/design/host/testing.md#a-window-with-no-toolkit
+        _ = Renderer.shared.clearApplication(expected: Renderer.shared.applicationRegistration)
         HostBoundary.application.motionLaw = law
         tree = diagnostics.observing { driver.start(clock: clock?.source, reducesMotion: false) { page() } }
         registration = Renderer.shared.applicationRegistration

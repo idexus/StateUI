@@ -9,6 +9,10 @@ is what a host's driver does on its toolkit. It links no conformance suite.
 
 ## A window with no toolkit
 
+Ending an application resets its motion law. A test window ends the
+previous registration before setting its own law, even on the first
+launch. The driver registers the application with that law in place.
+
 A `TestWindow` uses StateUI's core and the host layer without a platform
 toolkit. Each view's native half keeps nothing, so
 what a view holds is what the tree gave it, and measures nought but for the
@@ -301,10 +305,14 @@ each pass stands the item where its alignment says
 (`ScrollAlignment.place`), from the rows' measures and the estimate of
 those not built, the window starting at the first row wholly past that
 place, and the caller resumes once a cell shows the item (`laidOut`).
-A list holds no cells while either dimension is zero. A pending scroll
-keeps its anchor until the list has room or the request is cancelled.
-Without a `TestLayout`, the scroll axis still needs a length. An unspecified
-cross dimension lets the window build rows without assigning frames.
+With a `TestLayout`, only the assigned frame gives a list room. A list
+without a place or with a zero dimension releases its cells. It still
+processes entry changes and cancels a scroll whose target disappears.
+A pending scroll keeps its first row and offset until the list has room
+or the request is cancelled. Without a `TestLayout`, the requested
+dimensions supply the viewport. The scroll axis still needs a length.
+An unspecified cross dimension lets the window build rows without
+assigning frames.
 For `.nearest`, every measurement pass uses the first row and offset from
 before the request, including passes that wait for a cell to be built.
 

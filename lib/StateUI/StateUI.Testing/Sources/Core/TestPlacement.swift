@@ -74,7 +74,8 @@ extension ToolkitlessDriver {
             let list = view.collection ?? TestCollection(element, in: runtime)
             view.collection = list
             let across = list.items.layout.isAcross
-            list.display(width: room?.width ?? values.width, height: room?.height ?? values.height) { item, cross in
+            let viewport = layout == nil ? nil : (room ?? .zero)
+            list.display(width: viewport?.width ?? values.width, height: viewport?.height ?? values.height) { item, cross in
                 Self(element: item, layout: layout).size(offered: across ? nil : cross, height: across ? cross : nil)
             }
             if let bounds {

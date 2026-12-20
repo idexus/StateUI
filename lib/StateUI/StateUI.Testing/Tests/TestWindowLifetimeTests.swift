@@ -8,6 +8,14 @@ import XCTest
 
 @MainActor
 final class TestWindowLifetimeTests: XCTestCase {
+    /// Replacing an application keeps the new window's law from its first render.
+    func testAWindowKeepsItsLawAcrossRegistration() async throws {
+        Renderer.shared.setApplication(OneWindowApplication())
+        let window = try await TestWindow(motionLaw: .none) { Text("page") }
+        XCTAssertEqual(HostBoundary.application.motionLaw, .none)
+        try await window.close()
+    }
+
     /// A list's model keeps the measures of the rows it holds alone: rows replaced one after another leave nothing of
     /// theirs behind.
     func testAListKeepsNoMeasureOfRowsGone() async throws {

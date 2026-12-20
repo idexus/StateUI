@@ -1958,8 +1958,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   a bottom view growing below it - before WinUI had moved the scroller, one sent to its end came to rest short of
   its new end, and one sent away from its end went back to it.
 
-- **An awaited scroll in a test window waits for room on both axes.** Removing
-  the folded list cancels the request.
+- **A test window honors its motion law from the first render.** With a
+  `TestLayout`, an awaited scroll needs a list frame with room on both axes.
+  While the list has no room, the request keeps its first row and offset
+  across insertions. Removing the target or list cancels the request.
 
 ### Tooling
 
