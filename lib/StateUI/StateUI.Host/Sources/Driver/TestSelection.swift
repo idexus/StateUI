@@ -11,22 +11,30 @@
 
     /// The selection `filter` writes; an empty one selects every test.
     public init(_ filter: String) {
-        names = filter.split(separator: ",").map { String($0.split(separator: " ").joined()) }.filter { !$0.isEmpty }
+        names = filter.unicodeScalars.split(separator: ",").compactMap { part in
+            var name = part.drop(while: { $0.properties.isWhitespace })
+            while name.last?.properties.isWhitespace == true { name.removeLast() }
+            return name.isEmpty ? nil : String(name)
+        }
     }
 
     /// Whether the names select the test `title` - "Case.test", or a long family's part "Case.test@2/3".
     public func selects(_ title: String) -> Bool {
         guard !names.isEmpty else { return true }
-        let whole = title.split(separator: "@", maxSplits: 1).first.map(String.init) ?? title
-        guard let dot = whole.firstIndex(of: ".") else { return names.contains(whole) }
-        let (testCase, test) = (String(whole[..<dot]), String(whole[whole.index(after: dot)...]))
+        let whole = title.unicodeScalars.prefix { $0 != "@" }
+        guard let dot = whole.firstIndex(of: ".") else { return names.contains(String(whole)) }
+        let testCase = String(whole[..<dot])
+        let method = whole[whole.index(after: dot)...]
         return names.contains { name in
-            if let slash = name.firstIndex(of: "/") {
-                return name[..<slash] == testCase && name[name.index(after: slash)...] == test
+            let selector = name.unicodeScalars
+            if let slash = selector.firstIndex(of: "/") {
+                return String(selector[..<slash]) == testCase && String(selector[selector.index(after: slash)...]) == String(method)
             }
-            if name.hasSuffix("Tests") { return name == testCase }
-            guard testCase.hasSuffix("ConformanceTests"), test.hasPrefix("test" + name) else { return false }
-            return test.dropFirst(4 + name.count).allSatisfy(\.isNumber)
+            if selector.reversed().starts(with: "Tests".unicodeScalars.reversed()) { return name == testCase }
+            let prefix = ("test" + name).unicodeScalars
+            guard testCase.unicodeScalars.reversed().starts(with: "ConformanceTests".unicodeScalars.reversed()),
+                  method.starts(with: prefix) else { return false }
+            return method.dropFirst(prefix.count).allSatisfy { (48...57).contains($0.value) }
         }
     }
 }

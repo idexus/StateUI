@@ -1,0 +1,15 @@
+#!/bin/sh
+# Local fixture. Model the adb client's space join and shell expansion for one literal instrument command.
+if [ "$3 $4 $5" = "shell am instrument" ]; then
+    shift 3
+    unset USD
+    case "$*" in
+        'am instrument -w -e filter PriceTests/testPrice$USD test.fixture/stateui.android.test.StateUITestRunner'|\
+        "am instrument -w -e filter 'PriceTests/testPrice' test.fixture/stateui.android.test.StateUITestRunner"|\
+        'am instrument -w -e filter PriceTests/testPrice test.fixture/stateui.android.test.StateUITestRunner'|\
+        "am instrument -w -e filter 'PriceTests/testPrice\$USD' test.fixture/stateui.android.test.StateUITestRunner")
+        /bin/sh -c "set -- $*; echo \"Test Case 'PriceTests.\${6#*/}' passed\""
+        echo 'Executed 1 test, with 0 failures'
+        ;;
+    esac
+fi

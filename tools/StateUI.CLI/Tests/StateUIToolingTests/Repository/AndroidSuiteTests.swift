@@ -3,9 +3,40 @@
 
 import Foundation
 @testable import StateUITooling
+import StateUIToolingProtocol
 import XCTest
 
 final class AndroidSuiteTests: XCTestCase {
+    /// The registry scans complete Swift identifiers in both declarations.
+    func testAnAndroidRegistryFindsUnlistedTests() {
+        for (type, method) in [("Price$Tests", "testPrice$USD"), ("\u{200D}PriceTests", "test²\u{600}"),
+                               ("Price\u{600}", "testPrice\u{200B}")] {
+            let source = "final class \(type): XCTestCase { func \(method)() {} }"
+            XCTAssertEqual(AndroidSuite.unlisted(in: source, runner: ""), [method, type])
+            let listed = source + " (\"\(method)\", \(method))"
+            XCTAssertEqual(AndroidSuite.unlisted(in: listed, runner: "testCase(\(type).allTests)"), [])
+        }
+    }
+
+    #if os(macOS) || os(Linux)
+    /// The device shell passes the selected method to instrumentation verbatim.
+    @MainActor func testADeviceShellReceivesTheLiteralFilter() async throws {
+        let root = RepositoryPlanTests.root
+        let mock = root.appendingPathComponent("tools/StateUI.CLI/Tests/Fixtures/Android")
+        let suite = AndroidSuite(plan: try HostTestPlan(root, .android), checkout: root,
+                                 tools: ToolResolver(), permit: BuildPermit(),
+                                 android: AndroidTools(environment: ["ANDROID_HOME": mock.path]),
+                                 destinations: { [Destination(id: "offline", udid: "offline", name: "fixture",
+                                                              kind: .device, version: "0", architecture: .arm64)] })
+        for method in ["testPrice", "testPrice$USD"] {
+            let result = try await suite.run(device: "offline", filter: TestFilter("PriceTests/" + method),
+                                             buildOnly: false, architecture: nil, artifact: mock,
+                                             environment: .inherited, reporter: BuildReporter(output: { _ in }))
+            XCTAssertEqual(result.phases.first?.status.rawValue, "passed", method)
+        }
+    }
+    #endif
+
     /// A test its file's `allTests` leaves out, and a case the runner does not name, would never run: both are found.
     func testWhatNoListNamesIsFound() {
         let source = """

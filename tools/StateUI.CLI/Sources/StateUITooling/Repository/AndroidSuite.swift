@@ -70,7 +70,7 @@ struct AndroidSuite {
         // The device is the run's from the install until what it proved is taken off it.
         let onDevice = try await permit.hold(.device(target.id), for: "the Android host's suite on \(target.name)", reporter: reporter)
         defer { onDevice.release() }
-        let passed = try await runTests(apk, package: package, on: target, filter: filter?.written, reporter: reporter)
+        let passed = try await runTests(apk, package: package, on: target, filter: filter, reporter: reporter)
         var phases = [SuiteResult.Phase(name: "tests", passed: passed)]
         // The device reads no repository: what a run proved is held to the records here, or written there.
         let declared = plan.entry.declarations.map { name in filter?.names(class: name) ?? true } ?? false
@@ -116,9 +116,11 @@ struct AndroidSuite {
 
     /// The tests of the source `text` no list names: its own `allTests`, the runner's `testCase(...)`.
     static func unlisted(in text: String, runner: String) -> [String] {
-        let tests = text.matches(of: /func (test[A-Za-z0-9_]+)\(\)/).map { String($0.1) }
+        let tests = text.matches(of: /func\s+(test[^\s(]*)\s*\(\s*\)/.matchingSemantics(.unicodeScalar))
+            .map(\.1).filter { SwiftIdentifier.accepts($0.unicodeScalars) }.map(String.init)
             .filter { !text.contains("(\"\($0)\", \($0))") }
-        let cases = text.matches(of: /class ([A-Za-z0-9_]+): XCTestCase/).map { String($0.1) }
+        let cases = text.matches(of: /class\s+([^\s:]+)\s*:\s*XCTestCase\b/.matchingSemantics(.unicodeScalar))
+            .map(\.1).filter { SwiftIdentifier.accepts($0.unicodeScalars) }.map(String.init)
             .filter { !runner.contains("testCase(\($0).allTests)") }
         return tests + cases
     }
@@ -204,7 +206,7 @@ struct AndroidSuite {
 
     /// The tests run on `device` by their instrumentation, each line saying where the run stands followed from the
     /// device's log; the screen kept on for the run and put back; whether the run's last word says no failure.
-    private func runTests(_ apk: URL, package: String, on device: Destination, filter: String?, reporter: BuildReporter) async throws -> Bool {
+    private func runTests(_ apk: URL, package: String, on device: Destination, filter: TestFilter?, reporter: BuildReporter) async throws -> Bool {
         let adb = ProcessExecutable.path(android.adb.path)
         let shell = { (arguments: [String]) in ["-s", device.id, "shell"] + arguments }
         reporter.progress("installing on \(device.name)")
@@ -229,7 +231,9 @@ struct AndroidSuite {
         }
         let said = Gathered()
         reporter.progress("running the Android host's tests on \(device.name)")
-        let instrument = shell(["am", "instrument", "-w"] + (filter.map { ["-e", "filter", $0] } ?? []) + ["\(package)/stateui.android.test.StateUITestRunner"])
+        // adb joins its arguments into shell text. A validated selector cannot contain a single quote.
+        let selection = filter.map { ["-e", "filter", "'\($0.written)'"] } ?? []
+        let instrument = shell(["am", "instrument", "-w"] + selection + ["\(package)/stateui.android.test.StateUITestRunner"])
         var failure: (any Error)?
         do {
             _ = try await ProcessRunner().run(ProcessRequest(adb, arguments: instrument), output: { line in
@@ -251,12 +255,12 @@ struct AndroidSuite {
             reporter.output(ProcessOutput(stream: .standardError, text: "The tests reported nothing - read: adb -s \(device.id) logcat -s StateUI"))
             return false
         }
-        if filter != nil, summary.hasPrefix("Executed 0 tests") {
-            reporter.output(ProcessOutput(stream: .standardError, text: "No test matched \(filter ?? ""): a run of none proves nothing."))
+        if let filter, summary.hasPrefix("Executed 0 tests") {
+            reporter.output(ProcessOutput(stream: .standardError, text: "No test matched \(filter.written): a run of none proves nothing."))
             return false
         }
         let lines = said.lines(of: .standardOutput) + said.lines(of: .standardError)
-        guard TestRun.matched(try filter.map(TestFilter.init), by: ReportedTest.reported(in: lines, runner: .android), conformance: plan.conformance, reporter) else {
+        guard TestRun.matched(filter, by: ReportedTest.reported(in: lines, runner: .android), conformance: plan.conformance, reporter) else {
             return false
         }
         if !summary.contains(" with 0 failures") {

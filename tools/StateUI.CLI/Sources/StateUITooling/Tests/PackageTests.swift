@@ -93,7 +93,7 @@ struct PackageTests {
             }
             guard !hits.isEmpty else { throw ToolingError(.invalidConfiguration, "No test matched \(name).") }
             // SwiftPM's IDs say their module: one class in two of them is ambiguous. A project's IDs are its runner's.
-            let classes = Set(hits.filter { $0.id.hasSuffix("." + $0.name) }.map { String($0.id.unicodeScalars.prefix { $0 != "/" }) })
+            let classes = Set(hits.filter { hasName($0.name, in: $0.id) }.map { String($0.id.unicodeScalars.prefix { $0 != "/" }) })
             guard !swiftPM || classes.count <= 1 else {
                 throw ToolingError(.invalidConfiguration, "Ambiguous \(name). Use --test-id: \(hits.map(\.id).joined(separator: ", ")).")
             }
@@ -132,12 +132,16 @@ struct PackageTests {
         return result
     }
 
+    private static func hasName(_ name: String, in id: String) -> Bool {
+        id.unicodeScalars.reversed().starts(with: ("." + name).unicodeScalars.reversed())
+    }
+
     static func results(_ ids: [String], lines: [String], succeeded: Bool, events: String = "") -> [SuiteResult.Phase] {
         var outcomes: [String: SuiteResult.Status] = [:]
         var executed: [String] = []
         for result in TestReport(lines, events: events).finished {
             guard let name = result.id else { continue }
-            let hits = ids.filter { $0 == name || (!name.contains(".") && $0.hasSuffix("." + name)) }
+            let hits = ids.filter { $0 == name || (!name.unicodeScalars.contains(".") && hasName(name, in: $0)) }
             let id = hits.count == 1 ? hits[0] : name
             executed.append(id)
             outcomes[id] = result.status

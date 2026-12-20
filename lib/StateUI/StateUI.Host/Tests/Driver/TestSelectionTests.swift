@@ -6,6 +6,20 @@ import XCTest
 
 /// The tests a filter's names select in a host's test application: a class, a class's one test, a conformance family.
 final class TestSelectionTests: XCTestCase {
+    /// A conformance part has an ASCII decimal suffix.
+    func testAFamilyPartUsesASCIIDigits() {
+        let selection = TestSelection("Button")
+        XCTAssertTrue(selection.selects("UIKitConformanceTests.testButton2"))
+        XCTAssertFalse(selection.selects("UIKitConformanceTests.testButton²"), "superscript selected on device")
+    }
+
+    /// A joiner belongs to the name after a delimiter.
+    func testASelectorSeparatorIsOneScalar() {
+        let name = "Case/\u{200D}test"
+        XCTAssertTrue(TestSelection(name).selects("Case.\u{200D}test"), "a listed method was lost")
+        XCTAssertTrue(TestSelection("OneTests,\u{200D}PriceTests").selects("OneTests.testValue"), "two selectors merged")
+    }
+
     /// No name selects every test.
     func testNoNameSelectsEveryTest() {
         XCTAssertTrue(TestSelection("").selects("UIKitPagesTests.testOne"))

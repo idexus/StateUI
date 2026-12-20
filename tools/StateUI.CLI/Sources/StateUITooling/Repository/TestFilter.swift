@@ -15,7 +15,7 @@ public struct TestFilter: Equatable, Sendable {
     /// - Throws: ``ToolingError`` `INVALID_CONFIGURATION` for malformed names or regular expressions.
     public init(_ written: String) throws {
         names = written.unicodeScalars.split(separator: ",")
-            .map { String($0).trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            .map(SwiftIdentifier.trimmed).filter { !$0.isEmpty }
         guard !names.isEmpty else {
             throw ToolingError(.invalidConfiguration, "Name a class, Class/test, package test module or host conformance family.")
         }
@@ -42,20 +42,25 @@ public struct TestFilter: Equatable, Sendable {
         names.map { name in
             let parts = name.unicodeScalars.split(separator: "/").map { NSRegularExpression.escapedPattern(for: String($0)) }
             if parts.count == 2 { return "\\." + parts.joined(separator: "/") + "$" }
-            guard let hostConformance, !name.hasSuffix("Tests") else { return "\\." + parts[0] + "/" }
+            guard let hostConformance, !TestFilter.isClass(name) else { return "\\." + parts[0] + "/" }
             return "\\." + NSRegularExpression.escapedPattern(for: hostConformance) + "/test" + parts[0] + "[0-9]*$"
         }
         .joined(separator: "|")
     }
 
+    static func isClass(_ name: String) -> Bool {
+        name.unicodeScalars.reversed().starts(with: "Tests".unicodeScalars.reversed())
+    }
+
     static func matchesFamily(_ family: String, method: String) -> Bool {
-        let prefix = ("test" + family).utf8
-        return method.utf8.starts(with: prefix) && method.utf8.dropFirst(prefix.count).allSatisfy { (48...57).contains($0) }
+        let prefix = ("test" + family).unicodeScalars
+        let name = method.unicodeScalars
+        return name.starts(with: prefix) && name.dropFirst(prefix.count).allSatisfy { (48...57).contains($0.value) }
     }
 
     /// Whether the names ask for a conformance family, or for the conformance class `conformance` whole.
     public func namesConformance(_ conformance: String) -> Bool {
-        names.contains { !$0.unicodeScalars.contains("/") && (!$0.hasSuffix("Tests") || $0 == conformance) }
+        names.contains { !$0.unicodeScalars.contains("/") && (!TestFilter.isClass($0) || $0 == conformance) }
     }
 
     /// Whether the names ask for the class `named`, whole or one test of it.

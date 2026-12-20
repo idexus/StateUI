@@ -90,10 +90,11 @@ enum UIKitTestRunner {
 
     /// "Case.test" for XCTest's "-[Module.Case test]".
     private static func title(of test: XCTest) -> String {
-        let bare = test.name.trimmingCharacters(in: CharacterSet(charactersIn: "-[]"))
-        let parts = bare.split(separator: " ")
-        let testCase = parts.first.map { $0.split(separator: ".").last.map(String.init) ?? String($0) } ?? bare
-        return parts.count == 2 ? "\(testCase).\(parts[1])" : bare
+        let name = test.name.unicodeScalars
+        guard name.starts(with: "-[".unicodeScalars), name.last == "]" else { return test.name }
+        let parts = name.dropFirst(2).dropLast().split(separator: " ")
+        guard parts.count == 2, let type = parts[0].split(separator: ".").last else { return test.name }
+        return String(type) + "." + String(parts[1])
     }
 }
 

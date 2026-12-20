@@ -73,7 +73,8 @@ package lists its tests and refuses such a name before it runs
 SwiftPM or inside their test application. `TestReport` reads each complete
 record once. SwiftPM reports timed XCTest cases and parallel progress with
 a qualified test ID. A bracketed Apple case ends in a period. Only Android
-reports bare outcomes, including numbered parts. Progress and part numbers
+reports bare outcomes, with exactly one class and method, optionally
+followed by a numbered part. Progress and part numbers
 start at one, fit in `Int` and cannot exceed their stated total. A positive
 runner summary can prove execution but cannot supply a missing name.
 A selected package needs exactly one completion per qualified ID.
@@ -130,14 +131,19 @@ A package reporting only skips is skipped on its own and through a plan
 
 The Web's inventory and commands use the same parsed methods (`WebTestSelection.resolve`).
 A method ID has the form `Product.Class/method`. Web discovery, browser
-configuration, exact selectors, SwiftPM progress, Android reports and timed
-XCTest results check ordinary class and method names against the Swift
+configuration, exact selectors, SwiftPM progress, Android registry
+declarations, Android reports and timed XCTest results check ordinary
+class and method names against the Swift
 [lexer's scalar ranges](https://github.com/swiftlang/swift/blob/main/lib/Parse/Lexer.cpp).
 An ASCII digit or `$` can continue a name but cannot start it. The final
 BMP range ends at U+FFF8, so a decoding replacement (U+FFFD) cannot
 supply a name. A lone underscore or `()` supplies no name. Web discovery
 does not parse raw identifiers with spaces or operators. Host and manifest
-filters escape literal components in SwiftPM expressions. A family matches
+filters escape literal components in SwiftPM expressions. Unicode whitespace
+around selectors and records is trimmed by scalar. U+200B stays in the name.
+A joiner next to a delimiter cannot hide a comma, slash, dot or bracket.
+Android quotes the validated filter for the device shell and checks coverage
+against the original names. A family matches
 its conformance method with an optional ASCII decimal suffix. Unfiltered
 runs pass Node IDs through with their original spelling and report
 unroutable IDs containing a slash. Configured browser entries name

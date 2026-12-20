@@ -121,7 +121,7 @@ struct UIKitSuite {
 
         func read(_ line: String) {
             let text = line.trimmingCharacters(in: .whitespacesAndNewlines)
-            tests.withLock { $0.formUnion(ReportedTest.reported(in: [text])) }
+            tests.withLock { $0.formUnion(ReportedTest.reported(in: [line])) }
             guard text.firstMatch(of: /^Executed \d+ tests?, with \d+ failures?/) != nil else { return }
             last.withLock { $0 = text }
         }

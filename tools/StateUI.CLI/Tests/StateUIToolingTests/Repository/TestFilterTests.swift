@@ -8,6 +8,44 @@ import XCTest
 
 /// One filter on every host: names a comma apart, each a class, a class's test or a conformance family.
 final class TestFilterTests: XCTestCase {
+    /// A joiner cannot hide an extra module in a device record.
+    func testAnAndroidRecordHasExactlyOneTypeComponent() {
+        let line = "Test Case 'M.\u{200D}PriceTests.testValue' passed"
+        XCTAssertTrue(TestReport([line], runner: .android).names.isEmpty, "a second dot supplied coverage")
+    }
+
+    /// The closing bracket can share a grapheme with the last scalar of the method.
+    func testAnAppleClosingBracketIsAScalar() throws {
+        let name = "PriceTests/testValue\u{600}"
+        let apple = "Test Case '-[M.PriceTests testValue\u{600}]' passed (0.001 seconds)."
+        let portable = "Test Case 'M.PriceTests.testValue\u{600}' passed (0.001 seconds)"
+        XCTAssertEqual(TestReport([portable]).names.map(\.id), ["M." + name])
+        XCTAssertEqual(TestReport([apple]).names.map(\.id), ["M." + name], "Apple lost the same XCTest ID")
+    }
+
+    /// The package fallback for an unqualified case cannot strip another module before a joiner.
+    func testAJoinerCannotHideAPackageQualification() {
+        let line = "Test Case 'M.\u{200D}PriceTests.testValue' passed (0.001 seconds)"
+        let selected = ["Other.M.\u{200D}PriceTests/testValue"]
+        XCTAssertTrue(PackageTests.results(selected, lines: [line], succeeded: true).contains { $0.status == .failed })
+    }
+
+    /// The same joiner can start either component of a second selector.
+    func testAJoinerLeavesBothSelectorsIntact() throws {
+        let filter = try TestFilter("OneTests,\u{200D}PriceTests/\u{200D}test")
+        let lines = ["Test Case 'OneTests.testValue' passed", "Test Case '\u{200D}PriceTests.\u{200D}test' passed"]
+        XCTAssertEqual(filter.unmatched(by: TestReport(lines, runner: .android).names), [])
+    }
+
+    /// A zero width space survives selection and both forms of reporting.
+    func testAZeroWidthSpaceIsAnIdentifierScalar() throws {
+        let name = "PriceTests/testValue\u{200B}"
+        let id = "Desk." + name
+        XCTAssertEqual(try TestFilter(name).written, name)
+        XCTAssertEqual(TestReport(["[1/1] Testing " + id]).names.map(\.id), [id])
+        XCTAssertEqual(TestReport(["Test Case 'Desk.PriceTests.testValue\u{200B}' passed (0.001 seconds)"]).names.map(\.id), [id])
+    }
+
     /// Progress, timed XCTest and Android reports agree on ordinary Swift components.
     func testAProgressRecordCanNameTheSameTestAsATimedCase() throws {
         for name in ["PriceTests/testPrice$USD", "Price$Tests/testValue", "²Tests/test²", "Case/\u{200D}test"] {

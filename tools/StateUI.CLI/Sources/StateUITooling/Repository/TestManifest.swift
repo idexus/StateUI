@@ -113,7 +113,7 @@ struct TestManifest: Sendable {
             }
             if suite.runner == .host {
                 guard let host = suite.host, suite.id == "host:" + host.rawValue,
-                      let type = suite.conformance, type.hasSuffix("Tests"),
+                      let type = suite.conformance, TestFilter.isClass(type),
                       SwiftIdentifier.accepts(type[...].unicodeScalars) else {
                     throw invalid("Invalid host suite \(suite.id).")
                 }

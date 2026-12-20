@@ -4,6 +4,13 @@
 /// The Swift compiler's scalar ranges for ordinary and raw test names.
 /// Design: docs/design/tooling/tests.md#every-name-matches
 enum SwiftIdentifier {
+    /// Only Unicode whitespace separates names. U+200B belongs to the identifier.
+    static func trimmed(_ text: Substring.UnicodeScalarView) -> String {
+        var name = text.drop(while: { $0.properties.isWhitespace })
+        while name.last?.properties.isWhitespace == true { name.removeLast() }
+        return String(name)
+    }
+
     static func acceptsRaw(_ scalars: Substring.UnicodeScalarView) -> Bool {
         var hasName = false
         for scalar in scalars {

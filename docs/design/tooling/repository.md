@@ -51,7 +51,12 @@ for the family's test in the host's conformance class and each of its
 numbered parts. A name selects exactly what it names - never a class or a
 family whose name only holds it, so `Button` runs no `ButtonMenu`. The tool
 reads the names once. SwiftPM receives an expression matching them
-exactly. The UIKit and Android test applications use `TestSelection`.
+exactly. The UIKit and Android test applications use `TestSelection`
+on the validated names. Commas, slashes, dots and part markers separate
+Unicode scalars, even next to a joiner. Numbered family suffixes use
+ASCII digits. Android quotes the filter as one device shell argument.
+Its registry scan checks ordinary Swift names in zero-argument test
+methods and direct XCTestCase declarations.
 The Web runner resolves the same names against its test inventory. An expression - `A|B` - is refused before anything is
 built or copied to another machine, with the names to write. A conformance
 round names its families the same way, the host's declarations' class with

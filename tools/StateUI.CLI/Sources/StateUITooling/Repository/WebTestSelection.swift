@@ -29,7 +29,7 @@ struct WebTestSelection {
     }
 
     func lists(_ id: String) -> Bool {
-        id.utf8.starts(with: (plan.product + ".").utf8)
+        id.unicodeScalars.starts(with: (plan.product + ".").unicodeScalars)
     }
 
     private struct Method {
@@ -65,7 +65,7 @@ struct WebTestSelection {
         for name in filter?.names ?? classes {
             let parts = name.unicodeScalars.split(separator: "/").map(String.init)
             let type = String(parts[0])
-            let family = filter != nil && parts.count == 1 && !type.hasSuffix("Tests")
+            let family = filter != nil && parts.count == 1 && !TestFilter.isClass(type)
             let matches = methods.filter { method in
                 if family {
                     return method.type == plan.conformance && TestFilter.matchesFamily(name, method: method.name)
