@@ -219,30 +219,34 @@ final class Differ {
         return revisitContents(rendered, walking: walking, standingAlready: standingAlready)
     }
 
+    /// A kept element built again from its placeholder, where a walk builds it: a scope's holder, an element whose
+    /// reads moved, a refused one, one whose slots the placing refuses now; nil for one that stands. Its placeholder
+    /// is taken only to build from, and its place is spelled only where it holds a slot to place.
+    @inline(never)
+    private func rebuilt(_ rendered: RenderedNode, standingAlready: Bool) -> (node: RenderedNode, patch: HostPatch)? {
+        guard rendered.placeholder != nil else { return nil }
+        if rendered.scopedEntries != nil, let placeholder = rendered.placeholder {
+            return element(id: rendered.id, rendered: rendered, node: placeholder, forced: true,
+                           atPageRoot: rendered.atPageRoot, from: Self.start(of: rendered, changed: changed))
+        }
+        let moved = !rendered.reads.isDisjoint(with: changed)
+        let from = moved ? Self.start(of: rendered, changed: changed)
+            : rendered.refused ? 0
+            : rendered.holdsSlots ? stand(rendered.views[...], at: standingAlready ? standing : standing + [rendered.id])
+            : rendered.views.count
+
+        guard moved || rendered.refused || from < rendered.views.count, let placeholder = rendered.placeholder else {
+            return nil
+        }
+        return element(
+            id: rendered.id, rendered: rendered, node: placeholder, forced: true, atPageRoot: rendered.atPageRoot,
+            pagePlacer: rendered.pagePlacer, from: from)
+    }
+
     private func revisitContents(_ rendered: RenderedNode, walking: Bool, standingAlready: Bool)
         -> (node: RenderedNode, patch: HostPatch) {
         Renderer.shared.visited += 1
-        if let placeholder = rendered.placeholder {
-            if rendered.scopedEntries != nil {
-                return element(id: rendered.id, rendered: rendered, node: placeholder, forced: true,
-                               atPageRoot: rendered.atPageRoot, from: Self.start(of: rendered, changed: changed))
-            }
-            let moved = !rendered.reads.isDisjoint(with: changed)
-            let from = moved
-                ? Self.start(of: rendered, changed: changed)
-                : rendered.refused ? 0 : stand(rendered.views[...], at: standingAlready ? standing : standing + [rendered.id])
-
-            if moved || rendered.refused || from < rendered.views.count {
-                return element(
-                    id: rendered.id,
-                    rendered: rendered,
-                    node: placeholder,
-                    forced: true,
-                    atPageRoot: rendered.atPageRoot,
-                    pagePlacer: rendered.pagePlacer,
-                    from: from)
-            }
-        }
+        if let built = rebuilt(rendered, standingAlready: standingAlready) { return built }
 
         // Its key on the walk's stack while it stands here, unless the caller pushed it (the carried road).
         if !standingAlready { standing.append(rendered.id) }
@@ -276,10 +280,12 @@ final class Differ {
         var entered = false
 
         // A child nothing at or below reads the changes, holding nothing every walk visits, stands as it is.
-        for (index, child) in rendered.children.enumerated() where !child.rests(for: changed) {
+        for index in rendered.children.indices {
+            let child = rendered.children[index]
+            if child.rests(for: changed) { continue }
             entered = true
             let (node, childPatch) = revisit(child)
-            rendered.children[index] = node
+            if node !== child { rendered.children[index] = node }
 
             if !childPatch.isEmpty {
                 changedChildren.append(childPatch)
