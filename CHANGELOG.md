@@ -1967,6 +1967,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 - Package runs separate Swift Testing JSON events at LF, including CRLF.
   Unicode separators inside a message stay in the event, even above 64 KiB.
+  Warnings and known issues leave a test passed. A cancellation counts
+  as one skip unless the test also reports a failure.
   The text fallback reads Mac, portable and Windows marks, quoted names,
   backticked parameter labels and multiline skip reasons. Counts have no
   leading zeroes. This assumes separate phases, uninterrupted records
@@ -2015,7 +2017,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   one that runs fails the run, where it passed unseen.
 - A `--device` no suite run here takes is refused before anything runs: a guest's name written wrong no longer runs
   the plan on this Mac and answers green, and `stateui test run` of a host's suite, or of a package, says so too.
-- A run says what each test did: a Swift Testing test fails by an issue of its own, where an XCTest failing in the
+- A run says what each test did: a Swift Testing test fails by a failure of its own, where an XCTest failing in the
   same process turned it red, and a whole package whose every test was skipped says skipped, as one skipped test
   does. `stateui preview` refuses a scenario whose test its runner answers with several, and splits a mismatch at
   its own `, got `, so words a value holds stay in that value.

@@ -7,6 +7,48 @@ import StateUIToolingProtocol
 import XCTest
 
 final class PackageTestsTests: XCTestCase {
+    /// A warning leaves the selected test passed, including details with a literal line separator.
+    func testAWarningLeavesTheSelectedTestPassed() throws {
+        let ids = ["offline()", "amounts()"].map { "StateUIToolingTests.Judgment8WarningTests/" + $0 }
+        let events = try capture("stream-95403.jsonl")
+        XCTAssertTrue(events.contains("first\u{2028}second"))
+        XCTAssertEqual(PackageTests.results(ids, lines: [], succeeded: true, events: events).map(\.status),
+                       [.skipped, .passed])
+    }
+
+    /// The runner sends both cancellation and end for one occurrence.
+    func testACancellationEndsInOneSkippedPhase() throws {
+        let events = try capture("stream-92826.jsonl")
+        let id = "StateUIToolingTests.Judgment8ProducerTests/cancelled()"
+        let report = TestReport(["✔ Test cancelled() passed after 0.001 seconds."], events: events)
+        XCTAssertEqual(report.finished.filter { $0.id == id }.map(\.status), [.skipped])
+        XCTAssertEqual(report.finished.count, 10)
+    }
+
+    /// Each occurrence keeps its own errors. A failure takes priority over cancellation.
+    func testAReportedIssueUsesFailureThenSeverityAndKnownStatus() {
+        let id = "Desk.AmountTests/amounts()"
+        func event(_ kind: String, _ issue: String = "{}") -> String {
+            #"{"kind":"event","payload":{"kind":"\#(kind)","issue":\#(issue),"testID":"\#(id)/File.swift:9:6"}}"#
+        }
+        let warning = event("issueRecorded", #"{"isFailure":false,"severity":"warning","isKnown":false}"#)
+        let legacy = event("issueRecorded", #"{"severity":"warning"}"#)
+        let known = event("issueRecorded", #"{"severity":"error","isKnown":true}"#)
+        let error = event("issueRecorded", #"{"severity":"error","isKnown":false}"#)
+        let explicit = event("issueRecorded", #"{"isFailure":false,"severity":"error"}"#)
+        let cancel = event("testCancelled")
+        let end = event("testEnded")
+        let events = [warning, end, legacy, known, explicit, end, cancel, end,
+                      warning, cancel, error, end, error, cancel, end, end].joined(separator: "\n")
+        XCTAssertEqual(TestReport([], events: events).finished.map(\.status),
+                       [.passed, .passed, .skipped, .failed, .failed, .passed])
+    }
+
+    private func capture(_ name: String) throws -> String {
+        let file = RepositoryPlanTests.root.appendingPathComponent("tools/StateUI.CLI/Tests/Fixtures/SwiftTesting/" + name)
+        return try String(contentsOf: file, encoding: .utf8)
+    }
+
     /// A discovered Swift name must also cover its selected ID when XCTest reports it.
     func testADollarInAnXCTestNameSurvivesSelection() {
         let id = "Desk.Price$Tests/testPrice$USD"

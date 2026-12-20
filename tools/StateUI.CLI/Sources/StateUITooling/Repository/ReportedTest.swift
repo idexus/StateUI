@@ -99,20 +99,32 @@ struct TestReport {
         var reader = OutputLines(limit: .max)
         var records = reader.take(events.utf8)
         if let last = reader.finish() { records.append(last) }
-        let payloads = records.compactMap { event -> (kind: String, test: String, known: Bool)? in
+        var pending: [String: Status] = [:]
+        var results: [Completion] = []
+        for event in records {
             guard let object = try? JSONSerialization.jsonObject(with: Data(event.utf8)) as? [String: Any],
-                  let payload = object["payload"] as? [String: Any], let kind = payload["kind"] as? String else { return nil }
-            if kind == "runStarted" { began = true }
-            guard let test = payload["testID"] as? String, let slash = test.lastIndex(of: "/") else { return nil }
-            let known = (payload["issue"] as? [String: Any])?["isKnown"] as? Bool ?? false
-            return (kind, String(test[..<slash]), known)
+                  let payload = object["payload"] as? [String: Any], let kind = payload["kind"] as? String else { continue }
+            if kind == "runStarted" {
+                began = true
+                pending.removeAll()
+            }
+            guard let test = payload["testID"] as? String, let slash = test.lastIndex(of: "/") else { continue }
+            began = true
+            switch kind {
+            case "issueRecorded":
+                let issue = payload["issue"] as? [String: Any]
+                let known = issue?["isKnown"] as? Bool == true
+                let warning = issue?["severity"] as? String == "warning"
+                if issue?["isFailure"] as? Bool ?? (!known && !warning) { pending[test] = .failed }
+            case "testCancelled":
+                if pending[test] == nil { pending[test] = .skipped }
+            case "testEnded", "testSkipped":
+                let status = pending.removeValue(forKey: test) ?? (kind == "testSkipped" ? .skipped : .passed)
+                results.append(Completion(id: String(test[..<slash]), status: status))
+            default: break
+            }
         }
-        guard began || !payloads.isEmpty else { return nil }
-        let failing = Set(payloads.filter { $0.kind == "issueRecorded" && !$0.known }.map(\.test))
-        return payloads.compactMap { kind, name, _ in
-            guard kind == "testEnded" || kind == "testSkipped" else { return nil }
-            return Completion(id: name, status: kind == "testSkipped" ? .skipped : (failing.contains(name) ? .failed : .passed))
-        }
+        return began ? results : nil
     }
 }
 

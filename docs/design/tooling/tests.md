@@ -79,7 +79,11 @@ runner summary can prove execution but cannot supply a missing name.
 A selected package needs exactly one completion per qualified ID.
 
 A decoded Swift Testing run start or test event makes the event stream
-authoritative for Swift Testing outcomes. Only LF separates JSON records.
+authoritative for Swift Testing outcomes. An issue's `isFailure` decides.
+When absent, warnings and known issues are nonfatal. A cancellation waits
+for the test's end and counts once as skipped unless the test reports an
+error. Each completion consumes that occurrence's pending status.
+Only LF separates JSON records.
 The reader drops carriage returns before LF and accepts a final record
 without LF. Unicode separators inside strings remain data. The 64 KiB
 [process output limit](processes.md#output-comes-in-lines) applies only to
