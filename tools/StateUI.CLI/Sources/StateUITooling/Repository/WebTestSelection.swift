@@ -35,7 +35,7 @@ struct WebTestSelection {
 
         init?(_ id: String, product: String) {
             guard id.hasPrefix(product + "."),
-                  let match = id.dropFirst(product.count + 1).wholeMatch(of: /([A-Za-z_]\w*)\/([A-Za-z_]\w*)/) else { return nil }
+                  let match = id.dropFirst(product.count + 1).wholeMatch(of: /([^.,\/\s]+)\/([^.,\/\s]+)/) else { return nil }
             self.id = id
             type = String(match.1)
             name = String(match.2)
@@ -45,9 +45,16 @@ struct WebTestSelection {
     /// The inventory and the commands come from the same matching methods.
     /// Design: docs/design/tooling/tests.md#every-name-matches
     func resolve(_ listed: [String], filter: TestFilter?) -> (missing: [String], runs: (node: [String], browser: [String])) {
-        let methods = listed.compactMap { Method($0, product: plan.product) }
         let classes = [plan.conformance] + inBrowser
+        var methods: [Method] = []
         var missing: [String] = []
+        for id in listed {
+            if let method = Method(id, product: plan.product) {
+                methods.append(method)
+            } else if filter == nil, id.contains("/") {
+                missing.append(id)
+            }
+        }
         var node = filter == nil ? methods.filter { !classes.contains($0.type) }.map(\.id) : []
         var browser: [String] = []
         for name in filter?.names ?? classes {

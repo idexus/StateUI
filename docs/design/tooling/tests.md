@@ -84,7 +84,9 @@ and joins lines inside a quoted display name. A package that reports only
 skips is skipped both on its own and through a plan (`TestRun.status`).
 The Web's
 inventory and commands use the same parsed methods (`WebTestSelection.resolve`).
-Each listed method needs a class and a method name. Unfiltered browser entries
+A listing keeps Unicode class and method names. An unfiltered run reports
+a method ID it cannot route, including an empty component or an extra
+separator. Unfiltered browser entries
 always name classes, including names without the `Tests` suffix. A check the
 manifest names carries its selectors with its arguments
 (`TestManifest.check(_:)`), so none of them is left out unseen.

@@ -1969,7 +1969,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   parts count only within their totals. Only Android accepts untimed cases.
 
 - Web test discovery requires a method for each configured browser class, even
-  when a conformance family has the same name.
+  when a conformance family has the same name. Unfiltered runs preserve Unicode
+  Node test names and report malformed method IDs.
 
 - The Gallery index ignores calls inside returned regex literals and keeps calls
   following a division operator passed as a function argument.

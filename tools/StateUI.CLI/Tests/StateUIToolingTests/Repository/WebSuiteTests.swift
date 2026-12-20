@@ -6,6 +6,29 @@ import Foundation
 import XCTest
 
 final class WebSuiteTests: XCTestCase {
+    /// Discovery preserves the Unicode spelling of each listed Node method.
+    func testAnUnfilteredNodeSuiteKeepsAUnicodeClass() throws {
+        let plan = try HostTestPlan(RepositoryPlanTests.root, .web)
+        let web = try WebTestSelection(plan)
+        let methods = ["ÉcranTests/testPaint", "画面/描画", "🎨Tests/testColor"].map { "\(plan.product).\($0)" }
+        let listed = methods + ["\(plan.product).\(plan.conformance)/testButton"]
+            + web.inBrowser.map { "\(plan.product).\($0)/testOther" }
+        let result = web.resolve(listed, filter: nil)
+        XCTAssertEqual(result.missing, [])
+        XCTAssertEqual(result.runs.node, methods, "a listed Node class disappeared")
+    }
+
+    /// A malformed method in the product listing cannot silently disappear from an unfiltered run.
+    func testAnUnroutableMethodIsReportedByID() throws {
+        let web = try selection
+        let product = web.plan.product
+        let ids = ["/testA", "Cases/", "Cases/testA/extra", "Cases/testA,testB"].map { "\(product).\($0)" }
+        let listed = ([web.plan.conformance] + web.inBrowser).map { "\(product).\($0)/testOne" }
+        let result = web.resolve(listed + ids, filter: nil)
+        XCTAssertEqual(result.missing, ids)
+        XCTAssertTrue(result.runs.node.isEmpty)
+    }
+
     private var selection: WebTestSelection {
         get throws { try WebTestSelection(HostTestPlan(RepositoryPlanTests.root, .web)) }
     }
