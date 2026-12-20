@@ -74,8 +74,8 @@ both, and stopping it reaches the program alone.
 
 A captured program's two streams are read at once, as they come, so a program
 filling both never blocks on the one not read. Each is cut into lines at a
-line feed, a carriage return before it dropped; bytes that are not UTF-8 read
-as U+FFFD.
+line feed. Trailing carriage returns go with it, including a CRLF translated
+a second time. Invalid UTF-8 reads as U+FFFD.
 
 A line longer than 64 KiB comes in pieces, each cut where a character ends.
 A program writing one long line - a minified document, a long command -

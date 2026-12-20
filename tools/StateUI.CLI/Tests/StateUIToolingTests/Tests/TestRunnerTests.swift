@@ -9,6 +9,91 @@ import XCTest
 
 /// A package's suite run with a stand-in for SwiftPM that writes what it was asked.
 final class TestRunnerTests: XCTestCase {
+    /// A failed record ends after its known-issue subtotal, before the next start.
+    func testAMixedIssueFailureLeavesTheFollowingPassIntact() {
+        let lines = [
+            "\u{1007c8}  Test run started.",
+            "\u{100135}  Testing Library Version: 2084",
+            "\u{100135}  Target Platform: arm64e-apple-macos14.0",
+            "\u{1007c8}  Suite Judgment6MixedProducerTests started.",
+            "\u{1007c8}  Test \"mixed results\" started.",
+            "\u{1007c8}  Test case passing 1 argument value → 1 to \"mixed results\" started.",
+            "\u{100882}  Test \"mixed results\" recorded a known issue with 1 argument value → 1 at Judgment6MixedProducerTests.swift:11:54: Issue recorded",
+            "\u{100135}  expected",
+            "\u{100135}  expected",
+            "\u{1007c8}  Test case passing 1 argument value → 2 to \"mixed results\" started.",
+            "\u{100884}  Test \"mixed results\" recorded an issue with 1 argument value → 2 at Judgment6MixedProducerTests.swift:13:25: Issue recorded",
+            "\u{100135}  unexpected",
+            "\u{100884}  Test \"mixed results\" with 2 test cases failed after 0.001 seconds with 2 issues (including 1 known issue).",
+            "\u{1007c8}  Test \"later\" started.",
+            "\u{10105b}  Test \"later\" passed after 0.001 seconds.",
+            "\u{100884}  Suite Judgment6MixedProducerTests failed after 0.001 seconds with 2 issues (including 1 known issue).",
+            "\u{100884}  Test run with 2 tests in 1 suite failed after 0.001 seconds with 2 issues (including 1 known issue).",
+        ]
+        XCTAssertEqual(TestReport(lines).finished.map(\.status.rawValue), ["failed", "passed"])
+        var reader = SwiftTestTranscript()
+        _ = lines.map { reader.read($0) }
+        XCTAssertNil(reader.read("outside the run"), "the failed summary ends the Swift Testing phase")
+        XCTAssertTrue(TestRun.ranAny(lines), "a mixed failure consumed the next result")
+        XCTAssertEqual(TestReport(Array(lines[13...14])).finished.map(\.status.rawValue), ["passed"])
+    }
+
+    /// A single-line reason leaves the next ordinary result and its summary intact.
+    func testAnInteriorWordDoesNotEndTheNameBeforeAnOrdinaryPass() {
+        let lines = ["\u{1007c8}  Test run started.",
+                     "\u{10065f}  Test \"renders skipped: \"two\" in red\" skipped: \"offline\"",
+                     "\u{1007c8}  Test \"later\" started.",
+                     "\u{10105b}  Test \"later\" passed after 0.001 seconds.",
+                     "\u{10105b}  Test run with 2 tests in 1 suite passed after 0.001 seconds."]
+        XCTAssertEqual(TestReport(lines).finished.map(\.status.rawValue), ["skipped", "passed"])
+        XCTAssertTrue(TestRun.ranAny(lines), "both the result and summary were lost")
+    }
+
+    /// Both forms of name take the same singular or plural case count.
+    func testACaseCountHasTheSameGrammarForBothNames() {
+        for name in ["\"positive\"", "positive(_:)"] {
+            let record = "✔ Test \(name) with 1 test cases passed after 0.001 seconds."
+            XCTAssertFalse(TestRun.ranAny([record]), record)
+            let known = "\u{100882}  Test \(name) with x test cases passed after 0.001 seconds with 1 known issue."
+            XCTAssertFalse(TestRun.ranAny([known]), known)
+            let valid = "✔ Test \(name) with 1 test case passed after 0.001 seconds."
+            XCTAssertEqual(TestReport([valid]).finished.map(\.status.rawValue), ["passed"])
+        }
+    }
+
+    /// A skip delimiter follows the closing quote, even when the name contains the same words.
+    func testASkipEndsBeforeTheNextParameterizedPass() {
+        let next = ["\u{1007c8}  Test \"one\" started.",
+                    "\u{1007c8}  Test case passing 1 argument value → 1 to \"one\" started.",
+                    "\u{10105b}  Test \"one\" with 1 test case passed after 0.001 seconds."]
+        for skip in [
+            ["\u{10065f}  Test \"renders skipped: \"two\" in red\" skipped: \"offline\""],
+            ["\u{10065f}  Test \"counts skipped: \"zero\" by default\" skipped: \"no network", "try later\""]
+        ] {
+            let lines = [start] + skip + next
+            XCTAssertEqual(TestReport(lines).finished.map(\.status), [.skipped, .passed], skip[0])
+            XCTAssertFalse(TestRun.skippedAll([skipped] + lines), skip[0])
+        }
+    }
+
+    /// The mark and the issue count agree with the timed outcome.
+    func testATimedOutcomeMatchesItsIssueCounts() {
+        for name in ["\"positive\"", "positive(_:)"] {
+            for (mark, ending, status) in [
+                ("✔", "passed after 0.001 seconds.", "passed"),
+                ("\u{100882}", "passed after 0.001 seconds with 1 known issue.", "passed"),
+                ("✘", "failed after 0.001 seconds with 3 issues (including 2 known issues).", "failed"),
+                ("✘", "failed after 0.001 seconds with 1 issues.", ""),
+                ("✔", "passed after 0.001 seconds with 0 known issues.", ""),
+                ("\u{100882}", "passed after 0.001 seconds with 2 known issue.", ""),
+                ("✘", "failed after 0.001 seconds with 2 issues (including 2 known issues).", "")
+            ] {
+                let line = "\(mark) Test \(name) \(ending)"
+                XCTAssertEqual(TestReport([line]).finished.map(\.status.rawValue), status.isEmpty ? [] : [status], line)
+            }
+        }
+    }
+
     private let skipped = "Test Case '-[M.OptionalTests testOne]' skipped (0.001 seconds)."
     private let start = "\u{1007c8}  Test run started."
     private let known = "\u{100882}  Test \"multiple values\" with 2 test cases passed after 0.001 seconds with 2 known issues."

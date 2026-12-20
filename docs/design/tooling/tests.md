@@ -78,18 +78,23 @@ start at one, fit in `Int` and cannot exceed their stated total. A positive
 runner summary can prove execution but cannot supply a missing name.
 A selected package needs exactly one completion per qualified ID.
 
-Swift Testing events determine package outcomes when available. XCTest
+Swift Testing events determine package outcomes when available. The tool
+reads LF and CRLF records in the event file and the process streams. XCTest
 cases come from text outside the Swift Testing run. In the text fallback,
-a quoted name may span lines. A timed result can follow the closing quote
-directly or after `with N test case(s)`. The Mac known-issue mark requires
-a pass with a positive known-issue count. An issue diagnostic supplies no
-result. A skip reason that begins with a quote continues until a line ends
-with a closing quote, optionally followed by a period. The reader counts
-that skip once. A summary supplies no individual completion.
+a function's parameter list or the closing quote of a display name ends
+the name. A timed result can follow directly or after a positive case count
+(`with 1 test case` or `with 2 test cases`). The mark must agree with the
+outcome. The Mac known-issue mark requires a pass with a positive count.
+A failure can include a smaller known-issue subtotal in parentheses.
+Issue diagnostics and run summaries supply no individual completions.
 
-This assumes separate runner phases, uninterrupted records and no user
-text that imitates a runner record or its ending, including the final
-quote of a skip reason. Plain text cannot distinguish those cases.
+A display name can span lines. Only a quote followed by a matching suffix
+ends it, so the word `skipped` inside the name can be ordinary text. A
+quoted skip reason continues until a line ends with a quote and an optional
+period. The reader counts that skip once. This assumes separate runner
+phases, uninterrupted records and no user text that imitates a record or
+its ending, including a closing name with its suffix or the final quote
+of a reason. Plain text cannot distinguish those cases.
 A package reporting only skips is skipped on its own and through a plan
 (`TestRun.status`).
 

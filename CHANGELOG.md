@@ -1965,10 +1965,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Tooling
 
-- Package runs use Swift Testing events when available. The text fallback
-  reads named parameterized results, Mac passes with known issues and
-  quoted skip reasons that span lines. It assumes separate runner phases
-  and no user text that imitates a runner record or its closing lines.
+- Package runs read Swift Testing events with LF or CRLF line endings.
+  The text fallback recognizes timed results after a function name or a
+  quoted display name, including case counts, Mac passes with known issues
+  and failures with a known-issue subtotal. A quoted skip reason can span
+  lines. This assumes separate runner phases, uninterrupted records and
+  no user text that imitates a record or its closing lines.
   SwiftPM accepts timed XCTest cases with the
   final period on Apple platforms. SwiftPM progress and numbered Android
   parts count only within their totals. Only Android accepts untimed cases.

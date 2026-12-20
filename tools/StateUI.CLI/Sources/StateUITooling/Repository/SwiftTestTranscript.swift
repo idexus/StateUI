@@ -65,47 +65,61 @@ struct SwiftTestTranscript {
     }
 
     private mutating func finish(_ body: Substring, mark: Mark) -> Record {
-        let quoted = continuation != nil
-        if mark == .start {
-            if body.hasSuffix("\" started.") { continuation = nil }
-            return .other
+        if case .name = continuation {
+            for quote in body.indices where body[quote] == "\"" {
+                if let record = ending(body[body.index(after: quote)...], mark: mark) { return record }
+            }
+        } else if let summary = body.wholeMatch(of: /run with ([0-9]+) tests?(?: in [0-9]+ suites?)?( .+)/),
+                  let status = timed(summary.2, mark: mark) {
+            running = false
+            return status == .passed && (Int(summary.1) ?? 0) > 0 ? .summary : .other
+        } else if let function = body.prefixMatch(of: /[^\s"(]+\([^()\s]*\)/) {
+            return ending(body[function.range.upperBound...], mark: mark) ?? .other
         }
-        if mark == .skip {
-            guard let skip = body.wholeMatch(of: /(.+?) skipped(?:\.|: "(.*))?/),
-                  !quoted || skip.1.last == "\"" else { return .other }
-            if let reason = skip.2 { return finishReason(reason) }
-            continuation = nil
-            return .outcome(.skipped)
+        return .other
+    }
+
+    /// The same suffix follows a closing display quote or the function's parameter list.
+    private mutating func ending(_ text: Substring, mark: Mark) -> Record? {
+        let record: Record
+        switch mark {
+        case .start:
+            guard text == " started." else { return nil }
+            record = .other
+        case .skip:
+            guard let skip = text.wholeMatch(of: /[ ]skipped(?:\.|: "(.*))?/) else { return nil }
+            if let reason = skip.1 { return finishReason(reason) }
+            record = .outcome(.skipped)
+        case .pass, .known, .fail:
+            if mark != .pass, text.wholeMatch(of: /[ ]recorded (?:a known|an) issue(?: .*)?/) != nil {
+                record = .other
+            } else {
+                let count = text.prefixMatch(of: /[ ]with (?:1 test case|(?:[2-9]|[1-9][0-9]+) test cases)/)
+                let suffix = text[(count?.range.upperBound ?? text.startIndex)...]
+                guard let status = timed(suffix, mark: mark) else { return nil }
+                record = .outcome(status)
+            }
         }
-        if mark == .known || mark == .fail,
-           let issue = body.wholeMatch(of: /(.+) recorded (?:a known|an) issue(?: .*)?/),
-           !quoted || issue.1.last == "\"" {
-            continuation = nil
-            return .other
-        }
-        guard let result = body.wholeMatch(of: /(.+) (passed|failed) after [0-9]+(?:\.[0-9]+)? seconds(?: with ([0-9]+) (known )?issues?)?\./),
-              !quoted || result.1.wholeMatch(of: /.*"(?: with (?:1 test case|(?:[2-9]|[1-9][0-9]+) test cases))?/) != nil else {
-            return .other
-        }
-        let summary = !quoted && result.1.hasPrefix("run with ")
         continuation = nil
-        if summary { running = false }
-        let status: SuiteResult.Status
-        switch (mark, result.2) {
-        case (.pass, "passed") where result.3 == nil || result.4 != nil:
-            status = .passed
-        case (.known, "passed") where result.4 != nil && (result.3.flatMap { Int($0) } ?? 0) > 0:
-            status = .passed
-        case (.fail, "failed"):
-            status = .failed
-        default:
-            return .other
+        return record
+    }
+
+    private func timed(_ text: Substring, mark: Mark) -> SuiteResult.Status? {
+        guard let result = text.wholeMatch(of: /[ ](passed|failed) after [0-9]+(?:\.[0-9]+)? seconds(?: with ([1-9][0-9]*) (known )?issue(s?)(?: \(including ([1-9][0-9]*) known issue(s?)\))?)?\./) else {
+            return nil
         }
-        if summary {
-            guard status == .passed,
-                  result.1.wholeMatch(of: /run with [1-9][0-9]* tests?(?: in [0-9]+ suites?)?/) != nil else { return .other }
-            return .summary
+        if let total = result.2 {
+            guard (total == "1") == (result.4 == "") else { return nil }
+            if let known = result.5 {
+                guard mark == .fail, (known == "1") == (result.6 == ""),
+                      let all = Int(total), let part = Int(known), part < all else { return nil }
+            }
         }
-        return .outcome(status)
+        switch (mark, result.1) {
+        case (.pass, "passed") where result.2 == nil || result.3 != nil: return .passed
+        case (.known, "passed") where result.3 != nil: return .passed
+        case (.fail, "failed") where result.3 == nil: return .failed
+        default: return nil
+        }
     }
 }

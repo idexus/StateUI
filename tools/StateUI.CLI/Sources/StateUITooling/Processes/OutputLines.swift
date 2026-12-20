@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// Bytes cut into lines as they arrive: at each line feed, a carriage return before it dropped.
+/// Bytes cut into lines as they arrive: at each line feed, any trailing carriage returns dropped.
 /// Design: docs/design/tooling/processes.md#output-comes-in-lines
 struct OutputLines {
     /// The longest line given whole, in bytes; a longer one comes in pieces.
@@ -17,7 +17,7 @@ struct OutputLines {
         var lines: [String] = []
         for byte in bytes {
             if byte == 0x0A {
-                if pending.last == 0x0D { pending.removeLast() }
+                while pending.last == 0x0D { pending.removeLast() }
                 lines.append(String(decoding: pending, as: UTF8.self))
                 pending.removeAll(keepingCapacity: true)
             } else {

@@ -7,6 +7,21 @@ import StateUIToolingProtocol
 import XCTest
 
 final class PackageTestsTests: XCTestCase {
+    /// The listed ID and the event stream agree across LF, CRLF and a twice-translated newline.
+    func testAWindowsSkipCoversItsListedID() {
+        let id = "DeskTests.OptionalTests/omitted()"
+        let began = #"{"payload":{"kind":"runStarted"}}"#
+        let skip = #"{"payload":{"kind":"testSkipped","testID":"DeskTests.OptionalTests/omitted()/File.swift:8:2"}}"#
+        for ending in ["\n", "\r\n", "\r\r\n"] {
+            var output = OutputLines()
+            let listed = output.take((id + ending).utf8)
+            XCTAssertEqual(listed, [id])
+            let events = [began, skip, ""].joined(separator: ending)
+            let phases = PackageTests.results(listed, lines: [], succeeded: true, events: events)
+            XCTAssertEqual(phases.map(\.status), [.skipped])
+        }
+    }
+
     /// A quoted line contributes no XCTest result with or without Swift Testing events.
     func testARecordInsideANameIsNotASecondTest() {
         let line = "Test Case '-[M.GhostTests testGone]' passed (0.001 seconds)."
