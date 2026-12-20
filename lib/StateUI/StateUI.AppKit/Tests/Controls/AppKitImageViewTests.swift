@@ -33,6 +33,17 @@ private final class SlowDrawing: NSImageRep, @unchecked Sendable {
 final class AppKitImageViewTests: XCTestCase {
     /// The missing file has a drawable area for the pixel verdict even though it has no intrinsic size.
     func testAnIntentionallyMissingFileStillProvesTheImageCase() throws {
+        let app = NSApplication.shared
+        let saved = app.appearance
+        defer { app.appearance = saved }
+        for name in [NSAppearance.Name.aqua, .darkAqua] {
+            app.appearance = try XCTUnwrap(NSAppearance(named: name))
+            XCTAssertEqual(app.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]), name)
+            try checkMissingImage(file: name == .darkAqua ? "nowhere_dark.png" : "nowhere.png")
+        }
+    }
+
+    private func checkMissingImage(file: String) throws {
         let subject = "aPictureTheApplicationDoesNotHaveShowsNothing"
         let index = try XCTUnwrap(ImageFamily.cases.firstIndex { $0.name == subject })
         let driver = AppKitDriver()
@@ -42,7 +53,7 @@ final class AppKitImageViewTests: XCTestCase {
                         report: { XCTFail($0.message) }, log: { messages.append($0) })
         let image = try XCTUnwrap(driver.runtime?.runtime.tree.root?.first(id: .named("image")))
         let view = try XCTUnwrap((image.native as? AppKitElement)?.view)
-        XCTAssertEqual(HostPicture(image.value(ImageContract.source.token)), .file("nowhere.png"))
+        XCTAssertEqual(HostPicture(image.value(ImageContract.source.token)), .file(file))
         XCTAssertFalse(view.bounds.isEmpty, "no drawing can complete at zero size")
         XCTAssertTrue(messages.first?.hasSuffix(": passed") == true, "missing file lost its verdict")
     }
