@@ -162,10 +162,15 @@ child stood at an index before a move is the trap: the moves before it in the
 same pass shift the elements, and three children turned about - `[a, b, c]`
 to `[c, b, a]` - stand `[c, a, b]`.
 
-The element holding the keyboard is never the one moved: a browser takes the
-keyboard from an element as it leaves its place, and the field would lose it
-to a reorder. What stands between its index and it moves past it instead, in
-order, which leaves the same order.
+The element holding the keyboard or a pointer is never the one moved: a
+browser takes the keyboard from an element as it leaves its place, and may let
+go of a pointer captured to it - a move removes the element first, and
+removing it ends its capture; Chromium keeps the capture, Safari on iOS lets
+the view go. A field would lose the keyboard to a reorder, and an icon the hand
+drags back over the ones before it would stop following the hand. What stands
+between its index and it moves past it instead, in order, which leaves the same
+order. The relay knows the element it last captured a pointer to and asks the
+browser whether it still holds it.
 
 ## Places that travel
 

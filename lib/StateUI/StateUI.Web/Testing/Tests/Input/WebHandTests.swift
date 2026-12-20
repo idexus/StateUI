@@ -105,6 +105,50 @@ final class WebHandTests: XCTestCase {
         driver.park()
     }
 
+    /// A LAYOUT'S ITEM THE HAND HOLDS STANDS STILL IN THE PAGE AS THE ITEMS REORDER: moved to the front of its layout
+    /// while held - a home screen's icon moved back over the ones before it - it keeps its place in the document and
+    /// the others go around it; a browser lets the pointer go from an element the page moves, and the icon would stop
+    /// following the hand.
+    func testALayoutsItemTheHandHoldsStaysInThePageAsTheItemsReorder() throws {
+        let order = State(wrappedValue: ["a", "b", "c"])
+        let host = WebRuntime.running {
+            Layout(order.wrappedValue, id: \.self) { name in
+                Rectangle().fill(.blue).width(20).height(20).interaction(.drag(.all)).id(name)
+            } placements: { _ in
+                (0..<3).map { Placement(Rect(x: Double($0) * 40, y: 0, width: 20, height: 20)) }
+            }
+            .width(140).height(40)
+            .alignment(horizontal: .start, vertical: .top)
+        }
+        let held = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("c")))
+        let view = try XCTUnwrap((held.native as? WebElement)?.view)
+        host.settle { (try? WebBrowser.number("e.getBoundingClientRect().width", on: view.node)) == 20 }
+        let (driver, box) = (WebDriver(), try WebDriver().box(of: view.node))
+        driver.mouse("mousePressed", at: Point(x: 10, y: 10), in: box)
+        driver.mouse("mouseMoved", at: Point(x: 30, y: 10), in: box, held: true)
+        host.settle { held.holdsView }
+
+        try WebBrowser.run("""
+            (() => { window.heldMoved = false; const held = e;
+              window.watching = new MutationObserver((records) => { for (const r of records)
+                for (const n of r.removedNodes) if (n === held || n.contains?.(held)) window.heldMoved = true; });
+              window.watching.observe(document.body, { childList: true, subtree: true }); })()
+            """, on: view.node)
+        order.wrappedValue = ["c", "a", "b"]
+        // First in the layout's children: the held view, or the holder standing for it there.
+        let first = "(() => { let at = e; while (at.parentElement && at.parentElement.children.length < 3) "
+            + "at = at.parentElement; return [...at.parentElement.children].indexOf(at) === 0; })()"
+        host.settle { (try? WebBrowser.truth(first, on: view.node)) == true }
+
+        XCTAssertTrue(try WebBrowser.truth(first, on: view.node), "the held view stands first")
+        XCTAssertFalse(try WebBrowser.truth("window.heldMoved", on: view.node), "the held view left the page as it moved")
+        XCTAssertTrue(held.holdsView, "the hand still holds the view")
+        try WebBrowser.run("window.watching.disconnect()", on: view.node)
+        driver.mouse("mouseReleased", at: Point(x: 30, y: 10), in: box)
+        host.settle { !held.holdsView }
+        driver.park()
+    }
+
     /// A LAYOUT'S VIEW THE HAND SWEPT OPENS NOTHING: a mouse double-clicking a view opens its item once; pressed on it,
     /// dragged across so the view goes along under it and let go over it, the press is the hand's, and the click the
     /// browser makes after it opens nothing.
