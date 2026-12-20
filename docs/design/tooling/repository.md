@@ -50,8 +50,8 @@ its tests, `Class/test`; or a conformance family by its name, which stands
 for the family's test in the host's conformance class and each of its
 numbered parts. A name selects exactly what it names - never a class or a
 family whose name only holds it, so `Button` runs no `ButtonMenu`. The tool
-reads the names once. SwiftPM receives an expression matching them
-exactly. The UIKit and Android test applications use `TestSelection`
+passes escaped selectors to SwiftPM in XCTest scalar mode and checks
+each reported name by Unicode scalar sequence. The UIKit and Android test applications use `TestSelection`
 on the validated names. Commas, slashes, dots and part markers separate
 Unicode scalars, even next to a joiner. Numbered family suffixes use
 ASCII digits. Android quotes the filter as one device shell argument.

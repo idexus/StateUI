@@ -11,6 +11,15 @@ struct ReportedTest: Hashable, Sendable {
     var type: String { qualified.unicodeScalars.split(separator: ".").last.map(String.init) ?? "" }
     var id: String { qualified + "/" + method }
 
+    static func == (left: Self, right: Self) -> Bool {
+        TestName(left.qualified) == TestName(right.qualified) && TestName(left.method) == TestName(right.method)
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(TestName(qualified))
+        hasher.combine(TestName(method))
+    }
+
     static func reported(in lines: [String], runner: TestReport.Runner = .swiftPM) -> Set<ReportedTest> {
         TestReport(lines, runner: runner).names
     }
@@ -112,7 +121,7 @@ struct TestReport {
         var reader = OutputLines(limit: .max)
         var records = reader.take(events.utf8)
         if let last = reader.finish() { records.append(last) }
-        var pending: [String: Status] = [:]
+        var pending: [TestName: Status] = [:]
         var results: [Completion] = []
         for event in records {
             guard let object = try? JSONSerialization.jsonObject(with: Data(event.utf8)) as? [String: Any],
@@ -123,16 +132,17 @@ struct TestReport {
             }
             guard let test = payload["testID"] as? String, let slash = test.unicodeScalars.lastIndex(of: "/") else { continue }
             began = true
+            let key = TestName(test)
             switch kind {
             case "issueRecorded":
                 let issue = payload["issue"] as? [String: Any]
                 let known = issue?["isKnown"] as? Bool == true
                 let warning = issue?["severity"] as? String == "warning"
-                if issue?["isFailure"] as? Bool ?? (!known && !warning) { pending[test] = .failed }
+                if issue?["isFailure"] as? Bool ?? (!known && !warning) { pending[key] = .failed }
             case "testCancelled":
-                if pending[test] == nil { pending[test] = .skipped }
+                if pending[key] == nil { pending[key] = .skipped }
             case "testEnded", "testSkipped":
-                let status = pending.removeValue(forKey: test) ?? (kind == "testSkipped" ? .skipped : .passed)
+                let status = pending.removeValue(forKey: key) ?? (kind == "testSkipped" ? .skipped : .passed)
                 results.append(Completion(id: String(test.unicodeScalars[..<slash]), status: status))
             default: break
             }
@@ -150,10 +160,10 @@ extension TestFilter {
             !reported.contains { test in
                 let parts = name.unicodeScalars.split(separator: "/")
                 if parts.count == 2 {
-                    return test.type == String(parts[0]) && test.method == String(parts[1])
+                    return test.type.unicodeScalars.elementsEqual(parts[0]) && test.method.unicodeScalars.elementsEqual(parts[1])
                 }
-                guard let conformance, !TestFilter.isClass(name) else { return test.type == name }
-                return test.type == conformance && Self.matchesFamily(name, method: test.method)
+                guard let conformance, !TestFilter.isClass(name) else { return TestName(test.type) == TestName(name) }
+                return TestName(test.type) == TestName(conformance) && Self.matchesFamily(name, method: test.method)
             }
         }
     }

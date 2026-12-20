@@ -6,6 +6,17 @@ import XCTest
 
 /// The tests a filter's names select in a host's test application: a class, a class's one test, a conformance family.
 final class TestSelectionTests: XCTestCase {
+    /// Canonically equivalent spellings can name different Swift methods.
+    func testAMethodRequiresTheSelectedScalars() {
+        let type = TestSelection("Caf\u{E9}Tests")
+        XCTAssertFalse(type.selects("Cafe\u{301}Tests.testValue"))
+        XCTAssertFalse(type.selects("Cafe\u{301}Tests"))
+        XCTAssertTrue(type.selects("Caf\u{E9}Tests.testValue"))
+        let selection = TestSelection("PriceTests/testCaf\u{E9}")
+        XCTAssertTrue(selection.selects("PriceTests.testCaf\u{E9}"))
+        XCTAssertFalse(selection.selects("PriceTests.testCafe\u{301}"), "the device selected the other method")
+    }
+
     /// A conformance part has an ASCII decimal suffix.
     func testAFamilyPartUsesASCIIDigits() {
         let selection = TestSelection("Button")

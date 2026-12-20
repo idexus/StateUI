@@ -7,6 +7,63 @@ import StateUIToolingProtocol
 import XCTest
 
 final class PackageTestsTests: XCTestCase {
+    /// A mixed selection isolates the scalar XCTest expression from Swift Testing.
+    func testAMixedSelectionKeepsEachRunnersFilter() throws {
+        let method = "M.Case/testCaf\u{E9}"
+        let other = "M.Case/testCafe\u{301}"
+        let signature = "M.Suite/total(_:)"
+        let filters = PackageTests.filters([signature, method])
+        XCTAssertEqual(filters.count, 2)
+        let cases = try XCTUnwrap(filters.first)
+        let functions = try XCTUnwrap(filters.last)
+        XCTAssertEqual(cases.first, "--disable-swift-testing")
+        XCTAssertEqual(functions.first, "--disable-xctest")
+        let pattern = try XCTUnwrap(cases.last)
+        XCTAssertNotNil(method.range(of: pattern, options: .regularExpression))
+        XCTAssertNil(other.range(of: pattern, options: .regularExpression))
+        let function = try XCTUnwrap(functions.last)
+        XCTAssertFalse(function.contains("(?u)"))
+        XCTAssertNotNil((signature + "/Tests.swift:1:2").range(of: function, options: .regularExpression))
+        XCTAssertNil(method.range(of: function, options: .regularExpression))
+    }
+
+    /// Discovery, selection and completion counts use the same scalar identity.
+    func testAPackageKeepsBothSpellingsAndCountsEachOnce() throws {
+        let methods = ["testCaf\u{E9}", "testCafe\u{301}"]
+        let entries = methods.map { name in
+            TestEntry(id: "M.PriceTests/" + name, name: "PriceTests/" + name, selectors: ["PriceTests/" + name])
+        }
+        let ids = entries.map(\.id)
+        for entry in entries {
+            let selected = try PackageTests.select(entries, names: [entry.name], ids: nil)
+            XCTAssertEqual(selected.map { Array($0.utf8) }, [Array(entry.id.utf8)])
+            XCTAssertThrowsError(try PackageTests.select(entries.filter { !$0.id.utf8.elementsEqual(entry.id.utf8) },
+                                                         names: nil, ids: [entry.id]))
+        }
+        let lines = methods.map { "Test Case 'M.PriceTests.\($0)' passed (0.001 seconds)" }
+        XCTAssertEqual(PackageTests.results(ids, lines: lines.reversed(), succeeded: true).map(\.status), [.passed, .passed])
+        XCTAssertEqual(PackageTests.results(ids, lines: [lines[0], lines[0]], succeeded: true).map(\.status),
+                       [.passed, .failed, .failed])
+    }
+
+    /// Interleaved JSON events keep an issue with its own test.
+    func testAPendingFailureBelongsToOneScalarSpelling() {
+        let ids = ["M.Suite/caf\u{E9}()", "M.Suite/cafe\u{301}()"]
+        func event(_ kind: String, _ id: String) -> String {
+            #"{"payload":{"kind":"\#(kind)","testID":"\#(id)/Tests.swift:1:1"}}"#
+        }
+        let events = [event("issueRecorded", ids[0]), event("testEnded", ids[1]), event("testEnded", ids[0])]
+        XCTAssertEqual(TestReport([], events: events.joined(separator: "\n")).finished.map(\.status), [.passed, .failed])
+    }
+
+    /// A canonically equivalent method cannot supply a selected result.
+    func testASelectedPackageRequiresTheSameID() {
+        let selected = "M.PriceTests/testCaf\u{E9}"
+        let line = "Test Case 'M.PriceTests.testCafe\u{301}' passed (0.001 seconds)"
+        XCTAssertTrue(PackageTests.results([selected], lines: [line], succeeded: true).contains { $0.status == .failed },
+                      "a sibling result supplied package coverage")
+    }
+
     /// A plain or aliased empty parameter list rules out a case count.
     func testACaseCountRequiresParameters() {
         for name in ["check()", "\"named\" (aka 'check()')"] {

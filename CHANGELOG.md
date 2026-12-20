@@ -1992,12 +1992,14 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   preserve Node IDs with ordinary Swift class and method names, including
   superscripts and interior dollar signs. A decoding replacement cannot
   supply a browser method. Unrecognized slash-separated IDs are reported.
-  Exact filters preserve U+200B and split at scalar delimiters on the Mac
-  and in the mobile runners. Numbered family parts use ASCII digits.
+  The tool and mobile runners distinguish canonically equivalent Swift
+  test names by their Unicode scalars. Selection and coverage preserve
+  U+200B and split at scalar delimiters. Numbered family parts use ASCII digits.
   Android checks each class’s own literal test list and the runner’s
   registrations, ignoring comments and spacing. It quotes the filter for the
-  device shell and accepts only class and method in each reported name. Host and manifest filters escape literal dollars
-  in SwiftPM expressions.
+  device shell and accepts only class and method in each reported name.
+  Selected package runs separate XCTest scalar filters from Swift Testing
+  filters. The tool checks each result against the original spelling.
 
 - `stateui repo explain` looks for the symbol graph extractor beside the
   selected compiler. On macOS it resolves `/usr/bin/swiftc` through `xcrun`.

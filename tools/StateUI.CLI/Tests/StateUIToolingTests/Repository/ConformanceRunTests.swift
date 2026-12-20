@@ -105,8 +105,8 @@ final class ConformanceRunTests: XCTestCase {
         XCTAssertEqual(ran.phases, [SuiteResult.Phase(name: "host:appkit tests", passed: true), SuiteResult.Phase(name: "documents held", passed: true)])
         XCTAssertEqual(try lines().filter { $0.contains("--product stateui-conformance-metadata") }.count, 1)
         XCTAssertEqual(try lines().filter { $0.hasPrefix("test ") }, [
-            "test --package-path \(root.path)/lib/StateUI/StateUI.AppKit --filter \\.AppKitConformanceTests/|\\.AppKitDeclarationExportTests/",
-            "test --package-path \(root.path) --filter \\.ControlDictionaryTests/",
+            "test --package-path \(root.path)/lib/StateUI/StateUI.AppKit --disable-swift-testing --filter (?u)\\.AppKitConformanceTests/|\\.AppKitDeclarationExportTests/",
+            "test --package-path \(root.path) --disable-swift-testing --filter (?u)\\.ControlDictionaryTests/",
         ], "the suite's families, then the documents: no API record")
 
         try FileManager.default.removeItem(at: asked)
@@ -229,7 +229,7 @@ final class ConformanceRunTests: XCTestCase {
             checkout: stood.root, environment: ["SWIFT_BIN": stood.swift.path], permit: BuildPermit(folder: stood.root.appendingPathComponent("state")))
         let ran = try await rounds.run([.appkit], selection: .all, record: false, documents: false, reporter: BuildReporter())
         XCTAssertEqual(ran.phases, [SuiteResult.Phase(name: "host:appkit tests", passed: true)])
-        XCTAssertEqual(stood.tests(), ["test --package-path \(stood.root.path)/lib/StateUI/StateUI.AppKit --filter \\.AppKitConformanceTests/|\\.AppKitDeclarationExportTests/"])
+        XCTAssertEqual(stood.tests(), ["test --package-path \(stood.root.path)/lib/StateUI/StateUI.AppKit --disable-swift-testing --filter (?u)\\.AppKitConformanceTests/|\\.AppKitDeclarationExportTests/"])
     }
     #endif
 

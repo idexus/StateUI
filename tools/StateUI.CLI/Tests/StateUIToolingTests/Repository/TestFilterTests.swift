@@ -8,6 +8,54 @@ import XCTest
 
 /// One filter on every host: names a comma apart, each a class, a class's test or a conformance family.
 final class TestFilterTests: XCTestCase {
+    /// Two spellings in one report remain independently selectable in either order.
+    func testAReportKeepsEveryDistinctScalarSpelling() throws {
+        let names = ["Caf\u{E9}Tests", "Cafe\u{301}Tests"]
+        let lines = names.map { "Test Case '\($0).testPrice' passed" }
+        let reports = TestReport(lines, runner: .android).names
+        XCTAssertEqual(reports.count, 2)
+        let first = try TestFilter(names[0])
+        XCTAssertNotEqual(first, try TestFilter(names[1]))
+        XCTAssertFalse(first.names(class: names[1]))
+        XCTAssertEqual(first.unmatched(by: TestReport([lines[1]], runner: .android).names), [names[0]])
+        for name in names {
+            let filter = try TestFilter(name)
+            XCTAssertTrue(filter.unmatched(by: reports).isEmpty)
+            let pattern = filter.expression(conformance: "HostConformanceTests")
+            let regex = try NSRegularExpression(pattern: pattern)
+            for candidate in names {
+                let id = "M." + candidate + "/testPrice"
+                XCTAssertEqual(regex.firstMatch(in: id, range: NSRange(id.startIndex..., in: id)) != nil,
+                               name.utf8.elementsEqual(candidate.utf8))
+            }
+        }
+    }
+
+    /// Only the exact scalar sequence supplies coverage.
+    func testAMethodRequiresTheSelectedSpelling() throws {
+        let selected = "PriceTests/testCaf\u{E9}"
+        let other = "PriceTests/testCafe\u{301}"
+        let filter = try TestFilter(selected)
+        enum DistinctNames {
+            static func testCafé() -> Int { 1 }
+            static func testCafé() -> Int { 2 }
+        }
+        XCTAssertEqual(DistinctNames.testCafé(), 1)
+        XCTAssertEqual(DistinctNames.testCafé(), 2)
+        let pattern = filter.expression(conformance: "AndroidConformanceTests")
+        let regex = try NSRegularExpression(pattern: pattern)
+        for name in [selected, other] {
+            let id = "M." + name
+            XCTAssertEqual(regex.firstMatch(in: id, range: NSRange(id.startIndex..., in: id)) != nil,
+                           name.utf8.elementsEqual(selected.utf8))
+        }
+        XCTAssertNil(("M." + other).range(of: pattern, options: .regularExpression))
+        let lines = ["Test Case 'PriceTests.testCafe\u{301}' passed"]
+        let reports = TestReport(lines, runner: .android).names
+        XCTAssertEqual(reports.first?.id.unicodeScalars.map(\.value), other.unicodeScalars.map(\.value))
+        XCTAssertEqual(filter.unmatched(by: reports), [selected], "another Swift declaration covered the selected method")
+    }
+
     /// A joiner cannot hide an extra module in a device record.
     func testAnAndroidRecordHasExactlyOneTypeComponent() {
         let line = "Test Case 'M.\u{200D}PriceTests.testValue' passed"
@@ -123,7 +171,7 @@ final class TestFilterTests: XCTestCase {
     /// a family with its numbered parts and no family beginning so.
     func testTheExpressionMatchesTheNamesAlone() throws {
         let expression = try TestFilter("AppKitPageTests,AppKitPageTests/testOne,Button").expression(conformance: "AppKitConformanceTests")
-        XCTAssertEqual(expression, #"\.AppKitPageTests/|\.AppKitPageTests/testOne$|\.AppKitConformanceTests/testButton[0-9]*$"#)
+        XCTAssertEqual(expression, #"(?u)\.AppKitPageTests/|\.AppKitPageTests/testOne$|\.AppKitConformanceTests/testButton[0-9]*$"#)
         let matches = { (test: String) in test.range(of: expression, options: .regularExpression) != nil }
         XCTAssertTrue(matches("StateUIAppKitTests.AppKitPageTests/testTwo"))
         XCTAssertFalse(matches("StateUIAppKitTests.OtherAppKitPageTests/testTwo"), "a class ending so")

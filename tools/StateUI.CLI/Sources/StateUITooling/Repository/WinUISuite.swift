@@ -23,7 +23,7 @@ struct WinUISuite {
     private func narrowing(_ filter: TestFilter?) -> [String] {
         let implicit = plan.entry.explicitConformance == true ? ["--skip", plan.conformance] : []
         let workers = plan.entry.isolated == true ? ["--parallel", "--num-workers", "1"] : []
-        return (filter.map { ["--filter", $0.expression(conformance: plan.conformance)] } ?? implicit) + workers
+        return (filter.map { $0.xctest(conformance: plan.conformance).arguments } ?? implicit) + workers
     }
 
     func run(filter: TestFilter?, environment: ProcessEnvironment, reporter: BuildReporter) async throws -> [SuiteResult.Phase] {

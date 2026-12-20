@@ -123,7 +123,7 @@ public struct HostSuite: Sendable {
         defer { lease.release() }
         reporter.progress("testing the AppKit host")
         let tests = try await run(
-            ["test", "--package-path", package] + (named.map { ["--filter", $0.expression(conformance: plan.conformance)] } ?? []), checked, reporter,
+            ["test", "--package-path", package] + (named.map { $0.xctest(conformance: plan.conformance).arguments } ?? []), checked, reporter,
             scratch: .held(lease), names: named, conformance: plan.conformance)
         var phases = [SuiteResult.Phase(name: "tests", passed: tests)]
         guard api != .leftOut else { return SuiteResult(suite: "host:\(host.rawValue)", phases: phases) }

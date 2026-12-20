@@ -10,6 +10,11 @@ public struct TestFilter: Equatable, Sendable {
     /// The names written, in order.
     public let names: [String]
 
+    /// Equal selectors have identical Unicode scalars in the same order.
+    public static func == (left: Self, right: Self) -> Bool {
+        left.names.elementsEqual(right.names) { TestName($0) == TestName($1) }
+    }
+
     /// The filter `written` says.
     ///
     /// - Throws: ``ToolingError`` `INVALID_CONFIGURATION` for malformed names or regular expressions.
@@ -35,17 +40,18 @@ public struct TestFilter: Equatable, Sendable {
     /// The SwiftPM expression for a host suite: a class's tests, a class's one test, a
     /// family's conformance test with its numbered parts.
     public func expression(conformance: String) -> String {
-        expression(hostConformance: conformance)
+        xctest(conformance: conformance).expression
     }
 
-    func expression(hostConformance: String? = nil) -> String {
-        names.map { name in
+    func xctest(conformance: String? = nil) -> XCTestFilter {
+        let pattern = names.map { name in
             let parts = name.unicodeScalars.split(separator: "/").map { NSRegularExpression.escapedPattern(for: String($0)) }
             if parts.count == 2 { return "\\." + parts.joined(separator: "/") + "$" }
-            guard let hostConformance, !TestFilter.isClass(name) else { return "\\." + parts[0] + "/" }
-            return "\\." + NSRegularExpression.escapedPattern(for: hostConformance) + "/test" + parts[0] + "[0-9]*$"
+            guard let conformance, !TestFilter.isClass(name) else { return "\\." + parts[0] + "/" }
+            return "\\." + NSRegularExpression.escapedPattern(for: conformance) + "/test" + parts[0] + "[0-9]*$"
         }
         .joined(separator: "|")
+        return XCTestFilter(pattern)
     }
 
     static func isClass(_ name: String) -> Bool {
@@ -60,11 +66,11 @@ public struct TestFilter: Equatable, Sendable {
 
     /// Whether the names ask for a conformance family, or for the conformance class `conformance` whole.
     public func namesConformance(_ conformance: String) -> Bool {
-        names.contains { !$0.unicodeScalars.contains("/") && (!TestFilter.isClass($0) || $0 == conformance) }
+        names.contains { !$0.unicodeScalars.contains("/") && (!TestFilter.isClass($0) || TestName($0) == TestName(conformance)) }
     }
 
     /// Whether the names ask for the class `named`, whole or one test of it.
     public func names(class named: String) -> Bool {
-        names.contains { $0 == named || $0.unicodeScalars.starts(with: (named + "/").unicodeScalars) }
+        names.contains { TestName($0) == TestName(named) || $0.unicodeScalars.starts(with: (named + "/").unicodeScalars) }
     }
 }

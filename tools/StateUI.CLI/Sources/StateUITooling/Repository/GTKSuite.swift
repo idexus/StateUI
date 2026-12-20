@@ -31,7 +31,7 @@ struct GTKSuite {
         defer { lease.release() }
         reporter.progress("testing the GTK host")
         phases.append(SuiteResult.Phase(name: "tests", passed: try await swift(
-            ["test", "--package-path", testing] + (filter.map { ["--filter", $0.expression(conformance: plan.conformance)] } ?? []),
+            ["test", "--package-path", testing] + (filter.map { $0.xctest(conformance: plan.conformance).arguments } ?? []),
             desktop, reporter, scratch: .held(lease), names: filter)))
 
         guard api != .leftOut else { return phases }

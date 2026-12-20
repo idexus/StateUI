@@ -22,17 +22,18 @@
     public func selects(_ title: String) -> Bool {
         guard !names.isEmpty else { return true }
         let whole = title.unicodeScalars.prefix { $0 != "@" }
-        guard let dot = whole.firstIndex(of: ".") else { return names.contains(String(whole)) }
-        let testCase = String(whole[..<dot])
+        guard let dot = whole.firstIndex(of: ".") else { return names.contains { $0.unicodeScalars.elementsEqual(whole) } }
+        let testCase = whole[..<dot]
         let method = whole[whole.index(after: dot)...]
         return names.contains { name in
             let selector = name.unicodeScalars
             if let slash = selector.firstIndex(of: "/") {
-                return String(selector[..<slash]) == testCase && String(selector[selector.index(after: slash)...]) == String(method)
+                return selector[..<slash].elementsEqual(testCase)
+                    && selector[selector.index(after: slash)...].elementsEqual(method)
             }
-            if selector.reversed().starts(with: "Tests".unicodeScalars.reversed()) { return name == testCase }
+            if selector.reversed().starts(with: "Tests".unicodeScalars.reversed()) { return selector.elementsEqual(testCase) }
             let prefix = ("test" + name).unicodeScalars
-            guard testCase.unicodeScalars.reversed().starts(with: "ConformanceTests".unicodeScalars.reversed()),
+            guard testCase.reversed().starts(with: "ConformanceTests".unicodeScalars.reversed()),
                   method.starts(with: prefix) else { return false }
             return method.dropFirst(prefix.count).allSatisfy { (48...57).contains($0.value) }
         }

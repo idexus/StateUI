@@ -138,16 +138,16 @@ extension TestManifest {
             throw ToolingError(.invalidConfiguration, "Missing test role \(role).")
         }
         let path = relative == "." ? root : root.appendingPathComponent(relative)
-        let expression: String
+        let filter: XCTestFilter
         let names: TestFilter?
         if let module = check.module, !module.isEmpty {
-            expression = "^" + NSRegularExpression.escapedPattern(for: module) + "\\."
+            filter = XCTestFilter("^" + NSRegularExpression.escapedPattern(for: module) + "\\.")
             names = nil
         } else {
             let selectors = try TestFilter((check.selectors ?? []).joined(separator: ","))
-            expression = selectors.expression()
+            filter = selectors.xctest()
             names = selectors
         }
-        return CheckRun(arguments: ["test", "--package-path", path.path, "--filter", expression], names: names)
+        return CheckRun(arguments: ["test", "--package-path", path.path] + filter.arguments, names: names)
     }
 }

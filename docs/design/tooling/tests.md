@@ -78,6 +78,11 @@ followed by a numbered part. Progress and part numbers
 start at one, fit in `Int` and cannot exceed their stated total. A positive
 runner summary can prove execution but cannot supply a missing name.
 A selected package needs exactly one completion per qualified ID.
+Selection, duplicate checks, pending events and result counts distinguish
+the original Unicode scalars. For example, a precomposed é and an e
+followed by a combining acute accent can identify different Swift methods.
+`TestName` compares and hashes their UTF-8 bytes and keeps the original
+string for display. The mobile runners compare scalar sequences directly.
 
 A decoded Swift Testing run start or test event makes the event stream
 authoritative for Swift Testing outcomes. An issue's `isFailure` decides.
@@ -139,7 +144,13 @@ An ASCII digit or `$` can continue a name but cannot start it. The final
 BMP range ends at U+FFF8, so a decoding replacement (U+FFFD) cannot
 supply a name. A lone underscore or `()` supplies no name. Web discovery
 does not parse raw identifiers with spaces or operators. Host and manifest
-filters escape literal components in SwiftPM expressions. Unicode whitespace
+checks run XCTest with scalar matching (`(?u)`). Swift Testing rejects
+this regex mode. In a selected package, SwiftPM lists XCTest methods
+by name and Swift Testing functions with a final parameter list.
+The tool runs each selected group separately under the same build lease.
+It allows a source location suffix only for Swift Testing and verifies
+each result against the original scalar spelling. Swift Testing controls
+which functions its own regex runs. An extra result fails the selection. Unicode whitespace
 around selectors and records is trimmed by scalar. U+200B stays in the name.
 A joiner next to a delimiter cannot hide a comma, slash, dot or bracket.
 Android quotes the validated filter for the device shell and checks coverage

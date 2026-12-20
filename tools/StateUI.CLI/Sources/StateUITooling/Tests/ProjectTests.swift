@@ -53,7 +53,7 @@ struct ProjectTests {
 
     func list(_ reporter: BuildReporter) async throws -> [TestEntry] {
         guard let tests = try await ask("list", nil, reporter).tests,
-              Set(tests.map(\.id)).count == tests.count, tests.allSatisfy({ !$0.id.isEmpty }) else {
+              Set(tests.map { TestName($0.id) }).count == tests.count, tests.allSatisfy({ !$0.id.isEmpty }) else {
             throw ToolingError(.toolFailed, "Missing or duplicate test IDs in \(suite.id).")
         }
         return tests
@@ -61,10 +61,10 @@ struct ProjectTests {
 
     func run(_ ids: [String], _ reporter: BuildReporter) async throws -> [SuiteResult.Phase] {
         guard let results = try await ask("run", ids, reporter).results,
-              results.map(\.id).sorted() == ids.sorted() else {
+              results.map({ TestName($0.id) }).sorted() == ids.map(TestName.init).sorted() else {
             throw ToolingError(.toolFailed, "Test results differ from the requested IDs for \(suite.id).")
         }
-        return try results.sorted { $0.id < $1.id }.map { item in
+        return try results.sorted { TestName($0.id) < TestName($1.id) }.map { item in
             guard let status = item.status == "cancelled" ? .failed : SuiteResult.Status(rawValue: item.status),
                   status == .passed || item.reason?.isEmpty == false else {
                 throw ToolingError(.toolFailed, "Invalid result for \(item.id).")

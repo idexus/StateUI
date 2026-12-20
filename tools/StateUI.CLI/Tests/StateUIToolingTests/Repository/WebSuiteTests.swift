@@ -6,6 +6,16 @@ import Foundation
 import XCTest
 
 final class WebSuiteTests: XCTestCase {
+    /// A browser or Node selector requires the inventory's actual scalar spelling.
+    func testAWebMethodCannotSelectItsCanonicalEquivalent() throws {
+        let web = try selection
+        for type in ["PriceTests", try XCTUnwrap(web.inBrowser.first)] {
+            let selected = type + "/testCaf\u{E9}"
+            let other = web.plan.product + "." + type + "/testCafe\u{301}"
+            XCTAssertEqual(try web.resolve([other], filter: TestFilter(selected)).missing, [selected])
+        }
+    }
+
     /// A configured browser class and its exact selectors use the names already accepted by Node.
     func testABrowserClassUsesTheSameNameAsTheListing() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
