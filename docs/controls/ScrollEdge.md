@@ -5,7 +5,7 @@
 A view's word on how rows scrolling past some edges of its room show where a bar or an inset stands over them - the nearest view naming an edge says it. It has no view of its own.
 
 ```swift
-ScrollView { Text("Messages") }
+Grid { ScrollView { Text("Messages") } }
     .ignoresSafeArea(.vertical)
     .scrollEdge(.hard, at: .top)
 ```

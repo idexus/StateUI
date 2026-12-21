@@ -4,10 +4,12 @@
 extension View {
     /// Stands `content` along `edge` of this view, which stands clear of it in the rest of its safe area, `spacing`
     /// apart - nothing, overlapping, or absent the platform's own spacing. Several stand from the last written
-    /// outward. On a page's content it stands within the page's bars; around an arrangement it is the arrangement's
-    /// own, staying as its pages change.
+    /// outward. On a page's content it stands within the page's bars. Around an arrangement it is the arrangement's
+    /// own, staying as its pages change, outside its pages and bars where the platform permits - else at the nearest
+    /// place that keeps it the arrangement's own, in its order, or left out and said where none does. Write an
+    /// arrangement's own modifiers before it: after it stands a view.
     ///
-    ///     ScrollView { notes }
+    ///     Grid { ScrollView { notes } }
     ///         .ignoresSafeArea(.vertical)
     ///         .safeAreaInset(edge: .bottom, spacing: 0) { composer }
     public func safeAreaInset<Content: View>(

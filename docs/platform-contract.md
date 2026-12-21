@@ -510,6 +510,7 @@ Every control, and every part an application, its windows and its pages are made
 | [Polyline](controls/Polyline.md) | 97 | 54 ✅ · 3 ☑️ · 39 ✓ · 1 – | 53 ✅ · 4 ☑️ · 38 ✓ · 2 – | 76 ✅ · 6 ☑️ · 11 ✓ · 3 – | 55 ✅ · 3 ☑️ · 32 ✓ · 7 – | 63 ✅ · 4 ☑️ · 23 ✓ · 7 – | 69 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [ProgressBar](controls/ProgressBar.md) | 87 | 42 ✅ · 3 ☑️ · 39 ✓ · 3 – | 43 ✅ · 3 ☑️ · 38 ✓ · 3 – | 67 ✅ · 5 ☑️ · 11 ✓ · 3 – | 48 ✅ · 2 ☑️ · 30 ✓ · 7 – | 53 ✅ · 3 ☑️ · 24 ✓ · 7 – | 60 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Rectangle](controls/Rectangle.md) | 96 | 55 ✅ · 3 ☑️ · 37 ✓ · 1 – | 54 ✅ · 4 ☑️ · 36 ✓ · 2 – | 75 ✅ · 6 ☑️ · 11 ✓ · 3 – | 54 ✅ · 3 ☑️ · 32 ✓ · 7 – | 64 ✅ · 4 ☑️ · 21 ✓ · 7 – | 70 ✅ · 3 ☑️ · 20 ✓ · 3 – |
+| [SafeAreaInset](controls/SafeAreaInset.md) | 87 |  |  |  |  |  |  |
 | [ScrollView](controls/ScrollView.md) | 100 | 48 ✅ · 4 ☑️ · 40 ✓ · 8 – | 52 ✅ · 3 ☑️ · 38 ✓ · 5 – | 75 ✅ · 5 ☑️ · 12 ✓ · 7 – | 58 ✅ · 3 ☑️ · 30 ✓ · 9 – | 65 ✅ · 2 ☑️ · 23 ✓ · 10 – | 67 ✅ · 2 ☑️ · 22 ✓ · 9 – |
 | [SearchField](controls/SearchField.md) | 116 | 64 ✅ · 5 ☑️ · 39 ✓ · 6 – | 70 ✅ · 3 ☑️ · 40 ✓ · 3 – | 91 ✅ · 6 ☑️ · 13 ✓ · 4 – | 70 ✅ · 7 ☑️ · 30 ✓ · 9 – | 74 ✅ · 5 ☑️ · 29 ✓ · 8 – | 89 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Separator](controls/Separator.md) | 85 | 41 ✅ · 3 ☑️ · 39 ✓ · 2 – | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 65 ✅ · 5 ☑️ · 11 ✓ · 3 – | 44 ✅ · 3 ☑️ · 31 ✓ · 6 – | 52 ✅ · 3 ☑️ · 23 ✓ · 7 – | 58 ✅ · 2 ☑️ · 22 ✓ · 3 – |
@@ -531,7 +532,7 @@ Every control, and every part an application, its windows and its pages are made
 | ✅ |  | 1868 | 1855 | 2567 | 1988 | 2197 | 2418 |
 | ✓ |  | 1417 | 1391 | 391 | 1064 | 834 | 772 |
 | – |  | 94 | 134 | 228 | 239 | 262 | 141 |
-| **Met** | 3524 | **3379** | **3380** | **3186** | **3291** | **3293** | **3331** |
+| **Met** | 3611 | **3379** | **3380** | **3186** | **3291** | **3293** | **3331** |
 | 🧩 |  | 0 | 0 | 93 | 93 | 93 | 93 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -557,7 +558,6 @@ Every control, and every part an application, its windows and its pages are made
 | [Overlay](controls/Overlay.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Page](controls/Page.md) | 16 | 12 ✅ · 1 ✓ | 15 ✅ · 1 ✓ | 14 ✅ · 1 ✓ · 1 – | 14 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ · 2 – | 14 ✅ · 1 ✓ |
 | [Popover](controls/Popover.md) | 2 | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 2 ✅ |
-| [SafeAreaInset](controls/SafeAreaInset.md) | 2 |  |  |  |  |  |  |
 | [Scene](controls/Scene.md) | 4 | 4 ✅ | 3 ✅ | 3 ✅ | 4 ✅ | 4 ✅ | 3 ✅ · 1 – |
 | [ScrollEdge](controls/ScrollEdge.md) | 2 |  |  |  |  |  |  |
 | [Sheet](controls/Sheet.md) | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
@@ -576,7 +576,7 @@ Every control, and every part an application, its windows and its pages are made
 | ✅ |  | 134 | 138 | 114 | 154 | 124 | 210 |
 | ✓ |  | 28 | 29 | 27 | 21 | 19 | 14 |
 | – |  | 69 | 74 | 91 | 70 | 92 | 18 |
-| **Met** | 261 | **231** | **241** | **232** | **245** | **235** | **242** |
+| **Met** | 259 | **231** | **241** | **232** | **245** | **235** | **242** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- dictionary:end -->

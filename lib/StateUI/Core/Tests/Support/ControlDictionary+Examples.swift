@@ -607,7 +607,7 @@ extension ControlDictionary {
         (SafeAreaInsetContract.self, #"""
             @State var draft = ""
 
-            ScrollView { Text("Messages") }
+            Grid { ScrollView { Text("Messages") } }
                 .ignoresSafeArea(.vertical)
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     TextEditor($draft).growsWithText(true)
@@ -615,7 +615,7 @@ extension ControlDictionary {
             """#),
 
         (ScrollEdgeContract.self, #"""
-            ScrollView { Text("Messages") }
+            Grid { ScrollView { Text("Messages") } }
                 .ignoresSafeArea(.vertical)
                 .scrollEdge(.hard, at: .top)
             """#),

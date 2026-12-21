@@ -253,10 +253,12 @@ bar, its title and icon where it declares them, its own state - and leaves
 out, said once, what a view's modifier writes on it: a width, a margin, a
 gesture.
 
-`safeAreaInset` and `identityScope(keeping:)` would put the arrangement inside
-a grid or a ZStack. `wrappingContent` checks the same root classification as
-`Node.page` before building the wrapper. An arrangement keeps its node and
-reports the ignored modifier. A wrapper around ordinary content has a stable
+`identityScope(keeping:)` and the grid inset `safeAreaInset(_:_:)` would put
+the arrangement inside a ZStack or a grid. `wrappingContent` checks the same
+root classification as `Node.page` before building the wrapper. An arrangement
+keeps its node and reports the ignored modifier. `safeAreaInset(edge:spacing:_:)`
+takes the same classification the other way: around an arrangement its inset is
+the arrangement's own ([what an arrangement declares](#what-an-arrangement-declares)). A wrapper around ordinary content has a stable
 root, even when the child changes branches. When no wrapper is built, the
 result preserves the original view's branch behavior. Use the instance when
 available. Two values of `AnyView` can hold a fixed tab view and a choice

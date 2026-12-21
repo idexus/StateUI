@@ -71,6 +71,55 @@ final class SafeAreaInsetTests: XCTestCase {
                        "the top and the bottom unless said")
     }
 
+    /// AN INSET IS THE VIEW ITS PARENT PLACES: what is written after it - a panel's length, a grid row, a margin, a
+    /// visibility lent by a state - stays on it as it is described, and each of two nested insets keeps its own.
+    func testAnInsetKeepsTheViewMembersWrittenAfterIt() throws {
+        let shown = State(wrappedValue: true)
+        let renders = Renders()
+        renders.render(SplitView(.horizontal) {
+            Grid { Text("Files") }
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading") }
+                .margin(4)
+                .safeAreaInset(edge: .bottom, spacing: 0) { Text("Status") }
+                .splitLength(.fixed(240))
+                .isVisible(shown.projectedValue)
+            Grid { Text("Row") }
+                .safeAreaInset(edge: .start) { Text("Rail") }
+                .gridRow(1)
+        }.node)
+        let insets = renders.elements.filter { $0.type == SafeAreaInsetContract.nodeType }
+        XCTAssertEqual(insets.count, 3)
+        let edge = { (node: RenderedNode) in node.properties[SafeAreaInsetContract.edge.token] }
+        let outer = try XCTUnwrap(insets.first { edge($0) == SafeAreaEdge.bottom.memberValue })
+        let inner = try XCTUnwrap(insets.first { edge($0) == SafeAreaEdge.top.memberValue })
+        let rail = try XCTUnwrap(insets.first { edge($0) == SafeAreaEdge.start.memberValue })
+
+        XCTAssertNotNil(outer.properties[ViewContract.splitLength.token], "the panel's length on the outer inset")
+        XCTAssertNotNil(outer.driven[VisualElementContract.isVisible.token], "its visibility, lent by a state")
+        XCTAssertNil(outer.properties[ViewContract.margin.token], "the margin is the inner one's")
+        XCTAssertNotNil(inner.properties[ViewContract.margin.token], "the margin on the inner inset")
+        XCTAssertNotNil(rail.properties[ViewContract.gridRow.token], "the grid row on the rail's inset")
+    }
+
+    /// AN INSET AROUND AN ARRANGEMENT TAKES NONE OF THE ARRANGEMENT'S MEMBERS: the stack keeps its own, and a view's
+    /// member written after the inset stays written on the stack, which takes none, rather than moving onto the inset.
+    func testAnArrangementsInsetTakesNoneOfItsMembers() throws {
+        let path = State(wrappedValue: [Int]())
+        let renders = Renders()
+        renders.render(
+            NavigationStack(path.projectedValue) { Text("Root") } destination: { Text("\($0)") }
+                .barBackground(.red)
+                .safeAreaInset(edge: .top) { Text("Banner") }
+                .margin(4)
+                .node)
+        let stack = try XCTUnwrap(renders.elements.first { $0.type == NavigationStackContract.nodeType })
+        let inset = try XCTUnwrap(renders.elements.first { $0.type == SafeAreaInsetContract.nodeType })
+        XCTAssertNotNil(stack.properties[BarElementContract.barBackground.token], "the stack's bar")
+        XCTAssertNil(inset.properties[BarElementContract.barBackground.token], "not its inset's")
+        XCTAssertNil(inset.properties[ViewContract.margin.token], "a margin written on the stack never on its inset")
+        XCTAssertNil(stack.properties[ViewContract.margin.token], "and left out of the stack, which fills its page")
+    }
+
     /// AN ARRANGEMENT'S INSET STAYS THE ELEMENT IT IS AS PAGES ARE PUSHED AND POPPED.
     func testAnArrangementsInsetStaysItselfAsPagesComeAndGo() throws {
         let path = State(wrappedValue: [1])

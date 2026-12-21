@@ -739,6 +739,9 @@ final class StyleTests: XCTestCase {
 
     // MARK: - The set, kept honest
 
+    /// The views a modifier composes around another, with no type of their own a style could name.
+    private static let composedByAModifier: Set<String> = ["SafeAreaInset"]
+
     /// Every control can be styled, or the rule is not a rule.
     ///
     /// The same kind of check as testEveryControlHasACase next door, and the
@@ -755,7 +758,7 @@ final class StyleTests: XCTestCase {
 
         for source in try SourceTree.controlSources() {
             for type in try SourceTree.nodeTypes(in: source).sorted()
-            where !SourceTree.notViews.contains(type) {
+            where !SourceTree.notViews.contains(type) && !Self.composedByAModifier.contains(type) {
                 read += 1
                 XCTAssertEqual(declared.contains("extension \(type): StyleTarget {"), styled.contains(type), """
                     \(source) describes \(type). Its StyleTarget conformance must agree with whether its contract wears StyledElement.

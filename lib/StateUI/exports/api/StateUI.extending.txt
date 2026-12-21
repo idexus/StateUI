@@ -2348,6 +2348,7 @@ swift.type.property RefreshElementContract.members: static let members: [any Con
 swift.type.property SafeAreaInsetContract.layer: static let layer: ElementLayer
 swift.type.property SafeAreaInsetContract.members: static let members: [any ContractMember]
 swift.type.property SafeAreaInsetContract.nodeType: static let nodeType: NodeType
+swift.type.property SafeAreaInsetContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property SceneContract.layer: static let layer: ElementLayer
 swift.type.property SceneContract.members: static let members: [any ContractMember]
 swift.type.property SceneContract.nodeType: static let nodeType: NodeType
