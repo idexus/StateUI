@@ -206,6 +206,15 @@ extension WebElement {
             guard let self else { return }
             if handRecognition.isOpen || element.holdsView { WebRelay.takeEvent() }
         }
+        // A pointer the view held taken by another - the layout around it took the touch - lifts where it went now:
+        // the finger ends the view's hand as it goes, or the next press would join a hand no finger holds.
+        // Design: docs/design/platforms/web/input.md#a-view-the-hand-takes
+        view.listen("lostpointercapture") { [weak self] in
+            // Its own capture alone: a view inside it losing the pointer to it bubbles here too.
+            guard let self, WebRelay.eventIsOwn, case .ended = handRecognition.up(WebRelay.eventPointer.id, letGo: false)
+            else { return }
+            hand(.cancelled, moved: Point(x: 0, y: 0))
+        }
         for (event, letGo) in [("pointerup", true), ("pointercancel", false)] {
             view.listen(event) { [weak self] in
                 // The last finger lifting ends the hand, told whatever it moved: a press that held a view and never

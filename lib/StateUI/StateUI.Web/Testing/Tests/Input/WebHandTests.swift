@@ -65,6 +65,56 @@ final class WebHandTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.evaluate(touches, on: 0), "012 pan-y, 0 pan-x, 1 pan-x, 2 pan-x, Free none")
     }
 
+    /// A CARD WHOSE TOUCH THE RUN TOOK IS TAKEN AGAIN BY THE NEXT ONE: a finger pressed on a card and moved across
+    /// turns the run, which takes the pointer from the card - the card hears its lift no more, as the browser hands it
+    /// to the run; the card's hand ends as the pointer goes, so a later finger pushing it up takes it.
+    func testACardWhoseTouchTheRunTookIsTakenAgainByTheNextOne() throws {
+        let turn = State(wrappedValue: 0.0)
+        let host = WebRuntime.running {
+            Layout([0, 1, 2], parameters: turn.projectedValue) { number in
+                Rectangle().fill(.red).interaction(.drag(.vertical, begins: .directional))
+                    .accessibilityIdentifier("card\(number)")
+            } placements: { context, phase in
+                (0..<3).map {
+                    Placement(Rect(x: (Double($0) - phase) * 100, y: 0, width: 100, height: context.bounds.height))
+                }
+            }
+            .interaction(.value(turn.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).range(0...2))
+            .width(300)
+            .height(200)
+        }
+        defer { host.finish() }
+        let card = "document.querySelector('[data-identifier=card0]')"
+        host.settle { (try? WebBrowser.truth("!!\(card) && \(card).getBoundingClientRect().width > 0", on: 0)) == true }
+        func touch(_ id: Int, by moves: [(Double, Double)], liftOn lifted: String) throws {
+            try WebBrowser.run("""
+                const card = \(card), box = card.getBoundingClientRect();
+                const at = (x, y) => ({ pointerId: \(id), pointerType: 'touch', isPrimary: true, button: 0,
+                  clientX: box.left + 50 + x, clientY: box.top + 100 + y, bubbles: true, cancelable: true });
+                card.dispatchEvent(new PointerEvent('pointerdown', at(0, 0)));
+                \(moves.map { "card.dispatchEvent(new PointerEvent('pointermove', at(\($0.0), \($0.1))));" }.joined())
+                \(lifted)
+                """)
+            for _ in 0..<3 { host.step() }
+        }
+        func rectangle(in element: MountedElement?) -> MountedElement? {
+            guard let element else { return nil }
+            return element.type == .rectangle ? element : element.children.lazy.compactMap { rectangle(in: $0) }.first
+        }
+        let first = try XCTUnwrap(rectangle(in: host.runtime.tree.root))
+
+        // Across: the run's - the browser hands the pointer to it, and the card hears it go, not lift.
+        try touch(5, by: [(-12, 1), (-30, 2)], liftOn: """
+            card.dispatchEvent(new PointerEvent('lostpointercapture', at(-30, 2)));
+            card.parentElement.dispatchEvent(new PointerEvent('pointerup', at(-30, 2)));
+            """)
+        XCTAssertFalse(first.holdsView, "the run's, not the card's")
+
+        // Up, a finger of its own: the card's.
+        try touch(6, by: [(1, -12), (2, -40)], liftOn: "")
+        XCTAssertTrue(first.holdsView, "the card taken again by a later finger")
+    }
+
     /// A TRACKPAD OVER A CARD CARRIES IT AS FINGERS DO: the browser tells two fingers as a wheel, and a card whose own
     /// drag goes up and down follows its steps up from where the pointer stands, the page scrolling nothing.
     func testATrackpadsWheelOverACardCarriesIt() throws {

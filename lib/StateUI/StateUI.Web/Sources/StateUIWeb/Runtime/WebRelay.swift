@@ -248,6 +248,9 @@ enum WebRelay {
     /// Whether an input method was composing the words as the event being heard happened.
     static var eventComposing: Bool { stateui_web_event_number(21) != 0 }
 
+    /// Whether the event being heard happened to the listening element itself, not to one inside it.
+    static var eventIsOwn: Bool { stateui_web_event_number(22) != 0 }
+
     /// The size of the element hearing the event.
     static var eventSize: Size {
         Size(width: stateui_web_event_number(11), height: stateui_web_event_number(12))
