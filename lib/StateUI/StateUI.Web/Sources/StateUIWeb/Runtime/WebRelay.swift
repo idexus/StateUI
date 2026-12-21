@@ -456,6 +456,9 @@ enum WebRelay {
     /// Whether the page stands on one of Apple's platforms, whose shortcuts Command takes.
     static var onApple: Bool { stateui_web_apple() != 0 }
 
+    /// Whether the page is as narrow as a phone's, where a sheet stands from the bottom and a stack slides.
+    static var narrowPage: Bool { stateui_web_narrow_page() != 0 }
+
     /// The event being heard no longer does what the page would do with it.
     static func takeEvent() {
         stateui_web_take_event()

@@ -263,6 +263,22 @@ reads its element for as long as it draws; the tree keeps the whole mounted
 element until the release, and nothing of a host may hold a view the tree
 released.
 
+
+## A page popped
+
+A stack whose view draws its own pages - the Web's - keeps the page a pop
+takes away as it leaves, as it keeps a view whose transition declares an
+exit: the page is the application's no more at once, is drawn on by the
+move the stack's view gives it (`NativeElement.poppedPageExit`), and is
+released as that move ends. A pop is one move back however many pages go,
+so the top page alone leaves so; the pages under it go at once, as does any
+page a replacement drops. A user who asked for less motion sees the page go
+at once (`TravelingLayouts.allowed`), and a toolkit whose own stack moves
+its pages says no exit. No layout places a stack's page, which fills its
+stack's room: a move out at an edge is counted off the stack's own frame
+(`ownRoom`), not a place nobody gave it - read off none, the move was
+nothing, and the page was released before it set out.
+
 ## The same view coming back
 
 A view that comes back while the one of its identity is still leaving takes

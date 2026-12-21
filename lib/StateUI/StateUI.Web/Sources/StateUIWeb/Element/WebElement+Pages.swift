@@ -25,7 +25,12 @@ extension WebElement {
         }
         switch view {
         case let stack as WebNavigationStackView:
-            stack.show(arranged.map(\.0))
+            stack.show(
+                arranged.map(\.0),
+                leaving: element.presentedChildren.filter { $0.lifecycle == .exiting }.compactMap { page in
+                    page.web.view.map { (page.mount, $0) }
+                },
+                presented: element.presentedMounts { $0.web.placedElement?.element.mount }.mounts)
         case let split as WebSidebarView:
             split.sidebar.setItems(Array(arranged.prefix(1)))
             split.detail.setItems(Array(arranged.dropFirst().prefix(1)))

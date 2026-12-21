@@ -538,6 +538,32 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(moving("dialog.stateui-sheet[open]"), "stateui-rise-whole", "a sheet up from below the screen")
     }
 
+    /// ON A PHONE A PAGE POPPED SLIDES OUT AT THE TRAILING EDGE over the page it goes back to, and leaves the page
+    /// once it is out - kept as it leaves, the application's no more, by the move its stack gives it.
+    func testOnAPhoneAPagePoppedSlidesOutAtTheTrailingEdge() throws {
+        WebBrowser.ask([("density", .number(1)), ("width", .number(390))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+        let path = State(wrappedValue: [1])
+        let host = WebRuntime.running {
+            NavigationStack(path.projectedValue) {
+                Text("Root").pageTitle("Root")
+            } destination: { _ in
+                Text("Next").pageTitle("Next").accessibilityIdentifier("next")
+            }
+        }
+        defer { host.finish() }
+        let next = "document.querySelector('[data-identifier=next]')"
+        let left = { (try? WebBrowser.number("((n) => n ? n.getBoundingClientRect().left : -1)(\(next))", on: 0)) ?? -1 }
+        host.settle { left() >= 0 }
+        let stood = left()
+
+        path.wrappedValue = []
+        host.settle { left() > stood + 60 }
+        XCTAssertGreaterThan(left(), stood + 60, "on its way out at the trailing edge")
+        host.settle { left() < 0 }
+        XCTAssertLessThan(left(), 0, "gone from the page once out")
+    }
+
     /// THE WAY BACK STANDS WHERE NO TOGGLE STANDS: a sidebar view whose toggle is hidden, its sidebar hidden, keeps
     /// no empty place for it - the way back stands at the bar's start, as it stands after the toggle shown.
     func testTheWayBackStandsWhereNoToggleStands() throws {

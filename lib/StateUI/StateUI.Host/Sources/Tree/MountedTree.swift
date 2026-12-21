@@ -115,6 +115,11 @@
     /// Design: docs/design/host/tree.md#a-view-kept-as-it-leaves
     var keepsExits: Bool { get }
 
+    /// How a page popped from the stack this view draws leaves - what its exit does, and on what law - where the
+    /// view draws its own pages; nil where a toolkit's own stack moves them, or nothing does.
+    /// Design: docs/design/host/tree.md#a-page-popped
+    var poppedPageExit: (effect: HostTransitionEffect, law: MotionLaw)? { get }
+
     /// The tab the user selected on a tabbed view, which the tree may not say yet; nil where none.
     var selectedTabIndex: Int? { get }
 
@@ -143,6 +148,9 @@
 
     /// A view keeps no child that left: what it drops is gone at once.
     public var keepsExits: Bool { false }
+
+    /// A stack whose pages its toolkit moves, or none.
+    public var poppedPageExit: (effect: HostTransitionEffect, law: MotionLaw)? { nil }
 
     /// A view its holder's arrangement takes out has nothing more to let go.
     public func releasePresentation() {}

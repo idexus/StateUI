@@ -929,9 +929,15 @@
     /// and this element's view keeps one, else gone at once. `presented` is how the views stood before.
     private func leave(_ previous: [MountedElement], presented: [MountedElement]) {
         let staying = Set(held.map(ObjectIdentifier.init))
+        // A stack's pop moves its top page out alone: one move back, however many pages go.
+        var popped: MountedElement?
+        if type == .navigationStack, case .pop? = StackPathChange.of(from: previous, to: held, same: ===) {
+            popped = previous.last
+        }
         for child in previous where !staying.contains(ObjectIdentifier(child)) {
             let keyed = tree?.remakes == false && tree?.shared.dropped(child) == true
-            if !child.exit(from: self), !child.awaitsPartner(in: self, holdingAKey: keyed) { child.leave() }
+            if !child.exit(from: self, asPoppedPage: child === popped),
+               !child.awaitsPartner(in: self, holdingAKey: keyed) { child.leave() }
         }
         orderPresented(after: presented)
     }

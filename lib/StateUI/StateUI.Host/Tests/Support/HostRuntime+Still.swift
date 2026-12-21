@@ -63,6 +63,9 @@ final class NoView: NativeElement {
     /// Whether its view keeps a child that left.
     var keepsExits = false
 
+    /// How a page popped from the stack this view draws leaves, where a test says it draws its own.
+    var poppedPageExit: (effect: HostTransitionEffect, law: MotionLaw)?
+
     /// Where its view stands, as a frame report's numbers; nil while it stands nowhere. How many times it was asked.
     var frame: [Double]?
     var frameReads = 0

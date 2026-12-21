@@ -17,15 +17,26 @@ final class WebNavigationStackView: WebLayoutView {
         attribute("class", "stateui-stack")
     }
 
+    /// A stack keeps the page popped as it leaves, standing out over the page it goes back to until its release.
+    override var keepsLeaving: Bool { true }
+
     /// Stands the pages in the cell, the top one alone shown: one pushed arrives, one popped back to returns, as
-    /// the host layer says the path changed (`StackPathChange`).
-    func show(_ pages: [WebDOMView]) {
+    /// the host layer says the path changed (`StackPathChange`) - and those `leaving` stand over them as they go.
+    func show(
+        _ pages: [WebDOMView], leaving: [(mount: UInt64, view: WebDOMView)] = [], presented: [UInt64] = []
+    ) {
         let change = StackPathChange.of(from: self.pages, to: pages, same: ===)
         let returning = if case .pop? = change { true } else { false }
-        setItems(pages.map { ($0, { LayoutValues() }) })
+        for (_, page) in leaving {
+            page.attribute("data-arriving", nil)
+            page.attribute("data-returning", nil)
+        }
+        setItems(pages.map { ($0, { LayoutValues() }) }, leaving: leaving, presented: presented)
         for (index, page) in pages.enumerated() {
             let top = index == pages.count - 1
             page.attribute("data-covered", top ? nil : "")
+            // The same pages again - a page leaving arranged anew - keep the move they set out on.
+            guard change != nil else { continue }
             page.attribute("data-arriving", top && change == .push ? "" : nil)
             page.attribute("data-returning", top && returning ? "" : nil)
         }

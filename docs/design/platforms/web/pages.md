@@ -498,7 +498,10 @@ as they were - and a page pushed arrives with a short rise, one popped back
 to returns with a short fall - on a page as narrow as a phone's, where a
 sheet comes from the bottom, the pushed page slides in from the trailing
 edge and the one a pop goes back to from a little before the leading edge,
-mirrored right to left (`--stateui-side`) - as the host layer says the path changed
+mirrored right to left (`--stateui-side`), while the page popped slides out
+at the trailing edge over it, kept by the tree as it leaves
+([a page popped](../../host/tree.md#a-page-popped)); on a wider page it
+fades - as the host layer says the path changed
 ([a path that changes](../../host/pages.md#a-path-that-changes)); at the
 end of either every view the tree reads says where it stands: the rise moves the page on
 the browser's own animation, which no observer of the page tells, so a frame

@@ -259,8 +259,12 @@ extension PlacedView {
 
     /// The timing `motion` resolves to, or nil where nothing animates.
     public func law(of layoutMotion: HostLayoutMotion?) -> MotionLaw? {
-        let law = layoutMotion.map { $0.law.kind == .inherited ? applicationLaw : $0.law } ?? applicationLaw
-        return law.animates && !reducesMotion() ? law : nil
+        allowed(layoutMotion.map { $0.law.kind == .inherited ? applicationLaw : $0.law } ?? applicationLaw)
+    }
+
+    /// `law` where it moves and the user asked for no less motion; nil otherwise.
+    public func allowed(_ law: MotionLaw) -> MotionLaw? {
+        law.animates && !reducesMotion() ? law : nil
     }
 
     /// Stands `view` at `target`, or on its way there; `stated` are the sides it sizes itself, and a view laying out

@@ -166,6 +166,20 @@ final class WebElement: NativeElement {
     /// A stack, a grid and a ZStack keep a child that left: its view stands out of their flow until its release.
     var keepsExits: Bool { (view as? WebLayoutView)?.keepsLeaving ?? false }
 
+    /// A navigation stack draws its own pages: on a page as narrow as a phone's one popped slides out at the trailing
+    /// edge as a phone's own stack moves it, and on a wider one it fades as the page under it returns.
+    /// Design: docs/design/platforms/web/pages.md#a-stack
+    var poppedPageExit: (effect: HostTransitionEffect, law: MotionLaw)? {
+        guard view is WebNavigationStackView else { return nil }
+        var effect = HostTransitionEffect()
+        guard WebRelay.narrowPage else {
+            effect.opacity = 0
+            return (effect, .eased(.milliseconds(220)))
+        }
+        effect.outside = element.layoutDirection == .rightToLeft ? .left : .right
+        return (effect, .eased(.milliseconds(350)))
+    }
+
     /// An event the view raised, with what it carries.
     func send(_ event: EventKey, _ values: [MemberValue]) {
         guard let host else { return }

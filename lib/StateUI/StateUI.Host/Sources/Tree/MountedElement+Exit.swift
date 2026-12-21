@@ -39,18 +39,18 @@ extension MountedElement {
         NodeType.engineTypes.contains(type) || held.contains(where: \.holdsAnEngine)
     }
 
-    /// Begins the element's exit from `parent`: kept where it declares a transition whose exit changes something,
-    /// `parent`'s view keeps a view that left, its own motion - else the application's - animates, no message
-    /// makes the tree again, no engine runs under it, and the window's budget holds. False where it is to leave
-    /// at once.
-    func exit(from parent: MountedElement) -> Bool {
-        guard lifecycle == .active, let tree, !tree.remakes, let effect = transition?.host.exit, !effect.isIdentity,
-              let law = tree.travelingLayouts.law(of: layoutMotion)
+    /// Begins the element's exit from `parent`: kept where it declares a transition whose exit changes something -
+    /// or is a stack's page `asPoppedPage` whose stack's view moves it out - `parent`'s view keeps a view that left,
+    /// the motion animates, no message makes the tree again, no engine runs under it, and the window's budget holds.
+    /// False where it is to leave at once.
+    func exit(from parent: MountedElement, asPoppedPage: Bool = false) -> Bool {
+        guard lifecycle == .active, let tree, !tree.remakes,
+              let (effect, law) = exitWay(from: parent, asPoppedPage: asPoppedPage, in: tree)
         else { return false }
         // An exit declared and not drawn is said to whoever waits for what the patch started.
         // Design: docs/design/host/motion.md#a-change-and-what-it-started
         guard parent.native.keepsExits, !holdsAnEngine else {
-            tree.changes.refused(self, .unsupported)
+            if transition?.host.exit != nil { tree.changes.refused(self, .unsupported) }
             return false
         }
         guard tree.exits.admit(self, at: tree.time) else {
@@ -61,7 +61,8 @@ extension MountedElement {
         // Where each number is drawn now is where it sets out: a motion on its way goes on from there. The place
         // its layout gave it is read here, before it is that layout's no more.
         exitPlace = tree.travelingLayouts.placed(mount)?.place
-        let sight = effect.outside == nil ? nil : placeInWhatShowsIt()
+        // A page fills its stack's room, where no layout placed it.
+        let sight = effect.outside == nil ? nil : placeInWhatShowsIt() ?? (asPoppedPage ? parent.ownRoom : nil)
         let moved = effect.move(of: sight?.place, in: sight?.room)
         let ends: [(PropertyKey, Double, Double)] = [
             (.opacity, 1, effect.opacity), (.translationX, 0, moved.x), (.translationY, 0, moved.y),
@@ -84,6 +85,28 @@ extension MountedElement {
         }
         if exitsRunning == 0 { endExit(.finished, arranging: true) }
         return true
+    }
+
+    /// What the element's exit does and on what law: the transition it declares, under its own motion, else the
+    /// application's; else - a page popped from a stack whose view draws its own pages - as that view moves it out.
+    /// Design: docs/design/host/tree.md#a-page-popped
+    private func exitWay(
+        from parent: MountedElement, asPoppedPage: Bool, in tree: MountedTree
+    ) -> (HostTransitionEffect, MotionLaw)? {
+        if let declared = transition?.host.exit, !declared.isIdentity {
+            return tree.travelingLayouts.law(of: layoutMotion).map { (declared, $0) }
+        }
+        guard asPoppedPage, let page = parent.native.poppedPageExit, !page.effect.isIdentity,
+              let law = tree.travelingLayouts.allowed(page.law)
+        else { return nil }
+        return (page.effect, law)
+    }
+
+    /// The element's own room, as its toolkit lays it out, and a child filling it: a stack's page; nil where the
+    /// toolkit says no rectangle.
+    var ownRoom: (place: Rect, room: Size)? {
+        guard let frame = native.frameNumbers(), frame.count >= 4, frame[2] > 0, frame[3] > 0 else { return nil }
+        return (Rect(x: 0, y: 0, width: frame[2], height: frame[3]), Size(width: frame[2], height: frame[3]))
     }
 
     /// One of the numbers the exit moves came to its end, landed or cut short.
