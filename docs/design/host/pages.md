@@ -172,6 +172,16 @@ libadwaita's navigation view, WinUI's entrance of a panel's children,
 Android's transitions, the browser's animations on the page. AppKit changes
 the page without motion, as the Mac's own applications do in a window.
 
+## A sheet pulled down
+
+Where a host draws its own sheets, a finger pulls a sheet down by one rule
+(`SheetPull`): the sheet stands as far below its place as the finger went
+past a press's distance, never above it, and as the finger lifts it closes
+- the user's dismissal, its state written as Escape writes it - pulled past
+a quarter of its height, at least 80 points, or thrown down past that, read
+as a view thrown away is read (`MountedElement.dismissed`); else it comes
+back. A finger on something that scrolls up and down is that scroller's.
+
 ## A page's ground
 
 A page is an opaque surface the size of its room, so a page sliding over

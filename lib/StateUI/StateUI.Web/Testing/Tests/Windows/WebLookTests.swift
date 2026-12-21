@@ -592,6 +592,84 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(seen(), "gone", "gone once out")
     }
 
+    /// A PHONE'S SHEET PULLED DOWN BY A FINGER CLOSES, and one let go short comes back: the sheet stands under the
+    /// finger, pulled far enough it closes as the user's dismissal - its state written false - and falls on from where
+    /// the finger left it.
+    func testAPhonesSheetPulledDownCloses() throws {
+        WebBrowser.ask([("density", .number(1)), ("width", .number(390))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+        let shown = State(wrappedValue: true)
+        let host = WebRuntime.running {
+            Text("Beneath").sheet(isPresented: shown.projectedValue) { Text("Sheet") }
+        }
+        defer { host.finish() }
+        let sheet = "document.querySelector('dialog.stateui-sheet[open]')"
+        host.settle { (try? WebBrowser.truth("!!\(sheet)", on: 0)) == true }
+        try WebBrowser.run("\(sheet).getAnimations().forEach((a) => a.finish())")
+        let middle = try XCTUnwrap(WebBrowser.evaluate(
+            "((r) => [r.left + r.width / 2, r.top + 120].join(' '))(\(sheet).getBoundingClientRect())", on: 0))
+            .split(separator: " ").compactMap { Double($0) }
+        let standing = { (try? WebBrowser.evaluate("((d) => d ? d.style.translate || 'none' : 'gone')(\(sheet))", on: 0)) ?? "-" }
+        func pull(_ moves: [Double], lifts: Bool) {
+            WebBrowser.ask([("touch", .words("touchStart")), ("points", .points([Point(x: middle[0], y: middle[1])]))])
+            for down in moves {
+                WebBrowser.ask([("touch", .words("touchMove")), ("points", .points([Point(x: middle[0], y: middle[1] + down)]))])
+                host.step()
+            }
+            if lifts { WebBrowser.ask([("touch", .words("touchEnd")), ("points", .points([]))]) }
+            for _ in 0..<3 { host.step() }
+        }
+
+        pull([6, 14, 30, 50], lifts: false)
+        XCTAssertEqual(standing(), "0px 40px", "under the finger, past the press's ten pixels")
+        WebBrowser.ask([("touch", .words("touchEnd")), ("points", .points([]))])
+        for _ in 0..<3 { host.step() }
+        XCTAssertEqual(standing(), "none", "let go short: back")
+        XCTAssertTrue(shown.wrappedValue)
+
+        pull([10, 60, 160, 260, 360], lifts: true)
+        host.settle { !shown.wrappedValue }
+        XCTAssertFalse(shown.wrappedValue, "pulled far enough: closed by the user")
+        host.settle { standing() == "gone" }
+        XCTAssertEqual(standing(), "gone")
+    }
+
+    /// A PHONE'S SHEET KEEPS ITS SCROLLER'S PAN: a finger on rows that scroll moves them, never the sheet - the
+    /// sheet takes the page's pan alone.
+    func testAPhonesSheetKeepsItsScrollersPan() throws {
+        WebBrowser.ask([("density", .number(1)), ("width", .number(390))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+        let host = WebRuntime.running {
+            Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                ScrollView { VStack { ForEach(0..<60) { Text("Row \($0)").padding(10) } } }
+                    .accessibilityIdentifier("rows")
+            }
+        }
+        defer { host.finish() }
+        let sheet = "document.querySelector('dialog.stateui-sheet[open]')"
+        let rows = "document.querySelector('[data-identifier=rows]')"
+        host.settle { (try? WebBrowser.truth("!!\(sheet) && !!\(rows)", on: 0)) == true }
+        try WebBrowser.run("\(sheet).getAnimations().forEach((a) => a.finish())")
+        let middle = try XCTUnwrap(WebBrowser.evaluate(
+            "((r) => [r.left + r.width / 2, r.top + r.height / 2].join(' '))(\(rows).getBoundingClientRect())", on: 0))
+            .split(separator: " ").compactMap { Double($0) }
+        WebBrowser.ask([("touch", .words("touchStart")), ("points", .points([Point(x: middle[0], y: middle[1])]))])
+        for up in [10.0, 40, 90, 150, 220] {
+            WebBrowser.ask([("touch", .words("touchMove")), ("points", .points([Point(x: middle[0], y: middle[1] - up)]))])
+            host.step()
+        }
+        WebBrowser.ask([("touch", .words("touchEnd")), ("points", .points([]))])
+        for _ in 0..<3 { host.step() }
+
+        let scrolled = try XCTUnwrap(WebBrowser.evaluate("""
+            (() => { const all = [\(rows), ...\(rows).querySelectorAll('*')];
+              return Math.max(...all.map((n) => n.scrollTop)) + ' ' + (\(sheet).style.translate || 'none'); })()
+            """, on: 0))
+        let parts = scrolled.split(separator: " ")
+        XCTAssertGreaterThan(Double(parts[0]) ?? 0, 50, "the rows scrolled")
+        XCTAssertEqual(parts.dropFirst().joined(separator: " "), "none", "the sheet stood")
+    }
+
     /// THE WAY BACK STANDS WHERE NO TOGGLE STANDS: a sidebar view whose toggle is hidden, its sidebar hidden, keeps
     /// no empty place for it - the way back stands at the bar's start, as it stands after the toggle shown.
     func testTheWayBackStandsWhereNoToggleStands() throws {

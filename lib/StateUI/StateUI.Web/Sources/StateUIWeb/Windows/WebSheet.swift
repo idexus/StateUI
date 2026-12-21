@@ -24,6 +24,10 @@ final class WebSheet {
     /// What the sheet does when the user closes it.
     var onClosedByUser: () -> Void = {}
 
+    /// A finger pulling the sheet down: its pointer, where it went down, and the pull once it moved down past the
+    /// press's distance (`SheetPull`).
+    private var pull: (pointer: Int, from: Point, reading: SheetPull?)?
+
     init(page: WebDOMView) {
         self.page = page
         dialog.attribute("class", "stateui-sheet")
@@ -38,7 +42,55 @@ final class WebSheet {
         room.setItems([(page, { LayoutValues() })])
         bar.onClose = { [weak self] in self?.onClosedByUser() }
         dialog.hear(.dismiss) { [weak self] in self?.onClosedByUser() }
+        listenForThePull()
     }
+
+    /// A finger pulls a phone's sheet down from where nothing under it scrolls up and down: the sheet stands under
+    /// the finger, and its lift closes it as the user's dismissal - pulled far enough, or thrown - or lets it back.
+    /// Design: docs/design/platforms/web/pages.md#sheets
+    private func listenForThePull() {
+        dialog.listen("pointerdown") { [weak self] in
+            guard let self, pull == nil, WebRelay.narrowPage, WebRelay.eventPointer.kind == .touch,
+                  !WebRelay.eventScrollsUnder(dialog.node)
+            else { return }
+            pull = (WebRelay.eventPointer.id, WebRelay.eventPointer.at, nil)
+        }
+        dialog.listen("pointermove") { [weak self] in
+            guard let self, let (pointer, from, reading) = pull, WebRelay.eventPointer.id == pointer else { return }
+            let at = WebRelay.eventPointer.at
+            let (across, down) = (at.x - from.x, at.y - from.y)
+            var taken = reading
+            if taken == nil {
+                guard down > Self.pressDistance || abs(across) > Self.pressDistance || down < -Self.pressDistance
+                else { return }
+                guard down > abs(across) else { return pull = nil }
+                taken = SheetPull(height: WebRelay.eventSize.height)
+                WebRelay.capturePointer(dialog.node)
+                dialog.style("transition", "none")
+            }
+            guard var reading = taken else { return }
+            WebRelay.takeEvent()
+            let standing = reading.moved(to: down - Self.pressDistance, at: WebRelay.eventTime)
+            dialog.style("translate", "0 \(standing)px")
+            pull = (pointer, from, reading)
+        }
+        for event in ["pointerup", "pointercancel"] { listenForTheLift(event) }
+    }
+
+    /// The finger pulling lifts, or is taken away by `event`: the sheet closes or comes back.
+    private func listenForTheLift(_ event: String) {
+        dialog.listen(event) { [weak self] in
+            guard let self, let (pointer, _, reading) = pull, WebRelay.eventPointer.id == pointer else { return }
+            pull = nil
+            guard let reading else { return }
+            dialog.style("transition", nil)
+            if event == "pointerup", reading.closes(at: WebRelay.eventTime) { return onClosedByUser() }
+            dialog.style("translate", nil)
+        }
+    }
+
+    /// How far a finger goes before it pulls the sheet, in CSS pixels: a press's, not a tap's.
+    private static let pressDistance = 10.0
 
     /// Shows the sheet over the window and the sheets before it.
     func present() {

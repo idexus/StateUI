@@ -662,6 +662,9 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
     width: 100vw; min-width: 0; max-width: 100vw; height: calc(100dvh - 48px); min-height: 0; max-height: none;
     margin: auto 0 0; border-radius: 16px 16px 0 0;
   }
+  /* A finger pulls a phone's sheet down where nothing under it scrolls: the page behind pans none of it. A scroller
+     in the sheet keeps its own pan, as a touch-action counts up to the nearest scroller alone. */
+  .stateui-sheet { touch-action: none; }
   /* A phone's sheet comes up from below the screen, as a phone's own, and goes back down there. */
   .stateui-sheet[open] { animation: stateui-rise-whole 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .stateui-sheet[open][data-closing] { animation: stateui-fall 0.3s cubic-bezier(0.4, 0, 1, 1) forwards; }
