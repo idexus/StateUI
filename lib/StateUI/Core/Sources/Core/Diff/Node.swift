@@ -292,6 +292,10 @@ public struct Node {
     /// Design: docs/design/core/identity-and-diffing.md#keys
     var key: PathNumber?
 
+    /// Whether it is what a view declares on its owner - an arrangement's inset, a word on scroll edges - whose path
+    /// is numbered among its kind on the owner it lands on.
+    var isDeclaration = false
+
     /// The branch a composed view's content root was written in - an `if/else`
     /// there - which the placeholder's key covers; part of what the element is.
     /// Design: docs/design/core/identity-and-diffing.md#another-kind-of-view

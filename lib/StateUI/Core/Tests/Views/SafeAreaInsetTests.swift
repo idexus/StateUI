@@ -266,10 +266,54 @@ final class SafeAreaInsetTests: XCTestCase {
             .node
         let words = node.children.filter { $0.type == ScrollEdgeContract.nodeType }
         XCTAssertEqual(words.count, 3, "each its own")
-        XCTAssertEqual(Set(words.compactMap(\.key)).count, 3, "each on a path of its own")
+        XCTAssertTrue(words.allSatisfy(\.isDeclaration), "each a declaration")
+        XCTAssertEqual(Set(Node.numberingDeclarations(node.children).filter(\.isDeclaration).compactMap(\.key)).count, 3,
+                       "each on a path of its own on its owner")
         XCTAssertEqual(words.map { $0.properties[ScrollEdgeContract.edges.token] },
                        [SafeAreaEdges.top.memberValue, SafeAreaEdges.bottom.memberValue, SafeAreaEdges.top.memberValue])
         XCTAssertNotNil(words[1].driven[ScrollEdgeContract.treatment.token], "the second lent by a state")
+    }
+
+    /// DECLARATIONS WRITTEN BY A VIEW'S BODY AND BY ITS CALLER STAY APART ON THE ONE OWNER THEY LAND ON: an inset
+    /// the body writes on its stack and one the caller writes on the view, two words on scroll edges the same way,
+    /// and insets written after a branching stack's anchor - each keeps its element through renders and navigation.
+    func testDeclarationsFromABodyAndItsCallerStayApart() throws {
+        let path = State(wrappedValue: [Int]())
+        let other = State(wrappedValue: false)
+        let trees: [(String, () -> Node)] = [
+            ("insets", { Announced(path: path.projectedValue).safeAreaInset(edge: .top) { Text("Composer") }.node }),
+            ("words", { Worded().scrollEdge(.none, at: .bottom).node }),
+            ("anchored", {
+                Node(type: "Window", children: [ViewScope {
+                    if other.wrappedValue {
+                        NavigationStack(path.projectedValue) { Text("Other") } destination: { Text("\($0)") }
+                    } else {
+                        NavigationStack(path.projectedValue) { Text("Root") } destination: { Text("\($0)") }
+                    }
+                }
+                .onCreated {}
+                .safeAreaInset(edge: .top) { Text("Announcement") }
+                .safeAreaInset(edge: .top) { Text("Filter") }
+                .node])
+            }),
+        ]
+        for (what, tree) in trees {
+            path.wrappedValue = []
+            let renders = Renders()
+            func declared() -> [ElementID] {
+                renders.elements.filter {
+                    $0.type == SafeAreaInsetContract.nodeType || $0.type == ScrollEdgeContract.nodeType
+                }.map(\.id)
+            }
+            renders.render(tree())
+            let first = declared()
+            XCTAssertEqual(first.count, 2, "\(what): two declarations")
+            renders.render(tree())
+            XCTAssertEqual(declared(), first, "\(what): described again")
+            path.wrappedValue = [1, 2]
+            renders.render(tree())
+            XCTAssertEqual(declared(), first, "\(what): pushed")
+        }
     }
 
     /// AN ARRANGEMENT'S INSET STAYS THE ELEMENT IT IS AS PAGES ARE PUSHED AND POPPED.
@@ -299,4 +343,20 @@ final class SafeAreaInsetTests: XCTestCase {
 private struct Holder: View {
     let stack: NavigationStack
     var body: some View { stack }
+}
+
+/// A view whose body is a stack with an inset of its own.
+private struct Announced: View {
+    let path: Binding<[Int]>
+    var body: some View {
+        NavigationStack(path) { Text("Root") } destination: { Text("\($0)") }
+            .safeAreaInset(edge: .top) { Text("Announcement") }
+    }
+}
+
+/// A view whose body says a word on its scroll edges.
+private struct Worded: View {
+    var body: some View {
+        VStack { Text("Row") }.scrollEdge(.hard, at: .top)
+    }
 }

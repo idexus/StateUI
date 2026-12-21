@@ -25,9 +25,12 @@ extension Differ {
         let pageRoot = describesPageRoot ? node.children.indices.first : nil
         var children: [RenderedNode] = []
         var patches: [HostPatch] = []
+        // What is declared on the node takes its path here, on the owner it landed on at last.
+        // Design: docs/design/views/pages.md#what-an-arrangement-declares
+        let written = Node.numberingDeclarations(node.children)
 
-        for index in node.children.indices {
-            guard let work = childWork(node.children, at: index, matching: matching, under: patch.id, placer: placer,
+        for index in written.indices {
+            guard let work = childWork(written, at: index, matching: matching, under: patch.id, placer: placer,
                                        atPageRoot: index == pageRoot) else { continue }
             let complete = describeAll
             if work.movedWithinScope { describeAll = true }

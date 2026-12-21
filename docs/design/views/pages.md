@@ -342,7 +342,10 @@ written on it is left out, and said. On any other view an inset holds the view a
 layer after (`standingInset`), the view's page values passing through it.
 What is declared keeps its identity as pages come and go and as other
 declarations appear before it: each stands by a path of its own, its kind and
-how many of its kind came before it (`Node.appendDeclared`), and an inset's
+how many of its kind came before it on the owner it lands on at last - after
+a composed view's body and its caller wrote theirs, after an anchor handed
+its writing on - numbered as its owner's children are matched
+(`Node.numberingDeclarations`), and an inset's
 layer by its own path beside the view it holds, so a bar's action appearing
 or the view taking an identity moves none of them
 ([keys](../core/identity-and-diffing.md#keys)). The layer is StateUI's own and
