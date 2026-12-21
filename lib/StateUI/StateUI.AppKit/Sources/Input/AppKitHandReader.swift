@@ -44,16 +44,13 @@ final class AppKitHandReader {
     }
 
     /// The hand at `phase`, having moved what is under it by `moved` since the last, lifting at `velocity` where the
-    /// platform tells one, at `time` where it says when, beginning at `point` of the view - a press going down, or
-    /// the pointer over a trackpad's fingers (`onTrackpad`): the host's entry, the pointer's and the trackpad's alike.
-    /// Whether the layout took it.
+    /// platform tells one, at `time` where it says when, a press going down at `point` of the view: the host's entry,
+    /// the pointer's and the trackpad's alike. Whether the layout took it.
     @discardableResult
     func hand(
-        _ phase: GesturePhase, moved: Point, velocity: Point? = nil, at time: Double? = nil, point: Point? = nil,
-        onTrackpad: Bool = false
+        _ phase: GesturePhase, moved: Point, velocity: Point? = nil, at time: Double? = nil, point: Point? = nil
     ) -> Bool {
-        let took = taking(
-            .hand(phase, moved: moved, velocity: velocity, at: time, point: point, onTrackpad: onTrackpad))
+        let took = taking(.hand(phase, moved: moved, velocity: velocity, at: time, point: point))
         if phase == .ended || phase == .cancelled { tookLast = took }
         return took
     }
@@ -73,15 +70,10 @@ final class AppKitHandReader {
         let time = event.timestamp * 1_000
 
         if !event.momentumPhase.isEmpty { return tookLast }
-        guard !event.phase.isEmpty else {
-            return event.hasPreciseScrollingDeltas ? taking(.wheel(moved, point: dragging.pointer(of: event))) : notched(moved)
-        }
+        guard !event.phase.isEmpty else { return event.hasPreciseScrollingDeltas ? taking(.wheel(moved)) : notched(moved) }
         if event.phase.contains(.mayBegin) { return false }
 
-        // The fingers rest where the pointer stands: a view's own drag takes them there by their first move.
-        if event.phase.contains(.began) {
-            hand(.began, moved: .zero, at: time, point: dragging.pointer(of: event), onTrackpad: true)
-        }
+        if event.phase.contains(.began) { hand(.began, moved: .zero, at: time) }
         if event.phase.contains(.ended) { return hand(.ended, moved: .zero, at: time) }
         if event.phase.contains(.cancelled) { return hand(.cancelled, moved: .zero, at: time) }
 
@@ -196,15 +188,6 @@ final class AppKitHandPanRecognizer: NSPanGestureRecognizer, NSGestureRecognizer
     func released(velocity: Point? = nil) {
         gesture.told(.ended)
         reader?.hand(.ended, moved: .zero, velocity: velocity)
-    }
-
-    /// Where the pointer stands over `event`'s fingers in the view, from its top left; nil where it stands off the
-    /// view. An event told over no window says its place on the screen.
-    func pointer(of event: NSEvent) -> Point? {
-        guard let view, let window = view.window else { return nil }
-        let inWindow = event.window == nil
-            ? window.convertPoint(fromScreen: event.locationInWindow) : event.locationInWindow
-        return view.drawnPoint(fromWindow: inWindow).map(view.topLeft)
     }
 
     /// Where `event` happened in `space`, where it is drawn, from its top left; nil where no point lands in it,

@@ -406,26 +406,6 @@ whether it moved or not. A view lifted by a long press and let go where it
 stood is put down, not opened. The press's own effect goes on with the drag;
 only its tap is taken, until the next press begins.
 
-A trackpad's fingers are a hand too, resting where the pointer stands: the
-host gives that point as the hand begins (`onTrackpad`), and a view's own
-drag takes them by their first move along it, as it takes a press - a card
-pushed up by two fingers follows them, and their lift throws it as a press's
-lift does. Resting fingers are no press: they hold no long press, however
-long they rest, and a view lifted by a long press waits for a press. A
-page that tells the fingers as a wheel - the Web's, a stream of steps with
-no beginning or end - tells where the pointer stands with each step: the
-first along the view's drag holds the view (`HandReading.wheel`), the steps
-carry it, and the wheel standing still, or its momentum fading, lets it go
-as a lift - the momentum after it swallowed, a push after that a wheel of
-its own, whose first step says again whose it is. That momentum is the
-window's to swallow, not the view's (`HostRuntime.wheelMomentum`): a card
-thrown away leaves the next one under the pointer, which the momentum
-would else take and throw too - a deck closing card after card. Its steps
-are read at their own times (`HeardInput.wheel(_:point:at:)`, the platform's
-time where it tells one): the card's leaving keeps the page busy, the steps
-behind it are heard late, and read at their arrival they stood a gap apart
-that ended the momentum, the next card taken by what was still its throw.
-
 ## A press with a spring of its own
 
 A press that says a spring (`HostPress.spring` - the elastic press's) is not

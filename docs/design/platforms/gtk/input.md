@@ -149,15 +149,7 @@ from which the host layer reads its speed; and a scroll controller, a
 touchpad's two fingers (`scroll-begin`, each step, `scroll-end`) told as the
 hand and a wheel's notches (`GDK_SCROLL_UNIT_WHEEL`, parts of one for a fine
 wheel) as notches, each a step of the run to the next target - every step
-answering whether the layout took it. A touchpad's gesture begins where the
-pointer stands: `scroll-begin`'s event says it on the window's surface, and
-`inWidget(fromWindow:)` turns it into the view's points - the surface's own
-edge (`gtk_native_get_surface_transform`) counted out, then
-`gtk_widget_compute_point` - so a view's own drag takes the fingers as it
-takes a press
-([a view's own press and drag](../../host/interaction.md#a-views-own-press-and-drag)).
-GTK 4 builds no event for a test, so the turn is proved on a window, not the
-gesture; a guest's virtual mouse tells no `scroll-begin`.
+answering whether the layout took it.
 
 The drag's offset is the widget's own - where the pointer stands in it now,
 less where the press went down in it - and a widget the hand takes comes

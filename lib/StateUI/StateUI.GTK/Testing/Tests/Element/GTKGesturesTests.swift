@@ -381,36 +381,6 @@ final class GTKGesturesTests: XCTestCase {
         }
     }
 
-    /// A TOUCHPAD'S FINGERS BEGIN WHERE THE POINTER STANDS: a point of the window, as its surface tells it, stands in
-    /// the view's own points - the window's own edge and the view's place in it counted out - so a view's own drag
-    /// takes the fingers there as it takes a press.
-    func testAPointOfTheWindowStandsInTheViewsOwnPoints() throws {
-        try onUIThread {
-            let host = GTKRuntime.running {
-                VStack {
-                    Rectangle().width(120).height(80).interaction(.drag(.vertical, begins: .directional))
-                }
-                .padding(30)
-            }
-            let card = try XCTUnwrap(host.views(GTKShapeView.self).first)
-            let listening = try XCTUnwrap(card.listening)
-            host.settle { gtk_widget_get_width(card.widget) > 0 }
-            let native = try XCTUnwrap(gtk_widget_get_native(card.widget))
-            var (left, top) = (0.0, 0.0)
-            gtk_native_get_surface_transform(native, &left, &top)
-            var corner = graphene_point_t(x: 0, y: 0)
-            var there = graphene_point_t()
-            XCTAssertNotEqual(gtk_widget_compute_point(card.widget, GTKWidget(native), &corner, &there), 0)
-            let origin = Point(x: Double(there.x) + left, y: Double(there.y) + top)
-            XCTAssertGreaterThan(origin.y, 0, "the card stands away from the window's corner")
-
-            let at = try XCTUnwrap(listening.inWidget(fromWindow: Point(x: origin.x + 10, y: origin.y + 5)))
-            XCTAssertEqual(at.x, 10, accuracy: 0.01)
-            XCTAssertEqual(at.y, 5, accuracy: 0.01)
-            XCTAssertNil(listening.inWidget(fromWindow: nil), "no event, no point")
-        }
-    }
-
     /// A pinch says its scale since it began and where it is - begun first where GTK told no beginning; the pointer
     /// says where it moved.
     func testAPinchAndThePointerSayWhereTheyAre() throws {

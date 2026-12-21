@@ -21,8 +21,7 @@ extension WinUIElement {
         } : nil
         // A private value is dragged as WinUI's own drag and drop, its picture under the pointer.
         let carried = element.carriesLocalValue
-        // A trackpad's fingers reach the view along every way its hand takes - its numbers' and its own drag's.
-        view.hear(carried ? element.hearing.subtracting([.drags]) : element.hearing, way: element.handTakesWay, heard)
+        view.hear(carried ? element.hearing.subtracting([.drags]) : element.hearing, way: element.handWay, heard)
         view.offer(element.dragAndDropOffer, carriesPart: carried) { _ = heard($0) }
         // The surface owning the part is the host layer's to say: the one its source offers it to, no surface around.
         let owner = carried ? (element.localDropTarget?.native as? WinUIElement)?.view?.handle : nil

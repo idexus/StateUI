@@ -448,11 +448,7 @@ final class GTKListening {
             let number = viewNumber(data)
             nonisolated(unsafe) let controller = controller
             MainActor.assumeIsolated {
-                // A touchpad's fingers rest where the pointer stands: a view's own drag takes them there.
-                let listening = GTKListening.find(number)
-                let at = listening?.inWidget(fromWindow: GTKListening.onWindow(OpaquePointer(controller)))
-                _ = listening?.hand(
-                    .began, moved: .zero, at: GTKListening.time(of: OpaquePointer(controller)), point: at, onTrackpad: true)
+                _ = GTKListening.find(number)?.hand(.began, moved: .zero, at: GTKListening.time(of: OpaquePointer(controller)))
             }
         }
         connectAnswering(UnsafeMutableRawPointer(scroll), "scroll", number: number) { controller, dx, dy, data in
@@ -473,26 +469,12 @@ final class GTKListening {
     }
 
     /// The hand at `phase`, having moved what is under it by `moved`, lifting at `velocity` where told, at `time` on
-    /// the events' clock, beginning at `point` of the view - a press going down, or the pointer over a touchpad's
-    /// fingers (`onTrackpad`): the host's entry. Whether the layout took it.
+    /// the events' clock, a press going down at `point` of the view: the host's entry. Whether the layout took it.
     @discardableResult
     func hand(
-        _ phase: GesturePhase, moved: Point, velocity: Point? = nil, at time: Double? = nil, point: Point? = nil,
-        onTrackpad: Bool = false
+        _ phase: GesturePhase, moved: Point, velocity: Point? = nil, at time: Double? = nil, point: Point? = nil
     ) -> Bool {
-        tell(.hand(phase, moved: moved, velocity: velocity, at: time, point: point, onTrackpad: onTrackpad))
-    }
-
-    /// `point` of the window the view stands in - on its surface, as an event tells it - in the view's own points;
-    /// nil where it says none.
-    func inWidget(fromWindow point: Point?) -> Point? {
-        guard let point, let native = gtk_widget_get_native(widget) else { return nil }
-        var (left, top) = (0.0, 0.0)
-        gtk_native_get_surface_transform(native, &left, &top)
-        var from = graphene_point_t(x: Float(point.x - left), y: Float(point.y - top))
-        var to = graphene_point_t()
-        guard gtk_widget_compute_point(GTKWidget(native), widget, &from, &to) != 0 else { return nil }
-        return Point(x: Double(to.x), y: Double(to.y))
+        tell(.hand(phase, moved: moved, velocity: velocity, at: time, point: point))
     }
 
     /// A press going down at `point` of the view: told where at once - a press standing still may hold a view. A

@@ -145,10 +145,6 @@ the page may pan once it has gone some ten points, the same ten a finger's
 press goes before the view takes it; with no JIT the page answers too late,
 Safari's pan comes first and cancels the pointer, and the view never moves
 ([the ways a hand takes from the page](../../host/interaction.md#the-ways-a-hand-takes-from-the-page)).
-A trackpad reaches the page as a wheel, with no beginning or end: each step
-tells where the pointer stands in the view, so a view's own drag holds the
-fingers by their first step along it and the page scrolls none of them
-([a view's own press and drag](../../host/interaction.md#a-views-own-press-and-drag)).
 
 ## A drag between views
 

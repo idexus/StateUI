@@ -31,15 +31,6 @@ final class DismissalTests: XCTestCase {
         return took
     }
 
-    /// A wheel's step moving what is under the pointer by `moved`, the pointer at `point` of `element`, and a frame
-    /// after it; whether the element took it.
-    @discardableResult
-    private func wheel(_ moved: Point, point: Point, on element: MountedElement) -> Bool {
-        var took = false
-        bench.cycle(on: element) { runtime, element in took = element.hear(.wheel(moved, point: point), in: runtime) }
-        return took
-    }
-
     /// A card 100 by 40 standing 80 points down a stack 300 by 200, thrown up past thirty points, `told` hearing
     /// it: the card, once both are laid out.
     private func card(_ told: Told, handled: @escaping @MainActor () async -> Void = {}) throws -> MountedElement {
@@ -86,21 +77,6 @@ final class DismissalTests: XCTestCase {
         bench.frames(120)
         XCTAssertEqual(view.drawingTransform.translationY, 0, accuracy: 0.01, "nobody removed it: back at its place")
         XCTAssertFalse(view.awaitsDismissal)
-    }
-
-    /// A WHEEL CARRYING A CARD PAST ITS THRESHOLD THROWS IT AWAY as fingers lifting do: the wheel stands still, the
-    /// card flies out of its room and is told - a trackpad the page tells as a wheel.
-    func testAWheelCarryingACardPastItsThresholdThrowsItAway() async throws {
-        let told = Told()
-        let view = try card(told)
-
-        for _ in 0..<4 { XCTAssertTrue(wheel(Point(x: 0, y: -12), point: Point(x: 10, y: 10), on: view)) }
-        XCTAssertEqual(told.dismissals, [], "still in its room while the wheel turns")
-
-        bench.frames(60)
-        XCTAssertEqual(told.dismissals.map(\.direction), [.up], "thrown up and out")
-        XCTAssertLessThanOrEqual(view.drawingTransform.translationY, -120, "wholly out: 80 down the room, 40 tall")
-        await bench.settle()
     }
 
     /// A VIEW THROWN AWAY LEAVES WHAT SHOWS IT: its stack draws beyond its own room, so it is told once it has

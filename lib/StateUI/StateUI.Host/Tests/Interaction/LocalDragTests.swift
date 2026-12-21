@@ -18,23 +18,11 @@ final class LocalDragTests: XCTestCase {
     @discardableResult
     private func hand(
         _ phase: GesturePhase, moved: Point = .zero, velocity: Point? = nil, point: Point? = nil,
-        onTrackpad: Bool = false, on element: MountedElement
+        on element: MountedElement
     ) -> Bool {
         var took = false
         bench.cycle(on: element) { runtime, element in
-            took = element.hear(
-                .hand(phase, moved: moved, velocity: velocity, point: point, onTrackpad: onTrackpad), in: runtime)
-        }
-        return took
-    }
-
-    /// A wheel's step moving what is under the pointer by `moved`, the pointer at `point` of `element`, the platform
-    /// saying it happened `at` that time where it says so, and a frame after it; whether the element took it.
-    @discardableResult
-    private func wheel(_ moved: Point, point: Point, at time: Double? = nil, on element: MountedElement) -> Bool {
-        var took = false
-        bench.cycle(on: element) { runtime, element in
-            took = element.hear(.wheel(moved, point: point, at: time), in: runtime)
+            took = element.hear(.hand(phase, moved: moved, velocity: velocity, point: point), in: runtime)
         }
         return took
     }
@@ -114,106 +102,6 @@ final class LocalDragTests: XCTestCase {
         XCTAssertTrue(hand(.changed, moved: Point(x: 30, y: 20), on: view))
         XCTAssertEqual(view.drawingTransform.translationX, 30)
         XCTAssertEqual(view.drawingTransform.translationY, 20)
-    }
-
-    /// A TRACKPAD'S FINGERS TAKE A VIEW AS A PRESS DOES, from where the pointer stands, by their first move along its
-    /// drag - and hold no long press however long they rest: fingers resting on a trackpad are no press.
-    func testATrackpadsFingersTakeAViewByTheirFirstMoveAndHoldNoLongPress() throws {
-        bench.mounted(dragged(.drag(.vertical, begins: .directional)))
-        let card = try XCTUnwrap(bench.element(.rectangle))
-        hand(.began, point: Point(x: 10, y: 10), onTrackpad: true, on: card)
-        XCTAssertTrue(hand(.changed, moved: Point(x: 2, y: -30), on: card), "up: the card's")
-        XCTAssertEqual(card.drawingTransform.translationY, -30)
-        hand(.ended, velocity: .zero, on: card)
-
-        bench.mounted(dragged(.drag(.all, begins: .longPress)))
-        let icon = try XCTUnwrap(bench.element(.rectangle))
-        hand(.began, point: Point(x: 10, y: 10), onTrackpad: true, on: icon)
-        bench.frames(Int(HandReading.longPress / 16) + 2)
-        XCTAssertFalse(hand(.changed, moved: Point(x: 30, y: 20), on: icon), "resting fingers held nothing")
-        XCTAssertEqual(icon.drawingTransform.translationX, 0)
-    }
-
-    /// A TRACKPAD THE PAGE TELLS AS A WHEEL HOLDS A VIEW AS FINGERS DO: its steps along the view's drag carry it from
-    /// where the pointer stands, a first step across it is left to what stands behind, and standing still the wheel
-    /// lets the view go - back at its place, and the next wheel finds it free.
-    func testAWheelOverAViewTakenByItselfCarriesItUntilItStandsStill() throws {
-        bench.mounted(dragged(.drag(.vertical, begins: .directional)))
-        let card = try XCTUnwrap(bench.element(.rectangle))
-        let at = Point(x: 50, y: 20)
-        XCTAssertFalse(wheel(Point(x: 20, y: 2), point: at, on: card), "across: not the card's")
-        XCTAssertFalse(card.holdsView)
-
-        for _ in 0..<4 { XCTAssertTrue(wheel(Point(x: 1, y: -12), point: at, on: card)) }
-        XCTAssertTrue(card.holdsView, "held by the wheel")
-        XCTAssertEqual(card.drawingTransform.translationY, -48, "up with it")
-        XCTAssertEqual(card.drawingTransform.translationX, 0, "along its drag alone")
-
-        bench.frames(Int(HandReading.pause / 16) + 40)
-        XCTAssertFalse(card.holdsView, "standing still, let go")
-        XCTAssertEqual(card.drawingTransform.translationY, 0, accuracy: 0.01, "back at its place")
-        XCTAssertFalse(wheel(Point(x: 20, y: 0), point: at, on: card), "free again: across is not the card's")
-    }
-
-    /// THE MOMENTUM AFTER A WHEEL LET A CARD GO TAKES NO OTHER CARD: a trackpad's throw goes on as a wheel after the
-    /// fingers lift; the first card, let go as the wheel fades, leaves the next one under the pointer, which the
-    /// momentum would else take and throw too - every card of a deck closing one after another.
-    func testTheMomentumAfterAWheelLetACardGoTakesNoOtherCard() throws {
-        bench.mounted {
-            VStack {
-                Rectangle().width(100).height(40).interaction(.drag(.vertical, begins: .directional))
-                Rectangle().width(100).height(40).interaction(.drag(.vertical, begins: .directional))
-            }
-            .node
-        }
-        let cards = try XCTUnwrap(bench.element(.rectangle)?.parent).children
-        XCTAssertEqual(cards.count, 2)
-        let at = Point(x: 50, y: 20)
-        for size in [40.0, 40, 40, 40, 36, 32, 28] { wheel(Point(x: 0, y: -size), point: at, on: cards[0]) }
-        XCTAssertFalse(cards[0].holdsView, "let go as its wheel faded")
-
-        for size in [24.0, 20, 16, 12, 8] {
-            XCTAssertTrue(wheel(Point(x: 0, y: -size), point: at, on: cards[1]), "the momentum, swallowed")
-        }
-        XCTAssertFalse(cards[1].holdsView, "the next card stays where it is")
-        XCTAssertEqual(cards[1].drawingTransform.translationY, 0)
-
-        bench.frames(10)
-        XCTAssertTrue(wheel(Point(x: 0, y: -20), point: at, on: cards[1]), "a wheel of its own, after a gap")
-        XCTAssertTrue(cards[1].holdsView, "takes the next card")
-    }
-
-    /// THE MOMENTUM AFTER A WHEEL LET A CARD GO IS SWALLOWED TO ITS END, by the steps' own times: a browser's momentum
-    /// quickens and slows by chance, which is no hand pushing again, and the card's leaving keeps the page busy past a
-    /// gap of the frames' clock while the steps behind it came sixteen milliseconds apart - only a gap between the
-    /// steps themselves ends it.
-    func testTheMomentumAfterAWheelLetACardGoIsSwallowedToItsEnd() throws {
-        bench.mounted {
-            VStack {
-                Rectangle().width(100).height(40).interaction(.drag(.vertical, begins: .directional))
-                Rectangle().width(100).height(40).interaction(.drag(.vertical, begins: .directional))
-            }
-            .node
-        }
-        let cards = try XCTUnwrap(bench.element(.rectangle)?.parent).children
-        let at = Point(x: 50, y: 20)
-        var told = 0.0
-        func step(_ size: Double, on card: MountedElement, after elapsed: Double = 16) -> Bool {
-            told += elapsed
-            return wheel(Point(x: 0, y: -size), point: at, at: told, on: card)
-        }
-        for size in [40.0, 40, 40, 40, 36, 32, 28] { _ = step(size, on: cards[0]) }
-        XCTAssertFalse(cards[0].holdsView, "let go as its wheel faded")
-
-        bench.frames(12)
-        for size in [24.0, 30, 44, 60, 20, 12] {
-            XCTAssertTrue(step(size, on: cards[1]), "the momentum, quickening by chance, swallowed")
-        }
-        XCTAssertFalse(cards[1].holdsView, "the next card stays where it is")
-        XCTAssertEqual(cards[1].drawingTransform.translationY, 0)
-
-        XCTAssertTrue(step(20, on: cards[1], after: 300), "a wheel of its own, after a gap between the steps")
-        XCTAssertTrue(cards[1].holdsView, "takes the next card")
     }
 
     /// LET GO, A VIEW THAT IS A BODY COMES BACK FROM UNDER THE HAND AS ONE, where no layout program places it: it

@@ -115,41 +115,6 @@ final class WebHandTests: XCTestCase {
         WebBrowser.ask([("touch", .words("touchEnd")), ("points", .points([]))])
     }
 
-    /// A TRACKPAD OVER A CARD CARRIES IT AS FINGERS DO: the browser tells two fingers as a wheel, and a card whose own
-    /// drag goes up and down follows its steps up from where the pointer stands, the page scrolling nothing.
-    func testATrackpadsWheelOverACardCarriesIt() throws {
-        let host = WebRuntime.running {
-            VStack {
-                Rectangle().fill(.red).width(120).height(80).interaction(.drag(.vertical, begins: .directional))
-                    .accessibilityIdentifier("card")
-            }
-        }
-        defer { host.finish() }
-        let card = "document.querySelector('[data-identifier=card]')"
-        host.settle { (try? WebBrowser.truth("!!\(card) && \(card).getBoundingClientRect().height > 0", on: 0)) == true }
-        func rectangle(in element: MountedElement?) -> MountedElement? {
-            guard let element else { return nil }
-            return element.type == .rectangle ? element : element.children.lazy.compactMap { rectangle(in: $0) }.first
-        }
-        let view = try XCTUnwrap(rectangle(in: host.runtime.tree.root))
-
-        let kept = try WebBrowser.evaluate("""
-            (() => {
-              const node = \(card), box = node.getBoundingClientRect();
-              return [0, 1, 2, 3].map(() => {
-                const step = new WheelEvent('wheel', { deltaY: 12, deltaMode: 0, clientX: box.left + 60,
-                  clientY: box.top + 40, bubbles: true, cancelable: true });
-                node.dispatchEvent(step);
-                return step.defaultPrevented;
-              }).join(' ');
-            })()
-            """, on: 0)
-        host.step()
-
-        XCTAssertEqual(kept, "true true true true", "kept from the page's scroll")
-        XCTAssertEqual(view.drawingTransform.translationY, -48, accuracy: 0.5, "up with the fingers")
-    }
-
     /// A HAND THE LAYOUT TOOK, OR MAY STILL TAKE, STARTS NO DRAG OF THE BROWSER'S OWN: a picture under it would be
     /// dragged away by the browser past a few points - Chrome's own threshold, under the hand's drag distance - the
     /// pointer taken away from the layout, its lift never told; a hand the layout let go by leaves the browser's drag

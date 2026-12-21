@@ -91,8 +91,8 @@ extension MountedElement {
             return .rotation(.cancelled, degrees: 0)
         case .mirrored(let phase, let at, let middle) where phase != .began:
             return .mirrored(.cancelled, at: at, middle: middle)
-        case .hand(let phase, let moved, _, let at, let point, let onTrackpad) where phase != .began:
-            return .hand(.cancelled, moved: moved, velocity: nil, at: at, point: point, onTrackpad: onTrackpad)
+        case .hand(let phase, let moved, _, let at, let point) where phase != .began:
+            return .hand(.cancelled, moved: moved, velocity: nil, at: at, point: point)
         case .pointer(.pointerExited, _, _) where pointerIsOver, .dragEnded, .dragLeft:
             return input
         default:
@@ -170,7 +170,7 @@ extension MountedElement {
             guard hearsMirroredFingers else { return false }
 
             mirrored(phase, at: at, middle: middle, in: runtime)
-        case .hand(let phase, let moved, let velocity, let time, let point, let onTrackpad):
+        case .hand(let phase, let moved, let velocity, let time, let point):
             // When the platform says the hand moved, where it says: input that waited for a busy thread comes in a
             // burst its arrival would read as a throw.
             let now = runtime.clock.now()
@@ -178,7 +178,7 @@ extension MountedElement {
             if phase == .began, let stood = interruptFlight() { caught = stood }
             let heard = handReading.hand(
                 phase, moved: moved, velocity: velocity, at: time ?? now, way: claimingWay, point: point,
-                onTrackpad: onTrackpad, drag: handDrag, now: now)
+                drag: handDrag, now: now)
             // Caught and let go with no move, the view goes back to its place.
             if phase == .ended || phase == .cancelled, caught != nil, heard.reports.isEmpty {
                 caught = nil
@@ -193,18 +193,8 @@ extension MountedElement {
                 takePresses(in: runtime)
             }
             return heard.taken
-        case .wheel(let moved, let point, let time):
-            // When the platform says the step happened: a page busy with the card that left tells the steps behind
-            // it late, which would read as a gap.
-            let now = time ?? runtime.clock.now()
-            // The momentum after a wheel let a view go is no wheel of its own, whatever view stands under it now.
-            if var after = runtime.wheelMomentum {
-                let swallowed = after.swallowsMomentum(moved, at: now)
-                runtime.wheelMomentum = swallowed ? after : nil
-                if swallowed { return true }
-            }
-            let heard = handReading.wheel(moved, at: now, way: handWay, point: point, drag: handDrag)
-            if let after = handReading.momentumAfterAView { runtime.wheelMomentum = after }
+        case .wheel(let moved):
+            let heard = handReading.wheel(moved, at: runtime.clock.now(), way: handWay)
             gather(heard.reports, in: runtime)
             if handReading.isWheeling { runtime.framedHands.opened(self) }
             return heard.taken

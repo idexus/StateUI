@@ -70,32 +70,6 @@ final class WinUIGesturesTests: XCTestCase {
     /// ALT AND A DRAG ARE TWO FINGERS: what the relay says of a press with Alt - the press and the view's middle - a
     /// view hearing a pinch hears as two fingers, the press and its mirror: twice as far from the middle, twice the
     /// spread.
-    /// A TRACKPAD'S FINGERS CARRY A CARD AS A PRESS DOES: the relay hears them over a card along the way its own drag
-    /// takes, and the fingers' hand, begun where the pointer stands, moves the card up with them.
-    func testATrackpadsFingersCarryACard() throws {
-        try onUIThread {
-            let host = WinUIRuntime.running {
-                VStack {
-                    Rectangle().fill(.steelBlue).width(120).height(80)
-                        .interaction(.drag(.vertical, begins: .directional))
-                }
-            }
-            let card = try XCTUnwrap(host.views(WinUIView.self).first { $0.hearing.contains(.hand) })
-            XCTAssertEqual(card.hand.way, .vertical, "heard along its own drag")
-            @MainActor func rectangle(in element: MountedElement?) -> MountedElement? {
-                guard let element else { return nil }
-                return element.type == .rectangle ? element : element.children.lazy.compactMap { rectangle(in: $0) }.first
-            }
-            let element = try XCTUnwrap(rectangle(in: host.runtime.tree.root))
-
-            _ = card.heardHand(phase: GesturePhase.began.rawValue, moved: Point(x: 60, y: 40))
-            XCTAssertTrue(card.heardHand(phase: GesturePhase.changed.rawValue, moved: Point(x: 0, y: -30)), "the card's")
-            host.settle { element.drawingTransform.translationY == -30 }
-            XCTAssertEqual(element.drawingTransform.translationY, -30, "up with them")
-            _ = card.heardHand(phase: GesturePhase.ended.rawValue, moved: Point(x: 0, y: 0), velocity: Point(x: 0, y: 0))
-        }
-    }
-
     func testAnAltDragIsTwoFingers() throws {
         try onUIThread {
             let host = WinUIRuntime.running { PinchPage() }

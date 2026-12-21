@@ -87,9 +87,8 @@
     /// platform tells after it - a trackpad's momentum - goes where the gesture went.
     public private(set) var claimed: Bool?
 
-    /// Where a press went down and when, while nobody has it yet - and whether it may become a long press, as a
-    /// trackpad's resting fingers may not - and how the view is taken by itself.
-    private var press: (point: Point, time: Double, holds: Bool)?
+    /// Where a press went down and when, while nobody has it yet, and how the view is taken by itself.
+    private var press: (point: Point, time: Double)?
     private var viewDrag: HostDrag?
 
     /// Whether the hand holds one view by itself, where it is, when it last moved on the frames' clock, and how many
@@ -99,15 +98,10 @@
     private var viewMovedAt = 0.0
     private var stood = 0
 
-    /// Whether a wheel holds the view - a trackpad's fingers the page tells as a wheel - and whether what still comes
-    /// is the momentum after it let the view go, swallowed.
-    private var wheelHolds = false
-    private var wheelLetGo = false
-
     /// Whether the hand asks the frames for something: a wheel to let go, a press to hold a view, a held view
     /// standing still.
     public var wantsFrames: Bool {
-        isWheeling || holdsView || (press?.holds == true && viewDrag?.begins == .longPress && claimed == nil)
+        isWheeling || holdsView || (press != nil && viewDrag?.begins == .longPress && claimed == nil)
     }
 
     /// How fast the hand goes, by its moves of the last `reading` milliseconds.
@@ -162,8 +156,7 @@
     }
 
     /// The hand at `phase` - a press dragged or a trackpad's fingers - moving what is under it by `moved` at `time`,
-    /// lifting at `velocity` where the platform tells one, a press going down at `point` - or a trackpad's fingers
-    /// resting where the pointer stands there (`onTrackpad`), which hold no long press: a view whose values go `way`
+    /// lifting at `velocity` where the platform tells one, a press going down at `point`: a view whose values go `way`
     /// takes a gesture whose first move goes that way; one taken by itself as `drag` says takes it as its drag
     /// begins - by its first move, or a press standing still `longPress` (`.longPress`, by the frames); the rest is left
     /// to whatever stands behind the view. A long press and a held view's standing are measured on the frames' clock,
@@ -171,7 +164,7 @@
     /// Design: docs/design/host/runtime.md#the-hand-over-a-layout
     public mutating func hand(
         _ phase: GesturePhase, moved: Point, velocity: Point?, at time: Double, way: HandWay?,
-        point: Point? = nil, onTrackpad: Bool = false, drag: HostDrag? = nil, now: Double? = nil
+        point: Point? = nil, drag: HostDrag? = nil, now: Double? = nil
     ) -> (taken: Bool, reports: [Report]) {
         let now = now ?? time
         switch phase {
@@ -179,7 +172,7 @@
             claimed = nil
             holdsView = false
             viewDrag = drag
-            press = point.map { ($0, now, !onTrackpad) }
+            press = point.map { ($0, now) }
             return (true, [])
 
         case .changed:
@@ -235,70 +228,12 @@
         return self.moved(moved, at: time).map { $0.holding(at: viewAt) }
     }
 
-    /// A wheel's step moving what is under the hand by `moved` at `time`, over a layout moved `way`: taken where it
-    /// moves its way - or, the pointer standing at `point` over a view taken by itself as `drag` says, where that drag
-    /// begins with it: a trackpad's fingers the page tells as a wheel hold the view until the wheel stands still or
-    /// its momentum fades, as a lift. Whether it was, and what it says.
-    /// Design: docs/design/host/interaction.md#a-views-own-press-and-drag
-    public mutating func wheel(
-        _ moved: Point, at time: Double, way: HandWay?, point: Point? = nil, drag: HostDrag? = nil
-    ) -> (taken: Bool, reports: [Report]) {
-        if wheelHolds { return (true, heldByWheel(notched(moved, at: time), moved, at: time)) }
-        if wheelLetGo {
-            guard !notched(moved, at: time).isEmpty else {
-                wheelLetGo = coasting
-                return (true, [])
-            }
-            // What comes after the momentum is a wheel of its own, whose first step says whose it is.
-            wheelLetGo = false
-            isWheeling = false
-            open = false
-        }
-        if let way, Self.claims(moved, way: way) { return (true, notched(moved, at: time)) }
-        guard !isWheeling, !holdsView, let point, let drag, drag.begins != .longPress, Self.begins(drag, with: moved)
-        else { return (false, []) }
+    /// A wheel's notch moving what is under the hand by `moved` at `time`, over a layout moved `way`: taken where it
+    /// moves its way. Whether it was, and what it says.
+    public mutating func wheel(_ moved: Point, at time: Double, way: HandWay?) -> (taken: Bool, reports: [Report]) {
+        guard let way, Self.claims(moved, way: way) else { return (false, []) }
 
-        wheelHolds = true
-        holdsView = true
-        viewAt = point
-        stood = 0
-        return (true, heldByWheel(notched(moved, at: time), moved, at: time))
-    }
-
-    /// This reading as it coasts after its wheel let a view go - the momentum still to come, which no other view takes
-    /// either; nil otherwise.
-    public var momentumAfterAView: HandReading? { wheelLetGo && coasting ? self : nil }
-
-    /// Whether a wheel's step of `moved` at `time` is the momentum after a lift, swallowed: no longer once a gap, a
-    /// step against it or a push again ends it.
-    public mutating func swallowsMomentum(_ moved: Point, at time: Double) -> Bool {
-        guard coasting else { return false }
-        guard notched(moved, at: time).isEmpty else {
-            (coasting, isWheeling, open) = (false, false, false)
-            return false
-        }
-        return true
-    }
-
-    /// What a wheel holding the view said, held at the view: each step moves it by `moved`, and the lift lets it go -
-    /// the momentum after it swallowed.
-    private mutating func heldByWheel(_ told: [Report], _ moved: Point, at time: Double) -> [Report] {
-        told.map { report in
-            switch report.phase {
-            case .changed:
-                viewAt = Point(x: viewAt.x + moved.x, y: viewAt.y + moved.y)
-                viewMovedAt = time
-                return report.holding(at: viewAt)
-            case .ended, .cancelled:
-                holdsView = false
-                wheelHolds = false
-                wheelLetGo = coasting
-                return report.holding(at: viewAt)
-            default:
-                viewMovedAt = time
-                return report.holding(at: viewAt)
-            }
-        }
+        return (true, notched(moved, at: time))
     }
 
     /// A wheel's notches over a layout moved `way`, turned as `notches` says: taken where they turn its way, the
@@ -402,7 +337,7 @@
     /// `longPress` it stands still.
     /// Design: docs/design/host/runtime.md#the-hand-over-a-layout
     public mutating func paced(at time: Double) -> [Report] {
-        if let press, press.holds, claimed == nil, viewDrag?.begins == .longPress, time - press.time >= Self.longPress {
+        if let press, claimed == nil, viewDrag?.begins == .longPress, time - press.time >= Self.longPress {
             return viewTaken(at: press.point, time: time, now: time)
         }
         if holdsView, time - viewMovedAt >= Double(stood + 1) * Self.longPress {
@@ -411,11 +346,6 @@
         }
         guard isWheeling, time - last >= Self.pause else { return [] }
 
-        let lift = lifted(at: time, velocity: .zero)
-        guard wheelHolds else { return lift }
-
-        holdsView = false
-        wheelHolds = false
-        return lift.map { $0.holding(at: viewAt) }
+        return lifted(at: time, velocity: .zero)
     }
 }

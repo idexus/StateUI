@@ -229,11 +229,7 @@ extension WebElement {
         view.listen("wheel") { [weak self] in
             guard let self, !WebRelay.eventWheel.pinches, let host else { return }
             let step = WebRelay.eventScroll
-            // A trackpad's fingers stand where the pointer does: a view's own drag may take them there - at the
-            // step's own time, the page's clock, as a busy page hears the steps late.
-            let time = WebRelay.eventTime
-            let heard = WebRelay.eventNotches.map { HeardInput.notch($0) }
-                ?? .wheel(Point(x: -step.x, y: -step.y), point: WebRelay.eventPoint, at: time > 0 ? time : nil)
+            let heard = WebRelay.eventNotches.map { HeardInput.notch($0) } ?? .wheel(Point(x: -step.x, y: -step.y))
             if element.hear(heard, in: host.runtime) { WebRelay.takeEvent() }
         }
     }
