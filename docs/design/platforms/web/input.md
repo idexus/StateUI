@@ -147,7 +147,13 @@ by the relay (`offer_drag`). A view that can be dragged is `draggable`; its
 the drag ended wherever it ended. A view that takes drops takes a drag of
 plain text: its `dragenter` and `dragleave`, which come again for each child
 the drag crosses, are counted, so it hears the drag come once and go once;
-its `dragover` lets the drop land, and its `drop` hands over the words. A
+its `dragover` lets the drop land, and its `drop` hands over the words.
+The view lifted is pictured as it is seen (`liftedAsSeen`): Safari on iOS
+lays the drag's picture on a platter of its own - white, or black in the
+dark - so a view whose background lets through what stands behind it, or
+that has none, wears for that one picture its backgrounds laid over those
+behind it, down to the first that hides what is under it. The platter stays
+a rectangle: past a view's rounded corners its color shows. A
 drag event stops at the innermost view that answers it. The host layer's
 rule makes over once and no leave after a drop. A view taking files takes a
 drag holding `Files`; its drop keeps each `File` as the relay keeps a chosen
