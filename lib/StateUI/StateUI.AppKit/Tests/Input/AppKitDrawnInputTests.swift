@@ -126,7 +126,7 @@ final class AppKitDrawnInputTests: XCTestCase {
             defer { stage.window.orderOut(nil) }
             var heard: [GesturePhase] = []
             let reader = AppKitHandReader { input in
-                if case .hand(let phase, _, _, _, _) = input { heard.append(phase) }
+                if case .hand(let phase, _, _, _, _, _) = input { heard.append(phase) }
                 return true
             }
             stage.view.addGestureRecognizer(reader.dragging)
@@ -146,7 +146,7 @@ final class AppKitDrawnInputTests: XCTestCase {
         defer { stage.window.orderOut(nil) }
         var heard: [GesturePhase] = []
         let reader = AppKitHandReader { input in
-            if case .hand(let phase, _, _, _, _) = input { heard.append(phase) }
+            if case .hand(let phase, _, _, _, _, _) = input { heard.append(phase) }
             return true
         }
         stage.view.addGestureRecognizer(reader.dragging)
@@ -171,7 +171,7 @@ final class AppKitDrawnInputTests: XCTestCase {
         stage.drawing.own = half
         var (moved, pressed) = (Point(x: 0, y: 0), Point(x: -1, y: -1))
         let reader = AppKitHandReader { input in
-            if case .hand(_, let step, _, _, let point) = input {
+            if case .hand(_, let step, _, _, let point, _) = input {
                 (moved.x, moved.y) = (moved.x + step.x, moved.y + step.y)
                 if let point { pressed = point }
             }
@@ -610,7 +610,7 @@ final class AppKitDrawnInputTests: XCTestCase {
                 end: { rotation.recognized(.ended, degrees: 10, at: stage.middle) })
         default:
             let reader = AppKitHandReader { input in
-                if case .hand(let phase, _, _, _, _) = input { heard.phases.append(phase) }
+                if case .hand(let phase, _, _, _, _, _) = input { heard.phases.append(phase) }
                 return true
             }
             stage.view.addGestureRecognizer(reader.dragging)

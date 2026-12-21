@@ -18,11 +18,12 @@ final class LocalDragTests: XCTestCase {
     @discardableResult
     private func hand(
         _ phase: GesturePhase, moved: Point = .zero, velocity: Point? = nil, point: Point? = nil,
-        on element: MountedElement
+        onTrackpad: Bool = false, on element: MountedElement
     ) -> Bool {
         var took = false
         bench.cycle(on: element) { runtime, element in
-            took = element.hear(.hand(phase, moved: moved, velocity: velocity, point: point), in: runtime)
+            took = element.hear(
+                .hand(phase, moved: moved, velocity: velocity, point: point, onTrackpad: onTrackpad), in: runtime)
         }
         return took
     }
@@ -102,6 +103,24 @@ final class LocalDragTests: XCTestCase {
         XCTAssertTrue(hand(.changed, moved: Point(x: 30, y: 20), on: view))
         XCTAssertEqual(view.drawingTransform.translationX, 30)
         XCTAssertEqual(view.drawingTransform.translationY, 20)
+    }
+
+    /// A TRACKPAD'S FINGERS TAKE A VIEW AS A PRESS DOES, from where the pointer stands, by their first move along its
+    /// drag - and hold no long press however long they rest: fingers resting on a trackpad are no press.
+    func testATrackpadsFingersTakeAViewByTheirFirstMoveAndHoldNoLongPress() throws {
+        bench.mounted(dragged(.drag(.vertical, begins: .directional)))
+        let card = try XCTUnwrap(bench.element(.rectangle))
+        hand(.began, point: Point(x: 10, y: 10), onTrackpad: true, on: card)
+        XCTAssertTrue(hand(.changed, moved: Point(x: 2, y: -30), on: card), "up: the card's")
+        XCTAssertEqual(card.drawingTransform.translationY, -30)
+        hand(.ended, velocity: .zero, on: card)
+
+        bench.mounted(dragged(.drag(.all, begins: .longPress)))
+        let icon = try XCTUnwrap(bench.element(.rectangle))
+        hand(.began, point: Point(x: 10, y: 10), onTrackpad: true, on: icon)
+        bench.frames(Int(HandReading.longPress / 16) + 2)
+        XCTAssertFalse(hand(.changed, moved: Point(x: 30, y: 20), on: icon), "resting fingers held nothing")
+        XCTAssertEqual(icon.drawingTransform.translationX, 0)
     }
 
     /// LET GO, A VIEW THAT IS A BODY COMES BACK FROM UNDER THE HAND AS ONE, where no layout program places it: it

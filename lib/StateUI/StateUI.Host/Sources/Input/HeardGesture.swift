@@ -19,7 +19,7 @@ extension HeardInput {
         case .pinch(let phase, _, _): (.pinch, phase)
         case .rotation(let phase, _): (.rotation, phase)
         case .mirrored(let phase, _, _): (.mirrored, phase)
-        case .hand(let phase, _, _, _, _): (.hand, phase)
+        case .hand(let phase, _, _, _, _, _): (.hand, phase)
         default: nil
         }
     }

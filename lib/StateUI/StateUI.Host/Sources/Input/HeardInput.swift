@@ -39,9 +39,10 @@
 
     /// The hand over a layout - a press dragged or a trackpad's fingers: its phase, how far it moved what is under
     /// it since the last report, as it lifts its speed, per second, where the platform tells one, when the platform
-    /// says it happened, in the frame clock's milliseconds, where it says so, and - a press beginning - where it
-    /// went down, in points of the view.
-    case hand(GesturePhase, moved: Point, velocity: Point?, at: Double? = nil, point: Point? = nil)
+    /// says it happened, in the frame clock's milliseconds, where it says so, and - beginning - where a press went
+    /// down, or where the pointer stands over a trackpad's fingers (`onTrackpad`), in points of the view: fingers
+    /// resting on a trackpad are no press, and hold no long press.
+    case hand(GesturePhase, moved: Point, velocity: Point?, at: Double? = nil, point: Point? = nil, onTrackpad: Bool = false)
 
     /// A wheel's step over a layout: how far it moved what is under the hand - a stream of them, a trackpad's.
     case wheel(Point)

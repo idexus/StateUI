@@ -406,6 +406,13 @@ whether it moved or not. A view lifted by a long press and let go where it
 stood is put down, not opened. The press's own effect goes on with the drag;
 only its tap is taken, until the next press begins.
 
+A trackpad's fingers are a hand too, resting where the pointer stands: the
+host gives that point as the hand begins (`onTrackpad`), and a view's own
+drag takes them by their first move along it, as it takes a press - a card
+pushed up by two fingers follows them, and their lift throws it as a press's
+lift does. Resting fingers are no press: they hold no long press, however
+long they rest, and a view lifted by a long press waits for a press.
+
 ## A press with a spring of its own
 
 A press that says a spring (`HostPress.spring` - the elastic press's) is not

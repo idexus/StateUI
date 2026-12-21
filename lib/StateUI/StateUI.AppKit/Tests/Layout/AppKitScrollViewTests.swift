@@ -422,17 +422,57 @@ final class AppKitScrollViewTests: XCTestCase {
     }
 
     /// A trackpad's scroll event moving what is under the fingers by `x` and `y` points, at a step of its gesture
-    /// or of the momentum after it - a wheel's notch where it is at neither.
+    /// or of the momentum after it - a wheel's notch where it is at neither - the pointer standing `at` that point of
+    /// the screen, from its top left.
     private static func scroll(
-        x: Int32 = 0, y: Int32 = 0, phase: CGScrollPhase? = nil, momentum: CGMomentumScrollPhase? = nil
+        x: Int32 = 0, y: Int32 = 0, phase: CGScrollPhase? = nil, momentum: CGMomentumScrollPhase? = nil,
+        at: CGPoint? = nil
     ) throws -> NSEvent {
         let made = try XCTUnwrap(CGEvent(
             scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 2, wheel1: y, wheel2: x, wheel3: 0))
+        if let at { made.location = at }
         made.setIntegerValueField(.scrollWheelEventScrollPhase, value: Int64(phase?.rawValue ?? 0))
         made.setIntegerValueField(.scrollWheelEventMomentumPhase, value: Int64(momentum?.rawValue ?? 0))
         // Stamped now, as the system stamps what it sends: a made event's time is nought.
         made.timestamp = CGEventTimestamp(clock_gettime_nsec_np(CLOCK_UPTIME_RAW))
         return try XCTUnwrap(NSEvent(cgEvent: made))
+    }
+
+    /// TWO FINGERS PUSH A CARD AS A PRESS DRAGS IT: a trackpad's gesture begun over a card whose own drag goes up and
+    /// down carries it with the fingers from where the pointer stands, as a press dragged does.
+    @MainActor
+    func testATrackpadPushCarriesAViewsOwnDrag() throws {
+        let host = AppKitRuntime.running {
+            VStack {
+                Rectangle().fill(.red).width(120).height(80).interaction(.drag(.vertical, begins: .directional))
+            }
+        }
+        defer { host.finish() }
+        let deadline = Date(timeIntervalSinceNow: 2)
+        var hearing: NSView?
+        while hearing == nil, Date() < deadline {
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
+            host.runtime.pump.turn()
+            hearing = host.nativeViews(NSView.self).first { AppKitHandScroll.hears($0) }
+        }
+        let view = try XCTUnwrap(hearing)
+        view.window?.contentView?.layoutSubtreeIfNeeded()
+        func rectangle(in element: MountedElement?) -> MountedElement? {
+            guard let element else { return nil }
+            return element.type == .rectangle ? element : element.children.lazy.compactMap { rectangle(in: $0) }.first
+        }
+        let card = try XCTUnwrap(rectangle(in: host.runtime.tree.root))
+        let middle = try XCTUnwrap(view.window)
+            .convertPoint(toScreen: view.convert(NSPoint(x: view.bounds.midX, y: view.bounds.midY), to: nil))
+        let at = CGPoint(x: middle.x, y: (NSScreen.screens.first?.frame.height ?? 0) - middle.y)
+
+        _ = AppKitHandScroll.offered(try Self.scroll(phase: .began, at: at), over: view)
+        let push = try Self.scroll(y: -40, phase: .changed, at: at)
+        XCTAssertTrue(AppKitHandScroll.offered(push, over: view), "the card's")
+        host.displayFrameForTesting()
+        XCTAssertNotEqual(push.scrollingDeltaY, 0)
+        XCTAssertEqual(card.drawingTransform.translationY, Double(push.scrollingDeltaY), accuracy: 0.5, "up with them")
+        _ = AppKitHandScroll.offered(try Self.scroll(phase: .ended, at: at), over: view)
     }
 
     /// What the user scrolled comes back as the state it wrote, and the

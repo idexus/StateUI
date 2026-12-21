@@ -87,8 +87,9 @@
     /// platform tells after it - a trackpad's momentum - goes where the gesture went.
     public private(set) var claimed: Bool?
 
-    /// Where a press went down and when, while nobody has it yet, and how the view is taken by itself.
-    private var press: (point: Point, time: Double)?
+    /// Where a press went down and when, while nobody has it yet - and whether it may become a long press, as a
+    /// trackpad's resting fingers may not - and how the view is taken by itself.
+    private var press: (point: Point, time: Double, holds: Bool)?
     private var viewDrag: HostDrag?
 
     /// Whether the hand holds one view by itself, where it is, when it last moved on the frames' clock, and how many
@@ -101,7 +102,7 @@
     /// Whether the hand asks the frames for something: a wheel to let go, a press to hold a view, a held view
     /// standing still.
     public var wantsFrames: Bool {
-        isWheeling || holdsView || (press != nil && viewDrag?.begins == .longPress && claimed == nil)
+        isWheeling || holdsView || (press?.holds == true && viewDrag?.begins == .longPress && claimed == nil)
     }
 
     /// How fast the hand goes, by its moves of the last `reading` milliseconds.
@@ -156,7 +157,8 @@
     }
 
     /// The hand at `phase` - a press dragged or a trackpad's fingers - moving what is under it by `moved` at `time`,
-    /// lifting at `velocity` where the platform tells one, a press going down at `point`: a view whose values go `way`
+    /// lifting at `velocity` where the platform tells one, a press going down at `point` - or a trackpad's fingers
+    /// resting where the pointer stands there (`onTrackpad`), which hold no long press: a view whose values go `way`
     /// takes a gesture whose first move goes that way; one taken by itself as `drag` says takes it as its drag
     /// begins - by its first move, or a press standing still `longPress` (`.longPress`, by the frames); the rest is left
     /// to whatever stands behind the view. A long press and a held view's standing are measured on the frames' clock,
@@ -164,7 +166,7 @@
     /// Design: docs/design/host/runtime.md#the-hand-over-a-layout
     public mutating func hand(
         _ phase: GesturePhase, moved: Point, velocity: Point?, at time: Double, way: HandWay?,
-        point: Point? = nil, drag: HostDrag? = nil, now: Double? = nil
+        point: Point? = nil, onTrackpad: Bool = false, drag: HostDrag? = nil, now: Double? = nil
     ) -> (taken: Bool, reports: [Report]) {
         let now = now ?? time
         switch phase {
@@ -172,7 +174,7 @@
             claimed = nil
             holdsView = false
             viewDrag = drag
-            press = point.map { ($0, now) }
+            press = point.map { ($0, now, !onTrackpad) }
             return (true, [])
 
         case .changed:
@@ -337,7 +339,7 @@
     /// `longPress` it stands still.
     /// Design: docs/design/host/runtime.md#the-hand-over-a-layout
     public mutating func paced(at time: Double) -> [Report] {
-        if let press, claimed == nil, viewDrag?.begins == .longPress, time - press.time >= Self.longPress {
+        if let press, press.holds, claimed == nil, viewDrag?.begins == .longPress, time - press.time >= Self.longPress {
             return viewTaken(at: press.point, time: time, now: time)
         }
         if holdsView, time - viewMovedAt >= Double(stood + 1) * Self.longPress {

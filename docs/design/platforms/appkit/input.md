@@ -208,7 +208,11 @@ on; a trackpad's or a Magic Mouse's fingers, scroll events each with a
 `phase`, a step of the gesture - the system's momentum after the lift
 (`momentumPhase`) swallowed, as the host layer throws the value itself; and
 a wheel's notches, events with no phase and no precise deltas, told as
-notches - each a step of the value to its next snap.
+notches - each a step of the value to its next snap. A scroll gesture
+begins where the pointer stands over the view (`pointer(of:)`, an event
+told over no window giving its place on the screen), so a view's own drag
+takes the fingers by their first move as it takes a press
+([a trackpad's fingers](../../host/interaction.md#a-views-own-press-and-drag)).
 
 AppKit begins one drag of a press and no second beside it, so a pointer's
 drag begins by the host layer's rule, as a scroll's first move does: the
