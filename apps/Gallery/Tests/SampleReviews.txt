@@ -114,7 +114,7 @@ PropertyReadsSample.swift 7cac0554eb8c94a0
 ReaderSample.swift 52ba72d09158dff9
 RebuildSample.swift a1016955a8b9b009
 RecordEditingSample.swift 22f9163963907d41
-RefreshSample.swift 7c55903d3562ec06
+RefreshSample.swift 4342ffe23d7e52a5
 RemovingRowSample.swift a96095f92d79dc81
 RowEditingSample.swift 419ef9aaae38d763
 SafeAreaSample.swift 18bdcc32a176d827

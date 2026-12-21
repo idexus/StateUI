@@ -587,7 +587,7 @@ final class CatalogTests: XCTestCase {
         // Every OTHER sample is everywhere: hiding is the exception, and one
         // hidden by accident would simply vanish from a phone with no test
         // the wiser.
-        let hidden = notOnAPhone.union(["window", "tooltip", "windowClosing"])
+        let hidden = notOnAPhone.union(["window", "tooltip", "windowClosing", "pullToRefresh"])
 
         for group in catalog.groups {
             for other in group.samples where !hidden.contains(other.id) {

@@ -10,7 +10,7 @@ private struct RefreshingList: ExampleContent {
     var body: some View {
         Grid {
             HStack {
-                // Where the platform has no pull, a command refreshes - its spinner showing where it has one.
+                // A command refreshes too, the list's spinner showing as it does for a pull.
                 Button("Refresh", policy: .ignoreWhileRunning) { try await fetch() }
                     .isEnabled(!refreshing)
 
@@ -64,6 +64,11 @@ struct RefreshSample: SampleContent {
 
     static let scrolls = false
     static let fills = true
+
+    /// Listed where the platform pulls a list to refresh it: a desktop's list, and a page's on the Web, has no pull.
+    static func shows(_ device: Device) -> Bool {
+        device.honors(RefreshElementContract.isRefreshEnabled, on: ItemsViewContract.self)
+    }
 
     var examples: [Example] {
         [Example(RefreshingList())]

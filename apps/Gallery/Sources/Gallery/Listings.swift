@@ -12875,7 +12875,7 @@ enum Listings {
         var body: some View {
             Grid {
                 HStack {
-                    // Where the platform has no pull, a command refreshes - its spinner showing where it has one.
+                    // A command refreshes too, the list's spinner showing as it does for a pull.
                     Button("Refresh", policy: .ignoreWhileRunning) { try await fetch() }
                         .isEnabled(!refreshing)
 
