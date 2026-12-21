@@ -40,6 +40,32 @@ final class WebTouchScreenTests: XCTestCase {
                           "a link's words keep the browser's")
     }
 
+    /// A FINGER'S TAPS RUN ON THE VIEW THOUGH THE BROWSER COUNTS EACH ALONE: a phone's browser clicks every tap with a
+    /// count of one, so the view counts a finger's run itself - two quick taps where it stands are a double tap, as a
+    /// touch's taps are on every host.
+    func testAFingersTwoQuickTapsAreADoubleTap() throws {
+        let doubled = DoubleTaps()
+        let host = WebRuntime.running {
+            Text("Reset").onTapped(count: 2) { doubled.values.append(2) }
+        }
+        let reset = "[...document.querySelectorAll('[data-taps]')].find((e) => e.innerText.trim() === 'Reset')"
+        host.settle { (try? WebBrowser.truth("!!\(reset)", on: 0)) == true }
+        // A finger's tap as a phone's browser tells it: its press and release, then a click counting one.
+        // Both in one call, a few milliseconds apart, as a quick double tap stands.
+        let taps = """
+            ((e) => { for (const _ of [1, 2]) { const r = e.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+              const at = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: 7,
+                pointerType: 'touch', isPrimary: true, button: 0 };
+              e.dispatchEvent(new PointerEvent('pointerdown', { ...at, buttons: 1 }));
+              e.dispatchEvent(new PointerEvent('pointerup', { ...at, buttons: 0 }));
+              e.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y, detail: 1 }));
+            } })(\(reset))
+            """
+        try WebBrowser.run(taps)
+        host.settle { !doubled.values.isEmpty }
+        XCTAssertEqual(doubled.values, [2], "two quick taps of a finger")
+    }
+
     /// On a touch screen a button the user tapped is not left lit: what lights a button under the pointer waits for a
     /// pointer that hovers, which a finger is not - the browser holds the tapped one hovered till the next tap.
     func testATappedButtonIsNotLeftLitOnATouchScreen() throws {
@@ -69,4 +95,10 @@ final class WebTouchScreenTests: XCTestCase {
         XCTAssertTrue(try WebBrowser.truth("\(save).matches(':hover')", on: 0), "the browser holds the tapped button hovered")
         XCTAssertEqual(try lit(), ground, "and leaves it unlit")
     }
+}
+
+/// The double taps a view heard.
+@MainActor
+private final class DoubleTaps {
+    var values: [Int] = []
 }

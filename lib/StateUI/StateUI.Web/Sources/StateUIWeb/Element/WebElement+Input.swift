@@ -16,13 +16,18 @@ extension WebElement {
         if hearing.contains(.taps), !listening.contains(.taps) {
             listening.insert(.taps)
             view.hearPress { [weak self] phase, at, size, byFinger in
+                if phase == .began { self?.pressedByFinger = byFinger }
                 self?.heard(.taps, .press(phase, at: at, size: size, byFinger: byFinger))
             }
             view.listen("click") { [weak self] in
                 // A pointer's tap is its press's; a click no pointer made - the keyboard's, a screen reader's - taps,
-                // and a run of clicks counts as the page counts it. A label's click comes again as its control's.
+                // and a run of clicks counts as the page counts it, a finger's as the view does. A label's click comes
+                // again as its control's.
                 guard let self, !WebRelay.eventPassesToControl else { return }
-                let clicks = WebRelay.eventClicks
+                var clicks = WebRelay.eventClicks
+                if clicks > 0, pressedByFinger {
+                    clicks = fingerTaps.tapped(at: WebRelay.eventPoint, time: .milliseconds(WebRelay.eventTime))
+                }
                 guard clicks == 0 || element.countsTapRuns else { return }
                 heard(.taps, .tap(run: clicks))
             }

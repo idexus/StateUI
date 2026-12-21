@@ -999,7 +999,10 @@ a view counting runs feeds the window's run: a click on a button is no part of
 it, where AppKit's click count and a browser's `detail` hold every click. A
 touch's taps stay each view's own, as UIKit's and Android's are: WinUI's relay
 says a finger tapped, and the view counts its own run; a touchscreen's tap on
-GTK tells no pointer on the window, and its click gesture's count stands.
+GTK tells no pointer on the window, and its click gesture's count stands. A
+phone's browser clicks each tap with a `detail` of one, so the Web counts a
+finger's run on the view - the press told a finger pressed - within UIKit's
+double tap, 350 ms and 45 points.
 
 A view taking a tap a run (`ViewContract.takesOneTapPerRun`) - the holder of an
 item a layout opens - hears the first tap of each run and no other, so a
