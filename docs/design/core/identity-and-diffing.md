@@ -40,7 +40,8 @@ position is not identity once a closure has an `if`: an `if` that produces one
 child in one state and none in the other would otherwise hand the next view
 the control, focus and caret of the one that left. Hand-written nodes, such as
 a page's appended toolbar group, are matched by position among themselves, so a
-conditional beside them does not shift them.
+conditional beside them does not shift them, nor does a named sibling put in or
+taken out by hand - a stack's page before what the stack declares.
 
 An id is who a view is, never what it is drawn as: what a view's presentation
 is shared by is its transition id

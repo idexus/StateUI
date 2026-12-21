@@ -266,6 +266,27 @@ final class IdentityTests: XCTestCase {
         XCTAssertEqual(renders.render(tree(expanded: false)).arrangement, ids)
     }
 
+    /// Hand-written slots keep their positions among one another when named siblings are put in or taken out by hand
+    /// before them - a stack's pages before what the stack declares: position counts the anonymous alone.
+    func testPositionalChildrenIgnoreNamedSiblingsPutInByHand() throws {
+        let renders = Renders()
+        func tree(pages: [String]) -> Node {
+            var node = VStack { Text("root") }.node
+            node.children.append(contentsOf: pages.map { Text($0).id($0).node })
+            node.children.append(Text("first slot").node)
+            node.children.append(Text("second slot").node)
+            return node
+        }
+        let first = try XCTUnwrap(renders.render(tree(pages: ["one"])).arrangement)
+        guard first.count == 4 else { return XCTFail("Expected the root, a named page and two positional slots") }
+        let slots = Array(first.suffix(2))
+
+        let pushed = try XCTUnwrap(renders.render(tree(pages: ["one", "two"])).arrangement)
+        XCTAssertEqual(Array(pushed.suffix(2)), slots, "a named sibling put in before them")
+        let popped = try XCTUnwrap(renders.render(tree(pages: [])).arrangement)
+        XCTAssertEqual(Array(popped.suffix(2)), slots, "named siblings taken out before them")
+    }
+
     /// A change of transition identity updates the presentation of a named control while its handler stays live.
     func testChangingTheTransitionIdentityKeepsTheControlHandler() throws {
         let renders = Renders()

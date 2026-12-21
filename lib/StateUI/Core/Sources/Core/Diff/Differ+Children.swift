@@ -107,15 +107,18 @@ extension Differ {
             }
         }
 
+        // Position counts the anonymous alone: a named sibling put in or taken out by hand shifts none of them.
+        // Design: docs/design/core/identity-and-diffing.md#keys
+        let anonymous = childNode.key == nil && childNode.identity == nil
         let match = self.match(
             childNode,
-            at: childNode.key == nil ? matching.unkeyedSoFar : index,
+            at: anonymous ? matching.unkeyedSoFar : index,
             rendered: matching.unkeyed,
             byIdentity: matching.byIdentity,
             byKey: matching.byKey,
             claimed: matching.claimed)
 
-        if childNode.key == nil {
+        if anonymous {
             matching.unkeyedSoFar += 1
         }
 
@@ -210,7 +213,7 @@ final class ChildMatching {
     var byIdentity: [AuthoredIdentity: RenderedNode] = [:]
     var byKey: [PathNumber: RenderedNode] = [:]
 
-    /// Nodes put in by hand, matched by position among themselves.
+    /// Nodes put in by hand with no identity of their own, matched by position among themselves.
     let unkeyed: [RenderedNode]
 
     var claimed: Set<ElementID> = []
@@ -220,7 +223,9 @@ final class ChildMatching {
 
     init(_ rendered: [RenderedNode], under parent: NodeType) {
         self.rendered = rendered
-        unkeyed = rendered.filter { $0.key == nil && (parent != .splitView || $0.type != .splitDivider) }
+        unkeyed = rendered.filter {
+            $0.key == nil && $0.identity == nil && (parent != .splitView || $0.type != .splitDivider)
+        }
         for child in rendered {
             if let identity = child.identity, byIdentity[identity] == nil {
                 byIdentity[identity] = child
