@@ -131,6 +131,14 @@ the hand is its own. A layout whose view is pressed hears the same pointer
 as it comes up through it, and takes it from the view when the hand is the
 layout's.
 
+The page keeps of the touch only what the view's hand leaves it, said before
+any move (`handTakesWay`): a view dragged up and down keeps `pan-x`, one
+dragged across `pan-y`, one dragged every way `none`. Safari pans a touch
+the page may pan once it has gone some ten points, the same ten a finger's
+press goes before the view takes it; with no JIT the page answers too late,
+Safari's pan comes first and cancels the pointer, and the view never moves
+([the ways a hand takes from the page](../../host/interaction.md#the-ways-a-hand-takes-from-the-page)).
+
 ## A drag between views
 
 A view's drag between views is HTML's own drag and drop, set on the element

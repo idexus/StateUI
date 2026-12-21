@@ -69,6 +69,24 @@ final class LocalDragTests: XCTestCase {
         XCTAssertEqual(view.drawingTransform.translationX, 0)
     }
 
+    /// THE WAYS A HAND TAKES FROM THE PAGE are its own drag's where that drag begins by its first move: a page that
+    /// pans them would take the touch before the view's drag begins; a long press's are none, as the page pans the
+    /// touch until the press has stood its time.
+    func testTheWaysAHandTakesFromThePageAreItsOwnDrags() throws {
+        let drags: [(Interaction, HandWay?)] = [
+            (.drag(.vertical, begins: .directional), .vertical),
+            (.drag(.horizontal), .horizontal),
+            (.drag(.all), .everyWay),
+            (.drag(.all, begins: .longPress), nil),
+        ]
+        for (drag, way) in drags {
+            bench.mounted(dragged(drag))
+            let view = try XCTUnwrap(bench.element(.rectangle))
+            XCTAssertNil(view.handWay, "no numbers of its own")
+            XCTAssertEqual(view.handTakesWay, way)
+        }
+    }
+
     /// A LONG PRESS TAKES THE VIEW ONCE IT HAS STOOD STILL ITS TIME, then any way; a move before it is not the view's.
     func testALongPressTakesTheViewOnceItStoodStill() throws {
         bench.mounted(dragged(.drag(.all, begins: .longPress)))

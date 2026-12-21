@@ -70,7 +70,7 @@ extension WebElement {
         }
         // The touch and the selection are the view's while it hears the hand itself, the page's again once it does not:
         // a layout's hand keeps the page's scroll across its axis.
-        let way = element.handWay
+        let way = element.handTakesWay
         view.handTouch = hearing.contains(.hand) ? (way == .everyWay ? "none" : way == .vertical ? "pan-x" : "pan-y")
             : hearing.isDisjoint(with: Self.presses) ? nil : "none"
         view.style("-webkit-touch-callout", hearing.contains(.hand) ? "none" : nil)

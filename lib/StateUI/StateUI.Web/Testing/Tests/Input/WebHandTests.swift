@@ -35,6 +35,36 @@ final class WebHandTests: XCTestCase {
         XCTAssertFalse(try kept(layout, firstMove: (4, 20), then: (6, 40)), "across: the page's")
     }
 
+    /// A VIEW'S OWN DRAG KEEPS ITS WAY FROM THE PAGE, said before any move: a card dragged up and down in a run turned
+    /// across leaves the page its pan across, the run its pan up and down, and a view dragged every way leaves none -
+    /// Safari pans a touch the page may pan before the view's hand takes it.
+    func testAViewsOwnDragKeepsItsWayFromThePage() throws {
+        let turn = State(wrappedValue: 0.0)
+        let host = WebRuntime.running {
+            VStack {
+                Layout([0, 1, 2], parameters: turn.projectedValue) {
+                    Text("\($0)").interaction(.drag(.vertical, begins: .directional))
+                } placements: { context, phase in
+                    (0..<3).map {
+                        Placement(Rect(x: (Double($0) - phase) * 100, y: 0, width: 100, height: context.bounds.height))
+                    }
+                }
+                .interaction(.value(turn.projectedValue, gesture: .translation(.horizontal, unit: .frontItem)).range(0...2))
+                .width(300)
+                .height(200)
+
+                Text("Free").interaction(.drag(.all))
+            }
+        }
+        let touches = """
+            [...document.querySelectorAll('*')].filter(n => n.style.touchAction)
+              .map(n => n.textContent.trim() + ' ' + n.style.touchAction).join(', ')
+            """
+        host.settle { (try? WebBrowser.evaluate(touches, on: 0))?.contains("Free") == true }
+
+        XCTAssertEqual(try WebBrowser.evaluate(touches, on: 0), "012 pan-y, 0 pan-x, 1 pan-x, 2 pan-x, Free none")
+    }
+
     /// A HAND THE LAYOUT TOOK, OR MAY STILL TAKE, STARTS NO DRAG OF THE BROWSER'S OWN: a picture under it would be
     /// dragged away by the browser past a few points - Chrome's own threshold, under the hand's drag distance - the
     /// pointer taken away from the layout, its lift never told; a hand the layout let go by leaves the browser's drag

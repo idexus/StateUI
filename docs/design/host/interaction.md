@@ -328,6 +328,21 @@ what follows of the decision is the same on every host:
   its lift - the icon stood lifted, and the layout, placing a held view,
   turned no more.
 
+## The ways a hand takes from the page
+
+A platform whose page pans a touch by itself is told ahead, before any move,
+which ways it must leave to the view: the Web's `touch-action`. The host
+layer says them once, `handTakesWay`: the ways the element's numbers move,
+and those of its own drag where it begins by its first move - at once or
+directionally. A long press's drag adds none: the page pans the touch until
+the press has stood its time, as a list of such rows scrolls.
+
+The trap is a drag left out. A card taken up and down by its own
+directional drag, inside a run turned across, said no way of its own, and
+the Web let the page pan it up and down: a fast page refused the pan in time,
+but Safari on an iPhone with no JIT began its own pan first, cancelled the
+touch, and the card never moved.
+
 ## A view's own press and drag
 
 What the hand does to a view itself - its press's offset, its drag's hold -

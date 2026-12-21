@@ -334,6 +334,18 @@ extension MountedElement {
         return ways.count > 1 ? .everyWay : ways.first.map(HandWay.init)
     }
 
+    /// Which way a hand over the element takes the touch from the page as it moves: its numbers' ways and its own
+    /// drag's, where that drag begins by the first move - a long press's none, the page panning until it lifts.
+    /// Design: docs/design/host/interaction.md#the-ways-a-hand-takes-from-the-page
+    public var handTakesWay: HandWay? {
+        var ways = handWays
+        if let drag = handDrag, drag.begins != .longPress {
+            if drag.orientations.contains(.horizontal) { ways.insert(.horizontal) }
+            if drag.orientations.contains(.vertical) { ways.insert(.vertical) }
+        }
+        return ways.count > 1 ? .everyWay : ways.first.map(HandWay.init)
+    }
+
     /// Whether the hand holds the view itself.
     public var holdsView: Bool { handReading.holdsView }
 
