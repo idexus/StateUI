@@ -51,6 +51,9 @@ body {
 *, *::before, *::after { box-sizing: border-box; }
 /* A button is pressed, never read: a finger held on one selects none of its words, nor offers their callout. */
 button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+/* A control shows its own press: the gray box a phone's browser flashes as a finger lifts lies over none of them - a
+   link's words alone keep it, having no press of their own. */
+button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-highlight-color: transparent; }
 /* The width the layout gives a view is its own: a child does not take it. */
 @property --stateui-width { syntax: "*"; inherits: false; }
 [hidden] { display: none !important; }

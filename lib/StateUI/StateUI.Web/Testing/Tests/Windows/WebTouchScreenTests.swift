@@ -15,6 +15,31 @@ final class WebTouchScreenTests: XCTestCase {
         WebTestLoop.started
     }
 
+    /// A TAPPED CONTROL SHOWS ITS OWN PRESS: the browser's tap highlight - the gray box a phone's browser flashes over
+    /// what a finger lifts from, darker than the press it ends - lies over no button and no view hearing a tap, each
+    /// of which shows its press itself; a link's words alone keep it, having no press of their own.
+    func testATappedControlShowsItsOwnPressNotTheBrowsersHighlight() throws {
+        WebBrowser.ask([("touchScreen", .truth(true))])
+        let host = WebRuntime.running {
+            VStack {
+                Button("Save") {}
+                Text("Card").onTapped {}
+                Link("Swift", address: "https://www.swift.org")
+            }
+        }
+        host.settle { (try? WebBrowser.truth("!!document.querySelector('[data-taps]')", on: 0)) == true }
+        let highlight = { (what: String) throws -> String in
+            try XCTUnwrap(WebBrowser.evaluate(
+                "getComputedStyle(\(what)).getPropertyValue('-webkit-tap-highlight-color')", on: 0))
+        }
+        let save = "[...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Save')"
+        XCTAssertEqual(try highlight(save), "rgba(0, 0, 0, 0)", "a button shows its own press")
+        XCTAssertEqual(try highlight("document.querySelector('[data-taps]')"), "rgba(0, 0, 0, 0)",
+                       "a view hearing a tap shows its own")
+        XCTAssertNotEqual(try highlight("document.querySelector('.stateui-link')"), "rgba(0, 0, 0, 0)",
+                          "a link's words keep the browser's")
+    }
+
     /// On a touch screen a button the user tapped is not left lit: what lights a button under the pointer waits for a
     /// pointer that hovers, which a finger is not - the browser holds the tapped one hovered till the next tap.
     func testATappedButtonIsNotLeftLitOnATouchScreen() throws {

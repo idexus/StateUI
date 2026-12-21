@@ -26,6 +26,15 @@ progress bar take the accent color. A ScrollView's scroll bars are thin. A
 control the host makes no element for yet is named in red, in a dashed box,
 where it belongs.
 
+## A control's press
+
+A button, a link standing as a button and a view hearing a tap show their
+press themselves - a button a breath darker while held, a view as its style's
+`.pressed` says - and the browser's tap highlight lies over none of them: the
+gray box a phone's browser flashes as a finger lifts, darker than the press it
+ends, would read as a second press. A link's words keep it, having no press
+of their own.
+
 ## A field's padding
 
 A select and a search field take 12 points of padding on one side and 34 on
