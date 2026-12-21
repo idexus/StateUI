@@ -13558,69 +13558,6 @@ enum Listings {
                 : items.filter { $0.lowercased().hasPrefix(query.lowercased()) }
         }
         """#,
-        "SearchSample": #"""
-        // Sources/Samples/Navigation/SearchSample.swift
-        /// Where the gallery is: choosing a suggestion pushes a page.
-        let nav: Navigation
-
-        /// What there is to search. A constant: the sample is about the box, and
-        /// nothing here edits the list.
-        private let items = ["Alpha", "Beta", "Gamma", "Delta"]
-
-        @State private var query = ""
-
-        var body: some View {
-            VStack {
-                // The query and the matches are read here, so every keystroke
-                // in the field builds this closure.
-                DebugInfoLabel()
-
-                Text("Try “Be” in the search field.")
-                    .font(.size(14))
-
-                // The field stands in the stack like any other view, above the
-                // rows it filters.
-                SearchField($query)
-                    .accessibilityIdentifier("search.query")
-                    .accessibilityLabel("Search the list")
-                    .placeholder("Search the list")
-
-                VStack {
-                    ForEach(matches) { item in
-                        // A row that opens a page: the chosen item rides as a VALUE
-                        // of the route - `.item("Alpha")`.
-                        MenuRow(item) { nav.push(.item(item)) }
-                    }
-                }
-                .spacing(2)
-
-                Text(matches.isEmpty
-                    ? "Nothing matches \"\(query)\""
-                    : "\(matches.count) of \(items.count) shown")
-                    .font(.size(12))
-                    .textColor(Palette.subtle)
-
-                Button("Clear the box") { query = "" }
-                    .isEnabled(!query.isEmpty)
-                    .alignment(horizontal: .center)
-            }
-            .spacing(12)
-        }
-
-        /// What the query matches - everything when there is no query: these rows
-        /// are the page's content, and an empty page under an empty box would read
-        /// as a mistake.
-        ///
-        /// `hasPrefix` rather than `contains`, which is a choice about the RESULT
-        /// and not about what compiles: matching from the start makes a short list
-        /// of names narrow predictably as the user types, where a substring
-        /// match keeps rows whose beginning bears no relation to the query.
-        private var matches: [String] {
-            query.isEmpty
-                ? items
-                : items.filter { $0.lowercased().hasPrefix(query.lowercased()) }
-        }
-        """#,
         "SelectableTextSample": #"""
         // Sources/Samples/Text/SelectableTextSample.swift
         /// Whether the address and the code can be selected, as the switch says.

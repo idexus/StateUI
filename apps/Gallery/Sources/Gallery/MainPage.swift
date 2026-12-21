@@ -248,9 +248,6 @@ struct MainPage: View {
         case .level(let level):
             LevelPage(level: level, nav: nav, path: path)
 
-        case .item(let item):
-            ItemPage(item: item, nav: nav, path: path)
-
         case .layer(let depth):
             ToolbarLayerPage(depth: depth, path: path)
 

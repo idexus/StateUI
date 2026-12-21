@@ -412,7 +412,7 @@ final class Catalog {
             title: "Navigation",
             summary: "Moving between pages - the stack, the tabs and the sidebar view; a "
                 + "modal, an alert, a file dialog, the clipboard, sharing, a toolbar, a menu and a popover over them; "
-                + "and search, in a page and on its bar.",
+                + "and the page's search on its bar.",
             icon: "nav_shell.png",
             card: "cat_navigation.png",
             samples: [
@@ -432,7 +432,6 @@ final class Catalog {
                 Sample(MenuBarSample()),
                 Sample(ContextMenuSample()),
                 Sample(PopoverSample()),
-                Sample(SearchSample(nav: nav)),
                 Sample(BarSearchSample()),
             ])
     }

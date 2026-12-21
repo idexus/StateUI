@@ -54,9 +54,6 @@ enum Route: Hashable {
     /// One step of the drill-down - see `LevelPage`.
     case level(Int)
 
-    /// A thing chosen from the search box - see `SearchSample`.
-    case item(String)
-
     /// One page of the toolbar's layers, by its depth - see `ToolbarLayersSample`.
     case layer(Int)
 
