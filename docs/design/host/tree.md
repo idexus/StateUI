@@ -120,7 +120,11 @@ was. A running animation's value comes first; then what the toolkit reads off
 the control - a window's live frame, a slider's position, a view's opacity;
 then the bound or described value. Where none exists but the toolkit animates
 the property, the property's resting value is the start: no margin, no turn,
-a scale of one, a corner radius of the target's shape.
+a scale of one, a corner radius of the target's shape, and no padding around
+what only StateUI pads. A button untold stands in its toolkit's own padding,
+which no resting value names: its first padding is put there at once - a
+platform look left for a style of the application's - and no zero is made up
+for it to grow from.
 
 A transform the tree stops stating - a pressed state's scale as the press
 lets go - travels back to the identity under its motion, as it traveled out

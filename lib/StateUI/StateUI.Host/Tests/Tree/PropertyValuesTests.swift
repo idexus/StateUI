@@ -74,6 +74,35 @@ final class PropertyValuesTests: XCTestCase {
         XCTAssertEqual(box.value(.scale), .number(2))
     }
 
+    /// A BUTTON'S PADDING FIRST TOLD IS PUT THERE AT ONCE: untold, a button stands in its toolkit's own padding,
+    /// which no resting value names - no zero is made up for it to grow from - while a stack, which draws no padding
+    /// of its own, grows its first one from none.
+    func testAButtonsPaddingFirstToldIsPutThereAtOnce() throws {
+        let runtime = HostRuntime(
+            clock: StillClock(), reducesMotion: { false }, makeNative: { _ in AnimatingView() }, log: { _ in })
+        let motion = HostDescribedMotion(law: .eased(.milliseconds(200), curve: .linear))
+        var row = HostPatch(id: .named("row"), type: .stack)
+        row.children = .arranged([HostPatch(id: .named("save"), type: .button)])
+        runtime.tree.apply(row, complete: true)
+
+        var told = HostPatch(id: .named("row"), type: .stack)
+        told.properties = [.padding: .numbers([8, 8, 8, 8])]
+        told.describedMotions = [.padding: motion]
+        var save = HostPatch(id: .named("save"), type: .button)
+        save.properties = [.padding: .numbers([16, 6, 16, 6])]
+        save.describedMotions = [.padding: motion]
+        told.children = .changed([save])
+        runtime.tree.apply(told, complete: false)
+
+        let stack = try XCTUnwrap(runtime.tree.root)
+        let button = try XCTUnwrap(stack.children.first)
+        XCTAssertEqual(button.value(.padding), .numbers([16, 6, 16, 6]), "the button's padding, at once")
+        XCTAssertEqual(stack.value(.padding), .numbers([0, 0, 0, 0]), "the stack's, from none")
+        runtime.describedMotions.follow(runtime.animator.advance(to: 100))
+        XCTAssertEqual(stack.value(.padding), .numbers([4, 4, 4, 4]))
+        XCTAssertEqual(button.value(.padding), .numbers([16, 6, 16, 6]))
+    }
+
     func testAStacksLineSpacingStartsAtTheSpacingItShowsAndInheritsItAgainWhenCleared() throws {
         let runtime = HostRuntime(
             clock: StillClock(), reducesMotion: { false }, makeNative: { _ in AnimatingView() }, log: { _ in })

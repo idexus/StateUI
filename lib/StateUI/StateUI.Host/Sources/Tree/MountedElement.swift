@@ -1401,8 +1401,11 @@
         guard native.animates(property) else { return nil }
 
         switch property {
-        case .margin, .padding:
+        case .margin:
             return .numbers([0, 0, 0, 0])
+        case .padding:
+            // A button untold stands in its toolkit's own padding, which no resting value names.
+            return type == .button ? nil : .numbers([0, 0, 0, 0])
         case StackElementContract.spacing.token, ToolbarGroupContract.spacing.token, GridContract.rowSpacing.token, .columnSpacing:
             return .number(0)
         case ShapeContract.lineWidth.token, BorderElementContract.lineWidth.token:
