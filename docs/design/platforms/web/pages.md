@@ -383,7 +383,10 @@ finger pulls the sheet down where nothing under it scrolls up and down
 lets it back ([a sheet pulled down](../../host/pages.md#a-sheet-pulled-down));
 the sheet takes the page's pan (`touch-action: none`) - a scroller in it
 keeps its own, a touch-action counting up to the nearest scroller alone -
-or the browser would pan the page under the dialog and cancel the finger. The dialog stands on its window's background ([a page's
+or the browser would pan the page under the dialog and cancel the finger.
+Safari on iOS pans that page by the touch's own moves all the same: a finger
+that may pull keeps its `touchmove` from the first, and a scroller in the
+sheet chains none of its pan out (`overscroll-behavior: contain`). The dialog stands on its window's background ([a page's
 ground](../../host/pages.md#a-pages-ground)): an opaque color as its own, any
 other laid over the browser's dialog background as an image layer; the
 browser's own where the window says none. A sheet has no bar of its own: a stack in it brings one

@@ -74,6 +74,11 @@ final class WebSheet {
             dialog.style("translate", "0 \(standing)px")
             pull = (pointer, from, reading)
         }
+        // Safari on iOS pans the page under the dialog by a touch's moves: a finger that may pull keeps them, from the
+        // first.
+        dialog.listen("touchmove") { [weak self] in
+            if self?.pull != nil { WebRelay.takeEvent() }
+        }
         for event in ["pointerup", "pointercancel"] { listenForTheLift(event) }
     }
 
