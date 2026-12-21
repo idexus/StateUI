@@ -83,12 +83,21 @@ final class SafeAreaInsetTests: XCTestCase {
                 .safeAreaInset(edge: .bottom, spacing: 0) { Text("Status") }
                 .splitLength(.fixed(240))
                 .isVisible(shown.projectedValue)
-            Grid { Text("Row") }
-                .safeAreaInset(edge: .start) { Text("Rail") }
-                .gridRow(1)
+            Grid {
+                Text("Cell")
+                Grid { Text("Row") }
+                    .safeAreaInset(edge: .start) { Text("Rail") }
+                    .gridRow(1)
+            }
+            ZStack {
+                Text("Behind")
+                Text("Corner")
+                    .safeAreaInset(edge: .end) { Text("Tool") }
+                    .area(.proportional(Rect(x: 0.5, y: 0.5, width: 0.5, height: 0.5)))
+            }
         }.node)
         let insets = renders.elements.filter { $0.type == SafeAreaInsetContract.nodeType }
-        XCTAssertEqual(insets.count, 3)
+        XCTAssertEqual(insets.count, 4)
         let edge = { (node: RenderedNode) in node.properties[SafeAreaInsetContract.edge.token] }
         let outer = try XCTUnwrap(insets.first { edge($0) == SafeAreaEdge.bottom.memberValue })
         let inner = try XCTUnwrap(insets.first { edge($0) == SafeAreaEdge.top.memberValue })
@@ -99,6 +108,8 @@ final class SafeAreaInsetTests: XCTestCase {
         XCTAssertNil(outer.properties[ViewContract.margin.token], "the margin is the inner one's")
         XCTAssertNotNil(inner.properties[ViewContract.margin.token], "the margin on the inner inset")
         XCTAssertNotNil(rail.properties[ViewContract.gridRow.token], "the grid row on the rail's inset")
+        let tool = try XCTUnwrap(insets.first { edge($0) == SafeAreaEdge.end.memberValue })
+        XCTAssertNotNil(tool.properties[ViewContract.area.token], "the area on the tool's inset")
     }
 
     /// AN INSET AROUND AN ARRANGEMENT TAKES NONE OF THE ARRANGEMENT'S MEMBERS: the stack keeps its own, and a view's
@@ -183,6 +194,84 @@ final class SafeAreaInsetTests: XCTestCase {
         XCTAssertNotNil(authored.properties[VisualElementContract.opacity.token], "the author's ZStack wears it")
     }
 
+    /// TWO INSETS ON ONE EDGE OF A STACK STAY THE ELEMENTS THEY ARE through a push, a pop of several and a
+    /// replacement, each its own.
+    func testTwoInsetsOnOneEdgeStayThemselvesThroughNavigation() throws {
+        let path = State(wrappedValue: [Int]())
+        let renders = Renders()
+        func tree() -> Node {
+            NavigationStack(path.projectedValue) { Text("Root") } destination: { Text("\($0)") }
+                .safeAreaInset(edge: .top) { Text("Announcement") }
+                .safeAreaInset(edge: .top) { Text("Filter") }
+                .node
+        }
+        func insets() -> [ElementID] {
+            renders.elements.filter { $0.type == SafeAreaInsetContract.nodeType }.flatMap { [$0.id] + $0.children.map(\.id) }
+        }
+        renders.render(tree())
+        let first = insets()
+        XCTAssertEqual(Set(first).count, 4, "two insets and their layers, each its own")
+        for next in [[1, 2, 3], [1], [5]] {
+            path.wrappedValue = next
+            renders.render(tree())
+            XCTAssertEqual(insets(), first, "through \(next)")
+        }
+    }
+
+    /// A VIEW WHOSE BODY IS A STACK, A STACK OF ANY TYPE AND A CHOICE BETWEEN STACKS EACH KEEP THE STACK WHERE A PAGE
+    /// STANDS, the inset its own.
+    func testAnInsetAroundAComposedOrErasedArrangementIsItsOwn() {
+        let path = State(wrappedValue: [Int]())
+        let stack = NavigationStack(path.projectedValue) { Text("Root") } destination: { Text("\($0)") }
+        let composed = Holder(stack: stack).safeAreaInset(edge: .top) { Text("Banner") }
+        let erased = AnyView(stack).safeAreaInset(edge: .top) { Text("Banner") }
+        for (what, view) in [("composed", AnyView(composed)), ("erased", AnyView(erased))] {
+            let renders = Renders()
+            renders.render(Node.page(view))
+            let arranged = renders.elements.first { $0.type == NavigationStackContract.nodeType }
+            XCTAssertNotNil(arranged, "\(what): the stack stands")
+            XCTAssertEqual(arranged?.children.filter { $0.type == SafeAreaInsetContract.nodeType }.count, 1,
+                           "\(what): its inset its own")
+            XCTAssertNil(renders.elements.first { $0.type == SafeAreaInsetContract.nodeType && $0.children.count == 2 },
+                         "\(what): nothing wrapped")
+        }
+    }
+
+    /// A SPACING WRITTEN, THEN UNSAID, GOES BACK TO THE PLATFORM'S: the inset and its layer stay themselves.
+    func testASpacingUnsaidGoesBackToThePlatforms() throws {
+        let renders = Renders()
+        func tree(_ spacing: Double?) -> Node {
+            VStack { Text("Body").safeAreaInset(edge: .bottom, spacing: spacing) { Text("Composer") } }.node
+        }
+        renders.render(tree(8))
+        let inset = try XCTUnwrap(renders.elements.first { $0.type == SafeAreaInsetContract.nodeType })
+        let ids = [inset.id] + inset.children.map(\.id)
+        XCTAssertEqual(inset.properties[SafeAreaInsetContract.spacing.token], .number(8))
+        let patch = renders.render(tree(nil))
+        let again = try XCTUnwrap(renders.elements.first { $0.type == SafeAreaInsetContract.nodeType })
+        XCTAssertNil(again.properties[SafeAreaInsetContract.spacing.token], "unsaid")
+        XCTAssertTrue(patch.subtree.contains { $0.clearedProperties.contains(SafeAreaInsetContract.spacing.token) },
+                      "the host told to clear it")
+        XCTAssertEqual([again.id] + again.children.map(\.id), ids, "the same inset")
+    }
+
+    /// WORDS ON SCROLL EDGES STAND APART, each the element it is, in the order written - two on one view, one
+    /// lent by a state among them.
+    func testWordsOnScrollEdgesStandApart() {
+        let edge = State(wrappedValue: ScrollEdgeTreatment.none)
+        let node = VStack { Text("Row") }
+            .scrollEdge(.hard, at: .top)
+            .scrollEdge(edge.projectedValue, at: .bottom)
+            .scrollEdge(.automatic, at: .top)
+            .node
+        let words = node.children.filter { $0.type == ScrollEdgeContract.nodeType }
+        XCTAssertEqual(words.count, 3, "each its own")
+        XCTAssertEqual(Set(words.compactMap(\.key)).count, 3, "each on a path of its own")
+        XCTAssertEqual(words.map { $0.properties[ScrollEdgeContract.edges.token] },
+                       [SafeAreaEdges.top.memberValue, SafeAreaEdges.bottom.memberValue, SafeAreaEdges.top.memberValue])
+        XCTAssertNotNil(words[1].driven[ScrollEdgeContract.treatment.token], "the second lent by a state")
+    }
+
     /// AN ARRANGEMENT'S INSET STAYS THE ELEMENT IT IS AS PAGES ARE PUSHED AND POPPED.
     func testAnArrangementsInsetStaysItselfAsPagesComeAndGo() throws {
         let path = State(wrappedValue: [1])
@@ -204,4 +293,10 @@ final class SafeAreaInsetTests: XCTestCase {
         renders.render(tree())
         XCTAssertEqual(inset(), first, "popped")
     }
+}
+
+/// A view whose body is the stack it is handed.
+private struct Holder: View {
+    let stack: NavigationStack
+    var body: some View { stack }
 }

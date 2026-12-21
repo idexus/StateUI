@@ -593,6 +593,7 @@ final class PageTests: XCTestCase {
         let pages = [
             Node.page(content.identityScope(keeping: ["note"]).onAppearing { heard.wrappedValue.append("outer") }),
             Node.page(content.safeAreaInset(.bottom) { Text("Bar") }.onAppearing { heard.wrappedValue.append("outer") }),
+            Node.page(content.safeAreaInset(edge: .bottom) { Text("Bar") }.onAppearing { heard.wrappedValue.append("outer") }),
         ]
 
         for page in pages {
@@ -603,6 +604,15 @@ final class PageTests: XCTestCase {
             XCTAssertTrue(renders.fire(appearing))
             XCTAssertEqual(heard.wrappedValue, ["inner", "outer"])
         }
+    }
+
+    /// AN INSET'S VIEW SPEAKS FOR NO PAGE: the page takes what the view the inset stands around says of it, and
+    /// nothing the inset's own view says.
+    func testAnInsetsViewSpeaksForNoPage() {
+        let page = Renders().render(Node.page(
+            Text("Body").pageTitle("Content")
+                .safeAreaInset(edge: .top) { Text("Banner").pageTitle("Banner") }))
+        XCTAssertEqual(page.properties["PageElement.title"], .string("Content"))
     }
 
     /// A walk that builds what the scope holds deeper, and no page value read, leaves the page's values standing - and
