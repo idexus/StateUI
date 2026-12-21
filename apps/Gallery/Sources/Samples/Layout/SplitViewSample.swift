@@ -76,7 +76,8 @@ struct SplitViewSample: SampleContent, ExampleContent {
         case .capsule: return panels.dividerStyle(.capsule)
         case .dots: return panels.dividerStyle(.dots)
         case .own:
-            return panels.divider { divider in
+            // A divider wide enough for the capsule, so it stands between the panels and on neither.
+            return panels.dividerThickness(10).divider { divider in
                 Capsule()
                     .fill(divider.isResizing ? Color.green : divider.isHovered ? .orange : .gray)
                     .width(6)
