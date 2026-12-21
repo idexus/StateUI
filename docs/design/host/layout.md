@@ -1211,6 +1211,44 @@ the scroller stood; the user taking hold makes a move of the program's still
 on its way theirs. A move to where the scroller stands within half a point
 moves nothing.
 
+## Insets along a view's edges
+
+A view's insets stand along its edges by one arithmetic on every host
+(`SafeAreaInsetArithmetic`). A room comes as two rectangles: `whole`, where its
+content may draw, and `safe`, what stands clear of everything over it - a
+page's bars, a notch, the keyboard - with a third, how far an inset's ground
+may reach (`ground`), which a host gives as its toolkit's bars allow. The
+insets are taken from the outermost in: each stands against the edge of what
+the insets outside it left of `safe`, measured across that - a top inset as
+wide as what stays safe, a side rail as tall - and takes its depth, no deeper
+than that room, and then its spacing, never below nothing
+(`SafeAreaInsetArithmetic.reserved`): a spacing below nothing lets what it
+leaves overlap the inset alone, never the bars or another inset outside it.
+An inset hidden or with nothing in it takes nothing and gives no spacing, and
+still stands somewhere, nothing deep, so a host places every view. The order
+decides the corners: the outer of a top inset and a start rail runs the whole
+of its edge, the inner stands within what the outer left. What every inset
+took is gone from `safe`; `whole` stays, so content ignoring the safe area on
+an edge runs under the insets and the bars alike, and its scroller keeps the
+whole depth clear (`InsetAllocation.room`, `SafeAreaArithmetic.clearance`) -
+nested insets over one scroller keep their sum, counted once.
+
+An inset owns a ground: its layer out to the room's edges that the insets
+outside it left of `ground` - the outermost out to the room's foot under a
+home indicator, an inner one stopping where the outer's spacing ends, beside
+a rail at the rail. The gap of a positive spacing is no ground. At the foot
+the keyboard is what stands over the room while it is the higher
+(`SafeAreaArithmetic.bottom`), so every inset there stands on it in its
+order. A view's start and end are resolved once, by its direction, into the
+physical side it stands on (`RoomSide`); the arithmetic works on physical
+sides.
+
+A view asks room for its insets and its content alike
+(`SafeAreaInsetArithmetic.size`): each inset measured in what the insets
+outside it left of the proposal across its side, then the content in what
+they all left - so a start rail narrows the width a heading wraps in - but on
+a side the content runs under, where it reaches out under them.
+
 ## A local safe-area inset
 
 A local header or footer stands in an automatic grid track. The content normally fills the other
