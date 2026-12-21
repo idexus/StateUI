@@ -303,6 +303,20 @@ final class WebLookTests: XCTestCase {
         XCTAssertGreaterThan(Double(read[4]) ?? 0, 10, "the newer a little lower, the older's top showing above")
     }
 
+    /// THE LOADING SCREEN STANDS ON THE PAGE'S OWN GROUND: it paints none of its own, so the page's color under the
+    /// window - written as the program starts - is what Safari's bars wear; an opaque ground over the page's edges
+    /// held them at its first color, the system's, on a first visit.
+    func testTheLoadingScreenStandsOnThePagesOwnGround() throws {
+        let host = WebRuntime.running { Text("Page") }
+        defer { host.finish() }
+        let ground = try WebBrowser.evaluate("""
+            (() => { const l = document.createElement('div'); l.className = 'stateui-loading'; document.body.append(l);
+              const ground = getComputedStyle(l).backgroundColor; l.remove(); return ground; })()
+            """, on: 0)
+
+        XCTAssertEqual(ground, "rgba(0, 0, 0, 0)", "no ground of its own")
+    }
+
     /// A SHEET UNDER A CLOSING SHEET COMES FORWARD AT ONCE: as the newer moves out, the one under it returns to its
     /// size and place in the same moment, not once the newer is gone.
     func testASheetUnderAClosingSheetComesForwardAtOnce() throws {

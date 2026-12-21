@@ -60,7 +60,9 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 @property --stateui-width { syntax: "*"; inherits: false; }
 [hidden] { display: none !important; }
 
-/* While the application loads: its name, a ring turning and a bar of how much has come, in the page's middle. */
+/* While the application loads: its name, a ring turning and a bar of how much has come, in the page's middle - on the
+   page's own ground: Safari's bars keep the first color of an opaque ground over the page's edges
+   (pages.md#the-color-under-the-window). */
 .stateui-loading {
   position: fixed;
   inset: 0;
@@ -69,7 +71,6 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
   place-content: center;
   justify-items: center;
   gap: 18px;
-  background: var(--stateui-page, var(--stateui-surface));
   transition: opacity 0.3s ease;
 }
 .stateui-loading[data-done] { opacity: 0; pointer-events: none; }

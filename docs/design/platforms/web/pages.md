@@ -237,18 +237,29 @@ as on every host. A phone's sheet from the bottom keeps clear of it too.
 
 The page under the window wears the window's color, where the window is one
 opaque color (`WebWindowController.pageColor`): `--stateui-page` on the
-document, which `body` and the loading screen wear before the page's own
-surface. Safari on an iPhone - and a page added to the home screen - takes
-the color above the page and around its bars ONCE, at the first paint, from
-what stands there then; the window's color comes with the program after it.
-So the relay
-keeps the color in the viewer's browser (`localStorage`, one an appearance:
-`stateui.page-color.light` and `.dark`, as the system's stood when it was
-written), and `index.html` wears it before anything is drawn: from the second
-start the bars are the window's color; the very first shows the page's own.
-A translucent window, a blur or the platform's own keeps none - the page
-under it would show through. A per-viewer convenience: nothing depends on it,
-and a browser keeping nothing paints as before.
+document, which `body` wears before the page's own surface. Safari on an
+iPhone - and a page added to the home screen - paints the strip of its clock
+and the ground round its address bar in the color of what stands at the
+page's edge: the color of `body` as it changes, but the FIRST color of a
+fixed element there - an opaque one, or a translucent one such as the
+window's bar, which takes what lies under it as it appears. So the loading
+screen stands on `body`'s ground and paints none of its own: an opaque
+loading screen held Safari's bars at the page's own surface on a first
+visit, under a window of another color. The program writes the window's
+color onto the document as it starts, before the window's bar appears, and
+the bars wear it from the first visit.
+
+The relay keeps the color in the viewer's browser too (`localStorage`, one
+an appearance: `stateui.page-color.light` and `.dark`, as the system's stood
+when it was written), and `index.html` wears it before anything is drawn, so
+the page loads on the window's color from the second start. A translucent
+window, a blur or the platform's own keeps none - the page under it would
+show through. A per-viewer convenience: nothing depends on it, and a browser
+keeping nothing paints as before.
+
+Content passes under Safari's bars only while the document itself scrolls;
+a StateUI page is a fixed window of its own scrollers, so the bars stand in
+the page's color over it.
 
 ## The tab
 
