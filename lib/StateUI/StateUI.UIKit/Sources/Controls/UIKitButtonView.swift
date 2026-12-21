@@ -77,7 +77,7 @@ final class UIKitButtonView: UIButton {
         }
         configuration = plain
         followTextSize()
-        addAction(UIAction { [weak self] _ in self?.onClicked?() }, for: .primaryActionTriggered)
+        addAction(UIAction { [weak self] _ in self?.tapped() }, for: .primaryActionTriggered)
         addAction(UIAction { [weak self] _ in self?.onPressed?() }, for: .touchDown)
         addAction(UIAction { [weak self] _ in self?.onReleased?() }, for: [.touchUpInside, .touchUpOutside, .touchCancel])
     }
@@ -228,10 +228,14 @@ final class UIKitButtonView: UIButton {
     /// Offers `menu` as `opening` says: opened by a tap, an arrow pointing down after the words where `showsArrow`;
     /// by a split button's arrow, the tap the button's own; or held, as UIKit opens a button's menu, no arrow.
     /// Design: docs/design/platforms/uikit/controls.md#a-buttons-menu
-    func offer(_ menu: UIMenu?, opening: MenuOpening, showsArrow: Bool) {
+    func offer(_ menu: UIMenu?, opening: MenuOpening, showsArrow: Bool, dragged: Bool = false) {
         let opensOnTap = opening == .click
-        self.menu = opening == .click || opening == .longPress ? menu : nil
-        showsMenuAsPrimaryAction = opensOnTap && menu != nil
+        if opensOnTap {
+            tapMenu.offer(menu, on: self, dragged: dragged)
+        } else {
+            tapMenu.offer(nil, on: self, dragged: false)
+            self.menu = opening == .longPress ? menu : nil
+        }
         if let menu, opening == .arrow || opensOnTap && showsArrow {
             var arrow = self.arrow ?? makeArrow()
             arrow.splits = !opensOnTap
@@ -252,7 +256,22 @@ final class UIKitButtonView: UIButton {
 
     /// The menu the button offers - opened by its tap or held, or by a split button's arrow; nil for none.
     var offeredMenu: UIMenu? {
-        menu ?? arrow?.button.menu
+        menu ?? tapMenu.waiting ?? arrow?.button.menu
+    }
+
+    /// The menu its tap opens, as the tap ends where the button is dragged.
+    private(set) var tapMenu = UIKitTapMenu()
+
+    private func tapped() {
+        if !tapMenu.tapped(self) { onClicked?() }
+    }
+
+    override func contextMenuInteraction(
+        _ interaction: UIContextMenuInteraction, willEndFor configuration: UIContextMenuConfiguration,
+        animator: (any UIContextMenuInteractionAnimating)?
+    ) {
+        super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
+        tapMenu.closed(self, animator: animator)
     }
 
     /// Whether the button shows the arrow pointing down after its words, its tap opening the menu.

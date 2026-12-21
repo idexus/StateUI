@@ -164,6 +164,20 @@ button of UIKit's own named by the platform's word for more
 (`ButtonMenu.arrowWords`), opening the split's menu; a button holding a menu
 left out leaves its words and its arrow out with it.
 
+## A dragged button's menu
+
+A menu UIKit shows as a control's primary action opens on touch-down, so
+a long press never reaches the drag interaction that lifts the view: a
+button whose tap opens its menu, or a picker, that is also dragged
+(`.dragValue`, or its words dragged between views) would open its menu for
+a tap and for a long press alike, and never be dragged. Such a control
+holds no menu of its own while it waits: its tap, as it ends, gives the
+control the menu as its primary action and performs it
+(`performPrimaryAction`), and the menu, closed, is taken back, so the next
+long press is the drag's again. A control nobody drags keeps UIKit's
+primary action. One type holds the rule for a button and a picker alike
+(`UIKitTapMenu`).
+
 ## A link
 
 UIKit has no link control of its own. A link is the button in a link's form

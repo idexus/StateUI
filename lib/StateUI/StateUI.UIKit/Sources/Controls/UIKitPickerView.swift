@@ -37,7 +37,16 @@ final class UIKitPickerView: UIButton {
         followTextSize()
         showsMenuAsPrimaryAction = true
         contentHorizontalAlignment = .leading
+        addAction(UIAction { [weak self] _ in self.map { _ = $0.tapMenu.tapped($0) } }, for: .primaryActionTriggered)
     }
+
+    /// Whether the picker is dragged: its tap then opens its options as it ends, leaving its long press to the drag.
+    var isDragged = false {
+        didSet { if isDragged != oldValue { showMenu() } }
+    }
+
+    /// The options its tap opens (`UIKitTapMenu`).
+    private(set) var tapMenu = UIKitTapMenu()
 
     @available(*, unavailable)
     required init?(coder: NSCoder) {
@@ -78,11 +87,11 @@ final class UIKitPickerView: UIButton {
     }
 
     private func showMenu() {
-        menu = UIMenu(children: written.options.enumerated().map { place, caption in
+        tapMenu.offer(UIMenu(children: written.options.enumerated().map { place, caption in
             UIAction(title: caption, state: place == selectedIndex ? .on : .off) { [weak self] _ in
                 self?.userSelected(place)
             }
-        })
+        }), on: self, dragged: isDragged)
     }
 
     private func showCaption() {
@@ -102,6 +111,7 @@ final class UIKitPickerView: UIButton {
         animator: (any UIContextMenuInteractionAnimating)?
     ) {
         super.contextMenuInteraction(interaction, willEndFor: configuration, animator: animator)
+        tapMenu.closed(self, animator: animator)
         onClosed?()
     }
 }

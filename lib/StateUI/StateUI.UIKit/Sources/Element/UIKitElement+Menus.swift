@@ -30,13 +30,15 @@ extension UIKitElement {
     }
 
     /// Gives a button holding a menu UIKit's menu for it, opened as the button says: by a tap, by a split button's
-    /// arrow, or held.
+    /// arrow, or held. Where the view is dragged, a tap opens it - and a picker's options - as the tap ends.
     func configureButtonMenu() {
+        let dragged = element.carriesLocalValue || element.dragAndDropOffer.words != nil
+        (view as? UIKitPickerView)?.isDragged = dragged
         guard let button = view as? UIKitButtonView else { return }
         let opening = ButtonMenu.opening(of: element)
         button.offer(
             opening == .none ? nil : UIKitMenus.menu(ButtonMenu.entries(of: element)), opening: opening,
-            showsArrow: ButtonMenu.showsArrow(element))
+            showsArrow: ButtonMenu.showsArrow(element), dragged: dragged)
     }
 
     /// The slot the view's context menu stands in, a child of its own.

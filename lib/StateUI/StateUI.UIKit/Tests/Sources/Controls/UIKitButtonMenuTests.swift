@@ -48,7 +48,7 @@ final class UIKitButtonMenuTests: XCTestCase {
         button.layoutIfNeeded()
         let arrow = try XCTUnwrap(button.subviews.compactMap { $0 as? UIButton }.first { $0.menu != nil })
         XCTAssertTrue(arrow.showsMenuAsPrimaryAction)
-        XCTAssertEqual(arrow.menu?.children.map(\.title), ["Save as", "Save a copy"])
+        XCTAssertEqual(arrow.menu?.children.map { $0.title }, ["Save as", "Save a copy"])
         XCTAssertEqual(arrow.frame.maxX, button.bounds.maxX, accuracy: 0.5, "\(arrow.frame)")
         XCTAssertGreaterThanOrEqual(
             button.configuration?.contentInsets.trailing ?? 0, arrow.frame.width, "the words keep clear of the arrow")
@@ -131,7 +131,7 @@ final class UIKitButtonMenuTests: XCTestCase {
         let arrow = try XCTUnwrap(button.subviews.compactMap { $0 as? UIButton }.first)
 
         XCTAssertNil(button.menu, "the button's press its own")
-        XCTAssertEqual(arrow.menu?.children.map(\.title), ["Save as"], "the arrow's menu")
+        XCTAssertEqual(arrow.menu?.children.map { $0.title }, ["Save as"], "the arrow's menu")
         XCTAssertEqual(button.interactions.filter { $0 is UIContextMenuInteraction }.count, 1, "its context menu, held")
     }
 
@@ -143,7 +143,7 @@ final class UIKitButtonMenuTests: XCTestCase {
         let button = try XCTUnwrap(host.views(UIKitButtonView.self).first)
         let own = try XCTUnwrap(button.contextMenuInteraction)
         XCTAssertTrue(button.showsMenuAsPrimaryAction)
-        XCTAssertEqual(button.offeredMenu?.children.map(\.title), ["Mail"])
+        XCTAssertEqual(button.offeredMenu?.children.map { $0.title }, ["Mail"])
         XCTAssertEqual(button.interactions.compactMap { $0 as? UIContextMenuInteraction }, [own])
     }
 
@@ -166,4 +166,55 @@ final class UIKitButtonMenuTests: XCTestCase {
         XCTAssertTrue(picker.interactions.contains { $0 === own }, "the picker still opens its choices")
         XCTAssertTrue(picker.interactions.filter { $0 is UIContextMenuInteraction && $0 !== own }.isEmpty)
     }
+
+    /// A dragged button whose tap opens its menu opens it as the tap ends: shown as UIKit's primary action, it would
+    /// open on touch-down and take the long press the drag lifts on. Closed, the menu leaves the long press to the
+    /// drag again; a button nobody drags keeps UIKit's primary action.
+    func testADraggedMenuOpensAsItsTapEndsLeavingItsLongPressToTheDrag() throws {
+        let drag = LocalDrag<Int>()
+        let host = UIKitRuntime.running {
+            ZStack {
+                VStack {
+                    Menu("Tabs") { Button("TODO.md"); Button("README.md") }.dragValue(1, in: drag)
+                    Menu("Share") { Button("Mail") }
+                }
+            }
+            .onLocalDropUpdated(in: drag) { _ in }
+        }
+        defer { host.finish() }
+        let buttons = host.views(UIKitButtonView.self)
+        let dragged = try XCTUnwrap(buttons.first { $0.configuration?.title == "Tabs" })
+        let still = try XCTUnwrap(buttons.first { $0.configuration?.title == "Share" })
+
+        XCTAssertFalse(dragged.showsMenuAsPrimaryAction, "a touch-down menu takes the drag's long press")
+        XCTAssertNil(dragged.menu, "a menu of the button's own opens held, taking the long press too")
+        XCTAssertEqual(dragged.offeredMenu?.children.map { $0.title }, ["TODO.md", "README.md"])
+        XCTAssertTrue(still.showsMenuAsPrimaryAction, "a button nobody drags keeps UIKit's primary action")
+
+        dragged.sendActions(for: .primaryActionTriggered)
+        XCTAssertEqual(dragged.menu?.children.map { $0.title }, ["TODO.md", "README.md"], "opened as the tap ends")
+        dragged.tapMenu.closed(dragged, animator: nil)
+        XCTAssertNil(dragged.menu)
+        XCTAssertFalse(dragged.showsMenuAsPrimaryAction)
+    }
+
+    /// A dragged picker opens its options as its tap ends, as a dragged button opens its menu.
+    func testADraggedPickerOpensItsOptionsAsItsTapEnds() throws {
+        let drag = LocalDrag<Int>()
+        let size = State<String?>(wrappedValue: nil)
+        let host = UIKitRuntime.running {
+            ZStack {
+                Picker(["Small", "Large"], selection: size.projectedValue).dragValue(1, in: drag)
+            }
+            .onLocalDropUpdated(in: drag) { _ in }
+        }
+        defer { host.finish() }
+        let picker = try XCTUnwrap(host.views(UIKitPickerView.self).first)
+
+        XCTAssertFalse(picker.showsMenuAsPrimaryAction, "a touch-down menu takes the drag's long press")
+        XCTAssertNil(picker.menu)
+        picker.sendActions(for: .primaryActionTriggered)
+        XCTAssertEqual(picker.menu?.children.map { $0.title }, ["Small", "Large"], "opened as the tap ends")
+    }
+
 }
