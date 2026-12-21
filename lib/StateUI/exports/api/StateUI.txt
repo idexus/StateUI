@@ -76,6 +76,8 @@ swift.conformance ApplicationInfo: Swift.Sendable
 swift.conformance ApplicationSession: Swift.Sendable
 swift.conformance Area: Swift.Equatable
 swift.conformance Area: Swift.Sendable
+swift.conformance Arrangement: StateUI.View
+swift.conformance Arrangement: StateUI.Views
 swift.conformance AutomationElementContract: StateUI.Tier
 swift.conformance AutomationElementContract: StateUI.WornContract
 swift.conformance AutomationElementContract: Swift.Sendable
@@ -608,7 +610,7 @@ swift.conformance MotionValues: Swift.OptionSet
 swift.conformance MotionValues: Swift.RawRepresentable
 swift.conformance MotionValues: Swift.Sendable
 swift.conformance MotionValues: Swift.SetAlgebra
-swift.conformance NavigationStack: StateUI.PageArrangement
+swift.conformance NavigationStack: StateUI.Arrangement
 swift.conformance NavigationStack: StateUI.View
 swift.conformance NavigationStack: StateUI.Views
 swift.conformance NavigationStack: Swift.Sendable
@@ -643,8 +645,6 @@ swift.conformance OverlayContract: Swift.Sendable
 swift.conformance PaddingElementContract: StateUI.Tier
 swift.conformance PaddingElementContract: StateUI.WornContract
 swift.conformance PaddingElementContract: Swift.Sendable
-swift.conformance PageArrangement: StateUI.View
-swift.conformance PageArrangement: StateUI.Views
 swift.conformance PageContract: StateUI.WornContract
 swift.conformance PageContract: Swift.Sendable
 swift.conformance PageElementContract: StateUI.Tier
@@ -851,7 +851,7 @@ swift.conformance SheetContract: Swift.Sendable
 swift.conformance ShortcutElementContract: StateUI.Tier
 swift.conformance ShortcutElementContract: StateUI.WornContract
 swift.conformance ShortcutElementContract: Swift.Sendable
-swift.conformance SidebarView: StateUI.PageArrangement
+swift.conformance SidebarView: StateUI.Arrangement
 swift.conformance SidebarView: StateUI.View
 swift.conformance SidebarView: StateUI.Views
 swift.conformance SidebarView: Swift.Sendable
@@ -952,7 +952,7 @@ swift.conformance Surface: StateUI.Views
 swift.conformance Surface: Swift.Sendable
 swift.conformance SurfaceContract: StateUI.WornContract
 swift.conformance SurfaceContract: Swift.Sendable
-swift.conformance TabView: StateUI.PageArrangement
+swift.conformance TabView: StateUI.Arrangement
 swift.conformance TabView: StateUI.View
 swift.conformance TabView: StateUI.Views
 swift.conformance TabView: Swift.Sendable
@@ -1990,6 +1990,7 @@ swift.method ApplicationSession.openWindow(): @MainActor func openWindow() async
 swift.method ApplicationSession.openWindow(_:): @MainActor func openWindow(_ kind: WindowKind<Void>) async throws
 swift.method ApplicationSession.openWindow(_:value:): @MainActor func openWindow<Value>(_ kind: WindowKind<Value>, value: Value) async throws where Value : Decodable, Value : Encodable, Value : Hashable
 swift.method ApplicationSession.send(_:): @MainActor func send(_ request: HTTPRequest) async throws -> HTTPResponse
+swift.method Arrangement.safeAreaInset(edge:spacing:_:): @MainActor func safeAreaInset<Content>(edge: SafeAreaEdge, spacing: Double? = nil, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method AutomationElement.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ value: String) -> Self.Modified
 swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ state: Binding<Material>) -> Self.Modified in extension where Self : VisualElement
@@ -2300,7 +2301,6 @@ swift.method PaddingElement.padding(_:): @MainActor func padding(_ state: Bindin
 swift.method PaddingElement.padding(_:): @MainActor func padding(_ value: Insets) -> Self.Modified
 swift.method PaddingElement.padding(horizontal:vertical:): @MainActor func padding(horizontal: Double, vertical: Double) -> Self.Modified
 swift.method PaddingElement.padding(start:top:end:bottom:): @MainActor func padding(start: Double, top: Double, end: Double, bottom: Double) -> Self.Modified
-swift.method PageArrangement.safeAreaInset(edge:spacing:_:): @MainActor func safeAreaInset<Content>(edge: SafeAreaEdge, spacing: Double? = nil, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method Picker.kind(_:): @MainActor func kind(_ value: PickerKind) -> Picker.Modified
 swift.method Picker.onSelectionChanged(_:): @MainActor func onSelectionChanged(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Picker.Modified
 swift.method Picker.onSelectionChanged(gate:_:): @MainActor func onSelectionChanged(gate: Gate, _ handler: @escaping EventHandler) -> Picker.Modified
@@ -3167,6 +3167,7 @@ swift.property WindowSession.x: @State @MainActor var x: Double? { get set }
 swift.property WindowSession.y: @State @MainActor var y: Double? { get set }
 swift.property Windows.body: @MainActor var body: Never { get }
 swift.protocol Application: @MainActor protocol Application
+swift.protocol Arrangement: @MainActor protocol Arrangement : BarElement, ElementView
 swift.protocol CorneredShape: @MainActor protocol CorneredShape : CorneredShapeProperties, Shape
 swift.protocol FilledShape: @MainActor protocol FilledShape : FilledShapeProperties, Shape
 swift.protocol LanguageCatalog: protocol LanguageCatalog
@@ -3175,7 +3176,6 @@ swift.protocol LayoutContext: protocol LayoutContext<ID>
 swift.protocol LayoutInterpolation: protocol LayoutInterpolation : Sendable
 swift.protocol LayoutParameters: protocol LayoutParameters : ChannelValue, LayoutAxes
 swift.protocol LocalizedResources: @MainActor protocol LocalizedResources
-swift.protocol PageArrangement: @MainActor protocol PageArrangement : BarElement, ElementView
 swift.protocol ParameterizedLayout: protocol ParameterizedLayout
 swift.protocol PersistentValue: protocol PersistentValue
 swift.protocol PointsShape: @MainActor protocol PointsShape : PropertyContainer

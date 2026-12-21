@@ -24,8 +24,7 @@ and this table maps the two.
 | mixin tier | mixin, trait | a tier several contracts wear for one group of members |
 | Normal (control state) | default state | the control state a control is in when none of its other states holds |
 | anchor | - | the element a view whose root may change stands on, holding what is written on it to outlive a branch; no view of its own |
-| arrangement | page container | a page that arranges other pages: a stack, tabs, a sidebar view |
-| arrangement (navigation) | navigation container | `NavigationStack`, `TabView` and `SidebarView`: what decides which page shows |
+| arrangement (`Arrangement`) | page container, navigation container | a page that arranges other pages and decides which one shows: `NavigationStack`, `TabView`, `SidebarView` |
 | session | per-instance runtime state | the values one opening of an application, a scene or a window holds |
 | phase (`SessionPhase`) | lifecycle state | where a session stands: `.active` in front and in use, `.inactive` shown but not in use, `.background` out of sight - one vocabulary for the application, a scene and a window |
 

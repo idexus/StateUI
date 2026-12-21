@@ -334,10 +334,10 @@ bar's groups, a menu, a sheet - a word on its scroll edges, and the insets
 standing around it (`NodeType.arrangementSlotTypes`), in the order written.
 An inset written on an arrangement does not wrap it, as an arrangement stands
 where a page stands: it is the arrangement's own and stays as the pages
-change. The library's arrangements wear `PageArrangement`, whose inset returns
+change. The library's arrangements wear `Arrangement`, whose inset returns
 the arrangement itself, so its own modifiers follow in any order; code over
 any view reaches the same through the arrangement's type, told at run time. A
-type of the application's wearing `PageArrangement` arranges no pages: an inset
+type of the application's wearing `Arrangement` arranges no pages: an inset
 written on it is left out, and said. On any other view an inset holds the view as its first child and its
 layer after (`standingInset`), the view's page values passing through it.
 What is declared keeps its identity as pages come and go and as other

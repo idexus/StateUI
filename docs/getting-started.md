@@ -122,7 +122,9 @@ Every application follows one structural path:
 Application -> Scene -> windows -> a view
 ```
 
-Each declares what it is made of in its `body`. Runtime properties such as
+An application declares its scenes, and a scene its windows. A window shows a
+page, and a page either arranges other pages - `NavigationStack`, `TabView`,
+`SidebarView` - or shows content. Each declares what it is made of in its `body`. Runtime properties such as
 styles, window title and geometry belong to session objects in the
 environment; what the page is - its title - the view it shows says by
 modifier.

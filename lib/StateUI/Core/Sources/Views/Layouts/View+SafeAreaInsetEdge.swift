@@ -7,7 +7,7 @@ extension View {
     /// leaves a gap, zero joins the surfaces, and less than nothing lets the view overlap the inset up to its depth;
     /// with none the platform chooses it. On a page's content it stands within the page's bars, and what follows it
     /// is a new view, taking a view's modifiers. Around a view whose body builds an arrangement of pages it is the
-    /// arrangement's own, as `PageArrangement`'s inset is.
+    /// arrangement's own, as `Arrangement`'s inset is.
     ///
     ///     Grid { ScrollView { notes } }
     ///         .ignoresSafeArea(.vertical)

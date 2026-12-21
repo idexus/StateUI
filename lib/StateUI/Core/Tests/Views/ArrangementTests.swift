@@ -5,14 +5,14 @@
 import XCTest
 
 /// A type of the application's that says it arranges pages, holding a layout: it arranges none.
-private struct Pretending: PageArrangement {
+private struct Pretending: Arrangement {
     var node = VStack { Text("Body") }.node
 }
 
 /// An arrangement of pages keeps an inset written on it its own, and stays the arrangement it is: its own modifiers
 /// follow the inset in any order, and code over any arrangement keeps one.
 @MainActor
-final class PageArrangementTests: XCTestCase {
+final class ArrangementTests: XCTestCase {
     private let path = State(wrappedValue: [Int]())
 
     private func stack() -> NavigationStack {
@@ -55,7 +55,7 @@ final class PageArrangementTests: XCTestCase {
 
     /// CODE OVER ANY ARRANGEMENT KEEPS IT ONE THROUGH ITS INSETS AND ITS BAR.
     func testCodeOverAnyArrangementKeepsItOne() {
-        func announced<Arranged: PageArrangement>(_ arrangement: Arranged) -> Arranged {
+        func announced<Arranged: Arrangement>(_ arrangement: Arranged) -> Arranged {
             arrangement
                 .safeAreaInset(edge: .top) { Text("Announcement") }
                 .safeAreaInset(edge: .bottom) { Text("Status") }
