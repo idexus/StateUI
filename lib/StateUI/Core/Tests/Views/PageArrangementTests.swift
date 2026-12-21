@@ -94,8 +94,14 @@ final class PageArrangementTests: XCTestCase {
     /// said, rather than hung on its layout as an arrangement's own.
     func testATypeOfTheApplicationsArrangesNoPages() {
         let before = SaidOnce.shared.everySaid.count
-        let pretending = Pretending().safeAreaInset(edge: .top) { Text("Banner") }
+        var built = 0
+        func banner() -> Text {
+            built += 1
+            return Text("Banner")
+        }
+        let pretending = Pretending().safeAreaInset(edge: .top) { banner() }
         XCTAssertEqual(insets(of: pretending.node), 0, "no inset hung on its layout")
+        XCTAssertEqual(built, 0, "its content never built")
         XCTAssertTrue(SaidOnce.shared.everySaid.dropFirst(before).contains { $0.contains("arranges no pages") },
                       "and said")
     }

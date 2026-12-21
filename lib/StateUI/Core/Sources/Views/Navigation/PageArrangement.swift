@@ -9,8 +9,9 @@ public protocol PageArrangement: ElementView, BarElement {}
 extension PageArrangement {
     /// Stands `content` along `edge` of this arrangement as its own, staying as its pages change: outside its pages
     /// and bars where the platform permits, else at the nearest place that keeps it the arrangement's own, in its
-    /// order - or left out and said where none does. Several stand from the last written outward, `spacing` apart as
-    /// a view's inset is. What it returns is the arrangement, taking its own modifiers after it.
+    /// order - or left out and said where none does. The last inset written is outermost; each earlier one stands in
+    /// the safe area the outer ones leave, `spacing` apart as a view's inset is. What it returns is the arrangement,
+    /// taking its own modifiers after it.
     ///
     ///     NavigationStack($path) { Home() } destination: { Detail(item: $0) }
     ///         .safeAreaInset(edge: .top, spacing: 0) { Announcement() }
@@ -18,14 +19,14 @@ extension PageArrangement {
     public func safeAreaInset<Content: View>(
         edge: SafeAreaEdge, spacing: Double? = nil, @ViewBuilder _ content: () -> Content
     ) -> Modified {
-        let inset = Node.safeAreaInset(edge: edge, spacing: spacing, content)
-        // Only an arrangement the library tells by its type holds an inset of its own.
+        // Only an arrangement the library tells by its type holds an inset of its own; another builds nothing.
         // Design: docs/design/views/pages.md#what-an-arrangement-declares
         guard Node.isArrangement(Self.self) == true else {
             complain("safeAreaInset(edge:) on \(Self.self), which arranges no pages, was left out: write it on the "
                 + "view it shows.", code: .unsupportedContext)
             return self
         }
+        let inset = Node.safeAreaInset(edge: edge, spacing: spacing, content)
         return modified { $0.appendDeclared(inset) }
     }
 }
