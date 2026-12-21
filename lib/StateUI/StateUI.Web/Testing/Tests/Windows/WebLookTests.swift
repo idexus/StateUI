@@ -564,6 +564,34 @@ final class WebLookTests: XCTestCase {
         XCTAssertLessThan(left(), 0, "gone from the page once out")
     }
 
+    /// A SHEET CLOSING MOVES OUT BEFORE IT GOES: on a phone its dialog stands on, closing and deaf, falling below the
+    /// screen with its page in it - the tree keeps the page - and is gone once it is out.
+    func testASheetClosingMovesOutBeforeItGoes() throws {
+        WebBrowser.ask([("density", .number(1)), ("width", .number(390))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+        let shown = State(wrappedValue: true)
+        let host = WebRuntime.running {
+            Text("Beneath").sheet(isPresented: shown.projectedValue) {
+                Text("Sheet").accessibilityIdentifier("inside")
+            }
+        }
+        defer { host.finish() }
+        let sheet = "document.querySelector('dialog.stateui-sheet[open]')"
+        let seen = {
+            (try? WebBrowser.evaluate("""
+                ((d) => d ? [d.hasAttribute('data-closing'), getComputedStyle(d).animationName,
+                  !!d.querySelector('[data-identifier=inside]')].join(' ') : 'gone')(\(sheet))
+                """, on: 0)) ?? "-"
+        }
+        host.settle { seen() != "gone" }
+
+        shown.wrappedValue = false
+        host.settle { seen().hasPrefix("true") || seen() == "gone" }
+        XCTAssertEqual(seen(), "true stateui-fall true", "falling below the screen, its page in it")
+        host.settle { seen() == "gone" }
+        XCTAssertEqual(seen(), "gone", "gone once out")
+    }
+
     /// THE WAY BACK STANDS WHERE NO TOGGLE STANDS: a sidebar view whose toggle is hidden, its sidebar hidden, keeps
     /// no empty place for it - the way back stands at the bar's start, as it stands after the toggle shown.
     func testTheWayBackStandsWhereNoToggleStands() throws {

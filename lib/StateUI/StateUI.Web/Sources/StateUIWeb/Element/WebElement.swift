@@ -166,6 +166,10 @@ final class WebElement: NativeElement {
     /// A stack, a grid and a ZStack keep a child that left: its view stands out of their flow until its release.
     var keepsExits: Bool { (view as? WebLayoutView)?.keepsLeaving ?? false }
 
+    /// A window draws its own sheets, and moves one out as it closes.
+    /// Design: docs/design/platforms/web/pages.md#sheets
+    var keepsClosingSheets: Bool { element.type == .window }
+
     /// A navigation stack draws its own pages: on a page as narrow as a phone's one popped slides out at the trailing
     /// edge as a phone's own stack moves it, and on a wider one it fades as the page under it returns.
     /// Design: docs/design/platforms/web/pages.md#a-stack

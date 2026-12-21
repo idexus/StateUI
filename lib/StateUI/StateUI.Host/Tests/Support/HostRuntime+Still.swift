@@ -66,6 +66,9 @@ final class NoView: NativeElement {
     /// How a page popped from the stack this view draws leaves, where a test says it draws its own.
     var poppedPageExit: (effect: HostTransitionEffect, law: MotionLaw)?
 
+    /// Whether this window draws its own sheets and moves one out as it closes, where a test says so.
+    var keepsClosingSheets = false
+
     /// Where its view stands, as a frame report's numbers; nil while it stands nowhere. How many times it was asked.
     var frame: [Double]?
     var frameReads = 0

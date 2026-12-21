@@ -279,6 +279,20 @@ stack's room: a move out at an edge is counted off the stack's own frame
 (`ownRoom`), not a place nobody gave it - read off none, the move was
 nothing, and the page was released before it set out.
 
+
+## A sheet closing
+
+A window that draws its own sheets - the Web's - keeps the page of a sheet
+that closes as the window moves the sheet out
+(`NativeElement.keepsClosingSheets`): a `.sheet` stays in the tree as its
+presenter has it, so what closes is its page, dropped from it. The page is
+the application's no more at once, is no presented sheet any more - no
+title, no way back, no shortcut (`presentedSheets`) - and stands in the
+sheet's `retainedExits` (`closingSheets`) until the window says it went
+(`sheetWent`), or the window's budget lets it go (`RetainedExits`, two
+seconds at most). A window whose toolkit closes its sheets itself keeps
+nothing, and a user who asked for less motion sees the sheet go at once.
+
 ## The same view coming back
 
 A view that comes back while the one of its identity is still leaving takes

@@ -662,10 +662,18 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
     width: 100vw; min-width: 0; max-width: 100vw; height: calc(100dvh - 48px); min-height: 0; max-height: none;
     margin: auto 0 0; border-radius: 16px 16px 0 0;
   }
-  /* A phone's sheet comes up from below the screen, as a phone's own. */
+  /* A phone's sheet comes up from below the screen, as a phone's own, and goes back down there. */
   .stateui-sheet[open] { animation: stateui-rise-whole 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .stateui-sheet[open][data-closing] { animation: stateui-fall 0.3s cubic-bezier(0.4, 0, 1, 1) forwards; }
 }
 @keyframes stateui-rise { from { transform: translateY(24px); opacity: 0; } }
+/* A sheet closing moves out before its dialog closes - its page kept by the tree meanwhile - below the screen on a
+   phone's, fading elsewhere, its shade going with it; it takes no input on its way. */
+.stateui-sheet[data-closing] { pointer-events: none; animation: stateui-sink 0.22s cubic-bezier(0.4, 0, 1, 1) forwards; }
+.stateui-sheet[data-closing]::backdrop { animation: stateui-fade-out 0.22s ease-in forwards; }
+@keyframes stateui-sink { to { opacity: 0; transform: translateY(24px); } }
+@keyframes stateui-fall { to { transform: translateY(100%); } }
+@keyframes stateui-fade-out { to { opacity: 0; } }
 /* A sheet over a sheet: the shade is the first sheet's alone; the newer stands a little lower and the one under it
    draws back, its top showing above. A newer sheet stands before the older in the page. */
 .stateui-sheet {

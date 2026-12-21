@@ -935,6 +935,7 @@
             popped = previous.last
         }
         for child in previous where !staying.contains(ObjectIdentifier(child)) {
+            if type == .sheet, child.keptAsItCloses(self) { continue }
             let keyed = tree?.remakes == false && tree?.shared.dropped(child) == true
             if !child.exit(from: self, asPoppedPage: child === popped),
                !child.awaitsPartner(in: self, holdingAKey: keyed) { child.leave() }

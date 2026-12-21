@@ -102,6 +102,29 @@ extension MountedElement {
         return (page.effect, law)
     }
 
+    /// Keeps the page `sheet` showed on as the sheet closes, where the window that draws it moves it out: the
+    /// application's no more at once, kept for the window until it says the sheet went, in the window's budget.
+    /// False where it goes at once - a window whose toolkit closes it, a user who asked for less motion.
+    /// Design: docs/design/host/tree.md#a-sheet-closing
+    func keptAsItCloses(_ sheet: MountedElement) -> Bool {
+        guard sheet.type == .sheet, lifecycle == .active, let tree, !tree.remakes,
+              sheet.enclosing(type: .window)?.native.keepsClosingSheets == true,
+              tree.travelingLayouts.allowed(Self.sheetClosing) != nil, tree.exits.admit(self, at: tree.time)
+        else { return false }
+        deactivate(kept: true)
+        sheet.retainedExits.append(self)
+        return true
+    }
+
+    /// The window drawing the sheet this page stood on says the sheet went: the page is released.
+    /// Design: docs/design/host/tree.md#a-sheet-closing
+    public func sheetWent() {
+        endExit(.finished, arranging: false)
+    }
+
+    /// How long a window moving a sheet out takes, as the law that asks whether anything moves at all.
+    static let sheetClosing = MotionLaw.eased(.milliseconds(300))
+
     /// The element's own room, as its toolkit lays it out, and a child filling it: a stack's page; nil where the
     /// toolkit says no rectangle.
     var ownRoom: (place: Rect, room: Size)? {

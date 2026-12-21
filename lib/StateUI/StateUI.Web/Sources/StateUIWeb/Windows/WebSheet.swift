@@ -76,6 +76,14 @@ final class WebSheet {
     /// The dialog's element, which a driver reads the sheet's ground off.
     var dialogNode: Int32 { dialog.node }
 
+    /// Moves the sheet out as it closes - below the screen on a phone, fading elsewhere - deaf meanwhile, and calls
+    /// `went` once it is out.
+    /// Design: docs/design/platforms/web/pages.md#sheets
+    func moveOut(_ went: @escaping () -> Void) {
+        dialog.attribute("data-closing", "")
+        WebRelay.afterMotion(dialog.node, went)
+    }
+
     /// Takes the sheet away; its page stays the tree's.
     func close() {
         WebRelay.closeModal(dialog.node)

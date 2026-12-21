@@ -120,6 +120,11 @@
     /// Design: docs/design/host/tree.md#a-page-popped
     var poppedPageExit: (effect: HostTransitionEffect, law: MotionLaw)? { get }
 
+    /// Whether this window draws its own sheets and moves one out as it closes: the tree keeps the sheet - the
+    /// application's no more - until the window says it went.
+    /// Design: docs/design/host/tree.md#a-sheet-closing
+    var keepsClosingSheets: Bool { get }
+
     /// The tab the user selected on a tabbed view, which the tree may not say yet; nil where none.
     var selectedTabIndex: Int? { get }
 
@@ -151,6 +156,9 @@
 
     /// A stack whose pages its toolkit moves, or none.
     public var poppedPageExit: (effect: HostTransitionEffect, law: MotionLaw)? { nil }
+
+    /// A window whose toolkit closes its sheets itself, or none.
+    public var keepsClosingSheets: Bool { false }
 
     /// A view its holder's arrangement takes out has nothing more to let go.
     public func releasePresentation() {}
@@ -622,6 +630,16 @@
     public func presentedSheets(in window: MountedElement) -> [MountedElement] {
         sheets.values.compactMap(\.object)
             .compactMap { $0.enclosing(type: .window) === window ? $0.children.first : nil }
+            .sorted { $0.mount < $1.mount }
+            .compactMap(\.placed)
+    }
+
+    /// The pages of `window`'s sheets closing as the window moves them out, kept until it says they went.
+    /// Design: docs/design/host/tree.md#a-sheet-closing
+    public func closingSheets(in window: MountedElement) -> [MountedElement] {
+        sheets.values.compactMap(\.object)
+            .filter { $0.enclosing(type: .window) === window }
+            .flatMap(\.retainedExits)
             .sorted { $0.mount < $1.mount }
             .compactMap(\.placed)
     }

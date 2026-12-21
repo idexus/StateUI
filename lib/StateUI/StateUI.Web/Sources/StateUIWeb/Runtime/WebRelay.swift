@@ -459,6 +459,11 @@ enum WebRelay {
     /// Whether the page is as narrow as a phone's, where a sheet stands from the bottom and a stack slides.
     static var narrowPage: Bool { stateui_web_narrow_page() != 0 }
 
+    /// Calls `done` once `element`'s animations have run - soon, where nothing moves it.
+    static func afterMotion(_ element: Int32, _ done: @escaping () -> Void) {
+        stateui_web_after_motion(element, once(done))
+    }
+
     /// The event being heard no longer does what the page would do with it.
     static func takeEvent() {
         stateui_web_take_event()

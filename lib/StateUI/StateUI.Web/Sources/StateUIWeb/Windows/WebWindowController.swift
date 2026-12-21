@@ -20,6 +20,9 @@ final class WebWindowController {
     /// A sheet for each page the window's views present, the last shown on top.
     private(set) var sheets: [(element: MountedElement, sheet: WebSheet)] = []
 
+    /// The sheets moving out as they close, their pages kept by the tree until they are out.
+    private var closing: [WebSheet] = []
+
     private unowned let runtime: HostRuntime
 
     /// Whether the page's own entry stands on the browser's history - while the window offers a way back - and
@@ -134,7 +137,19 @@ final class WebWindowController {
     /// Design: docs/design/platforms/web/pages.md#sheets
     private func showSheets(_ pages: [MountedElement]) {
         let change = SheetChange(from: sheets, to: pages) { $0.element === $1 && $1.web.view === $0.sheet.page }
-        for entry in change.leaving { entry.sheet.close() }
+        for entry in change.leaving {
+            // A page the tree keeps as its sheet closes moves out with it; the tree lets it go once it is out.
+            guard entry.element.lifecycle == .exiting else {
+                entry.sheet.close()
+                continue
+            }
+            closing.append(entry.sheet)
+            entry.sheet.moveOut { [weak self, weak page = entry.element, sheet = entry.sheet] in
+                page?.sheetWent()
+                sheet.close()
+                self?.closing.removeAll { $0 === sheet }
+            }
+        }
         sheets.removeLast(sheets.count - change.kept)
         for page in change.coming {
             guard let view = page.web.view else { continue }
@@ -154,7 +169,8 @@ final class WebWindowController {
     /// would hold every page after it still - and stops hearing the page's history.
     func close() {
         for entry in sheets.reversed() { entry.sheet.close() }
-        sheets = []
+        for sheet in closing.reversed() { sheet.close() }
+        (sheets, closing) = ([], [])
         window.close()
         WebRelay.forget(historyListener)
         if leavesHistory { Self.unclaimedLeaves += 1 }

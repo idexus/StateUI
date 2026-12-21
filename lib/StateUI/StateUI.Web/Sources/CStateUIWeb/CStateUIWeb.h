@@ -194,6 +194,7 @@ STATEUI_WEB(take_event) void stateui_web_take_event(void);
 /// Whether the page stands on one of Apple's platforms, whose shortcuts Command takes.
 STATEUI_WEB(apple) int32_t stateui_web_apple(void);
 STATEUI_WEB(narrow_page) int32_t stateui_web_narrow_page(void);
+STATEUI_WEB(after_motion) void stateui_web_after_motion(int32_t element, int32_t listener);
 
 /// Calls listener `listener` whenever the element's size changes - one listener an element: a second call takes the
 /// first's place.

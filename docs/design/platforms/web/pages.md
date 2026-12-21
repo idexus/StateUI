@@ -372,7 +372,12 @@ the page - never in the field the focus went to meanwhile.
 A page a view presents stands on a sheet: the browser's own modal
 `<dialog>`, which takes the focus and every input until it closes and shades
 the page under it - a card in the middle, from the bottom where the page is
-narrow, rising there from below the screen as a phone's own sheet does. The dialog stands on its window's background ([a page's
+narrow, rising there from below the screen as a phone's own sheet does. A
+sheet closing moves out before its dialog closes - back below the screen on
+a phone's page, fading elsewhere, its shade with it, taking no input on its
+way (`data-closing`) - while the tree keeps its page; the window tells the
+tree once its animations ran (`after_motion`), and closes the dialog then
+([a sheet closing](../../host/tree.md#a-sheet-closing)). The dialog stands on its window's background ([a page's
 ground](../../host/pages.md#a-pages-ground)): an opaque color as its own, any
 other laid over the browser's dialog background as an image layer; the
 browser's own where the window says none. A sheet has no bar of its own: a stack in it brings one
