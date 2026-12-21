@@ -20,10 +20,12 @@ struct MovingEditorSample: SampleContent, ExampleContent {
                 Button("Open as a page") { opened = true }
                     .accessibilityIdentifier("movingEditor.open")
             }
+            .spacing(12)
             panels("movingEditor")
                 .identityScope(keeping: ["draft"])
                 .height(180)
         }
+        .spacing(12)
         .sheet(isPresented: $opened) {
             NavigationStack($path) {
                 panels("movingEditor.page")

@@ -92,7 +92,7 @@ MaterialsSample.swift 2aec8df4a5b50075
 MenuBarSample.swift 71f3f56ba8f18538
 ModalSample.swift b5ae0f409b7f1d67
 MotionLawSample.swift 9e3636d858b586d5
-MovingEditorSample.swift bf96f0a333a4c233
+MovingEditorSample.swift 188e026588cd6c17
 MultiWindowSample.swift 440bbb5c69c098be
 NavigationSample.swift 2bda7246010e0876
 NextFieldSample.swift e81342fc982329ec
