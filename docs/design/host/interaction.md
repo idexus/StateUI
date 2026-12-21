@@ -420,7 +420,11 @@ as a lift - the momentum after it swallowed, a push after that a wheel of
 its own, whose first step says again whose it is. That momentum is the
 window's to swallow, not the view's (`HostRuntime.wheelMomentum`): a card
 thrown away leaves the next one under the pointer, which the momentum
-would else take and throw too - a deck closing card after card.
+would else take and throw too - a deck closing card after card. Its steps
+are read at their own times (`HeardInput.wheel(_:point:at:)`, the platform's
+time where it tells one): the card's leaving keeps the page busy, the steps
+behind it are heard late, and read at their arrival they stood a gap apart
+that ended the momentum, the next card taken by what was still its throw.
 
 ## A press with a spring of its own
 

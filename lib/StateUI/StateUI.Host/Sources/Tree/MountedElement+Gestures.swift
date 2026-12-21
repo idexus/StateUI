@@ -193,8 +193,10 @@ extension MountedElement {
                 takePresses(in: runtime)
             }
             return heard.taken
-        case .wheel(let moved, let point):
-            let now = runtime.clock.now()
+        case .wheel(let moved, let point, let time):
+            // When the platform says the step happened: a page busy with the card that left tells the steps behind
+            // it late, which would read as a gap.
+            let now = time ?? runtime.clock.now()
             // The momentum after a wheel let a view go is no wheel of its own, whatever view stands under it now.
             if var after = runtime.wheelMomentum {
                 let swallowed = after.swallowsMomentum(moved, at: now)

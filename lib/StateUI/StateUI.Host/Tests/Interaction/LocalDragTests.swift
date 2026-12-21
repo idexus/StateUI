@@ -28,12 +28,14 @@ final class LocalDragTests: XCTestCase {
         return took
     }
 
-    /// A wheel's step moving what is under the pointer by `moved`, the pointer at `point` of `element`, and a frame
-    /// after it; whether the element took it.
+    /// A wheel's step moving what is under the pointer by `moved`, the pointer at `point` of `element`, the platform
+    /// saying it happened `at` that time where it says so, and a frame after it; whether the element took it.
     @discardableResult
-    private func wheel(_ moved: Point, point: Point, on element: MountedElement) -> Bool {
+    private func wheel(_ moved: Point, point: Point, at time: Double? = nil, on element: MountedElement) -> Bool {
         var took = false
-        bench.cycle(on: element) { runtime, element in took = element.hear(.wheel(moved, point: point), in: runtime) }
+        bench.cycle(on: element) { runtime, element in
+            took = element.hear(.wheel(moved, point: point, at: time), in: runtime)
+        }
         return took
     }
 
@@ -178,6 +180,39 @@ final class LocalDragTests: XCTestCase {
 
         bench.frames(10)
         XCTAssertTrue(wheel(Point(x: 0, y: -20), point: at, on: cards[1]), "a wheel of its own, after a gap")
+        XCTAssertTrue(cards[1].holdsView, "takes the next card")
+    }
+
+    /// THE MOMENTUM AFTER A WHEEL LET A CARD GO IS SWALLOWED TO ITS END, by the steps' own times: a browser's momentum
+    /// quickens and slows by chance, which is no hand pushing again, and the card's leaving keeps the page busy past a
+    /// gap of the frames' clock while the steps behind it came sixteen milliseconds apart - only a gap between the
+    /// steps themselves ends it.
+    func testTheMomentumAfterAWheelLetACardGoIsSwallowedToItsEnd() throws {
+        bench.mounted {
+            VStack {
+                Rectangle().width(100).height(40).interaction(.drag(.vertical, begins: .directional))
+                Rectangle().width(100).height(40).interaction(.drag(.vertical, begins: .directional))
+            }
+            .node
+        }
+        let cards = try XCTUnwrap(bench.element(.rectangle)?.parent).children
+        let at = Point(x: 50, y: 20)
+        var told = 0.0
+        func step(_ size: Double, on card: MountedElement, after elapsed: Double = 16) -> Bool {
+            told += elapsed
+            return wheel(Point(x: 0, y: -size), point: at, at: told, on: card)
+        }
+        for size in [40.0, 40, 40, 40, 36, 32, 28] { _ = step(size, on: cards[0]) }
+        XCTAssertFalse(cards[0].holdsView, "let go as its wheel faded")
+
+        bench.frames(12)
+        for size in [24.0, 30, 44, 60, 20, 12] {
+            XCTAssertTrue(step(size, on: cards[1]), "the momentum, quickening by chance, swallowed")
+        }
+        XCTAssertFalse(cards[1].holdsView, "the next card stays where it is")
+        XCTAssertEqual(cards[1].drawingTransform.translationY, 0)
+
+        XCTAssertTrue(step(20, on: cards[1], after: 300), "a wheel of its own, after a gap between the steps")
         XCTAssertTrue(cards[1].holdsView, "takes the next card")
     }
 
