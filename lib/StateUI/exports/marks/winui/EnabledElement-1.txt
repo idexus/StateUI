@@ -1,35 +1,37 @@
 # revision 20.3
 Button.isEnabled: ✅
-Canvas.isEnabled: does not apply - read isEnabled of Canvas - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
-Capsule.isEnabled: ✓ tap on Capsule: the relay's report of the tap handed to the host, no pointer sent
-DatePicker.isEnabled: ✅
-Ellipse.isEnabled: ✓ tap on Ellipse: the relay's report of the tap handed to the host, no pointer sent
-Grid.isEnabled: ✓ tap on Grid: the relay's report of the tap handed to the host, no pointer sent
-Image.isEnabled: ✓ tap on Image: the relay's report of the tap handed to the host, no pointer sent
-Layout.isEnabled: ✅
-Line.isEnabled: ✓ tap on Line: the relay's report of the tap handed to the host, no pointer sent
+Capsule.isEnabled: does not apply - read isEnabled of Capsule - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
+ColorPicker.isEnabled: ✅
+Ellipse.isEnabled: does not apply - read isEnabled of Ellipse - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
+Grid.isEnabled: ✅
+Image.isEnabled: does not apply - read isEnabled of Image - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
+ItemsView.isEnabled: ✅
+Line.isEnabled: does not apply - read isEnabled of Line - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
+Map.isEnabled: 🧩
 Menu.isEnabled: ✅
 MenuItem.isEnabled: ✅
+MenuPicker.isEnabled: ✅
 MenuToggle.isEnabled: ✅
-Path.isEnabled: ✓ tap on Path: the relay's report of the tap handed to the host, no pointer sent
-Polygon.isEnabled: does not apply - read isEnabled of Polygon - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
-Polyline.isEnabled: does not apply - read isEnabled of Polyline - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
-ProgressBar.isEnabled: ✅
-Rectangle.isEnabled: does not apply - read isEnabled of Rectangle - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
-ScrollView.isEnabled: ✅
-Separator.isEnabled: does not apply - read isEnabled of Separator - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
-Slider.isEnabled: ✅
-Spacer.isEnabled: ✓ tap on Spacer: the relay's report of the tap handed to the host, no pointer sent
+Path.isEnabled: does not apply - read isEnabled of Path - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
+Picker.isEnabled: ✅
+Polygon.isEnabled: ✓ tap on Polygon: the relay's report of the tap handed to the host, no pointer sent
+Polyline.isEnabled: ✓ tap on Polyline: the relay's report of the tap handed to the host, no pointer sent
+ProgressBar.isEnabled: ✓ tap on ProgressBar: the relay's report of the tap handed to the host, no pointer sent
+Rectangle.isEnabled: ✓ tap on Rectangle: the relay's report of the tap handed to the host, no pointer sent
+SafeAreaInset.isEnabled: not realized
+SearchField.isEnabled: ✅
+Spacer.isEnabled: does not apply - read isEnabled of Spacer - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
 Spinner.isEnabled: ✅
-SplitView.isEnabled: ✓ tap on SplitView: the relay's report of the tap handed to the host, no pointer sent
-Stack.isEnabled: ✅
-Surface.isEnabled: ✓ tap on Surface: the relay's report of the tap handed to the host, no pointer sent
-Text.isEnabled: does not apply - read isEnabled of Text - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
-TextField.isEnabled: ✅
+SplitView.isEnabled: ✅
+Stack.isEnabled: does not apply - read isEnabled of Stack - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
+Stepper.isEnabled: ✅
+Surface.isEnabled: does not apply - read isEnabled of Surface - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
+Text.isEnabled: ✓ tap on Text: the relay's report of the tap handed to the host, no pointer sent
+TextEditor.isEnabled: ✅
+TimePicker.isEnabled: ✅
 Toggle.isEnabled: ✅
-Toolbar.isEnabled: does not apply - read isEnabled of Toolbar - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
-ToolbarButton.isEnabled: ✅
+ToolbarButton.isEnabled: ✓ activate on ToolbarButton: the bar's action chosen as the relay reports it, no button pressed
 ToolbarGroup.isEnabled: ✅
-ToolbarSearchField.isEnabled: ✅
-ToolbarToggle.isEnabled: ✓ activate on ToolbarToggle: the bar's action chosen as the relay reports it, no button pressed
-ZStack.isEnabled: does not apply - read isEnabled of ZStack - WinUI keeps no enabled state on a view that is no control; the host layer holds the hand from it
+ToolbarToggle.isEnabled: ✅
+WebView.isEnabled: – WinUI's WebView2 is no control: it keeps no enabled state, and its page takes the user's hand whatever the tree says.
+ZStack.isEnabled: ✅

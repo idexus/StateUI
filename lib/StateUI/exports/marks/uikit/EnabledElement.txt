@@ -21,6 +21,7 @@ Polygon.isEnabled: ✅
 Polyline.isEnabled: ✅
 ProgressBar.isEnabled: ✅
 Rectangle.isEnabled: ✅
+SafeAreaInset.isEnabled: not realized
 ScrollView.isEnabled: ✅
 SearchField.isEnabled: ✅
 Separator.isEnabled: ✅

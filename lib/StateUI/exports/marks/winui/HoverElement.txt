@@ -35,6 +35,8 @@ ProgressBar.pointerEntered: ✓ hover on ProgressBar: the relay's report of the 
 ProgressBar.pointerExited: ✓ hover on ProgressBar: the relay's report of the pointer handed to the host, no pointer sent
 Rectangle.pointerEntered: ✓ hover on Rectangle: the relay's report of the pointer handed to the host, no pointer sent
 Rectangle.pointerExited: ✓ hover on Rectangle: the relay's report of the pointer handed to the host, no pointer sent
+SafeAreaInset.pointerEntered: not realized
+SafeAreaInset.pointerExited: not realized
 ScrollView.pointerEntered: ✓ hover on ScrollView: the relay's report of the pointer handed to the host, no pointer sent
 ScrollView.pointerExited: ✓ hover on ScrollView: the relay's report of the pointer handed to the host, no pointer sent
 SearchField.pointerEntered: ✓ hover on SearchField: the relay's report of the pointer handed to the host, no pointer sent

@@ -17,6 +17,7 @@ Polygon.style: ✅
 Polyline.style: ✅
 ProgressBar.style: ✅
 Rectangle.style: ✅
+SafeAreaInset.style: not realized
 ScrollView.style: ✅
 SearchField.style: ✅
 Separator.style: ✅

@@ -17,6 +17,7 @@ Polygon.language: – AppKit gives a view no language of its own: VoiceOver read
 Polyline.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 ProgressBar.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Rectangle.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
+SafeAreaInset.language: not realized
 ScrollView.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 SearchField.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.
 Separator.language: – AppKit gives a view no language of its own: VoiceOver reads it in the system's.

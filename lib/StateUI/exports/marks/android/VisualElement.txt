@@ -593,6 +593,39 @@ Rectangle.translationX: ✅
 Rectangle.translationY: ✅
 Rectangle.width: ✅
 Rectangle.zIndex: ✅
+SafeAreaInset.accessibilityActionPerformed: not realized
+SafeAreaInset.accessibilityActions: not realized
+SafeAreaInset.accessibilityAdjusted: not realized
+SafeAreaInset.accessibilityHeading: not realized
+SafeAreaInset.accessibilityHint: not realized
+SafeAreaInset.accessibilityLabel: not realized
+SafeAreaInset.accessibilityPresence: not realized
+SafeAreaInset.accessibilityRole: not realized
+SafeAreaInset.accessibilityValue: not realized
+SafeAreaInset.height: not realized
+SafeAreaInset.ignoresInput: not realized
+SafeAreaInset.isVisible: not realized
+SafeAreaInset.layoutDirection: not realized
+SafeAreaInset.layoutFrame: not realized
+SafeAreaInset.maximumHeight: not realized
+SafeAreaInset.maximumWidth: not realized
+SafeAreaInset.minimumHeight: not realized
+SafeAreaInset.minimumWidth: not realized
+SafeAreaInset.opacity: not realized
+SafeAreaInset.pivotX: not realized
+SafeAreaInset.pivotY: not realized
+SafeAreaInset.presentationFrame: not realized
+SafeAreaInset.rotation: not realized
+SafeAreaInset.rotationX: not realized
+SafeAreaInset.rotationY: not realized
+SafeAreaInset.scale: not realized
+SafeAreaInset.scaleX: not realized
+SafeAreaInset.scaleY: not realized
+SafeAreaInset.tooltip: not realized
+SafeAreaInset.translationX: not realized
+SafeAreaInset.translationY: not realized
+SafeAreaInset.width: not realized
+SafeAreaInset.zIndex: not realized
 ScrollView.accessibilityActionPerformed: ✅
 ScrollView.accessibilityActions: ✅
 ScrollView.accessibilityAdjusted: ✅

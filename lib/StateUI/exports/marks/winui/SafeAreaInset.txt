@@ -1,0 +1,4 @@
+# revision 1.1
+SafeAreaInset: not realized
+SafeAreaInset.edge: not realized
+SafeAreaInset.spacing: not realized

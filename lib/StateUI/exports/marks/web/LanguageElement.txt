@@ -17,6 +17,7 @@ Polygon.language: ✅
 Polyline.language: ✅
 ProgressBar.language: ✅
 Rectangle.language: ✅
+SafeAreaInset.language: not realized
 ScrollView.language: ✅
 SearchField.language: ✅
 Separator.language: ✅

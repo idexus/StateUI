@@ -809,6 +809,51 @@ Rectangle.transition: ✅
 Rectangle.transitionID: ✅
 Rectangle.transitionScope: ✅
 Rectangle.verticalAlignment: ✅
+SafeAreaInset.allowsDrop: not realized
+SafeAreaInset.area: not realized
+SafeAreaInset.dismissed: not realized
+SafeAreaInset.dragEnded: not realized
+SafeAreaInset.dragEntered: not realized
+SafeAreaInset.dragExited: not realized
+SafeAreaInset.dragStarting: not realized
+SafeAreaInset.dragText: not realized
+SafeAreaInset.droppedFileTypes: not realized
+SafeAreaInset.filesDropped: not realized
+SafeAreaInset.gridColumn: not realized
+SafeAreaInset.gridColumnSpan: not realized
+SafeAreaInset.gridRow: not realized
+SafeAreaInset.gridRowSpan: not realized
+SafeAreaInset.heldChanged: not realized
+SafeAreaInset.horizontalAlignment: not realized
+SafeAreaInset.interaction: not realized
+SafeAreaInset.isDraggable: not realized
+SafeAreaInset.layoutBody: not realized
+SafeAreaInset.layoutFrameChanged: not realized
+SafeAreaInset.localDragScope: not realized
+SafeAreaInset.longPressDuration: not realized
+SafeAreaInset.longPressed: not realized
+SafeAreaInset.margin: not realized
+SafeAreaInset.panTouchCount: not realized
+SafeAreaInset.panUpdated: not realized
+SafeAreaInset.pinchUpdated: not realized
+SafeAreaInset.pointerMoved: not realized
+SafeAreaInset.pointerPressed: not realized
+SafeAreaInset.pointerReleased: not realized
+SafeAreaInset.presentationFrameChanged: not realized
+SafeAreaInset.presentationSample: not realized
+SafeAreaInset.rotationUpdated: not realized
+SafeAreaInset.splitLength: not realized
+SafeAreaInset.swipeDirections: not realized
+SafeAreaInset.swipeThreshold: not realized
+SafeAreaInset.swiped: not realized
+SafeAreaInset.takesOneTapPerRun: not realized
+SafeAreaInset.tapCount: not realized
+SafeAreaInset.tapped: not realized
+SafeAreaInset.textDropped: not realized
+SafeAreaInset.transition: not realized
+SafeAreaInset.transitionID: not realized
+SafeAreaInset.transitionScope: not realized
+SafeAreaInset.verticalAlignment: not realized
 ScrollView.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ScrollView.area: ✅
 ScrollView.dismissed: ✅

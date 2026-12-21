@@ -128,7 +128,7 @@ of its members each meets, and why a cell is empty.
 | [Rectangle](controls/Rectangle.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [SafeAreaInset](controls/SafeAreaInset.md) | adaptive |  |  |  |  |  |  |
 | [Scene](controls/Scene.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [ScrollEdge](controls/ScrollEdge.md) | adaptive |  |  |  |  |  |  |
+| [ScrollEdge](controls/ScrollEdge.md) | adaptive | ⏸ | ⏸ | ⏸ | ⏸ | ⏸ | ⏸ |
 | [ScrollView](controls/ScrollView.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [SearchField](controls/SearchField.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Separator](controls/Separator.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |

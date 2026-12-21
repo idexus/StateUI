@@ -17,6 +17,7 @@ Polygon.language: – GTK gives a widget no language of its own: Orca reads it i
 Polyline.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 ProgressBar.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Rectangle.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
+SafeAreaInset.language: not realized
 ScrollView.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 SearchField.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
 Separator.language: – GTK gives a widget no language of its own: Orca reads it in the system's.
