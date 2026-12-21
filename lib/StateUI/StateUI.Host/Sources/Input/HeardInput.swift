@@ -44,8 +44,9 @@
     /// resting on a trackpad are no press, and hold no long press.
     case hand(GesturePhase, moved: Point, velocity: Point?, at: Double? = nil, point: Point? = nil, onTrackpad: Bool = false)
 
-    /// A wheel's step over a layout: how far it moved what is under the hand - a stream of them, a trackpad's.
-    case wheel(Point)
+    /// A wheel's step over a layout: how far it moved what is under the hand - a stream of them, a trackpad's - and
+    /// where the pointer stands, in points of the view, where a view's own drag may take it.
+    case wheel(Point, point: Point? = nil)
 
     /// A wheel's notches over a layout, as many as it turned, across and down, the way they move what is under the
     /// hand - where the platform says the wheel turns notch by notch; a part of one where it turns finer.

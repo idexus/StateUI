@@ -28,6 +28,15 @@ final class LocalDragTests: XCTestCase {
         return took
     }
 
+    /// A wheel's step moving what is under the pointer by `moved`, the pointer at `point` of `element`, and a frame
+    /// after it; whether the element took it.
+    @discardableResult
+    private func wheel(_ moved: Point, point: Point, on element: MountedElement) -> Bool {
+        var took = false
+        bench.cycle(on: element) { runtime, element in took = element.hear(.wheel(moved, point: point), in: runtime) }
+        return took
+    }
+
     /// A rectangle 100 by 40 the hand takes as `drag` says, in a stack.
     private func dragged(_ drag: Interaction) -> () -> Node {
         { VStack { Rectangle().width(100).height(40).interaction(drag) }.node }
@@ -121,6 +130,27 @@ final class LocalDragTests: XCTestCase {
         bench.frames(Int(HandReading.longPress / 16) + 2)
         XCTAssertFalse(hand(.changed, moved: Point(x: 30, y: 20), on: icon), "resting fingers held nothing")
         XCTAssertEqual(icon.drawingTransform.translationX, 0)
+    }
+
+    /// A TRACKPAD THE PAGE TELLS AS A WHEEL HOLDS A VIEW AS FINGERS DO: its steps along the view's drag carry it from
+    /// where the pointer stands, a first step across it is left to what stands behind, and standing still the wheel
+    /// lets the view go - back at its place, and the next wheel finds it free.
+    func testAWheelOverAViewTakenByItselfCarriesItUntilItStandsStill() throws {
+        bench.mounted(dragged(.drag(.vertical, begins: .directional)))
+        let card = try XCTUnwrap(bench.element(.rectangle))
+        let at = Point(x: 50, y: 20)
+        XCTAssertFalse(wheel(Point(x: 20, y: 2), point: at, on: card), "across: not the card's")
+        XCTAssertFalse(card.holdsView)
+
+        for _ in 0..<4 { XCTAssertTrue(wheel(Point(x: 1, y: -12), point: at, on: card)) }
+        XCTAssertTrue(card.holdsView, "held by the wheel")
+        XCTAssertEqual(card.drawingTransform.translationY, -48, "up with it")
+        XCTAssertEqual(card.drawingTransform.translationX, 0, "along its drag alone")
+
+        bench.frames(Int(HandReading.pause / 16) + 40)
+        XCTAssertFalse(card.holdsView, "standing still, let go")
+        XCTAssertEqual(card.drawingTransform.translationY, 0, accuracy: 0.01, "back at its place")
+        XCTAssertFalse(wheel(Point(x: 20, y: 0), point: at, on: card), "free again: across is not the card's")
     }
 
     /// LET GO, A VIEW THAT IS A BODY COMES BACK FROM UNDER THE HAND AS ONE, where no layout program places it: it

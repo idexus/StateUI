@@ -193,8 +193,8 @@ extension MountedElement {
                 takePresses(in: runtime)
             }
             return heard.taken
-        case .wheel(let moved):
-            let heard = handReading.wheel(moved, at: runtime.clock.now(), way: handWay)
+        case .wheel(let moved, let point):
+            let heard = handReading.wheel(moved, at: runtime.clock.now(), way: handWay, point: point, drag: handDrag)
             gather(heard.reports, in: runtime)
             if handReading.isWheeling { runtime.framedHands.opened(self) }
             return heard.taken

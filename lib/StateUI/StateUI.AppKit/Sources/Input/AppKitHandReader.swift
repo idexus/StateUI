@@ -73,7 +73,9 @@ final class AppKitHandReader {
         let time = event.timestamp * 1_000
 
         if !event.momentumPhase.isEmpty { return tookLast }
-        guard !event.phase.isEmpty else { return event.hasPreciseScrollingDeltas ? taking(.wheel(moved)) : notched(moved) }
+        guard !event.phase.isEmpty else {
+            return event.hasPreciseScrollingDeltas ? taking(.wheel(moved, point: dragging.pointer(of: event))) : notched(moved)
+        }
         if event.phase.contains(.mayBegin) { return false }
 
         // The fingers rest where the pointer stands: a view's own drag takes them there by their first move.
