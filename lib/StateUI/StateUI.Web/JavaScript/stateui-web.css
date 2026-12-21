@@ -664,6 +664,18 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
   }
 }
 @keyframes stateui-rise { from { transform: translateY(24px); opacity: 0; } }
+/* A sheet over a sheet: the shade is the first sheet's alone; the newer stands a little lower and the one under it
+   draws back, its top showing above. A newer sheet stands before the older in the page. */
+.stateui-sheet {
+  transform-origin: top center;
+  transition: scale 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.stateui-sheet[open]:has(~ .stateui-sheet[open])::backdrop { background: transparent; }
+.stateui-sheet[open]:has(~ .stateui-sheet[open]) { translate: 0 12px; }
+@media (max-width: 600px) {
+  .stateui-sheet[open]:has(~ .stateui-sheet[open]) { translate: none; height: calc(100dvh - 60px); }
+}
+.stateui-sheet[open] ~ .stateui-sheet[open] { scale: 0.94; translate: 0 -6px; }
 
 /* A question for the user: the browser's modal dialog, its words over its buttons, as tall as they are - WebKit
    stretches a modal dialog with no height of its own over the window, and its rows and buttons with it. */

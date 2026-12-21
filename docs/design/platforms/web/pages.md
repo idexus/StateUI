@@ -385,6 +385,13 @@ close the dialog itself, false is written onto the top sheet's state, and a
 sheet closes as the tree lets its page go. The last sheet's
 title names the browser's tab.
 
+A sheet over a sheet shades nothing more: the shade is the first sheet's
+alone. The newer stands a little lower - twelve points, on a phone's sheet
+from the bottom by a shorter height - and the one under it draws back,
+smaller and six points up, its top showing above the newer one. A newer
+sheet stands before the older in the page, so the stylesheet tells them by
+their order.
+
 ## Questions for the user
 
 An alert, a confirmation, a choice of actions and a prompt are the

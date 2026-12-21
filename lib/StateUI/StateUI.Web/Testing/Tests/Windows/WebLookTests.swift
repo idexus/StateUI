@@ -275,6 +275,34 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(standard, [min(560, window[0] - 32), min(640, window[1] - 64)], "the standard size")
     }
 
+    /// A SHEET OVER A SHEET SHADES NOTHING MORE: the shade is the first sheet's alone; the newer stands a little lower,
+    /// and the one under it draws back, its top showing above the newer's - as stacked sheets stand on a phone.
+    func testASheetOverASheetStandsLowerAndShadesNothingMore() throws {
+        let host = WebRuntime.running {
+            Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                Text("First").sheet(isPresented: State(wrappedValue: true).projectedValue) { Text("Second") }
+            }
+        }
+        defer { host.finish() }
+        let sheets = "[...document.querySelectorAll('dialog.stateui-sheet[open]')]"
+        host.settle { (try? WebBrowser.number("\(sheets).length", on: 0)) == 2 }
+        try WebBrowser.run("document.getAnimations().forEach((a) => a.finish())")
+        let read = try XCTUnwrap(WebBrowser.evaluate("""
+            (() => {
+              const [newer, older] = \(sheets);
+              return [newer.textContent.trim(), getComputedStyle(newer, '::backdrop').backgroundColor,
+                getComputedStyle(older, '::backdrop').backgroundColor, getComputedStyle(older).scale,
+                newer.getBoundingClientRect().top - older.getBoundingClientRect().top].join('|');
+            })()
+            """, on: 0)).split(separator: "|").map(String.init)
+
+        XCTAssertEqual(read[0], "Second", "the newer stands first in the page")
+        XCTAssertEqual(read[1], "rgba(0, 0, 0, 0)", "the newer shades nothing more")
+        XCTAssertNotEqual(read[2], "rgba(0, 0, 0, 0)", "the first sheet's shade stays")
+        XCTAssertEqual(read[3], "0.94", "the one under it draws back")
+        XCTAssertGreaterThan(Double(read[4]) ?? 0, 10, "the newer a little lower, the older's top showing above")
+    }
+
     /// A phone's status bar and home indicator stand over the window: its bar reaches under the top, its words clear
     /// of it, and a page's content stands clear of the bottom, or under it where the content says so.
     func testAPageStandsClearOfWhatStandsOverTheWindow() throws {
