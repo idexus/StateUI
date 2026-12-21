@@ -20,7 +20,7 @@ extension UIKitRegistrations {
         registry.add(SpinnerContract.self, create: { _ in UIKitSpinnerView() }) { activity in
             activity.property(SpinnerContract.isAnimating) { view, running in view.setRunning(running ?? false) }
             activity.property(TintElementContract.tint) { view, tint in
-                view.color = tint.flatMap { UIColor(stateUI: $0.memberValue) }
+                view.indicator.color = tint.flatMap { UIColor(stateUI: $0.memberValue) }
             }
         }
     }

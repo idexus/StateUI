@@ -5,14 +5,22 @@ them.
 
 ## Toggles, values and indicators
 
-A toggle as a switch - its own form, unsaid - is UIKit's switch; a Slider, a Stepper, a ProgressBar and an
-Spinner are UIKit's own too, an indicator standing still - shown -
-while its work does not run. UIKit has no check box, so a toggle as a check box is a
+A toggle as a switch - its own form, unsaid - is UIKit's switch; a Slider, a Stepper, a ProgressBar and a
+Spinner are UIKit's own too. UIKit has no check box, so a toggle as a check box is a
 button of its own showing the system's symbol for a box, ticked or not,
 before its words: a tap turns it either way. A switch's color is its color
 when on, a box's the color of its symbol. What the program writes is only
 shown - UIKit's controls send no event for a value set in code - and what the
 user does is reported.
+
+## A spinner
+
+A still spinner shows nothing and keeps its room, as on every host. UIKit's
+indicator hides itself when it stops by setting its own `isHidden`, which is the
+host's for an element's view: it says whether the view is shown, and an
+author's `.visible(false)` would be undone by the next start. So the element's
+view holds the indicator, the indicator hides itself inside it, and the
+element's `isHidden` stays the host's.
 
 ## A switch's words
 

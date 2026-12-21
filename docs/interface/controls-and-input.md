@@ -748,8 +748,8 @@ VStack {
 ```
 
 `isAnimating`, the spinner's one property, says whether it turns. A still
-spinner is invisible on most platforms, so `Spinner($loading)` shows it only
-while the work runs. `progress` is a fraction from 0 to 1, not a
+spinner shows nothing and keeps its room, so `Spinner($loading)` shows it only
+while the work runs and nothing around it moves when it stops. `progress` is a fraction from 0 to 1, not a
 percentage or a count: work counted in steps divides by their total itself, and
 the host clamps a value outside that range. It is the bar's purpose value, so
 its initializer alone takes it, in two forms: `ProgressBar(0.4)` sets it, and

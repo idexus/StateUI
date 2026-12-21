@@ -97,7 +97,7 @@ Layout 34
 FocusElement 16
 ScrollView 9
 Slider 5
-Spinner 2
+Spinner 3
 Capsule 2
 Toggle 2
 ToggleElement 7

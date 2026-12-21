@@ -128,6 +128,11 @@ extension WinUIDriver {
     }
 
     func color(of element: MountedElement, at point: Point) throws -> Color? {
+        try colors(of: element, at: [point])[0]
+    }
+
+    /// Every point of a sample read from one rendering of its room, however many the points.
+    func colors(of element: MountedElement, at points: [Point]) throws -> [Color?] {
         guard let view = (element.native as? WinUIElement)?.view else { throw DriverCannot("read the color of \(element.type.name)") }
         // A shape or a picture renders only what it draws, from the first thing drawn; a layout renders whole from
         // its corner, so a point of any other view is read in the layout placing it, where StateUI placed the view.
@@ -135,12 +140,13 @@ extension WinUIDriver {
         try checkLayout()
         let size = view.laidOutFrame
         let frame = DrawingFrame(width: size.width, height: size.height)
-        guard frame.covers([point], of: element.type) else { throw DriverCannot("obtain a complete drawing of \(element.type.name)") }
+        guard frame.covers(points, of: element.type) else { throw DriverCannot("obtain a complete drawing of \(element.type.name)") }
         let placing = view is WinUILayoutView ? nil : view.placingLayout
         let room = placing ?? view
-        let place = placing.map { _ in (point.x + view.placedFrame.x, point.y + view.placedFrame.y) } ?? (point.x, point.y)
-        guard let argb = room.pixels(at: [place]).first, argb >> 24 > 0x80 else { return nil }
-        return Self.color(argb | 0xFF00_0000)
+        let places = points.map { point in
+            placing.map { _ in (point.x + view.placedFrame.x, point.y + view.placedFrame.y) } ?? (point.x, point.y)
+        }
+        return room.pixels(at: places).map { argb in argb >> 24 > 0x80 ? Self.color(argb | 0xFF00_0000) : nil }
     }
 
     func logged() throws -> [String] {

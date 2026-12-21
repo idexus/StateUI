@@ -33,7 +33,7 @@ struct SpinnerSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("A still spinner is also an INVISIBLE one on most platforms, which is why "
+            Text("A still spinner shows nothing and keeps its room, which is why "
                 + "`Spinner($loading)` is usually the whole of it - there is "
                 + "nothing to hide by hand.")
                 .font(.size(12))

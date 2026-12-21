@@ -733,9 +733,9 @@ final class UIKitDriver: HostDriver {
         case (RangeElementContract.maximum.token, let stepper as UIKitStepperView): return stepper.maximumValue.memberValue
         case (.step, let stepper as UIKitStepperView): return stepper.stepValue.memberValue
         case (.progress, let bar as UIKitProgressBarView): return Double(bar.bar.progress).memberValue
-        case (SpinnerContract.isAnimating.token, let spinner as UIKitSpinnerView): return spinner.isAnimating.memberValue
+        case (SpinnerContract.isAnimating.token, let spinner as UIKitSpinnerView): return spinner.indicator.isAnimating.memberValue
         case (.tint, let bar as UIKitProgressBarView): return bar.bar.progressTintColor.map { Self.color($0).memberValue }
-        case (.tint, let spinner as UIKitSpinnerView): return spinner.color.map { Self.color($0).memberValue }
+        case (.tint, let spinner as UIKitSpinnerView): return spinner.indicator.color.map { Self.color($0).memberValue }
         case (.tint, let slider as UIKitSliderView): return slider.minimumTrackTintColor.map { Self.color($0).memberValue }
         case (.tint, let toggle as UIKitSwitchView): return toggle.control.onTintColor.map { Self.color($0).memberValue }
         case (.tint, let box as UIKitCheckBoxView): return Self.color(box.tintColor).memberValue
