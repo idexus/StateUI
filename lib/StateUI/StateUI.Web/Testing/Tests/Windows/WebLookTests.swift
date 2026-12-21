@@ -485,6 +485,40 @@ final class WebLookTests: XCTestCase {
         XCTAssertLessThan(alone, 30, "right after the way back, the sidebar hidden")
     }
 
+    /// ON A PHONE A STACK SLIDES AND A SHEET COMES UP FROM BELOW: a page pushed comes in from the trailing edge, the
+    /// page a pop goes back to from a little before the leading one, and a sheet rises from below the screen - as a
+    /// phone's own navigation moves.
+    func testOnAPhoneAStackSlidesAndASheetRisesFromBelow() throws {
+        WebBrowser.ask([("density", .number(1)), ("width", .number(390))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+        let path = State(wrappedValue: [Int]())
+        let shown = State(wrappedValue: false)
+        let host = WebRuntime.running {
+            NavigationStack(path.projectedValue) {
+                Text("Root").pageTitle("Root").sheet(isPresented: shown.projectedValue) { Text("Sheet") }
+            } destination: { _ in
+                Text("Next").pageTitle("Next")
+            }
+        }
+        defer { host.finish() }
+        let moving = { (selector: String) -> String? in
+            try? WebBrowser.evaluate(
+                "((n) => n ? getComputedStyle(n).animationName : 'none')(document.querySelector('\(selector)'))", on: 0)
+        }
+
+        path.wrappedValue = [1]
+        host.settle { moving(".stateui-stack > [data-arriving]") != "none" }
+        XCTAssertEqual(moving(".stateui-stack > [data-arriving]"), "stateui-slide-in", "pushed: in from the trailing edge")
+
+        path.wrappedValue = []
+        host.settle { moving(".stateui-stack > [data-returning]") != "none" }
+        XCTAssertEqual(moving(".stateui-stack > [data-returning]"), "stateui-slide-back", "popped back to: from before")
+
+        shown.wrappedValue = true
+        host.settle { moving("dialog.stateui-sheet[open]") != "none" }
+        XCTAssertEqual(moving("dialog.stateui-sheet[open]"), "stateui-rise-whole", "a sheet up from below the screen")
+    }
+
     /// THE WAY BACK STANDS WHERE NO TOGGLE STANDS: a sidebar view whose toggle is hidden, its sidebar hidden, keeps
     /// no empty place for it - the way back stands at the bar's start, as it stands after the toggle shown.
     func testTheWayBackStandsWhereNoToggleStands() throws {

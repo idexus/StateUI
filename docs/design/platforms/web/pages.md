@@ -372,7 +372,7 @@ the page - never in the field the focus went to meanwhile.
 A page a view presents stands on a sheet: the browser's own modal
 `<dialog>`, which takes the focus and every input until it closes and shades
 the page under it - a card in the middle, from the bottom where the page is
-narrow. The dialog stands on its window's background ([a page's
+narrow, rising there from below the screen as a phone's own sheet does. The dialog stands on its window's background ([a page's
 ground](../../host/pages.md#a-pages-ground)): an opaque color as its own, any
 other laid over the browser's dialog background as an image layer; the
 browser's own where the window says none. A sheet has no bar of its own: a stack in it brings one
@@ -493,7 +493,10 @@ pages and the state, and the bar follows the page the user now sees.
 A stack holds its pages one over another in one cell, the top one shown:
 those beneath stay in the page, hidden, where the user left them - scrolled
 as they were - and a page pushed arrives with a short rise, one popped back
-to returns with a short fall, as the host layer says the path changed
+to returns with a short fall - on a page as narrow as a phone's, where a
+sheet comes from the bottom, the pushed page slides in from the trailing
+edge and the one a pop goes back to from a little before the leading edge,
+mirrored right to left (`--stateui-side`) - as the host layer says the path changed
 ([a path that changes](../../host/pages.md#a-path-that-changes)); at the
 end of either every view the tree reads says where it stands: the rise moves the page on
 the browser's own animation, which no observer of the page tells, so a frame
