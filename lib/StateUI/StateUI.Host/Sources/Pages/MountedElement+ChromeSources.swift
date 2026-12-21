@@ -64,7 +64,13 @@ extension MountedElement {
     var holdsDeclarations: Bool {
         if Self.declarationTypes.contains(type) { return !standsInAToolbar }
         if keepsWhatItHolds { return false }
-        return held.contains(where: \.holdsDeclarations)
+        return held.contains { standsOnItsPath($0) && $0.holdsDeclarations }
+    }
+
+    /// Whether `child` stands on a page's path through this element: every child, but of a view wrapping its content
+    /// its content and what is declared on it alone.
+    func standsOnItsPath(_ child: MountedElement) -> Bool {
+        !wrapsContent || writingOrder[child.id] == 0 || Self.declarationTypes.contains(child.type)
     }
 
     /// Whether what this element holds is its own, on no page's path: a slot, a collection's items, and a toolbar

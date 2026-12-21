@@ -49,14 +49,16 @@ extension MountedElement {
 
     /// The elements of `sought` in this element's tree, in the tree's order, each with its depth - how many
     /// elements stand between this one and it - looking into none of them, into no collection's items and into no
-    /// toolbar standing in content (`keepsWhatItHolds`).
+    /// toolbar standing in content (`keepsWhatItHolds`). A view wrapping its content counts as one with it: its
+    /// content stands at its depth, and its own structure - an inset's layer, a scope's parking place - is passed by.
+    /// Design: docs/design/host/pages.md#a-pages-actions
     func declarations(_ sought: NodeType, depth: Int = 0) -> [(element: MountedElement, depth: Int)] {
         // A toolbar's groups are its own: the walk that finds a page's declarations starts at no toolbar.
         guard type != .toolbar else { return [] }
         return children.flatMap { child -> [(element: MountedElement, depth: Int)] in
             if child.type == sought { return [(child, depth)] }
-            if child.keepsWhatItHolds { return [] }
-            return child.declarations(sought, depth: depth + 1)
+            if child.keepsWhatItHolds || !standsOnItsPath(child) { return [] }
+            return child.declarations(sought, depth: wrapsContent ? depth : depth + 1)
         }
     }
 }

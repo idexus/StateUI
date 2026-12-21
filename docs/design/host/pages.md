@@ -306,7 +306,11 @@ standing alone is a group of one. At each position - the start, the end, the
 overflow - the groups stand by their `order`, then the outer at the edge -
 first at the start and in the overflow, last at the end - by how far out their
 declarer stands, the sidebar view's furthest, a page's by its depth in the page's
-tree (`ChromeActions`), then as declared. Each group behind the overflow is a
+tree (`ChromeActions`), then as declared. A view wrapping its content - an
+inset, an identity scope - counts as one with it: its content stands at its
+depth, so an inset between two declarations moves neither, and its own
+structure - an inset's layer, a scope's parking place - declares nothing for
+the page, as the page takes its content's title alone (`standsOnItsPath`). Each group behind the overflow is a
 section of it (`overflowSections`), as is each group that left the bar for want
 of room (`BarFit.groupsBehind`): a line stands between two - AppKit's separator
 item, a menu UIKit shows inline, a group of Android's menu, WinUI's
