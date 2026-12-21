@@ -390,7 +390,9 @@ alone. The newer stands a little lower - twelve points, on a phone's sheet
 from the bottom by a shorter height - and the one under it draws back,
 smaller and six points up, its top showing above the newer one. A newer
 sheet stands before the older in the page, so the stylesheet tells them by
-their order.
+their order. The sheet given the focus back as the one over it closes draws
+no ring round itself: the browser's ring round a dialog outlined the whole
+sheet, which is no control; what it holds keeps its own ring.
 
 ## Questions for the user
 

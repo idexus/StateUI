@@ -303,6 +303,25 @@ final class WebLookTests: XCTestCase {
         XCTAssertGreaterThan(Double(read[4]) ?? 0, 10, "the newer a little lower, the older's top showing above")
     }
 
+    /// A SHEET FOCUSED AGAIN DRAWS NO RING ROUND ITSELF: closing the sheet over it gives it the focus back, and the
+    /// browser's ring round a dialog outlined the whole sheet - a sheet is no control; what it holds keeps its own.
+    func testASheetFocusedAgainDrawsNoRingRoundItself() throws {
+        let host = WebRuntime.running {
+            Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                Button("Inside")
+            }
+        }
+        defer { host.finish() }
+        let sheet = "document.querySelector('dialog.stateui-sheet[open]')"
+        host.settle { (try? WebBrowser.truth("!!\(sheet)", on: 0)) == true }
+        let ring = try WebBrowser.evaluate("""
+            ((d) => { d.focus({ focusVisible: true }); const s = getComputedStyle(d);
+              return [d.matches(':focus-visible'), s.outlineStyle].join(' '); })(\(sheet))
+            """, on: 0)
+
+        XCTAssertEqual(ring, "true none", "focused, and no ring round the sheet")
+    }
+
     /// A phone's status bar and home indicator stand over the window: its bar reaches under the top, its words clear
     /// of it, and a page's content stands clear of the bottom, or under it where the content says so.
     func testAPageStandsClearOfWhatStandsOverTheWindow() throws {

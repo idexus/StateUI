@@ -673,6 +673,9 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
   transition: scale 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .stateui-sheet[open]:has(~ .stateui-sheet[open])::backdrop { background: transparent; }
+/* A sheet or a question given the focus back - the one over it closed - is no control: the browser's ring round the
+   dialog would outline it whole; what it holds keeps its own. */
+:is(.stateui-sheet, .stateui-question):focus-visible { outline: none; }
 .stateui-sheet[open]:has(~ .stateui-sheet[open]) { translate: 0 12px; }
 @media (max-width: 600px) {
   .stateui-sheet[open]:has(~ .stateui-sheet[open]) { translate: none; height: calc(100dvh - 60px); }
