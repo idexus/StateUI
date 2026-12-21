@@ -871,13 +871,10 @@
     }
 
     /// Whether this element is an arrangement of pages, whose children are its pages alone.
-    private var holdsSlotsApart: Bool { Self.arrangements.contains(type) }
+    private var holdsSlotsApart: Bool { NodeType.arrangements.contains(type) }
 
     /// Everything this element holds: its children, then its slots.
     var held: [MountedElement] { children + slots }
-
-    /// The arrangements of pages, which keep their slots apart from their pages.
-    private static let arrangements: Set<NodeType> = [.navigationStack, .tabView, .sidebarView]
 
     /// Puts a grid's or a ZStack's children in the order they are drawn: by `zIndex`, ties in the order
     /// written. Answers whether the order moved.

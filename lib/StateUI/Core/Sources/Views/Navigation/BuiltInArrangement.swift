@@ -7,16 +7,6 @@
 /// A view arranging pages: `NavigationStack`, `TabView`, `SidebarView` - the library's own, told by their type.
 protocol BuiltInArrangement: Arrangement {}
 
-extension NodeType {
-    /// The arrangements' node types.
-    static let arrangements: Set<NodeType> = [
-        NavigationStackContract.nodeType, TabViewContract.nodeType, SidebarViewContract.nodeType,
-    ]
-
-    /// Where a page stands: in a window, among an arrangement's pages, and in a sheet.
-    static let pagePositions: Set<NodeType> = arrangements.union([WindowContract.nodeType, SheetContract.nodeType])
-}
-
 extension Node {
     /// Whether a view of this type builds an arrangement at its root; nil where its body chooses at run time, or
     /// holds a view of any type.

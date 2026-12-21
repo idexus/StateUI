@@ -79,16 +79,13 @@ extension Node {
     /// made once.
     private static let arrangementTakes:
         [NodeType: (properties: Set<PropertyKey>, events: Set<EventKey>, said: String)] = {
-        let arrangements: [any ElementContract.Type] = [
-            NavigationStackContract.self, TabViewContract.self, SidebarViewContract.self,
-        ]
         let words: [(InternedName, String)] = [
             (PageElementContract.title.memberKey, "a title"), (IconElementContract.icon.memberKey, "an icon"),
             (BackgroundElementContract.background.memberKey, "the ground of its pages"),
             (OpenedLinkElementContract.linkOpened.memberKey, "the links its window is given"),
             (WindowCloseElementContract.windowCloseRequested.memberKey, "whether its window may close"),
         ]
-        return Dictionary(uniqueKeysWithValues: arrangements.map { contract in
+        return Dictionary(uniqueKeysWithValues: NodeType.arrangementContracts.map { contract in
             let worn = Set(declared(.property, in: contract.worn) + declared(.event, in: contract.worn))
             let said = words.filter { worn.contains($0.0) }.map(\.1)
             let listed = said.dropLast().joined(separator: ", ") + (said.count > 1 ? " and " : "") + (said.last ?? "nothing")

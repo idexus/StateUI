@@ -105,4 +105,32 @@ final class ArrangementTests: XCTestCase {
         XCTAssertTrue(SaidOnce.shared.everySaid.dropFirst(before).contains { $0.contains("arranges no pages") },
                       "and said")
     }
+
+    /// EVERY ARRANGEMENT IS TOLD ALIKE - by its type, by its node, through a view showing it and through its erasure -
+    /// and the one list of arrangements holds each, and nothing else.
+    func testEveryArrangementIsToldAlikeAtEveryBoundary() {
+        var told: Set<NodeType> = []
+        func check<Arranged: Arrangement>(_ arrangement: Arranged) {
+            let type = arrangement.node.type
+            told.insert(type)
+            XCTAssertEqual(Node.isArrangement(Arranged.self), true, "\(type.name) by its type")
+            XCTAssertEqual(arrangement.node.isArrangement, true, "\(type.name) by its node")
+            XCTAssertTrue(NodeType.arrangements.contains(type), "\(type.name) in the one list")
+            XCTAssertEqual(Node.isArrangement(Showing<Arranged>.self), true, "\(type.name) through a view showing it")
+            XCTAssertEqual(Node.page(Showing(arrangement: arrangement)).built.type, type, "standing where its page stands")
+            XCTAssertEqual(Node.page(AnyView(arrangement)).built.type, type, "\(type.name) through its erasure")
+        }
+        check(stack())
+        check(TabView([0]) { _ in Text("Tab") })
+        check(SidebarView { Text("Sidebar") } detail: { Text("Detail") })
+
+        XCTAssertEqual(told, NodeType.arrangements, "the one list holds every arrangement, and nothing else")
+    }
+}
+
+/// A view of the application's whose body is an arrangement.
+private struct Showing<Arranged: Arrangement>: View {
+    let arrangement: Arranged
+
+    var body: some View { arrangement }
 }
