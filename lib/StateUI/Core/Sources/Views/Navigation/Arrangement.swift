@@ -1,9 +1,10 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// A view arranging pages - `NavigationStack`, `TabView`, `SidebarView` - which stands where a page stands, and keeps
-/// what is written on it its own: an inset among it, so its modifiers follow in any order. The library's arrangements
-/// wear it; a type of the application's wearing it arranges no pages.
+/// A view that arranges pages: `NavigationStack`, `TabView` or `SidebarView`. It stands where a page stands and keeps
+/// what is written on it its own - an inset among it - so its own modifiers follow in any order. Only these three
+/// arrange pages: an element of the application's wearing it takes the same modifiers, and an inset written on it is
+/// left out, and said.
 public protocol Arrangement: ElementView, BarElement {}
 
 extension Arrangement {

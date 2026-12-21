@@ -49,16 +49,15 @@ struct MainPage: View {
 ```
 
 An arrangement of pages - `NavigationStack`, `TabView`, `SidebarView` - wears
-`Arrangement`, and a view whose body is one says so in its type, `some
-Arrangement`, which the compiler holds the body to. What is written on an
-arrangement stays its own: an inset along one of its edges stays as its pages
-come and go, and the arrangement's own modifiers follow it in any order:
+`Arrangement`. What is written on it stays its own: an inset along one of
+its edges stays as its pages come and go, and the arrangement's own modifiers
+follow it in any order:
 
 ```swift
 struct OfflinePage: View {
     @State private var path: [Int] = []
 
-    var body: some Arrangement {
+    var body: some View {
         NavigationStack($path) {
             Text("Home")
         } destination: { number in

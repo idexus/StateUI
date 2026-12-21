@@ -122,12 +122,13 @@ Every application follows one structural path:
 Application -> Scene -> windows -> a view
 ```
 
-An application declares its scenes, and a scene its windows. A window shows a
-page, and a page either arranges other pages - `NavigationStack`, `TabView`,
-`SidebarView` - or shows content. Each declares what it is made of in its `body`. Runtime properties such as
-styles, window title and geometry belong to session objects in the
-environment; what the page is - its title - the view it shows says by
-modifier.
+An application declares its scenes in its `body`, and a scene its windows in
+its own. A window shows a page: an arrangement - `NavigationStack`, `TabView`,
+`SidebarView` - arranges other pages, and any other view is a page's content.
+A view of the application's own says what it is made of in its `body`.
+Runtime properties such as styles, window title and geometry belong to
+session objects in the environment; what the page is - its title - the view
+it shows says by modifier.
 
 ```swift
 struct NotesApp: Application {
