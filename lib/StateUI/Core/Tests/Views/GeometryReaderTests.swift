@@ -199,8 +199,8 @@ final class GeometryReaderTests: XCTestCase {
         func tree() -> Node {
             Node(type: "Window", children: [
                 VStack {
-                    GeometryReader { frame in
-                        Text("\(Int(frame.width)) wide")
+                    GeometryReader { geometry in
+                        Text("\(Int(geometry.size.width)) wide")
                     }
                 }.node,
             ])
@@ -235,8 +235,8 @@ final class GeometryReaderTests: XCTestCase {
         func tree() -> Node {
             Node(type: "Window", children: [
                 VStack {
-                    GeometryReader { frame in
-                        Text("\(Int(frame.width)) wide")
+                    GeometryReader { geometry in
+                        Text("\(Int(geometry.size.width)) wide")
                     }
 
                     Text("sibling")
@@ -279,7 +279,7 @@ final class GeometryReaderTests: XCTestCase {
         }
 
         func tree() -> Node {
-            Node(type: "Window", children: [VStack { GeometryReader { frame in shown(frame) } }.node])
+            Node(type: "Window", children: [VStack { GeometryReader { geometry in shown(geometry.frame) } }.node])
         }
 
         let grid = renders.render(tree()).children.first?.children.first
@@ -297,6 +297,75 @@ final class GeometryReaderTests: XCTestCase {
         }
 
         XCTAssertEqual(built.frames.map(\.width), [300], "built for the frame once, and for no scroll")
+        Renderer.shared.clearInvalidation()
+    }
+
+    /// Content reading where its reader stands in the window is built again for each scrolled report - it read
+    /// that fact - while one reading the size alone is not.
+    func testContentReadingTheWindowsFrameIsBuiltForEachScroll() throws {
+        let renders = Renders()
+        let (inWindow, sized) = (Heard(), Heard())
+
+        func tree() -> Node {
+            Node(type: "Window", children: [VStack {
+                GeometryReader { geometry in
+                    inWindow.frames.append(geometry.frame(in: .global))
+                    return Text("at \(Int(geometry.frame(in: .global).y))")
+                }
+                GeometryReader { geometry in
+                    sized.frames.append(Rect(x: 0, y: 0, width: geometry.size.width, height: geometry.size.height))
+                    return Text("\(Int(geometry.size.width)) wide")
+                }
+            }.node])
+        }
+
+        let stack = try XCTUnwrap(renders.render(tree()).children.first)
+        let ids = stack.children.map { $0.events?[.layoutFrameChanged] ?? -1 }
+        XCTAssertEqual(ids.count, 2)
+        Renderer.shared.clearInvalidation()
+        for id in ids { renders.fire(id, with: payload) }
+        renders.revisit(changed: Renderer.shared.pendingChanges)
+
+        for scrolled in 1...3 {
+            Renderer.shared.clearInvalidation()
+            let y = 220 - Double(scrolled * 40)
+            for id in ids { renders.fire(id, with: [.numbers([10, 20, 300, 400, 110, y, 110, y - 44])]) }
+            renders.revisit(changed: Renderer.shared.pendingChanges)
+        }
+
+        XCTAssertEqual(inWindow.frames.map(\.y), [220, 180, 140, 100], "built for each place in the window")
+        XCTAssertEqual(sized.frames.map(\.width), [300], "built for the size once")
+        Renderer.shared.clearInvalidation()
+    }
+
+    /// One report hands every fact: the size, the frame in the parent, in the window and from the safe area.
+    func testAGeometryHandsEveryFactOfOneReport() {
+        let renders = Renders()
+        let seen = Heard()
+
+        func tree() -> Node {
+            Node(type: "Window", children: [VStack {
+                GeometryReader { geometry in
+                    seen.frames += [
+                        geometry.frame, geometry.frame(in: .parent), geometry.frame(in: .global),
+                        geometry.frame(in: .safeArea),
+                        Rect(x: 0, y: 0, width: geometry.size.width, height: geometry.size.height),
+                    ]
+                    return Text("read")
+                }
+            }.node])
+        }
+
+        let grid = renders.render(tree()).children.first?.children.first
+        Renderer.shared.clearInvalidation()
+        renders.fire(grid?.events?[.layoutFrameChanged] ?? -1, with: payload)
+        renders.revisit(changed: Renderer.shared.pendingChanges)
+
+        XCTAssertEqual(seen.frames, [
+            Rect(x: 10, y: 20, width: 300, height: 400), Rect(x: 10, y: 20, width: 300, height: 400),
+            Rect(x: 110, y: 220, width: 300, height: 400), Rect(x: 110, y: 176, width: 300, height: 400),
+            Rect(x: 0, y: 0, width: 300, height: 400),
+        ])
         Renderer.shared.clearInvalidation()
     }
 }

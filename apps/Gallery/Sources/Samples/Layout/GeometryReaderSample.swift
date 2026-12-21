@@ -47,11 +47,13 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                     .textColor(Palette.brand)
 
                 // The reader's content is built FROM the measurement, which
-                // is the reader's own @State. The three handlers write the
-                // page's states instead, and the three lines below are
-                // handed them - so a settled frame builds the reader alone.
-                GeometryReader { frame in
-                    Text("\(Int(frame.width)) × \(Int(frame.height))")
+                // is the reader's own @State - each fact its own, so these
+                // words, reading the size alone, stand still as a scroll
+                // moves the reader. The three handlers write the page's
+                // states instead, and the three lines below are handed them
+                // - so a settled frame builds the reader alone.
+                GeometryReader { geometry in
+                    Text("\(Int(geometry.size.width)) × \(Int(geometry.size.height))")
                         .font(.size(22).weight(.bold))
                         .textColor(Palette.onAccent)
                         .alignment(horizontal: .center, vertical: .center)

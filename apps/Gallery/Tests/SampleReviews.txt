@@ -52,7 +52,7 @@ FilesSample.swift 767a8a26df061299
 FontSample.swift 545abbffd87a7f7e
 FoundationProbeSample.swift 082c10765b6f8526
 GateSample.swift 7d1055a3324e7b4c
-GeometryReaderSample.swift 8b83f21e185098c6
+GeometryReaderSample.swift f29bdeca55f83356
 GridSample.swift d0eb2c630aeaf987
 HTTPRequestSample.swift 1a3f2d610360cfb7
 HandMovesStateSample.swift b9dc6b7fb5b82ac1
@@ -87,7 +87,7 @@ LocalDropSample.swift 3d664d8953f48e93
 LocalizationSample.swift e3b52c61ec4e610d
 LongPressSample.swift 9b5a84f308735640
 MainQueueSample.swift 0f67d3d302cc68a6
-MapSample.swift 0531ecda3116d8ad
+MapSample.swift f8b32a66b3403ef6
 MaterialsSample.swift 2aec8df4a5b50075
 MenuBarSample.swift 71f3f56ba8f18538
 ModalSample.swift b5ae0f409b7f1d67

@@ -79,8 +79,8 @@ struct MapSample: SampleContent, ExampleContent {
                 said = "map: \(rounded(location.latitude)), \(rounded(location.longitude))"
             }
 
-        GeometryReader { frame in
-            let beside = frame.height < 360 && frame.width > 280
+        GeometryReader { geometry in
+            let beside = geometry.size.height < 360 && geometry.size.width > 280
             Grid {
                 if beside {
                     ScrollView { options(stacked: true) }

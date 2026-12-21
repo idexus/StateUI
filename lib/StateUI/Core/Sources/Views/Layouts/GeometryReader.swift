@@ -112,57 +112,60 @@ private final class LastFrame {
     }
 }
 
-/// A container whose content is built from the space it was given.
+/// A container whose content is built from where it stands: its size, its frame in its parent and in the window.
 ///
-///     GeometryReader { frame in
-///         Text("half of \(Int(frame.width)) is \(Int(frame.width / 2))")
-///             .width(frame.width / 2)
+///     GeometryReader { geometry in
+///         Text("half of \(Int(geometry.size.width)) is \(Int(geometry.size.width / 2))")
+///             .width(geometry.size.width / 2)
 ///     }
 ///
-/// The closure runs again whenever the frame settles somewhere new; before the
-/// first layout it does not run, and the reader holds nothing. Several views stack on top of
+/// The closure runs again whenever a fact it read settles somewhere new; before
+/// the first layout it does not run, and the reader holds nothing. Several views stack on top of
 /// each other, as in a `Grid`. To report a frame rather than build from it,
 /// write `.onFrameChanged` on the view.
 public struct GeometryReader: View {
-    /// The last frame the layout settled on; nil until the first report.
-    @State private var frame: Rect?
+    /// Whether a layout measured the reader yet; until then it holds nothing.
+    @State private var measured = false
 
-    /// Which coordinates the closure is handed.
-    private let space: CoordinateSpace
+    /// Each fact of the last measurement in a state of its own, so the content reads only what it asks.
+    @State private var size = Size(width: 0, height: 0)
+    @State private var frame = Rect.zero
+    @State private var global = Rect.zero
+    @State private var safeArea = Rect.zero
 
-    /// What to show, given the space it will live in.
-    private let build: (Rect) -> [Node]
+    /// What to show, given where it will stand.
+    private let build: (ViewGeometry) -> [Node]
 
-    /// A reader handing its content closure the frame in its parent's
-    /// coordinates.
+    /// A reader handing its content closure the geometry its layout settled.
     ///
-    /// - Parameter content: What to show, built again as each measurement
-    ///   settles.
-    public init<Content: Views>(@ViewBuilder content: @escaping (Rect) -> Content) {
-        self.init(in: .parent, content: content)
-    }
-
-    /// The same, in the coordinates named - `.global` for where this sits in
-    /// the window, `.safeArea` for where it sits inside what is not covered.
-    ///
-    /// - Parameters:
-    ///   - space: Which coordinates to hand over.
-    ///   - content: What to show, built again as each measurement settles.
-    public init<Content: Views>(
-        in space: CoordinateSpace,
-        @ViewBuilder content: @escaping (Rect) -> Content
-    ) {
-        self.space = space
+    /// - Parameter content: What to show, built again as a fact it read settles anew.
+    public init<Content: Views>(@ViewBuilder content: @escaping (ViewGeometry) -> Content) {
         self.build = { content($0).nodes }
     }
 
-    /// The content, in a Grid that fills the offered space and writes its own
-    /// frame into the state this body reads.
+    /// The content, in a Grid that fills the offered space and writes its measurement into the states it reads.
     public var body: some View {
-        // An equal frame writes nothing: a rebuilt reader hears its frame once more, and a write would rebuild it
-        // again for every scrolled report.
-        Grid { BuiltViews(nodes: frame.map(build) ?? []) }
-            .onFrameChanged(in: space) { if frame != $0 { frame = $0 } }
+        let geometry = ViewGeometry(size: $size, frame: $frame, global: $global, safeArea: $safeArea)
+        // An equal fact writes nothing: a rebuilt reader hears its frame once more, and a scroll moves the window's
+        // frame alone - content reading the size or the parent's frame is not built again for it.
+        // Design: docs/design/views/measured-layouts.md#frame-reader
+        return Grid { BuiltViews(nodes: measured ? build(geometry) : []) }
+            .onFrameReported { report in
+                if size != report.size { size = report.size }
+                if frame != report.frame { frame = report.frame }
+                if global != report.global { global = report.global }
+                if safeArea != report.safeArea { safeArea = report.safeArea }
+                if !measured { measured = true }
+            }
+    }
+}
+
+extension View {
+    /// Every space of this view's frame as its layout settles it, in one report.
+    fileprivate func onFrameReported(_ handler: @escaping @MainActor (FrameReport) -> Void) -> Modified {
+        onEvent(Self.frameEvent(of: .layout)) { numbers in
+            if let report = FrameReport(numbers) { handler(report) }
+        }
     }
 }
 
@@ -176,6 +179,9 @@ struct FrameReport {
 
     /// And measured from where content can safely sit.
     let safeArea: Rect
+
+    /// The size, the same in every space.
+    var size: Size { Size(width: frame.width, height: frame.height) }
 
     /// Reads the eight numbers of one report - x, y, width, height, windowX,
     /// windowY, safeX, safeY; any other count is nil.

@@ -961,15 +961,18 @@ a visual transform never reports, because it does not alter the layout
 rectangle; an animated layout property - a width on its way - reports the
 rectangles that the host actually settles.
 
-`GeometryReader` owns the measured rectangle as its own state and rebuilds only
-its content from that value. A `CoordinateSpace` says what the rectangle is
-measured against - `.parent`, `.safeArea` or `.global` - as `.onFrameChanged(in:)`
-takes it too. Its closure runs once the first native frame report
-supplies the measured rectangle; until then the reader holds nothing:
+`GeometryReader` hands its content a `ViewGeometry`: the reader's `size`, its
+`frame` in its parent, and `frame(in:)` in a `CoordinateSpace` - `.parent`,
+`.global` or `.safeArea`, as `.onFrameChanged(in:)` takes it too. The reader
+owns each fact as a state of its own, so its content is built again when a
+fact it read settles anew and for nothing else: content reading the size stands
+still as a scroll moves the reader in the window. Its closure runs once the
+first native frame report supplies the measurement; until then the reader
+holds nothing:
 
 ```swift
-GeometryReader { frame in
-    Text("\(Int(frame.width)) x \(Int(frame.height))")
+GeometryReader { geometry in
+    Text("\(Int(geometry.size.width)) x \(Int(geometry.size.height))")
 }
 ```
 

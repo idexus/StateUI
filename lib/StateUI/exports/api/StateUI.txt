@@ -1127,6 +1127,7 @@ swift.conformance ViewContract: Swift.Sendable
 swift.conformance ViewFrameStage: Swift.Equatable
 swift.conformance ViewFrameStage: Swift.Hashable
 swift.conformance ViewFrameStage: Swift.Sendable
+swift.conformance ViewGeometry: Swift.Sendable
 swift.conformance ViewScope: StateUI.View
 swift.conformance ViewScope: StateUI.Views
 swift.conformance ViewScope: Swift.Sendable
@@ -1813,8 +1814,7 @@ swift.init FontFamily.init(stringLiteral:): init(stringLiteral name: String)
 swift.init ForEach.init(_:content:): @MainActor init<Items, Content>(_ items: Items, @ViewBuilder content: (Items.Element) -> Content) where Items : RandomAccessCollection, Content : View, Items.Element : Hashable
 swift.init ForEach.init(_:id:content:): @MainActor init<Items, ID, Content>(_ items: Items, id: KeyPath<Items.Element, ID>, @ViewBuilder content: (Items.Element) -> Content) where Items : RandomAccessCollection, ID : Hashable, Content : View
 swift.init Gate.init(_:): @MainActor init(_ policy: GatePolicy)
-swift.init GeometryReader.init(content:): @MainActor init<Content>(@ViewBuilder content: @escaping (Rect) -> Content) where Content : Views
-swift.init GeometryReader.init(in:content:): @MainActor init<Content>(in space: CoordinateSpace, @ViewBuilder content: @escaping (Rect) -> Content) where Content : Views
+swift.init GeometryReader.init(content:): @MainActor init<Content>(@ViewBuilder content: @escaping (ViewGeometry) -> Content) where Content : Views
 swift.init GradientStop.init(_:_:): init(_ color: Color, _ offset: Double)
 swift.init Grid.init(): @MainActor init()
 swift.init Grid.init(content:): @MainActor init<Content>(@ViewBuilder content: @escaping () -> Content) where Content : Views
@@ -2669,6 +2669,7 @@ swift.method View.showsTitle(_:): @MainActor func showsTitle(_ state: Binding<Bo
 swift.method View.showsTitle(_:): @MainActor func showsTitle(_ value: Bool) -> Self.Modified
 swift.method View.splitLength(_:): @MainActor func splitLength(_ state: Binding<GridLength>) -> Self.Modified
 swift.method View.toolbar(_:_:): @MainActor func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Self.Modified
+swift.method ViewGeometry.frame(in:): @MainActor func frame(in space: CoordinateSpace) -> Rect
 swift.method ViewProperties.alignment(horizontal:): @MainActor func alignment(horizontal: HorizontalAlignment) -> Self.Modified
 swift.method ViewProperties.alignment(horizontal:vertical:): @MainActor func alignment(horizontal: HorizontalAlignment, vertical: VerticalAlignment) -> Self.Modified
 swift.method ViewProperties.alignment(vertical:): @MainActor func alignment(vertical: VerticalAlignment) -> Self.Modified
@@ -3119,6 +3120,8 @@ swift.property UserLocale.timeZone: @MainActor var timeZone: TimeZoneName? { get
 swift.property UserLocale.uses24HourClock: @MainActor var uses24HourClock: Bool { get }
 swift.property UserLocale.writingDirection: @MainActor var writingDirection: WritingDirection { get }
 swift.property View.body: @ViewBuilder @MainActor var body: Self.Body { get }
+swift.property ViewGeometry.frame: @MainActor var frame: Rect { get }
+swift.property ViewGeometry.size: @MainActor var size: Size { get }
 swift.property ViewScope.body: @MainActor var body: some View { get }
 swift.property WebNavigation.address: var address: String
 swift.property WebNavigation.kind: var kind: WebNavigationKind
@@ -3329,6 +3332,7 @@ swift.struct ToolbarLabel: @MainActor struct ToolbarLabel
 swift.struct ToolbarToggle: @MainActor struct ToolbarToggle
 swift.struct Transition: struct Transition
 swift.struct TransitionEffect: struct TransitionEffect
+swift.struct ViewGeometry: @MainActor struct ViewGeometry
 swift.struct ViewScope: @MainActor struct ViewScope<Content> where Content : View
 swift.struct ViewTransform: struct ViewTransform
 swift.struct WallClock: @MainActor struct WallClock

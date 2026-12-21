@@ -25,7 +25,7 @@ private struct FramesPage: View {
                 .height(60)
                 .samples(\.layoutFrame, into: $room)
                 .onFrameChanged { frame in said = "\(Int(frame.width))x\(Int(frame.height))" }
-            GeometryReader { frame in Text("reader \(Int(frame.width))") }
+            GeometryReader { geometry in Text("reader \(Int(geometry.size.width))") }
                 .width(90)
                 .height(20)
             Button("Widen") { wide = true }

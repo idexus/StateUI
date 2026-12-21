@@ -62,11 +62,16 @@ causes, at both.
 ## Frame reader
 
 `GeometryReader` is composed over the modifier, and earns its place by what the
-modifier cannot do: its content is built from the measurement. It holds the
-last frame in a `@State` of its own, in a `Grid` that fills the offered space
-and reports its own frame, so the closure runs again whenever the frame
-settles somewhere new; the measurement arrives through the same channel as
-every other report, and nothing about it exists in the host. Before the first
+modifier cannot do: its content is built from the measurement. It hands its
+content a `ViewGeometry` and holds each fact of the last report - the size, the
+frame in the parent, in the window, from the safe area - in a `@State` of its
+own, in a `Grid` that fills the offered space and reports its own frame. The
+geometry reads a fact's state only where the content asks for it, so the content
+is a reader of what it asked alone: a scroll moves the window's frame and
+builds content reading the size not at all, and a fact added later - the safe
+area, reserved regions - costs nothing to content that never reads it. An equal
+fact writes nothing. The measurement arrives through the same channel as every
+other report, and nothing about it exists in the host. Before the first
 report the closure does not run and the reader holds nothing: content built
 for a zero rectangle would stand at no size and grow when the frame came, and
 a web engine keeps the height of a caption it measured at no width, a list
