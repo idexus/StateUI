@@ -40,6 +40,9 @@
         case "ProgressBar": return dressing.dress(Bare(contract: ProgressBarContract.self))
         case "Rectangle": return dressing.dress(Rectangle())
         case "Surface": return dressing.dress(Surface())
+        case "SafeAreaInset":
+            // Written through its modifier, as an application writes it: the inset around words.
+            return dressing.dress(AnyView(Text("Body").safeAreaInset(edge: .bottom, spacing: 0) { Text("Bar") }))
         case "ScrollView": return dressing.dress(ScrollView())
         case "SearchField": return dressing.dress(Bare(contract: SearchFieldContract.self))
         case "Slider": return dressing.dress(Bare(contract: SliderContract.self))

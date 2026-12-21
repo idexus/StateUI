@@ -60,6 +60,8 @@
         NavigationStackFamily.self,
         OverlayFamily.self,
         BottomViewFamily.self,
+        SafeAreaInsetFamily.self,
+        ScrollEdgeFamily.self,
         PageFamily.self,
         MapMarkerFamily.self,
         SceneFamily.self,

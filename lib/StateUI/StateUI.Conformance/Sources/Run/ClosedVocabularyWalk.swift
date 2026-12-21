@@ -113,7 +113,13 @@
             let titled = words.pageTitle("Page")
             let icon = says(ImageSource.self)
             return AnyView(TabView([0]) { _ in icon.map { AnyView(titled.pageIcon($0)) } ?? AnyView(titled) })
-        case "BottomView", "MapMarker", "Page":
+        case "SafeAreaInset" where member == nil || member == SafeAreaInsetContract.edge.name:
+            return AnyView(words.safeAreaInset(edge: says(SafeAreaEdge.self) ?? .bottom, spacing: 0) { Text("Bar") })
+        case "ScrollEdge" where member == nil || member == ScrollEdgeContract.treatment.name:
+            return AnyView(words.scrollEdge(says(ScrollEdgeTreatment.self) ?? .automatic))
+        case "ScrollEdge" where member == ScrollEdgeContract.edges.name:
+            return AnyView(words.scrollEdge(.automatic, at: says(SafeAreaEdges.self) ?? .vertical))
+        case "BottomView", "MapMarker", "Page", "SafeAreaInset", "ScrollEdge":
             return AnyView(Text("No page writes \(member ?? "")"))
         default:
             return BarElementFamily.declaring(element, written.map { [$0.worn] } ?? [], beside: after)
