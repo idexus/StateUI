@@ -73,8 +73,9 @@ final class WebButtonView: WebDOMView, WebWordsView {
         WebRelay.insert((contentLayout ?? words).node, into: control.node, at: 0)
         control.listen("click") { [weak self] in
             guard let self else { return }
-            // The host layer opens a link's address, as a launched one opens, in place of the browser's following.
-            if self.anchors { WebRelay.takeEvent() }
+            // The host layer opens a link's address, as a launched one opens, in place of the browser's following - but
+            // a fragment of the page's own, which the browser follows in place and the page hears as its link.
+            if self.anchors, !self.leadsIntoThePage { WebRelay.takeEvent() }
             guard isEnabled, menu?.takes() != true else { return }
             onClicked()
         }
@@ -90,9 +91,15 @@ final class WebButtonView: WebDOMView, WebWordsView {
 
     private func showAddress() {
         guard anchors else { return }
-        let opened = address.flatMap { HostAddress.namesItsScheme($0) && WebFileToolkit.launches($0) ? $0 : nil }
+        let opened = address.flatMap {
+            leadsIntoThePage || HostAddress.namesItsScheme($0) && WebFileToolkit.launches($0) ? $0 : nil
+        }
         attribute("href", isEnabled ? opened : nil)
     }
+
+    /// Whether the address is a fragment of the page's own - the application's link on the Web.
+    /// Design: docs/design/platforms/web/runtime.md#a-link-into-the-page
+    private var leadsIntoThePage: Bool { address?.first == "#" }
 
     /// The padding the application writes: around a split's words and arrow as around a plain button's - its start
     /// before the words, its end after the arrow, its top and bottom on both parts, every point of the box a part's;

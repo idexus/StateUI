@@ -63,6 +63,26 @@ final class WebLinksTests: XCTestCase {
         XCTAssertEqual(back, 1, "back over the page's own entry is the way back")
     }
 
+    /// A LINK TO A FRAGMENT OF THE PAGE LEADS THERE: its address the page's own, the browser follows it in place
+    /// as it is clicked, and the application hears the link - as a link of its own scheme leads into it elsewhere.
+    func testALinkToAFragmentLeadsIntoThePage() throws {
+        try WebBrowser.run("history.replaceState(null, '', location.pathname + location.search)")
+        let heard = Heard()
+        let host = WebRuntime.running(application: { LinkedApplication(heard: heard, link: "#note/9") })
+        defer {
+            host.finish()
+            try? WebBrowser.run("history.replaceState(null, '', location.pathname + location.search)")
+        }
+        let link = "document.querySelector('a.stateui-link')"
+        try settle(host) { try WebBrowser.truth("!!\(link)", on: 0) }
+        XCTAssertEqual(try WebBrowser.evaluate("\(link).getAttribute('href')", on: 0), "#note/9", "the page's own address")
+
+        try WebBrowser.run("\(link).click()")
+        try settle(host) { !heard.addresses.isEmpty }
+        XCTAssertEqual(try WebBrowser.evaluate("location.hash", on: 0), "#note/9")
+        XCTAssertTrue(heard.addresses.last?.hasSuffix("#note/9") == true, "the application heard it: \(heard.addresses)")
+    }
+
     /// Steps the page until `done`, a few seconds at most.
     private func settle(_ host: WebRuntime, until done: () throws -> Bool) throws {
         for _ in 0..<100 {
@@ -80,12 +100,17 @@ private final class Heard {
 
 private struct LinkedApplication: Application {
     var heard = Heard()
+    /// A link the window shows, where one is given.
+    var link: String?
 
     var body: some Scene {
-        let heard = self.heard
+        let (heard, link) = (self.heard, self.link)
         return WindowGroup {
-            Text("Links")
-                .onLinkOpened { heard.addresses.append($0) }
+            VStack {
+                Text("Links")
+                if let link { Link("Open the note", address: link) }
+            }
+            .onLinkOpened { heard.addresses.append($0) }
         }
     }
 }

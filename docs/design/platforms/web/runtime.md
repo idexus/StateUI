@@ -225,6 +225,15 @@ with no fragment is a start with no link. A fragment's move is never the way
 back: the browser moves its history for it too, and the host takes a move of
 its history for its way back only where the fragment stayed.
 
+## A link into the page
+
+A `Link` whose address is a fragment - `#sample/tap`, the application's own
+link on the Web - stands as the page's own address: its `href` written as it
+is, and followed by the browser in place as it is clicked, so the fragment
+moves and the page hears it as [a link opened](#a-link-opened). Every other
+address the host layer opens as a launch does, in place of the browser's
+following, and only where it names a scheme the page may open.
+
 ## The clipboard
 
 The clipboard is the browser's: words are written as the page's text, and
