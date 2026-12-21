@@ -128,10 +128,11 @@ final class AndroidStackViewTests: XCTestCase {
     }
 
     /// A row whose direction is right to left fills from the right; the direction is its parent's, and the
-    /// parent turning lays the row out again.
+    /// parent turning lays the row out again - under less motion, so its places are read where they arrive rather
+    /// than on the way a turn carries them.
     func testARowRightToLeftFillsFromTheRightAndFollowsItsParentsTurn() throws {
         try onMainActor {
-            let host = AndroidRuntime.running { TurningRow() }
+            let host = AndroidRuntime.running(reducesMotion: true) { TurningRow() }
             host.layOut(width: 1080, height: 1920)
             let labels = host.views(AndroidTextView.self)
             XCTAssertEqual(labels.map { $0.frame.x }, [1080 - 12 - 60, 1080 - 80 - 20], "\(labels.map(\.frame))")
