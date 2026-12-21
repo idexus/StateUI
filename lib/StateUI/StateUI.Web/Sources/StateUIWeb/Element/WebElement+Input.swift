@@ -16,8 +16,10 @@ extension WebElement {
         if hearing.contains(.taps), !listening.contains(.taps) {
             listening.insert(.taps)
             view.hearPress { [weak self] phase, at, size, byFinger in
-                if phase == .began { self?.pressedByFinger = byFinger }
-                self?.heard(.taps, .press(phase, at: at, size: size, byFinger: byFinger))
+                guard let self else { return }
+                if phase == .began { pressedByFinger = byFinger }
+                fingerPressTapped = phase == .ended && ButtonPress.isOver(at, in: size, byFinger: byFinger)
+                heard(.taps, .press(phase, at: at, size: size, byFinger: byFinger))
             }
             view.listen("click") { [weak self] in
                 // A pointer's tap is its press's; a click no pointer made - the keyboard's, a screen reader's - taps,
@@ -25,8 +27,10 @@ extension WebElement {
                 // again as its control's.
                 guard let self, !WebRelay.eventPassesToControl else { return }
                 var clicks = WebRelay.eventClicks
-                if clicks > 0, pressedByFinger {
+                if clicks > 0, pressedByFinger, fingerPressTapped {
                     clicks = fingerTaps.tapped(at: WebRelay.eventPoint, time: .milliseconds(WebRelay.eventTime))
+                } else if clicks > 0, pressedByFinger {
+                    fingerTaps.tappedNothing()
                 }
                 guard clicks == 0 || element.countsTapRuns else { return }
                 heard(.taps, .tap(run: clicks))

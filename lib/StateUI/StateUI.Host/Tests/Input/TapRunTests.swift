@@ -17,6 +17,15 @@ final class TapRunTests: XCTestCase {
         XCTAssertEqual(run.tapped(at: Point(x: 200, y: 100), time: .milliseconds(-4000)), 1, "too far")
     }
 
+    /// A press that tapped nothing between two taps - let go off the view, or taken away - breaks their run.
+    func testAPressThatTappedNothingBreaksTheRun() {
+        var run = TapRun(interval: .milliseconds(300), slop: 20)
+        XCTAssertEqual(run.tapped(at: Point(x: 10, y: 10), time: .milliseconds(0)), 1)
+        run.tappedNothing()
+        XCTAssertEqual(run.tapped(at: Point(x: 10, y: 10), time: .milliseconds(100)), 1, "after a press that tapped nothing")
+        XCTAssertEqual(run.tapped(at: Point(x: 10, y: 10), time: .milliseconds(200)), 2)
+    }
+
     /// A native clock that turned over between two taps - GTK's milliseconds wrap past 2^32, WinUI's relay's past
     /// 2^31 - starts a run, a whole second having passed: only time going forward carries a run on.
     func testAClockTurnedOverStartsARun() {

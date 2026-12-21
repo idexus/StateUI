@@ -41,4 +41,10 @@
         last = (time, point, count)
         return count
     }
+
+    /// A press that tapped nothing - let go off the view, or taken away: the next tap starts a run.
+    /// Design: docs/design/host/runtime.md#a-run-of-taps
+    public mutating func tappedNothing() {
+        last = nil
+    }
 }

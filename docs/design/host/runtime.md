@@ -983,7 +983,10 @@ double-click time and a radius of half its double-click width - and starts
 one otherwise, so two quick taps
 far apart are two single taps on both. Only time going forward carries a run
 on: a native clock's milliseconds wrap - GTK's past 2^32, WinUI's relay's past
-2^31 - and a tap told after the turn starts a run.
+2^31 - and a tap told after the turn starts a run. A press that tapped
+nothing - let go off the view, or taken away - breaks the run
+(`tappedNothing`): where the relay counts, the click such a press makes is no
+tap's, and the next tap starts a run.
 
 A pointer's run is its window's, as a desktop counts a double click: AppKit's
 click count and a browser's `detail` are the window's already, and WinUI and

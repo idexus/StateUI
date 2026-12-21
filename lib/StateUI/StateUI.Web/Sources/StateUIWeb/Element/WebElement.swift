@@ -50,10 +50,12 @@ final class WebElement: NativeElement {
     /// The pointer pressed with ⌥/Alt over the element, read as two fingers, while it is down.
     var mirroring: Int?
 
-    /// Whether a finger made the last press on the view, and the run its taps make: a phone's browser clicks each
-    /// tap with a count of one, so the view counts a finger's run itself, as UIKit measures a double tap.
+    /// Whether a finger made the last press on the view, whether it was let go over the view, and the run its taps
+    /// make: a phone's browser clicks each tap with a count of one, so the view counts a finger's run itself, as
+    /// UIKit measures a double tap.
     /// Design: docs/design/host/runtime.md#a-run-of-taps
     var pressedByFinger = false
+    var fingerPressTapped = false
     var fingerTaps = TapRun(interval: .milliseconds(350), slop: 45)
 
     /// The hand over a layout, its fingers as the host layer reads them: past four CSS pixels along either axis it
