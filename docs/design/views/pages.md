@@ -341,7 +341,9 @@ declarations appear before it: each stands by a path of its own, its kind and
 how many of its kind came before it (`Node.appendDeclared`), and an inset's
 layer by its own path beside the view it holds, so a bar's action appearing
 or the view taking an identity moves none of them
-([keys](../core/identity-and-diffing.md#keys)).
+([keys](../core/identity-and-diffing.md#keys)). The layer is StateUI's own and
+wears no style of the application's (`.style(.platform)`): a style every
+ZStack wears changes no inset.
 
 ## A pop report only shortens
 

@@ -164,6 +164,25 @@ final class SafeAreaInsetTests: XCTestCase {
         XCTAssertEqual(layer(), first, "and gave it up")
     }
 
+    /// AN INSET'S OWN LAYER WEARS NO STYLE OF THE APPLICATION'S: a style every ZStack wears dims no inset, while a
+    /// ZStack the author writes in it wears it.
+    func testAnInsetsOwnLayerWearsNoStyleOfTheSheet() throws {
+        let sheet = StyleSheet { Style<ZStack>().opacity(0.5) }
+        let renders = Renders()
+        renders.render(VStack {
+            Text("Body").safeAreaInset(edge: .bottom) { Text("Composer") }
+            Text("Body").safeAreaInset(edge: .top) { ZStack { Text("Heading") } }
+        }.node, styles: sheet)
+        let insets = renders.elements.filter { $0.type == SafeAreaInsetContract.nodeType }
+        XCTAssertEqual(insets.count, 2)
+        for inset in insets {
+            XCTAssertNil(inset.children.last?.properties[VisualElementContract.opacity.token], "the inset's own layer")
+        }
+        let authored = try XCTUnwrap(insets.last?.children.last?.children.first)
+        XCTAssertEqual(authored.type, ZStackContract.nodeType)
+        XCTAssertNotNil(authored.properties[VisualElementContract.opacity.token], "the author's ZStack wears it")
+    }
+
     /// AN ARRANGEMENT'S INSET STAYS THE ELEMENT IT IS AS PAGES ARE PUSHED AND POPPED.
     func testAnArrangementsInsetStaysItselfAsPagesComeAndGo() throws {
         let path = State(wrappedValue: [1])

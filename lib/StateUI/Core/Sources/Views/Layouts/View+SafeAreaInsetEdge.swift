@@ -15,9 +15,10 @@ extension View {
     public func safeAreaInset<Content: View>(
         edge: SafeAreaEdge, spacing: Double? = nil, @ViewBuilder _ content: () -> Content
     ) -> some View {
-        // The layer stands by a path of its own, so the view it holds taking or giving up an identity moves it nowhere.
+        // The layer is StateUI's own: it wears no style of the application's, and stands by a path of its own, so
+        // the view it holds taking or giving up an identity moves it nowhere.
         // Design: docs/design/views/pages.md#what-an-arrangement-declares
-        var layer = ZStack().node
+        var layer = ZStack().style(.platform).node
         layer.key = PathNumber().appending("safeAreaInset.layer")
         layer.children = [content().node]
         var inset = AnyView(node: Node(contract: SafeAreaInsetContract.self, children: [layer]))
