@@ -216,7 +216,26 @@ final class Differ {
             scoped.current[key] = .init(written: old.written, rendered: result.node, parent: standing, providers: scope)
             return result
         }
-        return revisitContents(rendered, walking: walking, standingAlready: standingAlready)
+        let said = rendered.type == .page ? rendered.children.first?.pageValues : nil
+        let result = revisitContents(rendered, walking: walking, standingAlready: standingAlready)
+        guard result.node === rendered, rendered.type == .page, rendered.children.first?.pageValues !== said else {
+            return result
+        }
+        return continuedPage(rendered, walked: result.patch)
+    }
+
+    /// A page whose view says something else of it once a walk returned from its content: described again from its
+    /// placeholder with the children the walk left, as they stand - its members compared, its content walked once.
+    /// Design: docs/design/views/pages.md#what-a-view-says-of-its-page
+    private func continuedPage(_ page: RenderedNode, walked: HostPatch) -> (node: RenderedNode, patch: HostPatch) {
+        guard let placeholder = page.placeholder else { return (page, walked) }
+        let work = ElementWork(
+            id: page.id, rendered: page, node: placeholder, forced: true, atPageRoot: page.atPageRoot,
+            pagePlacer: page.pagePlacer, outerScene: scene, start: 0)
+        var holder = HostPatch(id: page.id, type: page.type)
+        holder.children = walked.children
+        work.described = (page.children, holder)
+        return element(work)
     }
 
     /// A kept element built again from its placeholder, where a walk builds it: a scope's holder, an element whose
@@ -284,8 +303,13 @@ final class Differ {
             let child = rendered.children[index]
             if child.rests(for: changed) { continue }
             entered = true
+            let said = child.pageValues
             let (node, childPatch) = revisit(child)
             if node !== child { rendered.children[index] = node }
+            // Its content says something else of the page: what it forwards is worked out again, for its parent.
+            if index == 0, node.pageValues !== said, rendered.atPageRoot {
+                rendered.pageValues = Self.forwardedPageValues(of: rendered, content: node)
+            }
 
             if !childPatch.isEmpty {
                 changedChildren.append(childPatch)

@@ -163,10 +163,16 @@ composed view, they stand over what its `body` says, as any modifier written on
 a view stands over its body (`Node.Composed.expand(over:)`).
 
 The differ describes a page's view before the page itself and the page takes
-what the view said: its values, its channels and its handlers. The page takes
-the view's reads too, so a write to a state the values read describes the page
-again although the page itself read nothing. A page carries only the phases its
-view hears; a host raises a phase for which the page carries a handler.
+what the view said: its values, its channels and its handlers. The page reads
+none of what the view read. A write to a state the values read builds the view
+again, and as the walk returns along the content path - through an anchor, a
+wrapper - each element works out again what it forwards from its content and
+what it says itself, which it keeps apart (`RenderedNode.ownPageValues`,
+`Differ.forwardedPageValues`); a page whose view now says something else is
+described again from what the walk left, its members compared and its content
+walked once (`continuedPage`). A write only an inset's layer or a parked view
+reads says nothing of the page. A page carries only the phases its view hears;
+a host raises a phase for which the page carries a handler.
 
 The place decides, not the type, since any view may stand on a page. An
 arrangement standing where a page stands is the page. A `NavigationStack`, a

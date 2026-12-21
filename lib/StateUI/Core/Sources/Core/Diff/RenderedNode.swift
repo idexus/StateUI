@@ -115,8 +115,13 @@ final class RenderedNode {
     /// The numbers its engines are registered under, in written order; the closures live on the board.
     var engines: [Int] = []
 
-    /// What the view a page shows says of its page, for the page to take on every description of it.
+    /// What the view a page shows says of its page, for the page to take on every description of it: on its content
+    /// path, what it forwards - its content's with its own over them (`Differ.forwardedPageValues`).
     var pageValues: PageValues?
+
+    /// What it says of its page itself, apart from what its content says: kept so a walk returning from its content
+    /// works out what it forwards again.
+    var ownPageValues: PageValues?
 
     /// What stands it where a page stands, nil for none: the clean walk enters it from no parent.
     var pagePlacer: NodeType?

@@ -204,6 +204,41 @@ private struct Renaming: View {
     }
 }
 
+/// The renaming view on one branch of a view scope standing on an anchor.
+private struct AnchoredRenaming: View {
+    let builds: Builds
+    let other: Bool
+
+    var body: some View {
+        ViewScope {
+            if other { Text("Other") } else { Renaming(builds: builds) }
+        }
+        .onCreated {}
+    }
+}
+
+/// An inset around the renaming view, on one branch of a view scope standing on an anchor.
+private struct AnchoredInset: View {
+    let builds: Builds
+    let other: Bool
+
+    var body: some View {
+        ViewScope {
+            if other { Text("Other") } else { Renaming(builds: builds).safeAreaInset(edge: .bottom) { Text("Bar") } }
+        }
+        .onCreated {}
+    }
+}
+
+/// A count its own button moves, saying nothing of its page.
+private struct Counting: View {
+    @State private var count = 0
+
+    var body: some View {
+        Button("\(count)") { count += 1 }
+    }
+}
+
 /// A view naming its page from a state it is lent, as a channel.
 private struct Following: View {
     let name: Binding<String>
@@ -1098,6 +1133,57 @@ final class PageTests: XCTestCase {
         ])
         XCTAssertEqual(window.eventNames, HostPatch.windowEvents)
         XCTAssertEqual(window.children.map(\.type), [.page])
+    }
+
+    /// A WRITE A PAGE VALUE READS BEHIND AN ANCHOR SAYS IT AGAIN ON THE PAGE - on an anchor alone, in an inset, around
+    /// an inset - with the writer built once more and nothing else: the values come up the content path as the walk
+    /// returns, and the page takes the ready result.
+    func testAWriteAPageValueReadsBehindAnAnchorSaysItAgain() throws {
+        let pages: [(String, (Builds) -> Node)] = [
+            ("on an anchor", { Node.page(AnchoredRenaming(builds: $0, other: false)) }),
+            ("in an inset", {
+                Node.page(AnchoredRenaming(builds: $0, other: false).safeAreaInset(edge: .bottom) { Text("Bar") })
+            }),
+            ("around an inset", { Node.page(AnchoredInset(builds: $0, other: false)) }),
+        ]
+        for (place, page) in pages {
+            let builds = Builds()
+            let renders = Renders()
+            let first = renders.render(page(builds))
+            let rename = try XCTUnwrap(first.subtree.lazy.compactMap { $0.events?[.clicked] }.first, place)
+            XCTAssertEqual(first.properties["PageElement.title"], .string("Home"), place)
+            XCTAssertTrue(renders.fire(rename), place)
+
+            let walked = renders.revisit(changed: Renderer.shared.pendingChanges)
+            XCTAssertEqual(walked.properties["PageElement.title"], .string("Renamed"), place)
+            XCTAssertEqual(builds.count, 2, "\(place): the writer built once more")
+        }
+    }
+
+    /// WHAT AN OUTER VIEW SAYS OF THE PAGE STANDS OVER WHAT ITS CONTENT SAYS AS THE CONTENT CHANGES: the inner title
+    /// renamed behind an anchor moves no title of the page, and a walk after it says nothing.
+    func testAnOuterTitleStandsOverAnInnerOneRenamedBehindAnAnchor() throws {
+        let renders = Renders()
+        let first = renders.render(Node.page(AnchoredRenaming(builds: Builds(), other: false).pageTitle("Outer")))
+        XCTAssertEqual(first.properties["PageElement.title"], .string("Outer"))
+        let rename = try XCTUnwrap(first.subtree.lazy.compactMap { $0.events?[.clicked] }.first)
+        XCTAssertTrue(renders.fire(rename))
+
+        let walked = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertNil(walked.properties["PageElement.title"], "the outer title stands")
+        XCTAssertTrue(renders.revisit(changed: []).isEmpty, "and a walk after says nothing")
+    }
+
+    /// A WRITE ONLY AN INSET'S LAYER READS SAYS NOTHING OF THE PAGE: its title, its events stay as they were.
+    func testAWriteOnlyAnInsetsLayerReadsSaysNothingOfThePage() throws {
+        let renders = Renders()
+        let first = renders.render(Node.page(Text("Body").pageTitle("Home").safeAreaInset(edge: .bottom) { Counting() }))
+        let count = try XCTUnwrap(first.subtree.lazy.compactMap { $0.events?[.clicked] }.first)
+        XCTAssertTrue(renders.fire(count))
+
+        let walked = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertTrue(walked.properties.isEmpty, "no page value moved")
+        XCTAssertNil(walked.events, "no handler of the page moved")
     }
 }
 

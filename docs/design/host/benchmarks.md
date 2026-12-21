@@ -80,8 +80,9 @@ frame.
   a lift at 2400 points a second; thirty frames are measured. The throw
   rebuilds no card: the one render is the middle card changing.
 - **Two hundred rows in a new order.** A stack of two hundred composed rows,
-  the first put last twenty times. The page is built again and no row; no
-  view is made or let go.
+  the first put last twenty times. The view holding them is built again, and
+  no row; the page around it is walked, not built, and takes what its view
+  says of it. No view is made or let go.
 - **Fifty captions whose words shrink.** Fifty captions, each a box of 160
   points whose words shrink to 80, their boxes traveling there on sixteen
   frames of the host layer's own layout motion. Each caption counts how often

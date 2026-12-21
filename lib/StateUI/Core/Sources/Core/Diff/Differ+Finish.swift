@@ -65,10 +65,8 @@ extension Differ {
         result.covered = work.covered
 
         // What it says of the page it is the view of: a wrapper what its content says, its own over that.
-        result.pageValues = !work.atPageRoot ? nil
-            : node.type == .anchor ? children.first?.pageValues
-            : node.wrapsPageContent ? Self.pageValues(of: children.first, under: work.pageValues)
-            : work.pageValues
+        result.ownPageValues = work.atPageRoot ? work.pageValues : nil
+        result.pageValues = Self.forwardedPageValues(of: result, content: children.first)
 
         // What it runs as it leaves: this build's closures, the newest; and what it hears.
         replaceDrop(work.previous?.localDrop, with: node.localDrop)
@@ -84,9 +82,15 @@ extension Differ {
         return (result, work.patch)
     }
 
-    /// What a wrapper standing where a page's view stands says of the page: what its content says, `own` over it.
-    private static func pageValues(of content: RenderedNode?, under own: PageValues?) -> PageValues? {
-        guard let said = content?.pageValues else { return own }
-        return own.map { said.merged(under: $0) } ?? said
+    /// What `element` forwards of its page, `content` its first child: off a page's content path nothing; an anchor
+    /// what it holds says; a wrapper what its content says, its own over that; any other view its own. Worked out
+    /// as it is described, and again as a walk returns from its content.
+    /// Design: docs/design/views/pages.md#what-a-view-says-of-its-page
+    static func forwardedPageValues(of element: RenderedNode, content: RenderedNode?) -> PageValues? {
+        guard element.atPageRoot else { return nil }
+        if element.type == .anchor { return content?.pageValues }
+        guard element.wrapsPageContent else { return element.ownPageValues }
+        guard let said = content?.pageValues else { return element.ownPageValues }
+        return element.ownPageValues.map { said.merged(under: $0) } ?? said
     }
 }

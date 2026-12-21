@@ -34,7 +34,7 @@ final class ItemsScrollBenchmarks: XCTestCase {
         }
 
         XCTAssertEqual(work, Work(
-            renders: 108, built: 1_188, walks: 972, texts: 0, visited: 432, made: 2_916, applied: 3_456,
+            renders: 108, built: 1_080, walks: 972, texts: 0, visited: 540, made: 2_916, applied: 3_456,
             arranged: 0, presented: 0, placed: 0, left: 2_856))
     }
 }

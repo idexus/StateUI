@@ -417,11 +417,17 @@ extension Differ {
         return element ?? rendered.views[start].placeholder
     }
 
-    /// A page describes the view it shows first, and says what that view says of it; it reads all that view's own
-    /// build read, so a write the view's page values follow describes the page again.
+    /// A page describes the view it shows first, and says what that view says of it; it reads none of what the view
+    /// read: a write the view's page values follow builds the view again, and the walk returning from it continues
+    /// the page (`continuedPage`).
     /// Design: docs/design/views/pages.md#what-a-view-says-of-its-page
     @inline(never)
     private func describePage(_ work: ElementWork) {
+        // A page whose content a walk left as it stands takes what that content says now.
+        if let described = work.described {
+            if let said = described.children.first?.pageValues { work.node.take(said) }
+            return
+        }
         let rendered = work.rendered
         let reshaped = rendered.map { $0.type != work.node.type || !Self.sameKinds($0.views, work.views) } ?? false
         var holder = HostPatch(id: work.id, type: work.node.type)
@@ -429,17 +435,7 @@ extension Differ {
         let children = reconcileChildren(of: reshaped ? nil : rendered, node: work.node, into: &holder)
         describesPageRoot = false
 
-        if let root = children.first {
-            // Not what the view's element read for itself: no page value follows that. Through a wrapper, what its
-            // content read too.
-            var standing: RenderedNode? = root
-            while let element = standing {
-                let built = element.views.reduce(into: Set<ObjectIdentifier>()) { $0.formUnion($1.reads) }
-                work.reads.formUnion(element.reads.subtracting(element.ownReads).union(built))
-                standing = element.wrapsPageContent ? element.children.first : nil
-            }
-            if let said = root.pageValues { work.node.take(said) }
-        }
+        if let said = children.first?.pageValues { work.node.take(said) }
         work.described = (children, holder)
     }
 
