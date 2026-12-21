@@ -1766,7 +1766,7 @@ final class CatalogTests: XCTestCase {
 
         func walk(_ node: Node) {
             if node.events["pinchUpdated"] != nil { pinched.append(node) }
-            if node.properties["scale"] != nil { scaled.append(node) }
+            if node.properties["scale"] != nil || node.driven["scale"] != nil { scaled.append(node) }
             node.children.forEach(walk)
         }
 
@@ -1777,7 +1777,7 @@ final class CatalogTests: XCTestCase {
         XCTAssertEqual(pinched.count, 1)
         XCTAssertEqual(scaled.count, 1)
 
-        XCTAssertNil(pinched.first?.properties["scale"],
+        XCTAssertNil(pinched.first?.properties["scale"] ?? pinched.first?.driven["scale"].map { _ in .nothing },
                      "the recognizer is on the view it transforms, which is what stops a pinch")
         XCTAssertNil(scaled.first?.events["pinchUpdated"])
     }
@@ -1788,13 +1788,22 @@ final class CatalogTests: XCTestCase {
     /// `.ended`, with no `.began`: the host layer begins the pinch itself, so
     /// the sample always knows the size it had when the pinch began.
     func testThePinchSampleDoesNotWaitForAStatusThatMayNeverCome() throws {
-        // The sample owns its state now, so the test goes through a render the
+        // The sample owns its state, so the test goes through a render the
         // way the app does: fire the handler the host reports, then read the
-        // scale that lands on the tree.
+        // scale the rectangle is handed.
         let renders = Renders()
 
         let first = renders.render(PinchSample().node)
         let pinchUpdated = try XCTUnwrap(eventId("pinchUpdated", in: first))
+        // The scale is the state the rectangle is handed, read as the host reads it.
+        let scaled = try XCTUnwrap(driven(.scale, in: first))
+        var now = 0.0
+        func scale() throws -> Double {
+            renders.render(PinchSample().node, changed: Renderer.shared.pendingChanges)
+            now += 16
+            _ = HostBoundary.cycle(now: now, reducesMotion: false)
+            return try XCTUnwrap(HostBoundary.value(for: scaled).flatMap(HostBoundary.channelLanes(from:))?.destination.first)
+        }
 
         // What the element tells of a step and an end with no beginning: one begun for it, the spread from it.
         for (phase, scale) in [(GesturePhase.began, 1.0), (.changed, 1.02), (.ended, 1.02)] {
@@ -1803,9 +1812,7 @@ final class CatalogTests: XCTestCase {
             ])
         }
 
-        let second = renders.render(PinchSample().node, changed: Renderer.shared.pendingChanges)
-        XCTAssertEqual(try XCTUnwrap(number("scale", in: second)), 1.02, accuracy: 0.0001,
-                       "the scale did not follow a pinch that never said .began")
+        XCTAssertEqual(try scale(), 1.02, accuracy: 0.0001, "the scale did not follow a pinch that never said .began")
 
         // And a second gesture goes on from where the first left off.
         for (phase, scale) in [(GesturePhase.began, 1.0), (.changed, 1.02)] {
@@ -1814,8 +1821,7 @@ final class CatalogTests: XCTestCase {
             ])
         }
 
-        let third = renders.render(PinchSample().node, changed: Renderer.shared.pendingChanges)
-        XCTAssertEqual(try XCTUnwrap(number("scale", in: third)), 1.0404, accuracy: 0.0001)
+        XCTAssertEqual(try scale(), 1.0404, accuracy: 0.0001)
     }
 
     /// Removing the front card of the changing deck brings the card behind it
@@ -1907,17 +1913,6 @@ final class CatalogTests: XCTestCase {
 
         for child in patch.children {
             if let id = eventId(event, in: child) { return id }
-        }
-
-        return nil
-    }
-
-    /// The first value a patch carries for a property, wherever it landed.
-    private func number(_ property: PropertyKey, in patch: HostPatch) -> Double? {
-        if case .number(let value)? = patch.properties[property] { return value }
-
-        for child in patch.children {
-            if let value = number(property, in: child) { return value }
         }
 
         return nil

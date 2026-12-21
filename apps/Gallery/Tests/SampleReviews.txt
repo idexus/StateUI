@@ -103,7 +103,7 @@ PanSample.swift 2c9ca8c43bd035b6
 PanelHeaderSample.swift 5c2f2199aba087d7
 PersistentStateSample.swift 59ff836e4d9457bb
 PickerSample.swift 03fb23dacf758769
-PinchSample.swift 9edd8c3142d5b202
+PinchSample.swift 4ae7d4e3d60fc980
 PlatformSupportSample.swift bb86f919e5a8d199
 PointerSample.swift 04e313cea8ff3e70
 PollSample.swift ff6405ed1271e6db
