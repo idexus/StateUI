@@ -279,6 +279,31 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertEqual(log.turned, ["outer", "inner", "a"])
     }
 
+    /// A DIRECTION A PATCH TURNS CARRIES EVERY LAYOUT UNDER IT to its new places, as the patch carries the turned
+    /// one's: each arranges under its motion, from where its children stood. The language's direction turning lays
+    /// the tree out where it now stands.
+    @MainActor
+    func testADirectionAPatchTurnsCarriesTheLayoutsUnderIt() {
+        let (tree, log) = Self.tree()
+        let locale = StandardEnvironment.locale
+        defer { locale.writingDirection = .leftToRight }
+        var outer = HostPatch(id: .named("outer"), type: .zStack)
+        outer.children = .arranged([Self.stack("inner", ["a"])])
+        tree.apply(outer, complete: true)
+        tree.followTheLanguagesDirection()
+        log.traveling.removeAll()
+
+        var turned = HostPatch(id: .named("outer"), type: .zStack)
+        turned.properties = [.layoutDirection: .enumeration(LayoutDirection.rightToLeft.rawValue)]
+        tree.apply(turned, complete: false)
+        XCTAssertEqual(log.traveling, ["inner"], "the turned one's own patch carries it")
+
+        log.traveling.removeAll()
+        locale.writingDirection = .rightToLeft
+        tree.followTheLanguagesDirection()
+        XCTAssertEqual(log.traveling, [], "the language's turn")
+    }
+
     /// The language's direction turning lays the whole tree out again, and only a turn does.
     @MainActor
     func testTheLanguagesDirectionTurningArrangesEveryLayout() {
@@ -809,6 +834,33 @@ final class MountedTreeTests: XCTestCase {
         log.arranged.removeAll()
         tree.present(states: [700: .lanes([5])], properties: [:])
         XCTAssertEqual(log.arranged, ["raised"], "the order did not move")
+    }
+
+    /// A BOUND MEMBER CHOOSING A CHILD'S PLACE CARRIES IT THERE: an alignment or a cell a state moved at once is
+    /// something different the layout holds, as a patch's would be - it arranges under its motion - while a bound
+    /// size moves on its own lane and its layout follows it frame by frame.
+    @MainActor
+    func testABoundPlaceCarriesItsChildUnderItsLayoutsMotion() {
+        let (tree, log) = Self.tree(viewless: ["bare"])
+        var aligned = HostPatch(id: .named("aligned"), type: .text)
+        aligned.driven = .replace([
+            .horizontalAlignment: HostStateAttachment(state: 710, direction: .out, door: .plain, laneKind: .choice),
+            VisualElementContract.width.token: HostStateAttachment(
+                state: 711, direction: .out, door: .animated, laneKind: .number),
+        ])
+        var bare = HostPatch(id: .named("bare"), type: .zStack)
+        bare.children = .arranged([aligned])
+        var stack = HostPatch(id: .named("stack"), type: .stack)
+        stack.children = .arranged([bare])
+        tree.apply(stack, complete: true)
+        log.traveling.removeAll()
+
+        tree.present(states: [711: .lanes([120])], properties: [:])
+        XCTAssertEqual(log.traveling, [], "a size on its way: its layout follows it")
+
+        tree.present(states: [710: .lanes([2])], properties: [:])
+        XCTAssertEqual(log.traveling, ["stack"], "the layout drawing it, past the one with no view")
+        XCTAssertEqual(log.arranged.last, "stack")
     }
 
     /// Each element's `created` handler is taken once, in tree order; a window raises its own.
@@ -1344,6 +1396,8 @@ private final class NativeLog {
     var presented: [String: Set<PropertyKey>] = [:]
     var turned: [String] = []
     var interactions: [String: [Bool]] = [:]
+    /// The layouts the tree told their children travel, as a patch would.
+    var traveling: [String] = []
 }
 
 /// A native half that records what the tree asks of it.
@@ -1383,7 +1437,7 @@ private final class RecordingNative: NativeElement {
     func arrangeChildren() { log.arranged.append(name) }
     func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
+    func configureLayoutMotion() { log.traveling.append(name) }
     func directionChanged() { log.turned.append(name) }
     func deactivate() { log.left.append(name) }
 }

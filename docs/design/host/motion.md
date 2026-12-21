@@ -272,10 +272,17 @@ child stands on the way. Why an arrangement happens decides everything:
   different - a row inserted, a card grown - and its children animate to their
   new places, under the layout's own motion or else the application's. A child
   that joins enters ([a view that enters](#a-view-that-enters)).
-- No patch: the room itself is moving - a window resized, a sidebar dragged -
-  and every child follows exactly, because a child that glides after the
-  user's own hand is late on every frame. A layout whose own width changed is
-  this case even with a patch: its width is its parent's to say.
+- A bound member chose a child's place anew on a frame - its alignment, its
+  cell (`MountedElement.placeChoiceProperties`), set as the state stands: the
+  layout drawing the child holds something different, as a patch's would be,
+  and the child travels there under the same motion. A direction a patch
+  turned carries every layout under the turned one alike.
+- No patch: the room itself is moving - a window resized, a sidebar dragged, a
+  bound size on its own lane - and every child follows exactly, because a
+  child that glides after the user's own hand is late on every frame. A
+  layout whose own width changed is this case even with a patch: its width is
+  its parent's to say. The language's direction turning lays the tree out
+  where it now stands.
 - The first arrangement arrives: the first thing anyone sees is the thing itself.
 
 `TravelingPlaces` decides it once for every child as an arrangement begins;

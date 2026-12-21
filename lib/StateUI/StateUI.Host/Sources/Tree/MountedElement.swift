@@ -783,7 +783,7 @@
         if restack(), described { reorderedByRender() }
         if changed.contains(.isEnabled), described { enablementTurned() }
         if changed.contains(.layoutDirection) {
-            directionTurned(arrangingItself: false)
+            directionTurned(arrangingItself: false, carried: described)
         } else if !described {
             native.directionChanged()
         }
@@ -899,14 +899,18 @@
     /// The direction this element lays out in turned: it and every element under it that inherits the direction
     /// hear it, and every layout among them arranges its children again, the element itself when its patch will not.
     /// Design: docs/design/host/layout.md#right-to-left
-    func directionTurned(arrangingItself: Bool) {
+    func directionTurned(arrangingItself: Bool, carried: Bool = false) {
         native.directionChanged()
         if type == .rectangle, case .numbers? = presented(.cornerRadius) { native.presentFrame([.cornerRadius]) }
         // A custom layout's run stands in its direction: presented again, it turns with it.
         if !ownPlacementProperties.isEmpty { native.presentFrame(ownPlacementProperties) }
-        if arrangingItself, !children.isEmpty { native.arrangeChildren() }
+        // A turn a patch said carries every layout under it to its new places, as it carries the turned one.
+        if arrangingItself, !children.isEmpty {
+            if carried { native.configureLayoutMotion() }
+            native.arrangeChildren()
+        }
         for child in children where child.inheritsDirection {
-            child.directionTurned(arrangingItself: true)
+            child.directionTurned(arrangingItself: true, carried: carried)
         }
     }
 
@@ -1159,6 +1163,9 @@
                     changed.insert(property)
                 }
 
+                // A child's place a bound member chose anew is carried there under its layout's motion, as a patch's.
+                // Design: docs/design/host/motion.md#layout-motion
+                if !changed.isDisjoint(with: Self.placeChoiceProperties) { element.drawingLayout?.native.configureLayoutMotion() }
                 let own = changed.isEmpty ? FrameImpact.none : element.presentFrame(changed)
                 // A branch its bound state turns turns the views in it, as a branch described anew does.
                 // Design: docs/design/host/runtime.md#a-disabled-branch
