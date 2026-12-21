@@ -161,8 +161,12 @@ The view lifted is pictured as it is seen (`liftedAsSeen`): Safari on iOS
 lays the drag's picture on a platter of its own - white, or black in the
 dark - so a view whose background lets through what stands behind it, or
 that has none, wears for that one picture its backgrounds laid over those
-behind it, down to the first that hides what is under it. The platter stays
-a rectangle: past a view's rounded corners its color shows. A
+behind it, down to the first that hides what is under it. The platter is a
+rectangle, and past a view's rounded corners its color showed - black in
+the dark: on iOS the picture is a copy of the view on a square of what
+stands behind it, as large as its box (`setDragImage`, which Safari there
+honors), gone once the drag has it. Elsewhere the browser draws the
+picture's corners clear, and the view itself is the picture. A
 drag event stops at the innermost view that answers it. The host layer's
 rule makes over once and no leave after a drop. A view taking files takes a
 drag holding `Files`; its drop keeps each `File` as the relay keeps a chosen

@@ -54,4 +54,44 @@ final class WebDragPictureTests: XCTestCase {
         XCTAssertEqual(try worn(chip), "none over rgba(0, 0, 0, 0.2)", "its own again once the picture is taken")
         XCTAssertEqual(try lifted(solid), "none over rgb(255, 255, 255)", "a background hiding what is under it")
     }
+
+    /// ON A PLATTER OF ITS OWN A LIFTED VIEW IS PICTURED ON WHAT STANDS BEHIND IT: Safari on iOS lays a drag's
+    /// picture on a white or black platter, which showed past a rounded view's corners; there the picture is a copy
+    /// of the view on a square of the backgrounds behind it, as large as its box, gone once the drag has it.
+    func testOnAPlatterALiftedViewIsPicturedOnWhatStandsBehindIt() throws {
+        let host = WebRuntime.running {
+            VStack {
+                ZStack { Text("Alpha").padding(8) }
+                    .background(Color(red: 255, green: 255, blue: 255)).shape(.roundedRectangle(8))
+                    .dragText("Alpha").accessibilityIdentifier("chip")
+            }
+            .padding(20)
+            .background(Color(red: 42, green: 33, blue: 84))
+        }
+        defer { host.finish() }
+        let chip = "document.querySelector('[data-identifier=chip]')"
+        host.settle { (try? WebBrowser.truth("!!\(chip) && \(chip).draggable", on: 0)) == true }
+
+        let pictured = try WebBrowser.evaluate("""
+            ((node) => {
+              Object.defineProperty(navigator, 'userAgent', { configurable: true,
+                get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15' });
+              const transfer = new DataTransfer();
+              let given = null;
+              transfer.setDragImage = (picture) => { given = picture; };
+              node.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: transfer }));
+              delete navigator.userAgent;
+              if (!given) return 'no picture';
+              const box = node.getBoundingClientRect(), drawn = given.getBoundingClientRect();
+              return [getComputedStyle(given).backgroundColor, Math.round(drawn.width - box.width),
+                Math.round(drawn.height - box.height), given.textContent.trim(),
+                document.querySelectorAll('[data-identifier=chip]').length].join(' | ');
+            })(\(chip))
+            """, on: 0)
+        for _ in 0..<3 { host.step() }
+
+        XCTAssertEqual(pictured, "rgb(42, 33, 84) | 0 | 0 | Alpha | 1", "the chip on the panel's color, its own size")
+        XCTAssertEqual(try WebBrowser.number("document.body.lastElementChild.textContent.trim() === 'Alpha' ? 1 : 0", on: 0),
+            0, "the picture gone once the drag has it")
+    }
 }
