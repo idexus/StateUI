@@ -4494,6 +4494,8 @@ enum Listings {
             }
             .width(220)
             .style(.card)
+            // Lit while pressed, so a tap shows where it landed.
+            .controlState(.pressed) { $0.background(Palette.selected) }
             .stroke(Palette.outline)
             .lineWidth(1)
             .shape(.roundedRectangle(10))

@@ -42,7 +42,7 @@ DeviceDisplaySample.swift 35a2f1d6ff3b7a7d
 DeviceInfoSample.swift 6c478e8df561110d
 DialogsSample.swift 54768c212968c3c0
 DragAndDropSample.swift cff579119570e85a
-DrawnAwaySample.swift 8f86a4b48079692f
+DrawnAwaySample.swift ef33742362cd53fd
 DrivenReadingSample.swift b877018a24db738a
 DrivenSample.swift 2a2c164a920e912d
 EngineAnimationSample.swift 87caa1ea07f8bc89
