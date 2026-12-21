@@ -52,7 +52,7 @@ FilesSample.swift 767a8a26df061299
 FontSample.swift 545abbffd87a7f7e
 FoundationProbeSample.swift 082c10765b6f8526
 GateSample.swift 7d1055a3324e7b4c
-GeometryReaderSample.swift ccd848945c2b0c3e
+GeometryReaderSample.swift 8b83f21e185098c6
 GridSample.swift d0eb2c630aeaf987
 HTTPRequestSample.swift 1a3f2d610360cfb7
 HandMovesStateSample.swift b9dc6b7fb5b82ac1

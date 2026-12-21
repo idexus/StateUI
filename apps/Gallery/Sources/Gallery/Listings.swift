@@ -5390,12 +5390,12 @@ enum Listings {
                 SwitchRow("Larger", $larger)
                 SwitchRow("At the far end", $far)
 
-                Text("layout · \(Self.words(placed))")
+                Text($placed.convert { "layout · \(Self.words($0))" })
                     .accessibilityIdentifier("stages.layout")
                     .font(.size(13))
                     .textAlignment(horizontal: .center)
 
-                Text("drawn · \(Self.words(drawn))")
+                Text($drawn.convert { "drawn · \(Self.words($0))" })
                     .accessibilityIdentifier("stages.drawn")
                     .font(.size(13))
                     .textColor(Palette.brand)
@@ -5406,7 +5406,7 @@ enum Listings {
                 Button("Ask once", policy: .ignoreWhileRunning, action: askOnce)
                     .accessibilityIdentifier("stages.ask")
 
-                Text(asked)
+                Text($asked)
                     .accessibilityIdentifier("stages.asked")
                     .font(.size(13))
                     .textAlignment(horizontal: .center)
@@ -6139,9 +6139,9 @@ enum Listings {
 
         var body: some View {
             VStack {
-                // `slot`, `window` and `safe` are read in these braces - the three
-                // lines below print all of them - so every frame report builds
-                // this closure, which is the whole cost of watching a frame.
+                // No measurement is read in these braces: the lines below are
+                // handed the states by `$`, so a frame report builds the reader
+                // alone and this count stands still.
                 DebugInfoLabel()
 
                 // THE PARENT, DRAWN in a gentle tint, because `slot` below is
@@ -6156,8 +6156,8 @@ enum Listings {
 
                     // The reader's content is built FROM the measurement, which
                     // is the reader's own @State. The three handlers write the
-                    // page's states instead, and the three lines below print
-                    // them - so a settled frame builds the reader AND the page.
+                    // page's states instead, and the three lines below are
+                    // handed them - so a settled frame builds the reader alone.
                     GeometryReader { frame in
                         Text("\(Int(frame.width)) × \(Int(frame.height))")
                             .font(.size(22).weight(.bold))
@@ -6178,7 +6178,7 @@ enum Listings {
                     .onFrameChanged(in: .global) { window = $0 }
                     .onFrameChanged(in: .safeArea) { safe = $0 }
                     // Read by its key into a state, with no handler; the text
-                    // below reads the state, so a new size renders this view.
+                    // below is handed the state, so a new size builds nothing.
                     .samples(\.layoutFrame, into: readsSecond ? $second : $first)
                     // ONE NUMBER OF THE FRAME is a key of its own, delivered as
                     // that number changes - a panel moved aside says nothing.
@@ -6200,7 +6200,9 @@ enum Listings {
                 Toggle("Read the rectangle into the second state", isOn: $readsSecond).kind(.switch)
                     .accessibilityIdentifier("frameReader.second")
 
-                Text("first · \(Int(first.width)) × \(Int(first.height))     second · \(Int(second.width)) × \(Int(second.height))")
+                Text(.multi($first, $second).convert { first, second in
+                    "first · \(Int(first.width)) × \(Int(first.height))     second · \(Int(second.width)) × \(Int(second.height))"
+                })
                     .font(.size(13))
                     .textAlignment(horizontal: .center)
 
@@ -6210,16 +6212,16 @@ enum Listings {
 
                 // Where the panel sits, in three spaces. The first is against the
                 // tinted box above, which is why that box is drawn at all.
-                Text("in its parent · \(Int(slot.x)), \(Int(slot.y))")
+                Text($slot.convert { "in its parent · \(Int($0.x)), \(Int($0.y))" })
                     .font(.size(13))
                     .textColor(Palette.brand)
                     .textAlignment(horizontal: .center)
 
-                Text("in the window · \(Int(window.x)), \(Int(window.y))")
+                Text($window.convert { "in the window · \(Int($0.x)), \(Int($0.y))" })
                     .font(.size(13))
                     .textAlignment(horizontal: .center)
 
-                Text("in the safe area · \(Int(safe.x)), \(Int(safe.y))")
+                Text($safe.convert { "in the safe area · \(Int($0.x)), \(Int($0.y))" })
                     .font(.size(13))
                     .textAlignment(horizontal: .center)
 

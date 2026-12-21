@@ -31,9 +31,9 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
     // listing: GeometryReaderSample
     var body: some View {
         VStack {
-            // `slot`, `window` and `safe` are read in these braces - the three
-            // lines below print all of them - so every frame report builds
-            // this closure, which is the whole cost of watching a frame.
+            // No measurement is read in these braces: the lines below are
+            // handed the states by `$`, so a frame report builds the reader
+            // alone and this count stands still.
             DebugInfoLabel()
 
             // THE PARENT, DRAWN in a gentle tint, because `slot` below is
@@ -48,8 +48,8 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
 
                 // The reader's content is built FROM the measurement, which
                 // is the reader's own @State. The three handlers write the
-                // page's states instead, and the three lines below print
-                // them - so a settled frame builds the reader AND the page.
+                // page's states instead, and the three lines below are
+                // handed them - so a settled frame builds the reader alone.
                 GeometryReader { frame in
                     Text("\(Int(frame.width)) × \(Int(frame.height))")
                         .font(.size(22).weight(.bold))
@@ -70,7 +70,7 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 .onFrameChanged(in: .global) { window = $0 }
                 .onFrameChanged(in: .safeArea) { safe = $0 }
                 // Read by its key into a state, with no handler; the text
-                // below reads the state, so a new size renders this view.
+                // below is handed the state, so a new size builds nothing.
                 .samples(\.layoutFrame, into: readsSecond ? $second : $first)
                 // ONE NUMBER OF THE FRAME is a key of its own, delivered as
                 // that number changes - a panel moved aside says nothing.
@@ -92,7 +92,9 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
             Toggle("Read the rectangle into the second state", isOn: $readsSecond).kind(.switch)
                 .accessibilityIdentifier("frameReader.second")
 
-            Text("first · \(Int(first.width)) × \(Int(first.height))     second · \(Int(second.width)) × \(Int(second.height))")
+            Text(.multi($first, $second).convert { first, second in
+                "first · \(Int(first.width)) × \(Int(first.height))     second · \(Int(second.width)) × \(Int(second.height))"
+            })
                 .font(.size(13))
                 .textAlignment(horizontal: .center)
 
@@ -102,16 +104,16 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
 
             // Where the panel sits, in three spaces. The first is against the
             // tinted box above, which is why that box is drawn at all.
-            Text("in its parent · \(Int(slot.x)), \(Int(slot.y))")
+            Text($slot.convert { "in its parent · \(Int($0.x)), \(Int($0.y))" })
                 .font(.size(13))
                 .textColor(Palette.brand)
                 .textAlignment(horizontal: .center)
 
-            Text("in the window · \(Int(window.x)), \(Int(window.y))")
+            Text($window.convert { "in the window · \(Int($0.x)), \(Int($0.y))" })
                 .font(.size(13))
                 .textAlignment(horizontal: .center)
 
-            Text("in the safe area · \(Int(safe.x)), \(Int(safe.y))")
+            Text($safe.convert { "in the safe area · \(Int($0.x)), \(Int($0.y))" })
                 .font(.size(13))
                 .textAlignment(horizontal: .center)
 
@@ -164,10 +166,10 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
 
             Text("The width costs no build - a driven state describes nothing by itself - "
-                + "but the measurement does. The reader builds its content from the frame "
-                + "it was given, and the three handlers beside it write the page's own "
-                + "states, which the lines under the panel print. So the page is a reader "
-                + "too, and the count at the top moves for the frame reports and nothing else.")
+                + "and the measurement costs one: the reader builds its content from the frame "
+                + "it was given. The handlers beside it write the page's own states, which the "
+                + "lines under the panel are handed by `$` - `$slot.convert { … }` - so the page "
+                + "reads none of them, and the count at the top stands still.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
         }
@@ -217,12 +219,12 @@ struct FrameStages: ExampleContent {
             SwitchRow("Larger", $larger)
             SwitchRow("At the far end", $far)
 
-            Text("layout · \(Self.words(placed))")
+            Text($placed.convert { "layout · \(Self.words($0))" })
                 .accessibilityIdentifier("stages.layout")
                 .font(.size(13))
                 .textAlignment(horizontal: .center)
 
-            Text("drawn · \(Self.words(drawn))")
+            Text($drawn.convert { "drawn · \(Self.words($0))" })
                 .accessibilityIdentifier("stages.drawn")
                 .font(.size(13))
                 .textColor(Palette.brand)
@@ -233,7 +235,7 @@ struct FrameStages: ExampleContent {
             Button("Ask once", policy: .ignoreWhileRunning, action: askOnce)
                 .accessibilityIdentifier("stages.ask")
 
-            Text(asked)
+            Text($asked)
                 .accessibilityIdentifier("stages.asked")
                 .font(.size(13))
                 .textAlignment(horizontal: .center)
