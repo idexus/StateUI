@@ -199,7 +199,11 @@ nothing. The input chooses no opacity - every color it gives is opaque - so
 
 ## A field
 
-A TextField is an `<input>`, a SearchField a search `<input>` and a TextEditor
+A SearchField's clear button is the browser's own, drawn at the field's end
+while it holds words; `showsClearButton(false)` takes it away by the page's
+look (`data-clears`, its `::-webkit-search-cancel-button` drawn as none), and
+a TextField has none to show. A TextField is an `<input>`, a SearchField a
+search `<input>` and a TextEditor
 a `<textarea>` - with no handle of its own to resize it: an editor's size is
 its layout's, as on every host, and a size the tree does not know would go at
 its next placing - each reporting every change of its words, and a field the

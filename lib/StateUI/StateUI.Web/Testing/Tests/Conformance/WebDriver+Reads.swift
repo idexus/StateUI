@@ -482,6 +482,7 @@ extension WebDriver {
         case .text: return try WebBrowser.evaluate("e.value", on: e)?.memberValue ?? "".memberValue
         case .placeholder: return .some(try WebBrowser.evaluate("e.placeholder || null", on: e)?.memberValue)
         case .isReadOnly: return try WebBrowser.truth("e.readOnly", on: e).memberValue
+        case .showsClearButton: return try WebBrowser.truth("e.dataset.clears !== 'none'", on: e).memberValue
         case .isPassword: return try WebBrowser.truth("e.type === 'password'", on: e).memberValue
         // The browser counts in UTF-16 units; the characters they cover are read back.
         case .selection:

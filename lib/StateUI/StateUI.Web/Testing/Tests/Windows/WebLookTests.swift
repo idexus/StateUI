@@ -489,6 +489,34 @@ final class WebLookTests: XCTestCase {
         XCTAssertLessThan(alone, 16, "at the bar's start, where the toggle stood")
     }
 
+    /// A SEARCH FIELD SAID TO SHOW NO CLEAR BUTTON SHOWS NONE OF THE BROWSER'S: holding words and the keyboard, the
+    /// browser draws its own button at the field's end - and draws nothing there once the tree takes it away.
+    func testASearchFieldShowsTheClearButtonItIsSaidTo() throws {
+        let shows = State(wrappedValue: true)
+        let host = WebRuntime.running {
+            SearchField(State(wrappedValue: "tea").projectedValue).showsClearButton(shows.projectedValue).width(240)
+                .alignment(horizontal: .start, vertical: .top)
+        }
+        let field = "document.querySelector('input[type=search]')"
+        host.settle { (try? WebBrowser.truth("!!\(field)", on: 0)) == true }
+        try WebBrowser.run("\(field).focus()")
+        // The colors along the field's end, where the browser stands its button: one color where it draws none.
+        let end = { () throws -> Int in
+            let box = try XCTUnwrap(WebBrowser.evaluate(
+                "((r) => [r.right, r.top + r.height / 2].join(' '))(\(field).getBoundingClientRect())", on: 0)
+            ).split(separator: " ").compactMap { Double($0) }
+            let points = (8...30).map { Point(x: box[0] - Double($0), y: box[1]) }
+            let colors = (WebBrowser.ask([("pixel", .points(points))]) ?? "").split(separator: ",").compactMap { Int($0) }
+            return Set(stride(from: 0, to: colors.count - 3, by: 4).map { colors[$0..<$0 + 4].map(String.init).joined(separator: ",") }).count
+        }
+        for _ in 0..<5 { host.step() }
+        XCTAssertGreaterThan(try end(), 2, "the browser's button, drawn at the end")
+
+        shows.wrappedValue = false
+        for _ in 0..<5 { host.step() }
+        XCTAssertEqual(try end(), 1, "nothing drawn there")
+    }
+
     /// On a window as narrow as a phone the bar's parts overlap nothing and stand within it: the first actions in
     /// reading order stay on the bar, and those that do not fit stand behind More.
     func testABarOnANarrowWindowOverlapsNothing() throws {

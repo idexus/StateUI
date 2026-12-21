@@ -37,6 +37,10 @@ extension WebRegistrations {
             search.property(SubmitElementContract.submitLabel) { view, label in
                 view.setSubmitLabel(InputTraits.submitLabel(label, searching: true))
             }
+            // The browser's own button that empties a search field, taken away by the page's look where said.
+            search.property(TextFieldElementContract.showsClearButton) { view, shows in
+                view.attribute("data-clears", shows == false ? "none" : nil)
+            }
             search.declares(TextInputContract.textChanged)
             search.declares(TextInputContract.selectionChanged)
             search.declares(SubmitElementContract.submitted)

@@ -41,7 +41,7 @@ See [the dictionary](README.md) for how a mark is given.
 <tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>92 ✅ · 6 ☑️ · 13 ✓ · 4 –</td><td><code>EditText</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>74 ✅ · 6 ☑️ · 30 ✓ · 6 –</td><td><code>TextBox</code> / <code>PasswordBox</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>75 ✅ · 5 ☑️ · 29 ✓ · 8 –</td><td><code>GtkEntry</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>89 ✅ · 2 ☑️ · 22 ✓ · 3 –</td><td><code>&lt;input type=text&gt;</code> / <code>&lt;input type=password&gt;</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>89 ✅ · 2 ☑️ · 22 ✓ · 4 –</td><td><code>&lt;input type=text&gt;</code> / <code>&lt;input type=password&gt;</code></td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Text/TextFieldContract.swift`.
@@ -300,8 +300,8 @@ What a field of one line holds beside its words, a text field and a search field
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>showsClearButton</code></td><td>property</td><td><code>Bool</code></td><td>adaptive</td><td align="center">–</td><td align="center">✅</td><td align="center">–</td><td align="center"></td><td align="center">–</td><td align="center"></td></tr>
-<tr><td colspan="9">AppKit: AppKit's text field has no button of its own that empties it.<br>Android Views: Android's text field, which a field of either kind stands as, has no button of its own that empties it.<br>WinUI 3, Web: not realized<br>GTK 4: GTK's entry has no button of its own that empties it.</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>showsClearButton</code></td><td>property</td><td><code>Bool</code></td><td>adaptive</td><td align="center">–</td><td align="center">✅</td><td align="center">–</td><td align="center"></td><td align="center">–</td><td align="center">–</td></tr>
+<tr><td colspan="9">AppKit: AppKit's text field has no button of its own that empties it.<br>Android Views: Android's text field, which a field of either kind stands as, has no button of its own that empties it.<br>WinUI 3: not realized<br>GTK 4: GTK's entry has no button of its own that empties it.<br>Web: The browser's text field has no button of its own that empties it.</td></tr></tbody>
 </table>
 
 ## From [HoverElement](tiers/HoverElement.md)

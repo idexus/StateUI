@@ -33,6 +33,8 @@ enum WebRealization {
     static let records: [HostRecord] = [
         .notPlanned(ApplicationContract.replaceFile, reason: "A browser download exports a copy and grants no write access."),
         .complete(BottomViewContract.scrollEdge),
+        .notPlanned(TextFieldElementContract.showsClearButton, on: TextFieldContract.self,
+            reason: "The browser's text field has no button of its own that empties it."),
         // MARK: Tiers - a member every wearer realizes alike
         .complete(LanguageElementContract.language),
         .notPlanned(RefreshElementContract.isRefreshEnabled, reason: Self.noPull),
