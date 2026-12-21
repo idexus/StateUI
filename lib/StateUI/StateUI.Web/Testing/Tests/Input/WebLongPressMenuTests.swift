@@ -46,6 +46,44 @@ final class WebLongPressMenuTests: XCTestCase {
         host.finish()
     }
 
+    /// A MENU A RIGHT CLICK OPENS STANDS AS THE BUTTON LETS GO: a Mac's browser asks for the menu as the button goes
+    /// down, and its release lands beside the menu - which WebKit's light dismiss took for a click beside it,
+    /// closing the menu at once. The menu stands past the press that opened it, as past a held finger, until a press
+    /// beside it comes.
+    func testAMenuARightClickOpensStandsAsTheButtonLetsGo() throws {
+        WebRuntime.shared?.finish()
+        let host = WebRuntime.running {
+            VStack {
+                Text("Weekly notes").padding(20).contextMenu { Button("Archive") }
+            }
+        }
+        host.step()
+        let words = "[...document.querySelectorAll('*')].find((e) => e.children.length === 0 "
+            + "&& e.textContent === 'Weekly notes')"
+        let middle = try XCTUnwrap(place(of: words), "the view with the menu")
+        let mouse = { (type: String, at: Point, button: String) in
+            WebBrowser.ask([("mouse", .words(type)), ("x", .number(at.x)), ("y", .number(at.y)), ("button", .words(button))])
+        }
+
+        mouse("mousePressed", middle, "right")
+        settle(host) { self.menuShows }
+        XCTAssertTrue(menuShows, "the right click opened the menu")
+        XCTAssertEqual(try WebBrowser.evaluate("document.querySelector('.stateui-menu:popover-open')?.popover", on: 0),
+                       "manual", "it stands past the press that opened it, which is no click beside it")
+        mouse("mouseReleased", middle, "right")
+        for _ in 0..<10 {
+            host.step()
+            WebBrowser.pause()
+        }
+        XCTAssertTrue(menuShows, "the menu stays as the button lets go")
+
+        mouse("mousePressed", Point(x: 4, y: 4), "left")
+        mouse("mouseReleased", Point(x: 4, y: 4), "left")
+        settle(host) { !self.menuShows }
+        XCTAssertFalse(menuShows, "a click beside it closes it")
+        host.finish()
+    }
+
     /// A view let go of while the menu its held finger opened stands takes off what the menu hung on the page: the
     /// touch beside it and the Escape that would close it.
     func testAViewLetGoOfUnderItsLongPressMenuLeavesNothingOnThePage() throws {
