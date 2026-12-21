@@ -251,6 +251,9 @@ enum WebRelay {
     /// Whether the event being heard happened to the listening element itself, not to one inside it.
     static var eventIsOwn: Bool { stateui_web_event_number(22) != 0 }
 
+    /// Whether another element than the listening one holds the pointer of the event being heard now.
+    static var eventPointerHeldElsewhere: Bool { stateui_web_event_number(23) != 0 }
+
     /// The size of the element hearing the event.
     static var eventSize: Size {
         Size(width: stateui_web_event_number(11), height: stateui_web_event_number(12))

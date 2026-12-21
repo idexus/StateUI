@@ -130,8 +130,10 @@ that control's, as a tap's press is; the view takes the pointer from it once
 the hand is its own. A layout whose view is pressed hears the same pointer
 as it comes up through it, and takes it from the view when the hand is the
 layout's. The view hears that as the pointer's capture leaving it
-(`lostpointercapture`): the browser hands the lift to the layout now, so
-the finger ends the view's hand as it goes. Kept open instead, the view's
+for another element (`lostpointercapture`, the relay's `captured` naming
+who holds it now): the browser hands the lift to the layout now, so the
+finger ends the view's hand as it goes. A capture let go to nobody - a
+range input the browser drags lets it go so - ends nothing. Kept open instead, the view's
 hand held a finger that never lifted, and a later press on it - another
 finger, as every touch is - joined that hand rather than began one: a card
 turned away from once in a deck could never be pushed up again.

@@ -86,15 +86,17 @@ final class WebHandTests: XCTestCase {
         defer { host.finish() }
         let card = "document.querySelector('[data-identifier=card0]')"
         host.settle { (try? WebBrowser.truth("!!\(card) && \(card).getBoundingClientRect().width > 0", on: 0)) == true }
-        func touch(_ id: Int, by moves: [(Double, Double)], liftOn lifted: String) throws {
-            try WebBrowser.run("""
-                const card = \(card), box = card.getBoundingClientRect();
-                const at = (x, y) => ({ pointerId: \(id), pointerType: 'touch', isPrimary: true, button: 0,
-                  clientX: box.left + 50 + x, clientY: box.top + 100 + y, bubbles: true, cancelable: true });
-                card.dispatchEvent(new PointerEvent('pointerdown', at(0, 0)));
-                \(moves.map { "card.dispatchEvent(new PointerEvent('pointermove', at(\($0.0), \($0.1))));" }.joined())
-                \(lifted)
-                """)
+        let middle = try XCTUnwrap(WebBrowser.evaluate(
+            "((r) => [r.left + r.width / 2, r.top + r.height / 2].join(' '))(\(card).getBoundingClientRect())", on: 0))
+            .split(separator: " ").compactMap { Double($0) }
+        func touch(by moves: [(Double, Double)], lifts: Bool) {
+            WebBrowser.ask([("touch", .words("touchStart")), ("points", .points([Point(x: middle[0], y: middle[1])]))])
+            for (x, y) in moves {
+                WebBrowser.ask([("touch", .words("touchMove")),
+                    ("points", .points([Point(x: middle[0] + x, y: middle[1] + y)]))])
+                host.step()
+            }
+            if lifts { WebBrowser.ask([("touch", .words("touchEnd")), ("points", .points([]))]) }
             for _ in 0..<3 { host.step() }
         }
         func rectangle(in element: MountedElement?) -> MountedElement? {
@@ -103,16 +105,14 @@ final class WebHandTests: XCTestCase {
         }
         let first = try XCTUnwrap(rectangle(in: host.runtime.tree.root))
 
-        // Across: the run's - the browser hands the pointer to it, and the card hears it go, not lift.
-        try touch(5, by: [(-12, 1), (-30, 2)], liftOn: """
-            card.dispatchEvent(new PointerEvent('lostpointercapture', at(-30, 2)));
-            card.parentElement.dispatchEvent(new PointerEvent('pointerup', at(-30, 2)));
-            """)
+        // Across: the run's, which takes the pointer from the card - the card hears its lift no more.
+        touch(by: [(-6, 0), (-14, 1), (-24, 1), (-30, 2)], lifts: true)
         XCTAssertFalse(first.holdsView, "the run's, not the card's")
 
         // Up, a finger of its own: the card's.
-        try touch(6, by: [(1, -12), (2, -40)], liftOn: "")
+        touch(by: [(0, -6), (1, -14), (1, -26), (2, -40)], lifts: false)
         XCTAssertTrue(first.holdsView, "the card taken again by a later finger")
+        WebBrowser.ask([("touch", .words("touchEnd")), ("points", .points([]))])
     }
 
     /// A TRACKPAD OVER A CARD CARRIES IT AS FINGERS DO: the browser tells two fingers as a wheel, and a card whose own

@@ -210,8 +210,10 @@ extension WebElement {
         // the finger ends the view's hand as it goes, or the next press would join a hand no finger holds.
         // Design: docs/design/platforms/web/input.md#a-view-the-hand-takes
         view.listen("lostpointercapture") { [weak self] in
-            // Its own capture alone: a view inside it losing the pointer to it bubbles here too.
-            guard let self, WebRelay.eventIsOwn, case .ended = handRecognition.up(WebRelay.eventPointer.id, letGo: false)
+            // Its own capture alone, and to another: a view inside it losing the pointer to it bubbles here too, and a
+            // control the browser drags lets its capture go to nobody.
+            guard let self, WebRelay.eventIsOwn, WebRelay.eventPointerHeldElsewhere,
+                  case .ended = handRecognition.up(WebRelay.eventPointer.id, letGo: false)
             else { return }
             hand(.cancelled, moved: Point(x: 0, y: 0))
         }
