@@ -179,7 +179,8 @@ host layer's layout motion (`TravelingPlaces`, `TravelingLayouts`): what the
 layout says - travel, arrive, fade in as it joins - is the host layer's; the
 browser only lays out. So the places are read around each call from the page.
 Before a change - a patch reaching an element, an element leaving, a view
-hidden or shown - the children standing in the followed layouts from that
+hidden or shown, a direction turned, a bound member choosing a child's place
+anew on a frame - the children standing in the followed layouts from that
 view up to the page's root are read where the browser laid them out
 (`WebPlacements.beforeChange(along:)`), each layout once a call: a change
 moves its own layouts' children, and a patch is applied from the children

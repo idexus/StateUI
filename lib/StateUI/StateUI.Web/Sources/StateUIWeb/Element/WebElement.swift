@@ -125,6 +125,8 @@ final class WebElement: NativeElement {
     }
 
     func presentFrame(_ changed: Set<PropertyKey>) {
+        // A place chosen anew travels from where the children stand: read them before the browser moves any.
+        if !changed.isDisjoint(with: MountedElement.placeChoiceProperties) { host?.placements.beforeChange(along: layoutsUp) }
         applyProperties(changed: changed)
         if changed.contains(.isPresented) { configurePopover() }
         if !changed.isDisjoint(with: MountedElement.sidebarMaterials), let split = view as? WebSidebarView {
@@ -134,6 +136,8 @@ final class WebElement: NativeElement {
     }
 
     func directionChanged() {
+        // The browser turns the children at once: where they stood is read first, for a turn that travels.
+        host?.placements.beforeChange(along: layoutsUp)
         view?.setDirection(element.layoutDirection)
     }
 
