@@ -265,6 +265,21 @@
         return (true, heldByWheel(notched(moved, at: time), moved, at: time))
     }
 
+    /// This reading as it coasts after its wheel let a view go - the momentum still to come, which no other view takes
+    /// either; nil otherwise.
+    public var momentumAfterAView: HandReading? { wheelLetGo && coasting ? self : nil }
+
+    /// Whether a wheel's step of `moved` at `time` is the momentum after a lift, swallowed: no longer once a gap, a
+    /// step against it or a push again ends it.
+    public mutating func swallowsMomentum(_ moved: Point, at time: Double) -> Bool {
+        guard coasting else { return false }
+        guard notched(moved, at: time).isEmpty else {
+            (coasting, isWheeling, open) = (false, false, false)
+            return false
+        }
+        return true
+    }
+
     /// What a wheel holding the view said, held at the view: each step moves it by `moved`, and the lift lets it go -
     /// the momentum after it swallowed.
     private mutating func heldByWheel(_ told: [Report], _ moved: Point, at time: Double) -> [Report] {

@@ -194,7 +194,15 @@ extension MountedElement {
             }
             return heard.taken
         case .wheel(let moved, let point):
-            let heard = handReading.wheel(moved, at: runtime.clock.now(), way: handWay, point: point, drag: handDrag)
+            let now = runtime.clock.now()
+            // The momentum after a wheel let a view go is no wheel of its own, whatever view stands under it now.
+            if var after = runtime.wheelMomentum {
+                let swallowed = after.swallowsMomentum(moved, at: now)
+                runtime.wheelMomentum = swallowed ? after : nil
+                if swallowed { return true }
+            }
+            let heard = handReading.wheel(moved, at: now, way: handWay, point: point, drag: handDrag)
+            if let after = handReading.momentumAfterAView { runtime.wheelMomentum = after }
             gather(heard.reports, in: runtime)
             if handReading.isWheeling { runtime.framedHands.opened(self) }
             return heard.taken

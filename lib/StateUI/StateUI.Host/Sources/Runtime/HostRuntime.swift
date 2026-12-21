@@ -36,6 +36,11 @@
     /// The wheels open over layouts, which its frames let go.
     public let framedHands = FramedHands()
 
+    /// The momentum a wheel goes on telling after it let a view go, swallowed over whatever view the pointer stands
+    /// on now - the next card under it included; nil once it ends.
+    /// Design: docs/design/host/interaction.md#a-views-own-press-and-drag
+    var wheelMomentum: HandReading?
+
     /// One display frame's order: the user's reports, the animations and the core's cycle, a render, one walk
     /// presenting the batch, and a render of whatever presenting asked for.
     public let displayCycle: DisplayCycle

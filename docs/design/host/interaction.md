@@ -417,7 +417,10 @@ no beginning or end - tells where the pointer stands with each step: the
 first along the view's drag holds the view (`HandReading.wheel`), the steps
 carry it, and the wheel standing still, or its momentum fading, lets it go
 as a lift - the momentum after it swallowed, a push after that a wheel of
-its own, whose first step says again whose it is.
+its own, whose first step says again whose it is. That momentum is the
+window's to swallow, not the view's (`HostRuntime.wheelMomentum`): a card
+thrown away leaves the next one under the pointer, which the momentum
+would else take and throw too - a deck closing card after card.
 
 ## A press with a spring of its own
 

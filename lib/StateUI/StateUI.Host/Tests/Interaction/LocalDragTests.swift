@@ -153,6 +153,34 @@ final class LocalDragTests: XCTestCase {
         XCTAssertFalse(wheel(Point(x: 20, y: 0), point: at, on: card), "free again: across is not the card's")
     }
 
+    /// THE MOMENTUM AFTER A WHEEL LET A CARD GO TAKES NO OTHER CARD: a trackpad's throw goes on as a wheel after the
+    /// fingers lift; the first card, let go as the wheel fades, leaves the next one under the pointer, which the
+    /// momentum would else take and throw too - every card of a deck closing one after another.
+    func testTheMomentumAfterAWheelLetACardGoTakesNoOtherCard() throws {
+        bench.mounted {
+            VStack {
+                Rectangle().width(100).height(40).interaction(.drag(.vertical, begins: .directional))
+                Rectangle().width(100).height(40).interaction(.drag(.vertical, begins: .directional))
+            }
+            .node
+        }
+        let cards = try XCTUnwrap(bench.element(.rectangle)?.parent).children
+        XCTAssertEqual(cards.count, 2)
+        let at = Point(x: 50, y: 20)
+        for size in [40.0, 40, 40, 40, 36, 32, 28] { wheel(Point(x: 0, y: -size), point: at, on: cards[0]) }
+        XCTAssertFalse(cards[0].holdsView, "let go as its wheel faded")
+
+        for size in [24.0, 20, 16, 12, 8] {
+            XCTAssertTrue(wheel(Point(x: 0, y: -size), point: at, on: cards[1]), "the momentum, swallowed")
+        }
+        XCTAssertFalse(cards[1].holdsView, "the next card stays where it is")
+        XCTAssertEqual(cards[1].drawingTransform.translationY, 0)
+
+        bench.frames(10)
+        XCTAssertTrue(wheel(Point(x: 0, y: -20), point: at, on: cards[1]), "a wheel of its own, after a gap")
+        XCTAssertTrue(cards[1].holdsView, "takes the next card")
+    }
+
     /// LET GO, A VIEW THAT IS A BODY COMES BACK FROM UNDER THE HAND AS ONE, where no layout program places it: it
     /// sets out where the hand left it, and is at its place after its spring; a view of no body is there at once.
     func testLetGoAViewThatIsABodyComesBackAsOne() throws {
