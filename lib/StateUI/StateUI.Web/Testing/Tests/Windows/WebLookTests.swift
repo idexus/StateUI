@@ -184,6 +184,42 @@ final class WebLookTests: XCTestCase {
         }
     }
 
+    /// A QUESTION STANDS RAISED IN THE DARK: lighter than the window the shade darkens around it, so its words and
+    /// buttons stand apart from what lies beneath - a dialog as dark as the page reads as a hole in the shade.
+    func testAQuestionStandsRaisedInTheDark() throws {
+        _ = WebRuntime.running { Text("Beneath") }
+        try WebBrowser.run("document.documentElement.style.colorScheme = 'dark'")
+        defer { try? WebBrowser.run("document.documentElement.style.colorScheme = ''") }
+        let call = HostActCall(
+            act: .confirm,
+            arguments: [
+                .string(""), .string(""), .string("Delete draft?"), .string("Gone for good"), .string("Delete"),
+                .string("Keep"),
+            ],
+            completion: nil)
+        let asked = WebQuestion(try XCTUnwrap(HostQuestion(call))) { _ in }
+        asked.show()
+        try withExtendedLifetime(asked) {
+            let dialog = "document.querySelector('dialog.stateui-question[open]')"
+            // Past the dialog's rise, so its own color reads.
+            try WebBrowser.run("\(dialog).getAnimations().forEach((a) => a.finish())")
+            let box = try XCTUnwrap(WebBrowser.evaluate(
+                "((r) => [r.left, r.top, r.bottom].join(' '))(\(dialog).getBoundingClientRect())", on: 0)
+            ).split(separator: " ").compactMap { Double($0) }
+            let colors = (WebBrowser.ask([("pixel", .points([
+                Point(x: box[0] + 6, y: box[2] - 6), Point(x: max(2, box[0] / 2), y: box[1] + 6),
+            ]))]) ?? "").split(separator: ",").compactMap { Double($0) }
+            XCTAssertEqual(colors.count, 8)
+            let lightness = { (at: Int) -> Double in
+                // Each channel's light, near enough by its square.
+                let linear = colors[at..<at + 3].map { ($0 / 255) * ($0 / 255) }
+                return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+            }
+            let (raised, shaded) = (lightness(0), lightness(4))
+            XCTAssertGreaterThan((raised + 0.05) / (shaded + 0.05), 1.3, "the dialog against the shade: \(colors)")
+        }
+    }
+
     /// A popover stands as tall as what it holds: its height is the page's `auto`, never the browser's own
     /// `fit-content`, which WebKit stretches over the whole window.
     func testAPopoverStandsAsTallAsWhatItHolds() throws {

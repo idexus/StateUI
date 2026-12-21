@@ -13,6 +13,8 @@
   --stateui-accent: light-dark(#4f46e5, #8b85ff);
   --stateui-surface: light-dark(#ffffff, #111216);
   --stateui-raised: light-dark(#f6f7f9, #191b21);
+  /* What stands over the shade - a question - lighter in the dark than the page the shade darkens around it. */
+  --stateui-elevated: light-dark(#ffffff, #2a2b31);
   /* A sidebar beside the page lets the window through, a breath lighter or darker. */
   --stateui-sidebar-own: light-dark(rgb(255 255 255 / 0.45), rgb(0 0 0 / 0.22));
   --stateui-text: light-dark(#17181c, #eceef2);
@@ -668,7 +670,7 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
   padding: 24px;
   border: 0;
   border-radius: 16px;
-  background: var(--stateui-surface);
+  background: var(--stateui-elevated);
   color: var(--stateui-text);
   box-shadow: var(--stateui-raised-shadow);
 }

@@ -35,6 +35,13 @@ gray box a phone's browser flashes as a finger lifts, darker than the press it
 ends, would read as a second press. A link's words keep it, having no press
 of their own.
 
+## What stands over the shade
+
+A question stands over the shade in the page's elevated color
+(`--stateui-elevated`): white in the light, and in the dark lighter than the
+page the shade darkens around it - a dialog as dark as the page would read as
+a hole in the shade, its words lost.
+
 ## A field's padding
 
 A select and a search field take 12 points of padding on one side and 34 on
