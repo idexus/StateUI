@@ -41,6 +41,11 @@
     /// This numbered element continues in its identity scope, including across parent layouts.
     public internal(set) var scopedIdentity = false
 
+    /// Whether the element wraps its content: its first child as written is the content, standing for it, and its
+    /// other children are its own - an inset's layer, a scope's parking place. Nil means unchanged - none, in a
+    /// complete message.
+    public var wrapsContent: Bool?
+
     /// Only the properties that changed. All of them when `replace` is set, the
     /// element is new, or on a resync.
     public var properties: [PropertyKey: MemberValue] = [:]

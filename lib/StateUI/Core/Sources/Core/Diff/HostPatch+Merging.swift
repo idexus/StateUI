@@ -8,6 +8,7 @@ extension HostPatch {
     var isEmpty: Bool {
         !replace
             && !scopedIdentity
+            && wrapsContent == nil
             && menuKey == nil
             && layoutMotion == nil
             && properties.isEmpty
@@ -52,6 +53,7 @@ extension HostPatch {
         merged.clearedProperties.sort()
 
         merged.scopedIdentity = scopedIdentity || later.scopedIdentity
+        merged.wrapsContent = later.wrapsContent ?? wrapsContent
         merged.layoutMotion = later.layoutMotion ?? layoutMotion
         merged.menuKey = later.menuKey ?? menuKey
         merged.driven = HostDrivenUpdate.merging(driven, with: later.driven)

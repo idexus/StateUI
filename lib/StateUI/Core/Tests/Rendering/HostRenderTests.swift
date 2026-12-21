@@ -108,6 +108,7 @@ final class HostRenderTests: XCTestCase {
         let saying: [String: (inout HostPatch) -> Void] = [
             "replace": { $0.replace = true },
             "scopedIdentity": { $0.scopedIdentity = true },
+            "wrapsContent": { $0.wrapsContent = false },
             "properties": { $0.properties[.text] = .string("Ready") },
             "clearedProperties": { $0.clearedProperties = [.text] },
             "driven": { $0.driven = .replace([:]) },
@@ -129,6 +130,18 @@ final class HostRenderTests: XCTestCase {
         let naming: Set = ["id", "type", "fresh", "describedMotions"]
         let fields = Set(Mirror(reflecting: HostPatch(id: .numbered(1), type: .button)).children.compactMap(\.label))
         XCTAssertEqual(fields, Set(saying.keys).union(toldElsewhere).union(naming))
+    }
+
+    /// A VIEW WRAPPING ITS CONTENT SAYS SO ON ITS COMPLETE ELEMENT, AND ONCE: a scope and an inset tell it, a later
+    /// description changing nothing tells nothing again, and a layout never tells it.
+    func testAViewWrappingItsContentSaysSoOnce() {
+        let scope = { VStack { Text("Row") }.identityScope(keeping: [1]).node }
+        let renders = Renders()
+        XCTAssertEqual(renders.render(scope()).wrapsContent, true, "an identity scope")
+        XCTAssertNil(renders.render(scope()).wrapsContent, "said once")
+        let inset = Text("Body").safeAreaInset(edge: .bottom) { Text("Composer") }
+        XCTAssertEqual(Renders().render(inset.node).wrapsContent, true, "an inset")
+        XCTAssertNil(Renders().render(ZStack { Text("A"); Text("B") }.node).wrapsContent, "a layout")
     }
 
     func testANativeHostReadsAndReportsTwoWayText() throws {

@@ -118,6 +118,48 @@ final class SafeAreaTests: XCTestCase {
         XCTAssertNil(seeking("rows"), "the scroller, whose children change no scroller")
     }
 
+    /// A view wrapping its content - an identity scope, an inset - is a path to it: the room finds the scroller and
+    /// the edges its content ignores through it, never in its parking place or its layer.
+    @MainActor
+    func testARoomFindsItsContentThroughTheViewsWrappingIt() throws {
+        let bench = LayoutBench()
+        bench.mounted {
+            VStack { ScrollView { Text("Row") } }.ignoresSafeArea(.top).identityScope(keeping: [1]).node
+        }
+        let scoped = try XCTUnwrap(bench.element(.page))
+        XCTAssertEqual(scoped.pageScroller?.type, .scrollView, "the scroller through the identity scope")
+        XCTAssertEqual(scoped.contentIgnoresSafeArea, [.top], "the edges its content ignores")
+
+        bench.mounted {
+            VStack { ScrollView { Text("Row") } }.ignoresSafeArea(.top).safeAreaInset(edge: .bottom) { Text("Composer") }
+                .node
+        }
+        XCTAssertEqual(bench.element(.page)?.pageScroller?.type, .scrollView, "the scroller through the inset")
+
+        bench.mounted { Text("Body").safeAreaInset(edge: .bottom) { ScrollView { Text("Chip") } }.node }
+        XCTAssertNil(bench.element(.page)?.pageScroller, "never a scroller standing in the inset's layer")
+    }
+
+    /// Only a view saying it wraps its content is a path to it: a ZStack holding two views, one hidden, is no path.
+    @MainActor
+    func testOnlyAViewWrappingItsContentIsAPathToIt() throws {
+        for wraps in [true, false] {
+            let runtime = HostRuntime.still()
+            var parking = HostPatch(id: .named("parking"), type: .zStack)
+            parking.properties[.isVisible] = .bool(false)
+            var scope = HostPatch(id: .named("scope"), type: .zStack)
+            scope.wrapsContent = wraps
+            scope.children = .arranged([Self.layout(["rows"], scroller: .itemsView), parking])
+            var page = HostPatch(id: .named("page"), type: .page)
+            page.children = .arranged([scope])
+            runtime.tree.apply(page, complete: true)
+            let room = try XCTUnwrap(runtime.tree.root)
+            XCTAssertEqual(room.pageScroller?.id, wraps ? .named("rows") : nil, "wrapping: \(wraps)")
+            XCTAssertTrue(room.first(id: .named("stack"))?.roomSeekingScroller === (wraps ? room : nil),
+                          "its content seeks the room's scroller, wrapping: \(wraps)")
+        }
+    }
+
     /// A stack named `id` holding a `scroller` for the first name and text for the rest.
     private static func layout(_ names: [String], scroller: NodeType, id: String = "stack") -> HostPatch {
         var stack = HostPatch(id: .named(id), type: .stack)

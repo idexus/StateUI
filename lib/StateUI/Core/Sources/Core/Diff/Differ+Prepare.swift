@@ -282,6 +282,10 @@ extension Differ {
         var patch = HostPatch(id: id, type: node.type)
         patch.replace = replace
         patch.fresh = describeAll || previous == nil
+        // Whether its first child is its content is told where it changed, and on a complete element where it does.
+        if describeAll || previous == nil ? node.wrapsPageContent : node.wrapsPageContent != previous!.wrapsPageContent {
+            patch.wrapsContent = node.wrapsPageContent
+        }
 
         // How this element's values animate: its own plan, or the application's.
         let plan = node.motion

@@ -43,6 +43,10 @@
     /// The semantic key a menu or entry composes by across page levels, separate from its scoped element id.
     public private(set) var menuKey: HostMenuKey?
 
+    /// Whether the element wraps its content: its first child as written is the content, standing for it - an
+    /// inset's, a scope's - and its other children are its own (`contentPath`).
+    public private(set) var wrapsContent = false
+
     /// The properties bound to states, by property.
     public private(set) var driven: [PropertyKey: HostStateAttachment] = [:]
 
@@ -522,6 +526,7 @@
         if patch.consumed == nil, !consumed.isEmpty { whole.consumed = .replace([]) }
         if patch.layout == nil, layoutProgram != nil { whole.layout = .clear }
         if patch.interaction == nil, interaction != nil { whole.interaction = .clear }
+        if patch.wrapsContent == nil, wrapsContent { whole.wrapsContent = false }
         return whole
     }
 
@@ -554,6 +559,7 @@
         // Design: docs/design/host/runtime.md#the-mounts-stack
         let patch = tree.appliesCompleteMessage ? completed(patch) : patch
         if let key = patch.menuKey { menuKey = key }
+        if let wraps = patch.wrapsContent { wrapsContent = wraps }
         let sceneBegan: ContinuousClock.Instant? = tree.tally != nil && patch.type == .scene ? .now : nil
         tree.tally?.nodes += 1
 

@@ -105,11 +105,31 @@ extension MountedElement {
         value(.ignoresSafeArea).flatMap(SafeAreaEdges.init(memberValue:)) ?? []
     }
 
-    /// The edges a room's content runs under the bars on - a page's, a popover's: its own content's, which is the
-    /// room's one child.
+    /// The edges a room's content runs under the bars on - a page's, a popover's: what its content says, and each
+    /// view its content path passes through (`wrappedContent`) up to one standing its content in a room of its own;
+    /// this element's own and its path's, for no room.
+    /// Design: docs/design/host/layout.md#the-content-path
     public var contentIgnoresSafeArea: SafeAreaEdges {
-        isRoom ? arrangedChildren.first?.ignoresSafeArea ?? [] : ignoresSafeArea
+        var edges: SafeAreaEdges = []
+        var held = isRoom ? arrangedChildren.first : self
+        while let element = held {
+            edges.formUnion(element.ignoresSafeArea)
+            held = element.standsContentInItsOwnRoom ? nil : element.wrappedContent
+        }
+        return edges
     }
+
+    /// The content a view wrapping it stands for - its first child as written, past an anchor; nil for a view
+    /// wrapping none. Its other children - an inset's layer, a scope's parking place - are no part of it.
+    /// Design: docs/design/host/layout.md#the-content-path
+    public var wrappedContent: MountedElement? {
+        guard wrapsContent else { return nil }
+        return children.first { writingOrder[$0.id] == 0 }?.placed
+    }
+
+    /// Whether this view stands its content in a room of its own, applying the edges its content ignores itself: an
+    /// inset does; a scope passes them on.
+    private var standsContentInItsOwnRoom: Bool { type == .safeAreaInset || insetEdge != nil }
 
     /// The scroller a room's content is, or the one it holds alone, layout in layout - a ScrollView, or an ItemsView,
     /// whose native collection scrolls; nil for none.
@@ -127,15 +147,16 @@ extension MountedElement {
         return room.flatMap { room in room.scrollerWalk.contains { $0 === self } ? room : nil }
     }
 
-    /// The views a room's scroller is sought through: its content - or this element, for no room - then the one view
-    /// each holds alone, to a scroller or to a layout holding more.
+    /// The views a room's scroller is sought through: its content - or this element, for no room - then the content
+    /// each view wrapping one stands for, or the one view a layout holds alone, to a scroller or to a layout holding
+    /// more.
     private var scrollerWalk: [MountedElement] {
         var walk: [MountedElement] = []
         var held = isRoom ? arrangedChildren.first : self
         while let element = held {
             walk.append(element)
-            if element.insetEdge != nil {
-                held = element.insetContent
+            if element.wrapsContent {
+                held = element.wrappedContent
             } else {
                 guard !element.isScroller, element.arrangedChildren.count == 1 else { break }
                 held = element.arrangedChildren.first

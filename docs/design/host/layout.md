@@ -952,6 +952,21 @@ stands beside the page rather than over it insets nothing, and a desktop
 window with nothing over its content has its whole room safe. The page's
 background stands behind everything over it either way.
 
+## The content path
+
+A room finds its content's scroller, and the edges its content ignores the
+safe area on, along one path. A view wrapping its content - an identity
+scope, an inset - says so through the host boundary
+(`HostPatch.wrapsContent`): its first child as written, past an anchor, is
+its content, and its other children - a scope's parking place, an inset's
+layer - are its own and never content (`MountedElement.wrappedContent`).
+Nothing else is a wrapper: a ZStack holding two views, one of them hidden,
+is a layout, whatever it holds. A room's scroller is sought through each
+wrapper's content and through the one view a layout holds alone, to a
+scroller (`pageScroller`). The edges the content ignores are gathered along
+the same path through a view that passes them on, a scope; an inset stands
+its content in a room of its own and applies its content's edges there.
+
 ## A bar at the foot
 
 A page's bottom view (`.bottomView`) is a view the page stands at its foot, in a
