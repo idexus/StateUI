@@ -119,7 +119,7 @@
             return AnyView(words.scrollEdge(says(ScrollEdgeTreatment.self) ?? .automatic))
         case "ScrollEdge" where member == ScrollEdgeContract.edges.name:
             return AnyView(words.scrollEdge(.automatic, at: says(SafeAreaEdges.self) ?? .vertical))
-        case "BottomView", "MapMarker", "Page", "SafeAreaInset", "ScrollEdge":
+        case "BottomView", "MapMarker", "Page", "ScrollEdge":
             return AnyView(Text("No page writes \(member ?? "")"))
         default:
             return BarElementFamily.declaring(element, written.map { [$0.worn] } ?? [], beside: after)
