@@ -171,6 +171,7 @@ final class WebWindowBar: WebDOMView {
             "--stateui-sidebar-overlay-filter", "--stateui-sidebar-overlay-layer",
         ] { style(name, split?.styled(name)) }
         toggle.setShown(chrome.showsSidebarToggle)
+        attribute("data-toggle", chrome.showsSidebarToggle ? nil : "none")
         back.setShown(chrome.back != nil)
         back.attribute("title", chrome.back?.title)
 

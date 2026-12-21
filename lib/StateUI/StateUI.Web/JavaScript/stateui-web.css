@@ -285,6 +285,9 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 .stateui-bar[data-sidebar][data-moves] {
   transition: --stateui-bar-first var(--stateui-slide), --stateui-bar-last var(--stateui-slide);
 }
+/* A hidden sidebar's part holds nothing where its toggle is hidden: the way back stands at the bar's start. */
+.stateui-bar[data-sidebar="hidden"][data-toggle="none"] { --stateui-bar-first: 12px; --stateui-bar-last: 12px; }
+.stateui-bar[data-sidebar="hidden"][data-toggle="none"] .stateui-bar-side { padding-inline: 0; }
 .stateui-bar[data-sidebar] .stateui-bar-lead { display: contents; }
 .stateui-bar[data-sidebar] .stateui-bar-side {
   position: relative;

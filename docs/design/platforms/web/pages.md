@@ -57,7 +57,8 @@ name and the toggle that closes the drawer, while what the bar holds for the
 page, its back, title and actions, stands hidden under the shade with the
 page. With the sidebar hidden the name stands in the sidebar alone, and the
 title is centered over the whole bar; a page's title the same as the name is
-not said twice. Without a sidebar view the bar names the page alone. The parts follow
+not said twice. Its toggle hidden too, the part holds nothing and keeps no
+place: the way back stands at the bar's start, where the toggle stood. Without a sidebar view the bar names the page alone. The parts follow
 from the sidebar view's `data-sidebar`, which the bar repeats, and the page's
 width, so no measuring moves them.
 

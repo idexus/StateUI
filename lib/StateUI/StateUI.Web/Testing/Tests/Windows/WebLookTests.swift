@@ -455,6 +455,40 @@ final class WebLookTests: XCTestCase {
         XCTAssertLessThan(alone, 30, "right after the way back, the sidebar hidden")
     }
 
+    /// THE WAY BACK STANDS WHERE NO TOGGLE STANDS: a sidebar view whose toggle is hidden, its sidebar hidden, keeps
+    /// no empty place for it - the way back stands at the bar's start, as it stands after the toggle shown.
+    func testTheWayBackStandsWhereNoToggleStands() throws {
+        WebBrowser.ask([("density", .number(1)), ("width", .number(390))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+        let toggle = State(wrappedValue: true)
+        let host = WebRuntime.running {
+            SidebarView {
+                Text("Folders").pageTitle("Library")
+            } detail: {
+                NavigationStack(State(wrappedValue: [1]).projectedValue) {
+                    Text("Root").pageTitle("Root")
+                } destination: { _ in
+                    Text("Words of the page").pageTitle("Notes")
+                }
+            }
+            .showsSidebar(State(wrappedValue: false).projectedValue)
+            .showsSidebarToggle(toggle.projectedValue)
+        }
+        let bar = "document.querySelector('.stateui-window > .stateui-bar')"
+        let back = { try WebBrowser.number(
+            "\(bar).querySelector('button:has(> [data-glyph=back])').getBoundingClientRect().left", on: 0) }
+        host.settle { (try? back()) != nil }
+        for _ in 0..<30 { host.step() }
+        let afterToggle = try XCTUnwrap(back())
+
+        toggle.wrappedValue = false
+        for _ in 0..<30 { host.step() }
+        let alone = try XCTUnwrap(back())
+
+        XCTAssertGreaterThan(afterToggle, 40, "after the toggle")
+        XCTAssertLessThan(alone, 16, "at the bar's start, where the toggle stood")
+    }
+
     /// On a window as narrow as a phone the bar's parts overlap nothing and stand within it: the first actions in
     /// reading order stay on the bar, and those that do not fit stand behind More.
     func testABarOnANarrowWindowOverlapsNothing() throws {
