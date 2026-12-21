@@ -679,20 +679,21 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 @keyframes stateui-fall { to { transform: translateY(100%); } }
 @keyframes stateui-fade-out { to { opacity: 0; } }
 /* A sheet over a sheet: the shade is the first sheet's alone; the newer stands a little lower and the one under it
-   draws back, its top showing above. A newer sheet stands before the older in the page. */
+   draws back, its top showing above. A newer sheet stands before the older in the page; one closing counts for none,
+   so the one under it comes forward as it moves out. */
 .stateui-sheet {
   transform-origin: top center;
   transition: scale 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-.stateui-sheet[open]:has(~ .stateui-sheet[open])::backdrop { background: transparent; }
+.stateui-sheet[open]:has(~ .stateui-sheet[open]:not([data-closing]))::backdrop { background: transparent; }
 /* A sheet or a question given the focus back - the one over it closed - is no control: the browser's ring round the
    dialog would outline it whole; what it holds keeps its own. */
 :is(.stateui-sheet, .stateui-question):focus-visible { outline: none; }
-.stateui-sheet[open]:has(~ .stateui-sheet[open]) { translate: 0 12px; }
+.stateui-sheet[open]:has(~ .stateui-sheet[open]:not([data-closing])) { translate: 0 12px; }
 @media (max-width: 600px) {
-  .stateui-sheet[open]:has(~ .stateui-sheet[open]) { translate: none; height: calc(100dvh - 60px); }
+  .stateui-sheet[open]:has(~ .stateui-sheet[open]:not([data-closing])) { translate: none; height: calc(100dvh - 60px); }
 }
-.stateui-sheet[open] ~ .stateui-sheet[open] { scale: 0.94; translate: 0 -6px; }
+.stateui-sheet[open]:not([data-closing]) ~ .stateui-sheet[open] { scale: 0.94; translate: 0 -6px; }
 
 /* A question for the user: the browser's modal dialog, its words over its buttons, as tall as they are - WebKit
    stretches a modal dialog with no height of its own over the window, and its rows and buttons with it. */

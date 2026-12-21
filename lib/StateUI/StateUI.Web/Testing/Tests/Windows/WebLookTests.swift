@@ -303,6 +303,38 @@ final class WebLookTests: XCTestCase {
         XCTAssertGreaterThan(Double(read[4]) ?? 0, 10, "the newer a little lower, the older's top showing above")
     }
 
+    /// A SHEET UNDER A CLOSING SHEET COMES FORWARD AT ONCE: as the newer moves out, the one under it returns to its
+    /// size and place in the same moment, not once the newer is gone.
+    func testASheetUnderAClosingSheetComesForwardAtOnce() throws {
+        let second = State(wrappedValue: true)
+        let host = WebRuntime.running {
+            Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                Text("First").sheet(isPresented: second.projectedValue) { Text("Second") }
+            }
+        }
+        defer { host.finish() }
+        let sheets = "[...document.querySelectorAll('dialog.stateui-sheet[open]')]"
+        host.settle { (try? WebBrowser.number("\(sheets).length", on: 0)) == 2 }
+        try WebBrowser.run("document.getAnimations().forEach((a) => a.finish())")
+
+        second.wrappedValue = false
+        let closing = "document.querySelector('dialog.stateui-sheet[data-closing]')"
+        host.settle { (try? WebBrowser.truth("!!\(closing)", on: 0)) == true }
+        let read = try XCTUnwrap(WebBrowser.evaluate("""
+            (() => {
+              const older = \(sheets).find((d) => !d.hasAttribute('data-closing'));
+              older.getAnimations().forEach((a) => a.finish());
+              const style = getComputedStyle(older);
+              return [!!\(closing), older.textContent.trim(), style.scale, style.translate].join('|');
+            })()
+            """, on: 0)).split(separator: "|").map(String.init)
+
+        XCTAssertEqual(read[0], "true", "read while the newer still moves out")
+        XCTAssertEqual(read[1], "First")
+        XCTAssertEqual(read[2], "none", "its own size again")
+        XCTAssertEqual(read[3], "none", "its own place again")
+    }
+
     /// A SHEET FOCUSED AGAIN DRAWS NO RING ROUND ITSELF: closing the sheet over it gives it the focus back, and the
     /// browser's ring round a dialog outlined the whole sheet - a sheet is no control; what it holds keeps its own.
     func testASheetFocusedAgainDrawsNoRingRoundItself() throws {
