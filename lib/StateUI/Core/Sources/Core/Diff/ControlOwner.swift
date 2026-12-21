@@ -53,6 +53,7 @@ enum ControlContentRules {
     static let passive: Set<NodeType> = [
         .text, .textSpans, .textSpan, .image, .stack, .zStack, .grid, .spacer, .separator, .surface, .canvas,
         .rectangle, .ellipse, .capsule, .line, .path, .polygon, .polyline, .progressBar, .spinner, .anchor,
+        .safeAreaInset, .scrollEdge,
     ]
 
     /// What the hand does to a view that hears it.

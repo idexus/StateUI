@@ -185,6 +185,31 @@ final class ControlContentTests: XCTestCase {
         XCTAssertFalse(said(since: before, "Button that takes input").isEmpty, "the button a view made named")
     }
 
+    /// A CONTROL'S CONTENT KEEPS AN INSET OF PASSIVE VIEWS AND A WORD ON ITS SCROLL EDGES: neither takes input; a
+    /// control inside the inset is left out alone.
+    func testAControlsContentKeepsAPassiveInset() throws {
+        let before = SaidOnce.shared.everySaid.count
+        let shown = Renders().settled(VStack {
+            Button("Account") {} content: {
+                Text("Account")
+                    .safeAreaInset(edge: .top, spacing: 0) {
+                        HStack {
+                            Text("New")
+                            Toggle("Mute", isOn: false)
+                        }
+                    }
+                    .scrollEdge(.hard)
+            }
+        }.node)
+        let slot = try XCTUnwrap(shown.subtree.first { $0.type == .controlContent })
+        XCTAssertNotNil(slot.subtree.first { $0.type == SafeAreaInsetContract.nodeType }, "the inset stands")
+        XCTAssertEqual(slot.subtree.filter { $0.type == .text }.compactMap { $0.properties["text"] },
+                       [.string("Account"), .string("New")], "both its words")
+        XCTAssertNil(slot.subtree.first { $0.type == .toggle }, "the control in it left out")
+        XCTAssertTrue(said(since: before, "SafeAreaInset that takes input").isEmpty, "the inset takes none")
+        XCTAssertTrue(said(since: before, "ScrollEdge that takes input").isEmpty, "nor the word")
+    }
+
     // MARK: - A part in its control's state
 
     /// A PRESS DESCRIBES THE PART ALONE: the other button's part stands, no content is made again, and letting go
