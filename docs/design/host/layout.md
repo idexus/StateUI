@@ -1249,6 +1249,30 @@ outside it left of the proposal across its side, then the content in what
 they all left - so a start rail narrows the width a heading wraps in - but on
 a side the content runs under, where it reaches out under them.
 
+## A scrolling boundary
+
+What an edge of a scroller's room shows as its rows pass the surfaces over
+it - a bar, insets - is decided once (`ScrollBoundary`). The surfaces, from
+the outermost in, that touch or overlap one another share one ground; a gap a
+positive spacing leaves between two is no ground, so each side of it is a
+group of its own. One line stands along the edge, at the innermost surface's
+inner edge. A group is covered - its ground shows - while the rows' edge
+stands past its inner edge: their resting edge, taken back by how far they
+have scrolled past it (`ScrollBoundary.scrolled`, read from the top or left
+as how far they went on and from the bottom or right as how far they stand
+short of their end). So a bar over rows resting clear below it shows its edge
+once they scroll past their rest by more than half a point; a heading 16
+apart from its rows only once they scroll past the gap; one they overlap at
+rest. Content that does not scroll stands under every surface it runs under.
+Surfaces standing beside the rows rather than over them show the innermost
+one's edge while the rows go on past their rest.
+
+How the edge shows is a word of the views around the scroller
+(`ScrollEdgeDeclaration`): each edge on its own, the nearest view naming it
+says, the last it wrote naming it, its start and end as that view lays out; a
+view saying `.automatic` says it, and nothing further out is heard. With no
+word, `.automatic`.
+
 ## A local safe-area inset
 
 A local header or footer stands in an automatic grid track. The content normally fills the other
