@@ -17606,7 +17606,7 @@ enum Listings {
                 }
             }
             .sheet(isPresented: $sheetShown) {
-                NoticedSheet()
+                NoticedSheet(shown: $sheetShown)
             }
         }
 
@@ -17618,17 +17618,25 @@ enum Listings {
 
         /// A sheet laying a notice of its own over itself, over the window's notices.
         struct NoticedSheet: View {
+            /// Whether the sheet shows: its Close button closes it, on a touch screen with no key to.
+            @Binding var shown: Bool
+
             @State private var noticed = true
 
             var body: some View {
-                Toggle("Over this sheet", isOn: $noticed).kind(.switch)
-                    .accessibilityIdentifier("window.overlay.sheet.notice")
-                    .alignment(horizontal: .center, vertical: .center)
-                    .overlays {
-                        if noticed {
-                            WindowNotice(words: "Over this sheet", shown: $noticed)
-                        }
+                VStack {
+                    Toggle("Over this sheet", isOn: $noticed).kind(.switch)
+                        .accessibilityIdentifier("window.overlay.sheet.notice")
+                    Button("Close") { shown = false }
+                        .accessibilityIdentifier("window.overlay.sheet.close")
+                }
+                .spacing(16)
+                .alignment(horizontal: .center, vertical: .center)
+                .overlays {
+                    if noticed {
+                        WindowNotice(words: "Over this sheet", shown: $noticed)
                     }
+                }
             }
         }
 

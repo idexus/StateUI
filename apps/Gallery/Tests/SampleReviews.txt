@@ -165,7 +165,7 @@ WebViewSample.swift 1b94a872521f2906
 WindowBarSample.swift 8821e575487cb1f4
 WindowClosingSample.swift a4fa76cf0fc965ec
 WindowEditorsSample.swift 856435e199ee17c9
-WindowOverlaySample.swift 38aa4e3375cf7baa
+WindowOverlaySample.swift de81ee3c1e890540
 WindowPhaseSample.swift b36eb51d20d25965
 WindowSample.swift a50a4d5b0b6b4bf2
 ZStackSample.swift e47f7a47007967d7
