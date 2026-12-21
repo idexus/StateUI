@@ -4,8 +4,8 @@
 // An arrangement is a view that stands where a page stands, told by the type of the view written there.
 // Design: docs/design/views/pages.md#an-arrangement-is-a-view
 
-/// A view arranging pages: `NavigationStack`, `TabView`, `SidebarView`.
-protocol Arrangement: ElementView {}
+/// A view arranging pages: `NavigationStack`, `TabView`, `SidebarView` - the library's own, told by their type.
+protocol Arrangement: PageArrangement {}
 
 extension NodeType {
     /// The arrangements' node types.

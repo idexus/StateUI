@@ -664,6 +664,15 @@ swift.conformance OverlayContract: StateUI.Contract
 swift.conformance OverlayContract: StateUI.ElementContract
 swift.conformance PaddingElement: StateUI.PropertyContainer
 swift.conformance PaddingElementContract: StateUI.Contract
+swift.conformance PageArrangement: StateUI.AutomationElement
+swift.conformance PageArrangement: StateUI.BarElement
+swift.conformance PageArrangement: StateUI.Element
+swift.conformance PageArrangement: StateUI.ElementView
+swift.conformance PageArrangement: StateUI.ModifiableElement
+swift.conformance PageArrangement: StateUI.PropertyContainer
+swift.conformance PageArrangement: StateUI.ViewProperties
+swift.conformance PageArrangement: StateUI.VisualElement
+swift.conformance PageArrangement: StateUI.VisualElementProperties
 swift.conformance PageContract: StateUI.Contract
 swift.conformance PageContract: StateUI.ElementContract
 swift.conformance PageElementContract: StateUI.Contract

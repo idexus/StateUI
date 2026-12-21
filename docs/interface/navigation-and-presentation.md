@@ -48,6 +48,29 @@ struct MainPage: View {
 }
 ```
 
+A page arrangement - `NavigationStack`, `TabView`, `SidebarView` - wears
+`PageArrangement`. What is written on it stays its own: an inset along one of
+its edges stays as its pages come and go, and the arrangement's own modifiers
+follow it in any order:
+
+```swift
+struct OfflinePage: View {
+    @State private var path: [Int] = []
+
+    var body: some View {
+        NavigationStack($path) {
+            Text("Home")
+        } destination: { number in
+            Text("Note \(number)")
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            Text("You are offline")
+        }
+        .barBackground(.indigo)
+    }
+}
+```
+
 Navigation operations are ordinary array operations:
 
 ```swift
