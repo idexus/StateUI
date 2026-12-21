@@ -967,6 +967,22 @@ scroller (`pageScroller`). The edges the content ignores are gathered along
 the same path through a view that passes them on, a scope; an inset stands
 its content in a room of its own and applies its content's edges there.
 
+## The content's room
+
+A view lays its content in a layout space (`LayoutSpace`): `whole`, where the
+content may draw, `safe`, what stands clear of everything over the room, and
+`ground`, how far an inset's ground may reach. A room hands its space to its
+content path, and the insets along it are allocated once, outermost first, as
+one list of bands (`MountedElement.contentStanding`): an inset nested in
+another is a band inside it, never a room of its own counted again. The
+content stands in what they leave safe, reaching out to `whole` on each edge
+it - or a scope on its path - ignores the safe area on, and its scroller keeps
+one clearance, from that room to what stays safe: under two top insets of 30
+and 20 below 60 of bars, 110, each counted once. One owner sets it, after all
+the geometry is known, so a scroller's position and its end are kept in one
+operation (`ScrollArithmetic`). An inset takes the platform's standard spacing
+where it says none, and one whose layer shows no view takes nothing.
+
 ## A bar at the foot
 
 A page's bottom view (`.bottomView`) is a view the page stands at its foot, in a

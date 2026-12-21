@@ -27,6 +27,16 @@
         }
     }
 
+    /// The side `edge` stands on, its start and end as `direction` lays them out.
+    public init(_ edge: SafeAreaEdge, direction: LayoutDirection) {
+        switch edge {
+        case .top: self = .top
+        case .bottom: self = .bottom
+        case .start: self = direction == .rightToLeft ? .right : .left
+        case .end: self = direction == .rightToLeft ? .left : .right
+        }
+    }
+
     /// Whether the side runs across the room - the top or the bottom - so what stands on it is as deep as it is
     /// tall, and as wide as the room.
     public var runsAcross: Bool { self == .top || self == .bottom }

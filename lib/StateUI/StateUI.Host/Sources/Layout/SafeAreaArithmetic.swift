@@ -172,5 +172,5 @@ extension MountedElement {
 extension MountedElement {
     /// Whether this element is a room content stands in against a safe area: a page - a window's, a sheet's - or a
     /// popover.
-    fileprivate var isRoom: Bool { type == .page || type == .popover }
+    var isRoom: Bool { type == .page || type == .popover }
 }
