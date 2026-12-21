@@ -212,7 +212,8 @@ private struct StackCell: View {
             .font(.size(13))
             .textColor(.white)
             .background(Palette.accent)
-            .padding(horizontal: 14, vertical: 8)
+            // A cell is 64 wide: its words keep 48 of it, room for the longest of them.
+            .padding(horizontal: 8, vertical: 8)
             .textAlignment(horizontal: .center)
     }
 }
