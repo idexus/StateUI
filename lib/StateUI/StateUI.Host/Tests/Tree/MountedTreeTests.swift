@@ -323,6 +323,29 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertEqual(log.arranged, ["stack"])
     }
 
+    /// The language's direction turning reaches what an arrangement holds apart from its pages - an inset around
+    /// it, and the layout its layer holds - as it reaches the pages.
+    func testTheLanguagesDirectionReachesAnArrangementsInsets() {
+        let (tree, log) = Self.tree()
+        let locale = StandardEnvironment.locale
+        defer { locale.writingDirection = .leftToRight }
+        var layer = HostPatch(id: .named("layer"), type: .zStack)
+        layer.children = .arranged([Self.stack("rail", ["tool"])])
+        var inset = HostPatch(id: .named("inset"), type: .safeAreaInset)
+        inset.children = .arranged([layer])
+        var stack = HostPatch(id: .named("pages"), type: .navigationStack)
+        stack.children = .arranged([HostPatch(id: .named("root"), type: .page), inset])
+        tree.apply(stack, complete: true)
+        tree.followTheLanguagesDirection()
+        (log.arranged, log.turned) = ([], [])
+
+        locale.writingDirection = .rightToLeft
+        tree.followTheLanguagesDirection()
+        XCTAssertTrue(log.turned.contains("inset"), "the inset heard the turn: \(log.turned)")
+        XCTAssertTrue(log.turned.contains("rail"), "and the layout in its layer")
+        XCTAssertTrue(log.arranged.contains("rail"), "which arranged its children again: \(log.arranged)")
+    }
+
     /// With the tally on, a message that stands alone writes the running totals; one right behind it writes
     /// nothing, and the next after a quiet spell writes them all again.
     @MainActor

@@ -909,7 +909,8 @@
             if carried { native.configureLayoutMotion() }
             native.arrangeChildren()
         }
-        for child in children where child.inheritsDirection {
+        // Everything it holds: an arrangement's insets and declarations stand apart from its pages.
+        for child in held where child.inheritsDirection {
             child.directionTurned(arrangingItself: true, carried: carried)
         }
     }
