@@ -983,6 +983,21 @@ the geometry is known, so a scroller's position and its end are kept in one
 operation (`ScrollArithmetic`). An inset takes the platform's standard spacing
 where it says none, and one whose layer shows no view takes nothing.
 
+## A bar's surfaces
+
+Where an author asks a bar to stand - a page's top, its foot - is not where
+its toolkit draws it: one native bar may span two panes, one group may stand
+on two edges. A host reports what it draws as surfaces (`BarSurface`): whose
+actions each shows, its side and frame, whether content runs under it or
+stands beside it, whether the toolkit's safe area holds its depth already, and
+whether it takes part in a scroll edge's look. The host layer reads them by
+viewport: a surface stands over a pane only by the part of it along that
+pane's span (`BarSurface.over`), so one pane scrolled shows nothing over the
+other, and a viewport's content keeps clear only of the surfaces overlapping
+it, as deep as the deepest reaches in, none the safe area counted already
+(`BarSurface.clearance`). A host that knows only the resulting safe area
+reports nothing more; nothing is read from a toolkit's private parts.
+
 ## A bar at the foot
 
 A page's bottom view (`.bottomView`) is a view the page stands at its foot, in a
