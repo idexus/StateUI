@@ -57,7 +57,8 @@ extension View {
     private func showing(_ popover: PopoverElement) -> Modified {
         modified {
             $0.children.removeAll { $0.type == PopoverContract.nodeType }
-            $0.children.append(popover.node)
+            // A declaration on a path of its own: a bar's action coming and going before it moves it nowhere.
+            $0.appendDeclared(popover.node)
         }
     }
 }

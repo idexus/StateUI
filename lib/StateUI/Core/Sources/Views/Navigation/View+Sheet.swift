@@ -65,7 +65,8 @@ extension View {
     private func presenting(_ sheet: SheetElement) -> Modified {
         modified {
             $0.children.removeAll { $0.type == SheetContract.nodeType }
-            $0.children.append(sheet.node)
+            // A declaration on a path of its own: a bar's action coming and going before it moves it nowhere.
+            $0.appendDeclared(sheet.node)
         }
     }
 }

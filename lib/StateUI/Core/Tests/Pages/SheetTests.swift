@@ -186,6 +186,41 @@ final class SheetTests: XCTestCase {
         XCTAssertEqual(shown.subtree.first { $0.type == .sheet }?.children.count, 1)
     }
 
+    /// A SHEET OR A POPOVER SHOWN STAYS AS A BAR'S ACTION WRITTEN BEFORE IT COMES AND GOES: the same element, still
+    /// shown, its state written by nothing - with an inset between them or none.
+    func testAPresentationStaysAsABarsActionComesAndGoesBeforeIt() throws {
+        let path = State(wrappedValue: [Int]())
+        let (sharing, sheet, popover) = (State(wrappedValue: false), State(wrappedValue: true), State(wrappedValue: true))
+        func stack() -> NavigationStack {
+            NavigationStack(path.projectedValue) { Text("Root") } destination: { Text("\($0)") }
+                .toolbar { if sharing.wrappedValue { Button("Share") {} } }
+        }
+        let trees: [(String, () -> Node)] = [
+            ("a sheet", { stack().sheet(isPresented: sheet.projectedValue) { Text("Sheet") }.node }),
+            ("a popover", { stack().popover(isPresented: popover.projectedValue) { Text("Popover") }.node }),
+            ("a sheet past an inset", {
+                stack().safeAreaInset(edge: .top) { Text("Banner") }
+                    .sheet(isPresented: sheet.projectedValue) { Text("Sheet") }.node
+            }),
+        ]
+        for (what, tree) in trees {
+            (sharing.wrappedValue, sheet.wrappedValue, popover.wrappedValue) = (false, true, true)
+            let renders = Renders()
+            func shown() -> [ElementID] {
+                renders.elements.filter { $0.type == .sheet || $0.type == .popover }.map(\.id)
+            }
+            _ = renders.settled(tree())
+            let first = shown()
+            XCTAssertEqual(first.count, 1, "\(what): shown")
+            for next in [true, false] {
+                sharing.wrappedValue = next
+                _ = renders.settled(tree(), changed: Renderer.shared.pendingChanges)
+                XCTAssertEqual(shown(), first, "\(what): the same as the action \(next ? "came" : "went")")
+                XCTAssertTrue(sheet.wrappedValue && popover.wrappedValue, "\(what): nothing closed it")
+            }
+        }
+    }
+
     /// The same on a window's page, its branch flipping: shown, it shows on.
     func testASheetOnAWindowsPageShowsOnAsItsBranchFlips() throws {
         let (shows, wide) = (State(wrappedValue: false), State(wrappedValue: false))

@@ -98,7 +98,11 @@ arrangement the child follows its pages, and the host keeps it apart from
 them.
 They sit after whatever the view lays out, so the view's own children keep the
 positions the differ gave them, and the host finds each by type and leaves it
-out of the arrangement. The slot a `.contextMenu` appended stays last: a
+out of the arrangement. A sheet, a popover, an arrangement's inset and a word
+on scroll edges are declarations: each stands by a path of its kind and how
+many of its kind came before it on the owner it lands on, so a group of the
+bar coming and going before it neither remakes it nor - for a presentation -
+closes it ([what an arrangement declares](pages.md#what-an-arrangement-declares)). The slot a `.contextMenu` appended stays last: a
 modifier that writes other children - markers - puts them in front of it. A
 view has one context menu and a button one menu: written again, each stands
 in for the last, a button's kind of menu included, and a text's runs written

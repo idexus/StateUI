@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 extension Node {
-    /// Appends `declared` - an inset an arrangement holds, a word on scroll edges - after this node's children, as a
-    /// declaration: its path is numbered on the owner it lands on at last (`numberingDeclarations`), whoever wrote it
-    /// - a view's body or its caller - and wherever it landed from - a composed view, an anchor.
+    /// Appends `declared` - an inset an arrangement holds, a word on scroll edges, a sheet, a popover - after this
+    /// node's children, as a declaration: its path is numbered on the owner it lands on at last
+    /// (`numberingDeclarations`), whoever wrote it - a view's body or its caller - and wherever it landed from - a
+    /// composed view, an anchor.
     /// Design: docs/design/views/pages.md#what-an-arrangement-declares
     mutating func appendDeclared(_ declared: Node) {
         var declared = declared
