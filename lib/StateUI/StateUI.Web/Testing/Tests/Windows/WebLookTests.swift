@@ -169,6 +169,7 @@ final class WebLookTests: XCTestCase {
             completion: nil)
         let asked = WebQuestion(try XCTUnwrap(HostQuestion(call))) { _ in }
         asked.show()
+        defer { asked.withdraw() }
         try withExtendedLifetime(asked) {
             let dialog = "document.querySelector('dialog.stateui-question[open]')"
             let height = try XCTUnwrap(WebBrowser.number("\(dialog).getBoundingClientRect().height", on: 0))
@@ -199,6 +200,7 @@ final class WebLookTests: XCTestCase {
             completion: nil)
         let asked = WebQuestion(try XCTUnwrap(HostQuestion(call))) { _ in }
         asked.show()
+        defer { asked.withdraw() }
         try withExtendedLifetime(asked) {
             let dialog = "document.querySelector('dialog.stateui-question[open]')"
             // Past the dialog's rise, so its own color reads.
