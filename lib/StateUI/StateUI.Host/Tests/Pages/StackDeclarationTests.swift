@@ -70,10 +70,15 @@ final class StackDeclarationTests: XCTestCase {
         XCTAssertEqual(mounted.children.map(\.id), [.named("root")], "its pages alone")
         XCTAssertEqual(mounted.slots.map(\.id), [.named("banner")], "the inset its own")
 
+        let banner = try XCTUnwrap(mounted.slots.first)
+        var spaced = HostPatch(id: .named("banner"), type: .safeAreaInset)
+        spaced.properties[SafeAreaInsetContract.spacing.token] = .number(12)
         var sparse = HostPatch(id: .named("stack"), type: .navigationStack)
-        sparse.children = .changed([HostPatch(id: .named("banner"), type: .safeAreaInset)])
-        runtime.tree.apply(sparse, complete: false)
-        XCTAssertTrue(mounted.slots.first?.id == .named("banner"), "found among its own by a sparse patch")
+        sparse.children = .changed([spaced])
+        let accepted = runtime.tree.intake.take(sparse, generation: 2) { runtime.tree.apply($0, complete: false) }
+        XCTAssertTrue(accepted, "a sparse patch to the stack's inset is no drift")
+        XCTAssertTrue(mounted.slots.first === banner, "the same inset")
+        XCTAssertEqual(banner.value(SafeAreaInsetContract.spacing.token), .number(12), "with its new spacing")
 
         var layout = HostPatch(id: .named("stackLayout"), type: .stack)
         layout.children = .arranged([inset])
