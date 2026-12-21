@@ -225,12 +225,13 @@ private struct Deep: View {
 /// The two views that hold a page's view as their content, each around `content`.
 @MainActor
 private enum Wrapping: CaseIterable {
-    case scope, inset
+    case scope, inset, edgeInset
 
     func around(_ content: some View) -> Node {
         switch self {
         case .scope: Node.page(content.identityScope(keeping: ["note"]))
         case .inset: Node.page(content.safeAreaInset(.bottom) { Text("Bar") })
+        case .edgeInset: Node.page(content.safeAreaInset(edge: .bottom) { Text("Bar") })
         }
     }
 }
@@ -249,6 +250,7 @@ private struct Layered: View {
         switch wrapping {
         case .scope: content.identityScope(keeping: ["note"])
         case .inset: content.safeAreaInset(.bottom) { Text("Bar") }
+        case .edgeInset: content.safeAreaInset(edge: .bottom) { Text("Bar") }
         }
     }
 
@@ -273,6 +275,7 @@ private struct Crossed: View {
         switch wrapping {
         case .scope: content.identityScope(keeping: ["note"])
         case .inset: content.safeAreaInset(.bottom) { Text("Bar") }
+        case .edgeInset: content.safeAreaInset(edge: .bottom) { Text("Bar") }
         }
     }
 

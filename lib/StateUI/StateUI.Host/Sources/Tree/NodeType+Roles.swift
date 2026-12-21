@@ -22,7 +22,7 @@
         .application, .scene, .window, .anchor, .sheet, .controlContent, .bottomView, .toolbarGroup,
         .toolbarButton,
         .toolbarToggle, .toolbarLabel, .toolbarSpacer, .menuBar, .contextMenu, .menu, .menuItem,
-        .menuToggle, .menuPicker, .menuHeading, .menuSeparator, .buttonMenu, .textSpans, .textSpan,
+        .menuToggle, .menuPicker, .menuHeading, .menuSeparator, .buttonMenu, .textSpans, .textSpan, .scrollEdge,
     ]
 
     /// What stands on a bar among its groups: an action, a setting, words.

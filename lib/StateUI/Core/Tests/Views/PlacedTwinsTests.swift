@@ -56,6 +56,8 @@ final class PlacedTwinsTests: XCTestCase {
         "frameKey(_:)",
         "identityScope(keeping:)",
         "safeAreaInset(_:_:)",
+        "safeAreaInset(edge:spacing:_:)",
+        "scrollEdge(_:at:)",
         "gridColumn(_:)",
         "gridColumnSpan(_:)",
         "gridRow(_:)",

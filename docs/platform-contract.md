@@ -126,7 +126,9 @@ of its members each meets, and why a cell is empty.
 | [Popover](controls/Popover.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ProgressBar](controls/ProgressBar.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Rectangle](controls/Rectangle.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [SafeAreaInset](controls/SafeAreaInset.md) | adaptive |  |  |  |  |  |  |
 | [Scene](controls/Scene.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [ScrollEdge](controls/ScrollEdge.md) | adaptive |  |  |  |  |  |  |
 | [ScrollView](controls/ScrollView.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [SearchField](controls/SearchField.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Separator](controls/Separator.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -229,6 +231,8 @@ contract.
 | `Separator` | an `NSBox` separator | a hairline `UIView` in the separator color | a `View` in the theme's list divider | a line in `DividerStrokeColorDefaultBrush` | a `GtkSeparator` | `<hr>` |
 | `MenuSeparator` | a separator `NSMenuItem` | a group break in a `UIMenu` | a group divider in a menu | `MenuFlyoutSeparator` | a section break in a `GMenu` | `role=separator` in an ARIA `menu` |
 | `Toolbar` | custom `NSView`: the strip of native controls a page's foot stands, laid out in content | `UIToolbar` of its own | `Toolbar` of its own, as at a page's foot | custom `Panel` holding a row of two `CommandBar`s, as at a page's foot | `GtkActionBar` in a `GtkBox` | `<div>` with the ARIA role `toolbar` |
+| `SafeAreaInset` | custom `NSView`, the layout's holder | custom `UIView`, the layout's holder | custom `ViewGroup`, the layout's holder | custom `Panel`, the layout's holder | custom `GtkWidget`, the layout's holder | CSS grid, one shared cell |
+| `ScrollEdge` | structure | structure | structure | structure | structure | structure |
 | `ToolbarGroup` / `ToolbarButton` | `NSToolbarItem`; `NSMenuToolbarItem` overflow; at the page's foot a strip of native controls | `UIBarButtonItemGroup` / `UIBarButtonItem`; at the page's foot the navigation controller's `UIToolbar` | `Toolbar` `MenuItem`; at the page's foot a `Toolbar` of its own | a `CommandBar`'s `AppBarElementContainer` in the `TitleBar`, a group's on a capsule; `AppBarButton` behind More; at the page's foot a `CommandBar` of its own | `GtkButton` in an `AdwHeaderBar`; at the page's foot in a `GtkActionBar`, `AdwToolbarView`'s bottom bar | `<button>` in an ARIA `toolbar`; at the page's foot a `toolbar` of its own |
 | `ToolbarToggle` | an `NSToolbarItem` showing the picture of its state, prominent while on with one picture; a checked `NSMenuItem` in the overflow | a `UIBarButtonItem` with `changesSelectionAsPrimaryAction`, `isSelected` while on | a checkable `Toolbar` `MenuItem`, its state on the bar by its picture | a `ToggleButton` in a `CommandBar`'s `AppBarElementContainer` in the `TitleBar`; `AppBarToggleButton` behind More | `GtkToggleButton` in an `AdwHeaderBar` | `<button aria-pressed>` in an ARIA `toolbar` |
 | `ToolbarLabel` | an `NSTextField` label as an `NSToolbarItem`'s view; a disabled `NSMenuItem` in the overflow | a `UIBarButtonItem` holding a label, off its shared background; a disabled `UIAction` in the overflow | a `TextView` as a `Toolbar` `MenuItem`'s action view | a `TextBlock` in a `CommandBar`'s `AppBarElementContainer` | a `GtkLabel` in an `AdwHeaderBar` or a `GtkActionBar` | `<span>` in an ARIA `toolbar` |
@@ -553,7 +557,9 @@ Every control, and every part an application, its windows and its pages are made
 | [Overlay](controls/Overlay.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Page](controls/Page.md) | 16 | 12 ✅ · 1 ✓ | 15 ✅ · 1 ✓ | 14 ✅ · 1 ✓ · 1 – | 14 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ · 2 – | 14 ✅ · 1 ✓ |
 | [Popover](controls/Popover.md) | 2 | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 2 ✅ |
+| [SafeAreaInset](controls/SafeAreaInset.md) | 2 |  |  |  |  |  |  |
 | [Scene](controls/Scene.md) | 4 | 4 ✅ | 3 ✅ | 3 ✅ | 4 ✅ | 4 ✅ | 3 ✅ · 1 – |
+| [ScrollEdge](controls/ScrollEdge.md) | 2 |  |  |  |  |  |  |
 | [Sheet](controls/Sheet.md) | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
 | [SidebarView](controls/SidebarView.md) | 15 | 8 ✅ · 3 ☑️ · 1 ✓ · 3 – | 10 ✅ · 3 ✓ · 2 – | 5 ✅ · 4 ☑️ · 4 ✓ · 2 – | 8 ✅ · 3 ☑️ · 2 ✓ · 2 – | 6 ✅ · 4 ☑️ · 1 ✓ · 3 – | 11 ✅ · 3 ☑️ · 1 ✓ |
 | [SplitDivider](controls/SplitDivider.md) | 7 | 6 ✅ · 1 ✓ | 4 ✅ · 3 ✓ | 5 ✅ · 2 ✓ | 6 ✅ · 1 ✓ | 5 ✅ · 2 ✓ | 7 ✅ |
@@ -570,7 +576,7 @@ Every control, and every part an application, its windows and its pages are made
 | ✅ |  | 134 | 138 | 114 | 154 | 124 | 210 |
 | ✓ |  | 28 | 29 | 27 | 21 | 19 | 14 |
 | – |  | 69 | 74 | 91 | 70 | 92 | 18 |
-| **Met** | 257 | **231** | **241** | **232** | **245** | **235** | **242** |
+| **Met** | 261 | **231** | **241** | **232** | **245** | **235** | **242** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- dictionary:end -->
@@ -670,7 +676,9 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [Picker](controls/Picker.md) | `kind` | 1 | 1 ✅ | 1 ☑️ | 1 ☑️ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [ProgressBar](controls/ProgressBar.md) | `progress` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [Rectangle](controls/Rectangle.md) | `cornerRadius` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
+| [SafeAreaInset](controls/SafeAreaInset.md) | `edge`, `spacing` | 2 |  |  |  |  |  |  |
 | [Scene](controls/Scene.md) | `windowClosed` | 1 | 1 ✅ |  |  | 1 ✅ | 1 ✅ | 1 – |
+| [ScrollEdge](controls/ScrollEdge.md) | `edges`, `treatment` | 2 |  |  |  |  |  |  |
 | [ScrollView](controls/ScrollView.md) | `orientations`, `horizontalScrollIndicator`, `scrollOffset`, `onScrollStopped` (`scrollStopped`), `verticalScrollIndicator` | 5 | 4 ✅ · 1 ✓ | 3 ✅ | 5 ✅ | 5 ✅ | 5 ✅ | 5 ✅ |
 | [SidebarView](controls/SidebarView.md) | `showsSidebar`, `showsSidebarToggle`, `showsSidebarChanged`, `sidebarBackground`, `sidebarOverlayBackground`, `sidebarOverlays` | 6 | 5 ✅ · 1 – | 4 ✅ · 2 ✓ | 1 ✅ · 2 ☑️ · 3 ✓ | 3 ✅ · 2 ☑️ · 1 ✓ | 4 ✅ · 2 ☑️ | 4 ✅ · 2 ☑️ |
 | [Spacer](controls/Spacer.md) | `preferredWidth`, `preferredHeight` | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
@@ -712,11 +720,11 @@ realizes the element and each of its members.
 `Ellipse`, `Grid`, `Image`, `ItemsView`, `Layout`, `Line`, `Map`, `MapMarker`,
 `Menu`, `MenuBar`, `MenuHeading`, `MenuItem`, `MenuPicker`, `MenuSeparator`,
 `MenuToggle`, `NavigationStack`, `Overlay`, `Page`, `Path`, `Picker`, `Polygon`,
-`Polyline`, `Popover`, `ProgressBar`, `Rectangle`, `Scene`, `ScrollView`,
-`SearchField`, `Separator`, `Sheet`, `SidebarView`, `Slider`, `Spacer`,
-`Spinner`, `SplitDivider`, `SplitView`, `Stack`, `Stepper`, `Surface`,
-`TabView`, `Text`, `TextEditor`, `TextField`, `TextSpan`, `TextSpans`,
-`TimePicker`, `Toggle`, `Toolbar`, `ToolbarButton`, `ToolbarGroup`,
+`Polyline`, `Popover`, `ProgressBar`, `Rectangle`, `SafeAreaInset`, `Scene`,
+`ScrollEdge`, `ScrollView`, `SearchField`, `Separator`, `Sheet`, `SidebarView`,
+`Slider`, `Spacer`, `Spinner`, `SplitDivider`, `SplitView`, `Stack`, `Stepper`,
+`Surface`, `TabView`, `Text`, `TextEditor`, `TextField`, `TextSpan`,
+`TextSpans`, `TimePicker`, `Toggle`, `Toolbar`, `ToolbarButton`, `ToolbarGroup`,
 `ToolbarLabel`, `ToolbarSearchField`, `ToolbarSpacer`, `ToolbarToggle`,
 `WebView`, `Window`, `ZStack`.
 
@@ -730,43 +738,44 @@ realizes the element and each of its members.
 `barScrollEdge`, `choosesOpacity`, `clipsContent`, `color`, `columns`,
 `columnSpacing`, `contentMode`, `cornerRadius`, `dash`, `dashPhase`, `data`,
 `date`, `dividerStyle`, `dividerThickness`, `dragText`, `drawing`,
-`droppedFileTypes`, `endReachedWithin`, `fill`, `fillRule`, `floatsOnTop`,
-`fontAttributes`, `fontFamily`, `fontSize`, `fontWeight`, `format`, `from`,
-`geometryTransform`, `gridColumn`, `gridColumnSpan`, `gridRow`, `gridRowSpan`,
-`growsWithText`, `height`, `hidesWhenInactive`, `hidesWithSidebar`,
-`horizontalAlignment`, `horizontalScrollIndicator`, `horizontalTextAlignment`,
-`icon`, `iconSide`, `iconSize`, `iconSpacing`, `ignoresInput`,
-`ignoresSafeArea`, `imagery`, `inputPurpose`, `isAnimating`, `isDraggable`,
-`isEnabled`, `isFontAutoScalingEnabled`, `isMaximizable`, `isMinimizable`,
-`isOn`, `isOpen`, `isPassword`, `isPresented`, `isReadOnly`, `isRefreshEnabled`,
-`isRefreshing`, `isScrollEnabled`, `isSelectable`, `isSpellCheckEnabled`,
-`isTextPredictionEnabled`, `isVisible`, `isZoomEnabled`, `items`, `itemsLayout`,
-`keyboardShortcut`, `keysTaken`, `kind`, `language`, `layoutBodies`,
-`layoutBody`, `layoutDirection`, `layoutFrame`, `letsInputThrough`,
-`letterSpacing`, `lineAlignment`, `lineBreak`, `lineCap`, `lineHeight`,
-`lineJoin`, `lineSpacing`, `lineWidth`, `localDragScope`, `localDropRefused`,
-`localDropScope`, `location`, `longPressDuration`, `margin`, `maximum`,
-`maximumHeight`, `maximumLength`, `maximumLines`, `maximumWidth`, `meaning`,
-`menuOpening`, `minimum`, `minimumHeight`, `minimumWidth`, `mirrorsRightToLeft`,
-`miterLimit`, `offIcon`, `opacity`, `options`, `optionsVersion`, `order`,
-`orientation`, `orientations`, `padding`, `pane`, `panTouchCount`, `parameters`,
-`pivotX`, `pivotY`, `placeholder`, `placeholderColor`, `points`, `position`,
-`preferredHeight`, `preferredWidth`, `presentationFrame`, `progress`, `region`,
-`role`, `rotation`, `rotationX`, `rotationY`, `rows`, `rowSpacing`,
-`safeAreaInset`, `scale`, `scaleX`, `scaleY`, `scrollEdge`, `scrollOffset`,
-`selectedIndex`, `selectedItems`, `selectedTab`, `selection`, `selectionMode`,
-`shape`, `shows`, `showsBackButton`, `showsClearButton`, `showsCloseButton`,
-`showsContent`, `showsMenuArrow`, `showsNavigationBar`, `showsSidebar`,
-`showsSidebarToggle`, `showsTitle`, `showsTraffic`, `showsUserLocation`,
-`sidebarBackground`, `sidebarOverlayBackground`, `sidebarOverlays`, `source`,
-`spacing`, `splitLength`, `standsAlone`, `step`, `stroke`, `style`,
-`submitLabel`, `subtitle`, `swipeDirections`, `swipeThreshold`,
-`takesOneTapPerRun`, `tapCount`, `text`, `textCase`, `textColor`,
-`textDecorations`, `textRole`, `time`, `tint`, `title`, `titlePosition`, `to`,
-`tooltip`, `transition`, `transitionID`, `transitionScope`, `translationX`,
-`translationY`, `userAgent`, `value`, `verticalAlignment`,
-`verticalScrollIndicator`, `verticalTextAlignment`, `width`, `windowKind`,
-`windowValue`, `wraps`, `x`, `y`, `zIndex`.
+`droppedFileTypes`, `edge`, `edges`, `endReachedWithin`, `fill`, `fillRule`,
+`floatsOnTop`, `fontAttributes`, `fontFamily`, `fontSize`, `fontWeight`,
+`format`, `from`, `geometryTransform`, `gridColumn`, `gridColumnSpan`,
+`gridRow`, `gridRowSpan`, `growsWithText`, `height`, `hidesWhenInactive`,
+`hidesWithSidebar`, `horizontalAlignment`, `horizontalScrollIndicator`,
+`horizontalTextAlignment`, `icon`, `iconSide`, `iconSize`, `iconSpacing`,
+`ignoresInput`, `ignoresSafeArea`, `imagery`, `inputPurpose`, `isAnimating`,
+`isDraggable`, `isEnabled`, `isFontAutoScalingEnabled`, `isMaximizable`,
+`isMinimizable`, `isOn`, `isOpen`, `isPassword`, `isPresented`, `isReadOnly`,
+`isRefreshEnabled`, `isRefreshing`, `isScrollEnabled`, `isSelectable`,
+`isSpellCheckEnabled`, `isTextPredictionEnabled`, `isVisible`, `isZoomEnabled`,
+`items`, `itemsLayout`, `keyboardShortcut`, `keysTaken`, `kind`, `language`,
+`layoutBodies`, `layoutBody`, `layoutDirection`, `layoutFrame`,
+`letsInputThrough`, `letterSpacing`, `lineAlignment`, `lineBreak`, `lineCap`,
+`lineHeight`, `lineJoin`, `lineSpacing`, `lineWidth`, `localDragScope`,
+`localDropRefused`, `localDropScope`, `location`, `longPressDuration`, `margin`,
+`maximum`, `maximumHeight`, `maximumLength`, `maximumLines`, `maximumWidth`,
+`meaning`, `menuOpening`, `minimum`, `minimumHeight`, `minimumWidth`,
+`mirrorsRightToLeft`, `miterLimit`, `offIcon`, `opacity`, `options`,
+`optionsVersion`, `order`, `orientation`, `orientations`, `padding`, `pane`,
+`panTouchCount`, `parameters`, `pivotX`, `pivotY`, `placeholder`,
+`placeholderColor`, `points`, `position`, `preferredHeight`, `preferredWidth`,
+`presentationFrame`, `progress`, `region`, `role`, `rotation`, `rotationX`,
+`rotationY`, `rows`, `rowSpacing`, `safeAreaInset`, `scale`, `scaleX`, `scaleY`,
+`scrollEdge`, `scrollOffset`, `selectedIndex`, `selectedItems`, `selectedTab`,
+`selection`, `selectionMode`, `shape`, `shows`, `showsBackButton`,
+`showsClearButton`, `showsCloseButton`, `showsContent`, `showsMenuArrow`,
+`showsNavigationBar`, `showsSidebar`, `showsSidebarToggle`, `showsTitle`,
+`showsTraffic`, `showsUserLocation`, `sidebarBackground`,
+`sidebarOverlayBackground`, `sidebarOverlays`, `source`, `spacing`,
+`splitLength`, `standsAlone`, `step`, `stroke`, `style`, `submitLabel`,
+`subtitle`, `swipeDirections`, `swipeThreshold`, `takesOneTapPerRun`,
+`tapCount`, `text`, `textCase`, `textColor`, `textDecorations`, `textRole`,
+`time`, `tint`, `title`, `titlePosition`, `to`, `tooltip`, `transition`,
+`transitionID`, `transitionScope`, `translationX`, `translationY`, `treatment`,
+`userAgent`, `value`, `verticalAlignment`, `verticalScrollIndicator`,
+`verticalTextAlignment`, `width`, `windowKind`, `windowValue`, `wraps`, `x`,
+`y`, `zIndex`.
 
 ### Events
 

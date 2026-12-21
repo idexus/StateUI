@@ -5,6 +5,10 @@
     /// Structural children belonging to the window or its chrome rather than the enclosing layout.
     public static let slotTypes: Set<NodeType> = [
         .toolbarGroup, .bottomView, .menuBar, .contextMenu, .buttonMenu, .overlay, .popover, .sheet,
-        .controlContent,
+        .controlContent, .scrollEdge,
     ]
+
+    /// What an arrangement of pages holds apart from its pages: the slots, and the insets standing around it.
+    /// Design: docs/design/views/pages.md#what-an-arrangement-declares
+    public static let arrangementSlotTypes: Set<NodeType> = slotTypes.union([.safeAreaInset])
 }

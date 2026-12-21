@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-@_spi(Host) import StateUI
+@_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 import XCTest
 
@@ -55,5 +55,29 @@ final class StackDeclarationTests: XCTestCase {
         XCTAssertTrue(stack.slots.first === declared, "popped: the same element")
         XCTAssertTrue(stack.slots.first?.native === native, "and the same view")
         XCTAssertEqual(declared.lifecycle, .active)
+    }
+
+    /// AN INSET AROUND A STACK IS ITS OWN, NOT A PAGE: held apart from its pages, whole patch or sparse; the same
+    /// inset in a layout is a child it arranges.
+    func testAnInsetAroundAStackIsItsOwnNotAPage() throws {
+        let runtime = HostRuntime(clock: WoundClock(), reducesMotion: { true }, makeNative: { _ in NoView() }, log: { _ in })
+        var inset = HostPatch(id: .named("banner"), type: .safeAreaInset)
+        inset.children = .arranged([HostPatch(id: .named("layer"), type: .zStack)])
+        var stack = HostPatch(id: .named("stack"), type: .navigationStack)
+        stack.children = .arranged([HostPatch(id: .named("root"), type: .page), inset])
+        runtime.tree.apply(stack, complete: true)
+        let mounted = try XCTUnwrap(runtime.tree.root)
+        XCTAssertEqual(mounted.children.map(\.id), [.named("root")], "its pages alone")
+        XCTAssertEqual(mounted.slots.map(\.id), [.named("banner")], "the inset its own")
+
+        var sparse = HostPatch(id: .named("stack"), type: .navigationStack)
+        sparse.children = .changed([HostPatch(id: .named("banner"), type: .safeAreaInset)])
+        runtime.tree.apply(sparse, complete: false)
+        XCTAssertTrue(mounted.slots.first?.id == .named("banner"), "found among its own by a sparse patch")
+
+        var layout = HostPatch(id: .named("stackLayout"), type: .stack)
+        layout.children = .arranged([inset])
+        runtime.tree.apply(layout, complete: true)
+        XCTAssertEqual(runtime.tree.root?.arrangedChildren.map(\.id), [.named("banner")], "a layout arranges it")
     }
 }

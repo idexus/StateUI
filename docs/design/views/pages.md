@@ -324,6 +324,20 @@ Routes, sheets and tabs are compared as the values they are, the way
 root is its depth and its value together (`StackedPage`), so any `Hashable`
 qualifies.
 
+## What an arrangement declares
+
+An arrangement of pages - a stack, tabs, a sidebar view - holds its pages and,
+after them and apart from them, what is declared around it: its slots - a
+bar's groups, a menu, a sheet - a word on its scroll edges, and the insets
+standing around it (`NodeType.arrangementSlotTypes`), in the order written.
+An inset written on an arrangement does not wrap it, as an arrangement stands
+where a page stands: it is the arrangement's own and stays as the pages
+change. On any other view an inset holds the view as its first child and its
+layer after (`standingInset`), the view's page values passing through it.
+What is declared keeps its identity as pages come and go: it has neither key
+nor identity of its own, and position counts only such siblings
+([keys](../core/identity-and-diffing.md#keys)).
+
 ## A pop report only shortens
 
 The platform's own way back - the arrow, the swipe, the system back gesture -

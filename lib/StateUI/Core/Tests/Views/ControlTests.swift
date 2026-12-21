@@ -343,10 +343,14 @@ final class ControlTests: XCTestCase {
                 .clipsContent(true)
                 .bottomView(scrollEdge: .hard) { Text("At the foot") }),
 
+            ControlCase("SafeAreaInset", source: "View+SafeAreaInsetEdge.swift",
+                Text("Messages").safeAreaInset(edge: .bottom, spacing: 0) { Text("At the foot") }),
+
             ControlCase("ScrollView", source: "ScrollView.swift",
                 ScrollView {
                     Text("content")
                 }
+                .scrollEdge(.hard, at: .top)
                 .orientations(.all)
                 .scrollIndicator(horizontal: .visible, vertical: .never)
                 // The offset is ONE POINT - both axes on one state - written

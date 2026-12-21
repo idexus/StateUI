@@ -738,7 +738,7 @@
     /// A child the patch names among those it has, applied - or made again where it is replaced.
     private func applied(_ childPatch: HostPatch, tree: MountedTree) {
         // A new child arrives only in an arranged list; a sparse list naming a stranger drifted.
-        let isSlot = holdsSlotsApart && NodeType.slotTypes.contains(childPatch.type)
+        let isSlot = holdsSlotsApart && NodeType.arrangementSlotTypes.contains(childPatch.type)
         guard let index = (isSlot ? slots : children).firstIndex(where: { $0.id == childPatch.id }) else {
             tree.intake.drifted("a patch names child '\(childPatch.id)' that '\(id)' does not have")
             return
@@ -847,7 +847,7 @@
 
     /// Whether `patch` describes a page this arrangement keeps apart.
     private func isSlot(_ patch: HostPatch) -> Bool {
-        holdsSlotsApart && NodeType.slotTypes.contains(patch.type)
+        holdsSlotsApart && NodeType.arrangementSlotTypes.contains(patch.type)
     }
 
     /// The child `patch` describes: `standing` applied where it is the same kind of element, made anew otherwise.

@@ -60,6 +60,8 @@ extension NodeType {
     static let navigationStack = NavigationStackContract.nodeType
     static let controlContent = ControlContentContract.nodeType
     static let bottomView = BottomViewContract.nodeType
+    static let safeAreaInset = SafeAreaInsetContract.nodeType
+    static let scrollEdge = ScrollEdgeContract.nodeType
     static let overlay = OverlayContract.nodeType
     static let popover = PopoverContract.nodeType
     static let sheet = SheetContract.nodeType
@@ -124,6 +126,9 @@ extension NodeType {
     static let contentMode = ContentModeElementContract.contentMode.token
     static let growsWithText = TextEditorContract.growsWithText.token
     static let scrollEdge = BottomViewContract.scrollEdge.token
+    static let edge = SafeAreaInsetContract.edge.token
+    static let edges = ScrollEdgeContract.edges.token
+    static let treatment = ScrollEdgeContract.treatment.token
     static let background = BackgroundElementContract.background.token
     static let barBackground = BarElementContract.barBackground.token
     static let barButtonStyle = BarElementContract.barButtonStyle.token

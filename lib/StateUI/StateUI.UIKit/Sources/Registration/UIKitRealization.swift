@@ -11,7 +11,7 @@
 /// Design: docs/design/contracts/dictionary.md#marks
 enum UIKitRealization {
     /// The entries this host realizes none of yet: it shows each one's name in red where it belongs.
-    static let unrealized: [any ElementContract.Type] = []
+    static let unrealized: [any ElementContract.Type] = [SafeAreaInsetContract.self]
 
     /// The entries an iPhone and an iPad will not have; none.
     static let notPlanned: [(any ElementContract.Type, reason: String)] = []

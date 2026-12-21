@@ -881,15 +881,20 @@ swift.conformance RefreshElement: StateUI.ViewProperties
 swift.conformance RefreshElement: StateUI.VisualElement
 swift.conformance RefreshElement: StateUI.VisualElementProperties
 swift.conformance RefreshElementContract: StateUI.Contract
+swift.conformance SafeAreaEdge: StateUI.HostRepresentable
 swift.conformance SafeAreaEdges: StateUI.CarriedValue
 swift.conformance SafeAreaEdges: StateUI.HostRepresentable
 swift.conformance SafeAreaEdges: StateUI.LaneValue
 swift.conformance SafeAreaEdges: StateUI.StateChoice
+swift.conformance SafeAreaInsetContract: StateUI.Contract
+swift.conformance SafeAreaInsetContract: StateUI.ElementContract
 swift.conformance SceneContract: StateUI.Contract
 swift.conformance SceneContract: StateUI.ElementContract
 swift.conformance ScreenDirection: StateUI.HostRepresentable
 swift.conformance ScreenDirections: StateUI.HostRepresentable
 swift.conformance ScrollAlignment: StateUI.HostRepresentable
+swift.conformance ScrollEdgeContract: StateUI.Contract
+swift.conformance ScrollEdgeContract: StateUI.ElementContract
 swift.conformance ScrollEdgeTreatment: StateUI.CarriedValue
 swift.conformance ScrollEdgeTreatment: StateUI.HostRepresentable
 swift.conformance ScrollEdgeTreatment: StateUI.LaneValue
@@ -1736,6 +1741,7 @@ swift.init PresentationSample.init(memberValue:): init?(memberValue: MemberValue
 swift.init PresentationValues.init(rawValue:): init(rawValue: UInt8)
 swift.init Rect.init(carried:): init?(carried: CarriedForm)
 swift.init Rect.init(memberValue:): init?(memberValue: MemberValue)
+swift.init SafeAreaEdge.init(rawValue:): init?(rawValue: Int32)
 swift.init SafeAreaEdges.init(rawValue:): init(rawValue: Int32)
 swift.init ScreenDirection.init(rawValue:): init?(rawValue: Int32)
 swift.init ScreenDirections.init(rawValue:): init(rawValue: Int32)
@@ -2339,10 +2345,16 @@ swift.type.property RectangleContract.members: static let members: [any Contract
 swift.type.property RectangleContract.nodeType: static let nodeType: NodeType
 swift.type.property RectangleContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property RefreshElementContract.members: static let members: [any ContractMember]
+swift.type.property SafeAreaInsetContract.layer: static let layer: ElementLayer
+swift.type.property SafeAreaInsetContract.members: static let members: [any ContractMember]
+swift.type.property SafeAreaInsetContract.nodeType: static let nodeType: NodeType
 swift.type.property SceneContract.layer: static let layer: ElementLayer
 swift.type.property SceneContract.members: static let members: [any ContractMember]
 swift.type.property SceneContract.nodeType: static let nodeType: NodeType
 swift.type.property SceneContract.tiers: static let tiers: [any Tier.Type]
+swift.type.property ScrollEdgeContract.layer: static let layer: ElementLayer
+swift.type.property ScrollEdgeContract.members: static let members: [any ContractMember]
+swift.type.property ScrollEdgeContract.nodeType: static let nodeType: NodeType
 swift.type.property ScrollView.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property ScrollViewContract.layer: static let layer: ElementLayer
 swift.type.property ScrollViewContract.members: static let members: [any ContractMember]

@@ -604,6 +604,22 @@ extension ControlDictionary {
                 }
             """#),
 
+        (SafeAreaInsetContract.self, #"""
+            @State var draft = ""
+
+            ScrollView { Text("Messages") }
+                .ignoresSafeArea(.vertical)
+                .safeAreaInset(edge: .bottom, spacing: 0) {
+                    TextEditor($draft).growsWithText(true)
+                }
+            """#),
+
+        (ScrollEdgeContract.self, #"""
+            ScrollView { Text("Messages") }
+                .ignoresSafeArea(.vertical)
+                .scrollEdge(.hard, at: .top)
+            """#),
+
         (ControlContentContract.self, #"""
             @State var opened = 0
 

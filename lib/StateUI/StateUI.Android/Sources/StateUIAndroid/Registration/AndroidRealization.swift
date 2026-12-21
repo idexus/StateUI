@@ -17,7 +17,7 @@ enum AndroidRealization {
         + "stands on its button and on a bar."
 
     /// The entries this host realizes none of: those it shows as unsupported, and the parts of one.
-    static let unrealized: [any ElementContract.Type] = []
+    static let unrealized: [any ElementContract.Type] = [SafeAreaInsetContract.self]
 
     /// The entries this host leaves to the application, which registers its own control for each: the platform has
     /// no map of its own, and a map needs a provider and its key.

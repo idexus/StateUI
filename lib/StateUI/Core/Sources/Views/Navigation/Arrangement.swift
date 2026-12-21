@@ -72,6 +72,20 @@ extension View {
         }
         return ContentLayout<Self>(node: layout().node, flips: false)
     }
+
+    /// The view with `inset` - a `SafeAreaInset` holding its layer - standing along one of its edges: an
+    /// arrangement holds it apart from its pages, after them, as its own; any other view stands inside it, first.
+    /// Design: docs/design/views/pages.md#what-an-arrangement-declares
+    func standingInset(_ inset: Node) -> some View {
+        if Node.isArrangement(Self.self) ?? (node.isArrangement == true) {
+            let flips = Node.flips(of: self)
+            return ContentLayout<Self>(node: node.writing({ $0.children.append(inset) }, flips: flips), flips: flips)
+        }
+        var holder = inset
+        holder.children.insert(node, at: 0)
+        holder.wrapsPageContent = true
+        return ContentLayout<Self>(node: holder, flips: false)
+    }
 }
 
 private struct ContentLayout<Content: View>: ElementView, Holding, Flipping {

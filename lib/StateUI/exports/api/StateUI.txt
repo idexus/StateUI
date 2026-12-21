@@ -768,12 +768,18 @@ swift.conformance RefreshElementContract: StateUI.WornContract
 swift.conformance RefreshElementContract: Swift.Sendable
 swift.conformance RotationUpdate: Swift.Equatable
 swift.conformance RotationUpdate: Swift.Sendable
+swift.conformance SafeAreaEdge: Swift.Equatable
+swift.conformance SafeAreaEdge: Swift.Hashable
+swift.conformance SafeAreaEdge: Swift.RawRepresentable
+swift.conformance SafeAreaEdge: Swift.Sendable
 swift.conformance SafeAreaEdges: Swift.Equatable
 swift.conformance SafeAreaEdges: Swift.ExpressibleByArrayLiteral
 swift.conformance SafeAreaEdges: Swift.OptionSet
 swift.conformance SafeAreaEdges: Swift.RawRepresentable
 swift.conformance SafeAreaEdges: Swift.Sendable
 swift.conformance SafeAreaEdges: Swift.SetAlgebra
+swift.conformance SafeAreaInsetContract: StateUI.WornContract
+swift.conformance SafeAreaInsetContract: Swift.Sendable
 swift.conformance SceneBuilder: Swift.Sendable
 swift.conformance SceneContract: StateUI.WornContract
 swift.conformance SceneContract: Swift.Sendable
@@ -799,6 +805,8 @@ swift.conformance ScrollAlignment: Swift.Equatable
 swift.conformance ScrollAlignment: Swift.Hashable
 swift.conformance ScrollAlignment: Swift.RawRepresentable
 swift.conformance ScrollAlignment: Swift.Sendable
+swift.conformance ScrollEdgeContract: StateUI.WornContract
+swift.conformance ScrollEdgeContract: Swift.Sendable
 swift.conformance ScrollEdgeTreatment: Swift.Equatable
 swift.conformance ScrollEdgeTreatment: Swift.Hashable
 swift.conformance ScrollEdgeTreatment: Swift.RawRepresentable
@@ -1316,10 +1324,13 @@ swift.enum ProgressBarContract: enum ProgressBarContract
 swift.enum RangeElementContract: enum RangeElementContract
 swift.enum RectangleContract: enum RectangleContract
 swift.enum RefreshElementContract: enum RefreshElementContract
+swift.enum SafeAreaEdge: enum SafeAreaEdge
+swift.enum SafeAreaInsetContract: enum SafeAreaInsetContract
 swift.enum SceneBuilder: @MainActor @resultBuilder enum SceneBuilder
 swift.enum SceneContract: enum SceneContract
 swift.enum ScreenDirection: enum ScreenDirection
 swift.enum ScrollAlignment: enum ScrollAlignment
+swift.enum ScrollEdgeContract: enum ScrollEdgeContract
 swift.enum ScrollEdgeTreatment: enum ScrollEdgeTreatment
 swift.enum ScrollIndicatorVisibility: enum ScrollIndicatorVisibility
 swift.enum ScrollViewContract: enum ScrollViewContract
@@ -1629,6 +1640,10 @@ swift.enum.case PresentationInterruption.unsupported: case unsupported
 swift.enum.case PresentationResult.interrupted(_:): case interrupted([PresentationInterruption])
 swift.enum.case PresentationResult.notPresented: case notPresented
 swift.enum.case PresentationResult.settled: case settled
+swift.enum.case SafeAreaEdge.bottom: case bottom
+swift.enum.case SafeAreaEdge.end: case end
+swift.enum.case SafeAreaEdge.start: case start
+swift.enum.case SafeAreaEdge.top: case top
 swift.enum.case ScreenDirection.down: case down
 swift.enum.case ScreenDirection.left: case left
 swift.enum.case ScreenDirection.right: case right
@@ -2639,6 +2654,9 @@ swift.method View.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ val
 swift.method View.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method View.popover(item:content:): @MainActor func popover<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method View.safeAreaInset(_:_:): @MainActor func safeAreaInset<Bar>(_ edge: ToolbarEdge, @ViewBuilder _ bar: @escaping @MainActor @Sendable () -> Bar) -> some View where Bar : Views
+swift.method View.safeAreaInset(edge:spacing:_:): @MainActor func safeAreaInset<Content>(edge: SafeAreaEdge, spacing: Double? = nil, @ViewBuilder _ content: () -> Content) -> some View where Content : View
+swift.method View.scrollEdge(_:at:): @MainActor func scrollEdge(_ state: Binding<ScrollEdgeTreatment>, at edges: SafeAreaEdges = .vertical) -> Self.Modified
+swift.method View.scrollEdge(_:at:): @MainActor func scrollEdge(_ treatment: ScrollEdgeTreatment, at edges: SafeAreaEdges = .vertical) -> Self.Modified
 swift.method View.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method View.sheet(item:content:): @MainActor func sheet<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
 swift.method View.showsBackButton(_:): @MainActor func showsBackButton(_ state: Binding<Bool>) -> Self.Modified
@@ -3918,12 +3936,16 @@ swift.type.property SafeAreaEdges.horizontal: static let horizontal: SafeAreaEdg
 swift.type.property SafeAreaEdges.start: static let start: SafeAreaEdges
 swift.type.property SafeAreaEdges.top: static let top: SafeAreaEdges
 swift.type.property SafeAreaEdges.vertical: static let vertical: SafeAreaEdges
+swift.type.property SafeAreaInsetContract.edge: static let edge: ElementProperty<SafeAreaInsetContract, SafeAreaEdge>
+swift.type.property SafeAreaInsetContract.spacing: static let spacing: ElementProperty<SafeAreaInsetContract, Double>
 swift.type.property SceneContract.windowClosed: static let windowClosed: ElementEvent<SceneContract, String>
 swift.type.property ScreenDirections.all: static let all: ScreenDirections
 swift.type.property ScreenDirections.down: static let down: ScreenDirections
 swift.type.property ScreenDirections.left: static let left: ScreenDirections
 swift.type.property ScreenDirections.right: static let right: ScreenDirections
 swift.type.property ScreenDirections.up: static let up: ScreenDirections
+swift.type.property ScrollEdgeContract.edges: static let edges: ElementProperty<ScrollEdgeContract, SafeAreaEdges>
+swift.type.property ScrollEdgeContract.treatment: static let treatment: ElementProperty<ScrollEdgeContract, ScrollEdgeTreatment>
 swift.type.property ScrollViewContract.horizontalScrollIndicator: static let horizontalScrollIndicator: ElementProperty<ScrollViewContract, ScrollIndicatorVisibility>
 swift.type.property ScrollViewContract.orientations: static let orientations: ElementProperty<ScrollViewContract, Orientations>
 swift.type.property ScrollViewContract.scrollOffset: static let scrollOffset: ElementProperty<ScrollViewContract, Point>
