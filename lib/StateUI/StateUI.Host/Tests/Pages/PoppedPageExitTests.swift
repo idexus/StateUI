@@ -27,6 +27,22 @@ private struct PoppedApplication: Application {
     var body: some Scene { WindowGroup { PoppedPage() } }
 }
 
+/// The same stack declaring an action around its pages, which stays as they change.
+private struct DeclaringPoppedPage: View {
+    var body: some View {
+        NavigationStack(Popped.path.projectedValue) {
+            Text("Root")
+        } destination: { number in
+            Text("Page \(number)")
+        }
+        .toolbar { Button("Add") {} }
+    }
+}
+
+private struct DeclaringPoppedApplication: Application {
+    var body: some Scene { WindowGroup { DeclaringPoppedPage() } }
+}
+
 @MainActor
 final class PoppedPageExitTests: XCTestCase {
     override func setUp() async throws {
@@ -76,6 +92,23 @@ final class PoppedPageExitTests: XCTestCase {
         XCTAssertNotEqual(under.lifecycle, .exiting, "the page under it gone at once")
         XCTAssertFalse(stack.presentedChildren.contains { $0 === under })
 
+        frames(20, runtime, clock)
+        XCTAssertFalse(stack.presentedChildren.contains { $0 === top }, "released as its move ended")
+    }
+
+    /// A PAGE POPPED FROM A STACK DECLARING SOMETHING AROUND ITS PAGES LEAVES BY ITS MOVE ALL THE SAME: a stack's
+    /// path is its pages, and what it declares around them - held after them - stays as they change.
+    func testAPagePoppedFromAStackDeclaringAroundItsPagesLeavesByItsMove() throws {
+        DeclaringPoppedApplication.register()
+        let (runtime, clock, stack) = try running()
+        XCTAssertFalse(stack.slots.isEmpty, "the stack holds its declaration after its pages")
+        let top = try XCTUnwrap(stack.arrangedChildren.last)
+
+        Popped.path.wrappedValue = [1]
+        runtime.pump.turn()
+        XCTAssertEqual(top.lifecycle, .exiting, "the top page kept as it leaves")
+        XCTAssertTrue(stack.presentedChildren.contains { $0 === top }, "and drawn on")
+        XCTAssertFalse(stack.slots.isEmpty, "the declaration stays")
         frames(20, runtime, clock)
         XCTAssertFalse(stack.presentedChildren.contains { $0 === top }, "released as its move ended")
     }

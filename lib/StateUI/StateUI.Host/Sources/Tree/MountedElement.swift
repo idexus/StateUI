@@ -818,7 +818,7 @@
 
     /// Reconciles a complete child arrangement by key - an arrangement of pages keeping its slots apart.
     private func arrange(_ patches: [HostPatch], tree: MountedTree) {
-        let before = held
+        let (before, pagesBefore) = (held, children)
         let presented = presentedChildren
         let previous = Self.byId(before)
         var children: [MountedElement] = []
@@ -835,7 +835,7 @@
         self.slots = slots
         dismissingChanged()
         takeBack(children, heldBefore: before)
-        leave(before, presented: presented)
+        leave(before, pages: pagesBefore, presented: presented)
         if described { arrangedByRender(from: before) }
     }
 
@@ -926,13 +926,15 @@
     static let layered: Set<NodeType> = [.grid, .zStack, .layout]
 
     /// Every one of `previous` that is no longer a child leaves: kept as it goes where it exits by a transition
-    /// and this element's view keeps one, else gone at once. `presented` is how the views stood before.
-    private func leave(_ previous: [MountedElement], presented: [MountedElement]) {
+    /// and this element's view keeps one, else gone at once. `pages` are the children it held before, its slots
+    /// apart; `presented` is how the views stood before.
+    private func leave(_ previous: [MountedElement], pages: [MountedElement], presented: [MountedElement]) {
         let staying = Set(held.map(ObjectIdentifier.init))
-        // A stack's pop moves its top page out alone: one move back, however many pages go.
+        // A stack's pop moves its top page out alone: one move back, however many pages go. Its path is its pages,
+        // whatever it declares around them.
         var popped: MountedElement?
-        if type == .navigationStack, case .pop? = StackPathChange.of(from: previous, to: held, same: ===) {
-            popped = previous.last
+        if type == .navigationStack, case .pop? = StackPathChange.of(from: pages, to: children, same: ===) {
+            popped = pages.last
         }
         for child in previous where !staying.contains(ObjectIdentifier(child)) {
             if type == .sheet, child.keptAsItCloses(self) { continue }

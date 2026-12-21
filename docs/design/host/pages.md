@@ -166,8 +166,10 @@ pages joining on top of every page that stays are a push, the last of them
 arriving, however many join; pages taken from the top are a pop, one move
 back to the page on top of those that stay, however many go; anything else -
 a page under the top replaced, a stack's first pages, a stack emptied - is a
-replacement, which does not move. No change moves for a user who asked for
-less motion. A host moves its toolkit's way: UIKit's navigation controller,
+replacement, which does not move. The path is the stack's pages alone: what
+it declares around them - an action, a bar - is held after them and stays as
+they change, so a pop under it is a pop. No change moves for a user who asked
+for less motion. A host moves its toolkit's way: UIKit's navigation controller,
 libadwaita's navigation view, WinUI's entrance of a panel's children,
 Android's transitions, the browser's animations on the page. AppKit changes
 the page without motion, as the Mac's own applications do in a window.

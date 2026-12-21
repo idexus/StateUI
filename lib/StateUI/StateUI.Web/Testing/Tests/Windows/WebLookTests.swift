@@ -610,6 +610,33 @@ final class WebLookTests: XCTestCase {
         XCTAssertLessThan(left(), 0, "gone from the page once out")
     }
 
+    /// ON A PHONE A PAGE POPPED FROM A STACK DECLARING AN ACTION AROUND ITS PAGES SLIDES OUT ALL THE SAME: the
+    /// stack's path is its pages, and the action held after them stays as they change.
+    func testOnAPhoneAPagePoppedUnderAStacksOwnActionSlidesOut() throws {
+        WebBrowser.ask([("density", .number(1)), ("width", .number(390))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+        let path = State(wrappedValue: [1])
+        let host = WebRuntime.running {
+            NavigationStack(path.projectedValue) {
+                Text("Root").pageTitle("Root")
+            } destination: { _ in
+                Text("Next").pageTitle("Next").accessibilityIdentifier("next")
+            }
+            .toolbar { Button("Add") {} }
+        }
+        defer { host.finish() }
+        let next = "document.querySelector('[data-identifier=next]')"
+        let left = { (try? WebBrowser.number("((n) => n ? n.getBoundingClientRect().left : -1)(\(next))", on: 0)) ?? -1 }
+        host.settle { left() >= 0 }
+        let stood = left()
+
+        path.wrappedValue = []
+        host.settle { left() > stood + 60 || left() < 0 }
+        XCTAssertGreaterThan(left(), stood + 60, "on its way out at the trailing edge")
+        host.settle { left() < 0 }
+        XCTAssertLessThan(left(), 0, "gone from the page once out")
+    }
+
     /// A SHEET CLOSING MOVES OUT BEFORE IT GOES: on a phone its dialog stands on, closing and deaf, falling below the
     /// screen with its page in it - the tree keeps the page - and is gone once it is out.
     func testASheetClosingMovesOutBeforeItGoes() throws {
