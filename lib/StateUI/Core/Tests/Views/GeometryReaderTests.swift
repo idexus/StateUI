@@ -338,6 +338,87 @@ final class GeometryReaderTests: XCTestCase {
         Renderer.shared.clearInvalidation()
     }
 
+    /// Readers side by side, each its content's builds counted, and the event each reports its frame by.
+    private func readers(_ contents: [(ViewGeometry) -> Void]) throws -> (Renders, [Int], [Heard]) {
+        let renders = Renders()
+        let counts = contents.map { _ in Heard() }
+        let tree = Node(type: "Window", children: [VStack {
+            ForEach(Array(contents.indices), id: \.self) { index in
+                GeometryReader { geometry in
+                    contents[index](geometry)
+                    counts[index].frames.append(.zero)
+                    return Text("read")
+                }
+            }
+        }.node])
+        let stack = try XCTUnwrap(renders.render(tree).children.first)
+        let ids = stack.children.map { $0.events?[.layoutFrameChanged] ?? -1 }
+        XCTAssertEqual(ids.count, contents.count)
+        return (renders, ids, counts)
+    }
+
+    /// Fires `numbers` on the reader of event `id` and walks what its writes reach.
+    private func report(_ numbers: [Double], to id: Int, in renders: Renders) {
+        Renderer.shared.clearInvalidation()
+        renders.fire(id, with: [.numbers(numbers)])
+        renders.revisit(changed: Renderer.shared.pendingChanges)
+    }
+
+    /// A REPORT IT CANNOT READ BUILDS NOTHING, A FIRST REPORT OF NOTHING BUILDS THE CONTENT ONCE, the same again
+    /// builds it no more.
+    func testAFirstReportOfNothingBuildsTheContentOnce() throws {
+        let (renders, ids, counts) = try readers([{ _ in }])
+        report([1, 2], to: ids[0], in: renders)
+        XCTAssertEqual(counts[0].frames.count, 0, "a report it cannot read")
+        report(Array(repeating: 0, count: 8), to: ids[0], in: renders)
+        XCTAssertEqual(counts[0].frames.count, 1, "a first report of nothing")
+        report(Array(repeating: 0, count: 8), to: ids[0], in: renders)
+        XCTAssertEqual(counts[0].frames.count, 1, "the same again")
+        Renderer.shared.clearInvalidation()
+    }
+
+    /// EACH FACT BUILDS ITS READERS ALONE: a move in the parent at the same size builds the frame's reader and not
+    /// the size's; a move from the safe area alone builds that frame's reader alone; several facts moving in one
+    /// report build a reader of them once.
+    func testEachFactBuildsItsReadersAlone() throws {
+        let (renders, ids, counts) = try readers([
+            { _ = $0.frame }, { _ = $0.size }, { _ = $0.frame(in: .safeArea) }, { _ = ($0.size, $0.frame(in: .global)) },
+        ])
+        for id in ids { report([10, 20, 300, 400, 110, 220, 110, 176], to: id, in: renders) }
+        XCTAssertEqual(counts.map { $0.frames.count }, [1, 1, 1, 1], "each built for its first report")
+
+        for id in ids { report([30, 20, 300, 400, 110, 220, 110, 176], to: id, in: renders) }
+        XCTAssertEqual(counts.map { $0.frames.count }, [2, 1, 1, 1], "the parent's frame moved: its reader alone")
+
+        for id in ids { report([30, 20, 300, 400, 110, 220, 110, 150], to: id, in: renders) }
+        XCTAssertEqual(counts.map { $0.frames.count }, [2, 1, 2, 1], "the safe area's frame moved: its reader alone")
+
+        for id in ids { report([30, 20, 320, 400, 140, 260, 110, 150], to: id, in: renders) }
+        XCTAssertEqual(counts.map { $0.frames.count }[3], 2, "the size and the window's frame in one report: once")
+        Renderer.shared.clearInvalidation()
+    }
+
+    /// CONTENT THAT STOPS READING A FACT STOPS BEING BUILT FOR IT: reading the window's frame, then the size alone,
+    /// a scroll builds it no more.
+    func testContentThatStopsReadingAFactStopsBeingBuiltForIt() throws {
+        let inWindow = State(wrappedValue: true)
+        let (renders, ids, counts) = try readers([{ geometry in
+            if inWindow.wrappedValue { _ = geometry.frame(in: .global) } else { _ = geometry.size }
+        }])
+        report([10, 20, 300, 400, 110, 220, 110, 176], to: ids[0], in: renders)
+        XCTAssertEqual(counts[0].frames.count, 1)
+
+        Renderer.shared.clearInvalidation()
+        inWindow.wrappedValue = false
+        renders.revisit(changed: Renderer.shared.pendingChanges)
+        let settled = counts[0].frames.count
+        XCTAssertEqual(settled, 2, "built again for what it reads")
+
+        report([10, 20, 300, 400, 110, 180, 110, 136], to: ids[0], in: renders)
+        XCTAssertEqual(counts[0].frames.count, settled, "a scroll builds it no more")
+        Renderer.shared.clearInvalidation()
+    }
+
     /// One report hands every fact: the size, the frame in the parent, in the window and from the safe area.
     func testAGeometryHandsEveryFactOfOneReport() {
         let renders = Renders()

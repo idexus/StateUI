@@ -8,7 +8,9 @@
 ///     }
 ///
 /// Each fact is read where it is asked: content reading the size alone is built again when the size changes, not
-/// when a scroll moves the view in the window.
+/// when a scroll moves the view in the window. The geometry stays tied to its reader: a rectangle taken from it is
+/// the measurement of that moment, the geometry itself - kept in an action, handed to a view - answers with the
+/// latest, and whoever reads it is that fact's reader.
 @MainActor
 public struct ViewGeometry {
     private let sizeState: Binding<Size>

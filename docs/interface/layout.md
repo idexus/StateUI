@@ -964,9 +964,11 @@ rectangles that the host actually settles.
 `GeometryReader` hands its content a `ViewGeometry`: the reader's `size`, its
 `frame` in its parent, and `frame(in:)` in a `CoordinateSpace` - `.parent`,
 `.global` or `.safeArea`, as `.onFrameChanged(in:)` takes it too. The reader
-owns each fact as a state of its own, so its content is built again when a
-fact it read settles anew and for nothing else: content reading the size stands
-still as a scroll moves the reader in the window. Its closure runs once the
+owns each fact as a state of its own: of its measurements, only the facts its
+content reads build that content again, so content reading the size stands
+still as a scroll moves the reader in the window. The geometry stays tied to
+the reader - a rectangle taken from it is that moment's, the geometry kept in
+an action answers with the latest. Its closure runs once the
 first native frame report supplies the measurement; until then the reader
 holds nothing:
 
