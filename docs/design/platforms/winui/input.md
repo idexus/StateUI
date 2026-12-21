@@ -136,9 +136,13 @@ the lift; a lost capture or a cancel takes the hand away.
 A trackpad and a wheel are heard as WinUI's own scroller hears them: the
 layout's visual is a `VisualInteractionSource` redirecting both
 (`CapableTouchpadAndPointerWheel`) to an `InteractionTracker`, along the
-layout's axis alone - the other goes on to whatever holds the layout. The
+ways its hand takes alone (`handTakesWay`: its numbers' and its own drag's) -
+the other goes on to whatever holds the layout. The
 tracker's states are the hand: fingers down (`InteractingStateEntered`) begin
-it and stop a throw under way, its moves are the fingers' (`ValuesChanged`),
+it where the pointer stands - the cursor read on the screen (`GetCursorPos`),
+turned into the window's content by its scale and into the view
+(`TransformToVisual`), so a view's own drag takes the fingers as it takes a
+press - and stop a throw under way, its moves are the fingers' (`ValuesChanged`),
 and the lift (`InertiaStateEntered`) carries the platform's own speed; the
 tracker's inertia after it moves nothing, as the layout throws the run. A
 wheel's step enters inertia with no fingers down, and how far the platform

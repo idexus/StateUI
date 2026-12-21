@@ -18,6 +18,7 @@
 #include <winrt/Windows.UI.h>
 #include <winrt/Microsoft.UI.Composition.h>
 #include <winrt/Microsoft.UI.Composition.Interactions.h>
+#include <winrt/Microsoft.UI.Content.h>
 #include <winrt/Microsoft.UI.Dispatching.h>
 #include <winrt/Microsoft.UI.Input.h>
 #include <winrt/Microsoft.UI.Xaml.Automation.Peers.h>
@@ -184,11 +185,29 @@ namespace {
     /// Design: docs/design/platforms/winui/input.md#the-hand-over-a-layout
     struct HandTracker : winrt::implements<HandTracker, interactions::IInteractionTrackerOwner> {
         int64_t view;
+        winrt::weak_ref<xaml::UIElement> element;
         bool interacting = false;
         winrt::Windows::Foundation::Numerics::float3 last{}, aim{};
         float aimScale = 1, lastScale = 1;
 
-        explicit HandTracker(int64_t view) : view(view) {}
+        HandTracker(int64_t view, xaml::UIElement const &element) : view(view), element(winrt::make_weak(element)) {}
+
+        /// Where the pointer stands in the view, a trackpad's fingers resting there: the cursor on the screen, in the
+        /// window's content, then in the view - NaN where none is read.
+        /// Design: docs/design/platforms/winui/input.md#the-hand-over-a-layout
+        Point pointer() {
+            Point none{NAN, NAN};
+            auto shown = element.get();
+            auto root = shown ? shown.XamlRoot() : nullptr;
+            POINT cursor{};
+            if (!root || !GetCursorPos(&cursor)) return none;
+            auto window = reinterpret_cast<HWND>(root.ContentIslandEnvironment().AppWindowId().Value);
+            if (!window || !ScreenToClient(window, &cursor)) return none;
+            auto scale = static_cast<float>(root.RasterizationScale());
+            if (scale <= 0) return none;
+            Point onContent{static_cast<float>(cursor.x) / scale, static_cast<float>(cursor.y) / scale};
+            return shown.TransformToVisual(nullptr).Inverse().TransformPoint(onContent);
+        }
 
         void CustomAnimationStateEntered(
             interactions::InteractionTracker const &, interactions::InteractionTrackerCustomAnimationStateEnteredArgs const &) {}
@@ -205,7 +224,8 @@ namespace {
             interacting = true;
             last = aim = tracker.Position();
             aimScale = lastScale = tracker.Scale();
-            callbacks.hand(view, StateUIGesturePhaseBegan, NAN, NAN, now(), NAN, NAN);
+            auto at = pointer();
+            callbacks.hand(view, StateUIGesturePhaseBegan, at.X, at.Y, now(), NAN, NAN);
         }
 
         void InertiaStateEntered(
@@ -562,7 +582,7 @@ extern "C" void stateui_winui_hear_hand(StateUIObjectRef handle, int64_t view, S
         auto found = tracking.find(view);
         if (found == tracking.end()) {
             auto visual = xaml::Hosting::ElementCompositionPreview::GetElementVisual(element);
-            auto tracker = interactions::InteractionTracker::CreateWithOwner(visual.Compositor(), winrt::make<HandTracker>(view));
+            auto tracker = interactions::InteractionTracker::CreateWithOwner(visual.Compositor(), winrt::make<HandTracker>(view, element));
             auto source = interactions::VisualInteractionSource::Create(visual);
             source.ManipulationRedirectionMode(interactions::VisualInteractionSourceRedirectionMode::CapableTouchpadAndPointerWheel);
             source.ScaleSourceMode(interactions::InteractionSourceMode::Disabled);

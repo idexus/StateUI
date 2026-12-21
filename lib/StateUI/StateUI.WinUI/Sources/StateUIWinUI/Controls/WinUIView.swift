@@ -570,7 +570,7 @@ class WinUIView {
 
     /// What of the user's input the view listens for, the way a hand moves it where it hears one; what hears it.
     private(set) var hearing: Hearing = []
-    private var hand: (way: HandWay?, pinches: Bool) = (nil, false)
+    private(set) var hand: (way: HandWay?, pinches: Bool) = (nil, false)
     private var onHeard: ((HeardInput) -> Bool)?
 
     /// What the view offers and takes of a drag, as last told to the relay; what hears it.
@@ -684,17 +684,17 @@ class WinUIView {
         heard(.longPress)
     }
 
-    /// The hand over a layout the relay tells - begun where a pointer went down, none for a trackpad's fingers;
-    /// moved by what it moved under it; let go; taken away - at `time` on the pointer's clock, its speed at the lift
-    /// as the platform tells it, or read by the host layer from its moves: the host's entry. Whether the layout took
-    /// it.
+    /// The hand the relay tells - a trackpad's fingers, begun where the pointer stands over them, none where it reads
+    /// no place; moved by what it moved under it; let go; taken away - at `time` on the pointer's clock, its speed at
+    /// the lift as the platform tells it, or read by the host layer from its moves: the host's entry. Whether the
+    /// layout took it.
     /// Design: docs/design/platforms/winui/input.md#the-hand-over-a-layout
     func heardHand(phase: Int32, moved: Point, at time: Double? = nil, velocity: Point? = nil) -> Bool {
         guard let phase = GesturePhase(rawValue: phase) else { return false }
 
         if phase == .began {
             let point = moved.x.isNaN || moved.y.isNaN ? nil : moved
-            return onHeard?(.hand(.began, moved: .zero, velocity: nil, at: time, point: point)) ?? false
+            return onHeard?(.hand(.began, moved: .zero, velocity: nil, at: time, point: point, onTrackpad: true)) ?? false
         }
         return onHeard?(.hand(phase, moved: moved, velocity: velocity, at: time)) ?? false
     }
