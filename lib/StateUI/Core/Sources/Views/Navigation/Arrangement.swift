@@ -79,7 +79,7 @@ extension View {
     func standingInset(_ inset: Node) -> some View {
         if Node.isArrangement(Self.self) ?? (node.isArrangement == true) {
             let flips = Node.flips(of: self)
-            return ContentLayout<Self>(node: node.writing({ $0.children.append(inset) }, flips: flips), flips: flips)
+            return ContentLayout<Self>(node: node.writing({ $0.appendDeclared(inset) }, flips: flips), flips: flips)
         }
         var holder = inset
         holder.children.insert(node, at: 0)

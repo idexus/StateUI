@@ -22,6 +22,6 @@ extension View {
     private func declaringScrollEdge(at edges: SafeAreaEdges, _ treatment: (AnyView) -> AnyView) -> Modified {
         let word = treatment(AnyView(node: Node(contract: ScrollEdgeContract.self))
             .setValue(ScrollEdgeContract.edges, edges)).node
-        return modified { $0.children.append(word) }
+        return modified { $0.appendDeclared(word) }
     }
 }

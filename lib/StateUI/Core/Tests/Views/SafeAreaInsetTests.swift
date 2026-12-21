@@ -120,6 +120,50 @@ final class SafeAreaInsetTests: XCTestCase {
         XCTAssertNil(stack.properties[ViewContract.margin.token], "and left out of the stack, which fills its page")
     }
 
+    /// AN ARRANGEMENT'S INSETS STAY THE ELEMENTS THEY ARE AS A BAR'S ACTION COMES AND GOES BEFORE THEM: a group of
+    /// the bar written before them, there one moment and gone the next, takes no inset's place, nor its layer's.
+    func testAnArrangementsInsetsStayThemselvesAsABarsActionComesAndGoes() throws {
+        let path = State(wrappedValue: [Int]())
+        let renders = Renders()
+        func tree(sharing: Bool) -> Node {
+            NavigationStack(path.projectedValue) { Text("Root") } destination: { Text("\($0)") }
+                .toolbar { if sharing { Button("Share") {} } }
+                .safeAreaInset(edge: .top) { Text("Announcement") }
+                .safeAreaInset(edge: .bottom) { Text("Status") }
+                .node
+        }
+        func insets() -> [ElementID] {
+            renders.elements.filter { $0.type == SafeAreaInsetContract.nodeType }.flatMap { [$0.id] + $0.children.map(\.id) }
+        }
+        renders.render(tree(sharing: false))
+        let first = insets()
+        XCTAssertEqual(first.count, 4, "two insets, each with its layer")
+        renders.render(tree(sharing: true))
+        XCTAssertEqual(insets(), first, "an action came before them")
+        renders.render(tree(sharing: false))
+        XCTAssertEqual(insets(), first, "and went")
+    }
+
+    /// AN INSET'S LAYER STAYS ITSELF AS THE VIEW IT HOLDS TAKES OR GIVES UP AN IDENTITY: only the view is made anew.
+    func testAnInsetsLayerStaysItselfAsItsViewChangesIdentity() throws {
+        let renders = Renders()
+        func tree(named: Bool) -> Node {
+            VStack {
+                (named ? AnyView(Text("Body").id("body")) : AnyView(Text("Body")))
+                    .safeAreaInset(edge: .bottom) { Text("Composer") }
+            }.node
+        }
+        func layer() -> ElementID? {
+            renders.elements.first { $0.type == SafeAreaInsetContract.nodeType }?.children.last?.id
+        }
+        renders.render(tree(named: false))
+        let first = try XCTUnwrap(layer())
+        renders.render(tree(named: true))
+        XCTAssertEqual(layer(), first, "the view took an identity")
+        renders.render(tree(named: false))
+        XCTAssertEqual(layer(), first, "and gave it up")
+    }
+
     /// AN ARRANGEMENT'S INSET STAYS THE ELEMENT IT IS AS PAGES ARE PUSHED AND POPPED.
     func testAnArrangementsInsetStaysItselfAsPagesComeAndGo() throws {
         let path = State(wrappedValue: [1])

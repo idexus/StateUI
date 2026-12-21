@@ -336,8 +336,11 @@ An inset written on an arrangement does not wrap it, as an arrangement stands
 where a page stands: it is the arrangement's own and stays as the pages
 change. On any other view an inset holds the view as its first child and its
 layer after (`standingInset`), the view's page values passing through it.
-What is declared keeps its identity as pages come and go: it has neither key
-nor identity of its own, and position counts only such siblings
+What is declared keeps its identity as pages come and go and as other
+declarations appear before it: each stands by a path of its own, its kind and
+how many of its kind came before it (`Node.appendDeclared`), and an inset's
+layer by its own path beside the view it holds, so a bar's action appearing
+or the view taking an identity moves none of them
 ([keys](../core/identity-and-diffing.md#keys)).
 
 ## A pop report only shortens
