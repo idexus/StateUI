@@ -247,7 +247,9 @@ standing alone, whose group of its own takes the state - reads it as the
 differ describes the holder (`Node.readsWhatItsChildrenShow`, run in
 `Differ.prepare`). A child the state hides is left out of the holder's
 children, so the hosts are handed the holder as if written without it, and a
-write describes the holder alone again, no body rebuilt. Only a child whose
+write describes the holder alone again, no body rebuilt. It is left out first
+of everything the holder reads as it is described, before a stack puts its
+pages in, so the place it was found at is still its own. Only a child whose
 own contract does not wear being visible is read so: a view among views hands
 its host the state, which the host follows itself. The later of a value and a
 state wins, as for any member. An entry so shown comes and goes as one an

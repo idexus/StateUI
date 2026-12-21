@@ -22,7 +22,10 @@ extension Node {
         let commands = type == .menu || type == .contextMenu || type == .buttonMenu
         let expands = commands && children.contains { $0.type == .menuItem && !$0.children.isEmpty }
         guard !shown.isEmpty || expands else { return }
-        readsWhenDescribed(writing: nil) { holder in
+        // First of the reads as the node is described: the places it took stand while no other read - a stack putting
+        // its pages in - has moved its children yet.
+        // Design: docs/design/views/builders.md#a-view-shown-by-a-state-in-another-context
+        describedReads.insert(DescribedRead(source: nil, property: nil, event: nil) { holder in
             for child in shown.reversed() where child.current().memberValue(as: child.attachment.laneKind) == .bool(false) {
                 holder.children.remove(at: child.index)
             }
@@ -31,6 +34,6 @@ extension Node {
                     holder.children[index].expandCommand()
                 }
             }
-        }
+        }, at: 0)
     }
 }

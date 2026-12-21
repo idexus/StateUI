@@ -9,6 +9,37 @@ import XCTest
 /// says hidden, and with it while shown - after every turn, and no body rebuilt.
 @MainActor
 final class ShownByAStateInAContextTests: XCTestCase {
+    /// A BAR'S ITEM HIDDEN BY A STATE ON A STACK LEAVES THE STACK'S PAGES AND ITS INSET STANDING: the stack puts its
+    /// pages in as it is described, before or after the item is left out, and the item alone goes - with an inset
+    /// written on either side of the bar or none.
+    func testABarsItemHiddenOnAStackLeavesItsPagesAndItsInset() throws {
+        let path = State(wrappedValue: [1])
+        let sharing = State(wrappedValue: false)
+        func stack() -> NavigationStack {
+            NavigationStack(path.projectedValue) { Text("Root") } destination: { Text("Page \($0)") }
+        }
+        func bar(_ stack: NavigationStack) -> NavigationStack {
+            stack.toolbar { Button("Share") {}.isVisible(sharing.projectedValue) }
+        }
+        let trees: [(String, () -> Node)] = [
+            ("no inset", { bar(stack()).node }),
+            ("the inset first", { bar(stack().safeAreaInset(edge: .top) { Text("Banner") }).node }),
+            ("the bar first", { bar(stack()).safeAreaInset(edge: .top) { Text("Banner") }.node }),
+        ]
+        for (what, tree) in trees {
+            for shown in [false, true] {
+                sharing.wrappedValue = shown
+                let patch = Renders().render(tree())
+                let types = patch.children.map(\.type)
+                XCTAssertEqual(types.filter { $0 == PageContract.nodeType }.count, 2, "\(what), shown \(shown): \(types)")
+                XCTAssertEqual(types.filter { $0 == ToolbarGroupContract.nodeType }.count, shown ? 1 : 0,
+                               "\(what), shown \(shown): \(types)")
+                XCTAssertEqual(types.filter { $0 == SafeAreaInsetContract.nodeType }.count, what == "no inset" ? 0 : 1,
+                               "\(what), shown \(shown): \(types)")
+            }
+        }
+    }
+
     override func setUp() async throws {
         Renderer.shared.clearInvalidation()
         Renderer.shared.clearStates()
