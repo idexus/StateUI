@@ -26,6 +26,9 @@ final class UIKitElement: NativeElement {
     var listening: UIKitListening?
     var dragAndDrop: UIKitDragAndDrop?
 
+    /// What a scroller's edges hang on the insets over them, once it has shown one.
+    var scrollEdges: UIKitScrollEdges?
+
     /// What UIKit asks for the view's context menu, while it has one.
     var contextMenu: UIKitContextMenu?
 

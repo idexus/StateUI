@@ -107,6 +107,51 @@ final class UIKitInsetChainTests: XCTestCase {
         }
     }
 
+    /// UIKIT DRAWS THE EDGE UNDER AN INSET ITSELF: the scroller running under a heading shows the edge its page asks for,
+    /// the heading named as standing over it, and the heading draws none of its own; content that scrolls not at all
+    /// under it has the heading draw a blur under itself and a line over it, the scroller's name gone with it.
+    func testUIKitDrawsTheEdgeUnderAnInset() throws {
+        let (scrolls, treatment) = (State(wrappedValue: true), State(wrappedValue: ScrollEdgeTreatment.hard))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            Grid {
+                if scrolls.wrappedValue {
+                    ScrollView { Text("First row").height(900) }.id("scroller")
+                } else {
+                    Rectangle().fill(.red).id("still")
+                }
+            }
+            .ignoresSafeArea(.top)
+            .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+            .scrollEdge(treatment.wrappedValue, at: .top)
+            .width(240).height(160).id("panel")
+        }
+        defer { host.finish() }
+        func view(_ id: String) -> UIView? {
+            (host.runtime.tree.root?.first(id: .named(id))?.native as? UIKitElement)?.view
+        }
+        host.settle { host.frame(); return (view("heading")?.frame.height ?? 0) > 0 }
+        let layer = try XCTUnwrap(view("heading")?.superview as? UIKitZStackView)
+        let scroller = try XCTUnwrap(view("scroller") as? UIKitPageScroller).scroller
+        let named = { layer.interactions.compactMap { $0 as? UIScrollEdgeElementContainerInteraction } }
+        XCTAssertEqual(named().map(\.edge), [.top])
+        XCTAssertTrue(named().first?.scrollView === scroller, "the scroller passing under it")
+        XCTAssertEqual(scroller.topEdgeEffect.shown, .hard)
+        treatment.wrappedValue = .none
+        host.settle { host.frame(); return scroller.topEdgeEffect.shown == .none }
+        XCTAssertEqual(scroller.topEdgeEffect.shown, ScrollEdgeTreatment.none)
+        scroller.contentOffset.y = 100
+        XCTAssertNil(layer.insetGround, "none of its own")
+
+        treatment.wrappedValue = .hard
+        scrolls.wrappedValue = false
+        host.settle { host.frame(); return layer.insetGround?.blur.isHidden == false }
+        XCTAssertEqual(named().count, 0, "no scroller under it")
+        let ground = try XCTUnwrap(layer.insetGround)
+        XCTAssertEqual(ground.blur.frame, CGRect(x: 0, y: 0, width: 240, height: 35))
+        XCTAssertEqual(ground.line.frame, CGRect(x: 0, y: 34, width: 240, height: 1))
+        XCTAssertTrue(layer.subviews.first === ground.blur && layer.subviews.last === ground.line, "under and over it")
+    }
+
     /// A KEYBOARD COMING UP STANDS A PAGE'S CHAIN ON IT: a foot 40 tall at a stack page's content stands on a keyboard
     /// 300 deep and on the screen's own foot as it goes, nothing of the application's changing; the scroller ignoring
     /// the bottom runs under both, keeping clear of each.

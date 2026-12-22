@@ -89,11 +89,14 @@ class UIKitLayoutView: UIView, UIKitSteppable {
         box.backdropView.flatMap { $0.holdsChildren ? $0.contentView : nil } ?? self
     }
 
-    /// Stands each child in the children's host in the tree's order - the backdrop beneath them in the layout - then
+    /// The views the layout holds beneath its children, back to front: its box's backdrop.
+    var beneath: [UIView] { box.backdropView.map { [$0] } ?? [] }
+
+    /// Stands each child in the children's host in the tree's order - what stands beneath them in the layout - then
     /// in the order the layout draws them (`orderChildren`).
     func standChildren() {
         let host = childrenHost
-        let first = host === self && box.backdropView != nil ? 1 : 0
+        let first = host === self ? beneath.count : 0
         for (index, item) in items.enumerated()
         where item.view.superview !== host || host.subviews.firstIndex(of: item.view) != first + index {
             take(item.view)

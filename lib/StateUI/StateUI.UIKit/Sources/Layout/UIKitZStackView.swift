@@ -77,6 +77,32 @@ class UIKitZStackView: UIKitLayoutView {
     /// other.
     weak var chainElement: MountedElement?
 
+    /// What an inset's layer draws while content passes under it; nil until any does.
+    private(set) var insetGround: UIKitInsetGround?
+    private var toldGround: InsetGround?
+
+    /// Shows `ground` under the inset, but where UIKit draws the edge of the scroller passing there itself.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    func showGround(_ ground: InsetGround?) {
+        toldGround = ground
+        drawGround()
+    }
+
+    /// Draws the ground last told, or leaves it to UIKit: again as a scroller comes to pass under the inset or goes.
+    func drawGround() {
+        let drawn = UIKitScrollEdges.draws(under: self) ? nil : toldGround
+        guard drawn != nil || insetGround != nil else { return }
+        let shown = insetGround ?? UIKitInsetGround()
+        if insetGround == nil {
+            insertSubview(shown.blur, at: beneath.count)
+            addSubview(shown.line)
+            insetGround = shown
+        }
+        shown.show(drawn)
+    }
+
+    override var beneath: [UIView] { super.beneath + (insetGround.map { [$0.blur] } ?? []) }
+
     /// The space UIKit puts between two views: an inset's spacing where it says none.
     static let standardSpacing = 8.0
 
@@ -128,6 +154,7 @@ class UIKitZStackView: UIKitLayoutView {
     /// one first.
     override func orderChildren() {
         standInDrawingOrder(placedBy: placements?.places ?? [])
+        if let line = insetGround?.line, subviews.last !== line { bringSubviewToFront(line) }
     }
 
     /// Stands each child where the run says, drawn as it says.
