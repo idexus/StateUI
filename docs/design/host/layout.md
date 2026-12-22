@@ -1124,7 +1124,11 @@ wide in a page 300 wide still stands its heading below bars 60 deep, one wholly
 below them nothing, one 45 down the bars' last 15, one 40 tall wholly under
 them all its 40 at the top and nothing elsewhere: the room's space is cut to
 the first inset one axis at a time, so a safe area it does not meet stays an
-edge of nothing on its own side (`LayoutSpace.localized`). A holder laid out at another
+edge of nothing on its own side (`LayoutSpace.localized`). Each view on the
+way to the first inset stands where its holder stands it, by the same step the
+scroller's window is found by (`MountedElement.place(_:by:in:measure:)`): a
+scope is the ZStack it is, so a chain in its area 45 down under bars 60 deep
+stands its heading 15 down and keeps 45 clear. A holder laid out at another
 size than the room's now - a sidebar's resting width measured while it slides -
 takes the same depths of the bars on each side at its own size. The scroller the content is keeps the one clearance the chain
 works out - under bars 60 deep and two headings of 30 and 20, 110 - as the

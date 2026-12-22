@@ -108,32 +108,46 @@ extension MountedElement {
     ) -> Rect {
         let walk = content.scrollerWalk
         guard walk.last?.isScroller == true else { return frame }
-        return withoutActuallyEscaping(measure) { measure in
-            zip(walk, walk.dropFirst()).reduce(frame) { frame, step in
-                let (holder, child) = step
-                guard !holder.wrapsContent else { return frame }
-                let item = MeasuredChild(values: child.layoutValues, isShown: true) { measure(child, $0, $1) }
-                let (padding, direction) = (holder.insets(.padding), holder.layoutDirection)
-                switch holder.type {
-                case .zStack:
-                    return ZStackArithmetic.places(of: [item], in: frame, padding: padding, direction: direction).first
-                        .flatMap { $0 } ?? frame
-                case .stack:
-                    let orientation = holder.value(StackContract.orientation.token).flatMap(Orientation.init(memberValue:))
-                        ?? .vertical
-                    return StackArithmetic.places(
-                        of: [item], orientation: orientation, spacing: 0, padding: padding, in: frame, direction: direction
-                    ).first.flatMap { $0 } ?? frame
-                default:
-                    let inside = padding.sides(in: direction), margin = child.layoutValues.margin.sides(in: direction)
-                    let (left, top) = (inside.left + margin.left, inside.top + margin.top)
-                    return Rect(
-                        x: frame.x + left, y: frame.y + top,
-                        width: max(0, frame.width - left - inside.right - margin.right),
-                        height: max(0, frame.height - top - inside.bottom - margin.bottom))
-                }
-            }
+        return zip(walk, walk.dropFirst()).reduce(frame) { frame, step in
+            let (holder, child) = step
+            guard !holder.wrapsContent else { return frame }
+            if let placed = place(child, by: holder, in: frame, measure: measure) { return placed }
+            let (padding, direction) = (holder.insets(.padding), holder.layoutDirection)
+            let inside = padding.sides(in: direction), margin = child.layoutValues.margin.sides(in: direction)
+            let (left, top) = (inside.left + margin.left, inside.top + margin.top)
+            return Rect(
+                x: frame.x + left, y: frame.y + top,
+                width: max(0, frame.width - left - inside.right - margin.right),
+                height: max(0, frame.height - top - inside.bottom - margin.bottom))
         }.intersection(frame)
+    }
+
+    /// Where `holder` stands `child` in `frame` by its own arithmetic - a ZStack by the child's area and alignment, a
+    /// scope as the ZStack it is, a stack along its axis - measured (`measure`) as the holder measures; nil for any
+    /// other holder.
+    /// Design: docs/design/host/layout.md#an-inset-chain
+    @MainActor
+    static func place(
+        _ child: MountedElement, by holder: MountedElement, in frame: Rect,
+        measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
+    ) -> Rect? {
+        withoutActuallyEscaping(measure) { measure in
+            let item = MeasuredChild(values: child.layoutValues, isShown: true) { measure(child, $0, $1) }
+            let (padding, direction) = (holder.insets(.padding), holder.layoutDirection)
+            switch holder.type {
+            case .zStack:
+                return ZStackArithmetic.places(of: [item], in: frame, padding: padding, direction: direction).first
+                    .flatMap { $0 } ?? frame
+            case .stack:
+                let orientation = holder.value(StackContract.orientation.token).flatMap(Orientation.init(memberValue:))
+                    ?? .vertical
+                return StackArithmetic.places(
+                    of: [item], orientation: orientation, spacing: 0, padding: padding, in: frame, direction: direction
+                ).first.flatMap { $0 } ?? frame
+            default:
+                return nil
+            }
+        }
     }
 
     /// The size a host writes on the view of an inset beginning a chain where its toolkit takes the size as written -
@@ -275,16 +289,21 @@ extension MountedElement {
     ) -> InsetChainPlaces? {
         guard let head = insetChainHead else { return nil }
         // The room's space as the first inset stands in it: in the room the room stands its content in, each view on
-        // the way to the first inset placed by the single-child arithmetic, as its holder places it.
+        // the way to the first inset placed as its holder places it - a scope by its area and alignment as a ZStack.
         let space = head.roomStandingIt.flatMap { room in
             room.roomSpace.map { space -> LayoutSpace in
                 var frame = SafeAreaArithmetic.room(
                     safe: space.safe, whole: space.whole, edges: room.contentIgnoresSafeArea, direction: room.layoutDirection)
                 for element in room.roomPathToChainHead {
+                    let holder = element.placingParent
+                    if let holder, holder !== room, let placed = Self.place(element, by: holder, in: frame, measure: measure) {
+                        frame = placed
+                        continue
+                    }
                     frame = withoutActuallyEscaping(measure) { measure in
                         SingleChildArithmetic.place(
                             of: MeasuredChild(values: element.layoutValues, isShown: true) { measure(element, $0, $1) },
-                            in: frame, direction: element.parent?.layoutDirection ?? room.layoutDirection)
+                            in: frame, direction: holder?.layoutDirection ?? room.layoutDirection)
                     }
                 }
                 // What of the bars covers the first inset there, as deep on each side at the size its holder lays it

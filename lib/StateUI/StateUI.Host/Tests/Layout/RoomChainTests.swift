@@ -160,6 +160,27 @@ final class RoomChainTests: XCTestCase {
         XCTAssertEqual(keyboard.clearance, Clearance(top: 0, left: 0, bottom: 40, right: 0), "all of it under the keyboard")
     }
 
+    /// A HEAD IN A SCOPE'S AREA TAKES ONLY THE BARS OVER ITS AREA: an identity scope standing the chain in an area 45
+    /// down, under bars 60 deep, has the heading stand 15 down in it and the scroller keep 45 clear - the scope placing
+    /// it as a ZStack does, by its area.
+    func testAHeadInAScopesAreaTakesOnlyTheBarsOverItsArea() throws {
+        let bench = LayoutBench()
+        bench.mounted {
+            VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .area(.absolute(Rect(x: 0, y: 45, width: 300, height: 200)))
+                .identityScope(keeping: [1])
+                .node
+        }
+        let room = try XCTUnwrap(bench.element(.page))
+        room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        let head = try XCTUnwrap(room.roomChainHead)
+        let bounds = Rect(x: 0, y: 0, width: 300, height: 200)
+        let chain = try XCTUnwrap(head.insetChainToPlaceChildren(in: bounds, standardSpacing: 8, measure: measure))
+        XCTAssertEqual(chain.frame(of: try XCTUnwrap(head.insetLayer)), Rect(x: 0, y: 15, width: 300, height: 30))
+        XCTAssertEqual(chain.clearance.top, 45, "the bars' last 15 and the heading")
+    }
+
     /// A PAGE AND ITS FIRST CHAIN TRADE THE CLEARANCE IN ONE UPDATE: the one scroller of a page under bars 60 deep keeps
     /// 60; a first inset 30 deep coming takes 90 from it - the page laying itself out first keeping its 60 until the
     /// chain stands - and going gives the page its 60 back: never nothing on the way.
