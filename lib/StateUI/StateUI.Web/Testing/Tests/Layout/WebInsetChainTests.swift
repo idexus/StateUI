@@ -69,4 +69,24 @@ final class WebInsetChainTests: XCTestCase {
             XCTAssertEqual(try XCTUnwrap(frame("body"))[1], under ? 0 : 30, accuracy: 0.5, "the body")
         }
     }
+
+    /// A CHAIN THE BROWSER RESIZES STANDS ITS VIEWS IN ITS NEW ROOM: a panel made 220 wide and back to 300 by the page
+    /// alone - nothing of the application's changing - stands its heading across it and its content beside the rail.
+    func testAChainTheBrowserResizesStandsItsViewsInItsNewRoom() throws {
+        let host = WebRuntime.running {
+            Rectangle().fill(.red).id("content")
+                .safeAreaInset(edge: .start, spacing: 0) { Rectangle().fill(.green).width(100).id("rail") }
+                .safeAreaInset(edge: .top, spacing: 0) { Rectangle().fill(.blue).height(20).id("heading") }
+                .height(180).id("panel")
+        }
+        let frame = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.frameNumbers() }
+        host.settle { frame("content").map { $0[2] > 0 } == true }
+        let panel = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("panel"))?.native as? WebElement)?.view?.node)
+        for width in [220.0, 300] {
+            try WebBrowser.run("e.style.width = '\(Int(width))px'", on: panel)
+            host.settle { frame("content").map { abs($0[2] - (width - 100)) < 0.5 } == true }
+            XCTAssertEqual(try XCTUnwrap(frame("heading"))[2], width, accuracy: 0.5, "the heading across \(width)")
+            XCTAssertEqual(try XCTUnwrap(frame("content"))[2], width - 100, accuracy: 0.5, "the content beside the rail")
+        }
+    }
 }
