@@ -335,6 +335,14 @@ extension AppKitDriver {
         return native.accessibilityTarget(of: view).accessibilityRole()?.rawValue == "AXHeading"
     }
 
+    /// The blur the inset's layer stands on, shown.
+    func showsEdge(under view: MountedElement) throws -> Bool {
+        guard let layer = (view.parent?.native as? AppKitElement)?.view as? AppKitZStackView else {
+            throw DriverCannot("read the edge under an inset")
+        }
+        return layer.insetGround?.blur.isHidden == false
+    }
+
     /// The layout's children by where each one's view stands among its view's subviews, the last drawn last.
     func drawingOrder(of layout: MountedElement) throws -> [MountedElement] {
         let cannot = DriverCannot("read the drawing order of \(layout.type.name)")

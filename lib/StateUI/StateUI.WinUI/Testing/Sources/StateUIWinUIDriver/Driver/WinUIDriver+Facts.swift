@@ -64,6 +64,14 @@ extension WinUIDriver {
         return stateui_winui_reaches(view.handle, corner.x + point.x, corner.y + point.y)
     }
 
+    /// The acrylic the inset's layer stands on, shown.
+    func showsEdge(under view: MountedElement) throws -> Bool {
+        guard let layer = (view.parent?.native as? WinUIElement)?.view as? WinUIZStackView else {
+            throw DriverCannot("read the edge under an inset")
+        }
+        return layer.insetGround?.acrylic.isShown == true
+    }
+
     /// The layout's children by where each one's view is drawn in its panel: by `Canvas.ZIndex`, then its place
     /// among the panel's children - the last drawn last.
     func drawingOrder(of layout: MountedElement) throws -> [MountedElement] {

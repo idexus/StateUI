@@ -37,9 +37,14 @@ final class UIKitScrollEdges {
         }
     }
 
-    /// Whether UIKit draws the edge under `view`, a scroller passing under it.
-    static func draws(under view: UIView) -> Bool {
-        view.interactions.contains { ($0 as? UIScrollEdgeElementContainerInteraction)?.scrollView != nil }
+    /// The edge UIKit draws under `view`, a scroller passing under it; nil where none does.
+    static func shown(under view: UIView) -> ScrollEdgeTreatment? {
+        for case let named as UIScrollEdgeElementContainerInteraction in view.interactions {
+            guard let scroller = named.scrollView,
+                  let side = RoomSide.allCases.first(where: { edge($0) == named.edge }) else { continue }
+            return effect(of: scroller, at: side).shown
+        }
+        return nil
     }
 
     private static func effect(of scroller: UIScrollView, at side: RoomSide) -> UIScrollEdgeEffect {

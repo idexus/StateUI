@@ -286,6 +286,12 @@
         return try driven { try driver.drawingOrder(of: layout).map(\.id) }
     }
 
+    /// Whether the inset holding `view` shows the edge of what passes under it, as the toolkit holds it.
+    public func showsEdge(under view: MountedElement) throws -> Bool {
+        note("read the edge under an inset")
+        return try driven { try driver.showsEdge(under: view) }
+    }
+
     /// The question the window shows now; nil where it shows none.
     public func question() throws -> ShownQuestion? {
         guard let root = tree?.root else { return nil }

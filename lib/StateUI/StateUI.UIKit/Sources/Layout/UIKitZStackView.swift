@@ -90,7 +90,7 @@ class UIKitZStackView: UIKitLayoutView {
 
     /// Draws the ground last told, or leaves it to UIKit: again as a scroller comes to pass under the inset or goes.
     func drawGround() {
-        let drawn = UIKitScrollEdges.draws(under: self) ? nil : toldGround
+        let drawn = UIKitScrollEdges.shown(under: self) == nil ? toldGround : nil
         guard drawn != nil || insetGround != nil else { return }
         let shown = insetGround ?? UIKitInsetGround()
         if insetGround == nil {

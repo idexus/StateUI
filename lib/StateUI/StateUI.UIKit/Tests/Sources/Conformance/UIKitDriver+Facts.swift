@@ -268,6 +268,14 @@ extension UIKitDriver {
         return Self.met(view).accessibilityTraits.contains(.header)
     }
 
+    /// The effect of the scroller UIKit names the layer over, or the layer's own blur over content that scrolls not.
+    func showsEdge(under view: MountedElement) throws -> Bool {
+        guard let layer = (view.parent?.native as? UIKitElement)?.view as? UIKitZStackView else {
+            throw DriverCannot("read the edge under an inset")
+        }
+        return UIKitScrollEdges.shown(under: layer).map { $0 != .none } ?? (layer.insetGround?.blur.isHidden == false)
+    }
+
     /// The layout's children by where each one's view stands among its view's subviews - a higher layer's
     /// `zPosition` drawn later still - the last drawn last.
     func drawingOrder(of layout: MountedElement) throws -> [MountedElement] {

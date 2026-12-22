@@ -99,6 +99,10 @@
     /// them, back to front, as its native view holds them.
     func drawingOrder(of layout: MountedElement) throws -> [MountedElement]
 
+    /// Whether the layer of the inset holding `view` shows the edge of what passes under it, as the toolkit holds it -
+    /// a ground of its own, or the scroller's effect under it; false where it stands as its author wrote it.
+    func showsEdge(under view: MountedElement) throws -> Bool
+
     /// Whether assistive technology meets `element`'s view as a heading, whatever level it says.
     func isHeading(_ element: MountedElement) throws -> Bool
 
@@ -255,6 +259,11 @@ extension HostDriver {
     /// None read: the driver has no path for it yet.
     public func drawingOrder(of layout: MountedElement) throws -> [MountedElement] {
         throw DriverCannot("read the drawing order of \(layout.type.name)")
+    }
+
+    /// None read: the driver has no path for it yet.
+    public func showsEdge(under view: MountedElement) throws -> Bool {
+        throw DriverCannot("read the edge under an inset")
     }
 
     /// A heading is a view whose level the toolkit holds above none.

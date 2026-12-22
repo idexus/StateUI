@@ -26,6 +26,15 @@ extension WebDriver {
             "((hit) => !!hit && e.contains(hit))(document.elementFromPoint(\(x), \(y)))", on: view.node)
     }
 
+    /// The blur the inset's layer stands on, as the page lays it out.
+    func showsEdge(under view: MountedElement) throws -> Bool {
+        guard let layer = (view.parent?.native as? WebElement)?.view as? WebLayoutView else {
+            throw DriverCannot("read the edge under an inset")
+        }
+        return try numbers(
+            "[e.querySelector(':scope > .stateui-inset-ground')?.getBoundingClientRect().height ?? 0]", on: layer.node).first ?? 0 > 0
+    }
+
     /// The layout's children by where the page paints each one's node among the layout node's children: by its
     /// z-index, then its place in the document - the last painted last.
     func drawingOrder(of layout: MountedElement) throws -> [MountedElement] {

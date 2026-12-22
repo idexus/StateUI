@@ -593,6 +593,14 @@ final class GTKDriver: HostDriver {
         return picked == view.widget || gtk_widget_is_ancestor(picked, view.widget) != 0
     }
 
+    /// The ground the inset's layer draws under its children.
+    func showsEdge(under view: MountedElement) throws -> Bool {
+        guard let layer = (view.parent?.native as? GTKElement)?.view as? GTKZStackView else {
+            throw DriverCannot("read the edge under an inset")
+        }
+        return layer.insetGround != nil
+    }
+
     /// The layout's children by where each one's widget stands among its widget's children - GTK snapshots them in
     /// that order - the last drawn last.
     func drawingOrder(of layout: MountedElement) throws -> [MountedElement] {

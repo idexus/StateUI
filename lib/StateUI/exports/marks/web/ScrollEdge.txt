@@ -1,4 +1,4 @@
-# revision 1.1
+# revision 2.1
 ScrollEdge: waits on ScrollEdge.edges
 ScrollEdge.edges: not realized
 ScrollEdge.treatment: not realized

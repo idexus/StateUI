@@ -314,6 +314,14 @@ final class AndroidDriver: HostDriver {
         return Java.callBool(view.reference, Self.isAccessibilityHeading)
     }
 
+    /// The color the inset's layer stands on, shown.
+    func showsEdge(under view: MountedElement) throws -> Bool {
+        guard let layer = (view.parent?.native as? AndroidElement)?.view as? AndroidZStackView else {
+            throw DriverCannot("read the edge under an inset")
+        }
+        return layer.insetGround?.surface.isShown == true
+    }
+
     /// The layout's children by where each one's view stands in the order its group draws them
     /// (`TestDrawing.drawingOrder`), the last drawn last.
     func drawingOrder(of layout: MountedElement) throws -> [MountedElement] {
