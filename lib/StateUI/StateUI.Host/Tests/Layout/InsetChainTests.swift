@@ -32,6 +32,7 @@ final class InsetChainTests: XCTestCase {
         case "Twenty": return Size(width: width ?? 300, height: 20)
         case "Wide": return Size(width: 500, height: height ?? 180)
         case "Tall": return Size(width: width ?? 300, height: 100)
+        case "Long": return Size(width: width ?? 300, height: 600)
         default: return Size(width: width ?? 300, height: (width ?? 300) < 250 ? 40 : 20)
         }
     }
@@ -205,6 +206,18 @@ final class InsetChainTests: XCTestCase {
         XCTAssertEqual(try clearance {
             VStack { ScrollView { Text("Rows") }.margin(start: 0, top: 40, end: 0, bottom: 0) }.ignoresSafeArea(.top)
         }, 0, "40 down by its own margin")
+    }
+
+    /// A SCROLLER LONGER THAN ITS ROOM KEEPS CLEAR WHAT COVERS IT IN THE ROOM: a stack standing a scroller 600 tall in
+    /// a room 180 tall, under a band 30 tall at its foot, keeps 30 clear - what of it stands past the room nothing
+    /// covers, and its own clearance read back with its length grows nothing.
+    func testAScrollerLongerThanItsRoomKeepsClearWhatCoversItInTheRoom() throws {
+        let head = try head {
+            VStack { ScrollView { Text("Long") } }.ignoresSafeArea(.bottom)
+                .safeAreaInset(edge: .bottom, spacing: 0) { Text("Thirty") }
+                .node
+        }
+        XCTAssertEqual(try places(head).clearance.bottom, 30)
     }
 
     /// A SCROLLER IN AN AREA KEEPS CLEAR WHAT COVERS IT THERE: under a band 30 tall, a ZStack standing its scroller in

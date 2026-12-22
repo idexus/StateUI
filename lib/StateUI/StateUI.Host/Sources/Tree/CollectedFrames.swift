@@ -20,11 +20,6 @@ extension MountedElement {
         var result = CollectedFrames()
         result.revision = collectedFrames?.revision ?? 0
 
-        func intersection(_ a: Rect, _ b: Rect) -> Rect {
-            let x = max(a.x, b.x), y = max(a.y, b.y)
-            return Rect(x: x, y: y, width: max(0, min(a.x + a.width, b.x + b.width) - x),
-                        height: max(0, min(a.y + a.height, b.y + b.height) - y))
-        }
         func visit(_ item: MountedElement, clip: Rect) {
             guard item.lifecycle == .active, item.standsShown else { return }
             let tag = item.frameRequest
@@ -33,7 +28,7 @@ extension MountedElement {
             if clips || tag?.kind == kind {
                 guard let numbers = item.native.frameNumbers(), numbers.count >= 6 else { return }
                 let rect = Rect(x: numbers[4] - origin[4], y: numbers[5] - origin[5], width: numbers[2], height: numbers[3])
-                let shown = intersection(clip, rect)
+                let shown = clip.intersection(rect)
                 if tag?.kind == kind, let key = tag?.key {
                     if result.mounts.updateValue(item.mount, forKey: key) != nil {
                         result.repeated.insert(key)

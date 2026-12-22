@@ -1042,7 +1042,11 @@ a rail, keeps nothing clear of it; a scroller deeper in the content keeps
 clear what covers it where the views holding it stand it - a ZStack by the
 scroller's area and alignment, a stack along its axis, each by its own
 arithmetic; any other layout by its padding and the scroller's margins, the
-rest filled (`MountedElement.viewport(from:at:measure:)`). A scope's parking place and an inset's layer
+rest filled (`MountedElement.viewport(from:at:measure:)`) - and only what of
+it stands in the content's room, which nothing covers past: a scroller a stack
+stands at its measured 600 in a room 180 tall keeps clear the 30 of a band at
+the room's foot, and a measure counting what the scroller keeps clear grows
+nothing. A scope's parking place and an inset's layer
 are never on the path. Each holder on the path works the chain out from its
 first inset, in that inset's whole room, which is its own, with the
 measurements as they stand: the working out is arithmetic, a native view

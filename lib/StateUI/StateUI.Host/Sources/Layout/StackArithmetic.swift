@@ -383,4 +383,11 @@ extension Rect {
             width: max(0, width - insets.start - insets.end),
             height: max(0, height - insets.top - insets.bottom))
     }
+
+    /// What of this rectangle stands in `other`: none past a shared edge.
+    func intersection(_ other: Rect) -> Rect {
+        let (left, top) = (max(x, other.x), max(y, other.y))
+        return Rect(x: left, y: top, width: max(0, min(x + width, other.x + other.width) - left),
+                    height: max(0, min(y + height, other.y + other.height) - top))
+    }
 }

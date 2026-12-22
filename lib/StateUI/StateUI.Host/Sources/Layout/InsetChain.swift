@@ -98,7 +98,8 @@ extension MountedElement {
     /// Where the scroller `content` is, or holds alone, stands with `content` at `frame`: each view on the way to it
     /// places its child as its own arithmetic does - a ZStack by its area and alignment, a stack along its axis -
     /// measured (`measure`) as its holder measures; any other stands it in what its padding leaves, its margins clear,
-    /// filling the rest. `frame` itself where `content` holds no scroller alone.
+    /// filling the rest - and of that, what stands in `frame`: nothing covers it past its room. `frame` itself where
+    /// `content` holds no scroller alone.
     /// Design: docs/design/host/layout.md#an-inset-chain
     @MainActor
     static func viewport(
@@ -132,7 +133,7 @@ extension MountedElement {
                         height: max(0, frame.height - top - inside.bottom - margin.bottom))
                 }
             }
-        }
+        }.intersection(frame)
     }
 
     /// The size a host writes on the view of an inset beginning a chain where its toolkit takes the size as written -
