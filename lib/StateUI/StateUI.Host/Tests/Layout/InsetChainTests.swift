@@ -127,6 +127,22 @@ final class InsetChainTests: XCTestCase {
                        "the heading alone")
     }
 
+    /// A LOCAL HEADER'S GRID BETWEEN TWO INSETS ENDS ONE CHAIN AND BEGINS NONE: the outer chain's content is the grid,
+    /// and the inset inside it begins a chain of its own, upward and downward alike.
+    func testALocalHeadersGridBetweenInsetsEndsTheOuterChain() throws {
+        let outer = try head {
+            Text("Body").safeAreaInset(edge: .top, spacing: 0) { Text("Inner") }
+                .safeAreaInset(.top) { Text("Legacy") }
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Outer") }
+                .node
+        }
+        let placed = try places(outer)
+        XCTAssertEqual(placed.content?.type, .grid, "the outer chain ends at the grid")
+        let inner = try XCTUnwrap(outer.first(type: .grid)?.insetContent)
+        XCTAssertTrue(inner.beginsInsetChain, "the inner inset begins its own chain")
+        XCTAssertTrue(inner.insetChainHead === inner)
+    }
+
     /// ONE PASS MEASURES A VIEW ONCE FOR EACH PROPOSAL, whether its size or its place asks it.
     func testOnePassMeasuresAViewOnceForEachProposal() throws {
         let head = try head { Text("Body").safeAreaInset(edge: .start, spacing: 0) { Text("Rail") }.node }

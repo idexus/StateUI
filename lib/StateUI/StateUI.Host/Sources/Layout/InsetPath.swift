@@ -45,6 +45,13 @@
 }
 
 extension MountedElement {
+    /// Whether this view hands its content path on to `child`: an anchor to what it holds, and a view wrapping its
+    /// content - an inset, a scope - to its content; a local header's grid owns its content's room, and hands on
+    /// nothing. The one rule the path follows down and its first inset is found by up.
+    func forwardsContent(to child: MountedElement) -> Bool {
+        type == .anchor || wrapsContent && insetEdge == nil && children.first { writingOrder[$0.id] == 0 } === child
+    }
+
     /// The child an inset holds as its content, as written - an anchor standing for it; nil for an inset holding none.
     public var insetContentChild: MountedElement? {
         guard type == .safeAreaInset, wrapsContent else { return nil }

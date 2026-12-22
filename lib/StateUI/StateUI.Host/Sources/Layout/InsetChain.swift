@@ -65,15 +65,9 @@ extension MountedElement {
     public var beginsInsetChain: Bool {
         guard type == .safeAreaInset else { return false }
         var (child, each) = (self, parent)
-        while let element = each {
-            if element.type == .anchor {
-                (child, each) = (element, element.parent)
-            } else if element.wrapsContent, element.children.first(where: { element.writingOrder[$0.id] == 0 }) === child {
-                if element.type == .safeAreaInset { return false }
-                (child, each) = (element, element.parent)
-            } else {
-                return true
-            }
+        while let element = each, element.forwardsContent(to: child) {
+            if element.type == .safeAreaInset { return false }
+            (child, each) = (element, element.parent)
         }
         return true
     }
@@ -111,10 +105,7 @@ extension MountedElement {
         guard type == .safeAreaInset || type == .anchor || wrapsContent else { return nil }
         var head: MountedElement? = type == .safeAreaInset ? self : nil
         var (child, each) = (self, parent)
-        while let element = each {
-            let forwards = element.type == .anchor
-                || element.wrapsContent && element.children.first(where: { element.writingOrder[$0.id] == 0 }) === child
-            guard forwards else { break }
+        while let element = each, element.forwardsContent(to: child) {
             if element.type == .safeAreaInset { head = element }
             (child, each) = (element, element.parent)
         }
