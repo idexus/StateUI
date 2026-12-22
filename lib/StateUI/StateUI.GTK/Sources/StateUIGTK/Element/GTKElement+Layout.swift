@@ -20,6 +20,10 @@ extension GTKElement {
         travelingLayout?.orderChildren()
     }
 
+    func layOutAgain() {
+        if let view { gtk_widget_queue_allocate(view.widget) }
+    }
+
     /// Hands a layout its children's items, in order - a page's slots furnish its header bar and stand in none of
     /// its room - and a label the runs of its spans.
     func arrangeChildren() {

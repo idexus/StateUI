@@ -95,9 +95,13 @@
     var insetBarHeight = 0.0
     weak var insetScroller: MountedElement?
 
-    /// The scroller an inset chain this element begins keeps its bands clear on (`keepChainScrollerClear`) - apart
+    /// The scroller an inset chain this element begins keeps its bands clear on (`placesChildren(by:)`) - apart
     /// from a local header's (`insetScroller`), so neither update takes the other's part away.
     weak var chainScroller: MountedElement?
+
+    /// Where the inset chain this element's holder last placed its children by stood: a chain standing otherwise
+    /// has every holder below it on the path lay out again.
+    var chainStood: InsetChainPlaces.Standing?
 
     /// Whether this element, a local header's content, runs under the header's edge, as last applied.
     var runsUnderItsHeader = false
@@ -814,6 +818,8 @@
             if described, under != content.runsUnderItsHeader { tree.travelingLayouts.safeAreaTurned(content) }
             content.runsUnderItsHeader = under
         }
+        // The chain its path reaches stands otherwise: its first inset lays out again, as a frame's turn has it.
+        if changed.contains(.ignoresSafeArea), described { insetChainReaching?.native.layOutAgain() }
         if !applying.untouched { native.applied(changed: presenting, wasDescribed: described) }
         if insetEdge != nil || insetScroller != nil { applyLocalSafeArea() }
         described = true
@@ -1239,6 +1245,9 @@
         if !presented.isEmpty { native.presentFrame(presented) }
         let inset = changed.contains(.ignoresSafeArea) ? localInset : nil
         inset?.grid.applyLocalSafeArea()
+        // An edge the content or a view on its path ignores anew turns the chain its path reaches: its first inset
+        // lays out again, and the views below it after it. Design: docs/design/host/layout.md#a-chains-places-turning
+        if changed.contains(.ignoresSafeArea) { insetChainReaching?.native.layOutAgain() }
         // The grid places the content it holds by the edges its content path ignores: deep in it, the grid arranges.
         if let inset, inset.content !== self { inset.grid.native.arrangeChildren() }
         let insetChanged = inset?.content === self

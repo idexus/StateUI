@@ -25,6 +25,7 @@ final class WebPlacements {
 
     /// The layouts arranged in this call, in their order, and the views whose places moved.
     private var arranged: [WebLayoutView] = []
+    private var layingOutAgain: [WebLayoutView] = []
     private var moved: [ObjectIdentifier: WebDOMView] = [:]
 
     /// Follows `layout`'s children from now on.
@@ -57,6 +58,13 @@ final class WebPlacements {
         if !arranged.contains(where: { $0 === layout }) { arranged.append(layout) }
     }
 
+    /// `layout` lays its children out again in this call - where it placed them stood otherwise, as a chain's places:
+    /// a round of its own once the layouts arranged are placed, and another while one asks it of more.
+    /// Design: docs/design/host/layout.md#a-chains-places-turning
+    func layOutAgain(_ layout: WebLayoutView) {
+        if !layingOutAgain.contains(where: { $0 === layout }) { layingOutAgain.append(layout) }
+    }
+
     /// `view`'s place moved: it is drawn there once the call is over.
     func moved(_ view: WebDOMView) {
         moved[ObjectIdentifier(view)] = view
@@ -76,7 +84,21 @@ final class WebPlacements {
         for layout in above { layout.places.patchArrived() }
         let layouts = (arranged + above).filter { !$0.isReleased }
         arranged = []
+        // A layout laid out anew in a chain's band or content moves the chain's views: each holder standing a chain
+        // above it asks its run again. Design: docs/design/host/layout.md#a-chains-places-turning
+        for layout in layouts {
+            var each = layout.placingLayout
+            while let holder = each {
+                if holder.placesByChain { layOutAgain(holder) }
+                each = holder.placingLayout
+            }
+        }
         if !layouts.isEmpty { place(layouts) }
+        while !layingOutAgain.isEmpty {
+            let again = layingOutAgain.filter { !$0.isReleased }
+            layingOutAgain = []
+            place(again)
+        }
         for view in moved.values.sorted(by: { $0.serial < $1.serial }) where !view.isReleased { view.writePlace() }
         moved = [:]
     }

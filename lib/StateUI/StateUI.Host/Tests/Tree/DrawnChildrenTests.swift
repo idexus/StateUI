@@ -117,6 +117,7 @@ private final class Drawing: NativeElement {
     }
     func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
+    func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
     func configureLayoutMotion() {}

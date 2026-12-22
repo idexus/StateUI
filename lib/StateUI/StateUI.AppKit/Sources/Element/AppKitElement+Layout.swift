@@ -26,6 +26,10 @@ extension AppKitElement {
         (view as? AppKitTravelingLayout)?.orderChildren()
     }
 
+    func layOutAgain() {
+        view?.needsLayout = true
+    }
+
     func arrangeChildren() {
         guard let view else { return }
         if let items = view as? AppKitItemsView { return items.childrenChanged() }

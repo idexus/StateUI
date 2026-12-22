@@ -82,6 +82,9 @@ final class NoView: NativeElement {
     var measuredAgain = 0
     var travels = 0
     func arrangeChildren() { arranged += 1 }
+    /// How many times its layout was asked to lay its children out again as they stand.
+    var laidOutAgain = 0
+    func layOutAgain() { laidOutAgain += 1 }
     /// How many times the element's children were drawn again in their layout's order.
     var ordered = 0
     func orderChildren() { ordered += 1 }

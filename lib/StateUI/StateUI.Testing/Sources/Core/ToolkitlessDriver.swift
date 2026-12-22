@@ -403,6 +403,7 @@ final class ToolkitlessView: NativeElement, PlacedView, ViewFrameReporter {
     }
     func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
+    func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
     /// A patch reached it: its next arrangement places what the patch changed, as a host's layout does.

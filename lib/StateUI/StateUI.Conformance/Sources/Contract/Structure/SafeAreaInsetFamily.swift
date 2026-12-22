@@ -59,6 +59,30 @@
                 s.expect(try relative(s, "inner"), Rect(x: 0, y: 30, width: 300, height: 20), within: 1, "the inner under it")
                 s.expect(try relative(s, "content"), Rect(x: 0, y: 50, width: 300, height: 130), within: 1, "the rest")
             },
+            ConformanceCase("anOuterBandTurningMovesTheInnerOnes", proves: [VerdictSubject(SafeAreaInsetContract.edge)]) { s in
+                let (height, spacing, shown) = (State(wrappedValue: 20.0), State(wrappedValue: 0.0), State(wrappedValue: true))
+                s.start {
+                    Rectangle().fill(.red).id("content")
+                        .safeAreaInset(edge: .start, spacing: 0) { Rectangle().fill(.green).width(100).id("rail") }
+                        .safeAreaInset(edge: .top, spacing: spacing.wrappedValue) {
+                            Rectangle().fill(.blue).height(height.wrappedValue).isVisible(shown.wrappedValue).id("heading")
+                        }
+                        .width(300).height(180).id("panel")
+                }
+                let content = { () throws -> Rect in try relative(s, "content") }
+                for (top, step) in [(20.0, {}), (40, { height.wrappedValue = 40 }), (50, { spacing.wrappedValue = 10 }),
+                                    (0, { shown.wrappedValue = false }), (50, { shown.wrappedValue = true }),
+                                    (20, { (height.wrappedValue, spacing.wrappedValue) = (20, 0) })] {
+                    step()
+                    try s.settle { try abs(content().y - top) < 1 }
+                    s.expect(try relative(s, "rail"), Rect(x: 0, y: top, width: 100, height: 180 - top), within: 1,
+                             "the rail under a band \(top) tall")
+                    s.expect(try content(), Rect(x: 100, y: top, width: 200, height: 180 - top), within: 1,
+                             "the content under a band \(top) tall")
+                }
+            },
+            ignoring("itsContentRunsUnderTheEdgeItIsWrittenToIgnore", bound: false),
+            ignoring("itsContentRunsUnderTheEdgeItsBindingIgnores", bound: true),
             ConformanceCase("itsSpacingStandsTheContentApartOrOverIt", proves: [
                 VerdictSubject(SafeAreaInsetContract.spacing),
             ]) { s in
@@ -93,6 +117,33 @@
             try s.settle { try abs(relative(s, "content").width - 200) < 1 }
             for (id, rect) in expected.sorted(by: { $0.key < $1.key }) {
                 s.expect(try relative(s, id), rect, within: 1, "\(id) where the panel puts it")
+            }
+        }
+    }
+
+    /// A rail 100 wide inside a heading 20 tall around content ignoring the edges a state says - written in, or
+    /// bound where `bound`: the content runs under each band it ignores, and back in as it stops.
+    @MainActor
+    private static func ignoring(_ name: String, bound: Bool) -> ConformanceCase {
+        ConformanceCase(name, proves: [VerdictSubject(SafeAreaInsetContract.edge)]) { s in
+            let edges = State(wrappedValue: SafeAreaEdges())
+            s.start {
+                (bound ? AnyView(ZStack { Rectangle().fill(.red) }.ignoresSafeArea(edges.projectedValue).id("content"))
+                    : AnyView(ZStack { Rectangle().fill(.red) }.ignoresSafeArea(edges.wrappedValue).id("content")))
+                    .safeAreaInset(edge: .start, spacing: 0) { Rectangle().fill(.green).width(100).id("rail") }
+                    .safeAreaInset(edge: .top, spacing: 0) { Rectangle().fill(.blue).height(20).id("heading") }
+                    .width(300).height(180).id("panel")
+            }
+            let content = { () throws -> Rect in try relative(s, "content") }
+            let steps: [(SafeAreaEdges, Rect)] = [
+                ([], Rect(x: 100, y: 20, width: 200, height: 160)), (.top, Rect(x: 100, y: 0, width: 200, height: 180)),
+                ([], Rect(x: 100, y: 20, width: 200, height: 160)), (.start, Rect(x: 0, y: 20, width: 300, height: 160)),
+                ([], Rect(x: 100, y: 20, width: 200, height: 160)),
+            ]
+            for (ignored, place) in steps {
+                edges.wrappedValue = ignored
+                try s.settle { try abs(content().y - place.y) < 1 && abs(content().x - place.x) < 1 }
+                s.expect(try content(), place, within: 1, "ignoring \(ignored.rawValue)")
             }
         }
     }

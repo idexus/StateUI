@@ -69,6 +69,22 @@ class WebLayoutView: WebDOMView {
     /// Design: docs/design/host/layout.md#placed-in-the-pass
     var placementInRoom: (@MainActor (Size) -> HostPlacements?)?
 
+    /// Whether an inset chain's run stands the layout's children: its children set anew, a layout under it laid out
+    /// anew, or its own room turned has it ask the run again in the same call.
+    /// Design: docs/design/host/layout.md#a-chains-places-turning
+    var placesByChain = false {
+        didSet {
+            guard placesByChain != oldValue else { return }
+            if placesByChain {
+                chainRoomFollower = followSize { [weak self] in if let self { placing?.layOutAgain(self) } }
+            } else if let follower = chainRoomFollower {
+                stopFollowingSize(follower)
+                chainRoomFollower = nil
+            }
+        }
+    }
+    private var chainRoomFollower: Int?
+
     /// The ways the layout scrolls its child, which there is no larger than its room.
     var scrolls = (across: false, down: false) {
         didSet { if scrolls != oldValue { placeAll() } }
@@ -208,6 +224,7 @@ class WebLayoutView: WebDOMView {
         for view in views { view.placingLayout = self }
         if arrangement == .grid { writeTracks() }
         placeAll()
+        if placesByChain { placing?.layOutAgain(self) }
     }
 
     /// Whether the children travel to their places: a stack's, a grid's, a ZStack's in their areas.

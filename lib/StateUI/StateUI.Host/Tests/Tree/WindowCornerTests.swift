@@ -144,6 +144,7 @@ private final class PlainView: NativeElement {
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {}
     func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
+    func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
     func configureLayoutMotion() {}

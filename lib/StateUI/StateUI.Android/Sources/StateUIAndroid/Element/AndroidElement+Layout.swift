@@ -22,6 +22,12 @@ extension AndroidElement {
         travelingLayout?.orderChildren()
     }
 
+    /// Asked to lay out while its parent lays out, its parent's place measures and lays it out in the pass under way,
+    /// the same frame too, and the ask stops at that parent; asked outside a pass, it asks for one.
+    func layOutAgain() {
+        view?.requestLayout()
+    }
+
     /// Hands a layout its children's items, in order, and a label the runs of its spans.
     func arrangeChildren() {
         if let items = view as? AndroidItemsView { return items.childrenChanged() }

@@ -380,6 +380,7 @@ private final class SayingView: NativeElement {
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {}
     func deactivate() {}
     func arrangeChildren() {}
+    func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
     func configureLayoutMotion() {}

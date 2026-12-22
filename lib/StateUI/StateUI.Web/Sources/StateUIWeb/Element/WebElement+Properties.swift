@@ -77,7 +77,8 @@ extension WebElement {
             } else if element.type == .safeAreaInset || element.type == .zStack {
                 // An inset chain's views stand by its one operation's run, in the room the browser gave the holder.
                 // Design: docs/design/host/layout.md#an-inset-chain
-                if element.type == .safeAreaInset || element.wrapsContent {
+                layers.placesByChain = element.type == .safeAreaInset || element.wrapsContent
+                if layers.placesByChain {
                     layers.placementInRoom = { [weak self] room in self?.insetChainRun(in: room) }
                 } else {
                     layers.placementInRoom = nil
@@ -108,7 +109,7 @@ extension WebElement {
         let bounds = Rect(x: 0, y: 0, width: room.width, height: room.height)
         guard let chain = element.insetChainToPlaceChildren(in: bounds, standardSpacing: 8, measure: Self.measuring)
         else { return nil }
-        element.keepChainScrollerClear(chain)
+        element.placesChildren(by: chain)
         return chain.run(of: element, measure: Self.measuring)
     }
 

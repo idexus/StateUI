@@ -56,6 +56,8 @@ final class CountedView: NativeElement, ViewFrameReporter {
         holders?.childrenChanged()
     }
 
+    func layOutAgain() {}
+
     func invalidateMeasurements() {}
 
     func configureLayoutMotion() {}

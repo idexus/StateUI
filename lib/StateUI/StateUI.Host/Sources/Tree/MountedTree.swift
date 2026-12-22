@@ -67,6 +67,12 @@
     /// Places the element's children again.
     func arrangeChildren()
 
+    /// The element's layout lays its children out again in the pass under way, or else the next - its items and
+    /// what it measured as they stand, its own frame too: where they stand turned around it, as an inset chain's
+    /// places do. Told while a layout above it places its children, before it places this one.
+    /// Design: docs/design/host/layout.md#a-chains-places-turning
+    func layOutAgain()
+
     /// Draws the element's children again in the order its layout draws them, at once - a child a shared entry
     /// carries in front of the others, with nothing placed again.
     /// Design: docs/design/host/layout.md#drawing-order

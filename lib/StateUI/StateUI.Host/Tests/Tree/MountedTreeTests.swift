@@ -472,6 +472,41 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertTrue(log.arranged.contains("grid"), "the grid places the scope again: \(log.arranged)")
     }
 
+    /// AN EDGE TURNED ON A CHAIN'S PATH LAYS ITS FIRST INSET OUT AGAIN: the room the content runs under turned, so
+    /// the chain stands otherwise, whether the content or a scope on the path ignores the edge - the inset's holder
+    /// places anew, and the views below it after it.
+    @MainActor
+    func testAnEdgeTurnedOnAChainsPathLaysItsFirstInsetOutAgain() {
+        let (tree, log) = Self.tree(viewless: [])
+        var scope = HostPatch(id: .named("scope"), type: .zStack)
+        scope.wrapsContent = true
+        scope.children = .arranged([HostPatch(id: .named("rows"), type: .stack)])
+        var layer = HostPatch(id: .named("layer"), type: .zStack)
+        layer.children = .arranged([HostPatch(id: .named("header"), type: .text)])
+        var inset = HostPatch(id: .named("inset"), type: .safeAreaInset)
+        inset.wrapsContent = true
+        inset.properties[SafeAreaInsetContract.edge.token] = SafeAreaEdge.top.memberValue
+        inset.children = .arranged([scope, layer])
+        tree.apply(inset, complete: true)
+        let scopeElement = tree.root!.children[0]
+        XCTAssertTrue(tree.root!.beginsInsetChain && scopeElement.insetChainHead === tree.root)
+
+        log.laidOutAgain.removeAll()
+        tree.present(states: [:], properties: [scopeElement.children[0].mount: [.ignoresSafeArea]])
+        XCTAssertEqual(log.laidOutAgain, ["inset"], "the content turned it")
+        log.laidOutAgain.removeAll()
+        tree.present(states: [:], properties: [scopeElement.mount: [.ignoresSafeArea]])
+        XCTAssertEqual(log.laidOutAgain, ["inset"], "a scope on the path turned it")
+
+        log.laidOutAgain.removeAll()
+        var rows = HostPatch(id: .named("rows"), type: .stack)
+        rows.properties[LayoutElementContract.ignoresSafeArea.token] = SafeAreaEdges.top.memberValue
+        scope.children = .arranged([rows])
+        inset.children = .arranged([scope, layer])
+        tree.apply(inset, complete: true)
+        XCTAssertEqual(log.laidOutAgain, ["inset"], "a patch turned it")
+    }
+
     /// A CHILD IS THE BODY IT SAYS ITSELF, ELSE ITS LAYOUT'S FOR EVERY CHILD, else none said: what a layout reads of
     /// it carries the one that holds.
     @MainActor
@@ -1434,6 +1469,8 @@ private final class NativeLog {
     var applied: [String] = []
     var changed: [String: Set<PropertyKey>] = [:]
     var arranged: [String] = []
+    /// The layouts told to lay their children out again as they stand.
+    var laidOutAgain: [String] = []
     var left: [String] = []
     var presentedWriting: [Bool] = []
     var presented: [String: Set<PropertyKey>] = [:]
@@ -1478,6 +1515,7 @@ private final class RecordingNative: NativeElement {
         log.presented[name, default: []].formUnion(changed)
     }
     func arrangeChildren() { log.arranged.append(name) }
+    func layOutAgain() { log.laidOutAgain.append(name) }
     func orderChildren() {}
     func invalidateMeasurements() {}
     func configureLayoutMotion() { log.traveling.append(name) }
@@ -1501,6 +1539,7 @@ private final class ReadingNative: NativeElement {
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) { _ = element.resolvedValue(.value) }
     func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
+    func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
     func configureLayoutMotion() {}

@@ -294,6 +294,7 @@ private final class StandingView: NativeElement, ViewFrameReporter {
     func presentFrame(_ changed: Set<PropertyKey>) {}
     func deactivate() {}
     func arrangeChildren() {}
+    func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
     func configureLayoutMotion() {}

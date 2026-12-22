@@ -139,6 +139,7 @@ private final class ChangedView: NativeElement {
     func presentFrame(_ changed: Set<PropertyKey>) {}
     func deactivate() {}
     func arrangeChildren() {}
+    func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
     func configureLayoutMotion() {}

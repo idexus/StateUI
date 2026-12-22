@@ -19,6 +19,10 @@ extension WinUIElement {
         travelingLayout?.orderChildren()
     }
 
+    func layOutAgain() {
+        (view as? WinUILayoutView)?.invalidateArrange()
+    }
+
     /// Hands a layout its children's items, in order - a page's slots furnish it and stand in none of its room - and
     /// a label the runs of its spans.
     func arrangeChildren() {

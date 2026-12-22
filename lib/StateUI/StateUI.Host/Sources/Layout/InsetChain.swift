@@ -18,6 +18,20 @@
     public let places: [InsetAllocation.Place]
     /// What a scroller filling the content room keeps clear, each band and bar counted once.
     public let clearance: Clearance
+    /// The views on the path, its first inset first.
+    let path: [MountedElement]
+
+    /// Where the chain stands its views, each told by its identity: two chains standing alike place alike.
+    struct Standing: Equatable {
+        let frames: [ObjectIdentifier: Rect]
+        let content: ObjectIdentifier?
+        let contentRoom: Rect
+        let clearance: Clearance
+    }
+
+    var standing: Standing {
+        Standing(frames: frames, content: content.map(ObjectIdentifier.init), contentRoom: contentRoom, clearance: clearance)
+    }
 
     /// Where `element` - a view on the path, or an inset's layer - stands; nil for the content and any other view.
     public func frame(of element: MountedElement) -> Rect? { frames[ObjectIdentifier(element)] }
@@ -53,10 +67,10 @@
 
     init(
         frames: [ObjectIdentifier: Rect], content: MountedElement?, contentRoom: Rect, places: [InsetAllocation.Place],
-        clearance: Clearance
+        clearance: Clearance, path: [MountedElement]
     ) {
-        (self.frames, self.content, self.contentRoom, self.places, self.clearance) =
-            (frames, content, contentRoom, places, clearance)
+        (self.frames, self.content, self.contentRoom, self.places, self.clearance, self.path) =
+            (frames, content, contentRoom, places, clearance, path)
     }
 }
 
@@ -103,6 +117,12 @@ extension MountedElement {
     /// one; nil for a view on no chain's path, and for the content at a chain's end.
     public var insetChainHead: MountedElement? {
         guard type == .safeAreaInset || type == .anchor || wrapsContent else { return nil }
+        return insetChainReaching
+    }
+
+    /// The first inset of the chain whose path reaches this view - a view on it, or the content at its end; nil for
+    /// any other: what turns the room this view lays out turns that chain.
+    var insetChainReaching: MountedElement? {
         var head: MountedElement? = type == .safeAreaInset ? self : nil
         var (child, each) = (self, parent)
         while let element = each, element.forwardsContent(to: child) {
@@ -112,17 +132,27 @@ extension MountedElement {
         return head
     }
 
-    /// Has the scroller the chain's content is, or holds alone, keep the chain's clearance as this view's own part
-    /// where it begins the chain - letting go of the part it kept on a scroller it reaches no longer, and of any it
-    /// kept once it begins the chain no more. Called by the holder of every view on a chain's path as it places it.
-    /// Design: docs/design/host/layout.md#an-inset-chain
-    public func keepChainScrollerClear(_ chain: InsetChainPlaces) {
-        let scroller = beginsInsetChain ? chain.content?.pageScroller : nil
+    /// Told this view's holder places its children by `chain`: the scroller the chain's content is, or holds alone,
+    /// keeps the chain's clearance as its first inset's part; and where the chain stands otherwise than when this
+    /// holder last placed by it, every view below this one on the path lays its children out again, its own frame
+    /// as it stood. Called by the holder of every view on a chain's path as it places, before it places a child.
+    /// Design: docs/design/host/layout.md#a-chains-places-turning
+    public func placesChildren(by chain: InsetChainPlaces) {
+        let head = insetChainHead
+        if head !== self { keepChainClear(on: nil, chain.clearance) }
+        head?.keepChainClear(on: chain.content?.pageScroller, chain.clearance)
+        guard chainStood != chain.standing else { return }
+        chainStood = chain.standing
+        for view in chain.path.drop(while: { $0 !== self }).dropFirst() { view.native.layOutAgain() }
+    }
+
+    /// Has `scroller` keep `clearance` as this view's part - letting go of the part it kept on a scroller before.
+    private func keepChainClear(on scroller: MountedElement?, _ clearance: Clearance) {
         if chainScroller !== scroller {
             chainScroller?.native.insetScroller?.keepLocal(.none, by: mount)
             chainScroller = scroller
         }
-        scroller?.native.insetScroller?.keepLocal(chain.clearance, by: mount)
+        scroller?.native.insetScroller?.keepLocal(clearance, by: mount)
     }
 
     /// The child this view arranges for the layout item `mount` - past an anchor, as `arrangedChildren` stands it.
@@ -164,7 +194,7 @@ extension MountedElement {
         let room = allocation.room(under: path.under)
         return InsetChainPlaces(
             frames: frames, content: path.content, contentRoom: room, places: allocation.places,
-            clearance: SafeAreaArithmetic.clearance(room: room, safe: allocation.safe))
+            clearance: SafeAreaArithmetic.clearance(room: room, safe: allocation.safe), path: path.passed)
     }
 }
 

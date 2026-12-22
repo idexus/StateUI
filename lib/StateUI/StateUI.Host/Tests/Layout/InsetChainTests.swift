@@ -155,6 +155,38 @@ final class InsetChainTests: XCTestCase {
         XCTAssertEqual(asked["Rail"]?.filter { $0.0 == nil && $0.1 == 180 }.count, 1)
     }
 
+    /// A CHAIN STANDING OTHERWISE LAYS OUT EVERY HOLDER BELOW ITS PLACER: a heading grown leaves the frames of the
+    /// views under it on the path as they stood, yet their children move - so each lays out again, once for each
+    /// turn, and nothing above the holder that placed is asked.
+    func testAChainStandingOtherwiseLaysOutEveryHolderBelow() throws {
+        let head = try head {
+            Text("Body").identityScope(keeping: [1])
+                .safeAreaInset(edge: .start, spacing: 0) { Text("Rail") }
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading") }
+                .node
+        }
+        let inner = try XCTUnwrap(head.insetContentChild)
+        let scope = try XCTUnwrap(inner.insetContentChild)
+        XCTAssertTrue(scope.wrapsContent && scope.insetChainHead === head)
+        let laidOut = { (view: MountedElement) in (view.native as? NoView)?.laidOutAgain ?? -1 }
+        let grown = { (view: MountedElement, width: Double?, height: Double?) -> Size in
+            view.first(type: .text)?.value(.text)?.string == "Heading" ? Size(width: width ?? 300, height: 40)
+                : self.measure(view, width, height)
+        }
+        let taller = try XCTUnwrap(head.insetChainPlaces(in: room, space: nil, standardSpacing: 8, measure: grown))
+
+        head.placesChildren(by: try places(head))
+        XCTAssertEqual([laidOut(head), laidOut(inner), laidOut(scope)], [0, 1, 1], "its first places")
+        head.placesChildren(by: try places(head))
+        XCTAssertEqual([laidOut(head), laidOut(inner), laidOut(scope)], [0, 1, 1], "nothing turned")
+        head.placesChildren(by: taller)
+        XCTAssertEqual([laidOut(head), laidOut(inner), laidOut(scope)], [0, 2, 2], "the heading grown")
+        inner.placesChildren(by: taller)
+        XCTAssertEqual([laidOut(head), laidOut(inner), laidOut(scope)], [0, 2, 3], "below the inner inset alone")
+        inner.placesChildren(by: taller)
+        XCTAssertEqual([laidOut(head), laidOut(inner), laidOut(scope)], [0, 2, 3], "as it placed last")
+    }
+
     /// AN EDGE IS IGNORED AS THE VIEW SAYING IT LAYS ITS START OUT: content left to right ignoring its start runs
     /// under the left, whatever a scope around it says.
     func testAnEdgeIsIgnoredAsTheViewSayingItLaysItOut() throws {

@@ -19,6 +19,10 @@ extension UIKitElement {
         (view as? UIKitLayoutView)?.standChildren()
     }
 
+    func layOutAgain() {
+        view?.setNeedsLayout()
+    }
+
     func arrangeChildren() {
         if let items = view as? UIKitItemsView { return items.childrenChanged() }
         if let label = view as? any UIKitTextWordsView { return label.setRuns(element.textRuns) }

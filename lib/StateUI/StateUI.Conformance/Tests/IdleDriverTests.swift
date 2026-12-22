@@ -287,6 +287,7 @@ import XCTest
             HostChildSize(size: .zero, firstBaseline: nil)
         }
         func arrangeChildren() {}
+        func layOutAgain() {}
         func orderChildren() {}
         func invalidateMeasurements() {}
         func configureLayoutMotion() {}

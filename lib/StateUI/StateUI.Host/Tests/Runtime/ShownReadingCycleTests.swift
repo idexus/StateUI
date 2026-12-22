@@ -235,6 +235,7 @@ private final class ReachingView: NativeElement {
     func releasePresentation() {}
     func frameNumbers() -> [Double]? { [0, 0, 300, 500, 0, 100, 0, 100] }
     func arrangeChildren() {}
+    func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
     func configureLayoutMotion() {}

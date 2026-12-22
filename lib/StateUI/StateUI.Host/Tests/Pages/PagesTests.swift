@@ -1580,6 +1580,7 @@ private final class TabsReading: NativeElement {
     func animates(_ property: PropertyKey) -> Bool { false }
     func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
+    func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
     func configureLayoutMotion() {}

@@ -338,6 +338,7 @@ private final class WordsView: NativeElement {
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {}
     func presentFrame(_ changed: Set<PropertyKey>) {}
     func arrangeChildren() {}
+    func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() { measuredAgain += 1 }
     func configureLayoutMotion() {}

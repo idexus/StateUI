@@ -47,6 +47,11 @@ extension WebElement {
         (view as? WebLayoutView)?.orderChildren()
     }
 
+    func layOutAgain() {
+        guard let layout = view as? WebLayoutView else { return }
+        layout.placing?.layOutAgain(layout)
+    }
+
     /// Hands a text its runs, a collection its changed entries and a page structure its pages; else a layout its
     /// children's views in order, each with what its place reads.
     func arrangeChildren() {

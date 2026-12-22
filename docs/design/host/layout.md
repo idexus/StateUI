@@ -978,10 +978,11 @@ another is a band inside it, never a room of its own counted again. The
 content stands in what they leave safe, reaching out to `whole` on each edge
 it - or a scope on its path - ignores the safe area on, and its scroller keeps
 one clearance, from that room to what stays safe: under two top insets of 30
-and 20 below 60 of bars, 110, each counted once. A host laying the room
-applies that one clearance once all the geometry is known, keeping the
-scroller's position and its end in that update (`ScrollArithmetic`). A
-scroller takes every contribution of one geometry at once
+and 20 below 60 of bars, 110, each counted once. A scroller keeps each
+contribution as a part of its own - the page's, and each chain's or local
+header's by its mount (`InsetScroller.keepLocal`) - and applies their sum,
+keeping its position and its end in that update (`ScrollArithmetic`); the
+page's part and a header's, given by one geometry, are handed together
 (`InsetScroller.keepClear(page:local:)`), never a sum on its way. A space
 also carries what the platform keeps inside the room (`ReservedRegion`): a
 division between two usable parts, or something standing over it. A child
@@ -1008,8 +1009,8 @@ reports nothing more; nothing is read from a toolkit's private parts.
 
 ## An inset chain
 
-The insets along a view's content path are one chain, worked out once from
-its first inset (`beginsInsetChain`) by one walk (`InsetPath`): through each
+The insets along a view's content path are one chain, worked out from its
+first inset (`beginsInsetChain`) by one walk (`InsetPath`): through each
 anchor to what it holds, each scope to its content, each inset to its content,
 to the content the author wrote. The walk gathers the bands, outermost first,
 and the sides the content runs under, each edge resolved by the direction of
@@ -1018,17 +1019,45 @@ the view saying it. Asked its size, the chain is measured by one arithmetic
 bands outside it leave across its side, the content in what they all leave
 but on the sides it runs under - so content under two top bands asks its own
 height, not theirs added. Placed in its bounds, handed a space or its bounds
-alone (`insetChainPlaces`), every band is allocated once; each view on the
+alone (`insetChainPlaces`), every band is allocated once in that working
+out; each view on the
 path stands in the whole room, each inset's layer at its band's place, and the
 content in the room left it by its own size, margins and alignment - the
 single-child arithmetic, applied once, by the holder of the content
 (`InsetChainPlaces.contentRoom`). A scope's parking place and an inset's layer
-are never on the path. One pass measures a view once for each proposal, its
-width and height either unbounded, whether its size or its place asks it
+are never on the path. Every holder on the path works the chain out again
+from its first inset, in that inset's whole room, which is its own: the
+working out is pure arithmetic, and a toolkit's view keeps what it measured
+for each proposal (`MeasurementCache`), so the holders asking the same chain
+measure no view twice; a window with no toolkit keeps one pass's measurements
 (`InsetMeasurements`). The layer is the inset's own `ZStack`: it stands the
 author's view by its margins and alignment, so a margin is measured once, in
 the layer's depth. A window with no toolkit places by the same operation
 ([A window with no toolkit](testing.md#a-window-with-no-toolkit)).
+
+## A chain's places turning
+
+A band turning - a heading grown, a spacing changed, a layer hidden - moves
+every view under it on the path, yet leaves each of their frames as it stood:
+each stands in the whole room. A toolkit lays out again only a view whose
+frame or contents changed, so the holder that places by the turned chain says
+it to those below it (`placesChildren(by:)`). Each holder keeps where the
+chain stood when it last placed by it (`chainStood`); placing by a chain
+standing otherwise, it has every view below it on the path lay its children
+out again as they stand (`NativeElement.layOutAgain`), before it places a
+child of its own. The word goes down the path alone, never up to a holder
+above, and only where the chain turned, so a pass ends: the holders below
+place by the chain the one above them placed by, which stands as they
+remember once they have. Each toolkit marks a view to lay out where its parent
+places it next - AppKit's `needsLayout`, UIKit's `setNeedsLayout`, Android's
+`requestLayout`, which stops at the parent laying out and has its place
+measure and lay the view out, WinUI's `InvalidateArrange` and GTK's
+`queue_allocate`. The Web places a call's layouts as one batch and the layouts
+told so in another round of the same call, until none is; there a chain's
+holder asks its run again as its children are set, as a layout under it is
+laid out anew and as the browser resizes it. Whichever holder places, the
+chain's clearance is kept as its first inset's part on the scroller its
+content is, and a view that began a chain once lets its own part go.
 
 ## A bar at the foot
 

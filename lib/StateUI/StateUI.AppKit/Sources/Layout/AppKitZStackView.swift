@@ -133,7 +133,7 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
         if let element = chainElement, let chain = element.insetChainToPlaceChildren(
             in: bounds.placed, standardSpacing: Self.standardSpacing, measure: Self.measure) {
             beginArrangement()
-            element.keepChainScrollerClear(chain)
+            element.placesChildren(by: chain)
             for item in items {
                 let child = element.arrangedChild(mount: item.mount)
                 let place: Rect? = child.flatMap { child in
