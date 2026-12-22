@@ -339,9 +339,12 @@ class WebDOMView {
         WebRelay.setAttribute(node, name, value)
     }
 
+    /// Takes `opacity` as the author's, drawn under the opacity of the run placing the view, where one does.
+    /// Design: docs/design/platforms/web/layout.md#a-placing-run
     func setOpacity(_ opacity: Double) {
         self.opacity = opacity
-        style("opacity", opacity >= 1 ? nil : WebCSS.number(max(0, opacity)))
+        let drawn = opacity * (placedByRun?.drawnOpacity ?? 1)
+        style("opacity", drawn >= 1 ? nil : WebCSS.number(max(0, drawn)))
     }
 
     /// Whether the view takes input; a form control grays itself.

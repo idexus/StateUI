@@ -74,6 +74,25 @@ final class WebPlacingRunTests: XCTestCase {
         XCTAssertEqual(children.map { WebPage.style(of: $0.node, "z-index") }, ["2", "0", "1", "3"])
     }
 
+    /// A CHILD'S OWN OPACITY TURNING UNDER A RUN IS DRAWN UNDER THE RUN'S: a run drawing its card half transparent over
+    /// the card's own 0.8 draws 0.4, and the card's own turned to 0.4, the run standing, 0.2.
+    func testAChildsOwnOpacityTurningUnderARunIsDrawnUnderTheRuns() {
+        let layout = WebLayoutView(arrangement: .layers)
+        let card = WebLayoutView(arrangement: .single)
+        defer { for view in [layout, card] { view.release() } }
+        layout.setItems([(card, { LayoutValues() })])
+        card.setOpacity(0.8)
+        layout.setPlacement(HostPlacements(places: [
+            HostPlacement(
+                bounds: Rect(x: 0, y: 0, width: 100, height: 100), translationX: 0, translationY: 0, rotation: 0,
+                scaleX: 1, scaleY: 1, opacity: 0.5, zIndex: 0, shade: 0),
+        ], direction: .leftToRight))
+        let drawn = { Double(WebPage.style(of: card.node, "opacity") ?? "1") ?? -1 }
+        XCTAssertEqual(drawn(), 0.4, accuracy: 0.001, "the run's over the card's own")
+        card.setOpacity(0.4)
+        XCTAssertEqual(drawn(), 0.2, accuracy: 0.001, "the card's own turned under the run standing")
+    }
+
     /// A RUN'S PLACE IS A MOVE, drawn over the layout's corner on a layer of the card's own: what moves every frame
     /// is composed by the browser, with no layout of the page.
     func testARunsPlaceIsAMoveOnALayerOfItsOwn() {
