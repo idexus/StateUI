@@ -276,8 +276,7 @@ from it, never listed by hand. A host whose bar is the platform's own marks
 them `–`; one that draws its bar itself shows them
 ([a bar's items in the application's look](../host/pages.md#a-bars-items-in-the-applications-look)).
 What a bar's words cannot show - a line limit, letter spacing, a look from a
-state, a style asked for by a key of `Text`, which names a text's style - is
-left out, and said by name, and so are being enabled, which words nobody acts
+state - is left out, and said by name, and so are being enabled, which words nobody acts
 on do not show, and a context menu, which no press opens there. A behavior no
 bar honors - a handler, a handle - refuses
 the item: nothing stands on the bar or in its group, and what refused it is
@@ -370,11 +369,7 @@ visible group. A `Menu` owns one set of entries throughout the tree.
 The look a page gives a button - a width, a font - is left out, said by
 name, and the command stays. The conversion reads a button's node alone, so
 anything holding a button's node can make its command; the builder says what
-was left out or kept it out, the conversion itself says nothing. A panel's
-tool stands so in its group's `…` (`MenuItem(mirroring:)`): what a menu
-cannot honor is dropped unsaid, what names the tool - its id, its shortcut,
-its name for automation - stays the tool's, and a tool with no words, or not
-shown, has no entry.
+was left out or kept it out, the conversion itself says nothing.
 
 ## A button on a bar
 
@@ -498,10 +493,9 @@ application's write is heard by nobody.
 ## A link in a menu or on a bar
 
 A `Link` written in a menu's builder is the menu's command, a node of
-`MenuItemContract`; on a bar, in a bar's group or among a panel's tools, the
+`MenuItemContract`; on a bar or in a bar's group, the
 bar's action, a node of `ToolbarButtonContract` (`Link.entry(of:on:)`, on the
-walk of a view written in another context; a panel's `…` mirrors it with
-`MenuItem(mirroring:)`). Opening an address is the command's own, so no menu's
+walk of a view written in another context). Opening an address is the command's own, so no menu's
 entry or bar's item carries an address: the made node's click asks the system
 to open it - the application's act `launchAddress`, told without waiting
 (`tellAct`), the road a link's own click takes on every host
@@ -534,10 +528,7 @@ it off the bar, said by name: on a bar what is typed is heard through its
 state. When it collapses (`.collapses(_:)`) is the bar's member
 (`ToolbarSearchFieldContract.collapses`), which the field carries as it is
 written: its bar takes it, and a field described in content leaves it out,
-said once. No `ToolbarGroup` takes a search - it is no
-item of a group. In a panel's header the field stands as written; a header
-giving its tools up to its `…` as its room narrows leaves it out - no menu
-holds a field - which is said once (`SplitGroupMenu.searchOutOfTheMenu`).
+said once. No `ToolbarGroup` takes a search - it is no item of a group.
 
 ## Scenes and styles
 

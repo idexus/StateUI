@@ -183,8 +183,8 @@ once (`complain`) and left out.
 Written on a view no page shows - inside a layout, deeper in a body - what a
 view says of its page says nothing, and is said once.
 
-A content wrapper - the `ZStack` of `identityScope(keeping:)`, the `Grid` of
-`safeAreaInset` - stands where the page's view stood, and its node says that
+A content wrapper - the `ZStack` of `identityScope(keeping:)`, the `SafeAreaInset`
+of `safeAreaInset` - stands where the page's view stood, and its node says that
 its first child is the content it wraps (`Node.wrapsPageContent`). Standing
 there, it hands the place to that child alone, as an anchor does: the content
 says what it says of the page, and the wrapper says that with what is written
@@ -209,7 +209,7 @@ A page says its actions with `.toolbar { }`: a declaration its page's bars
 are composed from, with those of the arrangements around it. A `Toolbar { }`
 is a view - the same bar, standing where it is written, as wide as its room -
 and holds what a page's bar holds, built by the same builder
-(`ToolbarBuilder`, `ToolbarContent.groups(standingAt:searchLeftOut:)`), so
+(`ToolbarBuilder`, `ToolbarContent.groups(standingAt:)`), so
 an item is one value in either place.
 
 Its node holds its groups as children, standing as the groups of a bar at a

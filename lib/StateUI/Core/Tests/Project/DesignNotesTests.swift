@@ -230,4 +230,68 @@ final class DesignNotesTests: XCTestCase {
     private static func isPublic(_ line: String) -> Bool {
         (" " + line).range(of: #"\spublic[\s(]|^\s*(override\s+)?open\s"#, options: .regularExpression) != nil
     }
+
+    /// A name the core's notes write is one the library's sources hold: a source renamed or moved out takes its name out
+    /// of the notes with it.
+    func testTheCoresNotesNameWhatTheSourcesHold() throws {
+        // Names of the language's, an engine's and a toolkit's own, and an example's.
+        let others: Set = ["ContentHolder", "RangeError", "RatingBarProperties", "ToolTipService", "dispatchMain",
+                           "restoreLayout", "TestElement"]
+        var held: Set<Substring> = []
+        let sources = try SourceTree.allSources().map(\.text) + SourceTree.runtimeSources().map(\.text)
+            + SourceTree.testSources().map(\.text)
+        let isWord = { (character: Character) in character.isLetter || character.isNumber || character == "_" }
+        for text in sources { held.formUnion(text.split { !isWord($0) }) }
+
+        var unheld: [String] = []
+        for directory in ["docs/design/core", "docs/design/views"] {
+            let root = SourceTree.repository.appendingPathComponent(directory)
+            for note in SourceTree.files(under: root).sorted() where note.hasSuffix(".md") {
+                let text = try String(contentsOf: root.appendingPathComponent(note), encoding: .utf8)
+                for span in text.matches(of: /`([^`\n]+)`/) {
+                    for word in span.1.split(whereSeparator: { !isWord($0) })
+                    where word.contains(/[a-z][A-Z]/) && !held.contains(word) && !others.contains(String(word)) {
+                        unheld.append("\(directory)/\(note): \(word)")
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThan(held.count, 5_000, "the walk read almost no source")
+        XCTAssertEqual(unheld, [], "a note names what no source holds")
+    }
+
+    /// EVERY MEMBER A NOTE NAMES OF A TYPE OF THE LIBRARY STANDS IN A SOURCE: `Type.member(label:)` in a note, its type
+    /// declared here, names a word and labels some source holds - so a member renamed or gone leaves no note behind.
+    func testEveryMemberANoteNamesOfALibrarysTypeStands() throws {
+        let library = SourceTree.repository.appendingPathComponent("lib/StateUI")
+        let texts = try SourceTree.files(under: library, entering: SourceTree.entersSources)
+            .filter { $0.hasSuffix(".swift") }
+            .map { try String(contentsOf: library.appendingPathComponent($0), encoding: .utf8) }
+        let declared = try NSRegularExpression(pattern: #"\b(?:class|struct|enum|protocol|actor|typealias)\s+([A-Z]\w+)"#)
+        let named = try NSRegularExpression(pattern: #"`([A-Z]\w+)\.\s*([a-z]\w*)(?:\(([^)`]*)\))?`"#)
+        var types: Set<Substring> = []
+        var words: Set<Substring> = []
+        for text in texts {
+            for match in declared.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                if let type = Range(match.range(at: 1), in: text) { types.insert(text[type]) }
+            }
+            words.formUnion(text.split(whereSeparator: Self.partsWords))
+        }
+        let notes = SourceTree.repository.appendingPathComponent("docs/design")
+        var gone: [String] = []
+        for file in try SourceTree.files(under: notes, entering: { _ in true }).sorted() where file.hasSuffix(".md") {
+            let text = try String(contentsOf: notes.appendingPathComponent(file), encoding: .utf8)
+            for match in named.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                guard let whole = Range(match.range, in: text), let type = Range(match.range(at: 1), in: text),
+                      let member = Range(match.range(at: 2), in: text), types.contains(text[type]) else { continue }
+                let labels = Range(match.range(at: 3), in: text).map { text[$0].split(whereSeparator: Self.partsWords) } ?? []
+                if !([text[member]] + labels).allSatisfy(words.contains) { gone.append("\(file): \(text[whole])") }
+            }
+        }
+        XCTAssertEqual(gone, [], "members no source holds")
+    }
+
+    private static func partsWords(_ character: Character) -> Bool {
+        !character.isLetter && !character.isNumber && character != "_"
+    }
 }

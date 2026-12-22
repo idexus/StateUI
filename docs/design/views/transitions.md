@@ -133,8 +133,8 @@ transition id makes the view one with nothing, and is said once.
 One view goes and one comes: a transition id that stands on more than one view
 of the page as the change runs - two leaving, two coming, or one staying beside
 the two - makes nothing one. Which of two would the one coming set out from?
-Each coming view enters by its own transition, a change waiting on it hears
-`.unsupported`, and the library says once which id it was
+Each coming view enters by its own transition, a change waiting on it is
+interrupted, and the library says once which id it was
 (`Complaints.sayRepeatedTransitionID`, [complaints](../core/diagnostics.md#complaints)).
 
 An id and a scope are any `Hashable`, and a host compares none. Each modifier

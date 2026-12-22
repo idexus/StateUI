@@ -9,7 +9,7 @@
 /// Design: docs/design/host/layout.md#an-inset-chain
 @_spi(Host) public struct InsetChainPlaces {
     /// Where each view on the path, each layer and the content stand, in the chain's own coordinates.
-    private let frames: [ObjectIdentifier: Rect]
+    private let frames: [UInt64: Rect]
     /// The content the author wrote at the chain's end; nil where it ends in an inset holding none.
     public let content: MountedElement?
     /// The room that content stands in: what the bands leave safe, out to the whole room on each side it runs under.
@@ -29,10 +29,11 @@
     let covered: Set<RoomSide>
     let under: Set<RoomSide>
 
-    /// Where the chain stands its views, each told by its identity: two chains standing alike place alike.
+    /// Where the chain stands its views, each told by its mount - a number no later view takes, as an address is:
+    /// two chains standing alike place alike.
     struct Standing: Equatable {
-        let frames: [ObjectIdentifier: Rect]
-        let content: ObjectIdentifier?
+        let frames: [UInt64: Rect]
+        let content: UInt64?
         let contentRoom: Rect
         let clearance: Clearance
         let edges: [RoomSide: [EdgeSurface]]
@@ -42,16 +43,16 @@
 
     var standing: Standing {
         Standing(
-            frames: frames, content: content.map(ObjectIdentifier.init), contentRoom: contentRoom, clearance: clearance,
+            frames: frames, content: content?.mount, contentRoom: contentRoom, clearance: clearance,
             edges: edges, covered: covered, under: under)
     }
 
     /// Where `element` - a view on the path, an inset's layer, or the content - stands; nil for a content hidden and
     /// any other view.
-    public func frame(of element: MountedElement) -> Rect? { frames[ObjectIdentifier(element)] }
+    public func frame(of element: MountedElement) -> Rect? { frames[element.mount] }
 
     init(
-        frames: [ObjectIdentifier: Rect], content: MountedElement?, contentRoom: Rect, places: [InsetAllocation.Place],
+        frames: [UInt64: Rect], content: MountedElement?, contentRoom: Rect, places: [InsetAllocation.Place],
         clearance: Clearance, edges: [RoomSide: [EdgeSurface]], path: [MountedElement], covered: Set<RoomSide>,
         under: Set<RoomSide>
     ) {

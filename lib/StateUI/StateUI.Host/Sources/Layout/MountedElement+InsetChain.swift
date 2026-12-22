@@ -164,8 +164,7 @@ extension MountedElement {
                                 height: max(0, bounds.height - rect.y - bottom))
                 }
                 return LayoutSpace(
-                    whole: onBounds(local.whole), safe: onBounds(local.safe), ground: onBounds(local.ground),
-                    regions: local.regions)
+                    whole: onBounds(local.whole), safe: onBounds(local.safe), ground: onBounds(local.ground))
             }
         }
         return head.insetChainPlaces(in: bounds, space: space, measure: measure)
@@ -216,12 +215,12 @@ extension MountedElement {
         measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
     ) -> InsetChainPlaces {
         let (allocation, room, content) = insetPlacement(path, in: space, measure: measure)
-        var frames: [ObjectIdentifier: Rect] = [:]
-        for element in path.passed.dropFirst() { frames[ObjectIdentifier(element)] = bounds }
+        var frames: [UInt64: Rect] = [:]
+        for element in path.passed.dropFirst() { frames[element.mount] = bounds }
         for (inset, place) in zip(path.insets, allocation.places) {
-            if let layer = inset.insetLayer { frames[ObjectIdentifier(layer)] = place.layer }
+            if let layer = inset.insetLayer { frames[layer.mount] = place.layer }
         }
-        if let element = path.content, let content { frames[ObjectIdentifier(element)] = content }
+        if let element = path.content, let content { frames[element.mount] = content }
         let viewport = path.content.flatMap { element in
             content.map {
                 Self.viewport(

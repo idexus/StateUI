@@ -69,7 +69,7 @@ extension MountedElement {
         return ArrangementPlaces(
             insets: zip(standing, allocation.places).map { ($0.inset, $1.layer) },
             space: LayoutSpace(
-                whole: whole, safe: allocation.safe, ground: space.ground.intersection(whole), regions: space.regions))
+                whole: whole, safe: allocation.safe, ground: space.ground.intersection(whole)))
     }
 
     /// The size this arrangement asks with its insets around it in a proposal of `width` and `height` - nil where a

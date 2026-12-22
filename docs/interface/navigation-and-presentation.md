@@ -629,8 +629,9 @@ VStack { … }
     }
 ```
 
-A bar's item and a menu's entry are each an `ItemElement`: its words, its
-`.icon`, `.isEnabled` and `.keyboardShortcut` are said the same way on both.
+A bar's item and a menu's entry say their words, their `.icon`, `.isEnabled`
+and `.keyboardShortcut` the same way. An extension's own item takes them from
+`ItemElement`, and `.role` from `ActionElement`.
 
 A `Spacer` on a bar is the bar's room, standing in a group of its own:
 
@@ -755,9 +756,9 @@ VStack { … }
     }
 ```
 
-A setting on the bar is a `Toggle` written there - the bar's own item for it,
-a `ToolbarToggle`: on or off as its `isOn` says, and given a binding, choosing
-it turns the state over. It stands as the platform's two-state button -
+A setting on the bar is a `Toggle` written there: on or off as its `isOn`
+says, and given a binding, choosing it turns the state over. It stands as the
+platform's two-state button -
 selected on iOS, an `AppBarToggleButton` on Windows, a toggle button in
 GNOME's header bar, a pressed button on the Web - and `.icon(on:off:)` gives it
 a picture for each state, `.icon(_:)` one for both; behind the overflow it
@@ -814,15 +815,15 @@ buttons - the Web - its foot's stand as `barButtonStyle` says for the bar
 at its top, and where nothing is said a desktop's stand bare, each lit under
 the pointer and no group on a ground; a phone's are its toolkit's. Words nobody chooses are a
 `Text`, on either bar, and words with a picture before them a `Label`;
-behind the overflow each is an entry nobody can choose. Given a place
-(`.placement`) or `.hidesWithSidebar`, either is a `ToolbarLabel`, which only a
-bar takes. A bar's `Text` or `Label` keeps its words, its id and the look a
+behind the overflow each is an entry nobody can choose. Either is placed as
+every item is. A bar's `Text` or `Label` keeps its words, its id, its name for
+automation and the look a
 bar's item wears - the words'
 color and font, a background, a border, padding, or a toolbar style -
 which a bar the application draws shows and a platform's own bar draws in its
-own look, as it does a bar's buttons. What a bar cannot show, a line limit
-say, is left out; what no bar honors - a handler, being enabled, a name for
-automation - keeps the words off the bar, and the library names each. Words
+own look, as it does a bar's buttons. What a bar cannot show - a line limit,
+being enabled - is left out; what no bar honors - a handler, a handle - keeps
+the words off the bar, and the library names each. Words
 from a state, `Text($status)`, are read from it as the bar is described, so a
 write changes the bar's words without building the page again. An [inset at the page's foot](#a-view-at-the-foot) stands
 above it, both in the safe area. On iOS the bar is its navigation
@@ -1002,9 +1003,10 @@ struct InboxPage: View {
 }
 ```
 
-Every item on a bar is a `BarItemElement`, which says its `background`; a
-bar's button and toggle are `BarButtonElement`s: the pointer over one and a
-press on it are the states their style follows, as a button's are.
+The pointer over a bar's button or toggle and a press on it are the states its
+style follows, as a page's button's are. A `ToolbarGroup` is a
+`BarItemElement`, which says its `background`; an extension's own action or
+setting is a `BarButtonElement`, which is pressed besides.
 
 ## A view at the foot
 
@@ -1296,7 +1298,7 @@ where a view among views, hidden, stays and hears neither. A submenu takes
 its words, from a state too, a picture - `Menu("Move") { … }.icon(.move)`,
 shown where the platform's menus draw pictures - and being enabled from a
 state; a menu on the menu bar shows its words alone. A `Link` written in a
-menu, on a bar or among a panel's tools is the command opening its address -
+menu or on a bar is the command opening its address -
 `Link("Documentation", address: "https://www.swift.org/documentation")` - in
 the application the system gives it, as a link on a page does; an address from
 a state is the one the state holds when it is chosen.
@@ -1305,8 +1307,7 @@ placeholder while it holds none, else its name for assistive technology - whose
 menu offers the values as one group, the held one checked: a choice there
 writes the selection, and the button says the new value at once, as it does
 when the program writes it. Its form and the look of its words are left out
-there, said by name; among a panel's tools it stands as written, and its
-group's `…` holds its values. `Picker([50, 100, 200], selection: $zoom) {
+there, said by name. `Picker([50, 100, 200], selection: $zoom) {
 "\($0)%" }` on a page's bar says "100%" and offers the three.
 
 ### A search on a bar
@@ -1357,10 +1358,7 @@ text, placeholder, being
 enabled, submit and name for automation are a bar's search's; its look and
 clear button are left out there, said by name, and typing heard by
 `.onTextChanged` keeps it off the bar: hear it through its state. Off a bar
-`.collapses` is left out, said once. Among a
-panel's tools a search stands as written; where the panel's header has no room for
-its tools and gives them up to its `…`, the field stands nowhere, which is
-said once.
+`.collapses` is left out, said once.
 
 A menu bar stands only while something declares a menu. On WinUI a window
 shows its menu bar, and on GTK its page's header bar its main menu, while that

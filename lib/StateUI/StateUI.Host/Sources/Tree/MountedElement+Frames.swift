@@ -93,7 +93,7 @@ extension MountedElement {
         frameReportDue = false
     }
 
-    /// Whether the layout stage's report is another than the one last said. A place - the first four numbers -
+    /// Whether the layout's rectangle is another than the one last said. A place - the first four numbers -
     /// is another where any number of it is: the last step of a size coming to rest is said, however short. A
     /// corner worked out while a place travels carries its arithmetic's last digits, which are no move: one
     /// worked out, now or as it was said, is another only further than a millionth of a point.
@@ -138,7 +138,7 @@ extension MountedElement {
         tree?.travelingLayouts.travel(of: mount) ?? parent?.programTravel(of: self)
     }
 
-    /// The layout stage's report from the host's: the element where its layout puts it - at its destination where
+    /// The layout's rectangle from the host's report: the element where its layout puts it - at its destination where
     /// its place travels - and its corners where they stand once it and every layout above it have come to theirs;
     /// and whether a way, its own or a layout's above it, carried those corners.
     func layoutFrame(from numbers: [Double]) -> (frame: [Double], carried: Bool) {
@@ -193,7 +193,7 @@ extension MountedElement {
             scaleY: transform.scaleY, rotation: transform.rotation, opacity: number(.opacity) ?? 1)
     }
 
-    /// The presentation stage's report from the host's: the rectangle around the element as it is drawn where it
+    /// The presentation's rectangle from the host's report: the one around the element as it is drawn where it
     /// stands now, under its own transform - its move, its turn and its scales about its pivot.
     func presentationFrame(from numbers: [Double]) -> [Double] {
         guard numbers.count >= 8 else { return numbers }

@@ -160,8 +160,7 @@
             emit: emit)
     }
 
-    /// Takes the values an animator advance gave, said once a channel. `reducedMotion` says the advance landed
-    /// every animation for the user's asking, which is what a run it landed answers its waiter.
+    /// Takes the values an animator advance gave, said once a channel.
     public func follow(_ steps: [AnimationStep]) {
         var moved: [Int32: [(run: Int, step: AnimationStep)]] = [:]
 

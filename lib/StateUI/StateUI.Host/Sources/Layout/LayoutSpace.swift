@@ -13,17 +13,15 @@
     public var safe: Rect
     /// How far an inset's ground may reach, as the toolkit's bars allow.
     public var ground: Rect
-    /// The parts the platform keeps for itself inside the room.
-    public var regions: [ReservedRegion]
 
-    /// A space drawing in `whole`, clear in `safe`, its insets' ground reaching to `ground`, `regions` kept inside.
-    public init(whole: Rect, safe: Rect, ground: Rect, regions: [ReservedRegion] = []) {
-        (self.whole, self.safe, self.ground, self.regions) = (whole, safe, ground, regions)
+    /// A space drawing in `whole`, clear in `safe`, its insets' ground reaching to `ground`.
+    public init(whole: Rect, safe: Rect, ground: Rect) {
+        (self.whole, self.safe, self.ground) = (whole, safe, ground)
     }
 
     /// The space as a child standing at `frame` holds it, in the child's own coordinates: each rectangle cut to the
     /// child, each axis on its own - one the child does not meet an edge of nothing on the side it stands on, so a
-    /// child wholly under the bars keeps them over its top - and the part of each region meeting it.
+    /// child wholly under the bars keeps them over its top.
     public func localized(to frame: Rect) -> LayoutSpace {
         let cut = { (from: Double, to: Double, low: Double, high: Double) -> (Double, Double) in
             (min(max(from, low), high), min(max(to, low), high))
@@ -33,11 +31,6 @@
             let (top, bottom) = cut(rect.y, rect.y + rect.height, frame.y, frame.y + frame.height)
             return Rect(x: left - frame.x, y: top - frame.y, width: right - left, height: bottom - top)
         }
-        return LayoutSpace(
-            whole: local(whole), safe: local(safe), ground: local(ground),
-            regions: regions.compactMap { region in
-                let met = local(region.frame)
-                return met.width > 0 && met.height > 0 ? ReservedRegion(kind: region.kind, frame: met) : nil
-            })
+        return LayoutSpace(whole: local(whole), safe: local(safe), ground: local(ground))
     }
 }

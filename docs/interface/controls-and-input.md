@@ -610,8 +610,7 @@ VStack {
 
 Unsaid - `.automatic` - it is the check box on the Mac and the Web, whose
 forms tick boxes, and the switch on iOS, Android, Windows and GNOME, whose
-settings slide; among a toolbar's tools - a workspace panel's header - it is
-the button, as a toolbar draws a setting. Each form is another control, so another kind makes the
+settings slide; on a bar it is the bar's two-state button. Each form is another control, so another kind makes the
 toggle anew, keeping its state and its words. A member one form does not
 take - the Mac's switch keeps the user's accent color, not a tint - is
 marked so in the toggle's page of the dictionary.

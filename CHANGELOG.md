@@ -116,7 +116,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `.verticalScrollIndicator` stand as they were. [Scrolling](docs/interface/layout.md#scrolling)
 - **`GalleryView` is `CarouselView`.** One card at a time, swiped through, now reads as what it does beside
   `ScrollView`, `ItemsView`, `TabView`, `SplitView` and `Layout`: rename `GalleryView` to `CarouselView` and
-  `GalleryLayout` to `CarouselLayout`. The initializers, `.layout(.wheel)`, `.fan`, `.row`, `.deck`,
+  `GalleryArrangement` to `CarouselLayout`. The initializers, `.layout(.wheel)`, `.fan`, `.row`, `.deck`,
   `.position(_:)`, `.onItemActivated` and every other modifier stand as they were. The run stops at the first and
   the last card; it does not wrap around. The Gallery's sample is `stateui-gallery://sample/carouselView`.
   [StateUI-authored layouts](docs/interface/layout.md#stateui-authored-layouts)
@@ -203,11 +203,6 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   In extensions and hosts, the tier is now `LayoutElementContract`. The custom layout's element is
   `LayoutContract` with node type `"Layout"`.
   [Choosing a layout](docs/interface/layout.md) · [Custom layout](docs/interface/layout.md#custom-layout)
-- **Studio owns its split workspace.** Applications compose resizable panels with
-  `SplitView`, keep an editor alive across panels with `.identityScope(keeping:)`,
-  and place commands in a local `Toolbar`. The library's `SplitWorkspace`, `SplitTab`
-  and workspace-specific layout model have moved out of the public interface.
-  [Split view API](docs/interface/split-view-api.md) · [Studio](apps/Studio)
 
 - **A bar's look is written for what stands there.** The look of every action on a bar - a button, a menu, a
   link or a picker - is `Style<Button>(.toolbarButton)`, where it was `Style<ToolbarButton>()`, and of every group
@@ -254,7 +249,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `layout:`.
 - **A map's imagery and a marker's meaning are named by what they are.** `Map(…).imagery(.satellite)` with a
   `MapImagery` replaces `.kind(_:)` and `MapKind`, and `MapMarker(…).meaning(.place)` with a `MapMarkerMeaning`
-  replaces `.kind(_:)` and `MapMarkerKind`: a kind names a control's form, and neither is one. A marker's words are
+  replaces `.kind(_:)` and `MarkerKind`: a kind names a control's form, and neither is one. A marker's words are
   `TextElementContract.text`, as every element's words are, where they were `MapMarkerContract.title` - a host's or a
   head's map reads `child.value(TextElementContract.text)`, `MapContract.imagery` and `MapMarkerContract.meaning`.
 - **A setting in a menu and on a bar is a `Toggle`.** `Toggle("Ruler", isOn: $ruler)` written in a menu is its
@@ -299,8 +294,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `Menu("More") { … }.icon(picture)` gives it a picture - beside a submenu's words too, where the platform's menus
   draw pictures; a menu on the menu bar shows its words alone - and `Menu($title) { … }` its words from a state; being
   enabled from a state, `.isEnabled($canMove)`, holds a submenu out of reach as it changes. A menu on a page wears a
-  button's style,
-  `.style(.panelMenu)` by a key of `Button`. A `Menu` takes no `.onClicked`, no `.menu` and no role: a button with an
+  button's style, by a key of `Button`. A `Menu` takes no `.onClicked`, no `.menu` and no role: a button with an
   action of its own and a menu beside it is a `Button` given a `.menu`.
   [Toolbars](docs/interface/navigation-and-presentation.md#toolbars) ·
   [Maps](docs/interface/controls-and-input.md#maps) · [A place in a sequence](docs/interface/controls-and-input.md#a-place-in-a-sequence) ·
@@ -317,27 +311,17 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   a navigation move left. A page asked before its window closes answers `.onWindowCloseRequested`.
   [What a view says of its page](docs/interface/application-and-sessions.md#what-a-view-says-of-its-page)
 
-- **A shared gate is a policy.** `Button("Save", gate: saving)` is `Button("Save", policy: .through(saving))`, and every
-  event modifier's `gate:` form is its `policy:` form the same way: an event is heard plainly or with a policy, and
-  `.through(_:)` passes it through a `Gate` shared with other handlers and tasks. `Task(gate:)` stays. The
-  application's API is 73 declarations shorter. [Handlers that await](docs/interface/concurrency.md)
-
-- **A search stands on the bar it is written on.** `.toolbar(.bottom) { SearchField($query) }` and a `SearchField` in a
-  `Toolbar` are a search on that bar, among its items, where they were left out; on an iPhone
-  `.toolbar { SearchField($query) }` stands on the page's top bar, where the system moved it to the foot. To keep it
-  where the platform searches a page from, write `.toolbar(.searchEdge) { … }`: the foot on an iPhone, the top
-  elsewhere. `.collapses(.always)` stands a bar's search as its magnifier however wide the bar;
-  `.collapses(.automatic)` is a field where there is room and a magnifier where there is none, as the platform's bars
-  do. A host reports the edge with its device (`HostDeviceInfo.searchEdge`), and lays a strip's search out by
-  `BarPart.search` and `BarSearchFold`.
-  [A search on a bar](docs/interface/navigation-and-presentation.md#a-search-on-a-bar)
+- **A shared gate is a policy.** Every event modifier's `gate:` form is its `policy:` form:
+  `.onTapped(gate: saving) { … }` is `.onTapped(policy: .through(saving)) { … }`, and
+  `Button("Save").onClicked(gate: saving) { … }` is `Button("Save", policy: .through(saving)) { … }`. An event is heard
+  plainly or with a policy, and `.through(_:)` passes it through a `Gate` shared with other handlers and tasks.
+  `Task(gate:)` stays. [Handlers that await](docs/interface/concurrency.md)
 
 - **An item given its place on a bar is `Placed<Item>`.** `.placement(_:at:order:)` and `.hidesWithSidebar(_:)` stand
   once, on `ToolbarItem` - which a `Button`, a `Link`, a `Menu`, a `Picker`, a `Toggle`, a `Text`, a `Label` and an
-  extension's own item are - and give the item with its place, which takes what the item takes in any order: its
-  words, picture, keys, look and handlers read the same said before the place or after. It stands where
-  `PlacedButton`, `PlacedLink`, `PlacedMenu`, `PlacedToggle` and `ToolbarLabel` stood; a function answering one
-  answers `Placed<Button>`. A `Picker` takes a place too. What a view alone takes - a gesture, a handle, a page's
+  extension's own item whose node is a bar's element are - and give the item with its place, which takes what the item takes in any order: its
+  words, picture, keys, look and handlers read the same said before the place or after. A function answering a placed
+  `ToolbarButton` answers a `Placed<Button>`. What a view alone takes - a gesture, a handle, a page's
   furniture - is said before the place, and only a bar takes a placed item. `ToolbarButton`, `ToolbarToggle` and
   `ToolbarLabel` are a host's (`@_spi(Host)`).
   [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
@@ -346,9 +330,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   written in a bar's builder, or in a group there: its words and being enabled, each from a state too, its
   picture, its shortcut, its own menu - a split Save keeps its click and its menu - its look and the states it is in go
   with it, and `.role(.destructive)` stays destructive. What a view alone takes - a gesture, a handle, a page's
-  furniture - is said before its place, and no stack takes a placed one. A handle or neither words nor a picture keep it off the bar, and a
-  window's role is left out by name, the button staying; a width or a style key of `Button` is left out, said by name. `ToolbarButton` stays the element a
-  host is handed and the target of a bar's style, made by a host or a conformance case alone.
+  furniture - is said before its place, and no stack takes a placed one. A handle or neither words nor a picture keep it
+  off the bar; a window's role and a width are left out by name, the button staying. `ToolbarButton` stays the element a
+  host is handed, made by a host or a conformance case alone.
   [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
 
 - **A command in a menu is a `Button`.** `MenuItem("Save").onClicked { save() }` is `Button("Save") { save() }`
@@ -406,8 +390,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `ToolbarLabel("3 items").icon("box.png")` is `Label("3 items", icon: "box.png")`. A bar's `Text` keeps its words, its `.id(_:)` and the look a bar's item wears - the
   words' color and font, a background, a border, padding - shown where StateUI draws the bar, the Web's, and left
   to the platform's own look elsewhere, as a bar's buttons are; `Style<Text>(.toolbarText)` styles it - and
-  `Style<Label>(.toolbarLabel)` words with a picture - while a plain style of `Text` reaches no bar. What a bar cannot show - a line limit, a look from a state, a style key of `Text` - is left
-  out, and what no bar honors - a handler, being enabled, a name for automation, being shown as a state says -
+  `Style<Label>(.toolbarLabel)` words with a picture - while a plain style of `Text` reaches no bar. What a bar cannot
+  show - a line limit, a look from a state, being enabled - is left out, and what no bar honors - a handler, a handle -
   keeps the words off the bar; StateUI names each. `Text($status)` on a bar is read from its state as the bar is
   described: a write changes the bar's words without building the page again. The element words on a bar are
   described as keeps its name, `ToolbarLabelContract`, and so does its page in the control dictionary.
@@ -682,8 +666,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A tier, an element and two members say what they are.** The space between letters is `letterSpacing`:
   `.letterSpacing(_:)` and the tier `LetterSpacingElement`, where they were `.tracking(_:)` and `TrackingElement`, and
   its sample key is `\.letterSpacing`. A text's decorations are the tier `TextDecorationsElement`, where it was
-  `DecorableTextElement`. A map's marker is a `MapMarker` of a `MapMarkerKind`, built by `MapMarkerBuilder`, where
-  they were `Marker`, `MarkerKind` and `MarkerBuilder`. Which picker a `Picker` is - a menu, segments or radio
+  `DecorableTextElement`. A map's marker is a `MapMarker`, built by `MapMarkerBuilder`, where they were `Marker` and
+  `MarkerBuilder`. Which picker a `Picker` is - a menu, segments or radio
   buttons - is its `PickerKind`, set by `.kind(_:)` and styled by `Style<Picker>(kind:)`, where it was its
   `PickerPresentation`, `.presentation(_:)` and `Style<Picker>(presentation:)`. The contracts' names follow, and with
   them the dictionary's pages and every host's marks.
@@ -700,8 +684,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   a text stands at is its font's role, `.font(.title)`, where it was `.textStyle(.title)`, and its member is
   `FontElementContract.textRole`, where it was `textStyle`. How a bar's buttons stand and the room
   between its groups are `.barButtonStyle(_:)` and `.barGroupSpacing(_:)`, where they were `.toolbarStyle(_:)` and
-  `.toolbarSpacing(_:)`. The pane of a split view whose part of the bar a toolbar item stands in is a `SplitPane`,
-  where it was a `ToolbarPart`, and the tier of a menu's and a bar's items is `ItemElement`, where it was
+  `.toolbarSpacing(_:)`. The pane of a split view whose part of the bar a toolbar item stands in is a
+  `SidebarViewPane`, where it was a `ToolbarPart`, and the tier of a menu's and a bar's items is `ItemElement`, where it was
   `MenuItemElement`. For a host, the act showing the application in a theme is `ApplicationContract.useTheme`, where
   it was `useColorScheme`, and a toolbar group's pane is `ToolbarGroupContract.pane`, where it was `part`. The
   contracts' names follow, and with them the dictionary's pages and every host's marks.
@@ -1146,7 +1130,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   none), a Material Symbol on Android, and StateUI's own on the Web. [Images and media providers](docs/interface/controls-and-input.md#images-and-media-providers)
 - **A toggle as a button.** `Toggle(...).kind(.button)` is a button that stays pressed while it is on - AppKit's
   on/off button, UIKit's selecting button, Android's and WinUI's `ToggleButton`, GNOME's toggle button, the Web's
-  pressed button. Among a workspace panel's tools a toggle saying no form takes it, as a toolbar draws a setting.
+  pressed button. In a `Toolbar` a toggle saying no form takes it, as a bar draws a setting.
   The button shows its picture as a button does - `.icon(.platform(.lock))`, or `.icon(on:off:)` the picture of the
   state it stands in - and `.shows(.iconOnly)` stands the picture alone, its words naming it; a switch and a check box
   still leave a picture out, which is said. [Controls](docs/interface/controls-and-input.md)
@@ -1155,26 +1139,29 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   box, `.padding` keeps room inside it, and
   `.iconSide`, `.iconSpacing` and `.iconSize` place its picture. A box the tree paints is the button's face on and
   off - the platform's on look, filled in the tint, stands only where nothing is painted; a style's `.controlState(.on)`
-  gives one of its own. A switch and a check box draw their own control and leave these out, which is said. Among a
-  workspace panel's tools a toggle saying no form or style is as plain as the tools beside it,
-  `StyleKey<Toggle>.panelTool`: it shows its state by the picture of each state, `.icon(on:off:)`, or by a fill its
+  gives one of its own. A switch and a check box draw their own control and leave these out, which is said. In a
+  `Toolbar` a toggle saying no form or style is as plain as the tools beside it: it shows its state by the picture of each state, `.icon(on:off:)`, or by a fill its
   style gives while on. [Controls](docs/interface/controls-and-input.md)
-- **A picker on a bar.** `Picker(values, selection: $x)` written in `.toolbar { }`, in a bar's group or among a
-  panel's tools is a button saying the value it holds - its placeholder while it holds none - whose menu offers the
+- **A picker on a bar.** `Picker(values, selection: $x)` written in `.toolbar { }`, in a bar's group or in a
+  `Toolbar` is a button saying the value it holds - its placeholder while it holds none - whose menu offers the
   values as one group, the held one checked; a choice there writes the selection and the button says it, as it does
-  a write of the program's. Its form and its words' look are left out there, said by name; a panel's `…` holds its
+  a write of the program's. Its form and its words' look are left out there, said by name; a bar's overflow holds its
   values. [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
-- **A search on a bar.** `SearchField($query)` written in `.toolbar { }` is the page's search, standing where the
-  platform stands one: the toolbar's search item at a Mac's toolbar's end, kept in sight as other items give way, the
+- **A search on a bar.** `SearchField($query)` written in `.toolbar { }`, `.toolbar(.bottom) { }` or a `Toolbar` is a
+  search on that bar. `.toolbar(.searchEdge) { … }` is the bar the platform searches a page from - the foot on an iPhone,
+  the top elsewhere - and `.collapses(.always)` stands it as its magnifier however wide the bar. On the top bar it is
+  the toolbar's search item at a Mac's toolbar's end, kept in sight as other items give way, the
   system's search controller on an
   iPhone and an iPad, the bar's search action on Android, the search box in a Windows title bar's middle, a
   magnifier revealing a search bar under GNOME's header bar, a field at a browser's bar's end folding into its
   magnifier where room runs out. What the user types lands on the state and the program's words stand in the field, neither
-  describing the page again. A bar holds one, on the page's top bar; on `.toolbar(.bottom)`, as a second one, its look
-  and typing heard by `.onTextChanged` it is left out or kept off, said by name; no `ToolbarGroup` takes one. An
+  describing the page again. A page holds one on its two bars, a `Toolbar` one of its own; a second one and its look are
+  left out and typing heard by `.onTextChanged` keeps it off, said by name; no `ToolbarGroup` takes one. A host reports
+  the edge with its device (`HostDeviceInfo.searchEdge`) and lays a strip's search out by `BarPart.search` and
+  `BarSearchFold`. An
   extension's element that raises no event for a value the user changed reports it with `ControlReports.report(_:_:)`.
   Ending the search the platform's way - cancelling it, collapsing it, its toggle - empties the state with the field.
-  [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
+  [A search on a bar](docs/interface/navigation-and-presentation.md#a-search-on-a-bar)
 - **A link in a menu and on a bar.** `Link("Documentation", address: …)` written in a menu, a context menu, a page's
   bar, a bar's group or among a panel's tools is the command opening its address, as a link on a page does - the
   address a state holds is the one it holds when chosen; `.placement(at: .overflow)` and `.hidesWithSidebar` place it
@@ -1577,8 +1564,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   stood at its old height over the next, and a `Layout` choosing a variant by its views' sizes kept the one chosen
   before, cut. As the text size changes, each `Layout` measures its views again and every kept size goes.
   [Layout](docs/interface/layout.md)
-- **On AppKit a click on a button in a view that can be dragged survives a hand that moves.** A bar's button in a
-  workspace panel's header took no click when the mouse moved a point between press and release - the header's
+- **On AppKit a click on a button in a view that can be dragged survives a hand that moves.** A button in a
+  header the hand can drag took no click when the mouse moved a point between press and release - the header's
   drag began at once; a press now drags the view only past four points. [Interaction and
   actions](docs/interface/interaction-and-actions.md)
 - **A `Layout` whose room changes under the hand keeps its children in place as it is drawn.** Dragging a split's
@@ -1591,7 +1578,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   near are said in debug at the press, no longer as the window is built. [Interaction and
   actions](docs/interface/interaction-and-actions.md)
 - **On AppKit a native button below a dragged view takes its click in a split.** A bar's button standing in a view
-  that can be dragged, inside a split - a workspace panel's own bar - took no click of the mouse, while the
+  that can be dragged, inside a split - a panel's own bar - took no click of the mouse, while the
   keyboard and assistive technology still pressed it: the split's watch over the pointer claimed the press. It
   now watches without claiming. [Interaction and actions](docs/interface/interaction-and-actions.md)
 - **On the Web Undo never brings back words from before the application's write.** After the application wrote a
@@ -1994,6 +1981,26 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `TestLayout`, an awaited scroll needs a list frame with room on both axes.
   While the list has no room, the request keeps its first row and offset
   across insertions. Removing the target or list cancels the request.
+- **A place read in the safe area counts from the page's own.** `in: .safeArea` read a page's height of bar on Android,
+  and on Windows, a Mac and the Web a banner or a sidebar beside the page: a view at the very top of its page's content
+  reads zero on every platform now. [Frame readings](docs/interface/layout.md#frame-readings)
+- **A scroller at its end stays there as its own room shrinks.** Where a keyboard, or a bar growing beside it, took the
+  room from a `ScrollView` or an `ItemsView` left at its end on iOS, a Mac or the Web, its last rows went under the
+  edge; and on Android and Linux a `ScrollView` at its end followed content that came under it, past all of it. It
+  stays with its last row, and content coming at the end moves nothing.
+  [Scrolling](docs/interface/layout.md#scrolling)
+- **An item scrolled to stands again as the list's room turns.** On Android, on Windows and on the Web a bar growing
+  over a list covered the item `scroll(to:alignment:)` had just brought there. [Scrolling](docs/interface/layout.md#scrolling)
+- **On Android a page that hides its content keeps its bars.** While its content was hidden - a list not loaded yet -
+  a page laid out neither its top bar nor the one at its foot. [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
+- **On Android an activity left by Back is let go.** Its window's views stayed in memory until the next activity
+  started; an answer that comes late, a file or a request, still reaches whoever awaits it.
+- **On a Mac an item coming on the toolbar leaves the keyboard where it is,** and an overlay stands over a page's bars
+  whichever came first. [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
+- **On an iPhone and an iPad a toolbar's own views go with it.** Words and fields a bar held stayed in memory after the
+  bar had gone.
+- **A page's bar follows its sidebar.** The user hiding or showing a sidebar with no state bound to it left its bar's
+  items where they stood. [Sidebar view](docs/interface/navigation-and-presentation.md#sidebar-view)
 
 ### Tooling
 

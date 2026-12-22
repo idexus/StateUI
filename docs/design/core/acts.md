@@ -282,10 +282,10 @@ what is drawn of it, and its own move, scales, turn and opacity. It crosses
 as fourteen numbers. Every host performs the act, and none decides
 anything: the host layer answers it from the frame numbers a native half
 reads off its toolkit on demand (`NativeElement.frameNumbers()`), by the
-same arithmetic the two frame events are said with
+same arithmetic a frame read by its key is worked out with
 (`MountedElement.presentationSample`,
 [two rectangles](../host/runtime.md#two-rectangles)) - so a sample read
-mid-movement is where the movement has got the view to, and what an event
+mid-movement is where the movement has got the view to, and what a reading
 would say at that moment.
 
 A view that stands nowhere yet - in no window, or before a layout placed

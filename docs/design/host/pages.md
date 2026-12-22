@@ -34,9 +34,9 @@ made.
 ## A page's phases
 
 A page tree shown hears it in its turn (`setPagePresented`): a page is
-appearing, and navigated to where it came by a move; hidden, it is navigating
-from, disappearing and navigated from, the move's words around the
-disappearing. An arrangement hands it on to what it shows: a stack to its top
+appearing, and navigated to where it came by a move; hidden, it is
+disappearing, then navigated from where a move left it. An arrangement hands
+it on to what it shows: a stack to its top
 page, as a move where its window came; a tabbed view to its tab and a split
 view to its detail and its shown sidebar, as appearances. Each phase is
 rendered before the next is heard. A page disappearing first takes the pointer

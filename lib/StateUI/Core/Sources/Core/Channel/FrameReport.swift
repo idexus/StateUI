@@ -12,9 +12,6 @@ struct FrameReport {
     /// And measured from where content can safely sit.
     let safeArea: Rect
 
-    /// The size, the same in every space.
-    var size: Size { Size(width: frame.width, height: frame.height) }
-
     /// Reads what a host shows of a frame: the eight numbers of one report.
     init?(memberValue: MemberValue) {
         guard case .numbers(let numbers) = memberValue else { return nil }

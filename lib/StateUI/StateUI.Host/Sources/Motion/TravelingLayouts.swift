@@ -226,8 +226,8 @@ extension PlacedView {
     }
 
     /// How an arrangement places a layout's children: `said` when a patch reached the layout, `resized` when its
-    /// own width changed. Whether a frame is read changes nothing: a reader of the layout stage is told the
-    /// destination, one of the presentation stage each place on the way.
+    /// own width changed. Whether a frame is read changes nothing: a reader of `\.layoutFrame` is told the
+    /// destination, one of `\.presentationFrame` each place on the way.
     public func arrangement(said: Bool, resized: Bool, layoutMotion: HostLayoutMotion?) -> ArrangementMotion {
         let lanes = layoutMotion?.lanes ?? .all
 

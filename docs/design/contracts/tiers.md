@@ -70,86 +70,8 @@ Swift protocols behind them refine each other.
 
 ## Who wears what
 
-```text
-  VisualElement        every TextAlignmentElement, every View
-  View                 Button, Canvas, ColorPicker, DatePicker, Surface,
-                       Image, ItemsView, Link, Map, Picker, ProgressBar,
-                       ScrollView, Separator, Slider, Spacer, Spinner,
-                       Stepper, Text, TimePicker, Toggle, WebView,
-                       every LayoutElement, every Shape, every TextInput
-  LayoutElement        Grid, Layout, SplitView, ZStack, every StackElement
-  StackElement         Stack
-  TextInput            SearchField, TextEditor, TextField
-  Shape                Line, every CorneredShape, every FilledShape
-  FilledShape          Capsule, Ellipse, Path, Polygon, Polyline, Rectangle
-  CorneredShape        Path, Polygon, Polyline, Rectangle
-  AutomationElement    MenuItem, MenuToggle, NavigationStack, SidebarView,
-                       TabView, ToolbarButton, ToolbarToggle, every
-                       ActionElement, every VisualElement
-  ActionElement        MenuItem, ToolbarButton
-  TextElement          Menu, MenuItem, MenuToggle, ToolbarButton,
-                       ToolbarLabel, ToolbarToggle, every TextualElement
-  TextualElement       Button, Link, SearchField, Text, TextEditor,
-                       TextField, TextSpan, Toggle
-  TextColorElement     DatePicker, Picker, TimePicker, ToolbarButton,
-                       ToolbarToggle, every TextualElement
-  FontElement          Button, DatePicker, Picker, SearchField, Text,
-                       TextEditor, TextField, TextSpan, TimePicker,
-                       ToolbarButton, ToolbarToggle
-  TextAlignmentElement Picker, SearchField, Text, TextEditor, TextField
-  LineHeightElement    Text
-  LineBreakElement     Button, Text
-  LetterSpacingElement  Button, Text, TextSpan
-  TextDecorationsElement Text, TextSpan
-  PlaceholderElement   Picker, every TextInput
-  PaddingElement       Button, Grid, ScrollView, SplitView, Stack, Text,
-                       ToolbarButton, ToolbarGroup, ToolbarToggle, ZStack
-  BorderElement        Button, Surface, ScrollView, SearchField, Spacer,
-                       TextEditor, TextField, ToolbarButton, ToolbarGroup,
-                       ToolbarToggle, every LayoutElement
-  DividedElement       SplitView
-  BackgroundElement    TextSpan, ToolbarButton, ToolbarGroup, ToolbarToggle,
-                       Window, every PageElement, every VisualElement
-  StyledElement        ToolbarButton, ToolbarGroup, ToolbarToggle, every
-                       VisualElement
-  ContentModeElement   Button, Image, every Shape
-  PointsShape          Polygon, Polyline
-  TintElement          Picker, ProgressBar, Slider, Spinner, Toggle
-  IconElement          Button, MenuItem, MenuToggle, ToolbarButton,
-                       ToolbarLabel, ToolbarToggle, every PageElement
-  TextAndIconElement   Button, ToolbarButton, ToolbarToggle
-  EnabledElement       Menu, MenuItem, MenuToggle, ToolbarButton,
-                       ToolbarGroup, ToolbarToggle, every VisualElement
-  HoverElement         ToolbarButton, ToolbarGroup, ToolbarToggle, every
-                       View
-  PressElement         Button, Slider, ToolbarButton, ToolbarToggle
-  ClickElement         Button, Link, every ActionElement
-  ShortcutElement      Button, MenuItem, MenuToggle, ToolbarButton,
-                       ToolbarToggle
-  ToggleElement        MenuToggle, Toggle, ToolbarToggle
-  RangeElement         Slider, Stepper
-  PopupElement         DatePicker, Picker, TimePicker
-  SubmitElement        SearchField, TextField
-  ButtonMenuElement    Button, ToolbarButton
-  RefreshElement       ItemsView, ScrollView
-  SafeAreaElement      ItemsView, ScrollView, every layout
-  KeyboardElement      every TextInput (SearchField, TextEditor, TextField),
-                       and the library's SplitDivider
-  FocusElement         Button, ColorPicker, DatePicker, ItemsView, Link,
-                       Picker, ScrollView, Slider, Stepper, TimePicker,
-                       Toggle, WebView, every TextInput
-  PageElement          NavigationStack, Page, TabView
-  BarElement           NavigationStack, SidebarView, TabView
-  PresentedElement     Popover, Sheet
-  SessionElement       Scene, Window
-  no tier              Anchor, Application, ButtonMenu,
-                       ContextMenu, MapMarker, MenuBar, MenuSeparator, Overlay,
-                       TextSpans
-```
-
-An element adds the smaller tiers it needs beside its main one: a `Button`
-is a `View` with a caption in a font, padded, bordered, with a picture
-fitted; a `Toggle` is a `View` with a tint and the words it says beside it.
+Who wears a tier stands on the tier's own page, rendered from the contracts
+([the tiers](../../controls/README.md)).
 
 ## Worn once nearest first
 

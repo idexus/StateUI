@@ -37,8 +37,8 @@ public struct GeometryReader: View {
     /// The content, in a Grid that fills the offered space and writes its measurement into the states it reads.
     public var body: some View {
         let geometry = ViewGeometry(size: $size, frame: $frame, global: $global, safeArea: $safeArea)
-        // An equal fact writes nothing: a rebuilt reader hears its frame once more, and a scroll moves the window's
-        // frame alone - content reading the size or the parent's frame is not built again for it.
+        // An equal fact writes nothing: a reader moved in its parent keeps its size, and a scroll moves the window's
+        // frame alone - content reading the size is built again for neither.
         // Design: docs/design/views/measured-layouts.md#frame-reader
         return Grid { BuiltViews(nodes: measured ? build(geometry) : []) }
             .samples(\.layoutFrame) { settled in

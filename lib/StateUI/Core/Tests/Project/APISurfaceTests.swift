@@ -704,4 +704,28 @@ final class APISurfaceTests: XCTestCase {
         return nil
         #endif
     }
+
+    /// The interface handbook hands an author no element of a host's: a type declared `@_spi(Host)` stands in no code
+    /// span of it.
+    func testTheInterfaceHandbookNamesNoHostsType() throws {
+        var hosts: Set<String> = []
+        for source in try SourceTree.allSources() {
+            for found in source.text.matches(
+                of: /@_spi\(Host\) (?:@MainActor )?public (?:final )?(?:struct|class|enum|protocol) (\w+)/) {
+                hosts.insert(String(found.1))
+            }
+        }
+        let folder = SourceTree.repository.appendingPathComponent("docs/interface")
+        var named: [String] = []
+        for page in SourceTree.files(under: folder).sorted() where page.hasSuffix(".md") {
+            let text = try String(contentsOf: folder.appendingPathComponent(page), encoding: .utf8)
+            for span in text.matches(of: /`([^`\n]+)`/) {
+                let words = span.1.split { !($0.isLetter || $0.isNumber || $0 == "_") }.map(String.init)
+                named += words.filter(hosts.contains).map { "\(page): \($0)" }
+            }
+        }
+
+        XCTAssertGreaterThan(hosts.count, 50, "the walk read almost no host's type")
+        XCTAssertEqual(named, [], "the handbook hands an author a host's type")
+    }
 }

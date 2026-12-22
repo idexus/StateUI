@@ -1068,7 +1068,8 @@ struct NotesPanel: View {
 The last inset written is the outermost: here the heading runs across the whole panel and the rail stands under it,
 beside the document. Each stands in what the ones outside it leave, and touches what it leaves; `spacing: 8` leaves a
 gap, and `spacing: -8` lets the content reach eight points under it. `edge` is `.top`, `.bottom`, `.start` or `.end`, the
-last two the content's own: right to left, the start is the right edge.
+last two as the panel around the content lays out: right to left, the start is the right edge. A panel laid out its own
+way says `.layoutDirection` after its insets.
 
 Where an inset stands follows from what it is written on. On a page's content it stands within the page's bars - under
 the one at the top, over the keyboard at the foot. On a view inside a page it stands along that view's own edge.

@@ -301,7 +301,7 @@ a width that moved by more than half a point is a new width.
 
 A size a child states for itself arrives while its place animates: a stated
 size is either still or already animating on its own. What reads a frame
-under the layout changes none of this: a reader of the layout's stage hears
+under the layout changes none of this: a reader of `\.layoutFrame` hears
 where a child is going, once
 ([two rectangles](runtime.md#two-rectangles)). The same place asked for
 again keeps its running animation, and a new place bends a running one from

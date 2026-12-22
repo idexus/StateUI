@@ -714,8 +714,6 @@
                     from: carried) }
             }
         }
-        // A reader of where the element stands come since hears the standing report (MountedElement+Frames.swift).
-
         for (property, attachment) in driven where attachment.direction != .in {
             drivenValues[property] = tree.core.value(for: attachment)
         }
