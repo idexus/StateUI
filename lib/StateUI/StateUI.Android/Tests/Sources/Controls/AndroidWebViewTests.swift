@@ -105,7 +105,7 @@ final class AndroidWebViewTests: XCTestCase {
             let host = AndroidRuntime.running { BrowsingPage(heard: heard) }
             try XCTUnwrap(host.views(AndroidButtonView.self).last).click()
             host.runtime.pump.turn()
-            host.answered(ticket: try XCTUnwrap(host.waitingScripts.last), accepted: true, words: "\"Example Domain\"")
+            AndroidRuntime.answered(ticket: try XCTUnwrap(host.waitingScripts.last), accepted: true, words: "\"Example Domain\"")
             host.settle { heard.values.contains { $0.hasPrefix("title") } }
 
             XCTAssertEqual(heard.values, ["title Example Domain"])

@@ -67,8 +67,6 @@ final class AndroidPageView: AndroidSingleChildView {
     }
 
     override func arrange(in bounds: Rect) {
-        guard let item = items.first, item.isShown else { return }
-
         let (barInsets, pageInsets) = actionBar == nil ? (.none, roomInsets) : roomInsets.underABarAtTheTop
         actionBar?.pad(barInsets)
         let top = actionBar?.height(width: bounds.width) ?? 0
@@ -84,7 +82,9 @@ final class AndroidPageView: AndroidSingleChildView {
         // The page's space, a chain at its content standing its bands by it. Design: docs/design/host/layout.md#a-rooms-chain
         page?.standsContent(in: LayoutSpace(whole: whole, safe: clear, ground: whole))
         let room = page?.contentRoom ?? clear
-        item.view.layout(SingleChildArithmetic.place(of: item, in: room, direction: direction))
+        if let item = items.first, item.isShown {
+            item.view.layout(SingleChildArithmetic.place(of: item, in: room, direction: direction))
+        }
         if let place {
             toolbar?.layout(Rect(x: bounds.x, y: place.bar.y, width: bounds.width, height: place.bar.height))
             line.layout(Rect(x: bounds.x, y: place.bar.y, width: bounds.width, height: 1))

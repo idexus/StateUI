@@ -76,6 +76,7 @@ struct DevicePage: View {
 final class AndroidRuntimeTests: XCTestCase {
     static var allTests: [(String, (AndroidRuntimeTests) -> () throws -> Void)] {
         [
+            ("testAFinishedActivityLeavesNoRuntimeOrRootContent", testAFinishedActivityLeavesNoRuntimeOrRootContent),
             ("testThePageShowsItsControlsInTheRoot", testThePageShowsItsControlsInTheRoot),
             ("testAClickRendersWhatItsHandlerChanged", testAClickRendersWhatItsHandlerChanged),
             ("testAControlNoRegistrationAnswersShowsItsName", testAControlNoRegistrationAnswersShowsItsName),
@@ -459,6 +460,30 @@ final class AndroidRuntimeTests: XCTestCase {
             XCTAssertEqual(settings.reducesMotion, AndroidRuntime.animationsRemoved())
             XCTAssertFalse(settings.isScreenReaderOn)
             XCTAssertGreaterThan(settings.textScale, 0.5)
+        }
+    }
+
+    /// Back ends the activity. Its root and native views leave before any later activity starts.
+    func testAFinishedActivityLeavesNoRuntimeOrRootContent() throws {
+        try onMainActor {
+            weak var previous: AndroidRuntime?
+            weak var button: AndroidButtonView?
+
+            do {
+                let host = AndroidRuntime.running(reducesMotion: true) { CounterPage() }
+                previous = host
+                button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
+                XCTAssertEqual(Java.callInt(host.root.reference, TestJava.getChildCount), 1)
+
+                host.destroying()
+
+                XCTAssertEqual(Java.callInt(host.root.reference, TestJava.getChildCount), 0,
+                               "the activity's root still holds its window")
+                XCTAssertFalse(AndroidRuntime.shared === host, "the finished activity is still current")
+            }
+
+            XCTAssertNil(previous, "the process kept its finished activity")
+            XCTAssertNil(button, "the activity kept its old controls")
         }
     }
 }

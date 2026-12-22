@@ -180,7 +180,7 @@ final class AndroidRuntime {
     private var acts: HostActPerformer { Self.acts }
 
     /// An act waiting under a ticket was answered - a dialog, a script: its caller resumes in a job of its own.
-    func answered(ticket: Int64, accepted: Bool, words: String?) {
+    static func answered(ticket: Int64, accepted: Bool, words: String?) {
         actToolkit.answered(ticket: ticket, accepted: accepted, words: words)
     }
 
@@ -200,18 +200,18 @@ final class AndroidRuntime {
     }
 
     /// The document read under `ticket`: its caller resumes with its bytes.
-    func fileRead(ticket: Int64, bytes: [UInt8], failure: String?) {
-        fileToolkit.read(ticket: ticket, bytes: bytes, failure: failure)
+    static func fileRead(ticket: Int64, bytes: [UInt8], failure: String?) {
+        files.read(ticket: ticket, bytes: bytes, failure: failure)
     }
 
     /// The request under `ticket` was answered, or failed: its caller resumes.
-    func requestAnswered(ticket: Int64, status: Int, headers: [String], body: [UInt8], failure: String?) {
+    static func requestAnswered(ticket: Int64, status: Int, headers: [String], body: [UInt8], failure: String?) {
         Self.network.answered(ticket: ticket, status: status, headers: headers, body: body, failure: failure)
     }
 
     /// What was launched under `ticket` was taken, or not: its caller resumes.
-    func launched(ticket: Int64, taken: Bool) {
-        fileToolkit.launched(ticket: ticket, taken: taken)
+    static func launched(ticket: Int64, taken: Bool) {
+        files.launched(ticket: ticket, taken: taken)
     }
 
     /// Starts the runtime in the host layer's order, told what the host stands on and, `restoringKept`, what it
@@ -261,6 +261,13 @@ final class AndroidRuntime {
     func destroying() {
         if let window = runtime.tree.root?.first(type: .window) { runtime.userClosed(window) }
         Self.endActs()
+        guard Self.shared === self else { return }
+        stopWatchingFocus()
+        runtime.toolkit = nil
+        runtime.tree.root?.leave()
+        frameClock.held = false
+        Java.call(root.reference, JavaAPI.removeAllViews)
+        Self.shared = nil
     }
 
     /// Answers every question and picker still waiting as dismissed: the activity they were asked over finished,

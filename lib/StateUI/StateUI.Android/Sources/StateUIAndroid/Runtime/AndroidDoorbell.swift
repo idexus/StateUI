@@ -32,7 +32,12 @@ enum AndroidDoorbell {
         ALooper_addFd(looper, bell, Int32(ALOOPER_POLL_CALLBACK), Int32(ALOOPER_EVENT_INPUT), { descriptor, _, _ in
             var count: UInt64 = 0
             _ = read(descriptor, &count, 8)
-            MainActor.assumeIsolated { Java.frame { AndroidRuntime.shared?.runtime.pump.turn() } }
+            MainActor.assumeIsolated {
+                Java.frame {
+                    if let host = AndroidRuntime.shared { host.runtime.pump.turn() }
+                    else { _ = CoreLink().runJobs() }
+                }
+            }
             return 1
         }, nil)
     }

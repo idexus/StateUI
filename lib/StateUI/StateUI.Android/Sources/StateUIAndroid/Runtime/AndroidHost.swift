@@ -284,7 +284,7 @@ enum AndroidCallbacks {
             _, _, ticket, accepted, words in
             nonisolated(unsafe) let words = words
             MainActor.assumeIsolated {
-                AndroidRuntime.shared?.answered(ticket: ticket, accepted: accepted != 0, words: words.map { Java.text($0) })
+                AndroidRuntime.answered(ticket: ticket, accepted: accepted != 0, words: words.map { Java.text($0) })
             }
         }
         let actionChosen: @convention(c) (Environment, jclass?, jlong, jint) -> Void = { _, _, ticket, place in
@@ -303,7 +303,7 @@ enum AndroidCallbacks {
             _, _, ticket, bytes, failure in
             nonisolated(unsafe) let (bytes, failure) = (bytes, failure)
             MainActor.assumeIsolated {
-                AndroidRuntime.shared?.fileRead(
+                AndroidRuntime.fileRead(
                     ticket: ticket, bytes: Java.bytesOf(bytes), failure: failure.map { Java.text($0) })
             }
         }
@@ -311,7 +311,7 @@ enum AndroidCallbacks {
             _, _, ticket, status, headers, body, failure in
             nonisolated(unsafe) let (headers, body, failure) = (headers, body, failure)
             MainActor.assumeIsolated {
-                AndroidRuntime.shared?.requestAnswered(
+                AndroidRuntime.requestAnswered(
                     ticket: ticket, status: Int(status), headers: Java.texts(headers), body: Java.bytesOf(body),
                     failure: failure.map { Java.text($0) })
             }
@@ -335,7 +335,7 @@ enum AndroidCallbacks {
             }
         }
         let launched: @convention(c) (Environment, jclass?, jlong, jboolean) -> Void = { _, _, ticket, taken in
-            MainActor.assumeIsolated { AndroidRuntime.shared?.launched(ticket: ticket, taken: taken != 0) }
+            MainActor.assumeIsolated { AndroidRuntime.launched(ticket: ticket, taken: taken != 0) }
         }
         let webNavigating: @convention(c) (Environment, jclass?, jlong, jstring?) -> Void = {
             _, _, number, address in

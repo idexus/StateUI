@@ -11,6 +11,7 @@ import XCTest
 final class AndroidPagesTests: XCTestCase {
     static var allTests: [(String, (AndroidPagesTests) -> () throws -> Void)] {
         [
+            ("testAPageWhoseContentIsHiddenStandsItsBars", testAPageWhoseContentIsHiddenStandsItsBars),
             ("testAProgramTakingASearchOffTheBarKeepsItsWords", testAProgramTakingASearchOffTheBarKeepsItsWords),
             ("testASearchThatGoesTakesItsMagnifierWithIt", testASearchThatGoesTakesItsMagnifierWithIt),
             ("testTheSearchActionTakesTheFieldsEnablement", testTheSearchActionTakesTheFieldsEnablement),
@@ -1180,6 +1181,24 @@ final class AndroidPagesTests: XCTestCase {
                 let item = try XCTUnwrap(Java.callObject(menu, find, .int(Int32.max)))
                 XCTAssertEqual(Java.callBool(item, isEnabled), value, "the native search action")
             }
+        }
+    }
+
+    /// A page whose content is hidden stands its bars still: the bar at its foot along the page's foot, before the
+    /// content first shows.
+    func testAPageWhoseContentIsHiddenStandsItsBars() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").isVisible(false).pageTitle("Notes")
+                } destination: { _ in Text("Note") }
+                    .toolbar(.bottom) { Button("Add") {} }
+            }
+            host.layOut()
+            let page = try XCTUnwrap(host.views(AndroidPageView.self).first)
+            let foot = try XCTUnwrap(page.toolbar)
+            XCTAssertGreaterThan(foot.frame.height, 0, "it stands")
+            XCTAssertEqual(foot.frame.y + foot.frame.height, page.frame.height, "along the page's foot")
         }
     }
 }
