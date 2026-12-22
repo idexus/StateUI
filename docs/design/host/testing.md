@@ -14,7 +14,9 @@ previous registration before setting its own law, even on the first
 launch. The driver registers the application with that law in place.
 
 An inset chain stands its views by the host layer's one operation
-(`insetChainPlaces`), its spacing, where an inset says none, 8.
+(`insetChainPlaces`), and an arrangement its insets and its pages by another
+(`arrangementPlaces`), as every host does. A declaration among a view's children - a
+word of the scroll edge, a toolbar's group - takes no place and no gap.
 
 A `TestWindow` uses StateUI's core and the host layer without a platform
 toolkit. Each view's native half keeps nothing, so

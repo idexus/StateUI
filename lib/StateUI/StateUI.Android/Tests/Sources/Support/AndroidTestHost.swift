@@ -45,6 +45,41 @@ enum TestWindow {
         }
     }
 
+    private static let insets = Java.findClass("android/view/WindowInsets")
+    private static let getRootInsets = Java.method(
+        JavaAPI.view, "getRootWindowInsets", "()Landroid/view/WindowInsets;")
+    private static let isVisible = Java.method(insets, "isVisible", "(I)Z")
+    private static let insetsType = Java.findClass("android/view/WindowInsets$Type")
+    private static let keyboardType = Java.staticMethod(insetsType, "ime", "()I")
+    private static let getInsetsController = Java.method(
+        Java.findClass("android/view/Window"), "getInsetsController", "()Landroid/view/WindowInsetsController;")
+    private static let hideInsets = Java.method(
+        Java.findClass("android/view/WindowInsetsController"), "hide", "(I)V")
+
+    /// Puts away an on-screen keyboard a test before left up, and waits until it is gone: a page read while it goes
+    /// stands at two depths.
+    static func putKeyboardAway() {
+        guard showsKeyboard else { return }
+        Java.frame {
+            guard let window = Java.callObject(TestContext.window.reference, getWindow),
+                  let controller = Java.callObject(window, getInsetsController)
+            else { return }
+            Java.call(controller, hideInsets, .int(Java.callStaticInt(insetsType, keyboardType)))
+        }
+        for _ in 0..<100 where showsKeyboard { run(for: 20) }
+        // Its last frames draw after the window says it is gone.
+        run(for: 300)
+    }
+
+    private static var showsKeyboard: Bool {
+        Java.frame {
+            guard let window = Java.callObject(TestContext.window.reference, getWindow),
+                  let decor = Java.callObject(window, getDecorView), let standing = Java.callObject(decor, getRootInsets)
+            else { return false }
+            return Java.callBool(standing, isVisible, .int(Java.callStaticInt(insetsType, keyboardType)))
+        }
+    }
+
     /// The class and frame of the view holding the focus, as Android writes a view.
     static var focused: String {
         Java.frame {

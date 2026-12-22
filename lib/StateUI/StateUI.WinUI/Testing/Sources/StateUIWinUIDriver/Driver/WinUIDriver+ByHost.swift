@@ -70,7 +70,7 @@ extension WinUIDriver {
     /// the layouts and a stack's parts, the drawings, and a web view, whose page says its own.
     static let standsLeftToRight: Set<String> = [
         "Spinner", "Canvas", "Capsule", "Separator", "Ellipse", "Surface", "Grid", "Stack", "Image", "Layout",
-        "Line", "Path", "Polygon", "Polyline", "Rectangle", "ScrollView", "Spacer", "SplitView",
+        "Line", "Path", "Polygon", "Polyline", "Rectangle", "SafeAreaInset", "ScrollView", "Spacer", "SplitView",
         "WebView", "ZStack",
     ]
 }

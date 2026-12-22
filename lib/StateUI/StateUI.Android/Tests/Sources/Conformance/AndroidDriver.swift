@@ -109,6 +109,7 @@ final class AndroidDriver: HostDriver {
         // Every case stands in touch mode, the state a finger leaves: a key sent from outside the test takes the
         // whole system out of it, and there a focus taken away comes back.
         if !TestWindow.inTouchMode { TestWindow.touchMode(true) }
+        TestWindow.putKeyboardAway()
         written.listen()
         Renderer.shared.setApplication(application())
         let window = TestContext.window!

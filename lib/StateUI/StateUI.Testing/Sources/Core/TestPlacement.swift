@@ -25,8 +25,16 @@ extension ToolkitlessDriver {
     /// The places of the inset chain this view stands on the path of; nil off any.
     var chain: InsetChainPlaces? = nil
     var values: LayoutValues { element.layoutValues }
-    var isShown: Bool { element.bool(.isVisible) != false }
-    var children: [Self] { element.children.map { Self(element: $0, layout: layout, measurements: measurements) } }
+    var isShown: Bool { element.standsShown }
+
+    /// The children it arranges, an anchor's among them: a declaration - a word of the scroll edge, a toolbar's group -
+    /// takes no place and no gap.
+    var children: [Self] { element.children.filter { !NodeType.slotTypes.contains($0.type) }.map(standing) }
+
+    /// `element`, placed by the same pass.
+    private func standing(_ element: MountedElement) -> Self {
+        Self(element: element, layout: layout, measurements: measurements)
+    }
 
     /// Measures `view` once for each proposal this pass.
     private func measured(_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size {
@@ -60,6 +68,10 @@ extension ToolkitlessDriver {
         } else if let inset = element.insetChainSize(
             width: w, height: h, measure: measured) {
             size = inset
+        } else if let framed = element.arrangementSize(width: w, height: h, measure: measured, pages: { width, height in
+            SingleChildArithmetic.size(of: children.first, width: width, height: height)
+        }) {
+            size = framed
         } else {
             size = SingleChildArithmetic.size(of: children.first, width: w, height: h)
         }
@@ -107,6 +119,11 @@ extension ToolkitlessDriver {
         let direction = element.layoutDirection
         let places: [Rect?]
         var travels = false
+        // An arrangement's own insets stand around its pages, by the host layer's one operation.
+        // Design: docs/design/host/layout.md#an-arrangements-insets
+        let around = bounds.flatMap {
+            element.arrangementPlaces(in: LayoutSpace(whole: $0, safe: $0, ground: $0), measure: measured)
+        }
         if let bounds {
             let chain = element.beginsInsetChain
                 ? element.insetChainPlaces(in: bounds, space: nil, measure: measured)
@@ -142,8 +159,9 @@ extension ToolkitlessDriver {
                 travels = true
                 places = ZStackArithmetic.places(of: items, in: bounds, padding: padding, direction: direction)
             default:
+                let room = around?.space.whole ?? bounds
                 places = items.map {
-                    $0.isShown ? SingleChildArithmetic.place(of: $0, in: bounds, direction: direction) : nil
+                    $0.isShown ? SingleChildArithmetic.place(of: $0, in: room, direction: direction) : nil
                 }
             }
         } else { places = Array(repeating: nil, count: items.count) }
@@ -158,7 +176,9 @@ extension ToolkitlessDriver {
                               natural: { child.size(offered: $0) }, enter: nil)
             child.layOut(in: Size(width: place.width, height: place.height), in: runtime)
         }
-        for slot in element.slots { Self(element: slot, layout: layout, measurements: measurements).stand(at: bounds, holder: view, in: runtime) }
+        for slot in element.slots + element.children.filter({ NodeType.slotTypes.contains($0.type) }) {
+            standing(slot).stand(at: around?.insets.first { $0.inset === slot }?.frame ?? bounds, holder: view, in: runtime)
+        }
     }
 }
 

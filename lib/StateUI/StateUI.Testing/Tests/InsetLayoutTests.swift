@@ -96,4 +96,62 @@ final class InsetLayoutTests: XCTestCase {
 
     /// A window 300 by 180 measuring nothing by name.
     private var plain: TestLayout { TestLayout(size: Size(width: 300, height: 180)) }
+
+    /// AN ARRANGEMENT STANDS ITS PAGES BETWEEN ITS INSETS: a banner across the top and one written before it under it, a
+    /// player at the foot, the page shown in the room they leave.
+    func testAnArrangementStandsItsPagesBetweenItsInsets() async throws {
+        let window = try await TestWindow(configuration: .init(layout: plain), motionLaw: .none) { FramedStack() }
+        XCTAssertEqual(try window.element("banner").frame(), Rect(x: 0, y: 0, width: 300, height: 30))
+        XCTAssertEqual(try window.element("notice").frame(), Rect(x: 0, y: 30, width: 300, height: 20))
+        XCTAssertEqual(try window.element("player").frame(), Rect(x: 0, y: 130, width: 300, height: 50))
+        XCTAssertEqual(try window.element("body").frame(), Rect(x: 0, y: 50, width: 300, height: 80))
+        try await window.close()
+    }
+
+    /// A declaration on a stack inside a band occupies no place in that stack.
+    func testAnEdgeDeclarationAddsNoGapToTheInsetItStandsIn() async throws {
+        let window = try await TestWindow(configuration: .init(layout: plain), motionLaw: .none) {
+            Text("Body").accessibilityIdentifier("body")
+                .safeAreaInset(edge: .top) {
+                    VStack {
+                        Text("Heading").height(20).accessibilityIdentifier("heading")
+                    }
+                    .spacing(8)
+                    .scrollEdge(.hard, at: .top)
+                }
+        }
+        XCTAssertEqual(try window.element("heading").frame().height, 20)
+        XCTAssertEqual(try window.element("body").frame().y, 20, "a declaration took a stack spacing")
+        try await window.close()
+    }
+
+    /// AN ARRANGEMENT'S INSETS STAND AROUND ITS PAGES, the last written outermost, and a page in what they leave.
+    func testAnArrangementsInsetsStandAroundItsPages() async throws {
+        let path = State(wrappedValue: [Int]())
+        let window = try await TestWindow(configuration: .init(layout: plain), motionLaw: .none) {
+            NavigationStack(path.projectedValue) {
+                VStack { Text("Body") }.accessibilityIdentifier("body")
+            } destination: { _ in Text("Next") }
+            .safeAreaInset(edge: .top) { Text("Filter").accessibilityIdentifier("filter").height(20) }
+            .safeAreaInset(edge: .top) { Text("Banner").accessibilityIdentifier("banner").height(30) }
+        }
+        XCTAssertEqual(try window.element("banner").frame().y, 0)
+        XCTAssertEqual(try window.element("filter").frame().y, 30, "under the banner")
+        XCTAssertEqual(try window.element("body").frame(), Rect(x: 0, y: 50, width: 300, height: 130))
+        try await window.close()
+    }
+}
+
+/// A stack with three insets of its own around its pages.
+private struct FramedStack: View {
+    @State private var path: [Int] = []
+
+    var body: some View {
+        NavigationStack($path) {
+            Text("Body").accessibilityIdentifier("body")
+        } destination: { number in Text("Page \(number)") }
+        .safeAreaInset(edge: .bottom) { Text("Player").accessibilityIdentifier("player").height(50) }
+        .safeAreaInset(edge: .top) { Text("Notice").accessibilityIdentifier("notice").height(20) }
+        .safeAreaInset(edge: .top) { Text("Banner").accessibilityIdentifier("banner").height(30) }
+    }
 }
