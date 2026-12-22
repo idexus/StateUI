@@ -11,10 +11,12 @@
     public let treatment: ScrollEdgeTreatment
     /// Whether the edge's one line stands along the bar: no inset further in holds it.
     public let holdsLine: Bool
+    /// The color its blur takes its hue from: what its page stands on (`pageHue`); nil for the platform's own.
+    public var hue: MemberValue?
 
-    /// The ground a bar standing over `band` at `side` draws, in `hue`: what a host that draws its bars' edges itself
-    /// draws as an inset's.
-    public func ground(over band: Rect, at side: RoomSide, hue: MemberValue?) -> InsetGround {
+    /// The ground a bar standing over `band` at `side` draws: what a host that draws its bars' edges itself draws as an
+    /// inset's.
+    public func ground(over band: Rect, at side: RoomSide) -> InsetGround {
         InsetGround(side: side, frame: band, treatment: treatment, holdsLine: holdsLine, hue: hue)
     }
 }
@@ -25,20 +27,39 @@ extension MountedElement {
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
     public var barEdges: [RoomSide: BarEdge] { shownBarEdges ?? [:] }
 
+    /// The edge the window's one bar shows at `side` over this page: none where the bar stands beyond an arrangement's
+    /// inset, touching none of the page's rows.
+    /// Design: docs/design/host/layout.md#an-arrangements-insets
+    public func windowBarEdge(at side: RoomSide) -> BarEdge? {
+        standsPastAnArrangementsInset(at: side) ? nil : barEdges[side]
+    }
+
     /// Shows this room's bars' edges again where they turned: the edges its scroller shows, or its content standing
     /// still under them.
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
     func barEdgesTurned() {
         guard isRoom, roomSpace != nil else { return }
         let (content, surfaces) = pageScroller.map { ($0, $0.edgeSurfaces) }
-            ?? (arrangedChildren.first ?? self, roomChainHead?.stillSurfaces ?? ownEdges)
-        let edges = content.edges(under: surfaces).reduce(into: [RoomSide: BarEdge]()) { bars, each in
+            // Content standing still says its edges from where its path ends, as its insets hear it.
+            ?? (InsetPath(from: arrangedChildren.first).content ?? arrangedChildren.first ?? self,
+                roomChainHead?.stillSurfaces ?? ownEdges)
+        showBarEdges(under: surfaces, content.edges(under: surfaces))
+    }
+
+    /// Shows this room's bars what `resolved`, the edges under `surfaces`, make of them, where it turned: what its
+    /// scroller worked out as it moved, or its content standing still.
+    func showBarEdges(under surfaces: [RoomSide: [EdgeSurface]], _ resolved: [RoomSide: ScrollEdge]) {
+        guard isRoom, roomSpace != nil else { return }
+        // A popover stands on its platform's own surface.
+        let hue = type == .page ? pageHue : nil
+        let edges = resolved.reduce(into: [RoomSide: BarEdge]()) { bars, each in
             let (side, edge) = each
             guard edge.treatment != .none, let bar = surfaces[side]?.first(where: { $0.owner == nil })?.reach,
                   let group = edge.boundary.groups.first(where: { $0.outer <= bar.outer && bar.inner <= $0.inner }),
                   group.covered else { return }
             bars[side] = BarEdge(
-                treatment: edge.treatment, holdsLine: group.inner == bar.inner && group.inner == edge.boundary.line)
+                treatment: edge.treatment, holdsLine: group.inner == bar.inner && group.inner == edge.boundary.line,
+                hue: hue)
         }
         guard edges != shownBarEdges else { return }
         shownBarEdges = edges

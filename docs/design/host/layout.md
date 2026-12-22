@@ -93,7 +93,12 @@ cover a pass and the next. The host forgets them upward from the change,
 every layout to the root - on AppKit to the nearest room - and an
 ItemsView's entry stops at its cell, which measures it again
 (`MountedElement.measuredUpward`); nothing beside
-the change is measured again. Which change is which is one list on every
+the change is measured again. A view come, gone or made anew in its place is
+the host layer's to tell (`MountedElement.heldTurned`): the layout holding it
+has no property changed, and the ones around it would keep the size it had - an
+inset whose heading lost a row kept its depth. A list's rows and an
+arrangement's pages turn no size of theirs, and a word said on a layout alone
+measures nothing. Which change is which is one list on every
 native host (`MountedElement.arrangedProperties`,
 `unmeasuredProperties`): a property a parent reads into its child's place
 arranges the parent again, and one that is only drawn - an opacity, a color,
@@ -1180,7 +1185,14 @@ down under bars 60 deep keeps 20. A host keeping the room's part apart from its
 numbers - the Web's page, by its CSS depths - never says it keeps the room
 clear by them, so the room's own part in numbers is none there, and the
 scroller hears in the same update whether the room keeps its part
-(`InsetScroller.roomKeepsItsPart`). A space standing
+(`InsetScroller.roomKeepsItsPart`). A room keeps what it last stood its content
+by (`ContentStanding`): its scroller, and the room its content's edges leave
+it. Where either turns with no property of a view that stays - rows come in
+place of words, a scope showing content that ignores other edges, a direction
+turned - the room lays out again (`contentPathTurned`), and a scroller that is
+its page's no more, moved beside a detail, lets the page's part go. A panel's
+own chain on the page's scroller takes nothing from the page's bars: only a
+chain at the page's content stands their part. A space standing
 otherwise - a keyboard come up, the bars turned - lays the chain out again.
 Until a room's host says a space, the room stands its chain as any other
 content, in what is safe.
@@ -1432,6 +1444,13 @@ it is held to. The document the content stands in is never smaller than the
 viewport: along an axis the scroller scrolls it is as large as the content
 with its padding and margin, and along any other it is the viewport's.
 
+The viewport is what the scroller's box leaves inside what it keeps clear, on
+every side (`ScrollArithmetic.viewport`). A host whose toolkit adds the
+clearance outside the document - AppKit's and UIKit's content insets - lays
+the document in that, not in the box: laid in the box, one row under a foot of
+40 would stand in a document as tall as the box and scroll by the 40 it has no
+rows for.
+
 A scroller's own size is its content's with the author's padding, never with
 what it keeps clear of a view over it. What it keeps clear follows from where
 it stands, and where it stands from its size: a size counting the clearance
@@ -1590,7 +1609,10 @@ Each host draws the ground as its toolkit stands a bar over content:
   pass under it or goes.
 - AppKit and the Web draw the blur their pages' bars draw, in
   `InsetGround.tint`'s share of the page's hue, and a line along a hard
-  edge alone (`AppKitInsetGround`, `WebInsetGround`).
+  edge alone (`AppKitInsetGround`, `WebInsetGround`). A bar's edge says the
+  hue its ground takes, as an inset's ground does (`BarEdge.hue`), so both
+  turn with the page's background, told again with no scroll; a popover's say
+  none and stand on the platform's own surface.
 - Android and WinUI, whose bars show a divider for either treatment, stand
   the theme's divider along the edge; the ground is the page's color on
   Android, which blurs nothing behind a view (`AndroidInsetGround`), and the

@@ -20,6 +20,8 @@ final class WebInsetGround {
 
     /// Stands as `ground` says; hidden for none.
     func show(_ ground: InsetGround?) {
+        // The page's own hue; the window's where the page says none (`--stateui-page`).
+        blur.style("--stateui-page", WebCSS.color(ground?.hue))
         stand(blur, at: ground?.frame)
         stand(line, at: ground.flatMap { $0.treatment == .hard ? $0.lineFrame : nil })
     }

@@ -19,9 +19,10 @@ extension UIKitElement {
         (view as? UIKitLayoutView)?.standChildren()
     }
 
-    /// A page is laid out by its controller.
+    /// A page is laid out by its controller, a popover by the room it is presented in.
     func layOutAgain() {
-        (container?.view ?? controller?.view ?? view)?.setNeedsLayout()
+        let room = element.type == .popover ? view?.superview : nil
+        (container?.view ?? controller?.view ?? room ?? view)?.setNeedsLayout()
     }
 
     func arrangeChildren() {

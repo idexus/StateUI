@@ -27,8 +27,12 @@ extension MountedElement {
     /// its one chain part - in one update, the part standing there replaced, and the room's own part let go where this
     /// is the room's chain - and has the scroller `head` reached before keep what is left of its part.
     private static func keepChainClear(_ chain: InsetChainPlaces, head: MountedElement?) {
-        for view in chain.path where view !== head { view.chainScroller = nil }
-        guard let head else { return }
+        // One leaving is drawn as it stood until it is gone: it hands its scroller nothing, and the tree no hold on it.
+        guard let head, head.lifecycle == .active else { return }
+        for view in chain.path where view !== head {
+            (view.chainScroller, view.stillSurfaces) = (nil, nil)
+            head.takeGrounds(of: view)
+        }
         let scroller = chain.content?.pageScroller
         let kept = head.chainScroller.flatMap { head.tree?.element(mount: $0) }
         head.chainScroller = scroller?.mount
@@ -43,6 +47,16 @@ extension MountedElement {
         scroller.chainContributions[head.mount] = ChainContribution(
             head: Weak(head), clearance: chain.clearance, edges: chain.edges)
         scroller.keepLiveChainPart()
+    }
+
+    /// The grounds `former` had its layers show as it began the chain are this first inset's to turn from here on.
+    private func takeGrounds(of former: MountedElement) {
+        for mount in former.groundedLayers {
+            guard let layer = tree?.element(mount: mount), layer.groundOwner == former.mount else { continue }
+            layer.groundOwner = self.mount
+            groundedLayers.insert(mount)
+        }
+        former.groundedLayers = []
     }
 
     /// Keeps as this scroller's one chain part the widest, side by side, of what the chains reaching it keep clear of
@@ -84,11 +98,14 @@ extension MountedElement {
     }
 
     /// Has each chain seeking its scroller through this view, whose children turned, lay out again where it finds
-    /// another there than it last placed by, or none - though this view stands as it stood.
+    /// another there than it last placed by, or none - though this view stands as it stood - and the room whose content
+    /// path they stand on where it finds other than it last stood its content by.
     /// Design: docs/design/host/layout.md#a-chains-places-turning
     func chainScrollerTurned() {
+        if isRoom { return contentPathTurned() }
         var (child, each) = (self, parent)
         while let element = each {
+            if element.isRoom { return element.contentPathTurned() }
             let forwards = element.forwardsContent(to: child)
             guard forwards || element.type != .safeAreaInset && element.arrangedChildren.count == 1 else { return }
             if element.type == .safeAreaInset, element.chainStood != nil, element.insetChainHead === element,

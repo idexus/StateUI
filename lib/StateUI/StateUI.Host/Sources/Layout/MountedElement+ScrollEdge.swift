@@ -26,10 +26,17 @@ extension MountedElement {
     /// The surfaces over each edge of this scroller's window, the outermost first: the bands of the chains reaching
     /// it, and its room's bars - which a room's chain gives with its bands.
     var edgeSurfaces: [RoomSide: [EdgeSurface]] {
-        var surfaces = native.insetScroller?.scrollClearances.chain != nil ? [:] : roomKeepingIt?.ownEdges ?? [:]
-        for key in chainContributions.keys.sorted() {
-            guard let each = chainContributions[key], each.head.object?.reaches(self) == true else { continue }
-            surfaces.merge(each.edges) { $0 + $1 }
+        let room = roomKeepingIt
+        var surfaces = room?.chainKeepsClearance == true ? [:] : room?.ownEdges ?? [:]
+        if !chainContributions.isEmpty {
+            // The heads are views above the scroller: of two at one depth the outer leads, whichever was made first.
+            var heads: [ChainContribution] = []
+            for head in sequence(first: self, next: \.parent).dropFirst() {
+                if let part = chainContributions[head.mount], part.head.object === head, head.reaches(self) {
+                    heads.append(part)
+                }
+            }
+            for part in heads.reversed() { surfaces.merge(part.edges) { $0 + $1 } }
         }
         return surfaces.mapValues(ScrollEdgeSurfaces.outermostFirst)
     }
@@ -39,7 +46,7 @@ extension MountedElement {
     private var restingClearance: Clearance {
         guard let parts = native.insetScroller?.scrollClearances else { return .none }
         let kept = parts.combined
-        guard parts.chain == nil, let room = roomKeepingIt, room.padsItsScrollerItself else { return kept }
+        guard let room = roomKeepingIt, !room.chainKeepsClearance, room.padsItsScrollerItself else { return kept }
         let own = room.clearanceByItsSpace
         return Clearance(top: kept.top + own.top, left: kept.left + own.left, bottom: kept.bottom + own.bottom,
                          right: kept.right + own.right)
@@ -71,12 +78,12 @@ extension MountedElement {
         }
         let surfaces = edgeSurfaces
         let edges = self.edges(under: surfaces)
-        if edges != shownScrollEdges {
+        if edges != shownScrollEdges, lifecycle == .active {
             shownScrollEdges = edges
             native.showScrollEdges(edges)
         }
         showGrounds(under: surfaces, edges)
-        roomKeepingIt?.barEdgesTurned()
+        roomKeepingIt?.showBarEdges(under: surfaces, edges)
     }
 
     /// Shows the grounds of the chain this inset begins again where they turned, over content that scrolls not at all.
@@ -93,16 +100,31 @@ extension MountedElement {
     /// here and draws none now show none.
     private func showGrounds(under surfaces: [RoomSide: [EdgeSurface]], _ edges: [RoomSide: ScrollEdge]) {
         var grounds: [UInt64: InsetGround] = [:]
-        let hue = edges.isEmpty ? nil : enclosing(type: .page)?.pageHue
+        // The room it stands in says it: a popover stands on its platform's own surface.
+        let room = edges.isEmpty ? nil : enclosingRoom
+        let hue = room?.type == .page ? room?.pageHue : nil
         for (side, edge) in edges {
             grounds.merge(ScrollEdgeSurfaces.grounds(of: surfaces[side] ?? [], at: side, under: edge, hue: hue)) { $1 }
         }
         for mount in groundedLayers.union(grounds.keys).sorted() {
-            guard let layer = tree?.element(mount: mount), layer.shownGround != grounds[mount] else { continue }
+            // A layer leaving is drawn as it stood, its ground with it.
+            guard let layer = tree?.element(mount: mount), layer.lifecycle == .active else { continue }
+            if grounds[mount] != nil {
+                layer.groundOwner = self.mount
+            } else {
+                guard layer.groundOwner == self.mount else { continue }
+                layer.groundOwner = nil
+            }
+            guard layer.shownGround != grounds[mount] else { continue }
             layer.shownGround = grounds[mount]
             layer.native.showGround(grounds[mount])
         }
         groundedLayers = Set(grounds.keys)
+    }
+
+    /// This view goes: the grounds it had its layers show, where no other has claimed them since, go with it.
+    func letGoOfItsGrounds() {
+        if !groundedLayers.isEmpty { showGrounds(under: [:], [:]) }
     }
 
     /// A word on scroll edges this view holds turned: each scroller under it, and each chain over still content here,
@@ -124,7 +146,8 @@ extension MountedElement {
         if shownScrollEdges != nil { scrollEdgesTurned() }
         if stillSurfaces != nil { stillEdgesTurned() }
         barEdgesTurned()
-        for child in children { child.turnScrollEdgesHeld() }
+        // What an arrangement holds apart from its pages too: a sheet stands on its ground.
+        for child in held { child.turnScrollEdgesHeld() }
     }
 
     /// The words on scroll edges this view holds, by their mounts - an arrangement's apart from its pages.

@@ -66,7 +66,10 @@ final class AndroidRuntime {
         let arrangement = shownWindow.arrangement
         let standalone = arrangement?.showsWindowPageBar == true ? AndroidBarView.Words(on: arrangement?.barColors.background) : .platform
         let words = arrangement?.visibleNavigationStack.map { stack -> AndroidBarView.Words in
-            guard stack.arrangedChildren.last?.showsTheStacksBar ?? true else { return .platform }
+            // Past a top inset the bar stands below it, the window's own color under the status bar.
+            guard stack.arrangedChildren.last?.showsTheStacksBar ?? true,
+                  stack.visiblePage?.standsPastAnArrangementsInset(at: .top) != true
+            else { return .platform }
             return AndroidBarView.Words(on: (stack.visiblePage?.barColors ?? stack.barColors).background)
         } ?? standalone
         guard words != statusWords else { return }

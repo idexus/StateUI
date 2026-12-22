@@ -23,12 +23,14 @@ extension MountedElement {
             let (holder, child) = (walk[index], walk[index + 1])
             if holder.bool(.clipsContent) == true { shown = shown.intersection(frame) }
             // A deeper chain stands its content where its own bands leave it, and the walk goes on from there.
-            if holder.type == .safeAreaInset, let inner = holder.insetChainPlaces(
-                   in: frame, space: nil, measure: measure),
-               let content = inner.content, let at = walk.firstIndex(where: { $0 === content }), at > index,
-               let placed = inner.frame(of: content) {
-                (frame, index) = (placed, at)
-                continue
+            if holder.type == .safeAreaInset {
+                let path = InsetPath(from: holder)
+                let space = LayoutSpace(whole: frame, safe: frame, ground: frame)
+                if let content = path.content, let at = walk.firstIndex(where: { $0 === content }), at > index,
+                   let placed = holder.insetPlacement(path, in: space, measure: measure).content {
+                    (frame, index) = (placed, at)
+                    continue
+                }
             }
             index += 1
             if let placed = place(child, by: holder, in: frame, measure: measure) {

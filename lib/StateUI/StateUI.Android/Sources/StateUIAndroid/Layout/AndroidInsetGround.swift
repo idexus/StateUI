@@ -40,6 +40,9 @@ final class AndroidGroundView: AndroidView {
         super.init { _ in
             Java.frame { Java.new(JavaAPI.view, JavaAPI.newView, .object(AndroidRuntime.context)) }
         }
+        // Android lays a view out again as it takes its first background: taken here, before a layer holds it.
+        // Design: docs/design/platforms/android/drawing.md#drawn-over-a-layout
+        paint(nil)
     }
 
     /// Paints it in `hue`, over its window's color; that color alone for none.

@@ -3,6 +3,12 @@
 
 @_spi(Host) import StateUI
 
+/// What a room stands its content by: its scroller, by its mount, and the room its content's edges leave it.
+struct ContentStanding: Equatable {
+    let scroller: UInt64?
+    let room: Rect?
+}
+
 extension MountedElement {
     /// The first inset of the chain at this room's content - a page's, a popover's - through the views wrapping it
     /// and anchors; nil for none, and for any other view.
@@ -58,9 +64,39 @@ extension MountedElement {
             if padsItsScrollerItself { pageScroller?.scrollEdgesTurned() }
             if pageScroller == nil { barEdgesTurned() }
         }
-        guard space != roomSpace else { return }
+        let turned = space != roomSpace
         roomSpace = space
-        roomChainHead?.native.layOutAgain()
+        contentStands()
+        if turned { roomChainHead?.native.layOutAgain() }
+    }
+
+    /// The room stands its content now: a scroller it seeks no more lets the room's part go, one it comes to seek keeps
+    /// it, each in one update.
+    /// Design: docs/design/host/layout.md#a-rooms-chain
+    private func contentStands() {
+        let former = contentStood?.scroller.flatMap { tree?.element(mount: $0) }
+        let scroller = pageScroller
+        contentStood = contentStanding
+        guard former !== scroller else { return }
+        former?.letGoOfItsRoom()
+        scroller?.keepClear(chain: scroller?.native.insetScroller?.scrollClearances.chain)
+    }
+
+    private var contentStanding: ContentStanding { ContentStanding(scroller: pageScroller?.mount, room: contentRoom) }
+
+    /// A patch, or a direction, turned a view on this room's content path: where its scroller or the room its edges leave
+    /// it is another than it last stood its content by, it lays out again.
+    func contentPathTurned() {
+        guard isRoom, let contentStood, contentStood != contentStanding else { return }
+        native.layOutAgain()
+    }
+
+    /// This scroller is its room's no more: what the room had it keep goes, what the chains reaching it take stays.
+    private func letGoOfItsRoom() {
+        guard lifecycle == .active, let native = native.insetScroller else { return }
+        native.roomKeepsItsPart(false)
+        native.keepClear(room: .none, chain: native.scrollClearances.chain)
+        scrollEdgesTurned()
     }
 
     /// The room this room's content stands in, by the space its host last said: what stays safe, out to the whole on
@@ -80,8 +116,7 @@ extension MountedElement {
         measure: @escaping @MainActor (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
     ) {
         roomMeasure = measure
-        defer { barEdgesTurned() }
-        guard let scroller = pageScroller, let native = scroller.native.insetScroller else { return }
+        guard let scroller = pageScroller, let native = scroller.native.insetScroller else { return barEdgesTurned() }
         if native.scrollClearances.chain != nil, !scroller.reachedByAChain {
             scroller.chainContributions = [:]
             tree?.chainScrollers.removeAll { $0 === scroller }

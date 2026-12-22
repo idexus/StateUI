@@ -10,6 +10,7 @@ import XCTest
 final class AndroidInsetChainTests: XCTestCase {
     static var allTests: [(String, (AndroidInsetChainTests) -> () throws -> Void)] {
         [
+            ("testAGroundFirstShownInAPassLeavesTheInsetLaidOut", testAGroundFirstShownInAPassLeavesTheInsetLaidOut),
             ("testAnInsetChainStandsItsViewsAtExactPlaces", testAnInsetChainStandsItsViewsAtExactPlaces),
             ("testContentLetUnderAnInsetChainKeepsItsFirstRowStill", testContentLetUnderAnInsetChainKeepsItsFirstRowStill),
             ("testContentAChainsTurnMovesTravelsToItsNewPlace", testContentAChainsTurnMovesTravelsToItsNewPlace),
@@ -296,6 +297,36 @@ final class AndroidInsetChainTests: XCTestCase {
                 each = parent
             }
             return y / view.density
+        }
+    }
+
+    @MainActor private static let isLayoutRequested = Java.method(JavaAPI.view, "isLayoutRequested", "()Z")
+
+    /// A GROUND FIRST SHOWN INSIDE A PASS LEAVES THE INSET LAID OUT: rows come to go on past an inset at a page's foot
+    /// as the page lays out, its ground showing for the first time; the inset waits for no layout after that pass, and
+    /// one grown next is laid out at its new height.
+    func testAGroundFirstShownInAPassLeavesTheInsetLaidOut() throws {
+        try onMainActor {
+            let (rows, foot) = (State(wrappedValue: 100.0), State(wrappedValue: 40.0))
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                ScrollView { Rectangle().fill(.red).height(rows.wrappedValue) }.id("scroller")
+                    .safeAreaInset(edge: .bottom) { Text("Foot").height(foot.wrappedValue).id("foot") }
+            }
+            host.layOut()
+            let element = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("foot")))
+            let layer = try XCTUnwrap((element.parent?.native as? AndroidElement)?.view as? AndroidZStackView)
+            XCTAssertEqual(layer.insetGround?.surface.isShown, false, "bare: the rows end above it")
+
+            rows.wrappedValue = 3000
+            host.runtime.pump.turn()
+            host.layOut()
+            XCTAssertEqual(layer.insetGround?.surface.isShown, true, "the rows go on past it")
+            XCTAssertFalse(Java.callBool(layer.reference, Self.isLayoutRequested), "the inset waits for no layout")
+
+            foot.wrappedValue = 90
+            host.runtime.pump.turn()
+            host.layOut()
+            XCTAssertEqual(try XCTUnwrap(host.view(id: .named("foot"))).placedFrame.height, 90, accuracy: 1, "laid out grown")
         }
     }
 }

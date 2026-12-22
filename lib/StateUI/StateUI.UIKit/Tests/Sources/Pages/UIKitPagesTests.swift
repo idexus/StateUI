@@ -847,6 +847,26 @@ final class UIKitPagesTests: XCTestCase {
     private static func all(_ type: NodeType, in element: MountedElement) -> [MountedElement] {
         (element.type == type ? [element] : []) + element.children.flatMap { all(type, in: $0) }
     }
+
+    /// ROWS THAT COME IN PLACE OF WORDS KEEP THE BAR CLEAR, as rows there from the start do.
+    @MainActor
+    func testRowsThatComeInPlaceOfWordsKeepTheBarClear() throws {
+        let loaded = State(wrappedValue: false)
+        let host = UIKitRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Grid { if loaded.wrappedValue { ScrollView { Text("rows").height(2000) } } else { Text("Loading") } }
+                    .ignoresSafeArea(.all)
+                    .pageTitle("Rows")
+            } destination: { _ in Text("Next") }
+        }
+        defer { host.finish() }
+        let page = { (host.runtime.tree.root.flatMap { Self.first(.page, in: $0) }?.native as? UIKitElement) }
+        host.settle { page()?.view?.window != nil && (page()?.controller?.view.safeAreaInsets.top ?? 0) > 0 }
+        loaded.wrappedValue = true
+        let scroller = { host.views(UIKitScrollView.self).first?.scroller }
+        host.settle { (scroller()?.contentInset.top ?? 0) > 0 }
+        XCTAssertGreaterThan(try XCTUnwrap(scroller()).contentInset.top, 0, "the bar's depth kept clear")
+    }
 }
 
 /// A page that names itself.

@@ -713,11 +713,16 @@ final class InsetChainTests: XCTestCase {
         (scroller.native as? NoView)?.scroller = recording
         head.placesChildren(by: placed)
         XCTAssertEqual(recording.applied.map(\.top), [20])
+        recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
+        recording.scrollEdgesChanged()
+        let layer = try XCTUnwrap(head.insetLayer)
+        XCTAssertNotNil((layer.native as? NoView)?.shownGrounds.last ?? nil, "the rows under it")
 
         shown.wrappedValue = false
         bench.render()
         XCTAssertEqual(scroller.lifecycle, .exiting)
         XCTAssertEqual(recording.applied.map(\.top), [20], "as it stood, while it fades")
+        XCTAssertEqual((layer.native as? NoView)?.shownGrounds.count, 1, "its header's ground with it")
     }
 
     /// A FIRST INSET'S CLEARANCE PASSES TO THE ONE NOW OUTSIDE IT IN ONE UPDATE: an inset that began the chain once and
@@ -868,6 +873,154 @@ final class InsetChainTests: XCTestCase {
             XCTAssertEqual(turns(recordingX.applied), [top, foot], "x, \(firstPlaced) first")
             XCTAssertEqual(turns(recordingY.applied), [foot, top], "y, \(firstPlaced) first")
         }
+    }
+
+    /// A CHAIN PLACED AGAIN AS IT LEAVES HOLDS ITS SCROLLER NO LONGER: a pass over the fading panel leaves nothing of it with
+    /// the tree, which would keep it past its release.
+    func testAChainPlacedAgainAsItLeavesHoldsItsScrollerNoLonger() throws {
+        let bench = LayoutBench()
+        let shown = State(wrappedValue: true)
+        bench.mounted {
+            VStack {
+                if shown.wrappedValue {
+                    VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                        .safeAreaInset(edge: .top) { Text("Twenty") }
+                        .transition(Transition(enter: .identity, exit: .opacity))
+                        .motionLaw(.eased(.milliseconds(600), curve: .linear))
+                }
+            }
+            .node
+        }
+        let tree = try XCTUnwrap(bench.runtime?.tree)
+        let head = try XCTUnwrap(tree.root?.first(type: .safeAreaInset))
+        (try XCTUnwrap(head.parent).native as? NoView)?.keepsExits = true
+        let placed = try XCTUnwrap(head.insetChainPlaces(in: room, space: nil, measure: measure))
+        let scroller = try XCTUnwrap(placed.content?.pageScroller)
+        (scroller.native as? NoView)?.scroller = ApplyingScroller()
+        head.placesChildren(by: placed)
+        shown.wrappedValue = false
+        bench.render()
+        XCTAssertEqual(scroller.lifecycle, .exiting)
+        head.placesChildren(by: placed)
+        XCTAssertFalse(tree.chainScrollers.contains { $0 === scroller }, "held by the tree as it leaves")
+    }
+
+    /// Two chains exchanging scrolled content keep both grounds in either order of placement.
+    func testTwoChainsExchangingScrollersKeepTheirNewGrounds() throws {
+        for first in [0, 1] {
+            let bench = LayoutBench()
+            let traded = State(wrappedValue: false)
+            @ViewBuilder func rows(_ id: String) -> some View {
+                VStack { ScrollView { Text("Long") } }.ignoresSafeArea(.top).id(id)
+            }
+            bench.mounted {
+                VStack {
+                    rows(traded.wrappedValue ? "y" : "x").safeAreaInset(edge: .top) { Text("Twenty") }
+                    rows(traded.wrappedValue ? "x" : "y").safeAreaInset(edge: .top) { Text("Thirty") }
+                }
+                .identityScope(keeping: ["x", "y"])
+                .node
+            }
+            func heads(_ element: MountedElement) -> [MountedElement] {
+                (element.type == .safeAreaInset ? [element] : []) + element.children.flatMap(heads)
+            }
+            let pair = heads(try XCTUnwrap(bench.runtime?.tree.root))
+            XCTAssertEqual(pair.count, 2)
+            let a = try XCTUnwrap(pair.first)
+            let b = try XCTUnwrap(pair.last)
+            let layers = try [a, b].map { try XCTUnwrap($0.insetLayer) }
+            for head in [a, b] {
+                let placed = try places(head)
+                let scroller = try XCTUnwrap(placed.content?.pageScroller)
+                let recording = ApplyingScroller()
+                recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
+                (scroller.native as? NoView)?.scroller = recording
+                head.placesChildren(by: placed)
+            }
+            XCTAssertEqual(layers.map { $0.shownGround?.frame.height }, [20, 30])
+
+            traded.wrappedValue = true
+            bench.render()
+            for head in first == 0 ? [a, b] : [b, a] {
+                head.placesChildren(by: try places(head))
+            }
+            XCTAssertEqual(layers.map { $0.shownGround?.frame.height }, [20, 30],
+                           "one scroller cleared another's ground, first: \(first)")
+
+            for head in [a, b] { head.placesChildren(by: try places(head)) }
+            XCTAssertEqual(layers.map { $0.shownGround?.frame.height }, [20, 30],
+                           "an identical pass changes nothing")
+        }
+    }
+
+    /// Coincident layers retain their physical nesting order when an older inner panel gains an outer one.
+    func testCoincidentChainsUseNestingOrderAfterAScopedMove() throws {
+        let bench = LayoutBench()
+        let surround = State(wrappedValue: false)
+        @ViewBuilder func inner() -> some View {
+            ZStack { ScrollView { Text("Long") } }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top) { Text("Twenty") }.id("kept")
+        }
+        bench.mounted {
+            ZStack {
+                if surround.wrappedValue {
+                    ZStack { inner() }.ignoresSafeArea(.top)
+                        .safeAreaInset(edge: .top) { Text("Heading") }
+                } else {
+                    inner()
+                }
+            }
+            .identityScope(keeping: ["kept"])
+            .node
+        }
+
+        let kept = try XCTUnwrap(bench.element(.safeAreaInset))
+        let scroller = try XCTUnwrap(kept.first(type: .scrollView))
+        let recording = ApplyingScroller()
+        recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
+        (scroller.native as? NoView)?.scroller = recording
+        kept.placesChildren(by: try places(kept))
+
+        surround.wrappedValue = true
+        bench.render()
+        let outer = try XCTUnwrap(bench.element(.safeAreaInset))
+        XCTAssertFalse(outer === kept)
+        XCTAssertTrue(outer.first(type: .scrollView) === scroller)
+        XCTAssertGreaterThan(outer.mount, kept.mount, "the outer panel came later")
+        for order in [[outer, kept], [kept, outer]] {
+            for head in order { head.placesChildren(by: try places(head)) }
+            let edge = try XCTUnwrap(scroller.scrollEdges[.top])
+            let layers = scroller.insetLayers(over: edge)
+            XCTAssertEqual(layers.map(\.mount),
+                           [try XCTUnwrap(outer.insetLayer).mount, try XCTUnwrap(kept.insetLayer).mount],
+                           "the outer layer leads, whichever was mounted first")
+            XCTAssertNotNil(kept.insetLayer?.shownGround, "the inner layer draws the common ground")
+        }
+    }
+
+    /// An outer viewport walk asks each independently nested chain for its content's place once.
+    func testAViewportWalkMeasuresEachDeeperBandOnce() throws {
+        let outer = try head {
+            ZStack {
+                ZStack {
+                    ZStack {
+                        ZStack { ScrollView { Text("Long") } }
+                            .safeAreaInset(edge: .top) { Text("Twenty") }
+                    }
+                    .safeAreaInset(edge: .top) { Text("Thirty") }
+                }
+                .safeAreaInset(edge: .top) { Text("Heading") }
+            }
+            .safeAreaInset(edge: .top) { Text("Outer") }
+            .node
+        }
+
+        asked = [:]
+        _ = try places(outer)
+        XCTAssertEqual(asked["Outer"]?.count, 1)
+        XCTAssertEqual(asked["Heading"]?.count, 1)
+        XCTAssertEqual(asked["Thirty"]?.count, 1, "the second chain's suffix was walked again")
+        XCTAssertEqual(asked["Twenty"]?.count, 1, "the innermost band was measured repeatedly")
     }
 }
 

@@ -43,6 +43,7 @@ final class WebFootBar {
     /// Shows the edge of what passes under the bar; none for nil.
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
     func show(_ edge: BarEdge?) {
+        foot.style("--stateui-page", WebCSS.color(edge?.hue))
         foot.attribute("data-under", edge == nil ? nil : "")
         foot.attribute("data-edge", edge?.linedHard == true ? "hard" : nil)
     }

@@ -626,4 +626,31 @@ final class WebInsetChainTests: XCTestCase {
             XCTAssertEqual(try padding("Right"), right, accuracy: 0.5, "the right, \(direction)")
         }
     }
+
+    /// A HEADING'S GROUND TAKES THE HUE OF ITS OWN PAGE, not the window's: the same strip on a page of another color blurs
+    /// in another.
+    func testAHeadingsGroundTakesItsPagesHue() throws {
+        let color = State(wrappedValue: Color(hex: 0xFF0000))
+        let host = WebRuntime.running {
+            Grid { ScrollView { Rectangle().fill(.red).height(3000) }.id("scroller") }
+                .ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }
+                .pageBackground(color.wrappedValue)
+        }
+        let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
+        host.settle { node("heading").map { WebRelay.size(of: $0).height == 35 } == true }
+        let (heading, scroller) = (try XCTUnwrap(node("heading")), try XCTUnwrap(node("scroller")))
+        try WebBrowser.run("e.scrollTop = 100", on: scroller)
+        let fill = {
+            try WebBrowser.evaluate("""
+                (() => { const g = e.parentElement.querySelector(':scope > .stateui-inset-ground');
+                  return g && !g.hidden ? getComputedStyle(g).backgroundColor : ''; })()
+                """, on: heading) ?? ""
+        }
+        host.settle { (try? fill())?.isEmpty == false }
+        let red = try fill()
+        color.wrappedValue = Color(hex: 0x0000FF)
+        host.settle { (try? fill()) != red }
+        XCTAssertNotEqual(try fill(), red, "the page's color turned, the ground's with it")
+    }
 }

@@ -346,6 +346,68 @@ final class RoomChainTests: XCTestCase {
     private static func turns(_ values: [Double]) -> [Double] {
         values.reduce(into: []) { if $0.last != $1 { $0.append($1) } }
     }
+
+    /// A ROOM LAYS OUT AGAIN AS WHAT ITS CONTENT STANDS BY TURNS: rows coming in place of words in a stack let under the
+    /// bars; content ignoring no edge in a scope in place of content that does; a start that is the other side now -
+    /// none of it a word of a view that stays.
+    func testARoomLaysOutAgainAsWhatItsContentStandsByTurns() throws {
+        let turned = State(wrappedValue: false)
+        @ViewBuilder func panes() -> some View {
+            if turned.wrappedValue { HStack { Text("List"); Text("Detail") } } else {
+                VStack { Text("List") }.ignoresSafeArea(.top)
+            }
+        }
+        let trees: [(what: String, tree: () -> Node)] = [
+            ("rows for words", {
+                VStack { if turned.wrappedValue { ScrollView { Text("Rows") } } else { Text("Words") } }
+                    .ignoresSafeArea(.top).node
+            }),
+            ("other edges", { panes().identityScope(keeping: [1]).node }),
+            ("another start", {
+                VStack { Text("Words") }.ignoresSafeArea(.start)
+                    .layoutDirection(turned.wrappedValue ? .rightToLeft : .leftToRight).node
+            }),
+        ]
+        for (what, tree) in trees {
+            turned.wrappedValue = false
+            let bench = LayoutBench()
+            bench.mounted(tree)
+            let room = try XCTUnwrap(bench.element(.page))
+            room.standsContent(in: LayoutSpace(whole: whole, safe: Rect(x: 40, y: 60, width: 260, height: 506), ground: whole))
+            room.keepsScrollerClear(measure: measure)
+            let native = try XCTUnwrap(room.native as? NoView)
+            let laid = native.laidOutAgain
+            turned.wrappedValue = true
+            bench.render()
+            XCTAssertGreaterThan(native.laidOutAgain, laid, what)
+        }
+    }
+
+    /// A SCROLLER THAT IS ITS PAGE'S NO MORE KEEPS NOTHING OF THE PAGE'S: rows a scope keeps, alone under bars 60 deep, keep
+    /// 60 clear; beside a detail, both standing below the bars, nothing; alone again, 60.
+    func testAScrollerThatIsItsPagesNoMoreKeepsNothingOfThePages() throws {
+        let bench = LayoutBench()
+        let beside = State(wrappedValue: false)
+        @ViewBuilder func content() -> some View {
+            let rows = VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top).id("rows")
+            if beside.wrappedValue { HStack { rows; Text("Detail") } } else { rows }
+        }
+        bench.mounted { content().identityScope(keeping: ["rows"]).node }
+        let room = try XCTUnwrap(bench.element(.page))
+        let space = LayoutSpace(whole: whole, safe: safe, ground: whole)
+        room.standsContent(in: space)
+        let scroller = try XCTUnwrap(room.pageScroller)
+        let recording = RoomScroller()
+        (scroller.native as? NoView)?.scroller = recording
+        for (stands, kept) in [(false, 60.0), (true, 0), (false, 60)] {
+            beside.wrappedValue = stands
+            bench.render()
+            XCTAssertTrue(bench.element(.scrollView) === scroller, "the same scroller")
+            room.standsContent(in: space)
+            layOut(room, on: recording)
+            XCTAssertEqual(recording.applied.last?.top, kept, "beside a detail: \(stands)")
+        }
+    }
 }
 
 /// A scroller recording each clearance it applies.

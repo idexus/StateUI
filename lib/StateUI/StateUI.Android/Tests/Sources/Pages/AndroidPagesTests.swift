@@ -11,6 +11,7 @@ import XCTest
 final class AndroidPagesTests: XCTestCase {
     static var allTests: [(String, (AndroidPagesTests) -> () throws -> Void)] {
         [
+            ("testTheStatusBarsWordsAreTheThemesAboveAStacksTopInset", testTheStatusBarsWordsAreTheThemesAboveAStacksTopInset),
             ("testADrawerStandsAtTheEdgeTheLanguageStartsFrom", testADrawerStandsAtTheEdgeTheLanguageStartsFrom),
             ("testABarsActionShowingItsWordsAloneStandsWithoutItsPicture", testABarsActionShowingItsWordsAloneStandsWithoutItsPicture),
             ("testSingleWindowPageAttachesItsNativeToolbarsAsTheirItemsChange", testSingleWindowPageAttachesItsNativeToolbarsAsTheirItemsChange),
@@ -1059,6 +1060,26 @@ final class AndroidPagesTests: XCTestCase {
 
             let menu = JavaObject(try XCTUnwrap(Java.callObject(navigation.bar.reference, TestMenus.getMenu)))
             XCTAssertEqual(TestMenus.describe(menu), "Rename, Move | Delete")
+        }
+    }
+
+    /// Past a stack's top inset its bar reaches under the status bar no more: the words there are the theme's, over the
+    /// window's own color, and the bar's again as the inset goes.
+    func testTheStatusBarsWordsAreTheThemesAboveAStacksTopInset() {
+        onMainActor {
+            let shows = State(wrappedValue: true)
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    TitledPage(title: "Root")
+                } destination: { _ in TitledPage(title: "Pushed") }
+                    .safeAreaInset(edge: .top) { Rectangle().fill(.red).height(40).isVisible(shows.wrappedValue) }
+                    .barBackground(Color(red: 0, green: 0, blue: 128))
+            }
+            host.layOut()
+            XCTAssertEqual(host.statusWords, .platform, "over the window's own color")
+            shows.wrappedValue = false
+            host.runtime.pump.turn()
+            XCTAssertEqual(host.statusWords, .light, "over the dark bar again")
         }
     }
 }

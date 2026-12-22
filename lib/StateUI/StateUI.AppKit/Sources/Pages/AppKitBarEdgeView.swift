@@ -39,10 +39,10 @@ final class AppKitBarEdgeView: NSView {
     /// Shows the edge `page`'s bar at this side shows, over the whole of the band; none where an arrangement's inset
     /// stands between the window's toolbar and the page.
     func showEdge(of page: MountedElement?) {
-        let apart = side == .top && page?.standsPastAnArrangementsInset(at: .top) == true
-        let edge = (apart ? nil : page)?.barEdges[side].flatMap { macOSDrawsItsEdge && $0.treatment == .automatic ? nil : $0 }
+        let shown = side == .top ? page?.windowBarEdge(at: .top) : page?.barEdges[side]
+        let edge = shown.flatMap { macOSDrawsItsEdge && $0.treatment == .automatic ? nil : $0 }
         isHidden = edge == nil
-        ground.show(edge?.ground(over: bounds.placed, at: side, hue: page?.pageHue), in: window)
+        ground.show(edge?.ground(over: bounds.placed, at: side), in: window)
     }
 }
 #endif

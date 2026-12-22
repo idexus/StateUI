@@ -551,6 +551,205 @@ final class ScrollEdgesTests: XCTestCase {
         let said = scroller.insetLayers(over: top).map { $0.first(type: .text)?.value(.text)?.string }
         XCTAssertEqual(said, ["Thirty", "Twenty"])
     }
+
+    /// A SCROLLER MADE ANEW IN ITS PLACE LAYS THE CHAIN OUT AGAIN: a view showing rows in one branch of its body and words in
+    /// the other stands one element replaced, its holder's children the same.
+    func testAScrollerMadeAnewInItsPlaceLaysTheChainOutAgain() throws {
+        let listed = State(wrappedValue: true)
+        _ = try page({
+            VStack { RowsOrWords(listed: listed.wrappedValue) }
+                .ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top) { Text("Thirty") }
+                .node
+        }, recording: EdgeScroller())
+        let bench = try XCTUnwrap(benches.last)
+        let head = try XCTUnwrap(bench.element(.page)?.roomChainHead)
+        let native = try XCTUnwrap(head.native as? NoView)
+        for shows in [false, true] {
+            let laid = native.laidOutAgain
+            listed.wrappedValue = shows
+            bench.render()
+            XCTAssertGreaterThan(native.laidOutAgain, laid, "listed: \(shows)")
+            head.placesChildren(by: try XCTUnwrap(head.insetChainToPlaceChildren(in: whole, measure: measure)))
+        }
+    }
+
+    /// AN INSET THAT BEGINS ITS CHAIN NO MORE DRAWS NOTHING OF ITS OWN: a kept heading 20 over still content, then a heading
+    /// 30 around it, draw one ground 50 deep - and one still as the page's background turns.
+    func testAnInsetThatBeginsItsChainNoMoreDrawsNothingOfItsOwn() throws {
+        let (outer, color) = (State(wrappedValue: false), State(wrappedValue: Color.red))
+        @ViewBuilder func headed() -> some View {
+            let inner = ZStack { Text("Rows") }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top) { Text("Twenty") }.id("inner")
+            if outer.wrappedValue { inner.safeAreaInset(edge: .top) { Text("Thirty") } } else { inner }
+        }
+        let bench = LayoutBench()
+        benches.append(bench)
+        bench.mounted { headed().identityScope(keeping: ["inner"]).pageBackground(color.wrappedValue).node }
+        func place() throws {
+            let head = try XCTUnwrap(bench.element(.page)?.roomChainHead)
+            head.placesChildren(by: try XCTUnwrap(head.insetChainPlaces(in: whole, space: nil, measure: measure)))
+        }
+        try place()
+        let heading = try XCTUnwrap(layer(saying: "Twenty", under: bench.element(.page)))
+        XCTAssertEqual(heading.shownGrounds.last??.frame, Rect(x: 0, y: 0, width: 300, height: 20), "alone")
+        outer.wrappedValue = true
+        bench.render()
+        try place()
+        let both = Rect(x: 0, y: -30, width: 300, height: 50)
+        XCTAssertEqual(heading.shownGrounds.last??.frame, both, "one ground under both")
+        color.wrappedValue = .blue
+        bench.render()
+        XCTAssertEqual(heading.shownGrounds.last??.frame, both, "one ground still, in the page's new hue")
+    }
+
+    /// A panel's bottom inset leaves the page's top bar in the same scroller's boundary.
+    func testAPanelsChainKeepsThePagesOwnBarEdges() throws {
+        let recording = EdgeScroller()
+        let scroller = try page({
+            ZStack {
+                ScrollView { Text("Rows") }
+                    .ignoresSafeArea(.bottom)
+                    .safeAreaInset(edge: .bottom) { Text("Twenty") }
+            }
+            .ignoresSafeArea(.top)
+            .node
+        }, recording: recording)
+        let room = try XCTUnwrap(benches.last?.element(.page))
+        XCTAssertNil(room.roomChainHead)
+        let panel = try XCTUnwrap(room.first(type: .safeAreaInset))
+        let placed = try XCTUnwrap(panel.insetChainPlaces(in: whole, space: nil, measure: measure))
+        panel.placesChildren(by: placed)
+
+        XCTAssertEqual(recording.scrollClearances.room.top, 60)
+        XCTAssertEqual(recording.scrollClearances.chain?.bottom, 20)
+        recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
+        recording.scrollEdgesChanged()
+        XCTAssertEqual(scroller.scrollEdges[.top]?.boundary.covered, true, "the page's bar")
+        XCTAssertEqual(room.barEdges[.top]?.treatment, .automatic, "the bar over the panel")
+        XCTAssertNotNil(scroller.scrollEdges[.bottom], "the panel's own inset")
+    }
+
+    /// A scroller reports one position for the edge and its bar.
+    func testOneScrollReadsOneStandingForTheEdgesAndTheBars() throws {
+        let bench = LayoutBench()
+        benches.append(bench)
+        bench.mounted { ZStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top).node }
+        let room = try XCTUnwrap(bench.element(.page))
+        room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        let scroller = try XCTUnwrap(room.pageScroller)
+        let recording = CountingEdgeScroller()
+        (scroller.native as? NoView)?.scroller = recording
+        room.keepsScrollerClear(measure: measure)
+
+        recording.reads = 0
+        recording.scrollEdgesChanged()
+        XCTAssertEqual(recording.reads, 1, "one native position per scroll report")
+    }
+
+    /// STILL CONTENT'S WORD IS ITS BAR'S AND ITS INSET'S ALIKE: a picture let under both, saying how its top shows inside the
+    /// chain, has the bar and the heading touching it show that.
+    func testStillContentsWordIsItsBarsAndItsInsetsAlike() throws {
+        for (word, shown) in [(ScrollEdgeTreatment.hard, ScrollEdgeTreatment.hard), (.none, nil), (.automatic, .automatic)]
+            as [(ScrollEdgeTreatment, ScrollEdgeTreatment?)] {
+            let bench = LayoutBench()
+            benches.append(bench)
+            bench.mounted {
+                ZStack { Text("Picture") }.ignoresSafeArea(.top).scrollEdge(word, at: .top)
+                    .safeAreaInset(edge: .top) { Text("Thirty") }
+                    .node
+            }
+            let room = try XCTUnwrap(bench.element(.page))
+            room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+            let head = try XCTUnwrap(room.roomChainHead)
+            head.placesChildren(by: try XCTUnwrap(head.insetChainToPlaceChildren(in: whole, measure: measure)))
+            let ground = try XCTUnwrap(layer(saying: "Thirty", under: room)).shownGrounds.last ?? nil
+            XCTAssertEqual(ground?.treatment, shown, "the heading, said \(word)")
+            XCTAssertEqual(room.barEdges[.top]?.treatment, shown, "the bar, said \(word)")
+        }
+    }
+
+    /// A BAR'S EDGE TAKES ITS PAGE'S HUE as an inset's ground does, and another as the background turns, with no scroll.
+    func testABarsEdgeTakesItsPagesHue() throws {
+        let color = State(wrappedValue: Color.red)
+        let recording = EdgeScroller()
+        _ = try page({
+            Grid { ScrollView { Text("Rows") } }.ignoresSafeArea(.top).pageBackground(color.wrappedValue).node
+        }, recording: recording)
+        recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
+        recording.scrollEdgesChanged()
+        let page = try XCTUnwrap(benches.last?.element(.page))
+        let native = try XCTUnwrap(page.native as? NoView)
+        let told = native.shownBarEdges.count
+        color.wrappedValue = .blue
+        try XCTUnwrap(benches.last).render()
+        XCTAssertEqual(native.shownBarEdges.count, told + 1, "told as the hue turned")
+    }
+
+    /// A SHEET'S GROUND TURNS WITH THE ARRANGEMENT PRESENTING IT: a sheet declared on a stack, its page saying no
+    /// background, has its heading's ground take the stack's new one, with no scroll between.
+    func testASheetsGroundTurnsWithTheArrangementPresentingIt() throws {
+        func patch(_ id: String, _ type: NodeType, _ children: [HostPatch] = []) -> HostPatch {
+            var patch = HostPatch(id: .named(id), type: type)
+            patch.children = .arranged(children)
+            return patch
+        }
+        func stack(_ color: Color) -> HostPatch {
+            var rows = patch("rows", .grid, [patch("scroller", .scrollView)])
+            rows.properties = [.ignoresSafeArea: SafeAreaEdges.top.memberValue]
+            var words = patch("words", .text)
+            words.properties = [.text: .string("Thirty")]
+            var inset = patch("inset", .safeAreaInset, [rows, patch("layer", .zStack, [words])])
+            inset.wrapsContent = true
+            inset.properties = [SafeAreaInsetContract.edge.token: SafeAreaEdge.top.memberValue]
+            var stack = patch("stack", .navigationStack, [
+                patch("root", .page), patch("sheet", .sheet, [patch("page", .page, [inset])]),
+            ])
+            stack.properties = [.background: Material.color(color).memberValue]
+            return stack
+        }
+        let runtime = HostRuntime.still()
+        runtime.tree.apply(stack(.red), complete: true)
+        let room = try XCTUnwrap(runtime.tree.root?.first(id: .named("page")))
+        let recording = EdgeScroller()
+        room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        (try XCTUnwrap(room.pageScroller).native as? NoView)?.scroller = recording
+        room.keepsScrollerClear(measure: measure)
+        let head = try XCTUnwrap(room.roomChainHead)
+        head.placesChildren(by: try XCTUnwrap(head.insetChainToPlaceChildren(in: whole, measure: measure)))
+        recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
+        recording.scrollEdgesChanged()
+        let heading = try XCTUnwrap(layer(saying: "Thirty", under: room))
+        XCTAssertEqual(heading.shownGrounds.last??.hue, room.pageHue)
+
+        runtime.tree.apply(stack(.blue), complete: true)
+        XCTAssertEqual(heading.shownGrounds.last??.hue, room.pageHue, "the stack's as it turned")
+    }
+
+    /// A WINDOW'S BAR STANDS PAST AN ARRANGEMENT'S INSET WHILE THE INSET SHOWS: the pages are told as its view hides and comes.
+    func testPagesAreToldAsAnArrangementsInsetHides() throws {
+        func patch(_ id: String, _ type: NodeType, _ children: [HostPatch] = []) -> HostPatch {
+            var patch = HostPatch(id: .named(id), type: type)
+            patch.children = .arranged(children)
+            return patch
+        }
+        func stack(shows: Bool) -> HostPatch {
+            var banner = patch("banner", .text)
+            banner.properties = [.isVisible: .bool(shows)]
+            var inset = patch("inset", .safeAreaInset, [patch("layer", .zStack, [banner])])
+            inset.properties = [SafeAreaInsetContract.edge.token: SafeAreaEdge.top.memberValue]
+            return patch("stack", .navigationStack, [patch("page", .page), inset])
+        }
+        let runtime = HostRuntime.still()
+        runtime.tree.apply(stack(shows: true), complete: true)
+        let page = try XCTUnwrap(runtime.tree.root?.first(id: .named("page")))
+        XCTAssertTrue(page.standsPastAnArrangementsInset(at: .top))
+        let native = try XCTUnwrap(page.native as? NoView)
+        let told = native.shownBarEdges.count
+        runtime.tree.apply(stack(shows: false), complete: true)
+        XCTAssertFalse(page.standsPastAnArrangementsInset(at: .top))
+        XCTAssertEqual(native.shownBarEdges.count, told + 1, "its window's bar reads its edges again")
+    }
 }
 
 /// A scroller standing where a test says, keeping clear what it is told.
@@ -558,5 +757,24 @@ final class ScrollEdgesTests: XCTestCase {
 final class EdgeScroller: InsetScroller {
     var standing: (offset: Point, reach: Point) = (.zero, Point(x: 0, y: 400))
     var scrollClearances = ScrollClearances()
+    func applyClearance(_ value: Clearance) {}
+}
+
+/// A view showing rows in one branch of its body, words in the other.
+private struct RowsOrWords: View {
+    let listed: Bool
+    var body: some View { if listed { ScrollView { Text("Rows") } } else { Text("Long") } }
+}
+
+@MainActor
+private final class CountingEdgeScroller: InsetScroller {
+    var reads = 0
+    var scrollClearances = ScrollClearances()
+
+    var standing: (offset: Point, reach: Point) {
+        reads += 1
+        return (Point(x: 0, y: 10), Point(x: 0, y: 400))
+    }
+
     func applyClearance(_ value: Clearance) {}
 }

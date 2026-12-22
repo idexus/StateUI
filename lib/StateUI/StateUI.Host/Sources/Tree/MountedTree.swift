@@ -740,6 +740,8 @@
     func released(_ element: MountedElement) {
         if scopedElements[element.id]?.object === element { scopedElements[element.id] = nil }
         frameCollectors.remove(element.mount)
+        chainScrollers.removeAll { $0 === element }
+        element.letGoOfItsGrounds()
         byMount[element.mount] = nil
         describedMotions.remove(mount: element.mount)
     }

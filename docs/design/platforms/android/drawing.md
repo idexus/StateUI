@@ -85,7 +85,9 @@ and the page, laying out, clears its own mark alone. The views between keep
 theirs, so the next ask stops at them and no pass ever comes. So nothing drawn
 over a layout asks for one: an inset's layer holds its ground and line from its
 first place on (`AndroidZStackView`), and each is drawn or left undrawn where
-it stands (`AndroidView.setDrawn`, `INVISIBLE` and never `GONE`).
+it stands (`AndroidView.setDrawn`, `INVISIBLE` and never `GONE`). Taking a
+first background asks for a layout too, so the ground takes its own as it is
+made, before a layer holds it.
 
 ## Pictures
 

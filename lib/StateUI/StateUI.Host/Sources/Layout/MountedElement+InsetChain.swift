@@ -101,13 +101,17 @@ extension MountedElement {
         var layer = parent
         while let each = layer, each.type == .anchor { layer = each.parent }
         guard let layer, let inset = layer.parent, inset.insetLayer === layer else { return }
-        if let arrangement = inset.parent, arrangement.isArrangement { return arrangement.native.layOutAgain() }
+        if let arrangement = inset.parent, arrangement.isArrangement {
+            arrangement.native.layOutAgain()
+            for page in arrangement.children.flatMap(\.pages) { page.native.showBarEdges(page.barEdges) }
+            return
+        }
         inset.insetChainReaching?.native.layOutAgain()
     }
 
     /// The room - a page, a popover - whose content this view is, or stands for on its content path; nil for any other:
     /// it places its content by the edges it ignores.
-    private var roomOfContent: MountedElement? {
+    var roomOfContent: MountedElement? {
         var (child, each) = (self, parent)
         while let element = each {
             if element.isRoom { return element.arrangedChildren.first === child ? element : nil }
@@ -177,6 +181,13 @@ extension MountedElement {
         let isRooms = space != nil
         let space = space ?? LayoutSpace(whole: bounds, safe: bounds, ground: bounds)
         let path = InsetPath(from: self)
+        return insetPlaces(in: bounds, space: space, room: isRooms, path: path, measure: measure)
+    }
+
+    func insetPlacement(
+        _ path: InsetPath, in space: LayoutSpace,
+        measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
+    ) -> (allocation: InsetAllocation, room: Rect, content: Rect?) {
         let allocation = SafeAreaInsetArithmetic.allocate(
             path.bands, whole: space.whole, safe: space.safe, ground: space.ground
         ) { index, across in
@@ -184,11 +195,6 @@ extension MountedElement {
             let side = path.bands[index].side
             let measured = side.runsAcross ? measure(layer, across, nil) : measure(layer, nil, across)
             return side.runsAcross ? measured.height : measured.width
-        }
-        var frames: [ObjectIdentifier: Rect] = [:]
-        for element in path.passed.dropFirst() { frames[ObjectIdentifier(element)] = bounds }
-        for (inset, place) in zip(path.insets, allocation.places) {
-            if let layer = inset.insetLayer { frames[ObjectIdentifier(layer)] = place.layer }
         }
         let room = allocation.room(under: path.under)
         // The content stands by the single-child arithmetic, aligned as its holder - the last view on the path that
@@ -201,6 +207,19 @@ extension MountedElement {
                     of: MeasuredChild(values: content.layoutValues, isShown: true) { measure(content, $0, $1) },
                     in: room, direction: holder.layoutDirection)
             }
+        }
+        return (allocation, room, content)
+    }
+
+    private func insetPlaces(
+        in bounds: Rect, space: LayoutSpace, room isRooms: Bool, path: InsetPath,
+        measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
+    ) -> InsetChainPlaces {
+        let (allocation, room, content) = insetPlacement(path, in: space, measure: measure)
+        var frames: [ObjectIdentifier: Rect] = [:]
+        for element in path.passed.dropFirst() { frames[ObjectIdentifier(element)] = bounds }
+        for (inset, place) in zip(path.insets, allocation.places) {
+            if let layer = inset.insetLayer { frames[ObjectIdentifier(layer)] = place.layer }
         }
         if let element = path.content, let content { frames[ObjectIdentifier(element)] = content }
         let viewport = path.content.flatMap { element in

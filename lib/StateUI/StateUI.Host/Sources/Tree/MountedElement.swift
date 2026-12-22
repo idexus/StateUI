@@ -111,6 +111,7 @@
 
     /// The ground this inset's layer shows; nil while it shows none.
     var shownGround: InsetGround?
+    var groundOwner: UInt64?
 
     /// The layers this scroller, or the first inset over still content, had show a ground, by their mounts.
     var groundedLayers: Set<UInt64> = []
@@ -121,6 +122,9 @@
 
     /// The layout space a room stands its content in, as its host last said (`standsContent(in:)`); nil before any.
     var roomSpace: LayoutSpace?
+
+    /// What this room last stood its content by; nil before any.
+    var contentStood: ContentStanding?
 
     /// The edges this room's bars showed last; nil before any.
     var shownBarEdges: [RoomSide: BarEdge]?
@@ -743,7 +747,7 @@
             childrenNeedArranging = false
 
         case .arranged(let childPatches):
-            let (declaringBefore, words) = (declaringOnItsPath, scrollEdgeWords)
+            let (declaringBefore, words, stood) = (declaringOnItsPath, scrollEdgeWords, arrangedChildren.map(\.mount))
             formerWritingOrder = writingOrder
             defer { formerWritingOrder = nil }
             writingOrder = Dictionary(childPatches.enumerated().map { ($1.id, $0) }) { first, _ in first }
@@ -751,7 +755,7 @@
             if declaringOnItsPath != declaringBefore { declaringTurned() }
             if scrollEdgeWords != words { scrollEdgeWordsTurned() }
             childrenNeedArranging = true
-            chainScrollerTurned()
+            heldTurned(measures: arrangedChildren.map(\.mount) != stood)
             // Other children stand at the places a layout program measures by.
             measuredAgainForItsLayout()
 
@@ -759,10 +763,21 @@
             for childPatch in childPatches {
                 applied(childPatch, tree: tree)
             }
+            // A child made anew in its place, or turned into a view wrapping its content, is another on the way.
+            if childPatches.contains(where: { $0.replace || $0.wrapsContent != nil }) { heldTurned(measures: true) }
             childrenNeedArranging = childPatches.contains(where: asksArranging)
             // A child that may measure otherwise is measured again by the layout program placing it.
             if childrenNeedArranging { measuredAgainForItsLayout() }
         }
+    }
+
+    /// What this view holds turned. Where other views stand in it than stood, `measures`, it and every layout around it
+    /// measure again - but a list, whose size never follows its rows, and an arrangement, which takes its room; a word
+    /// said on it alone measures nothing. Each chain and the room seeking its scroller through it looks again.
+    /// Design: docs/design/host/layout.md#measured-once
+    private func heldTurned(measures: Bool) {
+        if measures, described, type != .itemsView, !isArrangement { native.invalidateMeasurements() }
+        chainScrollerTurned()
     }
 
     /// Whether `childPatch` asks this element to arrange its children again (`childrenNeedArranging`).
@@ -952,6 +967,8 @@
         for child in held where child.inheritsDirection {
             child.directionTurned(arrangingItself: true, carried: carried)
         }
+        // The sides a start and an end name turned: the content may run under others.
+        (isRoom ? self : roomOfContent)?.contentPathTurned()
     }
 
     /// Whether this element says no direction of its own.

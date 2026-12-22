@@ -458,5 +458,33 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
         XCTAssertEqual(native.contentInsets.bottom, enlarged + 11, accuracy: 1)
     }
 
+
+    /// AN INSET'S GROUND TAKES ITS WINDOW'S COLOR AS THE APPEARANCE HAS IT NOW: light, dark and light again under one
+    /// heading, nothing else changing.
+    func testAnInsetsGroundFollowsTheWindowsAppearance() throws {
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            ZStack { Rectangle().fill(.red) }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }
+                .width(240).height(160).id("panel")
+        }
+        defer { host.finish() }
+        let panel = try XCTUnwrap(host.viewForTesting(id: .named("panel")))
+        let window = try XCTUnwrap(panel.window)
+        window.contentView?.layoutSubtreeIfNeeded()
+        let layer = try XCTUnwrap(host.viewForTesting(id: .named("heading"))?.superview as? AppKitZStackView)
+        let ground = try XCTUnwrap(layer.insetGround, "still content stands under it")
+        for name in [NSAppearance.Name.aqua, .darkAqua, .aqua] {
+            let appearance = try XCTUnwrap(NSAppearance(named: name))
+            window.appearance = appearance
+            window.contentView?.layoutSubtreeIfNeeded()
+            window.displayIfNeeded()
+            var standing = 0.0
+            appearance.performAsCurrentDrawingAppearance {
+                standing = Double(window.backgroundColor.usingColorSpace(.sRGB)?.brightnessComponent ?? -1)
+            }
+            let tint = ground.blur.wash.layer?.backgroundColor.flatMap(NSColor.init(cgColor:))?.usingColorSpace(.sRGB)
+            XCTAssertEqual(Double(tint?.brightnessComponent ?? -1), standing, accuracy: 0.05, name.rawValue)
+        }
+    }
 }
 #endif
