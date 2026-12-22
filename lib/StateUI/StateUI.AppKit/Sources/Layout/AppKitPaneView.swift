@@ -82,10 +82,13 @@ final class AppKitPaneView: AppKitSingleChildView, AppKitRoom {
 
     override func layout() {
         laysOut?(Double(bounds.width))
-        super.layout()
         let place = bottomViewPlace
+        let safe = place?.safe ?? safeAreaRect.placed
+        // The page's space, a chain at its content standing its bands by it. Design: docs/design/host/layout.md#a-rooms-chain
+        column?.visiblePage?.standsContent(in: LayoutSpace(whole: bounds.placed, safe: safe, ground: bounds.placed))
+        super.layout()
         let scroller = column?.visiblePage?.pageScroller?.appKit.view as? AppKitPageScroller
-        scroller?.keepClear(SafeAreaArithmetic.clearance(room: childRoom, safe: place?.safe ?? safeAreaRect.placed))
+        scroller?.keepClear(column?.visiblePage?.pageClearance(room: childRoom, safe: safe) ?? .none)
         bottomView.stand(at: place, over: column?.visiblePage, scroller: scroller)
         if topEdge.superview !== self { addSubview(topEdge, positioned: .above, relativeTo: item?.view) }
         topEdge.stand(

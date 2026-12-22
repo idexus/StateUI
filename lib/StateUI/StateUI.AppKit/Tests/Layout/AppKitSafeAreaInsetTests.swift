@@ -363,6 +363,30 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
         XCTAssertEqual(try travel(ignoringTheFoot: true), alone, "and the foot ignored besides changes none of it")
     }
 
+    /// A PAGE'S CHAIN STANDS ITS BANDS BELOW THE WINDOW'S BARS AND ITS CONTENT UNDER THEM: a heading 35 tall at the
+    /// page's content stands below the toolbar, the scroller ignoring the top runs under both, and keeps clear the
+    /// toolbar's depth and the heading's at once.
+    func testAPagesChainStandsItsBandsBelowTheBarsAndItsContentUnderThem() throws {
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            VStack { ScrollView { Text("First row").height(500) }.id("scroller") }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                .pageTitle("Notes")
+        }
+        defer { host.finish() }
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
+        let content = try XCTUnwrap(window.contentView)
+        host.runtime.pump.turn()
+        content.layoutSubtreeIfNeeded()
+        let bars = content.safeAreaRect.minY
+        XCTAssertGreaterThan(bars, 0, "a toolbar over the page")
+        let heading = try XCTUnwrap(host.viewForTesting(id: .named("heading")))
+        XCTAssertEqual(heading.convert(heading.bounds, to: content).minY, bars, accuracy: 1, "below the toolbar")
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("scroller")))
+        let scroll = try XCTUnwrap((native as? NSScrollView) ?? native.subviews.compactMap { $0 as? NSScrollView }.first)
+        XCTAssertEqual(scroll.convert(scroll.bounds, to: content).minY, 0, accuracy: 1, "under the toolbar")
+        XCTAssertEqual(scroll.contentInsets.top, bars + 35, accuracy: 1, "clear of both at once")
+    }
+
     func testBottomInsetGrowsWithTheHeadersFontAndAddsToThePagesClearance() throws {
         let font = State(wrappedValue: 14.0)
         let host = AppKitRuntime.running(reducesMotion: true) {

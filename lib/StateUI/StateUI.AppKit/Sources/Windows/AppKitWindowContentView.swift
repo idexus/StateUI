@@ -190,12 +190,14 @@ extension AppKitWindowContentView {
         let whole = Rect(x: 0, y: 0, width: bounds.width, height: bounds.height)
         let place = bottomView.superview === self ? bottomView.place(safe: safeAreaRect.placed, whole: whole) : nil
         let safe = place?.safe ?? safeAreaRect.placed
+        // The page's space, a chain at its content standing its bands by it. Design: docs/design/host/layout.md#a-rooms-chain
+        visiblePage?.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
         let room = SafeAreaArithmetic.room(
             safe: safe, whole: whole,
             edges: visiblePage?.contentIgnoresSafeArea ?? [], direction: visiblePage?.layoutDirection ?? .leftToRight)
         page?.frame = NSRect(x: room.x, y: room.y, width: room.width, height: room.height)
         let scroller = visiblePage?.pageScroller?.appKit.view as? AppKitPageScroller
-        scroller?.keepClear(SafeAreaArithmetic.clearance(room: room, safe: safe))
+        scroller?.keepClear(visiblePage?.pageClearance(room: room, safe: safe) ?? .none)
         bottomView.stand(at: place, over: visiblePage, scroller: scroller)
         if topEdge.superview !== self, let page { addSubview(topEdge, positioned: .above, relativeTo: page) }
         topEdge.stand(in: Rect(x: 0, y: 0, width: whole.width, height: max(0, safe.y)), over: visiblePage, scroller: scroller)
