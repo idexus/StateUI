@@ -1516,7 +1516,14 @@ surface beside the window ends at its edge and stands from as far out as it
 reaches, less than nothing. The rows rest by what the scroller keeps clear on
 that side and stand where it scrolled to. Bars 60 deep and a heading 30 below
 them make one ground 90 deep, its line at 90; a heading 16 below that one,
-a second ground.
+a second ground. A scroller shows its edges where they turn and nowhere else
+(`scrollEdgesTurned`, `NativeElement.showScrollEdges`): a chain or its room
+keeping it clear otherwise, its rows standing elsewhere - a scroll, or a
+shorter list or a keyboard leaving them elsewhere with no scroll of their own,
+which every host tells as it tells a scroll (`localEdgesChanged`) - or a word
+on its edges turned, which shows the edge alone and lays nothing out. It
+follows its scrolling by a follower of its own, which nothing it keeps clear
+lets go of: an edge beside it keeps nothing clear.
 
 ## A local safe-area inset
 

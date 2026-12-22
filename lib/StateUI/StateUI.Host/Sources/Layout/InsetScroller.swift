@@ -36,9 +36,10 @@ extension InsetScroller {
         applyClearance(scrollClearances.combined)
     }
 
-    /// Tells local inset edges when their scroller moves or its content extent changes.
+    /// Tells local inset edges when their scroller moves or its content extent changes, and its own edges after them.
     public func localEdgesChanged() {
         for key in scrollClearances.followers.keys.sorted() { scrollClearances.followers[key]?() }
+        scrollClearances.edgesFollower?()
     }
 
     /// Sets the page's part and `part` as `mount`'s at once, and applies their sum once - the room keeping its own
@@ -64,6 +65,8 @@ extension InsetScroller {
 /// The safe-area clearances belonging to one scroller, retained independently by contributor.
 @_spi(Host) public struct ScrollClearances {
     var followers: [UInt64: @MainActor () -> Void] = [:]
+    /// What the scroller's edges follow it by, whatever it keeps clear: an edge beside it keeps nothing clear.
+    var edgesFollower: (@MainActor () -> Void)?
     var page = Clearance.none
     var local: [UInt64: Clearance] = [:]
     /// A scroller with no insets.

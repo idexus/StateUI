@@ -73,6 +73,11 @@
     /// Design: docs/design/host/layout.md#a-chains-places-turning
     func layOutAgain()
 
+    /// Shows how each edge of this scroller's room stands now - its treatment, its grounds covered or bare and its one
+    /// line - on each side something stands over; a side left out stands bare.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    func showScrollEdges(_ edges: [RoomSide: ScrollEdge])
+
     /// Draws the element's children again in the order its layout draws them, at once - a child a shared entry
     /// carries in front of the others, with nothing placed again.
     /// Design: docs/design/host/layout.md#drawing-order
@@ -156,6 +161,9 @@
 
     /// A view that lays nothing out by direction takes none.
     public func directionChanged() {}
+
+    /// A view that shows no edge of its own has nothing to show.
+    public func showScrollEdges(_ edges: [RoomSide: ScrollEdge]) {}
 
     /// A view keeps no child that left: what it drops is gone at once.
     public var keepsExits: Bool { false }

@@ -95,6 +95,44 @@ final class ScrollEdgesTests: XCTestCase {
         under.standing = (Point(x: 0, y: 1), Point(x: 0, y: 400))
         XCTAssertTrue(try edge(let_).covered, "under them")
     }
+
+    /// THE EDGE FOLLOWS ITS SCROLLER: rows resting clear under bars 60 deep show them bare at once; told they stand 10
+    /// on - a scroll, or a shorter list leaving them past their rest - the edge shows covered, once; told the same
+    /// again, nothing is shown.
+    func testTheEdgeFollowsItsScroller() throws {
+        let recording = EdgeScroller()
+        let scroller = try page({ VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top).node }, recording: recording)
+        let native = try XCTUnwrap(scroller.native as? NoView)
+        XCTAssertEqual(native.shownEdges.last?[.top]?.boundary.covered, false, "bare at once")
+        let shown = native.shownEdges.count
+        recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
+        recording.localEdgesChanged()
+        XCTAssertEqual(native.shownEdges.count, shown + 1)
+        XCTAssertEqual(native.shownEdges.last?[.top]?.boundary.covered, true, "covered as it stands on")
+        recording.localEdgesChanged()
+        XCTAssertEqual(native.shownEdges.count, shown + 1, "the same edges: nothing shown")
+    }
+
+    /// A WORD TURNED SHOWS ONLY THE EDGE: a page's word on its top turned from `.automatic` to `.hard` shows the edge
+    /// hard, its chain laid out no more for it.
+    func testAWordTurnedShowsOnlyTheEdge() throws {
+        let treatment = State(wrappedValue: ScrollEdgeTreatment.automatic)
+        let recording = EdgeScroller()
+        let scroller = try page({
+            VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .scrollEdge(treatment.wrappedValue, at: .top)
+                .node
+        }, recording: recording)
+        let native = try XCTUnwrap(scroller.native as? NoView)
+        let head = try XCTUnwrap(benches.last?.element(.page)?.roomChainHead)
+        let laid = (head.native as? NoView)?.laidOutAgain
+        XCTAssertEqual(native.shownEdges.last?[.top]?.treatment, .automatic)
+        treatment.wrappedValue = .hard
+        try XCTUnwrap(benches.last).render()
+        XCTAssertEqual(native.shownEdges.last?[.top]?.treatment, .hard, "shown hard")
+        XCTAssertEqual((head.native as? NoView)?.laidOutAgain, laid, "the chain laid out no more")
+    }
 }
 
 /// A scroller standing where a test says, keeping clear what it is told.

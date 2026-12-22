@@ -109,6 +109,9 @@
     /// widest of them on each side as its one chain part.
     var chainContributions: [UInt64: ChainContribution] = [:]
 
+    /// The edges this scroller showed last; nil while it shows none.
+    var shownScrollEdges: [RoomSide: ScrollEdge]?
+
     /// Where the inset chain this element's holder last placed its children by stood: a chain standing otherwise
     /// has every holder below it on the path lay out again.
     var chainStood: InsetChainPlaces.Standing?
@@ -846,6 +849,7 @@
         // The chain its path reaches stands otherwise, its first row still. Design: docs/design/host/motion.md#a-room-the-safe-area-turned
         if changed.contains(.ignoresSafeArea), described { ignoredEdgeTurned() }
         if changed.contains(.clipsContent), described { windowTurned() }
+        if type == ScrollEdgeContract.nodeType { parent?.scrollEdgeWordsTurned() }
         if !applying.untouched { native.applied(changed: presenting, wasDescribed: described) }
         if insetEdge != nil || insetScroller != nil { applyLocalSafeArea() }
         described = true
@@ -1275,6 +1279,7 @@
         // lays out again, and the views below it after it. Design: docs/design/host/layout.md#a-chains-places-turning
         if changed.contains(.ignoresSafeArea) { ignoredEdgeTurned() }
         if changed.contains(.clipsContent) { windowTurned() }
+        if type == ScrollEdgeContract.nodeType { parent?.scrollEdgeWordsTurned() }
         // The grid places the content it holds by the edges its content path ignores: deep in it, the grid arranges.
         if let inset, inset.content !== self { inset.grid.native.arrangeChildren() }
         let insetChanged = inset?.content === self

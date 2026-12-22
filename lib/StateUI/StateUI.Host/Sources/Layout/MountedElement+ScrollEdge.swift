@@ -40,6 +40,29 @@ extension MountedElement {
         return edges
     }
 
+    /// Shows this scroller's edges again where they turned - its surfaces, what it keeps clear, where it scrolled to, a
+    /// word on them - and follows its scrolling from now on, whatever it keeps clear.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    func scrollEdgesTurned() {
+        guard let scroller = native.insetScroller else { return }
+        if scroller.scrollClearances.edgesFollower == nil {
+            scroller.scrollClearances.edgesFollower = { [weak self] in self?.scrollEdgesTurned() }
+        }
+        let edges = scrollEdges
+        guard edges != shownScrollEdges else { return }
+        shownScrollEdges = edges
+        native.showScrollEdges(edges)
+    }
+
+    /// A word on scroll edges this view holds turned: each scroller under it showing edges shows them again.
+    func scrollEdgeWordsTurned() {
+        func turn(_ element: MountedElement) {
+            if element.shownScrollEdges != nil { element.scrollEdgesTurned() }
+            element.children.forEach(turn)
+        }
+        turn(self)
+    }
+
     /// The views with a word on this scroller's edges, the nearest first, each one's words in the order written, each
     /// word's start and end as its view lays out.
     var scrollEdgeOwners: [[ScrollEdgeDeclaration]] {

@@ -301,6 +301,7 @@ extension MountedElement {
         } else {
             native.keepLocal(part, by: mount)
         }
+        scrollEdgesTurned()
     }
 
     /// Lets go of the chain part this scroller keeps - the room it is the scroller of keeping its own part again in
@@ -308,8 +309,12 @@ extension MountedElement {
     fileprivate func letGoOfChainPart() {
         chainPartStands = false
         guard let native = native.insetScroller else { return }
-        guard let room = roomKeepingIt else { return native.keepLocal(.none, by: mount) }
-        native.keepClear(page: room.ownClearance, part: .none, by: mount, roomKeeps: true)
+        if let room = roomKeepingIt {
+            native.keepClear(page: room.ownClearance, part: .none, by: mount, roomKeeps: true)
+        } else {
+            native.keepLocal(.none, by: mount)
+        }
+        scrollEdgesTurned()
     }
 
     /// The room this scroller is the scroller of, which says its space; nil for any other view.
@@ -425,6 +430,7 @@ extension MountedElement {
     ) {
         roomMeasure = (standardSpacing, measure)
         let page = chainKeepsClearance ? .none : ownClearance
+        defer { pageScroller?.scrollEdgesTurned() }
         guard let element = pageScroller, element.native.insetScroller === scroller,
               scroller.scrollClearances.local[element.mount] != nil, !element.reachedByAChain
         else { return scroller.keepClear(page) }

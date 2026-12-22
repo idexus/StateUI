@@ -88,6 +88,9 @@ final class NoView: NativeElement {
     /// How many times its layout was asked to lay its children out again as they stand.
     var laidOutAgain = 0
     func layOutAgain() { laidOutAgain += 1 }
+    /// The edges it was asked to show, in turn.
+    var shownEdges: [[RoomSide: ScrollEdge]] = []
+    func showScrollEdges(_ edges: [RoomSide: ScrollEdge]) { shownEdges.append(edges) }
     /// How many times the element's children were drawn again in their layout's order.
     var ordered = 0
     func orderChildren() { ordered += 1 }
