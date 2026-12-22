@@ -49,4 +49,18 @@ final class BarSurfaceTests: XCTestCase {
                        Clearance(top: 80, left: 0, bottom: 0, right: 0), "the deeper reach, the safe area's foot once")
         XCTAssertEqual(BarSurface.clearance(of: left, among: surfaces).left, 0, "a rail beside the content asks nothing")
     }
+
+    /// A SURFACE IN ANOTHER ROW, OR BEYOND ANY SIDE, OVERLAPS NOTHING OF THE VIEWPORT AND ASKS NOTHING; one only
+    /// touching it asks nothing either.
+    func testASurfaceInAnotherRowClearsNothing() {
+        let upper = Rect(x: 0, y: 0, width: 400, height: 300)
+        let beyond = [
+            surface(.top, Rect(x: 0, y: 400, width: 400, height: 40)),
+            surface(.bottom, Rect(x: 0, y: -100, width: 400, height: 40)),
+            surface(.left, Rect(x: 500, y: 0, width: 40, height: 300)),
+            surface(.right, Rect(x: -100, y: 0, width: 40, height: 300)),
+            surface(.top, Rect(x: 0, y: 300, width: 400, height: 20)),
+        ]
+        XCTAssertEqual(BarSurface.clearance(of: upper, among: beyond), .none)
+    }
 }

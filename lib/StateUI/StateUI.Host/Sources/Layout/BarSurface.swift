@@ -51,11 +51,11 @@
 
     /// What `viewport`'s content keeps clear on each side of the surfaces over it: as deep as the deepest overlapping
     /// one reaches into it, counted once - a surface beside the content asks nothing, nor one the toolkit's safe
-    /// area holds already.
+    /// area holds already, nor one meeting the viewport in no area of it - another row's, one touching its edge.
     public static func clearance(of viewport: Rect, among surfaces: [BarSurface]) -> Clearance {
         func reach(_ side: RoomSide) -> Double {
             over(viewport, on: side, among: surfaces)
-                .filter { $0.overlapsContent && !$0.inNativeSafeArea }
+                .filter { $0.overlapsContent && !$0.inNativeSafeArea && $0.frame.overlaps(viewport) }
                 .map { surface -> Double in
                     let frame = surface.frame
                     return switch side {
@@ -68,5 +68,12 @@
                 .reduce(0) { max($0, min($1, side.runsAcross ? viewport.height : viewport.width)) }
         }
         return Clearance(top: reach(.top), left: reach(.left), bottom: reach(.bottom), right: reach(.right))
+    }
+}
+
+extension Rect {
+    /// Whether this rectangle and `other` share some area: touching along an edge shares none.
+    fileprivate func overlaps(_ other: Rect) -> Bool {
+        min(x + width, other.x + other.width) > max(x, other.x) && min(y + height, other.y + other.height) > max(y, other.y)
     }
 }
