@@ -292,7 +292,8 @@ transform under the run's (`HostDrawingTransform.under`), and as
 transparent as the run says over what the author wrote of its opacity. The
 run's place counts the child's margins already, so a child the run takes
 drops its CSS margins and leasts, which a child placed in the flow again
-writes back with its own opacity alone. The matrix turns and scales the child about the middle of the place
+writes back - the run let go first, so its own opacity alone is drawn, and the
+run's absolute position and corner with it. The matrix turns and scales the child about the middle of the place
 the run gives it, so it is written again whenever that place's size changes,
 not only its turn: a run worked out before its room was measured - a card half
 a point wide - leaves nothing of itself behind once the next one sizes it. A ZStack draws its children back to front in the run's order

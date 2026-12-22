@@ -93,6 +93,30 @@ final class WebPlacingRunTests: XCTestCase {
         XCTAssertEqual(drawn(), 0.2, accuracy: 0.001, "the card's own turned under the run standing")
     }
 
+    /// A CHILD LEAVING A RUN STANDS AS ITS AUTHOR WROTE IT: moved from a run drawing it half transparent into a
+    /// column, the card is drawn at its own 0.4 and stands in the column's flow, the run's corner let go.
+    func testAChildLeavingARunStandsAsItsAuthorWroteIt() {
+        let (layout, column) = (WebLayoutView(arrangement: .layers), WebLayoutView(arrangement: .stack(.vertical)))
+        let (card, after) = (WebLayoutView(arrangement: .single), WebLayoutView(arrangement: .single))
+        defer { for view in [layout, column, card, after] { view.release() } }
+        layout.setItems([(card, { LayoutValues() })])
+        card.setOpacity(0.4)
+        layout.setPlacement(HostPlacements(places: [
+            HostPlacement(
+                bounds: Rect(x: 30, y: 40, width: 100, height: 100), translationX: 0, translationY: 0, rotation: 0,
+                scaleX: 1, scaleY: 1, opacity: 0.5, zIndex: 0, shade: 0),
+        ], direction: .leftToRight))
+        let drawn = { Double(WebPage.style(of: card.node, "opacity") ?? "1") ?? -1 }
+        XCTAssertEqual(drawn(), 0.2, accuracy: 0.001, "under the run")
+
+        layout.setItems([])
+        column.setItems([(card, { LayoutValues() }), (after, { LayoutValues() })])
+        XCTAssertNil(card.placedByRun, "the run let go")
+        XCTAssertEqual(drawn(), 0.4, accuracy: 0.001, "its own opacity alone")
+        XCTAssertNotEqual(WebPage.style(of: card.node, "position"), "absolute", "in the column's flow")
+        XCTAssertEqual(WebPage.style(of: card.node, "top"), "", "no run's corner")
+    }
+
     /// A RUN'S PLACE IS A MOVE, drawn over the layout's corner on a layer of the card's own: what moves every frame
     /// is composed by the browser, with no layout of the page.
     func testARunsPlaceIsAMoveOnALayerOfItsOwn() {

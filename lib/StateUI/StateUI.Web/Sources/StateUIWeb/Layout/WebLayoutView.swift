@@ -294,9 +294,13 @@ class WebLayoutView: WebDOMView {
     /// across its slot - in a grid's cell, along both axes.
     /// Design: docs/design/platforms/web/layout.md#a-childs-place
     func place(_ view: WebDOMView, _ values: LayoutValues) {
-        // Placed by a run no more, it is drawn as transparent as the author wrote alone.
-        if view.placedByRun != nil { view.setOpacity(view.opacity) }
-        view.placedByRun = nil
+        // Placed by a run no more: the run let go first, drawn as transparent as the author wrote alone, in the flow
+        // again - the run's position and corner gone, the place's own written below.
+        if view.placedByRun != nil {
+            view.placedByRun = nil
+            view.setOpacity(view.opacity)
+            for name in ["position", "top", "left"] { view.style(name, nil) }
+        }
         if view.placedFromRight {
             view.style("right", nil)
             view.placedFromRight = false
