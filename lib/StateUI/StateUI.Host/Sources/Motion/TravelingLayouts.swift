@@ -299,7 +299,9 @@ extension PlacedView {
             if seats[mount] == nil { seats[mount] = Seat(view: view) }
             seats[mount]?.hidden = false
         }
-        let arrives = (arrivals.remove(mount) != nil) || (chainArrivals.remove(mount) != nil)
+        // Every reason to arrive goes with this placement, however many marked it.
+        let marked = (arrivals.remove(mount), chainArrivals.remove(mount))
+        let arrives = marked.0 != nil || marked.1 != nil
         if arrives, transfer == nil { arrangement = ArrangementMotion(joins: arrangement.joins) }
 
         // A child with no seat yet is already where it belongs, and enters there.

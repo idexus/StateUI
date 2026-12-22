@@ -92,6 +92,26 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertEqual(arranged.contentView.placedFrame.y, 0, "a later patch travels from where it stands")
     }
 
+    /// TWO REASONS TO ARRIVE GO WITH ONE PLACEMENT: content marked as its safe area turned and as its chain's underlap
+    /// turned arrives once, and a later patch moving it travels.
+    func testTwoReasonsToArriveGoWithOnePlacement() throws {
+        let runtime = Self.runtime()
+        runtime.tree.apply(Self.panel(under: false), complete: true)
+        let arranged = try Arranged(runtime)
+        arranged.arrange(top: 35)
+        let content = try XCTUnwrap(runtime.tree.root?.first(id: .named("content")))
+        runtime.travelingLayouts.safeAreaTurned(content)
+        runtime.travelingLayouts.underlapTurned(content, turned: true)
+        arranged.patched()
+        arranged.arrange(top: 0)
+        XCTAssertEqual(arranged.contentView.placedFrame.y, 0, "its place at once")
+
+        runtime.frames.reportLaidOut()
+        arranged.patched()
+        arranged.arrange(top: 35)
+        XCTAssertEqual(arranged.contentView.placedFrame.y, 0, "a later patch travels from where it stands")
+    }
+
     /// A turn waits for the arrangement that places its view, though the toolkit reports a pass that placed it not -
     /// an iPad's split lays its panes out a pass after the page reports.
     func testATurnWaitsForTheArrangementThatPlacesIt() throws {
