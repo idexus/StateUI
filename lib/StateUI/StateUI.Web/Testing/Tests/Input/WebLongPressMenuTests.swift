@@ -62,7 +62,7 @@ final class WebLongPressMenuTests: XCTestCase {
             + "&& e.textContent === 'Weekly notes')"
         let middle = try XCTUnwrap(place(of: words), "the view with the menu")
         let mouse = { (type: String, at: Point, button: String) in
-            WebBrowser.ask([("mouse", .words(type)), ("x", .number(at.x)), ("y", .number(at.y)), ("button", .words(button))])
+            _ = WebBrowser.ask([("mouse", .words(type)), ("x", .number(at.x)), ("y", .number(at.y)), ("button", .words(button))])
         }
 
         mouse("mousePressed", middle, "right")

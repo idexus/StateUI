@@ -62,14 +62,14 @@ extension WebElement {
     func sayRoomSpace() {
         guard element.type == .page, let view else { return }
         let boxes = depthBoxes ?? {
-            let box = { (corner: (String, String)) -> WebDOMView in
+            let box = { [weak self] (corner: (String, String)) -> WebDOMView in
                 let box = WebDOMView(tag: "div")
                 box.attribute("class", "stateui-safe-area")
                 box.attribute("aria-hidden", "true")
                 box.style(corner.0, "0px")
                 box.style(corner.1, "0px")
                 WebRelay.insert(box.node, into: view.node, at: 0)
-                box.followSize { [weak self] in self?.sayRoomSpace() }
+                box.followSize { self?.sayRoomSpace() }
                 return box
             }
             view.style("position", "relative")
