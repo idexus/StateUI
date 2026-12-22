@@ -95,10 +95,6 @@
     var insetBarHeight = 0.0
     weak var insetScroller: MountedElement?
 
-    /// The places of the inset chain this element stands on the path of, as its chain's first inset last stood them
-    /// (`standInsetChain`); nil off any.
-    public internal(set) var insetChain: InsetChainPlaces?
-
     /// Whether this element, a local header's content, runs under the header's edge, as last applied.
     var runsUnderItsHeader = false
     var reportedFrame: [Double] = []

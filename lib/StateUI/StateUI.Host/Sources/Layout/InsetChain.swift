@@ -22,6 +22,35 @@
     /// Where `element` - a view on the path, or an inset's layer - stands; nil for the content and any other view.
     public func frame(of element: MountedElement) -> Rect? { frames[ObjectIdentifier(element)] }
 
+    /// Where the content stands in its room by its own size, margins and alignment - the single-child arithmetic,
+    /// measured (`measure`) as its holder measures it; nil for none, or a content hidden.
+    @MainActor
+    public func contentFrame(measure: (_ width: Double?, _ height: Double?) -> Size) -> Rect? {
+        guard let content, content.bool(.isVisible) != false else { return nil }
+        return withoutActuallyEscaping(measure) { measure in
+            SingleChildArithmetic.place(
+                of: MeasuredChild(values: content.layoutValues, measure: measure), in: contentRoom,
+                direction: content.layoutDirection)
+        }
+    }
+
+    /// The chain's places as a run for `holder`'s children in order, as a holder placing children by a run stands
+    /// them: each view on the path and each layer at its frame, the content at its own, any other at none - in
+    /// physical rectangles, mirrored by nothing.
+    @MainActor
+    public func run(of holder: MountedElement, measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size)
+        -> HostPlacements {
+        withoutActuallyEscaping(measure) { measure in
+            let places = holder.arrangedChildren.enumerated().map { index, child -> HostPlacement in
+                let rect = frame(of: child) ?? (child === content ? contentFrame { measure(child, $0, $1) } : nil)
+                return HostPlacement(
+                    bounds: rect ?? Rect(x: 0, y: 0, width: 0, height: 0), translationX: 0, translationY: 0, rotation: 0,
+                    scaleX: 1, scaleY: 1, opacity: rect == nil ? 0 : 1, zIndex: index, shade: HostPlacement.unshaded)
+            }
+            return HostPlacements(places: places, direction: .leftToRight)
+        }
+    }
+
     init(
         frames: [ObjectIdentifier: Rect], content: MountedElement?, contentRoom: Rect, places: [InsetAllocation.Place],
         clearance: Clearance
@@ -66,30 +95,29 @@ extension MountedElement {
             content: { width, height in path.content.map { measure($0, width, height) } ?? .zero })
     }
 
-    /// Stands the chain beginning at this inset in `bounds`: its places worked out (`insetChainPlaces`) and kept on
-    /// every view on its path, which a holder lower on the path places its children by. Nil where this view begins
-    /// no chain.
-    public func standInsetChain(
-        in bounds: Rect, space: LayoutSpace?, standardSpacing: Double,
-        measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
-    ) -> InsetChainPlaces? {
-        guard beginsInsetChain,
-              let places = insetChainPlaces(in: bounds, space: space, standardSpacing: standardSpacing, measure: measure)
-        else { return nil }
-        for element in InsetPath(from: self, standardSpacing: standardSpacing).passed { element.insetChain = places }
-        return places
+    /// The first inset of the chain whose path this view - an inset, a scope, an anchor - stands on: itself, beginning
+    /// one; nil for a view on no chain's path, and for the content at a chain's end.
+    public var insetChainHead: MountedElement? {
+        guard type == .safeAreaInset || type == .anchor || wrapsContent else { return nil }
+        var head: MountedElement? = type == .safeAreaInset ? self : nil
+        var (child, each) = (self, parent)
+        while let element = each {
+            let forwards = element.type == .anchor
+                || element.wrapsContent && element.children.first(where: { element.writingOrder[$0.id] == 0 }) === child
+            guard forwards else { break }
+            if element.type == .safeAreaInset { head = element }
+            (child, each) = (element, element.parent)
+        }
+        return head
     }
 
-    /// The chain places this element's holder stands its children by: its own, beginning its chain, else those its
-    /// chain's first inset kept on it - nil off any chain's path.
+    /// The chain places this view's holder stands its children by in `bounds`: those of the chain whose path it
+    /// stands on, worked out from that chain's first inset in the same room - every view on a path stands in its
+    /// first inset's whole room; nil off any chain's path.
     public func insetChainToPlaceChildren(
         in bounds: Rect, standardSpacing: Double, measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
     ) -> InsetChainPlaces? {
-        if beginsInsetChain {
-            return standInsetChain(in: bounds, space: nil, standardSpacing: standardSpacing, measure: measure)
-        }
-        guard let chain = insetChain, chain.frame(of: self) != nil else { return nil }
-        return chain
+        insetChainHead?.insetChainPlaces(in: bounds, space: nil, standardSpacing: standardSpacing, measure: measure)
     }
 
     /// Where the views of the chain beginning at this inset stand in `bounds`, handed `space` - the bounds alone, for
@@ -119,4 +147,16 @@ extension MountedElement {
             frames: frames, content: path.content, contentRoom: room, places: allocation.places,
             clearance: SafeAreaArithmetic.clearance(room: room, safe: allocation.safe))
     }
+}
+
+/// A child the single-child arithmetic places by its values and a measure alone.
+@MainActor
+private struct MeasuredChild: LayoutChild {
+    let values: LayoutValues
+    let measure: (_ width: Double?, _ height: Double?) -> Size
+
+    var isShown: Bool { true }
+    func size(offered width: Double?) -> Size { size(offered: width, height: nil) }
+    func size(offered width: Double?, height: Double?) -> Size { values.sized(measure(values.offer(width), values.offerHeight(height))) }
+    func firstBaseline(offered width: Double?) -> Double? { nil }
 }
