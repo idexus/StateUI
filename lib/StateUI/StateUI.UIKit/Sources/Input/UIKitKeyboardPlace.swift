@@ -67,7 +67,8 @@ enum UIKitKeyboardPlace {
     private static func moved(to end: CGRect?, on screen: UIScreen?, duration: Double, curve: UInt) {
         frame = end
         keyboardScreen = screen
-        for case let window as UIWindow in windows.keyEnumerator() {
+        // The windows as they stand now: telling one may have another followed, which changes the table walked.
+        for window in windows.keyEnumerator().allObjects.compactMap({ $0 as? UIWindow }) {
             windows.object(forKey: window)?.reportOnScreenKeyboard(height(over: window) > 0)
         }
         let views = followers.allObjects
