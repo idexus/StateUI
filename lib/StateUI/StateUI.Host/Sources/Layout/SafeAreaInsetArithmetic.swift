@@ -64,7 +64,7 @@
             safe[side] = edge + side.inward * taken
             reach[side] = safe[side]
         }
-        return InsetAllocation(places: places, safe: safe.rect, whole: whole)
+        return InsetAllocation(places: places, safe: safe.rect, whole: whole, ground: reach.rect)
     }
 
     /// The size a view asks in `proposal` with `bands` around its content, the outermost first: each band measured

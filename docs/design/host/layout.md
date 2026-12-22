@@ -1006,6 +1006,25 @@ it, as deep as the deepest reaches in, none the safe area counted already
 (`BarSurface.clearance`). A host that knows only the resulting safe area
 reports nothing more; nothing is read from a toolkit's private parts.
 
+## An inset's measured places
+
+A host measures an inset's views with its toolkit and the host layer places
+them, one operation for every holder (`MountedElement.insetSize`,
+`insetPlaces`). Asked its size, an inset has its layer measured across its
+side in what the proposal offers - a top band in the width, a rail in the
+height, an unbounded side left unbounded - and its content in what the layer
+leaves, but on a side the content runs under. Placed in its bounds, it is
+handed the space of the inset it stands in, or its bounds alone: its layer
+stands at its band's place, as deep as it measured and no deeper than the
+room, and its content in what the layer leaves - reaching under the layer on
+each edge it ignores the safe area on - or in the whole room where the
+content is another inset, which takes on what this one left safe
+(`InsetPlaces.contentSpace`). A chain of insets so places exactly as one
+allocation of its bands. The layer is the inset's own `ZStack`: it stands the
+author's view by its margins and alignment, so a margin is measured once, in
+the layer's depth. A window with no toolkit places by the same operation
+([A window with no toolkit](testing.md#a-window-with-no-toolkit)).
+
 ## A bar at the foot
 
 A page's bottom view (`.bottomView`) is a view the page stands at its foot, in a

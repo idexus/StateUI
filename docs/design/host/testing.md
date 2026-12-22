@@ -13,6 +13,9 @@ Ending an application resets its motion law. A test window ends the
 previous registration before setting its own law, even on the first
 launch. The driver registers the application with that law in place.
 
+An inset stands its layer and its content by the host layer's measured places
+(`insetPlaces`), its spacing, where it says none, 8.
+
 A `TestWindow` uses StateUI's core and the host layer without a platform
 toolkit. Each view's native half keeps nothing, so
 what a view holds is what the tree gave it, and measures nought but for the

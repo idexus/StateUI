@@ -17,6 +17,10 @@ extension ToolkitlessDriver {
 @MainActor private struct TestPlacement: LayoutChild {
     let element: MountedElement
     let layout: TestLayout?
+    /// The space an inset standing in another was handed by it; nil for any other view.
+    var space: LayoutSpace? = nil
+    /// The spacing an inset saying none takes, as a toolkit's standard.
+    static let standardSpacing = 8.0
     var values: LayoutValues { element.layoutValues }
     var isShown: Bool { element.bool(.isVisible) != false }
     var children: [Self] { element.children.map { Self(element: $0, layout: layout) } }
@@ -43,6 +47,10 @@ extension ToolkitlessDriver {
                                         padding: padding, width: w, height: h)
         } else if element.type == .zStack {
             size = ZStackArithmetic.size(of: children, padding: padding, width: w, height: h)
+        } else if let inset = element.insetSize(width: w, height: h, standardSpacing: Self.standardSpacing, measure: {
+            Self(element: $0, layout: layout).size(offered: $1, height: $2)
+        }) {
+            size = inset
         } else {
             size = SingleChildArithmetic.size(of: children.first, width: w, height: h)
         }
@@ -86,12 +94,25 @@ extension ToolkitlessDriver {
             }
             return
         }
-        let items = children
+        var items = children
         let direction = element.layoutDirection
         let places: [Rect?]
         var travels = false
         if let bounds {
             switch element.type {
+            case .safeAreaInset:
+                let placed = element.insetPlaces(
+                    in: bounds, space: space, standardSpacing: Self.standardSpacing,
+                    measure: { Self(element: $0, layout: layout).size(offered: $1, height: $2) })
+                let content = element.insetContentChild, layer = element.insetLayer
+                items = items.map { item in
+                    var each = item
+                    if item.element === content, item.element.placed?.type == .safeAreaInset { each.space = placed?.contentSpace }
+                    return each
+                }
+                places = items.map { item in
+                    item.element === content ? placed?.content : item.element === layer ? placed?.layer : nil
+                }
             case _ where element.layoutProgram != nil:
                 for item in items {
                     (item.element.native as? ToolkitlessView)?.measure = item.measure

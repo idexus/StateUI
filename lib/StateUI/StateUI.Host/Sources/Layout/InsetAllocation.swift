@@ -33,6 +33,9 @@
     /// Where the content may draw: the room as it came, whatever the insets took.
     public let whole: Rect
 
+    /// How far the ground of an inset inside them may reach: what their grounds and spacings left.
+    public let ground: Rect
+
     /// The room the content stands in: `safe`, reaching out to `whole` on each edge it ignores the safe area on
     /// (`edges`, its start and end as `direction` lays them out).
     public func room(ignoring edges: SafeAreaEdges, direction: LayoutDirection) -> Rect {

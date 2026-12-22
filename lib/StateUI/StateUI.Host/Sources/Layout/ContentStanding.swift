@@ -62,7 +62,7 @@ extension MountedElement {
 
     /// This inset's band: its side as its direction lays its edge out, its spacing, and whether its layer shows a
     /// view; nil for any other view.
-    private func band(standardSpacing: Double) -> SafeAreaInsetArithmetic.Band? {
+    func band(standardSpacing: Double) -> SafeAreaInsetArithmetic.Band? {
         guard type == .safeAreaInset,
               let edge = value(SafeAreaInsetContract.edge.token).flatMap(SafeAreaEdge.init(memberValue:))
         else { return nil }
