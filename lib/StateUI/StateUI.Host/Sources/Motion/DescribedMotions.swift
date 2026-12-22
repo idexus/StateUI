@@ -87,7 +87,7 @@
             carriedLanes = running.lanes
             carriedVelocity = running.velocity
             running.landed?()
-            ended?(key, .superseded)
+            ended?(key, .interrupted)
         }
 
         guard let source,
@@ -153,7 +153,7 @@
             guard case .described(let key) = target else { return true }
             return key.mount != mount
         }
-        for key in leaving { ended?(key, .detached) }
+        for key in leaving { ended?(key, .interrupted) }
     }
 
     /// Takes the values drawn since the previous take.

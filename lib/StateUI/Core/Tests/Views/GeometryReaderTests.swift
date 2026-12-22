@@ -239,8 +239,7 @@ final class GeometryReaderTests: XCTestCase {
             ])
         }
 
-        let first = renders.render(tree())
-        let grid = first.children.first?.children.first
+        _ = renders.render(tree())
 
         Renderer.shared.clearInvalidation()
         renders.stands(payload)

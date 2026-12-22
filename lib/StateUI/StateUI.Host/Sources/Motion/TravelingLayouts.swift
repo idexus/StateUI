@@ -390,7 +390,7 @@ extension PlacedView {
         let measured: Size? = reframes
             ? (seat.destination == target && seat.words != nil ? seat.words : Self.ownWords(of: view, natural, at: target.width))
             : nil
-        if running != nil { ended?(mount, .superseded) }
+        if running != nil { ended?(mount, .interrupted) }
         animator.start(animation, for: key)
         born?(mount)
         seats[mount]?.standing = standing
@@ -479,7 +479,7 @@ extension PlacedView {
     /// Design: docs/design/host/motion.md#layout-motion
     public func hide(_ mount: UInt64) {
         guard seats[mount] != nil else { return }
-        if animator.animation(for: .placed(mount)) != nil { ended?(mount, .superseded) }
+        if animator.animation(for: .placed(mount)) != nil { ended?(mount, .interrupted) }
         animator.halt(.placed(mount))
         seats[mount]?.standing = nil
         seats[mount]?.standingAnchor = nil
@@ -514,7 +514,7 @@ extension PlacedView {
         arrivals.remove(mount)
         if let view = seats[mount]?.view { Self.stand(view, wordsIn: nil) }
         seats[mount] = nil
-        if animator.animation(for: .placed(mount)) != nil { ended?(mount, .detached) }
+        if animator.animation(for: .placed(mount)) != nil { ended?(mount, .interrupted) }
         animator.halt(.placed(mount))
     }
 
@@ -539,7 +539,7 @@ extension PlacedView {
     }
 
     private func arrive(_ view: any PlacedView, at target: Rect, mount: UInt64) {
-        if animator.animation(for: .placed(mount)) != nil { ended?(mount, .superseded) }
+        if animator.animation(for: .placed(mount)) != nil { ended?(mount, .interrupted) }
         animator.halt(.placed(mount))
         seats[mount]?.standing = nil
         seats[mount]?.standingAnchor = nil

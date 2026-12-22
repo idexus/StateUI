@@ -35,7 +35,7 @@ final class ChannelLanesTests: XCTestCase {
         XCTAssertEqual(channels.takeCompletions(), [], "the second lane's waiter is not the first lane's")
 
         channels.follow(animator.advance(to: 250))
-        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -51, result: .animated)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -51, result: .reached)])
     }
 
     /// A RUN CUT SHORT ANSWERS ITS WAITER SUPERSEDED, ONCE, and the lanes it keeps travel on to where they were going.
@@ -76,7 +76,7 @@ final class ChannelLanesTests: XCTestCase {
         XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -53, result: .superseded)])
 
         channels.follow(animator.advance(to: 400))
-        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -54, result: .animated)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -54, result: .reached)])
         XCTAssertFalse(channels.isActive)
     }
 

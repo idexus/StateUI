@@ -316,9 +316,8 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   [the sample](../design/core/channels.md#the-sample);
   [a state and its channel](../concepts/motion-and-channels.md#a-state-and-its-channel))
 - **`MotionRun`** is what `move(to:)` answers, and **`MotionResult`** the one
-  way it ended - reached (`MotionArrival`, at once for a
-  `MotionImmediateReason`), superseded, stopped, detached, or not started for
-  a `MotionRefusal`. *Application.* `HostMotionResult` is the host's word
+  way it ended - reached, superseded, stopped, detached, or not started for a
+  `MotionRefusal`. *Application.* `HostMotionResult` is the host's word
   for it. *Host.*
   ([A movement's result](../design/core/channels.md#a-movements-result);
   [a movement and its result](../concepts/motion-and-channels.md#a-movement-and-its-result))

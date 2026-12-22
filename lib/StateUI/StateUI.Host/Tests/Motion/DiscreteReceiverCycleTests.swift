@@ -121,7 +121,7 @@ final class DiscreteReceiverCycleTests: XCTestCase {
         XCTAssertEqual(runtime.stateChannels.count, 1, "one channel, the bar's")
 
         for _ in 0..<20 { frame(runtime) }
-        XCTAssertEqual(run.resultSoFar, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached)
         XCTAssertEqual(try bar(runtime).number(width), 300)
     }
 
@@ -139,7 +139,7 @@ final class DiscreteReceiverCycleTests: XCTestCase {
         XCTAssertTrue(moving > 200 && moving < 300, "the bar on its way: \(moving)")
 
         for _ in 0..<20 { frame(runtime) }
-        XCTAssertEqual(run.resultSoFar, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached)
         XCTAssertEqual(try bar(runtime).number(width), 300)
     }
 

@@ -267,7 +267,7 @@ once, answering a `MotionRun`, whose `result()` awaits how the movement ends:
 if let channel = $opacity.motionChannel {
     let result = try await channel.move(to: 0.2, .eased(.milliseconds(400))).result()
 
-    if case .reached = result {
+    if result == .reached {
         // The value stands at 0.2.
     }
 }
@@ -277,8 +277,7 @@ Every movement ends exactly once:
 
 | Result | Meaning |
 | --- | --- |
-| `.reached(.animated)` | it traveled to its destination |
-| `.reached(.immediate(reason))` | it was put there at once: it stood there already, its motion does not animate, or the user asks for less motion |
+| `.reached` | the value stands at its destination: it traveled there, or was put there at once - it stood there already, its motion does not animate, or the user asks for less motion |
 | `.superseded` | a newer destination, a movement under `.none`, the user's hand, an engine taking the state over - a movement waiting for the hand included - or what the views declare for the state coming to disagree took the value |
 | `.stopped` | `stop()` ended it |
 | `.detached` | nothing carries the movement any more: the state's last consumer left, or the animator that had it left or was replaced |
@@ -826,21 +825,22 @@ struct Notice: View {
 ```
 
 The writes run at once, as plain assignments do. `applied()` waits until the
-host took them and answers a `PresentationDelivery`; `settled()` waits
-until every movement they started has ended and answers a
-`PresentationResult`, whose `.interrupted` names each
-`PresentationInterruption` once:
+host took them and answers whether anything shows the handle's view;
+`settled()` waits until every movement they started has ended and answers a
+`PresentationResult`:
 
 | Answer | Meaning |
 | --- | --- |
-| `applied()` is `.applied` | the host took the writes |
+| `applied()` is `true` | the host took the writes |
+| `applied()` is `false`, `settled()` is `.notPresented` | nothing shows the handle's view; the writes stand |
 | `settled()` is `.settled` | every movement came to rest where the change sent it, or it started none |
-| `settled()` is `.interrupted([.superseded])` | a later write sent a view elsewhere first, or brought back a view that was leaving |
-| `settled()` is `.interrupted([.stopped])` | a state it sent somewhere was stopped where it stood |
-| `settled()` is `.interrupted([.detached])` | a view it moved left first |
-| `settled()` is `.interrupted([.unsupported])` | a view the writes dropped declares an exit that is not drawn where it stood: it went at once |
-| `settled()` is `.interrupted([.limited])` | a view's exit was cut short: too many leaving at once, or one leaving for longer than two seconds |
-| either is `.notPresented` | nothing shows the handle's view; the writes stand |
+| `settled()` is `.interrupted` | at least one movement ended otherwise |
+
+What interrupts a change: a later write that sends a view elsewhere, or brings
+back a view that was leaving; a stop of a state it sent somewhere; a view it
+moved that left first; an exit that is not drawn where the view stood, so the
+view went at once; and an exit cut short - too many views leaving at once, or
+one leaving for longer than two seconds.
 
 A change watches the properties its writes move under a view's own
 `.motionLaw(_:)`, the places a layout carries its views to, the entry of a
@@ -975,7 +975,7 @@ Through the state's channel, `try $y.motionChannel?.move(to: 120)` hands the
 destination to the engine, and a motion of the command's own is refused with
 nothing written, `.notStarted(.incompatibleAnimator)`. `.none` is not a
 motion but a place: `move(to: 120, .none)` puts the state there at once, the
-engine not asked, and answers `.reached(.immediate(.motionDisabled))`. With
+engine not asked, and answers `.reached`. With
 no `engine(animating:)` mounted for it, the state is the host's to move, as
 any is.
 

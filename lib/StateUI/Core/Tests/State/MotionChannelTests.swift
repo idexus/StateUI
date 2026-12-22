@@ -78,8 +78,8 @@ final class MotionChannelTests: XCTestCase {
         XCTAssertEqual(lanes.destination, 200)
         XCTAssertEqual(lanes.law, eased)
         let id = try XCTUnwrap(Int(exactly: lanes.completion))
-        XCTAssertTrue(HostBoundary.complete(id, as: .animated))
-        XCTAssertEqual(run.resultSoFar, .reached(.animated))
+        XCTAssertTrue(HostBoundary.complete(id, as: .reached))
+        XCTAssertEqual(run.resultSoFar, .reached)
     }
 
     /// A COMMAND NAMING NO MOTION, OR `.inherited`, TRAVELS UNDER THE LAW DECLARED FOR THE BINDING.

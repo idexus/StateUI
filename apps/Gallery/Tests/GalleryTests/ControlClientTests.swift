@@ -357,14 +357,14 @@ private struct BoardPage: View {
 
     private func observe(_ writes: () -> Void) async throws {
         let change = try board.presentationChange(writes)
-        guard try await change.applied() == .applied else {
+        guard try await change.applied() else {
             status = "Not presented"
             return
         }
         status = "Moving"
         switch try await change.settled() {
         case .settled: status = "Settled"
-        case .interrupted(let reasons): status = "Interrupted: \(reasons)"
+        case .interrupted: status = "Interrupted"
         case .notPresented: status = "Not presented"
         }
     }

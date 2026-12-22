@@ -218,15 +218,14 @@ final class PresentationChangesTests: XCTestCase {
     }
 
     /// AN EXIT NOTHING DRAWS IS SAID: where the view holding it keeps no child that left, the change ends
-    /// `.unsupported`; cut short by the budget of kept views, `.limited`; and the same view coming back as it
-    /// leaves supersedes it.
-    func testAnExitNotDrawnToItsEndIsSaidWhy() {
+    /// `.interrupted` - as where the budget of kept views cuts it short, or the same view comes back as it leaves.
+    func testAnExitNotDrawnToItsEndIsInterrupted() {
         let unkept = Bench(keeps: false)
         unkept.show(panel: nil, beside: nil, lines: ["line", "going"])
         let refused = unkept.change { unkept.show(panel: nil, beside: nil, lines: ["line"]) }
         unkept.frame(at: 16)
         unkept.frame(at: 32)
-        XCTAssertEqual(refused.answered.settled, .interrupted([.unsupported]))
+        XCTAssertEqual(refused.answered.settled, .interrupted)
 
         let slow = Bench(motion: 3_000)
         slow.show(panel: nil, beside: nil, lines: ["line", "going"])
@@ -234,7 +233,7 @@ final class PresentationChangesTests: XCTestCase {
         slow.frame(at: 1_000)
         XCTAssertNil(limited.answered.settled, "kept, and fading")
         slow.frame(at: RetainedExits.timeLimit + 100)
-        XCTAssertEqual(limited.answered.settled, .interrupted([.limited]))
+        XCTAssertEqual(limited.answered.settled, .interrupted)
 
         let returning = Bench()
         returning.show(panel: nil, beside: nil, lines: ["line", "going"])
@@ -242,7 +241,7 @@ final class PresentationChangesTests: XCTestCase {
         returning.frame(at: 50)
         returning.show(panel: nil, beside: nil, lines: ["line", "going"])
         returning.frame(at: 66)
-        XCTAssertEqual(left.answered.settled, .interrupted([.superseded]), "the view came back before it had gone")
+        XCTAssertEqual(left.answered.settled, .interrupted, "the view came back before it had gone")
     }
 
     /// A CHANGE'S LAYOUT WINDOW ENDS WITH THE SECOND FRAME AFTER IT: a patch that reached the view and moved nothing
@@ -297,7 +296,7 @@ final class PresentationChangesTests: XCTestCase {
         let bench = Bench()
 
         let change = bench.change { bench.show(panel: 0, over: 200, beside: 0, besideOver: 600) }
-        XCTAssertEqual(change.answered.applied, .applied)
+        XCTAssertEqual(change.answered.applied, true)
         bench.frame(at: 100)
         XCTAssertEqual(bench.tree.changes.waitingCount, 1, "its movement is under way")
 
@@ -324,7 +323,7 @@ final class PresentationChangesTests: XCTestCase {
 
         let fading = try fadingPanel.presentationChange { panelShown.wrappedValue = false }
         runtime.pump.turn()
-        XCTAssertEqual(fading.answered.applied, .applied)
+        XCTAssertEqual(fading.answered.applied, true)
         XCTAssertEqual(runtime.tree.changes.waitingCount, 1, "the fade is under way")
 
         for time in [125.0, 250] {
@@ -365,7 +364,7 @@ final class PresentationChangesTests: XCTestCase {
             besideShift.wrappedValue = 100
         }
         frame(0)
-        XCTAssertEqual(change.answered.applied, .applied)
+        XCTAssertEqual(change.answered.applied, true)
         frame(100)
         XCTAssertNil(change.answered.settled, "its state is on its way")
 
@@ -384,14 +383,14 @@ final class PresentationChangesTests: XCTestCase {
         frame(100)
         try XCTUnwrap(panelShift.projectedValue.motionChannel).stop()
         frame(116)
-        XCTAssertEqual(stopped.answered.settled, .interrupted([.stopped]))
+        XCTAssertEqual(stopped.answered.settled, .interrupted)
 
         let superseded = try slidingPanel.presentationChange { panelShift.wrappedValue = 200 }
         frame(200)
         frame(216)
         panelShift.wrappedValue = 0
         frame(232)
-        XCTAssertEqual(superseded.answered.settled, .interrupted([.superseded]))
+        XCTAssertEqual(superseded.answered.settled, .interrupted)
 
         frame(600)
         let still = try slidingPanel.presentationChange { panelShift.wrappedValue = 0 }
@@ -440,11 +439,11 @@ final class PresentationChangesTests: XCTestCase {
         let bench = Bench()
 
         let still = bench.change { bench.show(panel: nil, beside: 0, besideOver: 200) }
-        XCTAssertEqual(still.answered.applied, .applied)
+        XCTAssertEqual(still.answered.applied, true)
         XCTAssertEqual(still.answered.settled, .settled, "what moved was not under its view")
 
         let nowhere = bench.change(at: "absent") { bench.show(panel: 0, over: 200, beside: nil) }
-        XCTAssertEqual(nowhere.answered.applied, .notPresented)
+        XCTAssertEqual(nowhere.answered.applied, false)
         XCTAssertEqual(nowhere.answered.settled, .notPresented)
     }
 
@@ -457,7 +456,7 @@ final class PresentationChangesTests: XCTestCase {
 
         let second = bench.change { bench.show(panel: 1, over: 200, beside: nil) }
         bench.frame(at: 116)
-        XCTAssertEqual(first.answered.settled, .interrupted([.superseded]))
+        XCTAssertEqual(first.answered.settled, .interrupted)
         XCTAssertEqual(bench.tree.changes.waitingCount, 1, "the later change waits for the movement it started")
 
         bench.frame(at: 300)
@@ -475,6 +474,6 @@ final class PresentationChangesTests: XCTestCase {
         bench.tree.apply(root, complete: false)
         bench.frame(at: 116)
 
-        XCTAssertEqual(change.answered.settled, .interrupted([.detached]))
+        XCTAssertEqual(change.answered.settled, .interrupted)
     }
 }

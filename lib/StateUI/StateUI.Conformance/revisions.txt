@@ -64,7 +64,7 @@ TextSpan 6
 TextSpans 3
 Separator 4
 Canvas 6
-Rectangle 7
+Rectangle 8
 Stepper 8
 KeyboardElement 22
 LineBreakElement 3
@@ -98,7 +98,7 @@ LayoutElement 26
 PaddingElement 12
 Layout 34
 FocusElement 16
-ScrollView 9
+ScrollView 10
 Slider 5
 Spinner 3
 Capsule 2
@@ -135,7 +135,7 @@ Menu 4
 ToolbarLabel 3
 ContentModeElement 3
 winui ContentModeElement 2
-RangeElement 9
+RangeElement 10
 HoverElement 13
 PresentedElement 2
 Anchor 2

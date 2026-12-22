@@ -149,12 +149,14 @@
                 s.settle { !sent.values.isEmpty }
                 s.expect(sent.values, [true], "a thumb showing the state opens its channel")
                 s.expect(level.wrappedValue, 1, "the state holds the destination as the movement is sent")
+                s.turn()
+                s.expect(ended.values, [], "under way until its frames ran, never at the destination at once")
                 s.frames(of: clock, until: 1_000)
                 s.settle { !ended.values.isEmpty || !cut.values.isEmpty }
 
                 s.turn()
                 s.expect(cut.values, [], "the wait for its result was cut short")
-                s.expect(ended.values, [.reached(.animated)], "the movement arrived")
+                s.expect(ended.values, [.reached], "the movement arrived")
                 s.expect(try s.held(RangeElementContract.value, on: slider), 1, within: 1e-9, "the thumb traveled to it")
                 s.expect(try s.held(RangeElementContract.value, on: beside), 1, within: 1e-9,
                          "and the thumb beside it, which shows the same state")

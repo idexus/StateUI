@@ -59,7 +59,7 @@ final class RefusedReportTests: XCTestCase {
 
         channels.follow(animator.advance(to: 1_000))
         XCTAssertEqual(try XCTUnwrap(channels.takeFrames().last?.standing.value.first), 1, accuracy: 1e-9, "at its own deadline")
-        XCTAssertEqual(channels.takeCompletions().map(\.result), [.animated], "its waiter answered as it arrived")
+        XCTAssertEqual(channels.takeCompletions().map(\.result), [.reached], "its waiter answered as it arrived")
         withExtendedLifetime((openScene, mounted, differ, back, arrival)) {}
     }
 }

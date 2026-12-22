@@ -61,7 +61,7 @@ final class CoveredPropertyCycleTests: XCTestCase {
         XCTAssertNotNil(model.$scale.motionChannel, "the button is still a receiver")
 
         for _ in 0..<12 { frame(runtime) }
-        XCTAssertEqual(run.resultSoFar, .reached(.animated), "the movement ends as it would")
+        XCTAssertEqual(run.resultSoFar, .reached, "the movement ends as it would")
         XCTAssertEqual(bar.number(.scale), 0.7)
         XCTAssertEqual(button.number(.scale), 0.94)
 

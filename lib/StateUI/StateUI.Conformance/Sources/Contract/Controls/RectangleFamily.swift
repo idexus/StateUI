@@ -137,11 +137,13 @@
                 s.settle { !sent.values.isEmpty }
                 s.expect(sent.values, [true], "a rectangle showing the state opens its channel")
                 s.expect(radius.wrappedValue, 0, "the state holds the destination as the movement is sent")
+                s.turn()
+                s.expect(ended.values, [], "under way until its frames ran, never at the destination at once")
                 s.frames(of: clock, until: 1_000)
                 s.settle { caption.wrappedValue == "square" }
                 s.turn()
                 s.expect(cut.values, [], "the wait for its result was cut short")
-                s.expect(ended.values, [.reached(.animated)], "the movement arrived")
+                s.expect(ended.values, [.reached], "the movement arrived")
                 try s.settle { try s.shows(.red, on: shape, at: Point(x: 1, y: 1)) }
                 s.expect(
                     try s.color(of: shape, at: Point(x: 1, y: 1)), shows: .red,

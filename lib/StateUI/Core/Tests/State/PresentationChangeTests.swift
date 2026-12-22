@@ -78,11 +78,10 @@ final class PresentationChangeTests: XCTestCase {
         _ = renders
     }
 
-    /// THE HOST'S TWO ANSWERS REACH THEIR OWN WAITERS, each once: the application first, the end apart from it -
-    /// its reasons each once, in the order they are declared.
+    /// THE HOST'S TWO ANSWERS REACH THEIR OWN WAITERS, each once: the application first, the end apart from it.
     func testTheHostsTwoAnswersReachTheirWaiters() async throws {
         let (change, record) = try made()
-        var applied: PresentationDelivery?
+        var applied: Bool?
         var settled: PresentationResult?
         let first = Task { @MainActor in applied = try await change.applied() }
         let second = Task { @MainActor in settled = try await change.settled() }
@@ -90,39 +89,34 @@ final class PresentationChangeTests: XCTestCase {
         XCTAssertNil(applied, "nobody is answered before the host says")
         XCTAssertNil(settled)
 
-        XCTAssertTrue(HostBoundary.answer(record.applied, applied: .applied))
+        XCTAssertTrue(HostBoundary.answer(record.applied, applied: true))
         try await first.value
-        XCTAssertEqual(applied, .applied)
+        XCTAssertEqual(applied, true)
         XCTAssertNil(settled, "the end is another answer")
 
-        XCTAssertTrue(HostBoundary.answer(record.settled, settled: .interrupted([.detached, .superseded, .detached])))
+        XCTAssertTrue(HostBoundary.answer(record.settled, settled: .interrupted))
         try await second.value
-        XCTAssertEqual(settled, .interrupted([.superseded, .detached]))
+        XCTAssertEqual(settled, .interrupted)
         XCTAssertFalse(HostBoundary.answer(record.settled, settled: .settled), "answered once")
         let asked = try await change.settled()
-        XCTAssertEqual(asked, .interrupted([.superseded, .detached]), "asked after the end, it answers at once")
+        XCTAssertEqual(asked, .interrupted, "asked after the end, it answers at once")
     }
 
     /// EVERY RESULT CROSSES AS ITSELF.
     func testEveryResultCrossesAsItself() async throws {
-        let results: [PresentationResult] = [
-            .settled, .notPresented, .interrupted([.superseded]), .interrupted([.detached]),
-            .interrupted([.unsupported]), .interrupted([.limited]),
-            .interrupted([.stopped]), .interrupted([.superseded, .stopped, .detached, .unsupported, .limited]),
-        ]
-        for result in results {
+        for result in [PresentationResult.settled, .notPresented, .interrupted] {
             let (change, record) = try made()
-            HostBoundary.answer(record.applied, applied: .notPresented)
+            HostBoundary.answer(record.applied, applied: false)
             HostBoundary.answer(record.settled, settled: result)
 
             let application = try await change.applied()
             let end = try await change.settled()
-            XCTAssertEqual(application, .notPresented)
+            XCTAssertFalse(application)
             XCTAssertEqual(end, result)
         }
     }
 
-    /// A HOST THAT WENT SHOWS NOTHING: a waiter it failed, or one the application's end took, hears `notPresented`.
+    /// A HOST THAT WENT SHOWS NOTHING: a waiter it failed, or one the application's end took, hears so.
     func testAHostThatWentShowsNothing() async throws {
         let (change, record) = try made()
 
@@ -131,7 +125,7 @@ final class PresentationChangeTests: XCTestCase {
 
         let application = try await change.applied()
         let end = try await change.settled()
-        XCTAssertEqual(application, .notPresented)
+        XCTAssertFalse(application)
         XCTAssertEqual(end, .notPresented)
     }
 

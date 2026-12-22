@@ -227,11 +227,8 @@ final class StateChannel {
         runs.removeAll()
     }
 
-    /// Takes where the animator put each run - a frame on the way, or the landing, answered as `landing` - and says
-    /// it once.
-    func follow(
-        _ steps: [(run: Int, step: AnimationStep)], landing: HostMotionResult = .animated, emit: StateChannelEmit
-    ) {
+    /// Takes where the animator put each run - a frame on the way, or the landing - and says it once.
+    func follow(_ steps: [(run: Int, step: AnimationStep)], emit: StateChannelEmit) {
         var landed = false
         var answered: [StateChannelCompletion] = []
 
@@ -246,8 +243,8 @@ final class StateChannel {
                     velocity[lane] = 0
                 }
                 landed = true
-                if let completion = run.completion { answered.append(StateChannelCompletion(id: completion, result: landing)) }
-                watch(number, landing)
+                if let completion = run.completion { answered.append(StateChannelCompletion(id: completion, result: .reached)) }
+                watch(number, .reached)
                 continue
             }
 
@@ -337,16 +334,12 @@ final class StateChannel {
         for (index, lane) in lanes.enumerated() { velocity[lane] = animation.velocity[index] }
 
         // There already, under a motion that does not animate, or with less motion asked for: put there at once.
-        let immediate: MotionImmediateReason? = animation.arrives ? .alreadyAtDestination
-            : !law.animates ? .motionDisabled
-            : reducesMotion ? .reducedMotion : nil
-
-        if let immediate {
+        if animation.arrives || !law.animates || reducesMotion {
             for lane in lanes {
                 value[lane] = destination[lane]
                 velocity[lane] = 0
             }
-            let answered = completion.map { [StateChannelCompletion(id: $0, result: .immediate(immediate))] } ?? []
+            let answered = completion.map { [StateChannelCompletion(id: $0, result: .reached)] } ?? []
             emit(self, .position, answered, origin)
             return
         }

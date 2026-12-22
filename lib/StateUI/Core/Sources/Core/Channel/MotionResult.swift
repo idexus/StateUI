@@ -10,8 +10,10 @@
 ///
 /// Design: docs/design/core/channels.md#a-movements-result
 public enum MotionResult: Equatable, Sendable {
-    /// The value stands at the destination it was sent to.
-    case reached(MotionArrival)
+    /// The value stands at the destination it was sent to: it traveled there,
+    /// or was put there at once - under `.none`, with less motion asked for,
+    /// or standing there already.
+    case reached
 
     /// Something newer took the value over: another destination, a movement
     /// under `.none`, the user's hand, an engine taking the state over, or
@@ -27,27 +29,6 @@ public enum MotionResult: Equatable, Sendable {
 
     /// No movement was made.
     case notStarted(MotionRefusal)
-}
-
-/// How a movement reached its destination.
-public enum MotionArrival: Equatable, Sendable {
-    /// It traveled there.
-    case animated
-
-    /// It was put there at once.
-    case immediate(MotionImmediateReason)
-}
-
-/// Why a movement was put at its destination at once.
-public enum MotionImmediateReason: Equatable, Sendable {
-    /// The value stood there already.
-    case alreadyAtDestination
-
-    /// Its motion does not animate - `.none`.
-    case motionDisabled
-
-    /// The user asks for less motion.
-    case reducedMotion
 }
 
 /// Why no movement was made.

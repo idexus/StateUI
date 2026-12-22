@@ -77,7 +77,7 @@ final class ReadingDeliveryCycleTests: XCTestCase {
 
         for _ in 0..<8 { frame(runtime) }
 
-        XCTAssertEqual(run.resultSoFar, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached)
         XCTAssertEqual(answeredAtTheLast, .some(nil), "the movement was answered before its last reading was taken")
     }
 

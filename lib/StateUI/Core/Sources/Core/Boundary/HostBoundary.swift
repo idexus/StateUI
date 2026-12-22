@@ -326,7 +326,7 @@
     @discardableResult
     public static func complete(_ completion: Int, as result: HostMotionResult) -> Bool {
         guard completion < 0 else { return false }
-        ReplyBuffer.current = .finished([.number(MotionRun.code(of: result))])
+        ReplyBuffer.current = .finished([.number(Double(result.rawValue))])
         return Renderer.shared.dispatch(completion)
     }
 
@@ -334,12 +334,12 @@
     ///
     /// - Parameters:
     ///   - completion: The change's `applied` waiter.
-    ///   - application: Whether anything shows the act's view.
+    ///   - applied: Whether anything shows the handle's view.
     /// - Returns: Whether a continuation still waited under that id.
     @discardableResult
-    public static func answer(_ completion: Int, applied application: PresentationDelivery) -> Bool {
+    public static func answer(_ completion: Int, applied: Bool) -> Bool {
         guard completion < 0 else { return false }
-        ReplyBuffer.current = .finished([.number(application == .applied ? 1 : 0)])
+        ReplyBuffer.current = .finished([.number(applied ? 1 : 0)])
         return Renderer.shared.dispatch(completion)
     }
 
@@ -352,7 +352,7 @@
     @discardableResult
     public static func answer(_ completion: Int, settled result: PresentationResult) -> Bool {
         guard completion < 0 else { return false }
-        ReplyBuffer.current = .finished(PresentationChange.code(of: result).map { .number($0) })
+        ReplyBuffer.current = .finished([.number(PresentationChange.code(of: result))])
         return Renderer.shared.dispatch(completion)
     }
 

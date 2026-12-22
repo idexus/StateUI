@@ -67,7 +67,7 @@ final class ScrollOffsetChannelCycleTests: XCTestCase {
         }
         try await walking.value
 
-        XCTAssertEqual(ended, [.reached(.animated), .reached(.animated), .reached(.animated)])
+        XCTAssertEqual(ended, [.reached, .reached, .reached])
         XCTAssertEqual(seen, [[160, 0, 0], [160, 160, 0], [160, 160, 160]], "each began only as the one before ended")
         XCTAssertEqual([model.a, model.b, model.c].map(\.y), [160, 160, 160])
     }

@@ -476,7 +476,7 @@
             if let ended { self?.changes.runEnded(state, run, as: ended) } else { self?.changes.runBorn(state, run) }
         }
         changes.layouts = { [weak self] state, root in self?.layouts(runBy: state, under: root) ?? [] }
-        shared.refused = { [weak self] element in self?.changes.refused(element, .unsupported) }
+        shared.refused = { [weak self] element in self?.changes.refused(element) }
         // The first take starts the recording, so the log holds every pass from here on.
         if diagnostics.inspects { _ = core.takeInspectionLog() }
     }

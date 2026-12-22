@@ -77,21 +77,16 @@ public struct EngineMotion<Value: ChannelValue> {
     }
 
     /// Ends the movement: the value stands at its destination, still, and
-    /// whoever awaits a `move` of it hears `.reached(.animated)` once the host
-    /// has shown that frame.
+    /// whoever awaits a `move` of it hears `.reached` once the host has
+    /// shown that frame.
     public func finish() {
-        finish(as: .animated)
-    }
-
-    /// Lands the value on its destination and answers the movements handed to the engine `result`.
-    func finish(as result: HostMotionResult) {
         guard let animating = storage.animatingEngine, animating.admits(token), var lanes = storage.channelLanes else { return }
 
         lanes.value = lanes.destination
         lanes.velocity = ChannelLanes<Value>.still
         storage.lay([.value, .velocity], of: lanes)
         storage.offerSample(of: lanes)
-        animating.end(result, afterPresentation: true)
+        animating.end(.reached, afterPresentation: true)
         animating.finish(token)
     }
 }
@@ -251,7 +246,7 @@ extension State.Storage where Value: ChannelValue {
         defer { madeAnimatingEngine.close() }
 
         if cycle.reducesMotion {
-            motion.finish(as: .immediate(.reducedMotion))
+            motion.finish()
             return .wait
         }
         return run(cycle, motion)
@@ -289,7 +284,7 @@ extension State.Storage where Value: ChannelValue {
 
         let run = MotionRun()
         madeAnimatingEngine.book(run)
-        madeAnimatingEngine.end(.immediate(.motionDisabled), afterPresentation: true)
+        madeAnimatingEngine.end(.reached, afterPresentation: true)
         return run
     }
 

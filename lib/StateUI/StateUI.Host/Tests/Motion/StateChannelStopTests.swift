@@ -135,7 +135,7 @@ final class StateChannelStopTests: XCTestCase {
         channels.follow(animator.advance(to: 200))
         XCTAssertEqual(try XCTUnwrap(channels.standing(5)).value[1], 0.45 + 1.55 * 0.5, accuracy: 0.000_001)
         channels.follow(animator.advance(to: 300))
-        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -8, result: .animated)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -8, result: .reached)])
         XCTAssertEqual(channels.standing(5)?.value[1], 2)
     }
 
@@ -156,7 +156,7 @@ final class StateChannelStopTests: XCTestCase {
 
         XCTAssertEqual(channels.takeCompletions(), [], "the movement's waiter heard the other lane's stop")
         channels.follow(animator.advance(to: 300))
-        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -8, result: .animated)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -8, result: .reached)])
         XCTAssertEqual(channels.standing(5)?.value, [3, 0.5])
     }
 

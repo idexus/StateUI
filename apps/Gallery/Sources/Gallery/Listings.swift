@@ -3053,7 +3053,7 @@ enum Listings {
             said = "\(words) · under way"
             said = switch try await change.settled() {
             case .settled: "\(words) · settled"
-            case .interrupted(let why): "\(words) · interrupted: \(why.map { "\($0)" }.joined(separator: ", "))"
+            case .interrupted: "\(words) · interrupted"
             case .notPresented: "\(words) · not presented"
             }
         }

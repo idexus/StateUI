@@ -186,7 +186,7 @@ final class StateChannelHandTests: XCTestCase {
             try XCTUnwrap(channels.takeFrames().last).standing.value[0], 1.35, accuracy: 0.000_001,
             "halfway there under the state's own 200 milliseconds")
         channels.follow(animator.advance(to: 200))
-        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -9, result: .animated)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -9, result: .reached)])
     }
 
     /// ONE COMMAND THE HAND WAITED FOR ANSWERS ONCE, AS ITS LAST NUMBER ARRIVES: let go with numbers of different
@@ -205,7 +205,7 @@ final class StateChannelHandTests: XCTestCase {
         XCTAssertEqual(channels.takeCompletions(), [], "answered before its last number arrived")
 
         channels.follow(animator.advance(to: 200))
-        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -9, result: .animated)])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -9, result: .reached)])
     }
 
     /// NUMBERS LET GO UNDER LAWS OF THEIR OWN ARE SAID ONCE, as they stand once all set out - no half-way value of

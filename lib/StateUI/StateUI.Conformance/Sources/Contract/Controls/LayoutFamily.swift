@@ -548,9 +548,9 @@
                 s.expect(between > 0 && between < 4, true, "on its way half its time in, never at the destination at once")
 
                 s.frames(of: clock, until: 1_000)
-                s.settle { arrived.values == [.reached(.animated)] }
+                s.settle { arrived.values == [.reached] }
                 s.expect(handed.values.last, 4, "where the program sent it")
-                s.expect(arrived.values, [.reached(.animated)], "and a move of it awaited until it arrived")
+                s.expect(arrived.values, [.reached], "and a move of it awaited until it arrived")
             },
             ConformanceCase("aRunSentOnTellsItsRestOnceWhereItStands", proves: [
                 VerdictSubject(LayoutContract.settled),
@@ -630,10 +630,10 @@
 
                 // The turn's 400 ms end, the zoom sent halfway through it still on its way.
                 s.frames(of: clock, until: 432)
-                s.settle { arrived.values == [.reached(.animated)] }
+                s.settle { arrived.values == [.reached] }
                 s.expect(handed.values.last?.turn, 4, "the turn arrived when it was due, the zoom sent meanwhile")
                 s.expect(handed.values.last.map { $0.zoom > 1 && $0.zoom < 2 }, true, "the zoom on its own way")
-                s.expect(arrived.values, [.reached(.animated)], "and the turn's move awaited to its end")
+                s.expect(arrived.values, [.reached], "and the turn's move awaited to its end")
 
                 s.frames(of: clock, until: 1_000)
                 s.expect(handed.values.last, Orbit(turn: 4, zoom: 2), "both where they were sent")

@@ -50,11 +50,11 @@ extension MountedElement {
         // An exit declared and not drawn is said to whoever waits for what the patch started.
         // Design: docs/design/host/motion.md#a-change-and-what-it-started
         guard parent.native.keepsExits, !holdsAnEngine else {
-            if transition?.host.exit != nil { tree.changes.refused(self, .unsupported) }
+            if transition?.host.exit != nil { tree.changes.refused(self) }
             return false
         }
         guard tree.exits.admit(self, at: tree.time) else {
-            tree.changes.refused(self, .limited)
+            tree.changes.refused(self)
             return false
         }
 

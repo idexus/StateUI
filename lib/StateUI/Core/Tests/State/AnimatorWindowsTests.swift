@@ -84,7 +84,7 @@ final class AnimatorWindowsTests: XCTestCase {
         _ = HostBoundary.cycle(now: 0, reducesMotion: false)
         let first = try XCTUnwrap(offset.motionChannel).move(to: 30)
         HostBoundary.cycle(now: 16, reducesMotion: false).finished.forEach { HostBoundary.complete($0.completion, as: $0.result) }
-        XCTAssertEqual(first.resultSoFar, .reached(.animated), "one window's animator animates")
+        XCTAssertEqual(first.resultSoFar, .reached, "one window's animator animates")
 
         try await application.openWindow(.secondDot)
         renderChanges()
@@ -101,6 +101,6 @@ final class AnimatorWindowsTests: XCTestCase {
         let again = try XCTUnwrap(offset.motionChannel).move(to: 70)
         HostBoundary.cycle(now: 48, reducesMotion: false).finished.forEach { HostBoundary.complete($0.completion, as: $0.result) }
         XCTAssertGreaterThan(ran, ranBefore, "the window left alone animates again")
-        XCTAssertEqual(again.resultSoFar, .reached(.animated))
+        XCTAssertEqual(again.resultSoFar, .reached)
     }
 }

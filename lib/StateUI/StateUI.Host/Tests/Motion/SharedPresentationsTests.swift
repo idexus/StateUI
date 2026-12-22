@@ -768,7 +768,7 @@ final class SharedPresentationsTests: XCTestCase {
 
     /// A KEY THAT MEETS NO SINGLE PARTNER IS EACH VIEW'S OWN: two views dropped under it, or the made one standing
     /// where nothing is known of yet, enter as any view does - and a change waiting for the patch hears
-    /// `.unsupported`.
+    /// `.interrupted`.
     func testAKeyThatMeetsNoSinglePartnerIsEachViewsOwn() {
         let twice = Bench()
         listed(twice, thumbnails: [Bench.keyed("thumbnail", 5), Bench.keyed("other", 5)])
@@ -780,7 +780,7 @@ final class SharedPresentationsTests: XCTestCase {
         XCTAssertNil(twice.drawn(.translationX, of: "detail"), "two sources: no rectangle is its own")
         twice.frame(at: 250)
         twice.frame(at: 500)
-        XCTAssertEqual(change.answered.settled, .interrupted([.unsupported]))
+        XCTAssertEqual(change.answered.settled, .interrupted)
 
         let unplaced = Bench()
         listed(unplaced)
@@ -1051,7 +1051,7 @@ final class SharedPresentationsTests: XCTestCase {
 
     /// A VIEW MADE WITH A LAYOUT WHOSE PROGRAM SHOWS NO PLACE SETS OUT TOWARD NO PLACE THE TREE DOES NOT KNOW: laid
     /// out in a room of no height, the program places nothing, the toolkit stands the holder across the room, and
-    /// the card coming back draws no way - a change waiting for it hears `.unsupported`.
+    /// the card coming back draws no way - a change waiting for it hears `.interrupted`.
     func testAViewMadeWithALayoutWhoseProgramShowsNoPlaceSetsOutTowardNone() throws {
         let (runtime, change, card, holder, deck, run) = try boardBack(height: 0)
         XCTAssertEqual(run?.places ?? [], [], "a room of nothing places nothing")
@@ -1061,7 +1061,7 @@ final class SharedPresentationsTests: XCTestCase {
 
         XCTAssertNil(card.value(.scaleY), "no way to a place unknown")
         frames(runtime, from: 16, to: 400)
-        XCTAssertEqual(change.answered.settled, .interrupted([.unsupported]))
+        XCTAssertEqual(change.answered.settled, .interrupted)
     }
 
     /// A LAYOUT GIVEN ANOTHER CHILD STANDS IT WHERE ITS PROGRAM PUTS IT IN ITS NEXT PASS: the run the pass stands

@@ -135,7 +135,7 @@ final class LayoutApproachTests: XCTestCase {
         bench.render()
         bench.frames(12)
         XCTAssertEqual(handed.phases.last ?? 0, 1, accuracy: 0.000_1, "arrived under its own 160 ms")
-        XCTAssertEqual(run.resultSoFar, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached)
     }
 
     /// A COMMAND'S OWN LAW IS THAT COMMAND'S ALONE: a hand let go still after a movement under `.none` approaches its

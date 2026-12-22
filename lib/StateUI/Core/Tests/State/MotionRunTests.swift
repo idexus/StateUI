@@ -24,12 +24,12 @@ final class MotionRunTests: XCTestCase {
         await settle { false }
         XCTAssertTrue(heard.isEmpty, "under way, nobody is answered")
 
-        run.end(.reached(.animated))
+        run.end(.reached)
         for waiter in waiters { try await waiter.value }
 
-        XCTAssertEqual(heard, Array(repeating: .reached(.animated), count: 3))
+        XCTAssertEqual(heard, Array(repeating: .reached, count: 3))
         let after = try await run.result()
-        XCTAssertEqual(after, .reached(.animated), "asked after the end, it answers at once")
+        XCTAssertEqual(after, .reached, "asked after the end, it answers at once")
     }
 
     /// ONE RESULT, THE FIRST: a second word changes nothing.
@@ -37,23 +37,23 @@ final class MotionRunTests: XCTestCase {
         let run = MotionRun()
 
         run.end(.superseded)
-        run.end(.reached(.animated))
-        run.land(.finished([.number(MotionRun.code(of: .stopped))]))
+        run.end(.reached)
+        run.land(.finished([.number(Double(HostMotionResult.stopped.rawValue))]))
 
         XCTAssertEqual(run.resultSoFar, .superseded)
     }
 
     /// EVERY WORD OF A HOST'S IS ONE RESULT, both ways: each result a host can say crosses as its own.
     func testEveryHostResultCrossesAsItsOwnResult() {
-        for result in HostMotionResult.every {
+        for result in HostMotionResult.allCases {
             let run = MotionRun()
             XCTAssertTrue(HostBoundary.complete(Renderer.shared.book { run.land($0) }, as: result))
             XCTAssertEqual(run.resultSoFar, result.result, "\(result)")
         }
 
         XCTAssertEqual(
-            HostMotionResult.every.map(MotionRun.code(of:)), HostMotionResult.every.indices.map(Double.init),
-            "a result crosses as its place among them all")
+            HostMotionResult.allCases.map(\.result), [.reached, .superseded, .stopped, .detached],
+            "each host's word its own result")
     }
 
     /// A WORD NO RESULT ANSWERS TO IS NEVER A SUCCESS: an answer with a number nothing codes, or with none, ends the
@@ -91,9 +91,9 @@ final class MotionRunTests: XCTestCase {
         XCTAssertNil(otherEnded, "the other waits on")
         XCTAssertNil(run.resultSoFar, "the movement goes on")
 
-        run.end(.reached(.animated))
+        run.end(.reached)
         await settle { otherEnded != nil }
-        XCTAssertEqual(try otherEnded?.get(), .reached(.animated))
+        XCTAssertEqual(try otherEnded?.get(), .reached)
         _ = await (cancelled.value, other.value)
         XCTAssertEqual(Renderer.shared.resumesPending, before, "every resume was counted once and taken back")
     }
@@ -110,7 +110,7 @@ final class MotionRunTests: XCTestCase {
         await settle { ended != nil }
 
         XCTAssertNotNil(ended, "a cancelled task waited")
-        run.end(.reached(.animated))
+        run.end(.reached)
         _ = await task.value
     }
 
@@ -139,7 +139,7 @@ final class MotionRunTests: XCTestCase {
         XCTAssertEqual(MotionRun.open, open + 2, "a movement refused was never under way")
 
         runs[0].end(.stopped)
-        runs[1].land(.finished([.number(MotionRun.code(of: .detached))]))
+        runs[1].land(.finished([.number(Double(HostMotionResult.detached.rawValue))]))
         XCTAssertEqual(MotionRun.open, open)
     }
 
@@ -157,10 +157,10 @@ final class MotionRunTests: XCTestCase {
         await settle { false }
 
         let id = try XCTUnwrap(Set(Renderer.shared.waiting).subtracting(waitingBefore).first)
-        XCTAssertTrue(HostBoundary.complete(id, as: .immediate(.reducedMotion)))
+        XCTAssertTrue(HostBoundary.complete(id, as: .reached))
 
         let result = try await waiter.value
-        XCTAssertEqual(result, .reached(.immediate(.reducedMotion)))
+        XCTAssertEqual(result, .reached)
         _ = renders
     }
 

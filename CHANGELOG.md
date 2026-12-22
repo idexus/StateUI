@@ -500,16 +500,14 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
       }
   ```
 - **A movement answers a `MotionRun`, which ends one way.** `Arrival` and `arrived() -> Bool` are gone. A channel's
-  `move(to:)` answers a `MotionRun`, and `try await run.result()` a `MotionResult`: `.reached(.animated)`,
-  `.reached(.immediate(reason))` - already there, motion off, the user asking for less motion - `.superseded` by a
-  newer destination or the user's hand, `.stopped`, `.detached` as the state's last consumer went, or
+  `move(to:)` answers a `MotionRun`, and `try await run.result()` a `MotionResult`: `.reached` as the value
+  stands at its destination - having traveled there, or put there at once - `.superseded` by a newer destination or the
+  user's hand, `.stopped`, `.detached` as the state's last consumer went, or
   `.notStarted(reason)` where no movement was made: a channel kept past its last consumer (`.noConsumer` - nothing is
   written), a destination its validator refused, a conversion with no way back, an engine's state given a law that
   animates (`.none` lands it at once), laws that disagree. `run.resultSoFar` reads the same without waiting.
   `try await $x.journey.move(to: 1).arrived()` becomes `try await $x.motionChannel?.move(to: 1).result()`; code that
-  tested the `Bool` matches any arrival - `if case .reached = result` - since an arrival at once,
-  `.reached(.immediate(…))`, was `true` too; it compares with `.reached(.animated)` only where it asks whether the
-  value traveled.
+  tested the `Bool` asks `result == .reached`.
 - **A state travels under the law declared for its binding, whichever control shows it.** A write that names no
   motion animates under the law a view declares for the binding - `.motionLaw(law, for: $x)`, on any view that
   stands while it should hold - else the application's, else the library's standard one. The `.motionLaw(_:)` of a
@@ -1334,8 +1332,6 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A control on a field that is an axis is that axis.** `Slider($table.zoom)` beside a layout on `$table` shows the
   field on every frame of its way, a drag of it moves that axis alone, and a movement or a stop through
   `$table.zoom.motionChannel` is that axis's.
-- **A movement that does not travel says why.** `.reached(.immediate(...))` with `.alreadyAtDestination`,
-  `.motionDisabled` or `.reducedMotion`.
 - **A view the hand has taken taps nothing as it is let go.** A drag of the view's own -
   `.interaction(.drag(_:begins:))` - takes the press it began from, as a pan does: a view lifted by a long press and
   put down where it stood is no longer tapped open by its release, whatever its platform tells.
@@ -1380,9 +1376,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 - **A change says how what it started ended.** `Control.presentationChange { ... }`, on the handle of any view, runs
   the writes at once and answers a `PresentationChange`: `applied()` waits until the host took them, and `settled()` until
-  every movement they started under that view has ended - `.settled`, `.interrupted` with why (`.superseded` by a
-  later write, `.stopped`, `.detached` as a view left, `.unsupported` for an exit not drawn where the view stood,
-  `.limited` for one cut short), or `.notPresented` where nothing shows the view. It watches the properties the writes
+  every movement they started under that view has ended - `.settled`, `.interrupted` where one did not come to rest
+  where it was sent, or `.notPresented` where nothing shows the view. It watches the properties the writes
   move under a view's own `.motionLaw(_:)`, the places a layout carries its views to, the entry of a view the writes
   bring, the exit of one they drop, and the states the writes send somewhere that the view shows - a custom layout
   such a state runs, until it rests; a movement started later is no part of it, and it stops nothing. For a host:
@@ -1829,7 +1824,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   and ended the movement `.superseded`; a word within half a point of where the toolkit stood the scroller in the
   program's write is the program's.
 - **An answer no result answers to is never read as reached.** A movement answered by a host with a number nothing
-  codes, or with none, ended as `.reached(.animated)`; it ends `.detached`, and is said.
+  codes, or with none, ended as reached; it ends `.detached`, and is said.
 - **Return takes the keyboard down on iOS and Android.** A field submitted by a return that says Done, Go or
   Search, or that says nothing of its own, gives up an on-screen keyboard, as `SubmitLabel` now says: on iOS no
   return did, and a page with no scroller left no way to close the keyboard. Next hands it on, as before; Send

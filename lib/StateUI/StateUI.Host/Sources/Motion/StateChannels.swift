@@ -162,7 +162,7 @@
 
     /// Takes the values an animator advance gave, said once a channel. `reducedMotion` says the advance landed
     /// every animation for the user's asking, which is what a run it landed answers its waiter.
-    public func follow(_ steps: [AnimationStep], reducedMotion: Bool = false) {
+    public func follow(_ steps: [AnimationStep]) {
         var moved: [Int32: [(run: Int, step: AnimationStep)]] = [:]
 
         for step in steps {
@@ -173,7 +173,7 @@
         for number in moved.keys.sorted() {
             guard let channel = channels[number], let runs = moved[number] else { continue }
 
-            channel.follow(runs, landing: reducedMotion ? .immediate(.reducedMotion) : .animated, emit: emit)
+            channel.follow(runs, emit: emit)
         }
     }
 

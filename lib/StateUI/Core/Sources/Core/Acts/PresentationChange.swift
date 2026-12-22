@@ -14,22 +14,23 @@
 /// is no part of it, and it ends whether or not anybody waits.
 @MainActor
 public final class PresentationChange {
-    private let delivery = AwaitedEnd<PresentationDelivery>()
+    private let delivery = AwaitedEnd<Bool>()
     private let result = AwaitedEnd<PresentationResult>()
 
     init() {}
 
     /// What the host answered so far, each nil until it has.
-    var answered: (applied: PresentationDelivery?, settled: PresentationResult?) {
+    var answered: (applied: Bool?, settled: PresentationResult?) {
         (delivery.ended, result.ended)
     }
 
-    /// Waits until a host took the change's writes, and answers whether anything shows the handle's view.
+    /// Waits until a host took the change's writes, and answers whether anything shows the handle's view: false
+    /// where nothing does - the writes stand, and nothing of them was drawn.
     /// Answered already, it answers at once, as often as asked.
     ///
     /// - Throws: `CancellationError` where the waiting task is cancelled; the change goes on.
     @discardableResult
-    public func applied() async throws -> PresentationDelivery {
+    public func applied() async throws -> Bool {
         try await delivery.value()
     }
 
@@ -44,44 +45,33 @@ public final class PresentationChange {
 
     /// The host's word that the writes were applied; a host that went shows nothing.
     func land(applied reply: Reply) {
-        guard case .finished(let values) = reply, values.first?.number == 1 else {
-            delivery.end(.notPresented)
+        guard case .finished(let values) = reply else {
+            delivery.end(false)
             return
         }
-        delivery.end(.applied)
+        delivery.end(values.first?.number == 1)
     }
 
     /// The host's word of how the movements ended; a host that went shows nothing.
     func land(settled reply: Reply) {
-        guard case .finished(let values) = reply, let coded = Self.result(coded: values.compactMap(\.number)) else {
+        guard case .finished(let values) = reply, let coded = values.first?.number.flatMap(Self.result(coded:)) else {
             result.end(.notPresented)
             return
         }
         result.end(coded)
     }
 
-    /// A result as the numbers a host's answer carries: 0 for nothing shown, 1 for settled, 2 and each reason's
-    /// place in the order they are declared for interrupted.
-    static func code(of result: PresentationResult) -> [Double] {
+    /// The number a result crosses as.
+    static func code(of result: PresentationResult) -> Double {
         switch result {
-        case .notPresented: [0]
-        case .settled: [1]
-        case .interrupted(let reasons):
-            [2] + PresentationInterruption.declared.indices
-                .filter { reasons.contains(PresentationInterruption.declared[$0]) }.map(Double.init)
+        case .notPresented: 0
+        case .settled: 1
+        case .interrupted: 2
         }
     }
 
-    private static func result(coded numbers: [Double]) -> PresentationResult? {
-        switch numbers.first {
-        case 0: return .notPresented
-        case 1: return .settled
-        case 2:
-            let all = PresentationInterruption.declared
-            let reasons = numbers.dropFirst().compactMap { Int(exactly: $0) }.filter(all.indices.contains).map { all[$0] }
-            return reasons.isEmpty ? nil : .interrupted(reasons)
-        default: return nil
-        }
+    private static func result(coded number: Double) -> PresentationResult? {
+        [.notPresented, .settled, .interrupted].first { code(of: $0) == number }
     }
 }
 

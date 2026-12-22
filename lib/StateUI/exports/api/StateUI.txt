@@ -587,12 +587,7 @@ swift.conformance MessageContext: Swift.Sendable
 swift.conformance ModifiedContent: StateUI.View
 swift.conformance ModifiedContent: StateUI.Views
 swift.conformance ModifiedContent: Swift.Sendable
-swift.conformance MotionArrival: Swift.Equatable
-swift.conformance MotionArrival: Swift.Sendable
 swift.conformance MotionChannel: Swift.Sendable
-swift.conformance MotionImmediateReason: Swift.Equatable
-swift.conformance MotionImmediateReason: Swift.Hashable
-swift.conformance MotionImmediateReason: Swift.Sendable
 swift.conformance MotionLaw: Swift.Equatable
 swift.conformance MotionLaw: Swift.Sendable
 swift.conformance MotionRefusal: Swift.Equatable
@@ -717,15 +712,10 @@ swift.conformance PositionDots: StateUI.View
 swift.conformance PositionDots: StateUI.Views
 swift.conformance PositionDots: Swift.Sendable
 swift.conformance PresentationChange: Swift.Sendable
-swift.conformance PresentationDelivery: Swift.Equatable
-swift.conformance PresentationDelivery: Swift.Hashable
-swift.conformance PresentationDelivery: Swift.Sendable
-swift.conformance PresentationInterruption: Swift.Equatable
-swift.conformance PresentationInterruption: Swift.Hashable
-swift.conformance PresentationInterruption: Swift.Sendable
 swift.conformance PresentationOffset: Swift.Equatable
 swift.conformance PresentationOffset: Swift.Sendable
 swift.conformance PresentationResult: Swift.Equatable
+swift.conformance PresentationResult: Swift.Hashable
 swift.conformance PresentationResult: Swift.Sendable
 swift.conformance PresentationSample: Swift.Equatable
 swift.conformance PresentationSample: Swift.Sendable
@@ -1295,8 +1285,6 @@ swift.enum MenuItemContract: enum MenuItemContract
 swift.enum MenuPickerContract: enum MenuPickerContract
 swift.enum MenuSeparatorContract: enum MenuSeparatorContract
 swift.enum MenuToggleContract: enum MenuToggleContract
-swift.enum MotionArrival: enum MotionArrival
-swift.enum MotionImmediateReason: enum MotionImmediateReason
 swift.enum MotionRefusal: enum MotionRefusal
 swift.enum MotionResult: enum MotionResult
 swift.enum NavigationStackContract: enum NavigationStackContract
@@ -1317,8 +1305,6 @@ swift.enum PolygonContract: enum PolygonContract
 swift.enum PolylineContract: enum PolylineContract
 swift.enum PopoverContract: enum PopoverContract
 swift.enum PopupElementContract: enum PopupElementContract
-swift.enum PresentationDelivery: enum PresentationDelivery
-swift.enum PresentationInterruption: enum PresentationInterruption
 swift.enum PresentationResult: enum PresentationResult
 swift.enum PresentedElementContract: enum PresentedElementContract
 swift.enum PressElementContract: enum PressElementContract
@@ -1603,11 +1589,6 @@ swift.enum.case MapMarkerMeaning.generic: case generic
 swift.enum.case MapMarkerMeaning.place: case place
 swift.enum.case MapMarkerMeaning.saved: case saved
 swift.enum.case MapMarkerMeaning.searchResult: case searchResult
-swift.enum.case MotionArrival.animated: case animated
-swift.enum.case MotionArrival.immediate(_:): case immediate(MotionImmediateReason)
-swift.enum.case MotionImmediateReason.alreadyAtDestination: case alreadyAtDestination
-swift.enum.case MotionImmediateReason.motionDisabled: case motionDisabled
-swift.enum.case MotionImmediateReason.reducedMotion: case reducedMotion
 swift.enum.case MotionRefusal.conflictingDeclarations: case conflictingDeclarations
 swift.enum.case MotionRefusal.incompatibleAnimator: case incompatibleAnimator
 swift.enum.case MotionRefusal.invalidDestination: case invalidDestination
@@ -1615,7 +1596,7 @@ swift.enum.case MotionRefusal.noConsumer: case noConsumer
 swift.enum.case MotionRefusal.readOnlyConversion: case readOnlyConversion
 swift.enum.case MotionResult.detached: case detached
 swift.enum.case MotionResult.notStarted(_:): case notStarted(MotionRefusal)
-swift.enum.case MotionResult.reached(_:): case reached(MotionArrival)
+swift.enum.case MotionResult.reached: case reached
 swift.enum.case MotionResult.stopped: case stopped
 swift.enum.case MotionResult.superseded: case superseded
 swift.enum.case NetworkAccess.constrainedInternet: case constrainedInternet
@@ -1633,14 +1614,7 @@ swift.enum.case Orientation.vertical: case vertical
 swift.enum.case PickerKind.menu: case menu
 swift.enum.case PickerKind.radio: case radio
 swift.enum.case PickerKind.segmented: case segmented
-swift.enum.case PresentationDelivery.applied: case applied
-swift.enum.case PresentationDelivery.notPresented: case notPresented
-swift.enum.case PresentationInterruption.detached: case detached
-swift.enum.case PresentationInterruption.limited: case limited
-swift.enum.case PresentationInterruption.stopped: case stopped
-swift.enum.case PresentationInterruption.superseded: case superseded
-swift.enum.case PresentationInterruption.unsupported: case unsupported
-swift.enum.case PresentationResult.interrupted(_:): case interrupted([PresentationInterruption])
+swift.enum.case PresentationResult.interrupted: case interrupted
 swift.enum.case PresentationResult.notPresented: case notPresented
 swift.enum.case PresentationResult.settled: case settled
 swift.enum.case SafeAreaEdge.bottom: case bottom
@@ -2308,7 +2282,7 @@ swift.method PositionDots.maximumVisible(_:): @MainActor func maximumVisible(_ s
 swift.method PositionDots.maximumVisible(_:): @MainActor func maximumVisible(_ value: Int) -> PositionDots
 swift.method PositionDots.spacing(_:): @MainActor func spacing(_ state: Binding<Double>) -> PositionDots
 swift.method PositionDots.spacing(_:): @MainActor func spacing(_ value: Double) -> PositionDots
-swift.method PresentationChange.applied(): @discardableResult @MainActor func applied() async throws -> PresentationDelivery
+swift.method PresentationChange.applied(): @discardableResult @MainActor func applied() async throws -> Bool
 swift.method PresentationChange.settled(): @discardableResult @MainActor func settled() async throws -> PresentationResult
 swift.method PressElement.onPressed(_:): @MainActor func onPressed(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method PressElement.onPressed(policy:_:): @MainActor func onPressed(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified

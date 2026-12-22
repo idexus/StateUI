@@ -9,17 +9,11 @@
 /// Design: docs/design/host/motion.md#a-change-and-what-it-started
 @_spi(Host) @MainActor public final class PresentationChanges {
     /// How a movement a change watches ended.
-    public enum End: Equatable, Sendable {
+    enum End {
         /// At rest where it was sent.
         case rested
-        /// Sent elsewhere by a later write.
-        case superseded
-        /// Stopped where it stood.
-        case stopped
-        /// Its view left.
-        case detached
-        /// Its view's exit was cut short by the budget of views kept as they leave.
-        case limited
+        /// Otherwise: sent elsewhere, stopped where it stood, or cut short as its view left.
+        case interrupted
     }
 
     /// A movement a change watches: a property on its way, an element's place, a run of a state's channel, or
@@ -35,7 +29,8 @@
         let change: HostPresentationChange
         let root: UInt64
         var members: Set<Member> = []
-        var reasons: [PresentationInterruption] = []
+        /// Whether a movement of the group ended otherwise than at rest.
+        var interrupted = false
 
         /// The elements under the view the patch reached, until the layout placing each has arranged; and the
         /// frames its layout window still lasts.
@@ -102,7 +97,7 @@
     public func begin(_ changes: [HostPresentationChange], in tree: MountedTree) {
         for change in changes {
             guard let element = tree.root?.element(at: change.place), element.lifecycle == .active else {
-                core.answer(change.applied, applied: .notPresented)
+                core.answer(change.applied, applied: false)
                 core.answer(change.settled, settled: .notPresented)
                 continue
             }
@@ -141,12 +136,7 @@
     func runEnded(_ state: Int32, _ number: Int, as result: HostMotionResult) {
         recent[state]?.remove(number)
         if recent[state]?.isEmpty == true { recent[state] = nil }
-        let end: End = switch result {
-        case .animated, .immediate: .rested
-        case .superseded: .superseded
-        case .stopped: .stopped
-        case .detached: .detached
-        }
+        let end: End = result == .reached ? .rested : .interrupted
         // A run that did not arrive takes the rest it would have led to with it.
         if end != .rested {
             for group in opened + waiting {
@@ -197,15 +187,9 @@
     /// every change it was a member of has one fewer to wait for.
     func ended(_ member: Member, as end: End) {
         var end = end
-        if end == .detached, case .described(let key) = member, let exit = exits[key.mount] { end = exit }
+        if case .described(let key) = member, let exit = exits[key.mount] { end = exit }
         for group in opened + waiting where group.members.remove(member) != nil {
-            switch end {
-            case .rested: break
-            case .superseded: group.reasons.append(.superseded)
-            case .stopped: group.reasons.append(.stopped)
-            case .detached: group.reasons.append(.detached)
-            case .limited: group.reasons.append(.limited)
-            }
+            if end == .interrupted { group.interrupted = true }
         }
         settle()
     }
@@ -213,12 +197,7 @@
     /// The exit of the element `mount` ends as `result`, before the element is released: what its movements
     /// still under way end as. `released` says the release is over.
     func exitEnds(_ mount: UInt64, as result: ExitResult) {
-        switch result {
-        case .finished: exits[mount] = .rested
-        case .interrupted: exits[mount] = .superseded
-        case .limited: exits[mount] = .limited
-        case .cancelled, .detached: exits[mount] = .detached
-        }
+        exits[mount] = result == .finished ? .rested : .interrupted
     }
 
     func released(_ mount: UInt64) {
@@ -229,25 +208,24 @@
     func left(_ mount: UInt64) {
         guard (opened + waiting).contains(where: { $0.members.contains(.rest(mount)) }) else { return }
 
-        ended(.rest(mount), as: .detached)
+        ended(.rest(mount), as: .interrupted)
     }
 
-    /// A movement of `element` a patch asked for is not drawn - `reason` says why: every change whose patch is
-    /// being applied over it, or whose layout window is open over it, hears so, the movement born and ended in
-    /// one step.
-    func refused(_ element: MountedElement, _ reason: PresentationInterruption) {
+    /// A movement of `element` a patch asked for is not drawn: every change whose patch is being applied over it, or
+    /// whose layout window is open over it, hears so, the movement born and ended in one step.
+    func refused(_ element: MountedElement) {
         let hearing = opened + waiting.filter { $0.framesLeft > 0 }
         guard !hearing.isEmpty else { return }
 
         let above = Self.mounts(from: element)
-        for group in hearing where above.contains(group.root) { group.reasons.append(reason) }
+        for group in hearing where above.contains(group.root) { group.interrupted = true }
     }
 
     /// The render's patch is applied: the changes it opened are answered so, and wait for their members and for
     /// the layout pass - one whose patch reached nothing under its view is settled at once.
     public func close() {
         for group in opened {
-            core.answer(group.change.applied, applied: .applied)
+            core.answer(group.change.applied, applied: true)
             group.framesLeft = group.awaitsNothing ? 0 : Self.layoutWindow
         }
         waiting.append(contentsOf: opened)
@@ -277,8 +255,7 @@
 
         waiting.removeAll { $0.members.isEmpty && $0.framesLeft == 0 }
         for group in done {
-            // The core names each reason once, in the order they are declared.
-            core.answer(group.change.settled, settled: group.reasons.isEmpty ? .settled : .interrupted(group.reasons))
+            core.answer(group.change.settled, settled: group.interrupted ? .interrupted : .settled)
         }
     }
 

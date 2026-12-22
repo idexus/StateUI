@@ -35,7 +35,7 @@ final class MotionChannelCycleTests: XCTestCase {
     }
 
     /// THE THUMB GOES WITH THE BAR, AND THE RESULT IS THE SHARED MOVEMENT'S: one channel, the binding's law of 320
-    /// milliseconds - the command named no motion - and `.reached(.animated)` as both arrive.
+    /// milliseconds - the command named no motion - and `.reached` as both arrive.
     func testTheChannelMovesTheBarAndTheThumbTogether() throws {
         let (runtime, model) = mounted()
         let root = try XCTUnwrap(runtime.tree.root)
@@ -57,7 +57,7 @@ final class MotionChannelCycleTests: XCTestCase {
         for _ in 0..<20 { frame(runtime) }
         XCTAssertEqual(bar.number(width), 260)
         XCTAssertEqual(slider.number(.value), 260)
-        XCTAssertEqual(run.resultSoFar, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached)
     }
 
     /// A STOP THROUGH THE CHANNEL STOPS EVERY VIEW OF THE STATE WHERE IT STANDS: the movement ends `.stopped`, and
@@ -97,13 +97,13 @@ final class MotionChannelCycleTests: XCTestCase {
         let rising = try XCTUnwrap(caption.number(scale))
         XCTAssertTrue(rising > 1 && rising < 1.08, "on its way up: \(rising)")
         for _ in 0..<6 { frame(runtime) }
-        XCTAssertEqual(up.resultSoFar, .reached(.animated))
+        XCTAssertEqual(up.resultSoFar, .reached)
         XCTAssertEqual(caption.number(scale), 1.08)
 
         let down = try channel.move(to: 1, .eased(.milliseconds(96), curve: .linear))
         runtime.pump.turn()
         for _ in 0..<10 { frame(runtime) }
-        XCTAssertEqual(down.resultSoFar, .reached(.animated))
+        XCTAssertEqual(down.resultSoFar, .reached)
         XCTAssertEqual(caption.number(scale), 1)
         XCTAssertEqual(model.hint, 1)
     }
@@ -148,7 +148,7 @@ extension MotionChannelCycleTests {
         frame(runtime)
 
         XCTAssertEqual(run.resultSoFar, .stopped)
-        XCTAssertEqual(again.resultSoFar, .reached(.immediate(.alreadyAtDestination)))
+        XCTAssertEqual(again.resultSoFar, .reached)
         XCTAssertEqual(bar.number(width), stood)
     }
 
@@ -171,7 +171,7 @@ extension MotionChannelCycleTests {
         XCTAssertNil(second.resultSoFar, "the movement sent after the stop is under way")
 
         for _ in 0..<30 { frame(runtime) }
-        XCTAssertEqual(second.resultSoFar, .reached(.animated))
+        XCTAssertEqual(second.resultSoFar, .reached)
         XCTAssertEqual(bar.number(width), 100)
         XCTAssertEqual(slider.number(.value), 100)
     }
@@ -242,8 +242,8 @@ extension MotionChannelCycleTests {
         XCTAssertNil(far.resultSoFar, "the slider still shows the field")
 
         for _ in 0..<20 { frame(runtime) }
-        XCTAssertEqual(wide.resultSoFar, .reached(.animated))
-        XCTAssertEqual(far.resultSoFar, .reached(.animated))
+        XCTAssertEqual(wide.resultSoFar, .reached)
+        XCTAssertEqual(far.resultSoFar, .reached)
 
         try whole.move(to: 200)
         try field.move(to: 0.5)
@@ -284,7 +284,7 @@ extension MotionChannelCycleTests {
         XCTAssertEqual([first.sets, second.sets], [1, 0], "the model that stands, once")
         runtime.pump.turn()
         for _ in 0..<10 { frame(runtime) }
-        XCTAssertEqual(run.resultSoFar, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached)
         XCTAssertEqual(thumb.number(.value), 0.9)
     }
 }

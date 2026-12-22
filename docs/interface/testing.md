@@ -453,7 +453,7 @@ struct PanelPage: View {
     private func open() async throws {
         guard let channel = $lift.motionChannel else { return }
         let result = try await channel.move(to: -240, .eased(.milliseconds(300), curve: .linear)).result()
-        said = result == .reached(.animated) ? "open" : "stopped on the way"
+        said = result == .reached ? "open" : "stopped on the way"
     }
 }
 

@@ -169,7 +169,7 @@ extension FramePresenter {
         if !settling {
             sidebarSlides.pace(now: now)
             HostProbe.timed(.animations) {
-                follow(animator.advance(to: now, reducesMotion: reducesMotion), reducedMotion: reducesMotion)
+                follow(animator.advance(to: now, reducesMotion: reducesMotion))
             }
             // An exit expires after the frame's animations have had their chance to land.
             // Design: docs/design/host/tree.md#a-view-kept-as-it-leaves
@@ -242,7 +242,7 @@ extension FramePresenter {
     public func advanceAnimations(now: Double, reducesMotion: Bool) {
         let now = onward(now)
         sidebarSlides.pace(now: now)
-        follow(animator.advance(to: now, reducesMotion: reducesMotion), reducedMotion: reducesMotion)
+        follow(animator.advance(to: now, reducesMotion: reducesMotion))
         showIfBetweenFrames()
     }
 
@@ -310,8 +310,8 @@ extension FramePresenter {
     /// What a frame presents that moves where a view is drawn.
     private static let presentedGeometry = MountedElement.transformProperties.union([.area])
 
-    private func follow(_ steps: [AnimationStep], reducedMotion: Bool) {
-        stateChannels.follow(steps, reducedMotion: reducedMotion)
+    private func follow(_ steps: [AnimationStep]) {
+        stateChannels.follow(steps)
         describedMotions.follow(steps)
         travelingLayouts.follow(steps)
         if steps.contains(where: { if case .placed = $0.target { true } else { false } }) { pending.placesTraveled = true }

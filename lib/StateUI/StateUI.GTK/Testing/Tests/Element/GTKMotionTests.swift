@@ -167,7 +167,7 @@ final class GTKMotionTests: XCTestCase {
                     Slider(level.projectedValue)
                     Button("Go", policy: .ignoreWhileRunning) {
                         let result = try await XCTUnwrap(level.projectedValue.motionChannel).move(to: 1, .eased(.milliseconds(200), curve: .linear)).result()
-                        arrived.wrappedValue = result == .reached(.animated)
+                        arrived.wrappedValue = result == .reached
                     }
                 }
             }

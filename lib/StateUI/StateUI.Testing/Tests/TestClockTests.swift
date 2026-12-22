@@ -321,7 +321,7 @@ private struct FadingPage: View {
                 said = "moving"
                 guard let channel = $fade.motionChannel else { return }
                 let result = try await channel.move(to: 0, .eased(.milliseconds(200), curve: .linear)).result()
-                said = result == .reached(.animated) ? "reached" : "\(result)"
+                said = result == .reached ? "reached" : "\(result)"
             }
             .accessibilityIdentifier("fade.go")
             Button("Stop") { try $fade.motionChannel?.stop() }

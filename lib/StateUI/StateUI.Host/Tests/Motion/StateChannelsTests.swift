@@ -111,7 +111,7 @@ final class StateChannelsTests: XCTestCase {
         XCTAssertEqual(landed.reported, .position)
         XCTAssertEqual(
             channels.takeCompletions(),
-            [StateChannelCompletion(id: -23, result: .animated)])
+            [StateChannelCompletion(id: -23, result: .reached)])
 
         channels.follow(animator.advance(to: 200))
         XCTAssertTrue(channels.takeFrames().isEmpty)
@@ -138,7 +138,7 @@ final class StateChannelsTests: XCTestCase {
             reducesMotion: false)
         _ = channels.takeFrames()
 
-        channels.follow(animator.advance(to: 50, reducesMotion: true), reducedMotion: true)
+        channels.follow(animator.advance(to: 50, reducesMotion: true))
         let landed = try XCTUnwrap(channels.takeFrames().last)
 
         XCTAssertEqual(landed.standing.value, [1])
@@ -147,7 +147,7 @@ final class StateChannelsTests: XCTestCase {
         XCTAssertEqual(landed.reported, .position)
         XCTAssertEqual(
             channels.takeCompletions(),
-            [StateChannelCompletion(id: -29, result: .immediate(.reducedMotion))])
+            [StateChannelCompletion(id: -29, result: .reached)])
         XCTAssertFalse(channels.isActive)
     }
 
@@ -301,7 +301,7 @@ final class StateChannelsTests: XCTestCase {
         channels.follow(animator.advance(to: 150))
         XCTAssertEqual(
             channels.takeCompletions(),
-            [StateChannelCompletion(id: -42, result: .animated)])
+            [StateChannelCompletion(id: -42, result: .reached)])
     }
 
     /// One state is one channel however many controls wear it: it stays while any of them does, and goes when
@@ -351,7 +351,7 @@ final class StateChannelsTests: XCTestCase {
         XCTAssertEqual(runtime.stateChannels.count, 1, "the same channel")
         XCTAssertTrue(runtime.stateChannels.isActive, "still on its way")
         runtime.stateChannels.follow(runtime.animator.advance(to: 200))
-        XCTAssertEqual(runtime.stateChannels.takeCompletions(), [StateChannelCompletion(id: -8, result: .animated)])
+        XCTAssertEqual(runtime.stateChannels.takeCompletions(), [StateChannelCompletion(id: -8, result: .reached)])
     }
 
     /// A value read for a state no consumer holds opens no channel: it is the state's own.
@@ -371,10 +371,10 @@ final class StateChannelsTests: XCTestCase {
         XCTAssertFalse(channels.isActive)
     }
 
-    /// WHY A MOVEMENT WAS PUT AT ITS DESTINATION AT ONCE is said to its waiter: there already, a motion that does not
-    /// animate, less motion asked for.
+    /// A MOVEMENT PUT AT ITS DESTINATION AT ONCE HAS REACHED IT, with no frame run: there already, a motion that does
+    /// not animate, less motion asked for.
     @MainActor
-    func testAnImmediateArrivalSaysWhy() {
+    func testAMovementPutThereAtOnceIsReached() {
         let channels = StateChannels(animator: Animator())
         let attachment = HostStateAttachment(state: 43, direction: .inOut, door: .animated, laneKind: .number)
         channels.attach(43)
@@ -394,11 +394,11 @@ final class StateChannelsTests: XCTestCase {
         }
         let eased = MotionLaw.eased(.milliseconds(200), curve: .linear)
 
-        XCTAssertEqual(send(to: 0, eased, waiter: -1), [StateChannelCompletion(id: -1, result: .immediate(.alreadyAtDestination))])
-        XCTAssertEqual(send(to: 1, .none, waiter: -2), [StateChannelCompletion(id: -2, result: .immediate(.motionDisabled))])
+        XCTAssertEqual(send(to: 0, eased, waiter: -1), [StateChannelCompletion(id: -1, result: .reached)])
+        XCTAssertEqual(send(to: 1, .none, waiter: -2), [StateChannelCompletion(id: -2, result: .reached)])
         XCTAssertEqual(
             send(to: 2, eased, waiter: -3, reducesMotion: true),
-            [StateChannelCompletion(id: -3, result: .immediate(.reducedMotion))])
+            [StateChannelCompletion(id: -3, result: .reached)])
     }
 
     /// A STOP ANSWERS ITS WAITER STOPPED, and the value stands where the stop found it.

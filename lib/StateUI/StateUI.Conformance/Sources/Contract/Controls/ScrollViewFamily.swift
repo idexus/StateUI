@@ -143,12 +143,14 @@
                 s.settle { !sent.values.isEmpty }
                 s.expect(sent.values, [true], "a scroller showing the state opens its channel")
                 s.expect(offset.wrappedValue, Point(x: 0, y: 300), "the state holds the destination as the movement is sent")
+                s.turn()
+                s.expect(ended.values, [], "under way until its frames ran, never at the destination at once")
                 s.frames(of: clock, until: 1_000)
                 s.settle { !ended.values.isEmpty || !cut.values.isEmpty }
 
                 s.turn()
                 s.expect(cut.values, [], "the wait for its result was cut short")
-                s.expect(ended.values, [.reached(.animated)], "the movement arrived")
+                s.expect(ended.values, [.reached], "the movement arrived")
                 try s.settle { try s.held(ScrollViewContract.scrollOffset, on: scroller) == Point(x: 0, y: 300) }
                 s.expect(try s.held(ScrollViewContract.scrollOffset, on: scroller), Point(x: 0, y: 300))
             },

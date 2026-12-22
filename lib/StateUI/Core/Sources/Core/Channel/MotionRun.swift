@@ -8,7 +8,7 @@
 /// waits for how it ends.
 ///
 ///     if let fading = try $fade.motionChannel?.move(to: 0),
-///        try await fading.result() == .reached(.animated) { … }
+///        try await fading.result() == .reached { … }
 ///
 /// Every movement ends exactly once. A run nobody awaits ends all the same.
 @MainActor
@@ -68,24 +68,8 @@ public final class MotionRun {
         }
     }
 
-    /// The number a result crosses as: its place among every result a host can say - written out, so a result
-    /// added is one the compiler asks for here, and `MotionRunTests` holds it to its place.
-    static func code(of result: HostMotionResult) -> Double {
-        switch result {
-        case .animated: 0
-        case .immediate(.alreadyAtDestination): 1
-        case .immediate(.motionDisabled): 2
-        case .immediate(.reducedMotion): 3
-        case .superseded: 4
-        case .stopped: 5
-        case .detached: 6
-        }
-    }
-
     /// The result a number stands for, or nil for one nothing codes.
     private static func result(coded code: Double) -> MotionResult? {
-        guard let place = Int(exactly: code), HostMotionResult.every.indices.contains(place) else { return nil }
-
-        return HostMotionResult.every[place].result
+        Int32(exactly: code).flatMap(HostMotionResult.init(rawValue:))?.result
     }
 }

@@ -15,7 +15,7 @@ final class EngineMotionTests: XCTestCase {
     }
 
     /// AN ENGINE ANIMATES ITS STATE TO WHERE IT IS SENT: frame by frame it says where the value stands, the host is
-    /// handed each frame at once, and the movement is answered `.reached(.animated)` as the engine finishes - by
+    /// handed each frame at once, and the movement is answered `.reached` as the engine finishes - by
     /// the host, once it has the frame.
     func testAnEngineAnimatesItsStateAndTheMovementEndsWhenItFinishes() throws {
         let handle = Handle()
@@ -40,7 +40,7 @@ final class EngineMotionTests: XCTestCase {
             if !answered.isEmpty { answered.forEach { HostBoundary.complete($0.completion, as: $0.result) } }
         }
 
-        XCTAssertEqual(run.resultSoFar, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached)
         XCTAssertEqual(answered.count, 1, "answered once")
         XCTAssertTrue(samples.contains { $0 > 0 && $0 < 120 }, "the frames between were the channel's samples")
         XCTAssertEqual(offset.channelSample?.value, 120)
@@ -113,7 +113,7 @@ final class EngineMotionTests: XCTestCase {
 
         for finished in cycle(at: 16) { HostBoundary.complete(finished.completion, as: finished.result) }
         XCTAssertEqual(first.resultSoFar, .superseded)
-        XCTAssertEqual(second.resultSoFar, .reached(.immediate(.motionDisabled)))
+        XCTAssertEqual(second.resultSoFar, .reached)
         _ = renders
     }
 
@@ -131,7 +131,7 @@ final class EngineMotionTests: XCTestCase {
         XCTAssertNil(put.resultSoFar, "the stop took the put back")
 
         for finished in cycle(at: 16) { HostBoundary.complete(finished.completion, as: finished.result) }
-        XCTAssertEqual(put.resultSoFar, .reached(.immediate(.motionDisabled)))
+        XCTAssertEqual(put.resultSoFar, .reached)
         _ = renders
     }
 
@@ -192,7 +192,7 @@ final class EngineMotionTests: XCTestCase {
         for frame in 2...10 {
             for finished in cycle(at: Double(frame) * 16) { HostBoundary.complete(finished.completion, as: finished.result) }
         }
-        XCTAssertEqual(run.resultSoFar, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached)
         _ = renders
     }
 
@@ -355,7 +355,7 @@ final class EngineMotionTests: XCTestCase {
         cycle(at: 16).forEach { HostBoundary.complete($0.completion, as: $0.result) }
 
         XCTAssertGreaterThan(ran.second, 0, "the animator that came never ran")
-        XCTAssertEqual(run.resultSoFar, .reached(.animated), "and the movement is its own to end: two never stood")
+        XCTAssertEqual(run.resultSoFar, .reached, "and the movement is its own to end: two never stood")
         _ = renders
     }
 
@@ -391,7 +391,7 @@ final class EngineMotionTests: XCTestCase {
         let run = try XCTUnwrap(ball.projectedValue.motionChannel).move(to: 60)
         cycle(at: 32).forEach { HostBoundary.complete($0.completion, as: $0.result) }
         XCTAssertGreaterThan(ran.first, 0, "left alone, the animator animates")
-        XCTAssertEqual(run.resultSoFar, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached)
     }
 
     /// A DISAGREEMENT ARISING ENDS THE ENGINE'S MOVEMENT SUPERSEDED: a second animator coming beside the one
@@ -469,7 +469,7 @@ final class EngineMotionTests: XCTestCase {
         let run = try XCTUnwrap(place.projectedValue.motionChannel).move(to: Point(x: 10, y: 10))
         cycle(at: 16).forEach { HostBoundary.complete($0.completion, as: $0.result) }
         XCTAssertGreaterThan(ran, 0, "the laws gone, the animator animates")
-        XCTAssertEqual(run.resultSoFar, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached)
 
         renders.render(stack([shown()], id: "root"))
         place.wrappedValue.x = 50
@@ -659,7 +659,7 @@ final class EngineMotionTests: XCTestCase {
         let answered = cycle(at: 16, reducesMotion: true)
         answered.forEach { HostBoundary.complete($0.completion, as: $0.result) }
 
-        XCTAssertEqual(run.resultSoFar, .reached(.immediate(.reducedMotion)))
+        XCTAssertEqual(run.resultSoFar, .reached)
         XCTAssertEqual(offset.channelSample?.value, 90)
         XCTAssertEqual(handle.ran, ranBefore, "the author's arithmetic ran with less motion asked for")
         _ = renders

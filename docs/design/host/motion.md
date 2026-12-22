@@ -178,7 +178,7 @@ host layer keeps one group for each (`PresentationChanges`, the tree's
 
 ```text
   before the patch    each change finds its view by its place, as it stands now
-                      none, or one that left: both waiters answered `.notPresented`
+                      none, or one that left: `applied` answered false, `settled` `.notPresented`
                       else a group opens on that view's mount
                       and takes the runs born since the render before, of the states its writes
                       sent that are shown under the view
@@ -190,13 +190,12 @@ host layer keeps one group for each (`PresentationChanges`, the tree's
   a frame ends        what arranged since the last is remembered no more
                       the second frame after the patch, nothing is
   a member ends       at rest: nothing said of it
-                      another destination for the same property, place or state: `.superseded`
-                      a state stopped where it stood: `.stopped`
-                      its element released: `.detached` - or, released as its exit ended, as that
-                      exit did: the same view come back `.superseded`, the budget `.limited`
-  a view is dropped   declaring an exit nothing draws there: `.unsupported`, or `.limited` where the
-                      budget takes none in - said to the open groups, born and ended in one step
-  the last one ends   `settled` is answered: `.settled`, or `.interrupted` with the reasons gathered
+                      otherwise - another destination for the same property, place or state, a stop,
+                      its element released - the group is interrupted; an element released as its
+                      exit ended ends as that exit did, at rest where it came to its end
+  a view is dropped   declaring an exit nothing draws there, or one the budget takes none of in:
+                      the open groups are interrupted, the movement born and ended in one step
+  the last one ends   `settled` is answered: `.settled`, or `.interrupted`
 ```
 
 A member is a described motion - a property the patch moved under the
@@ -621,7 +620,7 @@ and no host adds to them:
                             dropped one, kept for it, too (drawn by both, below); one still
                             leaving by its own exit ends at once
                             anything else: it enters as any view does, and a change that waits
-                            for the patch hears `.unsupported`; where the key stood on more than
+                            for the patch is interrupted; where the key stood on more than
                             one view - two dropped, or one more wearing it now - the core says
                             the id once (`Complaints.sayRepeatedTransitionID`)
   every frame               the run's step draws every view drawn from it: each one's move and
@@ -676,7 +675,7 @@ and the view's first place is the item's: the card coming back from its
 detail travels into the deck as the detail grew out of it. Only a program
 that shows no place - a room of nothing - leaves a view made with it
 unknown: it is no partner, enters by its own transition, and a waiting
-change hears `.unsupported`.
+change is interrupted.
 
 The entry is the road every entry takes
 ([a view that enters](#a-view-that-enters)) - numbers set out from and

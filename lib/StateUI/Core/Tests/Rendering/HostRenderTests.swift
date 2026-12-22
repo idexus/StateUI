@@ -329,28 +329,16 @@ final class HostRenderTests: XCTestCase {
         XCTAssertEqual(fade.wrappedValue, 0.2)
     }
 
-    /// A host answers a movement's waiter with how its run ended, once: the run hears that very outcome, and a
-    /// second word finds nobody waiting.
+    /// A host answers a movement's waiter with how its run ended, once: a second word finds nobody waiting. Each
+    /// result crossing as its own is `MotionRunTests`'.
     func testANativeHostCompletesAnAwaitedMovementThroughTheTypedBoundary() {
         let run = MotionRun()
         let completion = Renderer.shared.book { run.land($0) }
 
         XCTAssertTrue(HostBoundary.complete(completion, as: .superseded))
         XCTAssertEqual(run.resultSoFar, .superseded)
-        XCTAssertFalse(HostBoundary.complete(completion, as: .animated))
+        XCTAssertFalse(HostBoundary.complete(completion, as: .reached))
         XCTAssertEqual(run.resultSoFar, .superseded, "one result, the first")
-
-        for (outcome, result) in [
-            (HostMotionResult.animated, MotionResult.reached(.animated)),
-            (.immediate(.alreadyAtDestination), .reached(.immediate(.alreadyAtDestination))),
-            (.immediate(.motionDisabled), .reached(.immediate(.motionDisabled))),
-            (.immediate(.reducedMotion), .reached(.immediate(.reducedMotion))),
-            (.stopped, .stopped), (.detached, .detached),
-        ] {
-            let run = MotionRun()
-            XCTAssertTrue(HostBoundary.complete(Renderer.shared.book { run.land($0) }, as: outcome))
-            XCTAssertEqual(run.resultSoFar, result)
-        }
     }
 
     /// The tally a host prints to count leaks is the renderer's own count: a

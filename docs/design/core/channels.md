@@ -133,7 +133,7 @@ On a state an engine of the application animates, `.none` through the channel
 is no motion of the command's own but a place to be put at: the state lands there
 once, the movements handed to the engine end `.superseded`, the engine is not
 asked until the state is written again (`AnimatingEngine.putAt`), and the run is
-answered `.reached(.immediate(.motionDisabled))` once the host has shown it.
+answered `.reached` once the host has shown it.
 
 A command is admitted before the channel is looked at (`MotionChannel.admit`).
 In a superseded run it throws `CancellationError`. While the application's
@@ -391,10 +391,10 @@ movement's (`ObservedPartTests.testAMovementOfAModelsFieldKeepsItsOwnMotion`).
 Every movement ends once, and `MotionRun.result()` answers how:
 
 ```text
-  .reached(.animated)                     it traveled there
-  .reached(.immediate(reason))            put there at once: there already, a
-                                          motion that does not animate, less
-                                          motion asked for
+  .reached                                it stands at its destination: it
+                                          traveled there, or was put there at
+                                          once - there already, a motion that
+                                          does not animate, less motion asked for
   .superseded                             a newer destination, a snap, the
                                           user's hand
   .stopped                                `stop()`
@@ -410,9 +410,8 @@ Every movement ends once, and `MotionRun.result()` answers how:
 The host says how a run ended as a `HostMotionResult` through
 `HostBoundary.complete(_:as:)`, after it applied the run's last frame; the
 core answers `.detached` itself as a channel closes, and every `.notStarted`
-before anything is booked. An outcome crosses as its place among every outcome
-a host can say (`HostMotionResult.every`, `MotionRun.code`), each one its own
-result; an answer no result answers to - a number nothing codes, or none - is
+before anything is booked. An outcome crosses as its number
+(`HostMotionResult.rawValue`), each one its own result; an answer no result answers to - a number nothing codes, or none - is
 never a success: the movement ends `.detached`, and it is said. `.reached` is the boundary's word that the last
 sample was applied, not a frame seen on the glass.
 
@@ -462,16 +461,16 @@ inside another's writes noting for both - and the record names them
 view shows.
 
 ```text
-  applied()   .applied            a host took the writes
-              .notPresented       nothing shows the handle's view; the writes stand
+  applied()   true                a host took the writes
+              false               nothing shows the handle's view; the writes stand
   settled()   .settled            every movement rested where the change sent it - or it started none
-              .interrupted(why)   at least one did not: each reason once, in the order declared
+              .interrupted        at least one did not
               .notPresented       nothing shows the handle's view
 ```
 
 The two answers are `Reply`s to booked waiters, as a movement's end is
 (`HostBoundary.answer(_:applied:)`, `answer(_:settled:)`); a host that went
-answers neither, and both end `.notPresented`. A waiting task that is
+answers neither, and they end `false` and `.notPresented`. A waiting task that is
 cancelled hears its own cancellation; the change, and what it watches, go
 on (`AwaitedEnd`, which a `MotionRun` waits by too).
 
@@ -481,7 +480,7 @@ is none: a patch is copied at every level a host's mount goes down.
 
 The trap is reading the change as an owner of the movements. It stops
 nothing and prolongs nothing: a later write that sends a view elsewhere ends
-the change `.interrupted([.superseded])`, and the movement that write
+the change `.interrupted`, and the movement that write
 started belongs to no earlier change.
 
 ## Stopping
@@ -576,12 +575,12 @@ way, and the movements handed to it.
   update               lays where the value stands and its speed (a speed),
                        and offers them as the frame's sample; no destination
   finish               lays the value on its destination, still, and ends the
-                       movements handed over `.reached(.animated)`; the call is
+                       movements handed over `.reached`; the call is
                        over - an update after it in that call writes nothing and is said; one
                        from a motion kept past its call is silent
   .wait                waits for the next destination; it is no arrival
   less motion          the value is landed for the engine and the author's
-                       arithmetic is not run: `.reached(.immediate(.reducedMotion))`
+                       arithmetic is not run: `.reached`
 ```
 
 `move(to:)` on such a state writes the destination and books the movement

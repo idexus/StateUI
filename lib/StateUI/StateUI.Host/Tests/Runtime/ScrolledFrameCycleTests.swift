@@ -249,7 +249,7 @@ extension ScrolledFrameCycleTests {
         let (runtime, model) = try mounted(.entersLater)
         let change = try model.pad.presentationChange { model.opacity = 0.5 }
         runtime.pump.turn()
-        XCTAssertEqual(change.answered.applied, .applied)
+        XCTAssertEqual(change.answered.applied, true)
         XCTAssertNil(change.answered.settled)
 
         XCTAssertEqual(frame(runtime), 1)

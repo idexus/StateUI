@@ -279,7 +279,7 @@ extension FieldLaneCycleTests {
 
         bench.frames(40)
         XCTAssertEqual(thumb.number(value), 4)
-        XCTAssertEqual(run.resultSoFar, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached)
     }
 
     /// LAWS THAT DIFFER ON THE STATE AND ON ITS FIELD REFUSE A COMMAND OF THE FIELD THAT ANIMATES, before
@@ -303,7 +303,7 @@ extension FieldLaneCycleTests {
         bench.cycle()
 
         XCTAssertEqual(thumb.number(value), 4, "put there at once")
-        XCTAssertEqual(put.resultSoFar, .reached(.immediate(.motionDisabled)))
+        XCTAssertEqual(put.resultSoFar, .reached)
         XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 2.4, accuracy: 0.000_1, "the turn stays under the hand")
     }
 }

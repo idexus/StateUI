@@ -52,7 +52,7 @@ final class ChannelAnimatorCycleTests: XCTestCase {
             guard run.resultSoFar == nil else { break }
             frame(runtime)
         }
-        XCTAssertEqual(run.resultSoFar, .reached(.animated))
+        XCTAssertEqual(run.resultSoFar, .reached)
         XCTAssertEqual(thumb.number(.value), 0.8)
     }
 
@@ -73,14 +73,14 @@ final class ChannelAnimatorCycleTests: XCTestCase {
         XCTAssertEqual(model.$drift.storage.stamp, stamp + 1, "written once")
         runtime.pump.turn()
         frame(runtime)
-        XCTAssertEqual(put.resultSoFar, .reached(.immediate(.motionDisabled)))
+        XCTAssertEqual(put.resultSoFar, .reached)
         XCTAssertEqual(thumb.number(.value), 0.8)
         XCTAssertEqual(model.asked, 0, "the animator was asked for a state put there at once")
 
         let handed = try channel.move(to: 0.4)
         runtime.pump.turn()
         for _ in 0..<4 { frame(runtime) }
-        XCTAssertEqual(handed.resultSoFar, .reached(.animated), "the animator finished it")
+        XCTAssertEqual(handed.resultSoFar, .reached, "the animator finished it")
         XCTAssertEqual(thumb.number(.value), 0.4)
         XCTAssertTrue(model.asked > 0, "a command naming no motion is the animator's")
     }
