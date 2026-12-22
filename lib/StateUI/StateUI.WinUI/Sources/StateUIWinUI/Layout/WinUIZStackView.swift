@@ -78,6 +78,8 @@ final class WinUIZStackView: WinUITravelingLayout {
             in: Rect(x: 0, y: 0, width: bounds.width, height: bounds.height), standardSpacing: Self.standardSpacing,
             measure: Self.measure) {
             element.placesChildren(by: chain)
+            beginArrangement(width: bounds.width, height: bounds.height)
+            for item in items { item.view.setPlacedDrawing(nil, opacity: 1) }
             for item in items {
                 let child = element.arrangedChild(mount: item.mount)
                 let place = child.flatMap(chain.frame(of:))

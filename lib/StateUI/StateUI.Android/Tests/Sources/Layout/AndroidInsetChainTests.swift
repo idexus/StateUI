@@ -12,6 +12,7 @@ final class AndroidInsetChainTests: XCTestCase {
         [
             ("testAnInsetChainStandsItsViewsAtExactPlaces", testAnInsetChainStandsItsViewsAtExactPlaces),
             ("testContentLetUnderAnInsetChainKeepsItsFirstRowStill", testContentLetUnderAnInsetChainKeepsItsFirstRowStill),
+            ("testContentAChainsTurnMovesTravelsToItsNewPlace", testContentAChainsTurnMovesTravelsToItsNewPlace),
         ]
     }
 
@@ -99,6 +100,34 @@ final class AndroidInsetChainTests: XCTestCase {
                 }
                 XCTAssertTrue(seen.allSatisfy { abs($0 - 35) < 1 }, "the first row stands still: \(seen)")
             }
+        }
+    }
+
+    /// CONTENT A CHAIN'S TURN MOVES TRAVELS TO ITS NEW PLACE under the panel's law, as any layout's child does:
+    /// the inset's spacing grown from 0 to 40, halfway through the content stands halfway between below the heading
+    /// and 40 further down.
+    func testContentAChainsTurnMovesTravelsToItsNewPlace() throws {
+        try onMainActor {
+            let clock = DriverClock()
+            let spacing = State(wrappedValue: 0.0)
+            let host = AndroidRuntime.running(clock: clock) {
+                Rectangle().fill(.red).id("content")
+                    .safeAreaInset(edge: .top, spacing: spacing.wrappedValue) { Rectangle().fill(.blue).height(20) }
+                    .width(300).height(180).id("panel")
+                    .motionLaw(.eased(.milliseconds(200), curve: .linear))
+            }
+            host.layOut()
+            let content = try XCTUnwrap(host.view(id: .named("content")))
+            XCTAssertEqual(content.placedFrame.y, 20, accuracy: 1, "below the heading")
+            spacing.wrappedValue = 40
+            host.runtime.pump.turn()
+            host.layOut()
+            clock.now = 100
+            host.frame()
+            XCTAssertEqual(content.placedFrame.y, 40, accuracy: 4, "halfway on its way")
+            clock.now = 200
+            host.frame()
+            XCTAssertEqual(content.placedFrame.y, 60, accuracy: 1, "40 below the heading")
         }
     }
 }

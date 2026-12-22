@@ -130,8 +130,9 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
         // On an inset chain's path: each view on it in the whole room, each layer at its band's place, the content by
         // its own sizing and alignment in the room left it - one operation for every holder.
         // Design: docs/design/host/layout.md#an-inset-chain
+        // In the room it is bound for, as a traveling layout arranges: the chain's places and clearance alike.
         if let element = chainElement, let chain = element.insetChainToPlaceChildren(
-            in: bounds.placed, standardSpacing: Self.standardSpacing, measure: Self.measure) {
+            in: arrangementBounds.placed, standardSpacing: Self.standardSpacing, measure: Self.measure) {
             beginArrangement()
             element.placesChildren(by: chain)
             for item in items {

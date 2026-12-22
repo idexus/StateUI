@@ -275,6 +275,55 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
         }
     }
 
+    /// A CHAIN TRAVELING TO ANOTHER SIZE PLACES ITS VIEWS FOR THE ROOM IT IS BOUND FOR: an inset standing as wide as
+    /// its heading, the heading's words grown, travels to its new width - and on its way its content is placed for the
+    /// room it is bound for, as every traveling layout arranges, not for the width it passes.
+    func testAChainTravelingToAnotherSizePlacesForTheRoomItIsBoundFor() throws {
+        var now = 0.0
+        let host = testRuntime(
+            resourceDirectory: nil, presentsWindows: false, clock: { now }, reducesMotion: { false })
+        defer { host.finish() }
+        func panel(_ heading: String) -> HostPatch {
+            var outer = HostPatch(id: .named("outer"), type: .stack)
+            outer.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+            var words = HostPatch(id: .named("heading"), type: .text)
+            words.properties = [.text: .string(heading)]
+            var layer = HostPatch(id: .named("layer"), type: .zStack)
+            layer.children = .arranged([words])
+            var body = HostPatch(id: .named("content"), type: .text)
+            body.properties = [.text: .string("Body")]
+            var inset = HostPatch(id: .named("panel"), type: .safeAreaInset)
+            inset.wrapsContent = true
+            inset.properties = [
+                SafeAreaInsetContract.edge.token: SafeAreaEdge.top.memberValue,
+                SafeAreaInsetContract.spacing.token: .number(0),
+                .horizontalAlignment: .enumeration(HorizontalAlignment.start.rawValue),
+            ]
+            inset.children = .arranged([body, layer])
+            outer.children = .arranged([inset])
+            return outer
+        }
+        host.applyForTesting(panel("Short"))
+        let outer = try XCTUnwrap(host.viewForTesting(id: .named("outer")))
+        outer.frame = NSRect(x: 0, y: 0, width: 400, height: 200)
+        outer.layoutSubtreeIfNeeded()
+        let view = try XCTUnwrap(host.viewForTesting(id: .named("panel")))
+        let start = view.frame.width
+
+        host.applyForTesting(panel("A heading a good deal longer"))
+        outer.layoutSubtreeIfNeeded()
+        now = 100
+        host.advanceAnimationsForTesting()
+        outer.layoutSubtreeIfNeeded()
+        let bound = try XCTUnwrap((view as? AppKitTravelingLayout)?.arrangementRoom, "the inset travels")
+        XCTAssertGreaterThan(bound.width, start + 20, "to a wider room")
+        XCTAssertLessThan(view.frame.width, bound.width - 5, "and stands short of it on its way")
+        let content = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("content")))
+        let placed = try XCTUnwrap(host.runtime.travelingLayouts.placed(content.mount))
+        XCTAssertEqual(placed.room?.width ?? 0, Double(bound.width), accuracy: 0.5, "the room it is bound for")
+        XCTAssertEqual(placed.place.width, Double(bound.width), accuracy: 0.5, "placed across that room")
+    }
+
     func testBottomInsetGrowsWithTheHeadersFontAndAddsToThePagesClearance() throws {
         let font = State(wrappedValue: 14.0)
         let host = AppKitRuntime.running(reducesMotion: true) {
