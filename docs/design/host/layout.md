@@ -1042,10 +1042,11 @@ single child is (`InsetChainPlaces.frame(of:)`). A scroller the content is, or
 holds alone, keeps clear what of the bands covers the content where the content
 stands: a margin standing it below a band, or a narrow content centered beside
 a rail, keeps nothing clear of it; a scroller deeper in the content keeps
-clear what covers it where the views holding it stand it - a ZStack by the
-scroller's area and alignment, a stack along its axis, each by its own
-arithmetic; any other layout by its padding and the scroller's margins, the
-rest filled (`MountedElement.viewport(from:at:within:measure:)`) - and only
+clear what covers it where the views holding it stand it, each by its own
+arithmetic - a ZStack by the scroller's area and alignment, a stack along its
+axis and on its lines, a grid in its cell, a layout program where it last
+stood it (`MountedElement.place(_:by:in:measure:)`); any other layout by its
+padding and the scroller's margins, the rest filled (`MountedElement.viewport(from:at:within:measure:)`) - and only
 what of it shows: what stands in the chain's room and in each view on the way
 that clips what it holds, which nothing covers past. A scroller a stack stands
 at its measured 600 in a room 180 tall keeps clear the 30 of a band at the

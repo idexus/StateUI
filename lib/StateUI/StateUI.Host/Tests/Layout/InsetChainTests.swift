@@ -208,6 +208,39 @@ final class InsetChainTests: XCTestCase {
         }, 0, "40 down by its own margin")
     }
 
+    /// A SCROLLER STANDS WHERE ITS HOLDER STANDS IT: under a heading 30 tall, one in a grid's second row below a first
+    /// row 40 tall keeps nothing clear; one 40 tall in a wrapping row over a foot 30 tall stands on the row's first
+    /// line, its own alignment to the foot no matter, and keeps nothing clear there; one a layout program stands 40
+    /// down keeps nothing clear under the heading.
+    func testAScrollerStandsWhereItsHolderStandsIt() throws {
+        let grid = try head {
+            Grid { ScrollView { Text("Rows") }.gridRow(1) }.rows(.fixed(40), .fill).ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .node
+        }
+        XCTAssertEqual(try places(grid).clearance.top, 0, "in the grid's second row")
+
+        let wrapped = try head {
+            HStack { ScrollView { Text("Rows") }.width(100).height(40).alignment(vertical: .bottom) }.wraps(true)
+                .ignoresSafeArea(.bottom)
+                .safeAreaInset(edge: .bottom, spacing: 0) { Text("Thirty") }
+                .node
+        }
+        XCTAssertEqual(try places(wrapped).clearance.bottom, 0, "on the wrapped row's first line")
+
+        let bench = LayoutBench()
+        bench.laid({
+            Layout([0]) { _ in ScrollView { Text("Rows") } } placements: { _ in
+                [Placement(Rect(x: 0, y: 40, width: 300, height: 140))]
+            }
+            .ignoresSafeArea(.top)
+            .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+            .node
+        }, room: room)
+        let program = try XCTUnwrap(bench.element(.page)?.arrangedChildren.first)
+        XCTAssertEqual(try places(program).clearance.top, 0, "where its program stands it")
+    }
+
     /// A SCROLLER STANDING PAST ITS CONTENT KEEPS CLEAR WHAT COVERS IT THERE: under a heading 30 tall, a scroller its
     /// stack pulls 20 up by its margin keeps 20 clear, the stack clipping nothing; the stack clipping what it holds,
     /// nothing; a scroller in an area wholly below the room, or right of it, nothing on any side.

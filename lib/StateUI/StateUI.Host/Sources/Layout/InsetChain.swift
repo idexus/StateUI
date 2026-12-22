@@ -126,8 +126,8 @@ extension MountedElement {
     }
 
     /// Where `holder` stands `child` in `frame` by its own arithmetic - a ZStack by the child's area and alignment, a
-    /// scope as the ZStack it is, a stack along its axis - measured (`measure`) as the holder measures; nil for any
-    /// other holder.
+    /// scope as the ZStack it is, a stack along its axis and on its lines, a grid in its cell, a layout program where
+    /// it last stood it - measured (`measure`) as the holder measures; nil for any other holder.
     /// Design: docs/design/host/layout.md#an-inset-chain
     @MainActor
     static func place(
@@ -142,11 +142,27 @@ extension MountedElement {
                 return ZStackArithmetic.places(of: [item], in: frame, padding: padding, direction: direction).first
                     .flatMap { $0 } ?? frame
             case .stack:
-                let orientation = holder.value(StackContract.orientation.token).flatMap(Orientation.init(memberValue:))
-                    ?? .vertical
+                let values = ElementValues<StackContract>(changed: [], reading: { holder.value($0) })
                 return StackArithmetic.places(
-                    of: [item], orientation: orientation, spacing: 0, padding: padding, in: frame, direction: direction
+                    of: [item], orientation: values[StackContract.orientation] ?? .vertical,
+                    spacing: values[StackElementContract.spacing] ?? 0, lines: StackArithmetic.Lines(values),
+                    padding: padding, in: frame, direction: direction
                 ).first.flatMap { $0 } ?? frame
+            case .grid:
+                let values = ElementValues<GridContract>(changed: [], reading: { holder.value($0) })
+                return GridArithmetic.places(
+                    of: [item], rows: values[GridContract.rows] ?? [], columns: values[GridContract.columns] ?? [],
+                    rowSpacing: values[GridContract.rowSpacing] ?? 0,
+                    columnSpacing: values[GridContract.columnSpacing] ?? 0,
+                    padding: padding, in: frame, direction: direction
+                ).first.flatMap { $0 } ?? frame
+            case .layout:
+                guard let run = holder.placements, let index = holder.programPlacedChildren.firstIndex(of: child.mount),
+                      run.places.indices.contains(index)
+                else { return nil }
+                let room = Rect(x: 0, y: 0, width: frame.width, height: frame.height)
+                let place = run.direction.places(run.writtenPlace(of: index), in: room)
+                return Rect(x: frame.x + place.x, y: frame.y + place.y, width: place.width, height: place.height)
             default:
                 return nil
             }
