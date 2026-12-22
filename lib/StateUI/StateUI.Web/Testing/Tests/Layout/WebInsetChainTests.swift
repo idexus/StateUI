@@ -85,6 +85,29 @@ final class WebInsetChainTests: XCTestCase {
         }
     }
 
+    /// A RIGHT-TO-LEFT SCROLLER'S EDGES ARE TOLD FROM THE LEFT: rows running across under a rail at the panel's start - its
+    /// right - rest clear of it there and leave it bare; gone on 10, they pass under it and its ground shows.
+    func testARightToLeftScrollersEdgesAreToldFromTheLeft() throws {
+        let host = WebRuntime.running {
+            Grid { ScrollView { Rectangle().fill(.red).width(900).height(100) }.orientations(.horizontal).id("scroller") }
+                .ignoresSafeArea(.horizontal)
+                .safeAreaInset(edge: .start, spacing: 0) { Rectangle().fill(.blue).width(40).id("rail") }
+                .layoutDirection(.rightToLeft)
+                .width(240).height(160).id("panel")
+        }
+        let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
+        host.settle { node("rail").map { WebRelay.size(of: $0).width == 40 } == true }
+        let (rail, scroller) = (try XCTUnwrap(node("rail")), try XCTUnwrap(node("scroller")))
+        let drawn = {
+            try WebBrowser.number(
+                "e.parentElement.querySelector(':scope > .stateui-inset-ground')?.getBoundingClientRect().width ?? 0", on: rail) ?? 0
+        }
+        XCTAssertEqual(try drawn(), 0, "at rest, the rows clear of the rail")
+        try WebBrowser.run("e.scrollLeft = -10", on: scroller)
+        host.settle { (try? drawn()) == 40 }
+        XCTAssertEqual(try drawn(), 40, "under it")
+    }
+
     /// A CHAIN ASKS ITS OWN SIZE OF THE PAGE: in a column, an inset with a heading 30 tall over a body 100 tall stands
     /// 130 tall, what follows it below - and 100 where the body runs under the heading.
     func testAChainAsksItsOwnSizeOfThePage() throws {

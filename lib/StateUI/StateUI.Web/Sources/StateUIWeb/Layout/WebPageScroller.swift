@@ -15,7 +15,12 @@ protocol WebPageScroller: InsetScroller {
 }
 
 extension WebPageScroller where Self: WebDOMView {
-    var standing: (offset: Point, reach: Point) { (WebElement.standing(self), WebElement.reach(self)) }
+    /// Where it stands and the farthest it stands, left to right: the browser counts a right-to-left scroller back from
+    /// its right end, from nought down.
+    var standing: (offset: Point, reach: Point) {
+        let (at, reach) = (WebElement.standing(self), WebElement.reach(self))
+        return (isRightToLeft ? Point(x: reach.x + at.x, y: at.y) : at, reach)
+    }
 }
 
 extension WebScrollView: WebPageScroller {}
