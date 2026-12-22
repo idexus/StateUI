@@ -208,6 +208,27 @@ final class InsetChainTests: XCTestCase {
         }, 0, "40 down by its own margin")
     }
 
+    /// A SCROLLER STANDING PAST ITS CONTENT KEEPS CLEAR WHAT COVERS IT THERE: under a heading 30 tall, a scroller its
+    /// stack pulls 20 up by its margin keeps 20 clear, the stack clipping nothing; the stack clipping what it holds,
+    /// nothing; a scroller in an area wholly below the room, or right of it, nothing on any side.
+    func testAScrollerStandingPastItsContentKeepsClearWhatCoversItThere() throws {
+        let pulled = { (clips: Bool) in
+            VStack { ScrollView { Text("Rows") }.margin(start: 0, top: -20, end: 0, bottom: 0) }.clipsContent(clips)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .node
+        }
+        XCTAssertEqual(try places(try head { pulled(false) }).clearance.top, 20, "pulled under the heading")
+        XCTAssertEqual(try places(try head { pulled(true) }).clearance.top, 0, "clipped to its stack")
+        for area in [Rect(x: 0, y: 300, width: 300, height: 100), Rect(x: 320, y: 0, width: 100, height: 180)] {
+            let head = try head {
+                ZStack { ScrollView { Text("Rows") }.area(.absolute(area)) }.ignoresSafeArea(.top)
+                    .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                    .node
+            }
+            XCTAssertEqual(try places(head).clearance, .none, "a scroller at \(area)")
+        }
+    }
+
     /// A SCROLLER LONGER THAN ITS ROOM KEEPS CLEAR WHAT COVERS IT IN THE ROOM: a stack standing a scroller 600 tall in
     /// a room 180 tall, under a band 30 tall at its foot, keeps 30 clear - what of it stands past the room nothing
     /// covers, and its own clearance read back with its length grows nothing.

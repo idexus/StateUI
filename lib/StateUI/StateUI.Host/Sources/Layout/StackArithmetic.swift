@@ -384,6 +384,9 @@ extension Rect {
             height: max(0, height - insets.top - insets.bottom))
     }
 
+    /// Whether this rectangle holds no area: nothing of it shows.
+    var isEmpty: Bool { width <= 0 || height <= 0 }
+
     /// What of this rectangle stands in `other`: none past a shared edge.
     func intersection(_ other: Rect) -> Rect {
         let (left, top) = (max(x, other.x), max(y, other.y))

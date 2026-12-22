@@ -98,18 +98,21 @@ extension MountedElement {
     /// Where the scroller `content` is, or holds alone, stands with `content` at `frame`: each view on the way to it
     /// places its child as its own arithmetic does - a ZStack by its area and alignment, a stack along its axis -
     /// measured (`measure`) as its holder measures; any other stands it in what its padding leaves, its margins clear,
-    /// filling the rest - and of that, what stands in `frame`: nothing covers it past its room. `frame` itself where
-    /// `content` holds no scroller alone.
+    /// filling the rest - and of that, what shows: what stands in `room`, the chain's, and in each view on the way
+    /// that clips what it holds. Nothing covers it past them; a scroller that shows nothing is empty. `frame` itself
+    /// where `content` holds no scroller alone.
     /// Design: docs/design/host/layout.md#an-inset-chain
     @MainActor
     static func viewport(
-        from content: MountedElement, at frame: Rect,
+        from content: MountedElement, at frame: Rect, within room: Rect,
         measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
     ) -> Rect {
         let walk = content.scrollerWalk
         guard walk.last?.isScroller == true else { return frame }
+        var shown = room
         return zip(walk, walk.dropFirst()).reduce(frame) { frame, step in
             let (holder, child) = step
+            if holder.bool(.clipsContent) == true { shown = shown.intersection(frame) }
             guard !holder.wrapsContent else { return frame }
             if let placed = place(child, by: holder, in: frame, measure: measure) { return placed }
             let (padding, direction) = (holder.insets(.padding), holder.layoutDirection)
@@ -119,7 +122,7 @@ extension MountedElement {
                 x: frame.x + left, y: frame.y + top,
                 width: max(0, frame.width - left - inside.right - margin.right),
                 height: max(0, frame.height - top - inside.bottom - margin.bottom))
-        }.intersection(frame)
+        }.intersection(shown)
     }
 
     /// Where `holder` stands `child` in `frame` by its own arithmetic - a ZStack by the child's area and alignment, a
@@ -296,7 +299,8 @@ extension MountedElement {
                     safe: space.safe, whole: space.whole, edges: room.contentIgnoresSafeArea, direction: room.layoutDirection)
                 for element in room.roomPathToChainHead {
                     let holder = element.placingParent
-                    if let holder, holder !== room, let placed = Self.place(element, by: holder, in: frame, measure: measure) {
+                    if let holder, holder !== room,
+                       let placed = Self.place(element, by: holder, in: frame, measure: measure) {
                         frame = placed
                         continue
                     }
@@ -424,8 +428,10 @@ extension MountedElement {
         }
         if let element = path.content, let content { frames[ObjectIdentifier(element)] = content }
         let viewport = path.content.flatMap { element in
-            content.map { Self.viewport(from: element, at: $0, measure: measure) }
+            content.map { Self.viewport(from: element, at: $0, within: space.whole, measure: measure) }
         }
+        let shown = viewport ?? room
+        let clearance = shown.isEmpty ? .none : SafeAreaArithmetic.clearance(room: shown, safe: allocation.safe)
         let (whole, safe) = (space.whole, allocation.safe)
         let covered = Set<RoomSide>([
             safe.y > whole.y ? .top : nil, safe.x > whole.x ? .left : nil,
@@ -434,8 +440,7 @@ extension MountedElement {
         ].compactMap { $0 })
         return InsetChainPlaces(
             frames: frames, content: path.content, contentRoom: room, places: allocation.places,
-            clearance: SafeAreaArithmetic.clearance(room: viewport ?? room, safe: allocation.safe), path: path.passed,
-            covered: covered, under: path.under.intersection(covered))
+            clearance: clearance, path: path.passed, covered: covered, under: path.under.intersection(covered))
     }
 }
 
