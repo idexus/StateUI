@@ -1097,12 +1097,14 @@ room out (`standsContent(in:)`): the whole room the content may draw in, what
 stands clear of its bars and keyboard, and how far the ground reaches, in the
 coordinates of the room the content is placed in. The chain's first inset
 then stands where what the chain holds runs under (`contentIgnoresSafeArea`
-reads its path's sides through the chain), and a chain filling that room takes
-the room's space as it stands there (`LayoutSpace.localized`): its bands are
-allocated in what is safe - below the bars, above the keyboard - and the
-content stands in what they leave, out to the whole room on each side it runs
-under. A chain sized otherwise - a panel of its own size - stands in its own
-bounds, as any content does. The scroller the content is keeps the one clearance the chain
+reads its path's sides through the chain), and the chain takes the room's
+space as its first inset stands in it (`LayoutSpace.localized`) - each view on
+the way placed by the single-child arithmetic, as its holder places it: its
+bands are allocated in what is safe - below the bars, above the keyboard - and
+the content stands in what they leave, out to the whole room on each side it
+runs under. A chain of its own size takes what of the bars covers it: one 240
+wide in a page 300 wide still stands its heading below bars 60 deep, one wholly
+below them nothing, one 45 down the bars' last 15. The scroller the content is keeps the one clearance the chain
 works out - under bars 60 deep and two headings of 30 and 20, 110 - as the
 chain's part, and the room keeps none of its own (`pageClearance`), so nothing
 is counted twice; a heading gone, 90, in one more update. A space standing

@@ -60,6 +60,39 @@ final class RoomChainTests: XCTestCase {
         XCTAssertEqual(recording.applied.map(\.bottom), [74, 74])
     }
 
+    /// A CHAIN OF ITS OWN SIZE STANDS BY WHAT OF THE BARS COVERS IT: 240 wide in a page 300 wide, its heading stands
+    /// below bars 60 deep and its scroller keeps 90 clear; 200 tall at the page's foot, nothing covers it; 45 down,
+    /// the bars cover its first 15.
+    func testAChainOfItsOwnSizeStandsByWhatOfTheBarsCoversIt() throws {
+        @ViewBuilder func rows() -> some View { VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top) }
+        let narrower = {
+            rows().safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }.width(240).node
+        }
+        let atTheFoot = {
+            rows().safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }.height(200).alignment(vertical: .bottom).node
+        }
+        let down = {
+            rows().safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }.height(200).alignment(vertical: .top)
+                .margin(start: 0, top: 45, end: 0, bottom: 0).node
+        }
+        let cases: [(name: String, tree: () -> Node, frame: Rect, heading: Double)] = [
+            ("narrower", narrower, Rect(x: 30, y: 0, width: 240, height: 600), 60),
+            ("at the foot", atTheFoot, Rect(x: 0, y: 400, width: 300, height: 200), 0),
+            ("45 down", down, Rect(x: 0, y: 45, width: 300, height: 200), 15),
+        ]
+        for each in cases {
+            let bench = LayoutBench()
+            bench.mounted(each.tree)
+            let room = try XCTUnwrap(bench.element(.page))
+            room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+            let head = try XCTUnwrap(room.roomChainHead)
+            let bounds = Rect(x: 0, y: 0, width: each.frame.width, height: each.frame.height)
+            let chain = try XCTUnwrap(head.insetChainToPlaceChildren(in: bounds, standardSpacing: 8, measure: measure))
+            XCTAssertEqual(chain.frame(of: try XCTUnwrap(head.insetLayer))?.y, each.heading, "the heading, \(each.name)")
+            XCTAssertEqual(chain.clearance.top, each.heading + 30, "the scroller, \(each.name)")
+        }
+    }
+
     /// A ROOM STANDING ITS CONTENT ANEW HAS ITS CHAIN STAND AGAIN: another safe rectangle in the same whole room - a
     /// keyboard come up - lays the chain's first inset out again.
     func testARoomsSpaceTurningLaysItsChainOutAgain() throws {

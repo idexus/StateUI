@@ -216,14 +216,20 @@ extension MountedElement {
         in bounds: Rect, standardSpacing: Double, measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
     ) -> InsetChainPlaces? {
         guard let head = insetChainHead else { return nil }
-        // The room's space as the first inset stands in it - where the room stands its content, by the same
-        // arithmetic - for a chain filling that room; one sized otherwise, a panel, stands in its own bounds alone.
+        // The room's space as the first inset stands in it: in the room the room stands its content in, each view on
+        // the way to the first inset placed by the single-child arithmetic, as its holder places it.
         let space = head.roomStandingIt.flatMap { room in
-            room.roomSpace.flatMap { space -> LayoutSpace? in
-                let standing = SafeAreaArithmetic.room(
+            room.roomSpace.map { space -> LayoutSpace in
+                var frame = SafeAreaArithmetic.room(
                     safe: space.safe, whole: space.whole, edges: room.contentIgnoresSafeArea, direction: room.layoutDirection)
-                guard abs(standing.width - bounds.width) < 0.5, abs(standing.height - bounds.height) < 0.5 else { return nil }
-                return space.localized(to: standing)
+                for element in room.roomPathToChainHead {
+                    frame = withoutActuallyEscaping(measure) { measure in
+                        SingleChildArithmetic.place(
+                            of: MeasuredChild(values: element.layoutValues, isShown: true) { measure(element, $0, $1) },
+                            in: frame, direction: element.parent?.layoutDirection ?? room.layoutDirection)
+                    }
+                }
+                return space.localized(to: frame)
             }
         }
         return head.insetChainPlaces(in: bounds, space: space, standardSpacing: standardSpacing, measure: measure)
@@ -239,6 +245,18 @@ extension MountedElement {
             held = element.standsContentInItsOwnRoom ? nil : element.wrappedContent
         }
         return nil
+    }
+
+    /// The views from this room's content to the first inset of the chain at it, that inset last; none for no chain.
+    var roomPathToChainHead: [MountedElement] {
+        guard isRoom else { return [] }
+        var (path, held) = ([MountedElement](), arrangedChildren.first)
+        while let element = held {
+            path.append(element)
+            if element.type == .safeAreaInset { return path }
+            held = element.standsContentInItsOwnRoom ? nil : element.wrappedContent
+        }
+        return []
     }
 
     /// The room whose content this inset begins the chain of; nil for any other view.
