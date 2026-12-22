@@ -53,9 +53,9 @@ enum ScrollEdgeSurfaces {
 
     /// The grounds the inset layers among `surfaces` draw at `side` as `edge` stands, by their mounts: one for each
     /// covered run of surfaces touching one another, by the innermost of them - under the insets it touches, out to a
-    /// bar outside them, which draws its own. None for an edge showing nothing.
+    /// bar outside them, which draws its own - in `hue`. None for an edge showing nothing.
     static func grounds(
-        of surfaces: [EdgeSurface], at side: RoomSide, under edge: ScrollEdge
+        of surfaces: [EdgeSurface], at side: RoomSide, under edge: ScrollEdge, hue: MemberValue?
     ) -> [UInt64: InsetGround] {
         guard edge.treatment != .none else { return [:] }
         return edge.boundary.groups.reduce(into: [:]) { grounds, group in
@@ -73,7 +73,8 @@ enum ScrollEdgeSurfaces {
             case .right: Rect(x: 0, y: down, width: depth, height: ground.height)
             }
             grounds[owner] = InsetGround(
-                side: side, frame: frame, treatment: edge.treatment, holdsLine: group.inner == edge.boundary.line)
+                side: side, frame: frame, treatment: edge.treatment, holdsLine: group.inner == edge.boundary.line,
+                hue: hue)
         }
     }
 

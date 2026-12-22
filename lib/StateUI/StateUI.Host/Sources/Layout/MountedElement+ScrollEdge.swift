@@ -95,8 +95,9 @@ extension MountedElement {
     /// here and draws none now show none.
     private func showGrounds(under surfaces: [RoomSide: [EdgeSurface]], _ edges: [RoomSide: ScrollEdge]) {
         var grounds: [UInt64: InsetGround] = [:]
+        let hue = edges.isEmpty ? nil : enclosing(type: .page)?.bottomViewTint
         for (side, edge) in edges {
-            grounds.merge(ScrollEdgeSurfaces.grounds(of: surfaces[side] ?? [], at: side, under: edge)) { $1 }
+            grounds.merge(ScrollEdgeSurfaces.grounds(of: surfaces[side] ?? [], at: side, under: edge, hue: hue)) { $1 }
         }
         for mount in groundedLayers.union(grounds.keys).sorted() {
             guard let layer = tree?.element(mount: mount), layer.shownGround != grounds[mount] else { continue }
@@ -109,15 +110,22 @@ extension MountedElement {
     /// A word on scroll edges this view holds turned: each scroller under it, and each chain over still content here,
     /// shows its edges again.
     func scrollEdgeWordsTurned() {
-        func turn(_ element: MountedElement) {
-            if element.shownScrollEdges != nil { element.scrollEdgesTurned() }
-            if element.stillSurfaces != nil { element.stillEdgesTurned() }
-            element.children.forEach(turn)
-        }
-        turn(self)
+        turnScrollEdgesHeld()
         // The bars of the page shown over them show the word too.
         if standsOnAPagesPath { tree?.chromeTouched = true }
         if let head = insetChainHead, head !== self, head.stillSurfaces != nil { head.stillEdgesTurned() }
+    }
+
+    /// What this page, arrangement or window stands on turned, the hue its insets' grounds take: they show again.
+    func pageGroundTurned() {
+        guard type == .page || type == .window || isArrangement else { return }
+        turnScrollEdgesHeld()
+    }
+
+    private func turnScrollEdgesHeld() {
+        if shownScrollEdges != nil { scrollEdgesTurned() }
+        if stillSurfaces != nil { stillEdgesTurned() }
+        for child in children { child.turnScrollEdgesHeld() }
     }
 
     /// The words on scroll edges this view holds, by their mounts.

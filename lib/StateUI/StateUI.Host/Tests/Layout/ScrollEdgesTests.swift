@@ -155,7 +155,7 @@ final class ScrollEdgesTests: XCTestCase {
         let heading = try XCTUnwrap(layer(saying: "Thirty", under: benches.last?.element(.page)))
         XCTAssertEqual(heading.shownGrounds, [], "at rest, the layer as written")
         for (stands, ground) in [
-            (10.0, InsetGround(side: .top, frame: Rect(x: 0, y: 0, width: 300, height: 30), treatment: .automatic, holdsLine: true)),
+            (10.0, InsetGround(side: .top, frame: Rect(x: 0, y: 0, width: 300, height: 30), treatment: .automatic, holdsLine: true, hue: nil)),
             (0, nil),
         ] {
             recording.standing = (Point(x: 0, y: stands), Point(x: 0, y: 400))
@@ -199,9 +199,33 @@ final class ScrollEdgesTests: XCTestCase {
             (RoomSide.top, Rect(x: 0, y: 19, width: 300, height: 1)), (.bottom, Rect(x: 0, y: -30, width: 300, height: 1)),
             (.left, Rect(x: 299, y: -30, width: 1, height: 50)), (.right, Rect(x: 0, y: -30, width: 1, height: 50)),
         ] {
-            XCTAssertEqual(InsetGround(side: side, frame: frame, treatment: .hard, holdsLine: true).lineFrame, line, "\(side)")
-            XCTAssertNil(InsetGround(side: side, frame: frame, treatment: .hard, holdsLine: false).lineFrame, "\(side)")
+            let ground = { InsetGround(side: side, frame: frame, treatment: .hard, holdsLine: $0, hue: nil) }
+            XCTAssertEqual(ground(true).lineFrame, line, "\(side)")
+            XCTAssertNil(ground(false).lineFrame, "\(side)")
         }
+    }
+
+    /// A GROUND TAKES ITS PAGE'S HUE, and another as the page's background turns, with no scroll between.
+    func testAGroundTakesItsPagesHue() throws {
+        let color = State(wrappedValue: Color.red)
+        let recording = EdgeScroller()
+        _ = try page({
+            VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .pageBackground(color.wrappedValue)
+                .node
+        }, recording: recording)
+        recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
+        recording.localEdgesChanged()
+        let page = try XCTUnwrap(benches.last?.element(.page))
+        let heading = try XCTUnwrap(layer(saying: "Thirty", under: page))
+        XCTAssertNotNil(page.bottomViewTint, "the page says its background")
+        XCTAssertEqual(heading.shownGrounds.last??.hue, page.bottomViewTint)
+        let red = page.bottomViewTint
+        color.wrappedValue = .blue
+        try XCTUnwrap(benches.last).render()
+        XCTAssertNotEqual(page.bottomViewTint, red)
+        XCTAssertEqual(heading.shownGrounds.last??.hue, page.bottomViewTint, "the page's as it turned")
     }
 
     /// A SCROLLER THAT LEAVES TAKES THE GROUND ITS ROWS HAD WITH IT: rows scrolled under a heading replaced by others at

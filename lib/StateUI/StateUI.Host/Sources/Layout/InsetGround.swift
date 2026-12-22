@@ -16,6 +16,9 @@
     public let treatment: ScrollEdgeTreatment
     /// Whether the edge's one line stands along its inner side: the innermost ground's alone.
     public let holdsLine: Bool
+    /// The color the ground takes its hue from: what the page it stands on stands on (`bottomViewTint`), as the page's
+    /// bars take theirs; nil for the platform's own.
+    public let hue: MemberValue?
 
     /// Where the edge's line stands, in the layer's own coordinates: along the ground's inner side, one thick; nil
     /// where another ground holds it. A host drawing one stands it over the inset, which may be opaque.

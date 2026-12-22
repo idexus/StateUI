@@ -1539,8 +1539,12 @@ under its layer and over what passes there. Insets touching one another draw
 one, by the innermost of them - its layer stands under the others - out to a
 bar outside them, which draws its own: a heading 30 and a heading 20 right
 below it, one 50 deep; 16 apart, one each, the edge's line along the lower
-alone. A layer is told as its ground comes, turns or goes, and none for
-`.none`. What passes under is told by where things stand, not by what the
+alone (`InsetGround.lineFrame`), which a host stands over the inset, as an
+opaque heading would hide one under it. The ground takes its page's hue
+(`InsetGround.hue`), as the page's bars take theirs, and shows again as the
+background of the page, its arrangement or its window turns
+(`pageGroundTurned`). A layer is told as its ground comes, turns or goes, and
+none for `.none`. What passes under is told by where things stand, not by what the
 content ignores: a heading whose spacing of -10 stands it over its rows draws
 its ground at rest, and content that scrolls not at all stands under every
 inset reaching over it (`stillSurfaces`).

@@ -861,6 +861,7 @@
         if changed.contains(.ignoresSafeArea), described { ignoredEdgeTurned() }
         if changed.contains(.clipsContent), described { windowTurned() }
         if type == ScrollEdgeContract.nodeType, described, !changed.isEmpty { parent?.scrollEdgeWordsTurned() }
+        if changed.contains(.background), described { pageGroundTurned() }
         if !applying.untouched { native.applied(changed: presenting, wasDescribed: described) }
         if insetEdge != nil || insetScroller != nil { applyLocalSafeArea() }
         described = true
@@ -1291,6 +1292,7 @@
         if changed.contains(.ignoresSafeArea) { ignoredEdgeTurned() }
         if changed.contains(.clipsContent) { windowTurned() }
         if type == ScrollEdgeContract.nodeType { parent?.scrollEdgeWordsTurned() }
+        if changed.contains(.background) { pageGroundTurned() }
         // The grid places the content it holds by the edges its content path ignores: deep in it, the grid arranges.
         if let inset, inset.content !== self { inset.grid.native.arrangeChildren() }
         let insetChanged = inset?.content === self
