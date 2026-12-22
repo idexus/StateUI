@@ -38,6 +38,7 @@ extension AndroidElement {
 
     /// Hands a layout its children's items, in order, and a label the runs of its spans.
     func arrangeChildren() {
+        if frame != nil { _ = standingView }
         if let items = view as? AndroidItemsView { return items.childrenChanged() }
         if let label = view as? AndroidTextView {
             return arrangeRuns(of: label)
@@ -112,7 +113,7 @@ extension AndroidElement {
 
     /// What this element gives the layout it stands in: its view, or the first view of an element drawn by its parent.
     var layoutItem: AndroidLayoutChild? {
-        guard let view else { return element.arrangedChildren.lazy.compactMap(\.android.layoutItem).first }
+        guard let view = standingView else { return element.arrangedChildren.lazy.compactMap(\.android.layoutItem).first }
 
         var item = AndroidLayoutChild(view: view, values: element.layoutValues, isShown: isShown)
         item.mount = element.mount

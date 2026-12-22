@@ -56,6 +56,7 @@ final class AndroidPagesTests: XCTestCase {
             ("testAPageStandsClearOfTheSystemsBarsUnlessItSaysSo", testAPageStandsClearOfTheSystemsBarsUnlessItSaysSo),
             ("testARootDrawnEdgeToEdgeHearsTheStatusBar", testARootDrawnEdgeToEdgeHearsTheStatusBar),
             ("testAStacksBarReachesUnderTheStatusBar", testAStacksBarReachesUnderTheStatusBar),
+            ("testAStacksInsetsStandAroundItsBarAndItsPages", testAStacksInsetsStandAroundItsBarAndItsPages),
             ("testAPagesScrollerUnderTheNavigationBarKeepsItsLastRowClear", testAPagesScrollerUnderTheNavigationBarKeepsItsLastRowClear),
             ("testAPagesScrollerKeepsTheBarsClearAsItsAxesChange", testAPagesScrollerKeepsTheBarsClearAsItsAxesChange),
             ("testASheetStaysAsTheArrangementUnderItChanges", testASheetStaysAsTheArrangementUnderItChanges),
@@ -1439,6 +1440,53 @@ extension AndroidPagesTests {
             XCTAssertEqual(content.frame.y, 0, "the page right below the bar, in its own place")
             XCTAssertEqual(content.frame.height, 1920 - bar.frame.height - 96, "clear of the navigation bar")
         }
+    }
+
+    /// A STACK'S INSETS STAND AROUND ITS BAR AND ITS PAGES: a banner below the status bar with the stack's bar below it,
+    /// a player over the navigation bar - and a page pushed leaves both where they stand, the same views.
+    func testAStacksInsetsStandAroundItsBarAndItsPages() throws {
+        try onMainActor {
+            let path = State(wrappedValue: [Int]())
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                NavigationStack(path.projectedValue) {
+                    ZStack {}.id("root").pageTitle("Root")
+                } destination: { _ in ZStack {}.id("next").pageTitle("Next") }
+                .safeAreaInset(edge: .top) { Rectangle().fill(.red).height(40).id("banner") }
+                .safeAreaInset(edge: .bottom) { Rectangle().fill(.blue).height(60).id("player") }
+            }
+            host.insetsChanged(left: 0, top: 48, right: 0, bottom: 96, keyboard: 0)
+            host.layOut()
+            let stack = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
+            let views = try ["banner", "player"].map { try XCTUnwrap(host.view(id: .named($0))) }
+            // The system's bars are told in pixels, the insets asked in points.
+            let (banner, player) = (40 * stack.density, 60 * stack.density)
+            for page in ["root", "next"] {
+                let content = try XCTUnwrap(host.view(id: .named(page)))
+                XCTAssertEqual(Self.top(views[0]), 48, "\(page): the banner below the status bar")
+                XCTAssertEqual(Self.top(stack.bar), 48 + banner, "\(page): the stack's bar below the banner")
+                XCTAssertEqual(Java.callInt(stack.bar.reference, TestJava.getPaddingTop), 0, "no status bar over it")
+                XCTAssertEqual(Self.top(views[1]), 1920 - 96 - player, "\(page): the player over the navigation bar")
+                XCTAssertEqual(Self.top(content) + Double(content.frame.height), 1920 - 96 - player, "\(page): its page above it")
+                path.wrappedValue = [1]
+                host.runtime.pump.turn()
+                host.layOut()
+                XCTAssertTrue(try ["banner", "player"].map { try XCTUnwrap(host.view(id: .named($0))) }
+                    .elementsEqual(views, by: ===), "the same views")
+            }
+        }
+    }
+
+    /// Where `view` stands down from the window's top, in pixels.
+    @MainActor private static func top(_ view: AndroidView) -> Double {
+        var (y, each) = (0.0, Optional(view.outermost))
+        Java.frame {
+            while let one = each {
+                y += Double(Java.callInt(one, TestJava.getTop))
+                let parent = Java.callObject(one, JavaAPI.getParent)
+                each = parent.flatMap { Java.jni.IsInstanceOf(Java.env, $0, JavaAPI.view) != 0 ? $0 : nil }
+            }
+        }
+        return y
     }
 
     /// A page's scroller let under the navigation bar keeps its depth clear at its end, Android's padding drawn

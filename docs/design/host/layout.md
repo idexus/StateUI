@@ -1182,6 +1182,24 @@ otherwise - a keyboard come up, the bars turned - lays the chain out again.
 Until a room's host says a space, the room stands its chain as any other
 content, in what is safe.
 
+## An arrangement's insets
+
+An inset written on a stack, tabs or a sidebar view is the arrangement's own
+([what an arrangement declares](../views/pages.md#what-an-arrangement-declares)):
+it stays as the pages change, so a field in it keeps the keyboard through a
+push. The host layer stands the insets around the whole of the arrangement, its
+bars and its pages alike (`MountedElement.arrangementPlaces`): each in its band,
+the last written outermost, in what stays safe of the room - and hands the
+arrangement what they leave. Past an inset nothing more covers it: under a
+banner below the status bar a stack's bar no longer reaches under the status
+bar. On a side with no inset it reaches the room's edge, under what covers that.
+No page runs under an arrangement's inset, so it draws no edge.
+
+A host whose arrangement is a view holds it in a frame with the insets' views
+around it (Android's `AndroidArrangementFrame`), made as it first holds an inset
+and kept from then on, and shows the frame wherever a window, a sheet or another
+arrangement would show the view (`standingView`).
+
 ## A bar at the foot
 
 A page's bar at its foot (`.toolbar(.bottom)`) stands across the safe area as

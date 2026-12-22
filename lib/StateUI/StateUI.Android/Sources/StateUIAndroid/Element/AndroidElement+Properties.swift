@@ -126,6 +126,7 @@ extension AndroidElement {
         let walk = element.measuredUpward()
         for each in walk.layouts {
             (each.android.view as? AndroidLayoutView)?.forgetMeasurements()
+            each.android.frame?.forgetMeasurements()
             // A control holding content keeps its content's size in its holder, which is no element's view.
             (each.android.view as? any AndroidContentFace)?.contentHolder?.forgetMeasurements()
         }

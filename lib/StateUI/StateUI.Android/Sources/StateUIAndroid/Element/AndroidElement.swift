@@ -49,6 +49,23 @@ final class AndroidElement: NativeElement {
 
     var presentsView: Bool { view != nil }
 
+    /// The view standing for the element where a window, a sheet or another arrangement holds it: its own, or for an
+    /// arrangement holding insets the frame they stand in around it, made once and kept.
+    /// Design: docs/design/host/layout.md#an-arrangements-insets
+    var standingView: AndroidView? {
+        guard let arrangement = view as? AndroidLayoutView, frame != nil || !element.arrangementInsets.isEmpty else {
+            return view
+        }
+        let standing = frame ?? AndroidArrangementFrame(around: arrangement, of: element)
+        frame = standing
+        standing.direction = element.layoutDirection
+        standing.holdChildren()
+        return standing
+    }
+
+    /// The frame around an arrangement holding insets; nil until it holds any.
+    private(set) var frame: AndroidArrangementFrame?
+
     func standingValue(_ property: PropertyKey) -> MemberValue? {
         switch (type, property) {
         case (_, .opacity): view.map { .number($0.opacity) }
@@ -109,6 +126,7 @@ final class AndroidElement: NativeElement {
 
     func deactivate() {
         view?.detach()
+        frame?.detach()
     }
 }
 

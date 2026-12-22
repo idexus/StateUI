@@ -36,7 +36,7 @@ final class AndroidSheets {
         for _ in change.leaving { dismissTop() }
 
         for element in change.coming {
-            guard let view = element.android.view else { continue }
+            guard let view = element.android.standingView else { continue }
             view.forgetPlace()
             let card = Self.card(for: element, in: window)
             let holder = Java.frame {
@@ -59,7 +59,7 @@ final class AndroidSheets {
     /// Design: docs/design/host/pages.md#the-overlays-of-a-window
     func lay(_ sheets: [(sheet: MountedElement, overlays: [MountedElement])]) {
         for (sheet, overlays) in sheets {
-            guard let page = sheet.android.view, let held = Java.callObject(page.reference, JavaAPI.getParent) else {
+            guard let page = sheet.android.standingView, let held = Java.callObject(page.reference, JavaAPI.getParent) else {
                 continue
             }
             defer { Java.release(local: held) }
@@ -106,7 +106,7 @@ final class AndroidSheets {
     func standUnder(_ insets: Clearance) {
         for sheet in shown {
             let fills = Self.card(for: sheet.element, in: window).width == 0
-            (sheet.element.android.view as? AndroidLayoutView)?.roomInsets = fills ? insets : .none
+            (sheet.element.android.standingView as? AndroidLayoutView)?.roomInsets = fills ? insets : .none
             for overlay in laidOverlays[ObjectIdentifier(sheet.element)] ?? [] {
                 (overlay as? AndroidLayoutView)?.roomInsets = fills ? insets : .none
             }

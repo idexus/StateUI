@@ -349,7 +349,7 @@ final class AndroidRuntime {
         if let (_, arrangement) = changes.arrangement {
             // The arrangement shown before leaves alone; the new one stands under the overlays and the sheets.
             if let leaving = shownArrangement { Java.call(root.reference, JavaAPI.removeView, .object(leaving.reference)) }
-            shownArrangement = arrangement?.android.view
+            shownArrangement = arrangement?.android.standingView
             if let page = shownArrangement {
                 page.forgetPlace()
                 Java.call(root.reference, JavaAPI.addViewAt, .object(page.reference), .int(0))
@@ -441,7 +441,7 @@ final class AndroidRuntime {
     /// to the overlays.
     private func standUnderTheWindowsInsets() {
         runtime.tree.root?.first(type: .window)?.reportOnScreenKeyboard(keyboardStands)
-        (shownWindow.arrangement?.android.view as? AndroidLayoutView)?.roomInsets = windowInsets
+        (shownWindow.arrangement?.android.standingView as? AndroidLayoutView)?.roomInsets = windowInsets
         for overlay in shownWindow.overlays { (overlay.android.view as? AndroidLayoutView)?.roomInsets = windowInsets }
         sheets.standUnder(windowInsets)
     }

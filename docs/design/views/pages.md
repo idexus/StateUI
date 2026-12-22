@@ -259,8 +259,8 @@ bar, its title and icon where it declares them, its own state - and leaves
 out, said once, what a view's modifier writes on it: a width, a margin, a
 gesture.
 
-`identityScope(keeping:)` and the grid inset `safeAreaInset(_:_:)` would put
-the arrangement inside a ZStack or a grid. `wrappingContent` checks the same
+`identityScope(keeping:)` would put the arrangement inside a ZStack.
+`wrappingContent` checks the same
 root classification as `Node.page` before building the wrapper. An arrangement
 keeps its node and reports the ignored modifier. `safeAreaInset(edge:spacing:_:)`
 takes the same classification the other way: around an arrangement its inset is
