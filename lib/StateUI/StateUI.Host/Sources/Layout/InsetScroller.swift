@@ -20,6 +20,15 @@ extension InsetScroller {
         applyClearance(scrollClearances.combined)
     }
 
+    /// Sets every contribution at once - the page's and each local inset's, by its mount - and applies their sum once:
+    /// one geometry, one clearance, never a sum on its way.
+    /// Design: docs/design/host/layout.md#the-contents-room
+    public func keepClear(page: Clearance, local: [UInt64: Clearance]) {
+        scrollClearances.page = page
+        scrollClearances.local = local.filter { $0.value != .none }
+        applyClearance(scrollClearances.combined)
+    }
+
     /// Tells local inset edges when their scroller moves or its content extent changes.
     public func localEdgesChanged() {
         for key in scrollClearances.followers.keys.sorted() { scrollClearances.followers[key]?() }

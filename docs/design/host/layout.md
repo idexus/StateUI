@@ -980,7 +980,15 @@ it - or a scope on its path - ignores the safe area on, and its scroller keeps
 one clearance, from that room to what stays safe: under two top insets of 30
 and 20 below 60 of bars, 110, each counted once. A host laying the room
 applies that one clearance once all the geometry is known, keeping the
-scroller's position and its end in that update (`ScrollArithmetic`). An inset takes the platform's standard spacing
+scroller's position and its end in that update (`ScrollArithmetic`). A
+scroller takes every contribution of one geometry at once
+(`InsetScroller.keepClear(page:local:)`), never a sum on its way. A space
+also carries what the platform keeps inside the room (`ReservedRegion`): a
+division between two usable parts, or something standing over it. A child
+takes the space as it stands at its frame (`LayoutSpace.localized`), each
+rectangle cut to it and each region's part meeting it in its own
+coordinates, so a hinge through a room stands where it meets each pane; a
+region moved without the room resizing makes another space. An inset takes the platform's standard spacing
 where it says none, and one whose layer shows no view takes nothing.
 
 ## A bar's surfaces
