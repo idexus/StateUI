@@ -348,6 +348,46 @@ final class InsetChainTests: XCTestCase {
                        "never nothing on its way, the page's own update between")
     }
 
+    /// A PARKED CHAIN LETS ITS SCROLLER GO: a whole inset with its scroller, kept by an identity scope while it is not
+    /// shown, leaves nothing kept clear on the scroller as the patch parking it is applied, and keeps 30 again as it
+    /// comes back and stands.
+    func testAParkedChainLetsItsScrollerGo() throws {
+        let bench = LayoutBench()
+        let shown = State(wrappedValue: true)
+        bench.mounted {
+            ZStack {
+                if shown.wrappedValue {
+                    VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                        .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }.id("chain")
+                }
+            }
+            .identityScope(keeping: ["chain"])
+            .node
+        }
+        func head(in element: MountedElement?) -> MountedElement? {
+            guard let element else { return nil }
+            if element.type == .safeAreaInset { return element }
+            return element.children.lazy.compactMap { head(in: $0) }.first
+        }
+        let kept = try XCTUnwrap(head(in: bench.runtime?.tree.root))
+        let placed = { try XCTUnwrap(kept.insetChainPlaces(in: self.room, space: nil, standardSpacing: 8, measure: self.measure)) }
+        let scroller = try XCTUnwrap(try placed().content?.pageScroller)
+        let recording = ApplyingScroller()
+        (scroller.native as? NoView)?.scroller = recording
+        kept.placesChildren(by: try placed())
+        XCTAssertEqual(recording.applied.last?.top, 30)
+
+        shown.wrappedValue = false
+        bench.render()
+        XCTAssertTrue(head(in: bench.runtime?.tree.root) === kept, "the same inset, parked")
+        XCTAssertEqual(recording.applied.last?.top, 0, "nothing kept clear for a parked chain")
+
+        shown.wrappedValue = true
+        bench.render()
+        kept.placesChildren(by: try placed())
+        XCTAssertEqual(recording.applied.last?.top, 30, "30 again as it stands")
+    }
+
     /// A CHAIN TAKEN AWAY FROM A SCROLLER KEPT LETS ITS PART GO AT ONCE: the scroller an identity scope keeps stands on
     /// with no inset around it, and keeps nothing clear as the patch that took the inset away is applied.
     func testAChainTakenAwayFromAScrollerKeptLetsItsPartGoAtOnce() throws {

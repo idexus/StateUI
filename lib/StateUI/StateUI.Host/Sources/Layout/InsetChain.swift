@@ -421,10 +421,21 @@ extension MountedTree {
 }
 
 extension MountedElement {
+    /// Whether this view stands in the private structure of a scope above it - its keeping - with whatever chain holds
+    /// it there.
+    private var isParked: Bool {
+        var (child, each) = (self, parent)
+        while let element = each {
+            if element.wrapsContent, !element.standsContentInItsOwnRoom, !element.standsOnItsPath(child) { return true }
+            (child, each) = (element, element.parent)
+        }
+        return false
+    }
+
     /// Whether this scroller stands in the tree as what a chain's content is, or holds alone - a scroller parked by an
-    /// identity scope stands on no chain's path.
+    /// identity scope, alone or with its chain, stands on no chain's path.
     fileprivate var reachedByAChain: Bool {
-        guard lifecycle == .active else { return false }
+        guard lifecycle == .active, !isParked else { return false }
         var each = parent
         while let element = each {
             if element.type == .safeAreaInset, let head = element.insetChainHead,

@@ -1092,7 +1092,8 @@ room's own part go in that same update. A first inset reaching another
 scroller lets go of the part on the one it reached before where no chain
 reaches that one any more, and once each patch is applied the tree lets go of
 every part on a scroller no chain reaches - a chain taken away, its successor
-never placed, the scroller parked (`MountedTree.letGoOfUnreachedChainParts`).
+never placed, the scroller parked alone or with its whole chain - a scope's
+keeping is on no path (`MountedTree.letGoOfUnreachedChainParts`).
 A view wrapping its content touches the page's chrome where the children holding a declaration on its path turn in
 a patch (`declaringOnItsPath`), told by where each was written before it and
 after; a declaring branch a scope moves - into its keeping, out to another
