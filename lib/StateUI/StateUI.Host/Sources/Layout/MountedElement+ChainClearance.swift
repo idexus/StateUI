@@ -67,10 +67,12 @@ extension MountedElement {
     }
 
     /// Has this scroller keep clear in one update what the chains reaching it take - nil for none - and what its room
-    /// does: its own part as it stands now, or none where the chain at its content keeps the whole.
+    /// does: its own part as it stands now, or none where the chain at its content keeps the whole. One leaving is
+    /// drawn as it stood until it is gone, so it keeps what it kept.
     /// Design: docs/design/host/layout.md#a-rooms-chain
     func keepClear(chain: Clearance?) {
         guard let native = native.insetScroller else { return }
+        guard lifecycle == .active else { return scrollEdgesTurned() }
         if let room = roomKeepingIt {
             let keeps = chain == nil || room.roomChainHead == nil
             native.roomKeepsItsPart(keeps)

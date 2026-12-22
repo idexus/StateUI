@@ -689,6 +689,37 @@ final class InsetChainTests: XCTestCase {
         XCTAssertEqual(recording.applied.map(\.top), [20, 0], "nothing left clear once the patch is applied")
     }
 
+    /// A SCROLLER LEAVING BY AN EFFECT KEEPS WHAT IT KEPT: a panel with its inset fades as it stood, its rows clear of
+    /// the inset still, and nothing is written on its scroller until it is gone.
+    func testAScrollerLeavingByAnEffectKeepsWhatItKept() throws {
+        let bench = LayoutBench()
+        let shown = State(wrappedValue: true)
+        bench.mounted {
+            VStack {
+                if shown.wrappedValue {
+                    VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                        .safeAreaInset(edge: .top) { Text("Twenty") }
+                        .transition(Transition(enter: .identity, exit: .opacity))
+                        .motionLaw(.eased(.milliseconds(600), curve: .linear))
+                }
+            }
+            .node
+        }
+        let head = try XCTUnwrap(bench.runtime?.tree.root?.first(type: .safeAreaInset))
+        (try XCTUnwrap(head.parent).native as? NoView)?.keepsExits = true
+        let placed = try XCTUnwrap(head.insetChainPlaces(in: room, space: nil, measure: measure))
+        let scroller = try XCTUnwrap(placed.content?.pageScroller)
+        let recording = ApplyingScroller()
+        (scroller.native as? NoView)?.scroller = recording
+        head.placesChildren(by: placed)
+        XCTAssertEqual(recording.applied.map(\.top), [20])
+
+        shown.wrappedValue = false
+        bench.render()
+        XCTAssertEqual(scroller.lifecycle, .exiting)
+        XCTAssertEqual(recording.applied.map(\.top), [20], "as it stood, while it fades")
+    }
+
     /// A FIRST INSET'S CLEARANCE PASSES TO THE ONE NOW OUTSIDE IT IN ONE UPDATE: an inset that began the chain once and
     /// keeps 20 on its scroller, now inside a first inset 30 deep, has the scroller go from 20 to 50 at once - never
     /// 70 on its way, nor 0.
