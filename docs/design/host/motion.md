@@ -362,26 +362,26 @@ the chain's first inset lays out again, and - only where the sides the content
 runs under among those something stands on turn - the content and its rows
 arrive with the clearance its scroller keeps. An edge nothing covers, one a
 view on the path ignored already, or a turn back before the chain is placed
-again moves nothing, and the chain's motion goes on as it would: the chain's
-arrivals stand apart from a header's, and a turn back withdraws them
-(`TravelingLayouts.underlapTurned`). A placement marked by both takes both
-at once, so the next change travels again. Otherwise a chain's holders travel as every layout does: each
-begins its arrangement and places in the room it is bound for. A view under a local header
-(`.safeAreaInset`) that turns where it stands
-against the header's own edge - `ignoresSafeArea` letting it under the
-header, or keeping it clear again; another edge moves nothing there and is
-no turn (`MountedElement.runsUnderItsHeader`) - takes its new place at once, and its children
-theirs (`TravelingLayouts.safeAreaTurned`), whatever its layout's motion:
-the depth its scroller keeps clear of the header turns at once too, so its
-rows stand where they stood. Were the place to travel while the depth
-turned at once, the first row would drop by the header's depth and travel
-back. The turn is told as the patch carrying it is applied, before its
-layout arranges, and waits for the arrangement that places each view:
-neither another patch nor a toolkit's report of a pass ends it. Android lays
-out a frame later, after the switch's own patch; an iPad's split lays its
-panes out a pass after its page reports one - a turn let go at either was
-gone before its places were taken. A view gone takes its turn with it
-(`TravelingLayouts.remove(mount:)`).
+again moves nothing, and the chain's motion goes on as it would: a turn back
+withdraws the arrival (`TravelingLayouts.underlapTurned`). Otherwise a chain's
+holders travel as every layout does: each begins its arrangement and places in
+the room it is bound for.
+
+The content's place arrives because the depth its scroller keeps clear turns
+at once: were the place to travel while the depth turned at once, the first
+row would drop by the inset's depth and travel back. The turn is told as the
+patch carrying it is applied, before its layout arranges, and waits for the
+arrangement that places each view: neither another patch nor a toolkit's
+report of a pass ends it. Android lays out a frame later, after the switch's
+own patch; an iPad's split lays its panes out a pass after its page reports
+one - a turn let go at either was gone before its places were taken. A view
+gone takes its turn with it (`TravelingLayouts.remove(mount:)`).
+
+A room - a page, a popover - whose content turns an edge it ignores lays out
+again the same way, told by the host layer whatever the content is
+(`MountedElement.ignoredEdgeTurned`): a stack asks its toolkit for a layout of
+its own as its properties change, but a list, the platform's own view, asks
+none, and stayed under the bars it was let out from.
 
 ## A sidebar sliding
 

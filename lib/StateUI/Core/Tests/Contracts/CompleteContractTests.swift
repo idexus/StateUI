@@ -224,7 +224,6 @@ final class CompleteContractTests: XCTestCase {
         "SceneElement.swift": ["Window"],
         "WindowSession.swift": ["Window"],
         "View+PageValues.swift": ["Page"],
-        "View+SafeAreaInset.swift": ["Grid"],
         "View+Toolbar.swift": ["ToolbarGroup"],
         "StyleSheet.swift": ["VisualElement", "Button"],
         // `.id()`, written on every view, says what its presentation is shared by.

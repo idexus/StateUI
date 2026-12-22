@@ -16,7 +16,7 @@ content above its controls belongs inside that page. In this example
 `Text("Inbox")` above one button that opens note 7.
 
 1. Keep the path in `@State` on `NoteReader`. Start with an empty `[Int]`.
-2. Put `.safeAreaInset(.top)` on the root content **inside** the first
+2. Put `.safeAreaInset(edge: .top)` on the root content **inside** the first
    closure of `NavigationStack($path)`. The inset reserves space for the heading.
 3. Append the note ID to the path. The destination receives that ID.
    Remove the IDs to return to the root.

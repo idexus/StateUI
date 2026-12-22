@@ -10641,7 +10641,7 @@ enum Listings {
                     panels("movingEditor.page")
                         .pageTitle(left ? "Editing the original" : "Editing the review")
                         .identityScope(keeping: ["draft"])
-                        .safeAreaInset(edge: .bottom, spacing: 0) {
+                        .safeAreaInset(edge: .bottom) {
                             Button("Move editor") { left.toggle() }
                                 .accessibilityIdentifier("movingEditor.page.move")
                         }
@@ -11698,7 +11698,7 @@ enum Listings {
                         ItemsView(1..<61) { Text("File \($0).md").padding(horizontal: 12, vertical: 8) }
                     }
                     .ignoresSafeArea(under ? .top : [])
-                    .safeAreaInset(edge: .top, spacing: 0) { heading("Files") }
+                    .safeAreaInset(edge: .top) { heading("Files") }
                     .id("files")
 
                     Grid {
@@ -11708,7 +11708,7 @@ enum Listings {
                         }
                     }
                     .ignoresSafeArea(under ? .top : [])
-                    .safeAreaInset(edge: .top, spacing: 0) { heading("Note") }
+                    .safeAreaInset(edge: .top) { heading("Note") }
                     .id("note")
                 }
                 .gridRow(1)

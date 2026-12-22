@@ -16,7 +16,7 @@
             ConformanceCase("standsAloneAlongItsViewsEdge", proves: [VerdictSubject(SafeAreaInsetContract.self)]) { s in
                 s.start {
                     Rectangle().fill(.red).id("content")
-                        .safeAreaInset(edge: .top, spacing: 0) { Rectangle().fill(.blue).height(40).id("heading") }
+                        .safeAreaInset(edge: .top) { Rectangle().fill(.blue).height(40).id("heading") }
                         .width(300).height(180).id("panel")
                 }
                 try s.settle { try abs(relative(s, "heading").height - 40) < 1 }
@@ -47,11 +47,11 @@
                     ViewScope {
                         if other.wrappedValue { Text("Other") } else {
                             Rectangle().fill(.red).id("content")
-                                .safeAreaInset(edge: .top, spacing: 0) { Rectangle().fill(.green).height(20).id("inner") }
+                                .safeAreaInset(edge: .top) { Rectangle().fill(.green).height(20).id("inner") }
                         }
                     }
                     .onCreated {}
-                    .safeAreaInset(edge: .top, spacing: 0) { Rectangle().fill(.blue).height(30).id("outer") }
+                    .safeAreaInset(edge: .top) { Rectangle().fill(.blue).height(30).id("outer") }
                     .width(300).height(180).id("panel")
                 }
                 try s.settle { try abs(relative(s, "content").y - 50) < 1 }
@@ -63,7 +63,7 @@
                 let (height, spacing, shown) = (State(wrappedValue: 20.0), State(wrappedValue: 0.0), State(wrappedValue: true))
                 s.start {
                     Rectangle().fill(.red).id("content")
-                        .safeAreaInset(edge: .start, spacing: 0) { Rectangle().fill(.green).width(100).id("rail") }
+                        .safeAreaInset(edge: .start) { Rectangle().fill(.green).width(100).id("rail") }
                         .safeAreaInset(edge: .top, spacing: spacing.wrappedValue) {
                             Rectangle().fill(.blue).height(height.wrappedValue).isVisible(shown.wrappedValue).id("heading")
                         }
@@ -83,6 +83,7 @@
             },
             ignoring("itsContentRunsUnderTheEdgeItIsWrittenToIgnore", bound: false),
             ignoring("itsContentRunsUnderTheEdgeItsBindingIgnores", bound: true),
+            keepsClear(list: false), keepsClear(list: true), stillAsItTurns,
             ConformanceCase("itsSpacingStandsTheContentApartOrOverIt", proves: [
                 VerdictSubject(SafeAreaInsetContract.spacing),
             ]) { s in
@@ -130,8 +131,8 @@
             s.start {
                 (bound ? AnyView(ZStack { Rectangle().fill(.red) }.ignoresSafeArea(edges.projectedValue).id("content"))
                     : AnyView(ZStack { Rectangle().fill(.red) }.ignoresSafeArea(edges.wrappedValue).id("content")))
-                    .safeAreaInset(edge: .start, spacing: 0) { Rectangle().fill(.green).width(100).id("rail") }
-                    .safeAreaInset(edge: .top, spacing: 0) { Rectangle().fill(.blue).height(20).id("heading") }
+                    .safeAreaInset(edge: .start) { Rectangle().fill(.green).width(100).id("rail") }
+                    .safeAreaInset(edge: .top) { Rectangle().fill(.blue).height(20).id("heading") }
                     .width(300).height(180).id("panel")
             }
             let content = { () throws -> Rect in try relative(s, "content") }
@@ -154,13 +155,13 @@
         let content = Rectangle().fill(.red).id("content")
         if railOutside {
             content
-                .safeAreaInset(edge: .top, spacing: 0) { Rectangle().fill(.blue).height(20).id("heading") }
-                .safeAreaInset(edge: .start, spacing: 0) { Rectangle().fill(.green).width(100).id("rail") }
+                .safeAreaInset(edge: .top) { Rectangle().fill(.blue).height(20).id("heading") }
+                .safeAreaInset(edge: .start) { Rectangle().fill(.green).width(100).id("rail") }
                 .width(300).height(180).id("panel").layoutDirection(direction)
         } else {
             content
-                .safeAreaInset(edge: .start, spacing: 0) { Rectangle().fill(.green).width(100).id("rail") }
-                .safeAreaInset(edge: .top, spacing: 0) { Rectangle().fill(.blue).height(20).id("heading") }
+                .safeAreaInset(edge: .start) { Rectangle().fill(.green).width(100).id("rail") }
+                .safeAreaInset(edge: .top) { Rectangle().fill(.blue).height(20).id("heading") }
                 .width(300).height(180).id("panel").layoutDirection(direction)
         }
     }

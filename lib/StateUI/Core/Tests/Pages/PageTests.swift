@@ -295,7 +295,7 @@ private enum Wrapping: CaseIterable {
     func around(_ content: some View) -> Node {
         switch self {
         case .scope: Node.page(content.identityScope(keeping: ["note"]))
-        case .inset: Node.page(content.safeAreaInset(.bottom) { Text("Bar") })
+        case .inset: Node.page(content.safeAreaInset(edge: .bottom) { Text("Bar") })
         case .edgeInset: Node.page(content.safeAreaInset(edge: .bottom) { Text("Bar") })
         }
     }
@@ -314,7 +314,7 @@ private struct Layered: View {
     @ViewBuilder private var wrapped: some View {
         switch wrapping {
         case .scope: content.identityScope(keeping: ["note"])
-        case .inset: content.safeAreaInset(.bottom) { Text("Bar") }
+        case .inset: content.safeAreaInset(edge: .bottom) { Text("Bar") }
         case .edgeInset: content.safeAreaInset(edge: .bottom) { Text("Bar") }
         }
     }
@@ -339,7 +339,7 @@ private struct Crossed: View {
     @ViewBuilder private var wrapped: some View {
         switch wrapping {
         case .scope: content.identityScope(keeping: ["note"])
-        case .inset: content.safeAreaInset(.bottom) { Text("Bar") }
+        case .inset: content.safeAreaInset(edge: .bottom) { Text("Bar") }
         case .edgeInset: content.safeAreaInset(edge: .bottom) { Text("Bar") }
         }
     }
@@ -528,7 +528,7 @@ final class PageTests: XCTestCase {
     func testBothLayoutsKeepThePageTitle() {
         let root = VStack { Text("Body") }.pageTitle("Desk")
         let scoped = root.identityScope(keeping: ["note"])
-        let inset = root.safeAreaInset(.bottom) { Text("Bar") }
+        let inset = root.safeAreaInset(edge: .bottom) { Text("Bar") }
 
         for page in [Node.page(scoped), Node.page(inset)] {
             let renders = Renders()
@@ -546,11 +546,11 @@ final class PageTests: XCTestCase {
         let named = Named(name: "Desk")
         let pages = [
             Node.page(named.identityScope(keeping: ["note"])),
-            Node.page(named.safeAreaInset(.bottom) { Text("Bar") }),
-            Node.page(named.identityScope(keeping: ["note"]).safeAreaInset(.bottom) { Text("Bar") }),
-            Node.page(named.safeAreaInset(.bottom) { Text("Bar") }.identityScope(keeping: ["note"])),
+            Node.page(named.safeAreaInset(edge: .bottom) { Text("Bar") }),
+            Node.page(named.identityScope(keeping: ["note"]).safeAreaInset(edge: .bottom) { Text("Bar") }),
+            Node.page(named.safeAreaInset(edge: .bottom) { Text("Bar") }.identityScope(keeping: ["note"])),
             Node.page(VStack { Text("Body") }.pageTitle("Desk").identityScope(keeping: ["note"])
-                .safeAreaInset(.bottom) { Text("Bar") }),
+                .safeAreaInset(edge: .bottom) { Text("Bar") }),
         ]
 
         for page in pages {
@@ -615,8 +615,8 @@ final class PageTests: XCTestCase {
 
         let following = Following(name: name.projectedValue, builds: builds)
         let pages = Wrapping.allCases.map { $0.around(following) } + [
-            Node.page(following.identityScope(keeping: ["note"]).safeAreaInset(.bottom) { Text("Bar") }),
-            Node.page(following.safeAreaInset(.bottom) { Text("Bar") }.identityScope(keeping: ["note"])),
+            Node.page(following.identityScope(keeping: ["note"]).safeAreaInset(edge: .bottom) { Text("Bar") }),
+            Node.page(following.safeAreaInset(edge: .bottom) { Text("Bar") }.identityScope(keeping: ["note"])),
         ]
         for page in pages {
             XCTAssertEqual(Self.channels(of: Renders().render(page)), ["Page.backButtonTitle", "PageElement.title"])
@@ -657,7 +657,7 @@ final class PageTests: XCTestCase {
         let content = Text("Body").onAppearing { heard.wrappedValue.append("inner") }
         let pages = [
             Node.page(content.identityScope(keeping: ["note"]).onAppearing { heard.wrappedValue.append("outer") }),
-            Node.page(content.safeAreaInset(.bottom) { Text("Bar") }.onAppearing { heard.wrappedValue.append("outer") }),
+            Node.page(content.safeAreaInset(edge: .bottom) { Text("Bar") }.onAppearing { heard.wrappedValue.append("outer") }),
             Node.page(content.safeAreaInset(edge: .bottom) { Text("Bar") }.onAppearing { heard.wrappedValue.append("outer") }),
         ]
 
@@ -711,7 +711,7 @@ final class PageTests: XCTestCase {
     /// The inset's bar and a view the scope keeps are not the page's view: what they say of the page says
     /// nothing.
     func testAnInsetsBarAndAKeptViewSayNothingOfThePage() {
-        let barred = Renders().render(Node.page(Text("Body").safeAreaInset(.bottom) { Text("Bar").pageTitle("Bar") }))
+        let barred = Renders().render(Node.page(Text("Body").safeAreaInset(edge: .bottom) { Text("Bar").pageTitle("Bar") }))
         XCTAssertNil(barred.properties["PageElement.title"])
 
         let renders = Renders()

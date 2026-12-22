@@ -16,7 +16,7 @@ ItemsView(["Apple", "Banana", "Cherry"]) { fruit in
 
 Layer: `native`. Every base host presents it with its native toolkit.
 
-Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [LanguageElement](tiers/LanguageElement.md) · [FocusElement](tiers/FocusElement.md) · [RefreshElement](tiers/RefreshElement.md)
+Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [SafeAreaElement](tiers/SafeAreaElement.md) · [LanguageElement](tiers/LanguageElement.md) · [FocusElement](tiers/FocusElement.md) · [RefreshElement](tiers/RefreshElement.md)
 
 | Mark | Meaning |
 | :---: | --- |
@@ -35,13 +35,13 @@ Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tie
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (101)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>51 ✅ · 3 ☑️ · 42 ✓ · 5 –</td><td><code>NSCollectionView</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>50 ✅ · 3 ☑️ · 42 ✓ · 6 –</td><td><code>UICollectionView</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>79 ✅ · 5 ☑️ · 12 ✓ · 4 –</td><td>AndroidX <code>RecyclerView</code></td></tr></tbody>
+<thead><tr><th>Host</th><th>Created</th><th>Members (102)</th><th>Realization</th></tr></thead>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>52 ✅ · 3 ☑️ · 42 ✓ · 5 –</td><td><code>NSCollectionView</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>51 ✅ · 3 ☑️ · 42 ✓ · 6 –</td><td><code>UICollectionView</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>80 ✅ · 5 ☑️ · 12 ✓ · 4 –</td><td>AndroidX <code>RecyclerView</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>59 ✅ · 3 ☑️ · 30 ✓ · 9 –</td><td><code>ItemsView</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>65 ✅ · 2 ☑️ · 23 ✓ · 10 –</td><td><code>GtkListView</code> / <code>GtkGridView</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>70 ✅ · 2 ☑️ · 23 ✓ · 6 –</td><td>ARIA <code>list</code> or <code>listbox</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>71 ✅ · 2 ☑️ · 23 ✓ · 6 –</td><td>ARIA <code>list</code> or <code>listbox</code></td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Collections/ItemsViewContract.swift`.
@@ -256,6 +256,16 @@ What an element the pointer comes over and leaves reports: a view, an item on a 
 <tr><td colspan="9">AppKit: only through the host's own: hover on ItemsView: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: hover on ItemsView: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: hover on ItemsView: the relay's report of the pointer handed to the host, no pointer sent</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>onPointerExited</code> (<code>pointerExited</code>)</td><td>event</td><td></td><td>native</td><td align="center">✓</td><td align="center">✓</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: hover on ItemsView: handed to the host's recognizer or handler, no NSEvent sent<br>UIKit: only through the host's own: hover on ItemsView: the view's listening handed the recognizer's states, no touch sent<br>WinUI 3: only through the host's own: hover on ItemsView: the relay's report of the pointer handed to the host, no pointer sent</td></tr></tbody>
+</table>
+
+## From [SafeAreaElement](tiers/SafeAreaElement.md)
+
+An element that may run under what stands over its page, as a page's own content: a layout, a scroller, a list.
+
+<table>
+<thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
+<tbody><tr></tr><tr><td rowspan="2"><code>ignoresSafeArea</code></td><td>property</td><td><code>SafeAreaEdges</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">·</td><td align="center">·</td><td align="center">✅</td></tr>
+<tr><td colspan="9">WinUI 3: cannot stand the window under a keyboard - Windows docks no keyboard over a desktop window<br>GTK 4: cannot stand the window under a keyboard - GNOME docks no keyboard over a desktop window</td></tr></tbody>
 </table>
 
 ## From [LanguageElement](tiers/LanguageElement.md)

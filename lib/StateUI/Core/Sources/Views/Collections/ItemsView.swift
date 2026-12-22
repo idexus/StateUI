@@ -19,7 +19,7 @@
 ///
 /// An item is known by its identity's value, independently of its description;
 /// each value stands once in a list. The host receives a token the list keeps for that value.
-public struct ItemsView<ID: Hashable>: View, FocusElement {
+public struct ItemsView<ID: Hashable>: View, FocusElement, SafeAreaElement {
     /// The items, their identities and their views - one source a build.
     private var source: ItemsSource<ID>
 

@@ -13,7 +13,7 @@ VStack {
 .clipsContent(true)
 ```
 
-Wears: [View](View.md) · [BorderElement](BorderElement.md)
+Wears: [View](View.md) · [BorderElement](BorderElement.md) · [SafeAreaElement](SafeAreaElement.md)
 
 Worn by: [Grid](../Grid.md) · [Layout](../Layout.md) · [SplitView](../SplitView.md) · [Stack](../Stack.md) · [ZStack](../ZStack.md)
 
@@ -23,7 +23,6 @@ How each of them realizes these members is on its own page.
 
 | Member | Kind | Value | Layer |
 | --- | --- | --- | --- |
-| `ignoresSafeArea` | property | `SafeAreaEdges` | adaptive |
 | `clipsContent` | property | `Bool` | native |
 | `letsInputThrough` | property | `Bool` | native |
 | `layoutBodies` | property | `LayoutBody` | stateUI |

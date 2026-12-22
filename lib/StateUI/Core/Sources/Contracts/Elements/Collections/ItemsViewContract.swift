@@ -14,7 +14,7 @@ public enum ItemsViewContract: ElementContract {
 
     /// A collection is a view, pulled to refresh its items.
     public static let tiers: [any Tier.Type] = [
-        ViewContract.self, FocusElementContract.self, RefreshElementContract.self,
+        ViewContract.self, FocusElementContract.self, RefreshElementContract.self, SafeAreaElementContract.self,
     ]
 
     /// Every item, header and footer it shows, by identity, in order.

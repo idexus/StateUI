@@ -96,13 +96,8 @@
 
     /// The frame report this element last said, which a report the same says again to nobody - but to a reader
     /// come since, which hears where the element stands once (`frameReportDue`).
-    var insetCovered = false
-    var insetBarHeight = 0.0
-    weak var insetScroller: MountedElement?
-
     /// The scroller an inset chain this element begins keeps its bands clear on (`placesChildren(by:)`), by its mount,
-    /// as the scroller's one chain part - apart from a local header's (`insetScroller`), so neither update takes the
-    /// other's part away.
+    /// as the scroller's one chain part.
     var chainScroller: UInt64?
 
     /// What each chain reaching this scroller keeps clear of it, by its first inset's mount: the scroller keeps the
@@ -129,15 +124,13 @@
     /// The layout space a room stands its content in, as its host last said (`standsContent(in:)`); nil before any.
     var roomSpace: LayoutSpace?
 
-    /// The standard spacing and the measure a room's host lays its content's views out by, as it last said it keeps its
-    /// scroller clear; nil before.
-    var roomMeasure: (Double, @MainActor (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size)?
+    /// The measure a room's host lays its content's views out by, as it last said it keeps its scroller clear; nil
+    /// before.
+    var roomMeasure: (@MainActor (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size)?
 
     /// Whether a chain's part stands on this scroller now, whichever chain last stood it.
     var chainPartStands = false
 
-    /// Whether this element, a local header's content, runs under the header's edge, as last applied.
-    var runsUnderItsHeader = false
     var reportedFrame: [Double] = []
     var reportedPresentation: [Double] = []
     /// Whether the corner of the layout's frame last said was worked out while a place traveled.
@@ -851,20 +844,12 @@
         if !described, parent?.isEffectivelyEnabled == false { presenting.insert(.isEnabled) }
         if presenting.contains(.isEnabled) { presenting.formUnion(followingEnablement) }
         if !described, type == .page, value(.background) == nil, pageBackground != nil { presenting.insert(.background) }
-        // Under a local header, its place and its children's arrive with the depth its scroller keeps clear.
-        // Design: docs/design/host/motion.md#a-room-the-safe-area-turned
-        if changed.contains(.ignoresSafeArea), let (grid, content) = localInset, let edge = grid.insetEdge {
-            let under = content.contentIgnoresSafeArea.contains(edge == .top ? .top : .bottom)
-            if described, under != content.runsUnderItsHeader { tree.travelingLayouts.safeAreaTurned(content) }
-            content.runsUnderItsHeader = under
-        }
         // The chain its path reaches stands otherwise, its first row still. Design: docs/design/host/motion.md#a-room-the-safe-area-turned
         if changed.contains(.ignoresSafeArea), described { ignoredEdgeTurned() }
         if changed.contains(.clipsContent), described { windowTurned() }
         if type == ScrollEdgeContract.nodeType, described, !changed.isEmpty { parent?.scrollEdgeWordsTurned() }
         if changed.contains(.background), described { pageGroundTurned() }
         if !applying.untouched { native.applied(changed: presenting, wasDescribed: described) }
-        if insetEdge != nil || insetScroller != nil { applyLocalSafeArea() }
         described = true
         reconcilePresentation(from: applying.previouslyShown)
 
@@ -1080,8 +1065,6 @@
         wornStates = []
         presentedStates = []
         isFadingOut = false
-        insetScroller?.native.insetScroller?.keepLocal(.none, by: mount)
-        insetScroller = nil
         // The chain's part is its scroller's: the tree lets it go once no chain reaches the scroller.
         chainScroller = nil
         native.deactivate()
@@ -1286,21 +1269,16 @@
         if crosses { native.applied(changed: [.isVisible], wasDescribed: true) }
         let presented = crosses ? changed.subtracting([.isVisible]) : changed
         if !presented.isEmpty { native.presentFrame(presented) }
-        let inset = changed.contains(.ignoresSafeArea) ? localInset : nil
-        inset?.grid.applyLocalSafeArea()
         // An edge the content or a view on its path ignores anew turns the chain its path reaches: its first inset
         // lays out again, and the views below it after it. Design: docs/design/host/layout.md#a-chains-places-turning
         if changed.contains(.ignoresSafeArea) { ignoredEdgeTurned() }
         if changed.contains(.clipsContent) { windowTurned() }
         if type == ScrollEdgeContract.nodeType { parent?.scrollEdgeWordsTurned() }
         if changed.contains(.background) { pageGroundTurned() }
-        // The grid places the content it holds by the edges its content path ignores: deep in it, the grid arranges.
-        if let inset, inset.content !== self { inset.grid.native.arrangeChildren() }
-        let insetChanged = inset?.content === self
         let moved = changed.subtracting(ownPlacementProperties).subtracting([.parameters])
         return FrameImpact(
             arrangesChildren: !moved.subtracting(Self.drawnOverProperties).isEmpty,
-            arrangesParent: insetChanged || !native.presentsView || !moved.isDisjoint(with: Self.arrangedProperties),
+            arrangesParent: !native.presentsView || !moved.isDisjoint(with: Self.arrangedProperties),
             windowChrome: WindowChrome.follows(type, changed: changed))
     }
 
@@ -1395,7 +1373,6 @@
         values.column = whole(.gridColumn) ?? 0
         values.rowSpan = max(whole(.gridRowSpan) ?? 1, 1)
         values.columnSpan = max(whole(.gridColumnSpan) ?? 1, 1)
-        placeInLocalSafeArea(&values)
         values.area = value(.area).flatMap(Area.init(memberValue:))
         values.grows = type == .spacer
         // A control standing content in place of its words lays out none: its place travels as its content asks.

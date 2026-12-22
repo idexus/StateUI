@@ -20,7 +20,7 @@ final class GTKInsetChainTests: XCTestCase {
             let host = GTKRuntime.running(reducesMotion: true) {
                 Grid { ScrollView { Rectangle().fill(.red).height(900) }.scrollOffset(offset.projectedValue).id("scroller") }
                     .ignoresSafeArea(.top)
-                    .safeAreaInset(edge: .top, spacing: 0) { Text("").height(35).id("heading") }
+                    .safeAreaInset(edge: .top) { Text("").height(35).id("heading") }
                     .scrollEdge(treatment.wrappedValue, at: .top)
                     .width(240).height(160).id("panel")
             }

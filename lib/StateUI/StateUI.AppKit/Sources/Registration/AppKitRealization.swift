@@ -80,7 +80,7 @@ enum AppKitRealization {
         .complete(IconElementContract.icon, on: PageElementContract.self),
         .complete(PageElementContract.title),
         .complete(LayoutElementContract.clipsContent),
-        .complete(LayoutElementContract.ignoresSafeArea),
+        .complete(SafeAreaElementContract.ignoresSafeArea),
         .partial(VisualElementContract.accessibilityHeading,
             missing: "AppKit marks a heading, not its level: every level is a heading."),
         .partial(TextInputContract.inputPurpose,

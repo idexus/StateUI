@@ -125,7 +125,7 @@ extension MountedElement {
             // A chain at a room's content, the room's host giving its space, stands where what it holds runs under:
             // its bands stand by the room's space. Design: docs/design/host/layout.md#a-rooms-chain
             if isRoom, roomSpace != nil, element.type == .safeAreaInset {
-                for side in InsetPath(from: element, standardSpacing: 0).under {
+                for side in InsetPath(from: element).under {
                     edges.formUnion(side.edge(direction: layoutDirection))
                 }
                 break
@@ -145,7 +145,7 @@ extension MountedElement {
 
     /// Whether this view stands its content in a room of its own, applying the edges its content ignores itself: an
     /// inset does; a scope passes them on.
-    var standsContentInItsOwnRoom: Bool { type == .safeAreaInset || insetEdge != nil }
+    var standsContentInItsOwnRoom: Bool { type == .safeAreaInset }
 
     /// The scroller a room's content is, or the one it holds alone, layout in layout - a ScrollView, or an ItemsView,
     /// whose native collection scrolls; nil for none.

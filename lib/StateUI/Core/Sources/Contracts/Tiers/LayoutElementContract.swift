@@ -8,12 +8,8 @@ public enum LayoutElementContract: Tier {
 
     /// A layout is a view, and keeps space inside itself.
     public static let tiers: [any Tier.Type] = [
-        ViewContract.self, BorderElementContract.self,
+        ViewContract.self, BorderElementContract.self, SafeAreaElementContract.self,
     ]
-
-    /// The edges the layout runs under what stands over its page on.
-    public static let ignoresSafeArea = ElementProperty<Self, SafeAreaEdges>(
-        "ignoresSafeArea", layer: .adaptive)
 
     /// Whether children are cut off at the layout's edges.
     public static let clipsContent = ElementProperty<Self, Bool>("clipsContent", layer: .native)
@@ -31,6 +27,6 @@ public enum LayoutElementContract: Tier {
 
     /// The tier's own members.
     public static let members: [any ContractMember] = [
-        ignoresSafeArea, clipsContent, letsInputThrough, layoutBodies, focusWithinChanged,
+        clipsContent, letsInputThrough, layoutBodies, focusWithinChanged,
     ]
 }

@@ -116,8 +116,7 @@ extension NodeType {
     static let barForegroundColor = BarElementContract.barForegroundColor.token
     static let endReachedWithin = ItemsViewContract.endReachedWithin.token
     static let hidesWhenInactive = WindowContract.hidesWhenInactive.token
-    static let safeAreaInset = GridContract.safeAreaInset.token
-    static let ignoresSafeArea = LayoutElementContract.ignoresSafeArea.token
+    static let ignoresSafeArea = SafeAreaElementContract.ignoresSafeArea.token
     static let accessibilityPresence = VisualElementContract.accessibilityPresence.token
     static let items = ItemsViewContract.items.token
     static let itemsLayout = ItemsViewContract.itemsLayout.token
@@ -337,7 +336,6 @@ extension NodeType {
     static let presentationFrameChanged = ViewContract.presentationFrameChanged.token
     static let focusWithinChanged = LayoutElementContract.focusWithinChanged.token
     static let keyboardVisibilityChanged = WindowContract.keyboardVisibilityChanged.token
-    static let insetCoveredChanged = GridContract.insetCoveredChanged.token
     static let localDropUpdated = ZStackContract.localDropUpdated.token
     static let isFocusedChanged = FocusElementContract.isFocusedChanged.token
     static let isPresentedChanged = PresentedElementContract.isPresentedChanged.token

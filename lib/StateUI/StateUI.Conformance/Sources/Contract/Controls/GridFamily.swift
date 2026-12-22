@@ -13,7 +13,6 @@
     public static var cases: [ConformanceCase] {
         [
             MemberCases.standsAlone("Grid"),
-            localInset(list: false), localInset(list: true), stillAsItTurns,
             ConformanceCase("eachChildStandsInItsCell", proves: [
                 VerdictSubject(GridContract.columns), VerdictSubject(GridContract.rows),
                 VerdictSubject(GridContract.columnSpacing), VerdictSubject(GridContract.rowSpacing),

@@ -35,9 +35,9 @@ The elements a layout positions - every one wears [View](tiers/View.md).
 | [ColorPicker](ColorPicker.md) | 91 | 47 ✅ · 3 ☑️ · 39 ✓ · 2 – | 44 ✅ · 3 ☑️ · 38 ✓ · 6 – | 91 – | 52 ✅ · 3 ☑️ · 30 ✓ · 6 – | 58 ✅ · 3 ☑️ · 23 ✓ · 7 – | 63 ✅ · 2 ☑️ · 22 ✓ · 4 – |
 | [DatePicker](DatePicker.md) | 103 | 52 ✅ · 3 ☑️ · 40 ✓ · 8 – | 45 ✅ · 2 ☑️ · 38 ✓ · 14 – | 76 ✅ · 6 ☑️ · 14 ✓ · 5 – | 62 ✅ · 5 ☑️ · 30 ✓ · 6 – | 67 ✅ · 6 ☑️ · 23 ✓ · 7 – | 71 ✅ · 2 ☑️ · 22 ✓ · 7 – |
 | [Ellipse](Ellipse.md) | 93 | 50 ✅ · 3 ☑️ · 39 ✓ · 1 – | 49 ✅ · 4 ☑️ · 38 ✓ · 2 – | 72 ✅ · 6 ☑️ · 11 ✓ · 3 – | 51 ✅ · 3 ☑️ · 32 ✓ · 7 – | 59 ✅ · 4 ☑️ · 23 ✓ · 7 – | 65 ✅ · 3 ☑️ · 22 ✓ · 3 – |
-| [Grid](Grid.md) | 100 | 57 ✅ · 2 ☑️ · 39 ✓ · 1 – | 56 ✅ · 3 ☑️ · 38 ✓ · 2 – | 81 ✅ · 5 ☑️ · 11 ✓ · 3 – | 62 ✅ · 3 ☑️ · 30 ✓ · 4 – | 67 ✅ · 2 ☑️ · 23 ✓ · 7 – | 73 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Grid](Grid.md) | 98 | 55 ✅ · 2 ☑️ · 39 ✓ · 1 – | 54 ✅ · 3 ☑️ · 38 ✓ · 2 – | 79 ✅ · 5 ☑️ · 11 ✓ · 3 – | 60 ✅ · 3 ☑️ · 30 ✓ · 4 – | 65 ✅ · 2 ☑️ · 23 ✓ · 7 – | 71 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Image](Image.md) | 89 | 45 ✅ · 3 ☑️ · 39 ✓ · 1 – | 46 ✅ · 3 ☑️ · 38 ✓ · 2 – | 68 ✅ · 5 ☑️ · 11 ✓ · 3 – | 48 ✅ · 2 ☑️ · 32 ✓ · 7 – | 55 ✅ · 3 ☑️ · 23 ✓ · 7 – | 61 ✅ · 2 ☑️ · 22 ✓ · 3 – |
-| [ItemsView](ItemsView.md) | 101 | 51 ✅ · 3 ☑️ · 42 ✓ · 5 – | 50 ✅ · 3 ☑️ · 42 ✓ · 6 – | 79 ✅ · 5 ☑️ · 12 ✓ · 4 – | 59 ✅ · 3 ☑️ · 30 ✓ · 9 – | 65 ✅ · 2 ☑️ · 23 ✓ · 10 – | 70 ✅ · 2 ☑️ · 23 ✓ · 6 – |
+| [ItemsView](ItemsView.md) | 102 | 52 ✅ · 3 ☑️ · 42 ✓ · 5 – | 51 ✅ · 3 ☑️ · 42 ✓ · 6 – | 80 ✅ · 5 ☑️ · 12 ✓ · 4 – | 59 ✅ · 3 ☑️ · 30 ✓ · 9 – | 65 ✅ · 2 ☑️ · 23 ✓ · 10 – | 71 ✅ · 2 ☑️ · 23 ✓ · 6 – |
 | [Layout](Layout.md) | 99 | 53 ✅ · 2 ☑️ · 39 ✓ · 1 – | 54 ✅ · 3 ☑️ · 38 ✓ · 2 – | 77 ✅ · 5 ☑️ · 11 ✓ · 3 – | 59 ✅ · 3 ☑️ · 30 ✓ · 6 – | 62 ✅ · 2 ☑️ · 23 ✓ · 7 – | 72 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Line](Line.md) | 94 | 51 ✅ · 3 ☑️ · 39 ✓ · 1 – | 51 ✅ · 3 ☑️ · 38 ✓ · 2 – | 74 ✅ · 5 ☑️ · 11 ✓ · 3 – | 53 ✅ · 2 ☑️ · 32 ✓ · 7 – | 61 ✅ · 3 ☑️ · 23 ✓ · 7 – | 67 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Map](Map.md) | 93 | 48 ✅ · 3 ☑️ · 40 ✓ · 2 – | 48 ✅ · 3 ☑️ · 39 ✓ · 3 – | 93 🧩 | 93 🧩 | 93 🧩 | 93 🧩 |
@@ -48,7 +48,7 @@ The elements a layout positions - every one wears [View](tiers/View.md).
 | [ProgressBar](ProgressBar.md) | 87 | 42 ✅ · 3 ☑️ · 39 ✓ · 3 – | 43 ✅ · 3 ☑️ · 38 ✓ · 3 – | 67 ✅ · 5 ☑️ · 11 ✓ · 3 – | 48 ✅ · 2 ☑️ · 30 ✓ · 7 – | 53 ✅ · 3 ☑️ · 24 ✓ · 7 – | 60 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Rectangle](Rectangle.md) | 96 | 55 ✅ · 3 ☑️ · 37 ✓ · 1 – | 54 ✅ · 4 ☑️ · 36 ✓ · 2 – | 75 ✅ · 6 ☑️ · 11 ✓ · 3 – | 54 ✅ · 3 ☑️ · 32 ✓ · 7 – | 64 ✅ · 4 ☑️ · 21 ✓ · 7 – | 70 ✅ · 3 ☑️ · 20 ✓ · 3 – |
 | [SafeAreaInset](SafeAreaInset.md) | 87 | 42 ✅ · 4 ☑️ · 39 ✓ · 2 – | 42 ✅ · 4 ☑️ · 38 ✓ · 3 – | 66 ✅ · 6 ☑️ · 11 ✓ · 4 – | 45 ✅ · 4 ☑️ · 30 ✓ · 7 – | 52 ✅ · 3 ☑️ · 23 ✓ · 8 – | 58 ✅ · 3 ☑️ · 22 ✓ · 4 – |
-| [ScrollView](ScrollView.md) | 100 | 48 ✅ · 4 ☑️ · 40 ✓ · 8 – | 52 ✅ · 3 ☑️ · 38 ✓ · 5 – | 75 ✅ · 5 ☑️ · 12 ✓ · 7 – | 58 ✅ · 3 ☑️ · 30 ✓ · 9 – | 65 ✅ · 2 ☑️ · 23 ✓ · 10 – | 67 ✅ · 2 ☑️ · 22 ✓ · 9 – |
+| [ScrollView](ScrollView.md) | 101 | 49 ✅ · 4 ☑️ · 40 ✓ · 8 – | 53 ✅ · 3 ☑️ · 38 ✓ · 5 – | 76 ✅ · 5 ☑️ · 12 ✓ · 7 – | 58 ✅ · 3 ☑️ · 30 ✓ · 9 – | 65 ✅ · 2 ☑️ · 23 ✓ · 10 – | 68 ✅ · 2 ☑️ · 22 ✓ · 9 – |
 | [SearchField](SearchField.md) | 116 | 64 ✅ · 5 ☑️ · 39 ✓ · 6 – | 70 ✅ · 3 ☑️ · 40 ✓ · 3 – | 91 ✅ · 6 ☑️ · 13 ✓ · 4 – | 70 ✅ · 7 ☑️ · 30 ✓ · 9 – | 74 ✅ · 5 ☑️ · 29 ✓ · 8 – | 89 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Separator](Separator.md) | 85 | 41 ✅ · 3 ☑️ · 39 ✓ · 2 – | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 65 ✅ · 5 ☑️ · 11 ✓ · 3 – | 44 ✅ · 3 ☑️ · 31 ✓ · 6 – | 52 ✅ · 3 ☑️ · 23 ✓ · 7 – | 58 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Slider](Slider.md) | 95 | 48 ✅ · 3 ☑️ · 39 ✓ · 3 – | 46 ✅ · 3 ☑️ · 40 ✓ · 6 – | 71 ✅ · 5 ☑️ · 11 ✓ · 7 – | 54 ✅ · 3 ☑️ · 30 ✓ · 6 – | 59 ✅ · 3 ☑️ · 24 ✓ · 9 – | 68 ✅ · 1 ☑️ · 22 ✓ · 4 – |
@@ -66,10 +66,10 @@ The elements a layout positions - every one wears [View](tiers/View.md).
 | [Toolbar](Toolbar.md) | 89 | 41 ✅ · 4 ☑️ · 39 ✓ · 5 – | 43 ✅ · 4 ☑️ · 38 ✓ · 4 – | 64 ✅ · 6 ☑️ · 11 ✓ · 7 – | 46 ✅ · 4 ☑️ · 30 ✓ · 8 – | 53 ✅ · 4 ☑️ · 23 ✓ · 9 – | 61 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [WebView](WebView.md) | 99 | 54 ✅ · 3 ☑️ · 40 ✓ · 2 – | 54 ✅ · 3 ☑️ · 39 ✓ · 3 – | 76 ✅ · 5 ☑️ · 11 ✓ · 6 – | 58 ✅ · 14 ✓ · 24 – | 66 ✅ · 3 ☑️ · 23 ✓ · 7 – | 66 ✅ · 2 ☑️ · 22 ✓ · 6 – |
 | [ZStack](ZStack.md) | 97 | 51 ✅ · 2 ☑️ · 42 ✓ · 1 – | 50 ✅ · 3 ☑️ · 41 ✓ · 2 – | 75 ✅ · 5 ☑️ · 13 ✓ · 4 – | 56 ✅ · 3 ☑️ · 33 ✓ · 4 – | 61 ✅ · 2 ☑️ · 26 ✓ · 7 – | 67 ✅ · 2 ☑️ · 25 ✓ · 3 – |
-| ✅ |  | 1910 | 1897 | 2633 | 2033 | 2249 | 2476 |
+| ✅ |  | 1910 | 1897 | 2633 | 2031 | 2247 | 2476 |
 | ✓ |  | 1456 | 1429 | 402 | 1094 | 857 | 794 |
 | – |  | 96 | 137 | 232 | 246 | 270 | 145 |
-| **Met** | 3611 | **3462** | **3463** | **3267** | **3373** | **3376** | **3415** |
+| **Met** | 3611 | **3462** | **3463** | **3267** | **3371** | **3374** | **3415** |
 | 🧩 |  | 0 | 0 | 93 | 93 | 93 | 93 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- controls:end -->
@@ -166,6 +166,7 @@ Members many elements share, declared once.
 - [TextDecorationsElement](tiers/TextDecorationsElement.md) - The lines drawn through or under text.
 - [PaddingElement](tiers/PaddingElement.md) - The space kept inside an element, around what it holds.
 - [BorderElement](tiers/BorderElement.md) - What an element draws of its own box: the shape its background, its outline and its cut follow, and the outline.
+- [SafeAreaElement](tiers/SafeAreaElement.md) - An element that may run under what stands over its page, as a page's own content: a layout, a scroller, a list.
 - [DividedElement](tiers/DividedElement.md) - What divides its room into panels the user resizes: the room each divider takes between neighboring panels.
 - [ContentModeElement](tiers/ContentModeElement.md) - How what an element draws fills the room it was given: a picture, a shape.
 - [TintElement](tiers/TintElement.md) - A control's one accent color.

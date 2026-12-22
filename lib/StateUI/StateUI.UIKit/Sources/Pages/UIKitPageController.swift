@@ -275,7 +275,7 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
         let standing = { [self] in
             if let scroller {
                 if let page { page.element.keepClear(
-                    on: scroller, standardSpacing: UIKitZStackView.standardSpacing, measure: UIKitZStackView.measure) }
+                    on: scroller, measure: UIKitZStackView.measure) }
                 else { scroller.keepClear(.none) }
             }
             bottomView.stand(at: bar, edge: page?.element.chromeBottomViewEdge ?? .automatic, scroller: scroller?.scroller)

@@ -213,7 +213,7 @@ enum WebRealization {
         .partial(ViewContract.interaction,
             missing: "Chrome and Firefox tell no trackpad's rotation: two fingers turn "
             + "a layout on a touch screen, and on a trackpad in Safari."),
-        .complete(LayoutElementContract.ignoresSafeArea),
+        .complete(SafeAreaElementContract.ignoresSafeArea),
         .complete(LayoutContract.itemDismissed),
         .complete(LayoutContract.itemDragUpdated),
         .complete(LayoutContract.settled),

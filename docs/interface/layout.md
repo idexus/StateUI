@@ -1047,10 +1047,8 @@ struct Header: View {
 Words under the bars are hidden by them, so a layout that runs under them
 pads its words clear. A bar a platform stands beside the page rather than
 over it has nothing to run under, and a desktop window with nothing over its
-content has its whole room safe. A local header can reserve space with `.safeAreaInset(.top) { header }`.
-Put the inset on the page content inside a stack, tab, or sidebar pane.
-Applying it to the [arrangement](application-and-sessions.md#what-a-view-says-of-its-page)
-itself leaves the arrangement visible and reports the ignored inset.
+content has its whole room safe. A header or a footer of a page's content, or of a panel, stands along its edge with
+`.safeAreaInset(edge: .top) { header }`, the content clear of it.
 When a layout ignores the top safe area, its rows can scroll under the header
 and its first row stays clear at rest. A header on a blur lets the rows show
 through as much as the platform's own material does; a header that must stay

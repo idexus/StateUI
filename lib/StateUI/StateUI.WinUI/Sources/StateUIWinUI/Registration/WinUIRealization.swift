@@ -63,7 +63,7 @@ enum WinUIRealization {
         .notPlanned(RefreshElementContract.isRefreshEnabled, on: ItemsViewContract.self, reason: Self.noListPull),
         .notPlanned(RefreshElementContract.isRefreshing, on: ItemsViewContract.self, reason: Self.noListPull),
         .notPlanned(RefreshElementContract.refreshRequested, on: ItemsViewContract.self, reason: Self.noListPull),
-        .complete(LayoutElementContract.ignoresSafeArea),
+        .complete(SafeAreaElementContract.ignoresSafeArea),
         .notPlanned(VisualElementContract.accessibilityActionPerformed,
             reason: "UI Automation offers no action of an application's own words."),
         .notPlanned(VisualElementContract.accessibilityActions,

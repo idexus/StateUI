@@ -781,6 +781,9 @@ swift.conformance SafeAreaEdges: Swift.OptionSet
 swift.conformance SafeAreaEdges: Swift.RawRepresentable
 swift.conformance SafeAreaEdges: Swift.Sendable
 swift.conformance SafeAreaEdges: Swift.SetAlgebra
+swift.conformance SafeAreaElementContract: StateUI.Tier
+swift.conformance SafeAreaElementContract: StateUI.WornContract
+swift.conformance SafeAreaElementContract: Swift.Sendable
 swift.conformance SafeAreaInsetContract: StateUI.WornContract
 swift.conformance SafeAreaInsetContract: Swift.Sendable
 swift.conformance SceneBuilder: Swift.Sendable
@@ -1331,6 +1334,7 @@ swift.enum RangeElementContract: enum RangeElementContract
 swift.enum RectangleContract: enum RectangleContract
 swift.enum RefreshElementContract: enum RefreshElementContract
 swift.enum SafeAreaEdge: enum SafeAreaEdge
+swift.enum SafeAreaElementContract: enum SafeAreaElementContract
 swift.enum SafeAreaInsetContract: enum SafeAreaInsetContract
 swift.enum SceneBuilder: @MainActor @resultBuilder enum SceneBuilder
 swift.enum SceneContract: enum SceneContract
@@ -1990,7 +1994,7 @@ swift.method ApplicationSession.openWindow(): @MainActor func openWindow() async
 swift.method ApplicationSession.openWindow(_:): @MainActor func openWindow(_ kind: WindowKind<Void>) async throws
 swift.method ApplicationSession.openWindow(_:value:): @MainActor func openWindow<Value>(_ kind: WindowKind<Value>, value: Value) async throws where Value : Decodable, Value : Encodable, Value : Hashable
 swift.method ApplicationSession.send(_:): @MainActor func send(_ request: HTTPRequest) async throws -> HTTPResponse
-swift.method Arrangement.safeAreaInset(edge:spacing:_:): @MainActor func safeAreaInset<Content>(edge: SafeAreaEdge, spacing: Double? = nil, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
+swift.method Arrangement.safeAreaInset(edge:spacing:_:): @MainActor func safeAreaInset<Content>(edge: SafeAreaEdge, spacing: Double = 0, @ViewBuilder _ content: () -> Content) -> Self.Modified where Content : View
 swift.method AutomationElement.accessibilityIdentifier(_:): @MainActor func accessibilityIdentifier(_ value: String) -> Self.Modified
 swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method BarElement.barBackground(_:): @MainActor func barBackground(_ state: Binding<Material>) -> Self.Modified in extension where Self : VisualElement
@@ -2208,14 +2212,12 @@ swift.method Layout.onSettled(policy:_:): @MainActor func onSettled(policy: Gate
 swift.method Layout.shade(_:): @MainActor func shade<Content>(@ViewBuilder _ content: () -> Content) -> Layout<Items, ID, Parameters> where Content : View
 swift.method LayoutCurve.value(at:segment:knots:values:): func value(at place: Double, segment: Int, knots: [Double], values: [Double]) -> Double
 swift.method LayoutElement.clipsContent(_:): @MainActor func clipsContent(_ state: Binding<Bool>) -> Self.Modified
-swift.method LayoutElement.ignoresSafeArea(_:): @MainActor func ignoresSafeArea(_ state: Binding<SafeAreaEdges>) -> Self.Modified
 swift.method LayoutElement.letsInputThrough(_:): @MainActor func letsInputThrough(_ state: Binding<Bool>) -> Self.Modified
 swift.method LayoutElement.onFocusWithinChanged(_:): @MainActor func onFocusWithinChanged(_ handler: @escaping @MainActor @Sendable (Bool) throws -> Void) -> Self.Modified
 swift.method LayoutElement.onFocusWithinChanged(gate:_:): @MainActor func onFocusWithinChanged(gate: Gate, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified
 swift.method LayoutElement.onFocusWithinChanged(policy:_:): @MainActor func onFocusWithinChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified
 swift.method LayoutInterpolation.value(at:segment:knots:values:): func value(at place: Double, segment: Int, knots: [Double], values: [Double]) -> Double
 swift.method LayoutProperties.clipsContent(_:): @MainActor func clipsContent(_ value: Bool) -> Self.Modified
-swift.method LayoutProperties.ignoresSafeArea(_:): @MainActor func ignoresSafeArea(_ edges: SafeAreaEdges) -> Self.Modified
 swift.method LayoutProperties.layoutBodies(_:): @MainActor func layoutBodies(_ body: LayoutBody) -> Self.Modified
 swift.method LayoutProperties.letsInputThrough(_:): @MainActor func letsInputThrough(_ value: Bool) -> Self.Modified
 swift.method LayoutSubview.firstBaseline(width:height:): @MainActor func firstBaseline(width: Double? = nil, height: Double? = nil) -> Double?
@@ -2383,6 +2385,8 @@ swift.method RefreshElement.isRefreshing(_:): @MainActor func isRefreshing(_ sta
 swift.method RefreshElement.onRefreshRequested(_:): @MainActor func onRefreshRequested(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method RefreshElement.onRefreshRequested(gate:_:): @MainActor func onRefreshRequested(gate: Gate, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method RefreshElement.onRefreshRequested(policy:_:): @MainActor func onRefreshRequested(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
+swift.method SafeAreaElement.ignoresSafeArea(_:): @MainActor func ignoresSafeArea(_ edges: SafeAreaEdges) -> Self.Modified
+swift.method SafeAreaElement.ignoresSafeArea(_:): @MainActor func ignoresSafeArea(_ state: Binding<SafeAreaEdges>) -> Self.Modified in extension where Self : VisualElement
 swift.method Scene.environment(_:): @MainActor func environment<Value>(_ object: Value) -> some Scene where Value : AnyObject
 swift.method SceneSession.close(): @MainActor func close() async throws
 swift.method ScreenDirections.contains(_:): func contains(_ direction: ScreenDirection) -> Bool
@@ -2659,8 +2663,7 @@ swift.method View.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ sta
 swift.method View.pageTitlePosition(_:): @MainActor func pageTitlePosition(_ value: TitlePosition) -> Self.Modified
 swift.method View.popover(isPresented:content:): @MainActor func popover<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
 swift.method View.popover(item:content:): @MainActor func popover<Item, Content>(item state: Binding<Item?>, @ViewBuilder content: @escaping (Item) -> Content) -> Self.Modified where Item : Hashable, Content : View
-swift.method View.safeAreaInset(_:_:): @MainActor func safeAreaInset<Bar>(_ edge: ToolbarEdge, @ViewBuilder _ bar: @escaping @MainActor @Sendable () -> Bar) -> some View where Bar : Views
-swift.method View.safeAreaInset(edge:spacing:_:): @MainActor func safeAreaInset<Content>(edge: SafeAreaEdge, spacing: Double? = nil, @ViewBuilder _ content: () -> Content) -> some View where Content : View
+swift.method View.safeAreaInset(edge:spacing:_:): @MainActor func safeAreaInset<Content>(edge: SafeAreaEdge, spacing: Double = 0, @ViewBuilder _ content: () -> Content) -> some View where Content : View
 swift.method View.scrollEdge(_:at:): @MainActor func scrollEdge(_ state: Binding<ScrollEdgeTreatment>, at edges: SafeAreaEdges = .vertical) -> Self.Modified
 swift.method View.scrollEdge(_:at:): @MainActor func scrollEdge(_ treatment: ScrollEdgeTreatment, at edges: SafeAreaEdges = .vertical) -> Self.Modified
 swift.method View.sheet(isPresented:content:): @MainActor func sheet<Content>(isPresented state: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) -> Self.Modified where Content : View
@@ -3713,10 +3716,8 @@ swift.type.property Glass.clear: static let clear: Glass
 swift.type.property Glass.regular: static let regular: Glass
 swift.type.property GridContract.columnSpacing: static let columnSpacing: ElementProperty<GridContract, Double>
 swift.type.property GridContract.columns: static let columns: ElementProperty<GridContract, [GridLength]>
-swift.type.property GridContract.insetCoveredChanged: static let insetCoveredChanged: ElementEvent<GridContract, Bool>
 swift.type.property GridContract.rowSpacing: static let rowSpacing: ElementProperty<GridContract, Double>
 swift.type.property GridContract.rows: static let rows: ElementProperty<GridContract, [GridLength]>
-swift.type.property GridContract.safeAreaInset: static let safeAreaInset: ElementProperty<GridContract, ToolbarEdge>
 swift.type.property GridLength.fill: static var fill: GridLength { get }
 swift.type.property GridTracks.automatic: static var automatic: GridTracks { get }
 swift.type.property GridTracks.fill: static var fill: GridTracks { get }
@@ -3834,7 +3835,6 @@ swift.type.property LayoutContract.parameters: static let parameters: ElementPro
 swift.type.property LayoutContract.settled: static let settled: ElementEvent<LayoutContract, [Double]>
 swift.type.property LayoutElementContract.clipsContent: static let clipsContent: ElementProperty<LayoutElementContract, Bool>
 swift.type.property LayoutElementContract.focusWithinChanged: static let focusWithinChanged: ElementEvent<LayoutElementContract, Bool>
-swift.type.property LayoutElementContract.ignoresSafeArea: static let ignoresSafeArea: ElementProperty<LayoutElementContract, SafeAreaEdges>
 swift.type.property LayoutElementContract.layoutBodies: static let layoutBodies: ElementProperty<LayoutElementContract, LayoutBody>
 swift.type.property LayoutElementContract.letsInputThrough: static let letsInputThrough: ElementProperty<LayoutElementContract, Bool>
 swift.type.property LayoutElementContract.name: static let name: String
@@ -3947,6 +3947,8 @@ swift.type.property SafeAreaEdges.horizontal: static let horizontal: SafeAreaEdg
 swift.type.property SafeAreaEdges.start: static let start: SafeAreaEdges
 swift.type.property SafeAreaEdges.top: static let top: SafeAreaEdges
 swift.type.property SafeAreaEdges.vertical: static let vertical: SafeAreaEdges
+swift.type.property SafeAreaElementContract.ignoresSafeArea: static let ignoresSafeArea: ElementProperty<SafeAreaElementContract, SafeAreaEdges>
+swift.type.property SafeAreaElementContract.name: static let name: String
 swift.type.property SafeAreaInsetContract.edge: static let edge: ElementProperty<SafeAreaInsetContract, SafeAreaEdge>
 swift.type.property SafeAreaInsetContract.spacing: static let spacing: ElementProperty<SafeAreaInsetContract, Double>
 swift.type.property SceneContract.windowClosed: static let windowClosed: ElementEvent<SceneContract, String>

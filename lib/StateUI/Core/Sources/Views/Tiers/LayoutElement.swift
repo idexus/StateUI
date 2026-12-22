@@ -8,7 +8,7 @@ public protocol LayoutProperties: ViewProperties {}
 /// Use this constraint for shared layout modifiers. To supply your own placement rule, build a `Layout`; you
 /// create one, you do not conform a type to it. A padding is `PaddingElement`'s, which the stacks, `Grid` and
 /// `SplitView` take and a `Layout` does not.
-public protocol LayoutElement: View, LayoutProperties, BorderElement where Modified == Self {}
+public protocol LayoutElement: View, LayoutProperties, BorderElement, SafeAreaElement where Modified == Self {}
 
 extension LayoutProperties {
     /// Whether a child drawn outside the layout's bounds is cut off at them.
@@ -26,22 +26,6 @@ extension LayoutProperties {
     /// let input through. Where both are set, `ignoresInput` wins.
     public func letsInputThrough(_ value: Bool) -> Modified {
         setValue(LayoutElementContract.letsInputThrough, value)
-    }
-
-    /// The edges on which this layout runs under what stands over its page -
-    /// the bars, a notch, the home indicator, the on-screen keyboard; on the
-    /// others it stands clear of them.
-    ///
-    ///     VStack { … }.ignoresSafeArea(.all)             // edge to edge
-    ///     Grid { … }.ignoresSafeArea([.start, .top])
-    ///
-    /// A page's own layout is the one that runs under them; a layout deeper in
-    /// stands where its page puts it, and a page with nothing over it changes
-    /// nothing. A scroller filling a page that runs under the bars keeps its
-    /// first and last content clear of them. A header meant to reach the top
-    /// edge wants `.top`: its content then sits where its padding says.
-    public func ignoresSafeArea(_ edges: SafeAreaEdges) -> Modified {
-        setValue(LayoutElementContract.ignoresSafeArea, edges)
     }
 
     /// How every child of the layout comes onto the place the layout gives it, unless the child says its own
@@ -85,11 +69,5 @@ extension LayoutElement {
     /// stands, and no view is rebuilt for it.
     public func clipsContent(_ state: Binding<Bool>) -> Modified {
         twin(LayoutElementContract.clipsContent, by: state)
-    }
-
-    /// `ignoresSafeArea` from a state, `$x`: the host sets each new value as it
-    /// stands, and no view is rebuilt for it.
-    public func ignoresSafeArea(_ state: Binding<SafeAreaEdges>) -> Modified {
-        twin(LayoutElementContract.ignoresSafeArea, carrying: state)
     }
 }

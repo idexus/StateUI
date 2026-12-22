@@ -1003,8 +1003,9 @@ division between two usable parts, or something standing over it. A child
 takes the space as it stands at its frame (`LayoutSpace.localized`), each
 rectangle cut to it and each region's part meeting it in its own
 coordinates, so a hinge through a room stands where it meets each pane; a
-region moved without the room resizing makes another space. An inset takes the platform's standard spacing
-where it says none, and one whose layer shows no view takes nothing.
+region moved without the room resizing makes another space. An inset touches
+what it leaves where it says no spacing, and one whose layer shows no view
+takes nothing.
 
 ## A bar's surfaces
 
@@ -1576,12 +1577,3 @@ Each host draws the ground as its toolkit stands a bar over content:
 The ground and its line are the host's, never the layer's children: they stand
 beneath and over them whatever order the layer draws those in, take no input,
 and are made with the first ground the layer shows.
-
-## A local safe-area inset
-
-A local header or footer stands in an automatic grid track. The content normally fills the other
-track. A layout ignoring that safe edge spans both tracks. Its scroller receives the measured
-height of the bar in native content coordinates. The page's contribution and the contributions
-from local insets add at each scroller, alongside the document's own padding. Removing an inset
-or moving content clear releases only its contribution. The bar's background receives input.
-Its inner edge appears as the scroller's rows pass underneath.

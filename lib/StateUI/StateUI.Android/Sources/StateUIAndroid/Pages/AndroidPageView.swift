@@ -123,7 +123,7 @@ final class AndroidPageView: AndroidSingleChildView {
         let scroller = page?.pageScroller?.android.view as? AndroidPageScroller
         if let scroller {
             if let page { page.keepClear(
-                on: scroller, standardSpacing: AndroidZStackView.standardSpacing, measure: AndroidZStackView.measure) }
+                on: scroller, measure: AndroidZStackView.measure) }
             else { scroller.keepClear(.none) }
         }
         let follow: () -> Void = { [weak self, weak scroller] in

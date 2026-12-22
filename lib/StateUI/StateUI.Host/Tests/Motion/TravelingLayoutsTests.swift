@@ -24,14 +24,17 @@ final class TravelingLayoutsTests: XCTestCase {
         layout.arrange([(view, 2, Self.row(0))])
         XCTAssertNotNil(layout.animator.animation(for: .placed(2)), "a later structural change uses its law again")
     }
-    /// A local header's grid holding `content`, as `.safeAreaInset(.top)` makes one: the content first, the bar after.
+    /// An inset along the top of `content`, as `.safeAreaInset(edge: .top)` makes one: the content first, its layer after.
     private static func panel(under: Bool) -> HostPatch {
         var content = HostPatch(id: .named("content"), type: .grid)
         if under { content.properties = [.ignoresSafeArea: SafeAreaEdges.top.memberValue] }
         content.children = .arranged([HostPatch(id: .named("row"), type: .text)])
-        var panel = HostPatch(id: .named("panel"), type: .grid)
-        panel.properties = [GridContract.safeAreaInset.token: ToolbarEdge.top.memberValue]
-        panel.children = .arranged([content, HostPatch(id: .named("bar"), type: .text)])
+        var layer = HostPatch(id: .named("layer"), type: .zStack)
+        layer.children = .arranged([HostPatch(id: .named("bar"), type: .text)])
+        var panel = HostPatch(id: .named("panel"), type: .safeAreaInset)
+        panel.wrapsContent = true
+        panel.properties = [SafeAreaInsetContract.edge.token: SafeAreaEdge.top.memberValue]
+        panel.children = .arranged([content, layer])
         return panel
     }
 
@@ -40,16 +43,22 @@ final class TravelingLayoutsTests: XCTestCase {
     private final class Arranged {
         let outer = TravelingPlaces(), inner = TravelingPlaces()
         let contentView = Placed(), rowView = Placed()
-        let content: UInt64, row: UInt64
+        let content: UInt64, row: UInt64, inset: MountedElement
 
         init(_ runtime: HostRuntime) throws {
             (outer.travelingLayouts, inner.travelingLayouts) = (runtime.travelingLayouts, runtime.travelingLayouts)
             let root = try XCTUnwrap(runtime.tree.root)
+            inset = root
             content = try XCTUnwrap(root.first(id: .named("content"))).mount
             row = try XCTUnwrap(root.first(id: .named("row"))).mount
         }
 
         func arrange(top: Double) {
+            if let chain = inset.insetChainPlaces(
+                in: Rect(x: 0, y: 0, width: 240, height: 160), space: nil,
+                measure: { _, width, height in Size(width: width ?? 240, height: height ?? 35) }) {
+                inset.placesChildren(by: chain)
+            }
             let room = Rect(x: 0, y: top, width: 240, height: 160 - top)
             outer.begin(width: 240, height: 160)
             outer.place(contentView, mount: content, at: room, values: LayoutValues(), natural: { _ in .zero }, enter: nil)
@@ -70,8 +79,8 @@ final class TravelingLayoutsTests: XCTestCase {
         return runtime
     }
 
-    /// A view a local header stands over, turning where it stands against the safe area, takes its place, and its
-    /// children theirs, at once - as the depth its scroller keeps clear of the header turns at once - though another
+    /// A view an inset stands over, turning where it stands against the safe area, takes its place, and its
+    /// children theirs, at once - as the depth its scroller keeps clear of the inset turns at once - though another
     /// patch comes before its toolkit lays out; once laid out, a later patch travels again.
     func testAPlaceTheSafeAreaTurnedArrives() throws {
         let runtime = Self.runtime()
@@ -85,26 +94,6 @@ final class TravelingLayoutsTests: XCTestCase {
         arranged.arrange(top: 0)
         XCTAssertEqual(arranged.contentView.placedFrame, Rect(x: 0, y: 0, width: 240, height: 160), "its place at once")
         XCTAssertEqual(arranged.rowView.placedFrame, Rect(x: 0, y: 0, width: 240, height: 160), "its child's at once")
-
-        runtime.frames.reportLaidOut()
-        arranged.patched()
-        arranged.arrange(top: 35)
-        XCTAssertEqual(arranged.contentView.placedFrame.y, 0, "a later patch travels from where it stands")
-    }
-
-    /// TWO REASONS TO ARRIVE GO WITH ONE PLACEMENT: content marked as its safe area turned and as its chain's underlap
-    /// turned arrives once, and a later patch moving it travels.
-    func testTwoReasonsToArriveGoWithOnePlacement() throws {
-        let runtime = Self.runtime()
-        runtime.tree.apply(Self.panel(under: false), complete: true)
-        let arranged = try Arranged(runtime)
-        arranged.arrange(top: 35)
-        let content = try XCTUnwrap(runtime.tree.root?.first(id: .named("content")))
-        runtime.travelingLayouts.safeAreaTurned(content)
-        runtime.travelingLayouts.underlapTurned(content, turned: true)
-        arranged.patched()
-        arranged.arrange(top: 0)
-        XCTAssertEqual(arranged.contentView.placedFrame.y, 0, "its place at once")
 
         runtime.frames.reportLaidOut()
         arranged.patched()

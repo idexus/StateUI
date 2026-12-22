@@ -66,7 +66,7 @@
                     }
                 }
                 .ignoresSafeArea(.top)
-                .safeAreaInset(edge: .top, spacing: 0) { Rectangle().fill(.blue).height(40).id("heading") }
+                .safeAreaInset(edge: .top) { Rectangle().fill(.blue).height(40).id("heading") }
                 .scrollEdge(treatment.projectedValue, at: .top)
                 .width(300).height(180)
             }

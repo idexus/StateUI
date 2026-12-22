@@ -95,7 +95,7 @@ private final class UIKitPopoverView: UIView {
         content.frame = CGRect(x: room.x, y: room.y, width: room.width, height: room.height)
         if let element, let scroller = element.pageScroller?.uiKit.view as? UIKitPageScroller {
             element.keepClear(
-                on: scroller, standardSpacing: UIKitZStackView.standardSpacing, measure: UIKitZStackView.measure)
+                on: scroller, measure: UIKitZStackView.measure)
         }
     }
 

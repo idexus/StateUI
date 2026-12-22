@@ -14,7 +14,7 @@ SplitView(.horizontal) {
 
 Layer: `stateUI`. StateUI decides its geometry, its arrangement or its composition - in the core or the shared host layer - and a host draws what was decided.
 
-Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [LayoutElement](tiers/LayoutElement.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [PaddingElement](tiers/PaddingElement.md) · [BorderElement](tiers/BorderElement.md) · [DividedElement](tiers/DividedElement.md) · [LanguageElement](tiers/LanguageElement.md)
+Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tiers/VisualElement.md) · [View](tiers/View.md) · [LayoutElement](tiers/LayoutElement.md) · [StyledElement](tiers/StyledElement.md) · [BackgroundElement](tiers/BackgroundElement.md) · [EnabledElement](tiers/EnabledElement.md) · [HoverElement](tiers/HoverElement.md) · [PaddingElement](tiers/PaddingElement.md) · [BorderElement](tiers/BorderElement.md) · [SafeAreaElement](tiers/SafeAreaElement.md) · [DividedElement](tiers/DividedElement.md) · [LanguageElement](tiers/LanguageElement.md)
 
 | Mark | Meaning |
 | :---: | --- |
@@ -211,8 +211,6 @@ The layout tier for safe areas, clipping, input, focus and child motion.
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>ignoresSafeArea</code></td><td>property</td><td><code>SafeAreaEdges</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">·</td><td align="center">·</td><td align="center">✅</td></tr>
-<tr><td colspan="9">WinUI 3: cannot stand the window under a keyboard - Windows docks no keyboard over a desktop window<br>GTK 4: cannot stand the window under a keyboard - GNOME docks no keyboard over a desktop window</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>clipsContent</code></td><td>property</td><td><code>Bool</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>letsInputThrough</code></td><td>property</td><td><code>Bool</code></td><td>native</td><td align="center">◐</td><td align="center">◐</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: cannot read letsInputThrough of SplitView - AppKit's driver has no path for it yet<br>UIKit: cannot read letsInputThrough of SplitView - UIKit's driver has no path for it yet</td></tr></tbody>
@@ -282,6 +280,16 @@ What an element draws of its own box: the shape its background, its outline and 
 <tr><td colspan="9">AppKit: cannot read stroke of SplitView - AppKit's driver has no path for it yet<br>Android Views: cannot read stroke of SplitView - Android's driver has no path for it yet<br>GTK 4: cannot read stroke of SplitView - GTK's driver has no path for it yet</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>lineWidth</code></td><td>property</td><td><code>Double</code></td><td>stateUI</td><td align="center">·</td><td align="center">✅</td><td align="center">·</td><td align="center">✅</td><td align="center">·</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: cannot read lineWidth of SplitView - AppKit's driver has no path for it yet<br>Android Views: cannot read lineWidth of SplitView - Android's driver has no path for it yet<br>GTK 4: cannot read lineWidth of SplitView - GTK's driver has no path for it yet</td></tr></tbody>
+</table>
+
+## From [SafeAreaElement](tiers/SafeAreaElement.md)
+
+An element that may run under what stands over its page, as a page's own content: a layout, a scroller, a list.
+
+<table>
+<thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
+<tbody><tr></tr><tr><td rowspan="2"><code>ignoresSafeArea</code></td><td>property</td><td><code>SafeAreaEdges</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">·</td><td align="center">·</td><td align="center">✅</td></tr>
+<tr><td colspan="9">WinUI 3: cannot stand the window under a keyboard - Windows docks no keyboard over a desktop window<br>GTK 4: cannot stand the window under a keyboard - GNOME docks no keyboard over a desktop window</td></tr></tbody>
 </table>
 
 ## From [DividedElement](tiers/DividedElement.md)

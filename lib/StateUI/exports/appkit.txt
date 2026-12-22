@@ -66,8 +66,6 @@ Grid
   padding
   rowSpacing
   rows
-  safeAreaInset
-  insetCoveredChanged()
 Image
   contentMode
   isAnimating

@@ -21,8 +21,6 @@ extension ToolkitlessDriver {
     let measurements: InsetMeasurements
     /// The places of the inset chain this view stands on the path of; nil off any.
     var chain: InsetChainPlaces? = nil
-    /// The spacing an inset saying none takes, as a toolkit's standard.
-    static let standardSpacing = 8.0
     var values: LayoutValues { element.layoutValues }
     var isShown: Bool { element.bool(.isVisible) != false }
     var children: [Self] { element.children.map { Self(element: $0, layout: layout, measurements: measurements) } }
@@ -57,7 +55,7 @@ extension ToolkitlessDriver {
         } else if element.type == .zStack {
             size = ZStackArithmetic.size(of: children, padding: padding, width: w, height: h)
         } else if let inset = element.insetChainSize(
-            width: w, height: h, standardSpacing: Self.standardSpacing, measure: measured) {
+            width: w, height: h, measure: measured) {
             size = inset
         } else {
             size = SingleChildArithmetic.size(of: children.first, width: w, height: h)
@@ -108,7 +106,7 @@ extension ToolkitlessDriver {
         var travels = false
         if let bounds {
             let chain = element.beginsInsetChain
-                ? element.insetChainPlaces(in: bounds, space: nil, standardSpacing: Self.standardSpacing, measure: measured)
+                ? element.insetChainPlaces(in: bounds, space: nil, measure: measured)
                 : self.chain
             switch element.type {
             case _ where chain != nil:

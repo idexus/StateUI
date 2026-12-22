@@ -43,13 +43,13 @@ final class InsetChainTests: XCTestCase {
     }
 
     private func places(_ head: MountedElement) throws -> InsetChainPlaces {
-        try XCTUnwrap(head.insetChainPlaces(in: room, space: nil, standardSpacing: 8, measure: measure))
+        try XCTUnwrap(head.insetChainPlaces(in: room, space: nil, measure: measure))
     }
 
     /// A RAIL NARROWS WHAT STANDS BESIDE IT: the words are measured in the width it leaves, and wrap.
     func testARailNarrowsTheWordsBesideIt() throws {
-        let head = try head { Text("Body").safeAreaInset(edge: .start, spacing: 0) { Text("Rail") }.node }
-        XCTAssertEqual(head.insetChainSize(width: 300, height: 180, standardSpacing: 8, measure: measure),
+        let head = try head { Text("Body").safeAreaInset(edge: .start) { Text("Rail") }.node }
+        XCTAssertEqual(head.insetChainSize(width: 300, height: 180, measure: measure),
                        Size(width: 300, height: 180))
         XCTAssertEqual(asked["Body"]?.last?.0, 200, "in what the rail leaves")
         let placed = try places(head)
@@ -60,7 +60,7 @@ final class InsetChainTests: XCTestCase {
     /// AN INSET AT THE START STANDS WHERE ITS DIRECTION STARTS: the right, right to left.
     func testARailStandsWhereItsDirectionStarts() throws {
         let head = try head {
-            Text("Body").safeAreaInset(edge: .start, spacing: 0) { Text("Rail") }.layoutDirection(.rightToLeft).node
+            Text("Body").safeAreaInset(edge: .start) { Text("Rail") }.layoutDirection(.rightToLeft).node
         }
         let placed = try places(head)
         XCTAssertEqual(placed.frame(of: try XCTUnwrap(head.insetLayer)), Rect(x: 200, y: 0, width: 100, height: 180))
@@ -88,8 +88,8 @@ final class InsetChainTests: XCTestCase {
     /// beside the rail, each inset on the path in the whole room.
     func testAChainOfInsetsStandsAsOneAllocation() throws {
         let head = try head {
-            Text("Body").safeAreaInset(edge: .start, spacing: 0) { Text("Rail") }
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading") }
+            Text("Body").safeAreaInset(edge: .start) { Text("Rail") }
+                .safeAreaInset(edge: .top) { Text("Heading") }
                 .node
         }
         let placed = try places(head)
@@ -106,11 +106,11 @@ final class InsetChainTests: XCTestCase {
     func testContentRunningUnderAChainAsksItsOwnSize() throws {
         let head = try head {
             VStack { Text("Tall") }.ignoresSafeArea(.top)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .safeAreaInset(edge: .top) { Text("Twenty") }
+                .safeAreaInset(edge: .top) { Text("Thirty") }
                 .node
         }
-        XCTAssertEqual(head.insetChainSize(width: 300, height: nil, standardSpacing: 8, measure: measure)?.height, 100)
+        XCTAssertEqual(head.insetChainSize(width: 300, height: nil, measure: measure)?.height, 100)
     }
 
     /// A CHAIN ASKS ITS CONTENT'S MARGINS WITH ITS SIZE, AND NOTHING OF A HIDDEN CONTENT: an 80 by 20 content with
@@ -118,46 +118,30 @@ final class InsetChainTests: XCTestCase {
     func testAChainAsksItsContentsMarginsAndNothingOfAHiddenOne() throws {
         let sized = try head {
             Text("Badge").width(80).height(20).margin(start: 4, top: 3, end: 6, bottom: 5)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading") }
+                .safeAreaInset(edge: .top) { Text("Heading") }
                 .node
         }
         let measured = { (view: MountedElement, width: Double?, height: Double?) -> Size in
             view.type == .text && view.value(.text)?.string == "Badge" ? Size(width: 80, height: 20) : self.measure(view, width, height)
         }
-        XCTAssertEqual(sized.insetChainSize(width: nil, height: nil, standardSpacing: 8, measure: measured),
+        XCTAssertEqual(sized.insetChainSize(width: nil, height: nil, measure: measured),
                        Size(width: 300, height: 48))
         let hidden = try head {
-            Text("Badge").isVisible(false).safeAreaInset(edge: .top, spacing: 0) { Text("Heading") }.node
+            Text("Badge").isVisible(false).safeAreaInset(edge: .top) { Text("Heading") }.node
         }
-        XCTAssertEqual(hidden.insetChainSize(width: nil, height: nil, standardSpacing: 8, measure: measure)?.height, 20,
+        XCTAssertEqual(hidden.insetChainSize(width: nil, height: nil, measure: measure)?.height, 20,
                        "the heading alone")
-    }
-
-    /// A LOCAL HEADER'S GRID BETWEEN TWO INSETS ENDS ONE CHAIN AND BEGINS NONE: the outer chain's content is the grid,
-    /// and the inset inside it begins a chain of its own, upward and downward alike.
-    func testALocalHeadersGridBetweenInsetsEndsTheOuterChain() throws {
-        let outer = try head {
-            Text("Body").safeAreaInset(edge: .top, spacing: 0) { Text("Inner") }
-                .safeAreaInset(.top) { Text("Legacy") }
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Outer") }
-                .node
-        }
-        let placed = try places(outer)
-        XCTAssertEqual(placed.content?.type, .grid, "the outer chain ends at the grid")
-        let inner = try XCTUnwrap(outer.first(type: .grid)?.insetContent)
-        XCTAssertTrue(inner.beginsInsetChain, "the inner inset begins its own chain")
-        XCTAssertTrue(inner.insetChainHead === inner)
     }
 
     /// ONE PASS MEASURES A VIEW ONCE FOR EACH PROPOSAL, whether its size or its place asks it.
     func testOnePassMeasuresAViewOnceForEachProposal() throws {
-        let head = try head { Text("Body").safeAreaInset(edge: .start, spacing: 0) { Text("Rail") }.node }
+        let head = try head { Text("Body").safeAreaInset(edge: .start) { Text("Rail") }.node }
         let pass = InsetMeasurements()
         let counted = { (view: MountedElement, width: Double?, height: Double?) -> Size in
             pass.size(of: view, width: width, height: height) { self.measure(view, width, height) }
         }
-        _ = head.insetChainSize(width: 300, height: 180, standardSpacing: 8, measure: counted)
-        _ = head.insetChainPlaces(in: room, space: nil, standardSpacing: 8, measure: counted)
+        _ = head.insetChainSize(width: 300, height: 180, measure: counted)
+        _ = head.insetChainPlaces(in: room, space: nil, measure: counted)
         XCTAssertEqual(asked["Rail"]?.filter { $0.0 == nil && $0.1 == 180 }.count, 1)
     }
 
@@ -166,7 +150,7 @@ final class InsetChainTests: XCTestCase {
     func testContentAlignsAsItsHolderLaysOut() throws {
         let head = try head {
             Text("Body").width(80).alignment(horizontal: .start).layoutDirection(.rightToLeft)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading") }.layoutDirection(.leftToRight)
+                .safeAreaInset(edge: .top) { Text("Heading") }.layoutDirection(.leftToRight)
                 .node
         }
         let placed = try places(head)
@@ -180,8 +164,8 @@ final class InsetChainTests: XCTestCase {
     func testAScrollerKeepsClearOnlyWhatABandCoversOfIt() throws {
         func clearance<Content: View>(rail: Bool = false, _ content: @escaping () -> Content) throws -> Clearance {
             let head = try head {
-                rail ? content().safeAreaInset(edge: .start, spacing: 0) { Text("Rail") }.node
-                    : content().safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }.node
+                rail ? content().safeAreaInset(edge: .start) { Text("Rail") }.node
+                    : content().safeAreaInset(edge: .top) { Text("Thirty") }.node
             }
             return try places(head).clearance
         }
@@ -201,7 +185,7 @@ final class InsetChainTests: XCTestCase {
     /// keeps 10 clear; 40 down, nothing.
     func testAScrollerDeeperInTheContentKeepsClearWhatCoversIt() throws {
         func clearance<Content: View>(_ content: @escaping () -> Content) throws -> Double {
-            let head = try head { content().safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }.node }
+            let head = try head { content().safeAreaInset(edge: .top) { Text("Thirty") }.node }
             return try places(head).clearance.top
         }
         XCTAssertEqual(try clearance { VStack { ScrollView { Text("Long") } }.ignoresSafeArea(.top) }, 30, "filling")
@@ -222,10 +206,10 @@ final class InsetChainTests: XCTestCase {
         bench.mounted {
             ZStack {
                 ZStack { ScrollView { Text("Filling") } }.ignoresSafeArea(under.wrappedValue ? .top : [])
-                    .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
+                    .safeAreaInset(edge: .top) { Text("Twenty") }
             }
             .ignoresSafeArea(.top)
-            .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+            .safeAreaInset(edge: .top) { Text("Thirty") }
             .node
         }
         func insets(_ element: MountedElement?) -> [MountedElement] {
@@ -236,7 +220,7 @@ final class InsetChainTests: XCTestCase {
         let (outer, inner) = (try XCTUnwrap(all.first), try XCTUnwrap(all.last))
         let place = { (head: MountedElement) throws in
             head.placesChildren(by: try XCTUnwrap(
-                head.insetChainPlaces(in: self.room, space: nil, standardSpacing: 8, measure: self.measure)))
+                head.insetChainPlaces(in: self.room, space: nil, measure: self.measure)))
         }
         let recording = ApplyingScroller()
         (try XCTUnwrap(bench.runtime?.tree.root?.first(type: .scrollView)).native as? NoView)?.scroller = recording
@@ -259,7 +243,7 @@ final class InsetChainTests: XCTestCase {
                     .identityScope(keeping: [1])
             }
             .ignoresSafeArea(.top)
-            .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+            .safeAreaInset(edge: .top) { Text("Thirty") }
             .node
         }
         XCTAssertEqual(try places(head).clearance.top, 0)
@@ -274,7 +258,7 @@ final class InsetChainTests: XCTestCase {
                 let head = try head {
                     ZStack { ScrollView { Text("Rows") }.area(.absolute(Rect(x: 0, y: y, width: 300, height: height))) }
                         .ignoresSafeArea(.vertical)
-                        .safeAreaInset(edge: edge, spacing: 0) { Text("Thirty") }
+                        .safeAreaInset(edge: edge) { Text("Thirty") }
                         .node
                 }
                 let clearance = try places(head).clearance
@@ -294,7 +278,7 @@ final class InsetChainTests: XCTestCase {
                 [Placement(Rect(x: 0, y: y, width: 300, height: 140))]
             }
             .ignoresSafeArea(.top)
-            .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+            .safeAreaInset(edge: .top) { Text("Thirty") }
             .node
         }, room: room)
         let head = try XCTUnwrap(bench.element(.page)?.arrangedChildren.first)
@@ -316,7 +300,7 @@ final class InsetChainTests: XCTestCase {
         let head = try head {
             VStack { ScrollView { Text("Rows") }.margin(start: 0, top: -20, end: 0, bottom: 0) }
                 .clipsContent(clips.wrappedValue)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .safeAreaInset(edge: .top) { Text("Thirty") }
                 .node
         }
         let bench = try XCTUnwrap(benches.last)
@@ -335,7 +319,7 @@ final class InsetChainTests: XCTestCase {
     func testAScrollerStandsWhereItsHolderStandsIt() throws {
         let grid = try head {
             Grid { ScrollView { Text("Rows") }.gridRow(1) }.rows(.fixed(40), .fill).ignoresSafeArea(.top)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .safeAreaInset(edge: .top) { Text("Thirty") }
                 .node
         }
         XCTAssertEqual(try places(grid).clearance.top, 0, "in the grid's second row")
@@ -343,7 +327,7 @@ final class InsetChainTests: XCTestCase {
         let wrapped = try head {
             HStack { ScrollView { Text("Rows") }.width(100).height(40).alignment(vertical: .bottom) }.wraps(true)
                 .ignoresSafeArea(.bottom)
-                .safeAreaInset(edge: .bottom, spacing: 0) { Text("Thirty") }
+                .safeAreaInset(edge: .bottom) { Text("Thirty") }
                 .node
         }
         XCTAssertEqual(try places(wrapped).clearance.bottom, 0, "on the wrapped row's first line")
@@ -354,7 +338,7 @@ final class InsetChainTests: XCTestCase {
                 [Placement(Rect(x: 0, y: 40, width: 300, height: 140))]
             }
             .ignoresSafeArea(.top)
-            .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+            .safeAreaInset(edge: .top) { Text("Thirty") }
             .node
         }, room: room)
         let program = try XCTUnwrap(bench.element(.page)?.arrangedChildren.first)
@@ -367,7 +351,7 @@ final class InsetChainTests: XCTestCase {
     func testAScrollerStandingPastItsContentKeepsClearWhatCoversItThere() throws {
         let pulled = { (clips: Bool) in
             VStack { ScrollView { Text("Rows") }.margin(start: 0, top: -20, end: 0, bottom: 0) }.clipsContent(clips)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .safeAreaInset(edge: .top) { Text("Thirty") }
                 .node
         }
         XCTAssertEqual(try places(try head { pulled(false) }).clearance.top, 20, "pulled under the heading")
@@ -375,7 +359,7 @@ final class InsetChainTests: XCTestCase {
         for area in [Rect(x: 0, y: 300, width: 300, height: 100), Rect(x: 320, y: 0, width: 100, height: 180)] {
             let head = try head {
                 ZStack { ScrollView { Text("Rows") }.area(.absolute(area)) }.ignoresSafeArea(.top)
-                    .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                    .safeAreaInset(edge: .top) { Text("Thirty") }
                     .node
             }
             XCTAssertEqual(try places(head).clearance, .none, "a scroller at \(area)")
@@ -388,7 +372,7 @@ final class InsetChainTests: XCTestCase {
     func testAScrollerLongerThanItsRoomKeepsClearWhatCoversItInTheRoom() throws {
         let head = try head {
             VStack { ScrollView { Text("Long") } }.ignoresSafeArea(.bottom)
-                .safeAreaInset(edge: .bottom, spacing: 0) { Text("Thirty") }
+                .safeAreaInset(edge: .bottom) { Text("Thirty") }
                 .node
         }
         XCTAssertEqual(try places(head).clearance.bottom, 30)
@@ -401,7 +385,7 @@ final class InsetChainTests: XCTestCase {
             let head = try head {
                 ZStack { ScrollView { Text("Rows") }.area(.absolute(Rect(x: 0, y: down, width: 300, height: 140))) }
                     .ignoresSafeArea(.top)
-                    .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                    .safeAreaInset(edge: .top) { Text("Thirty") }
                     .node
             }
             XCTAssertEqual(try places(head).clearance.top, kept, "an area \(down) down")
@@ -412,14 +396,14 @@ final class InsetChainTests: XCTestCase {
     /// width its view was last laid out to - words wrapping to two lines in 200 - and nothing on an inset inside it.
     func testAChainsSizeIsWrittenOnItsFirstInsetAlone() throws {
         let head = try head {
-            Text("Body").safeAreaInset(edge: .top, spacing: 0) { Text("Heading") }
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
+            Text("Body").safeAreaInset(edge: .top) { Text("Heading") }
+                .safeAreaInset(edge: .top) { Text("Twenty") }
                 .node
         }
-        XCTAssertEqual(head.writtenInsetChainSize(standardSpacing: 8, measure: measure), Size(width: 300, height: 60))
+        XCTAssertEqual(head.writtenInsetChainSize(measure: measure), Size(width: 300, height: 60))
         head.laidOutRoom = (200, 180)
-        XCTAssertEqual(head.writtenInsetChainSize(standardSpacing: 8, measure: measure), Size(width: 300, height: 80))
-        XCTAssertNil(try XCTUnwrap(head.insetContentChild).writtenInsetChainSize(standardSpacing: 8, measure: measure))
+        XCTAssertEqual(head.writtenInsetChainSize(measure: measure), Size(width: 300, height: 80))
+        XCTAssertNil(try XCTUnwrap(head.insetContentChild).writtenInsetChainSize(measure: measure))
     }
 
     /// A CHAIN STANDING OTHERWISE LAYS OUT EVERY HOLDER BELOW ITS PLACER: a heading grown leaves the frames of the
@@ -428,8 +412,8 @@ final class InsetChainTests: XCTestCase {
     func testAChainStandingOtherwiseLaysOutEveryHolderBelow() throws {
         let head = try head {
             Text("Body").identityScope(keeping: [1])
-                .safeAreaInset(edge: .start, spacing: 0) { Text("Rail") }
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading") }
+                .safeAreaInset(edge: .start) { Text("Rail") }
+                .safeAreaInset(edge: .top) { Text("Heading") }
                 .node
         }
         let inner = try XCTUnwrap(head.insetContentChild)
@@ -440,7 +424,7 @@ final class InsetChainTests: XCTestCase {
             view.first(type: .text)?.value(.text)?.string == "Heading" ? Size(width: width ?? 300, height: 40)
                 : self.measure(view, width, height)
         }
-        let taller = try XCTUnwrap(head.insetChainPlaces(in: room, space: nil, standardSpacing: 8, measure: grown))
+        let taller = try XCTUnwrap(head.insetChainPlaces(in: room, space: nil, measure: grown))
 
         head.placesChildren(by: try places(head))
         XCTAssertEqual([laidOut(head), laidOut(inner), laidOut(scope)], [0, 1, 1], "its first places")
@@ -460,7 +444,7 @@ final class InsetChainTests: XCTestCase {
         let head = try head {
             VStack { Text("Body") }.ignoresSafeArea(.start).layoutDirection(.leftToRight)
                 .identityScope(keeping: [1]).layoutDirection(.rightToLeft)
-                .safeAreaInset(edge: .start, spacing: 0) { Text("Rail") }.layoutDirection(.leftToRight)
+                .safeAreaInset(edge: .start) { Text("Rail") }.layoutDirection(.leftToRight)
                 .node
         }
         let placed = try places(head)
@@ -476,12 +460,12 @@ final class InsetChainTests: XCTestCase {
         let outer = State(wrappedValue: false)
         @ViewBuilder func inner() -> some View {
             VStack { ScrollView { Text("Long") } }.ignoresSafeArea(.top)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }.id("inner")
+                .safeAreaInset(edge: .top) { Text("Twenty") }.id("inner")
         }
         bench.mounted {
             ZStack {
                 if outer.wrappedValue {
-                    inner().safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                    inner().safeAreaInset(edge: .top) { Text("Thirty") }
                 } else {
                     inner()
                 }
@@ -499,7 +483,7 @@ final class InsetChainTests: XCTestCase {
         }
         let kept = try XCTUnwrap(inner(in: bench.runtime?.tree.root))
         let placed = { (head: MountedElement) throws -> InsetChainPlaces in
-            try XCTUnwrap(head.insetChainPlaces(in: self.room, space: nil, standardSpacing: 8, measure: self.measure))
+            try XCTUnwrap(head.insetChainPlaces(in: self.room, space: nil, measure: self.measure))
         }
         let first = try placed(kept)
         let scroller = try XCTUnwrap(first.content?.pageScroller)
@@ -533,11 +517,11 @@ final class InsetChainTests: XCTestCase {
         }
         bench.mounted {
             ZStack {
-                if inner.wrappedValue { rows().safeAreaInset(edge: .bottom, spacing: 0) { Text("Twenty") } } else { rows() }
+                if inner.wrappedValue { rows().safeAreaInset(edge: .bottom) { Text("Twenty") } } else { rows() }
             }
             .ignoresSafeArea(.top)
             .identityScope(keeping: ["rows"])
-            .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+            .safeAreaInset(edge: .top) { Text("Thirty") }
             .node
         }
         func inset(saying words: String, in element: MountedElement?) -> MountedElement? {
@@ -551,7 +535,7 @@ final class InsetChainTests: XCTestCase {
         let outer = try XCTUnwrap(inset(saying: "Thirty", in: root()))
         let place = { (head: MountedElement) throws in
             head.placesChildren(by: try XCTUnwrap(
-                head.insetChainPlaces(in: self.room, space: nil, standardSpacing: 8, measure: self.measure)))
+                head.insetChainPlaces(in: self.room, space: nil, measure: self.measure)))
         }
         let scroller = try XCTUnwrap(root()?.first(type: .scrollView))
         let recording = ApplyingScroller()
@@ -582,7 +566,7 @@ final class InsetChainTests: XCTestCase {
             ZStack {
                 if shown.wrappedValue {
                     VStack { ScrollView { Text("Long") } }.ignoresSafeArea(.top)
-                        .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }.id("chain")
+                        .safeAreaInset(edge: .top) { Text("Thirty") }.id("chain")
                 }
             }
             .identityScope(keeping: ["chain"])
@@ -594,7 +578,7 @@ final class InsetChainTests: XCTestCase {
             return element.children.lazy.compactMap { head(in: $0) }.first
         }
         let kept = try XCTUnwrap(head(in: bench.runtime?.tree.root))
-        let placed = { try XCTUnwrap(kept.insetChainPlaces(in: self.room, space: nil, standardSpacing: 8, measure: self.measure)) }
+        let placed = { try XCTUnwrap(kept.insetChainPlaces(in: self.room, space: nil, measure: self.measure)) }
         let scroller = try XCTUnwrap(try placed().content?.pageScroller)
         let recording = ApplyingScroller()
         (scroller.native as? NoView)?.scroller = recording
@@ -623,7 +607,7 @@ final class InsetChainTests: XCTestCase {
         bench.mounted {
             ZStack {
                 if inset.wrappedValue {
-                    rows().safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
+                    rows().safeAreaInset(edge: .top) { Text("Twenty") }
                 } else {
                     rows()
                 }
@@ -632,7 +616,7 @@ final class InsetChainTests: XCTestCase {
             .node
         }
         let head = try XCTUnwrap(bench.runtime?.tree.root?.first(type: .safeAreaInset))
-        let placed = try XCTUnwrap(head.insetChainPlaces(in: room, space: nil, standardSpacing: 8, measure: measure))
+        let placed = try XCTUnwrap(head.insetChainPlaces(in: room, space: nil, measure: measure))
         let scroller = try XCTUnwrap(placed.content?.pageScroller)
         let recording = ApplyingScroller()
         (scroller.native as? NoView)?.scroller = recording
@@ -650,8 +634,8 @@ final class InsetChainTests: XCTestCase {
     func testAFirstInsetsClearancePassesOnInOneUpdate() throws {
         let head = try head {
             VStack { ScrollView { Text("Long") } }.ignoresSafeArea(.top)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .safeAreaInset(edge: .top) { Text("Twenty") }
+                .safeAreaInset(edge: .top) { Text("Thirty") }
                 .node
         }
         let inner = try XCTUnwrap(head.insetContentChild)
@@ -679,11 +663,11 @@ final class InsetChainTests: XCTestCase {
         let bench = LayoutBench()
         let insets = State(wrappedValue: 2)
         @ViewBuilder func rows() -> some View { VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top).id("rows") }
-        @ViewBuilder func inner() -> some View { rows().safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }.id("inner") }
+        @ViewBuilder func inner() -> some View { rows().safeAreaInset(edge: .top) { Text("Twenty") }.id("inner") }
         bench.mounted {
             ZStack {
                 if insets.wrappedValue == 2 {
-                    inner().safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                    inner().safeAreaInset(edge: .top) { Text("Thirty") }
                 } else if insets.wrappedValue == 1 {
                     inner()
                 } else {
@@ -694,7 +678,7 @@ final class InsetChainTests: XCTestCase {
             .node
         }
         let outer = try XCTUnwrap(bench.runtime?.tree.root?.first(type: .safeAreaInset)?.insetChainHead)
-        let placed = try XCTUnwrap(outer.insetChainPlaces(in: room, space: nil, standardSpacing: 8, measure: measure))
+        let placed = try XCTUnwrap(outer.insetChainPlaces(in: room, space: nil, measure: measure))
         let scroller = try XCTUnwrap(placed.content?.pageScroller)
         let recording = ApplyingScroller()
         (scroller.native as? NoView)?.scroller = recording
@@ -718,8 +702,8 @@ final class InsetChainTests: XCTestCase {
             }
             bench.mounted {
                 VStack {
-                    rows(traded.wrappedValue ? "y" : "x").safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
-                    rows(traded.wrappedValue ? "x" : "y").safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                    rows(traded.wrappedValue ? "y" : "x").safeAreaInset(edge: .top) { Text("Twenty") }
+                    rows(traded.wrappedValue ? "x" : "y").safeAreaInset(edge: .top) { Text("Thirty") }
                 }
                 .identityScope(keeping: ["x", "y"])
                 .node
@@ -731,7 +715,7 @@ final class InsetChainTests: XCTestCase {
                 return bench.runtime?.tree.root.map(all) ?? []
             }
             let place = { (head: MountedElement) throws -> InsetChainPlaces in
-                try XCTUnwrap(head.insetChainPlaces(in: self.room, space: nil, standardSpacing: 8, measure: self.measure))
+                try XCTUnwrap(head.insetChainPlaces(in: self.room, space: nil, measure: self.measure))
             }
             let (a, b) = try (XCTUnwrap(heads().first), XCTUnwrap(heads().last))
             let (x, y) = try (XCTUnwrap(place(a).content?.pageScroller), XCTUnwrap(place(b).content?.pageScroller))
@@ -762,8 +746,8 @@ final class InsetChainTests: XCTestCase {
             }
             bench.mounted {
                 VStack {
-                    rows(traded.wrappedValue ? "y" : "x").safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
-                    rows(traded.wrappedValue ? "x" : "y").safeAreaInset(edge: .bottom, spacing: 0) { Text("Thirty") }
+                    rows(traded.wrappedValue ? "y" : "x").safeAreaInset(edge: .top) { Text("Twenty") }
+                    rows(traded.wrappedValue ? "x" : "y").safeAreaInset(edge: .bottom) { Text("Thirty") }
                 }
                 .identityScope(keeping: ["x", "y"])
                 .node
@@ -775,7 +759,7 @@ final class InsetChainTests: XCTestCase {
                 return bench.runtime?.tree.root.map(all) ?? []
             }
             let place = { (head: MountedElement) throws -> InsetChainPlaces in
-                try XCTUnwrap(head.insetChainPlaces(in: self.room, space: nil, standardSpacing: 8, measure: self.measure))
+                try XCTUnwrap(head.insetChainPlaces(in: self.room, space: nil, measure: self.measure))
             }
             let (a, b) = try (XCTUnwrap(heads().first), XCTUnwrap(heads().last))
             let (x, y) = try (XCTUnwrap(place(a).content?.pageScroller), XCTUnwrap(place(b).content?.pageScroller))

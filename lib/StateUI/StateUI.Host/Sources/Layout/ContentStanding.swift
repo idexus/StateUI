@@ -22,12 +22,11 @@
 
 extension MountedElement {
     /// Where this room's content - this element, for no room - stands in `space`: every inset along its content path
-    /// allocated once, the outermost first, each as deep as `depth` measures it across its side, its spacing the
-    /// platform's `standardSpacing` where it says none.
+    /// allocated once, the outermost first, each as deep as `depth` measures it across its side.
     public func contentStanding(
-        in space: LayoutSpace, standardSpacing: Double, depth: (_ inset: MountedElement, _ across: Double) -> Double
+        in space: LayoutSpace, depth: (_ inset: MountedElement, _ across: Double) -> Double
     ) -> ContentStanding {
-        let path = InsetPath(from: isRoom ? arrangedChildren.first : self, standardSpacing: standardSpacing)
+        let path = InsetPath(from: isRoom ? arrangedChildren.first : self)
         let allocation = SafeAreaInsetArithmetic.allocate(
             path.bands, whole: space.whole, safe: space.safe, ground: space.ground) { depth(path.insets[$0], $1) }
         let room = allocation.room(under: path.under)
@@ -45,15 +44,11 @@ extension MountedElement {
 
     /// This inset's band: its side as its direction lays its edge out, its spacing, and whether its layer shows a
     /// view; nil for any other view.
-    func band(standardSpacing: Double) -> SafeAreaInsetArithmetic.Band? {
+    var band: SafeAreaInsetArithmetic.Band? {
         guard type == .safeAreaInset,
               let edge = value(SafeAreaInsetContract.edge.token).flatMap(SafeAreaEdge.init(memberValue:))
         else { return nil }
-        let spacing = if case .number(let written)? = value(SafeAreaInsetContract.spacing.token) {
-            written
-        } else {
-            standardSpacing
-        }
+        let spacing = value(SafeAreaInsetContract.spacing.token)?.number ?? 0
         let shows = insetLayer?.arrangedChildren.contains { $0.value(.isVisible) != .bool(false) } ?? false
         return SafeAreaInsetArithmetic.Band(side: RoomSide(edge, direction: layoutDirection), spacing: spacing, shows: shows)
     }

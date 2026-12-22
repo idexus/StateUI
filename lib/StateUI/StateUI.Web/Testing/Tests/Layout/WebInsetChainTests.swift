@@ -23,7 +23,7 @@ final class WebInsetChainTests: XCTestCase {
                 Text("Second").gridRow(1).id("second")
             }
             .rows(.automatic, .automatic)
-            .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(30) }
+            .safeAreaInset(edge: .top) { Text("Heading").height(30) }
             .width(300).height(180)
         }
         let view = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view }
@@ -37,7 +37,7 @@ final class WebInsetChainTests: XCTestCase {
         let host = WebRuntime.running {
             Text("Body").width(80).height(20).margin(start: 4, top: 3, end: 6, bottom: 5)
                 .alignment(horizontal: .end, vertical: .top).opacity(0.35).id("body")
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Header").height(30) }
+                .safeAreaInset(edge: .top) { Text("Header").height(30) }
                 .width(300).height(180).id("panel")
         }
         let element = { (id: String) in host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement }
@@ -59,7 +59,7 @@ final class WebInsetChainTests: XCTestCase {
         let host = WebRuntime.running {
             Grid { ScrollView { Rectangle().fill(.red).height(900) }.id("scroller") }
                 .ignoresSafeArea(.top)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                .safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }
                 .scrollEdge(treatment.wrappedValue, at: .top)
                 .width(240).height(160).id("panel")
         }
@@ -91,7 +91,7 @@ final class WebInsetChainTests: XCTestCase {
         let host = WebRuntime.running {
             Grid { ScrollView { Rectangle().fill(.red).width(900).height(100) }.orientations(.horizontal).id("scroller") }
                 .ignoresSafeArea(.horizontal)
-                .safeAreaInset(edge: .start, spacing: 0) { Rectangle().fill(.blue).width(40).id("rail") }
+                .safeAreaInset(edge: .start) { Rectangle().fill(.blue).width(40).id("rail") }
                 .layoutDirection(.rightToLeft)
                 .width(240).height(160).id("panel")
         }
@@ -115,7 +115,7 @@ final class WebInsetChainTests: XCTestCase {
             let host = WebRuntime.running {
                 VStack {
                     VStack { Text("Body").height(100) }.ignoresSafeArea(under ? .top : []).id("body")
-                        .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(30) }.id("inset")
+                        .safeAreaInset(edge: .top) { Text("Heading").height(30) }.id("inset")
                     Text("After").id("after")
                 }
             }
@@ -132,8 +132,8 @@ final class WebInsetChainTests: XCTestCase {
     func testAChainTheBrowserResizesStandsItsViewsInItsNewRoom() throws {
         let host = WebRuntime.running {
             Rectangle().fill(.red).id("content")
-                .safeAreaInset(edge: .start, spacing: 0) { Rectangle().fill(.green).width(100).id("rail") }
-                .safeAreaInset(edge: .top, spacing: 0) { Rectangle().fill(.blue).height(20).id("heading") }
+                .safeAreaInset(edge: .start) { Rectangle().fill(.green).width(100).id("rail") }
+                .safeAreaInset(edge: .top) { Rectangle().fill(.blue).height(20).id("heading") }
                 .height(180).id("panel")
         }
         let frame = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.frameNumbers() }
@@ -154,7 +154,7 @@ final class WebInsetChainTests: XCTestCase {
         let host = WebRuntime.running {
             VStack {
                 Text("Words long enough to wrap onto more lines as the room around them narrows, and more again")
-                    .safeAreaInset(edge: .start, spacing: 0) { Rectangle().fill(.green).width(100) }.id("inset")
+                    .safeAreaInset(edge: .start) { Rectangle().fill(.green).width(100) }.id("inset")
                 Text("After").id("after")
             }
             .alignment(horizontal: .start, vertical: .top)
@@ -178,7 +178,7 @@ final class WebInsetChainTests: XCTestCase {
         let host = WebRuntime.running {
             VStack {
                 Text("Body").height(100)
-                    .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(30) }.id("inset")
+                    .safeAreaInset(edge: .top) { Text("Heading").height(30) }.id("inset")
                 Text("After").id("after")
             }
         }
@@ -193,7 +193,7 @@ final class WebInsetChainTests: XCTestCase {
     func testAPictureArrivingInABandStandsTheChainAgain() throws {
         let host = WebRuntime.running {
             Rectangle().fill(.red).id("content")
-                .safeAreaInset(edge: .top, spacing: 0) { Image("nowhere.png") }
+                .safeAreaInset(edge: .top) { Image("nowhere.png") }
                 .width(300).height(180)
         }
         let frame = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.frameNumbers() }
@@ -243,7 +243,7 @@ final class WebInsetChainTests: XCTestCase {
             VStack {
                 Layout([0]) { _ in
                     Text("Body").height(100)
-                        .safeAreaInset(edge: .top, spacing: 0) { Image("nowhere.png") }
+                        .safeAreaInset(edge: .top) { Image("nowhere.png") }
                 } placements: { context in
                     [Placement(context.bounds)]
                 }
@@ -267,7 +267,7 @@ final class WebInsetChainTests: XCTestCase {
     func testABandTheFontSizeGrowsMovesTheContent() throws {
         let host = WebRuntime.running {
             Rectangle().fill(.red).id("content")
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").id("heading") }
+                .safeAreaInset(edge: .top) { Text("Heading").id("heading") }
                 .width(300).height(180).id("panel")
         }
         defer { WebBrowser.ask([("fontSize", .number(16))]) }
@@ -290,7 +290,7 @@ final class WebInsetChainTests: XCTestCase {
         let host = WebRuntime.running {
             Rectangle().fill(.red).height(100).alignment(vertical: .top)
                 .margin(start: -12, top: -40, end: 0, bottom: 0).id("content")
-                .safeAreaInset(edge: .top, spacing: 0) { Rectangle().fill(.blue).height(30) }
+                .safeAreaInset(edge: .top) { Rectangle().fill(.blue).height(30) }
                 .width(300).height(180).id("panel")
         }
         let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
@@ -309,7 +309,7 @@ final class WebInsetChainTests: XCTestCase {
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 VStack { ScrollView { Text("First row").height(500) }.id("scroller") }.ignoresSafeArea(.top)
-                    .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                    .safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }
                     .pageTitle("Notes")
             } destination: { _ in Text("Pushed") }
         }
@@ -333,7 +333,7 @@ final class WebInsetChainTests: XCTestCase {
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 ZStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(.bottom)
-                    .safeAreaInset(edge: .bottom, spacing: 0) { Text("Foot").height(40).id("foot") }
+                    .safeAreaInset(edge: .bottom) { Text("Foot").height(40).id("foot") }
                     .pageTitle("Notes")
             } destination: { _ in Text("Pushed") }
         }
@@ -365,7 +365,7 @@ final class WebInsetChainTests: XCTestCase {
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 VStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(edges.projectedValue)
-                    .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                    .safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }
                     .pageTitle("Notes")
             } destination: { _ in Text("Pushed") }
         }
@@ -392,8 +392,8 @@ final class WebInsetChainTests: XCTestCase {
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 VStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(.vertical)
-                    .safeAreaInset(edge: .bottom, spacing: 0) { Text("Foot").height(40).id("foot") }
-                    .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(30).id("heading") }
+                    .safeAreaInset(edge: .bottom) { Text("Foot").height(40).id("foot") }
+                    .safeAreaInset(edge: .top) { Text("Heading").height(30).id("heading") }
                     .pageTitle("Notes")
             } destination: { _ in Text("Pushed") }
         }
@@ -424,7 +424,7 @@ final class WebInsetChainTests: XCTestCase {
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 VStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(.vertical)
-                    .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(30).id("heading") }
+                    .safeAreaInset(edge: .top) { Text("Heading").height(30).id("heading") }
                     .pageTitle("Notes")
             } destination: { _ in Text("Pushed") }
         }
@@ -451,7 +451,7 @@ final class WebInsetChainTests: XCTestCase {
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 ZStack { ScrollView { Text("First row").height(2000) }.id("scroller") }.ignoresSafeArea(.bottom)
-                    .safeAreaInset(edge: .bottom, spacing: 0) { Text("Foot").height(40).id("foot") }
+                    .safeAreaInset(edge: .bottom) { Text("Foot").height(40).id("foot") }
                     .pageTitle("Notes")
             } destination: { _ in Text("Pushed") }
         }
@@ -478,8 +478,8 @@ final class WebInsetChainTests: XCTestCase {
         @ViewBuilder func rows() -> some View {
             let column = VStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(.top).id("rows")
             if chained.wrappedValue {
-                column.safeAreaInset(edge: .top, spacing: 0) { Text("Inner").height(20) }
-                    .safeAreaInset(edge: .top, spacing: 0) { Text("Outer").height(30) }
+                column.safeAreaInset(edge: .top) { Text("Inner").height(20) }
+                    .safeAreaInset(edge: .top) { Text("Outer").height(30) }
             } else {
                 column
             }
@@ -509,7 +509,7 @@ final class WebInsetChainTests: XCTestCase {
         let host = WebRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 VStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(.start)
-                    .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(30) }
+                    .safeAreaInset(edge: .top) { Text("Heading").height(30) }
                     .pageTitle("Notes")
             } destination: { _ in Text("Pushed") }
         }

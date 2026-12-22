@@ -11,7 +11,7 @@
 # Raise a family's revision where a change changes what its cases prove - the
 # cases, or what every host decides alike - and a host's own where that host's
 # change alone does. A change that proves nothing new raises nothing.
-SafeAreaInset 3
+SafeAreaInset 4
 ScrollEdge 2
 TextEditor 4
 SidebarView 10
@@ -93,7 +93,7 @@ SearchField 6
 Polyline 4
 FilledShape 4
 AutomationElement 22
-LayoutElement 25
+LayoutElement 26
 PaddingElement 12
 Layout 34
 FocusElement 16
@@ -106,7 +106,7 @@ ToggleElement 7
 TextElement 7
 web TextElement 2
 Ellipse 2
-Grid 5
+Grid 6
 Stack 7
 StackElement 2
 ItemsView 14

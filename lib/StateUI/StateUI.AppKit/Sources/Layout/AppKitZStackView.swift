@@ -59,9 +59,6 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
         shown.show(ground, in: window)
     }
 
-    /// The space a Mac puts between two views: an inset's spacing where it says none.
-    static let standardSpacing = 8.0
-
     override var isFlipped: Bool { true }
     private(set) var takesLocalValues = false
 
@@ -131,7 +128,7 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
 
     private func measuredContentSize(width: CGFloat?, height: CGFloat?) -> NSSize {
         if let element = chainElement, let size = element.insetChainSize(
-            width: width.map(Double.init), height: height.map(Double.init), standardSpacing: Self.standardSpacing,
+            width: width.map(Double.init), height: height.map(Double.init),
             measure: Self.measure) {
             return NSSize(size)
         }
@@ -149,7 +146,7 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
         // Design: docs/design/host/layout.md#an-inset-chain
         // In the room it is bound for, as a traveling layout arranges: the chain's places and clearance alike.
         if let element = chainElement, let chain = element.insetChainToPlaceChildren(
-            in: arrangementBounds.placed, standardSpacing: Self.standardSpacing, measure: Self.measure) {
+            in: arrangementBounds.placed, measure: Self.measure) {
             beginArrangement()
             element.placesChildren(by: chain)
             for item in items {

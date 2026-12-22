@@ -68,6 +68,7 @@ final class AndroidConformanceTests: XCTestCase {
             ("testBottomView", testBottomView),
             ("testSafeAreaInset", testSafeAreaInset),
             ("testScrollEdge", testScrollEdge),
+            ("testSafeAreaElement", testSafeAreaElement),
             ("testPage", testPage),
             ("testMapMarker", testMapMarker),
             ("testScene", testScene),
@@ -197,6 +198,7 @@ final class AndroidConformanceTests: XCTestCase {
     func testBottomView() throws { try conform(BottomViewFamily.self) }
     func testSafeAreaInset() throws { try conform(SafeAreaInsetFamily.self) }
     func testScrollEdge() throws { try conform(ScrollEdgeFamily.self) }
+    func testSafeAreaElement() throws { try conform(SafeAreaElementFamily.self) }
     func testPage() throws { try conform(PageFamily.self) }
     func testMapMarker() throws { try conform(MapMarkerFamily.self) }
     func testScene() throws { try conform(SceneFamily.self) }

@@ -112,7 +112,7 @@ extension WebElement {
         // A chain at a page's content stands by the page's space as it stands now.
         (element.roomStandingIt?.native as? WebElement)?.sayRoomSpace()
         let bounds = Rect(x: 0, y: 0, width: room.width, height: room.height)
-        guard let chain = element.insetChainToPlaceChildren(in: bounds, standardSpacing: 8, measure: Self.measuring)
+        guard let chain = element.insetChainToPlaceChildren(in: bounds, measure: Self.measuring)
         else { return layers.standByChain(nil) }
         element.placesChildren(by: chain)
         // Written each time, in the room it stands in: a size its first inset asks there, and none - containment
@@ -126,7 +126,7 @@ extension WebElement {
     /// Design: docs/design/host/layout.md#a-size-written-on-the-view
     func writeInsetChainSize(fittedTo width: Double? = nil) {
         guard let view else { return }
-        let size = element.writtenInsetChainSize(fittedTo: width, standardSpacing: 8, measure: Self.measuring)
+        let size = element.writtenInsetChainSize(fittedTo: width, measure: Self.measuring)
         view.style("contain", size == nil ? nil : "size")
         view.style("contain-intrinsic-size", size.map { "\(WebCSS.signedPixels($0.width)) \(WebCSS.signedPixels($0.height))" })
         // A size written anew measures otherwise for the layout program placing this one, as a program's own does.

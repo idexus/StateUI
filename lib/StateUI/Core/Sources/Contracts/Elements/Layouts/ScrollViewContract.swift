@@ -12,7 +12,7 @@ public enum ScrollViewContract: ElementContract {
     /// A scroller is a view, padded around what it holds, pulled to refresh it.
     public static let tiers: [any Tier.Type] = [
         ViewContract.self, PaddingElementContract.self, BorderElementContract.self, FocusElementContract.self,
-        RefreshElementContract.self,
+        RefreshElementContract.self, SafeAreaElementContract.self,
     ]
 
     /// Whether the bar along the bottom is drawn.

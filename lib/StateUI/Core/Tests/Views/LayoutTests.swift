@@ -296,7 +296,7 @@ final class LayoutTests: XCTestCase {
 
         XCTAssertEqual(layout.driven?.attachments[LayoutElementContract.clipsContent.token]?.door, .plain, "the state's twin")
         XCTAssertEqual(layout.properties[LayoutElementContract.letsInputThrough.token], true.memberValue)
-        XCTAssertNotNil(layout.properties[LayoutElementContract.ignoresSafeArea.token])
+        XCTAssertNotNil(layout.properties[SafeAreaElementContract.ignoresSafeArea.token])
         XCTAssertNotNil(layout.events?[LayoutElementContract.focusWithinChanged.token])
         XCTAssertEqual(style.node.properties[LayoutElementContract.clipsContent.token], true.memberValue)
         XCTAssertFalse(hasComplained("was handed `LayoutElement."))

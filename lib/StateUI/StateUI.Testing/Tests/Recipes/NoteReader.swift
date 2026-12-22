@@ -10,7 +10,7 @@ struct NoteReader: View {
         NavigationStack($path) {
             Button("Read note") { path.append(7) }
                 .accessibilityIdentifier("read")
-                .safeAreaInset(.top) {
+                .safeAreaInset(edge: .top) {
                     Text("Inbox").accessibilityIdentifier("inbox")
                 }
                 .pageTitle("Notes")

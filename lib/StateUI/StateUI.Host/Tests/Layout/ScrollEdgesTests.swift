@@ -30,10 +30,10 @@ final class ScrollEdgesTests: XCTestCase {
         room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
         let scroller = try XCTUnwrap(room.pageScroller)
         (scroller.native as? NoView)?.scroller = recording
-        room.keepClear(on: recording, standardSpacing: 8, measure: measure)
+        room.keepClear(on: recording, measure: measure)
         if let head = room.roomChainHead {
             head.placesChildren(by: try XCTUnwrap(
-                head.insetChainToPlaceChildren(in: whole, standardSpacing: 8, measure: measure)))
+                head.insetChainToPlaceChildren(in: whole, measure: measure)))
         }
         return scroller
     }
@@ -44,7 +44,7 @@ final class ScrollEdgesTests: XCTestCase {
         let recording = EdgeScroller()
         let scroller = try page({
             VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .safeAreaInset(edge: .top) { Text("Thirty") }
                 .node
         }, recording: recording)
         let top = try XCTUnwrap(scroller.scrollEdges[.top])
@@ -62,7 +62,7 @@ final class ScrollEdgesTests: XCTestCase {
         let recording = EdgeScroller()
         let scroller = try page({
             VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
+                .safeAreaInset(edge: .top) { Text("Twenty") }
                 .safeAreaInset(edge: .top, spacing: 16) { Text("Thirty") }
                 .scrollEdge(.hard, at: .top)
                 .node
@@ -120,7 +120,7 @@ final class ScrollEdgesTests: XCTestCase {
         let recording = EdgeScroller()
         let scroller = try page({
             VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .safeAreaInset(edge: .top) { Text("Thirty") }
                 .scrollEdge(treatment.wrappedValue, at: .top)
                 .node
         }, recording: recording)
@@ -149,7 +149,7 @@ final class ScrollEdgesTests: XCTestCase {
         let recording = EdgeScroller()
         _ = try page({
             VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .safeAreaInset(edge: .top) { Text("Thirty") }
                 .node
         }, recording: recording)
         let heading = try XCTUnwrap(layer(saying: "Thirty", under: benches.last?.element(.page)))
@@ -177,7 +177,7 @@ final class ScrollEdgesTests: XCTestCase {
             let recording = EdgeScroller()
             _ = try page({
                 VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
-                    .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
+                    .safeAreaInset(edge: .top) { Text("Twenty") }
                     .safeAreaInset(edge: .top, spacing: spacing) { Text("Thirty") }
                     .node
             }, recording: recording)
@@ -211,7 +211,7 @@ final class ScrollEdgesTests: XCTestCase {
         let recording = EdgeScroller()
         _ = try page({
             VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .safeAreaInset(edge: .top) { Text("Thirty") }
                 .pageBackground(color.wrappedValue)
                 .node
         }, recording: recording)
@@ -235,7 +235,7 @@ final class ScrollEdgesTests: XCTestCase {
         let recording = EdgeScroller()
         _ = try page({
             VStack { ScrollView { Text("Rows") }.id(first.wrappedValue ? "first" : "second") }.ignoresSafeArea(.top)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .safeAreaInset(edge: .top) { Text("Thirty") }
                 .node
         }, recording: recording)
         recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
@@ -248,10 +248,10 @@ final class ScrollEdgesTests: XCTestCase {
         let room = try XCTUnwrap(bench.element(.page))
         let next = EdgeScroller()
         (try XCTUnwrap(room.pageScroller).native as? NoView)?.scroller = next
-        room.keepClear(on: next, standardSpacing: 8, measure: measure)
+        room.keepClear(on: next, measure: measure)
         let head = try XCTUnwrap(room.roomChainHead)
         head.placesChildren(by: try XCTUnwrap(
-            head.insetChainToPlaceChildren(in: whole, standardSpacing: 8, measure: measure)))
+            head.insetChainToPlaceChildren(in: whole, measure: measure)))
         XCTAssertEqual(heading.shownGrounds.last, .some(nil), "the others at rest, clear of it")
     }
 
@@ -262,7 +262,7 @@ final class ScrollEdgesTests: XCTestCase {
         let recording = EdgeScroller()
         _ = try page({
             VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .safeAreaInset(edge: .top) { Text("Thirty") }
                 .scrollEdge(treatment.wrappedValue, at: .top)
                 .node
         }, recording: recording)
@@ -283,9 +283,9 @@ final class ScrollEdgesTests: XCTestCase {
         bench.mounted {
             HStack {
                 Grid { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
-                    .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                    .safeAreaInset(edge: .top) { Text("Thirty") }
                 Grid { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
-                    .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
+                    .safeAreaInset(edge: .top) { Text("Twenty") }
             }.node
         }
         let panes = try XCTUnwrap(bench.element(.page)?.arrangedChildren.first).arrangedChildren
@@ -294,7 +294,7 @@ final class ScrollEdgesTests: XCTestCase {
         for (pane, rows) in zip(panes, rows) {
             (pane.first(type: .scrollView)?.native as? NoView)?.scroller = rows
             pane.placesChildren(by: try XCTUnwrap(
-                pane.insetChainPlaces(in: whole, space: nil, standardSpacing: 8, measure: measure)))
+                pane.insetChainPlaces(in: whole, space: nil, measure: measure)))
         }
         let headings = [try XCTUnwrap(layer(saying: "Thirty", under: panes[0])),
                         try XCTUnwrap(layer(saying: "Twenty", under: panes[1]))]
@@ -333,7 +333,7 @@ final class ScrollEdgesTests: XCTestCase {
                 }
             }
             .ignoresSafeArea(.top)
-            .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+            .safeAreaInset(edge: .top) { Text("Thirty") }
             .node
         }, recording: EdgeScroller())
         let bench = try XCTUnwrap(benches.last)
@@ -345,7 +345,7 @@ final class ScrollEdgesTests: XCTestCase {
             bench.render()
             XCTAssertGreaterThan(native.laidOutAgain, laid, "content \(shown)")
             head.placesChildren(by: try XCTUnwrap(
-                head.insetChainToPlaceChildren(in: whole, standardSpacing: 8, measure: measure)))
+                head.insetChainToPlaceChildren(in: whole, measure: measure)))
         }
         let laid = native.laidOutAgain
         bench.render()
@@ -360,12 +360,12 @@ final class ScrollEdgesTests: XCTestCase {
             benches.append(bench)
             bench.mounted {
                 ZStack { Text("Rows") }.ignoresSafeArea(under)
-                    .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                    .safeAreaInset(edge: .top) { Text("Thirty") }
                     .node
             }
             let head = try XCTUnwrap(bench.element(.page)?.arrangedChildren.first)
             head.placesChildren(by: try XCTUnwrap(
-                head.insetChainPlaces(in: whole, space: nil, standardSpacing: 8, measure: measure)))
+                head.insetChainPlaces(in: whole, space: nil, measure: measure)))
             let heading = try XCTUnwrap(layer(saying: "Thirty", under: head))
             XCTAssertEqual((heading.shownGrounds.last ?? nil) != nil, drawn, "ignoring \(under)")
         }
@@ -428,8 +428,8 @@ final class ScrollEdgesTests: XCTestCase {
     func testEveryLayerOverAnEdgeIsNamedWithIt() throws {
         let scroller = try page({
             VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .safeAreaInset(edge: .top) { Text("Twenty") }
+                .safeAreaInset(edge: .top) { Text("Thirty") }
                 .node
         }, recording: EdgeScroller())
         let top = try XCTUnwrap(scroller.scrollEdges[.top])

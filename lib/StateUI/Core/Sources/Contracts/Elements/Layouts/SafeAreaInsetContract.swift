@@ -19,8 +19,8 @@ public enum SafeAreaInsetContract: ElementContract {
     /// The edge the view stands along.
     public static let edge = ElementProperty<Self, SafeAreaEdge>("edge", layer: .stateUI, travels: false)
 
-    /// How far what it leaves stands from it - less than nothing overlaps it; absent, the platform's own spacing.
-    public static let spacing = ElementProperty<Self, Double>("spacing", layer: .adaptive, travels: false)
+    /// How far what it leaves stands from it - less than nothing overlaps it.
+    public static let spacing = ElementProperty<Self, Double>("spacing", layer: .stateUI, travels: false)
 
     /// The element's own members.
     public static let members: [any ContractMember] = [edge, spacing]

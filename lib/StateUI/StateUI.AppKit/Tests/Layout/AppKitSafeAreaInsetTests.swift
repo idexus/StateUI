@@ -19,8 +19,8 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
                 VStack {
                     Text("Above").height(30)
                     Rectangle().fill(.red).id("content")
-                        .safeAreaInset(edge: .start, spacing: 0) { Rectangle().fill(.green).width(100).id("rail") }
-                        .safeAreaInset(edge: .top, spacing: 0) { Rectangle().fill(.blue).height(20).id("heading") }
+                        .safeAreaInset(edge: .start) { Rectangle().fill(.green).width(100).id("rail") }
+                        .safeAreaInset(edge: .top) { Rectangle().fill(.blue).height(20).id("heading") }
                         .width(300).height(180).id("panel").layoutDirection(direction)
                 }
             }
@@ -48,7 +48,7 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
         let host = AppKitRuntime.running(reducesMotion: true) {
             VStack { ScrollView { Text("First row").height(500) }.id("scroller") }
                 .ignoresSafeArea(under.wrappedValue ? .top : [])
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                .safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }
                 .width(240).height(160).id("panel")
         }
         defer { host.finish() }
@@ -75,7 +75,7 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
         let host = AppKitRuntime.running(reducesMotion: true) {
             Grid { ScrollView { Rectangle().fill(.red).height(900) }.scrollOffset(offset.projectedValue).id("scroller") }
                 .ignoresSafeArea(.top)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                .safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }
                 .scrollEdge(treatment.wrappedValue, at: .top)
                 .width(240).height(160).id("panel")
         }
@@ -115,7 +115,7 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
         let host = AppKitRuntime.running(reducesMotion: true) {
             VStack { ScrollView { Text("First row").height(500) }.id("scroller") }
                 .ignoresSafeArea(.top)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                .safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }
                 .opacity(faded.wrappedValue)
                 .width(240).height(160).id("panel")
         }
@@ -142,7 +142,7 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
                 }
                 .ignoresSafeArea(under.wrappedValue ? .top : [])
                 .id("content")
-                .safeAreaInset(.top) { Text("Measured header").height(header.wrappedValue).id("header") }
+                .safeAreaInset(edge: .top) { Text("Measured header").height(header.wrappedValue).id("header") }
                 .width(240).height(160).id("panel")
             }
             defer { host.finish() }
@@ -186,7 +186,7 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
                 }
                 .ignoresSafeArea(under.wrappedValue ? .top : [])
                 .id("content")
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Measured header").height(header.wrappedValue).id("header") }
+                .safeAreaInset(edge: .top) { Text("Measured header").height(header.wrappedValue).id("header") }
                 .width(240).height(160).id("panel")
             }
             defer { host.finish() }
@@ -230,7 +230,7 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
                     else { ScrollView { Text("First row").height(500).id("row0") }.id("scroller") }
                 }
                 .ignoresSafeArea(under.wrappedValue ? .top : [])
-                .safeAreaInset(.top) { Text("Header").height(35) }
+                .safeAreaInset(edge: .top) { Text("Header").height(35) }
                 .width(240).height(160).id("panel")
             }
             defer { host.finish() }
@@ -279,7 +279,7 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
                     else { ScrollView { Text("First row").height(500).id("row0") }.id("scroller") }
                 }
                 .ignoresSafeArea(under.wrappedValue ? .top : [])
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Header").height(35) }
+                .safeAreaInset(edge: .top) { Text("Header").height(35) }
                 .width(240).height(160).id("panel")
             }
             defer { host.finish() }
@@ -410,7 +410,7 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
     func testAPagesChainStandsItsBandsBelowTheBarsAndItsContentUnderThem() throws {
         let host = AppKitRuntime.running(reducesMotion: true) {
             VStack { ScrollView { Text("First row").height(500) }.id("scroller") }.ignoresSafeArea(.top)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                .safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }
                 .pageTitle("Notes")
         }
         defer { host.finish() }
@@ -433,7 +433,7 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
         let host = AppKitRuntime.running(reducesMotion: true) {
             Grid { ScrollView { Text("Document").height(500) }.id("scroller") }
                 .ignoresSafeArea(.bottom)
-                .safeAreaInset(.bottom) { Text("Footer").font(.size(font.wrappedValue)) }
+                .safeAreaInset(edge: .bottom) { Text("Footer").font(.size(font.wrappedValue)) }
                 .width(240).height(160).id("panel")
         }
         defer { host.finish() }

@@ -63,7 +63,7 @@ struct OfflinePage: View {
         } destination: { number in
             Text("Note \(number)")
         }
-        .safeAreaInset(edge: .top, spacing: 0) {
+        .safeAreaInset(edge: .top) {
             Text("You are offline")
         }
         .barBackground(.indigo)

@@ -25,7 +25,6 @@ final class ContractPayloadTests: XCTestCase {
         check(FocusElementContract.isFocusedChanged, [.bool(true)])
         check(LayoutElementContract.focusWithinChanged, [.bool(true)])
         check(WindowContract.keyboardVisibilityChanged, [.bool(false)])
-        check(GridContract.insetCoveredChanged, [.bool(true)])
         check(ZStackContract.localDropUpdated, MemberValues.encode(GesturePhase.ended, Point(x: 12, y: 30), LayoutDirection.rightToLeft))
         check(ViewContract.dragExited)
         check(ViewContract.dragEntered)

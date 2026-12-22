@@ -1,0 +1,8 @@
+# revision 1.1
+Grid.ignoresSafeArea: ✅
+ItemsView.ignoresSafeArea: ✅
+Layout.ignoresSafeArea: ✅
+ScrollView.ignoresSafeArea: ✅
+SplitView.ignoresSafeArea: ✅
+Stack.ignoresSafeArea: ✅
+ZStack.ignoresSafeArea: ✅

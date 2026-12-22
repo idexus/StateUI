@@ -19,8 +19,9 @@ extension UIKitElement {
         (view as? UIKitLayoutView)?.standChildren()
     }
 
+    /// A page is laid out by its controller.
     func layOutAgain() {
-        view?.setNeedsLayout()
+        (controller?.view ?? view)?.setNeedsLayout()
     }
 
     func arrangeChildren() {

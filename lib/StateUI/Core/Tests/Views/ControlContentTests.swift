@@ -192,7 +192,7 @@ final class ControlContentTests: XCTestCase {
         let shown = Renders().settled(VStack {
             Button("Account") {} content: {
                 Text("Account")
-                    .safeAreaInset(edge: .top, spacing: 0) {
+                    .safeAreaInset(edge: .top) {
                         HStack {
                             Text("New")
                             Toggle("Mute", isOn: false)

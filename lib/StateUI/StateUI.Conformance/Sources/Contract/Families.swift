@@ -95,6 +95,7 @@
         PaddingElementFamily.self,
         DividedElementFamily.self,
         BorderElementFamily.self,
+        SafeAreaElementFamily.self,
         ContentModeElementFamily.self,
         TintElementFamily.self,
         LanguageElementFamily.self,

@@ -17,8 +17,8 @@ final class ContentStandingTests: XCTestCase {
     /// Rows, under two top insets written one after the other: the last written outermost, 30 deep, the first 20.
     private func rows(ignoring edges: SafeAreaEdges) -> Node {
         VStack { ScrollView { Text("Row") } }.ignoresSafeArea(edges)
-            .safeAreaInset(edge: .top, spacing: 0) { Text("Inner") }
-            .safeAreaInset(edge: .top, spacing: 0) { Text("Outer") }
+            .safeAreaInset(edge: .top) { Text("Inner") }
+            .safeAreaInset(edge: .top) { Text("Outer") }
             .node
     }
 
@@ -31,7 +31,7 @@ final class ContentStandingTests: XCTestCase {
         let bench = LayoutBench()
         bench.mounted(tree)
         let page = try XCTUnwrap(bench.element(.page))
-        return page.contentStanding(in: space ?? self.space, standardSpacing: 8, depth: depth)
+        return page.contentStanding(in: space ?? self.space, depth: depth)
     }
 
     /// CONTENT RUNNING UNDER THE INSETS AND THE BARS KEEPS ALL OF THEM CLEAR, EACH COUNTED ONCE: the bars' 60, the
@@ -68,7 +68,7 @@ final class ContentStandingTests: XCTestCase {
     func testAScopeOnThePathPassesItsContentsEdgesOn() throws {
         let scoped = try standing {
             VStack { ScrollView { Text("Row") } }.ignoresSafeArea(.top).identityScope(keeping: [1])
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Outer") }
+                .safeAreaInset(edge: .top) { Text("Outer") }
                 .node
         }
         XCTAssertEqual(scoped.places.count, 1)
@@ -76,16 +76,20 @@ final class ContentStandingTests: XCTestCase {
         XCTAssertEqual(scoped.clearance.top, 90, "the bars' 60 and the inset's 30")
     }
 
-    /// AN INSET'S SPACING STANDS BETWEEN IT AND WHAT IT LEAVES - THE PLATFORM'S STANDARD WHERE IT SAYS NONE - AND A
-    /// HIDDEN INSET TAKES NOTHING.
+    /// AN INSET'S SPACING STANDS BETWEEN IT AND WHAT IT LEAVES - THE TWO TOUCHING WHERE IT SAYS NONE - AND A HIDDEN INSET
+    /// TAKES NOTHING.
     func testSpacingStandsBetweenAndAHiddenInsetTakesNothing() throws {
         let spaced = try standing {
+            VStack { Text("Body") }.safeAreaInset(edge: .top, spacing: 16) { Text("Outer") }.node
+        }
+        XCTAssertEqual(spaced.content.y, 60 + 30 + 16, "apart by its spacing")
+        let touching = try standing {
             VStack { Text("Body") }.safeAreaInset(edge: .top) { Text("Outer") }.node
         }
-        XCTAssertEqual(spaced.content.y, 60 + 30 + 8, "the standard spacing")
+        XCTAssertEqual(touching.content.y, 60 + 30, "touching, where it says none")
 
         let hidden = try standing {
-            VStack { Text("Body") }.safeAreaInset(edge: .top, spacing: 0) { Text("Outer").isVisible(false) }.node
+            VStack { Text("Body") }.safeAreaInset(edge: .top) { Text("Outer").isVisible(false) }.node
         }
         XCTAssertEqual(hidden.content.y, 60, "nothing taken")
     }
@@ -105,7 +109,7 @@ final class ContentStandingTests: XCTestCase {
             let page = try XCTUnwrap(bench.element(.page))
             XCTAssertEqual(bench.element(.safeAreaInset)?.children.first?.type, .anchor)
             var measured = 0
-            let result = page.contentStanding(in: space, standardSpacing: 8) { _, _ in
+            let result = page.contentStanding(in: space) { _, _ in
                 measured += 1
                 return 30
             }
@@ -118,7 +122,7 @@ final class ContentStandingTests: XCTestCase {
     /// AN INSET AT THE START STANDS AT THE START ITS CONTENT'S DIRECTION LAYS OUT: THE RIGHT, RIGHT TO LEFT.
     func testAnInsetAtTheStartStandsWhereItsDirectionStarts() throws {
         let rail = try standing {
-            VStack { Text("Body") }.safeAreaInset(edge: .start, spacing: 0) { Text("Outer") }
+            VStack { Text("Body") }.safeAreaInset(edge: .start) { Text("Outer") }
                 .layoutDirection(.rightToLeft).node
         }
         XCTAssertEqual(rail.places.first?.side, .right)

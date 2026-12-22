@@ -2,49 +2,37 @@
 // SPDX-License-Identifier: Apache-2.0
 
 extension View {
-    /// Places a view along the top or bottom of this content, measuring it at the width available.
-    /// Content stands clear of it by default. A layout ignoring that safe edge reaches underneath;
-    /// its ScrollView or ItemsView keeps its first or last rows clear as they scroll under the inset.
-    /// Apply this to a page's content. An arrangement stays in place and reports the ignored inset.
-    /// What the content says of its page - its title, its phases - stays the page's; the bar says nothing of it.
+    /// Stands `content` along `edge` of this view, which stands clear of it in the rest of its safe area. The last
+    /// inset written is outermost; each earlier one stands in the safe area the outer ones leave. The two touch unless
+    /// `spacing` says otherwise: more than nothing leaves a gap, less lets the view overlap the inset up to its depth.
+    /// On a page's content it stands within the page's bars, and what follows it is a new view, taking a view's
+    /// modifiers. Around a view whose body builds an arrangement of pages it is the arrangement's own, as
+    /// `Arrangement`'s inset is.
     ///
-    ///     Grid { ScrollView { Text("A long note") } }
-    ///         .ignoresSafeArea(.top)
-    ///         .safeAreaInset(.top) { Toolbar { Button("Save") { save() } } }
-    public func safeAreaInset<Bar: Views>(
-        _ edge: ToolbarEdge, @ViewBuilder _ bar: @escaping @MainActor () -> Bar
+    ///     Grid { ScrollView { notes } }
+    ///         .ignoresSafeArea(.vertical)
+    ///         .safeAreaInset(edge: .bottom) { composer }
+    public func safeAreaInset<Content: View>(
+        edge: SafeAreaEdge, spacing: Double = 0, @ViewBuilder _ content: () -> Content
     ) -> some View {
-        wrappingContent("safeAreaInset") {
-            InsetContent(content: self, edge: edge, bar: bar)
-        }
+        standingInset(Node.safeAreaInset(edge: edge, spacing: spacing, content))
     }
 }
 
-private struct InsetContent<Content: View, Bar: Views>: View {
-    @State private var covered = false
-    let content: Content
-    let edge: ToolbarEdge
-    let bar: @MainActor () -> Bar
-
-    var body: some View {
-        var grid = Grid {
-            content.gridRow(edge == .top ? 1 : 0)
-            ZStack {
-                Surface().accessibilityPresence(.hidden)
-                bar()
-                if covered {
-                    Surface(Color.gray.opacity(0.5)).height(1)
-                        .alignment(vertical: edge == .top ? .bottom : .top)
-                        .ignoresInput(true)
-                        .accessibilityPresence(.hidden)
-                }
-            }
-            .gridRow(edge == .top ? 0 : 1)
-        }
-        .rows(edge == .top ? .automatic : .fill, edge == .top ? .fill : .automatic)
-        .setValue(GridContract.safeAreaInset, edge)
-        .onEvent(GridContract.insetCoveredChanged) { covered = $0 }
-        grid.node.wrapsPageContent = true
-        return grid
+extension Node {
+    /// An inset along `edge`, `spacing` apart, holding the layer `content` builds - built once, whichever way it
+    /// stands: around a view or as an arrangement's own.
+    @MainActor
+    static func safeAreaInset<Content: View>(
+        edge: SafeAreaEdge, spacing: Double, _ content: () -> Content
+    ) -> Node {
+        // The layer is StateUI's own: it wears no style of the application's, and stands by a path of its own, so
+        // the view it holds taking or giving up an identity moves it nowhere.
+        // Design: docs/design/views/pages.md#what-an-arrangement-declares
+        var layer = ZStack().style(.platform).node
+        layer.key = PathNumber().appending("safeAreaInset.layer")
+        layer.children = [content().node]
+        return AnyView(node: Node(contract: SafeAreaInsetContract.self, children: [layer]))
+            .setValue(SafeAreaInsetContract.edge, edge).setValue(SafeAreaInsetContract.spacing, spacing).node
     }
 }

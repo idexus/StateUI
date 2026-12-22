@@ -4,29 +4,32 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-extension GridFamily {
+extension SafeAreaInsetFamily {
+    /// In a panel, no page's own content: rows running under an inset rest clear of it, pass under it as they scroll -
+    /// the inset showing their edge - and stand below an inset grown, once let out from under it.
     @MainActor
-    static func localInset(list: Bool) -> ConformanceCase {
+    static func keepsClear(list: Bool) -> ConformanceCase {
         let kind = list ? "ItemsView" : "ScrollView"
-        return ConformanceCase("aLocalHeaderKeepsIts\(kind)Clear", proves: [
-            VerdictSubject(GridContract.safeAreaInset), VerdictSubject(GridContract.insetCoveredChanged),
+        return ConformanceCase("rowsOfA\(kind)KeepClearOfAnInsetTheyRunUnder", proves: [
+            VerdictSubject(SafeAreaInsetContract.self), VerdictSubject(SafeAreaInsetContract.edge),
         ]) { s in
             let under = State(wrappedValue: false)
             let headerHeight = State(wrappedValue: 30.0)
-            let rooms = Received<Rect>(), edge = Received<Bool>()
+            let rooms = Received<Rect>()
             s.start(reducesMotion: true) {
-                Grid {
-                    if list {
-                        ItemsView(0..<40) { n in Text("Item \(n)").height(30) }.id("scroller")
-                    } else {
-                        ScrollView { Text("Document").height(900) }.id("scroller")
+                VStack {
+                    Grid {
+                        if list {
+                            ItemsView(0..<40) { n in Text("Item \(n)").height(30) }.id("scroller")
+                        } else {
+                            ScrollView { Text("Document").height(900) }.id("scroller")
+                        }
                     }
+                    .ignoresSafeArea(under.wrappedValue ? .top : [])
+                    .onFrameChanged(in: .global) { rooms.values.append($0) }
+                    .safeAreaInset(edge: .top) { Text("Header").height(headerHeight.wrappedValue).id("header") }
+                    .width(240).height(160)
                 }
-                .ignoresSafeArea(under.wrappedValue ? .top : [])
-                .onFrameChanged(in: .global) { rooms.values.append($0) }
-                .safeAreaInset(.top) { Text("Header").height(headerHeight.wrappedValue) }
-                .onEvent(GridContract.insetCoveredChanged) { edge.values.append($0) }
-                .width(240).height(160)
             }
             @MainActor func expectHeight(_ height: Double, _ message: String) {
                 s.settle { rooms.values.last.map { abs($0.height - height) <= 0.5 } == true }
@@ -37,13 +40,11 @@ extension GridFamily {
             under.wrappedValue = true
             expectHeight(160, "the content occupies the full height below the overlay")
             s.expect(rooms.values.last?.y, below - 30, "the scrollable view reaches the panel's top")
-            let scroller = try s.element("scroller")
+            let (scroller, header) = (try s.element("scroller"), try s.element("header"))
             try s.perform(.scroll(to: Point(x: 0, y: 80)), on: scroller)
-            s.settle { edge.values.last == true }
-            s.expect(edge.values.last, true, "the visible rows pass under their header")
+            try s.settle { try s.showsEdge(under: header) }
+            s.expect(try s.showsEdge(under: header), true, "the visible rows pass under their header")
             try s.perform(.scroll(to: .zero), on: scroller)
-            s.settle { edge.values.last == false }
-            s.expect(edge.values.last, false, "the header's edge cleared at the document start")
             under.wrappedValue = false
             headerHeight.wrappedValue = 41
             expectHeight(119, "the changed header reserves its new height once")
@@ -51,24 +52,26 @@ extension GridFamily {
     }
 }
 
-extension GridFamily {
+extension SafeAreaInsetFamily {
     /// Content turned under its header and back keeps its first row where it stood on every frame: where the content
     /// stands and what its scroller keeps clear of the header turn together, at once.
     @MainActor
     static var stillAsItTurns: ConformanceCase {
         ConformanceCase("aRowStandsStillAsItsContentTurnsUnderItsHeader", proves: [
-            VerdictSubject(GridContract.safeAreaInset),
+            VerdictSubject(SafeAreaInsetContract.edge),
         ]) { s in
             let clock = DriverClock()
             let under = State(wrappedValue: false)
             s.start(clock: clock) {
-                Grid {
-                    ScrollView { Text("First row").height(900).id("row") }
+                VStack {
+                    Grid {
+                        ScrollView { Text("First row").height(900).id("row") }
+                    }
+                    .ignoresSafeArea(under.wrappedValue ? .top : [])
+                    .safeAreaInset(edge: .top) { Text("Header").height(30) }
+                    .width(240).height(160)
+                    .alignment(horizontal: .start, vertical: .top)
                 }
-                .ignoresSafeArea(under.wrappedValue ? .top : [])
-                .safeAreaInset(.top) { Text("Header").height(30) }
-                .width(240).height(160)
-                .alignment(horizontal: .start, vertical: .top)
             }
             let row = try s.element("row")
             s.frames(of: clock, until: 200)

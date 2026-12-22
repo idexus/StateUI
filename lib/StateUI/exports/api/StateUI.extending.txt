@@ -369,6 +369,7 @@ swift.conformance Grid: StateUI.LayoutProperties
 swift.conformance Grid: StateUI.ModifiableElement
 swift.conformance Grid: StateUI.PaddingElement
 swift.conformance Grid: StateUI.PropertyContainer
+swift.conformance Grid: StateUI.SafeAreaElement
 swift.conformance Grid: StateUI.StyleTarget
 swift.conformance Grid: StateUI.ViewProperties
 swift.conformance Grid: StateUI.VisualElement
@@ -430,6 +431,7 @@ swift.conformance ItemsView: StateUI.FocusElement
 swift.conformance ItemsView: StateUI.ModifiableElement
 swift.conformance ItemsView: StateUI.PropertyContainer
 swift.conformance ItemsView: StateUI.PropertyContainer where ID : Hashable
+swift.conformance ItemsView: StateUI.SafeAreaElement
 swift.conformance ItemsView: StateUI.StyleTarget where ID : Hashable
 swift.conformance ItemsView: StateUI.ViewProperties
 swift.conformance ItemsView: StateUI.VisualElement
@@ -479,6 +481,7 @@ swift.conformance Layout: StateUI.LayoutProperties
 swift.conformance Layout: StateUI.ModifiableElement
 swift.conformance Layout: StateUI.PropertyContainer
 swift.conformance Layout: StateUI.PropertyContainer where ID : Hashable, Items : RandomAccessCollection, Parameters : LayoutAxes
+swift.conformance Layout: StateUI.SafeAreaElement
 swift.conformance Layout: StateUI.StyleTarget where ID : Hashable, Items : RandomAccessCollection, Parameters : LayoutAxes
 swift.conformance Layout: StateUI.ViewProperties
 swift.conformance Layout: StateUI.VisualElement
@@ -496,6 +499,7 @@ swift.conformance LayoutElement: StateUI.Element
 swift.conformance LayoutElement: StateUI.LayoutProperties
 swift.conformance LayoutElement: StateUI.ModifiableElement
 swift.conformance LayoutElement: StateUI.PropertyContainer
+swift.conformance LayoutElement: StateUI.SafeAreaElement
 swift.conformance LayoutElement: StateUI.ViewProperties
 swift.conformance LayoutElement: StateUI.VisualElement
 swift.conformance LayoutElement: StateUI.VisualElementProperties
@@ -895,6 +899,8 @@ swift.conformance SafeAreaEdges: StateUI.CarriedValue
 swift.conformance SafeAreaEdges: StateUI.HostRepresentable
 swift.conformance SafeAreaEdges: StateUI.LaneValue
 swift.conformance SafeAreaEdges: StateUI.StateChoice
+swift.conformance SafeAreaElement: StateUI.PropertyContainer
+swift.conformance SafeAreaElementContract: StateUI.Contract
 swift.conformance SafeAreaInsetContract: StateUI.Contract
 swift.conformance SafeAreaInsetContract: StateUI.ElementContract
 swift.conformance SceneContract: StateUI.Contract
@@ -921,6 +927,7 @@ swift.conformance ScrollView: StateUI.ModifiableElement
 swift.conformance ScrollView: StateUI.PaddingElement
 swift.conformance ScrollView: StateUI.PropertyContainer
 swift.conformance ScrollView: StateUI.RefreshElement
+swift.conformance ScrollView: StateUI.SafeAreaElement
 swift.conformance ScrollView: StateUI.ScrollViewProperties
 swift.conformance ScrollView: StateUI.StyleTarget
 swift.conformance ScrollView: StateUI.ViewProperties
@@ -1057,6 +1064,7 @@ swift.conformance SplitView: StateUI.LayoutProperties
 swift.conformance SplitView: StateUI.ModifiableElement
 swift.conformance SplitView: StateUI.PaddingElement
 swift.conformance SplitView: StateUI.PropertyContainer
+swift.conformance SplitView: StateUI.SafeAreaElement
 swift.conformance SplitView: StateUI.StyleTarget
 swift.conformance SplitView: StateUI.ViewProperties
 swift.conformance SplitView: StateUI.VisualElement
@@ -1072,6 +1080,7 @@ swift.conformance Stack: StateUI.LayoutProperties
 swift.conformance Stack: StateUI.ModifiableElement
 swift.conformance Stack: StateUI.PaddingElement
 swift.conformance Stack: StateUI.PropertyContainer
+swift.conformance Stack: StateUI.SafeAreaElement
 swift.conformance Stack: StateUI.StackElement
 swift.conformance Stack: StateUI.StackProperties
 swift.conformance Stack: StateUI.StyleTarget
@@ -1087,6 +1096,7 @@ swift.conformance StackElement: StateUI.LayoutElement
 swift.conformance StackElement: StateUI.LayoutProperties
 swift.conformance StackElement: StateUI.ModifiableElement
 swift.conformance StackElement: StateUI.PropertyContainer
+swift.conformance StackElement: StateUI.SafeAreaElement
 swift.conformance StackElement: StateUI.StackProperties
 swift.conformance StackElement: StateUI.ViewProperties
 swift.conformance StackElement: StateUI.VisualElement
@@ -1162,6 +1172,7 @@ swift.conformance Styling: StateUI.PropertyContainer where Target : PaddingEleme
 swift.conformance Styling: StateUI.PropertyContainer where Target : PlaceholderElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : PointsShape, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : RangeElement, Target : StyleTarget
+swift.conformance Styling: StateUI.PropertyContainer where Target : SafeAreaElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : Shape, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : StackElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : StyleTarget
@@ -1193,6 +1204,7 @@ swift.conformance Styling: StateUI.PropertyContainer where Target == ToolbarGrou
 swift.conformance Styling: StateUI.PropertyContainer where Target == WebView
 swift.conformance Styling: StateUI.RangeElement where Target : RangeElement, Target : StyleTarget
 swift.conformance Styling: StateUI.RectangleProperties where Target == Rectangle
+swift.conformance Styling: StateUI.SafeAreaElement where Target : SafeAreaElement, Target : StyleTarget
 swift.conformance Styling: StateUI.ScrollViewProperties where Target == ScrollView
 swift.conformance Styling: StateUI.ShapeProperties where Target : CorneredShape, Target : StyleTarget
 swift.conformance Styling: StateUI.ShapeProperties where Target : FilledShape, Target : StyleTarget
@@ -1587,6 +1599,7 @@ swift.conformance ZStack: StateUI.LayoutProperties
 swift.conformance ZStack: StateUI.ModifiableElement
 swift.conformance ZStack: StateUI.PaddingElement
 swift.conformance ZStack: StateUI.PropertyContainer
+swift.conformance ZStack: StateUI.SafeAreaElement
 swift.conformance ZStack: StateUI.StyleTarget
 swift.conformance ZStack: StateUI.ViewProperties
 swift.conformance ZStack: StateUI.VisualElement
@@ -2043,7 +2056,7 @@ swift.protocol ImageProperties: @MainActor protocol ImageProperties : PropertyCo
 swift.protocol ItemElement: @MainActor protocol ItemElement : AutomationElement, ShortcutElement
 swift.protocol KeyboardElement: @MainActor protocol KeyboardElement : View
 swift.protocol LaneValue: protocol LaneValue : CarriedValue
-swift.protocol LayoutElement: @MainActor protocol LayoutElement : BorderElement, LayoutProperties, View where Self == Self.Modified
+swift.protocol LayoutElement: @MainActor protocol LayoutElement : BorderElement, LayoutProperties, SafeAreaElement, View where Self == Self.Modified
 swift.protocol LayoutProperties: @MainActor protocol LayoutProperties : ViewProperties
 swift.protocol LetterSpacingElement: @MainActor protocol LetterSpacingElement : PropertyContainer
 swift.protocol LineBreakElement: @MainActor protocol LineBreakElement : PropertyContainer
@@ -2058,6 +2071,7 @@ swift.protocol PropertyContainer: @MainActor protocol PropertyContainer
 swift.protocol RangeElement: @MainActor protocol RangeElement : PropertyContainer
 swift.protocol RectangleProperties: @MainActor protocol RectangleProperties : PropertyContainer
 swift.protocol RefreshElement: @MainActor protocol RefreshElement : View
+swift.protocol SafeAreaElement: @MainActor protocol SafeAreaElement : PropertyContainer
 swift.protocol ScrollViewProperties: @MainActor protocol ScrollViewProperties : PropertyContainer
 swift.protocol ShapeProperties: @MainActor protocol ShapeProperties : ViewProperties
 swift.protocol ShortcutElement: @MainActor protocol ShortcutElement : PropertyContainer
@@ -2354,6 +2368,7 @@ swift.type.property RectangleContract.members: static let members: [any Contract
 swift.type.property RectangleContract.nodeType: static let nodeType: NodeType
 swift.type.property RectangleContract.tiers: static let tiers: [any Tier.Type]
 swift.type.property RefreshElementContract.members: static let members: [any ContractMember]
+swift.type.property SafeAreaElementContract.members: static let members: [any ContractMember]
 swift.type.property SafeAreaInsetContract.layer: static let layer: ElementLayer
 swift.type.property SafeAreaInsetContract.members: static let members: [any ContractMember]
 swift.type.property SafeAreaInsetContract.nodeType: static let nodeType: NodeType

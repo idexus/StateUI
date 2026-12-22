@@ -26,8 +26,16 @@ extension AppKitElement {
         (view as? AppKitTravelingLayout)?.orderChildren()
     }
 
+    /// A page is laid out by what holds it: its window, a sidebar view's pane.
     func layOutAgain() {
         view?.needsLayout = true
+        guard type == .page else { return }
+        view?.window?.contentView?.needsLayout = true
+        var holder = view?.superview
+        while let each = holder {
+            (each as? AppKitPaneView)?.needsLayout = true
+            holder = each.superview
+        }
     }
 
     func showGround(_ ground: InsetGround?) {

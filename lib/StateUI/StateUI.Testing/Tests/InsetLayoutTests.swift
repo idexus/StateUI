@@ -24,8 +24,8 @@ final class InsetLayoutTests: XCTestCase {
     func testAHeadingOverARailStandsTheWordsInWhatTheyLeave() async throws {
         let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
             Text("Body").accessibilityIdentifier("body")
-                .safeAreaInset(edge: .start, spacing: 0) { Text("Rail").accessibilityIdentifier("rail") }
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").accessibilityIdentifier("heading") }
+                .safeAreaInset(edge: .start) { Text("Rail").accessibilityIdentifier("rail") }
+                .safeAreaInset(edge: .top) { Text("Heading").accessibilityIdentifier("heading") }
         }
         XCTAssertEqual(try window.element("heading").frame(), Rect(x: 0, y: 0, width: 300, height: 20))
         XCTAssertEqual(try window.element("rail").frame(), Rect(x: 0, y: 20, width: 100, height: 160))
@@ -40,7 +40,7 @@ final class InsetLayoutTests: XCTestCase {
         layout.measure("badge") { _ in TestMeasure(size: Size(width: 80, height: 20)) }
         let window = try await TestWindow(configuration: .init(layout: layout), motionLaw: .none) {
             Text("Body").accessibilityIdentifier("body")
-                .safeAreaInset(edge: .top, spacing: 0) {
+                .safeAreaInset(edge: .top) {
                     Text("Badge").accessibilityIdentifier("badge")
                         .margin(start: 4, top: 3, end: 6, bottom: 5).alignment(horizontal: .end)
                 }
@@ -55,9 +55,9 @@ final class InsetLayoutTests: XCTestCase {
     func testAScopeBetweenInsetsPassesTheWholeRoomOn() async throws {
         let window = try await TestWindow(configuration: .init(layout: plain), motionLaw: .none) {
             VStack { Text("Body") }.ignoresSafeArea(.top).accessibilityIdentifier("body")
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Inner").accessibilityIdentifier("inner").height(20) }
+                .safeAreaInset(edge: .top) { Text("Inner").accessibilityIdentifier("inner").height(20) }
                 .identityScope(keeping: [1])
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Outer").accessibilityIdentifier("outer").height(30) }
+                .safeAreaInset(edge: .top) { Text("Outer").accessibilityIdentifier("outer").height(30) }
         }
         XCTAssertEqual(try window.element("outer").frame().y, 0)
         XCTAssertEqual(try window.element("inner").frame().y, 30)
@@ -72,11 +72,11 @@ final class InsetLayoutTests: XCTestCase {
             ViewScope {
                 if other { Text("Other") } else {
                     Text("Body").accessibilityIdentifier("body")
-                        .safeAreaInset(edge: .top, spacing: 0) { Text("Inner").accessibilityIdentifier("inner").height(20) }
+                        .safeAreaInset(edge: .top) { Text("Inner").accessibilityIdentifier("inner").height(20) }
                 }
             }
             .onCreated {}
-            .safeAreaInset(edge: .top, spacing: 0) { Text("Outer").accessibilityIdentifier("outer").height(30) }
+            .safeAreaInset(edge: .top) { Text("Outer").accessibilityIdentifier("outer").height(30) }
         }
         XCTAssertEqual(try window.element("inner").frame().y, 30)
         XCTAssertEqual(try window.element("body").frame().y, 50)
@@ -88,7 +88,7 @@ final class InsetLayoutTests: XCTestCase {
         let window = try await TestWindow(configuration: .init(layout: plain), motionLaw: .none) {
             Text("Body").accessibilityIdentifier("body").width(80).height(20)
                 .margin(start: 4, top: 3, end: 6, bottom: 5).alignment(horizontal: .end, vertical: .top)
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Header").height(30) }
+                .safeAreaInset(edge: .top) { Text("Header").height(30) }
         }
         XCTAssertEqual(try window.element("body").frame(), Rect(x: 214, y: 33, width: 80, height: 20))
         try await window.close()

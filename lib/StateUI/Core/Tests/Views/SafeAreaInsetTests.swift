@@ -20,7 +20,7 @@ final class SafeAreaInsetTests: XCTestCase {
         XCTAssertTrue(node.wrapsPageContent, "the view's page values pass through it")
 
         let unsaid = Text("Body").safeAreaInset(edge: .bottom) { Text("Foot") }.node
-        XCTAssertNil(unsaid.properties[SafeAreaInsetContract.spacing.token], "no spacing said: the platform's")
+        XCTAssertEqual(unsaid.properties[SafeAreaInsetContract.spacing.token], .number(0), "no spacing said: touching")
     }
 
     /// INSETS STAND FROM THE LAST WRITTEN OUTWARD: the last holds the one written before it, across edges too.
@@ -41,7 +41,7 @@ final class SafeAreaInsetTests: XCTestCase {
     func testAnInsetAroundAnArrangementIsItsOwn() {
         let path = State(wrappedValue: [Int]())
         let stack = NavigationStack(path.projectedValue) { Text("Root") } destination: { Text("\($0)") }
-            .safeAreaInset(edge: .top, spacing: 0) { Text("Banner") }
+            .safeAreaInset(edge: .top) { Text("Banner") }
             .safeAreaInset(edge: .bottom) { Text("Status") }
             .node
         XCTAssertEqual(stack.type, NavigationStackContract.nodeType, "still the arrangement")
@@ -78,9 +78,9 @@ final class SafeAreaInsetTests: XCTestCase {
         let renders = Renders()
         renders.render(SplitView(.horizontal) {
             Grid { Text("Files") }
-                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading") }
+                .safeAreaInset(edge: .top) { Text("Heading") }
                 .margin(4)
-                .safeAreaInset(edge: .bottom, spacing: 0) { Text("Status") }
+                .safeAreaInset(edge: .bottom) { Text("Status") }
                 .splitLength(.fixed(240))
                 .isVisible(shown.projectedValue)
             Grid {
@@ -237,21 +237,17 @@ final class SafeAreaInsetTests: XCTestCase {
         }
     }
 
-    /// A SPACING WRITTEN, THEN UNSAID, GOES BACK TO THE PLATFORM'S: the inset and its layer stay themselves.
-    func testASpacingUnsaidGoesBackToThePlatforms() throws {
+    /// A SPACING TURNED LEAVES THE INSET AND ITS LAYER THEMSELVES, and one never written says the two touch.
+    func testASpacingTurnedLeavesTheInsetItself() throws {
         let renders = Renders()
-        func tree(_ spacing: Double?) -> Node {
-            VStack { Text("Body").safeAreaInset(edge: .bottom, spacing: spacing) { Text("Composer") } }.node
-        }
-        renders.render(tree(8))
+        func tree(_ body: some View) -> Node { VStack { body }.node }
+        renders.render(tree(Text("Body").safeAreaInset(edge: .bottom, spacing: 8) { Text("Composer") }))
         let inset = try XCTUnwrap(renders.elements.first { $0.type == SafeAreaInsetContract.nodeType })
         let ids = [inset.id] + inset.children.map(\.id)
         XCTAssertEqual(inset.properties[SafeAreaInsetContract.spacing.token], .number(8))
-        let patch = renders.render(tree(nil))
+        renders.render(tree(Text("Body").safeAreaInset(edge: .bottom) { Text("Composer") }))
         let again = try XCTUnwrap(renders.elements.first { $0.type == SafeAreaInsetContract.nodeType })
-        XCTAssertNil(again.properties[SafeAreaInsetContract.spacing.token], "unsaid")
-        XCTAssertTrue(patch.subtree.contains { $0.clearedProperties.contains(SafeAreaInsetContract.spacing.token) },
-                      "the host told to clear it")
+        XCTAssertEqual(again.properties[SafeAreaInsetContract.spacing.token], .number(0), "touching")
         XCTAssertEqual([again.id] + again.children.map(\.id), ids, "the same inset")
     }
 

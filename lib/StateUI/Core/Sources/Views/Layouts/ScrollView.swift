@@ -53,7 +53,7 @@ extension ScrollViewProperties {
 /// scroller. A horizontal code listing can therefore live inside a vertical
 /// page without interrupting the page's movement.
 public struct ScrollView: ElementView, PaddingElement, BorderElement, ScrollViewProperties, FocusElement,
-    RefreshElement {
+    RefreshElement, SafeAreaElement {
     /// The node this control describes.
     public var node: Node
 

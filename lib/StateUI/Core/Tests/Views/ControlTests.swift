@@ -312,8 +312,7 @@ final class ControlTests: XCTestCase {
                 .rows(.fixed(70), .automatic)
                 .columns(.fill, .proportional(2))
                 .rowSpacing(12)
-                .columnSpacing(8)
-                .setValue(GridContract.safeAreaInset, .top)),
+                .columnSpacing(8)),
 
             ControlCase("Stack", source: "Stack.swift",
                 Stack(.horizontal) {
@@ -343,8 +342,8 @@ final class ControlTests: XCTestCase {
                 .clipsContent(true)
                 .bottomView(scrollEdge: .hard) { Text("At the foot") }),
 
-            ControlCase("SafeAreaInset", source: "View+SafeAreaInsetEdge.swift",
-                Text("Messages").safeAreaInset(edge: .bottom, spacing: 0) { Text("At the foot") }),
+            ControlCase("SafeAreaInset", source: "View+SafeAreaInset.swift",
+                Text("Messages").safeAreaInset(edge: .bottom) { Text("At the foot") }),
 
             ControlCase("ScrollView", source: "ScrollView.swift",
                 ScrollView {

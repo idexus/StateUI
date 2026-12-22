@@ -77,12 +77,9 @@ final class WinUIZStackView: WinUITravelingLayout {
         super.setChildren(insetGround.map { [$0.acrylic] + own + [$0.line] } ?? own)
     }
 
-    /// The space Windows puts between two views: an inset's spacing where it says none.
-    static let standardSpacing = 8.0
-
     override func contentSize(width: Double?, height: Double? = nil) -> Size {
         if let element = chainElement, let size = element.insetChainSize(
-            width: width, height: height, standardSpacing: Self.standardSpacing, measure: Self.measure) {
+            width: width, height: height, measure: Self.measure) {
             return size
         }
         return ZStackArithmetic.size(
@@ -97,7 +94,7 @@ final class WinUIZStackView: WinUITravelingLayout {
         // its own sizing and alignment in the room left it - one operation for every holder.
         // Design: docs/design/host/layout.md#an-inset-chain
         if let element = chainElement, let chain = element.insetChainToPlaceChildren(
-            in: Rect(x: 0, y: 0, width: bounds.width, height: bounds.height), standardSpacing: Self.standardSpacing,
+            in: Rect(x: 0, y: 0, width: bounds.width, height: bounds.height),
             measure: Self.measure) {
             element.placesChildren(by: chain)
             beginArrangement(width: bounds.width, height: bounds.height)

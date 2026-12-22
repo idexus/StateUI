@@ -103,12 +103,9 @@ class UIKitZStackView: UIKitLayoutView {
 
     override var beneath: [UIView] { super.beneath + (insetGround.map { [$0.blur] } ?? []) }
 
-    /// The space UIKit puts between two views: an inset's spacing where it says none.
-    static let standardSpacing = 8.0
-
     override func contentSize(width: Double?, height: Double? = nil) -> Size {
         if let element = chainElement, let size = element.insetChainSize(
-            width: width, height: height, standardSpacing: Self.standardSpacing, measure: Self.measure) {
+            width: width, height: height, measure: Self.measure) {
             return size
         }
         return ZStackArithmetic.size(
@@ -122,7 +119,7 @@ class UIKitZStackView: UIKitLayoutView {
         // its own sizing and alignment in the room left it - one operation for every holder.
         // Design: docs/design/host/layout.md#an-inset-chain
         if let element = chainElement, let chain = element.insetChainToPlaceChildren(
-            in: bounds, standardSpacing: Self.standardSpacing, measure: Self.measure) {
+            in: bounds, measure: Self.measure) {
             element.placesChildren(by: chain)
             for item in items {
                 let child = element.arrangedChild(mount: item.mount)

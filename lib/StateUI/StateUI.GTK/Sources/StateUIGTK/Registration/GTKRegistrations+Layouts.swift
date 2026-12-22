@@ -33,9 +33,8 @@ extension GTKRegistrations {
         }
 
         registry.add(GridContract.self, create: { _ in GTKGridView() }) { grid in
-            grid.declares(GridContract.insetCoveredChanged)
             grid.applies(
-                GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing, GridContract.safeAreaInset,
+                GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing,
                 PaddingElementContract.padding) { view, values in
                 view.rows = values[GridContract.rows] ?? []
                 view.columns = values[GridContract.columns] ?? []

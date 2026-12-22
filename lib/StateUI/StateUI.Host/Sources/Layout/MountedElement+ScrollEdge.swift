@@ -85,7 +85,7 @@ extension MountedElement {
     /// Shows the grounds of the chain this inset begins again where they turned, over content that scrolls not at all.
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
     func stillEdgesTurned() {
-        guard let stillSurfaces, let content = InsetPath(from: self, standardSpacing: 0).content else {
+        guard let stillSurfaces, let content = InsetPath(from: self).content else {
             return showGrounds(under: [:], [:])
         }
         showGrounds(under: stillSurfaces, content.edges(under: stillSurfaces))

@@ -19,7 +19,7 @@ struct PanelHeaderSample: SampleContent, ExampleContent {
                     ItemsView(1..<61) { Text("File \($0).md").padding(horizontal: 12, vertical: 8) }
                 }
                 .ignoresSafeArea(under ? .top : [])
-                .safeAreaInset(edge: .top, spacing: 0) { heading("Files") }
+                .safeAreaInset(edge: .top) { heading("Files") }
                 .id("files")
 
                 Grid {
@@ -29,7 +29,7 @@ struct PanelHeaderSample: SampleContent, ExampleContent {
                     }
                 }
                 .ignoresSafeArea(under ? .top : [])
-                .safeAreaInset(edge: .top, spacing: 0) { heading("Note") }
+                .safeAreaInset(edge: .top) { heading("Note") }
                 .id("note")
             }
             .gridRow(1)

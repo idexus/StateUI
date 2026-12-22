@@ -98,7 +98,7 @@ final class UIKitToolbarViewTests: XCTestCase {
         var seen: [Double] = []
         let host = UIKitRuntime.running(reducesMotion: true) {
             Grid { Text("Note") }
-                .safeAreaInset(.top) {
+                .safeAreaInset(edge: .top) {
                     Layout([0]) { _ in
                         ZStack {
                             Toolbar {

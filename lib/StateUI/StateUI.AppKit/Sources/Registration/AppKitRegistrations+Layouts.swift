@@ -78,9 +78,8 @@ extension AppKitRegistrations {
         }
 
         registry.add(GridContract.self, create: { _ in AppKitGridView() }) { grid in
-            grid.declares(GridContract.insetCoveredChanged)
             grid.applies(
-                GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing, GridContract.safeAreaInset,
+                GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing,
                 PaddingElementContract.padding) { view, values in
                 view.rows = Self.gridLengths(values[GridContract.rows])
                 view.columns = Self.gridLengths(values[GridContract.columns])

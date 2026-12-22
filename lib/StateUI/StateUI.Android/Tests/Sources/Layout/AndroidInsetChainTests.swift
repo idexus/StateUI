@@ -32,8 +32,8 @@ final class AndroidInsetChainTests: XCTestCase {
                     VStack {
                         Text("Above").height(30)
                         Rectangle().fill(.red).id("content")
-                            .safeAreaInset(edge: .start, spacing: 0) { Rectangle().fill(.green).width(100).id("rail") }
-                            .safeAreaInset(edge: .top, spacing: 0) { Rectangle().fill(.blue).height(20).id("heading") }
+                            .safeAreaInset(edge: .start) { Rectangle().fill(.green).width(100).id("rail") }
+                            .safeAreaInset(edge: .top) { Rectangle().fill(.blue).height(20).id("heading") }
                             .width(300).height(180).id("panel").layoutDirection(direction)
                     }
                 }
@@ -70,7 +70,7 @@ final class AndroidInsetChainTests: XCTestCase {
             let host = AndroidRuntime.running(clock: clock) {
                 Grid { ScrollView { Text("First row").height(500).id("row0") }.id("scroller") }
                     .ignoresSafeArea(under.wrappedValue ? .top : [])
-                    .safeAreaInset(edge: .top, spacing: 0) { Text(words.wrappedValue).height(35) }
+                    .safeAreaInset(edge: .top) { Text(words.wrappedValue).height(35) }
                     .width(240).height(160).id("panel")
                     .motionLaw(.eased(.milliseconds(300), curve: .linear))
             }
@@ -173,7 +173,7 @@ final class AndroidInsetChainTests: XCTestCase {
             let host = AndroidRuntime.running {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     VStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(.top)
-                        .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                        .safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }
                         .pageTitle("Notes")
                 } destination: { _ in Text("Pushed") }
             }
@@ -195,7 +195,7 @@ final class AndroidInsetChainTests: XCTestCase {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     ZStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(.bottom)
-                        .safeAreaInset(edge: .bottom, spacing: 0) { Text("Foot").height(40).id("foot") }
+                        .safeAreaInset(edge: .bottom) { Text("Foot").height(40).id("foot") }
                         .pageTitle("Notes")
                 } destination: { _ in Text("Pushed") }
             }
@@ -223,7 +223,7 @@ final class AndroidInsetChainTests: XCTestCase {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     ZStack { ScrollView { Text("First row").height(2000) }.id("scroller") }.ignoresSafeArea(.bottom)
-                        .safeAreaInset(edge: .bottom, spacing: 0) { Text("Foot").height(40).id("foot") }
+                        .safeAreaInset(edge: .bottom) { Text("Foot").height(40).id("foot") }
                         .pageTitle("Notes")
                 } destination: { _ in Text("Pushed") }
             }
@@ -251,7 +251,7 @@ final class AndroidInsetChainTests: XCTestCase {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 Grid { ScrollView { Rectangle().fill(.red).height(900) }.scrollOffset(offset.projectedValue).id("scroller") }
                     .ignoresSafeArea(.top)
-                    .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                    .safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }
                     .scrollEdge(treatment.wrappedValue, at: .top)
                     .width(240).height(160).id("panel")
             }

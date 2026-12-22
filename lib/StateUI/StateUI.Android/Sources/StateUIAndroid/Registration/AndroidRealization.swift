@@ -259,7 +259,7 @@ enum AndroidRealization {
             reason: "Any Android window may be put away: an activity keeps none from it."),
         .partial(BackgroundElementContract.background, on: WindowContract.self,
             missing: "An activity is opaque by the theme it starts in: a blur or glass shows its color."),
-        .complete(LayoutElementContract.ignoresSafeArea),
+        .complete(SafeAreaElementContract.ignoresSafeArea),
         .complete(LayoutContract.itemDismissed),
         .complete(LayoutContract.itemDragUpdated),
         .complete(LayoutContract.settled),

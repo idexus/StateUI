@@ -92,7 +92,7 @@ MaterialsSample.swift 2aec8df4a5b50075
 MenuBarSample.swift 71f3f56ba8f18538
 ModalSample.swift b5ae0f409b7f1d67
 MotionLawSample.swift 9e3636d858b586d5
-MovingEditorSample.swift 99d2a05a593e2003
+MovingEditorSample.swift e371280bc73c48d2
 MultiWindowSample.swift 440bbb5c69c098be
 NavigationSample.swift 2bda7246010e0876
 NextFieldSample.swift e81342fc982329ec
@@ -100,7 +100,7 @@ OnChangedSample.swift 6b50ccf769a2ba63
 OutlineSample.swift 7dc05c5a74304f70
 PacedStateSample.swift 475c72f22d25259d
 PanSample.swift 2c9ca8c43bd035b6
-PanelHeaderSample.swift 56a1b16b713480f7
+PanelHeaderSample.swift d362b56239cd1d3d
 PersistentStateSample.swift 59ff836e4d9457bb
 PickerSample.swift 03fb23dacf758769
 PinchSample.swift 4ae7d4e3d60fc980

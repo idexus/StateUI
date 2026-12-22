@@ -84,11 +84,11 @@ extension MountedElement {
     /// unbounded: every band measured (`measure`) in what the bands outside it leave across its side, the content in
     /// what they all leave but on the sides it runs under. Nil for any other view.
     public func insetChainSize(
-        width: Double?, height: Double?, standardSpacing: Double,
+        width: Double?, height: Double?,
         measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
     ) -> Size? {
         guard type == .safeAreaInset else { return nil }
-        let path = InsetPath(from: self, standardSpacing: standardSpacing)
+        let path = InsetPath(from: self)
         return SafeAreaInsetArithmetic.size(
             path.bands, proposal: (width, height),
             runsUnder: (path.under.contains(.top), path.under.contains(.left), path.under.contains(.bottom),
@@ -116,7 +116,7 @@ extension MountedElement {
     /// Design: docs/design/host/layout.md#an-inset-chain
     @MainActor
     static func viewport(
-        from content: MountedElement, at start: Rect, within room: Rect, standardSpacing: Double,
+        from content: MountedElement, at start: Rect, within room: Rect,
         measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
     ) -> Rect {
         let walk = content.scrollerWalk
@@ -127,7 +127,7 @@ extension MountedElement {
             if holder.bool(.clipsContent) == true { shown = shown.intersection(frame) }
             // A deeper chain stands its content where its own bands leave it, and the walk goes on from there.
             if holder.type == .safeAreaInset, let inner = holder.insetChainPlaces(
-                   in: frame, space: nil, standardSpacing: standardSpacing, measure: measure),
+                   in: frame, space: nil, measure: measure),
                let content = inner.content, let at = walk.firstIndex(where: { $0 === content }), at > index,
                let placed = inner.frame(of: content) {
                 (frame, index) = (placed, at)
@@ -199,14 +199,14 @@ extension MountedElement {
     /// else the width the view was last laid out to; nil for any other view.
     /// Design: docs/design/host/layout.md#a-size-written-on-the-view
     public func writtenInsetChainSize(
-        fittedTo width: Double? = nil, standardSpacing: Double,
+        fittedTo width: Double? = nil,
         measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
     ) -> Size? {
         guard beginsInsetChain,
-              let natural = insetChainSize(width: nil, height: nil, standardSpacing: standardSpacing, measure: measure)
+              let natural = insetChainSize(width: nil, height: nil, measure: measure)
         else { return nil }
         let fitted = (width ?? laidOutRoom?.width).flatMap {
-            insetChainSize(width: $0, height: nil, standardSpacing: standardSpacing, measure: measure)
+            insetChainSize(width: $0, height: nil, measure: measure)
         }
         return Size(width: natural.width, height: fitted?.height ?? natural.height)
     }
@@ -218,18 +218,31 @@ extension MountedElement {
         return insetChainReaching
     }
 
-    /// An edge this view - the content at a chain's end, or a view on its path - ignores turned: the chain's first
-    /// inset lays out again, and the content and its rows arrive at their next places with the depth its scroller
-    /// keeps clear, so the first row stands where it stood. Nothing off a chain.
+    /// An edge this view - a room's content, a chain's, or a view on the path to either - ignores turned: the room
+    /// places its content again; the chain's first inset lays out again, and the content and its rows arrive at their
+    /// next places with the depth its scroller keeps clear, so the first row stands where it stood.
     /// Design: docs/design/host/motion.md#a-room-the-safe-area-turned
     func ignoredEdgeTurned() {
+        roomOfContent?.native.layOutAgain()
         guard let head = insetChainReaching else { return }
         head.native.layOutAgain()
         // Only where the content runs under other sides something stands on than as it was placed: an edge nothing
         // covers, one a view on the path ignored already, or a turn back before the placement moves nothing.
-        let path = InsetPath(from: head, standardSpacing: 0)
+        let path = InsetPath(from: head)
         guard let content = path.content, let stood = head.chainStood else { return }
         tree?.travelingLayouts.underlapTurned(content, turned: path.under.intersection(stood.covered) != stood.under)
+    }
+
+    /// The room - a page, a popover - whose content this view is, or stands for on its content path; nil for any other:
+    /// it places its content by the edges it ignores.
+    private var roomOfContent: MountedElement? {
+        var (child, each) = (self, parent)
+        while let element = each {
+            if element.isRoom { return element.arrangedChildren.first === child ? element : nil }
+            guard element.forwardsContent(to: child) else { return nil }
+            (child, each) = (element, element.parent)
+        }
+        return nil
     }
 
     /// The first inset of the chain whose path reaches this view - a view on it, or the content at its end; nil for
@@ -337,7 +350,7 @@ extension MountedElement {
     /// chain's path.
     /// Design: docs/design/host/layout.md#a-rooms-chain
     public func insetChainToPlaceChildren(
-        in bounds: Rect, standardSpacing: Double, measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
+        in bounds: Rect, measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
     ) -> InsetChainPlaces? {
         guard let head = insetChainHead else { return nil }
         // The room's space as the first inset stands in it: in the room the room stands its content in, each view on
@@ -374,7 +387,7 @@ extension MountedElement {
                     regions: local.regions)
             }
         }
-        return head.insetChainPlaces(in: bounds, space: space, standardSpacing: standardSpacing, measure: measure)
+        return head.insetChainPlaces(in: bounds, space: space, measure: measure)
     }
 
     /// The first inset of the chain at this room's content - a page's, a popover's - through the views wrapping it
@@ -426,10 +439,10 @@ extension MountedElement {
     /// any more let go with it: never nothing on the way.
     /// Design: docs/design/host/layout.md#a-rooms-chain
     public func keepClear(
-        on scroller: any InsetScroller, standardSpacing: Double,
+        on scroller: any InsetScroller,
         measure: @escaping @MainActor (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
     ) {
-        roomMeasure = (standardSpacing, measure)
+        roomMeasure = measure
         let page = chainKeepsClearance ? .none : ownClearance
         defer { pageScroller?.scrollEdgesTurned() }
         guard let element = pageScroller, element.native.insetScroller === scroller,
@@ -466,8 +479,8 @@ extension MountedElement {
         guard let space = roomSpace else { return nil }
         let room = SafeAreaArithmetic.room(
             safe: space.safe, whole: space.whole, edges: contentIgnoresSafeArea, direction: layoutDirection)
-        guard let (spacing, measure) = roomMeasure, let content = arrangedChildren.first else { return (room, space) }
-        let shown = Self.viewport(from: content, at: room, within: space.whole, standardSpacing: spacing, measure: measure)
+        guard let measure = roomMeasure, let content = arrangedChildren.first else { return (room, space) }
+        let shown = Self.viewport(from: content, at: room, within: space.whole, measure: measure)
         return (shown, space)
     }
 
@@ -480,12 +493,12 @@ extension MountedElement {
     /// Where the views of the chain beginning at this inset stand in `bounds`, handed `space` - the bounds alone, for
     /// none: every band allocated once, each layer measured (`measure`) across its side. Nil for any other view.
     public func insetChainPlaces(
-        in bounds: Rect, space: LayoutSpace?, standardSpacing: Double,
+        in bounds: Rect, space: LayoutSpace?,
         measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
     ) -> InsetChainPlaces? {
         guard type == .safeAreaInset else { return nil }
         let space = space ?? LayoutSpace(whole: bounds, safe: bounds, ground: bounds)
-        let path = InsetPath(from: self, standardSpacing: standardSpacing)
+        let path = InsetPath(from: self)
         let allocation = SafeAreaInsetArithmetic.allocate(
             path.bands, whole: space.whole, safe: space.safe, ground: space.ground
         ) { index, across in
@@ -515,7 +528,7 @@ extension MountedElement {
         let viewport = path.content.flatMap { element in
             content.map {
                 Self.viewport(
-                    from: element, at: $0, within: space.whole, standardSpacing: standardSpacing, measure: measure)
+                    from: element, at: $0, within: space.whole, measure: measure)
             }
         }
         let clearance = SafeAreaArithmetic.clearance(room: viewport ?? room, safe: allocation.safe)
@@ -575,7 +588,7 @@ extension MountedElement {
         var each = parent
         while let element = each {
             if element.type == .safeAreaInset, element.insetChainHead === element,
-               InsetPath(from: element, standardSpacing: 0).content?.scrollerWalk.contains(where: { $0 === self }) == true {
+               InsetPath(from: element).content?.scrollerWalk.contains(where: { $0 === self }) == true {
                 element.native.layOutAgain()
             }
             each = element.parent
@@ -591,7 +604,7 @@ extension MountedElement {
             let forwards = element.forwardsContent(to: child)
             guard forwards || element.type != .safeAreaInset && element.arrangedChildren.count == 1 else { return }
             if element.type == .safeAreaInset, element.chainStood != nil, element.insetChainHead === element,
-               InsetPath(from: element, standardSpacing: 0).content?.pageScroller?.mount != element.chainScroller {
+               InsetPath(from: element).content?.pageScroller?.mount != element.chainScroller {
                 element.native.layOutAgain()
             }
             (child, each) = (element, element.parent)
@@ -602,7 +615,7 @@ extension MountedElement {
     /// keeping, the chain's content the scroller or holding it alone - whatever it last placed by.
     func reaches(_ scroller: MountedElement) -> Bool {
         lifecycle == .active && insetChainHead === self && !isParked
-            && InsetPath(from: self, standardSpacing: 0).content?.pageScroller === scroller
+            && InsetPath(from: self).content?.pageScroller === scroller
     }
 
     /// Whether this view stands in the private structure of a scope above it - its keeping - with whatever chain holds
@@ -623,7 +636,7 @@ extension MountedElement {
         var each = parent
         while let element = each {
             if element.type == .safeAreaInset, let head = element.insetChainHead,
-               InsetPath(from: head, standardSpacing: 0).content?.pageScroller === self {
+               InsetPath(from: head).content?.pageScroller === self {
                 return true
             }
             each = element.parent

@@ -49,9 +49,8 @@ extension WebRegistrations {
         })
 
         registry.add(GridContract.self, create: { _ in WebLayoutView(arrangement: .grid) }) { grid in
-            grid.declares(GridContract.insetCoveredChanged)
             grid.applies(
-                GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing, GridContract.safeAreaInset,
+                GridContract.rows, GridContract.columns, GridContract.rowSpacing, GridContract.columnSpacing,
                 PaddingElementContract.padding) { view, values in
                 view.setTracks(rows: values[GridContract.rows] ?? [], columns: values[GridContract.columns] ?? [])
                 view.setGridSpacing(rows: values[GridContract.rowSpacing] ?? 0, columns: values[GridContract.columnSpacing] ?? 0)

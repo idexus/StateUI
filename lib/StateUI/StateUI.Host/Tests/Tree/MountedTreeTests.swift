@@ -452,24 +452,39 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertEqual(log.arranged, ["child", "bare", "stack"], "the bare one has no view; its parent places the child too")
     }
 
-    /// AN EDGE TURNED DEEP IN A SCOPE UNDER A LOCAL HEADER ARRANGES THE HEADER'S GRID: the scope it places spans the
-    /// header's row anew.
+    /// AN EDGE A ROOM'S CONTENT TURNS LAYS THE ROOM OUT AGAIN: the room places its content by the edges it ignores - a
+    /// list, which asks no layout of its own, as a stack does - said by a patch, taken back, or on a frame, on the
+    /// content or through a scope; a view deeper in, which its layout places, turns nothing.
     @MainActor
-    func testAnEdgeTurnedThroughAScopeArrangesTheHeadersGrid() {
-        let (tree, log) = Self.tree(viewless: [])
-        let layout = HostPatch(id: .named("rows"), type: .stack)
-        var scope = HostPatch(id: .named("scope"), type: .zStack)
-        scope.wrapsContent = true
-        scope.children = .arranged([layout])
-        var grid = HostPatch(id: .named("grid"), type: .grid)
-        grid.properties[GridContract.safeAreaInset.token] = ToolbarEdge.top.memberValue
-        grid.children = .arranged([scope, HostPatch(id: .named("header"), type: .text)])
-        tree.apply(grid, complete: true)
-        log.arranged.removeAll()
-
-        let rowsMount = tree.root!.children[0].children[0].mount
-        tree.present(states: [:], properties: [rowsMount: [.ignoresSafeArea]])
-        XCTAssertTrue(log.arranged.contains("grid"), "the grid places the scope again: \(log.arranged)")
+    func testAnEdgeARoomsContentTurnsLaysTheRoomOutAgain() {
+        for scoped in [false, true] {
+            let (tree, log) = Self.tree(viewless: [])
+            func page(_ edges: SafeAreaEdges?, deep: SafeAreaEdges? = nil) -> HostPatch {
+                var row = HostPatch(id: .named("row"), type: .stack)
+                if let deep { row.properties[.ignoresSafeArea] = deep.memberValue }
+                var rows = HostPatch(id: .named("rows"), type: .itemsView)
+                if let edges { rows.properties[.ignoresSafeArea] = edges.memberValue }
+                rows.children = .arranged([row])
+                var scope = HostPatch(id: .named("scope"), type: .zStack)
+                scope.wrapsContent = true
+                scope.children = .arranged([rows])
+                var page = HostPatch(id: .named("page"), type: .page)
+                page.children = .arranged([scoped ? scope : rows])
+                return page
+            }
+            tree.apply(page(nil), complete: true)
+            for (edges, what) in [(SafeAreaEdges.all, "said"), (nil, "taken back")] {
+                log.laidOutAgain.removeAll()
+                tree.apply(page(edges), complete: true)
+                XCTAssertEqual(log.laidOutAgain, ["page"], "\(what), scoped: \(scoped)")
+            }
+            log.laidOutAgain.removeAll()
+            tree.apply(page(nil, deep: .all), complete: true)
+            XCTAssertEqual(log.laidOutAgain, [], "a row is no content of the room")
+            let rows = scoped ? tree.root!.children[0].children[0] : tree.root!.children[0]
+            tree.present(states: [:], properties: [rows.mount: [.ignoresSafeArea]])
+            XCTAssertEqual(log.laidOutAgain, ["page"], "on a frame")
+        }
     }
 
     /// AN EDGE TURNED ON A CHAIN'S PATH LAYS ITS FIRST INSET OUT AGAIN: the room the content runs under turned, so
@@ -500,7 +515,7 @@ final class MountedTreeTests: XCTestCase {
 
         log.laidOutAgain.removeAll()
         var rows = HostPatch(id: .named("rows"), type: .stack)
-        rows.properties[LayoutElementContract.ignoresSafeArea.token] = SafeAreaEdges.top.memberValue
+        rows.properties[SafeAreaElementContract.ignoresSafeArea.token] = SafeAreaEdges.top.memberValue
         scope.children = .arranged([rows])
         inset.children = .arranged([scope, layer])
         tree.apply(inset, complete: true)

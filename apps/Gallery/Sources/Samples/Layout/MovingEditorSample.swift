@@ -31,7 +31,7 @@ struct MovingEditorSample: SampleContent, ExampleContent {
                 panels("movingEditor.page")
                     .pageTitle(left ? "Editing the original" : "Editing the review")
                     .identityScope(keeping: ["draft"])
-                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                    .safeAreaInset(edge: .bottom) {
                         Button("Move editor") { left.toggle() }
                             .accessibilityIdentifier("movingEditor.page.move")
                     }

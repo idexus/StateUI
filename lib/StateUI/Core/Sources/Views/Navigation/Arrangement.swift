@@ -15,10 +15,10 @@ extension Arrangement {
     /// taking its own modifiers after it.
     ///
     ///     NavigationStack($path) { Home() } destination: { Detail(item: $0) }
-    ///         .safeAreaInset(edge: .top, spacing: 0) { Announcement() }
+    ///         .safeAreaInset(edge: .top) { Announcement() }
     ///         .barBackground(.indigo)
     public func safeAreaInset<Content: View>(
-        edge: SafeAreaEdge, spacing: Double? = nil, @ViewBuilder _ content: () -> Content
+        edge: SafeAreaEdge, spacing: Double = 0, @ViewBuilder _ content: () -> Content
     ) -> Modified {
         // Only an arrangement the library tells by its type holds an inset of its own; another builds nothing.
         // Design: docs/design/views/pages.md#what-an-arrangement-declares

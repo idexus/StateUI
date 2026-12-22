@@ -609,7 +609,7 @@ extension ControlDictionary {
 
             Grid { ScrollView { Text("Messages") } }
                 .ignoresSafeArea(.vertical)
-                .safeAreaInset(edge: .bottom, spacing: 0) {
+                .safeAreaInset(edge: .bottom) {
                     TextEditor($draft).growsWithText(true)
                 }
             """#),
@@ -874,6 +874,13 @@ extension ControlDictionary {
             .shape(.roundedRectangle(8))
             .stroke(.lightGray)
             .lineWidth(1)
+            """#),
+
+        (SafeAreaElementContract.self, #"""
+            ScrollView {
+                VStack { ForEach(1..<41) { Text("Line \($0)") } }
+            }
+            .ignoresSafeArea(.all)
             """#),
 
         (DividedElementContract.self, #"""

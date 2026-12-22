@@ -67,6 +67,7 @@ final class UIKitConformanceTests: XCTestCase {
     @MainActor func testBottomView() { conform(BottomViewFamily.self) }
     @MainActor func testSafeAreaInset() { conform(SafeAreaInsetFamily.self) }
     @MainActor func testScrollEdge() { conform(ScrollEdgeFamily.self) }
+    @MainActor func testSafeAreaElement() { conform(SafeAreaElementFamily.self) }
     @MainActor func testPage() { conform(PageFamily.self) }
     @MainActor func testMapMarker() { conform(MapMarkerFamily.self) }
     @MainActor func testScene() { conform(SceneFamily.self) }
