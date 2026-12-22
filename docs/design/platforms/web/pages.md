@@ -221,17 +221,23 @@ it. A view's frame is told from the corner below the bar
 
 A page whose content begins an inset chain says its layout space as the
 browser lays it out ([a room's chain](../../host/layout.md#a-rooms-chain)):
-its whole box, and what of it stands clear of what is over it, read off a box
-of its own (`.stateui-safe-area`) standing at the depths the page pads by -
-the same `--stateui-over-*` sums, its bottom view's height at the foot - which
-nothing sees or hits, and which the `data-pads` cascade leaves its depths. The
-chain's first inset asks it each time it stands, so the chain takes the
-page's space as it stands then, and the box says it again as its own size
-turns - a keyboard come up, a bar shown or gone - with nothing of the
-application's changing. Once said, the page lets its content under on each
-side the chain's content runs under, and its scroller takes none of the
-page's depths: the chain keeps its whole clearance, the bars' and its bands'
-at once (`chainKeepsClearance`).
+its whole box, and what of it stands clear of what is over it, read off the
+sizes of two boxes of its own (`.stateui-safe-area`) as large as the depths
+the page pads by - the same `--stateui-over-*` sums, its bottom view's height
+at the foot: one at its top left corner as wide as the left's depth and as
+tall as the top's, one at the other corner the right's and the foot's. Their
+sizes, read as CSS lays them out, are what is over each edge exactly - a
+fractional depth stays on its own side - and nothing sees or hits them; the
+`data-pads` cascade leaves them their depths. The chain's first inset asks it
+each time it stands, so the chain takes the page's space as it stands then,
+and a box says it again as its size turns - a keyboard come up, a bar shown
+or gone, two depths traded with the page's size the same - with nothing of
+the application's changing. The page pads itself again wherever its content
+runs under otherwise than it last padded by (`paddedEdges`) - its first
+space said, an edge a binding turned - and its scroller takes none of the
+page's depths once the chain stands its part there, in the same call
+(`chainKeepsClearance`): the chain keeps its whole clearance, the bars' and
+its bands' at once.
 
 ## The keyboard
 

@@ -125,7 +125,8 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 [data-pads~="left"] > :not(.stateui-bottom-view, .stateui-safe-area) { --stateui-over-left: 0px; }
 [data-pads~="bottom"] > :not(.stateui-bottom-view, .stateui-safe-area) { --stateui-over-bottom: 0px; }
 [data-pads~="right"] > :not(.stateui-bottom-view, .stateui-safe-area) { --stateui-over-right: 0px; }
-/* What of a page is safe, read by the host: a box at the depths the page pads by, which nothing sees or hits. */
+/* What of a page is safe, read by the host: two boxes as large as the depths the page pads by, which nothing sees
+   or hits. */
 .stateui-safe-area { position: absolute; visibility: hidden; pointer-events: none; }
 /* A page's bottom view over the foot of its room, as the window's bar is over its top: the page stands clear of it, its
    rows scrolling under it where the page says so. It stands on the page while nothing passes under it, and on a blur

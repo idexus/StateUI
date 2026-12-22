@@ -25,12 +25,13 @@ extension WebElement {
     /// its first and last rows clear, and one at its end stays there (`ScrollArithmetic.keptAtEnd`).
     func standInTheSafeArea() {
         guard type == .page, let view else { return }
+        paddedEdges = element.contentIgnoresSafeArea
         let under = SafeAreaArithmetic.under(element.contentIgnoresSafeArea, direction: element.layoutDirection)
         let scroller = element.pageScroller?.web.view
         let (standing, before) = (scroller.map(Self.standing) ?? .zero, scroller.map(Self.reach) ?? .zero)
         let edges = [("top", under.top), ("left", under.left), ("bottom", under.bottom), ("right", under.right)]
         for (edge, runsUnder) in edges { view.style("padding-\(edge)", runsUnder ? nil : depth(edge)) }
-        for (edge, _) in edges { safeAreaBox?.style(edge, depth(edge)) }
+        if let depthBoxes { sizeDepthBoxes(depthBoxes) }
         // The scroller pads itself, its author's padding beside the depths; an item scrolled into view stands clear too
         // - of none where a chain at the content keeps its whole clearance.
         let runs = element.chainKeepsClearance ? (top: false, left: false, bottom: false, right: false) : under
@@ -55,28 +56,46 @@ extension WebElement {
     }
 
     /// Says the page's layout space as the browser lays it out (`standsContent(in:)`): its whole box, and what of it
-    /// stands clear of what is over it - read off a box standing at the depths the page pads by, which says it again
-    /// as they turn, a keyboard come up or a bar gone. The page pads itself again where its content runs under now.
+    /// stands clear of what is over it - read off the sizes of two boxes as large as the depths the page pads by,
+    /// which say it again as any depth turns, a keyboard come up, a bar gone, two depths traded. The page pads itself
+    /// again where its content runs under otherwise than it padded by - a bound edge turned included.
     /// Design: docs/design/platforms/web/pages.md#a-chain-at-a-pages-content
     func sayRoomSpace() {
         guard element.type == .page, let view else { return }
-        let box = safeAreaBox ?? {
-            let box = WebDOMView(tag: "div")
-            box.attribute("class", "stateui-safe-area")
-            box.attribute("aria-hidden", "true")
+        let boxes = depthBoxes ?? {
+            let box = { (corner: (String, String)) -> WebDOMView in
+                let box = WebDOMView(tag: "div")
+                box.attribute("class", "stateui-safe-area")
+                box.attribute("aria-hidden", "true")
+                box.style(corner.0, "0px")
+                box.style(corner.1, "0px")
+                WebRelay.insert(box.node, into: view.node, at: 0)
+                box.followSize { [weak self] in self?.sayRoomSpace() }
+                return box
+            }
             view.style("position", "relative")
-            WebRelay.insert(box.node, into: view.node, at: 0)
-            for edge in ["top", "left", "bottom", "right"] { box.style(edge, depth(edge)) }
-            box.followSize { [weak self] in self?.sayRoomSpace() }
-            safeAreaBox = box
-            return box
+            let boxes = (lead: box(("top", "left")), trail: box(("bottom", "right")))
+            sizeDepthBoxes(boxes)
+            depthBoxes = boxes
+            return boxes
         }()
-        let read = WebRelay.places([(view.node, view.node), (view.node, box.node)])
-        guard read.count == 2, let whole = read[0], let safe = read[1] else { return }
-        let under = { SafeAreaArithmetic.under(self.element.contentIgnoresSafeArea, direction: self.element.layoutDirection) }
-        let before = under()
+        let read = WebRelay.places([(view.node, view.node), (view.node, boxes.lead.node), (view.node, boxes.trail.node)])
+        guard read.count == 3, let page = read[0], let lead = read[1], let trail = read[2] else { return }
+        let whole = Rect(x: 0, y: 0, width: page.width, height: page.height)
+        let safe = Rect(
+            x: lead.width, y: lead.height,
+            width: max(0, page.width - lead.width - trail.width), height: max(0, page.height - lead.height - trail.height))
         element.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
-        if under() != before { standInTheSafeArea() }
+        if element.contentIgnoresSafeArea != paddedEdges { standInTheSafeArea() }
+    }
+
+    /// Sizes `boxes` as the depths the page pads by: the lead as wide as the left's and as tall as the top's, the trail
+    /// the right's and the foot's.
+    private func sizeDepthBoxes(_ boxes: (lead: WebDOMView, trail: WebDOMView)) {
+        boxes.lead.style("width", depth("left"))
+        boxes.lead.style("height", depth("top"))
+        boxes.trail.style("width", depth("right"))
+        boxes.trail.style("height", depth("bottom"))
     }
 
     /// Where a scroller stands, in CSS pixels.

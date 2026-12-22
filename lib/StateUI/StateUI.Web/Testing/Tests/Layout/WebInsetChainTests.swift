@@ -300,4 +300,91 @@ final class WebInsetChainTests: XCTestCase {
             XCTAssertEqual(try clear(scroller), Double(depth) + 40, accuracy: 0.5, "clear of each, \(depth)")
         }
     }
+
+    /// A BOUND EDGE INSIDE A PAGE'S CHAIN MOVES THE PAGE'S ROOM: the content's ignored edges a binding turns - no other
+    /// change - let the scroller under the bar and the heading, and back out below them.
+    func testABoundEdgeInsideAPagesChainMovesThePagesRoom() throws {
+        let edges = State(wrappedValue: SafeAreaEdges())
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                VStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(edges.projectedValue)
+                    .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                    .pageTitle("Notes")
+            } destination: { _ in Text("Pushed") }
+        }
+        let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
+        let top = { (node: Int32) in try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().top", on: node)) }
+        let clear = { (node: Int32) in try XCTUnwrap(WebBrowser.number("parseFloat(getComputedStyle(e).paddingTop)", on: node)) }
+        host.settle { node("heading") != nil && node("scroller") != nil }
+        let (heading, scroller) = (try XCTUnwrap(node("heading")), try XCTUnwrap(node("scroller")))
+        host.settle { ((try? top(heading)) ?? 0) > 0 }
+        let bars = try top(heading)
+        XCTAssertEqual(try top(scroller), bars + 35, accuracy: 0.5, "below the bar and the heading")
+        for (ignored, standing, kept) in [(SafeAreaEdges.top, 0.0, bars + 35), ([], bars + 35, 0)] {
+            edges.wrappedValue = ignored
+            host.settle { ((try? top(scroller)).map { abs($0 - standing) < 0.5 }) == true }
+            XCTAssertEqual(try top(scroller), standing, accuracy: 0.5, "the scroller ignoring \(ignored.rawValue)")
+            XCTAssertEqual(try clear(scroller), kept, accuracy: 0.5, "its clearance ignoring \(ignored.rawValue)")
+        }
+    }
+
+    /// A PAGE'S CHAIN FOLLOWS ITS DEPTHS AT AN UNCHANGED SIZE: depths over the page of 60 and 20 traded for 20 and 60 in
+    /// one step - the safe area moved, its size the same - stand the heading and the foot on them and the scroller
+    /// clear of each.
+    func testAPagesChainFollowsItsDepthsAtAnUnchangedSize() throws {
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                VStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(.vertical)
+                    .safeAreaInset(edge: .bottom, spacing: 0) { Text("Foot").height(40).id("foot") }
+                    .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(30).id("heading") }
+                    .pageTitle("Notes")
+            } destination: { _ in Text("Pushed") }
+        }
+        let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
+        let side = { (name: String, node: Int32) in try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().\(name)", on: node)) }
+        let padding = { (name: String, node: Int32) in
+            try XCTUnwrap(WebBrowser.number("parseFloat(getComputedStyle(e).padding\(name))", on: node))
+        }
+        host.settle { node("heading") != nil && node("foot") != nil && node("scroller") != nil }
+        let page = try XCTUnwrap((host.runtime.tree.root?.first(type: .page)?.native as? WebElement)?.view?.node)
+        let (heading, foot, scroller) = (try XCTUnwrap(node("heading")), try XCTUnwrap(node("foot")), try XCTUnwrap(node("scroller")))
+        for (over, under) in [(60.0, 20.0), (20, 60)] {
+            try WebBrowser.run(
+                "e.style.setProperty('--stateui-over-top', '\(Int(over))px'); e.style.setProperty('--stateui-over-bottom', '\(Int(under))px')",
+                on: page)
+            let (top, bottom) = (try side("top", page), try side("bottom", page))
+            host.settle { ((try? side("top", heading)).map { abs($0 - (top + over)) < 0.5 }) == true }
+            XCTAssertEqual(try side("top", heading), top + over, accuracy: 0.5, "the heading below \(over)")
+            XCTAssertEqual(try side("bottom", foot), bottom - under, accuracy: 0.5, "the foot above \(under)")
+            XCTAssertEqual(try padding("Top", scroller), over + 30, accuracy: 0.5, "clear of the top, \(over)")
+            XCTAssertEqual(try padding("Bottom", scroller), under + 40, accuracy: 0.5, "clear of the foot, \(under)")
+        }
+    }
+
+    /// A FRACTIONAL DEPTH STAYS ON ITS OWN SIDE: bars 35.25 deep over the page's top cover nothing of its foot - the
+    /// scroller under them keeps nothing clear there.
+    func testAFractionalDepthStaysOnItsOwnSide() throws {
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                VStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(.vertical)
+                    .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(30).id("heading") }
+                    .pageTitle("Notes")
+            } destination: { _ in Text("Pushed") }
+        }
+        let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
+        let padding = { (name: String, node: Int32) in
+            try XCTUnwrap(WebBrowser.number("parseFloat(getComputedStyle(e).padding\(name))", on: node))
+        }
+        host.settle { node("heading") != nil && node("scroller") != nil }
+        let page = try XCTUnwrap((host.runtime.tree.root?.first(type: .page)?.native as? WebElement)?.view?.node)
+        let scroller = try XCTUnwrap(node("scroller"))
+        for over in [35.25, 35.75] {
+            try WebBrowser.run(
+                "e.style.setProperty('--stateui-over-top', '\(over)px'); e.style.setProperty('--stateui-over-bottom', '0px')",
+                on: page)
+            host.settle { ((try? padding("Top", scroller)).map { abs($0 - (over + 30)) < 0.01 }) == true }
+            XCTAssertEqual(try padding("Top", scroller), over + 30, accuracy: 0.01, "clear of the top, \(over)")
+            XCTAssertEqual(try padding("Bottom", scroller), 0, accuracy: 0.001, "nothing at the foot, \(over)")
+        }
+    }
 }
