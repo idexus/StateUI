@@ -37,7 +37,7 @@ final class UIKitToolbarView: UIToolbar {
         said = bar.itemsSaid
         measuringItems = bar.items(measuring: true)
         naturalWidth = nil
-        setItems(styled(bar.items()), animated: false)
+        UIKitBottomToolbar.turn(items ?? [], into: styled(bar.items())) { setItems($0, animated: false) }
         styled(measuringItems)
         invalidateIntrinsicContentSize()
     }
@@ -77,7 +77,7 @@ final class UIKitToolbarView: UIToolbar {
 
     /// The material is painted at the bar's own size: a gradient is a picture as large as the bar.
     override func layoutSubviews() {
-        fitSearch()
+        items?.lazy.compactMap { $0.customView as? UIKitBarSearchHolder }.first?.fit(in: self, window: window)
         super.layoutSubviews()
         if painted != bounds.size { dress() }
     }
@@ -142,13 +142,6 @@ final class UIKitToolbarView: UIToolbar {
         let start = items.prefix(while: fixedRoom).reduce(0) { $0 + $1.width }
         let end = items.reversed().prefix(while: fixedRoom).reduce(0) { $0 + $1.width }
         return (run.maxX + max(0, run.minX - start) + end).rounded(.up)
-    }
-}
-
-extension UIToolbar {
-    /// Hands the search this toolbar holds as a view of its own the room the other items leave.
-    func fitSearch() {
-        items?.lazy.compactMap { $0.customView as? UIKitBarSearchHolder }.first?.fit(in: self)
     }
 }
 #endif

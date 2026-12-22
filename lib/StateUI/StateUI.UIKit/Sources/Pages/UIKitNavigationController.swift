@@ -34,7 +34,7 @@ final class UIKitNavigationController: UINavigationController, UINavigationContr
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        toolbar.fitSearch()
+        fitSearch()
         guard navigationBar.bounds.width != barWidth else { return }
         barWidth = navigationBar.bounds.width
         onBarResized?()
@@ -86,6 +86,19 @@ final class UIKitNavigationController: UINavigationController, UINavigationContr
         if hidden != isNavigationBarHidden { setNavigationBarHidden(hidden, animated: false) }
         let bare = Self.holdsNoToolbarItems(viewControllers.last)
         if bare != isToolbarHidden { setToolbarHidden(bare, animated: false) }
+        fitSearch()
+    }
+
+    /// Hands the search the top page's foot holds as a view of its own the room the other items leave: as they come, and as
+    /// the toolbar takes another width.
+    private func fitSearch() {
+        viewControllers.last?.toolbarItems?.lazy.compactMap { $0.customView as? UIKitBarSearchHolder }.first?
+            .fit(in: toolbar, window: viewIfLoaded?.window)
+    }
+
+    override func viewIsAppearing(_ animated: Bool) {
+        super.viewIsAppearing(animated)
+        fitSearch()
     }
 
     /// Whether `page` holds nothing for the toolbar.

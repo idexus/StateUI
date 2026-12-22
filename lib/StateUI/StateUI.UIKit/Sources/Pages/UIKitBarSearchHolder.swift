@@ -68,10 +68,11 @@ final class UIKitBarSearchHolder: UIView {
     /// The room the toolbar's other items leave the search.
     private var room = 0.0
 
-    /// Takes the room `toolbar`'s other items leave, and stands in it.
-    func fit(in toolbar: UIToolbar) {
+    /// Takes the room `toolbar`'s other items leave, and stands in it. A page's foot is in its stack's `window`: UIKit
+    /// shows it by a view of its own, the toolbar in none.
+    func fit(in toolbar: UIToolbar, window: UIWindow?) {
         self.toolbar = toolbar
-        guard let window = toolbar.window, toolbar.bounds.width > 0 else { return }
+        guard let window, toolbar.bounds.width > 0 else { return }
         if natural == nil { natural = UIKitToolbarView.width(of: measuring, height: toolbar.bounds.height, in: window) }
         guard let natural else { return }
         let margins = toolbar.layoutMargins.left + toolbar.layoutMargins.right
@@ -131,6 +132,35 @@ final class UIKitBarSearchHolder: UIView {
         // The toolbar stands it anew, alone: the keyboard goes to it where it then stands.
         toolbar?.layoutIfNeeded()
         bar.searchTextField.becomeFirstResponder()
+    }
+
+    /// Whether the user types in it now, or did as its toolbar's items were set and is given the keyboard again.
+    var isTypedIn: Bool { typesOn || bar.searchTextField.isFirstResponder }
+
+    /// Gives its field the keyboard again, standing on its toolbar anew: now, and each time UIKit, which takes a page's
+    /// foot apart in passes of its own, stands it back in the window - until it stands there with no more to come.
+    func typeOn() {
+        toolbar?.layoutIfNeeded()
+        typesOn = true
+        takeKeyboard()
+    }
+    private var typesOn = false
+
+    private func takeKeyboard() {
+        guard typesOn, bar.window != nil else { return }
+        // Another field took the keyboard meanwhile: it is that one's.
+        if let other = UIKitFocus.find(), other !== bar.searchTextField { return typesOn = false }
+        bar.searchTextField.becomeFirstResponder()
+        Task { @MainActor [weak self] in
+            guard let self, bar.window != nil else { return }
+            bar.searchTextField.becomeFirstResponder()
+            typesOn = false
+        }
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        takeKeyboard()
     }
 
     /// The field let the keyboard go: it folds again where it holds no words.

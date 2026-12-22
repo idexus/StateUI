@@ -46,8 +46,27 @@ struct UIKitBottomToolbar {
     func show(on controller: UIViewController, items standing: inout [[UIKitToolbarAction.Said]]?) {
         guard itemsSaid != standing else { return }
         standing = itemsSaid
-        controller.setToolbarItems(items(on: controller.navigationItem), animated: false)
+        Self.turn(controller.toolbarItems ?? [], into: items(on: controller.navigationItem)) {
+            controller.setToolbarItems($0, animated: false)
+        }
         (controller.navigationController as? UIKitNavigationController)?.showTopsBar()
+    }
+
+    /// Turns a bar's `standing` items into `wanted`, which `sets` stands anew. A search the user types in is a view of the
+    /// bar's that leaves the window as its items are set, its keyboard with it: beside one the same run of items is turned
+    /// in place, and another run gives the search the keyboard again.
+    /// Design: docs/design/platforms/uikit/pages.md#the-bars-search
+    static func turn(_ standing: [UIBarButtonItem], into wanted: [UIBarButtonItem], sets: ([UIBarButtonItem]) -> Void) {
+        let held = { (items: [UIBarButtonItem]) in items.map { $0.customView as? UIKitBarSearchHolder } }
+        let (before, after) = (held(standing), held(wanted))
+        guard let search = after.lazy.compactMap({ $0 }).first else { return sets(wanted) }
+        if before.elementsEqual(after, by: ===), zip(standing, wanted).allSatisfy({ $0.isRoom == $1.isRoom }) {
+            for (item, now) in zip(standing, wanted) where !(item.customView is UIKitBarSearchHolder) { item.take(now) }
+            return
+        }
+        let typed = search.isTypedIn
+        sets(wanted)
+        if typed { search.typeOn() }
     }
 
     /// The bar's items as UIKit holds them, for a page's foot and for a toolbar standing in content alike: none
@@ -90,6 +109,28 @@ struct UIKitBottomToolbar {
         let between = !measuring && freeRoom.betweenEdges && !taken ? UIBarButtonItem.flexibleSpace() : UIBarButtonItem.fixedSpace(0)
         between.identifier = Self.betweenIdentifier
         return leading.isEmpty && trailing.isEmpty ? [] : leading + [between] + trailing
+    }
+}
+
+extension UIBarButtonItem {
+    /// Whether it is room among a bar's items: a space, holding nothing.
+    fileprivate var isRoom: Bool {
+        customView == nil && image == nil && (title ?? "").isEmpty && primaryAction == nil && menu == nil
+    }
+
+    /// Shows what `other` shows, standing where it stands.
+    fileprivate func take(_ other: UIBarButtonItem) {
+        if let view = other.customView {
+            customView = view
+        } else {
+            primaryAction = other.primaryAction
+            (title, image, landscapeImagePhone) = (other.title, other.image, other.landscapeImagePhone)
+            (menu, preferredMenuElementOrder) = (other.menu, other.preferredMenuElementOrder)
+            (changesSelectionAsPrimaryAction, isSelected) = (other.changesSelectionAsPrimaryAction, other.isSelected)
+        }
+        (isEnabled, tintColor, width) = (other.isEnabled, other.tintColor, other.width)
+        (accessibilityIdentifier, identifier) = (other.accessibilityIdentifier, other.identifier)
+        hidesSharedBackground = other.hidesSharedBackground
     }
 }
 #endif

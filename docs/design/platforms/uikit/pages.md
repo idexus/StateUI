@@ -144,7 +144,14 @@ bar knows both weakly and the element keeps them
 (`UIKitElement.searchController(of:)`, `holder(of:)`): the bar keeping either
 would never be let go. A page that stops declaring the search lets the
 controller go. A search moved from the foot to the top bar is another field there:
-the core makes a group anew whose edge it stops saying. The page shows its own
+the core makes a group anew whose edge it stops saying. UIKit takes a second
+controller in place of the one on a page in sight and shows it on neither bar, so a
+pass lays the stack out with none between the two. While the user types, a toolbar's
+items are turned in place beside the search (`UIKitBottomToolbar.turn`): set anew they
+take the field out of the window for a moment, and the keyboard with it. Where the run
+itself changes the field is given the keyboard again as it stands in the window. An
+iPad's foot is shown by a view of UIKit's own, its toolbar in no window, so the search
+there is measured in the stack's. The page shows its own
 results, so the controller covers nothing. What the user types reaches the bar's delegate and
 lands on the state; the program's words are set on the bar, which tells its
 delegate nothing of them.

@@ -47,10 +47,10 @@ struct UIKitPageChrome {
         isOn: nil)
     static let closeIdentifier = UIAction.Identifier("stateui.close")
 
-    /// Puts it on `item`, the bar a navigation controller shows for the page, its background `barSize` - its
+    /// Puts it on `item`, the page's on `bar`, which a navigation controller shows, its background `barSize` - its
     /// buttons made again only where they say something else than `standing` says, else recolored; `standing` then
     /// says what they say.
-    func show(on item: UINavigationItem, barSize: CGSize, buttons standing: inout [[UIKitToolbarAction.Said]]?) {
+    func show(on item: UINavigationItem, in bar: UINavigationBar?, barSize: CGSize, buttons standing: inout [[UIKitToolbarAction.Said]]?) {
         item.title = title
         // A title at the bar's start is UIKit's browser layout: after the way back, the actions at the other edge.
         // Design: docs/design/platforms/uikit/pages.md#the-bar
@@ -61,6 +61,12 @@ struct UIKitPageChrome {
             if !(item.titleView is UIKitNoTitleView) { item.titleView = UIKitNoTitleView() }
         } else if item.titleView is UIKitNoTitleView {
             item.titleView = nil
+        }
+        // One search in place of another on a page in sight comes after a pass with none: UIKit stands a search moved off
+        // its toolbar in one go on neither bar. Design: docs/design/platforms/uikit/pages.md#the-bars-search
+        if item.searchController !== search, item.searchController != nil {
+            item.searchController = nil
+            bar?.superview?.layoutIfNeeded()
         }
         // Each bar's search stands on that bar: the system moves a phone's to the foot unless it is told not to.
         // Design: docs/design/platforms/uikit/pages.md#the-bars-search

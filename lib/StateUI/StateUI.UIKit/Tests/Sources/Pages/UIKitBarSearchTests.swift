@@ -120,6 +120,77 @@ final class UIKitBarSearchTests: XCTestCase {
         XCTAssertEqual(holder.standing, .field, "room again")
     }
 
+    /// TYPING IN A TOOLBAR'S SEARCH KEEPS THE KEYBOARD, whatever the words change beside it on the bar: a button enabled,
+    /// one come and gone - on a toolbar in content and on an iPad's foot alike.
+    func testTypingInAToolbarsSearchKeepsTheKeyboard() throws {
+        for (comes, atTheFoot, second) in [
+            (false, false, false), (true, false, false), (false, false, true), (false, true, false), (true, true, false),
+        ] where !(atTheFoot && isPhone) {
+            query.wrappedValue = ""
+            let query = query
+            let host = UIKitRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    SearchedPage(query: query.projectedValue, comes: comes, atTheFoot: atTheFoot, second: second)
+                } destination: { _ in Text("Pushed") }
+            }
+            defer { host.finish() }
+            let holder = { self.search(in: host)?.holder }
+            host.settle { holder()?.standing == .field && (holder()?.bounds.width ?? 0) > UIKitBarSearchHolder.least }
+            XCTAssertEqual(holder()?.standing, .field, "in sight, at the foot \(atTheFoot): \(String(describing: holder()))")
+            let field = try XCTUnwrap(search(in: host)?.searchTextField)
+            let items = {
+                (host.runtime.tree.root?.first(type: .toolbar)?.native as? UIKitElement)
+                    .flatMap { ($0.view as? UIToolbar)?.items } ?? self.controller(in: host)?.toolbarItems ?? []
+            }
+            let clears = { items().first { $0.title == "Clear" || $0.primaryAction?.title == "Clear" }?.isEnabled == true }
+            host.settle { field.becomeFirstResponder() }
+            XCTAssertTrue(field.isFirstResponder)
+            for words in ["A", "Al"] {
+                field.insertText(String(words.last!))
+                host.settle { query.wrappedValue == words && clears() && field.isFirstResponder }
+                XCTAssertEqual(query.wrappedValue, words)
+                XCTAssertTrue(clears(), "the button beside it enabled")
+                XCTAssertTrue(field.isFirstResponder, "typed on, \(words), comes \(comes), at the foot \(atTheFoot), another \(second)")
+            }
+            query.wrappedValue = ""
+            host.settle { !clears() && field.isFirstResponder }
+            XCTAssertFalse(clears())
+            XCTAssertTrue(field.isFirstResponder, "the words cleared, comes \(comes), at the foot \(atTheFoot), another \(second)")
+        }
+    }
+
+    /// A SEARCH MOVED UP FROM A PAGE'S FOOT STANDS ON THE TOP BAR, its field or its magnifier, as one written there does.
+    func testASearchMovedUpStandsOnTheTopBar() throws {
+        for collapse in [SearchCollapse.automatic, .always] {
+            let (query, edge) = (query, State(wrappedValue: ToolbarEdge.bottom))
+            let host = UIKitRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    ScrollView { Text("Notes").height(3000) }.pageTitle("Notes").toolbar(edge.wrappedValue) {
+                        SearchField(query.projectedValue).collapses(collapse)
+                    }
+                } destination: { _ in Text("Pushed") }
+            }
+            defer { host.finish() }
+            host.settle { self.controller(in: host)?.toolbarItems?.isEmpty == false }
+            let bar = try XCTUnwrap(controller(in: host)?.navigationController?.navigationBar)
+            func controls(_ view: UIView) -> [UIControl] {
+                guard !view.isHidden, view.alpha > 0.01 else { return [] }
+                return ((view as? UIControl).map { [$0] } ?? []) + view.subviews.flatMap(controls)
+            }
+            let field = { controls(bar).contains { $0 is UISearchTextField && $0.bounds.width > 100 } }
+            let magnifier = { controls(bar).contains { $0.accessibilityLabel == CoreLink().chromeWords.search } }
+            XCTAssertFalse(field() || magnifier(), "at the foot")
+            for _ in 0..<2 {
+                edge.wrappedValue = .top
+                host.settle { collapse == .always ? magnifier() : field() }
+                XCTAssertTrue(collapse == .always ? magnifier() : field(), "moved up, \(collapse)")
+                edge.wrappedValue = .bottom
+                host.settle { !field() && !magnifier() }
+                XCTAssertFalse(field() || magnifier(), "and down again, \(collapse)")
+            }
+        }
+    }
+
     /// A SEARCH ENABLED ONCE ITS TOOLBAR STANDS IS OPENED BY ITS MAGNIFIER.
     func testTheMagnifierTakesInputAsItsSearchDoesNow() throws {
         let (query, enabled) = (query, State(wrappedValue: false))
@@ -214,6 +285,33 @@ final class UIKitBarSearchTests: XCTestCase {
             host.settle { stands(.primary) }
             XCTAssertTrue(stands(.primary), "shown again, at the sidebar's foot")
             XCTAssertEqual(bars(split), 1, "on one bar")
+        }
+    }
+}
+
+/// A page whose search stands on a toolbar beside a button for the words it holds: enabled by them, or come with them.
+private struct SearchedPage: View {
+    @Binding var query: String
+    let comes: Bool
+    let atTheFoot: Bool
+    /// Whether the page's own bar searches by the same words.
+    let second: Bool
+
+    var body: some View {
+        if atTheFoot {
+            Text("Rows").toolbar(.bottom) {
+                if !comes || !query.isEmpty { Button("Clear") {}.isEnabled(!query.isEmpty) }
+                SearchField($query).id("search")
+            }
+        } else {
+            VStack {
+                Toolbar {
+                    if !comes || !query.isEmpty { Button("Clear") {}.isEnabled(!query.isEmpty) }
+                    SearchField($query).id("search")
+                }
+                .width(340)
+            }
+            .toolbar(.searchEdge) { if second { SearchField($query).id("second") } }
         }
     }
 }

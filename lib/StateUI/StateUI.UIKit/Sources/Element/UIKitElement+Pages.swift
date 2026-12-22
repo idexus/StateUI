@@ -138,19 +138,9 @@ extension UIKitElement {
     func composeChrome() {
         switch type {
         case .page:
-            if let controller = standingController {
-                chrome.show(
-                    on: controller.navigationItem, barSize: UIKitNavigationController.barBackground(of: controller),
-                    buttons: &barButtonsSaid)
-                toolbar.show(on: controller, items: &toolbarItemsSaid)
-            }
+            showBars()
         case .tabView:
-            if let controller = standingController {
-                chrome.show(
-                    on: controller.navigationItem, barSize: UIKitNavigationController.barBackground(of: controller),
-                    buttons: &barButtonsSaid)
-                toolbar.show(on: controller, items: &toolbarItemsSaid)
-            }
+            showBars()
             let tabs = controller as? UIKitTabBarController
             tabs?.showsTheStacksBar = element.showsTheStacksBar
             // A tab bar wears the colors of the bar on its path, which a theme or a state moves on an element above.
@@ -168,6 +158,17 @@ extension UIKitElement {
         default:
             break
         }
+    }
+
+    /// Shows this page's bars, its top one and the one at its foot.
+    private func showBars() {
+        guard let controller = standingController else { return }
+        let chrome = chrome
+        chrome.show(
+            on: controller.navigationItem, in: controller.navigationController?.navigationBar,
+            barSize: UIKitNavigationController.barBackground(of: controller),
+            buttons: &barButtonsSaid)
+        toolbar.show(on: controller, items: &toolbarItemsSaid)
     }
 
     // MARK: - The arrangement
