@@ -198,23 +198,49 @@ extension MountedElement {
         for view in chain.path.drop(while: { $0 !== self }).dropFirst() { view.native.layOutAgain() }
     }
 
-    /// Has the scroller `chain`'s content is, or holds alone, keep the chain's clearance as its one chain part - in
-    /// one update, the part another chain kept there replaced, and the room's own part let go where this is the room's
-    /// chain - and lets go of the part on a scroller `head` reached before where no chain reaches it any more.
+    /// Has the scroller `chain`'s content is, or holds alone, keep the chain's clearance as `head`'s contribution to
+    /// its one chain part - in one update, the part standing there replaced, and the room's own part let go where this
+    /// is the room's chain - and has the scroller `head` reached before keep what is left of its part.
     private static func keepChainClear(_ chain: InsetChainPlaces, head: MountedElement?) {
         for view in chain.path where view !== head { view.chainScroller = nil }
         guard let head else { return }
         let scroller = chain.content?.pageScroller
-        if let kept = head.chainScroller, kept !== scroller, !kept.reachedByAChain { kept.letGoOfChainPart() }
+        let kept = head.chainScroller
         head.chainScroller = scroller
-        guard let scroller, let native = scroller.native.insetScroller else { return }
+        if let kept, kept !== scroller { kept.keepLiveChainPart() }
+        guard let scroller else { return }
         if let tree = scroller.tree, !tree.chainScrollers.contains(where: { $0 === scroller }) {
             tree.chainScrollers.append(scroller)
         }
-        if head.roomStandingIt?.roomSpace != nil {
-            native.keepClear(page: .none, part: chain.clearance, by: scroller.mount)
+        scroller.chainContributions[head.mount] = (Weak(head), chain.clearance)
+        scroller.keepLiveChainPart()
+    }
+
+    /// Keeps as this scroller's one chain part the widest, side by side, of what the chains reaching it keep clear of
+    /// it - each from its edge, so the widest is all they cover together - in one update; with none left, the part
+    /// stands for a chain still reaching it to replace, and goes where none does. `whereOneWent` keeps it as it stands
+    /// unless a contribution went.
+    /// Design: docs/design/host/layout.md#a-chains-places-turning
+    fileprivate func keepLiveChainPart(whereOneWent: Bool = false) {
+        let before = chainContributions.count
+        chainContributions = chainContributions.filter {
+            guard let head = $0.value.head.object else { return false }
+            return head.lifecycle == .active && head.chainScroller === self
+        }
+        guard let native = native.insetScroller, !whereOneWent || chainContributions.count < before else { return }
+        guard !chainContributions.isEmpty else {
+            if before > 0, !reachedByAChain { letGoOfChainPart() }
+            return
+        }
+        let part = chainContributions.keys.sorted().reduce(into: Clearance.none) { part, key in
+            guard let each = chainContributions[key]?.clearance else { return }
+            part = Clearance(top: max(part.top, each.top), left: max(part.left, each.left),
+                             bottom: max(part.bottom, each.bottom), right: max(part.right, each.right))
+        }
+        if roomKeepingIt?.chainKeepsClearance == true {
+            native.keepClear(page: .none, part: part, by: mount)
         } else {
-            native.keepLocal(chain.clearance, by: scroller.mount)
+            native.keepLocal(part, by: mount)
         }
     }
 
@@ -334,6 +360,7 @@ extension MountedElement {
         guard let element = pageScroller, element.native.insetScroller === scroller,
               scroller.scrollClearances.local[element.mount] != nil, !element.reachedByAChain
         else { return scroller.keepClear(page) }
+        element.chainContributions = [:]
         scroller.keepClear(page: page, part: .none, by: element.mount)
         tree?.chainScrollers.removeAll { $0 === element }
     }
@@ -413,7 +440,11 @@ extension MountedTree {
     /// Design: docs/design/host/layout.md#a-chains-places-turning
     func letGoOfUnreachedChainParts() {
         chainScrollers = chainScrollers.filter { scroller in
-            if scroller.reachedByAChain { return true }
+            if scroller.reachedByAChain {
+                scroller.keepLiveChainPart(whereOneWent: true)
+                return true
+            }
+            scroller.chainContributions = [:]
             scroller.letGoOfChainPart()
             return false
         }

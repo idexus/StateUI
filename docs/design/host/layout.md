@@ -1088,7 +1088,13 @@ chain's clearance is the scroller's one chain part (`placesChildren(by:)`),
 kept under the scroller's own key: a chain taking it on - a first inset added
 outside, taken away, two chains trading their scrollers - replaces the part in
 one update, never nothing nor both on the way, and a room's chain lets the
-room's own part go in that same update. A first inset reaching another
+room's own part go in that same update. Two live chains reaching one scroller
+across a layout between them - an outer inset 30 at the top, an inner one 20
+at the foot - each keep their own contribution, by first inset
+(`keepLiveChainPart`), and the part is the widest of them on each side: each
+covers the scroller from its edge, so the widest is all they cover together,
+where a sum would count overlapping bands twice. Whichever places first, the
+scroller keeps 30 and 20; the inner chain gone, the outer's 30 alone. A first inset reaching another
 scroller lets go of the part on the one it reached before where no chain
 reaches that one any more, and once each patch is applied the tree lets go of
 every part on a scroller no chain reaches - a chain taken away, its successor

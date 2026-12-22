@@ -348,6 +348,56 @@ final class InsetChainTests: XCTestCase {
                        "never nothing on its way, the page's own update between")
     }
 
+    /// TWO CHAINS REACHING ONE SCROLLER KEEP BOTH THEIR EDGES: an outer inset 30 at the top and an inner one 20 at the
+    /// foot, a ZStack between them, stand one scroller under both - it keeps 30 at the top and 20 at the foot whichever
+    /// holder places first and however often; the inner chain gone, it keeps the outer's 30 alone.
+    func testTwoChainsReachingOneScrollerKeepBothTheirEdges() throws {
+        let bench = LayoutBench()
+        let inner = State(wrappedValue: true)
+        @ViewBuilder func rows() -> some View {
+            ZStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.bottom).id("rows")
+        }
+        bench.mounted {
+            ZStack {
+                if inner.wrappedValue { rows().safeAreaInset(edge: .bottom, spacing: 0) { Text("Twenty") } } else { rows() }
+            }
+            .ignoresSafeArea(.top)
+            .identityScope(keeping: ["rows"])
+            .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+            .node
+        }
+        func inset(saying words: String, in element: MountedElement?) -> MountedElement? {
+            guard let element else { return nil }
+            if element.type == .safeAreaInset, element.insetLayer?.first(type: .text)?.value(.text)?.string == words {
+                return element
+            }
+            return element.children.lazy.compactMap { inset(saying: words, in: $0) }.first
+        }
+        let root = { bench.runtime?.tree.root }
+        let outer = try XCTUnwrap(inset(saying: "Thirty", in: root()))
+        let place = { (head: MountedElement) throws in
+            head.placesChildren(by: try XCTUnwrap(
+                head.insetChainPlaces(in: self.room, space: nil, standardSpacing: 8, measure: self.measure)))
+        }
+        let scroller = try XCTUnwrap(root()?.first(type: .scrollView))
+        let recording = ApplyingScroller()
+        (scroller.native as? NoView)?.scroller = recording
+        let both = Clearance(top: 30, left: 0, bottom: 20, right: 0)
+        for order in [true, false] {
+            let innerHead = try XCTUnwrap(inset(saying: "Twenty", in: root()))
+            for _ in 0..<2 {
+                for head in order ? [outer, innerHead] : [innerHead, outer] { try place(head) }
+                XCTAssertEqual(recording.applied.last, both, "both edges, the outer placing first: \(order)")
+            }
+        }
+
+        inner.wrappedValue = false
+        bench.render()
+        XCTAssertTrue(root()?.first(type: .scrollView) === scroller, "the same scroller")
+        try place(outer)
+        XCTAssertEqual(recording.applied.last, Clearance(top: 30, left: 0, bottom: 0, right: 0), "the outer's alone")
+    }
+
     /// A PARKED CHAIN LETS ITS SCROLLER GO: a whole inset with its scroller, kept by an identity scope while it is not
     /// shown, leaves nothing kept clear on the scroller as the patch parking it is applied, and keeps 30 again as it
     /// comes back and stands.
