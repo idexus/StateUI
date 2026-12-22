@@ -63,9 +63,7 @@ struct SampleTabPage: View {
     let nav: Navigation
 
     var body: some View {
-        // The page's content fills the page: the example's cell takes the rest
-        // of the window's height, with no scroller around it.
-        held
+        shown
         // Dressed as every page of the gallery is, and named and pictured for
         // its tab: the tab's caption and icon. The window takes the sample's
         // name from the tabs (`SamplePage.shown`).
@@ -73,36 +71,51 @@ struct SampleTabPage: View {
         .pageIcon(sample.icon(of: tab))
     }
 
-    /// The line under the title over what the tab shows, in one cell that
-    /// fills the rest of the page.
-    private var held: Grid {
-        Grid {
-            Text(sample.summary)
-                .font(.size(15))
-                .textColor(Palette.subtle)
+    @ViewBuilder
+    private var shown: some View {
+        if case .example(let index) = tab { held(index) } else { code }
+    }
 
-            if case .example(let index) = tab {
-                // An example that scrolls itself takes the whole cell; one
-                // that does not keeps its own height at the top.
-                SamplePage.boxed(sample.examples[index].view, fills: sample.fills)
-                    .alignment(vertical: sample.fills ? .fill : .top)
-                    .gridRow(1)
-            } else {
-                ScrollView {
-                    VStack {
-                        ForEach(Array(sample.examples.enumerated()), id: \.offset) { item in
-                            explanation(of: item.element, at: item.offset)
-                        }
-                    }
-                    .spacing(24)
-                }
-                .orientations(.vertical)
+    /// The line under the title over an example, in one cell that fills the
+    /// rest of the page: it holds the page still, with no scroller around it.
+    private func held(_ index: Int) -> some View {
+        Grid {
+            summary
+
+            // An example that scrolls itself takes the whole cell; one that
+            // does not keeps its own height at the top.
+            SamplePage.boxed(sample.examples[index].view, fills: sample.fills)
+                .alignment(vertical: sample.fills ? .fill : .top)
                 .gridRow(1)
-            }
         }
         .rows(.automatic, .fill)
         .rowSpacing(16)
         .padding(24)
+    }
+
+    /// The examples' notes and Swift in one scroller, under the line about the
+    /// sample. It runs under the bars, the tabs at a phone's foot among them,
+    /// as every page of the gallery that scrolls: its last line stops clear.
+    private var code: some View {
+        ScrollView {
+            VStack {
+                summary
+
+                ForEach(Array(sample.examples.enumerated()), id: \.offset) { item in
+                    explanation(of: item.element, at: item.offset)
+                }
+            }
+            .spacing(24)
+            .padding(24)
+        }
+        .orientations(.vertical)
+        .ignoresSafeArea(.all)
+    }
+
+    private var summary: some View {
+        Text(sample.summary)
+            .font(.size(15))
+            .textColor(Palette.subtle)
     }
 
     /// One example's notes and Swift, under "Notes" and "In Swift" - and,
