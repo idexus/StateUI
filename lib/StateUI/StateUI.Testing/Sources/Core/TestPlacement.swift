@@ -118,15 +118,12 @@ extension ToolkitlessDriver {
                 let layer = element.insetLayer
                 items = items.map { item in
                     var each = item
-                    if chain.frame(of: item.element) != nil, item.element !== layer { each.chain = chain }
+                    if chain.frame(of: item.element) != nil, item.element !== layer, item.element !== chain.content {
+                        each.chain = chain
+                    }
                     return each
                 }
-                places = items.map { item in
-                    if item.element === chain.content {
-                        return item.isShown ? SingleChildArithmetic.place(of: item, in: chain.contentRoom, direction: direction) : nil
-                    }
-                    return chain.frame(of: item.element)
-                }
+                places = items.map { chain.frame(of: $0.element) }
             case _ where element.layoutProgram != nil:
                 for item in items {
                     (item.element.native as? ToolkitlessView)?.measure = item.measure

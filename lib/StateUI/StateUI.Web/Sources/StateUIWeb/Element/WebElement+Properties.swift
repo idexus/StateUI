@@ -110,7 +110,7 @@ extension WebElement {
         guard let chain = element.insetChainToPlaceChildren(in: bounds, standardSpacing: 8, measure: Self.measuring)
         else { return nil }
         element.placesChildren(by: chain)
-        return chain.run(of: element, measure: Self.measuring)
+        return chain.run(of: element)
     }
 
     /// `element`'s size as the browser lays its view out in a proposal of `width` and `height` - a rail measured in the

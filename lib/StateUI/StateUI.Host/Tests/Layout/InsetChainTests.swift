@@ -155,6 +155,41 @@ final class InsetChainTests: XCTestCase {
         XCTAssertEqual(asked["Rail"]?.filter { $0.0 == nil && $0.1 == 180 }.count, 1)
     }
 
+    /// CONTENT ALIGNS IN ITS ROOM AS ITS HOLDER LAYS OUT: an 80-wide body saying start, laid out right to left
+    /// itself in a holder laid out left to right, stands at the left - as every single child stands in its holder.
+    func testContentAlignsAsItsHolderLaysOut() throws {
+        let head = try head {
+            Text("Body").width(80).alignment(horizontal: .start).layoutDirection(.rightToLeft)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading") }.layoutDirection(.leftToRight)
+                .node
+        }
+        let placed = try places(head)
+        let content = try XCTUnwrap(placed.content)
+        XCTAssertEqual(placed.frame(of: content), Rect(x: 0, y: 20, width: 80, height: 160))
+    }
+
+    /// A SCROLLER KEEPS CLEAR ONLY WHAT A BAND COVERS OF IT: content running under a band 30 tall keeps clear 10
+    /// where its margin stands it 20 down, nothing at 40 down or aligned to the foot, and nothing of a rail beside
+    /// it where it stands narrow in the middle.
+    func testAScrollerKeepsClearOnlyWhatABandCoversOfIt() throws {
+        func clearance<Content: View>(rail: Bool = false, _ content: @escaping () -> Content) throws -> Clearance {
+            let head = try head {
+                rail ? content().safeAreaInset(edge: .start, spacing: 0) { Text("Rail") }.node
+                    : content().safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }.node
+            }
+            return try places(head).clearance
+        }
+        XCTAssertEqual(try clearance { VStack { Text("Body") }.ignoresSafeArea(.top) }.top, 30, "filling its room")
+        XCTAssertEqual(try clearance { VStack { Text("Body") }.ignoresSafeArea(.top).margin(start: 0, top: 20, end: 0, bottom: 0) }.top, 10)
+        XCTAssertEqual(try clearance { VStack { Text("Body") }.ignoresSafeArea(.top).margin(start: 0, top: 40, end: 0, bottom: 0) }.top, 0)
+        XCTAssertEqual(try clearance {
+            VStack { Text("Body") }.ignoresSafeArea(.top).height(100).alignment(vertical: .bottom)
+        }.top, 0, "standing at the foot")
+        XCTAssertEqual(try clearance(rail: true) {
+            VStack { Text("Body") }.ignoresSafeArea(.start).width(80).alignment(horizontal: .center)
+        }.left, 0, "narrow in the middle, beside the rail")
+    }
+
     /// A CHAIN STANDING OTHERWISE LAYS OUT EVERY HOLDER BELOW ITS PLACER: a heading grown leaves the frames of the
     /// views under it on the path as they stood, yet their children move - so each lays out again, once for each
     /// turn, and nothing above the holder that placed is asked.

@@ -3,12 +3,12 @@
 
 @_spi(Host) import StateUI
 
-/// Where the views of an inset chain stand, worked out once from its first inset, the same on every host: each view
-/// on its content path in the whole room, each inset's layer at its band's place, and the room the content the author
-/// wrote stands in by its own size, margins and alignment.
+/// Where the views of an inset chain stand, worked out from its first inset, the same on every host: each view on its
+/// content path in the whole room, each inset's layer at its band's place, and the content the author wrote in the
+/// room left it, by its own size, margins and alignment as its holder lays it out.
 /// Design: docs/design/host/layout.md#an-inset-chain
 @_spi(Host) public struct InsetChainPlaces {
-    /// Where each view on the path and each layer stands, in the chain's own coordinates.
+    /// Where each view on the path, each layer and the content stand, in the chain's own coordinates.
     private let frames: [ObjectIdentifier: Rect]
     /// The content the author wrote at the chain's end; nil where it ends in an inset holding none.
     public let content: MountedElement?
@@ -16,7 +16,8 @@
     public let contentRoom: Rect
     /// Each band's place, the outermost first.
     public let places: [InsetAllocation.Place]
-    /// What a scroller filling the content room keeps clear, each band and bar counted once.
+    /// What a scroller the content is, or holds alone, keeps clear where the content stands: each band and bar
+    /// counted once, by what of it covers the content.
     public let clearance: Clearance
     /// The views on the path, its first inset first.
     let path: [MountedElement]
@@ -33,36 +34,21 @@
         Standing(frames: frames, content: content.map(ObjectIdentifier.init), contentRoom: contentRoom, clearance: clearance)
     }
 
-    /// Where `element` - a view on the path, or an inset's layer - stands; nil for the content and any other view.
+    /// Where `element` - a view on the path, an inset's layer, or the content - stands; nil for a content hidden and
+    /// any other view.
     public func frame(of element: MountedElement) -> Rect? { frames[ObjectIdentifier(element)] }
 
-    /// Where the content stands in its room by its own size, margins and alignment - the single-child arithmetic,
-    /// measured (`measure`) as its holder measures it; nil for none, or a content hidden.
-    @MainActor
-    public func contentFrame(measure: (_ width: Double?, _ height: Double?) -> Size) -> Rect? {
-        guard let content, content.bool(.isVisible) != false else { return nil }
-        return withoutActuallyEscaping(measure) { measure in
-            SingleChildArithmetic.place(
-                of: MeasuredChild(values: content.layoutValues, isShown: true, measure: measure), in: contentRoom,
-                direction: content.layoutDirection)
-        }
-    }
-
     /// The chain's places as a run for `holder`'s children in order, as a holder placing children by a run stands
-    /// them: each view on the path and each layer at its frame, the content at its own, any other at none - in
-    /// physical rectangles, mirrored by nothing.
+    /// them: each at its frame, any other at none - in physical rectangles, mirrored by nothing.
     @MainActor
-    public func run(of holder: MountedElement, measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size)
-        -> HostPlacements {
-        withoutActuallyEscaping(measure) { measure in
-            let places = holder.arrangedChildren.enumerated().map { index, child -> HostPlacement in
-                let rect = frame(of: child) ?? (child === content ? contentFrame { measure(child, $0, $1) } : nil)
-                return HostPlacement(
-                    bounds: rect ?? Rect(x: 0, y: 0, width: 0, height: 0), translationX: 0, translationY: 0, rotation: 0,
-                    scaleX: 1, scaleY: 1, opacity: rect == nil ? 0 : 1, zIndex: index, shade: HostPlacement.unshaded)
-            }
-            return HostPlacements(places: places, direction: .leftToRight)
+    public func run(of holder: MountedElement) -> HostPlacements {
+        let places = holder.arrangedChildren.enumerated().map { index, child -> HostPlacement in
+            let rect = frame(of: child)
+            return HostPlacement(
+                bounds: rect ?? Rect(x: 0, y: 0, width: 0, height: 0), translationX: 0, translationY: 0, rotation: 0,
+                scaleX: 1, scaleY: 1, opacity: rect == nil ? 0 : 1, zIndex: index, shade: HostPlacement.unshaded)
         }
+        return HostPlacements(places: places, direction: .leftToRight)
     }
 
     init(
@@ -192,9 +178,21 @@ extension MountedElement {
             if let layer = inset.insetLayer { frames[ObjectIdentifier(layer)] = place.layer }
         }
         let room = allocation.room(under: path.under)
+        // The content stands by the single-child arithmetic, aligned as its holder - the last view on the path that
+        // shows one - lays it out; a scroller it is keeps clear what covers it there.
+        let holder = path.passed.last { $0.type != .anchor } ?? self
+        let content = path.content.flatMap { content -> Rect? in
+            guard content.bool(.isVisible) != false else { return nil }
+            return withoutActuallyEscaping(measure) { measure in
+                SingleChildArithmetic.place(
+                    of: MeasuredChild(values: content.layoutValues, isShown: true) { measure(content, $0, $1) },
+                    in: room, direction: holder.layoutDirection)
+            }
+        }
+        if let element = path.content, let content { frames[ObjectIdentifier(element)] = content }
         return InsetChainPlaces(
             frames: frames, content: path.content, contentRoom: room, places: allocation.places,
-            clearance: SafeAreaArithmetic.clearance(room: room, safe: allocation.safe), path: path.passed)
+            clearance: SafeAreaArithmetic.clearance(room: content ?? room, safe: allocation.safe), path: path.passed)
     }
 }
 

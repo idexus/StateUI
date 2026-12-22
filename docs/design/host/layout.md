@@ -1023,8 +1023,11 @@ alone (`insetChainPlaces`), every band is allocated once in that working
 out; each view on the
 path stands in the whole room, each inset's layer at its band's place, and the
 content in the room left it by its own size, margins and alignment - the
-single-child arithmetic, applied once, by the holder of the content
-(`InsetChainPlaces.contentRoom`). A scope's parking place and an inset's layer
+single-child arithmetic, aligned in the direction its holder lays out, as every
+single child is (`InsetChainPlaces.frame(of:)`). A scroller the content is, or
+holds alone, keeps clear what of the bands covers it where it stands: a margin
+standing it below a band, or a narrow content centered beside a rail, keeps
+nothing clear of it. A scope's parking place and an inset's layer
 are never on the path. Every holder on the path works the chain out again
 from its first inset, in that inset's whole room, which is its own: the
 working out is pure arithmetic, and a toolkit's view keeps what it measured

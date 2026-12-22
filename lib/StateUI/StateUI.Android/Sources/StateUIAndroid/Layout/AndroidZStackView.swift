@@ -78,10 +78,7 @@ final class AndroidZStackView: AndroidTravelingLayout {
             element.placesChildren(by: chain)
             for item in items {
                 let child = element.arrangedChild(mount: item.mount)
-                let place: Rect? = child.flatMap { child in
-                    guard child === chain.content else { return chain.frame(of: child) }
-                    return item.isShown ? SingleChildArithmetic.place(of: item, in: chain.contentRoom, direction: direction) : nil
-                }
+                let place = child.flatMap(chain.frame(of:))
                 if let place { self.place(item, at: place) }
             }
             return
