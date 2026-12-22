@@ -10641,7 +10641,7 @@ enum Listings {
                     panels("movingEditor.page")
                         .pageTitle(left ? "Editing the original" : "Editing the review")
                         .identityScope(keeping: ["draft"])
-                        .safeAreaInset(.bottom) {
+                        .safeAreaInset(edge: .bottom, spacing: 0) {
                             Button("Move editor") { left.toggle() }
                                 .accessibilityIdentifier("movingEditor.page.move")
                         }
