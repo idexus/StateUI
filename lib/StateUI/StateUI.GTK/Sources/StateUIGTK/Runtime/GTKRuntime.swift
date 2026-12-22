@@ -270,6 +270,10 @@ final class GTKRuntime {
 }
 
 extension GTKRuntime: RuntimeToolkit {
+    /// GTK allocates the window in the frame clock's layout phase, after its update.
+    /// Design: docs/design/host/runtime.md#two-rectangles
+    var laysOutAfterFrame: Bool { true }
+
     /// The zone the desktop tells no change of, read again as the application comes back to the front.
     /// Design: docs/design/host/runtime.md#facts-read-again-at-the-front
     func readEnvironmentAgain() {

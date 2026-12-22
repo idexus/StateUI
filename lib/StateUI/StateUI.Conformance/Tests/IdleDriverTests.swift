@@ -293,4 +293,51 @@ import XCTest
         func configureLayoutMotion() {}
         func deactivate() {}
     }
+
+    /// A SEARCH STANDING ON NO BAR PROVES NO BAR: a host whose tree alone holds the search, showing it nowhere, passes no
+    /// case that says which bar it stands on.
+    func testASearchStandingOnNoBarProvesNoBar() throws {
+        let example = try XCTUnwrap(ToolbarSearchFieldFamily.cases.first { $0.name == "aSearchStandsOnTheBarItIsWrittenOn" })
+        let driver = TreeDriver()
+        defer { driver.close() }
+        let harness = CaseHarness(driver: driver, case: example.name, report: { _ in })
+        do { try example.body(harness) } catch is DriverCannot { return }
+        XCTAssertGreaterThan(harness.failures, 0, "a search on no bar proved the bar it stands on")
+    }
+
+    /// A host that holds what the tree says and shows none of it.
+    @MainActor private final class TreeDriver: HostDriver {
+        let host = "Tree"
+        let register = HostRegister(records: [])
+        let cannot: [String: String] = [:]
+        private var runtime: HostRuntime?
+
+        func start(clock: DriverClock?, reducesMotion: Bool,
+                   @ViewBuilder _ page: @escaping @MainActor () -> any View) -> MountedTree {
+            close()
+            Renderer.shared.setApplication(OneWindowApplication(page: page))
+            let made = HostRuntime(clock: Clock(), reducesMotion: { true }, makeNative: { _ in Row() }, log: { _ in })
+            runtime = made
+            made.connectWindow()
+            made.pump.turn()
+            return made.tree
+        }
+        func perform(_ act: DriverAction, on element: MountedElement) throws {
+            guard let runtime else { return }
+            switch act {
+            case .type(let words): element.reportUserChange(.text, nil, .string(words), in: runtime)
+            case .activate: element.send(.clicked, [], in: runtime)
+            default: throw DriverCannot(act, on: element)
+            }
+        }
+        func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? { element.value(property) }
+        func step() { runtime?.pump.turn() }
+        func turn() { runtime?.pump.turn() }
+        func frame() {}
+        func close() {
+            runtime?.tree.root?.leave()
+            runtime = nil
+            _ = Renderer.shared.clearApplication(expected: Renderer.shared.applicationRegistration)
+        }
+    }
 }

@@ -725,12 +725,17 @@ final class GTKItemsView: GTKLayoutView, InsetScroller {
         return (adjustment, alignment.place(of: start, length: length, in: gtk_adjustment_get_page_size(adjustment), at: now))
     }
 
-    /// The list left: its rows let their cells go, and they leave with it.
+    /// The list left the tree, drawn on or not: nothing it says is heard, and it stands still where it is.
+    /// Design: docs/design/host/tree.md#a-view-kept-as-it-leaves
     override func detach() {
         super.detach()
         stopGliding()
         released = true
         waiting = []
+    }
+
+    /// The list is drawn no more: its rows let their cells go, and they leave with it.
+    func releaseRows() {
         gtk_scrolled_window_set_child(scroller.widget.opaque, nil)
         list = nil
         selection = nil

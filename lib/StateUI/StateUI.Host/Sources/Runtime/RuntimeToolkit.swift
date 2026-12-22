@@ -30,6 +30,11 @@
     /// shortcut does (`KeyboardShortcuts.act`).
     func turn(_ toggle: MountedElement)
 
+    /// Whether the toolkit lays views out in a pass after a frame placed them - it answers where they stand, and draws
+    /// them, once the pass is done - rather than as each place is set.
+    /// Design: docs/design/host/runtime.md#two-rectangles
+    var laysOutAfterFrame: Bool { get }
+
     /// Reads again what the platform tells no change of - the time zone, the languages - as the application comes
     /// back to the front: what the user changed meanwhile stands in the environment before they look.
     /// Design: docs/design/host/runtime.md#facts-read-again-at-the-front
@@ -37,6 +42,9 @@
 }
 
 extension RuntimeToolkit {
+    /// Each view stands where it is set at once.
+    public var laysOutAfterFrame: Bool { false }
+
     /// Nothing: a platform that tells every change of its facts reports each as it comes.
     public func readEnvironmentAgain() {}
 }

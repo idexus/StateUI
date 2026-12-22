@@ -207,6 +207,14 @@ Whether a child is kept is decided once, as it is dropped
   the window's budget holds                 RetainedExits
 ```
 
+A host lets a leaving view go in two steps. Deactivated, it hears and says
+nothing: handlers and attachments go, and a list stands still where it is,
+its glide ended, as a row coming in now would find nobody to fill it. What
+it is drawn with - a list's rows, an arrangement's frame, a dialog on its way
+out - goes as the tree is done with it (`NativeElement.releasePresentation`):
+at once for a view that is not kept, at its release for one drawn on
+(`staysDrawn`). Let go with its handlers, it would leave a panel fading empty.
+
 Else it leaves at once, as ever. A view keeps none unless it says so: a
 host whose layout drops what it is not handed keeps nothing, and its
 dropped views go at once.

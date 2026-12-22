@@ -87,7 +87,8 @@ width too, and at no width where GTK's 32-bit pixels cannot hold it.
 A view whose frame the tree reads - a handler for its changes, or a reading
 by key - says where it stands in the frame that lays it out or
 scrolls it, in the frame clock's layout phase: its frame in its parent, its place in the window, and
-that place from the top left of its page's content, beneath the page's own
+that place from [where its page's safe area
+begins](../../host/runtime.md#where-the-safe-area-begins), beneath the page's own
 header bar, all in logical pixels. The host hears every StateUI panel GTK
 allocates and every scroller's movement, and asks only the views that are
 read, in the order they were made; a view that did not move says nothing. It

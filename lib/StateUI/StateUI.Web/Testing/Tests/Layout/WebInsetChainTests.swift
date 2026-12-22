@@ -264,7 +264,7 @@ final class WebInsetChainTests: XCTestCase {
 
     /// A CHAIN'S BAND THE BROWSER'S FONT SIZE GROWS MOVES ITS CONTENT, its panel's size the same: the heading's words
     /// at twice the size stand the content below them, and back.
-    func testABandTheFontSizeGrowsMovesTheContent() throws {
+    func testABandTheFontSizeGrowsMovesTheContent() async throws {
         let host = WebRuntime.running {
             Rectangle().fill(.red).id("content")
                 .safeAreaInset(edge: .top) { Text("Heading").id("heading") }
@@ -276,8 +276,11 @@ final class WebInsetChainTests: XCTestCase {
         let standing = try XCTUnwrap(frame("content"))[1]
         for size in [32.0, 16] {
             WebBrowser.ask([("fontSize", .number(size))])
-            WebBrowser.pause()
-            for _ in 0..<6 { host.step() }
+            // The page's word is a job of the UI thread's, which runs as the test gives way.
+            for _ in 0..<50 where frame("heading").map({ ($0[3] > standing * 1.5) == (size == 32) }) != true {
+                host.step()
+                await Task.yield()
+            }
             let heading = try XCTUnwrap(frame("heading"))[3]
             XCTAssertEqual(try XCTUnwrap(frame("content"))[1], heading, accuracy: 0.5, "below the heading at \(size)")
             if size == 32 { XCTAssertGreaterThan(heading, standing * 1.5, "grown") }
@@ -652,5 +655,119 @@ final class WebInsetChainTests: XCTestCase {
         color.wrappedValue = Color(hex: 0x0000FF)
         host.settle { (try? fill()) != red }
         XCTAssertNotEqual(try fill(), red, "the page's color turned, the ground's with it")
+    }
+
+    /// A page resize can move a child without resizing it. Its frame reader hears the new position.
+    func testAChainResizedByTheBrowserReportsItsFixedSizeChildsNewPlace() throws {
+        let read = State(wrappedValue: -1.0)
+        let host = WebRuntime.running(reducesMotion: true) {
+            Text("Body").width(80).height(20)
+                .alignment(horizontal: .end, vertical: .top)
+                .samples(\.layoutFrame.x) { read.wrappedValue = $0 }
+                .id("body")
+                .safeAreaInset(edge: .top) { Text("Heading").height(30) }
+                .height(180).id("panel")
+        }
+        defer { host.finish() }
+        let element = { (id: String) in
+            host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement
+        }
+        let panel = try XCTUnwrap(element("panel")?.view?.node)
+        let body = try XCTUnwrap(element("body"))
+        host.settle { read.wrappedValue >= 0 }
+
+        for width in [300.0, 220, 300] {
+            try WebBrowser.run("e.style.width = '\(Int(width))px'", on: panel)
+            host.settle { body.frameNumbers().map { abs($0[0] - (width - 80)) < 0.5 } == true }
+            let actual = try XCTUnwrap(body.frameNumbers())
+            XCTAssertEqual(actual[2], 80, accuracy: 0.5)
+            XCTAssertEqual(actual[0], width - 80, accuracy: 0.5)
+            host.settle { abs(read.wrappedValue - actual[0]) < 0.5 }
+            XCTAssertEqual(read.wrappedValue, actual[0], accuracy: 0.5,
+                           "the reader did not hear the browser's placement")
+        }
+    }
+
+    /// A BAND IS MEASURED AGAIN AS A VIEW IN IT WRITES ITS OWN SIZE: a banner of words beside an icon, its panel made
+    /// narrower by the page alone, grows as the words wrap, and the content stands right below it.
+    func testABandHoldingAChainOfItsOwnGrowsAsItsWordsWrap() throws {
+        let host = WebRuntime.running {
+            Rectangle().fill(.red).id("content")
+                .safeAreaInset(edge: .top) {
+                    Text("Words long enough to wrap onto more lines as the room around them narrows, and more again")
+                        .id("words")
+                        .safeAreaInset(edge: .start) { Rectangle().fill(.green).width(100) }
+                }
+                .height(300).id("panel")
+        }
+        let element = { (id: String) in host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement }
+        host.settle { element("content")?.frameNumbers().map { $0[1] > 0 } == true }
+        let (panel, words) = (try XCTUnwrap(element("panel")?.view), try XCTUnwrap(element("words")?.view))
+        for width in [400.0, 200] {
+            try WebBrowser.run("e.style.width = '\(Int(width))px'", on: panel.node)
+            host.settle { element("content")?.frameNumbers().map { abs($0[2] - width) < 0.5 } == true }
+            for _ in 0..<5 { host.step() }
+            XCTAssertEqual(
+                try XCTUnwrap(element("content")?.frameNumbers())[1],
+                WebRelay.fitting(words.node, width: width - 100).height, accuracy: 0.5, "right below the words in \(width)")
+        }
+    }
+
+    /// AN INSET FADING KEEPS ITS HEIGHT: words wrapped beside a rail stand as tall on every frame of the fade, so what
+    /// follows says no other place.
+    func testAnInsetFadingKeepsTheHeightItsWordsTake() throws {
+        let (clock, shown) = (DriverClock(), State(wrappedValue: 1.0))
+        let heard = Received<Double>()
+        let host = WebRuntime.running(clock: clock) {
+            VStack {
+                Text("Words long enough to wrap onto more lines beside the rail, and more again, and more after that")
+                    .safeAreaInset(edge: .start) { Rectangle().fill(.green).width(100) }
+                    .opacity(shown.wrappedValue)
+                    .motionLaw(.eased(.milliseconds(200), curve: .linear))
+                Text("After").samples(\.layoutFrame) { heard.values.append($0.y) }
+            }
+            .width(300)
+        }
+        host.settle { heard.values.last.map { $0 > 30 } == true }
+        for _ in 0..<5 { host.step() }
+        let standing = try XCTUnwrap(heard.values.last)
+
+        heard.values = []
+        shown.wrappedValue = 0.2
+        host.step()
+        for _ in 0..<5 {
+            clock.now += 50
+            host.frame()
+            host.step()
+        }
+        XCTAssertEqual(heard.values.filter { abs($0 - standing) > 0.5 }, [], "told another place on the way")
+        XCTAssertEqual(heard.values.last ?? standing, standing, accuracy: 0.5, "and where it stands at the end")
+    }
+
+    /// A SCROLLER STANDS WHERE IT STOOD AS THE INSET OVER IT GROWS, counted from its first row clear: 100 on under a
+    /// heading 30 tall, then 70 and 30 again, its state hears no move.
+    func testAScrollersOffsetStandsAsTheInsetOverItGrows() throws {
+        let (tall, offset) = (State(wrappedValue: 30.0), State(wrappedValue: Point(x: 0, y: 0)))
+        let host = WebRuntime.running(reducesMotion: true) {
+            ZStack {
+                ScrollView { Rectangle().fill(.red).height(900) }.scrollOffset(offset.projectedValue).id("scroller")
+            }
+            .ignoresSafeArea(.top)
+            .safeAreaInset(edge: .top) { Rectangle().fill(.blue).height(tall.wrappedValue) }
+            .width(300).height(200)
+        }
+        let node = { (host.runtime.tree.root?.first(id: .named("scroller"))?.native as? WebElement)?.view?.node }
+        host.settle { node().flatMap { try? WebBrowser.clear(.top, of: $0) } == 30 }
+        let scroller = try XCTUnwrap(node())
+        offset.wrappedValue = Point(x: 0, y: 100)
+        host.settle { (try? WebBrowser.number("e.scrollTop", on: scroller)) == 100 }
+
+        for height in [70.0, 30] {
+            tall.wrappedValue = height
+            host.settle { (try? WebBrowser.clear(.top, of: scroller)) == height }
+            for _ in 0..<5 { host.step() }
+            XCTAssertEqual(try WebBrowser.number("e.scrollTop", on: scroller) ?? -1, 100, accuracy: 0.5, "under \(height)")
+            XCTAssertEqual(offset.wrappedValue.y, 100, accuracy: 0.5, "its state under \(height)")
+        }
     }
 }

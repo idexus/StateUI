@@ -89,9 +89,11 @@ final class WinUIShapeView: WinUIView {
         return Size(width: 0, height: 0)
     }
 
+    /// Placed first, then drawn for its room.
+    /// Design: docs/design/platforms/winui/layout.md#a-figures-room
     override func layout(_ place: Rect) {
-        draw(in: place)
         super.layout(place)
+        draw(in: place)
     }
 
     /// Runs `draw` with a transform's six numbers as WinUI's matrix takes them; with none where there is none, or

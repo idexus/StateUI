@@ -39,9 +39,8 @@ extension UIKitElement: ViewFrameReporter {
         guard let view, let window = view.window,
               MountedElement.isLaidOut(placed: isPlaced, width: given.width, height: given.height)
         else { return nil }
-        let safe = Self.safeCorner(of: view, in: window)
         return element.frameInSplit(MountedElement.frameNumbers(
-            place: placedFrame, corner: windowCorner ?? .zero, content: Point(x: safe.x, y: safe.y)))
+            place: placedFrame, corner: windowCorner ?? .zero, content: safeCorner(in: window)))
     }
 
     /// The size UIKit's own layout gave the view: none for a view a layout of StateUI's holds, whose size before
@@ -75,14 +74,15 @@ extension UIKitElement: ViewFrameReporter {
         return Point(x: offset.x, y: offset.y)
     }
 
-    /// The corner of the safe area `view`'s page stands in, in `window`; the window's own where no page holds it.
-    private static func safeCorner(of view: UIView, in window: UIWindow) -> CGPoint {
-        var responder: UIResponder? = view
-        while let each = responder, !(each is UIKitPageController) { responder = each.next }
-        guard let page = responder as? UIKitPageController, let view = page.view else {
-            return CGPoint(x: window.safeAreaInsets.left, y: window.safeAreaInsets.top)
-        }
-        return view.convert(view.bounds.inset(by: page.safeInsets).origin, to: window)
+    /// Where the safe area the view stands in begins in `window`: its page's or its popover's, the window's own on
+    /// neither.
+    private func safeCorner(in window: UIWindow) -> Point {
+        element.safeAreaCorner { room in
+            let native = room.native as? UIKitElement
+            guard let holder = native?.controller?.viewIfLoaded ?? native?.view?.superview else { return nil }
+            let corner = holder.convert(holder.bounds, to: window).origin
+            return Point(x: corner.x, y: corner.y)
+        } ?? Point(x: window.safeAreaInsets.left, y: window.safeAreaInsets.top)
     }
 }
 

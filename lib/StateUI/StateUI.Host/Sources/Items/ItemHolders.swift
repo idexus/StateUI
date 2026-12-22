@@ -319,9 +319,9 @@
         endAwaited()
     }
 
-    /// The list left: a scroll its caller awaits ends.
+    /// The list left: a scroll its caller awaits ends, and no room turning under it as it is drawn on stands an item again.
     func left() {
-        scrollTarget = nil
+        (scrollTarget, stood) = (nil, nil)
         endAwaited()
     }
 

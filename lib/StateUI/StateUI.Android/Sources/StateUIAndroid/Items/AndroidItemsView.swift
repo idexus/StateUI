@@ -262,13 +262,18 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, InsetScroller {
         Java.frame {
             Java.call(reference, JavaAPI.standItem, .object(Java.string(target.identity)), .int(target.alignment.rawValue))
         }
-        return holders.scrollTarget != nil
     }
 
-    /// The list left: the recycler lets its cells go, and they leave with it.
+    /// The list left the tree, drawn on or not: nothing it says is heard, and it stands still where it is.
+    /// Design: docs/design/host/tree.md#a-view-kept-as-it-leaves
     override func detach() {
         super.detach()
         released = true
+        Java.call(reference, JavaAPI.standItemsStill)
+    }
+
+    /// The list is drawn no more: the recycler lets its cells go, and they leave with it.
+    func releaseRows() {
         Java.call(reference, JavaAPI.releaseItems)
         made.removeAll()
     }

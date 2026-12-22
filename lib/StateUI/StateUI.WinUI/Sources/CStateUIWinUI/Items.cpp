@@ -534,7 +534,7 @@ extern "C" void stateui_winui_items_scroll_to(StateUIObjectRef handle, int32_t i
     }
 }
 
-extern "C" void stateui_winui_items_release(StateUIObjectRef handle) {
+extern "C" void stateui_winui_items_stand_still(StateUIObjectRef handle) {
     try {
         auto list = borrow<controls::ItemsView>(handle);
         auto cells = cellsOf(list);
@@ -542,6 +542,21 @@ extern "C" void stateui_winui_items_release(StateUIObjectRef handle) {
         cells->bringingAsked = false;
         cells->waiting.clear();
         cells->bringing = nullptr;
+        // A scroll asked where the list stands ends the glide under way.
+        if (auto scroller = list.ScrollView()) {
+            scroller.ScrollTo(scroller.HorizontalOffset(), scroller.VerticalOffset(),
+                              controls::ScrollingScrollOptions(controls::ScrollingAnimationMode::Disabled));
+        }
+    } catch (...) {
+        report("stopping an ItemsView");
+    }
+}
+
+extern "C" void stateui_winui_items_release(StateUIObjectRef handle) {
+    try {
+        auto list = borrow<controls::ItemsView>(handle);
+        auto cells = cellsOf(list);
+        cells->released = true;
         list.ItemsSource(nullptr);
         // A container refuses to hold nothing: each is let go of whole, and its panel with it.
         for (auto &kind : cells->aside) kind.clear();

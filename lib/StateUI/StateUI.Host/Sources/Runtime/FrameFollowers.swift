@@ -28,6 +28,11 @@
     private var reporters: [UInt64: Weak<AnyObject>] = [:]
     private var moved = false
 
+    /// Whether a frame placed views elsewhere than their last report said, which their toolkit answers for once its
+    /// layout pass ends: no reading joins the old place with what the frame shows.
+    /// Design: docs/design/host/runtime.md#two-rectangles
+    private(set) var placesOwed = false
+
     /// How many scrollers and reporters the frames serve.
     var entries: Int { scrollers.count + reporters.count }
 
@@ -98,6 +103,15 @@
         runtime.displayCycle.hold()
     }
 
+    /// A frame's presentation placed views elsewhere, and is done: where their toolkit lays out after it, its pass says
+    /// where they stand; where a view stands as it is set, they say so now, in the frame that draws them.
+    /// Design: docs/design/host/runtime.md#two-rectangles
+    func placesPresented() {
+        guard moved, !reporters.isEmpty else { return }
+        guard runtime.toolkit?.laysOutAfterFrame == false else { return placesOwed = true }
+        runtime.performUserTransaction { reportEveryViewFrame() }
+    }
+
     /// Whether a scroller moves or has something to say, or a frame read may have moved.
     public var wantsFrames: Bool {
         moved || scrollers.values.contains { ($0.object as? any FramedScroller)?.wantsFrames == true }
@@ -143,7 +157,7 @@
     /// Every element whose frame is read says where it stands, in the order it was made, where something moved.
     private func reportEveryViewFrame() {
         guard moved else { return }
-        moved = false
+        (moved, placesOwed) = (false, false)
         for order in reporters.keys.sorted() {
             guard let reporter = reporters[order]?.object as? any ViewFrameReporter else {
                 reporters[order] = nil

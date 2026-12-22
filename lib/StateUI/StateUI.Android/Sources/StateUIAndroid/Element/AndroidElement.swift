@@ -53,9 +53,7 @@ final class AndroidElement: NativeElement {
     /// arrangement holding insets the frame they stand in around it, made once and kept.
     /// Design: docs/design/host/layout.md#an-arrangements-insets
     var standingView: AndroidView? {
-        guard let arrangement = view as? AndroidLayoutView, frame != nil || !element.arrangementInsets.isEmpty else {
-            return view
-        }
+        guard let arrangement = view as? AndroidLayoutView, element.standsInAFrame else { return view }
         let standing = frame ?? AndroidArrangementFrame(around: arrangement, of: element)
         frame = standing
         standing.direction = element.layoutDirection
@@ -127,6 +125,11 @@ final class AndroidElement: NativeElement {
     func deactivate() {
         view?.detach()
         frame?.detach()
+        if !element.staysDrawn { releasePresentation() }
+    }
+
+    func releasePresentation() {
+        (view as? AndroidItemsView)?.releaseRows()
     }
 }
 

@@ -133,6 +133,39 @@ final class WinUIItemsViewTests: XCTestCase {
         }
     }
 
+    /// A list whose panel leaves by an effect in the middle of a glide stands still where it is while the panel fades:
+    /// it left the tree, and a row it glided to would come empty.
+    func testAListLeavingInAGlideStandsStill() throws {
+        try onUIThread {
+            let shown = State(wrappedValue: true)
+            let host = WinUIRuntime.running {
+                VStack {
+                    Text("Above")
+                    if shown.wrappedValue {
+                        VStack { ItemsView(0..<200) { Text("Row \($0)").height(40) }.width(300).height(400) }
+                            .transition(Transition(enter: .identity, exit: .opacity))
+                            .motionLaw(.eased(.milliseconds(900), curve: .linear))
+                    }
+                }
+            }
+            let list = try XCTUnwrap(host.views(WinUIItemsView.self).first)
+            host.settle { list.standing.reach.y > 0 && stateui_winui_is_loaded(list.list.handle) }
+            for _ in 0..<20 { host.step() }
+            list.scroll(to: try XCTUnwrap(list.holders.entries.sections.first?.items[14]), alignment: .start, answering: nil)
+            host.settle { list.standing.offset.y > 1 }
+            XCTAssertLessThan(list.standing.offset.y, list.standing.reach.y - 1, "on its way")
+
+            shown.wrappedValue = false
+            host.runtime.pump.turn()
+            for _ in 0..<4 { host.step() }
+            let stood = list.standing.offset.y
+            for _ in 0..<10 {
+                for _ in 0..<2 { host.step() }
+                XCTAssertEqual(list.standing.offset.y, stood, accuracy: 1, "still while its panel fades")
+            }
+        }
+    }
+
     /// A list that comes back into the window - its tab selected again - hears its scroller once: its handlers hang on
     /// a scroller once, however often WinUI loads the list.
     func testAListHearsItsScrollerOnceHoweverOftenItComesBack() throws {

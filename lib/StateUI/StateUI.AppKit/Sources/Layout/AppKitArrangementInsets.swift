@@ -23,10 +23,13 @@ final class AppKitArrangementInsets {
         for gone in held where gone.superview === room && !standing.contains(where: { $0.0 === gone }) {
             gone.removeFromSuperview()
         }
-        for (view, frame) in standing {
-            if view.superview !== room { room.addSubview(view, positioned: .above, relativeTo: page) }
+        // From the innermost, each over the one inside it, whichever came first.
+        var below = page
+        for (view, frame) in standing.reversed() {
+            if view.superview !== room { room.addSubview(view, positioned: .above, relativeTo: below) }
             view.translatesAutoresizingMaskIntoConstraints = true
             view.frame = NSRect(placed: frame)
+            below = view
         }
         held = standing.map(\.0)
         return places?.space ?? space

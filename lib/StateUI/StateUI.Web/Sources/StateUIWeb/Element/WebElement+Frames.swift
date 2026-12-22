@@ -25,7 +25,7 @@ extension WebElement: ViewFrameReporter {
         element.reportFrame(numbers, in: host.runtime)
         // A custom layout laid out to another width says another height of its own, written before the page draws:
         // once a width, so a frame that moved nothing across asks no program.
-        if element.type == .layout || element.type == .safeAreaInset, numbers.count >= 4, numbers[2] != programWidthWritten {
+        if element.type == .layout, numbers.count >= 4, numbers[2] != programWidthWritten {
             programWidthWritten = numbers[2]
             writeProgramSize()
         }
@@ -37,10 +37,11 @@ extension WebElement: ViewFrameReporter {
         guard let view, let host, WebRelay.isLaidOut(view.node) else { return nil }
         let laid = WebRelay.box(of: view.node)
         let box = view.frame(laidOut: laid) ?? laid
-        let content = host.contentBox
+        let safeArea = element.safeAreaCorner { ($0.native as? WebElement)?.cornerAsDrawn }
+            ?? Point(x: host.contentBox.x, y: host.contentBox.y)
         return element.frameInSplit(MountedElement.frameNumbers(
             place: placeStanding ?? placeAsDrawn(box), corner: windowCorner ?? Point(x: box.x, y: box.y),
-            content: Point(x: content.x, y: content.y)))
+            content: safeArea))
     }
 
     /// Where the top left corner of the view's laid-out rectangle stands on the page, no transform in it.

@@ -43,6 +43,8 @@ extension WebElement {
         // A size written anew measures otherwise for the layout program placing this one, which writes its own anew.
         guard said != writtenProgramSize else { return }
         writtenProgramSize = said
+        // So it does for a chain above whose band or content holds this one.
+        host?.placements.sizedAnew(view)
         if let runtime = host?.runtime { element.parent?.viewsSizedAnew(in: runtime)?.native.invalidateMeasurements() }
     }
 

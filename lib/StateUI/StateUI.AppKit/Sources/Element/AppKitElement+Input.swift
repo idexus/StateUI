@@ -232,13 +232,22 @@ extension AppKitElement {
 
         let parentFrame = topLeftFrame(view.frame, in: view.superview)
         let windowFrame = topLeftFrame(view.convert(view.bounds, to: content), in: content)
-        let safeArea = topLeftFrame(content.safeAreaRect, in: content)
+        // The space was said in the window's content or a pane; a view in neither stands in its window's own.
+        let safeArea = element.safeAreaCorner { _ in
+            var room = view.superview
+            while let each = room, !(each is AppKitBarredRoom) { room = each.superview }
+            return room.map { corner(of: $0.convert($0.bounds, to: content), in: content) }
+        } ?? corner(of: content.safeAreaRect, in: content)
         return element.frameInSplit(MountedElement.frameNumbers(
             place: parentFrame.placed,
             corner: Point(x: Double(windowFrame.minX), y: Double(windowFrame.minY)),
-            content: Point(x: Double(safeArea.minX), y: Double(safeArea.minY))))
+            content: safeArea))
     }
 
+    private func corner(of rect: NSRect, in content: NSView) -> Point {
+        let frame = topLeftFrame(rect, in: content)
+        return Point(x: Double(frame.minX), y: Double(frame.minY))
+    }
 
     func topLeftFrame(_ frame: NSRect, in parent: NSView?) -> NSRect {
         guard let parent, !parent.isFlipped else { return frame }

@@ -87,4 +87,23 @@ final class ClosingSheetTests: XCTestCase {
             XCTAssertEqual(runtime.tree.closingSheets(in: window).count, 0, "keeps \(keeps), less motion \(reduces)")
         }
     }
+
+    /// A window that never acknowledges a closing sheet still releases it at the budget's end.
+    func testAClosingSheetAloneBooksItsRelease() throws {
+        let (runtime, window) = try running()
+        let page = try XCTUnwrap(runtime.tree.presentedSheets(in: window).first)
+
+        Closing.shown.wrappedValue = false
+        runtime.pump.turn()
+        runtime.displayCycle.hold()
+        XCTAssertEqual(page.lifecycle, .exiting)
+        XCTAssertEqual(runtime.tree.exits.count, 1)
+        XCTAssertEqual(runtime.displayCycle.wake.time, RetainedExits.timeLimit,
+                       "nothing will ask for the frame that expires this sheet")
+
+        runtime.displayCycle.wake.fire()
+        runtime.displayCycle.frame(now: RetainedExits.timeLimit + 1)
+        XCTAssertEqual(page.lifecycle, .released)
+        XCTAssertEqual(runtime.tree.exits.count, 0)
+    }
 }

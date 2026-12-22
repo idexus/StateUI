@@ -18,7 +18,7 @@ final class GTKArrangementFrame: GTKLayoutView {
     }
 
     override func heldViews() -> [GTKView] {
-        [arrangement] + (element?.arrangementInsets.compactMap(\.gtk.view) ?? [])
+        [arrangement] + (element?.arrangementInsetsDrawn.compactMap(\.gtk.view) ?? [])
     }
 
     override func contentSize(width: Double?, height: Double? = nil) -> Size {

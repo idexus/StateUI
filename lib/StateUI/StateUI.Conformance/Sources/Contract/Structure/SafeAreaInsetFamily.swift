@@ -120,7 +120,7 @@
                                     (0, { shown.wrappedValue = false }), (50, { shown.wrappedValue = true }),
                                     (20, { (height.wrappedValue, spacing.wrappedValue) = (20, 0) })] {
                     step()
-                    try s.settle { try abs(content().y - top) < 1 }
+                    try s.settle { try abs(content().y - top) < 1 && abs(relative(s, "rail").height - (180 - top)) < 1 }
                     s.expect(try relative(s, "rail"), Rect(x: 0, y: top, width: 100, height: 180 - top), within: 1,
                              "the rail under a band \(top) tall")
                     s.expect(try content(), Rect(x: 100, y: top, width: 200, height: 180 - top), within: 1,

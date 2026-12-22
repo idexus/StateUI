@@ -1,0 +1,134 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+import XCTest
+@_spi(Host) @testable import StateUI
+@_spi(Host) @testable import StateUIHost
+
+/// A view its layout's motion carries, read by key through the real display cycle, on a toolkit that lays nothing out as
+/// a view's frame is set: what is read is where the frame just shown draws it.
+/// Design: docs/design/host/runtime.md#two-rectangles
+@MainActor
+final class TravelingReadingCycleTests: XCTestCase {
+    private final class Presenting: RuntimeToolkit {
+        func presentRendered(touchedChrome: Bool) {}
+        func presentFrame(movedChrome: Bool) {}
+        func perform(_ call: HostActCall) {}
+        func open(link address: String) {}
+        func turn(_ toggle: MountedElement) {}
+        func focus(_ element: MountedElement) {}
+    }
+
+    private let clock = WoundClock()
+    private let toolkit = Presenting()
+
+    /// A PLACE ON ITS WAY IS READ ON THE FRAME THAT DRAWS IT, each place once, and the last where it landed.
+    func testAPlaceOnItsWayIsReadOnTheFrameThatDrawsIt() throws {
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+        let read = Read()
+        reading = read
+        Renderer.shared.setApplication(CarriedApplication())
+        let home = Home()
+        let runtime = HostRuntime(
+            clock: clock, reducesMotion: { false }, makeNative: { PlacedHalf($0, in: home) }, log: { _ in })
+        home.runtime = runtime
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let card = try XCTUnwrap(runtime.tree.root?.first(type: .rectangle))
+        let view = try XCTUnwrap(card.native as? PlacedHalf)
+
+        func place(at y: Double) {
+            runtime.travelingLayouts.place(
+                view, mount: card.mount, at: Rect(x: 10, y: y, width: 100, height: 60), stated: [], words: .none,
+                natural: { _ in Size(width: 100, height: 60) }, enter: nil,
+                in: ArrangementMotion(law: .eased(.milliseconds(160), curve: .linear), lanes: .all, joins: true), room: nil)
+        }
+        func frame() {
+            clock.time += 16
+            runtime.pump.turn()
+            runtime.displayCycle.frame(now: clock.time)
+            runtime.pump.turn()
+        }
+        place(at: 20)
+        frame()
+        XCTAssertEqual(read.drawn, [Rect(x: 10, y: 20, width: 100, height: 60)])
+
+        place(at: 180)
+        for _ in 0..<12 {
+            frame()
+            XCTAssertEqual(
+                try XCTUnwrap(read.drawn.last).y, view.placedFrame.y, accuracy: 1e-9, "the view is drawn there on this frame")
+        }
+        XCTAssertEqual(view.placedFrame.y, 180)
+        XCTAssertEqual(read.drawn.count, 11, "at rest, then the ten frames of the way: \(read.drawn.map(\.y))")
+    }
+}
+
+/// The runtime the native halves follow through.
+@MainActor
+private final class Home {
+    weak var runtime: HostRuntime?
+}
+
+/// A native half that stands where the host layer places it, and says so when asked.
+@MainActor
+private final class PlacedHalf: NativeElement, PlacedView, ViewFrameReporter {
+    weak var element: MountedElement?
+    let home: Home
+    var placedFrame = Rect(x: 0, y: 0, width: 0, height: 0)
+    let presentsView = true
+
+    init(_ element: MountedElement, in home: Home) {
+        self.element = element
+        self.home = home
+    }
+
+    func measured(width: Double?, height: Double?) -> HostChildSize { HostChildSize(size: .zero, firstBaseline: nil) }
+    func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
+    func animates(_ property: PropertyKey) -> Bool { true }
+    func applied(changed: Set<PropertyKey>, wasDescribed: Bool) { viewFrameReadersChanged() }
+    func presentFrame(_ changed: Set<PropertyKey>) {}
+    func deactivate() {}
+    func arrangeChildren() {}
+    func layOutAgain() {}
+    func orderChildren() {}
+    func invalidateMeasurements() {}
+    func configureLayoutMotion() {}
+
+    func frameNumbers() -> [Double]? {
+        MountedElement.frameNumbers(
+            place: placedFrame, corner: Point(x: placedFrame.x, y: placedFrame.y), content: Point(x: 0, y: 0))
+    }
+
+    func viewFrameReadersChanged() {
+        guard let element, let runtime = home.runtime else { return }
+        runtime.frames.follow(self, of: element, reads: element.readsOwnFrame)
+    }
+
+    func reportFrame() {
+        guard let element, let runtime = home.runtime, let numbers = frameNumbers() else { return }
+        element.reportFrame(numbers, in: runtime)
+    }
+}
+
+/// What was read of the card.
+@MainActor
+private final class Read {
+    var drawn: [Rect] = []
+}
+
+@MainActor private var reading = Read()
+
+private struct CarriedApplication: Application {
+    var body: some Scene { WindowGroup { CarriedPage() } }
+}
+
+private struct CarriedPage: View {
+    var body: some View {
+        let read = reading
+
+        VStack { Rectangle().samples(\.presentationFrame) { read.drawn.append($0) } }
+    }
+}

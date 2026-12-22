@@ -31,6 +31,8 @@
     /// How many views are kept.
     public var count: Int { kept.count }
 
+    var deadline: Double? { kept.first?.latest }
+
     /// Takes `element` among the kept at `now`, the oldest of its window ending as limited until it fits; false
     /// for one larger than a window's whole budget, which leaves at once.
     func admit(_ element: MountedElement, at now: Double) -> Bool {

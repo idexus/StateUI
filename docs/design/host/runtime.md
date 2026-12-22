@@ -598,6 +598,22 @@ draw a narrowed room's layout a frame late; WinUI as each layout pass of a
 window's content ends (`LayoutUpdated`), laying it out again
 (`UpdateLayout`) before it is drawn.
 
+### Where the safe area begins
+
+A place read `in: .safeArea` counts from where what is clear begins in the
+room the view stands in - its page, a popover - so a view at the top of its
+page's content reads zero on every platform, under a stack's banner and beside
+a sidebar alike. The room's space is said already (`standsContent(in:)`,
+[a room's chain](layout.md#a-rooms-chain)); a host answers only the corner, in
+its window, of the view it said that space in - the page's own, or on AppKit the
+window's content or the pane - and the host layer adds what stands clear in it
+(`MountedElement.safeAreaCorner(room:)`). In no room a view counts from its
+window's own safe area. A space that turned moves that corner under views that
+did not move at all, so whoever reads a frame says it again
+(`MountedTree.spaceTurned`).
+
+### The pass's time
+
 A layout pass lays out the frame the cycle last ran at, and what it says runs
 at that frame's time (`DisplayCycle.inLayoutPass`), though the runtime's
 clock went on: a report moves no animation on. A slide stepped on there would
@@ -650,6 +666,15 @@ anything out - a place its layout's run moved, a transform presented - has
 the views read say again before it is presented
 (`DisplayCycle.reportMovedFrames`), so a reader of the presentation hears a
 rectangle in the frame that draws it.
+
+A place moved this way is said once the toolkit answers for it, never joined to
+the frame before: AppKit and UIKit answer with the view's own frame as it is
+set, so their views say it as the frame is presented; Android, WinUI, GTK and
+the Web lay out after it (`RuntimeToolkit.laysOutAfterFrame`), so the reading
+waits for their pass, in the same frame
+(`FrameFollowers.placesPresented`). Told at once there, the old place under the
+new transform would be a rectangle nothing stood at, and the right one a second
+delivery in the same frame.
 
 What reads a frame decides nothing about motion. A layout whose frame is
 read brings its children onto their places, and a size in it travels, as

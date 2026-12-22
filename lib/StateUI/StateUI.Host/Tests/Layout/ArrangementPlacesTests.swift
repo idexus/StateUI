@@ -80,6 +80,23 @@ final class ArrangementPlacesTests: XCTestCase {
         XCTAssertEqual(size, Size(width: 400, height: 320), "its pages in what they leave across, the banner over them")
     }
 
+    /// AN ARRANGEMENT READS AS THE APPLICATION'S LANGUAGE DOES: in one read right to left its rail at the start stands on
+    /// the right, its pages beside it.
+    func testAnArrangementsRailStandsWhereItsLanguageStarts() throws {
+        let framed = try stack(of: Framed.self)
+        let core = try XCTUnwrap(runtimes.last?.core)
+        let leftToRight = try XCTUnwrap(HostUserLocale(words: ["en-GB", "Europe/London", "1", "1", "1", "0"]))
+        core.setUserLocale(try XCTUnwrap(HostUserLocale(words: ["he-IL", "Asia/Jerusalem", "1", "0", "1", "1"])))
+        defer { core.setUserLocale(leftToRight) }
+
+        let placed = try XCTUnwrap(framed.arrangementPlaces(in: space, measure: measure))
+        XCTAssertEqual(placed.insets.map(\.frame), [
+            Rect(x: 0, y: 60, width: 400, height: 20), Rect(x: 300, y: 80, width: 100, height: 690),
+        ])
+        XCTAssertEqual(placed.space.safe, Rect(x: 0, y: 80, width: 300, height: 690))
+        XCTAssertEqual(framed.arrangementSides.map(\.side), [.top, .right])
+    }
+
     /// AN INSET WHOSE VIEW IS HIDDEN LEAVES THE ARRANGEMENT ITS WHOLE ROOM, under the status bar again.
     func testAHiddenInsetLeavesTheWholeRoom() throws {
         let placed = try XCTUnwrap(try stack(of: Hidden.self).arrangementPlaces(in: space, measure: measure))

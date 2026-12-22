@@ -252,7 +252,9 @@ An arrangement holding insets of its own stands in a frame
 (`WebArrangementFrame`), a CSS grid: a track for each inset along its side, the
 arrangement in the middle. The outermost inset spans the whole of its side, each
 further in what those outside it left, so the browser allocates the bands as
-their views size, and none is measured by the host. The frame pads by what
+their views size, and none is measured by the host. The host layer says each side
+as the physical one and a grid counts its columns from where it reads, so the frame
+reads left to right (`dir`) in whatever arrangement holds it. The frame pads by what
 stands over the room on each side an inset shows on (`data-pads`), and nothing
 inside keeps clear of it again; on a side with none the insets stand clear of it
 by a margin and the arrangement keeps the depth for its pages. The window's bar

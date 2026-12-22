@@ -286,10 +286,16 @@ final class WinUIItemsView: WinUILayoutView, InsetScroller {
     /// Whether WinUI's bring of the item the program scrolled to is under way: the item stands nowhere yet.
     private var bringing = false
 
-    /// The list left: WinUI lets its cells go, and they leave with it.
+    /// The list left the tree, drawn on or not: nothing it says is heard, and it stands still where it is.
+    /// Design: docs/design/host/tree.md#a-view-kept-as-it-leaves
     override func detach() {
         super.detach()
         released = true
+        stateui_winui_items_stand_still(list.handle)
+    }
+
+    /// The list is drawn no more: WinUI lets its cells go, and they leave with it.
+    func releaseRows() {
         stateui_winui_items_release(list.handle)
         made.removeAll()
     }

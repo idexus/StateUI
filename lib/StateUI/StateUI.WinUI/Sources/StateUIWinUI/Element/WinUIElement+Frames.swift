@@ -29,7 +29,8 @@ extension WinUIElement: ViewFrameReporter {
     /// Where the view stands now, as a frame report says it; nil before a layout placed it.
     func frameNumbers() -> [Double]? {
         guard let host, let view, view.isLaidOut else { return nil }
-        return element.frameInSplit(view.frameReport(corner: windowCorner ?? view.origin, safeArea: host.safeAreaOrigin(of: element)))
+        let safeArea = element.safeAreaCorner { $0.winUI.view?.origin } ?? host.safeAreaOrigin(of: element)
+        return element.frameInSplit(view.frameReport(corner: windowCorner ?? view.origin, safeArea: safeArea))
     }
 }
 

@@ -48,12 +48,16 @@ final class UIKitArrangementController: UIViewController, UIKitSheetStanding {
     override var childForStatusBarHidden: UIViewController? { arrangement }
     override var childForHomeIndicatorAutoHidden: UIViewController? { arrangement }
 
-    /// Holds the insets' views as the arrangement holds them now.
+    /// Holds the insets' views as the arrangement holds them now, each over the one inside it: one standing already is
+    /// turned in place, never taken out, so a field in it keeps the keyboard.
     func stand() {
         guard isViewLoaded else { return }
-        let views = (element?.arrangementInsets ?? []).compactMap(\.uiKit.view)
+        let views = (element?.arrangementInsetsDrawn ?? []).compactMap(\.uiKit.view)
+        guard !views.elementsEqual(held, by: ===) || views.contains(where: { $0.superview !== view }) else { return }
         for gone in held where gone.superview === view && !views.contains(where: { $0 === gone }) { gone.removeFromSuperview() }
-        for shown in views where shown.superview !== view { view.addSubview(shown) }
+        for shown in views {
+            if shown.superview === view { view.bringSubviewToFront(shown) } else { view.addSubview(shown) }
+        }
         held = views
         view.setNeedsLayout()
     }
@@ -65,9 +69,7 @@ final class UIKitArrangementController: UIViewController, UIKitSheetStanding {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        var insets = view.safeAreaInsets
-        insets.bottom = SafeAreaArithmetic.bottom(system: insets.bottom, keyboard: UIKitKeyboardPlace.height(over: view))
-        let (whole, inside) = (view.bounds, view.bounds.inset(by: insets))
+        let (whole, inside) = (view.bounds, view.bounds.inset(by: view.insetsOfARoom))
         let space = LayoutSpace(
             whole: Rect(x: 0, y: 0, width: whole.width, height: whole.height),
             safe: Rect(x: inside.minX, y: inside.minY, width: inside.width, height: inside.height),

@@ -1324,7 +1324,10 @@ void stateui_winui_items_set_selection(StateUIObjectRef items, int32_t mode, cha
 /// telling `itemsBrought` once the scroll its scroller took for it ends.
 void stateui_winui_items_scroll_to(StateUIObjectRef items, int32_t index, int32_t alignment, bool animated);
 
-/// The ItemsView left: nothing waits, and every cell is let go.
+/// The ItemsView left the tree, drawn on or not: nothing waits, it asks for no cell and its glide ends.
+void stateui_winui_items_stand_still(StateUIObjectRef items);
+
+/// The ItemsView is drawn no more: every cell is let go.
 void stateui_winui_items_release(StateUIObjectRef items);
 
 /// What a test reads: how many identities the list holds selected, including an empty identity.

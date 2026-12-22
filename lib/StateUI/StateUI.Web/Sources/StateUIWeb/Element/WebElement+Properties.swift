@@ -54,9 +54,10 @@ extension WebElement {
         let taken = WebRegistrations.registry.apply(changed, to: view, presenting: element)
 
         let own = changed.subtracting(taken)
+        let drawn: WebDOMView = element.staysDrawn ? frame ?? view : view
         for property in own {
             switch property {
-            case .opacity: view.setOpacity(element.value(.opacity)?.number ?? 1)
+            case .opacity: drawn.setOpacity(element.value(.opacity)?.number ?? 1)
             case .isEnabled: view.setEnabled(element.presented(.isEnabled)?.bool ?? true)
             case .isVisible:
                 // A view a layout only measures keeps its box, so the browser measures it, out of sight and reach.
@@ -69,7 +70,7 @@ extension WebElement {
             default: break
             }
         }
-        if !own.isDisjoint(with: MountedElement.transformProperties) { view.setTransform(element.drawingTransform) }
+        if !own.isDisjoint(with: MountedElement.transformProperties) { drawn.setTransform(element.drawingTransform) }
         if element.changesAccessibility(changed) { view.setAccessibility(element.accessibilityDescription) }
         if let layers = view as? WebLayoutView, layers.arrangement == .layers {
             if layers.placementInRoom == nil, element.type == .layout {
@@ -118,7 +119,9 @@ extension WebElement {
         // Written each time, in the room it stands in: a size its first inset asks there, and none - containment
         // let go - on an inset that begins no chain any more.
         writeInsetChainSize(fittedTo: room.width)
-        layers.standByChain(element.arrangedChildren.map(chain.frame(of:)))
+        let frames = element.arrangedChildren.map(chain.frame(of:))
+        if frames != layers.chainFrames { host?.runtime.frames.laidOut() }
+        layers.standByChain(frames)
     }
 
     /// Writes the size the chain this inset begins asks as the size CSS takes its box to have, as a custom layout's
@@ -126,12 +129,15 @@ extension WebElement {
     /// Design: docs/design/host/layout.md#a-size-written-on-the-view
     func writeInsetChainSize(fittedTo width: Double? = nil) {
         guard let view else { return }
-        let size = element.writtenInsetChainSize(fittedTo: width, measure: Self.measuring)
+        if let width { chainWidth = width }
+        let size = element.writtenInsetChainSize(fittedTo: chainWidth, measure: Self.measuring)
         view.style("contain", size == nil ? nil : "size")
         view.style("contain-intrinsic-size", size.map { "\(WebCSS.signedPixels($0.width)) \(WebCSS.signedPixels($0.height))" })
         // A size written anew measures otherwise for the layout program placing this one, as a program's own does.
         guard size != writtenProgramSize else { return }
         writtenProgramSize = size
+        // So it does for a chain above whose band or content holds this one.
+        host?.placements.sizedAnew(view)
         element.parent?.web.frame?.stand()
         if let runtime = host?.runtime { element.parent?.viewsSizedAnew(in: runtime)?.native.invalidateMeasurements() }
     }

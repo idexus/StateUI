@@ -93,4 +93,25 @@ final class NextFieldTests: XCTestCase {
 
         XCTAssertEqual(toolkit.focused, [.named("street")])
     }
+
+    /// A form in an arrangement's inset passes the keyboard within that arrangement.
+    func testNextReachesTheFollowingFieldInAnArrangementsInset() throws {
+        let form = element("form", .stack, [
+            element("name", .textField, next: true),
+            element("hidden", .textField, shown: false),
+            element("off", .textField, enabled: false),
+            element("street", .textField, next: true),
+        ])
+        let band = element("inset", .safeAreaInset, [element("layer", .zStack, [form])])
+        let page = element("page", .page, [element("other", .textField)])
+        let stack = element("stack", .navigationStack, [page, band])
+        runtime.tree.apply(element("window", .window, [stack]), complete: true)
+        let root = try XCTUnwrap(runtime.tree.root)
+        let toolkit = Focusing()
+        runtime.toolkit = toolkit
+
+        try named("name", in: root).send(.submitted, [], in: runtime)
+        XCTAssertEqual(toolkit.focused, [.named("street")], "the next field in the inset")
+        XCTAssertNil(NextField.after(try named("street", in: root)), "a page has its own fields")
+    }
 }

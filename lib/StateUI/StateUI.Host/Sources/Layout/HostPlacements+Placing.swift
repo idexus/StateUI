@@ -11,14 +11,22 @@ extension HostPlacements {
     /// middle, as a stack's places are.
     /// Design: docs/design/host/layout.md#right-to-left
     public func place(of index: Int, in room: Rect) -> Rect {
-        direction.places(writtenPlace(of: index), in: room)
+        Self.stands(places[index].bounds, in: room, direction: direction)
+    }
+
+    /// Where a view a run gave `bounds` stands in `room`, by the direction the run is placed in.
+    static func stands(_ bounds: Rect, in room: Rect, direction: LayoutDirection) -> Rect {
+        direction.places(written(bounds), in: room)
+    }
+
+    private static func written(_ bounds: Rect) -> Rect {
+        Rect(x: bounds.x, y: bounds.y, width: max(0, bounds.width), height: max(0, bounds.height))
     }
 
     /// The place the run wrote for child `index`, left to right, no size below nothing - for a toolkit that stands a
     /// view from the room's right edge itself where the run stands right to left.
     public func writtenPlace(of index: Int) -> Rect {
-        let bounds = places[index].bounds
-        return Rect(x: bounds.x, y: bounds.y, width: max(0, bounds.width), height: max(0, bounds.height))
+        Self.written(places[index].bounds)
     }
 
     /// How child `index` is drawn over its place: moved, turned and sized about its center - right to left, its move

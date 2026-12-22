@@ -228,6 +228,10 @@ final class WinUIRuntime {
 }
 
 extension WinUIRuntime: RuntimeToolkit {
+    /// WinUI lays the window out after the frame's rendering call.
+    /// Design: docs/design/host/runtime.md#two-rectangles
+    var laysOutAfterFrame: Bool { true }
+
     /// The zone and the languages Windows tells no change of, read again as the application comes back to the front.
     /// Design: docs/design/host/runtime.md#facts-read-again-at-the-front
     func readEnvironmentAgain() {

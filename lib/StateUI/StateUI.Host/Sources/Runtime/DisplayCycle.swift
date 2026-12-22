@@ -291,9 +291,9 @@ extension FramePresenter {
         clock.held = !isAtRest
         if !clock.held { runtime?.frames.cameToRest() }
 
-        // A reading that waits for its window's end asks for one frame then, and for none meanwhile.
-        if let wakes, !clock.held {
-            wake.arm(at: wakes, from: clock.now()) { [weak self] in self?.clock.held = true }
+        let next = [wakes, runtime?.tree.exits.deadline].compactMap { $0 }.min()
+        if let next, !clock.held {
+            wake.arm(at: next, from: clock.now()) { [weak self] in self?.clock.held = true }
         } else {
             wake.cancel()
         }
@@ -303,12 +303,14 @@ extension FramePresenter {
     /// toolkit laying anything out: a place its layout's run moved, a transform presented.
     /// Design: docs/design/host/runtime.md#two-rectangles
     private func reportMovedFrames(_ frame: Presentation) {
-        let moved = frame.properties.values.contains { !$0.isDisjoint(with: Self.presentedGeometry) }
-        if moved || frame.placesTraveled { runtime?.frames.laidOut() }
+        let transformed = frame.properties.values.contains { !$0.isDisjoint(with: MountedElement.transformProperties) }
+        if transformed || movesPlaces(frame) { runtime?.frames.laidOut() }
     }
 
-    /// What a frame presents that moves where a view is drawn.
-    private static let presentedGeometry = MountedElement.transformProperties.union([.area])
+    /// Whether `frame` places a view elsewhere: a place on its way, or a layout asked where its children stand.
+    private func movesPlaces(_ frame: Presentation) -> Bool {
+        frame.placesTraveled || frame.properties.values.contains { $0.contains(.area) }
+    }
 
     private func follow(_ steps: [AnimationStep]) {
         stateChannels.follow(steps)
@@ -340,7 +342,9 @@ extension FramePresenter {
     /// is presented, and as the toolkit's layout pass ends (`FrameFollowers.reportLaidOut`).
     /// Design: docs/design/host/runtime.md#a-wake-at-a-time
     func tellReadings() {
-        if let reads = runtime?.tree.shownReads, !reads.isEmpty { reads.tell(core) }
+        if let reads = runtime?.tree.shownReads, !reads.isEmpty {
+            reads.tell(core, places: runtime?.frames.placesOwed != true)
+        }
         if core.readingsWait || wakes != nil { wakes = core.frameApplied(at: presentationTime()) }
     }
 
@@ -388,6 +392,7 @@ extension FramePresenter {
             HostProbe.timed(.present) { presenter?.present(states: frame.states, properties: frame.properties) }
         }
         if phase == .working { phase = .shown }
+        if movesPlaces(frame) { runtime?.frames.placesPresented() }
         tellReadings()
         for completion in completions { _ = core.complete(completion.id, as: completion.result) }
         if frame.needsLayout {

@@ -81,9 +81,9 @@ extension AndroidElement: ViewFrameReporter {
     /// Where the view stands now, as a frame report says it; nil before a layout placed it.
     func frameNumbers() -> [Double]? {
         guard let host, let view, view.isLaidOut else { return nil }
-        let page = element.enclosing(type: .page)?.android.view
+        let safeArea = element.safeAreaCorner { $0.android.view?.cornerInWindow }
         return element.frameInSplit(MountedElement.frameNumbers(
             place: view.standingFrame, corner: windowCorner ?? view.cornerInWindow,
-            content: page?.cornerInWindow ?? host.safeAreaOrigin))
+            content: safeArea ?? host.safeAreaOrigin))
     }
 }

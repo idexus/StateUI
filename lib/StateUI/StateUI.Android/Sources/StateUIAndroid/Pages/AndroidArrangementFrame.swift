@@ -18,7 +18,7 @@ final class AndroidArrangementFrame: AndroidLayoutView {
     }
 
     override func heldViews() -> [AndroidView] {
-        [arrangement] + (element?.arrangementInsets.compactMap(\.android.view) ?? [])
+        [arrangement] + (element?.arrangementInsetsDrawn.compactMap(\.android.view) ?? [])
     }
 
     override func contentSize(width: Double?, height: Double? = nil) -> Size {

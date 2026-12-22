@@ -123,6 +123,34 @@ final class LinkInboxTests: XCTestCase {
             return "\(name) \(each.address)"
         }
     }
+
+    /// A sheet in an arrangement's slots hears its window's link, as a sheet on page content does.
+    func testALinkReachesASheetDeclaredOnAnArrangement() throws {
+        for owner in [NodeType.navigationStack, .tabView, .sidebarView] {
+            let runtime = HostRuntime.still()
+            var window = HostPatch(id: .named("window"), type: .window)
+            var arrangement = HostPatch(id: .named("arrangement"), type: owner)
+            var sheet = HostPatch(id: .named("sheet"), type: .sheet)
+            var editing = HostPatch(id: .named("editing"), type: .page)
+            editing.events = .replace([.linkOpened: 1])
+            sheet.children = .arranged([editing])
+            var pages = [HostPatch(id: .named("page"), type: .page)]
+            if owner == .sidebarView {
+                pages.append(HostPatch(id: .named("detail"), type: .page))
+            }
+            arrangement.children = .arranged(pages + [sheet])
+            window.children = .arranged([arrangement])
+            runtime.tree.apply(window, complete: true)
+            let mounted = try XCTUnwrap(runtime.tree.root)
+            XCTAssertEqual(runtime.tree.presentedSheets(in: mounted).count, 1)
+
+            var inbox = LinkInbox()
+            inbox.opened("notes://edit/7", in: mounted)
+            XCTAssertEqual(Self.names(inbox.deliver(to: [mounted], activatedLast: { _ in nil })),
+                           ["editing notes://edit/7"], "\(owner)")
+            XCTAssertFalse(inbox.isWaiting)
+        }
+    }
 }
 
 /// The addresses the linked application's windows heard.

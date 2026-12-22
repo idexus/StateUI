@@ -1105,7 +1105,8 @@ view out even at the frame it stood at, WinUI's `InvalidateArrange` and GTK's
 `queue_allocate`. The Web places a call's layouts as one batch and the layouts
 told so in another round of the same call, until none is; there a chain's
 holder works the chain out again as its children are set, as a layout under
-it is laid out anew or a picture in it takes its size, and as the browser
+it is laid out anew, a view in it writes the size it works out itself - a program's, a
+chain's of its own - or a picture in it takes its size, and as the browser
 resizes it (`WebPlacements.sizedAnew`), and stands each child at an absolute
 box of its place (`WebLayoutView.standByChain`) before the browser's places
 are read, so the children travel there as every layout's do. Whichever holder places, the
@@ -1212,9 +1213,10 @@ No page runs under an arrangement's inset, so it draws no edge.
 
 A host whose arrangement is a view holds it in a frame with the insets' views
 around it - Android's, GTK's and WinUI's `…ArrangementFrame`, a CSS grid on the
-Web, a container on UIKit - made as it first holds an inset
-and kept from then on, and shows the frame wherever a window, a sheet or another
-arrangement would show the view (`standingView`). A host whose window shows
+Web, a container on UIKit - made as the arrangement is first shown, whether it holds an
+inset or none yet (`standsInAFrame`), and shows the frame wherever a window, a sheet or
+another arrangement would show the view (`standingView`): an inset written first on an
+arrangement shown already then finds it standing, with nothing taken out of its window. A host whose window shows
 every arrangement's bars itself - AppKit's toolbar - stands the insets of all
 the arrangements around the page in the one room under them, the outermost
 arrangement's first (`placesAroundPage`); a bar of the window's stands beyond a
@@ -1430,7 +1432,9 @@ reported the locale (`HostUserLocale.writingDirection`). The mounted element
 answers it (`MountedElement.layoutDirection`), and a runtime hands it to the
 arithmetic with the room: each layout view keeps the direction its element
 answers as it arranges its children, and the arithmetic takes it on every
-call, with no default to forget. A direction that turns lays out again what
+call, with no default to forget. A place on its way is turned as the place it leads
+to is (`HostPlacements.stands`), so what is read of a carried view says the side
+it will stand on. A direction that turns lays out again what
 follows it - an element's own, every layout under it that inherits it; the
 language's, the whole tree (`MountedTree.followTheLanguagesDirection`, which
 a runtime calls after it reports the locale) - and nothing else.

@@ -292,12 +292,17 @@ final class StateUIItemsView extends RecyclerView {
         manager.startSmoothScroll(scroller);
     }
 
-    /** The list left: nothing waits, and the recycler lets every cell go. */
-    void release() {
+    /** The list left the tree, drawn on or not: nothing waits, and it stands still - no row more would be filled. */
+    void standStill() {
         waiting.clear();
         settling = null;
         reaching = false;
         watching = false;
+        stopScroll();
+    }
+
+    /** The list is drawn no more: the recycler lets every cell go. */
+    void release() {
         setAdapter(null);
     }
 

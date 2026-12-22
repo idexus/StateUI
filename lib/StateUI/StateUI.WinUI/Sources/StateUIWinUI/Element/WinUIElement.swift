@@ -52,9 +52,7 @@ final class WinUIElement: NativeElement {
     /// arrangement holding insets the frame they stand in around it, made once and kept.
     /// Design: docs/design/host/layout.md#an-arrangements-insets
     var standingView: WinUIView? {
-        guard let arrangement = view as? WinUILayoutView, frame != nil || !element.arrangementInsets.isEmpty else {
-            return view
-        }
+        guard let arrangement = view as? WinUILayoutView, element.standsInAFrame else { return view }
         let standing = frame ?? WinUIArrangementFrame(around: arrangement, of: element)
         frame = standing
         standing.direction = element.layoutDirection
@@ -125,6 +123,11 @@ final class WinUIElement: NativeElement {
     func deactivate() {
         view?.detach()
         frame?.detach()
+        if !element.staysDrawn { releasePresentation() }
+    }
+
+    func releasePresentation() {
+        (view as? WinUIItemsView)?.releaseRows()
     }
 }
 

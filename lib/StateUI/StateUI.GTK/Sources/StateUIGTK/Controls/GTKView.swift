@@ -261,23 +261,13 @@ class GTKView {
     }
 
     /// Where the view stands, in logical pixels: its frame in its parent, its laid-out `corner` in the window - GTK's
-    /// own where none is given - and that corner from the top left of its page's content, beneath the page's header
-    /// bar; nil while it stands in no window or no layout has placed it yet.
+    /// own where none is given - and that corner from where its page's `safeArea` begins, the window's own corner on no
+    /// page; nil while it stands in no window or no layout has placed it yet.
     /// Design: docs/design/platforms/gtk/layout.md#where-a-view-stands
-    func frameReport(corner: Point?) -> [Double]? {
+    func frameReport(corner: Point?, safeArea: Point?) -> [Double]? {
         guard let root = gtk_widget_get_root(widget).map(GTKWidget.init), isLaidOut else { return nil }
-        var page = Point(x: 0, y: 0)
-        var ancestor = gtk_widget_get_parent(widget)
-        while let each = ancestor {
-            if g_type_check_instance_is_a(each.of(GTypeInstance.self), adw_toolbar_view_get_type()) != 0,
-               let content = adw_toolbar_view_get_content(each.opaque) {
-                page = Self.origin(of: content, in: root)
-                break
-            }
-            ancestor = gtk_widget_get_parent(each)
-        }
         return MountedElement.frameNumbers(
-            place: placedFrame, corner: corner ?? Self.origin(of: widget, in: root), content: page)
+            place: placedFrame, corner: corner ?? Self.origin(of: widget, in: root), content: safeArea ?? Point(x: 0, y: 0))
     }
 
     /// Whether a layout has placed the view: StateUI's, or GTK's allocation giving it a size.

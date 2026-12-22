@@ -54,4 +54,33 @@ final class ProgramFrameReadersTests: XCTestCase {
         bench.cycle()
         XCTAssertFalse(runtime.frames.reportLaidOut(), "nothing moved: nothing to say")
     }
+
+    /// A MIRRORED RUN'S VIEW ON ITS WAY IS READ WHERE IT WILL STAND: laid out right to left its place counts from the
+    /// room's other edge, its destination as the numbers its toolkit holds.
+    func testAMirroredRunsViewOnItsWayIsReadWhereItWillStand() throws {
+        let (gap, at) = (State(wrappedValue: 100.0), State(wrappedValue: 0.0))
+        let room = Rect(x: 0, y: 0, width: 300, height: 200)
+        bench.laid({
+            let apart = gap.wrappedValue
+            return Layout([0, 1], parameters: at.projectedValue) { Text("\($0)") } placements: { _, _ in
+                (0..<2).map { Placement(Rect(x: Double($0) * apart, y: 0, width: 10, height: 10)) }
+            }
+            .mirrorsRightToLeft(true)
+            .layoutDirection(.rightToLeft)
+            .node
+        }, room: room)
+        let layout = try XCTUnwrap(bench.layout)
+        XCTAssertEqual(try XCTUnwrap(layout.placements).place(of: 1, in: room).x, 190, "a hundred from the right edge")
+
+        gap.wrappedValue = 150
+        bench.cycle()
+        bench.cycle()
+        let stands = try XCTUnwrap(layout.placements).place(of: 1, in: room)
+        XCTAssertNotEqual(stands.x, 140, "on its way")
+        let numbers = MountedElement.frameNumbers(
+            place: stands, corner: Point(x: stands.x, y: 0), content: Point(x: 0, y: 0))
+        let placed = layout.children[1].layoutFrame(from: numbers).frame
+        XCTAssertEqual(placed[0], 140, accuracy: 1e-9, "a hundred and fifty from the right edge")
+        XCTAssertEqual(placed[4], 140, accuracy: 1e-9, "its corner in the window with it")
+    }
 }

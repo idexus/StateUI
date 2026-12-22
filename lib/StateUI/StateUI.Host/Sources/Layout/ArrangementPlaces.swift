@@ -15,6 +15,11 @@
 }
 
 extension MountedElement {
+    /// Whether a host whose arrangement is a view stands this one in a frame of its own: every arrangement, holding insets or
+    /// none yet, so its first one written later finds the frame standing where the window holds it.
+    /// Design: docs/design/host/layout.md#an-arrangements-insets
+    public var standsInAFrame: Bool { isArrangement }
+
     /// The insets standing around this arrangement, the outermost first - the last written; none for any other view.
     /// Design: docs/design/host/layout.md#an-arrangements-insets
     public var arrangementInsets: [MountedElement] {
@@ -81,11 +86,16 @@ extension MountedElement {
             band: { index, width, height in measure(standing[index].layer, width, height) }, content: pages)
     }
 
-    /// The insets around this arrangement, the outermost first, each with the side it stands on and whether it shows a
-    /// view: what a host whose toolkit allocates the bands itself reads.
-    public var arrangementSides: [(inset: MountedElement, side: RoomSide, shows: Bool)] {
-        arrangementBands.map { ($0.inset, $0.band.side, $0.band.shows) }
+    /// The insets around this arrangement, the outermost first, each with the side it stands on, whether it shows a view
+    /// and how far what it leaves reaches over it, at most its own depth: what a host whose toolkit allocates the bands
+    /// itself reads.
+    public var arrangementSides: [(inset: MountedElement, side: RoomSide, shows: Bool, overlap: Double)] {
+        arrangementBands.map { ($0.inset, $0.band.side, $0.band.shows, $0.band.shows ? max(0, -$0.band.spacing) : 0) }
     }
+
+    /// The same insets as a host draws them, the lowest first: the last written over those inside it, as a view's are.
+    /// Design: docs/design/host/layout.md#an-arrangements-insets
+    public var arrangementInsetsDrawn: [MountedElement] { arrangementInsets.reversed() }
 
     /// Whether this page stands past an inset of an arrangement around it at `side`: a bar of the window's there stands
     /// beyond the inset, touches none of the page's rows and shows no edge.

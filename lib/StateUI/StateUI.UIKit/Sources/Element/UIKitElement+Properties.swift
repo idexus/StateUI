@@ -101,6 +101,8 @@ extension UIKitElement {
             (each.uiKit.view as? UIKitLayoutView)?.forgetMeasurements()
             (each.uiKit.view as? UIKitButtonView)?.forgetContentMeasurements()
             each.uiKit.view?.setNeedsLayout()
+            // An arrangement's insets stand in its container, no element's view: it allocates their bands again.
+            each.uiKit.container?.viewIfLoaded?.setNeedsLayout()
         }
         if let entry = walk.entry {
             (entry.parent?.uiKit.view as? UIKitItemsView)?.remeasure(entry)

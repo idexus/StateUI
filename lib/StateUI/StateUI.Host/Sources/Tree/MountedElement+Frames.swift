@@ -104,6 +104,18 @@ extension MountedElement {
         return zip(frame.dropFirst(4), said.dropFirst(4)).contains { abs($0 - $1) > 1e-6 }
     }
 
+    /// Where the safe area of the room this element stands in - its page, a popover - begins in its window: the corner
+    /// there of what the room's space was said in (`standsContent(in:)`), which its host answers as `corner`, and what
+    /// stands clear in that space; nil in no room, or in one whose view stands nowhere yet.
+    /// Design: docs/design/host/runtime.md#where-the-safe-area-begins
+    public func safeAreaCorner(room corner: (_ room: MountedElement) -> Point?) -> Point? {
+        var each: MountedElement? = self
+        while let element = each, !element.isRoom { each = element.parent }
+        guard let room = each, let at = corner(room) else { return nil }
+        let safe = room.roomSpace?.safe
+        return Point(x: at.x + (safe?.x ?? 0), y: at.y + (safe?.y ?? 0))
+    }
+
     /// The element's frame is read as `reads` says from now on: a read come since is due the standing report, and with
     /// none left what the host last said is kept no more - one that comes later is told where the view stands then.
     func readFrame(as reads: ViewFrameReads) {

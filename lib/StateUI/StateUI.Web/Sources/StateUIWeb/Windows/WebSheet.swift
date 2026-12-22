@@ -137,8 +137,12 @@ final class WebSheet {
     /// `went` once it is out.
     /// Design: docs/design/platforms/web/pages.md#sheets
     func moveOut(_ went: @escaping () -> Void) {
+        onClosedByUser = {}
+        bar.onBack = {}
+        pull = nil
+        dialog.attribute("inert", "")
         dialog.attribute("data-closing", "")
-        WebRelay.afterMotion(dialog.node, went)
+        _ = dialog.held(WebRelay.afterMotion(dialog.node, went))
     }
 
     /// Takes the sheet away; its page stays the tree's.

@@ -45,12 +45,10 @@ final class GTKElement: NativeElement {
     var presentsView: Bool { view != nil }
 
     /// The view standing for the element where a window, a sheet or another arrangement holds it: its own, or for an
-    /// arrangement holding insets the frame they stand in around it, made once and kept.
+    /// arrangement the frame its insets stand in around it, made once and kept.
     /// Design: docs/design/host/layout.md#an-arrangements-insets
     var standingView: GTKView? {
-        guard let arrangement = view as? GTKLayoutView, frame != nil || !element.arrangementInsets.isEmpty else {
-            return view
-        }
+        guard let arrangement = view as? GTKLayoutView, element.standsInAFrame else { return view }
         let standing = frame ?? GTKArrangementFrame(around: arrangement, of: element)
         frame = standing
         standing.direction = element.layoutDirection
@@ -58,7 +56,7 @@ final class GTKElement: NativeElement {
         return standing
     }
 
-    /// The frame around an arrangement holding insets; nil until it holds any.
+    /// The frame around an arrangement; nil until it is first shown.
     private(set) var frame: GTKArrangementFrame?
 
     func standingValue(_ property: PropertyKey) -> MemberValue? {
@@ -115,6 +113,11 @@ final class GTKElement: NativeElement {
     func deactivate() {
         view?.detach()
         frame?.detach()
+        if !element.staysDrawn { releasePresentation() }
+    }
+
+    func releasePresentation() {
+        (view as? GTKItemsView)?.releaseRows()
     }
 }
 

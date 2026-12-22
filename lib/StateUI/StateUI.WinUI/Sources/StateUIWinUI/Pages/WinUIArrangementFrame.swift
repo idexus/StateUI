@@ -18,7 +18,14 @@ final class WinUIArrangementFrame: WinUILayoutView {
     }
 
     override func heldViews() -> [WinUIView] {
-        [arrangement] + (element?.arrangementInsets.compactMap(\.winUI.view) ?? [])
+        [arrangement] + (element?.arrangementInsetsDrawn.compactMap(\.winUI.view) ?? [])
+    }
+
+    /// It places each view it holds, so each asks WinUI for no room and tells the frame of a size it came to ask.
+    /// Design: docs/design/platforms/winui/layout.md#a-change-told-upward
+    override func holdChildren() {
+        for view in heldViews() { view.placingLayout = self }
+        super.holdChildren()
     }
 
     override func contentSize(width: Double?, height: Double? = nil) -> Size {

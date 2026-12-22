@@ -20,9 +20,6 @@ final class WebWindowController {
     /// A sheet for each page the window's views present, the last shown on top.
     private(set) var sheets: [(element: MountedElement, sheet: WebSheet)] = []
 
-    /// The sheets moving out as they close, their pages kept by the tree until they are out.
-    private var closing: [WebSheet] = []
-
     private unowned let runtime: HostRuntime
 
     /// Whether the page's own entry stands on the browser's history - while the window offers a way back - and
@@ -143,12 +140,8 @@ final class WebWindowController {
                 entry.sheet.close()
                 continue
             }
-            closing.append(entry.sheet)
-            entry.sheet.moveOut { [weak self, weak page = entry.element, sheet = entry.sheet] in
-                page?.sheetWent()
-                sheet.close()
-                self?.closing.removeAll { $0 === sheet }
-            }
+            entry.element.web.closingSheet = entry.sheet
+            entry.sheet.moveOut { [weak page = entry.element] in page?.sheetWent() }
         }
         sheets.removeLast(sheets.count - change.kept)
         for page in change.coming {
@@ -169,8 +162,7 @@ final class WebWindowController {
     /// would hold every page after it still - and stops hearing the page's history.
     func close() {
         for entry in sheets.reversed() { entry.sheet.close() }
-        for sheet in closing.reversed() { sheet.close() }
-        (sheets, closing) = ([], [])
+        sheets = []
         window.close()
         WebRelay.forget(historyListener)
         if leavesHistory { Self.unclaimedLeaves += 1 }

@@ -30,7 +30,7 @@ final class UIKitPagesTests: XCTestCase {
 
         path.wrappedValue = [1]
         let pushed: () -> UIViewController? = {
-            (host.runtime.tree.root.flatMap { Self.tabView(in: $0) }?.native as? UIKitElement)?.controller
+            (host.runtime.tree.root.flatMap { Self.tabView(in: $0) }?.native as? UIKitElement)?.standingController
         }
         host.settle { pushed() != nil }
         host.runtime.pump.turn()

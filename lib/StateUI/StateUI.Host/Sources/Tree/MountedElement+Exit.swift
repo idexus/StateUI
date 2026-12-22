@@ -119,7 +119,10 @@ extension MountedElement {
     /// The window drawing the sheet this page stood on says the sheet went: the page is released.
     /// Design: docs/design/host/tree.md#a-sheet-closing
     public func sheetWent() {
-        endExit(.finished, arranging: false)
+        var root = self
+        while let above = root.parent, above.type == .anchor { root = above }
+        guard root.parent?.type == .sheet else { return }
+        root.endExit(.finished, arranging: false)
     }
 
     /// How long a window moving a sheet out takes, as the law that asks whether anything moves at all.

@@ -509,6 +509,7 @@ enum JavaAPI {
     static let setItemsSelection = Java.method(itemsView, "setSelection", "([Ljava/lang/String;IZ)V")
     static let scrollToItem = Java.method(itemsView, "scrollToItem", "(Ljava/lang/String;IZ)V")
     static let standItem = Java.method(itemsView, "standItem", "(Ljava/lang/String;I)V")
+    static let standItemsStill = Java.method(itemsView, "standStill", "()V")
     static let releaseItems = Java.method(itemsView, "release", "()V")
     static let scrollItemsAlong = Java.method(itemsView, "scrollAlong", "(I)V")
     static let itemsScrolled = Java.method(itemsView, "scrolled", "()I")

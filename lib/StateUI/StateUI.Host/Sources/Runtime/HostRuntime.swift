@@ -130,6 +130,7 @@
         framedHands.onOpen = { [weak self] in self?.displayCycle.hold() }
         displayCycle.runtime = self
         tree.onAnimation = { [weak self] in self?.displayCycle.hold() }
+        tree.spaceTurned = { [weak self] in self?.frames.laidOut() }
     }
 
     /// Starts the runtime in the one order every host keeps: what it realizes, the environment it reports, the

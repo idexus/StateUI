@@ -249,6 +249,10 @@ final class WebRuntime {
 }
 
 extension WebRuntime: RuntimeToolkit {
+    /// The browser's places are read once the call into Swift ends.
+    /// Design: docs/design/host/runtime.md#two-rectangles
+    var laysOutAfterFrame: Bool { true }
+
     /// The zone a browser tells no change of, read again as the page comes back to the front; the languages it
     /// tells (`languagechange`).
     /// Design: docs/design/host/runtime.md#facts-read-again-at-the-front

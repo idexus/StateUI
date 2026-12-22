@@ -360,10 +360,15 @@
     }
 
     /// Where `child`, one of the views the program places, is shown and where the program puts it, while the two
-    /// differ.
+    /// differ: as every host stands them, turned about the layout's room where the run is placed right to left.
+    /// Design: docs/design/host/layout.md#right-to-left
     func programTravel(of child: MountedElement) -> (standing: Rect, destination: Rect)? {
-        guard layoutProgram != nil, let place = writingOrder[child.id] else { return nil }
-        return programPresentation.travel(at: place)
+        guard layoutProgram != nil, let place = writingOrder[child.id], let room = laidOutRoom,
+              let way = programPresentation.travel(at: place)
+        else { return nil }
+        let within = Rect(x: 0, y: 0, width: room.width, height: room.height)
+        return (HostPlacements.stands(way.standing, in: within, direction: placementDirection),
+                HostPlacements.stands(way.destination, in: within, direction: placementDirection))
     }
 
     private func presents(_ placed: [HostPlacement]) -> Bool {

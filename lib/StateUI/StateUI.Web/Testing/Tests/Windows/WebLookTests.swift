@@ -1781,6 +1781,168 @@ final class WebLookTests: XCTestCase {
     private func look(_ selector: String, _ property: String) throws -> String? {
         try WebBrowser.evaluate("getComputedStyle(document.querySelector('\(selector)')).\(property)", on: 0)
     }
+
+    /// A browser animation that does not finish cannot keep a modal dialog over a released page.
+    func testAClosingSheetLeavesWhenTheTreeEndsItsBudget() throws {
+        let clock = DriverClock()
+        let shown = State(wrappedValue: true)
+        let host = WebRuntime.running(clock: clock) {
+            Text("Beneath").sheet(isPresented: shown.projectedValue) {
+                Text("Inside").accessibilityIdentifier("inside")
+            }
+        }
+        defer { host.finish() }
+        let dialog = "document.querySelector('dialog.stateui-sheet[open]')"
+        host.settle { (try? WebBrowser.truth("!!\(dialog)", on: 0)) == true }
+        try WebBrowser.run("document.getAnimations().forEach(a => a.finish())")
+        shown.wrappedValue = false
+        host.runtime.pump.turn()
+        try WebBrowser.run("""
+            const d = \(dialog);
+            if (d) d.getAnimations().forEach(a => a.pause())
+            """)
+        XCTAssertTrue(try WebBrowser.truth("!!\(dialog)?.hasAttribute('data-closing')", on: 0))
+
+        clock.now += RetainedExits.timeLimit + 1
+        host.frame()
+        XCTAssertEqual(host.runtime.tree.exits.count, 0)
+        XCTAssertFalse(try WebBrowser.truth("!!\(dialog)", on: 0),
+                       "a dialog outlived the tree's release")
+    }
+
+    /// A dismissal sent to a dialog on its way out cannot close its predecessor.
+    func testAClosingSheetAcceptsNoSecondDismissal() throws {
+        let first = State(wrappedValue: true)
+        let second = State(wrappedValue: true)
+        let host = WebRuntime.running {
+            Text("Beneath").sheet(isPresented: first.projectedValue) {
+                Text("First").sheet(isPresented: second.projectedValue) { Text("Second") }
+            }
+        }
+        defer { host.finish() }
+        let sheets = "document.querySelectorAll('dialog.stateui-sheet[open]')"
+        host.settle { (try? WebBrowser.number("\(sheets).length", on: 0)) == 2 }
+        try WebBrowser.run("document.getAnimations().forEach(a => a.finish())")
+
+        second.wrappedValue = false
+        host.runtime.pump.turn()
+        let closing = "document.querySelector('dialog.stateui-sheet[data-closing]')"
+        XCTAssertTrue(try WebBrowser.truth("!!\(closing)", on: 0))
+        try WebBrowser.run("""
+            const d = \(closing);
+            if (d) {
+              d.getAnimations().forEach(a => a.pause());
+              d.dispatchEvent(new Event('cancel', { cancelable: true }));
+            }
+            """)
+        host.runtime.pump.turn()
+        XCTAssertTrue(first.wrappedValue, "the dismissal reached the sheet beneath")
+        XCTAssertTrue(try WebBrowser.truth("\(closing)?.inert === true", on: 0),
+                      "the closing dialog still takes input")
+    }
+
+    /// A SHEET CLOSING TAKES ITS STACK AND THE STACK'S INSETS OUT WITH IT: both stand in the dialog as it falls below
+    /// the screen, and go with it.
+    func testASheetClosingKeepsItsStackAndItsInsets() throws {
+        WebBrowser.ask([("density", .number(1)), ("width", .number(390))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+        let shown = State(wrappedValue: true)
+        let host = WebRuntime.running {
+            Text("Beneath").sheet(isPresented: shown.projectedValue) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Sheet").accessibilityIdentifier("inside").pageTitle("Sheet")
+                } destination: { _ in Text("Next") }
+                .safeAreaInset(edge: .bottom) { Text("Player").accessibilityIdentifier("player") }
+            }
+        }
+        defer { host.finish() }
+        let sheet = "document.querySelector('dialog.stateui-sheet[open]')"
+        let seen = {
+            (try? WebBrowser.evaluate("""
+                ((d) => d ? [d.hasAttribute('data-closing'), !!d.querySelector('[data-identifier=inside]'),
+                  !!d.querySelector('[data-identifier=player]')].join(' ') : 'gone')(\(sheet))
+                """, on: 0)) ?? "-"
+        }
+        host.settle { seen() == "false true true" }
+        XCTAssertEqual(seen(), "false true true", "the stack and its inset in the sheet")
+
+        shown.wrappedValue = false
+        host.settle { seen().hasPrefix("true") || seen() == "gone" }
+        XCTAssertEqual(seen(), "true true true", "on its way out with both in it")
+        host.settle { seen() == "gone" }
+        XCTAssertEqual(seen(), "gone", "gone once out")
+    }
+
+    /// ON A PHONE A PAGE POPPED TAKES THE BAR AT ITS FOOT OUT WITH IT.
+    func testOnAPhoneAPagePoppedTakesItsFootBarOut() throws {
+        WebBrowser.ask([("density", .number(1)), ("width", .number(390))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+        let path = State(wrappedValue: [1])
+        let host = WebRuntime.running {
+            NavigationStack(path.projectedValue) {
+                Text("Root").pageTitle("Root")
+            } destination: { _ in
+                Text("Next").pageTitle("Next").accessibilityIdentifier("next").toolbar(.bottom) { Button("Save") {} }
+            }
+        }
+        defer { host.finish() }
+        let next = "document.querySelector('[data-identifier=next]')"
+        let left = { (try? WebBrowser.number("((n) => n ? n.getBoundingClientRect().left : -1)(\(next))", on: 0)) ?? -1 }
+        let foot = "!!\(next)?.closest('section')?.querySelector('.stateui-foot-bar')"
+        host.settle { left() >= 0 && (try? WebBrowser.truth(foot, on: 0)) == true }
+        let stood = left()
+
+        path.wrappedValue = []
+        host.settle { left() > stood + 60 || left() < 0 }
+        XCTAssertGreaterThan(left(), stood + 60, "on its way out")
+        XCTAssertTrue(try WebBrowser.truth(foot, on: 0), "its bar at its foot still")
+    }
+
+    /// A tabbed page popped from a stack takes its own inset with it throughout the slide.
+    func testAPoppedArrangementTakesItsFrameAndItsInsetWithIt() throws {
+        WebBrowser.ask([("density", .number(1)), ("width", .number(390))])
+        defer { WebBrowser.ask([("density", .number(1))]) }
+        let path = State(wrappedValue: [1])
+        let clock = DriverClock()
+        let host = WebRuntime.running(clock: clock) {
+            NavigationStack(path.projectedValue) {
+                Text("Root").pageTitle("Root")
+            } destination: { _ in
+                TabView([0]) { _ in
+                    Text("Next").pageTitle("Next").accessibilityIdentifier("next")
+                }
+                .safeAreaInset(edge: .top) {
+                    Text("Heading").height(40).accessibilityIdentifier("heading")
+                }
+            }
+        }
+        defer { host.finish() }
+        let left = { (name: String) in
+            try WebBrowser.number("""
+                ((v) => v ? v.getBoundingClientRect().left : -1000)(
+                  document.querySelector('[data-identifier=\(name)]'))
+                """, on: 0) ?? -1000
+        }
+        host.settle { (try? left("next")) ?? -1000 >= 0 && (try? left("heading")) ?? -1000 >= 0 }
+        let page = try left("next")
+        let heading = try left("heading")
+        XCTAssertGreaterThanOrEqual(page, 0)
+        XCTAssertGreaterThanOrEqual(heading, 0)
+
+        path.wrappedValue = []
+        host.runtime.pump.turn()
+        clock.now += 160
+        host.frame()
+        let pageMove = try left("next") - page
+        let headingMove = try left("heading") - heading
+        XCTAssertGreaterThan(pageMove, 1, "the page is still moving out")
+        XCTAssertEqual(headingMove, pageMove, accuracy: 1, "the inset moves with its arrangement")
+
+        clock.now += 500
+        host.frame()
+        XCTAssertEqual(try left("next"), -1000)
+        XCTAssertEqual(try left("heading"), -1000)
+    }
 }
 
 /// A page with an action behind More on its window's bar and on the bar at its foot, its application giving the

@@ -185,6 +185,32 @@ final class SheetsTests: XCTestCase {
         guard case .dismissSheets(let pages) = shownWindow.backNavigation else { return XCTFail("then the top sheet") }
         XCTAssertEqual(pages.map(\.type), [.navigationStack])
     }
+
+    /// The window acknowledges the arrangement it was shown. Its anchor owns the retained exit.
+    func testAnAnchoredSheetIsReleasedWhenItsWindowSaysItWent() throws {
+        AnchoredSheetApplication.register()
+        let runtime = runtime()
+        let window = try window(runtime)
+        (window.native as? NoView)?.keepsClosingSheets = true
+        let sheet = try XCTUnwrap(window.first(type: .sheet))
+        let anchor = try XCTUnwrap(sheet.children.first)
+        let page = try XCTUnwrap(try shown(runtime).first)
+        XCTAssertEqual(anchor.type, .anchor)
+        XCTAssertEqual(page.type, .navigationStack)
+
+        Sheets.editing.wrappedValue = false
+        runtime.pump.turn()
+        XCTAssertTrue(runtime.tree.closingSheets(in: window).first === page)
+        XCTAssertEqual(runtime.tree.exits.count, 1)
+
+        page.sheetWent()
+        page.sheetWent()
+
+        XCTAssertEqual(anchor.lifecycle, .released)
+        XCTAssertEqual(page.lifecycle, .released)
+        XCTAssertEqual(runtime.tree.exits.count, 0, "the window acknowledged the sheet")
+        XCTAssertTrue(runtime.tree.closingSheets(in: window).isEmpty)
+    }
 }
 
 /// The states the sheets of `SheetsApplication` show by.

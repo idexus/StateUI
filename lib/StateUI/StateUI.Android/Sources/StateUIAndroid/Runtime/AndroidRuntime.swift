@@ -564,6 +564,10 @@ final class AndroidRuntime {
 }
 
 extension AndroidRuntime: RuntimeToolkit {
+    /// Android lays the window out before it draws the frame.
+    /// Design: docs/design/host/runtime.md#two-rectangles
+    var laysOutAfterFrame: Bool { true }
+
     /// Shows what a render changed: the activity's title, the window's pages, its sheets and its overlays, and
     /// whether there is a way back - where it changed what they are made of; the scenes it keeps, always.
     func presentRendered(touchedChrome: Bool) {

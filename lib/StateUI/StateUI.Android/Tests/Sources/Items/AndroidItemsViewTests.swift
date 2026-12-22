@@ -17,6 +17,7 @@ final class AndroidItemsViewTests: XCTestCase {
         [
             ("testAListCutsItsRowsAtItsEdges", testAListCutsItsRowsAtItsEdges),
             ("testAScrollToAnItemJustComeGlidesThere", testAScrollToAnItemJustComeGlidesThere),
+            ("testAListLeavingInAGlideStandsStill", testAListLeavingInAGlideStandsStill),
             ("testAListLaidOutWithNoRoomIsSaidOnce", testAListLaidOutWithNoRoomIsSaidOnce),
         ]
     }
@@ -123,6 +124,41 @@ final class AndroidItemsViewTests: XCTestCase {
             Self.settleInTheWindow(host)
             XCTAssertEqual(list.standing.offset.y, list.standing.reach.y, accuracy: 1, "at the new item")
             XCTAssertGreaterThan(list.standing.offset.y, start + 1, "moved on to it")
+        }
+    }
+
+    /// A list whose panel leaves by an effect in the middle of a glide stands still where it is while the panel fades:
+    /// it left the tree, and a row it glided to would come empty.
+    func testAListLeavingInAGlideStandsStill() throws {
+        try onMainActor {
+            let shown = State(wrappedValue: true)
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: false) {
+                VStack {
+                    Text("Above")
+                    if shown.wrappedValue {
+                        VStack { ItemsView(0..<200) { Text("Row \($0)").height(40) }.width(300).height(400) }
+                            .transition(Transition(enter: .identity, exit: .opacity))
+                            .motionLaw(.eased(.milliseconds(900), curve: .linear))
+                    }
+                }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            Self.settleInTheWindow(host)
+            let list = try XCTUnwrap(host.views(AndroidItemsView.self).first)
+            list.scroll(to: try XCTUnwrap(list.holders.entries.sections.first?.items.last), alignment: .end, answering: nil)
+            TestWindow.run(for: 50)
+            XCTAssertGreaterThan(list.standing.offset.y, 0, "on its way")
+
+            shown.wrappedValue = false
+            host.runtime.pump.turn()
+            let stood = list.standing.offset.y
+            for _ in 0..<10 {
+                TestWindow.run(for: 20)
+                host.runtime.pump.turn()
+                XCTAssertEqual(list.standing.offset.y, stood, accuracy: 1, "still while its panel fades")
+            }
         }
     }
 

@@ -37,13 +37,17 @@ final class ShownReads {
         followFrames(readBefore: before)
     }
 
+    private static func isFrame(_ property: PropertyKey) -> Bool {
+        property == .layoutFrame || property == .presentationFrame
+    }
+
     /// A view whose frame came to be read by key, or is read so no more, is followed by its host or let go: no
     /// patch says it, so the element's native half is told.
     /// Design: docs/design/host/runtime.md#a-frame-read-by-key
     private func followFrames(readBefore before: [Read]) {
         var read: [ObjectIdentifier: (element: MountedElement, frames: ViewFrameReads)] = [:]
         for one in before + reads {
-            guard let element = one.element, one.property == .layoutFrame || one.property == .presentationFrame
+            guard let element = one.element, Self.isFrame(one.property)
             else { continue }
             read[ObjectIdentifier(element)] = (element, ViewFrameReads())
         }
@@ -61,10 +65,11 @@ final class ShownReads {
     }
 
     /// Tells the core what each view shows of a property read, where that is not what it was last told - and
-    /// that it shows nothing, where it came to show none.
-    func tell(_ core: CoreLink) {
+    /// that it shows nothing, where it came to show none; with no `places`, a frame waits for its host's report.
+    func tell(_ core: CoreLink, places: Bool = true) {
         for index in reads.indices {
-            guard let element = reads[index].element, element.lifecycle == .active else { continue }
+            guard let element = reads[index].element, element.lifecycle == .active,
+                  places || !Self.isFrame(reads[index].property) else { continue }
 
             let shown = element.shownValue(reads[index].property) ?? .nothing
             guard shown != reads[index].told else { continue }

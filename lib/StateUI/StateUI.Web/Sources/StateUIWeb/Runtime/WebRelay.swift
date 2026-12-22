@@ -463,8 +463,10 @@ enum WebRelay {
     static func eventScrollsUnder(_ element: Int32) -> Bool { stateui_web_scrolls_under(element) != 0 }
 
     /// Calls `done` once `element`'s animations have run - soon, where nothing moves it.
-    static func afterMotion(_ element: Int32, _ done: @escaping () -> Void) {
-        stateui_web_after_motion(element, once(done))
+    static func afterMotion(_ element: Int32, _ done: @escaping () -> Void) -> Int32 {
+        let listener = once(done)
+        stateui_web_after_motion(element, listener)
+        return listener
     }
 
     /// The event being heard no longer does what the page would do with it.

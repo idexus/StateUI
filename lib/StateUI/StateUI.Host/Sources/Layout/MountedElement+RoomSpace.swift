@@ -67,7 +67,10 @@ extension MountedElement {
         let turned = space != roomSpace
         roomSpace = space
         contentStands()
-        if turned { roomChainHead?.native.layOutAgain() }
+        guard turned else { return }
+        roomChainHead?.native.layOutAgain()
+        // Whoever reads a place from the safe area reads it from elsewhere, its own view moved or not.
+        tree?.spaceTurned()
     }
 
     /// The room stands its content now: a scroller it seeks no more lets the room's part go, one it comes to seek keeps

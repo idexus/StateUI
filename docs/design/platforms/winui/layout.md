@@ -158,6 +158,14 @@ Measuring a child again inside an arrangement, at its place, is no answer: the
 child's new size tells its parent to measure again, the next measure asks for
 the whole content, and the pass never settles.
 
+## A figure's room
+
+A shape is placed first and drawn for its room after (`WinUIShapeView.layout`):
+drawing writes its figure's size, which asks WinUI for a measure, and a view
+waiting for one in a pass that only arranges - a band closing under a view that
+fades - keeps the size it stood at, though its panel told it another. Drawn
+after, the figure is measured in the same frame and stands in the room given.
+
 ## A change told upward
 
 WinUI hears of a child's new size only as a change in what the child asks
@@ -173,7 +181,8 @@ were measured tells the layout holding it through the relay.
 A view whose frame the tree reads - a handler for its changes, or a reading
 by key - says where it stands on the display's next frame after a
 layout pass or a scroll: its frame in its parent, its place in the window's
-content, and that place from the page's corner, all in DIPs. The host hears
+content, and that place from [where its page's safe area
+begins](../../host/runtime.md#where-the-safe-area-begins), all in DIPs. The host hears
 every StateUI layout WinUI arranges and every scroller's movement, and tells
 the host layer every change of an ItemsView's view, which says it - WinUI's
 compositor moves a list's rows and lays nothing out (host/items.md, `The

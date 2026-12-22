@@ -31,6 +31,10 @@ final class WebElement: NativeElement {
     /// The width the browser gave a custom layout's box when its program's size was last written for it.
     var programWidthWritten: Double?
 
+    /// The width the browser gave the chain this inset begins as its views were last placed: what its height is asked in
+    /// again as anything else of the inset turns; nil before it placed any.
+    var chainWidth: Double?
+
     /// The page's bar at its foot, once it has shown one.
     var footBar: WebFootBar?
 
@@ -87,17 +91,18 @@ final class WebElement: NativeElement {
     var presentsView: Bool { view != nil }
 
     /// The view standing for the element where a window, a sheet or another arrangement holds it: its own, or for an
-    /// arrangement holding insets the frame they stand in around it, made once and kept.
+    /// arrangement the frame its insets stand in around it, made once and kept - as it stood, for one leaving.
     /// Design: docs/design/host/layout.md#an-arrangements-insets
     var standingView: WebDOMView? {
-        guard let view, frame != nil || !element.arrangementInsets.isEmpty else { return view }
+        guard element.lifecycle == .active else { return frame ?? view }
+        guard let view, element.standsInAFrame else { return view }
         let standing = frame ?? WebArrangementFrame(around: view, of: element)
         frame = standing
         standing.stand()
         return standing
     }
 
-    /// The frame around an arrangement holding insets; nil until it holds any.
+    /// The frame around an arrangement; nil until it is first shown.
     private(set) var frame: WebArrangementFrame?
 
     /// A slider's or a stepper's value as it stands on the page, where an animation of it starts.
@@ -180,19 +185,21 @@ final class WebElement: NativeElement {
     func deactivate() {
         menuShown?.takeDown()
         host?.placements.beforeChange(along: layoutsUp)
+        if !element.staysDrawn { releasePresentation() }
+    }
+
+    var closingSheet: WebSheet?
+
+    func releasePresentation() {
+        closingSheet?.close()
+        closingSheet = nil
         footBar?.release()
         footBar = nil
         depthBoxes?.lead.release()
         depthBoxes?.trail.release()
         depthBoxes = nil
-        // A view drawn on as it leaves stays on the page, which its holder stands it out of, until its release.
-        // Design: docs/design/platforms/web/layout.md#a-view-kept-as-it-leaves
-        if !element.staysDrawn { view?.release() }
-        frame?.release()
-    }
-
-    func releasePresentation() {
         view?.release()
+        frame?.release()
     }
 
     /// A stack, a grid and a ZStack keep a child that left: its view stands out of their flow until its release.

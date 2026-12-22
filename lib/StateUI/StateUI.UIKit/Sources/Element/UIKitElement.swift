@@ -118,7 +118,7 @@ final class UIKitElement: NativeElement {
     /// own, or for an arrangement holding insets the container they stand in around it, made once and kept.
     /// Design: docs/design/host/layout.md#an-arrangements-insets
     var standingController: UIViewController? {
-        guard let controller, container != nil || !element.arrangementInsets.isEmpty else { return controller }
+        guard let controller, element.standsInAFrame else { return controller }
         let standing = container ?? UIKitArrangementController(around: controller, of: element)
         container = standing
         standing.stand()

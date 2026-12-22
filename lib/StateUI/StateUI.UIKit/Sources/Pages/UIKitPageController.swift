@@ -134,11 +134,7 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
 
     /// The safe area the page's content stands in: clear of the screen's bars, the notch, the keyboard, and the
     /// window's own controls in its corner - an iPad's window - which a bar over the page stands clear of already.
-    var safeInsets: UIEdgeInsets {
-        var insets = view.edgeInsets(for: .safeArea(cornerAdaptation: .vertical))
-        insets.bottom = SafeAreaArithmetic.bottom(system: insets.bottom, keyboard: UIKitKeyboardPlace.height(over: view))
-        return insets
-    }
+    var safeInsets: UIEdgeInsets { view.insetsOfARoom }
 
     /// How far the page's room stands from its leading edge while a sidebar slides beside it - as far as the sidebar
     /// has come - in place of the safe area UIKit gives at once for where the sidebar is going; nil for none.
@@ -254,6 +250,16 @@ extension UIViewController {
         (self as? UIKitPageController)?.showBackground()
         for child in children { child.showPageBackgrounds() }
         presentedViewController?.showPageBackgrounds()
+    }
+}
+
+extension UIView {
+    /// What covers a room this view is - a page's, an arrangement's with its insets: the screen's bars, the notch, the
+    /// keyboard, and the window's own controls in its corner - an iPad's window.
+    var insetsOfARoom: UIEdgeInsets {
+        var insets = edgeInsets(for: .safeArea(cornerAdaptation: .vertical))
+        insets.bottom = SafeAreaArithmetic.bottom(system: insets.bottom, keyboard: UIKitKeyboardPlace.height(over: self))
+        return insets
     }
 }
 #endif

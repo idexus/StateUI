@@ -78,8 +78,8 @@ import CStateUIGTK
             drag.partEnded(taken: true)
             XCTAssertEqual(beginnings, [start])
             XCTAssertEqual(endings, [Point(x: 100, y: 70)])
-            let global = try XCTUnwrap(source.frameReport(corner: source.cornerAsDrawn))
-            let outer = try XCTUnwrap(surface.frameReport(corner: surface.cornerAsDrawn))
+            let global = try XCTUnwrap(source.frameReport(corner: source.cornerAsDrawn, safeArea: nil))
+            let outer = try XCTUnwrap(surface.frameReport(corner: surface.cornerAsDrawn, safeArea: nil))
             XCTAssertEqual(global[4] - outer[4], 10, accuracy: 1)
             XCTAssertEqual(global[5] - outer[5], 10, accuracy: 1)
         }
