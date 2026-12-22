@@ -508,9 +508,10 @@ enum WebRelay {
         return Size(width: read[0], height: read[1])
     }
 
-    /// The element's own size offered `width`, nil for all its content takes: what a layout's program asks of a view.
-    static func fitting(_ element: Int32, width: Double?) -> Size {
-        let read = numbers(2) { stateui_web_read_fitting(element, width ?? .nan, $0) }
+    /// The element's own size offered `width` and `height`, each nil for all its content takes: what a layout's
+    /// program asks of a view, and an inset of a band standing along a side.
+    static func fitting(_ element: Int32, width: Double?, height: Double? = nil) -> Size {
+        let read = numbers(2) { stateui_web_read_fitting(element, width ?? .nan, height ?? .nan, $0) }
         return Size(width: read[0], height: read[1])
     }
 
