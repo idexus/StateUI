@@ -125,9 +125,13 @@ class GTKLayoutView: GTKPanelView {
         }
 
         if box.clips { gtk_snapshot_push_rounded_clip(snapshot, &outline) }
+        drawBeneathChildren(snapshot)
         drawChildren(snapshot)
         if box.clips { gtk_snapshot_pop(snapshot) }
     }
+
+    /// Draws what the layout stands between its box and its children: nothing of most.
+    func drawBeneathChildren(_ snapshot: OpaquePointer) {}
 
     /// Holds `views` in the panel in this order, the one it draws them in.
     func setChildren(_ views: [GTKView]) {

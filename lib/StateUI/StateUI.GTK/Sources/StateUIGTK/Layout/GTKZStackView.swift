@@ -3,6 +3,7 @@
 
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
+import CStateUIGTK
 
 /// A ZStack: its children one over another, each in its area, or where a custom layout's placements put it.
 /// Design: docs/design/platforms/gtk/drawing.md#a-placed-child
@@ -57,6 +58,16 @@ final class GTKZStackView: GTKTravelingLayout {
     /// The element this ZStack stands, where an inset chain may run through it - an inset's, a scope's; nil for any
     /// other.
     weak var chainElement: MountedElement?
+
+    /// What an inset's layer draws while content passes under it; nil for none.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    var insetGround: GTKInsetGround? {
+        didSet { if insetGround?.ground != oldValue?.ground { gtk_widget_queue_draw(widget) } }
+    }
+
+    override func drawBeneathChildren(_ snapshot: OpaquePointer) {
+        insetGround?.draw(snapshot, on: widget)
+    }
 
     /// The space GNOME puts between two views: an inset's spacing where it says none.
     static let standardSpacing = 8.0

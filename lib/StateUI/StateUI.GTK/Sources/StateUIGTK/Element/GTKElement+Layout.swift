@@ -24,6 +24,10 @@ extension GTKElement {
         if let view { gtk_widget_queue_allocate(view.widget) }
     }
 
+    func showGround(_ ground: InsetGround?) {
+        (view as? GTKZStackView)?.insetGround = ground.map(GTKInsetGround.init)
+    }
+
     /// Hands a layout its children's items, in order - a page's slots furnish its header bar and stand in none of
     /// its room - and a label the runs of its spans.
     func arrangeChildren() {

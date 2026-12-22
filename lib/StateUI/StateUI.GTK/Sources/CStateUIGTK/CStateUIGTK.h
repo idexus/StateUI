@@ -20,3 +20,11 @@ static const GLogLevelFlags STATEUI_LOG_LEVEL_MESSAGE = G_LOG_LEVEL_MESSAGE;
 static const GIOCondition STATEUI_IO_IN = G_IO_IN;
 static const GBindingFlags STATEUI_BINDING_BIDIRECTIONAL = G_BINDING_BIDIRECTIONAL;
 static const GBindingFlags STATEUI_BINDING_SYNC_CREATE = G_BINDING_SYNC_CREATE;
+
+// The color the theme names `name`, as `widget` wears it: what a panel draws in itself. GTK 4 offers no other reading
+// of a named color, its style context deprecated from 4.10 with nothing in its place.
+static inline gboolean stateui_gtk_theme_color(GtkWidget *widget, const char *name, GdkRGBA *color) {
+    G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+    return gtk_style_context_lookup_color(gtk_widget_get_style_context(widget), name, color);
+    G_GNUC_END_IGNORE_DEPRECATIONS
+}
