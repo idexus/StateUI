@@ -1501,7 +1501,10 @@ How the edge shows is a word of the views around the scroller
 (`ScrollEdgeDeclaration`): each edge on its own, the nearest view naming it
 says, the last it wrote naming it, its start and end as that view lays out; a
 view saying `.automatic` says it, and nothing further out is heard. With no
-word, `.automatic`.
+word, `.automatic`. The views heard stand from the scroller up through its
+page and the arrangement showing it, to the window, a sheet or a popover,
+each of which begins anew: a page in a sheet hears nothing of the page under
+it (`MountedElement.scrollEdgeTreatment(at:)`).
 
 ## A local safe-area inset
 
