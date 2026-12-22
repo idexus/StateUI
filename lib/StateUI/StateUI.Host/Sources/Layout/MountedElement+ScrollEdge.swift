@@ -16,28 +16,32 @@ extension MountedElement {
     /// it and the boundary its rows pass - the surfaces the chains reaching it stand there and its room's bars, from one
     /// origin, its window's edge - its rows resting by what it keeps clear and standing where it scrolled to.
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
-    public var scrollEdges: [RoomSide: ScrollEdge] {
-        guard let scroller = native.insetScroller else { return [:] }
-        var (surfaces, under): ([RoomSide: [ScrollBoundary.Surface]], Set<RoomSide>) = ([:], [])
+    public var scrollEdges: [RoomSide: ScrollEdge] { edges(under: edgeSurfaces) }
+
+    /// The surfaces over each edge of this scroller's window, the outermost first: the bands of the chains reaching
+    /// it, and its room's bars - which a room's chain gives with its bands.
+    private var edgeSurfaces: [RoomSide: [EdgeSurface]] {
+        var surfaces = chainPartStands ? [:] : roomKeepingIt?.ownEdges ?? [:]
         for key in chainContributions.keys.sorted() {
             guard let each = chainContributions[key], each.head.object?.reaches(self) == true else { continue }
-            for (side, list) in each.edges { surfaces[side, default: []] += list }
-            under.formUnion(each.under)
+            surfaces.merge(each.edges) { $0 + $1 }
         }
-        if !chainPartStands, let own = roomKeepingIt?.ownEdges {
-            for (side, list) in own.surfaces { surfaces[side, default: []] += list }
-            under.formUnion(own.under)
-        }
-        let (standing, kept) = (scroller.standing, scroller.scrollClearances.combined)
-        var edges: [RoomSide: ScrollEdge] = [:]
-        for (side, list) in surfaces where !list.isEmpty {
+        return surfaces.mapValues(ScrollEdgeSurfaces.outermostFirst)
+    }
+
+    /// What each edge under `surfaces` shows, as this view's rows stand against them - one that scrolls not at all
+    /// stands under every surface reaching over it.
+    private func edges(under surfaces: [RoomSide: [EdgeSurface]]) -> [RoomSide: ScrollEdge] {
+        let scroller = native.insetScroller
+        let (standing, kept) = (scroller?.standing, scroller?.scrollClearances.combined ?? .none)
+        return surfaces.reduce(into: [:]) { edges, over in
+            let (side, surfaces) = over
             let boundary = ScrollBoundary(
-                surfaces: list.sorted { ($0.outer, $0.inner) < ($1.outer, $1.inner) }, resting: kept.depth(on: side),
-                scrolled: ScrollBoundary.scrolled(at: side, offset: standing.offset, reach: standing.reach),
-                runsUnder: under.contains(side))
+                surfaces: surfaces.map(\.reach), resting: kept.depth(on: side),
+                scrolled: standing.map { ScrollBoundary.scrolled(at: side, offset: $0.offset, reach: $0.reach) },
+                runsUnder: surfaces.contains { $0.reach.inner > ScrollBoundary.touching })
             edges[side] = ScrollEdge(treatment: scrollEdgeTreatment(at: side), boundary: boundary)
         }
-        return edges
     }
 
     /// Shows this scroller's edges again where they turned - its surfaces, what it keeps clear, where it scrolled to, a
@@ -48,19 +52,48 @@ extension MountedElement {
         if scroller.scrollClearances.edgesFollower == nil {
             scroller.scrollClearances.edgesFollower = { [weak self] in self?.scrollEdgesTurned() }
         }
-        let edges = scrollEdges
+        let surfaces = edgeSurfaces
+        let edges = self.edges(under: surfaces)
+        showGrounds(under: surfaces, edges)
         guard edges != shownScrollEdges else { return }
         shownScrollEdges = edges
         native.showScrollEdges(edges)
     }
 
-    /// A word on scroll edges this view holds turned: each scroller under it showing edges shows them again.
+    /// Shows the grounds of the chain this inset begins again where they turned, over content that scrolls not at all.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    func stillEdgesTurned() {
+        guard let stillSurfaces, let content = InsetPath(from: self, standardSpacing: 0).content else {
+            return showGrounds(under: [:], [:])
+        }
+        showGrounds(under: stillSurfaces, content.edges(under: stillSurfaces))
+    }
+
+    /// Has each inset layer among `surfaces` show the ground it draws as `edges` stand, and each one that showed one
+    /// here and draws none now show none.
+    private func showGrounds(under surfaces: [RoomSide: [EdgeSurface]], _ edges: [RoomSide: ScrollEdge]) {
+        var grounds: [UInt64: InsetGround] = [:]
+        for (side, edge) in edges {
+            grounds.merge(ScrollEdgeSurfaces.grounds(of: surfaces[side] ?? [], at: side, under: edge)) { $1 }
+        }
+        for mount in groundedLayers.union(grounds.keys).sorted() {
+            guard let layer = tree?.element(mount: mount), layer.shownGround != grounds[mount] else { continue }
+            layer.shownGround = grounds[mount]
+            layer.native.showGround(grounds[mount])
+        }
+        groundedLayers = Set(grounds.keys)
+    }
+
+    /// A word on scroll edges this view holds turned: each scroller under it, and each chain over still content here,
+    /// shows its edges again.
     func scrollEdgeWordsTurned() {
         func turn(_ element: MountedElement) {
             if element.shownScrollEdges != nil { element.scrollEdgesTurned() }
+            if element.stillSurfaces != nil { element.stillEdgesTurned() }
             element.children.forEach(turn)
         }
         turn(self)
+        if let head = insetChainHead, head !== self, head.stillSurfaces != nil { head.stillEdgesTurned() }
     }
 
     /// The views with a word on this scroller's edges, the nearest first, each one's words in the order written, each

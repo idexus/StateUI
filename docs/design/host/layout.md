@@ -1525,6 +1525,17 @@ on its edges turned, which shows the edge alone and lays nothing out. It
 follows its scrolling by a follower of its own, which nothing it keeps clear
 lets go of: an edge beside it keeps nothing clear.
 
+An inset draws its own ground (`InsetGround`, `NativeElement.showGround`),
+under its layer and over what passes there. Insets touching one another draw
+one, by the innermost of them - its layer stands under the others - out to a
+bar outside them, which draws its own: a heading 30 and a heading 20 right
+below it, one 50 deep; 16 apart, one each, the edge's line along the lower
+alone. A layer is told as its ground comes, turns or goes, and none for
+`.none`. What passes under is told by where things stand, not by what the
+content ignores: a heading whose spacing of -10 stands it over its rows draws
+its ground at rest, and content that scrolls not at all stands under every
+inset reaching over it (`stillSurfaces`).
+
 ## A local safe-area inset
 
 A local header or footer stands in an automatic grid track. The content normally fills the other

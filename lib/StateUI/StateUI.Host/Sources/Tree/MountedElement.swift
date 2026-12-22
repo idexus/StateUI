@@ -112,6 +112,16 @@
     /// The edges this scroller showed last; nil while it shows none.
     var shownScrollEdges: [RoomSide: ScrollEdge]?
 
+    /// The surfaces the chain this inset begins stands over content that scrolls not at all; nil over a scroller, and
+    /// over content that shows nothing.
+    var stillSurfaces: [RoomSide: [EdgeSurface]]?
+
+    /// The ground this inset's layer shows; nil while it shows none.
+    var shownGround: InsetGround?
+
+    /// The layers this scroller, or the first inset over still content, had show a ground, by their mounts.
+    var groundedLayers: Set<UInt64> = []
+
     /// Where the inset chain this element's holder last placed its children by stood: a chain standing otherwise
     /// has every holder below it on the path lay out again.
     var chainStood: InsetChainPlaces.Standing?

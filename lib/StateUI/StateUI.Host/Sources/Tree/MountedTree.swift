@@ -78,6 +78,11 @@
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
     func showScrollEdges(_ edges: [RoomSide: ScrollEdge])
 
+    /// Shows `ground` under this inset layer, over the content passing under it; nil for none, the layer standing as
+    /// its author wrote it.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    func showGround(_ ground: InsetGround?)
+
     /// Draws the element's children again in the order its layout draws them, at once - a child a shared entry
     /// carries in front of the others, with nothing placed again.
     /// Design: docs/design/host/layout.md#drawing-order
@@ -164,6 +169,9 @@
 
     /// A view that shows no edge of its own has nothing to show.
     public func showScrollEdges(_ edges: [RoomSide: ScrollEdge]) {}
+
+    /// A view that is no inset's layer draws no ground.
+    public func showGround(_ ground: InsetGround?) {}
 
     /// A view keeps no child that left: what it drops is gone at once.
     public var keepsExits: Bool { false }
@@ -269,6 +277,9 @@
     }
 
     private var byMount: [UInt64: Weak<MountedElement>] = [:]
+
+    /// The element of `mount`, while the tree holds it.
+    func element(mount: UInt64) -> MountedElement? { byMount[mount]?.object }
     private var presenters: [Int32: Set<UInt64>] = [:]
 
     /// The elements running a layout program, by the program's slot: what a cycle's worked-out slots name.

@@ -91,6 +91,9 @@ final class NoView: NativeElement {
     /// The edges it was asked to show, in turn.
     var shownEdges: [[RoomSide: ScrollEdge]] = []
     func showScrollEdges(_ edges: [RoomSide: ScrollEdge]) { shownEdges.append(edges) }
+    /// The grounds it was asked to show under it, in turn.
+    var shownGrounds: [InsetGround?] = []
+    func showGround(_ ground: InsetGround?) { shownGrounds.append(ground) }
     /// How many times the element's children were drawn again in their layout's order.
     var ordered = 0
     func orderChildren() { ordered += 1 }

@@ -133,6 +133,114 @@ final class ScrollEdgesTests: XCTestCase {
         XCTAssertEqual(native.shownEdges.last?[.top]?.treatment, .hard, "shown hard")
         XCTAssertEqual((head.native as? NoView)?.laidOutAgain, laid, "the chain laid out no more")
     }
+
+    /// The layer of the inset saying `words`, anywhere under `element`.
+    private func layer(saying words: String, under element: MountedElement?) -> NoView? {
+        guard let element else { return nil }
+        if element.type == .safeAreaInset, let layer = element.insetLayer,
+           layer.first(type: .text)?.value(.text)?.string == words { return layer.native as? NoView }
+        return element.children.lazy.compactMap { self.layer(saying: words, under: $0) }.first
+    }
+
+    /// AN INSET DRAWS ITS GROUND WHILE ROWS PASS UNDER IT: a heading 30 below bars 60 deep draws none while the rows
+    /// rest clear of it, its own 30 with the edge's line once they scroll 10 under - the bars draw theirs - and none
+    /// again as they come back.
+    func testAnInsetDrawsItsGroundWhileRowsPassUnderIt() throws {
+        let recording = EdgeScroller()
+        _ = try page({
+            VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .node
+        }, recording: recording)
+        let heading = try XCTUnwrap(layer(saying: "Thirty", under: benches.last?.element(.page)))
+        XCTAssertEqual(heading.shownGrounds, [], "at rest, the layer as written")
+        for (stands, ground) in [
+            (10.0, InsetGround(side: .top, frame: Rect(x: 0, y: 0, width: 300, height: 30), treatment: .automatic, holdsLine: true)),
+            (0, nil),
+        ] {
+            recording.standing = (Point(x: 0, y: stands), Point(x: 0, y: 400))
+            recording.localEdgesChanged()
+            XCTAssertEqual(heading.shownGrounds.last, .some(ground), "\(stands) on")
+        }
+        XCTAssertEqual(heading.shownGrounds.count, 2, "told as it turned alone")
+    }
+
+    /// INSETS TOUCHING SHARE ONE GROUND, THE INNERMOST'S: a heading 30 and a heading 20 right below it draw one, 50
+    /// deep, by the lower one's layer - under the upper one, which draws none; 16 apart, each draws its own, the line
+    /// along the lower one alone.
+    func testInsetsTouchingShareOneGroundTheInnermosts() throws {
+        for (spacing, drawn) in [
+            (0.0, ["Twenty": (Rect(x: 0, y: -30, width: 300, height: 50), true)]),
+            (16, ["Twenty": (Rect(x: 0, y: 0, width: 300, height: 20), true),
+                  "Thirty": (Rect(x: 0, y: 0, width: 300, height: 30), false)]),
+        ] {
+            let recording = EdgeScroller()
+            _ = try page({
+                VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                    .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
+                    .safeAreaInset(edge: .top, spacing: spacing) { Text("Thirty") }
+                    .node
+            }, recording: recording)
+            recording.standing = (Point(x: 0, y: 100), Point(x: 0, y: 400))
+            recording.localEdgesChanged()
+            for words in ["Twenty", "Thirty"] {
+                let shown = try XCTUnwrap(layer(saying: words, under: benches.last?.element(.page))).shownGrounds.last ?? nil
+                XCTAssertEqual(shown?.frame, drawn[words]?.0, "\(words), \(spacing) apart")
+                XCTAssertEqual(shown?.holdsLine, drawn[words]?.1, "\(words)'s line, \(spacing) apart")
+            }
+        }
+    }
+
+    /// A WORD OF NO EDGE TAKES THE GROUND AWAY: a heading rows pass under draws its ground hard as the page says so,
+    /// and none as it says `.none`, with no scroll between.
+    func testAWordOfNoEdgeTakesTheGroundAway() throws {
+        let treatment = State(wrappedValue: ScrollEdgeTreatment.hard)
+        let recording = EdgeScroller()
+        _ = try page({
+            VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .scrollEdge(treatment.wrappedValue, at: .top)
+                .node
+        }, recording: recording)
+        recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
+        recording.localEdgesChanged()
+        let heading = try XCTUnwrap(layer(saying: "Thirty", under: benches.last?.element(.page)))
+        XCTAssertEqual(heading.shownGrounds.last??.treatment, .hard)
+        treatment.wrappedValue = .none
+        try XCTUnwrap(benches.last).render()
+        XCTAssertEqual(heading.shownGrounds.last, .some(nil), "the layer as written")
+    }
+
+    /// STILL CONTENT STANDS UNDER WHAT REACHES OVER IT: a picture ignoring the top of a room under a heading has the
+    /// heading draw its ground at once, with no scroller to follow; the picture clear of it, none.
+    func testStillContentStandsUnderWhatReachesOverIt() throws {
+        for (under, drawn) in [(SafeAreaEdges.top, true), ([], false)] {
+            let bench = LayoutBench()
+            benches.append(bench)
+            bench.mounted {
+                ZStack { Text("Rows") }.ignoresSafeArea(under)
+                    .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                    .node
+            }
+            let head = try XCTUnwrap(bench.element(.page)?.arrangedChildren.first)
+            head.placesChildren(by: try XCTUnwrap(
+                head.insetChainPlaces(in: whole, space: nil, standardSpacing: 8, measure: measure)))
+            let heading = try XCTUnwrap(layer(saying: "Thirty", under: head))
+            XCTAssertEqual((heading.shownGrounds.last ?? nil) != nil, drawn, "ignoring \(under)")
+        }
+    }
+
+    /// AN INSET OVERLAPPING ITS CONTENT DRAWS ITS GROUND AT REST: a heading 30 whose spacing of -10 stands it 10 over the
+    /// rows, which ignore nothing, draws its ground before any scroll.
+    func testAnInsetOverlappingItsContentDrawsItsGroundAtRest() throws {
+        _ = try page({
+            VStack { ScrollView { Text("Rows") } }
+                .safeAreaInset(edge: .top, spacing: -10) { Text("Thirty") }
+                .node
+        }, recording: EdgeScroller())
+        let heading = try XCTUnwrap(layer(saying: "Thirty", under: benches.last?.element(.page)))
+        XCTAssertEqual(heading.shownGrounds.last??.frame, Rect(x: 0, y: 0, width: 300, height: 30))
+    }
 }
 
 /// A scroller standing where a test says, keeping clear what it is told.
