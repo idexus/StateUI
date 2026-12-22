@@ -74,7 +74,8 @@ final class UIKitBarSearchTests: XCTestCase {
         let titled = { (title: String) in items.firstIndex { $0.title == title || $0.primaryAction?.title == title } }
         XCTAssertLessThan(try XCTUnwrap(titled("Add")), try XCTUnwrap(place))
         XCTAssertLessThan(try XCTUnwrap(place), try XCTUnwrap(titled("Sort")))
-        XCTAssertEqual(page.navigationItem.searchController === search.controller, isPhone)
+        XCTAssertEqual(page.navigationItem.searchController != nil, isPhone)
+        if isPhone { XCTAssertTrue(page.navigationItem.searchController === search.controller) }
         XCTAssertEqual(page.navigationItem.searchBarPlacementAllowsToolbarIntegration, isPhone)
     }
 
@@ -140,25 +141,79 @@ final class UIKitBarSearchTests: XCTestCase {
         XCTAssertEqual(button()?.isEnabled, true, "enabled since")
     }
 
-    /// A SEARCH FOLDED ON AN IPAD'S FOOT AND MOVED TO THE TOP BAR STANDS IN SIGHT, dressed as the system's own.
-    func testASearchLeavingItsToolbarStandsInSightOnTheTopBar() throws {
+    /// A SEARCH MOVED BETWEEN AN IPAD'S BARS STANDS IN SIGHT ON EACH, whichever it comes from: a view of the foot's
+    /// toolbar, the system's own on the top bar.
+    func testASearchMovedBetweenTheBarsStandsInSightOnEach() throws {
         try XCTSkipIf(isPhone, "a phone's foot stands the system's own")
-        let (query, edge) = (query, State(wrappedValue: ToolbarEdge.bottom))
+        for collapse in [SearchCollapse.automatic, .always] {
+            let (query, edge) = (query, State(wrappedValue: ToolbarEdge.top))
+            let host = UIKitRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").toolbar(edge.wrappedValue) { SearchField(query.projectedValue).collapses(collapse) }
+                } destination: { _ in Text("Pushed") }
+            }
+            defer { host.finish() }
+            let field = {
+                (host.runtime.tree.root?.first(type: .toolbarSearchField)?.native as? UIKitElement)?.view as? UIKitBarSearchView
+            }
+            let onTop = {
+                guard let field = field(), let item = self.controller(in: host)?.navigationItem else { return false }
+                return item.searchController?.searchBar === field && !field.isHidden && !(field.superview is UIKitBarSearchHolder)
+            }
+            let atTheFoot = {
+                guard let field = field(), let page = self.controller(in: host), let holder = field.holder else { return false }
+                return page.navigationItem.searchController == nil && field.superview === holder && holder.window != nil
+                    && holder.bounds.width > 0 && field.isHidden == (collapse == .always)
+                    && page.toolbarItems?.contains { $0.customView === holder } == true
+            }
+            host.settle { onTop() }
+            XCTAssertTrue(onTop(), "\(collapse)")
+            for _ in 0..<2 {
+                edge.wrappedValue = .bottom
+                host.settle { atTheFoot() }
+                XCTAssertTrue(atTheFoot(), "moved to the foot, \(collapse)")
+                edge.wrappedValue = .top
+                host.settle { onTop() }
+                XCTAssertTrue(onTop(), "and back, \(collapse)")
+            }
+        }
+    }
+
+    /// A SEARCH AT A SIDEBAR'S FOOT COMES BACK WITH ITS SIDEBAR: hidden, the sidebar hands it to the detail's foot; shown
+    /// again it takes it back, in sight there and an item of no other bar.
+    func testASidebarsSearchComesBackWithItsSidebar() throws {
+        try XCTSkipIf(isPhone, "a phone's foot stands the system's own")
+        let (query, shows) = (query, State(wrappedValue: true))
         let host = UIKitRuntime.running(reducesMotion: true) {
-            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                Text("Notes").toolbar(edge.wrappedValue) {
-                    Button("Add") {}
-                    SearchField(query.projectedValue).collapses(.always).id("search")
-                }
-            } destination: { _ in Text("Pushed") }
+            SidebarView {
+                Text("Folders").pageTitle("Folders").toolbar(.bottom) { SearchField(query.projectedValue).id("search") }
+            } detail: {
+                Text("Notes").pageTitle("Notes")
+            }
+            .showsSidebar(shows.projectedValue)
         }
         defer { host.finish() }
-        host.settle { self.search(in: host)?.isHidden == true }
-        let search = try XCTUnwrap(search(in: host))
-        XCTAssertTrue(search.isHidden, "folded at the foot")
-        edge.wrappedValue = .top
-        host.settle { self.controller(in: host)?.navigationItem.searchController === search.controller }
-        XCTAssertFalse(search.isHidden, "in sight on the top bar")
-        XCTAssertEqual(search.searchBarStyle, .default)
+        let sidebar = try XCTUnwrap(host.runtime.tree.root?.first(type: .sidebarView)?.native as? UIKitElement)
+        let split = try XCTUnwrap(sidebar.controller as? UISplitViewController)
+        let stands = { (column: UISplitViewController.Column) -> Bool in
+            guard let view = split.viewController(for: column)?.view, let holder = self.search(in: host)?.holder
+            else { return false }
+            return holder.window != nil && holder.isDescendant(of: view) && holder.bounds.width > 0
+        }
+        func bars(_ controller: UIViewController) -> Int {
+            let own = (controller.toolbarItems ?? []).filter { $0.customView != nil && $0.customView === search(in: host)?.holder }
+            return own.count + controller.children.reduce(0) { $0 + bars($1) }
+        }
+        host.settle { stands(.primary) }
+        XCTAssertTrue(stands(.primary), "at the sidebar's foot")
+        for _ in 0..<2 {
+            shows.wrappedValue = false
+            host.settle { stands(.secondary) }
+            XCTAssertTrue(stands(.secondary), "the sidebar hidden, at the detail's")
+            shows.wrappedValue = true
+            host.settle { stands(.primary) }
+            XCTAssertTrue(stands(.primary), "shown again, at the sidebar's foot")
+            XCTAssertEqual(bars(split), 1, "on one bar")
+        }
     }
 }

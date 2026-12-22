@@ -70,13 +70,6 @@ final class UIKitBarSearchView: UISearchBar, UISearchBarDelegate, UISearchContro
         if isHeld { holder?.letKeyboardGo() }
     }
 
-    /// The system stands it from now on: it leaves its holder in sight, dressed as the system's own.
-    func leaveHolder() {
-        guard isHeld else { return }
-        removeFromSuperview()
-        (isHidden, searchBarStyle) = (false, .default)
-    }
-
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {
         told = searchText
         onTextChanged?(searchText)

@@ -162,6 +162,9 @@ extension UIKitElement {
             arranged.forEach { $0.composeChrome() }
         case .sidebarView:
             arranged.forEach { $0.composeChrome() }
+            let lonePages = (controller as? UIKitSidebarViewController)?.lonePages
+            lonePages?.sidebar.showBars()
+            lonePages?.detail.showBars()
         default:
             break
         }
@@ -198,8 +201,10 @@ extension UIKitElement {
             tabs.onBarResized = { [weak self] in self?.paintBarsGradientAgain() }
         case .sidebarView:
             guard let split = controller as? UIKitSidebarViewController else { return }
+            let columns = element.arrangedChildren
             split.show(
-                sidebar: arranged.first?.standingController, detail: arranged.dropFirst().first?.standingController)
+                sidebar: split.lonePages.sidebar.standing(columns.first) { $0.showsTheStacksBar },
+                detail: split.lonePages.detail.standing(columns.dropFirst().first) { $0.showsTheStacksBar })
             split.onPresentationChanged = { [weak self] presented in self?.sidebarChanged(to: presented) }
             if let host { split.slide(on: host.runtime.sidebarSlides, mount: element.mount) }
             if changed.contains(.showsSidebar) { split.present(value(.showsSidebar)?.bool == true) }
@@ -231,7 +236,7 @@ extension UIKitElement {
     }
 
     /// The arrangement's bar took another width: a gradient on it is drawn again for the size it stands at now.
-    private func paintBarsGradientAgain() {
+    func paintBarsGradientAgain() {
         guard HostBrush(element.barMaterial.painted).isGradient else { return }
         composeChrome()
     }

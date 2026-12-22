@@ -41,7 +41,7 @@ final class UIKitWindowController {
     private var textSizeWatch: UITraitChangeRegistration?
 
     private let root = UIKitRootViewController()
-    private var singlePageNavigation: UIKitNavigationController?
+    private let lonePage = UIKitLonePage()
     let shownWindow = ShownWindow()
 
     init(_ element: MountedElement, scene: UIWindowScene?) {
@@ -140,7 +140,7 @@ final class UIKitWindowController {
             window?.backgroundColor = background
         }
         if let (_, arrangement) = changes.arrangement {
-            showArrangement(arrangement)
+            root.show(lonePage.standing(arrangement) { $0.showsWindowPageBar })
         }
         if let overlays = changes.overlays {
             root.lay(overlays.compactMap(\.uiKit.view))
@@ -155,26 +155,12 @@ final class UIKitWindowController {
             root.present(sheets.compactMap(\.uiKit.standingController), animated: !runtime.reducesMotion())
         }
         shownWindow.arrangement?.uiKit.composeChrome()
-        singlePageNavigation?.showTopsBar()
+        lonePage.showBars()
         shownWindow.sheets.forEach { $0.uiKit.composeChrome() }
         shownWindow.sheets.forEach(askSize)
         window?.windowScene?.title = WindowChrome.title(of: shownWindow.arrangement?.titledPage, in: element)
         // Every page shows the window's background where it paints none of its own, the arrangement in place.
         if changes.traits != nil { window?.rootViewController?.showPageBackgrounds() }
-    }
-
-    /// A single page's navigation controller presents its toolbar items. The page stays mounted as either bar comes or goes.
-    private func showArrangement(_ arrangement: MountedElement?) {
-        guard let page = arrangement, page.type == PageContract.nodeType, let controller = page.uiKit.controller else {
-            root.show(arrangement?.uiKit.standingController)
-            singlePageNavigation = nil
-            return
-        }
-        let navigation = singlePageNavigation ?? UIKitNavigationController()
-        navigation.showsBar = { [weak page] _ in page?.showsWindowPageBar == true }
-        singlePageNavigation = navigation
-        navigation.setPages([controller], reducingMotion: true)
-        root.show(navigation)
     }
 
     /// Asks UIKit to stand `sheet` as large as its page asks, within a form sheet's room on the window - which a wide

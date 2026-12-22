@@ -344,7 +344,10 @@ hidden sidebar, it stands on the page shown alone (`isShownByItsArrangements`): 
 covered page's bar holds none. And one bar holds its field at a time
 (`BarHeldSearch`): the bar taking it has the one that stood it let go first
 (`SearchHolding.letGoOfSearch`), so whichever order the bars show themselves in,
-none lets go of a field another stands already. A sidebar shown or hidden on
+none lets go of a field another stands already. UIKit alone needs no such rule: the
+element keeps the one view its toolbars stand the search in, which a toolbar taking
+it takes from the one before, and none of its bars lets go of it
+([the bar's search](../platforms/uikit/pages.md#the-bars-search)). A sidebar shown or hidden on
 screen has the chrome shown again, whatever the change carries
 (`HostRuntime.sidebarShown`).
 

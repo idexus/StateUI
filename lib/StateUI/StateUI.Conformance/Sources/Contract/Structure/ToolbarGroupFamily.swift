@@ -231,6 +231,25 @@
                 try s.settle { try foot() == "[underline] [print]|" }
                 s.expect(try foot(), "[underline] [print]|", "a group of one, then an item standing alone")
             },
+            ConformanceCase("aColumnsPageShowsItsFootsItems", proves: [
+                VerdictSubject(ToolbarGroupContract.barEdge),
+            ]) { s in
+                // Each page alone in its column, in no stack.
+                s.start {
+                    SidebarView {
+                        VStack { Text("Folders") }.toolbar(.bottom) { ToolbarButton("New").id("new") }
+                    } detail: {
+                        VStack { Text("Notes") }.toolbar(.bottom) { ToolbarButton("Reply").id("reply") }
+                    }
+                    .showsSidebar(State(wrappedValue: true).projectedValue)
+                }
+                let sidebar = { everyItem(try s.bar(of: try sidebarPage(s), at: .bottom)) }
+                let detail = { everyItem(try s.bar(of: try detailPage(s), at: .bottom)) }
+
+                try s.settle { try sidebar() == "new" && detail() == "reply" }
+                s.expect(try sidebar(), "new", "at the sidebar's foot")
+                s.expect(try detail(), "reply", "at the detail's")
+            },
             ConformanceCase("aSidebarViewsDetailItemsStandBesideTheDetailsOwn", proves: [
                 VerdictSubject(ToolbarGroupContract.pane),
             ]) { s in

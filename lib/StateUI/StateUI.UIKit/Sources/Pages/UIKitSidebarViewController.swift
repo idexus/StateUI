@@ -28,6 +28,10 @@ final class UIKitSidebarViewController: UISplitViewController, UISplitViewContro
 
     private var shown: (sidebar: UIViewController?, detail: UIViewController?)
 
+    /// Where each column stands a page in no stack, so its toolbar shows as a stack's page's does: the navigation
+    /// controller UIKit would make for it shows none.
+    let lonePages = (sidebar: UIKitLonePage(), detail: UIKitLonePage())
+
     /// Whether the room the sidebar view stands in is narrow, as its presentation last took it; nil before a room.
     private var narrow: Bool?
 

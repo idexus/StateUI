@@ -868,6 +868,29 @@ final class UIKitPagesTests: XCTestCase {
         host.settle { (scroller()?.contentInset.top ?? 0) > 0 }
         XCTAssertGreaterThan(try XCTUnwrap(scroller()).contentInset.top, 0, "the bar's depth kept clear")
     }
+
+    /// A GRADIENT ON THE BAR OF A COLUMN'S PAGE IN NO STACK IS DRAWN AS WIDE AS THE BAR: as the window takes another
+    /// width it is drawn again.
+    func testAColumnsPagesBarDrawsItsGradientAsWideAsItStands() throws {
+        let stops = [GradientStop(.red, 0), GradientStop(.blue, 1)]
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            SidebarView { Text("Menu") } detail: { Text("Desk").id("desk").pageTitle("Desk") }
+                .barBackground(.gradient(.linearGradient(stops, from: Point(x: 0, y: 0.5), to: Point(x: 1, y: 0.5))))
+        }
+        defer { host.finish() }
+        let desk = { (host.runtime.tree.root?.first(id: .named("desk"))?.enclosing(type: .page)?.native as? UIKitElement)?.controller }
+        let widths = { () -> (drawn: CGFloat, bar: CGFloat) in
+            (desk()?.navigationItem.standardAppearance?.backgroundImage?.size.width ?? 0,
+             desk()?.navigationController?.navigationBar.bounds.width ?? -1)
+        }
+        host.settle { widths().drawn == widths().bar }
+        XCTAssertEqual(widths().drawn, widths().bar)
+        let (window, before) = (try XCTUnwrap(desk()?.view.window), widths().bar)
+        window.frame.size.width -= 100
+        host.settle { widths().bar != before && widths().drawn == widths().bar }
+        XCTAssertNotEqual(widths().bar, before)
+        XCTAssertEqual(widths().drawn, widths().bar, "the window narrower")
+    }
 }
 
 /// A page that names itself.

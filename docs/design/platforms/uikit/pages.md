@@ -76,11 +76,13 @@ and it keeps the keyboard. A field fading out keeps it until it lands hidden.
 
 ## The bar
 
-A window showing one page hosts its controller in a navigation controller.
-The top bar appears for toolbar actions or search.
-The bottom toolbar appears when it holds items. Both can change
-while the page keeps its controller. A navigation stack, tabs or a sidebar
-continues to present its own arrangement.
+A page that stands in no stack - a window's, a sidebar view's column's - is hosted
+in a navigation controller of the host's (`UIKitLonePage`), which shows its bars as
+a stack's: the one UIKit makes for a column itself never shows the toolbar at the
+page's foot. In a window the top bar appears for toolbar actions or search; in a
+column it stands as a stack's does, unless the page hides it. The bottom toolbar
+appears when it holds items. Both can change while the page keeps its controller. A
+navigation stack, tabs or a sidebar continues to present its own arrangement.
 
 A page's bar is its navigation item: its title - a sidebar's page that says
 no title names the application - and the actions the host layer composes along the page's path, each
@@ -141,9 +143,9 @@ the bar with its controller, and a holder keeps the bar standing in it, so the
 bar knows both weakly and the element keeps them
 (`UIKitElement.searchController(of:)`, `holder(of:)`): the bar keeping either
 would never be let go. A page that stops declaring the search lets the
-controller go; a bar moved from a toolbar to the top leaves its holder in
-sight, dressed as the system's own (`leaveHolder`). The page shows its own results, so the
-controller covers nothing. What the user types reaches the bar's delegate and
+controller go. A search moved from the foot to the top bar is another field there:
+the core makes a group anew whose edge it stops saying. The page shows its own
+results, so the controller covers nothing. What the user types reaches the bar's delegate and
 lands on the state; the program's words are set on the bar, which tells its
 delegate nothing of them.
 
@@ -260,8 +262,8 @@ makes is not.
 ## A sidebar view
 
 A SidebarView is UIKit's sidebar view controller: its sidebar the first column,
-its detail the second, a page standing alone in a column under the column's
-own bar. It is never one column. In a narrow room - a phone, upright or on
+its detail the second, a page standing alone in a column on a navigation
+controller of the host's ([the bar](#the-bar)). It is never one column. In a narrow room - a phone, upright or on
 its side - the sidebar slides over the detail from the leading edge, the
 detail shaded behind it, opened by the sidebar button UIKit puts on the
 detail's bar or a swipe from the edge and closed by a tap on the shade; in a

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// A bar standing a search's one field, the same on every host.
+/// A bar standing a search's one field, the same on every host but UIKit, whose toolbars take the element's one view.
 /// Design: docs/design/host/pages.md#a-bars-search
 @_spi(Host) @MainActor public protocol SearchHolding: AnyObject {
     /// Another bar takes the search: this one lets its field go now, and holds none from now on.

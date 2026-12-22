@@ -70,7 +70,6 @@ enum UIKitKeyboardPlace {
     private static func moved(to end: CGRect?, on screen: UIScreen?, duration: Double, curve: UInt) {
         frame = end
         keyboardScreen = screen
-        // The windows as they stand now: telling one may have another followed, which changes the table walked.
         // The windows as they stand now: telling one may have another followed.
         for told in windows { if let window = told.window { told.element?.reportOnScreenKeyboard(height(over: window) > 0) } }
         followers.removeAll { $0.view == nil }
