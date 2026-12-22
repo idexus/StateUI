@@ -33,6 +33,7 @@ final class InsetChainTests: XCTestCase {
         case "Wide": return Size(width: 500, height: height ?? 180)
         case "Tall": return Size(width: width ?? 300, height: 100)
         case "Long": return Size(width: width ?? 300, height: 600)
+        case "Filling": return Size(width: width ?? 300, height: height ?? 180)
         default: return Size(width: width ?? 300, height: (width ?? 300) < 250 ? 40 : 20)
         }
     }
@@ -199,13 +200,83 @@ final class InsetChainTests: XCTestCase {
             let head = try head { content().safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }.node }
             return try places(head).clearance.top
         }
-        XCTAssertEqual(try clearance { VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top) }, 30, "filling")
+        XCTAssertEqual(try clearance { VStack { ScrollView { Text("Long") } }.ignoresSafeArea(.top) }, 30, "filling")
         XCTAssertEqual(try clearance {
-            VStack { ScrollView { Text("Rows") } }.padding(Insets(start: 0, top: 20, end: 0, bottom: 0)).ignoresSafeArea(.top)
+            VStack { ScrollView { Text("Long") } }.padding(Insets(start: 0, top: 20, end: 0, bottom: 0)).ignoresSafeArea(.top)
         }, 10, "20 down by the padding of what holds it")
         XCTAssertEqual(try clearance {
-            VStack { ScrollView { Text("Rows") }.margin(start: 0, top: 40, end: 0, bottom: 0) }.ignoresSafeArea(.top)
+            VStack { ScrollView { Text("Long") }.margin(start: 0, top: 40, end: 0, bottom: 0) }.ignoresSafeArea(.top)
         }, 0, "40 down by its own margin")
+    }
+
+    /// AN OUTER CHAIN TAKES THE WINDOW AN INNER CHAIN LEAVES ITS SCROLLER: a heading 30 outside an inner one 20, a ZStack
+    /// between them, stand a scroller the inner chain keeps clear of its heading - the outer heading covers its first
+    /// 10, whichever places first; the inner content let under its heading, the scroller keeps 30.
+    func testAnOuterChainTakesTheWindowAnInnerChainLeavesItsScroller() throws {
+        let bench = LayoutBench()
+        let under = State(wrappedValue: false)
+        bench.mounted {
+            ZStack {
+                ZStack { ScrollView { Text("Filling") } }.ignoresSafeArea(under.wrappedValue ? .top : [])
+                    .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
+            }
+            .ignoresSafeArea(.top)
+            .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+            .node
+        }
+        func insets(_ element: MountedElement?) -> [MountedElement] {
+            guard let element else { return [] }
+            return (element.type == .safeAreaInset ? [element] : []) + element.children.flatMap(insets)
+        }
+        let all = insets(bench.runtime?.tree.root)
+        let (outer, inner) = (try XCTUnwrap(all.first), try XCTUnwrap(all.last))
+        let place = { (head: MountedElement) throws in
+            head.placesChildren(by: try XCTUnwrap(
+                head.insetChainPlaces(in: self.room, space: nil, standardSpacing: 8, measure: self.measure)))
+        }
+        let recording = ApplyingScroller()
+        (try XCTUnwrap(bench.runtime?.tree.root?.first(type: .scrollView)).native as? NoView)?.scroller = recording
+        for (letUnder, kept) in [(false, 10.0), (true, 30)] {
+            under.wrappedValue = letUnder
+            bench.render()
+            for order in [[outer, inner], [inner, outer]] {
+                for head in order { try place(head) }
+                XCTAssertEqual(recording.applied.last?.top, kept, "let under: \(letUnder), the outer first: \(order[0] === outer)")
+            }
+        }
+    }
+
+    /// A SCOPE IN ORDINARY CONTENT STANDS ITS SCROLLER BY ITS AREA: under a heading 30 tall, an identity scope inside the
+    /// chain's ZStack stands its scroller in an area 40 down, which nothing covers.
+    func testAScopeInOrdinaryContentStandsItsScrollerByItsArea() throws {
+        let head = try head {
+            ZStack {
+                ScrollView { Text("Filling") }.area(.absolute(Rect(x: 0, y: 40, width: 300, height: 140)))
+                    .identityScope(keeping: [1])
+            }
+            .ignoresSafeArea(.top)
+            .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+            .node
+        }
+        XCTAssertEqual(try places(head).clearance.top, 0)
+    }
+
+    /// WHAT COVERS A SCROLLER IS NO MORE THAN THE SCROLLER: under a heading 30 tall, one standing 0 to 10 keeps its 10,
+    /// one 10 to 20 its 10, one 20 to 40 the 10 covered, one from 30 nothing - at the foot the same.
+    func testWhatCoversAScrollerIsNoMoreThanTheScroller() throws {
+        for (top, height, kept) in [(0.0, 10.0, 10.0), (10, 10, 10), (20, 20, 10), (30, 10, 0)] {
+            for edge in [SafeAreaEdge.top, .bottom] {
+                let y = edge == .top ? top : 180 - top - height
+                let head = try head {
+                    ZStack { ScrollView { Text("Rows") }.area(.absolute(Rect(x: 0, y: y, width: 300, height: height))) }
+                        .ignoresSafeArea(.vertical)
+                        .safeAreaInset(edge: edge, spacing: 0) { Text("Thirty") }
+                        .node
+                }
+                let clearance = try places(head).clearance
+                XCTAssertEqual(edge == .top ? clearance.top : clearance.bottom, kept, "\(edge) \(top) to \(top + height)")
+            }
+        }
     }
 
     /// A SCROLLER STANDS WHERE ITS HOLDER STANDS IT: under a heading 30 tall, one in a grid's second row below a first
@@ -355,7 +426,7 @@ final class InsetChainTests: XCTestCase {
         let bench = LayoutBench()
         let outer = State(wrappedValue: false)
         @ViewBuilder func inner() -> some View {
-            VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+            VStack { ScrollView { Text("Long") } }.ignoresSafeArea(.top)
                 .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }.id("inner")
         }
         bench.mounted {
@@ -461,7 +532,7 @@ final class InsetChainTests: XCTestCase {
         bench.mounted {
             ZStack {
                 if shown.wrappedValue {
-                    VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                    VStack { ScrollView { Text("Long") } }.ignoresSafeArea(.top)
                         .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }.id("chain")
                 }
             }
@@ -529,7 +600,7 @@ final class InsetChainTests: XCTestCase {
     /// 70 on its way, nor 0.
     func testAFirstInsetsClearancePassesOnInOneUpdate() throws {
         let head = try head {
-            VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+            VStack { ScrollView { Text("Long") } }.ignoresSafeArea(.top)
                 .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
                 .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
                 .node
@@ -594,7 +665,7 @@ final class InsetChainTests: XCTestCase {
             let bench = LayoutBench()
             let traded = State(wrappedValue: false)
             @ViewBuilder func rows(_ id: String) -> some View {
-                VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top).id(id)
+                VStack { ScrollView { Text("Long") } }.ignoresSafeArea(.top).id(id)
             }
             bench.mounted {
                 VStack {

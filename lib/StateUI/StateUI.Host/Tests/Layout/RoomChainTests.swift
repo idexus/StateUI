@@ -302,9 +302,44 @@ final class RoomChainTests: XCTestCase {
         }
     }
 
+    /// A HEAD OVERFLOWING ITS ROOM KEEPS THE ROOM WHERE IT STANDS: a chain 200 tall a scope stands 20 above the page,
+    /// under bars 60 deep, stands its heading 80 down in it - on the bars' foot, not 20 into them.
+    func testAHeadOverflowingItsRoomKeepsTheRoomWhereItStands() throws {
+        let bench = LayoutBench()
+        bench.mounted {
+            VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .area(.absolute(Rect(x: 0, y: -20, width: 300, height: 200)))
+                .identityScope(keeping: [1])
+                .node
+        }
+        let room = try XCTUnwrap(bench.element(.page))
+        room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        let head = try XCTUnwrap(room.roomChainHead)
+        let chain = try XCTUnwrap(head.insetChainToPlaceChildren(
+            in: Rect(x: 0, y: 0, width: 300, height: 200), standardSpacing: 8, measure: measure))
+        XCTAssertEqual(chain.frame(of: try XCTUnwrap(head.insetLayer)), Rect(x: 0, y: 80, width: 300, height: 30))
+    }
+
+    /// A ROOM'S CHAIN KEEPS THE GROUND ITS ROOM GAVE IT: bars 60 deep over a ground reaching 25 down stand a heading
+    /// whose ground begins 25 down.
+    func testARoomsChainKeepsTheGroundItsRoomGaveIt() throws {
+        let bench = LayoutBench()
+        bench.mounted {
+            VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .node
+        }
+        let room = try XCTUnwrap(bench.element(.page))
+        room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: Rect(x: 0, y: 25, width: 300, height: 575)))
+        let head = try XCTUnwrap(room.roomChainHead)
+        let chain = try XCTUnwrap(head.insetChainToPlaceChildren(in: whole, standardSpacing: 8, measure: measure))
+        XCTAssertEqual(chain.places.first?.ground.y, 25)
+    }
+
     /// What a host does as it lays `room` out, its scroller `recording`.
     private func layOut(_ room: MountedElement, on recording: RoomScroller) {
-        room.keepClear(on: recording, measure: measure)
+        room.keepClear(on: recording, standardSpacing: 8, measure: measure)
     }
 
     /// `values` with each run of one value told once.

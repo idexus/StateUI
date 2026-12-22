@@ -116,8 +116,9 @@
     /// The layout space a room stands its content in, as its host last said (`standsContent(in:)`); nil before any.
     var roomSpace: LayoutSpace?
 
-    /// How a room's host measures the views of its content, as it last said it keeps its scroller clear; nil before.
-    var roomMeasure: (@MainActor (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size)?
+    /// The standard spacing and the measure a room's host lays its content's views out by, as it last said it keeps its
+    /// scroller clear; nil before.
+    var roomMeasure: (Double, @MainActor (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size)?
 
     /// Whether a chain's part stands on this scroller now, whichever chain last stood it.
     var chainPartStands = false

@@ -72,10 +72,11 @@
     /// the bars there - their depth, so its first and last content scroll out from under them; nothing on an edge the
     /// room stands clear of them.
     public static func clearance(room: Rect, safe: Rect) -> Clearance {
-        Clearance(
-            top: max(0, safe.y - room.y), left: max(0, safe.x - room.x),
-            bottom: max(0, room.y + room.height - (safe.y + safe.height)),
-            right: max(0, room.x + room.width - (safe.x + safe.width)))
+        guard !room.isEmpty else { return .none }
+        return Clearance(
+            top: min(room.height, max(0, safe.y - room.y)), left: min(room.width, max(0, safe.x - room.x)),
+            bottom: min(room.height, max(0, room.y + room.height - (safe.y + safe.height))),
+            right: min(room.width, max(0, room.x + room.width - (safe.x + safe.width))))
     }
 
     /// Where a scroller keeping `clearance` stands, counted from its first content clear of the bars: its toolkit's

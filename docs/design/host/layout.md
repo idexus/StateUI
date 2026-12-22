@@ -1043,17 +1043,22 @@ holds alone, keeps clear what of the bands covers the content where the content
 stands: a margin standing it below a band, or a narrow content centered beside
 a rail, keeps nothing clear of it; a scroller deeper in the content keeps
 clear what covers it where the views holding it stand it, each by its own
-arithmetic - a ZStack by the scroller's area and alignment, a stack along its
-axis and on its lines, a grid in its cell, a layout program where it last
-stood it (`MountedElement.place(_:by:in:measure:)`); any other layout by its
-padding and the scroller's margins, the rest filled (`MountedElement.viewport(from:at:within:measure:)`) - and only
+arithmetic - a ZStack and a scope by the scroller's area and alignment, a
+stack along its axis and on its lines, a grid in its cell, a layout program
+where it last stood it (`MountedElement.place(_:by:in:measure:)`), a deeper
+chain where its own bands leave its content: a heading 30 outside an inner one
+20 covers the first 10 of a scroller the inner chain keeps clear of its
+heading, and 30 of one let under it; any other layout by its padding and the
+scroller's margins, the rest filled (`MountedElement.viewport(from:at:within:measure:)`) - and only
 what of it shows: what stands in the chain's room and in each view on the way
 that clips what it holds, which nothing covers past. A scroller a stack stands
 at its measured 600 in a room 180 tall keeps clear the 30 of a band at the
 room's foot, and a measure counting what the scroller keeps clear grows
 nothing; one its stack pulls 20 up under a heading 30 tall by its margin keeps
 20 clear, the stack clipping nothing, and none where the stack clips; one
-standing wholly out of the room shows nothing and keeps nothing clear. A scope's parking place and an inset's layer
+standing wholly out of the room shows nothing and keeps nothing clear. What
+covers it is never more than it: one 10 tall wholly under a heading 30 tall
+keeps 10 (`SafeAreaArithmetic.clearance`). A scope's parking place and an inset's layer
 are never on the path. Each holder on the path works the chain out from its
 first inset, in that inset's whole room, which is its own, with the
 measurements as they stand: the working out is arithmetic, a native view
@@ -1134,7 +1139,11 @@ wide in a page 300 wide still stands its heading below bars 60 deep, one wholly
 below them nothing, one 45 down the bars' last 15, one 40 tall wholly under
 them all its 40 at the top and nothing elsewhere: the room's space is cut to
 the first inset one axis at a time, so a safe area it does not meet stays an
-edge of nothing on its own side (`LayoutSpace.localized`). Each view on the
+edge of nothing on its own side (`LayoutSpace.localized`) - and each of the
+room's rectangles, its ground among them, stays as far from each edge of the
+holder's bounds as from the first inset's frame: a chain a scope stands 20
+above the page under bars 60 deep stands its heading 80 down in it, on the
+bars' foot. Each view on the
 way to the first inset stands where its holder stands it, by the same step the
 scroller's window is found by (`MountedElement.place(_:by:in:measure:)`): a
 scope is the ZStack it is, so a chain in its area 45 down under bars 60 deep

@@ -95,34 +95,47 @@ extension MountedElement {
             })
     }
 
-    /// Where the scroller `content` is, or holds alone, stands with `content` at `frame`: each view on the way to it
-    /// places its child as its own arithmetic does - a ZStack by its area and alignment, a stack along its axis -
-    /// measured (`measure`) as its holder measures; any other stands it in what its padding leaves, its margins clear,
-    /// filling the rest - and of that, what shows: what stands in `room`, the chain's, and in each view on the way
-    /// that clips what it holds. Nothing covers it past them; a scroller that shows nothing is empty. `frame` itself
-    /// where `content` holds no scroller alone.
+    /// Where the scroller `content` is, or holds alone, stands with `content` at `start`: each view on the way to it
+    /// places its child as its own arithmetic does - a ZStack and a scope by its area and alignment, a stack along its
+    /// axis, a deeper chain where its own bands leave its content - measured (`measure`) as its holder measures; any
+    /// other stands it in what its padding leaves, its margins clear, filling the rest - and of that, what shows: what
+    /// stands in `room`, the chain's, and in each view on the way that clips what it holds. Nothing covers it past
+    /// them; a scroller that shows nothing is empty. `start` itself where `content` holds no scroller alone.
     /// Design: docs/design/host/layout.md#an-inset-chain
     @MainActor
     static func viewport(
-        from content: MountedElement, at frame: Rect, within room: Rect,
+        from content: MountedElement, at start: Rect, within room: Rect, standardSpacing: Double,
         measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
     ) -> Rect {
         let walk = content.scrollerWalk
-        guard walk.last?.isScroller == true else { return frame }
-        var shown = room
-        return zip(walk, walk.dropFirst()).reduce(frame) { frame, step in
-            let (holder, child) = step
+        guard walk.last?.isScroller == true else { return start }
+        var (shown, frame, index) = (room, start, 0)
+        while index + 1 < walk.count {
+            let (holder, child) = (walk[index], walk[index + 1])
             if holder.bool(.clipsContent) == true { shown = shown.intersection(frame) }
-            guard !holder.wrapsContent else { return frame }
-            if let placed = place(child, by: holder, in: frame, measure: measure) { return placed }
+            // A deeper chain stands its content where its own bands leave it, and the walk goes on from there.
+            if holder.type == .safeAreaInset, let inner = holder.insetChainPlaces(
+                   in: frame, space: nil, standardSpacing: standardSpacing, measure: measure),
+               let content = inner.content, let at = walk.firstIndex(where: { $0 === content }), at > index,
+               let placed = inner.frame(of: content) {
+                (frame, index) = (placed, at)
+                continue
+            }
+            index += 1
+            if let placed = place(child, by: holder, in: frame, measure: measure) {
+                frame = placed
+                continue
+            }
+            guard !holder.wrapsContent else { continue }
             let (padding, direction) = (holder.insets(.padding), holder.layoutDirection)
             let inside = padding.sides(in: direction), margin = child.layoutValues.margin.sides(in: direction)
             let (left, top) = (inside.left + margin.left, inside.top + margin.top)
-            return Rect(
+            frame = Rect(
                 x: frame.x + left, y: frame.y + top,
                 width: max(0, frame.width - left - inside.right - margin.right),
                 height: max(0, frame.height - top - inside.bottom - margin.bottom))
-        }.intersection(shown)
+        }
+        return frame.intersection(shown)
     }
 
     /// Where `holder` stands `child` in `frame` by its own arithmetic - a ZStack by the child's area and alignment, a
@@ -328,16 +341,16 @@ extension MountedElement {
                 // What of the bars covers the first inset there, as deep on each side at the size its holder lays it
                 // out at - a sidebar's resting width measured while it slides.
                 let local = space.localized(to: frame)
-                let (whole, safe) = (local.whole, local.safe)
-                let (left, top) = (safe.x - whole.x, safe.y - whole.y)
-                let right = whole.x + whole.width - safe.x - safe.width
-                let bottom = whole.y + whole.height - safe.y - safe.height
-                let room = Rect(x: 0, y: 0, width: bounds.width, height: bounds.height)
+                // Each rectangle as far from each edge of the bounds as from the frame's: one laid out at another size
+                // than the room's now - a sidebar's resting width - keeps what covers it on each side.
+                let onBounds = { (rect: Rect) -> Rect in
+                    let (right, bottom) = (frame.width - rect.x - rect.width, frame.height - rect.y - rect.height)
+                    return Rect(x: rect.x, y: rect.y, width: max(0, bounds.width - rect.x - right),
+                                height: max(0, bounds.height - rect.y - bottom))
+                }
                 return LayoutSpace(
-                    whole: room,
-                    safe: Rect(x: left, y: top, width: max(0, bounds.width - left - right),
-                               height: max(0, bounds.height - top - bottom)),
-                    ground: room)
+                    whole: onBounds(local.whole), safe: onBounds(local.safe), ground: onBounds(local.ground),
+                    regions: local.regions)
             }
         }
         return head.insetChainPlaces(in: bounds, space: space, standardSpacing: standardSpacing, measure: measure)
@@ -392,10 +405,10 @@ extension MountedElement {
     /// any more let go with it: never nothing on the way.
     /// Design: docs/design/host/layout.md#a-rooms-chain
     public func keepClear(
-        on scroller: any InsetScroller,
+        on scroller: any InsetScroller, standardSpacing: Double,
         measure: @escaping @MainActor (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
     ) {
-        roomMeasure = measure
+        roomMeasure = (standardSpacing, measure)
         let page = chainKeepsClearance ? .none : ownClearance
         guard let element = pageScroller, element.native.insetScroller === scroller,
               scroller.scrollClearances.local[element.mount] != nil, !element.reachedByAChain
@@ -414,11 +427,12 @@ extension MountedElement {
         guard let space = roomSpace else { return .none }
         let room = SafeAreaArithmetic.room(
             safe: space.safe, whole: space.whole, edges: contentIgnoresSafeArea, direction: layoutDirection)
-        guard let content = arrangedChildren.first, let measure = roomMeasure else {
+        guard let content = arrangedChildren.first, let (spacing, measure) = roomMeasure else {
             return SafeAreaArithmetic.clearance(room: room, safe: space.safe)
         }
-        let shown = Self.viewport(from: content, at: room, within: space.whole, measure: measure)
-        return shown.isEmpty ? .none : SafeAreaArithmetic.clearance(room: shown, safe: space.safe)
+        let shown = Self.viewport(
+            from: content, at: room, within: space.whole, standardSpacing: spacing, measure: measure)
+        return SafeAreaArithmetic.clearance(room: shown, safe: space.safe)
     }
 
     /// Whether a chain at this room's content keeps the whole clearance its scroller keeps, by the space the room's
@@ -445,7 +459,7 @@ extension MountedElement {
             return side.runsAcross ? measured.height : measured.width
         }
         var frames: [ObjectIdentifier: Rect] = [:]
-        for element in path.passed.dropFirst() { frames[ObjectIdentifier(element)] = space.whole }
+        for element in path.passed.dropFirst() { frames[ObjectIdentifier(element)] = bounds }
         for (inset, place) in zip(path.insets, allocation.places) {
             if let layer = inset.insetLayer { frames[ObjectIdentifier(layer)] = place.layer }
         }
@@ -463,10 +477,12 @@ extension MountedElement {
         }
         if let element = path.content, let content { frames[ObjectIdentifier(element)] = content }
         let viewport = path.content.flatMap { element in
-            content.map { Self.viewport(from: element, at: $0, within: space.whole, measure: measure) }
+            content.map {
+                Self.viewport(
+                    from: element, at: $0, within: space.whole, standardSpacing: standardSpacing, measure: measure)
+            }
         }
-        let shown = viewport ?? room
-        let clearance = shown.isEmpty ? .none : SafeAreaArithmetic.clearance(room: shown, safe: allocation.safe)
+        let clearance = SafeAreaArithmetic.clearance(room: viewport ?? room, safe: allocation.safe)
         let (whole, safe) = (space.whole, allocation.safe)
         let covered = Set<RoomSide>([
             safe.y > whole.y ? .top : nil, safe.x > whole.x ? .left : nil,
