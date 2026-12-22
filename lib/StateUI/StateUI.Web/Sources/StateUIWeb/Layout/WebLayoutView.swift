@@ -452,7 +452,8 @@ class WebLayoutView: WebDOMView {
         view.drawInRun(
             placements.drawing(of: index), size: Size(width: place.width, height: place.height),
             at: Point(x: fromRight ? -place.x : place.x, y: place.y))
-        (view as? WebLayoutView)?.setShadeOpacity(placement.drawnShade)
+        // A card's shade only where the run carries one: a run with none - an inset chain's - darkens no child.
+        if placement.shade != HostPlacement.unshaded { (view as? WebLayoutView)?.setShadeOpacity(placement.drawnShade) }
     }
 
     /// Draws a placed card's shade - its second layer, over its face - as opaque as the run says.

@@ -30,6 +30,7 @@
     "WebBarLabelTests",
     "WebRelayWritesTests",
     "WebRelayFittingTests",
+    "WebInsetChainTests",
     "WebScrollOffsetTests",
     "WebSplitViewTests",
     "WebHandTests",
