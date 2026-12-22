@@ -118,6 +118,17 @@ final class SafeAreaTests: XCTestCase {
         XCTAssertNil(seeking("rows"), "the scroller, whose children change no scroller")
     }
 
+    /// AN EDGE IS READ IN THE DIRECTION OF THE VIEW SAYING IT: content laid out right to left ignoring its start lets
+    /// a page laid out left to right under its end, the right; the same content laid out left to right, its start.
+    @MainActor
+    func testAnEdgeIsReadInTheDirectionOfTheViewSayingIt() throws {
+        let bench = LayoutBench()
+        for (direction, edge) in [(LayoutDirection.rightToLeft, SafeAreaEdges.end), (.leftToRight, .start)] {
+            bench.mounted { VStack { Text("Row") }.ignoresSafeArea(.start).layoutDirection(direction).node }
+            XCTAssertEqual(bench.element(.page)?.contentIgnoresSafeArea, edge, "content laid out \(direction)")
+        }
+    }
+
     /// A view wrapping its content - an identity scope, an inset - is a path to it: the room finds the scroller and
     /// the edges its content ignores through it, never in its parking place or its layer.
     @MainActor

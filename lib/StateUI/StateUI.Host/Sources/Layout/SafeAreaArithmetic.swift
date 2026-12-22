@@ -106,14 +106,20 @@ extension MountedElement {
     }
 
     /// The edges a room's content runs under the bars on - a page's, a popover's: what its content says, and each
-    /// view its content path passes through (`wrappedContent`) up to one standing its content in a room of its own;
-    /// this element's own and its path's, for no room.
+    /// view its content path passes through (`wrappedContent`) up to one standing its content in a room of its own,
+    /// each read in the direction of the view saying it and named in this one's; this element's own and its path's,
+    /// for no room.
     /// Design: docs/design/host/layout.md#the-content-path
     public var contentIgnoresSafeArea: SafeAreaEdges {
         var edges: SafeAreaEdges = []
         var held = isRoom ? arrangedChildren.first : self
         while let element = held {
-            edges.formUnion(element.ignoresSafeArea)
+            // Each edge on the side its view names it by, said again in this view's direction.
+            for edge in [SafeAreaEdges.top, .start, .bottom, .end] where element.ignoresSafeArea.contains(edge) {
+                if let side = RoomSide(edge, direction: element.layoutDirection) {
+                    edges.formUnion(side.edge(direction: layoutDirection))
+                }
+            }
             // A chain at a room's content, the room's host giving its space, stands where what it holds runs under:
             // its bands stand by the room's space. Design: docs/design/host/layout.md#a-rooms-chain
             if isRoom, roomSpace != nil, element.type == .safeAreaInset {

@@ -976,7 +976,10 @@ is a layout, whatever it holds. A room's scroller is sought through each
 wrapper's content and through the one view a layout holds alone, to a
 scroller (`pageScroller`). The edges the content ignores are gathered along
 the same path through a view that passes them on, a scope; an inset stands
-its content in a room of its own and applies its content's edges there.
+its content in a room of its own and applies its content's edges there. Each
+edge stands on the side the view saying it names by its own direction, and
+the room names it by its own: content laid out right to left ignoring its
+start runs under the right of a page laid out left to right, its end there.
 
 ## The content's room
 
