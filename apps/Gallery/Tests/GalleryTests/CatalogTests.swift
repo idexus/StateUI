@@ -596,7 +596,7 @@ final class CatalogTests: XCTestCase {
 
         // A second window needs somewhere to put it, which a desktop and an
         // iPad have and a phone never will.
-        let notOnAPhone: Set<String> = ["multi-window", "window-editors", "scenes"]
+        let notOnAPhone: Set<String> = ["multi-window", "window-editors", "scenes", "pointer"]
 
         for id in notOnAPhone {
             let sample = try XCTUnwrap(catalog.sample(id: id))
