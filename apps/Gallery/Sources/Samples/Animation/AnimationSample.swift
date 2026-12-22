@@ -97,6 +97,7 @@ struct AnimationSample: SampleContent, ExampleContent {
                 }
             }
             .spacing(8)
+            .wraps(true)
             .alignment(horizontal: .center)
 
             // Whichever of them is moving; a state standing still is

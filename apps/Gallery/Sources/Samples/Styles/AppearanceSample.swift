@@ -72,6 +72,7 @@ struct AppearanceSample: SampleContent, ExampleContent {
                     .background(.transparent).lineWidth(0)
             }
             .spacing(8)
+            .wraps(true)
 
             #if WEB
             // The bars' buttons, which the Web draws itself.

@@ -80,6 +80,7 @@ struct LivingLayoutSample: SampleContent, ExampleContent {
                     .accessibilityIdentifier("living.shuffle")
             }
             .spacing(8)
+            .wraps(true)
 
             Text("A grid, its columns changing width")
                 .font(.size(11))

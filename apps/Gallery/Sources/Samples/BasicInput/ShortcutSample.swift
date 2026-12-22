@@ -43,6 +43,7 @@ struct ShortcutKeys: ExampleContent {
                 }
             }
             .spacing(12)
+            .wraps(true)
 
             // While this field is typed into, 1 and 2 write themselves.
             TextField($note)
@@ -99,11 +100,13 @@ private struct PanelShortcut: ExampleContent {
             Text("Type in a panel, then press Command or Control with S.")
                 .font(.size(14))
 
-            HStack {
+            Grid {
                 panel("Left", $left)
                 panel("Right", $right)
+                    .gridColumn(1)
             }
-            .spacing(12)
+            .columns(.fill, .fill)
+            .columnSpacing(12)
 
             Text("Last saved: \(last)")
                 .font(.size(13))

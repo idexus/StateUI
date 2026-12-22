@@ -70,6 +70,7 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
                 }
             }
             .spacing(8)
+            .wraps(true)
             .alignment(horizontal: .center)
 
             HStack {
@@ -95,6 +96,7 @@ struct AnimatedPropertySample: SampleContent, ExampleContent {
                 }
             }
             .spacing(8)
+            .wraps(true)
             .alignment(horizontal: .center)
         }
         .spacing(12)

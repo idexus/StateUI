@@ -568,6 +568,7 @@ enum Listings {
                     }
                 }
                 .spacing(8)
+                .wraps(true)
                 .alignment(horizontal: .center)
 
                 HStack {
@@ -593,6 +594,7 @@ enum Listings {
                     }
                 }
                 .spacing(8)
+                .wraps(true)
                 .alignment(horizontal: .center)
             }
             .spacing(12)
@@ -692,6 +694,7 @@ enum Listings {
                     }
                 }
                 .spacing(8)
+                .wraps(true)
                 .alignment(horizontal: .center)
 
                 // Whichever of them is moving; a state standing still is
@@ -1147,6 +1150,7 @@ enum Listings {
                         .background(.transparent).lineWidth(0)
                 }
                 .spacing(8)
+                .wraps(true)
 
                 #if WEB
                 // The bars' buttons, which the Web draws itself.
@@ -2043,6 +2047,7 @@ enum Listings {
                         .role(saveIsMain ? .primary : .normal)
                 }
                 .spacing(12)
+                .wraps(true)
 
                 Toggle("Save is the main action", isOn: $saveIsMain).kind(.switch)
 
@@ -7135,6 +7140,7 @@ enum Listings {
                         .shows(.iconOnly)
                 }
                 .spacing(12)
+                .wraps(true)
 
                 SectionTitle("Made as bytes")
 
@@ -7175,6 +7181,7 @@ enum Listings {
                         .isEnabled(items.count > 1)
                 }
                 .spacing(10)
+                .wraps(true)
 
                 // Each row is identified by its ITEM - ForEach's rule, and the
                 // reason a plain `for` does not compile here: known by position,
@@ -7542,6 +7549,7 @@ enum Listings {
                         .alignment(horizontal: .fill)
                 }
                 .spacing(8)
+                .wraps(true)
 
                 Button("Close keyboard", policy: .ignoreWhileRunning) {
                     said = try await window.hideOnScreenKeyboard()
@@ -8800,6 +8808,7 @@ enum Listings {
                         .padding(horizontal: 16, vertical: 6)
                 }
                 .spacing(10)
+                .wraps(true)
 
                 if shown {
                     // A new identity is a new card: the one on screen is
@@ -9115,6 +9124,7 @@ enum Listings {
                         .accessibilityIdentifier("living.shuffle")
                 }
                 .spacing(8)
+                .wraps(true)
 
                 Text("A grid, its columns changing width")
                     .font(.size(11))
@@ -10520,6 +10530,7 @@ enum Listings {
                         .accessibilityIdentifier("movingEditor.open")
                 }
                 .spacing(12)
+                .wraps(true)
                 panels("movingEditor")
                     .identityScope(keeping: ["draft"])
                     .height(180)
@@ -11749,11 +11760,13 @@ enum Listings {
                 Text("Type in a panel, then press Command or Control with S.")
                     .font(.size(14))
 
-                HStack {
+                Grid {
                     panel("Left", $left)
                     panel("Right", $right)
+                        .gridColumn(1)
                 }
-                .spacing(12)
+                .columns(.fill, .fill)
+                .columnSpacing(12)
 
                 Text("Last saved: \(last)")
                     .font(.size(13))
@@ -12689,6 +12702,7 @@ enum Listings {
                     Button("Change right") { right += 1 }
                 }
                 .spacing(8)
+                .wraps(true)
                 .alignment(horizontal: .center)
 
                 // TWO OF THEM, because the reading is only worth anything against
@@ -13495,6 +13509,7 @@ enum Listings {
                             .accessibilityIdentifier("scratchpad.closeScene")
                     }
                     .spacing(10)
+                    .wraps(true)
                     .alignment(horizontal: .end)
                 }
                 .spacing(10)
@@ -14347,6 +14362,7 @@ enum Listings {
                     }
                 }
                 .spacing(12)
+                .wraps(true)
 
                 // While this field is typed into, 1 and 2 write themselves.
                 TextField($note)
@@ -16214,6 +16230,7 @@ enum Listings {
                     Button("Evening") { alarm = ClockTime(hour: 21, minute: 5) }
                 }
                 .spacing(10)
+                .wraps(true)
                 .alignment(horizontal: .center)
 
                 SectionTitle("One-way, written back by hand")
@@ -17401,6 +17418,7 @@ enum Listings {
                         Button("Reload", policy: .ignoreWhileRunning) { try await browser.reload() }
                     }
                     .spacing(8)
+                    .wraps(true)
                     .alignment(horizontal: .center)
                 }
                 .spacing(4)

@@ -43,6 +43,7 @@ struct ButtonRoleSample: SampleContent, ExampleContent {
                     .role(saveIsMain ? .primary : .normal)
             }
             .spacing(12)
+            .wraps(true)
 
             Toggle("Save is the main action", isOn: $saveIsMain).kind(.switch)
 

@@ -20,6 +20,7 @@ struct RebuildSample: SampleContent, ExampleContent {
                 Button("Change right") { right += 1 }
             }
             .spacing(8)
+            .wraps(true)
             .alignment(horizontal: .center)
 
             // TWO OF THEM, because the reading is only worth anything against

@@ -30,6 +30,7 @@ struct IdentitySample: SampleContent, ExampleContent {
                     .isEnabled(items.count > 1)
             }
             .spacing(10)
+            .wraps(true)
 
             // Each row is identified by its ITEM - ForEach's rule, and the
             // reason a plain `for` does not compile here: known by position,

@@ -42,6 +42,7 @@ struct LifetimeSample: SampleContent, ExampleContent {
                     .padding(horizontal: 16, vertical: 6)
             }
             .spacing(10)
+            .wraps(true)
 
             if shown {
                 // A new identity is a new card: the one on screen is

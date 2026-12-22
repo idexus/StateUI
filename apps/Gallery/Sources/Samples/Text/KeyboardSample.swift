@@ -57,6 +57,7 @@ struct KeyboardSample: SampleContent, ExampleContent {
                     .alignment(horizontal: .fill)
             }
             .spacing(8)
+            .wraps(true)
 
             Button("Close keyboard", policy: .ignoreWhileRunning) {
                 said = try await window.hideOnScreenKeyboard()

@@ -21,6 +21,7 @@ struct MovingEditorSample: SampleContent, ExampleContent {
                     .accessibilityIdentifier("movingEditor.open")
             }
             .spacing(12)
+            .wraps(true)
             panels("movingEditor")
                 .identityScope(keeping: ["draft"])
                 .height(180)

@@ -57,6 +57,7 @@ struct IconSample: SampleContent, ExampleContent {
                     .shows(.iconOnly)
             }
             .spacing(12)
+            .wraps(true)
 
             SectionTitle("Made as bytes")
 

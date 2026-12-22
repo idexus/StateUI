@@ -43,6 +43,7 @@ struct ScratchpadPage: View {
                     .accessibilityIdentifier("scratchpad.closeScene")
             }
             .spacing(10)
+            .wraps(true)
             .alignment(horizontal: .end)
         }
         .spacing(10)

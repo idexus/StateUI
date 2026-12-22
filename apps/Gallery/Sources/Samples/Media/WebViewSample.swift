@@ -48,6 +48,7 @@ private struct WebBrowserPart: ExampleContent {
                     Button("Reload", policy: .ignoreWhileRunning) { try await browser.reload() }
                 }
                 .spacing(8)
+                .wraps(true)
                 .alignment(horizontal: .center)
             }
             .spacing(4)
