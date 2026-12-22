@@ -121,6 +121,40 @@ final class RenderedChromeTests: XCTestCase {
         XCTAssertFalse(touches(Self.content(.changed([changedInset]))))
     }
 
+    /// A VIEW TURNING INTO A WRAPPER TOUCHES THE CHROME WHERE ITS CONTENT HOLDS A DECLARATION: the declaration's depth
+    /// moved, and with it its place on the bar.
+    func testARoleTurnMovingADeclarationsDepthTouchesTheChrome() {
+        var wrapper = HostPatch(id: .named("wrap"), type: .zStack)
+        wrapper.children = .arranged([Self.holder(.arranged([Self.group()])), HostPatch(id: .named("decoration"), type: .text)])
+        _ = touches(Self.content(.arranged([wrapper])))
+
+        var role = HostPatch(id: wrapper.id, type: wrapper.type)
+        role.wrapsContent = true
+        XCTAssertTrue(touches(Self.content(.changed([role]))))
+    }
+
+    /// WHAT CHANGES IN AN INSET'S LAYER TOUCHES NO CHROME OF THE PAGE: its enablement turned, its holders put in
+    /// another order.
+    func testAnInsetsLayerTurningTouchesNoPageChrome() {
+        var layer = HostPatch(id: .named("layer"), type: .zStack)
+        layer.children = .arranged([Self.holder(.arranged([Self.group()])), HostPatch(id: .named("other"), type: .stack)])
+        var inset = HostPatch(id: .named("inset"), type: .safeAreaInset)
+        inset.wrapsContent = true
+        inset.children = .arranged([HostPatch(id: .named("body"), type: .text), layer])
+        _ = touches(Self.content(.arranged([inset])))
+
+        var disabled = HostPatch(id: .named("layer"), type: .zStack)
+        disabled.properties[.isEnabled] = .bool(false)
+        var changedInset = HostPatch(id: .named("inset"), type: .safeAreaInset)
+        changedInset.children = .changed([disabled])
+        XCTAssertFalse(touches(Self.content(.changed([changedInset]))), "enablement turned")
+
+        var reordered = HostPatch(id: .named("layer"), type: .zStack)
+        reordered.children = .arranged([HostPatch(id: .named("other"), type: .stack), Self.holder(.arranged([Self.group()]))])
+        changedInset.children = .changed([reordered])
+        XCTAssertFalse(touches(Self.content(.changed([changedInset]))), "holders in another order")
+    }
+
     private func touches(_ patch: HostPatch) -> Bool {
         runtime.tree.apply(patch, complete: false)
         return runtime.tree.takeChromeTouched()

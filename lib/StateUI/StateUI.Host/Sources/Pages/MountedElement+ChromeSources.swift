@@ -14,11 +14,11 @@ extension MountedElement {
         if Self.chromeTypes.contains(type), !standsInAToolbar, standsOnAPagesPath { tree?.chromeTouched = true }
     }
 
-    /// This element turned into a view wrapping its content, or out of one: the chrome follows where its own
-    /// structure holds a declaration, which the page takes no longer, or takes now.
+    /// This element turned into a view wrapping its content, or out of one: the chrome follows where a child of it
+    /// holds a declaration - its structure's the page takes no longer, or takes now; its content's at another depth.
     func contentRoleTurned() {
-        guard let tree, !tree.chromeTouched else { return }
-        if children.contains(where: { writingOrder[$0.id] != 0 && $0.holdsDeclarations }) { tree.chromeTouched = true }
+        guard let tree, !tree.chromeTouched, standsOnAPagesPath else { return }
+        if children.contains(where: \.holdsDeclarations) { tree.chromeTouched = true }
     }
 
     /// A render changed this element's `changed` values, its handlers or which children it holds.
@@ -26,7 +26,7 @@ extension MountedElement {
         touchesItsToolbar()
         guard let tree, !tree.chromeTouched else { return }
 
-        if makesChrome || changed.contains(.isEnabled) && holdsDeclarations { tree.chromeTouched = true }
+        if makesChrome || changed.contains(.isEnabled) && holdsDeclarations && standsOnAPagesPath { tree.chromeTouched = true }
     }
 
     /// A render arranged this element's children anew, where it held `before`: the chrome follows where it is made
@@ -50,7 +50,9 @@ extension MountedElement {
         touchesItsToolbar(itself: true)
         guard let tree, !tree.chromeTouched else { return }
 
-        if makesChrome || held.contains(where: \.holdsDeclarations) { tree.chromeTouched = true }
+        if makesChrome || standsOnAPagesPath && held.contains(where: { standsOnItsPath($0) && $0.holdsDeclarations }) {
+            tree.chromeTouched = true
+        }
     }
 
     /// Whether the chrome is made of this element: a window, its scene and application, an arrangement of pages or
