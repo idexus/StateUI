@@ -676,6 +676,35 @@ final class WebLeaveTests: XCTestCase {
 
         XCTAssertEqual(WebDOMView.liveCount, before, "a view of the closed window outlived it")
     }
+
+    /// A search kept under a pushed page has one listener when it comes back.
+    func testAReturningSearchIsListenedToOnce() async throws {
+        WebRuntime.shared?.finish()
+        let path = State(wrappedValue: [Int]())
+        let query = State(wrappedValue: "")
+        let host = WebRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                Text("Root").pageTitle("Root")
+                    .toolbar { SearchField(query.projectedValue).id("search") }
+            } destination: { _ in Text("Next").pageTitle("Next") }
+        }
+        defer { host.finish() }
+        func settle() async {
+            for _ in 0..<6 { host.step(); await Task.yield() }
+        }
+        await settle()
+        let field = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("search")))
+        var counts: [Int] = []
+        for _ in 0..<4 {
+            path.wrappedValue = [1]
+            await settle()
+            path.wrappedValue = []
+            await settle()
+            XCTAssertTrue(host.runtime.tree.root?.first(id: .named("search")) === field)
+            counts.append(WebRelay.listenerCount)
+        }
+        XCTAssertEqual(Set(counts).count, 1, "listeners after each return: \(counts)")
+    }
 }
 
 /// A stack whose pushed page holds a full bar: groups, a split button's menu, a menu its click opens, a setting, an

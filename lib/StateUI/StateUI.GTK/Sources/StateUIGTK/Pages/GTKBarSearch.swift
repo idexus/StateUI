@@ -46,11 +46,11 @@ final class GTKBarSearch {
         gtk_widget_set_hexpand(field.widget, 1)
         gtk_button_set_icon_name(button.widget.of(GtkButton.self), "system-search-symbolic")
         gtk_widget_add_css_class(button.widget, "flat")
+        // The magnifier takes input as its field does, whenever that turns.
+        g_object_bind_property(
+            UnsafeMutableRawPointer(field.widget), "sensitive", UnsafeMutableRawPointer(button.widget), "sensitive",
+            STATEUI_BINDING_SYNC_CREATE)
         for part in [leading, space, before, button.widget, holder, after] { gtk_box_append(row.of(GtkBox.self), part) }
-        if let bar = gtk_widget_get_parent(field.widget),
-           g_type_check_instance_is_a(bar.of(GTypeInstance.self), gtk_box_get_type()) != 0 {
-            gtk_box_remove(bar.of(GtkBox.self), field.widget)
-        }
         gtk_box_append(holder.of(GtkBox.self), field.widget)
         button.onClicked = { [weak self] in
             guard let self else { return }
@@ -73,13 +73,18 @@ final class GTKBarSearch {
     func take(collapses: Bool, saying words: String) {
         self.collapses = collapses
         gtk_widget_set_tooltip_text(button.widget, words)
-        gtk_widget_set_sensitive(button.widget, gtk_widget_get_sensitive(field.widget))
     }
 
-    /// Stands it in a bar `width` wide, whose natural width `natural` answers.
+    /// Stands it in a bar `width` wide, whose natural width `natural` answers. The others are measured beside the part it
+    /// shows - its field, or its magnifier with the free room before it - never by hiding one to show it again: GTK moves the
+    /// keyboard on from a widget hidden, to whatever Tab reaches next, on the frame after.
+    /// Design: docs/design/platforms/gtk/pages.md#a-search-on-an-action-bar
     func stand(in width: Double, natural: () -> Double) {
-        show(.folded)
-        let room = width - natural() + Self.natural(button.widget)
+        let folded = standing == .folded
+        show(folded ? .folded : .field)
+        let own = folded
+            ? Self.natural(button.widget) + Double(gtk_box_get_spacing(row.of(GtkBox.self))) : Self.natural(holder)
+        let room = width - natural() + own
         standing = fold.standing(room: room, least: Self.least, holdingWords: !field.text.isEmpty, collapses: collapses)
         show(standing)
     }

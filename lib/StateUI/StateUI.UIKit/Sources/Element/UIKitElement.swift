@@ -29,6 +29,29 @@ final class UIKitElement: NativeElement {
     /// What a scroller's edges hang on the insets over them, once it has shown one.
     var scrollEdges: UIKitScrollEdges?
 
+    /// What stands `bar`, this search's, on a toolbar the system stands no search in: made as one first asks for it and
+    /// kept here - the bar stands in it, so a bar keeping it would never be let go.
+    /// Design: docs/design/platforms/uikit/pages.md#the-bars-search
+    func holder(of bar: UIKitBarSearchView) -> UIKitBarSearchHolder {
+        if let searchHolder { return searchHolder }
+        let made = UIKitBarSearchHolder(bar)
+        (searchHolder, bar.holder) = (made, made)
+        return made
+    }
+    private var searchHolder: UIKitBarSearchHolder?
+
+    /// The search controller standing `bar`, this search's, on a page's bar: made as one first asks for it and kept here,
+    /// as UIKit's controller keeps the bar.
+    /// Design: docs/design/platforms/uikit/pages.md#the-bars-search
+    func searchController(of bar: UIKitBarSearchView) -> UIKitBarSearchController {
+        if let searchController { return searchController }
+        let made = UIKitBarSearchController(bar: bar)
+        made.delegate = bar
+        (searchController, bar.controller) = (made, made)
+        return made
+    }
+    private var searchController: UIKitBarSearchController?
+
     /// What UIKit asks for the view's context menu, while it has one.
     var contextMenu: UIKitContextMenu?
 

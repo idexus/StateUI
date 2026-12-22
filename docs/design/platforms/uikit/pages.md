@@ -133,10 +133,13 @@ stands a toolbar's view as large as it asks and hides one that does not fit, so
 the holder asks for the room the other items leave, measured as the toolbar's
 own width is. The
 element's view is the controller's search bar: a `UISearchController`
-subclass hands UIKit the element's own `UISearchBar` as its bar, the bar
-holds the controller and the controller holds the bar weakly, so neither
-keeps the other once the element leaves, and a page that stops declaring the
-search lets the controller go. The page shows its own results, so the
+subclass hands UIKit the element's own `UISearchBar` as its bar. UIKit keeps
+the bar with its controller, and a holder keeps the bar standing in it, so the
+bar knows both weakly and the element keeps them
+(`UIKitElement.searchController(of:)`, `holder(of:)`): the bar keeping either
+would never be let go. A page that stops declaring the search lets the
+controller go; a bar moved from a toolbar to the top leaves its holder in
+sight, dressed as the system's own (`leaveHolder`). The page shows its own results, so the
 controller covers nothing. What the user types reaches the bar's delegate and
 lands on the state; the program's words are set on the bar, which tells its
 delegate nothing of them.

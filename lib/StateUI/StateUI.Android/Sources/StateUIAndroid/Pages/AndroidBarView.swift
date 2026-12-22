@@ -8,7 +8,7 @@ import CStateUIAndroid
 /// A navigation stack's bar: Android's own toolbar, the host's `StateUIBar`.
 /// Design: docs/design/platforms/android/pages.md#the-bar
 @MainActor
-final class AndroidBarView: AndroidView {
+final class AndroidBarView: AndroidView, SearchHolding {
     /// The view's click is its own - its buttons' - which a press on it leaves be; a toolbar standing in content
     /// is a view like any other, hearing the hand on its own room.
     override var ownsClick: Bool { !standsInContent }
@@ -57,8 +57,9 @@ final class AndroidBarView: AndroidView {
     private(set) var content = Content()
     private var shown = false
 
-    /// The page's search it shows, the field of its search action.
-    private(set) weak var search: AndroidView?
+    /// The page's search it shows, the field of its search action: held until the bar shows another or none, as one let
+    /// go before would leave its magnifier.
+    private(set) var search: AndroidView?
 
     /// The theme the bar's actions take their words from: Android's overlay for a dark bar - light words - or a
     /// light one, by the host layer's reading of the bar's color (`BandTextColor.light`); the activity's where the tree
@@ -225,11 +226,24 @@ final class AndroidBarView: AndroidView {
     /// Design: docs/design/platforms/android/pages.md#the-bars-search
     func showSearch(_ view: AndroidView?) {
         guard view !== search else { return }
+        (search as? any BarHeldSearch)?.leaves(self)
+        (view as? any BarHeldSearch)?.stands(on: self)
         search = view
         view?.forgetPlace()
+        searchTurned()
+    }
+
+    /// Hands Android the search as it stands: its field, and whether its magnifier takes input as the field does.
+    func searchTurned() {
         let words = Java.string(CoreLink().chromeWords.search)
-        Java.call(reference, JavaAPI.setBarSearch, .object(view?.reference), .object(words))
+        Java.call(reference, JavaAPI.setBarSearch, .object(search?.reference), .object(words))
         Java.release(local: words)
+    }
+
+    /// Lets its field go as another bar takes the search, holding none; what it draws around it is drawn again next time.
+    /// Design: docs/design/host/pages.md#a-bars-search
+    func letGoOfSearch() {
+        showSearch(nil)
     }
 
     /// The user pressed the navigation button.
@@ -252,5 +266,7 @@ final class AndroidBarView: AndroidView {
         onAfterNavigation = nil
         onEndButton = nil
         items = []
+        (search as? any BarHeldSearch)?.leaves(self)
+        search = nil
     }
 }

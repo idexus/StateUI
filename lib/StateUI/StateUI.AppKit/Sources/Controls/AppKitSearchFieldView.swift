@@ -8,7 +8,8 @@ import AppKit
 
 /// AppKit's native search field with separate edit and submit reports.
 @MainActor
-final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate, AppKitSelectionTelling {
+final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate, AppKitSelectionTelling, BarHeldSearch {
+    weak var holder: (any SearchHolding)?
     var onTextChanged: ((String) -> Void)?
     var onSelectionChanged: ((TextSelection) -> Void)?
     var selectionReports = SelectionReports()

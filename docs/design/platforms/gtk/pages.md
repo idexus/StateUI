@@ -110,7 +110,10 @@ room, the groups written before the search, its magnifier, its entry, the groups
 after it and More. The free room and the magnifier show while the search stands
 folded, the entry alone while it is opened across the bar, so nothing changes
 its parent as the search folds
-([a search with no room](../../host/pages.md#a-search-with-no-room)). Escape
+([a search with no room](../../host/pages.md#a-search-with-no-room)). The room the
+others leave is measured beside the part it shows: GTK moves the keyboard on from a
+widget hidden, to whatever Tab reaches next, on the frame after - though the widget
+was shown again at once. Escape
 ends an opened search as it ends GNOME's search bar: its words go. With no
 search the bar keeps its two boxes at either end.
 

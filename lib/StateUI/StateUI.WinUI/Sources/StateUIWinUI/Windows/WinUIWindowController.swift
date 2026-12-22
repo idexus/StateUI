@@ -115,6 +115,7 @@ final class WinUIWindowController {
                     if let element, let page { runtime.goBack(.dismissSheets([page]), in: element) }
                 }
                 : nil,
+            search: (chrome.search?.winUI.view as? WinUISearchFieldView).map { ($0, chrome.search?.alwaysCollapses == true) },
             material: chrome.material, foreground: chrome.foreground, words: CoreLink().chromeWords, fits: fits)
     }
 

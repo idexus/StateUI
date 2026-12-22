@@ -37,9 +37,15 @@ extension MountedElement {
         let onEdge = { (declared: [ChromeActions.Declared]) in
             declared.filter { ($0.element.value(.barEdge).flatMap(ToolbarEdge.init(memberValue:)) ?? .top) == edge }
         }
+        // A search is one field: one declared around this page, or in the pane beside it, stands on the page shown alone.
+        // Design: docs/design/host/pages.md#a-bars-search
+        let isShown = isShownByItsArrangements
+        let shared = { (declared: [ChromeActions.Declared]) in
+            isShown ? declared : declared.filter { !ChromeActions.holdsSearch($0.element) }
+        }
         guard let (split, pane) = splitBarPane else {
             return ChromeActions(
-                onEdge(arrangementsGroups(as: .detail) + ownGroups(as: .detail)), pane: nil, sidebarShown: true,
+                onEdge(shared(arrangementsGroups(as: .detail)) + ownGroups(as: .detail)), pane: nil, sidebarShown: true,
                 holdsSearch: edge == .bottom)
         }
         let other = (pane == .sidebar ? split.arrangedChildren.dropFirst().first : split.arrangedChildren.first)?
@@ -50,7 +56,7 @@ extension MountedElement {
         }
         let others = other?.ownGroups(as: pane == .sidebar ? .detail : .sidebar) ?? []
         return ChromeActions(
-            onEdge(around + stacks + ownGroups(as: pane) + others), pane: pane, sidebarShown: split.sidebarIsVisible,
+            onEdge(shared(around + stacks) + ownGroups(as: pane) + shared(others)), pane: pane, sidebarShown: split.sidebarIsVisible,
             holdsSearch: edge == .bottom)
     }
 

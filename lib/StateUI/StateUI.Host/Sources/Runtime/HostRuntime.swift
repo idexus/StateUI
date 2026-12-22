@@ -282,6 +282,12 @@
             tabs[selected].setPagePresented(true, reason: .appearance)
         }
         tabbed.reportUserChange(.selectedTab, .selectedTabChanged, .number(Double(selected)), in: self)
+        showChromeAgain()
+    }
+
+    /// The pages the user sees are others: the turn is taken here where nothing they carry takes one, and the chrome
+    /// shows again once, whether or not anything renders.
+    private func showChromeAgain() {
         tree.chromeTouched = true
         pump.turnIfWanted()
         if tree.takeChromeTouched() { toolkit?.presentRendered(touchedChrome: true) }
@@ -306,11 +312,13 @@
         pump.turnIfWanted()
     }
 
-    /// The sidebar of `split` showed or hid on screen: its page hears it, then the state its binding carries.
+    /// The sidebar of `split` showed or hid on screen: its page hears it, then the state its binding carries, and the
+    /// chrome shows again - a hidden sidebar's actions stand on its detail's bar.
+    /// Design: docs/design/host/pages.md#a-pages-actions
     public func sidebarShown(_ split: MountedElement, _ shown: Bool) {
         if split.isPagePresented { split.arrangedChildren.first?.setPagePresented(shown, reason: .appearance) }
         split.reportUserChange(.showsSidebar, .showsSidebarChanged, .bool(shown), in: self)
-        pump.turnIfWanted()
+        showChromeAgain()
     }
 
     /// The user took `stack`'s top pages away through the toolkit - its back button, a swipe, the keys - leaving

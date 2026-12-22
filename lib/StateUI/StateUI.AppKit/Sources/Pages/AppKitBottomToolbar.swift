@@ -11,7 +11,7 @@ import AppKit
 /// items close together, the groups apart, behind More each a section.
 /// Design: docs/design/platforms/appkit/runtime.md#the-bar-at-the-foot
 @MainActor
-final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLayout {
+final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLayout, SearchHolding {
     override func accessibilityChildren() -> [Any]? {
         AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
     }
@@ -96,9 +96,10 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
             }
         }
         guard !same(next.leading, shown.leading) || !same(next.trailing, shown.trailing)
-            || !same(next.overflow, shown.overflow)
+            || !same(next.overflow, shown.overflow) || drawsAgain
         else { return }
         shown = next
+        drawsAgain = false
         hold(searchOf: (next.leading + next.trailing).joined().compactMap(\.search).first)
         leading.setViews(next.leading.map(group), in: .leading)
         let more = next.overflow.isEmpty ? [] : [moreButton(words: CoreLink().chromeWords)]
@@ -115,12 +116,23 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
     /// Holds `said` as the strip's search, its field over the strip; the one it held stays as it stands.
     private func hold(searchOf said: (field: AppKitSearchFieldView, collapses: Bool)?) {
         if search?.field !== said?.field {
+            search?.field.leaves(self)
             search?.release()
+            said?.field.stands(on: self)
             search = said.map { said in AppKitBarSearch(said.field) { [weak self] in self?.needsLayout = true } }
             if let field = search?.field { addSubview(field) }
         }
         if let said { search?.take(collapses: said.collapses, saying: CoreLink().chromeWords.search) }
     }
+
+    /// Lets its field go as another bar takes the search, holding none; what it draws around it is drawn again next time.
+    /// Design: docs/design/host/pages.md#a-bars-search
+    func letGoOfSearch() {
+        search?.release()
+        search = nil
+        drawsAgain = true
+    }
+    private var drawsAgain = false
 
     /// What the strip's room is identified by.
     static let roomIdentifier = NSUserInterfaceItemIdentifier("StateUI.room")

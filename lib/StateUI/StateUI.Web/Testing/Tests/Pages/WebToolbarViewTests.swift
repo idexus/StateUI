@@ -269,4 +269,77 @@ final class WebToolbarViewTests: XCTestCase {
         XCTAssertEqual(bar.buttons.count, 1)
         XCTAssertFalse(try WebBrowser.truth("e.checkVisibility()", on: bar.node), "its items changing show it no more")
     }
+
+    /// A SEARCH WITH NOTHING AFTER IT FOLDS AS ONE AMONG ACTIONS DOES: where its field would stand past the strip's end,
+    /// or over an action at its start, it is its magnifier.
+    func testASearchAtTheStripsEndFoldsWhereItDoesNotFit() throws {
+        for start in [false, true] {
+            let host = WebRuntime.running(reducesMotion: true) {
+                VStack {
+                    Toolbar {
+                        if start { Button("Add an entry") {}.placement(at: .start) } else { Button("Add an entry") {} }
+                        SearchField(State(wrappedValue: "").projectedValue)
+                    }
+                }.width(200)
+            }
+            defer { host.finish() }
+            let native = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+            host.settle { (try? self.box(native, "width")) == 200 }
+            for _ in 0..<5 { host.step() }
+            XCTAssertEqual(native.search.standing, .folded, "no room for a field, the action at the start: \(start)")
+        }
+    }
+
+    func testAFoldedSearchTakesInputOnlyWhenItsFieldDoes() throws {
+        let enabled = State(wrappedValue: false)
+        let query = State(wrappedValue: "")
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    SearchField(query.projectedValue).collapses(.always).isEnabled(enabled.wrappedValue)
+                }.width(400)
+            }
+        }
+        defer { host.finish() }
+        let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        host.settle { bar.search.standing == .folded }
+        let button = bar.search.button.node
+        for value in [false, true, false] {
+            enabled.wrappedValue = value
+            host.step()
+            XCTAssertEqual(try WebBrowser.truth("!e.disabled", on: button), value, "the magnifier")
+            if !value {
+                try WebBrowser.run("e.click()", on: button)
+                host.step()
+                XCTAssertEqual(bar.search.standing, .folded, "a disabled search stays folded")
+            }
+        }
+    }
+
+    /// The program can begin and end a query while nothing else on the page changes.
+    func testAFoldedSearchFollowsTheProgramsWords() throws {
+        let query = State(wrappedValue: "")
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    Button("Add") {}
+                    SearchField(query.projectedValue).collapses(.always)
+                }.width(400)
+            }
+        }
+        defer { host.finish() }
+        let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        host.settle { bar.search.standing == .folded }
+        XCTAssertEqual(bar.search.standing, .folded)
+
+        query.wrappedValue = "rain"
+        host.settle { bar.search.standing == .opened }
+        XCTAssertEqual(bar.search.standing, .opened, "the program's nonempty query is visible")
+        let field = try XCTUnwrap(bar.search.field)
+        XCTAssertEqual(WebRelay.value(of: field.node), "rain")
+
+        query.wrappedValue = ""
+        host.settle { bar.search.standing == .folded }
+        XCTAssertEqual(bar.search.standing, .folded, "empty and without the keyboard")
+    }
 }

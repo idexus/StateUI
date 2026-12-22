@@ -8,7 +8,9 @@
 /// each reporting every change of its words, and a field the Return key.
 /// Design: docs/design/platforms/web/controls.md#a-field
 @MainActor
-final class WebTextInputView: WebDOMView, WebWordsView {
+final class WebTextInputView: WebDOMView, WebWordsView, BarHeldSearch {
+    weak var holder: (any SearchHolding)?
+
     /// Which of the three the view is.
     enum Kind {
         case field, search, editor
@@ -66,10 +68,12 @@ final class WebTextInputView: WebDOMView, WebWordsView {
     /// The words the field holds; the relay leaves the user's caret where it stands when they are the same, and the
     /// user's undo steps go when they are not.
     func setText(_ text: String) {
+        let turned = text != said
         said = text
         WebRelay.setWords(node, text)
         selections.wordsWritten(text)
         fit()
+        if turned { holder?.searchTurned() }
     }
 
     /// The field's selection in the characters a reader counts, read off the UTF-16 units the browser counts.
@@ -92,7 +96,13 @@ final class WebTextInputView: WebDOMView, WebWordsView {
 
     override func setEnabled(_ enabled: Bool) {
         attribute("disabled", enabled ? nil : "")
+        guard enabled != takesInput else { return }
+        takesInput = enabled
+        holder?.searchTurned()
     }
+
+    /// Whether its element says it takes input.
+    private(set) var takesInput = true
 
     /// The outline the tree gives the field - its color and width - and the shape its ground and outline follow, over
     /// the page's own frame; the page's where it gives none. Only the border and the corners: the background

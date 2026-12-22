@@ -531,7 +531,7 @@ class WinUIView {
     }
 
     /// Whether the keyboard was in the view when the relay last said; nil before it said anything.
-    private var heardFocus: Bool?
+    private(set) var heardFocus: Bool?
 
     /// The keyboard came into the view or left it. A control standing in the view's place takes the keyboard the
     /// one before it held, and says it came: the view hears a change, not the control's every word of it.

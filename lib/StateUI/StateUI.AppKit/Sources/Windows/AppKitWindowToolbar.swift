@@ -49,7 +49,7 @@ struct AppKitToolbarAction {
     /// The search a strip holds among its parts, typed into `field`.
     static func search(_ field: AppKitSearchFieldView, collapses: Bool) -> AppKitToolbarAction {
         var search = AppKitToolbarAction(
-            identifier: AppKitWindowToolbar.search, title: "", image: nil, isEnabled: true, perform: {})
+            identifier: AppKitWindowToolbar.search, title: "", image: nil, isEnabled: field.takesInput, perform: {})
         search.search = (field, collapses)
         return search
     }
@@ -157,7 +157,7 @@ struct AppKitWindowChrome {
 /// AppKit owns placement, overflow, the toolbar's material and window
 /// dragging. A search field becomes the field of a native search item.
 @MainActor
-final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
+final class AppKitWindowToolbar: NSObject, NSToolbarDelegate, SearchHolding {
     static let back = NSToolbarItem.Identifier("StateUI.back")
     static let title = NSToolbarItem.Identifier("StateUI.title")
     static let search = NSToolbarItem.Identifier("StateUI.search")
@@ -234,8 +234,11 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
     /// Follows the search of `chrome` where it always collapses: it folds again as it lets the keyboard go empty.
     private func follow(_ chrome: AppKitWindowChrome) {
         if chrome.search !== shown?.search {
-            (shown?.search as? AppKitSearchFieldView)?.onStandingChanged = nil
+            let before = shown?.search as? AppKitSearchFieldView
+            before?.leaves(self)
+            before?.onStandingChanged = nil
             searchFold = BarSearchFold()
+            (chrome.search as? AppKitSearchFieldView)?.stands(on: self)
         }
         guard let field = chrome.search as? AppKitSearchFieldView else { return }
         field.onStandingChanged = !chrome.searchCollapses ? nil : { [weak self, weak field] letsKeyboardGo in
@@ -243,6 +246,14 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
             if letsKeyboardGo || field.currentEditor() == nil { searchFold.letKeyboardGo(holding: field.stringValue) }
             apply(shown)
         }
+    }
+
+    /// Lets its field go as another bar takes the search, holding none; what it draws around it is drawn again next time.
+    /// Design: docs/design/host/pages.md#a-bars-search
+    func letGoOfSearch() {
+        (shown?.search as? AppKitSearchFieldView)?.onStandingChanged = nil
+        shown?.search = nil
+        searchFold = BarSearchFold()
     }
 
     /// Whether the search of `chrome` stands as its magnifier.
@@ -409,6 +420,12 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
             && zip(sidebarBehind.flatMap { $0 }, sidebarOverflowActions).allSatisfy { $0.draws(like: $1) }
             && chrome.words == words
 
+        // An item standing for another kind of item, another view or another sidebar now is made again.
+        let isMadeAgain = { [actions, views, sidebar] (identifier: NSToolbarItem.Identifier) in
+            [.toggleSidebar, .sidebarTrackingSeparator].contains(identifier) && chrome.sidebar !== sidebar
+                || (actions[identifier]?.menu == nil) != (nextActions[identifier]?.menu == nil)
+                || views[identifier] !== nextViews[identifier]
+        }
         identifiers = nextIdentifiers
         menus = menus.filter { nextActions[$0.key]?.menu != nil }
         sidebar = chrome.sidebar
@@ -423,12 +440,17 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
             return
         }
 
-        while !toolbar.items.isEmpty {
-            toolbar.removeItem(at: toolbar.items.count - 1)
+        // The others stay in their window: a search made again would lose the keyboard with it.
+        for index in toolbar.items.indices.reversed() where isMadeAgain(toolbar.items[index].itemIdentifier) {
+            toolbar.removeItem(at: index)
         }
-        for (index, identifier) in nextIdentifiers.enumerated() {
-            toolbar.insertItem(withItemIdentifier: identifier, at: index)
+        for change in nextIdentifiers.difference(from: toolbar.items.map(\.itemIdentifier)) {
+            switch change {
+            case .remove(let index, _, _): toolbar.removeItem(at: index)
+            case .insert(let index, let identifier, _): toolbar.insertItem(withItemIdentifier: identifier, at: index)
+            }
         }
+        toolbar.items.forEach(configure)
     }
 
     func toolbarDefaultItemIdentifiers(_ toolbar: NSToolbar) -> [NSToolbarItem.Identifier] {

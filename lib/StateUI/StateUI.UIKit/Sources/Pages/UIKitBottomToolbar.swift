@@ -23,10 +23,9 @@ struct UIKitBottomToolbar {
     var systemStandsItsSearch = false
     var showsAgain: (() -> Void)?
 
-    /// The bar's search; nil for none.
-    private var search: (view: UIKitBarSearchView, collapses: Bool)? {
-        (leadingActions + actions).joined().lazy.compactMap(\.search).first
-    }
+    /// The bar's search, and the action standing it; nil for none.
+    private var searchAction: UIKitToolbarAction? { (leadingActions + actions).joined().first { $0.search != nil } }
+    private var search: (view: UIKitBarSearchView, collapses: Bool)? { searchAction?.search }
 
     /// What the space between the bar's edges, and its More button, are identified by.
     static let betweenIdentifier = "stateui.toolbar.between"
@@ -36,7 +35,7 @@ struct UIKitBottomToolbar {
     var itemsSaid: [[UIKitToolbarAction.Said]] {
         let said = { (action: UIKitToolbarAction) in
             var said = action.said
-            said.searchIsOpened = !systemStandsItsSearch && action.search?.view.holder.isOpened == true
+            said.searchIsOpened = !systemStandsItsSearch && action.searchHolder?.isOpened == true
             return said
         }
         return leadingActions.map { $0.map(said) } + [[]] + actions.map { $0.map(said) } + [[]] + overflow.map { $0.map(said) }
@@ -55,7 +54,7 @@ struct UIKitBottomToolbar {
     /// where it holds nothing.
     /// The search a phone's bar holds is the one its page's `navigationItem` holds.
     func items(measuring: Bool = false, on navigationItem: UINavigationItem? = nil) -> [UIBarButtonItem] {
-        if !systemStandsItsSearch, !measuring, let holder = search?.view.holder {
+        if !systemStandsItsSearch, !measuring, let holder = searchAction?.searchHolder {
             holder.onOpened = showsAgain
             holder.measuring = items(measuring: true)
             // Opened, it stands across the bar alone.

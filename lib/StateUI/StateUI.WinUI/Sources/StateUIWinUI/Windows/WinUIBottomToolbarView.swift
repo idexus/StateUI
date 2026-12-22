@@ -11,7 +11,7 @@ import CStateUIWinUI
 /// magnifier it folds into (`BarSearchFold`), which opens the box across the row.
 /// Design: docs/design/platforms/winui/pages.md#the-bar-at-the-foot
 @MainActor
-final class WinUIBottomToolbarView: WinUIView {
+final class WinUIBottomToolbarView: WinUIView, SearchHolding {
     /// The actions on the bar.
     private var actions = WinUIToolbarActions(bar: .foot)
 
@@ -56,7 +56,9 @@ final class WinUIBottomToolbarView: WinUIView {
         foldedWidth = nil
         let box = chosen.search?.winUI.view as? WinUISearchFieldView
         if box !== search {
+            search?.leaves(self)
             search?.leavesItsBar()
+            box?.stands(on: self)
             search = box
             fold = BarSearchFold()
             box?.standsOnABar { [weak self] letsKeyboardGo in self?.searchChanged(letsKeyboardGo) }
@@ -66,9 +68,24 @@ final class WinUIBottomToolbarView: WinUIView {
         invalidateMeasure()
     }
 
-    /// Draws the row's actions around its search standing as it does: those written before a box before it, those after
-    /// it after; around a magnifier all at the end; none beside a box opened across the row.
+    /// Lets its field go as another bar takes the search, holding none; what it draws around it is drawn again next time.
+    /// Design: docs/design/host/pages.md#a-bars-search
+    func letGoOfSearch() {
+        search?.leavesItsBar()
+        search = nil
+        stateui_winui_bottom_toolbar_set_search(handle, nil)
+    }
+
     private func draw() {
+        showActions(standing)
+        stateui_winui_bottom_toolbar_set_search(handle, standing == .folded ? nil : search?.handle)
+        // Actions drawn anew take the words' color the bar wears.
+        if look.background != nil || look.foreground != nil { dress() }
+    }
+
+    /// Draws the row's actions around a search standing as `standing`: those written before a box before it, those
+    /// after it after; around a magnifier all at the end; none beside a box opened across the row.
+    private func showActions(_ standing: BarSearchFold.Standing) {
         let action = WinUIWindowController.action
         let groups = { (parts: [BarPart]) in
             BarPart.groups(of: parts, leavingRoomOn: "WinUI's command bar").map { $0.map(action) }
@@ -86,9 +103,6 @@ final class WinUIBottomToolbarView: WinUIView {
             case .opened: actions.show(leading: [], trailing: [], overflow: [], on: handle)
             }
         }
-        stateui_winui_bottom_toolbar_set_search(handle, standing == .folded ? nil : search?.handle)
-        // Actions drawn anew take the words' color the bar wears.
-        if look.background != nil || look.foreground != nil { dress() }
     }
 
     /// The magnifier the search folds into, a command of the row's as any.
@@ -98,6 +112,8 @@ final class WinUIBottomToolbarView: WinUIView {
             fold.open()
             standSearch()
             measureAgain()
+            // A box just stood is in no window until WinUI lays the row out, and refuses the keyboard till then.
+            stateui_winui_update_layout(handle)
             if let search { _ = stateui_winui_focus(search.handle, true) }
         }
     }
@@ -113,9 +129,9 @@ final class WinUIBottomToolbarView: WinUIView {
     private func standSearch() {
         if let search, let width {
             if foldedWidth == nil {
-                standing = .folded
-                draw()
-                foldedWidth = measure(width: nil, height: nil).width
+                // The command bars alone: a box taken out to measure the row would let the keyboard go.
+                showActions(.folded)
+                foldedWidth = stateui_winui_bottom_toolbar_actions_width(handle)
             }
             standing = fold.standing(
                 room: width - (foldedWidth ?? 0) + Self.magnifier, least: Self.leastSearch,
@@ -167,6 +183,7 @@ final class WinUIBottomToolbarView: WinUIView {
 
     override func detach() {
         super.detach()
+        search?.leaves(self)
         search?.leavesItsBar()
         search = nil
         actions = WinUIToolbarActions(bar: .foot)

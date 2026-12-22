@@ -17,8 +17,8 @@
     /// The groups behind the overflow, each a section of it, in reading order.
     public private(set) var overflowSections: [[MountedElement]] = []
 
-    /// The search on the bar (`ToolbarSearchField`): the first in reading order - the nearest declarer's - nil for
-    /// none. A page's top bar stands it apart from its actions, as its platform does; a bar at a page's foot and a
+    /// The search on the bar (`ToolbarSearchField`): the nearest declarer's, a hidden sidebar's after every one of the
+    /// detail's, one declarer's in reading order; nil for none. A page's top bar stands it apart from its actions, as its platform does; a bar at a page's foot and a
     /// toolbar standing in content hold it among their parts (`BarPart.search`).
     /// Design: docs/design/host/pages.md#a-bars-search
     public private(set) var search: MountedElement?
@@ -54,31 +54,37 @@
     /// The actions of `declared` standing in `pane` of a sidebar view's bar - all of them where it is nil, a page off
     /// any sidebar view - its sidebar shown on screen or not; its search among its parts where `holdsSearch` says.
     init(_ declared: [Declared], pane: SidebarViewPane?, sidebarShown: Bool, holdsSearch: Bool = false) {
-        var placed: [(group: Declared, position: ToolbarPosition, index: Int)] = []
+        var placed: [Placed] = []
         for (index, group) in declared.enumerated() {
-            guard var position = group.position else { continue }
+            guard let position = group.position else { continue }
+            var each = Placed(group: group, position: position, index: index)
             if let pane {
                 var stands = group.pane
                 // The sidebar's part not shown: its groups stand at the start of the detail's, or hide with it.
                 if stands == .sidebar, !sidebarShown {
                     if group.hidesWithSidebar { continue }
-                    (stands, position) = (.detail, position == .overflow ? .overflow : .start)
+                    stands = .detail
+                    (each.position, each.isMoved) = (position == .overflow ? .overflow : .start, true)
                 }
                 guard stands == pane else { continue }
             }
-            placed.append((group, position, index))
+            placed.append(each)
         }
+        let searches = placed.filter { Self.holdsSearch($0.group.element) }.sorted { $0.searchRank < $1.searchRank }
+        search = searches.first?.group.element.children.first { $0.type == .toolbarSearchField }
+        // A bar holds one: a second is left out, said once.
+        if searches.count > 1 { Complaints.say(Self.secondSearchWords) }
 
-        for position in [ToolbarPosition.start, .end, .overflow] {
+        for position in Placed.reading {
             let outerFirst = position != .end
             // By order, then the outer at the edge - first at the start, last at the end - then as declared.
-            let key = { (each: (group: Declared, position: ToolbarPosition, index: Int)) in
+            let key = { (each: Placed) in
                 (each.group.order, outerFirst ? each.group.depth : -each.group.depth, each.index)
             }
             let standing = placed.filter { $0.position == position }.sorted { key($0) < key($1) }
             for each in standing {
-                let searches = take(searchOf: each.group.element)
-                guard let part = searches && holdsSearch ? search.map(BarPart.search) : Self.part(of: each.group.element)
+                let isSearch = holdsSearch && each.index == searches.first?.index
+                guard let part = isSearch ? search.map(BarPart.search) : Self.part(of: each.group.element)
                 else { continue }
                 switch position {
                 case .start: start.append(part)
@@ -97,16 +103,26 @@
         if BarPart.groups(of: start + end).isEmpty, !holdsSearch || search == nil { (start, end) = ([], []) }
     }
 
-    /// Takes the search `group` holds as the bar's, where the bar holds none yet; a second is left out, said once.
-    /// Answers whether it took one.
-    private mutating func take(searchOf group: MountedElement) -> Bool {
-        guard let found = group.children.first(where: { $0.type == .toolbarSearchField }) else { return false }
-        guard search == nil else {
-            Complaints.say(Self.secondSearchWords)
-            return false
+    /// Whether `group` holds a search.
+    static func holdsSearch(_ group: MountedElement) -> Bool {
+        group.children.contains { $0.type == .toolbarSearchField }
+    }
+
+    /// A declared group where it stands on this bar.
+    @MainActor private struct Placed {
+        static let reading: [ToolbarPosition] = [.start, .end, .overflow]
+
+        let group: Declared
+        var position: ToolbarPosition
+        let index: Int
+
+        /// Whether it stands here in place of its sidebar's part, which is hidden.
+        var isMoved = false
+
+        /// How near its declarer stands for the bar's one search, the nearest lowest.
+        var searchRank: (Int, Int, Int, Int, Int) {
+            (isMoved ? 1 : 0, -group.depth, Self.reading.firstIndex(of: position) ?? 0, group.order, index)
         }
-        search = found
-        return true
     }
 
     /// The same bar with no search on it.

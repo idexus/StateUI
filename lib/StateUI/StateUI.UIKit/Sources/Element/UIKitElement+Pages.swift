@@ -60,7 +60,9 @@ extension UIKitElement {
         chrome.actions = Self.groups(actions.end, rooms: false)
         chrome.overflow = actions.overflowSections.map { $0.map(Self.action) }
         let search = actions.search ?? (Self.systemStandsTheFootsSearch ? element.chromeBottomActions.search : nil)
-        chrome.search = (search?.uiKit.view as? UIKitBarSearchView)?.controller
+        chrome.search = search.flatMap { search in
+            (search.uiKit.view as? UIKitBarSearchView).map(search.uiKit.searchController(of:))
+        }
         chrome.searchStandsAtTheFoot = search != nil && actions.search == nil
         chrome.searchCollapses = search?.alwaysCollapses == true
         if element.offersItsSheetsClose { chrome.closes = { [weak self] in self?.closeItsSheet() } }
@@ -101,7 +103,9 @@ extension UIKitElement {
                 BarPart.roomLeftOut(on: "UIKit's navigation bar")
                 return nil
             case .search(let search):
-                return (search.uiKit.view as? UIKitBarSearchView).map { [.search($0, collapses: search.alwaysCollapses)] }
+                return (search.uiKit.view as? UIKitBarSearchView).map {
+                    [.search($0, of: search.uiKit, collapses: search.alwaysCollapses)]
+                }
             }
         }
     }

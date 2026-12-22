@@ -330,12 +330,23 @@ an item does; behind the overflow they are an entry nobody can choose
 
 A search (`ToolbarSearchField`) stands on the bar it is written on
 (`ChromeActions.search`): no group holds it, it never leaves for
-the overflow and it counts as no action. A bar holds one: the first in the
-order above - the nearest declarer's - and a second declared for it is left
-out, said once (`secondSearchWords`) - a window's one bar the detail's, else
+the overflow and it counts as no action. A bar holds one: the nearest
+declarer's, whichever edge each is placed at - a hidden sidebar's, moved to its
+detail's bar, after every one of the detail's own - and a second declared for it
+is left out, said once (`secondSearchWords`) - a window's one bar the detail's, else
 the sidebar's part's (`WindowChrome.search`). A page holds one on its two
 bars, as a platform's own search is the page's: the foot's is left out beside
 the top bar's (`bothBarsSearchWords`).
+
+A search is one field, where an action is drawn once a bar, so two rules keep it
+in one place. Declared around pages - on a stack, tabs, a sidebar view - or in a
+hidden sidebar, it stands on the page shown alone (`isShownByItsArrangements`): a
+covered page's bar holds none. And one bar holds its field at a time
+(`BarHeldSearch`): the bar taking it has the one that stood it let go first
+(`SearchHolding.letGoOfSearch`), so whichever order the bars show themselves in,
+none lets go of a field another stands already. A sidebar shown or hidden on
+screen has the chrome shown again, whatever the change carries
+(`HostRuntime.sidebarShown`).
 
 On a page's top bar each host stands it as its
 platform stands a bar's search: AppKit's search item at the toolbar's end,

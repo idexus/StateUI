@@ -207,7 +207,9 @@ final class AppKitSidebarView: AppKitPanelView {
         guard adaptation.room(Double(bounds.width), breakpoint: Self.sidebarRoom, shown: isEffectivelyPresented)
         else { return }
 
-        setSidebarPresented(true, reporting: true)
+        setSidebarPresented(true, reporting: false)
+        // Heard, it shows the window's chrome again, which lays the window out: said once this pass is over.
+        Task { @MainActor [weak self] in self?.onPresentationChanged?(true) }
     }
 
     private func setSidebarPresented(_ presented: Bool, reporting: Bool) {

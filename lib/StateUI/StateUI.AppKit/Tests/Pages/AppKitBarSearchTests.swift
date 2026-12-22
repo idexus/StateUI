@@ -132,4 +132,119 @@ final class AppKitBarSearchTests: XCTestCase {
         settle(host)
         XCTAssertEqual(standing(), [AppKitWindowToolbar.searchButton], "empty, it folds")
     }
+
+    /// A SEARCH AT A SIDEBAR'S FOOT COMES BACK WITH ITS SIDEBAR: hidden, the sidebar hands it to the detail's foot; shown
+    /// again it takes it back, and the detail's strip letting it go takes nothing from the one it stands on.
+    func testASidebarsSearchComesBackWithItsSidebar() throws {
+        let (query, shows) = (query, State(wrappedValue: true))
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            SidebarView {
+                Text("Folders").pageTitle("Folders").toolbar(.bottom) { SearchField(query.projectedValue).id("search") }
+            } detail: {
+                Text("Notes").pageTitle("Notes")
+            }
+            .showsSidebar(shows.projectedValue)
+        }
+        defer { host.finish() }
+        let window = try XCTUnwrap(host.windowsForTesting.first?.window)
+        window.setContentSize(NSSize(width: 1200, height: 800))
+        settle(host)
+        let split = try XCTUnwrap(host.nativeViews(AppKitSidebarView.self).first)
+        let field = try XCTUnwrap(host.viewForTesting(id: .named("search")) as? AppKitSearchFieldView)
+        XCTAssertTrue(split.isEffectivelyPresentedForTesting)
+        XCTAssertTrue(field.superview is AppKitBottomToolbar, "at the sidebar's foot")
+
+        split.toggleForTesting()
+        for _ in 0..<3 { settle(host) }
+        XCTAssertTrue(field.isDescendant(of: split.detailSurfaceForTesting), "the sidebar hidden, at the detail's")
+
+        split.toggleForTesting()
+        for _ in 0..<3 { settle(host) }
+        XCTAssertTrue(field.superview is AppKitBottomToolbar, "shown again, at the sidebar's foot")
+        XCTAssertFalse(field.isDescendant(of: split.detailSurfaceForTesting))
+    }
+
+    /// A SEARCH MOVED FROM THE TOP BAR TO THE FOOT FOLDS THERE AS ONE WRITTEN THERE: opened and left empty, it is its
+    /// magnifier again, the strip's items back.
+    func testASearchMovedToTheFootFoldsThere() throws {
+        let (query, edge) = (query, State(wrappedValue: ToolbarEdge.top))
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").pageTitle("Notes").toolbar(edge.wrappedValue) {
+                    Button("Sort") {}.id("sort")
+                    SearchField(query.projectedValue).collapses(.always).id("search")
+                }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        settle(host)
+        edge.wrappedValue = .bottom
+        settle(host)
+        let strip = try XCTUnwrap(host.nativeViews(AppKitBottomToolbar.self).first)
+        let search = try XCTUnwrap(strip.search)
+        XCTAssertEqual(search.standing, .folded)
+        search.part.button.performClick(nil)
+        settle(host)
+        XCTAssertEqual(search.standing, .opened)
+        try XCTUnwrap(search.field.window).makeFirstResponder(nil)
+        settle(host)
+        XCTAssertEqual(search.standing, .folded, "empty, it folds")
+        XCTAssertFalse(strip.runs.contains { $0.isHidden }, "the strip's items back")
+    }
+
+    /// A SEARCH ENABLED ONCE ITS STRIP STANDS IS OPENED BY ITS MAGNIFIER: the magnifier takes input as its search does, now.
+    func testTheMagnifierTakesInputAsItsSearchDoesNow() throws {
+        let (query, enabled) = (query, State(wrappedValue: false))
+        let host = AppKitRuntime.running {
+            VStack {
+                Toolbar {
+                    Button("Add") {}
+                    SearchField(query.projectedValue).collapses(.always).isEnabled(enabled.wrappedValue).id("search")
+                }
+                .width(400)
+            }
+        }
+        defer { host.finish() }
+        settle(host)
+        let search = try XCTUnwrap(host.nativeViews(AppKitBottomToolbar.self).first?.search)
+        XCTAssertFalse(search.part.button.isEnabled)
+        enabled.wrappedValue = true
+        settle(host)
+        XCTAssertTrue(search.part.button.isEnabled, "enabled since")
+        XCTAssertTrue(search.field.isHidden, "folded still")
+        search.part.button.performClick(nil)
+        settle(host)
+        XCTAssertEqual(search.standing, .opened)
+    }
+
+    /// AN ITEM COMING BESIDE THE SEARCH LEAVES IT THE KEYBOARD: only what changed of the bar is made again, whether the
+    /// search stands by itself or was opened from its magnifier.
+    func testAnItemComingBesideTheSearchLeavesItTheKeyboard() throws {
+        for collapse in [SearchCollapse.automatic, .always] {
+            let (query, finds) = (query, State(wrappedValue: false))
+            let host = AppKitRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Root").pageTitle("Notes").toolbar {
+                        if finds.wrappedValue { Button("Clear") {}.id("clear") }
+                        SearchField(query.projectedValue).collapses(collapse).id("search")
+                    }
+                } destination: { _ in Text("Pushed") }
+            }
+            defer { host.finish() }
+            settle(host)
+            let bar = try XCTUnwrap(host.windowsForTesting.first).toolbarForTesting
+            if collapse == .always { bar.performForTesting(AppKitWindowToolbar.searchButton) }
+            settle(host)
+            let item = { bar.itemForTesting(AppKitWindowToolbar.search) as? NSSearchToolbarItem }
+            let field = try XCTUnwrap(item()?.searchField)
+            XCTAssertTrue(try XCTUnwrap(field.window).makeFirstResponder(field))
+            XCTAssertNotNil(field.currentEditor())
+
+            finds.wrappedValue = true
+            settle(host)
+            XCTAssertNotNil(bar.itemForTesting(titled: "Clear"), "\(collapse)")
+            XCTAssertTrue(item()?.searchField === field, "\(collapse): the search stands")
+            XCTAssertNotNil(field.currentEditor(), "\(collapse): and keeps the keyboard")
+        }
+    }
 }

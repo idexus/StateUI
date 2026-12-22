@@ -923,6 +923,9 @@ void stateui_winui_sheet_set_action_menu(StateUIObjectRef sheet, int32_t place, 
                                          char const *const *identifiers, char const *const *icons,
                                          bool const *destructive, int32_t const *keys, int32_t const *modifiers,
                                          bool const *givesWay, int32_t count);
+/// Stands `view`, the bar's search, on a line of its own under the sheet's title and actions; null takes it out.
+void stateui_winui_sheet_set_search(StateUIObjectRef sheet, StateUIObjectRef view);
+
 /// Paints the head of a sheet's card as a bar: on its ground - WinUI's own, a color `argb`, or the in-app acrylic in
 /// it - or on `gradient` where it is a line's or a point's, its title, buttons and actions in `foreground` where
 /// `hasForeground`, in the theme `theme` - a `StateUITheme` - its band asks for.
@@ -1470,6 +1473,9 @@ void stateui_winui_bottom_toolbar_set_actions(StateUIObjectRef bar, char const *
                                         int32_t count);
 /// Stands `view`, the bar's search, in the room between its leading actions and the rest; null takes it out.
 void stateui_winui_bottom_toolbar_set_search(StateUIObjectRef bar, StateUIObjectRef view);
+
+/// How wide the bar's command bars ask to stand, in DIPs, its search left where it stands.
+double stateui_winui_bottom_toolbar_actions_width(StateUIObjectRef bar);
 void stateui_winui_bottom_toolbar_set_action_menu(StateUIObjectRef bar, int32_t place, bool longPress, void *snapshot,
                                             int32_t const *kinds, char const *const *titles, bool const *enabled,
                                             char const *const *identifiers, char const *const *icons,

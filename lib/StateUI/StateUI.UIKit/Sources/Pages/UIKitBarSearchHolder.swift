@@ -15,7 +15,7 @@ final class UIKitBarSearchHolder: UIView {
     /// The narrowest a toolbar's search stands as a field.
     static let least = 120.0
 
-    private unowned let bar: UIKitBarSearchView
+    private let bar: UIKitBarSearchView
     private let button = UIButton(configuration: .plain())
     private var fold = BarSearchFold()
 
@@ -36,7 +36,6 @@ final class UIKitBarSearchHolder: UIView {
     init(_ bar: UIKitBarSearchView) {
         self.bar = bar
         super.init(frame: .zero)
-        bar.searchBarStyle = .minimal
         button.configuration?.image = UIImage(systemName: "magnifyingglass")
         button.configuration?.contentInsets = .zero
         button.addAction(UIAction { [weak self] _ in self?.open() }, for: .primaryActionTriggered)
@@ -51,7 +50,11 @@ final class UIKitBarSearchHolder: UIView {
 
     /// Takes the search bar in, and the words and the state its magnifier shows.
     func take() {
-        if bar.superview !== self { addSubview(bar) }
+        if bar.superview !== self {
+            bar.searchBarStyle = .minimal
+            bar.isHidden = standing == .folded
+            addSubview(bar)
+        }
         button.accessibilityLabel = CoreLink().chromeWords.search
         button.isEnabled = bar.takesInput
     }

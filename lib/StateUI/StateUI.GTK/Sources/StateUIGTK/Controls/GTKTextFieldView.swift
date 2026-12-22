@@ -229,7 +229,9 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
 /// its words as a field does.
 /// Design: docs/design/platforms/gtk/controls.md#a-search-field
 @MainActor
-final class GTKSearchFieldView: GTKTextFieldView {
+final class GTKSearchFieldView: GTKTextFieldView, BarHeldSearch {
+    weak var holder: (any SearchHolding)?
+
     /// Told as the bar it stands on may stand it otherwise: it lets the keyboard go - true - or the program writes its
     /// words.
     var onStandingChanged: ((_ letsKeyboardGo: Bool) -> Void)?

@@ -291,4 +291,110 @@ final class WinUIToolbarViewTests: XCTestCase {
             XCTAssertFalse(stateui_winui_title_bar_middle_holds(bar.handle, nil), "the box in the middle")
         }
     }
+
+    /// A SEARCH THAT GOES LEAVES THE TITLE BAR: its page declaring it no more, the bar's middle is empty.
+    func testASearchThatGoesLeavesTheTitleBar() throws {
+        try onUIThread {
+            let (query, searches) = (State(wrappedValue: ""), State(wrappedValue: true))
+            let host = WinUIRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").pageTitle("Notes").toolbar {
+                        Button("Add") {}
+                        if searches.wrappedValue { SearchField(query.projectedValue).id("search") }
+                    }
+                } destination: { _ in Text("Note") }
+            }
+            let bar = try XCTUnwrap(host.window).titleBar
+            host.settle { !stateui_winui_title_bar_middle_holds(bar.handle, nil) }
+            XCTAssertFalse(stateui_winui_title_bar_middle_holds(bar.handle, nil), "its box in the middle")
+
+            searches.wrappedValue = false
+            host.settle { stateui_winui_title_bar_middle_holds(bar.handle, nil) }
+            XCTAssertTrue(stateui_winui_title_bar_middle_holds(bar.handle, nil), "gone with its search")
+        }
+    }
+
+    /// A SEARCH KEEPS THE KEYBOARD AS ITS BAR'S ACTIONS TURN: typed into, a button beside it coming to be enabled.
+    func testASearchKeepsTheKeyboardAsItsBarsActionsTurn() throws {
+        try onUIThread {
+            let query = State(wrappedValue: "")
+            let host = WinUIRuntime.running {
+                VStack {
+                    Toolbar {
+                        SearchField(query.projectedValue).id("search")
+                        Button("Clear") { query.wrappedValue = "" }.isEnabled(!query.wrappedValue.isEmpty)
+                    }
+                }
+                .width(500)
+                .alignment(horizontal: .start)
+            }
+            let bar = try XCTUnwrap(host.views(WinUIToolbarView.self).first).bar
+            host.settle { bar.standing == .field && bar.drawn.count == 1 }
+            let search = try XCTUnwrap(bar.search)
+            host.settle { stateui_winui_focus(search.handle, true) }
+            XCTAssertTrue(stateui_winui_focused(search.handle), "the keyboard in the search")
+
+            query.wrappedValue = "r"
+            host.settle { bar.drawn.first?.isEnabled == true }
+            XCTAssertEqual(bar.drawn.first?.isEnabled, true, "the button turned")
+            XCTAssertTrue(stateui_winui_focused(search.handle), "and the search keeps the keyboard")
+        }
+    }
+
+    /// A SEARCH WRITTEN ANEW FOLDS STILL as it lets the keyboard go empty: its placeholder changed while it was folded.
+    func testASearchWrittenAnewFoldsStill() throws {
+        try onUIThread {
+            let (query, words) = (State(wrappedValue: ""), State(wrappedValue: "Search"))
+            let host = WinUIRuntime.running {
+                VStack {
+                    Toolbar {
+                        SearchField(query.projectedValue).placeholder(words.wrappedValue).collapses(.always).id("search")
+                        Button("Sort") {}
+                    }
+                }
+                .width(500)
+                .alignment(horizontal: .start)
+            }
+            let bar = try XCTUnwrap(host.views(WinUIToolbarView.self).first).bar
+            host.settle { bar.standing == .folded && bar.drawn.count == 2 }
+            words.wrappedValue = "Search 12 notes"
+            host.runtime.pump.turn()
+
+            bar.chose(0)
+            host.settle { bar.standing == .opened }
+            XCTAssertEqual(bar.standing, .opened)
+            bar.search?.focusChanged(true)
+            bar.search?.focusChanged(false)
+            XCTAssertEqual(bar.standing, .folded, "let go empty")
+        }
+    }
+
+    /// A MAGNIFIER OPENS ITS SEARCH WITH THE KEYBOARD IN IT, on the title bar and on a toolbar in content, though the box
+    /// never stood there before.
+    func testAMagnifierOpensItsSearchWithTheKeyboard() throws {
+        try onUIThread {
+            let query = State(wrappedValue: "")
+            let onTop = WinUIRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").toolbar { SearchField(query.projectedValue).collapses(.always).id("search") }
+                } destination: { _ in Text("Note") }
+            }
+            let title = try XCTUnwrap(onTop.window).titleBar
+            onTop.settle { title.drawn.count == 1 }
+            title.chose(0)
+            let top = try XCTUnwrap(onTop.view(id: .named("search")))
+            onTop.settle { stateui_winui_focused(top.handle) }
+            XCTAssertTrue(stateui_winui_focused(top.handle), "in the title bar")
+
+            let inContent = WinUIRuntime.running {
+                VStack { Toolbar { SearchField(query.projectedValue).collapses(.always).id("search") } }.width(500)
+            }
+            let bar = try XCTUnwrap(inContent.views(WinUIToolbarView.self).first).bar
+            inContent.settle { bar.drawn.count == 1 }
+            bar.chose(0)
+            let box = try XCTUnwrap(bar.search)
+            inContent.settle { stateui_winui_focused(box.handle) }
+            XCTAssertTrue(stateui_winui_focused(box.handle), "in a toolbar in content")
+        }
+    }
 }

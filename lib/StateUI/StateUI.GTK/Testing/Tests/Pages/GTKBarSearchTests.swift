@@ -111,4 +111,120 @@ final class GTKBarSearchTests: XCTestCase {
             XCTAssertEqual(search.standing, .folded, "always its magnifier")
         }
     }
+
+    /// A SEARCH WHOSE BAR MOVES STANDS ON THE OTHER, ITSELF: at the foot in the action bar's row, at the top in the
+    /// search bar beneath the header, whichever it came from.
+    func testASearchMovesBetweenThePagesBars() throws {
+        try onUIThread {
+            let (query, edge) = (State(wrappedValue: "rain"), State(wrappedValue: ToolbarEdge.top))
+            let host = GTKRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").pageTitle("Notes").toolbar(edge.wrappedValue) { SearchField(query.projectedValue) }
+                } destination: { _ in Text("Note") }
+            }
+            let bars = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.pageBars.last)
+            let held = { (host.runtime.tree.root?.first(type: .toolbarSearchField)?.native as? GTKElement)?.view }
+            for stands in [ToolbarEdge.bottom, .top, .bottom] {
+                edge.wrappedValue = stands
+                host.step()
+                let field = try XCTUnwrap(held())
+                let holder = try XCTUnwrap(stands == .top ? bars.searchingForTesting?.bar : bars.bottomToolbar?.search?.row)
+                XCTAssertNotEqual(gtk_widget_is_ancestor(field.widget, holder), 0, "on the bar at \(stands)")
+            }
+        }
+    }
+
+    /// THE FIELD NEVER LEAVES THE BAR TO BE MEASURED: what stands beside it turning at each letter, its entry stays on
+    /// the page - one hidden, if only to be shown again at once, loses the keyboard on GTK's next frame.
+    func testTheFieldStaysOnThePageAsItsBarTurns() throws {
+        try onUIThread {
+            let (query, found) = (State(wrappedValue: ""), State(wrappedValue: 0))
+            let host = GTKRuntime.running(reducesMotion: true) {
+                VStack {
+                    Toolbar {
+                        Button("Add") {}
+                        SearchField(query.projectedValue)
+                        Text("\(found.wrappedValue) found")
+                    }
+                    .width(600)
+                }
+            }
+            host.layOut()
+            let search = try XCTUnwrap(host.views(GTKToolbarView.self).first?.bar.search)
+            XCTAssertEqual(search.standing, .field)
+
+            let hidden = UnsafeMutablePointer<Int>.allocate(capacity: 1)
+            hidden.initialize(to: 0)
+            let counts: @convention(c) (UnsafeMutableRawPointer?, gpointer?) -> Void = { _, data in
+                data?.assumingMemoryBound(to: Int.self).pointee += 1
+            }
+            let entry = UnsafeMutableRawPointer(search.field.widget)
+            let heard = g_signal_connect_data(
+                entry, "unmap", unsafeBitCast(counts, to: GCallback.self), hidden, nil, GConnectFlags(rawValue: 0))
+            defer {
+                g_signal_handler_disconnect(entry, heard)
+                hidden.deallocate()
+            }
+            for number in 1...3 {
+                found.wrappedValue = number
+                host.step()
+            }
+            XCTAssertEqual(search.standing, .field)
+            XCTAssertEqual(hidden.pointee, 0, "the entry hidden under the keyboard")
+        }
+    }
+
+    /// A FOOT COME BACK STANDS ITS SEARCH BY THE ROOM IT HAS: folded among more actions than fit, and folded again once
+    /// a state takes the bar's items away and gives them back.
+    func testAFootComeBackFoldsItsSearchAgain() throws {
+        try onUIThread {
+            let shows = State(wrappedValue: true)
+            let host = GTKRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").pageTitle("Notes").toolbar(.bottom) {
+                        if shows.wrappedValue {
+                            (0..<12).map { number in Button("A longer action \(number)") {} }
+                            SearchField(State(wrappedValue: "").projectedValue)
+                        }
+                    }
+                } destination: { _ in Text("Note") }
+            }
+            let bars = try XCTUnwrap(host.views(GTKNavigationStackView.self).first?.pageBars.last)
+            host.settle { bars.bottomToolbar?.search?.standing == .folded }
+            XCTAssertEqual(bars.bottomToolbar?.search?.standing, .folded, "no room at first")
+
+            shows.wrappedValue = false
+            host.settle { bars.bottomToolbar?.search == nil }
+            shows.wrappedValue = true
+            host.settle { bars.bottomToolbar?.search != nil }
+            for _ in 0..<3 { host.step() }
+            XCTAssertEqual(bars.bottomToolbar?.search?.standing, .folded, "nor as it comes back")
+        }
+    }
+
+    func testAnActionBarsMagnifierFollowsTheFieldsSensitivity() throws {
+        try onUIThread {
+            let enabled = State(wrappedValue: false)
+            let query = State(wrappedValue: "")
+            let host = GTKRuntime.running(reducesMotion: true) {
+                VStack {
+                    Toolbar {
+                        SearchField(query.projectedValue).collapses(.always).isEnabled(enabled.wrappedValue)
+                    }
+                    .width(400)
+                }
+            }
+            host.layOut()
+            let bar = try XCTUnwrap(host.views(GTKToolbarView.self).first).bar
+            let search = try XCTUnwrap(bar.search)
+            for value in [false, true, false] {
+                enabled.wrappedValue = value
+                host.step()
+                XCTAssertTrue(bar.search === search)
+                XCTAssertEqual(gtk_widget_get_sensitive(search.field.widget) != 0, value)
+                XCTAssertEqual(gtk_widget_get_sensitive(search.button.widget) != 0, value,
+                               "the magnifier follows the same field")
+            }
+        }
+    }
 }

@@ -4,8 +4,8 @@
 #if os(iOS)
 import UIKit
 
-/// The search controller a page's bar search stands in: its search bar is the element's own view, which holds the
-/// controller - the controller holds it weakly, so neither keeps the other. The page shows its own results, so the
+/// The search controller a page's bar search stands in: its search bar is the element's own view. UIKit's controller
+/// keeps the bar it is given, so the element keeps the controller and the bar knows it weakly. The page shows its own results, so the
 /// controller covers nothing.
 /// Design: docs/design/platforms/uikit/pages.md#the-bars-search
 @MainActor

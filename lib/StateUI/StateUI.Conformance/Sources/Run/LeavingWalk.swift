@@ -16,7 +16,7 @@
     }
 
     /// The items that come and go on a page's bar.
-    static let onTheBar = ["ToolbarButton", "ToolbarToggle", "ToolbarLabel"]
+    static let onTheBar = ["ToolbarButton", "ToolbarToggle", "ToolbarLabel", "ToolbarSearchField"]
 
     /// A specimen that did not come or go though its toggle was clicked: the walk proves nothing of it.
     public struct Unmoved: Error, CustomStringConvertible {
@@ -140,7 +140,8 @@ struct ComingAndGoing: View {
 }
 
 /// A page whose bar shows `element`'s specimen and takes it away again, a click on its toggle each way - dressed, with
-/// an ear for it and, a button, a menu: what a host answers with an action of its own.
+/// an ear for it and, a button, a menu: what a host answers with an action of its own; a search on a toolbar standing in
+/// content, which a host lays out itself.
 struct ComingAndGoingOnTheBar: View {
     let element: String
     let dressed: Bool
@@ -149,21 +150,29 @@ struct ComingAndGoingOnTheBar: View {
     var body: some View {
         let (element, dressed, shown) = (element, dressed, shown)
         let toggle = Button("Toggle") { self.shown.toggle() }.id("toggle")
+        let search = shown && element == "ToolbarSearchField"
+            ? { @MainActor in SearchField(State(wrappedValue: "").projectedValue).id("specimen") } : nil
+        let strip: [any View] = dressed ? search.map { search in [Toolbar { search() }] } ?? [] : []
         return NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-            DeclaringPage(beside: [toggle], key: "\(shown)") {
-                guard shown, element == "ToolbarButton" else { return [] }
-                let button = ToolbarButton("Save").id("specimen")
-                return [dressed ? button.onClicked {}.menu { MenuItem("Save as") } : button]
-            } toggles: {
-                guard shown, element == "ToolbarToggle" else { return [] }
-                let setting = ToolbarToggle("Ruler", isOn: false).id("specimen")
-                return [dressed ? setting.onToggled { _ in } : setting]
-            } labels: {
-                guard shown, element == "ToolbarLabel" else { return [] }
-                return [dressed
-                    ? ToolbarLabel(Label("Saved", icon: "test_dot.png").id("specimen"))
-                    : ToolbarLabel(Text("Saved").id("specimen"))]
-            }
+            DeclaringPage(
+                beside: [toggle] + strip, key: "\(shown)",
+                {
+                    guard shown, element == "ToolbarButton" else { return [] }
+                    let button = ToolbarButton("Save").id("specimen")
+                    return [dressed ? button.onClicked {}.menu { MenuItem("Save as") } : button]
+                },
+                toggles: {
+                    guard shown, element == "ToolbarToggle" else { return [] }
+                    let setting = ToolbarToggle("Ruler", isOn: false).id("specimen")
+                    return [dressed ? setting.onToggled { _ in } : setting]
+                },
+                labels: {
+                    guard shown, element == "ToolbarLabel" else { return [] }
+                    return [dressed
+                        ? ToolbarLabel(Label("Saved", icon: "test_dot.png").id("specimen"))
+                        : ToolbarLabel(Text("Saved").id("specimen"))]
+                },
+                search: dressed ? nil : search)
         } destination: { _ in Text("Pushed") }
     }
 }

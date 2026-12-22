@@ -52,10 +52,14 @@ struct UIKitToolbarAction {
     /// The bar's search, its field, and whether it always collapses; nil for another action.
     var search: (view: UIKitBarSearchView, collapses: Bool)?
 
-    /// The search a toolbar holds among its items, typed into `view`.
-    static func search(_ view: UIKitBarSearchView, collapses: Bool) -> UIKitToolbarAction {
+    /// What stands the search on a toolbar the system stands none in; nil for another action.
+    var searchHolder: UIKitBarSearchHolder? { search.flatMap { search in element?.holder(of: search.view) } }
+
+    /// The search of `element` a toolbar holds among its items, typed into `view`.
+    static func search(_ view: UIKitBarSearchView, of element: UIKitElement, collapses: Bool) -> UIKitToolbarAction {
         var search = UIKitToolbarAction(
-            title: "", icon: nil, isEnabled: true, isDestructive: false, identifier: nil, perform: {}, element: nil)
+            title: "", icon: nil, isEnabled: view.takesInput, isDestructive: false, identifier: nil, perform: {},
+            element: element)
         search.search = (view, collapses)
         return search
     }
@@ -103,12 +107,12 @@ struct UIKitToolbarAction {
     /// A button of the bar, in `tint` - a painted bar's words, nil for the bar's own - or red where it destroys
     /// something.
     func barItem(tint: UIColor?) -> UIBarButtonItem {
-        if let search {
+        if let search, let holder = searchHolder {
             // On a toolbar the system stands no search in: a view of the toolbar's own.
-            search.view.holder.collapses = search.collapses
-            search.view.holder.take()
-            let item = UIBarButtonItem(customView: search.view.holder)
-            item.hidesSharedBackground = search.view.holder.standing != .folded
+            holder.collapses = search.collapses
+            holder.take()
+            let item = UIBarButtonItem(customView: holder)
+            item.hidesSharedBackground = holder.standing != .folded
             return item
         }
         if isRoom {

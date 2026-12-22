@@ -42,6 +42,13 @@ final class UIKitToolbarView: UIToolbar {
         invalidateIntrinsicContentSize()
     }
 
+    /// UIKit keeps a button holding a view of its own once its bar is gone, unless the bar laid out without it: each lets
+    /// its view go with the bar.
+    /// Design: docs/design/platforms/uikit/pages.md#a-toolbar-standing-in-content
+    isolated deinit {
+        for item in items ?? [] where item.customView != nil { item.customView = nil }
+    }
+
     func wear(buttonStyle: BarButtonStyle) {
         guard buttonStyle != self.buttonStyle else { return }
         self.buttonStyle = buttonStyle

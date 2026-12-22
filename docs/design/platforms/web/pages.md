@@ -106,7 +106,7 @@ it does every word the page shows.
 
 The bar measures itself ([a bar with no room](../../host/pages.md#a-bar-with-no-room)):
 each standing `BarFit` tries is laid out on it, and the relay says whether its
-buttons and title stand over one another or beyond its edges (`crowded`). A
+buttons, title and search field stand over one another or beyond its edges (`crowded`). A
 title between the actions takes the bar's middle column, the columns around it
 as wide as what they hold (`data-crowded`), its words in the middle of it; one
 left less than a few letters' room - 72 pixels - stands hidden

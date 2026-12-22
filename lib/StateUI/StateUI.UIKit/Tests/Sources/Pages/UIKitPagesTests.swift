@@ -179,7 +179,7 @@ final class UIKitPagesTests: XCTestCase {
         host.settle { item()?.searchController != nil }
         let search = try XCTUnwrap(bar())
         XCTAssertTrue(item()?.searchController === search.controller, "the page's own search")
-        XCTAssertTrue(search.controller.searchBar === search, "its bar the element's view")
+        XCTAssertTrue(search.controller?.searchBar === search, "its bar the element's view")
         XCTAssertEqual(search.placeholder, "Search")
         // A phone stands the search as a button in its toolbar, the bar out of sight until it is pressed.
         let takesInput = {
@@ -226,7 +226,8 @@ final class UIKitPagesTests: XCTestCase {
 
         // What UIKit does as the user cancels: the bar emptied, then the controller dismissed.
         search.text = ""
-        search.controller.delegate?.didDismissSearchController?(search.controller)
+        let controller = try XCTUnwrap(search.controller)
+        controller.delegate?.didDismissSearchController?(controller)
         host.runtime.pump.turn()
         XCTAssertEqual(query.wrappedValue, "", "the state follows the emptied field")
     }

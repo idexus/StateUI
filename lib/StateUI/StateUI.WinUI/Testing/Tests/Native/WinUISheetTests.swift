@@ -159,4 +159,24 @@ final class WinUISheetTests: XCTestCase {
             XCTAssertEqual(Array(log.values.suffix(2)), ["beneath appearing", "beneath navigatedTo"], "shown again, as a move")
         }
     }
+
+    /// A search on the bar a stack in a sheet brings stands on the card's head, as it stands on a window's bar.
+    func testAStacksSearchStandsOnItsSheetsHead() throws {
+        try onUIThread {
+            let (shows, query) = (State(wrappedValue: true), State(wrappedValue: ""))
+            let host = WinUIRuntime.running {
+                Text("Beneath").sheet(isPresented: shows.projectedValue) {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Root").pageTitle("Root").toolbar { SearchField(query.projectedValue).id("search") }
+                    } destination: { _ in Text("Next") }
+                }
+            }
+            let window = try XCTUnwrap(host.window)
+            host.settle { stateui_winui_window_sheets(window.handle) == 1 }
+            let search = try XCTUnwrap(host.view(id: .named("search")))
+            host.settle { stateui_winui_is_loaded(search.handle) }
+            XCTAssertTrue(stateui_winui_is_loaded(search.handle), "the search stands on the sheet")
+            XCTAssertGreaterThan(search.laidOutFrame.width, 100)
+        }
+    }
 }

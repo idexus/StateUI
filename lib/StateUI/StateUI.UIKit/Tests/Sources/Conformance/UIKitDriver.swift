@@ -620,7 +620,7 @@ final class UIKitDriver: HostDriver {
         guard let search = (element.native as? UIKitElement)?.view as? UIKitBarSearchView else {
             throw DriverCannot(reading: ToolbarSearchFieldContract.collapses.token, of: element)
         }
-        if element.enclosing(type: .toolbar) != nil { return search.holder.standing == .folded ? .always : .automatic }
+        if element.enclosing(type: .toolbar) != nil { return search.holder?.standing == .folded ? .always : .automatic }
         let item = (element.enclosing(type: .page)?.native as? UIKitElement)?.controller?.navigationItem
         return item?.preferredSearchBarPlacement == .integratedButton ? .always : .automatic
     }

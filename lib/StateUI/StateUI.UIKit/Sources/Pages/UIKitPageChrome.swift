@@ -73,6 +73,7 @@ struct UIKitPageChrome {
         // Under the title it stays in sight: a search hidden until the page is pulled down is one nobody sees.
         item.hidesSearchBarWhenScrolling = false
         if item.searchController !== search {
+            (search?.searchBar as? UIKitBarSearchView)?.leaveHolder()
             item.searchController = search
             (search?.searchBar as? UIKitBarSearchView)?.item = item
         }

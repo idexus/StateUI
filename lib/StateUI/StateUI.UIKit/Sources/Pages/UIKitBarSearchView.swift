@@ -14,15 +14,11 @@ final class UIKitBarSearchView: UISearchBar, UISearchBarDelegate, UISearchContro
     var onTextChanged: ((String) -> Void)?
     var onSubmitted: (() -> Void)?
 
-    /// The search controller standing it on the page's bar, which tells it as the search ends.
-    private(set) lazy var controller: UIKitBarSearchController = {
-        let controller = UIKitBarSearchController(bar: self)
-        controller.delegate = self
-        return controller
-    }()
+    /// The search controller standing it on the page's bar, which tells it as the search ends; its element keeps it.
+    weak var controller: UIKitBarSearchController?
 
-    /// What stands it on a toolbar the system stands no search in; nil until one does.
-    private(set) lazy var holder = UIKitBarSearchHolder(self)
+    /// What stands it on a toolbar the system stands no search in, which its element keeps; nil until one does.
+    weak var holder: UIKitBarSearchHolder?
 
     /// Whether such a toolbar holds it.
     private var isHeld: Bool { superview is UIKitBarSearchHolder }
@@ -67,11 +63,18 @@ final class UIKitBarSearchView: UISearchBar, UISearchBarDelegate, UISearchContro
     func show(_ words: String) {
         told = words
         if text != words { text = words }
-        if isHeld { holder.wordsWritten() }
+        if isHeld { holder?.wordsWritten() }
     }
 
     func searchBarTextDidEndEditing(_ searchBar: UISearchBar) {
-        if isHeld { holder.letKeyboardGo() }
+        if isHeld { holder?.letKeyboardGo() }
+    }
+
+    /// The system stands it from now on: it leaves its holder in sight, dressed as the system's own.
+    func leaveHolder() {
+        guard isHeld else { return }
+        removeFromSuperview()
+        (isHidden, searchBarStyle) = (false, .default)
     }
 
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {

@@ -8,7 +8,7 @@
 /// magnifier it folds into, one shown at a time as the bar's fold says (`BarSearchFold`).
 /// Design: docs/design/platforms/web/pages.md#a-bar-with-no-room
 @MainActor
-final class WebBarSearch {
+final class WebBarSearch: SearchHolding {
     /// Its part among the bar's: the slot and the magnifier.
     let part = WebDOMView(tag: "div")
     private let slot = WebDOMView(tag: "div")
@@ -43,6 +43,13 @@ final class WebBarSearch {
         WebRelay.insert(button.node, into: part.node, at: 1)
         own.follow(button)
         button.listen("click") { [weak self] in self?.open() }
+        // Opened from its magnifier, it folds again as it lets the keyboard go holding no words - whichever field stands
+        // in the slot, heard once.
+        slot.listen("focusout") { [weak self] in
+            guard let self, let field = self.field, !field.isReleased else { return }
+            fold.letKeyboardGo(holding: WebRelay.value(of: field.node))
+            self.fit()
+        }
         stand(nil)
     }
 
@@ -50,18 +57,30 @@ final class WebBarSearch {
     func show(_ field: WebDOMView?, collapses: Bool) {
         self.collapses = collapses
         guard field !== self.field else { return }
-        if let held = self.field, !held.isReleased { WebRelay.detach(held.node) }
+        (self.field as? any BarHeldSearch)?.leaves(self)
+        letGoOfSearch()
+        guard let field else { return }
+        (field as? any BarHeldSearch)?.stands(on: self)
         self.field = field
+        WebRelay.insert(field.node, into: slot.node, at: 0)
+        searchTurned()
+    }
+
+    /// Lets its field go as another bar takes the search, holding none; what it draws around it is drawn again next time.
+    /// Design: docs/design/host/pages.md#a-bars-search
+    func letGoOfSearch() {
+        if let field, !field.isReleased { WebRelay.detach(field.node) }
+        field = nil
         fold = BarSearchFold()
         stand(nil)
-        guard let field else { return }
-        WebRelay.insert(field.node, into: slot.node, at: 0)
-        // Opened from its magnifier, it folds again as it lets the keyboard go holding no words.
-        field.listen("focusout") { [weak self, weak field] in
-            guard let self, let field, !field.isReleased, field === self.field else { return }
-            fold.letKeyboardGo(holding: WebRelay.value(of: field.node))
-            fit()
-        }
+    }
+
+    /// Its magnifier takes input as its field does; words the program wrote under no keyboard open or fold it.
+    func searchTurned() {
+        guard let field, !field.isReleased else { return }
+        button.attribute("disabled", (field as? WebTextInputView)?.takesInput == false ? "" : nil)
+        if !WebRelay.holdsFocus(field.node) { fold.letKeyboardGo(holding: WebRelay.value(of: field.node)) }
+        fit()
     }
 
     /// Stands the search and as many of the bar's `groups` as fit beside it, `fits` trying a standing on the bar.

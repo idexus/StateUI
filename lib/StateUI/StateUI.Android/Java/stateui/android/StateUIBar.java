@@ -324,11 +324,14 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
     void setSearch(View field, String description) {
         Menu menu = getMenu();
         MenuItem standing = menu.findItem(SEARCH_ITEM);
-        if (field == search && standing != null) {
+        if (field != null && field == search && standing != null) {
             standing.setTitle(description);
+            standing.setEnabled(field.isEnabled());
             return;
         }
         if (standing != null) {
+            // The program takes it away: no word of the user's ends with it.
+            standing.setOnActionExpandListener(null);
             standing.collapseActionView();
             menu.removeItem(SEARCH_ITEM);
         }
@@ -337,6 +340,7 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
         if (field.getParent() instanceof ViewGroup) ((ViewGroup) field.getParent()).removeView(field);
         MenuItem item = menu.add(Menu.NONE, SEARCH_ITEM, 0xffff, description);
         item.setIcon(searchGlyph());
+        item.setEnabled(field.isEnabled());
         item.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS | MenuItem.SHOW_AS_ACTION_COLLAPSE_ACTION_VIEW);
         item.setActionView(field);
         // Collapsed, the search ends, as a SearchView's does: its field empties, and the host hears that as typed.

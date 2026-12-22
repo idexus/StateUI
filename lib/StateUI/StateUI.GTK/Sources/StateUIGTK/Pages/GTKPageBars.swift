@@ -10,7 +10,7 @@ import CStateUIGTK
 /// their page, header bar and all.
 /// Design: docs/design/platforms/gtk/pages.md#a-page-and-its-header-bar
 @MainActor
-final class GTKPageBars {
+final class GTKPageBars: SearchHolding {
     /// The toolbar view, held until the frame goes.
     let widget: GTKWidget
 
@@ -221,8 +221,9 @@ final class GTKPageBars {
             bottomToolbar = made
             return made
         }()
-        foot.show(actions)
+        // Shown before it stands its search: GTK measures a hidden bar as nothing wide.
         gtk_widget_set_visible(foot.widget, actions.isEmpty ? 0 : 1)
+        foot.show(actions)
     }
 
     /// Shows the bars' edges, GNOME's own: a flat bar, which shows its shadow while the content scrolls whatever the edge
@@ -246,12 +247,21 @@ final class GTKPageBars {
             adw_toolbar_view_remove(widget.opaque, searching.bar)
             gtk_box_remove(endBox.of(GtkBox.self), searching.toggle)
             self.searching = nil
+            (chrome.search as? GTKSearchFieldView)?.leaves(self)
         }
         guard let field else { return }
+        (field as? GTKSearchFieldView)?.stands(on: self)
         let made = Self.searching(field)
         adw_toolbar_view_add_top_bar(widget.opaque, made.bar)
         gtk_box_insert_child_after(endBox.of(GtkBox.self), made.toggle, trailingGroups)
         searching = made
+    }
+
+    /// Lets its field go as another bar takes the search, holding none; what it draws around it is drawn again next time.
+    /// Design: docs/design/host/pages.md#a-bars-search
+    func letGoOfSearch() {
+        showSearch(nil)
+        chrome.search = nil
     }
 
     /// GNOME's search on a bar: a search bar holding `field`, and the magnifier's toggle revealing it.

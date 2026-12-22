@@ -9,7 +9,7 @@ import CStateUIGTK
 /// start, the rest at its end and a More menu of those placed behind it - its buttons the header bar's.
 /// Design: docs/design/platforms/gtk/pages.md#the-bar-at-the-foot
 @MainActor
-final class GTKBottomToolbar {
+final class GTKBottomToolbar: SearchHolding {
     let widget: GTKWidget
     private let start: GTKWidget
     private let end: GTKWidget
@@ -54,7 +54,7 @@ final class GTKBottomToolbar {
     /// Shows `next`, drawing it again only where it draws otherwise; else takes its actions again.
     func show(_ next: GTKBottomToolbarActions) {
         defer { actions = next }
-        guard !next.draws(like: actions) else {
+        guard !next.draws(like: actions) || drawsAgain else {
             for (button, action) in zip(buttons, (next.leading + next.trailing).joined().filter { !$0.isLabel }) {
                 button.onClicked = action.perform
             }
@@ -63,6 +63,7 @@ final class GTKBottomToolbar {
             }
             return
         }
+        drawsAgain = false
         for edge in [start, end] {
             while let child = gtk_widget_get_first_child(edge) { gtk_box_remove(edge.of(GtkBox.self), child) }
         }
@@ -115,12 +116,24 @@ final class GTKBottomToolbar {
         }
         let field = said?.field as? GTKSearchFieldView
         if field !== search?.field {
+            search?.field.leaves(self)
             search?.release()
+            field?.stands(on: self)
             search = field.map { GTKBarSearch($0) { [weak self] in self?.standSearch() } }
             gtk_action_bar_set_center_widget(widget.opaque, search?.row)
         }
         search?.take(collapses: said?.collapses == true, saying: CoreLink().chromeWords.search)
     }
+
+    /// Lets its field go as another bar takes the search, holding none; what it draws around it is drawn again next time.
+    /// Design: docs/design/host/pages.md#a-bars-search
+    func letGoOfSearch() {
+        search?.release()
+        search = nil
+        gtk_action_bar_set_center_widget(widget.opaque, nil)
+        drawsAgain = true
+    }
+    private var drawsAgain = false
 
     /// Stands the bar's search in the room a bar `width` wide leaves it.
     func fit(width: Double) {

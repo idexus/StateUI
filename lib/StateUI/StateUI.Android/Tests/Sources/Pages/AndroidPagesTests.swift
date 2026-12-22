@@ -11,6 +11,9 @@ import XCTest
 final class AndroidPagesTests: XCTestCase {
     static var allTests: [(String, (AndroidPagesTests) -> () throws -> Void)] {
         [
+            ("testAProgramTakingASearchOffTheBarKeepsItsWords", testAProgramTakingASearchOffTheBarKeepsItsWords),
+            ("testASearchThatGoesTakesItsMagnifierWithIt", testASearchThatGoesTakesItsMagnifierWithIt),
+            ("testTheSearchActionTakesTheFieldsEnablement", testTheSearchActionTakesTheFieldsEnablement),
             ("testTheStatusBarsWordsAreTheThemesAboveAStacksTopInset", testTheStatusBarsWordsAreTheThemesAboveAStacksTopInset),
             ("testADrawerStandsAtTheEdgeTheLanguageStartsFrom", testADrawerStandsAtTheEdgeTheLanguageStartsFrom),
             ("testABarsActionShowingItsWordsAloneStandsWithoutItsPicture", testABarsActionShowingItsWordsAloneStandsWithoutItsPicture),
@@ -1080,6 +1083,103 @@ final class AndroidPagesTests: XCTestCase {
             shows.wrappedValue = false
             host.runtime.pump.turn()
             XCTAssertEqual(host.statusWords, .light, "over the dark bar again")
+        }
+    }
+
+    /// A search its page declares no more takes its magnifier with it, off the stack's bar and off the page's foot.
+    func testASearchThatGoesTakesItsMagnifierWithIt() throws {
+        try onMainActor {
+            let findItem = Java.method(Java.findClass("android/view/Menu"), "findItem", "(I)Landroid/view/MenuItem;")
+            for edge in [ToolbarEdge.top, .bottom] {
+                let (query, searches) = (State(wrappedValue: ""), State(wrappedValue: true))
+                let host = AndroidRuntime.running(reducesMotion: true) {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Notes").pageTitle("Notes").toolbar(edge) {
+                            Button("Add") {}
+                            if searches.wrappedValue { SearchField(query.projectedValue).id("search") }
+                        }
+                    } destination: { _ in Text("Note") }
+                }
+                let stack = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
+                let bar = try edge == .top ? stack.bar : XCTUnwrap(host.views(AndroidPageView.self).first?.toolbar)
+                let magnifier = {
+                    Java.frame {
+                        let menu = Java.callObject(bar.reference, TestMenus.getMenu)
+                        return menu.flatMap { Java.callObject($0, findItem, .int(Int32.max)) } != nil
+                    }
+                }
+                XCTAssertTrue(magnifier(), "\(edge): its search")
+
+                searches.wrappedValue = false
+                host.runtime.pump.turn()
+                XCTAssertFalse(magnifier(), "\(edge): gone with its search")
+            }
+        }
+    }
+
+    /// Covering a search with another page preserves its words, whether folded or expanded.
+    func testAProgramTakingASearchOffTheBarKeepsItsWords() throws {
+        try onMainActor {
+            for expanded in [false, true] {
+                let path = State(wrappedValue: [Int]())
+                let query = State(wrappedValue: "rain")
+                let host = AndroidRuntime.running(reducesMotion: true) {
+                    NavigationStack(path.projectedValue) {
+                        Text("Notes").pageTitle("Notes").toolbar {
+                            SearchField(query.projectedValue).id("search")
+                        }
+                    } destination: { _ in Text("Next").pageTitle("Next") }
+                }
+                defer { host.finish() }
+                let bar = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first).bar
+                let field = try XCTUnwrap(bar.search as? AndroidTextInputView)
+                XCTAssertEqual(field.text, "rain")
+                if expanded {
+                    let menu = try XCTUnwrap(Java.callObject(bar.reference, TestMenus.getMenu))
+                    let find = Java.method(Java.findClass("android/view/Menu"), "findItem",
+                                           "(I)Landroid/view/MenuItem;")
+                    let item = try XCTUnwrap(Java.callObject(menu, find, .int(Int32.max)))
+                    let expand = Java.method(Java.findClass("android/view/MenuItem"), "expandActionView", "()Z")
+                    XCTAssertTrue(Java.callBool(item, expand))
+                }
+
+                path.wrappedValue = [1]
+                host.runtime.pump.turn()
+                XCTAssertNil(bar.search)
+                XCTAssertEqual(query.wrappedValue, "rain", "the program did not end the search")
+                XCTAssertEqual(field.text, "rain", "the covered field, expanded: \(expanded)")
+
+                path.wrappedValue = []
+                host.runtime.pump.turn()
+                XCTAssertTrue(bar.search === field)
+                XCTAssertEqual(field.text, query.wrappedValue, "the restored search agrees with its state")
+            }
+        }
+    }
+
+    func testTheSearchActionTakesTheFieldsEnablement() throws {
+        try onMainActor {
+            let enabled = State(wrappedValue: false)
+            let query = State(wrappedValue: "")
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").toolbar {
+                        SearchField(query.projectedValue).isEnabled(enabled.wrappedValue)
+                    }
+                } destination: { _ in Text("Next") }
+            }
+            defer { host.finish() }
+            let bar = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first).bar
+            let menu = try XCTUnwrap(Java.callObject(bar.reference, TestMenus.getMenu))
+            let find = Java.method(Java.findClass("android/view/Menu"), "findItem",
+                                   "(I)Landroid/view/MenuItem;")
+            let isEnabled = Java.method(Java.findClass("android/view/MenuItem"), "isEnabled", "()Z")
+            for value in [false, true, false] {
+                enabled.wrappedValue = value
+                host.runtime.pump.turn()
+                let item = try XCTUnwrap(Java.callObject(menu, find, .int(Int32.max)))
+                XCTAssertEqual(Java.callBool(item, isEnabled), value, "the native search action")
+            }
         }
     }
 }

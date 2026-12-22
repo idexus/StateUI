@@ -93,7 +93,7 @@ final class UIKitBarSearchTests: XCTestCase {
             }
         }
         defer { host.finish() }
-        host.settle { (self.search(in: host)?.holder.bounds.width ?? 0) > 0 }
+        host.settle { (self.search(in: host)?.holder?.bounds.width ?? 0) > 0 }
         let holder = try XCTUnwrap(search(in: host)?.holder)
         XCTAssertEqual(holder.standing, .field)
         XCTAssertGreaterThanOrEqual(holder.bounds.width, UIKitBarSearchHolder.least)
@@ -117,5 +117,48 @@ final class UIKitBarSearchTests: XCTestCase {
         wide.wrappedValue = 340
         host.settle { holder.standing == .field }
         XCTAssertEqual(holder.standing, .field, "room again")
+    }
+
+    /// A SEARCH ENABLED ONCE ITS TOOLBAR STANDS IS OPENED BY ITS MAGNIFIER.
+    func testTheMagnifierTakesInputAsItsSearchDoesNow() throws {
+        let (query, enabled) = (query, State(wrappedValue: false))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    Button("Add") {}
+                    SearchField(query.projectedValue).collapses(.always).isEnabled(enabled.wrappedValue).id("search")
+                }
+                .width(340)
+            }
+        }
+        defer { host.finish() }
+        let button = { self.search(in: host)?.superview?.subviews.lazy.compactMap { $0 as? UIButton }.first }
+        host.settle { button()?.window != nil }
+        XCTAssertEqual(button()?.isEnabled, false)
+        enabled.wrappedValue = true
+        host.settle { button()?.isEnabled == true }
+        XCTAssertEqual(button()?.isEnabled, true, "enabled since")
+    }
+
+    /// A SEARCH FOLDED ON AN IPAD'S FOOT AND MOVED TO THE TOP BAR STANDS IN SIGHT, dressed as the system's own.
+    func testASearchLeavingItsToolbarStandsInSightOnTheTopBar() throws {
+        try XCTSkipIf(isPhone, "a phone's foot stands the system's own")
+        let (query, edge) = (query, State(wrappedValue: ToolbarEdge.bottom))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Notes").toolbar(edge.wrappedValue) {
+                    Button("Add") {}
+                    SearchField(query.projectedValue).collapses(.always).id("search")
+                }
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        host.settle { self.search(in: host)?.isHidden == true }
+        let search = try XCTUnwrap(search(in: host))
+        XCTAssertTrue(search.isHidden, "folded at the foot")
+        edge.wrappedValue = .top
+        host.settle { self.controller(in: host)?.navigationItem.searchController === search.controller }
+        XCTAssertFalse(search.isHidden, "in sight on the top bar")
+        XCTAssertEqual(search.searchBarStyle, .default)
     }
 }

@@ -1510,6 +1510,75 @@ final class PagesTests: XCTestCase {
     private func presenting(_ page: HostPatch, as id: String = "presenter") -> HostPatch {
         node(id, .button, children: [node("\(id).sheet", .sheet, [.isPresented: .bool(true)], children: [page])])
     }
+
+    /// A SEARCH DECLARED AROUND PAGES STANDS ON THE ONE SHOWN: tabs' on the selected tab's page, a stack's on its top page -
+    /// one field, one place - on either bar, while an action declared beside it stands on every page's.
+    func testASearchDeclaredAroundPagesStandsOnTheOneShown() throws {
+        for bar in [ToolbarEdge.top, .bottom] {
+            let declared = [
+                toolbarGroup("find", [node("search", .toolbarSearchField)], bar: bar),
+                toolbarGroup("add", [toolbarAction("plus")], bar: bar),
+            ]
+            let tabs = { (selected: Double) in
+                self.node("window", .window, children: [
+                    self.node("tabs", .tabView, [.selectedTab: .number(selected)],
+                              children: [self.node("one", .page), self.node("two", .page)] + declared),
+                ])
+            }
+            let stack = { (pages: [String]) in
+                self.node("window", .window, children: [
+                    self.node("stack", .navigationStack, children: pages.map { self.node($0, .page) } + declared),
+                ])
+            }
+            for (tree, shown, hidden) in [
+                (tabs(0), "one", "two"), (tabs(1), "two", "one"), (stack(["one", "two"]), "two", "one"),
+            ] {
+                let runtime = runtime(tree) { _ in }
+                let actions = { (id: String) throws -> ChromeActions in
+                    let page = try XCTUnwrap(runtime.tree.root?.first(id: .named(id)))
+                    return bar == .top ? page.chromeActions : page.chromeBottomActions
+                }
+                XCTAssertEqual(try actions(shown).search?.id, .named("search"), "\(shown) shown, its \(bar) bar")
+                XCTAssertNil(try actions(hidden).search, "\(hidden) not shown, its \(bar) bar")
+                XCTAssertEqual(try actions(hidden).primary.map(\.id), [.named("plus")], "its action all the same")
+            }
+        }
+    }
+
+    /// THE NEAREST SEARCH STANDS HOWEVER THE BAR IS MADE: the detail's own beside its sidebar and with it hidden, on either
+    /// bar, and a page's own before its stack's, whichever edge each is placed at.
+    func testTheNearestSearchStandsHoweverTheBarIsMade() throws {
+        for (shown, bar) in [(true, ToolbarEdge.top), (false, .top), (false, .bottom)] {
+            let runtime = runtime(pageWindow(
+                outer: [toolbarGroup("find", [node("detail.search", .toolbarSearchField)], bar: bar)],
+                sidebar: [toolbarGroup("menu.find", [node("sidebar.search", .toolbarSearchField)], bar: bar)],
+                sidebarShown: shown)) { _ in }
+            let page = try XCTUnwrap(runtime.tree.root?.first(id: .named("detail")))
+            let actions = bar == .top ? page.chromeActions : page.chromeBottomActions
+            XCTAssertEqual(actions.search?.id, .named("detail.search"), "the sidebar shown: \(shown), the \(bar) bar")
+        }
+        let runtime = runtime(pageWindow(
+            outer: [toolbarGroup("find", [node("own", .toolbarSearchField)])],
+            stacked: [toolbarGroup("shared", [node("stacks", .toolbarSearchField)], at: .start)])) { _ in }
+        XCTAssertEqual(
+            runtime.tree.root?.first(id: .named("detail"))?.chromeActions.search?.id, .named("own"), "before the stack's")
+    }
+
+    /// A sidebar shown or hidden on screen moves its part's items: the host shows its chrome again, whatever the change
+    /// carries.
+    func testASidebarShownOrHiddenShowsTheChromeAgain() throws {
+        let runtime = HostRuntime.still()
+        runtime.tree.apply(node("window", .window, children: [node("split", .sidebarView, children: [
+            node("menu", .page), node("detail", .page),
+        ])]), complete: true)
+        _ = runtime.tree.takeChromeTouched()
+        let presented = Presented()
+        runtime.toolkit = presented
+
+        runtime.sidebarShown(try XCTUnwrap(runtime.tree.root?.first(id: .named("split"))), true)
+
+        XCTAssertEqual(presented.chrome, [true])
+    }
 }
 
 /// A native half that says, as each tabbed view is applied, whether its tabs stand in the window.

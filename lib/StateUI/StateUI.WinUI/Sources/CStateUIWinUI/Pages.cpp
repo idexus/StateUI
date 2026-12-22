@@ -634,7 +634,13 @@ extern "C" void stateui_winui_title_bar_set_search(StateUIObjectRef handle, Stat
             search.MinWidth(320);
             search.MaxWidth(500);
         }
-        fill(borrow<controls::TitleBar>(handle).Content().as<controls::ContentControl>(), view);
+        auto place = borrow<controls::TitleBar>(handle).Content().as<controls::ContentControl>();
+        // One that goes on to another bar is as wide as that bar stands it.
+        if (auto before = place.Content().try_as<xaml::FrameworkElement>(); before && !view) {
+            before.ClearValue(xaml::FrameworkElement::MinWidthProperty());
+            before.ClearValue(xaml::FrameworkElement::MaxWidthProperty());
+        }
+        fill(place, view);
     } catch (...) {
         report("standing a title bar's search");
     }
@@ -801,6 +807,22 @@ extern "C" void stateui_winui_bottom_toolbar_set_search(StateUIObjectRef handle,
         children.Append(search);
     } catch (...) {
         report("standing the search of a page's bar at its foot");
+    }
+}
+
+extern "C" double stateui_winui_bottom_toolbar_actions_width(StateUIObjectRef handle) {
+    try {
+        auto foot = borrow<controls::Grid>(handle);
+        auto edges = headEdges(foot);
+        double width = foot.Padding().Left + foot.Padding().Right;
+        for (auto const &actions : {edges.leading, edges.trailing}) {
+            actions.Measure({INFINITY, INFINITY});
+            width += actions.DesiredSize().Width;
+        }
+        return width;
+    } catch (...) {
+        report("measuring the actions of a page's bar at its foot");
+        return 0;
     }
 }
 

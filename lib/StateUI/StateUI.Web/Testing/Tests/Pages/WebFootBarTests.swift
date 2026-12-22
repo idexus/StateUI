@@ -165,4 +165,27 @@ final class WebFootBarTests: XCTestCase {
 
         XCTAssertEqual(try WebBrowser.evaluate(apart, on: 0), "far 12")
     }
+
+    /// A SEARCH MOVED BETWEEN A PAGE'S BARS STANDS ON THE ONE IT IS WRITTEN ON, there and back: one field, on one bar.
+    func testASearchMovedBetweenAPagesBarsStandsOnTheOneItIsWrittenOn() throws {
+        let (edge, query) = (State(wrappedValue: ToolbarEdge.top), State(wrappedValue: ""))
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").pageTitle("Files")
+                    .toolbar(edge.wrappedValue) { SearchField(query.projectedValue).placeholder("Search") }
+            } destination: { _ in Text("Pushed") }
+        }
+        let (top, foot) = (".stateui-window > .stateui-bar", ".stateui-foot-bar")
+        let holds = { (bar: String) in
+            try WebBrowser.truth("!!document.querySelector('\(bar) input[type=search]')", on: 0)
+        }
+        host.settle { (try? holds(top)) == true }
+        XCTAssertTrue(try holds(top), "written at the top")
+        for (next, on, off) in [(ToolbarEdge.bottom, foot, top), (.top, top, foot), (.bottom, foot, top)] {
+            edge.wrappedValue = next
+            host.settle { (try? holds(on)) == true }
+            XCTAssertTrue(try holds(on), "moved to \(next)")
+            XCTAssertFalse(try holds(off), "and off the other bar")
+        }
+    }
 }

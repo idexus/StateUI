@@ -9,7 +9,15 @@ import CStateUIAndroid
 /// reaches Swift through its `StateUIListener`.
 /// Design: docs/design/platforms/android/controls.md#a-field-and-its-words
 @MainActor
-final class AndroidTextInputView: AndroidTextualView {
+final class AndroidTextInputView: AndroidTextualView, BarHeldSearch {
+    weak var holder: (any SearchHolding)?
+
+    /// A bar's search takes input as its magnifier does.
+    override func setEnabled(_ enabled: Bool) {
+        super.setEnabled(enabled)
+        holder?.searchTurned()
+    }
+
     /// The view's click is its own - its caret's - which a press on it leaves be.
     override var ownsClick: Bool { true }
 

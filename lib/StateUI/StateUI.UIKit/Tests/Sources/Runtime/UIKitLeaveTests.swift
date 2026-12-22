@@ -63,4 +63,37 @@ final class UIKitLeaveTests: XCTestCase {
 
         XCTAssertEqual(UIKitElement.liveViewCount, before - 1, "the label's view outlived its element")
     }
+
+    /// A SEARCH ON A TOOLBAR IS LET GO OF WITH ITS ELEMENT: the bar stands in a holder of the toolbar's, and neither keeps
+    /// the other.
+    @MainActor
+    func testASearchOnAToolbarIsLetGoOfWhenItsElementLeaves() throws {
+        let host = autoreleasepool { UIKitRuntime.running(reducesMotion: true) { SearchedNotePage() } }
+        defer { host.finish() }
+        weak var bar: UIKitBarSearchView?
+        autoreleasepool {
+            bar = (host.runtime.tree.root?.first(id: .named("search"))?.native as? UIKitElement)?.view as? UIKitBarSearchView
+            host.settle { bar?.window != nil }
+            XCTAssertNotNil(bar?.window, "the search stands on its toolbar")
+            host.views(UIKitButtonView.self).first?.sendActions(for: .primaryActionTriggered)
+            host.settle { host.runtime.tree.root?.first(id: .named("search")) == nil }
+        }
+        host.settle { bar == nil }
+        XCTAssertNil(bar, "the search's bar outlived its element")
+    }
+}
+
+/// A page whose toolbar in content holds a search, which a click takes away.
+private struct SearchedNotePage: View {
+    @State private var shown = true
+    @State private var query = ""
+
+    var body: some View {
+        VStack {
+            if shown {
+                Toolbar { SearchField($query).id("search") }.width(320)
+            }
+            Button("Hide") { shown = false }
+        }
+    }
 }

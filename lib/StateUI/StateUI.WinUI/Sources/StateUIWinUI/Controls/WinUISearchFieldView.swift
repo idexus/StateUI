@@ -10,7 +10,9 @@ import CStateUIWinUI
 /// typed across it and how typing is checked, predicted and keyed; the placeholder's color stands in the box's theme
 /// resources.
 @MainActor
-final class WinUISearchFieldView: WinUITextInputView {
+final class WinUISearchFieldView: WinUITextInputView, BarHeldSearch {
+    weak var holder: (any SearchHolding)?
+
     private var readOnly = false
     private var alignment = TextAlignment.start
     private var traits = InputTraits(spellChecked: true, predicted: true, purpose: nil)
@@ -33,13 +35,17 @@ final class WinUISearchFieldView: WinUITextInputView {
     /// Stands on a bar laying it out itself, which `changed` tells.
     func standsOnABar(_ changed: @escaping (_ letsKeyboardGo: Bool) -> Void) {
         onStandingChanged = changed
-        setFocusChanged { [weak self] focused in if !focused { self?.onStandingChanged?(true) } }
     }
 
     /// Leaves such a bar.
     func leavesItsBar() {
         onStandingChanged = nil
-        setFocusChanged(nil)
+    }
+
+    override func focusChanged(_ focused: Bool) {
+        let lets = !focused && heardFocus != false
+        super.focusChanged(focused)
+        if lets { onStandingChanged?(true) }
     }
 
     override func setText(_ text: String) {
