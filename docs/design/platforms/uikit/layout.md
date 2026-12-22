@@ -14,10 +14,11 @@ window; one that does not - a color, a value - measures nothing.
 
 ## One view, one layout
 
-A view stands in one layout at a time. A layout standing its children in
-itself, or in its box's glass, has the layout a child stood in let it go
-first (`UIKitLayoutView.standChildren`): no item of that layout names the
-child any more. Two layouts both naming one view would take it back from each
+A view stands in one layout at a time. Every way a layout stands a child - in
+itself, in its box's glass, in a split's pane - takes it (`UIKitLayoutView.take`),
+which has the layout the child stood in let it go first: no item of that
+layout names the child any more, and a split lets the pane that held it go
+with it. Two layouts both naming one view would take it back from each
 other in turn as each lays itself out - each `addSubview` asks the other's
 layout again - and one layout pass would never end. A stack's bar at the foot
 is such a view: each page holds its own bottom view, and the page shown now

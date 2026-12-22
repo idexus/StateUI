@@ -96,14 +96,20 @@ class UIKitLayoutView: UIView, UIKitSteppable {
         let first = host === self && box.backdropView != nil ? 1 : 0
         for (index, item) in items.enumerated()
         where item.view.superview !== host || host.subviews.firstIndex(of: item.view) != first + index {
-            // One view stands in one layout: the one holding it lets it go, or the two take it back in turn.
-            if let former = Self.holding(item.view), former !== self { former.letGo(item.view) }
+            take(item.view)
             host.insertSubview(item.view, at: first + index)
         }
         orderChildren()
     }
 
-    /// The layout holding `view` as one of its children - in itself or in its box's glass; nil for none.
+    /// Takes `view` to stand in this layout: one view stands in one layout, so the layout holding it lets it go, or the
+    /// two would take it back in turn. Every way a layout stands a child goes through here.
+    /// Design: docs/design/platforms/uikit/layout.md#one-view-one-layout
+    func take(_ view: UIView) {
+        if let former = Self.holding(view), former !== self { former.letGo(view) }
+    }
+
+    /// The layout holding `view` as one of its children - in itself, its box's glass or a pane of its own; nil for none.
     private static func holding(_ view: UIView) -> UIKitLayoutView? {
         var each = view.superview
         while let ancestor = each {
@@ -114,7 +120,7 @@ class UIKitLayoutView: UIView, UIKitSteppable {
     }
 
     /// Lets go of `view`, another layout taking it: no item of this layout's names it any more.
-    private func letGo(_ view: UIView) {
+    func letGo(_ view: UIView) {
         items.removeAll { $0.view === view }
         forgetMeasurements()
         setNeedsLayout()

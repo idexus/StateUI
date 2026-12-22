@@ -65,6 +65,12 @@ final class UIKitSplitView: UIKitLayoutView, UIScrollViewDelegate {
         if changed { standChildren() }
     }
 
+    /// Lets go of `view` with the pane that held it, another layout taking it.
+    override func letGo(_ view: UIView) {
+        super.letGo(view)
+        standChildren()
+    }
+
     override func followChildrenHost() {
         if viewport.superview !== super.childrenHost { super.childrenHost.addSubview(viewport) }
     }
@@ -89,7 +95,10 @@ final class UIKitSplitView: UIKitLayoutView, UIScrollViewDelegate {
                 pane.isUserInteractionEnabled = true
                 pane.accessibilityElementsHidden = false
                 if pane.superview !== viewport { viewport.addSubview(pane) }
-                if item.view.superview !== pane { pane.addSubview(item.view) }
+                if item.view.superview !== pane {
+                    take(item.view)
+                    pane.addSubview(item.view)
+                }
             }
         }
         for view in viewport.subviews where view is UIKitSplitDivider && !items.contains(where: { $0.view === view }) {
