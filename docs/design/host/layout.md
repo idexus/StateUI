@@ -1083,6 +1083,27 @@ the page's chrome where the children holding a declaration on its path turn in
 a patch (`declaringOnItsPath`), told by where each was written before it and
 after.
 
+## A room's chain
+
+A room - a page, a popover - whose content path reaches an inset stands that
+chain by the room's own layout space. Its host says the space as it lays the
+room out (`standsContent(in:)`): the whole room the content may draw in, what
+stands clear of its bars and keyboard, and how far the ground reaches, in the
+coordinates of the room the content is placed in. The chain's first inset
+then stands where what the chain holds runs under (`contentIgnoresSafeArea`
+reads its path's sides through the chain), and a chain filling that room takes
+the room's space as it stands there (`LayoutSpace.localized`): its bands are
+allocated in what is safe - below the bars, above the keyboard - and the
+content stands in what they leave, out to the whole room on each side it runs
+under. A chain sized otherwise - a panel of its own size - stands in its own
+bounds, as any content does. The scroller the content is keeps the one clearance the chain
+works out - under bars 60 deep and two headings of 30 and 20, 110 - as the
+chain's part, and the room keeps none of its own (`pageClearance`), so nothing
+is counted twice; a heading gone, 90, in one more update. A space standing
+otherwise - a keyboard come up, the bars turned - lays the chain out again.
+Until a room's host says a space, the room stands its chain as any other
+content, in what is safe.
+
 ## A bar at the foot
 
 A page's bottom view (`.bottomView`) is a view the page stands at its foot, in a

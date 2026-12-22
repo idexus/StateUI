@@ -108,6 +108,9 @@
     /// has every holder below it on the path lay out again.
     var chainStood: InsetChainPlaces.Standing?
 
+    /// The layout space a room stands its content in, as its host last said (`standsContent(in:)`); nil before any.
+    var roomSpace: LayoutSpace?
+
     /// Whether this element, a local header's content, runs under the header's edge, as last applied.
     var runsUnderItsHeader = false
     var reportedFrame: [Double] = []

@@ -41,3 +41,15 @@
     /// tall, and as wide as the room.
     public var runsAcross: Bool { self == .top || self == .bottom }
 }
+
+extension RoomSide {
+    /// The edge of a safe area this side is, as `direction` lays the start and the end out.
+    public func edge(direction: LayoutDirection) -> SafeAreaEdges {
+        switch self {
+        case .top: .top
+        case .bottom: .bottom
+        case .left: direction == .rightToLeft ? .end : .start
+        case .right: direction == .rightToLeft ? .start : .end
+        }
+    }
+}

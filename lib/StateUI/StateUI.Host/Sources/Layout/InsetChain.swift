@@ -190,11 +190,63 @@ extension MountedElement {
 
     /// The chain places this view's holder stands its children by in `bounds`: those of the chain whose path it
     /// stands on, worked out from that chain's first inset in the same room - every view on a path stands in its
-    /// first inset's whole room; nil off any chain's path.
+    /// first inset's whole room - and, the chain at a room's content, in the room's layout space; nil off any
+    /// chain's path.
+    /// Design: docs/design/host/layout.md#a-rooms-chain
     public func insetChainToPlaceChildren(
         in bounds: Rect, standardSpacing: Double, measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
     ) -> InsetChainPlaces? {
-        insetChainHead?.insetChainPlaces(in: bounds, space: nil, standardSpacing: standardSpacing, measure: measure)
+        guard let head = insetChainHead else { return nil }
+        // The room's space as the first inset stands in it - where the room stands its content, by the same
+        // arithmetic - for a chain filling that room; one sized otherwise, a panel, stands in its own bounds alone.
+        let space = head.roomStandingIt.flatMap { room in
+            room.roomSpace.flatMap { space -> LayoutSpace? in
+                let standing = SafeAreaArithmetic.room(
+                    safe: space.safe, whole: space.whole, edges: room.contentIgnoresSafeArea, direction: room.layoutDirection)
+                guard abs(standing.width - bounds.width) < 0.5, abs(standing.height - bounds.height) < 0.5 else { return nil }
+                return space.localized(to: standing)
+            }
+        }
+        return head.insetChainPlaces(in: bounds, space: space, standardSpacing: standardSpacing, measure: measure)
+    }
+
+    /// The first inset of the chain at this room's content - a page's, a popover's - through the views wrapping it
+    /// and anchors; nil for none, and for any other view.
+    var roomChainHead: MountedElement? {
+        guard isRoom else { return nil }
+        var held = arrangedChildren.first
+        while let element = held {
+            if element.type == .safeAreaInset { return element }
+            held = element.standsContentInItsOwnRoom ? nil : element.wrappedContent
+        }
+        return nil
+    }
+
+    /// The room whose content this inset begins the chain of; nil for any other view.
+    var roomStandingIt: MountedElement? {
+        var each = parent
+        while let element = each {
+            if element.isRoom { return element.roomChainHead === self ? element : nil }
+            each = element.parent
+        }
+        return nil
+    }
+
+    /// The layout space this room - a page, a popover - stands its content in, in the coordinates of the room its
+    /// content is placed in: what its host last said; a chain at its content allocates its bands in it, and a space
+    /// standing otherwise lays that chain out again.
+    /// Design: docs/design/host/layout.md#a-rooms-chain
+    public func standsContent(in space: LayoutSpace) {
+        guard isRoom, space != roomSpace else { return }
+        roomSpace = space
+        roomChainHead?.native.layOutAgain()
+    }
+
+    /// What a room's scroller keeps clear for the room itself standing its content in `room`, with `safe` clear of
+    /// its bars: the depth it reaches under, or none where a chain at its content keeps the whole clearance by the
+    /// space the room's host gave it.
+    public func pageClearance(room: Rect, safe: Rect) -> Clearance {
+        roomSpace != nil && roomChainHead != nil ? .none : SafeAreaArithmetic.clearance(room: room, safe: safe)
     }
 
     /// Where the views of the chain beginning at this inset stand in `bounds`, handed `space` - the bounds alone, for

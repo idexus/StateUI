@@ -1,0 +1,92 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) @testable import StateUI
+@_spi(Host) @testable import StateUIHost
+import XCTest
+
+/// An inset chain at a room's content stands by the room's layout space: its bands below the bars, its content under
+/// them where it ignores them, and one clearance its scroller keeps - the room's part none.
+@MainActor
+final class RoomChainTests: XCTestCase {
+    private let whole = Rect(x: 0, y: 0, width: 300, height: 600)
+    private let safe = Rect(x: 0, y: 60, width: 300, height: 506)
+
+    private func measure(_ element: MountedElement, _ width: Double?, _ height: Double?) -> Size {
+        let words = element.first(type: .text)?.value(.text)?.string ?? ""
+        if element.first(type: .text)?.bool(.isVisible) == false { return .zero }
+        let depth: [String: Double] = ["Thirty": 30, "Twenty": 20, "Forty": 40]
+        return Size(width: width ?? 300, height: depth[words] ?? height ?? 600)
+    }
+
+    /// A ROOM'S CHAIN STANDS BY ITS SPACE: under bars 60 deep at the top and 34 at the foot, headings 30 and 20 stand
+    /// below the bars, a composer 40 deep above the foot's, and content ignoring both edges fills the room - its
+    /// scroller keeping 110 clear at the top and 74 at the foot, as one part; the room keeps none of its own. The
+    /// inner heading hidden, the top keeps 90, in one more update.
+    func testARoomsChainStandsByItsSpace() throws {
+        let bench = LayoutBench()
+        let inner = State(wrappedValue: true)
+        bench.mounted {
+            VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.vertical)
+                .safeAreaInset(edge: .bottom, spacing: 0) { Text("Forty") }
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty").isVisible(inner.wrappedValue) }
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .node
+        }
+        let room = try XCTUnwrap(bench.element(.page))
+        room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        XCTAssertEqual(room.contentIgnoresSafeArea, .vertical, "the chain stands where its content runs under")
+        XCTAssertEqual(room.pageClearance(room: whole, safe: safe), Clearance.none, "the room keeps nothing itself")
+
+        let head = try XCTUnwrap(room.arrangedChildren.first)
+        let places = { try XCTUnwrap(head.insetChainToPlaceChildren(in: self.whole, standardSpacing: 8, measure: self.measure)) }
+        let chain = try places()
+        let middle = try XCTUnwrap(head.insetContentChild)
+        let foot = try XCTUnwrap(middle.insetContentChild)
+        XCTAssertEqual(chain.frame(of: try XCTUnwrap(head.insetLayer)), Rect(x: 0, y: 60, width: 300, height: 30))
+        XCTAssertEqual(chain.frame(of: try XCTUnwrap(middle.insetLayer)), Rect(x: 0, y: 90, width: 300, height: 20))
+        XCTAssertEqual(chain.frame(of: try XCTUnwrap(foot.insetLayer)), Rect(x: 0, y: 526, width: 300, height: 40))
+        XCTAssertEqual(chain.contentRoom, whole, "the content under the bars and the bands")
+        XCTAssertEqual(chain.clearance, Clearance(top: 110, left: 0, bottom: 74, right: 0))
+
+        let scroller = try XCTUnwrap(chain.content?.pageScroller)
+        let recording = RoomScroller()
+        (scroller.native as? NoView)?.scroller = recording
+        head.placesChildren(by: chain)
+        inner.wrappedValue = false
+        bench.render()
+        head.placesChildren(by: try places())
+        XCTAssertEqual(recording.applied.map(\.top), [110, 90], "one update for each geometry")
+        XCTAssertEqual(recording.applied.map(\.bottom), [74, 74])
+    }
+
+    /// A ROOM STANDING ITS CONTENT ANEW HAS ITS CHAIN STAND AGAIN: another safe rectangle in the same whole room - a
+    /// keyboard come up - lays the chain's first inset out again.
+    func testARoomsSpaceTurningLaysItsChainOutAgain() throws {
+        let bench = LayoutBench()
+        bench.mounted {
+            Text("Body").safeAreaInset(edge: .bottom, spacing: 0) { Text("Forty") }.node
+        }
+        let room = try XCTUnwrap(bench.element(.page))
+        let head = try XCTUnwrap(room.arrangedChildren.first)
+        room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        let laid = (head.native as? NoView)?.laidOutAgain ?? -1
+        room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        XCTAssertEqual((head.native as? NoView)?.laidOutAgain, laid, "the same space: nothing")
+        room.standsContent(in: LayoutSpace(whole: whole, safe: Rect(x: 0, y: 60, width: 300, height: 240), ground: whole))
+        XCTAssertEqual((head.native as? NoView)?.laidOutAgain, laid + 1, "a keyboard came up")
+        let standing = Rect(x: 0, y: 0, width: 300, height: 240)
+        let chain = try XCTUnwrap(head.insetChainToPlaceChildren(in: standing, standardSpacing: 8, measure: measure))
+        XCTAssertEqual(chain.frame(of: try XCTUnwrap(head.insetLayer)), Rect(x: 0, y: 200, width: 300, height: 40),
+                       "above the keyboard, the chain standing in what is safe")
+    }
+}
+
+/// A scroller recording each clearance it applies.
+@MainActor
+private final class RoomScroller: InsetScroller {
+    var standing: (offset: Point, reach: Point) = (.zero, .zero)
+    var scrollClearances = ScrollClearances()
+    var applied: [Clearance] = []
+    func applyClearance(_ value: Clearance) { applied.append(value) }
+}
