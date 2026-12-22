@@ -67,6 +67,30 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
         XCTAssertEqual(scroll.contentInsets.top, 0, accuracy: 1, "standing below it, nothing kept clear")
     }
 
+    /// A CHANGE TO AN INSET CHAIN'S FIRST INSET THAT MOVES NOTHING LEAVES ITS SCROLLER'S CLEARANCE AS IT STANDS: no
+    /// patch takes the band's part away before a layout puts it back.
+    func testAChangeMovingNothingKeepsTheChainsClearance() throws {
+        let faded = State(wrappedValue: 1.0)
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            VStack { ScrollView { Text("First row").height(500) }.id("scroller") }
+                .ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                .opacity(faded.wrappedValue)
+                .width(240).height(160).id("panel")
+        }
+        defer { host.finish() }
+        let panel = try XCTUnwrap(host.viewForTesting(id: .named("panel")))
+        host.runtime.pump.turn()
+        panel.window?.contentView?.layoutSubtreeIfNeeded()
+        panel.layoutSubtreeIfNeeded()
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("scroller")))
+        let scroll = try XCTUnwrap((native as? NSScrollView) ?? native.subviews.compactMap { $0 as? NSScrollView }.first)
+        XCTAssertEqual(scroll.contentInsets.top, 35, accuracy: 1)
+        faded.wrappedValue = 0.5
+        host.runtime.pump.turn()
+        XCTAssertEqual(scroll.contentInsets.top, 35, accuracy: 1, "the patch alone, before any layout")
+    }
+
     func testScrollAndItemsRespectTheLocalHeaderAndClearItWhenContentMovesBelow() throws {
         for list in [false, true] {
             let under = State(wrappedValue: true), header = State(wrappedValue: 35.0)

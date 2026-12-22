@@ -95,6 +95,10 @@
     var insetBarHeight = 0.0
     weak var insetScroller: MountedElement?
 
+    /// The scroller an inset chain this element begins keeps its bands clear on (`keepChainScrollerClear`) - apart
+    /// from a local header's (`insetScroller`), so neither update takes the other's part away.
+    weak var chainScroller: MountedElement?
+
     /// Whether this element, a local header's content, runs under the header's edge, as last applied.
     var runsUnderItsHeader = false
     var reportedFrame: [Double] = []
@@ -1029,6 +1033,8 @@
         isFadingOut = false
         insetScroller?.native.insetScroller?.keepLocal(.none, by: mount)
         insetScroller = nil
+        chainScroller?.native.insetScroller?.keepLocal(.none, by: mount)
+        chainScroller = nil
         native.deactivate()
         for child in held { child.detach(kept: false) }
         for exit in retainedExits { exit.absorbed() }
