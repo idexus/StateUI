@@ -244,4 +244,60 @@ final class WebInsetChainTests: XCTestCase {
         XCTAssertEqual(try side("left", content) - side("left", panel), -12, accuracy: 0.5, "12 left of the panel")
         XCTAssertEqual(try side("top", content) - side("top", panel), -10, accuracy: 0.5, "10 above it")
     }
+
+    /// A PAGE'S CHAIN STANDS ITS BANDS BELOW THE WINDOW'S BAR AND ITS CONTENT UNDER IT: a heading 35 tall at the page's
+    /// content stands below the bar, the scroller ignoring the top runs under both, and keeps clear the bar's depth and
+    /// the heading's at once.
+    func testAPagesChainStandsItsBandsBelowTheBarAndItsContentUnderIt() throws {
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                VStack { ScrollView { Text("First row").height(500) }.id("scroller") }.ignoresSafeArea(.top)
+                    .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                    .pageTitle("Notes")
+            } destination: { _ in Text("Pushed") }
+        }
+        let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
+        let top = { (node: Int32) in try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().top", on: node)) }
+        let clear = { (node: Int32) in try XCTUnwrap(WebBrowser.number("parseFloat(getComputedStyle(e).paddingTop)", on: node)) }
+        let bar = "document.querySelector('.stateui-window > .stateui-bar').getBoundingClientRect().bottom"
+        host.settle { node("scroller").flatMap { try? top($0) } == 0 }
+        let (heading, scroller) = (try XCTUnwrap(node("heading")), try XCTUnwrap(node("scroller")))
+        let bars = try XCTUnwrap(WebBrowser.number(bar, on: 0))
+        XCTAssertGreaterThan(bars, 0, "a bar over the page")
+        XCTAssertEqual(try top(heading), bars, accuracy: 0.5, "below the bar")
+        XCTAssertEqual(try top(scroller), 0, accuracy: 0.5, "under the bar")
+        XCTAssertEqual(try clear(scroller), bars + 35, accuracy: 0.5, "clear of both at once")
+    }
+
+    /// A KEYBOARD COMING UP STANDS A PAGE'S CHAIN ON IT: a foot 40 tall at the page's content stands on the keyboard
+    /// once it comes up 200 deep and on the room's foot as it goes, nothing of the application's changing; the
+    /// scroller ignoring the bottom runs under both, keeping clear of each.
+    func testAKeyboardComingUpStandsAPagesChainOnIt() throws {
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                ZStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(.bottom)
+                    .safeAreaInset(edge: .bottom, spacing: 0) { Text("Foot").height(40).id("foot") }
+                    .pageTitle("Notes")
+            } destination: { _ in Text("Pushed") }
+        }
+        let keyboard = { (depth: Int) in
+            try WebBrowser.run("document.documentElement.style.setProperty('--stateui-keyboard', '\(depth)px')", on: 0)
+        }
+        defer { _ = try? WebBrowser.run("document.documentElement.style.removeProperty('--stateui-keyboard')", on: 0) }
+        let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
+        let bottom = { (node: Int32) in try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().bottom", on: node)) }
+        let clear = { (node: Int32) in
+            try XCTUnwrap(WebBrowser.number("parseFloat(getComputedStyle(e).paddingBottom)", on: node))
+        }
+        host.settle { node("foot") != nil && node("scroller") != nil }
+        let (foot, scroller) = (try XCTUnwrap(node("foot")), try XCTUnwrap(node("scroller")))
+        let room = try XCTUnwrap(WebBrowser.number("innerHeight", on: 0))
+        for depth in [200, 0] {
+            try keyboard(depth)
+            host.settle { (try? bottom(foot)).map { abs($0 - (room - Double(depth))) < 0.5 } == true }
+            XCTAssertEqual(try bottom(foot), room - Double(depth), accuracy: 0.5, "on what stands at the foot, \(depth)")
+            XCTAssertEqual(try bottom(scroller), room, accuracy: 0.5, "under both, \(depth)")
+            XCTAssertEqual(try clear(scroller), Double(depth) + 40, accuracy: 0.5, "clear of each, \(depth)")
+        }
+    }
 }

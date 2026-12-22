@@ -217,6 +217,22 @@ another view may be its scroller then. The overlays stand clear of all of
 it. A view's frame is told from the corner below the bar
 (`WebRuntime.contentBox`), where the room's safe area starts.
 
+## A chain at a page's content
+
+A page whose content begins an inset chain says its layout space as the
+browser lays it out ([a room's chain](../../host/layout.md#a-rooms-chain)):
+its whole box, and what of it stands clear of what is over it, read off a box
+of its own (`.stateui-safe-area`) standing at the depths the page pads by -
+the same `--stateui-over-*` sums, its bottom view's height at the foot - which
+nothing sees or hits, and which the `data-pads` cascade leaves its depths. The
+chain's first inset asks it each time it stands, so the chain takes the
+page's space as it stands then, and the box says it again as its own size
+turns - a keyboard come up, a bar shown or gone - with nothing of the
+application's changing. Once said, the page lets its content under on each
+side the chain's content runs under, and its scroller takes none of the
+page's depths: the chain keeps its whole clearance, the bars' and its bands'
+at once (`chainKeepsClearance`).
+
 ## The keyboard
 
 A phone's browser lays its keyboard over the page and leaves the page's own

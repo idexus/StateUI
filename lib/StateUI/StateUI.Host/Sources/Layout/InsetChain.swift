@@ -293,7 +293,7 @@ extension MountedElement {
     }
 
     /// The room whose content this inset begins the chain of; nil for any other view.
-    var roomStandingIt: MountedElement? {
+    public var roomStandingIt: MountedElement? {
         var each = parent
         while let element = each {
             if element.isRoom { return element.roomChainHead === self ? element : nil }
@@ -316,8 +316,12 @@ extension MountedElement {
     /// its bars: the depth it reaches under, or none where a chain at its content keeps the whole clearance by the
     /// space the room's host gave it.
     public func pageClearance(room: Rect, safe: Rect) -> Clearance {
-        roomSpace != nil && roomChainHead != nil ? .none : SafeAreaArithmetic.clearance(room: room, safe: safe)
+        chainKeepsClearance ? .none : SafeAreaArithmetic.clearance(room: room, safe: safe)
     }
+
+    /// Whether a chain at this room's content keeps the whole clearance its scroller keeps, by the space the room's
+    /// host gave it: the room keeps none of its own.
+    public var chainKeepsClearance: Bool { roomSpace != nil && roomChainHead != nil }
 
     /// Where the views of the chain beginning at this inset stand in `bounds`, handed `space` - the bounds alone, for
     /// none: every band allocated once, each layer measured (`measure`) across its side. Nil for any other view.

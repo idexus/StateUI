@@ -34,6 +34,10 @@ final class WebElement: NativeElement {
     /// A page's bottom view over its foot, made once one is declared.
     var bottomView: WebBottomView?
 
+    /// A box standing in a page at the depths it pads by, which says what of the page is safe; made once a chain at
+    /// its content asks.
+    var safeAreaBox: WebDOMView?
+
     /// Whether the view listens for the user's asking for its context menu.
     var listensForMenu = false
     var listensForButtonMenu = false
@@ -155,6 +159,8 @@ final class WebElement: NativeElement {
         host?.placements.beforeChange(along: layoutsUp)
         bottomView?.release()
         bottomView = nil
+        safeAreaBox?.release()
+        safeAreaBox = nil
         // A view drawn on as it leaves stays on the page, which its holder stands it out of, until its release.
         // Design: docs/design/platforms/web/layout.md#a-view-kept-as-it-leaves
         if !element.staysDrawn { view?.release() }
