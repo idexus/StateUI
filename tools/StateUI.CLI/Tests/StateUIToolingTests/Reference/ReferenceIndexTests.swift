@@ -49,13 +49,28 @@ final class ReferenceIndexTests: XCTestCase {
         records.marks["Field.color"] = ["appkit": "✅", "uikit": "☑️ Native colors only."]
         let content = try encoder.encode(records)
         let manifest = ReferenceIndex.Manifest(
-            schema: ReferenceIndex.schema, version: version, revision: nil,
+            schema: ReferenceIndex.schema, version: version,
             fingerprint: try ReferenceIndex.fingerprint(root),
             files: [ReferenceIndex.symbols: SHA256.hex(lines), "evidence.json": SHA256.hex(content)],
             swift: "test", target: "test", tool: "test", features: [], conditions: [])
         try lines.write(to: base.appendingPathComponent(ReferenceIndex.symbols))
         try content.write(to: base.appendingPathComponent("evidence.json"))
         try encoder.encode(manifest).write(to: base.appendingPathComponent("manifest.json"))
+    }
+
+    /// AN ANSWER NAMES NO REVISION BUT THE ONE ITS CHECKOUT STANDS AT: the records are committed after the change
+    /// they describe, so one they were made at holds other inputs. Where Git says none, the fingerprint names them.
+    func testAnAnswerNamesNoRevisionTheRecordsWereMadeAt() async throws {
+        let root = try fixture()
+        try write("one", to: root)
+        let place = root.appendingPathComponent(ReferenceIndex.location).appendingPathComponent("manifest.json")
+        var manifest = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: place)) as? [String: Any])
+        manifest["revision"] = "6ff61dd81"
+        try JSONSerialization.data(withJSONObject: manifest).write(to: place)
+
+        let answer = try await ToolingService().explain("Field.color", in: root, checkout: root, host: nil)
+        XCTAssertNil(answer.revision)
+        XCTAssertTrue(answer.text(full: true).contains(answer.fingerprint), "the inputs, by what identifies them")
     }
 
     func testOneToolReadsTwoRevisionsAndBackWithoutSharingRecords() async throws {

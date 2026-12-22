@@ -70,7 +70,7 @@ final class ExplainCommandTests: XCTestCase {
         let record = ["repo", "explain", "record"]
         try await run(Stateui.path, record)
         let bytes = try Data(contentsOf: manifest)
-        XCTAssertTrue(String(decoding: bytes, as: UTF8.self).contains(first))
+        XCTAssertFalse(String(decoding: bytes, as: UTF8.self).contains(first), "the fingerprint alone names the inputs")
         let stamp = Date(timeIntervalSince1970: 1_000_000)
         try files.setAttributes([.modificationDate: stamp], ofItemAtPath: manifest.path)
         try Data("notes".utf8).write(to: root.appendingPathComponent("notes.txt"))

@@ -48,15 +48,18 @@ Its test link and run command come from the page itself. The publisher
 never runs a command read from prose.
 
 `manifest.json` identifies the schema, source fingerprint, compiler,
-build target and generator version. The recorded revision is the base of
-the producing checkout. An answer also names the revision found locally.
+build target and generator version. It names no revision: the records are
+committed with, or after, the change they describe, so the commit they were
+made at is never the one holding their inputs. The source fingerprint says
+which inputs they are of. An answer names the revision its checkout stands
+at, and the fingerprint where Git says none.
 The source fingerprint covers local edits and new files under the API,
 samples, handbook and evidence roots. Generated records have their own
 checksums and do not enter that fingerprint. Both `record` and `check`
 validate the source fingerprint and the files on disk against the
 manifest, then compare the generated record checksums. When they match,
 `record` leaves all three files untouched across commits and toolchains.
-The revision and build details describe the run that produced the files.
+The build details describe the run that produced the files.
 A stale source fingerprint or a missing or damaged file requires a new
 recording. Each replacement is atomic, with the manifest written last.
 

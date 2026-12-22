@@ -183,7 +183,7 @@ extension ReferenceIndex {
         }.sorted()
         let related = siblings.sorted { ($0.hasPrefix(key) ? 0 : 1, $0) < ($1.hasPrefix(key) ? 0 : 1, $1) }
         return SymbolExplanation(
-            schema: Self.schema, revision: revision ?? manifest.revision, version: manifest.version, fingerprint: manifest.fingerprint,
+            schema: Self.schema, revision: revision, version: manifest.version, fingerprint: manifest.fingerprint,
             receiver: receiver, symbol: asked, written: standing?.by ?? [], arguments: signatures, members: requested.isEmpty ? available.mapValues { $0.sorted() } : [:],
             context: context, direction: directions, host: hosts, support: proof.filter { hosts.contains($0.key) },
             example: example, test: recipe?.test, testSource: recipe?.code, run: recipe?.run, evidence: Array(Set(links)).sorted(), limits: limits,

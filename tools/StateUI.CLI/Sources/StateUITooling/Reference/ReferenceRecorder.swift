@@ -129,9 +129,8 @@ struct ReferenceRecorder: Sendable {
             if let current = try? ReferenceIndex.load(root), current.manifest.files == checks {
                 return "Reference unchanged (\(symbols.count) declarations)."
             }
-            let library = await checkout.library(runner: ProcessRunner(), tools: tools)
             let manifest = ReferenceIndex.Manifest(
-                schema: ReferenceIndex.schema, version: library.release ?? "unknown", revision: library.revision,
+                schema: ReferenceIndex.schema, version: checkout.release ?? "unknown",
                 fingerprint: digest, files: checks, swift: info?["compilerVersion"] as? String ?? "unknown",
                 target: target, tool: Release.version, features: [], conditions: ["DEBUG", "SWIFT_PACKAGE"])
             try files.createDirectory(at: directory, withIntermediateDirectories: true)

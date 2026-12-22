@@ -14,7 +14,6 @@ struct ReferenceIndex: Codable, Sendable {
     struct Manifest: Codable, Sendable {
         let schema: Int
         let version: String
-        let revision: String?
         let fingerprint: String
         let files: [String: String]
         let swift: String
