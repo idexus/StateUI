@@ -180,4 +180,52 @@ final class UIKitFrameReportTests: XCTestCase {
         XCTAssertEqual(after[5], before[5] - 30, "30 higher in its window")
         XCTAssertEqual(Array(after.prefix(4)), Array(before.prefix(4)), "where it was in its cell")
     }
+
+    /// A PANEL SIZED BY A HAND STAYS WHERE ITS STACK PUTS IT, though what reads its size writes its words anew: read in
+    /// the frame that lays it out, the words come under the width they say, and no place glides after the finger.
+    @MainActor
+    func testAPanelSizedByAHandStaysInTheMiddle() throws {
+        let clock = DriverClock()
+        let width = State(wrappedValue: 220.0)
+        let host = UIKitRuntime.running(clock: clock) {
+            ScrollView {
+                VStack {
+                    VStack {
+                        GeometryReader { geometry in Text("\(Int(geometry.size.width))").id("words") }
+                            .width(width.projectedValue).height(120).alignment(horizontal: .center).id("panel")
+                    }
+                    .id("parent")
+                    Slider(width.projectedValue).minimum(140).maximum(340).id("slider")
+                }
+                .motionLaw(.eased(.milliseconds(500)), for: width.projectedValue)
+            }
+        }
+        defer { host.finish() }
+        func view(_ id: String) -> UIView? {
+            (host.runtime.tree.root?.first(id: .named(id))?.native as? UIKitElement)?.view
+        }
+        host.settle { (view("panel")?.frame.width ?? 0) > 0 }
+        for _ in 0..<10 {
+            clock.now += 16
+            host.frame()
+            host.layOut()
+        }
+        func slider(_ view: UIView) -> UISlider? { (view as? UISlider) ?? view.subviews.lazy.compactMap(slider).first }
+        let thumb = try XCTUnwrap(view("slider").flatMap(slider))
+        let (panel, parent) = (try XCTUnwrap(view("panel")), try XCTUnwrap(view("parent")))
+        thumb.sendActions(for: .touchDown)
+        for step in 1...12 {
+            thumb.value = Float(220 + step * 8)
+            thumb.sendActions(for: .valueChanged)
+            // UIKit lays some moves out before the display's frame, as a finger's come between two.
+            if step % 4 == 0 { host.layOut() }
+            clock.now += 16
+            host.frame()
+            host.layOut()
+            XCTAssertEqual(panel.frame.width, CGFloat(220 + step * 8), accuracy: 0.5)
+            XCTAssertEqual(panel.frame.midX, parent.bounds.midX, accuracy: 0.5, "in the middle, step \(step)")
+            XCTAssertEqual((view("words") as? UIKitTextView)?.text, "\(220 + step * 8)", "its words the width drawn")
+        }
+        thumb.sendActions(for: .touchUpInside)
+    }
 }

@@ -392,7 +392,7 @@ extension FramePresenter {
             HostProbe.timed(.present) { presenter?.present(states: frame.states, properties: frame.properties) }
         }
         if phase == .working { phase = .shown }
-        if movesPlaces(frame) { runtime?.frames.placesPresented() }
+        if movesPlaces(frame) { runtime?.frames.placesPresented(inAFrame: phase == .shown) }
         tellReadings()
         for completion in completions { _ = core.complete(completion.id, as: completion.result) }
         if frame.needsLayout {

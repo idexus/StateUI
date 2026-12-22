@@ -589,7 +589,12 @@ page's content in the last frame's width every other frame. UIKit does the
 same in each page's layout pass (`UIKitPageController.viewDidLayoutSubviews`):
 a page UIKit alone narrows - an iPad's sidebar sliding beside it, its inset
 set each frame - would otherwise place a layout's views for the last frame's
-room, a frame behind its width. GTK lets it say in its frame clock's layout
+room, a frame behind its width. That pass ends before the views deeper in the page
+are laid out, so the display's frame does it once more: it lays its windows out,
+lets what reads a frame say, and lays out again what that changed
+(`UIKitRuntime.displayFrame`). A reading left to the next frame would meet the next
+move of the hand, and an arrangement a patch and a new size reach together sends its
+children gliding after the finger. GTK lets it say in its frame clock's layout
 phase, after the window's own layout, and the clock lays out again what that
 changed before it paints. Android lets it say as the root's window is about
 to be drawn (`StateUIDrawing`, a pre-draw listener) and measures and lays the
@@ -674,7 +679,10 @@ set - a layout program's run moving on stands its children at once, in the room
 it last stood them in - so their views say it as the frame is presented; Android, WinUI, GTK and
 the Web lay out after it (`RuntimeToolkit.laysOutAfterFrame`), so the reading
 waits for their pass, in the same frame
-(`FrameFollowers.placesPresented`). Told at once there, the old place under the
+(`FrameFollowers.placesPresented`). A turn between two frames that moves a view leaves
+its reading to the next frame on every host: what a reading writes takes a turn, whose
+time has gone on and moves the view again - the whole way run out in one turn, the
+screen standing still until it rests. Told at once there, the old place under the
 new transform would be a rectangle nothing stood at, and the right one a second
 delivery in the same frame. A pass that says nothing - a place its toolkit had
 nothing to lay out for - holds no reading back: the next frame tells it as the

@@ -80,6 +80,7 @@ final class UIKitRuntime {
         self.preferences = preferences
         self.reducesMotion = reducesMotion
         runtime.toolkit = self
+        frameClock.onFrame = { [weak self] now in self?.displayFrame(now: now) }
         // Nothing renders before iOS connects the first scene: a window it kept opens its StateUI scene with what
         // that kept.
         runtime.pump.waitsForFirstWindow = true
@@ -150,6 +151,23 @@ final class UIKitRuntime {
                 environment.start(reportingChanges: { [weak self] report in self?.runtime.environmentChanged(report) })
             },
             kept: readKeptFromPreferences, turns: startTurns)
+    }
+
+    /// One frame of the display. Where a view's frame is read, what the frame moved is laid out in it, what reads it says
+    /// where it stands, and what that changes is laid out before it is drawn; a move come since the last frame is laid
+    /// out first, so no reading of it meets the next.
+    /// Design: docs/design/host/runtime.md#where-a-view-stands
+    func displayFrame(now: Double) {
+        if runtime.frames.followsViews { layOutWindows() }
+        runtime.displayCycle.frame(now: now)
+        guard runtime.frames.followsViews else { return }
+        layOutWindows()
+        if runtime.frames.reportLaidOut() { layOutWindows() }
+    }
+
+    /// Lays out what waits in every window now.
+    private func layOutWindows() {
+        for (_, controller) in roster.windows { controller.window?.layoutIfNeeded() }
     }
 
     /// Takes a turn after every pass of the main run loop, where the core has work for one.

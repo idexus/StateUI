@@ -99,6 +99,44 @@ final class TravelingReadingCycleTests: XCTestCase {
         let way = read.drawn.map(\.y).filter { $0 > 20 && $0 < 180 }
         XCTAssertGreaterThanOrEqual(way.count, 3, "read on its way: \(read.drawn.map(\.y))")
     }
+
+    /// A READING THAT WRITES RUNS NO WAY OUT: a card's place read into a state something follows, the clock going on while
+    /// the turn runs - each frame reads it once, and the turn after the frame ends where the frame left it.
+    func testAReadingThatWritesLeavesTheWayToTheFrames() throws {
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+        let read = Read()
+        reading = read
+        Renderer.shared.setApplication(CarriedApplication())
+        let home = Home()
+        let runtime = HostRuntime(
+            clock: clock, reducesMotion: { false }, makeNative: { PlacedHalf($0, in: home) }, log: { _ in })
+        home.runtime = runtime
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let card = try XCTUnwrap(runtime.tree.root?.first(type: .rectangle))
+        let view = try XCTUnwrap(card.native as? PlacedHalf)
+        for y in [20.0, 180] {
+            runtime.travelingLayouts.place(
+                view, mount: card.mount, at: Rect(x: 10, y: y, width: 100, height: 60), stated: [], words: .none,
+                natural: { _ in Size(width: 100, height: 60) }, enter: nil,
+                in: ArrangementMotion(law: .eased(.milliseconds(160), curve: .linear), lanes: .all, joins: true), room: nil)
+            clock.time += 16
+            runtime.displayCycle.frame(now: clock.time)
+            runtime.pump.turn()
+        }
+        clock.creep = 1
+        for step in 1...4 {
+            let (before, began) = (read.drawn.count, clock.time)
+            clock.time += 16
+            runtime.displayCycle.frame(now: clock.time)
+            for _ in 0..<3 { runtime.pump.turnIfWanted() }
+            XCTAssertLessThan(clock.time - began, 40, "frame \(step) ends where it stands: \(view.placedFrame.y)")
+            XCTAssertLessThanOrEqual(read.drawn.count - before, 1, "read once: \(read.drawn.suffix(4).map(\.y))")
+        }
+        XCTAssertLessThan(view.placedFrame.y, 180, "on its way still")
+    }
 }
 
 /// The runtime the native halves follow through.
@@ -152,6 +190,8 @@ private final class PlacedHalf: NativeElement, PlacedView, ViewFrameReporter {
 @MainActor
 private final class Read {
     var drawn: [Rect] = []
+    /// The same into a state, which words follow.
+    let state = State(wrappedValue: 0.0)
 }
 
 @MainActor private var reading = Read()
@@ -164,6 +204,12 @@ private struct CarriedPage: View {
     var body: some View {
         let read = reading
 
-        VStack { Rectangle().samples(\.presentationFrame) { read.drawn.append($0) } }
+        VStack {
+            Rectangle().samples(\.presentationFrame) {
+                read.drawn.append($0)
+                read.state.wrappedValue = $0.y
+            }
+            Text(read.state.projectedValue.convert { "at \($0)" })
+        }
     }
 }

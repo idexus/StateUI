@@ -33,6 +33,10 @@
     /// Design: docs/design/host/runtime.md#two-rectangles
     private(set) var placesOwed = false
 
+    /// Whether anything reads where a view stands: a host then lays out within its frame, for what that says to be drawn
+    /// in it.
+    public var followsViews: Bool { !reporters.isEmpty || !runtime.tree.frameCollectors.isEmpty }
+
     /// How many scrollers and reporters the frames serve.
     var entries: Int { scrollers.count + reporters.count }
 
@@ -103,12 +107,13 @@
         runtime.displayCycle.hold()
     }
 
-    /// A frame's presentation placed views elsewhere, and is done: where their toolkit lays out after it, its pass says
-    /// where they stand; where a view stands as it is set, they say so now, in the frame that draws them.
+    /// A presentation placed views elsewhere, and is done: where their toolkit lays out after it, its pass says where they
+    /// stand; where a view stands as it is set, they say so now, `inAFrame` that draws them. Between two frames they wait
+    /// for the next: what a reading writes takes a turn, whose time has gone on and moves the views again.
     /// Design: docs/design/host/runtime.md#two-rectangles
-    func placesPresented() {
+    func placesPresented(inAFrame: Bool) {
         guard moved, !reporters.isEmpty else { return }
-        guard runtime.toolkit?.laysOutAfterFrame == false else { return placesOwed = true }
+        guard inAFrame, runtime.toolkit?.laysOutAfterFrame == false else { return placesOwed = true }
         runtime.performUserTransaction { reportEveryViewFrame() }
     }
 
@@ -133,8 +138,9 @@
 
             let owed = placesOwed
             reportEveryViewFrame()
-            // The pass the last frame's places waited for said nothing: told now as they stand, never held on.
-            if owed { runtime.displayCycle.readLayoutWhenShown() }
+            // The pass the last frame's places waited for said nothing: told now as they stand, never held on. Where a view
+            // stands as it is set the frame under way says it.
+            if owed, runtime.toolkit?.laysOutAfterFrame == true { runtime.displayCycle.readLayoutWhenShown() }
         }
     }
 
