@@ -117,6 +117,10 @@
             return AnyView(words.scrollEdge(says(ScrollEdgeTreatment.self) ?? .automatic))
         case "ScrollEdge" where member == ScrollEdgeContract.edges.name:
             return AnyView(words.scrollEdge(.automatic, at: says(SafeAreaEdges.self) ?? .vertical))
+        case "ToolbarSearchField" where member == nil || member == ToolbarSearchFieldContract.collapses.name:
+            let search = SearchField("")
+            let collapse = says(SearchCollapse.self)
+            return AnyView(words.toolbar(.top) { collapse.map { search.collapses($0) } ?? search })
         case "MapMarker", "Page", "ScrollEdge":
             return AnyView(Text("No page writes \(member ?? "")"))
         default:
