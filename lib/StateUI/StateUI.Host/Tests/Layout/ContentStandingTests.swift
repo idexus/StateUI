@@ -24,8 +24,7 @@ final class ContentStandingTests: XCTestCase {
 
     /// Each inset as deep as the words in its layer say: the outer 30, the inner 20.
     private func depth(_ inset: MountedElement, _ across: Double) -> Double {
-        let layer = inset.children.first { $0 !== inset.wrappedContent }
-        return layer?.first(type: .text)?.value(.text) == .string("Outer") ? 30 : 20
+        inset.insetLayer?.first(type: .text)?.value(.text) == .string("Outer") ? 30 : 20
     }
 
     private func standing(_ tree: @escaping () -> Node, in space: LayoutSpace? = nil) throws -> ContentStanding {
@@ -89,6 +88,31 @@ final class ContentStandingTests: XCTestCase {
             VStack { Text("Body") }.safeAreaInset(edge: .top, spacing: 0) { Text("Outer").isVisible(false) }.node
         }
         XCTAssertEqual(hidden.content.y, 60, "nothing taken")
+    }
+
+    /// AN ANCHOR STANDING FOR AN INSET'S CONTENT IS NEVER ITS LAYER: a hidden banner takes nothing, a shown one its
+    /// depth, whatever the content stands on.
+    func testAnAnchorIsNeverTheInsetsLayer() throws {
+        for shows in [false, true] {
+            let other = false
+            let bench = LayoutBench()
+            bench.mounted {
+                ViewScope { if other { Text("Other") } else { Text("Body") } }
+                    .onCreated {}
+                    .safeAreaInset(edge: .top, spacing: 8) { Text("Banner").isVisible(shows) }
+                    .node
+            }
+            let page = try XCTUnwrap(bench.element(.page))
+            XCTAssertEqual(bench.element(.safeAreaInset)?.children.first?.type, .anchor)
+            var measured = 0
+            let result = page.contentStanding(in: space, standardSpacing: 8) { _, _ in
+                measured += 1
+                return 30
+            }
+            XCTAssertEqual(measured, shows ? 1 : 0, "shown: \(shows)")
+            XCTAssertEqual(result.places.first?.reserved, shows ? 38 : 0, "shown: \(shows)")
+            XCTAssertEqual(result.content.y, shows ? 98 : 60, "shown: \(shows)")
+        }
     }
 
     /// AN INSET AT THE START STANDS AT THE START ITS CONTENT'S DIRECTION LAYS OUT: THE RIGHT, RIGHT TO LEFT.
