@@ -94,6 +94,7 @@ extension WinUIElement {
             view.setAccessibility(element.accessibilityDescription)
         }
         if let layers = view as? WinUIZStackView {
+            if element.type == .zStack || element.type == .safeAreaInset { layers.chainElement = element }
             layers.placements = element.placements
             layers.programSize = element.programSize
             if layers.onLaidOut == nil, element.type == .layout {

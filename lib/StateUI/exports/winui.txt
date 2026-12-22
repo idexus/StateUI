@@ -181,6 +181,7 @@ Rectangle
   lineWidth
   miterLimit
   stroke
+SafeAreaInset
 ScrollView
   horizontalScrollIndicator
   isRefreshEnabled

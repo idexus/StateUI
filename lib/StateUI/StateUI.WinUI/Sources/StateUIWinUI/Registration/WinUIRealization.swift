@@ -17,7 +17,7 @@ enum WinUIRealization {
         + "picture stands on its button, in a menu and on a bar."
 
     /// The entries this host realizes none of: those it shows as unsupported, and the parts of one.
-    static let unrealized: [any ElementContract.Type] = [SafeAreaInsetContract.self]
+    static let unrealized: [any ElementContract.Type] = []
 
     /// The entries this host leaves to the application, which registers its own control for each: the platform has
     /// no map of its own, and a map needs a provider and its key.
@@ -132,8 +132,14 @@ enum WinUIRealization {
 
     ]
 
+    /// What of an inset WinUI leaves out: one an arrangement holds as its own.
+    private static let arrangementsInset = "An arrangement's own inset - one written on a stack, tabs or a sidebar "
+        + "view - is kept the arrangement's and stands nowhere on the screen."
+
     /// A control's or a part's own.
     private static let entryRecords: [HostRecord] = [
+        .partial(SafeAreaInsetContract.edge, missing: arrangementsInset),
+        .complete(SafeAreaInsetContract.spacing),
         .notPlanned(PageContract.backButtonTitle, reason: "WinUI's way back is an arrow, with no words."),
         .notPlanned(TextInputContract.selection, on: SearchFieldContract.self, reason: searchCaret),
         .notPlanned(TextInputContract.selectionChanged, on: SearchFieldContract.self, reason: searchCaret),

@@ -65,6 +65,10 @@ extension WinUIRegistrations {
             grid.applies(LayoutMembers.boxMembers) { view, values in applyBox(view, values) }
         }
 
+        // An inset stands on the ZStack: its views where its chain's one operation puts them.
+        // Design: docs/design/host/layout.md#an-inset-chain
+        registry.add(SafeAreaInsetContract.self, create: { _ in taking(WinUIZStackView()) }) { _ in }
+
         registry.add(ZStackContract.self, create: { _ in taking(WinUIZStackView()) }) { layout in
             layout.property(LayoutElementContract.letsInputThrough) { view, lets in view.takeEmptySpace(!(lets ?? false)) }
             layout.property(ZStackContract.localDropScope) { view, scope in view.takeLocalValues(scope != nil) }
