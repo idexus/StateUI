@@ -1,10 +1,12 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// What stands in a stack beside its controls: a separator, a panel holding a
+// What stands in a layout beside its controls: a separator, a panel holding a
 // line in the theme's divider stroke, one pixel thick both ways - the stack
-// stretches it across. Assistive technology meets it as a separator.
+// stretches it across, and assistive technology meets it as a separator; and
+// the acrylic under an inset content passes under.
 // Design: docs/design/host/layout.md#a-separator-in-a-stack
+// Design: docs/design/host/layout.md#a-scrolling-boundary
 
 #include "Relay.h"
 
@@ -44,5 +46,28 @@ extern "C" StateUIObjectRef stateui_winui_separator_make(void) {
     } catch (...) {
         report("making a separator");
         return nullptr;
+    }
+}
+
+extern "C" StateUIObjectRef stateui_winui_acrylic_make(void) {
+    try {
+        return detach(xaml::Markup::XamlReader::Load(
+            L"<Border xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\""
+            L" Background=\"{ThemeResource AcrylicInAppFillColorDefaultBrush}\"><Border/></Border>")
+            .as<controls::Border>());
+    } catch (...) {
+        report("making an acrylic");
+        return nullptr;
+    }
+}
+
+extern "C" void stateui_winui_acrylic_tint(
+    StateUIObjectRef handle, bool tinted, uint32_t argb, float opacity, float tintOpacity
+) {
+    try {
+        borrow<controls::Border>(handle).Child().as<controls::Border>().Background(
+            tinted ? ground(StateUIGroundAcrylic, argb, opacity, tintOpacity) : nullptr);
+    } catch (...) {
+        report("tinting an acrylic");
     }
 }

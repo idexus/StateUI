@@ -23,6 +23,10 @@ extension WinUIElement {
         (view as? WinUILayoutView)?.invalidateArrange()
     }
 
+    func showGround(_ ground: InsetGround?) {
+        (view as? WinUIZStackView)?.showGround(ground)
+    }
+
     /// Hands a layout its children's items, in order - a page's slots furnish it and stand in none of its room - and
     /// a label the runs of its spans.
     func arrangeChildren() {

@@ -749,6 +749,11 @@ void stateui_winui_panel_set_entrance(StateUIObjectRef panel, double offset);
 /// pixel thick both ways.
 StateUIObjectRef stateui_winui_separator_make(void);
 
+/// The ground under an inset content passes under: the theme's in-app acrylic.
+StateUIObjectRef stateui_winui_acrylic_make(void);
+/// Lays an acrylic in `argb` over the theme's, `opacity` thick and `tintOpacity` tinted, where `tinted`; none else.
+void stateui_winui_acrylic_tint(StateUIObjectRef acrylic, bool tinted, uint32_t argb, float opacity, float tintOpacity);
+
 /// How words look on a text block or any control showing them: the font - a size of 0 or less, a weight of 0 and
 /// an empty family are the platform's, a weight 100 to 900, `tabularDigits` every digit as wide as the others - the
 /// color as 0xAARRGGBB and the room around them in DIPs, each with `has` false putting back the platform's.

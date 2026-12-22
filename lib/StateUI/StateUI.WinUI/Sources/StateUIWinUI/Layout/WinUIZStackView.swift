@@ -56,6 +56,27 @@ final class WinUIZStackView: WinUITravelingLayout {
     /// other.
     weak var chainElement: MountedElement?
 
+    /// What an inset's layer draws while content passes under it; nil until any does.
+    private(set) var insetGround: WinUIInsetGround?
+
+    /// Shows `ground` under the inset; none for nil.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    func showGround(_ ground: InsetGround?) {
+        guard ground != nil || insetGround != nil else { return }
+        let shown = insetGround ?? WinUIInsetGround()
+        if insetGround == nil {
+            insetGround = shown
+            holdChildren()
+        }
+        shown.show(ground)
+        invalidateArrange()
+    }
+
+    override func setChildren(_ views: [WinUIView]) {
+        let own = views.filter { $0 !== insetGround?.acrylic && $0 !== insetGround?.line }
+        super.setChildren(insetGround.map { [$0.acrylic] + own + [$0.line] } ?? own)
+    }
+
     /// The space Windows puts between two views: an inset's spacing where it says none.
     static let standardSpacing = 8.0
 
@@ -71,6 +92,7 @@ final class WinUIZStackView: WinUITravelingLayout {
 
     override func arrange(in bounds: Rect) {
         defer { onLaidOut?() }
+        insetGround?.place()
         // On an inset chain's path: each view on it in the whole room, each layer at its band's place, the content by
         // its own sizing and alignment in the room left it - one operation for every holder.
         // Design: docs/design/host/layout.md#an-inset-chain

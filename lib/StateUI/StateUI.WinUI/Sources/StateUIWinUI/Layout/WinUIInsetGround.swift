@@ -1,0 +1,56 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
+import CStateUIWinUI
+
+/// What an inset's layer draws while content passes under it: the theme's in-app acrylic under the inset - in the
+/// page's hue where it says one - and the theme's divider over it along the edge.
+/// Design: docs/design/host/layout.md#a-scrolling-boundary
+@MainActor
+final class WinUIInsetGround {
+    let acrylic = WinUIAcrylicView()
+    let line = WinUISeparatorView.separator()
+
+    /// The ground shown; nil while none is.
+    private(set) var shown: InsetGround?
+
+    init() {
+        for view in [acrylic, line] as [WinUIView] { view.setIgnoresInput(true) }
+        line.setZIndex(Self.front)
+    }
+
+    /// In front of any child's rank in its layout: the greatest z-index WinUI takes.
+    private static let front: Int32 = 1_000_000
+
+    /// Shows `ground`; hidden for none.
+    func show(_ ground: InsetGround?) {
+        shown = ground
+        acrylic.setShown(ground != nil)
+        line.setShown(ground?.lineFrame != nil)
+        if let ground { acrylic.tint(ground.hue) }
+    }
+
+    /// Places it in the layer's arrangement.
+    func place() {
+        guard let shown else { return }
+        acrylic.layout(shown.frame)
+        if let line = shown.lineFrame { self.line.layout(line) }
+    }
+}
+
+/// The theme's in-app acrylic, in a hue laid over it.
+@MainActor
+final class WinUIAcrylicView: WinUIView {
+    init() {
+        super.init { _ in stateui_winui_acrylic_make() }
+    }
+
+    /// Tints it in `hue`, in `BottomViewPlace.tint`'s share; the theme's own for none.
+    func tint(_ hue: MemberValue?) {
+        let color = hue.flatMap { HostBrush($0).firstColor }?.argb
+        let opacity = WinUIWindow.acrylic(BottomViewPlace.blur).opacity
+        stateui_winui_acrylic_tint(handle, color != nil, color ?? 0, opacity, Float(BottomViewPlace.tint))
+    }
+}
