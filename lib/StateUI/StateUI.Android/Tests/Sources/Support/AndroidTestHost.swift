@@ -513,7 +513,8 @@ enum TestPictures {
     }
 }
 
-/// The files the suite writes into the test APK's own files directory, which the stateui tool reads by `run-as`.
+/// The files the suite and the stateui tool hand each other in the test APK's own files directory, the tool by
+/// `run-as`: what a run proved, and the marks recorded before it (`recorded`).
 @MainActor
 enum TestFiles {
     /// The test APK's files directory.
@@ -537,6 +538,16 @@ enum TestFiles {
         defer { fclose(file) }
         let bytes = Array(text.utf8)
         guard fwrite(bytes, 1, bytes.count, file) == bytes.count else { throw Unwritable(path: target) }
+    }
+
+    /// The text of `path` under the files directory; nil where there is no such file.
+    static func read(_ path: String) -> String? {
+        guard let directory, let file = fopen("\(directory)/\(path)", "rb") else { return nil }
+        defer { fclose(file) }
+        var bytes: [UInt8] = []
+        var part = [UInt8](repeating: 0, count: 16_384)
+        while case let count = fread(&part, 1, part.count, file), count > 0 { bytes += part[..<count] }
+        return String(decoding: bytes, as: UTF8.self)
     }
 
     private struct Unwritable: Error {

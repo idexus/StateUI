@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "classes": [
+    "WebRecordedMarksTests",
     "WebCardButtonTests",
     "WebLocalDropOwnerTests",
     "WebDragPictureTests",

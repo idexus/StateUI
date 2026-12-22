@@ -34,11 +34,16 @@ enum AppKitExports {
     }
 
     /// `lib/StateUI/StateUI.Conformance/revisions.txt`, in the conformance package.
-    private static var revisions: String {
+    static var revisions: String {
         let url = folder.deletingLastPathComponent().appendingPathComponent("StateUI.Conformance/revisions.txt")
         // No file is no revision: every family would read as standing at 1, whatever was raised.
         guard let text = try? String(contentsOf: url, encoding: .utf8) else { preconditionFailure("no \(url.path)") }
         return text
+    }
+
+    /// This host's verdict file named `name`; nil where there is none.
+    static func marks(_ name: String) -> String? {
+        try? String(contentsOf: folder.appendingPathComponent("marks/appkit/\(name).txt"), encoding: .utf8)
     }
 
     /// Holds `text` to `path` under `exports` - or writes it there, where the run is asked to.

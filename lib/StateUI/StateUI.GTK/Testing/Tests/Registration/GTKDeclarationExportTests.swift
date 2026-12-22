@@ -9,6 +9,7 @@ import Foundation
 @_spi(Host) @testable import StateUIHost
 @testable import StateUIGTK
 @testable import StateUIGTKDriver
+@_spi(Host) import StateUIConformance
 import XCTest
 
 @MainActor
@@ -53,6 +54,17 @@ final class GTKDeclarationExportTests: XCTestCase {
 
         XCTAssertEqual(unsupported.subtracting(unmade).sorted(), [])
         XCTAssertEqual(made.intersection(unmade).sorted(), [])
+    }
+
+    /// The marks recorded of this host say what its register does today: a member realized since, in part, or no
+    /// more, moves its mark with no change to the cases.
+    /// Design: docs/design/contracts/dictionary.md#a-mark-the-register-moves
+    @MainActor
+    func testTheRecordedMarksAreWhatTheRegisterSaysToday() {
+        XCTAssertEqual(
+            Conformance.outdated(
+                on: "gtk", by: GTKDriver().register, revisions: GTKExports.revisions, reading: GTKExports.marks),
+            [], "run each family named again: stateui repo conformance run --host gtk --family <name> --record")
     }
 
     /// What this host wrote of its register by hand is true of the contracts: no record names what its owner does

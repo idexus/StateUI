@@ -9,6 +9,7 @@ import Foundation
 @_spi(Host) @testable import StateUIHost
 @testable import StateUIWinUI
 @testable import StateUIWinUIDriver
+@_spi(Host) import StateUIConformance
 import XCTest
 
 final class WinUIDeclarationExportTests: XCTestCase {
@@ -59,6 +60,17 @@ final class WinUIDeclarationExportTests: XCTestCase {
 
         XCTAssertEqual(unsupported.subtracting(unmade).sorted(), [])
         XCTAssertEqual(made.intersection(unmade).sorted(), [])
+    }
+
+    /// The marks recorded of this host say what its register does today: a member realized since, in part, or no
+    /// more, moves its mark with no change to the cases.
+    /// Design: docs/design/contracts/dictionary.md#a-mark-the-register-moves
+    @MainActor
+    func testTheRecordedMarksAreWhatTheRegisterSaysToday() {
+        XCTAssertEqual(
+            Conformance.outdated(
+                on: "winui", by: WinUIDriver().register, revisions: WinUIExports.revisions, reading: WinUIExports.marks),
+            [], "run each family named again: stateui repo conformance run --host winui --family <name> --record")
     }
 
     /// What this host wrote of its register by hand is true of the contracts: no record names what its owner does

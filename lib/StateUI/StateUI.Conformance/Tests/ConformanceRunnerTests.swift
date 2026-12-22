@@ -247,7 +247,10 @@ final class ConformanceRunnerTests: XCTestCase {
         let verdicts = run([
             ConformanceCase("never", proves: [VerdictSubject(StepperContract.step)]) { _ in },
             ConformanceCase("gap", proves: [VerdictSubject(RangeElementContract.value, on: StepperContract.self)]) { _ in },
-        ], on: RegisterOnly(realizing: [.notPlanned(StepperContract.step, reason: "No steps here.")]))
+        ], on: RegisterOnly(realizing: [
+            .notPlanned(StepperContract.step, reason: "No steps here."),
+            .unrealized(RangeElementContract.value, on: StepperContract.self, why: "Not yet."),
+        ]))
 
         XCTAssertEqual(failures, [])
         XCTAssertEqual(HostVerdict.text(verdicts), "Stepper.step: – No steps here.\nStepper.value: not realized\n")
@@ -255,6 +258,24 @@ final class ConformanceRunnerTests: XCTestCase {
             "Conformance Nowhere · Handed/never: not planned - Stepper.step: No steps here.",
             "Conformance Nowhere · Handed/gap: a gap - Stepper.value is not realized",
         ])
+    }
+
+    /// A FAMILY OF GAPS NOBODY WROTE DOWN IS NO PROOF: where no case runs and the register says nothing of what
+    /// stops them, the run fails, naming it - and one case that runs is enough.
+    func testAFamilyOfSilentGapsFails() {
+        let cases = [
+            ConformanceCase("first", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { _ in },
+            ConformanceCase("second", proves: [VerdictSubject(ToggleElementContract.toggled, on: ToggleContract.self)]) { _ in },
+        ]
+        run(cases, on: RegisterOnly(realizing: []))
+        XCTAssertEqual(failures, [
+            "Conformance Nowhere · Handed: no case runs, and the register says nothing of Toggle.isOn - register it, "
+                + "or write why it is not realized",
+        ])
+
+        failures = []
+        run(cases, on: RegisterOnly(realizing: [.complete(ToggleElementContract.isOn)]))
+        XCTAssertEqual(failures, [])
     }
 
     /// A family run in parts runs each case in one part alone, and the parts together run them all.

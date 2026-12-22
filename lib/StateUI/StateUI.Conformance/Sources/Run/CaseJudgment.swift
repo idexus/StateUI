@@ -51,7 +51,14 @@
         self.byApplication = byApplication
         self.realized = realized
         self.gaps = gaps
+        unsaid = (notRealized + gaps).filter { subject in
+            subject.judgment(in: register) == nil && !register.unrealized.contains { $0.name == subject.element }
+        }
     }
+
+    /// The members stopping the case of which the register says nothing at all: neither the host nor a word written
+    /// of it knows them.
+    let unsaid: [VerdictSubject]
 
     /// What the case needs and the host does not realize, or never has.
     public let gaps: [VerdictSubject]

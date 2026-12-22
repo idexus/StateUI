@@ -8,6 +8,7 @@ import Foundation
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 @testable import StateUIUIKit
+@_spi(Host) import StateUIConformance
 import XCTest
 
 @MainActor
@@ -47,6 +48,17 @@ final class UIKitDeclarationExportTests: XCTestCase {
 
         XCTAssertEqual(unsupported.subtracting(unrealized).sorted(), [])
         XCTAssertEqual(made.intersection(unrealized).sorted(), [])
+    }
+
+    /// The marks recorded of this host say what its register does today: a member realized since, in part, or no
+    /// more, moves its mark with no change to the cases.
+    /// Design: docs/design/contracts/dictionary.md#a-mark-the-register-moves
+    @MainActor
+    func testTheRecordedMarksAreWhatTheRegisterSaysToday() {
+        XCTAssertEqual(
+            Conformance.outdated(
+                on: "uikit", by: UIKitDriver().register, revisions: UIKitExports.revisions, reading: UIKitExports.marks),
+            [], "run each family named again: stateui repo conformance run --host uikit --family <name> --record")
     }
 
     /// What this host wrote of its register by hand is true of the contracts: no record names what its owner does

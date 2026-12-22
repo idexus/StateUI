@@ -116,9 +116,11 @@ final class RunnerEvidenceTests: XCTestCase {
         XCTAssertEqual(Set(projected.needs), [step, text])
         let hasStep = HostRecord.complete(StepperContract.step)
         let hasText = HostRecord.complete(TextElementContract.text, on: TextContract.self)
-        XCTAssertEqual(run([projected], on: EvidenceDriver(alsoRealizing: [hasText])),
+        let noStep = HostRecord.unrealized(StepperContract.step, on: StepperContract.self, why: "Not yet.")
+        let noText = HostRecord.unrealized(TextElementContract.text, on: TextContract.self, why: "Not yet.")
+        XCTAssertEqual(run([projected], on: EvidenceDriver(alsoRealizing: [noStep, hasText])),
                        [value.verdict(.waiting(on: step.description))])
-        XCTAssertEqual(run([projected], on: EvidenceDriver(alsoRealizing: [hasStep])),
+        XCTAssertEqual(run([projected], on: EvidenceDriver(alsoRealizing: [hasStep, noText])),
                        [value.verdict(.waiting(on: text.description))])
         XCTAssertEqual(bodies, 0)
         XCTAssertEqual(run([projected], on: EvidenceDriver(alsoRealizing: [hasStep, hasText])), [value.verdict(.proven)])

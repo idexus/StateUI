@@ -45,7 +45,9 @@
         _ family: any ConformanceFamily.Type, part: Part = .whole, on driver: any HostDriver,
         report: @escaping (ExpectationFailure) -> Void, log: ((String) -> Void)? = nil
     ) -> [HostVerdict] {
-        let held = family.cases.indices.filter(part.holds)
+        // A family writes its cases anew at each asking.
+        let cases = family.cases
+        let held = cases.indices.filter(part.holds)
         let progress = HostLog(host: driver.host)
         // The register is the host's whole registry read: once a run, not once a case.
         let register = driver.register
@@ -53,7 +55,7 @@
         // What the cases that do not apply on this host say: each gives way to any other case's word.
         var inapplicable: [HostVerdict] = []
         for (place, index) in held.enumerated() {
-            let each = family.cases[index]
+            let each = cases[index]
             let title = "Conformance \(driver.host) · \(family.name)/\(each.name)"
             let began = ContinuousClock.now
             let tell = { (line: String) in
@@ -87,6 +89,16 @@
                 tell("\(title): failed")
                 verdicts += each.proves.map { $0.verdict(.failed(message)) }
             }
+        }
+        // Every case a gap nobody wrote down reads as a family proved: a host that draws the element and never
+        // registered its members would pass so.
+        // Design: docs/design/host/conformance.md#the-runner
+        let judgments = cases.map { CaseJudgment(proving: $0.proves, needing: $0.needs, on: register) }
+        if !judgments.contains(where: \.runs), let silent = judgments.lazy.compactMap(\.unsaid.first).first {
+            report(ExpectationFailure(
+                message: "Conformance \(driver.host) · \(family.name): no case runs, and the register says nothing of "
+                    + "\(silent) - register it, or write why it is not realized",
+                file: #filePath, line: #line))
         }
         return HostVerdict.merged(verdicts + inapplicable)
     }

@@ -253,6 +253,24 @@ lists in `platformHasNone` or its read throws with `because:` - does not
 apply there: the member's other cases judge it, and only a member no other
 case judges stays `·` with why.
 
+### A mark the register moves
+
+Not every mark is a run's word. "Not realized", ⏸, 🧩, a – by the host's
+family and what a ☑️ misses come from the host's register, and a register
+changes with no change to a family's cases: a host registers an element it
+drew all along, a record written as never becomes one realized in part. The
+revision stands, so the file still reads as fresh while no run would write it
+again.
+
+So each host's own tests hold its verdict files to its register as it is
+today, running no case (`Conformance.outdated`): a member no case runs for
+carries the register's word whole; one a case runs for carries nothing only a
+register says, and the ☑️ its register gives. What only a run can say - ❌, ·,
+◐, ✓, a member proved absent - stands. A line it names is a family to run
+again on that host with `--record`; no revision is raised, as no case changed.
+A file at another revision is left out: its marks show ⌛ already. An Android
+device reads no repository, so the tool lays the files beside the tests.
+
 ## Rendering again
 
 `stateui repo docs update` renders the pages and matrix blocks.

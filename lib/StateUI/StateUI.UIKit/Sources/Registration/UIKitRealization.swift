@@ -33,6 +33,9 @@ enum UIKitRealization {
     static let platformToggle = ToggleForm.switch
 
 
+    /// Why a picker's popup is not realized: the system opens it.
+    private static let opensByItself = "The system opens a picker's popup under the finger; the host neither opens it nor hears it."
+
     /// Every record, beside what the registry's export says.
     static let records: [HostRecord] = [
         // MARK: Tiers - a member every wearer realizes alike
@@ -41,6 +44,15 @@ enum UIKitRealization {
         .partial(BarElementContract.barButtonStyle, on: ToolbarContract.self, supporting: [.automatic, .plain, .glass],
             missing: "Inline toolbars support plain and shared glass. The rounded style uses UIKit’s standard appearance."),
         .complete(BarElementContract.barForegroundColor),
+        .unrealized(PopupElementContract.isOpen, on: DatePickerContract.self, why: opensByItself),
+        .unrealized(PopupElementContract.opened, on: DatePickerContract.self, why: opensByItself),
+        .unrealized(PopupElementContract.closed, on: DatePickerContract.self, why: opensByItself),
+        .unrealized(PopupElementContract.isOpen, on: TimePickerContract.self, why: opensByItself),
+        .unrealized(PopupElementContract.opened, on: TimePickerContract.self, why: opensByItself),
+        .unrealized(PopupElementContract.closed, on: TimePickerContract.self, why: opensByItself),
+        .unrealized(PopupElementContract.isOpen, on: PickerContract.self, why: opensByItself),
+        .unrealized(PopupElementContract.opened, on: PickerContract.self, why: opensByItself),
+        .unrealized(PopupElementContract.closed, on: PickerContract.self, why: opensByItself),
         .complete(ShortcutElementContract.keyboardShortcut, on: ButtonContract.self),
         .complete(ButtonMenuElementContract.menuOpening, on: ButtonContract.self),
         .partial(ButtonMenuElementContract.menuOpening, on: ToolbarButtonContract.self,

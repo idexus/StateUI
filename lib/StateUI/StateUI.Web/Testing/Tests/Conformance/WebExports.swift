@@ -18,7 +18,7 @@ enum WebExports {
     }
 
     /// The revision file's lines, read once a run.
-    private static let revisions: String = {
+    static let revisions: String = {
         // No file is no revision: every family would read as standing at 1, whatever was raised.
         guard let text = WebBrowser.ask([("read", .words("lib/StateUI/StateUI.Conformance/revisions.txt"))]) else {
             preconditionFailure("no lib/StateUI/StateUI.Conformance/revisions.txt")
@@ -32,6 +32,11 @@ enum WebExports {
         guard let only = getenv("STATEUI_STALE_ONLY"), String(cString: only) == "1" else { return false }
         let held = WebBrowser.ask([("read", .words("lib/StateUI/exports/" + path))])
         return !HostVerdict.isStale(held, family: family, on: "web", in: revisions)
+    }
+
+    /// The Web's verdict file named `name`; nil where there is none.
+    static func marks(_ name: String) -> String? {
+        WebBrowser.ask([("read", .words("lib/StateUI/exports/marks/web/\(name).txt"))])
     }
 
     /// Holds `text` to `path` here - or writes it there, where the run is asked to.

@@ -209,6 +209,7 @@ struct AndroidSuite {
         try await ToolStep.run(adb, ["-s", device.id, "install", "-r", apk.path], limit: .seconds(600))
         // The verdicts of a run before this one stay in the APK's files: none may stand for this run's.
         try await ToolStep.run(adb, shell(["run-as", package, "rm", "-rf", "files/marks"]))
+        try await layRecords(for: package, on: device)
 
         let stayOn = (await ToolOutput.standardOutput(adb, shell(["settings", "get", "global", "stay_on_while_plugged_in"])) ?? "")
             .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -269,6 +270,23 @@ struct AndroidSuite {
             return false
         }
         return true
+    }
+
+    /// The marks recorded of the host and the revisions they stand at, laid in the test APK's files: the device reads
+    /// no repository, and a test there holds them to what the host's register says.
+    private func layRecords(for package: String, on device: Destination) async throws {
+        let adb = ProcessExecutable.path(android.adb.path)
+        let staged = "/data/local/tmp/stateui-recorded"
+        let shell = { (arguments: [String]) in ["-s", device.id, "shell"] + arguments }
+        try await ToolStep.run(adb, shell(["rm", "-rf", staged]))
+        try await ToolStep.run(adb, shell(["mkdir", "-p", staged]))
+        for path in ["lib/StateUI/exports/marks/android", "lib/StateUI/StateUI.Conformance/revisions.txt"] {
+            try await ToolStep.run(adb, ["-s", device.id, "push", checkout.appendingPathComponent(path).path, staged + "/"])
+        }
+        try await ToolStep.run(adb, shell(["run-as", package, "rm", "-rf", "files/recorded"]))
+        try await ToolStep.run(adb, shell(["run-as", package, "mkdir", "-p", "files"]))
+        try await ToolStep.run(adb, shell(["run-as", package, "cp", "-r", staged, "files/recorded"]))
+        await ToolStep.regardless(adb, shell(["rm", "-rf", staged]))
     }
 
     /// What the host declares, and every family's verdicts, taken off the device and held to their records.

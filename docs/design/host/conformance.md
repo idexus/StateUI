@@ -288,7 +288,10 @@ ends, with its place in the run and how long it took ("[3/15] ... passed in
 run shows how far it has come, and a run that stops shows where. Nothing is passed over in
 silence: a case proving no member fails, and a family none of whose cases
 ran - an element the host realizes none of - says why for each, and its
-verdicts say it too. A failure names the host and the case, at the line of
+verdicts say it too. Such a family fails where the register says nothing of
+what stops it: a host that draws an element and never registered its members
+would otherwise pass with nothing proved. A gap meant to stand is written in
+the register with its reason. A failure names the host and the case, at the line of
 the case's expectation. A host may run a large family in parts
 (`Conformance.Part`), each every n-th case, the parts together every case
 once, each writing its own file of verdicts; the dictionary reads them all.

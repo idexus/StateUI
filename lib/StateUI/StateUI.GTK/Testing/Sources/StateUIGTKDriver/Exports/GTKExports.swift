@@ -42,12 +42,17 @@ enum GTKExports {
     }
 
     /// The revision file's lines.
-    private static var revisions: String {
+    static var revisions: String {
         // No file is no revision: every family would read as standing at 1, whatever was raised.
         guard let text = try? String(contentsOf: revisionFile, encoding: .utf8) else {
             preconditionFailure("no \(revisionFile.path)")
         }
         return text
+    }
+
+    /// This host's verdict file named `name`; nil where there is none.
+    static func marks(_ name: String) -> String? {
+        try? String(contentsOf: folder.appendingPathComponent("marks/gtk/\(name).txt"), encoding: .utf8)
     }
 
     /// Holds `text` to `path` here - or writes it there, where the run is asked to.
