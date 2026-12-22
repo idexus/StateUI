@@ -53,17 +53,9 @@ extension Text {
 }
 
 extension Text {
-    /// Where its words stand on a bar, each part only where said: the pane of its sidebar view, the edge of the bar
-    /// or its overflow - an entry nobody chooses there - and its order among the others, lower earlier.
-    public func placement(
-        _ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
-    ) -> ToolbarLabel {
-        ToolbarLabel(self).placement(pane, at: position, order: order)
-    }
 
-    /// Whether its words on a bar hide with its sidebar view's sidebar rather than move to the start of the detail's
-    /// part while the sidebar is not shown.
-    public func hidesWithSidebar(_ value: Bool) -> ToolbarLabel {
-        ToolbarLabel(self).hidesWithSidebar(value)
-    }
+}
+
+extension Text: ToolbarItem, BarWritten {
+    var barItem: BarItem { ToolbarLabel(self).barItem }
 }

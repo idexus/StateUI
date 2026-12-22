@@ -601,11 +601,10 @@ Text(query.isEmpty ? "All notes" : "Results for \(query)")
 A page's actions are declared where the state they follow lives, with
 `.toolbar { }` on the page's view. Each item - a `Button`, an action, a
 `Link`, an action opening its address, a `Toggle`, a setting, or a `Text` or a
-`Label`, words standing where an action would - stands alone or in a `ToolbarGroup`; placed, an action is a `PlacedButton`,
-a link a `PlacedLink`, a menu a `PlacedMenu`, a setting a `PlacedToggle` and
-words a `ToolbarLabel`;
-the bar's own elements are each a `ToolbarItem`, which an extension's own item
-is too. A `ToolbarBuilder`
+`Label`, words standing where an action would - is a `ToolbarItem`, which an
+extension's own item is too, and stands alone or in a `ToolbarGroup`. Given its
+place by `.placement` or `.hidesWithSidebar`, it is a `Placed` item, which takes
+what the item takes, in any order. A `ToolbarBuilder`
 collects the bar's `ToolbarContent`, and a `ToolbarGroupBuilder` a group's
 `ToolbarGroupContent`, items only, so a group holds no group:
 
@@ -656,14 +655,12 @@ A `Button` written on the bar is the same action: `Button("Save") { save() }`
 is the bar's Save, its words and being enabled from a state too
 (`Button($title) { save() }.isEnabled($canSave)`), its picture, its own menu -
 a split Save keeps its click and its menu - its look and the states it is in.
-`.placement` and `.hidesWithSidebar` give the button with its place - a
-`PlacedButton`, a `Menu`'s a `PlacedMenu`, a `Toggle`'s a `PlacedToggle` -
-which takes what the button takes,
+`.placement` and `.hidesWithSidebar` give the button with its place,
+`Placed<Button>`, as they do every item; it takes what the button takes,
 so being enabled, a role or an `.id` reads the same said before them or after.
 What a page
-gives a button and a bar does not show - a width, a style key of `Button`,
-which names a look of the page's buttons - is left out, said by name; a
-button with neither words nor a picture stands on no bar. An item shown from a
+gives a button and a bar does not show - a width, a window's role - is left
+out, said by name; a button with neither words nor a picture stands on no bar. An item shown from a
 state, `.isVisible($offersClear)`, comes and goes with it, a group of its own
 with it.
 
@@ -1285,7 +1282,7 @@ Use a nested `Menu` when the parent has no action of its own. A `Menu` can
 appear inside any view's context menu. It cannot itself have a separate
 context menu. The shared `View.contextMenu` modifier on a `Menu` reports
 `.unsupportedContext` and leaves the original entries intact. After
-`.placement`, `PlacedMenu` has no `contextMenu` modifier.
+`.placement`, a `Menu` has no `contextMenu` modifier.
 
 A list of submenus, `[Menu]`, stands as written. An entry or a line shown from a state,
 `.isVisible($offersRemove)`, comes and goes with the state, the menu described

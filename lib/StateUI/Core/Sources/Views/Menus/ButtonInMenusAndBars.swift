@@ -73,7 +73,7 @@ extension Button {
     /// What `button`, written on a bar, is there - said where something written on it was left out or keeps it off.
     /// Design: docs/design/views/builders.md#a-button-on-a-bar
     @MainActor
-    static func barItem(_ button: Button) -> Projection {
+    static func barProjection(_ button: Button) -> Projection {
         let made = entry(of: button.node, on: Node(contract: ToolbarButtonContract.self))
         if made.wordless {
             complain(wordlessOnABar)
@@ -115,29 +115,21 @@ extension Button {
         "A Button on a bar is an action chosen there: written with \(names.joined(separator: ", ")), it stands on no bar"
     }
 
-    /// Where it stands on a bar, each part only where said: the pane of its sidebar view, the edge of the bar or its
-    /// overflow, and its order among the others, lower earlier.
-    public func placement(
-        _ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
-    ) -> PlacedButton {
-        PlacedButton(self).placement(pane, at: position, order: order)
-    }
 
-    /// Whether it hides on a bar with its sidebar view's sidebar rather than move to the start of the detail's part
-    /// while the sidebar is not shown.
-    public func hidesWithSidebar(_ value: Bool) -> PlacedButton {
-        PlacedButton(self).hidesWithSidebar(value)
-    }
 }
 
 extension ToolbarButton {
     /// The action a `Button` written on a bar is: its words, its picture, who it is, the look a bar's item wears, its
     /// own menu and what it does - made by a host or a conformance case as an application's bar makes it.
     @MainActor
-    @_spi(Host) public init(projecting button: Button) {
-        let item = Button.barItem(button)
+    public init(projecting button: Button) {
+        let item = Button.barProjection(button)
         self.init()
         node = item.made
         refused = item.refused
     }
+}
+
+extension Button: ToolbarItem, BarWritten {
+    var barItem: BarItem { BarItem(Self.barProjection(self)) }
 }

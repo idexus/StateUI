@@ -70,7 +70,7 @@ final class ButtonOnABarTests: XCTestCase {
             ToolbarBuilder.buildExpression(
                 ToolbarButton("Delete").role(.destructive).placement(.sidebar, at: .overflow, order: 2).id("delete"))
         }.map(shape)
-        let written: [PlacedButton] = [
+        let written: [Placed<Button>] = [
             Button("Delete").role(.destructive).id("delete").placement(.sidebar, at: .overflow, order: 2),
             Button("Delete").placement(.sidebar, at: .overflow, order: 2).role(.destructive).id("delete"),
             Button("Delete").id("delete").placement(.sidebar, at: .overflow, order: 2).role(.destructive),

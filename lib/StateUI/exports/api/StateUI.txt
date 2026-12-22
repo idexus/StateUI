@@ -119,6 +119,7 @@ swift.conformance BoxShape: Swift.Equatable
 swift.conformance BoxShape: Swift.Sendable
 swift.conformance Brush: Swift.Equatable
 swift.conformance Brush: Swift.Sendable
+swift.conformance Button: StateUI.ToolbarItem
 swift.conformance Button: StateUI.View
 swift.conformance Button: StateUI.Views
 swift.conformance Button: Swift.Sendable
@@ -456,6 +457,7 @@ swift.conformance KeyboardElement: StateUI.Views
 swift.conformance KeyboardElementContract: StateUI.Tier
 swift.conformance KeyboardElementContract: StateUI.WornContract
 swift.conformance KeyboardElementContract: Swift.Sendable
+swift.conformance Label: StateUI.ToolbarItem
 swift.conformance Label: StateUI.View
 swift.conformance Label: StateUI.Views
 swift.conformance Label: Swift.Sendable
@@ -531,6 +533,7 @@ swift.conformance LineJoin: Swift.Equatable
 swift.conformance LineJoin: Swift.Hashable
 swift.conformance LineJoin: Swift.RawRepresentable
 swift.conformance LineJoin: Swift.Sendable
+swift.conformance Link: StateUI.ToolbarItem
 swift.conformance Link: StateUI.View
 swift.conformance Link: StateUI.Views
 swift.conformance Link: Swift.Sendable
@@ -560,6 +563,7 @@ swift.conformance MapRegion: Swift.Equatable
 swift.conformance MapRegion: Swift.Sendable
 swift.conformance Material: Swift.Equatable
 swift.conformance Material: Swift.Sendable
+swift.conformance Menu: StateUI.ToolbarItem
 swift.conformance Menu: StateUI.View
 swift.conformance Menu: StateUI.Views
 swift.conformance Menu: Swift.Sendable
@@ -659,6 +663,7 @@ swift.conformance PersistentKey: Swift.CustomStringConvertible
 swift.conformance PersistentKey: Swift.Equatable
 swift.conformance PersistentKey: Swift.Hashable
 swift.conformance PersistentKey: Swift.Sendable
+swift.conformance Picker: StateUI.ToolbarItem
 swift.conformance Picker: StateUI.View
 swift.conformance Picker: StateUI.Views
 swift.conformance Picker: Swift.Sendable
@@ -671,10 +676,8 @@ swift.conformance PickerKind: Swift.RawRepresentable
 swift.conformance PickerKind: Swift.Sendable
 swift.conformance PinchUpdate: Swift.Equatable
 swift.conformance PinchUpdate: Swift.Sendable
-swift.conformance PlacedButton: Swift.Sendable
-swift.conformance PlacedLink: Swift.Sendable
-swift.conformance PlacedMenu: Swift.Sendable
-swift.conformance PlacedToggle: Swift.Sendable
+swift.conformance Placed: StateUI.ToolbarItem
+swift.conformance Placed: Swift.Sendable
 swift.conformance PlaceholderElementContract: StateUI.Tier
 swift.conformance PlaceholderElementContract: StateUI.WornContract
 swift.conformance PlaceholderElementContract: Swift.Sendable
@@ -956,6 +959,7 @@ swift.conformance TabView: StateUI.Views
 swift.conformance TabView: Swift.Sendable
 swift.conformance TabViewContract: StateUI.WornContract
 swift.conformance TabViewContract: Swift.Sendable
+swift.conformance Text: StateUI.ToolbarItem
 swift.conformance Text: StateUI.View
 swift.conformance Text: StateUI.Views
 swift.conformance Text: Swift.Sendable
@@ -1062,6 +1066,7 @@ swift.conformance TitlePosition: Swift.Equatable
 swift.conformance TitlePosition: Swift.Hashable
 swift.conformance TitlePosition: Swift.RawRepresentable
 swift.conformance TitlePosition: Swift.Sendable
+swift.conformance Toggle: StateUI.ToolbarItem
 swift.conformance Toggle: StateUI.View
 swift.conformance Toggle: StateUI.Views
 swift.conformance Toggle: Swift.Sendable
@@ -1079,8 +1084,6 @@ swift.conformance Toolbar: StateUI.View
 swift.conformance Toolbar: StateUI.Views
 swift.conformance Toolbar: Swift.Sendable
 swift.conformance ToolbarBuilder: Swift.Sendable
-swift.conformance ToolbarButton: StateUI.ToolbarItem
-swift.conformance ToolbarButton: Swift.Sendable
 swift.conformance ToolbarButtonContract: StateUI.WornContract
 swift.conformance ToolbarButtonContract: Swift.Sendable
 swift.conformance ToolbarContract: StateUI.WornContract
@@ -1093,8 +1096,6 @@ swift.conformance ToolbarGroup: Swift.Sendable
 swift.conformance ToolbarGroupBuilder: Swift.Sendable
 swift.conformance ToolbarGroupContract: StateUI.WornContract
 swift.conformance ToolbarGroupContract: Swift.Sendable
-swift.conformance ToolbarLabel: StateUI.ToolbarItem
-swift.conformance ToolbarLabel: Swift.Sendable
 swift.conformance ToolbarLabelContract: StateUI.WornContract
 swift.conformance ToolbarLabelContract: Swift.Sendable
 swift.conformance ToolbarPosition: Swift.Equatable
@@ -1105,8 +1106,6 @@ swift.conformance ToolbarSearchFieldContract: StateUI.WornContract
 swift.conformance ToolbarSearchFieldContract: Swift.Sendable
 swift.conformance ToolbarSpacerContract: StateUI.WornContract
 swift.conformance ToolbarSpacerContract: Swift.Sendable
-swift.conformance ToolbarToggle: StateUI.ToolbarItem
-swift.conformance ToolbarToggle: Swift.Sendable
 swift.conformance ToolbarToggleContract: StateUI.WornContract
 swift.conformance ToolbarToggleContract: Swift.Sendable
 swift.conformance Transition: Swift.Equatable
@@ -2007,8 +2006,6 @@ swift.method BorderElement.shape(_:): @MainActor func shape(_ value: BoxShape) -
 swift.method BorderElement.stroke(_:): @MainActor func stroke(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method BorderElement.stroke(_:): @MainActor func stroke(_ value: Brush) -> Self.Modified
 swift.method BorderElement.stroke(_:): @MainActor func stroke(_ value: Color) -> Self.Modified
-swift.method Button.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedButton
-swift.method Button.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> PlacedButton
 swift.method Button.role(_:): @MainActor func role(_ role: ButtonRole) -> Button.Modified
 swift.method ButtonMenuElement.menu(_:): @MainActor func menu(@MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified in extension where Self : Element, Self == Self.Modified
 swift.method ButtonMenuElement.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
@@ -2164,14 +2161,12 @@ swift.method Label.font(attributes:): @MainActor func font(attributes state: Bin
 swift.method Label.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Label
 swift.method Label.font(size:): @MainActor func font(size state: Binding<Double>) -> Label
 swift.method Label.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Label
-swift.method Label.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarLabel
 swift.method Label.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Label
 swift.method Label.iconSize(_:): @MainActor func iconSize(_ value: Double) -> Label
 swift.method Label.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Label
 swift.method Label.iconSpacing(_:): @MainActor func iconSpacing(_ value: Double) -> Label
 swift.method Label.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Label
 swift.method Label.isFontAutoScalingEnabled(_:): @MainActor func isFontAutoScalingEnabled(_ value: Bool) -> Label
-swift.method Label.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarLabel
 swift.method Label.textColor(_:): @MainActor func textColor(_ state: Binding<Color>) -> Label
 swift.method Label.textColor(_:): @MainActor func textColor(_ value: Color) -> Label
 swift.method Layout.axis(_:range:keyframes:segments:periodic:): @MainActor func axis(_ axis: WritableKeyPath<Parameters, Double>, range: ClosedRange<Double>, keyframes: AxisValues? = nil, segments: AxisValues? = nil, periodic: Bool = false) -> Layout<Items, ID, Parameters> where Parameters : LayoutParameters
@@ -2217,8 +2212,6 @@ swift.method LineBreakElement.lineBreak(_:): @MainActor func lineBreak(_ state: 
 swift.method LineBreakElement.lineBreak(_:): @MainActor func lineBreak(_ value: LineBreak) -> Self.Modified
 swift.method LineHeightElement.lineHeight(_:): @MainActor func lineHeight(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method LineHeightElement.lineHeight(_:): @MainActor func lineHeight(_ value: Double) -> Self.Modified
-swift.method Link.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedLink
-swift.method Link.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> PlacedLink
 swift.method Localization.date(_:format:): @MainActor func date(_ day: CalendarDate, format: DateFormat = .short) -> String
 swift.method Localization.isolated(_:): @MainActor func isolated(_ text: String) -> String
 swift.method Localization.list(_:): @MainActor func list(_ items: [String]) -> String
@@ -2252,11 +2245,9 @@ swift.method MapProperties.isScrollEnabled(_:): @MainActor func isScrollEnabled(
 swift.method MapProperties.isZoomEnabled(_:): @MainActor func isZoomEnabled(_ value: Bool) -> Self.Modified
 swift.method MapProperties.showsTraffic(_:): @MainActor func showsTraffic(_ value: Bool) -> Self.Modified
 swift.method MapProperties.showsUserLocation(_:): @MainActor func showsUserLocation(_ value: Bool) -> Self.Modified
-swift.method Menu.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedMenu
 swift.method Menu.icon(_:): @MainActor func icon(_ value: ImageSource) -> Menu
 swift.method Menu.id(_:): @MainActor func id(_ value: some Hashable) -> Menu
 swift.method Menu.joins(_:): @MainActor func joins(_ menu: StandardMenu) -> Menu
-swift.method Menu.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> PlacedMenu
 swift.method Menu.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Menu
 swift.method Menu.style(_:): @MainActor func style(_ key: StyleKey<Button>?) -> Menu
 swift.method MessageContext.date(_:format:): func date(_ day: CalendarDate, format: DateFormat = .short) -> String
@@ -2292,34 +2283,25 @@ swift.method Picker.kind(_:): @MainActor func kind(_ value: PickerKind) -> Picke
 swift.method Picker.onSelectionChanged(_:): @MainActor func onSelectionChanged(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Picker.Modified
 swift.method Picker.onSelectionChanged(gate:_:): @MainActor func onSelectionChanged(gate: Gate, _ handler: @escaping EventHandler) -> Picker.Modified
 swift.method Picker.onSelectionChanged(policy:_:): @MainActor func onSelectionChanged(policy: GatePolicy, _ handler: @escaping EventHandler) -> Picker.Modified
-swift.method PlacedButton.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> PlacedButton
-swift.method PlacedButton.controlState(_:): @MainActor func controlState(_ state: ControlState<Button>) -> PlacedButton
-swift.method PlacedButton.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Button>, _ setters: (Styling<Button, StyleScope.InControlState>) -> Styling<Button, StyleScope.InControlState>) -> PlacedButton
-swift.method PlacedButton.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedButton
-swift.method PlacedButton.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> PlacedButton
-swift.method PlacedButton.role(_:): @MainActor func role(_ role: ButtonRole) -> PlacedButton
-swift.method PlacedButton.style(_:): @MainActor func style(_ key: StyleKey<Button>?) -> PlacedButton
-swift.method PlacedLink.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> PlacedLink
-swift.method PlacedLink.controlState(_:): @MainActor func controlState(_ state: ControlState<Link>) -> PlacedLink
-swift.method PlacedLink.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Link>, _ setters: (Styling<Link, StyleScope.InControlState>) -> Styling<Link, StyleScope.InControlState>) -> PlacedLink
-swift.method PlacedLink.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedLink
-swift.method PlacedLink.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> PlacedLink
-swift.method PlacedLink.style(_:): @MainActor func style(_ key: StyleKey<Link>?) -> PlacedLink
-swift.method PlacedMenu.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedMenu
-swift.method PlacedMenu.icon(_:): @MainActor func icon(_ value: ImageSource) -> PlacedMenu
-swift.method PlacedMenu.id(_:): @MainActor func id(_ value: some Hashable) -> PlacedMenu
-swift.method PlacedMenu.joins(_:): @MainActor func joins(_ menu: StandardMenu) -> PlacedMenu
-swift.method PlacedMenu.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> PlacedMenu
-swift.method PlacedMenu.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> PlacedMenu
-swift.method PlacedMenu.style(_:): @MainActor func style(_ key: StyleKey<Button>?) -> PlacedMenu
-swift.method PlacedToggle.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> PlacedToggle
-swift.method PlacedToggle.controlState(_:): @MainActor func controlState(_ state: ControlState<Toggle>) -> PlacedToggle
-swift.method PlacedToggle.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Toggle>, _ setters: (Styling<Toggle, StyleScope.InControlState>) -> Styling<Toggle, StyleScope.InControlState>) -> PlacedToggle
-swift.method PlacedToggle.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedToggle
-swift.method PlacedToggle.icon(_:): @MainActor func icon(_ value: ImageSource) -> PlacedToggle
-swift.method PlacedToggle.kind(_:): @MainActor func kind(_ value: ToggleKind) -> PlacedToggle
-swift.method PlacedToggle.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> PlacedToggle
-swift.method PlacedToggle.style(_:): @MainActor func style(_ key: StyleKey<Toggle>?) -> PlacedToggle
+swift.method Placed.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Placed<Item> in extension where Item : ButtonProperties, Item : View
+swift.method Placed.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Placed<Item> in extension where Item == Toggle
+swift.method Placed.controlState(_:): @MainActor func controlState(_ state: ControlState<Item>) -> Placed<Item> in extension where Item : StyleTarget
+swift.method Placed.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Item>, _ setters: (Styling<Item, StyleScope.InControlState>) -> Styling<Item, StyleScope.InControlState>) -> Placed<Item> in extension where Item : StyleTarget
+swift.method Placed.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> Placed<Item>
+swift.method Placed.icon(_:): @MainActor func icon(_ value: ImageSource) -> Placed<Item> in extension where Item == Menu
+swift.method Placed.icon(_:): @MainActor func icon(_ value: ImageSource) -> Placed<Item> in extension where Item == Toggle
+swift.method Placed.id(_:): @MainActor func id(_ value: some Hashable) -> Placed<Item> in extension where Item : View
+swift.method Placed.joins(_:): @MainActor func joins(_ menu: StandardMenu) -> Placed<Item> in extension where Item == Menu
+swift.method Placed.kind(_:): @MainActor func kind(_ value: PickerKind) -> Placed<Item> in extension where Item == Picker
+swift.method Placed.kind(_:): @MainActor func kind(_ value: ToggleKind) -> Placed<Item> in extension where Item == Toggle
+swift.method Placed.onSelectionChanged(_:): @MainActor func onSelectionChanged(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Placed<Item> in extension where Item == Picker
+swift.method Placed.onSelectionChanged(gate:_:): @MainActor func onSelectionChanged(gate: Gate, _ handler: @escaping EventHandler) -> Placed<Item> in extension where Item == Picker
+swift.method Placed.onSelectionChanged(policy:_:): @MainActor func onSelectionChanged(policy: GatePolicy, _ handler: @escaping EventHandler) -> Placed<Item> in extension where Item == Picker
+swift.method Placed.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> Placed<Item>
+swift.method Placed.role(_:): @MainActor func role(_ role: ButtonRole) -> Placed<Item> in extension where Item == Button
+swift.method Placed.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Placed<Item> in extension where Item == Menu
+swift.method Placed.style(_:): @MainActor func style(_ key: StyleKey<Button>?) -> Placed<Item> in extension where Item == Menu
+swift.method Placed.style(_:): @MainActor func style(_ key: StyleKey<Item>?) -> Placed<Item> in extension where Item : StyleTarget
 swift.method PlaceholderElement.placeholder(_:): @MainActor func placeholder(_ state: Binding<String>) -> Self.Modified in extension where Self : ModifiableElement
 swift.method PlaceholderElement.placeholder(_:): @MainActor func placeholder(_ value: String) -> Self.Modified
 swift.method PointsShape.fillRule(_:): @MainActor func fillRule(_ state: Binding<FillRule>) -> Self.Modified in extension where Self : ModifiableElement
@@ -2450,9 +2432,7 @@ swift.method TabView.onSelectionChanged(_:): @MainActor func onSelectionChanged(
 swift.method TabView.onSelectionChanged(gate:_:): @MainActor func onSelectionChanged(gate: Gate, _ handler: @escaping EventHandler) -> TabView<Tab>.Modified
 swift.method TabView.onSelectionChanged(policy:_:): @MainActor func onSelectionChanged(policy: GatePolicy, _ handler: @escaping EventHandler) -> TabView<Tab>.Modified
 swift.method TabView.selection(_:): @MainActor func selection(_ state: Binding<Tab>) -> TabView<Tab>.Modified
-swift.method Text.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarLabel
 swift.method Text.maximumLines(_:): @MainActor func maximumLines(_ state: Binding<Int>) -> Text.Modified
-swift.method Text.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarLabel
 swift.method Text.textAlignment(horizontal:vertical:): @MainActor func textAlignment(horizontal: Binding<TextAlignment>, vertical: Binding<VerticalTextAlignment>) -> Text.Modified
 swift.method Text.textAlignment(horizontal:vertical:): @MainActor func textAlignment(horizontal: Binding<TextAlignment>, vertical: VerticalTextAlignment) -> Text.Modified
 swift.method Text.textAlignment(horizontal:vertical:): @MainActor func textAlignment(horizontal: TextAlignment, vertical: Binding<VerticalTextAlignment>) -> Text.Modified
@@ -2509,28 +2489,19 @@ swift.method TimePicker.onTimeChanged(policy:_:): @MainActor func onTimeChanged(
 swift.method TimePickerProperties.format(_:): @MainActor func format(_ format: TimeFormat) -> Self.Modified
 swift.method TintElement.tint(_:): @MainActor func tint(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method TintElement.tint(_:): @MainActor func tint(_ value: Color) -> Self.Modified
-swift.method Toggle.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> PlacedToggle
 swift.method Toggle.icon(_:): @MainActor func icon(_ value: ImageSource) -> Toggle.Modified
 swift.method Toggle.kind(_:): @MainActor func kind(_ value: ToggleKind) -> Toggle.Modified
-swift.method Toggle.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> PlacedToggle
 swift.method ToggleElement.icon(on:off:): @MainActor func icon(on: ImageSource, off: ImageSource) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToggleElement.onToggled(_:): @MainActor func onToggled(_ handler: @escaping @MainActor @Sendable (Bool) throws -> Void) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToggleElement.onToggled(gate:_:): @MainActor func onToggled(gate: Gate, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToggleElement.onToggled(policy:_:): @MainActor func onToggled(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified in extension where Self == Self.Modified
-swift.method ToolbarButton.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarButton.Modified
-swift.method ToolbarButton.id(_:): @MainActor func id(_ value: some Hashable) -> ToolbarButton
-swift.method ToolbarButton.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarButton.Modified
 swift.method ToolbarGroup.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarGroup
 swift.method ToolbarGroup.id(_:): @MainActor func id(_ value: some Hashable) -> ToolbarGroup
 swift.method ToolbarGroup.isEnabled(_:): @MainActor func isEnabled(_ value: Bool) -> ToolbarGroup
 swift.method ToolbarGroup.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarGroup
 swift.method ToolbarGroupProperties.spacing(_:): @MainActor func spacing(_ value: Double) -> Self.Modified
-swift.method ToolbarLabel.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarLabel.Modified
-swift.method ToolbarLabel.id(_:): @MainActor func id(_ value: some Hashable) -> ToolbarLabel
-swift.method ToolbarLabel.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarLabel.Modified
-swift.method ToolbarToggle.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarToggle.Modified
-swift.method ToolbarToggle.id(_:): @MainActor func id(_ value: some Hashable) -> ToolbarToggle
-swift.method ToolbarToggle.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarToggle.Modified
+swift.method ToolbarItem.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> Placed<Self> in extension where Self : VisualElement, Self == Self.Modified
+swift.method ToolbarItem.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> Placed<Self> in extension where Self : VisualElement, Self == Self.Modified
 swift.method Transition.initialAppearance(_:): func initialAppearance(_ enabled: Bool) -> Transition
 swift.method TransitionEffect.combined(with:): func combined(with other: TransitionEffect) -> TransitionEffect
 swift.method View.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
@@ -3260,10 +3231,7 @@ swift.struct Path: @MainActor struct Path
 swift.struct PersistentKey: struct PersistentKey<Value> where Value : PersistentValue
 swift.struct Picker: @MainActor struct Picker
 swift.struct PinchUpdate: struct PinchUpdate
-swift.struct PlacedButton: @MainActor struct PlacedButton
-swift.struct PlacedLink: @MainActor struct PlacedLink
-swift.struct PlacedMenu: @MainActor struct PlacedMenu
-swift.struct PlacedToggle: @MainActor struct PlacedToggle
+swift.struct Placed: @MainActor struct Placed<Item> where Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
 swift.struct Placement: struct Placement
 swift.struct Point: struct Point
 swift.struct Polygon: @MainActor struct Polygon
@@ -3314,12 +3282,9 @@ swift.struct TimePicker: @MainActor struct TimePicker
 swift.struct TimeZoneName: struct TimeZoneName
 swift.struct Toggle: @MainActor struct Toggle
 swift.struct Toolbar: @MainActor struct Toolbar
-swift.struct ToolbarButton: @MainActor struct ToolbarButton
 swift.struct ToolbarContent: struct ToolbarContent
 swift.struct ToolbarGroup: @MainActor struct ToolbarGroup
 swift.struct ToolbarGroupContent: struct ToolbarGroupContent
-swift.struct ToolbarLabel: @MainActor struct ToolbarLabel
-swift.struct ToolbarToggle: @MainActor struct ToolbarToggle
 swift.struct Transition: struct Transition
 swift.struct TransitionEffect: struct TransitionEffect
 swift.struct ViewGeometry: @MainActor struct ViewGeometry
@@ -3474,33 +3439,11 @@ swift.type.method TextSpanBuilder.buildOptional(_:): static func buildOptional(_
 swift.type.method ToolbarBuilder.buildBlock(_:): @MainActor static func buildBlock(_ components: ToolbarContent...) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildEither(first:): @MainActor static func buildEither(first component: ToolbarContent) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildEither(second:): @MainActor static func buildEither(second component: ToolbarContent) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Button) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Label) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Link) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Menu) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Picker) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedButton) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedLink) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedMenu) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedToggle) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: SearchField) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Spacer) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Text) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Toggle) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: ToolbarContent) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: ToolbarGroup) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Button]) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Label]) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Link]) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Menu]) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Picker]) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedButton]) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedLink]) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedMenu]) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedToggle]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Spacer]) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Text]) -> ToolbarContent
-swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Toggle]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [ToolbarGroup]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [some ToolbarItem]) -> ToolbarContent
 swift.type.method ToolbarBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: some ToolbarItem) -> ToolbarContent
@@ -3508,29 +3451,7 @@ swift.type.method ToolbarBuilder.buildOptional(_:): @MainActor static func build
 swift.type.method ToolbarGroupBuilder.buildBlock(_:): @MainActor static func buildBlock(_ components: ToolbarGroupContent...) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildEither(first:): @MainActor static func buildEither(first component: ToolbarGroupContent) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildEither(second:): @MainActor static func buildEither(second component: ToolbarGroupContent) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Button) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Label) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Link) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Menu) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Picker) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedButton) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedLink) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedMenu) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: PlacedToggle) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Text) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Toggle) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: ToolbarGroupContent) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Button]) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Label]) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Link]) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Menu]) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Picker]) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedButton]) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedLink]) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedMenu]) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [PlacedToggle]) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Text]) -> ToolbarGroupContent
-swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [Toggle]) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: [some ToolbarItem]) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: some ToolbarItem) -> ToolbarGroupContent
 swift.type.method ToolbarGroupBuilder.buildOptional(_:): @MainActor static func buildOptional(_ component: ToolbarGroupContent?) -> ToolbarGroupContent

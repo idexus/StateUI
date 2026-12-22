@@ -156,9 +156,9 @@ by its position, so an `if` whose entry comes and goes re-matches every entry
 below it against a different one. An entry standing beside a conditional, and
 each of a list of entries that changes, wants an id. `MenuBarBuilder`, `TextSpanBuilder` and `MapMarkerBuilder`
 collect one type each - a `Menu`, a `TextSpan`, a `MapMarker` - and
-`ToolbarBuilder` a bar's items - a `Button` or a `Menu`, placed or not, a
-`Toggle`, a `Text` or a `Label`, or the `ToolbarLabel` either given a place
-is - and its `ToolbarGroup`s, the same way, an array of them standing for a
+`ToolbarBuilder` a bar's items, each a `ToolbarItem` ([an item given its
+place](#an-item-given-its-place)), its room, its search and its
+`ToolbarGroup`s, the same way, an array of them standing for a
 loop.
 
 ## A separator among a menu's entries
@@ -281,7 +281,7 @@ left out, and said by name, and so are being enabled, which words nobody acts
 on do not show, and a context menu, which no press opens there. A behavior no
 bar honors - a handler, a handle - refuses
 the item: nothing stands on the bar or in its group, and what refused it is
-said by name (`ToolbarItem.standingAlone` and `held` give nothing for an item
+said by name (`BarItem.standingAlone` and `held` give nothing for an item
 refused). Being shown given as a value is honored: false places nothing.
 
 Words read from a state - `Text($status)` - are read as the differ describes
@@ -291,9 +291,7 @@ and the body declaring the bar is not rebuilt. A state the bar cannot read as
 it is described, and a text of runs, which has no words of its own, shows
 nothing on a bar, which is said.
 
-`.placement` and `.hidesWithSidebar` on a `Text` answer a `ToolbarLabel`,
-which only a bar's builder takes: a text so written in a stack does not
-compile. An implicit text style stays in page content. The bar preserves
+An implicit text style stays in page content. The bar preserves
 the author type for `.toolbarText` and `.toolbarLabel`. A text has no
 picture: words with one are a `Label`.
 
@@ -392,20 +390,29 @@ bar's item has beyond a menu's entry: the button's own menu - so a split
 states it is in - normal, disabled, hovered, pressed - each with the setters
 of what it wears. It is heard by its click alone: a handler of a press or of
 the pointer, which the platforms' own bars do not raise, keeps it off the bar. A state a bar's action is never in, a setter of what it does not
-wear, a page's size, a window's role, and a style key of `Button`, which
-names a look of the page's buttons, are left out by name; a handle keeps it
+wear, a page's size and a window's role are left out by name; a handle keeps it
 off. Its words or its picture are what
 it shows: with neither it stands on no bar, which is said.
 
-`placement` and `hidesWithSidebar` give a `PlacedButton` - a menu's a
-`PlacedMenu`, a toggle's a `PlacedToggle`, which carries the toggle's state
-too: the button with its place, which no stack, view or menu takes. It takes what the button takes, in
-any order - each modifier is written on the button, which the bar's builder
-makes its button of once, its place and a style key of `ToolbarButton` beside
-it - so a member reads the same said before the place or after
-(`PlacedShapesTests`); what a view alone takes - a page's furniture, a gesture,
-a handle, the keyboard, a place in a layout - stays the button's before its
-place (`PlacedTwinsTests` names it).
+## An item given its place
+
+What a bar takes is a `ToolbarItem`: the library's `Button`, `Link`, `Menu`,
+`Picker`, `Toggle`, `Text` and `Label`, and an extension's own. The bar makes
+its own of each once, as it is built (`ToolbarItem.onBar`): a `BarItem`, the
+bar's node, the group it stands in alone and whether what was written on it
+keeps it off. A `SearchField`, a `Spacer` and a `ToolbarGroup` are no items: a
+bar takes them, a group on it does not, which its builder's types say.
+
+`.placement` and `.hidesWithSidebar` stand once, on `ToolbarItem`, and give a
+`Placed` item: the element as written with its place beside it, which no
+stack, view or menu takes. It wears each tier the element wears, by one
+conditional conformance a tier (`Placed: FontElement where Item:
+FontElement`), and hands each modifier to the element, so a member reads the
+same said before the place or after (`PlacedShapesTests`). What a view alone
+takes - a page's furniture, a gesture, a handle, the keyboard, a place in a
+layout - stays the element's before its place (`PlacedTwinsTests` names it).
+In a group the place is left out, said once. A tier or a modifier given to an
+element owes its line in `Placed.swift`, which that test asks for.
 
 ## A menu in another menu or on a bar
 
@@ -431,10 +438,10 @@ and a handler or a handle keeps it out. Every spelling of a menu in use hands th
 hosts the patch it handed them before a menu was a view (`MenuShapesTests`,
 recorded from that tree). On a bar a menu is the bar's button opening it,
 made by a button's own conversion (`Button.entry(of:on:)`) and said of the
-menu written there (`Menu.barItem`); `placement` and `hidesWithSidebar` give a
-`PlacedMenu`. Its click opens its entries. A placed menu has no
-`contextMenu` modifier. On a `Menu` the shared `View` modifier reports
-`.unsupportedContext` and leaves the original entries in place.
+menu written there (`Menu.barProjection`). Its click opens its entries. A
+placed menu has no `contextMenu` modifier. On a `Menu` the shared `View`
+modifier reports `.unsupportedContext` and leaves the original entries in
+place.
 
 ## A picker in a menu
 
@@ -481,8 +488,7 @@ whose tie can neither read nor write is refused by name (`isOn`) and a panel's
 menu or on a bar the entry reads it as it is described - words from a state
 too, as a text on a bar reads its own - so a write describes the entry alone again, and a choice
 writes the state before the toggle's own handlers hear it - once, and the
-application's write is heard by nobody. `placement` and `hidesWithSidebar`
-make the bar's item at once and give a `ToolbarToggle`, which no stack takes.
+application's write is heard by nobody.
 
 ## A link in a menu or on a bar
 
@@ -502,14 +508,11 @@ button's, made by the same projection (`Button.entry(of:on:)` of the link's
 node without its address): its words and being enabled from a state, read as
 it is described; on a bar the states a bar's action is in and its context menu,
 which a held press opens; what is left out or keeps it out, each said by name.
-`.placement` and `.hidesWithSidebar` make a `PlacedLink`, the link's place
-beside its node as a placed button's is: on a bar it stands where it says, in
-a group or a panel's header its place is left out, said once.
 
 ## A search field on a bar
 
 A `SearchField` written in `.toolbar { }` is the page's search on its bar, a
-node of `ToolbarSearchFieldContract` built fresh for it (`SearchField.barItem()`,
+node of `ToolbarSearchFieldContract` built fresh for it (`SearchField.barProjection()`,
 on the walk of a view written in another context), standing in a group of its
 own; each host stands it where its platform stands a bar's search. Its text
 crosses as it does in content: the made node takes the field's own state

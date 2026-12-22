@@ -257,7 +257,7 @@ final class ContractRoadsTests: XCTestCase {
             open: #"_ = Text("Row").contextMenu { Button("Copy") {} }"#),
         Road(
             name: "a style written for a placed button",
-            closed: #"_ = Style<PlacedButton>()"#,
+            closed: #"_ = Style<Placed<Button>>()"#,
             open: #"_ = Style<Button>(.toolbarButton)"#),
         Road(
             name: "a style written for the kind a bar makes of a setting",

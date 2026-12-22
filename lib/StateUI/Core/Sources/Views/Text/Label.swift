@@ -128,19 +128,7 @@ extension Label {
         return ToolbarLabel(text, author: Label.nodeType, leaving: unshown).picture(icon)
     }
 
-    /// Where it stands on a bar, each part only where said: the pane of its sidebar view, the edge of the bar or its
-    /// overflow - an entry nobody chooses there - and its order among the others, lower earlier.
-    public func placement(
-        _ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
-    ) -> ToolbarLabel {
-        barLabel.placement(pane, at: position, order: order)
-    }
 
-    /// Whether it hides on a bar with its sidebar view's sidebar rather than move to the start of the detail's part
-    /// while the sidebar is not shown.
-    public func hidesWithSidebar(_ value: Bool) -> ToolbarLabel {
-        barLabel.hidesWithSidebar(value)
-    }
 }
 
 extension Label: PaddingElement, BorderElement {}
@@ -207,4 +195,8 @@ extension Label {
     public func isFontAutoScalingEnabled(_ state: Binding<Bool>) -> Self {
         words { $0.isFontAutoScalingEnabled(state) }
     }
+}
+
+extension Label: ToolbarItem, BarWritten {
+    var barItem: BarItem { barLabel.barItem }
 }

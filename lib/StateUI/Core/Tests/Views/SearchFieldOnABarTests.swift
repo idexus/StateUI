@@ -207,7 +207,7 @@ final class SearchFieldOnABarTests: XCTestCase {
                 let key = PropertyKey("\(contract.name).\(member.name)")
                 var field = SearchField("rain")
                 field.node.properties[key] = .bool(true)
-                let made = field.barItem()
+                let made = field.barProjection()
                 let fates = [
                     made.made.properties[key] != nil && key != text, made.leftOut.contains(member.name),
                     made.refusing.contains(member.name),

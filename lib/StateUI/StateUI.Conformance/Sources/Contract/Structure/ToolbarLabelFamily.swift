@@ -38,8 +38,8 @@
                 s.start {
                     Self.page {
                         [
-                            Text("Saved").placement(at: .overflow).id("saved"),
-                            Text("Synced").placement(at: .overflow).id("synced"),
+                            ToolbarLabel(Text("Saved")).placement(at: .overflow).id("saved"),
+                            ToolbarLabel(Text("Synced")).placement(at: .overflow).id("synced"),
                         ]
                     }
                 }

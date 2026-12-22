@@ -96,7 +96,7 @@ final class PlacedShapesTests: XCTestCase {
     /// What a button or a menu takes is the same said before its place or after: one patch either way.
     func testWhatABarTakesIsTheSameBeforeItsPlaceOrAfter() {
         let enabled = State(wrappedValue: false)
-        let buttons: [(String, (Button) -> Button, (PlacedButton) -> PlacedButton)] = [
+        let buttons: [(String, (Button) -> Button, (Placed<Button>) -> Placed<Button>)] = [
             ("isEnabled", { $0.isEnabled(false) }, { $0.isEnabled(false) }),
             ("isEnabled from a state", { $0.isEnabled(enabled.projectedValue) }, { $0.isEnabled(enabled.projectedValue) }),
             ("icon", { $0.icon(.delete) }, { $0.icon(.delete) }),
@@ -114,14 +114,14 @@ final class PlacedShapesTests: XCTestCase {
             XCTAssertEqual(bar { ToolbarBuilder.buildExpression(before(Button("Clear") {}).placement(at: .overflow)) },
                            bar { ToolbarBuilder.buildExpression(after(Button("Clear") {}.placement(at: .overflow))) }, name)
         }
-        let menus: [(String, (Menu) -> Menu, (PlacedMenu) -> PlacedMenu)] = [
+        let menus: [(String, (Menu) -> Menu, (Placed<Menu>) -> Placed<Menu>)] = [
             ("isEnabled", { $0.isEnabled(false) }, { $0.isEnabled(false) }),
             ("shows", { $0.shows(.iconOnly) }, { $0.shows(.iconOnly) }),
             ("showsMenuArrow", { $0.showsMenuArrow(false) }, { $0.showsMenuArrow(false) }),
             ("id", { $0.id("sort") }, { $0.id("sort") }),
             ("accessibilityLabel", { $0.accessibilityLabel("Sort the list") }, { $0.accessibilityLabel("Sort the list") }),
         ]
-        let links: [(String, (Link) -> Link, (PlacedLink) -> PlacedLink)] = [
+        let links: [(String, (Link) -> Link, (Placed<Link>) -> Placed<Link>)] = [
             ("isEnabled", { $0.isEnabled(false) }, { $0.isEnabled(false) }),
             ("isEnabled from a state", { $0.isEnabled(enabled.projectedValue) }, { $0.isEnabled(enabled.projectedValue) }),
             ("accessibilityLabel", { $0.accessibilityLabel("The Swift site") }, { $0.accessibilityLabel("The Swift site") }),

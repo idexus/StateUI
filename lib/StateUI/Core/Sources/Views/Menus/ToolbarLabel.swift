@@ -18,7 +18,7 @@
 ///
 /// It stands where an action would, by the same `.placement`, and behind the
 /// overflow it is an entry nobody can choose.
-public struct ToolbarLabel: PlacedToolbarItem, BarItemElement, BorderElement, TextColorElement, FontElement,
+@_spi(Host) public struct ToolbarLabel: ToolbarItem, BarWritten, BarItemElement, BorderElement, TextColorElement, FontElement,
     PaddingElement {
     /// The node this item describes.
     public var node: Node
@@ -30,8 +30,13 @@ public struct ToolbarLabel: PlacedToolbarItem, BarItemElement, BorderElement, Te
     let refused: Bool
 
     /// The label `text` is on a bar: its words, who it is and the look a bar's words wear.
-    @_spi(Host) public init(_ text: Text) {
+    public init(_ text: Text) {
         self.init(text, author: Text.nodeType)
+    }
+
+    /// The label `label` is on a bar: the same, its picture before its words.
+    public init(_ label: Label) {
+        self = label.barLabel
     }
 
     /// The same, `text` written by `author`, which what is said of it names, with the members
@@ -48,6 +53,9 @@ public struct ToolbarLabel: PlacedToolbarItem, BarItemElement, BorderElement, Te
     func picture(_ value: ImageSource) -> Self {
         setValue(IconElementContract.icon, value)
     }
+
+    /// The item as its bar holds it.
+    var barItem: BarItem { BarItem(node: node, alone: alone, refused: refused) }
 
     /// Who this item is among the others of its declaration, so an item
     /// inserted in the middle is matched to itself rather than to whichever

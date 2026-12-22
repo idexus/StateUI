@@ -898,7 +898,7 @@ final class StyleTests: XCTestCase {
             "Layout.axis": "structure", "Layout.interaction": "behavior",
             "Layout.interpolation": "structure",
             "Layout.mirrorsRightToLeft": "structure",
-            "ToolbarGroup.hidesWithSidebar": "placement", "Label.hidesWithSidebar": "placement",
+            "ToolbarGroup.hidesWithSidebar": "placement",
             "Label.iconSize": "layout of the composed view", "Label.iconSpacing": "layout of the composed view",
             "Label.font": "content forwards to Text, toolbar styles use FontElement",
             "Label.isFontAutoScalingEnabled": "content forwards to Text, toolbar styles use FontElement",

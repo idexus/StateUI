@@ -34,7 +34,7 @@
             },
 
             ConformanceCase("ToolbarLabel.aLabelShowsItsPicture", proves: [VerdictSubject(IconElementContract.icon, on: ToolbarLabelContract.self)]) { s in
-                s.start { ToolbarLabelFamily.page { [Label("Saved", icon: "test_dot.png").placement().id("saved")] } }
+                s.start { ToolbarLabelFamily.page { [ToolbarLabel(Label("Saved", icon: "test_dot.png").id("saved"))] } }
 
                 try s.settle { try s.held(IconElementContract.icon, on: s.element("saved")) == "test_dot.png" }
                 s.expect(try s.held(IconElementContract.icon, on: s.element("saved")), "test_dot.png")

@@ -74,17 +74,9 @@ extension Toggle {
             + "it stands in no menu and on no bar"
     }
 
-    /// Where it stands on a bar, each part only where said: the pane of its sidebar view, the edge of the bar or its
-    /// overflow, and its order among the others, lower earlier.
-    public func placement(
-        _ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
-    ) -> PlacedToggle {
-        PlacedToggle(self).placement(pane, at: position, order: order)
-    }
 
-    /// Whether it hides on a bar with its sidebar view's sidebar rather than move to the start of the detail's part
-    /// while the sidebar is not shown.
-    public func hidesWithSidebar(_ value: Bool) -> PlacedToggle {
-        PlacedToggle(self).hidesWithSidebar(value)
-    }
+}
+
+extension Toggle: ToolbarItem, BarWritten {
+    var barItem: BarItem { BarItem(entry(on: Node(contract: ToolbarToggleContract.self))) }
 }

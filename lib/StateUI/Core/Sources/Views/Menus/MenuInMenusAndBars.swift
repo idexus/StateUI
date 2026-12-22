@@ -77,26 +77,14 @@ extension Menu {
 }
 
 extension Menu {
-    /// Where it stands on a bar, each part only where said: the pane of its sidebar view, the edge of the bar or its
-    /// overflow - where it is a submenu under its words - and its order among the others, lower earlier.
-    public func placement(
-        _ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
-    ) -> PlacedMenu {
-        PlacedMenu(self).placement(pane, at: position, order: order)
-    }
 
-    /// Whether it hides on a bar with its sidebar view's sidebar rather than move to the start of the detail's part
-    /// while the sidebar is not shown.
-    public func hidesWithSidebar(_ value: Bool) -> PlacedMenu {
-        PlacedMenu(self).hidesWithSidebar(value)
-    }
 }
 
 extension Menu {
     /// What `menu`, written on a bar, is there - the bar's button opening it, made as a button's own is - said of the
     /// menu where something written on it was left out or keeps it off.
     @MainActor
-    static func barItem(_ menu: Menu) -> Projection {
+    static func barProjection(_ menu: Menu) -> Projection {
         let made = Button.entry(of: menu.node, on: Node(contract: ToolbarButtonContract.self))
         if made.wordless {
             complain(wordlessOnABar)
@@ -123,14 +111,6 @@ extension Menu {
     }
 }
 
-extension ToolbarButton {
-    /// The button a `Menu` written on a bar is: its words, its picture, who it is, the look a bar's item wears and its
-    /// menu, which its click opens.
-    @MainActor
-    init(projecting menu: Menu) {
-        let item = Menu.barItem(menu)
-        self.init()
-        node = item.made
-        refused = item.refused
-    }
+extension Menu: ToolbarItem, BarWritten {
+    var barItem: BarItem { BarItem(Self.barProjection(self)) }
 }

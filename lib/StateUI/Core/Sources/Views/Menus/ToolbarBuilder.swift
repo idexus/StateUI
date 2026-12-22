@@ -26,132 +26,20 @@ public enum ToolbarBuilder {
         expression
     }
 
-
-    /// An item standing alone.
+    /// An item standing alone, what a bar cannot honor keeping it off, said by name.
     public static func buildExpression(_ expression: some ToolbarItem) -> ToolbarContent {
-        ToolbarContent(groups: expression.standingAlone)
+        ToolbarContent(groups: expression.onBar.standingAlone)
     }
 
     /// Items, each standing alone.
     public static func buildExpression(_ expression: [some ToolbarItem]) -> ToolbarContent {
-        ToolbarContent(groups: expression.flatMap { item in item.standingAlone })
-    }
-
-    /// A menu written as a view: the bar's button opening it. What a bar cannot honor keeps it off, said by name.
-    public static func buildExpression(_ expression: Menu) -> ToolbarContent {
-        ToolbarContent(groups: ToolbarButton(projecting: expression).standingAlone)
-    }
-
-    /// Several menus written as views, from something that already produced a list.
-    public static func buildExpression(_ expression: [Menu]) -> ToolbarContent {
-        ToolbarContent(groups: expression.flatMap { written in ToolbarButton(projecting: written).standingAlone })
-    }
-
-    /// An action written as a view: the bar's own for it. What a bar cannot honor keeps it off, said by name.
-    public static func buildExpression(_ expression: Button) -> ToolbarContent {
-        ToolbarContent(groups: ToolbarButton(projecting: expression).standingAlone)
-    }
-
-    /// Several actions written as views, from something that already produced a list.
-    public static func buildExpression(_ expression: [Button]) -> ToolbarContent {
-        ToolbarContent(groups: expression.flatMap { written in ToolbarButton(projecting: written).standingAlone })
-    }
-
-    /// A link written as a view: the bar's action opening its address. What a bar cannot honor keeps it off, said
-    /// by name.
-    public static func buildExpression(_ expression: Link) -> ToolbarContent {
-        ToolbarContent(groups: ToolbarButton(projecting: expression).standingAlone)
-    }
-
-    /// Several links written as views, from something that already produced a list.
-    public static func buildExpression(_ expression: [Link]) -> ToolbarContent {
-        ToolbarContent(groups: expression.flatMap { written in ToolbarButton(projecting: written).standingAlone })
-    }
-
-    /// A link given its place: the bar's action opening its address, standing where it says.
-    public static func buildExpression(_ expression: PlacedLink) -> ToolbarContent {
-        ToolbarContent(groups: expression.item.standingAlone)
-    }
-
-    /// Several links given their places, from something that already produced a list.
-    public static func buildExpression(_ expression: [PlacedLink]) -> ToolbarContent {
-        ToolbarContent(groups: expression.flatMap { placed in placed.item.standingAlone })
-    }
-
-    /// An action given its place: the bar's own for it, standing where it says.
-    public static func buildExpression(_ expression: PlacedButton) -> ToolbarContent {
-        ToolbarContent(groups: expression.item.standingAlone)
-    }
-
-    /// Several actions given their places, from something that already produced a list.
-    public static func buildExpression(_ expression: [PlacedButton]) -> ToolbarContent {
-        ToolbarContent(groups: expression.flatMap { placed in placed.item.standingAlone })
-    }
-
-    /// A menu given its place: the bar's button opening it, standing where it says.
-    public static func buildExpression(_ expression: PlacedMenu) -> ToolbarContent {
-        ToolbarContent(groups: expression.item.standingAlone)
-    }
-
-    /// Several menus given their places, from something that already produced a list.
-    public static func buildExpression(_ expression: [PlacedMenu]) -> ToolbarContent {
-        ToolbarContent(groups: expression.flatMap { placed in placed.item.standingAlone })
-    }
-
-    /// A picker shows its selection on a toolbar button and its choices in the button's menu.
-    public static func buildExpression(_ expression: Picker) -> ToolbarContent {
-        ToolbarContent(groups: ToolbarButton(projecting: expression).standingAlone)
-    }
-
-    /// Several pickers written as views, from something that already produced a list.
-    public static func buildExpression(_ expression: [Picker]) -> ToolbarContent {
-        ToolbarContent(groups: expression.flatMap { written in ToolbarButton(projecting: written).standingAlone })
+        ToolbarContent(groups: expression.flatMap { $0.onBar.standingAlone })
     }
 
     /// A search field: on a page's bar the bar's search, standing where its platform stands one, its text the state's
     /// as in content.
     public static func buildExpression(_ expression: SearchField) -> ToolbarContent {
-        ToolbarContent(groups: ToolbarSearchField(projecting: expression).standingAlone)
-    }
-
-    /// A setting written as a view, standing alone: the bar's two-state item for it.
-    public static func buildExpression(_ expression: Toggle) -> ToolbarContent {
-        ToolbarContent(groups: ToolbarToggle(projecting: expression).standingAlone)
-    }
-
-    /// Settings written as views, each standing alone.
-    public static func buildExpression(_ expression: [Toggle]) -> ToolbarContent {
-        ToolbarContent(groups: expression.flatMap { written in ToolbarToggle(projecting: written).standingAlone })
-    }
-
-    /// A setting given its place: the bar's two-state item for it, standing where it says.
-    public static func buildExpression(_ expression: PlacedToggle) -> ToolbarContent {
-        ToolbarContent(groups: expression.item.standingAlone)
-    }
-
-    /// Several settings given their places, from something that already produced a list.
-    public static func buildExpression(_ expression: [PlacedToggle]) -> ToolbarContent {
-        ToolbarContent(groups: expression.flatMap { placed in placed.item.standingAlone })
-    }
-
-    /// Words standing alone: the bar's own, nobody chooses them.
-    public static func buildExpression(_ expression: Text) -> ToolbarContent {
-        ToolbarContent(groups: ToolbarLabel(expression).standingAlone)
-    }
-
-    /// Words, each standing alone.
-    public static func buildExpression(_ expression: [Text]) -> ToolbarContent {
-        ToolbarContent(groups: expression.flatMap { written in ToolbarLabel(written).standingAlone })
-    }
-
-    /// Words with their picture standing alone: the bar's own, nobody chooses them.
-    public static func buildExpression(_ expression: Label) -> ToolbarContent {
-        ToolbarContent(groups: expression.barLabel.standingAlone)
-    }
-
-    /// Words with their pictures, each standing alone.
-    public static func buildExpression(_ expression: [Label]) -> ToolbarContent {
-        ToolbarContent(groups: expression.flatMap { written in written.barLabel.standingAlone })
+        ToolbarContent(groups: BarItem(expression.barProjection()).standingAlone)
     }
 
     /// Room on the bar, in a group of its own: the bar's flexible space, or given a `.width`, its fixed space of
@@ -210,126 +98,14 @@ public enum ToolbarGroupBuilder {
         expression
     }
 
-
-    /// A single item written as a statement.
+    /// An item in the group, standing where the group does: a place of its own is left out, said once.
     public static func buildExpression(_ expression: some ToolbarItem) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.held)
+        ToolbarGroupContent(items: expression.onBar.held)
     }
 
     /// Several, from something that already produced a list.
     public static func buildExpression(_ expression: [some ToolbarItem]) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.flatMap(\.held))
-    }
-
-    /// A menu written as a view: the bar's button opening it. What a bar cannot honor keeps it out, said by name.
-    public static func buildExpression(_ expression: Menu) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: ToolbarButton(projecting: expression).held)
-    }
-
-    /// Several menus written as views, from something that already produced a list.
-    public static func buildExpression(_ expression: [Menu]) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.flatMap { ToolbarButton(projecting: $0).held })
-    }
-
-    /// An action written as a view: the bar's own for it. What a bar cannot honor keeps it out, said by name.
-    public static func buildExpression(_ expression: Button) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: ToolbarButton(projecting: expression).held)
-    }
-
-    /// Several actions written as views, from something that already produced a list.
-    public static func buildExpression(_ expression: [Button]) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.flatMap { ToolbarButton(projecting: $0).held })
-    }
-
-    /// A link written as a view: the bar's action opening its address. What a bar cannot honor keeps it out, said
-    /// by name.
-    public static func buildExpression(_ expression: Link) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: ToolbarButton(projecting: expression).held)
-    }
-
-    /// Several links written as views, from something that already produced a list.
-    public static func buildExpression(_ expression: [Link]) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.flatMap { ToolbarButton(projecting: $0).held })
-    }
-
-    /// A picker written as a view: the bar's button saying the selected value, its options in its menu.
-    public static func buildExpression(_ expression: Picker) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: ToolbarButton(projecting: expression).held)
-    }
-
-    /// Several pickers written as views, from something that already produced a list.
-    public static func buildExpression(_ expression: [Picker]) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.flatMap { ToolbarButton(projecting: $0).held })
-    }
-
-    /// A link given its place, in the group, which stands where the group does: its own place left out, said.
-    public static func buildExpression(_ expression: PlacedLink) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.item.held)
-    }
-
-    /// Several links given their places, in the group: their own places left out, said.
-    public static func buildExpression(_ expression: [PlacedLink]) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.flatMap { $0.item.held })
-    }
-
-    /// An action given its place, in the group, which stands where the group does: its own place left out, said.
-    public static func buildExpression(_ expression: PlacedButton) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.item.held)
-    }
-
-    /// Several actions given their places, from something that already produced a list.
-    public static func buildExpression(_ expression: [PlacedButton]) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.flatMap { $0.item.held })
-    }
-
-    /// A menu given its place, in the group, which stands where the group does: its own place left out, said.
-    public static func buildExpression(_ expression: PlacedMenu) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.item.held)
-    }
-
-    /// Several menus given their places, from something that already produced a list.
-    public static func buildExpression(_ expression: [PlacedMenu]) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.flatMap { $0.item.held })
-    }
-
-    /// A setting written as a view, in the group: the bar's two-state item for it.
-    public static func buildExpression(_ expression: Toggle) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: ToolbarToggle(projecting: expression).held)
-    }
-
-    /// Settings written as views, several, from something that already produced a list.
-    public static func buildExpression(_ expression: [Toggle]) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.flatMap { ToolbarToggle(projecting: $0).held })
-    }
-
-    /// A setting given its place, in the group, which stands where the group does: its own place left out, said.
-    public static func buildExpression(_ expression: PlacedToggle) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.item.held)
-    }
-
-    /// Several settings given their places, from something that already produced a list.
-    public static func buildExpression(_ expression: [PlacedToggle]) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.flatMap { $0.item.held })
-    }
-
-    /// Words in the group: the bar's own, nobody chooses them.
-    public static func buildExpression(_ expression: Text) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: ToolbarLabel(expression).held)
-    }
-
-    /// Words, several, from something that already produced a list.
-    public static func buildExpression(_ expression: [Text]) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.flatMap { ToolbarLabel($0).held })
-    }
-
-    /// Words with their picture in the group: the bar's own, nobody chooses them.
-    public static func buildExpression(_ expression: Label) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.barLabel.held)
-    }
-
-    /// Words with their pictures, several, from something that already produced a list.
-    public static func buildExpression(_ expression: [Label]) -> ToolbarGroupContent {
-        ToolbarGroupContent(items: expression.flatMap(\.barLabel.held))
+        ToolbarGroupContent(items: expression.flatMap(\.onBar.held))
     }
 
     /// The statements of the closure, in the order they are written.

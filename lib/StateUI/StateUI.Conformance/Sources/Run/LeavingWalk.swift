@@ -161,7 +161,7 @@ struct ComingAndGoingOnTheBar: View {
             } labels: {
                 guard shown, element == "ToolbarLabel" else { return [] }
                 return [dressed
-                    ? Label("Saved", icon: "test_dot.png").placement().id("specimen")
+                    ? ToolbarLabel(Label("Saved", icon: "test_dot.png").id("specimen"))
                     : ToolbarLabel(Text("Saved").id("specimen"))]
             }
         } destination: { _ in Text("Pushed") }

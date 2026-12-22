@@ -85,7 +85,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **WinUI menus.** Choosing an item after a menu changes still targets the original command.
   A removed command cannot invoke its replacement.
 
-- **Menus.** Move a `Menu` or `PlacedMenu` context menu into its entries or a nested `Menu`.
+- **Menus.** Move a `Menu`'s context menu into its entries or a nested `Menu`.
   A `Button` written inside a menu groups its main action, `.menu` and `.contextMenu` in one
   submenu. Empty groups add no separator. A button in page content keeps its usual gestures.
 
@@ -261,9 +261,6 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   checked entry and written on a bar its two-state item - its picture, keys and look carried there - where it was
   `MenuToggle(…)` or `ToolbarToggle(…)`: those are the entry and the item a toggle becomes, made by the hosts, and
   their initializers and the builders' overloads taking them are a host's (`@_spi(Host)`).
-- **A placed toggle is a `PlacedToggle`.** `Toggle(…).placement(…)` and `.hidesWithSidebar(…)` give a `PlacedToggle`,
-  which takes what the toggle takes in any order - its picture, keys, look and handlers read the same said before
-  the place or after - where they gave the bar's own `ToolbarToggle`.
 - **A setting's icon is its picture while on.** `.icon(on:off:)` gives a bar's or a menu's toggle a picture for each
   state - `ToolbarToggle("Inspector", isOn: $shows).icon(on: "sidebar_filled.png", off: "sidebar.png")`, where it
   was `.icon("sidebar.png", on: "sidebar_filled.png")` - and `.icon(_:)` alone stands both ways. A `MenuToggle` takes
@@ -315,13 +312,21 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `Button("ⓘ") { window.toggleDebugInspector() }`. `DebugInspectorButton` and `ToolbarButton.debugInspector` are
   gone. [Inspector](docs/design/views/inspector.md)
 
+- **An item given its place on a bar is `Placed<Item>`.** `.placement(_:at:order:)` and `.hidesWithSidebar(_:)` stand
+  once, on `ToolbarItem` - which a `Button`, a `Link`, a `Menu`, a `Picker`, a `Toggle`, a `Text`, a `Label` and an
+  extension's own item are - and give the item with its place, which takes what the item takes in any order: its
+  words, picture, keys, look and handlers read the same said before the place or after. It stands where
+  `PlacedButton`, `PlacedLink`, `PlacedMenu`, `PlacedToggle` and `ToolbarLabel` stood; a function answering one
+  answers `Placed<Button>`. A `Picker` takes a place too. What a view alone takes - a gesture, a handle, a page's
+  furniture - is said before the place, and only a bar takes a placed item. `ToolbarButton`, `ToolbarToggle` and
+  `ToolbarLabel` are a host's (`@_spi(Host)`).
+  [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
+
 - **An action on a bar is a `Button`.** `ToolbarButton("Save").onClicked { save() }` is `Button("Save") { save() }`
   written in a bar's builder, or in a group there: its words and being enabled, each from a state too, its
   picture, its shortcut, its own menu - a split Save keeps its click and its menu - its look and the states it is in go
-  with it, and `.role(.destructive)` stays destructive. `.placement` and `.hidesWithSidebar` place it and give back a
-  `PlacedButton` - a `Menu`'s a `PlacedMenu` - the button with its place, which takes what the button takes, in any
-  order, and a style key of `ToolbarButton`; what a view alone takes - a gesture, a handle, a page's furniture - is
-  said before it, and no stack takes it. A handle or neither words nor a picture keep it off the bar, and a
+  with it, and `.role(.destructive)` stays destructive. What a view alone takes - a gesture, a handle, a page's
+  furniture - is said before its place, and no stack takes a placed one. A handle or neither words nor a picture keep it off the bar, and a
   window's role is left out by name, the button staying; a width or a style key of `Button` is left out, said by name. `ToolbarButton` stays the element a
   host is handed and the target of a bar's style, made by a host or a conformance case alone.
   [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
@@ -378,9 +383,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 - **Words on a bar are a `Text`, and words with a picture a `Label`.** `ToolbarLabel("3 items")` is
   `Text("3 items")`, written in `.toolbar { }` or a `ToolbarGroup` as before, and
-  `ToolbarLabel("3 items").icon("box.png")` is `Label("3 items", icon: "box.png")`. `.placement(_:at:order:)` and
-  `.hidesWithSidebar(_:)` on either answer a `ToolbarLabel`, which only a bar takes; it keeps those two, `.id(_:)`
-  and the look modifiers, and has no initializer of its own. A bar's `Text` keeps its words, its `.id(_:)` and the look a bar's item wears - the
+  `ToolbarLabel("3 items").icon("box.png")` is `Label("3 items", icon: "box.png")`. A bar's `Text` keeps its words, its `.id(_:)` and the look a bar's item wears - the
   words' color and font, a background, a border, padding - shown where StateUI draws the bar, the Web's, and left
   to the platform's own look elsewhere, as a bar's buttons are; `Style<Text>(.toolbarText)` styles it - and
   `Style<Label>(.toolbarLabel)` words with a picture - while a plain style of `Text` reaches no bar. What a bar cannot show - a line limit, a look from a state, a style key of `Text` - is left
@@ -1157,7 +1160,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A link in a menu and on a bar.** `Link("Documentation", address: …)` written in a menu, a context menu, a page's
   bar, a bar's group or among a panel's tools is the command opening its address, as a link on a page does - the
   address a state holds is the one it holds when chosen; `.placement(at: .overflow)` and `.hidesWithSidebar` place it
-  on a bar as a `PlacedLink`, as a button's place does. [Menus](docs/interface/navigation-and-presentation.md)
+  on a bar, as they do a button. [Menus](docs/interface/navigation-and-presentation.md)
 - **Room on a bar.** `Spacer()` written in `.toolbar { }` is the bar's own room - its flexible space, or with
   `.width(12)` its fixed space - where the bar keeps room among its items (a Mac's bars, the bar at a page's foot on
   iPhone, iPad and the Web). [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)

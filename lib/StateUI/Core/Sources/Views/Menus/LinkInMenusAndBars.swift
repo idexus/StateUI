@@ -56,7 +56,7 @@ extension Link {
 
     /// What `link`, written on a bar, is there - said where something written on it was left out or keeps it off.
     @MainActor
-    static func barItem(_ link: Link) -> Projection {
+    static func barProjection(_ link: Link) -> Projection {
         said(entry(of: link.node, on: Node(contract: ToolbarButtonContract.self)))
     }
 
@@ -72,19 +72,7 @@ extension Link {
         return made
     }
 
-    /// Where it stands on a bar, each part only where said: the pane of its sidebar view, the edge of the bar or its
-    /// overflow, and its order among the others, lower earlier.
-    public func placement(
-        _ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil
-    ) -> PlacedLink {
-        PlacedLink(self).placement(pane, at: position, order: order)
-    }
 
-    /// Whether it hides on a bar with its sidebar view's sidebar rather than move to the start of the detail's part
-    /// while the sidebar is not shown.
-    public func hidesWithSidebar(_ value: Bool) -> PlacedLink {
-        PlacedLink(self).hidesWithSidebar(value)
-    }
 
     /// What is said of a link in a menu or on a bar written with what it does not show: `names`, left out.
     static func leftOutOfAMenuOrABar(_ names: [String]) -> String {
@@ -103,14 +91,6 @@ extension Link {
     }
 }
 
-extension ToolbarButton {
-    /// The action a `Link` written on a bar is: its words, who it is, the look a bar's item wears and the opening of
-    /// its address.
-    @MainActor
-    init(projecting link: Link) {
-        let item = Link.barItem(link)
-        self.init()
-        node = item.made
-        refused = item.refused
-    }
+extension Link: ToolbarItem, BarWritten {
+    var barItem: BarItem { BarItem(Self.barProjection(self)) }
 }

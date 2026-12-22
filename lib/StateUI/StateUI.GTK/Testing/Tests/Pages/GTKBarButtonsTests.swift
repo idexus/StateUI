@@ -67,7 +67,7 @@ private struct ExportsBehindMore: View {
         }
     }
 
-    private func export(_ title: String) -> PlacedMenu {
+    private func export(_ title: String) -> Placed<Menu> {
         Menu(title) {
             Button("As text") { exported += 1 }
             Menu("More") {

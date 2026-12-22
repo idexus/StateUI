@@ -28,7 +28,7 @@ extension SearchField {
     /// being enabled from a state read as it is described, its submit heard; the rest left out by name.
     /// Design: docs/design/views/builders.md#a-search-field-on-a-bar
     @MainActor
-    func barItem() -> Projection {
+    func barProjection() -> Projection {
         let text = TextElementContract.text.token
         var made = node.projected(onto: Node(contract: ToolbarSearchFieldContract.self), by: ProjectionRules(
             own: [text], carried: ProjectionRules.worn(by: ToolbarSearchFieldContract.self),

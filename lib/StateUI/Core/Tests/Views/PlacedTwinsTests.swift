@@ -5,19 +5,20 @@ import Foundation
 import XCTest
 @testable import StateUI
 
-/// A button, a menu or a toggle given its place takes what it took before its place: every method the public API
-/// records for `Button` has its twin on `PlacedButton`, every one of `Menu`'s on `PlacedMenu` and of `Toggle`'s on
-/// `PlacedToggle` and of `Link`'s on `PlacedLink`, but for what a view alone takes - named below, so a method gained by one and not the other says so.
+/// An item given its place on a bar takes what it took before: every method the public API records for a `Button`, a
+/// `Link`, a `Menu`, a `Picker`, a `Toggle`, a `Text` and a `Label` is the placed one's too, but for what a view alone
+/// takes - named below, so a method gained by one and not the other says so.
 @MainActor
 final class PlacedTwinsTests: XCTestCase {
-    /// The methods the record names for `type`, each as its name and labels and its signature, the type's own name
-    /// and its placed twin's said `Self`: `isEnabled(_:) func isEnabled(_ state: Binding<Bool>) -> Self.Modified`.
-    private func methods(of listed: String, type: String, placed: String, in record: String) -> [String: Set<String>] {
-        RecordedMethods(of: listed, in: record).names.mapValues { signatures in
+    /// `signatures` with `type` - the element, or the placed one - said `Self`:
+    /// `isEnabled(_:) func isEnabled(_ state: Binding<Bool>) -> Self`.
+    private func said(_ names: [String: Set<String>], ofSelf type: String) -> [String: Set<String>] {
+        names.mapValues { signatures in
             Set(signatures.map { original in
                 var signature = original
-                for (pattern, said) in [("\\b\(placed)\\b", "Self"), ("\\b\(type)\\.Modified\\b", "Self"),
-                                        ("\\b\(type)\\b", "Self"), ("\\bSelf\\.Modified\\b", "Self")] {
+                for (pattern, said) in [("Placed<(Item|Self)>", "Self"), ("\\b\(type)\\.Modified\\b", "Self"),
+                                        ("\\b\(type)\\b", "Self"), ("\\bItem\\b", "Self"),
+                                        ("\\bSelf\\.Modified\\b", "Self")] {
                     signature = signature.replacingOccurrences(of: pattern, with: said, options: .regularExpression)
                 }
                 return signature
@@ -25,19 +26,26 @@ final class PlacedTwinsTests: XCTestCase {
         }
     }
 
-    /// The signatures of `type` its twin has no equal of, by name, and the twin's no `type` has.
-    private func unmatched(_ type: String, _ placed: String) throws -> (missing: Set<String>, extra: Set<String>) {
+    /// The methods of `type` it lacks once placed, by name, and those it has placed alone.
+    private func unmatched(_ type: String) throws -> (missing: Set<String>, extra: Set<String>) {
         let record = try APISurfaceTests.recorded()
-        let own = methods(of: type, type: type, placed: placed, in: record)
-        let twin = methods(of: placed, type: type, placed: placed, in: record)
-        let missing = Set(own.filter { name, signatures in !signatures.isSubset(of: twin[name] ?? []) }.keys)
-        let extra = Set(twin.filter { name, signatures in !signatures.isSubset(of: own[name] ?? []) }.keys)
+        let own = said(RecordedMethods(of: type, in: record).names, ofSelf: type)
+        let placed = said(RecordedMethods(of: "Placed", holding: type, in: record).names, ofSelf: type)
+        let missing = Set(own.filter { name, signatures in !signatures.isSubset(of: placed[name] ?? []) }.keys)
+        let extra = Set(placed.filter { name, signatures in !signatures.isSubset(of: own[name] ?? []) }.keys)
         return (missing, extra)
     }
 
-    /// What placing changes rather than keeps - a placed item's style is the bar's, by a key of `ToolbarButton` - and
-    /// what every container declares itself: the one operation its modifiers are built from.
-    private let theBars: Set<String> = ["style(_:)", "modified(_:)"]
+    /// What every container declares itself: the one operation its modifiers are built from.
+    private let everyContainers: Set<String> = ["modified(_:)"]
+
+    /// What no bar shows, which an element takes before its place and its bar leaves out by name: a list's opening in
+    /// content, the room words and a picture take there.
+    private let noBars: Set<String> = [
+        "iconSize(_:)", "iconSpacing(_:)", "isOpen(_:)", "maximumLines(_:)", "onClosed(_:)", "onClosed(gate:_:)",
+        "onClosed(policy:_:)", "onOpened(_:)", "onOpened(gate:_:)", "onOpened(policy:_:)",
+        "textAlignment(horizontal:vertical:)", "textAlignment(vertical:)",
+    ]
 
     /// What a view alone takes - a page's furniture, a gesture, a handle, the keyboard, a place in a layout, content
     /// of its own and a part's look in its control's state - which a button or a menu keeps before its place, and
@@ -169,31 +177,14 @@ final class PlacedTwinsTests: XCTestCase {
         "transitionScope(_:)",
     ]
 
-    func testAPlacedButtonTakesWhatTheButtonTook() throws {
-        let (missing, extra) = try unmatched("Button", "PlacedButton")
-        XCTAssertEqual(missing.subtracting(viewsAlone).subtracting(theBars).sorted(), [],
-                       "a button's method a placed button lacks")
-        XCTAssertEqual(extra.subtracting(theBars).sorted(), [], "a placed button's method no button takes")
-    }
-
-    func testAPlacedToggleTakesWhatTheToggleTook() throws {
-        let (missing, extra) = try unmatched("Toggle", "PlacedToggle")
-        XCTAssertEqual(missing.subtracting(viewsAlone).subtracting(theBars).sorted(), [],
-                       "a toggle's method a placed toggle lacks")
-        XCTAssertEqual(extra.subtracting(theBars).sorted(), [], "a placed toggle's method no toggle takes")
-    }
-
-    func testAPlacedLinkTakesWhatTheLinkTook() throws {
-        let (missing, extra) = try unmatched("Link", "PlacedLink")
-        XCTAssertEqual(missing.subtracting(viewsAlone).subtracting(theBars).sorted(), [],
-                       "a link's method a placed link lacks")
-        XCTAssertEqual(extra.subtracting(theBars).sorted(), [], "a placed link's method no link takes")
-    }
-
-    func testAPlacedMenuTakesWhatTheMenuTook() throws {
-        let (missing, extra) = try unmatched("Menu", "PlacedMenu")
-        XCTAssertEqual(missing.subtracting(["contextMenu(_:)"]).subtracting(viewsAlone).subtracting(theBars).sorted(), [],
-                       "a menu's method a placed menu lacks")
-        XCTAssertEqual(extra.subtracting(theBars).sorted(), [], "a placed menu's method no menu takes")
+    func testAPlacedItemTakesWhatItTook() throws {
+        for type in ["Button", "Link", "Menu", "Picker", "Toggle", "Text", "Label"] {
+            let (missing, extra) = try unmatched(type)
+            // One set of entries on a menu, and a picker's; no press opens a menu on words.
+            let menus: Set<String> = ["Menu", "Picker", "Text", "Label"].contains(type) ? ["contextMenu(_:)"] : []
+            XCTAssertEqual(missing.subtracting(menus).subtracting(viewsAlone).subtracting(noBars).subtracting(everyContainers).sorted(), [],
+                           "\(type)'s methods it lacks once placed")
+            XCTAssertEqual(extra.subtracting(everyContainers).sorted(), [], "a placed \(type)'s methods it has not itself")
+        }
     }
 }

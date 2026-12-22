@@ -106,7 +106,7 @@ final class MenuAsAViewTests: XCTestCase {
         let heard = Mutex<[String]>([])
         Complaints.route { complaint in heard.withLock { $0.append(complaint.message) } }
         defer { Complaints.route(to: nil) }
-        _ = ToolbarButton(projecting: Menu("Sort") { Button("By name") }.width(120))
+        _ = Menu("Sort") { Button("By name") }.width(120).barItem
         let said = heard.withLock { $0 }
         XCTAssertEqual(said.count, 1, "\(said)")
         XCTAssertTrue(said.first?.hasPrefix("A Menu on a bar") == true, "\(said)")

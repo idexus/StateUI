@@ -23,7 +23,7 @@ extension Picker {
     /// selected one checked; its form and what a bar's button does not wear are left out by name.
     /// Design: docs/design/views/builders.md#a-picker-in-a-menu
     @MainActor
-    func barItem() -> Projection {
+    func barProjection() -> Projection {
         let options = ChoiceElementContract.options.token
         let group = menuGroup(saying: false)
         // The choice is its group's to hear; the button takes what is left.
@@ -62,13 +62,6 @@ extension Picker {
     }
 }
 
-extension ToolbarButton {
-    /// The button a `Picker` written on a bar is (`Picker.barItem`).
-    @MainActor
-    init(projecting picker: Picker) {
-        let item = picker.barItem()
-        self.init()
-        node = item.made
-        refused = item.refused
-    }
+extension Picker: ToolbarItem, BarWritten {
+    var barItem: BarItem { BarItem(barProjection()) }
 }

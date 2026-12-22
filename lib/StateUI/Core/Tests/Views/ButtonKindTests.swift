@@ -49,6 +49,6 @@ final class ButtonKindTests: XCTestCase {
     func testAPlacedLinkKeepsItsForm() {
         let placed = Link("Open", address: "https://stateui.dev").placement(at: .overflow)
         XCTAssertEqual(placed.node.properties[Self.kind], ButtonKind.link.memberValue)
-        XCTAssertNil(placed.item.node.properties[Self.kind], "the bar's item says none")
+        XCTAssertNil(placed.barItem.node.properties[Self.kind], "the bar's item says none")
     }
 }

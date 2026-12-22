@@ -129,9 +129,6 @@ property again. The initial value alone cannot prove a binding is live.
 <!-- stateui-unavailable Menu.contextMenu -->
 A `Menu` already opens its entries. Put additional commands inside it, directly or in a submenu.
 
-<!-- stateui-unavailable PlacedMenu.contextMenu -->
-A `PlacedMenu` has no context menu. Add commands to the original `Menu` before placing it.
-
 Use a [button with additional commands](../interface/navigation-and-presentation.md#menu-bars-and-context-menus)
 when the first entry should run the main action. In a menu, StateUI groups
 that action with the button’s `.menu` and `.contextMenu` commands.

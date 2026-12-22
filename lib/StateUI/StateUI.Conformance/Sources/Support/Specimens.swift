@@ -252,7 +252,7 @@ public struct WindowSessionPage: View {
 }
 
 /// A page with actions, settings, labels and search. A change to `key` builds it again.
-public struct DeclaringPage: View {
+@_spi(Host) public struct DeclaringPage: View {
     /// What stands beside its words.
     let beside: [any View]
 

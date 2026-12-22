@@ -14,7 +14,7 @@
 /// Its words are always its name - to assistive technology, in its tip and
 /// in the overflow, where it stands checked or not. An item that acts is a
 /// `Button` written there.
-public struct ToolbarToggle: PlacedToolbarItem, ItemElement, ToggleElement, TextAndIconElement, BarButtonElement, BorderElement,
+@_spi(Host) public struct ToolbarToggle: ToolbarItem, BarWritten, ItemElement, ToggleElement, TextAndIconElement, BarButtonElement, BorderElement,
     TextColorElement, FontElement, PaddingElement {
     /// The node this item describes.
     public var node: Node
@@ -27,7 +27,7 @@ public struct ToolbarToggle: PlacedToolbarItem, ItemElement, ToggleElement, Text
 
     /// The item a `Toggle` written on a bar is: its words, its value, who it is and the look a bar's item wears -
     /// made by a host or a conformance case as an application's bar makes it.
-    @_spi(Host) public init(projecting toggle: Toggle) {
+    public init(projecting toggle: Toggle) {
         let item = toggle.entry(on: Node(contract: ToolbarToggleContract.self))
         node = item.made
         refused = item.refused
@@ -35,7 +35,7 @@ public struct ToolbarToggle: PlacedToolbarItem, ItemElement, ToggleElement, Text
 
     /// An item captioned `text`, standing on as `isOn` says. One-way: the
     /// turn goes nowhere without `.onToggled`.
-    @_spi(Host) public init(_ text: String, isOn: Bool) {
+    public init(_ text: String, isOn: Bool) {
         node = Node(contract: ToolbarToggleContract.self)
         node.barStanding = BarStanding(author: ToggleContract.nodeType)
         node.write(TextElementContract.text, text)
@@ -44,13 +44,16 @@ public struct ToolbarToggle: PlacedToolbarItem, ItemElement, ToggleElement, Text
 
     /// An item captioned `text`, standing on as the state holds; choosing it
     /// turns the state over.
-    @_spi(Host) public init(_ text: String, isOn: Binding<Bool>) {
+    public init(_ text: String, isOn: Binding<Bool>) {
         self.init(text, isOn: false)
         node.readsWhenDescribed(writing: ToggleElementContract.isOn.token) { $0.write(ToggleElementContract.isOn, isOn.wrappedValue) }
         node.addHandler(ToggleElementContract.toggled.token) {
             if let turned = EventBuffer.current.value()?.bool { isOn.wrappedValue = turned }
         }
     }
+
+    /// The item as its bar holds it.
+    var barItem: BarItem { BarItem(node: node, alone: alone, refused: refused) }
 
     /// Who this item is among the others of its declaration, so an item
     /// inserted in the middle is matched to itself rather than to whichever

@@ -22,7 +22,7 @@
 /// always its name - to assistive technology, in its tip and in the overflow - and one given an `icon` shows the
 /// picture alone unless `shows` says otherwise. Standing alone it says where it stands with `.placement`; in a
 /// `ToolbarGroup` it stands where its group does.
-public struct ToolbarButton: PlacedToolbarItem, ItemElement, ActionElement, ButtonMenuElement, TextAndIconElement,
+@_spi(Host) public struct ToolbarButton: ToolbarItem, BarWritten, ItemElement, ActionElement, ButtonMenuElement, TextAndIconElement,
     BarButtonElement, BorderElement, TextColorElement, FontElement, PaddingElement {
     /// The node this item describes.
     public var node: Node
@@ -34,16 +34,19 @@ public struct ToolbarButton: PlacedToolbarItem, ItemElement, ActionElement, Butt
     var refused = false
 
     /// An item captioned `text`, made by a host or a conformance case; an application writes a `Button` on its bar.
-    @_spi(Host) public init(_ text: String) {
+    public init(_ text: String) {
         self.init()
         node.write(TextElementContract.text, text)
     }
 
     /// An item with no caption or action supplied, made by a host or a conformance case.
-    @_spi(Host) public init() {
+    public init() {
         node = Node(contract: ToolbarButtonContract.self)
         node.barStanding = BarStanding(author: ButtonContract.nodeType)
     }
+
+    /// The item as its bar holds it.
+    var barItem: BarItem { BarItem(node: node, alone: alone, refused: refused) }
 
     /// Who this item is among the others of its declaration, so an item
     /// inserted in the middle is matched to itself rather than to whichever
@@ -85,13 +88,4 @@ public struct ToolbarButton: PlacedToolbarItem, ItemElement, ActionElement, Butt
         return copy
     }
 
-}
-
-extension Node {
-    /// Writes where a group of actions stands, each part only where said.
-    mutating func place(_ pane: SidebarViewPane?, at position: ToolbarPosition?, order: Int?) {
-        if let pane { write(ToolbarGroupContract.pane, pane) }
-        if let position { write(ToolbarGroupContract.position, position) }
-        if let order { write(ToolbarGroupContract.order, order) }
-    }
 }
