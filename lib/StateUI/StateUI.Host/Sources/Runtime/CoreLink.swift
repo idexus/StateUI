@@ -98,6 +98,11 @@
         HostBoundary.engineAnimates(number)
     }
 
+    /// The movement an engine of the application's makes of the state `number`; nil where none animates it.
+    public func engineMovement(of number: Int32) -> (sent: Int, ended: HostMotionResult?)? {
+        HostBoundary.engineMovement(of: number)
+    }
+
     /// The complete image of an attached state.
     public func value(for attachment: HostStateAttachment) -> CarriedForm? {
         HostBoundary.value(for: attachment)

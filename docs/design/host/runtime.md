@@ -189,7 +189,8 @@ A reading is of what the host shows, so it is taken once the frame is shown:
 step 2 tells the core where each channel stands, and step 4, the elements
 presented, tells it the frame is shown (`CoreLink.frameApplied(at:)`). The
 core takes the readings of every sample that changed, then the waiters of the
-animations that ended are answered - whoever awaited a movement finds its last
+animations that ended are answered, and the changes that are over with them
+(`PresentationChanges.answer`) - whoever awaited a movement or a change finds its last
 reading taken. The core is told only where it says a sample changed that a
 reading waits for (`CoreLink.readingsWait` - a host's channel told of it, or
 an engine of the application made it in the cycle itself), or while a reading

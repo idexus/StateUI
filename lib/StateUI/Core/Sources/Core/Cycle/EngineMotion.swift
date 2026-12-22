@@ -87,6 +87,7 @@ public struct EngineMotion<Value: ChannelValue> {
         storage.lay([.value, .velocity], of: lanes)
         storage.offerSample(of: lanes)
         animating.end(.reached, afterPresentation: true)
+        animating.ended = .reached
         animating.finish(token)
     }
 }
@@ -116,6 +117,18 @@ final class AnimatingEngine {
 
     /// The call whose movement finished: nothing more of it is written.
     private(set) var finished: Int?
+
+    /// How many destinations the engine was handed, and how the movement to the last one ended; nil while it is under
+    /// way - `finish()` says it arrived, never a value that stands there.
+    /// Design: docs/design/core/channels.md#an-engine-that-animates
+    private(set) var sent = 0
+    var ended: HostMotionResult? = .reached
+
+    /// A destination was written for the engine to bring the value to.
+    func sets() {
+        sent &+= 1
+        ended = nil
+    }
 
     /// The state's count of writes as it was put somewhere at once: until it is written again, nothing is the
     /// animator's to do.
@@ -231,6 +244,7 @@ extension State.Storage where Value: ChannelValue {
         }
         lanes.law = settled(Array(0..<max(Value.lanes, 1)))
         lay([.value, .velocity, .law], of: lanes)
+        if lanes.value != lanes.destination || lanes.velocity != ChannelLanes<Value>.still { animatingEngine?.sets() }
         askForRender()
     }
 
@@ -279,6 +293,8 @@ extension State.Storage where Value: ChannelValue {
     func put(_ target: Value) -> MotionRun {
         snap(target)
         madeAnimatingEngine.putAt = stamp
+        madeAnimatingEngine.sets()
+        madeAnimatingEngine.ended = .reached
         if let lanes = channelLanes { offerSample(of: lanes) }
         askForRender()
 
@@ -294,7 +310,7 @@ extension State.Storage where Value: ChannelValue {
         guard let animating = animatingEngine, animating.holdsRuns else { return }
 
         animating.end(.stopped, afterPresentation: false)
-        animating.putAt = stamp
+        (animating.putAt, animating.ended) = (stamp, .stopped)
     }
 
     /// Stops the engine's movement where it stands, still: whoever waits hears `.stopped`, the state is put where
@@ -304,7 +320,7 @@ extension State.Storage where Value: ChannelValue {
 
         animatingEngine?.end(.stopped, afterPresentation: false)
         snap(lanes.value)
-        madeAnimatingEngine.putAt = stamp
+        (madeAnimatingEngine.putAt, madeAnimatingEngine.ended) = (stamp, .stopped)
         if let stood = channelLanes { offerSample(of: stood) }
         askForRender()
     }

@@ -579,6 +579,9 @@ way, and the movements handed to it.
                        over - an update after it in that call writes nothing and is said; one
                        from a motion kept past its call is silent
   .wait                waits for the next destination; it is no arrival
+  asked                how many destinations it was handed, and how the last
+                       one's movement ended, nil under way
+                       (`HostBoundary.engineMovement`): what a change waits by
   less motion          the value is landed for the engine and the author's
                        arithmetic is not run: `.reached`
 ```
@@ -668,8 +671,10 @@ control moves, and a view's two rectangles - `\.layoutFrame` and
       |  the standing one is kept where the same property is read at the same rate in the
       |  same place into the same receiver - its window, and what it last delivered
       v
-  HostRender.shownReadings               every (place, property) read, the whole set, said
-                                         where it changed and by every complete message
+  HostRender.shownReadings               every (place, property) read, the whole set, in the
+                                         tree's order, said where it changed - a place too,
+                                         as a scope moves a view, and the order, as readers
+                                         exchange theirs - and by every complete message
       |
       |  the host, once a frame is shown or a render applied: HostBoundary.shown(value,
       |  of: property, at: place) for each value that is not what it last told

@@ -846,7 +846,9 @@ A change watches the properties its writes move under a view's own
 `.motionLaw(_:)`, the places a layout carries its views to, the entry of a
 view the writes bring and the exit of one they drop - on the handle's view and
 every view in it - and the states its writes send somewhere, where the
-handle's view or a view in it shows them. A custom layout such a state runs is
+handle's view or a view in it shows them - one an engine animates until the engine
+finishes it, one a hand holds back until it arrives after the hand let go. A custom
+layout such a state runs is
 waited for until it rests, its views at their places. It stops
 nothing and owns nothing: a movement started later is no part of it, so a
 new animation never prolongs an old wait, and a task cancelled while it

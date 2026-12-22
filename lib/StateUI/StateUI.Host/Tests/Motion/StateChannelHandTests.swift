@@ -232,4 +232,42 @@ final class StateChannelHandTests: XCTestCase {
         XCTAssertFalse(channels.release(3, [], now: 0, reducesMotion: false))
         XCTAssertNil(channels.standing(3, now: 0))
     }
+
+    /// One number travels while the other waits under a hand. The movement belongs to both.
+    func testAMovementWaitsForItsHeldNumberAfterItsFreeNumberArrives() throws {
+        let (channels, animator) = channels()
+        channels.hold(5, [HeldLane(lane: 0, value: 0, destination: 0)], defers: true)
+        write(channels, to: [2, 2], lanes: [0, 1], completion: -9, at: 0)
+        channels.follow(animator.advance(to: 200))
+
+        XCTAssertEqual(channels.standing(5)?.value, [0, 2])
+        XCTAssertEqual(channels.takeCompletions(), [], "the hand still holds the first number")
+
+        channels.release(5, [ReleasedLane(lane: 0, from: 0, destination: 0, velocity: 0)],
+                         now: 300, reducesMotion: false)
+        channels.follow(animator.advance(to: 500))
+        XCTAssertEqual(channels.standing(5)?.value, [2, 2])
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -9, result: .reached)])
+    }
+
+    /// The two hands release separately. A later write taking the second number interrupts the one movement.
+    func testASecondHandCanStillInterruptTheMovementAfterTheFirstArrives() throws {
+        let (channels, animator) = channels()
+        channels.hold(5, [
+            HeldLane(lane: 0, value: 0, destination: 0),
+            HeldLane(lane: 1, value: 0, destination: 0),
+        ], defers: true)
+        write(channels, to: [2, 2], lanes: [0, 1], completion: -9, at: 0)
+        channels.release(5, [ReleasedLane(lane: 0, from: 0, destination: 0, velocity: 0)],
+                         now: 0, reducesMotion: false)
+        channels.follow(animator.advance(to: 200))
+        XCTAssertEqual(channels.takeCompletions(), [], "the second number has not arrived")
+
+        write(channels, to: [2, 4], lanes: [1], completion: -10, at: 220)
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -9, result: .superseded)])
+        channels.release(5, [ReleasedLane(lane: 1, from: 0, destination: 0, velocity: 0)],
+                         now: 250, reducesMotion: false)
+        channels.follow(animator.advance(to: 450))
+        XCTAssertEqual(channels.takeCompletions(), [StateChannelCompletion(id: -10, result: .reached)])
+    }
 }

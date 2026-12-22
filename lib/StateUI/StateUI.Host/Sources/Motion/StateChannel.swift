@@ -130,7 +130,7 @@ final class StateChannel {
                 // A write a later one takes a lane from is answered at once, as a run cut short is; a waiter
                 // answered hears nothing more, so the lanes that write keeps wait on as they are.
                 if let before, before != deferred[lane]?.completion {
-                    ended.append(StateChannelCompletion(id: before, result: stopsNamed ? .stopped : .superseded))
+                    ended += answer(before, as: stopsNamed ? .stopped : .superseded)
                 }
             }
             if !ended.isEmpty { emit(self, nil, ended, .program) }
@@ -204,7 +204,7 @@ final class StateChannel {
         let waiting = Set(held.keys.compactMap { deferred[$0]?.completion }).sorted()
         drop(heldLanes)
         if !waiting.isEmpty {
-            emit(self, nil, waiting.map { StateChannelCompletion(id: $0, result: .superseded) }, .program)
+            emit(self, nil, waiting.flatMap { answer($0, as: .superseded) }, .program)
         }
 
         let animated = Set(runs.values.flatMap(\.lanes)).sorted()
@@ -243,7 +243,7 @@ final class StateChannel {
                     velocity[lane] = 0
                 }
                 landed = true
-                if let completion = run.completion { answered.append(StateChannelCompletion(id: completion, result: .reached)) }
+                if let completion = run.completion { answered += answer(completion, as: .reached) }
                 watch(number, .reached)
                 continue
             }
@@ -339,7 +339,7 @@ final class StateChannel {
                 value[lane] = destination[lane]
                 velocity[lane] = 0
             }
-            let answered = completion.map { [StateChannelCompletion(id: $0, result: .reached)] } ?? []
+            let answered = completion.map { answer($0, as: .reached) } ?? []
             emit(self, .position, answered, origin)
             return
         }
@@ -361,7 +361,7 @@ final class StateChannel {
             guard kept.count < run.lanes.count else { continue }
 
             if let completion = run.completion {
-                emit(self, nil, [StateChannelCompletion(id: completion, result: result)], .animation)
+                emit(self, nil, answer(completion, as: result), .animation)
             }
             watch(number, result)
 
@@ -382,6 +382,17 @@ final class StateChannel {
                 for: target)
             runs[number] = Run(lanes: kept.map { run.lanes[$0] }, completion: nil)
         }
+    }
+
+    private func answer(_ id: Int, as result: HostMotionResult) -> [StateChannelCompletion] {
+        if result == .reached {
+            if runs.values.contains(where: { $0.completion == id })
+                || deferred.values.contains(where: { $0.completion == id }) { return [] }
+        } else {
+            for key in runs.keys.sorted() where runs[key]?.completion == id { runs[key]?.completion = nil }
+            for key in deferred.keys.sorted() where deferred[key]?.completion == id { deferred[key]?.completion = nil }
+        }
+        return [StateChannelCompletion(id: id, result: result)]
     }
 
     /// Brings every run to where it stands at `now`, before a change lands.

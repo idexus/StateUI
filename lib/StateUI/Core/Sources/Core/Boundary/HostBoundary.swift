@@ -259,6 +259,13 @@
         Renderer.shared.storage(of: number)?.engineAnimates ?? false
     }
 
+    /// The movement an engine of the application's makes of the state `number`: how many destinations it was handed, and
+    /// how the last one's ended, nil while it is under way; nil where no engine animates the state.
+    /// Design: docs/design/core/channels.md#a-change-and-what-it-started
+    public static func engineMovement(of number: Int32) -> (sent: Int, ended: HostMotionResult?)? {
+        Renderer.shared.storage(of: number)?.engineMovement?()
+    }
+
     /// Reads the complete image for an outward state attachment.
     ///
     /// Text and plain values arrive in their declared shape. A moving

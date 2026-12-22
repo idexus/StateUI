@@ -37,6 +37,7 @@ extension Differ {
             let child: RenderedNode
             var childPatch: HostPatch
             (child, childPatch) = element(work)
+            if work.movedWithinScope, child.hasShownReadings { readsChanged = true }
             describeAll = complete
             guard standsWhereItMay(child, under: node.type, placedBy: placer) else {
                 forget(child, replacing: true)
@@ -158,6 +159,10 @@ extension Differ {
         }
 
         if describeAll || children.map(\.id) != matching.rendered.map(\.id) {
+            if !describeAll, !readsChanged {
+                let read = { (nodes: [RenderedNode]) in nodes.filter(\.hasShownReadings).map(\.id) }
+                readsChanged = read(children) != read(matching.rendered)
+            }
             patch.children = .arranged(patches)
         } else {
             let changed = patches.filter { !$0.isEmpty }

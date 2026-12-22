@@ -195,7 +195,8 @@ host layer keeps one group for each (`PresentationChanges`, the tree's
                       exit ended ends as that exit did, at rest where it came to its end
   a view is dropped   declaring an exit nothing draws there, or one the budget takes none of in:
                       the open groups are interrupted, the movement born and ended in one step
-  the last one ends   `settled` is answered: `.settled`, or `.interrupted`
+  the last one ends   `settled` is answered, `.settled` or `.interrupted`, once the frame that
+                      rests it is shown and its readings told, as a movement is
 ```
 
 A member is a described motion - a property the patch moved under the
@@ -231,11 +232,22 @@ view under the handle's is no part of the change, whoever wrote it.
 A state that runs a layout's program moves more than itself: the views the
 program places may travel on after the state arrived
 ([bodies](layout.md#bodies)). So a group that takes a run of such a state
-takes the rest of every such layout under its view too, and that member
-ends as the layout comes to rest ([at rest](layout.md#at-rest)) - or with
-the run, where the run did not arrive. The layout's own `settled` event is
+takes the rest of every such layout under its view too, and that member ends
+with the first frame that shows the layout at rest ([at rest](layout.md#at-rest)) -
+at once for one placed by another number of the state, which never moved - or
+with the run, where the run did not arrive. The layout's own `settled` event is
 told by the same rest and by nothing of a change: it is the layout's, heard
 whether or not anybody made a change, and once however many did.
+
+Two movements of a state have no run while they last. One an engine of the
+application's makes crosses as a value each frame
+([an engine that animates](../core/channels.md#an-engine-that-animates)): the group
+notes the destination the engine was handed (`CoreLink.engineMovement(of:)`) and
+waits until the engine finishes it - `finish()` says so, never a value that happens
+to stand there - interrupted where it is sent elsewhere or stopped, or its engine
+goes. One a hand holds back sets out as the hand lets go: the state stays noted past
+the window while the write waits (`holdsBack`), and its run is taken as it is born.
+Neither holds the frame clock: the engine's `.again` and the hand do.
 
 What is born as a later patch is applied joins that patch's groups alone:
 the movement a later write starts in place of a member is that write's own,

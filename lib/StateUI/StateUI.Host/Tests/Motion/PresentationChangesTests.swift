@@ -134,6 +134,8 @@ final class PresentationChangesTests: XCTestCase {
             tree.changes.begin(Renderer.shared.takeChanges(), in: tree)
             apply()
             tree.changes.close()
+            // A render ends by showing what it brought (`Pump.render`).
+            tree.changes.answer()
             return change
         }
 
@@ -476,4 +478,138 @@ final class PresentationChangesTests: XCTestCase {
 
         XCTAssertEqual(change.answered.settled, .interrupted)
     }
+
+    /// A LAYOUT AT REST IS WAITED FOR NO LONGER: placed by one number of a state, it never moves as the change sends
+    /// another number of that state, and the change is settled as that number arrives.
+    func testAChangeWaitsForNoLayoutAnotherNumberOfItsStatePlaces() throws {
+        let bench = LayoutBench()
+        let table = State(wrappedValue: Table())
+        let handle = Control<Stack>()
+        bench.laid {
+            VStack {
+                Layout([0], parameters: table.projectedValue.turn) { Text("\($0)") } placements: { _, at in
+                    [Placement(Rect(x: at * 10, y: 0, width: 10, height: 10))]
+                }
+                Text("zoomed").scale(table.projectedValue.zoom)
+            }
+            .control(handle)
+            .motionLaw(.eased(.milliseconds(200)), for: table.projectedValue)
+            .node
+        }
+
+        let change = try handle.presentationChange { table.wrappedValue.zoom = 2 }
+        bench.frames(4)
+        XCTAssertNil(change.answered.settled, "the zoom is on its way")
+        bench.frames(60)
+        XCTAssertEqual(change.answered.settled, .settled)
+    }
+
+    /// A CHANGE WAITS FOR A STATE AN ENGINE ANIMATES: no run of the host's tells of it, and the change is settled as
+    /// the engine brings the state there - interrupted where a later write sends it elsewhere.
+    func testAChangeWaitsForAStateAnEngineAnimates() throws {
+        drivenShift.projectedValue.land(0)
+        DrivenApplication.register()
+        let clock = WoundClock()
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        func frames(_ count: Int) {
+            for _ in 0..<count {
+                clock.time += 16
+                runtime.pump.turn()
+                runtime.displayCycle.frame(now: clock.time)
+            }
+        }
+        frames(2)
+
+        let change = try drivenPanel.presentationChange { drivenShift.wrappedValue = 300 }
+        frames(5)
+        XCTAssertNil(change.answered.settled, "the engine is on its way")
+        frames(60)
+        XCTAssertEqual(change.answered.settled, .settled)
+
+        let taken = try drivenPanel.presentationChange { drivenShift.wrappedValue = 600 }
+        frames(4)
+        drivenShift.wrappedValue = 0
+        frames(4)
+        XCTAssertEqual(taken.answered.settled, .interrupted, "sent elsewhere")
+    }
+
+    /// A CHANGE'S WAITER FINDS ITS LAST READING TAKEN, as a movement's does: the change is answered once the frame its
+    /// movement lands on is shown and read.
+    func testAChangesWaiterFindsItsLastReadingTaken() throws {
+        panelShown.wrappedValue = true
+        defer { heardOpacity = { _ in } }
+        ReadFadingApplication.register()
+        let clock = WoundClock()
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in
+            let view = NoView()
+            view.animatesProperties = true
+            return view
+        }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+
+        let fading = try readPanel.presentationChange { panelShown.wrappedValue = false }
+        var answeredAtTheLast: PresentationResult??
+        heardOpacity = { read in if read == 0 { answeredAtTheLast = .some(fading.answered.settled) } }
+        runtime.pump.turn()
+        for time in stride(from: 16.0, through: 256, by: 16) {
+            clock.time = time
+            runtime.displayCycle.frame(now: time)
+        }
+        XCTAssertEqual(fading.answered.settled, .settled)
+        XCTAssertEqual(answeredAtTheLast, .some(nil), "the change was answered before its last reading was taken")
+    }
+}
+
+/// A state of two numbers: one places a layout, one scales a line beside it.
+private struct Table: LayoutParameters {
+    var turn = 0.0
+    var zoom = 1.0
+
+    static var axes: [WritableKeyPath<Table, Double>] { [\.turn, \.zoom] }
+}
+
+/// A state an engine of the application's animates, and the handle on the panel showing it.
+@MainActor private let drivenShift = State(wrappedValue: 0.0)
+@MainActor private let drivenPanel = Control<Stack>()
+
+/// A panel whose line an engine moves ten points a frame.
+private struct Driven: View {
+    var body: some View {
+        VStack { Text("panel").translationX(drivenShift.projectedValue) }
+            .engine(animating: drivenShift.projectedValue) { _, motion in
+                let next = min(motion.value + 10, motion.destination)
+                guard next < motion.destination else {
+                    motion.finish()
+                    return .wait
+                }
+                motion.update(value: next, velocity: 600)
+                return .again
+            }
+            .control(drivenPanel)
+    }
+}
+
+private struct DrivenApplication: Application {
+    var body: some Scene { WindowGroup { Driven() } }
+}
+
+/// The handle on a panel whose opacity is read, and who hears each reading.
+@MainActor private let readPanel = Control<Stack>()
+@MainActor private var heardOpacity: (Double) -> Void = { _ in }
+
+private struct ReadFading: View {
+    var body: some View {
+        VStack { Text("panel") }
+            .opacity(panelShown.wrappedValue ? 1 : 0)
+            .motionLaw(.eased(.milliseconds(200), curve: .linear))
+            .samples(\.opacity) { heardOpacity($0) }
+            .control(readPanel)
+    }
+}
+
+private struct ReadFadingApplication: Application {
+    var body: some Scene { WindowGroup { ReadFading() } }
 }

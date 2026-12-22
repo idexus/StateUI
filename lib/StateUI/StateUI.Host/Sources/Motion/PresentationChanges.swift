@@ -41,8 +41,15 @@
         /// taken.
         var states: Set<Int32> = []
 
+        /// The states of those an engine of the application's animates, each by the destination it was handed: no run
+        /// tells of them.
+        var engines: [Int32: Int] = [:]
+
         /// Whether nothing is left for the group's window to wait for.
         var awaitsNothing: Bool { touched.isEmpty && states.isEmpty }
+
+        /// Whether everything the group waits for has ended.
+        var isOver: Bool { members.isEmpty && framesLeft == 0 && states.isEmpty && engines.isEmpty }
 
         /// The layouts whose rest the group waits for, each with the state running its program.
         var rests: [UInt64: Int32] = [:]
@@ -62,11 +69,17 @@
     /// The layouts under the element `mount` whose program the state runs, by mount: the tree's to say.
     var layouts: (Int32, UInt64) -> [UInt64] = { _, _ in [] }
 
+    /// Whether a write of the state waits for the hand holding it: the channels' to say.
+    var holdsBack: (Int32) -> Bool = { _ in false }
+
     /// The groups whose render is being applied: what is born now joins them.
     private var opened: [Group] = []
 
     /// The groups waiting for their members to end, in the order made.
     private var waiting: [Group] = []
+
+    /// The changes that are over, in the order made: answered once the frame showing them at rest is read.
+    private var over: [(completion: Int, result: PresentationResult)] = []
 
     /// The elements whose children were given places since the last frame ended.
     private var arranged: Set<UInt64> = []
@@ -87,10 +100,13 @@
     public var waitingCount: Int { waiting.count }
 
     /// How many entries the changes' tables hold.
-    var entries: Int { opened.count + waiting.count + arranged.count + exits.count + recent.count }
+    var entries: Int { opened.count + waiting.count + over.count + arranged.count + exits.count + recent.count }
 
-    /// Whether a change waits for a layout pass: the frames go on for it.
-    public var wantsFrames: Bool { waiting.contains { $0.framesLeft > 0 } }
+    /// Whether a change waits for a layout pass, or for the frame that answers it: the frames go on for it.
+    public var wantsFrames: Bool { !over.isEmpty || waitsForLayout }
+
+    /// Whether a change's window for a layout pass is open.
+    private var waitsForLayout: Bool { waiting.contains { $0.framesLeft > 0 } }
 
     /// A render brings `changes`, before its patch is applied to `tree`: each opens on the view it is made at, and
     /// one nothing shows is answered at once.
@@ -103,6 +119,10 @@
             }
             let group = Group(change, root: element.mount)
             for state in change.states where tree.shows(state, under: element.mount) {
+                if let movement = core.engineMovement(of: state) {
+                    if movement.ended == nil { group.engines[state] = movement.sent }
+                    continue
+                }
                 let runs = recent[state] ?? []
                 if runs.isEmpty { group.states.insert(state) }
                 for number in runs { take(number, of: state, into: group) }
@@ -127,8 +147,9 @@
         }
     }
 
-    /// The layout `mount` came to rest.
+    /// The layout `mount` rests: come to it, or never moved.
     func rested(_ mount: UInt64) {
+        guard !waiting.isEmpty else { return }
         ended(.rest(mount), as: .rested)
     }
 
@@ -162,7 +183,7 @@
     /// element or on one holding it; `inLayoutPass` - no patch being applied - it joins every change whose patch
     /// reached the element or what holds it and whose layout has not placed it yet.
     func born(_ member: Member, on element: MountedElement, inLayoutPass: Bool) {
-        guard !opened.isEmpty || (inLayoutPass && wantsFrames) else { return }
+        guard !opened.isEmpty || (inLayoutPass && waitsForLayout) else { return }
 
         let above = Self.mounts(from: element)
         for group in opened where above.contains(group.root) { group.members.insert(member) }
@@ -177,7 +198,7 @@
 
     /// A layout pass gives `element` a place: what holds it has arranged what a patch said of it.
     func placing(_ element: MountedElement) {
-        guard wantsFrames else { return }
+        guard waitsForLayout else { return }
 
         arranged.insert(element.mount)
         if let holder = element.parent { arranged.insert(holder.mount) }
@@ -237,26 +258,49 @@
     /// A display frame ended: what arranged since the last is no change's to wait for any more, and a window
     /// with nothing left to wait for, or as old as it gets, is over.
     public func frameEnded() {
-        for group in waiting where group.framesLeft > 0 {
+        for group in waiting {
+            engineFrame(of: group)
+            guard group.framesLeft > 0 || !group.states.isEmpty else { continue }
             group.touched.subtract(arranged)
-            group.framesLeft = group.awaitsNothing ? 0 : group.framesLeft - 1
+            group.framesLeft = group.awaitsNothing ? 0 : max(0, group.framesLeft - 1)
             if group.framesLeft == 0 {
                 group.touched.removeAll()
-                group.states.removeAll()
+                // A write a hand holds back sets out as the hand lets go: its run is taken then.
+                group.states = group.states.filter(holdsBack)
             }
         }
         arranged.removeAll(keepingCapacity: true)
         settle()
+        // The frame is shown and read.
+        answer()
     }
 
     private func settle() {
-        let done = waiting.filter { $0.members.isEmpty && $0.framesLeft == 0 }
+        let done = waiting.filter(\.isOver)
         guard !done.isEmpty else { return }
 
-        waiting.removeAll { $0.members.isEmpty && $0.framesLeft == 0 }
-        for group in done {
-            core.answer(group.change.settled, settled: group.interrupted ? .interrupted : .settled)
+        waiting.removeAll(where: \.isOver)
+        for group in done { over.append((group.change.settled, group.interrupted ? .interrupted : .settled)) }
+    }
+
+    /// What `group` waits for of the engines' movements, which tell no run: each until its engine finishes it, and
+    /// interrupted where it was sent elsewhere, stopped, or its engine is gone.
+    /// Design: docs/design/host/motion.md#a-change-and-what-it-started
+    private func engineFrame(of group: Group) {
+        for (state, sent) in group.engines {
+            let movement = core.engineMovement(of: state)
+            if let movement, movement.sent == sent, movement.ended == nil { continue }
+            group.engines[state] = nil
+            if movement?.sent != sent || movement?.ended != .reached { group.interrupted = true }
         }
+    }
+
+    /// What is shown is shown and read: every change that is over is answered, as a movement is.
+    /// Design: docs/design/host/motion.md#a-change-and-what-it-started
+    func answer() {
+        let ready = over
+        over = []
+        for each in ready { core.answer(each.completion, settled: each.result) }
     }
 
     /// The mounts of `element` and of everything holding it.

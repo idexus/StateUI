@@ -57,6 +57,27 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(bench.standing).value, [2, 2])
     }
 
+    /// A CHANGE WAITS FOR A WRITE A HAND HOLDS BACK: past its window for a layout pass, until the hand let go and the
+    /// movement that set out then arrived.
+    func testAChangeWaitsForAWriteAHandHoldsBack() throws {
+        let (table, panel) = (State(wrappedValue: Table()), Control<Stack>())
+        bench.laid { VStack { self.layout(table) }.control(panel).node }
+        bench.hand(.began)
+        bench.hand(.changed, moved: Point(x: 30, y: 30))
+
+        let change = try panel.presentationChange { table.wrappedValue.x = 3 }
+        bench.frames(6)
+        XCTAssertEqual(change.answered.applied, true)
+        XCTAssertNil(change.answered.settled, "the number stands under the hand")
+
+        bench.hand(.ended)
+        bench.frames(4)
+        XCTAssertNil(change.answered.settled, "on its way since the hand let go")
+        bench.frames(40)
+        XCTAssertEqual(change.answered.settled, .settled)
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 3)
+    }
+
     /// A PLAIN WRITE AND A COMMAND OF ONE TURN CROSS APART, whichever came first: the number written travels under
     /// the state's own motion, and the number commanded under the command's.
     func testAPlainWriteAndACommandOfOneTurnCrossApart() throws {

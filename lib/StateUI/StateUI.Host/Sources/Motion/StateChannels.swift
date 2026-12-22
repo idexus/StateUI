@@ -260,6 +260,9 @@
         channels[state]?.held.keys.sorted() ?? []
     }
 
+    /// Whether a program's write of `state` waits for the hand holding it.
+    func holdsBack(_ state: Int32) -> Bool { channels[state]?.deferred.isEmpty == false }
+
     /// Takes values emitted since the previous take.
     public func takeFrames() -> [StateChannelOutput] {
         defer { outputs.removeAll(keepingCapacity: true) }

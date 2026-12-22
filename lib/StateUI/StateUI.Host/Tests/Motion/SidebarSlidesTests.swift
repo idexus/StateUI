@@ -127,4 +127,26 @@ final class SidebarSlidesTests: XCTestCase {
 
         XCTAssertEqual(told, [], "the slide went with its split")
     }
+
+    /// A layout pass can take time without moving the instant at which its sidebars set out.
+    func testSlidesStartedInOneLayoutPassShareItsInstant() throws {
+        let clock = WoundClock()
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false },
+                                  makeNative: { _ in NoView() }, log: { _ in })
+        clock.time = 100
+        let instant = runtime.displayCycle.presentationTime()
+        clock.creep = 13
+
+        runtime.displayCycle.inLayoutPass {
+            runtime.sidebarSlides.slide(1, from: 0, shown: true) { _, _ in }
+            runtime.sidebarSlides.slide(2, from: 0, shown: true) { _, _ in }
+        }
+
+        let first = try XCTUnwrap(runtime.animator.animation(for: .slide(1)))
+        let second = try XCTUnwrap(runtime.animator.animation(for: .slide(2)))
+        XCTAssertEqual(first.began, instant, "the frame's instant")
+        XCTAssertEqual(second.began, instant, "the same layout pass")
+        XCTAssertEqual(first.position(at: 150).value, second.position(at: 150).value,
+                       "the same motion in the same frame")
+    }
 }

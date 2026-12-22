@@ -401,6 +401,7 @@ extension FramePresenter {
             }
         }
         for motion in frame.finished { _ = core.complete(motion.completion, as: motion.result) }
+        runtime?.tree.changes.answer()
         for action in frame.actions { action() }
     }
 }

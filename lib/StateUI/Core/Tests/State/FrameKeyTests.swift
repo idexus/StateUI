@@ -145,11 +145,60 @@ final class FrameKeyTests: XCTestCase {
         HostBoundary.frameApplied(at: 16)
         XCTAssertEqual(model.sides, [100, 60])
     }
+
+    /// A VIEW A SCOPE MOVES IS READ WHERE IT STANDS NOW: its keys from the root are others, so the render that moves it
+    /// says the places read again, and the same reading goes on there.
+    func testAViewAScopeMovesIsReadAtItsNewPlace() throws {
+        OpenScenes.shared.reset()
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+        model = Model()
+        held = model
+        Renderer.shared.setApplication(MovingApplication())
+        let first = Renderer.shared.renderHost(baseline: 0)
+        let before = try XCTUnwrap(first.shownReadings?.first?.place, "the box is read")
+        XCTAssertTrue(HostBoundary.shown(
+            .numbers([10, 20, 100, 60, 110, 120, 110, 80]), of: layoutFrame, at: before))
+        HostBoundary.frameApplied(at: 0)
+        XCTAssertEqual(model.rooms.map(\.x), [10])
+
+        model.aside = true
+        let moved = Renderer.shared.renderHost(baseline: first.generation)
+        let now = try XCTUnwrap(moved.shownReadings?.first?.place, "the host is not told where the box is read now")
+        XCTAssertNotEqual(now, before)
+        XCTAssertTrue(HostBoundary.shown(
+            .numbers([30, 20, 100, 60, 130, 120, 130, 80]), of: layoutFrame, at: now), "nothing reads it there")
+        HostBoundary.frameApplied(at: 16)
+        XCTAssertEqual(model.rooms.map(\.x), [10, 30], "the same reading goes on")
+    }
+
+    /// The ordered list of readings follows surviving siblings as they exchange places.
+    func testAnExchangeOfReadersIsSaidInTheNewTreesOrder() throws {
+        model.order = ["a", "b"]
+        let first = Renderer.shared.renderHost(baseline: generation)
+        let order = { (reads: [HostShownReading]) in
+            reads.compactMap { read -> String? in
+                guard case .named(let name)? = read.place.last, name == "a" || name == "b" else { return nil }
+                return name
+            }
+        }
+        XCTAssertEqual(order(try XCTUnwrap(first.shownReadings)), ["a", "b"])
+
+        model.order = ["b", "a"]
+        let exchanged = Renderer.shared.renderHost(baseline: first.generation)
+        let reads = try XCTUnwrap(exchanged.shownReadings, "the order of the readers changed")
+        XCTAssertEqual(order(reads), ["b", "a"])
+
+        let unchanged = Renderer.shared.renderHost(baseline: exchanged.generation)
+        XCTAssertNil(unchanged.shownReadings, "the same order needs no second message")
+    }
 }
 
 /// What the page reads of its box, and what was read.
 @MainActor
 private final class Model {
+    @State var order: [String] = []
+    @State var aside = false
     @State var tall = false
     @State var drawn = Rect.zero
     var rooms: [Rect] = []
@@ -174,6 +223,27 @@ private struct FramedPage: View {
                 .samples(\.layoutFrame.width, .every(.milliseconds(100))) { model.paced.append($0) }
                 .samples(\.presentationFrame, into: model.$drawn)
                 .id("box")
+            ForEach(model.order) { name in
+                Rectangle().samples(\.layoutFrame) { _ in }.id(name)
+            }
         }
+    }
+}
+
+private struct MovingApplication: Application {
+    var body: some Scene { WindowGroup { MovingPage() } }
+}
+
+/// A box a scope keeps as it moves from one stack to the other.
+private struct MovingPage: View {
+    var body: some View {
+        let model = held
+        let box = Rectangle().samples(\.layoutFrame) { model.rooms.append($0) }.id("box")
+
+        VStack {
+            VStack { if !model.aside { box } }
+            VStack { if model.aside { box } }
+        }
+        .identityScope(keeping: ["box"])
     }
 }

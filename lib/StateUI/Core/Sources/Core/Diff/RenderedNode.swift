@@ -179,6 +179,7 @@ final class RenderedNode {
 
     /// Its readings of what it shows, held while it stands.
     var shown: [ShownReading] = []
+    private(set) var hasShownReadings = false
 
     /// The states read at and below it, and whether something there is entered by every walk: what a walk asks
     /// before it enters the element.
@@ -247,6 +248,7 @@ final class RenderedNode {
     /// Says again what a walk asks of it, from what it is and what its children say: as it is made, and after a
     /// walk entered a child of it.
     func summarize() {
+        hasShownReadings = !shown.isEmpty || children.contains(where: \.hasShownReadings)
         readBelow = SubtreeReads(own: reads, children: children)
         visitedAlways = refused || scopedEntries != nil || isScopeEntry || holdsSlots
             || children.contains { $0.visitedAlways }

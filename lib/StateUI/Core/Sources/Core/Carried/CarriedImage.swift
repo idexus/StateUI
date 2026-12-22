@@ -208,6 +208,10 @@ final class CarriedImage: AuthorNamed {
         Renderer.shared.board.mark(self, lanes: 1)
     }
 
+    /// The movement an engine of the application's makes of this state: how many destinations it was handed, and how the
+    /// last one's ended, nil while it is under way; nil with no engine.
+    var engineMovement: (() -> (sent: Int, ended: HostMotionResult?)?)?
+
     /// Whether an engine of the application's animates this state, which the host
     /// only wears.
     var engineAnimates: Bool {

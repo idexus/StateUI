@@ -90,15 +90,18 @@
         stateChannels = StateChannels(animator: animator)
         stateChannels.restingLaw = { [core] in core.restingLaw(of: $0, lane: $1) }
         stateChannels.engineAnimates = { [core] in core.engineAnimates($0) }
-        holds = HandHolds(channels: stateChannels, now: clock.now, reducesMotion: reducesMotion)
+        weak var cycle: DisplayCycle?
+        let instant = { cycle?.presentationTime() ?? clock.now() }
+        holds = HandHolds(channels: stateChannels, now: instant, reducesMotion: reducesMotion)
         describedMotions = DescribedMotions(animator: animator)
-        travelingLayouts = TravelingLayouts(animator: animator, now: clock.now, reducesMotion: reducesMotion)
-        sidebarSlides = SidebarSlides(animator: animator, now: clock.now, reducesMotion: reducesMotion)
+        travelingLayouts = TravelingLayouts(animator: animator, now: instant, reducesMotion: reducesMotion)
+        sidebarSlides = SidebarSlides(animator: animator, now: instant, reducesMotion: reducesMotion)
         displayCycle = DisplayCycle(
             core: core, clock: clock, animator: animator, stateChannels: stateChannels,
             describedMotions: describedMotions, travelingLayouts: travelingLayouts, sidebarSlides: sidebarSlides,
             framedHands: framedHands, reducesMotion: reducesMotion)
         var diagnostics = Diagnostics.environment
+        cycle = displayCycle
         diagnostics.views = views
         HostProbe.start(where: diagnostics)
         tree = MountedTree(

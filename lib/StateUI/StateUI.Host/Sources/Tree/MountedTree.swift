@@ -339,9 +339,11 @@
     public func takeRestedLayouts() -> [(handler: Int32, parameters: [Double])] {
         var rested: [(handler: Int32, parameters: [Double])] = []
         for mount in layouts.values.sorted() {
-            guard let element = byMount[mount]?.object, let samples = element.cameToRest() else { continue }
-            changes.rested(mount)
-            if let handler = element.handler(.settled) { rested.append((handler, samples)) }
+            guard let element = byMount[mount]?.object else { continue }
+            let samples = element.cameToRest()
+            // A change may wait for a layout its state never moved, placed by another number of it: it rests already.
+            if element.programRested { changes.rested(mount) }
+            if let samples, let handler = element.handler(.settled) { rested.append((handler, samples)) }
         }
         return rested
     }
@@ -479,6 +481,7 @@
             if let ended { self?.changes.runEnded(state, run, as: ended) } else { self?.changes.runBorn(state, run) }
         }
         changes.layouts = { [weak self] state, root in self?.layouts(runBy: state, under: root) ?? [] }
+        changes.holdsBack = { [stateChannels] in stateChannels.holdsBack($0) }
         shared.refused = { [weak self] element in self?.changes.refused(element) }
         // The first take starts the recording, so the log holds every pass from here on.
         if diagnostics.inspects { _ = core.takeInspectionLog() }

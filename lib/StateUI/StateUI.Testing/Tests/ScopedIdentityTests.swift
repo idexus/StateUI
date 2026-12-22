@@ -132,4 +132,30 @@ final class ScopedIdentityTests: XCTestCase {
         try await window.close()
         XCTAssertEqual(life.destroyed, 1)
     }
+
+    /// A READER MOVED BETWEEN BRANCHES IS BUILT FOR WHERE IT STANDS NOW.
+    func testAReaderMovedBetweenBranchesIsBuiltForWhereItStandsNow() async throws {
+        let below = State(wrappedValue: false)
+        let room = TestLayout(size: Size(width: 200, height: 200))
+        let window = try await TestWindow(configuration: .init(layout: room), motionLaw: .none) {
+            VStack {
+                VStack { if !below.wrappedValue { WhereItStands().id("note") } }.width(200).height(80)
+                VStack { if below.wrappedValue { WhereItStands().id("note") } }.width(200).height(120)
+            }
+            .identityScope(keeping: ["note"])
+        }
+        XCTAssertEqual(try window.element("words").value(TextElementContract.text), "0")
+        below.wrappedValue = true
+        try await window.flush()
+        XCTAssertEqual(try window.element("words").value(TextElementContract.text), "80", "eighty down, in the second stack")
+        try await window.close()
+    }
+
+    private struct WhereItStands: View {
+        var body: some View {
+            GeometryReader { geometry in
+                Text("\(Int(geometry.frame(in: .global).y))").accessibilityIdentifier("words")
+            }
+        }
+    }
 }

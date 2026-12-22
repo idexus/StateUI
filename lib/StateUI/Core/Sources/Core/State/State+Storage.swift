@@ -498,6 +498,9 @@ extension State.Storage where Value: ChannelValue {
                 return [(presentation, ~0)] + laneWatches.map { (watch: $0.value, axes: CarriedImage.bit(of: $0.key)) }
             }
             made.closed = { [weak self] in self?.animatingEngine?.end(.detached, afterPresentation: false) }
+            made.engineMovement = { [weak self] in
+                self?.animatingEngine.flatMap { $0.engine == nil ? nil : ($0.sent, $0.ended) }
+            }
             image = made
             imageIsChannel = true
             held = nil
@@ -526,7 +529,10 @@ extension State.Storage where Value: ChannelValue {
 
                 // An engine's state: a newer destination ends the movements handed to the engine before it.
                 let engineAnimates = lanes.law.kind == .custom
-                if engineAnimates { self?.animatingEngine?.end(.superseded, afterPresentation: false) }
+                if engineAnimates {
+                    self?.animatingEngine?.end(.superseded, afterPresentation: false)
+                    self?.animatingEngine?.sets()
+                }
 
                 // Nobody animates it - no consumer, and no engine: the value lands where it is sent.
                 // Design: docs/design/core/state.md#a-state-nobody-wears
