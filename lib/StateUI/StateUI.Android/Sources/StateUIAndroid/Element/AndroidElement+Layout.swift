@@ -28,6 +28,10 @@ extension AndroidElement {
         view?.requestLayout()
     }
 
+    func showGround(_ ground: InsetGround?) {
+        (view as? AndroidZStackView)?.showGround(ground)
+    }
+
     /// Hands a layout its children's items, in order, and a label the runs of its spans.
     func arrangeChildren() {
         if let items = view as? AndroidItemsView { return items.childrenChanged() }

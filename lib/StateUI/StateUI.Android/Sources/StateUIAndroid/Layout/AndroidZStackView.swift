@@ -54,6 +54,31 @@ final class AndroidZStackView: AndroidTravelingLayout {
     /// other.
     weak var chainElement: MountedElement?
 
+    /// What an inset's layer draws while content passes under it; nil until any does.
+    private(set) var insetGround: AndroidInsetGround?
+
+    /// Shows `ground` under the inset; none for nil.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    func showGround(_ ground: InsetGround?) {
+        guard ground != nil || insetGround != nil else { return }
+        let shown = insetGround ?? AndroidInsetGround()
+        if insetGround == nil {
+            insetGround = shown
+            holdChildren()
+            orderChildren()
+        }
+        shown.show(ground)
+    }
+
+    override func setChildren(_ views: [AndroidView]) {
+        super.setChildren(insetGround.map { [$0.surface] + views + [$0.line] } ?? views)
+    }
+
+    /// The children's order between the ground under them and the line over them.
+    override func setDrawingOrder(_ order: [Int]?) {
+        super.setDrawingOrder(insetGround == nil ? order : order.map { [0] + $0.map { $0 + 1 } + [$0.count + 1] })
+    }
+
     /// The space Android puts between two views: an inset's spacing where it says none.
     static let standardSpacing = 8.0
 

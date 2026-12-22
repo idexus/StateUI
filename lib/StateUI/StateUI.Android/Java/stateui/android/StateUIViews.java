@@ -468,20 +468,27 @@ final class StateUIViews {
      * background - so a page sliding over another hides it.
      */
     static void groundPage(View view) {
+        view.setBackground(new ColorDrawable(windowColor(view)));
+    }
+
+    /** Grounds an inset on its page's color - `argb` laid over its window's where the page is `painted` in one. */
+    static void groundInset(View view, boolean painted, int argb) {
+        int window = windowColor(view);
+        view.setBackground(new ColorDrawable(painted ? over(argb, window) : window));
+    }
+
+    /** The color `view`'s window is painted in: its activity's, else the theme's background. */
+    private static int windowColor(View view) {
         Context context = view.getContext();
         while (context instanceof ContextWrapper && !(context instanceof Activity)) {
             context = ((ContextWrapper) context).getBaseContext();
         }
         Drawable window = context instanceof Activity
                 ? ((Activity) context).getWindow().getDecorView().getBackground() : null;
-        if (window instanceof ColorDrawable) {
-            view.setBackground(new ColorDrawable(((ColorDrawable) window).getColor()));
-            return;
-        }
+        if (window instanceof ColorDrawable) return ((ColorDrawable) window).getColor();
         TypedValue value = new TypedValue();
         view.getContext().getTheme().resolveAttribute(android.R.attr.colorBackground, value, true);
-        view.setBackground(new ColorDrawable(
-                value.resourceId != 0 ? view.getContext().getColor(value.resourceId) : value.data));
+        return value.resourceId != 0 ? view.getContext().getColor(value.resourceId) : value.data;
     }
 
     /** The color a sidebar view's sidebar stands on, as ARGB; Long.MIN_VALUE where it stands on nothing. */

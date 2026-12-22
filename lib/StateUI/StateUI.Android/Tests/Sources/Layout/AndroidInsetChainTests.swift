@@ -18,6 +18,7 @@ final class AndroidInsetChainTests: XCTestCase {
              testAPagesChainStandsItsBandsBelowTheBarsAndItsContentUnderThem),
             ("testAKeyboardComingUpStandsAPagesChainOnIt", testAKeyboardComingUpStandsAPagesChainOnIt),
             ("testAScrollerAtItsEndStaysThereAsTheKeyboardTurns", testAScrollerAtItsEndStaysThereAsTheKeyboardTurns),
+            ("testAnInsetShowsItsGroundWhileRowsPassUnderIt", testAnInsetShowsItsGroundWhileRowsPassUnderIt),
         ]
     }
 
@@ -238,6 +239,45 @@ final class AndroidInsetChainTests: XCTestCase {
                 host.layOut()
                 XCTAssertEqual(scroller.standing.offset.y, scroller.standing.reach.y, accuracy: 1,
                                "at its last, the keyboard \(keyboard) pixels deep")
+            }
+        }
+    }
+
+    /// AN INSET SHOWS ITS GROUND WHILE ROWS PASS UNDER IT: bare at rest, the page's color under it and the
+    /// theme's divider over it once rows are scrolled 10 under, and nothing for no edge or for rows back at rest.
+    func testAnInsetShowsItsGroundWhileRowsPassUnderIt() throws {
+        try onMainActor {
+            let (offset, treatment) = (State(wrappedValue: Point(x: 0, y: 0)), State(wrappedValue: ScrollEdgeTreatment.hard))
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                Grid { ScrollView { Rectangle().fill(.red).height(900) }.scrollOffset(offset.projectedValue).id("scroller") }
+                    .ignoresSafeArea(.top)
+                    .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                    .scrollEdge(treatment.wrappedValue, at: .top)
+                    .width(240).height(160).id("panel")
+            }
+            host.layOut()
+            let element = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("heading")))
+            let layer = try XCTUnwrap((element.parent?.native as? AndroidElement)?.view as? AndroidZStackView)
+            XCTAssertNil(layer.insetGround, "bare at rest")
+            for (word, stands, shown) in [
+                (ScrollEdgeTreatment.hard, 10.0, true), (.automatic, 10, true), (.none, 10, false), (.hard, 0, false),
+            ] {
+                treatment.wrappedValue = word
+                offset.wrappedValue = Point(x: 0, y: stands)
+                host.runtime.pump.turn()
+                host.layOut()
+                let ground = try XCTUnwrap(layer.insetGround)
+                XCTAssertEqual([ground.surface.isShown, ground.line.isShown], [shown, shown], "\(word), \(stands) on")
+                XCTAssertEqual(ground.surface.placedFrame, Rect(x: 0, y: 0, width: 240, height: 35))
+                XCTAssertEqual(ground.line.placedFrame.y, 34, accuracy: 0.5, "along its foot")
+                let stands = { (view: AndroidView, index: Int32) in
+                    Java.frame {
+                        let child = Java.callObject(layer.reference, TestJava.getChildAt, .int(index))
+                        return Java.jni.IsSameObject(Java.env, child, view.outermost) != 0
+                    }
+                }
+                XCTAssertTrue(stands(ground.surface, 0), "the color under the heading")
+                XCTAssertTrue(stands(ground.line, 2), "the line over it")
             }
         }
     }
