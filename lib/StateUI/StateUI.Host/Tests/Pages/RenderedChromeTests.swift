@@ -213,6 +213,36 @@ final class RenderedChromeTests: XCTestCase {
         XCTAssertTrue(touches(Self.content(.changed([traded]))), "the group left the page")
     }
 
+    /// A DECLARING BRANCH A SCOPE PARKS TOUCHES THE CHROME: the branch holding the page's group goes into the scope's
+    /// keeping in a change that keeps the scope and its content, and the page takes the group no longer.
+    func testADeclaringBranchAScopeParksTouchesTheChrome() throws {
+        let bench = LayoutBench()
+        let shown = State(wrappedValue: true)
+        bench.mounted {
+            VStack {
+                if shown.wrappedValue { Text("Body").toolbar { ToolbarGroup { Button("Send") } }.id("branch") }
+            }
+            .identityScope(keeping: ["branch"])
+            .node
+        }
+        let presented = Presented()
+        bench.runtime?.toolkit = presented
+        shown.wrappedValue = false
+        bench.render()
+        XCTAssertEqual(presented.touched, [true], "the group left the page")
+    }
+
+    /// A toolkit recording whether each render it shows touched the chrome.
+    private final class Presented: RuntimeToolkit {
+        var touched: [Bool] = []
+        func presentRendered(touchedChrome: Bool) { touched.append(touchedChrome) }
+        func presentFrame(movedChrome: Bool) {}
+        func perform(_ call: HostActCall) {}
+        func open(link address: String) {}
+        func turn(_ toggle: MountedElement) {}
+        func focus(_ element: MountedElement) {}
+    }
+
     private func touches(_ patch: HostPatch) -> Bool {
         runtime.tree.apply(patch, complete: false)
         return runtime.tree.takeChromeTouched()

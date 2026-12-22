@@ -529,6 +529,8 @@
            kept.type == patch.type, kept.parent !== parent || parent == nil && standing == nil {
             movingScopedElements[patch.id] = kept
             travelingLayouts.moving(kept)
+            // A declaring branch leaving a page's path goes from it here, before its former holder knows.
+            if kept.holdsDeclarations { kept.declaringTurned() }
             kept.parent?.takeScopedChild(kept)
             current = kept
         }

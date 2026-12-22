@@ -1092,7 +1092,9 @@ every part on a scroller no chain reaches - a chain taken away, its successor
 never placed, the scroller parked (`MountedTree.letGoOfUnreachedChainParts`).
 A view wrapping its content touches the page's chrome where the children holding a declaration on its path turn in
 a patch (`declaringOnItsPath`), told by where each was written before it and
-after.
+after; a declaring branch a scope moves - into its keeping, out to another
+holder - touches it as it leaves the page's path, before its former holder
+lets it go, which then holds nothing of it to compare.
 
 ## A room's chain
 
