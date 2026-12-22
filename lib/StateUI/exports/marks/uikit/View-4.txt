@@ -104,11 +104,11 @@ Rectangle.longPressed: ✓ longPress on Rectangle: the view's listening handed t
 Rectangle.margin: ✅
 Rectangle.pinchUpdated: ✓ pinch on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.transition: ✅
-SafeAreaInset.layoutFrameChanged: not realized
-SafeAreaInset.longPressed: not realized
-SafeAreaInset.margin: not realized
-SafeAreaInset.pinchUpdated: not realized
-SafeAreaInset.transition: not realized
+SafeAreaInset.layoutFrameChanged: ✅
+SafeAreaInset.longPressed: ✓ longPress on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
+SafeAreaInset.margin: ✅
+SafeAreaInset.pinchUpdated: ✓ pinch on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
+SafeAreaInset.transition: ✅
 ScrollView.tapCount: ✓ tap on ScrollView: the view's listening handed the recognizer's states, no touch sent
 ScrollView.tapped: ✓ pressDown on ScrollView: the view's listening handed the recognizer's states, no touch sent
 ScrollView.transition: ✅

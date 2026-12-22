@@ -94,9 +94,9 @@ ProgressBar.transition: ✅
 Rectangle.tapCount: ✓ tap on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.tapped: ✓ pressDown on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.transition: ✅
-SafeAreaInset.tapCount: not realized
-SafeAreaInset.tapped: not realized
-SafeAreaInset.transition: not realized
+SafeAreaInset.tapCount: ✓ tap on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
+SafeAreaInset.tapped: ✓ pressDown on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
+SafeAreaInset.transition: ✅
 ScrollView.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 ScrollView.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 ScrollView.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session

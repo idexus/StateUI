@@ -40,8 +40,8 @@ ProgressBar.accessibilityActionPerformed: – UI Automation offers no action of 
 ProgressBar.accessibilityActions: – UI Automation offers no action of an application's own words.
 Rectangle.accessibilityPresence: ✅
 Rectangle.opacity: ✅
-SafeAreaInset.accessibilityPresence: not realized
-SafeAreaInset.scaleX: not realized
+SafeAreaInset.accessibilityPresence: ✅
+SafeAreaInset.scaleX: ✅
 ScrollView.accessibilityPresence: ✅
 ScrollView.opacity: ✅
 SearchField.layoutDirection: ✅

@@ -31,7 +31,7 @@ ProgressBar.accessibilityPresence: ✅
 Rectangle.height: ✅
 Rectangle.rotationY: ✓ read rotationY of Rectangle: the host's own transform, checked against the layer it composed itself
 Rectangle.width: ✅
-SafeAreaInset.tooltip: not realized
+SafeAreaInset.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 ScrollView.accessibilityValue: ✅
 SearchField.maximumHeight: ✅
 SearchField.maximumWidth: ✅

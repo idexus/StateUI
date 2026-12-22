@@ -29,8 +29,8 @@ Polyline.translationY: ✓ read translationY of Polyline: the host's own transfo
 ProgressBar.pivotY: ✓ read pivotY of ProgressBar: the host's own transform, checked against the layer it composed itself
 Rectangle.accessibilityActionPerformed: ✅
 Rectangle.accessibilityActions: ✅
-SafeAreaInset.layoutFrame: not realized
-SafeAreaInset.translationX: not realized
+SafeAreaInset.layoutFrame: ✅
+SafeAreaInset.translationX: ✓ read translationX of SafeAreaInset: the host's own transform, checked against the layer it composed itself
 ScrollView.maximumHeight: ✅
 ScrollView.maximumWidth: ✅
 ScrollView.minimumHeight: ✅

@@ -92,9 +92,9 @@ ProgressBar.transition: ✅
 Rectangle.dismissed: ✓ pressDown on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.layoutBody: ✅
 Rectangle.splitLength: ✅
-SafeAreaInset.dismissed: not realized
-SafeAreaInset.layoutBody: not realized
-SafeAreaInset.splitLength: not realized
+SafeAreaInset.dismissed: ✓ pressDown on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
+SafeAreaInset.layoutBody: ✅
+SafeAreaInset.splitLength: ✅
 ScrollView.area: ✅
 ScrollView.interaction: ✓ pressDown on ScrollView: handed to the host's recognizer or handler, no NSEvent sent
 ScrollView.layoutFrameChanged: ✅

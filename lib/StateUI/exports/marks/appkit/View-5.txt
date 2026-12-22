@@ -102,10 +102,10 @@ Rectangle.longPressDuration: ✅
 Rectangle.presentationFrameChanged: ✅
 Rectangle.rotationUpdated: ✓ rotate on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.transitionID: ✅
-SafeAreaInset.longPressDuration: not realized
-SafeAreaInset.presentationFrameChanged: not realized
-SafeAreaInset.rotationUpdated: not realized
-SafeAreaInset.transitionID: not realized
+SafeAreaInset.longPressDuration: ✅
+SafeAreaInset.presentationFrameChanged: ✅
+SafeAreaInset.rotationUpdated: ✓ rotate on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
+SafeAreaInset.transitionID: ✅
 ScrollView.interaction: ✓ pressDown on ScrollView: handed to the host's recognizer or handler, no NSEvent sent
 ScrollView.layoutFrameChanged: ✅
 ScrollView.takesOneTapPerRun: ✓ tap on ScrollView: handed to the host's recognizer or handler, no NSEvent sent

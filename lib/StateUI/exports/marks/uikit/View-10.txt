@@ -92,12 +92,12 @@ Rectangle.gridColumnSpan: ✅
 Rectangle.gridRowSpan: ✅
 Rectangle.heldChanged: ✓ pressDown on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.layoutFrameChanged: ✅
-SafeAreaInset.droppedFileTypes: not realized
-SafeAreaInset.filesDropped: not realized
-SafeAreaInset.gridColumnSpan: not realized
-SafeAreaInset.gridRowSpan: not realized
-SafeAreaInset.heldChanged: not realized
-SafeAreaInset.layoutFrameChanged: not realized
+SafeAreaInset.droppedFileTypes: ✓ dropFiles on SafeAreaInset: the drop interaction's handler told the driver's files, no drag session
+SafeAreaInset.filesDropped: ✓ dropFiles on SafeAreaInset: the drop interaction's handler told the driver's files, no drag session
+SafeAreaInset.gridColumnSpan: ✅
+SafeAreaInset.gridRowSpan: ✅
+SafeAreaInset.heldChanged: ✓ pressDown on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
+SafeAreaInset.layoutFrameChanged: ✅
 ScrollView.dragEnded: ✓ dragAndDrop on ScrollView: the drag and drop interactions' handlers called, no drag session
 ScrollView.dragStarting: ✓ dragAndDrop on ScrollView: the drag and drop interactions' handlers called, no drag session
 ScrollView.dragText: ✓ dragAndDrop on ScrollView: the drag and drop interactions' handlers called, no drag session

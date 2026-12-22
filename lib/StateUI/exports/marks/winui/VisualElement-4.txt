@@ -39,8 +39,8 @@ ProgressBar.accessibilityHint: ✅
 ProgressBar.translationX: ✅
 Rectangle.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 Rectangle.isVisible: ✅
-SafeAreaInset.presentationFrame: not realized
-SafeAreaInset.rotationX: not realized
+SafeAreaInset.presentationFrame: ✅
+SafeAreaInset.rotationX: ✓ read rotationX of SafeAreaInset: the host's own tip, checked against the projection it laid on the element
 ScrollView.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 SearchField.accessibilityHeading: ✅
 SearchField.isVisible: ✅

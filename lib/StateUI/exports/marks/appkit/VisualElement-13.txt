@@ -28,9 +28,9 @@ Polyline.ignoresInput: ✅
 Polyline.scaleY: ✓ read scaleY of Polyline: the host's own transform, checked against the layer it composed itself
 ProgressBar.layoutDirection: ✅
 Rectangle.accessibilityRole: ✅
-SafeAreaInset.maximumHeight: not realized
-SafeAreaInset.maximumWidth: not realized
-SafeAreaInset.scaleX: not realized
+SafeAreaInset.maximumHeight: ✅
+SafeAreaInset.maximumWidth: ✅
+SafeAreaInset.scaleX: ✓ read scaleX of SafeAreaInset: the host's own transform, checked against the layer it composed itself
 ScrollView.opacity: ✅
 ScrollView.rotationX: ✓ read rotationX of ScrollView: the host's own transform, checked against the layer it composed itself
 SearchField.accessibilityActionPerformed: ✅

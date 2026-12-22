@@ -64,8 +64,8 @@ ProgressBar.panTouchCount: ✓ pan on ProgressBar: the relay's report of the pre
 ProgressBar.panUpdated: ✓ pan on ProgressBar: the relay's report of the press dragged handed to the host, no pointer sent
 ProgressBar.transition: ✅
 Rectangle.heldChanged: ✓ pressDown on Rectangle: the relay's report of the press handed to the host, no pointer sent
-SafeAreaInset.layoutBody: not realized
-SafeAreaInset.takesOneTapPerRun: not realized
+SafeAreaInset.layoutBody: ✅
+SafeAreaInset.takesOneTapPerRun: ✓ tap on SafeAreaInset: the relay's report of the tap handed to the host, no pointer sent
 ScrollView.presentationFrameChanged: ✅
 ScrollView.swipeDirections: ✓ pan on ScrollView: the relay's report of the press dragged handed to the host, no pointer sent
 ScrollView.swipeThreshold: ✓ pan on ScrollView: the relay's report of the press dragged handed to the host, no pointer sent

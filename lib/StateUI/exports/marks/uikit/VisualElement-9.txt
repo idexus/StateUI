@@ -26,8 +26,8 @@ Polyline.rotationX: ✓ read rotationX of Polyline: the host's own transform, ch
 ProgressBar.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Rectangle.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 Rectangle.translationX: ✅
-SafeAreaInset.isVisible: not realized
-SafeAreaInset.rotation: not realized
+SafeAreaInset.isVisible: ✅
+SafeAreaInset.rotation: ✓ read rotation of SafeAreaInset: the host's own transform, checked against the layer it composed itself
 ScrollView.layoutDirection: ✅
 SearchField.accessibilityLabel: ✅
 Separator.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.

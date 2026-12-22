@@ -98,14 +98,14 @@ Rectangle.interaction: ✓ sweep on Rectangle: the view's listening handed the r
 Rectangle.isDraggable: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Rectangle.layoutFrameChanged: ✅
 Rectangle.verticalAlignment: ✅
-SafeAreaInset.dragEnded: not realized
-SafeAreaInset.dragStarting: not realized
-SafeAreaInset.dragText: not realized
-SafeAreaInset.horizontalAlignment: not realized
-SafeAreaInset.interaction: not realized
-SafeAreaInset.isDraggable: not realized
-SafeAreaInset.layoutFrameChanged: not realized
-SafeAreaInset.verticalAlignment: not realized
+SafeAreaInset.dragEnded: ✓ dragAndDrop on SafeAreaInset: the drag and drop interactions' handlers called, no drag session
+SafeAreaInset.dragStarting: ✓ dragAndDrop on SafeAreaInset: the drag and drop interactions' handlers called, no drag session
+SafeAreaInset.dragText: ✓ dragAndDrop on SafeAreaInset: the drag and drop interactions' handlers called, no drag session
+SafeAreaInset.horizontalAlignment: ✅
+SafeAreaInset.interaction: ✓ sweep on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
+SafeAreaInset.isDraggable: ✓ dragAndDrop on SafeAreaInset: the drag and drop interactions' handlers called, no drag session
+SafeAreaInset.layoutFrameChanged: ✅
+SafeAreaInset.verticalAlignment: ✅
 ScrollView.layoutFrameChanged: ✅
 ScrollView.longPressed: ✓ longPress on ScrollView: the view's listening handed the recognizer's states, no touch sent
 ScrollView.margin: ✅

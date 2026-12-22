@@ -42,9 +42,9 @@ ProgressBar.accessibilityHeading: ✅
 ProgressBar.scale: ✅
 Rectangle.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 Rectangle.translationY: ✅
-SafeAreaInset.maximumHeight: not realized
-SafeAreaInset.maximumWidth: not realized
-SafeAreaInset.pivotX: not realized
+SafeAreaInset.maximumHeight: ✅
+SafeAreaInset.maximumWidth: ✅
+SafeAreaInset.pivotX: ✅
 ScrollView.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
 ScrollView.translationY: ✅
 SearchField.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.

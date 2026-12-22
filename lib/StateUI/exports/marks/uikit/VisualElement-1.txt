@@ -29,7 +29,7 @@ Polyline.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an
 ProgressBar.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 Rectangle.opacity: ✅
 Rectangle.rotationX: ✓ read rotationX of Rectangle: the host's own transform, checked against the layer it composed itself
-SafeAreaInset.accessibilityAdjusted: not realized
+SafeAreaInset.accessibilityAdjusted: ✅
 ScrollView.accessibilityRole: ✅
 SearchField.maximumHeight: ✅
 SearchField.maximumWidth: ✅

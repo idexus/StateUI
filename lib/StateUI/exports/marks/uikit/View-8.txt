@@ -96,10 +96,10 @@ Rectangle.interaction: ✓ pressDown on Rectangle: the view's listening handed t
 Rectangle.layoutFrameChanged: ✅
 Rectangle.localDragScope: ✓ pressDown on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.presentationFrameChanged: ✅
-SafeAreaInset.area: not realized
-SafeAreaInset.interaction: not realized
-SafeAreaInset.layoutFrameChanged: not realized
-SafeAreaInset.localDragScope: not realized
+SafeAreaInset.area: ✅
+SafeAreaInset.interaction: ✓ pressDown on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
+SafeAreaInset.layoutFrameChanged: ✅
+SafeAreaInset.localDragScope: ✓ pressDown on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
 ScrollView.longPressDuration: ✅
 ScrollView.presentationFrameChanged: ✅
 ScrollView.rotationUpdated: ✓ rotate on ScrollView: the view's listening handed the recognizer's states, no touch sent

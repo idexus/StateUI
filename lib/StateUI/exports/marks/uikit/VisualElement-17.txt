@@ -26,7 +26,7 @@ Polyline.accessibilityHeading: ☑️ UIKit marks a heading, not its level: ever
 ProgressBar.opacity: ✅
 ProgressBar.rotationX: ✓ read rotationX of ProgressBar: the host's own transform, checked against the layer it composed itself
 Rectangle.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
-SafeAreaInset.zIndex: not realized
+SafeAreaInset.zIndex: ✅
 ScrollView.ignoresInput: ✅
 ScrollView.scaleY: ✓ read scaleY of ScrollView: the host's own transform, checked against the layer it composed itself
 SearchField.accessibilityPresence: ✅

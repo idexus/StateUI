@@ -33,8 +33,8 @@ Polyline.layoutFrame: ✅
 Polyline.translationX: ✓ read translationX of Polyline: the host's own transform, checked against the layer it composed itself
 ProgressBar.pivotX: ✓ read pivotX of ProgressBar: the host's own transform, checked against the layer it composed itself
 Rectangle.accessibilityValue: ✅
-SafeAreaInset.ignoresInput: not realized
-SafeAreaInset.scaleY: not realized
+SafeAreaInset.ignoresInput: ✅
+SafeAreaInset.scaleY: ✓ read scaleY of SafeAreaInset: the host's own transform, checked against the layer it composed itself
 ScrollView.height: ✅
 ScrollView.rotationY: ✓ read rotationY of ScrollView: the host's own transform, checked against the layer it composed itself
 ScrollView.width: ✅

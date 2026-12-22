@@ -54,6 +54,7 @@ final class WinUIDriver: HostDriver {
         "read isEnabled of Spacer": WinUIDriver.noEnabledState,
         "read isEnabled of Text": WinUIDriver.noEnabledState,
         "read isEnabled of ZStack": WinUIDriver.noEnabledState,
+        "read isEnabled of SafeAreaInset": WinUIDriver.noEnabledState,
         "read isEnabled of Toolbar": WinUIDriver.noEnabledState,
         "read isEnabled of Layout": WinUIDriver.noEnabledState,
         "read growsWithText of TextEditor":

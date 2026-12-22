@@ -28,7 +28,7 @@ Polyline.layoutDirection: ✅
 ProgressBar.accessibilityRole: ✅
 Rectangle.ignoresInput: ✅
 Rectangle.scaleY: ✓ read scaleY of Rectangle: the host's own transform, checked against the layer it composed itself
-SafeAreaInset.accessibilityPresence: not realized
+SafeAreaInset.accessibilityPresence: ✅
 ScrollView.tooltip: ✅
 SearchField.presentationFrame: ✅
 SearchField.translationY: ✓ read translationY of SearchField: the host's own transform, checked against the layer it composed itself

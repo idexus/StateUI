@@ -44,10 +44,10 @@ ProgressBar.tapped: ✓ pressDown on ProgressBar: the relay's report of the pres
 ProgressBar.transition: ✅
 Rectangle.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Rectangle.transitionID: ✅
-SafeAreaInset.gridColumnSpan: not realized
-SafeAreaInset.gridRowSpan: not realized
-SafeAreaInset.layoutFrameChanged: not realized
-SafeAreaInset.localDragScope: not realized
+SafeAreaInset.gridColumnSpan: ✅
+SafeAreaInset.gridRowSpan: ✅
+SafeAreaInset.layoutFrameChanged: ✅
+SafeAreaInset.localDragScope: ✓ pressDown on SafeAreaInset: the relay's report of the press handed to the host, no pointer sent
 ScrollView.dismissed: ✓ pressDown on ScrollView: the relay's report of the press handed to the host, no pointer sent
 SearchField.pinchUpdated: ✓ pinch on SearchField: the relay's report of the manipulation handed to the host, no touch sent
 SearchField.presentationSample: ✅

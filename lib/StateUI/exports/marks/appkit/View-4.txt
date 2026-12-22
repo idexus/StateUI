@@ -104,11 +104,11 @@ Rectangle.longPressed: ✓ longPress on Rectangle: handed to the host's recogniz
 Rectangle.margin: ✅
 Rectangle.pinchUpdated: ✓ pinch on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.transition: ✅
-SafeAreaInset.layoutFrameChanged: not realized
-SafeAreaInset.longPressed: not realized
-SafeAreaInset.margin: not realized
-SafeAreaInset.pinchUpdated: not realized
-SafeAreaInset.transition: not realized
+SafeAreaInset.layoutFrameChanged: ✅
+SafeAreaInset.longPressed: ✓ longPress on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
+SafeAreaInset.margin: ✅
+SafeAreaInset.pinchUpdated: ✓ pinch on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
+SafeAreaInset.transition: ✅
 ScrollView.tapCount: ✓ tap on ScrollView: handed to the host's recognizer or handler, no NSEvent sent
 ScrollView.tapped: ✓ pressDown on ScrollView: handed to the host's recognizer or handler, no NSEvent sent
 ScrollView.transition: ✅

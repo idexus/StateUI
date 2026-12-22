@@ -39,8 +39,8 @@ ProgressBar.scaleY: ✅
 Rectangle.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Rectangle.accessibilityActions: – UI Automation offers no action of an application's own words.
 Rectangle.translationX: ✅
-SafeAreaInset.layoutFrame: not realized
-SafeAreaInset.rotation: not realized
+SafeAreaInset.layoutFrame: ✅
+SafeAreaInset.rotation: ✅
 ScrollView.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 ScrollView.accessibilityActions: – UI Automation offers no action of an application's own words.
 ScrollView.accessibilityPresence: ✅

@@ -92,12 +92,12 @@ Rectangle.gridColumnSpan: ✅
 Rectangle.gridRowSpan: ✅
 Rectangle.heldChanged: ✓ pressDown on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.layoutFrameChanged: ✅
-SafeAreaInset.droppedFileTypes: not realized
-SafeAreaInset.filesDropped: not realized
-SafeAreaInset.gridColumnSpan: not realized
-SafeAreaInset.gridRowSpan: not realized
-SafeAreaInset.heldChanged: not realized
-SafeAreaInset.layoutFrameChanged: not realized
+SafeAreaInset.droppedFileTypes: ✓ dropFiles on SafeAreaInset: the window's drop routing told the driver's files, no dragging session
+SafeAreaInset.filesDropped: ✓ dropFiles on SafeAreaInset: the window's drop routing told the driver's files, no dragging session
+SafeAreaInset.gridColumnSpan: ✅
+SafeAreaInset.gridRowSpan: ✅
+SafeAreaInset.heldChanged: ✓ pressDown on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
+SafeAreaInset.layoutFrameChanged: ✅
 ScrollView.dragEnded: ✓ dragAndDrop on ScrollView: the drag source and the window's drop routing told by the driver, no dragging session
 ScrollView.dragStarting: ✓ dragAndDrop on ScrollView: the drag source and the window's drop routing told by the driver, no dragging session
 ScrollView.dragText: ✓ dragAndDrop on ScrollView: the drag source and the window's drop routing told by the driver, no dragging session

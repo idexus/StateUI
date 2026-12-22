@@ -42,11 +42,11 @@ ProgressBar.rotationY: ✓ read rotationY of ProgressBar: the host's own tip, ch
 ProgressBar.zIndex: ✅
 Rectangle.accessibilityHint: ✅
 Rectangle.translationX: ✅
-SafeAreaInset.layoutDirection: not realized
-SafeAreaInset.maximumHeight: not realized
-SafeAreaInset.maximumWidth: not realized
-SafeAreaInset.minimumHeight: not realized
-SafeAreaInset.minimumWidth: not realized
+SafeAreaInset.layoutDirection: ✅
+SafeAreaInset.maximumHeight: ✅
+SafeAreaInset.maximumWidth: ✅
+SafeAreaInset.minimumHeight: ✅
+SafeAreaInset.minimumWidth: ✅
 ScrollView.accessibilityHint: ✅
 ScrollView.translationX: ✅
 SearchField.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.

@@ -38,8 +38,8 @@ Rectangle.maximumHeight: ✅
 Rectangle.maximumWidth: ✅
 Rectangle.minimumHeight: ✅
 Rectangle.minimumWidth: ✅
-SafeAreaInset.accessibilityHint: not realized
-SafeAreaInset.translationX: not realized
+SafeAreaInset.accessibilityHint: ✅
+SafeAreaInset.translationX: ✅
 ScrollView.layoutDirection: ✓ read layoutDirection of ScrollView: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
 ScrollView.maximumHeight: ✅
 ScrollView.maximumWidth: ✅

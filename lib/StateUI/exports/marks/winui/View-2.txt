@@ -68,13 +68,13 @@ ProgressBar.takesOneTapPerRun: ✓ tap on ProgressBar: the relay's report of the
 Rectangle.panTouchCount: ✓ pan on Rectangle: the relay's report of the press dragged handed to the host, no pointer sent
 Rectangle.panUpdated: ✓ pan on Rectangle: the relay's report of the press dragged handed to the host, no pointer sent
 Rectangle.transition: ✅
-SafeAreaInset.dragEnded: not realized
-SafeAreaInset.dragStarting: not realized
-SafeAreaInset.dragText: not realized
-SafeAreaInset.gridColumn: not realized
-SafeAreaInset.gridRow: not realized
-SafeAreaInset.isDraggable: not realized
-SafeAreaInset.layoutFrameChanged: not realized
+SafeAreaInset.dragEnded: ✓ dragAndDrop on SafeAreaInset: the relay's drag reports told by the driver, no drag WinUI began
+SafeAreaInset.dragStarting: ✓ dragAndDrop on SafeAreaInset: the relay's drag reports told by the driver, no drag WinUI began
+SafeAreaInset.dragText: ✓ dragAndDrop on SafeAreaInset: the relay's drag reports told by the driver, no drag WinUI began
+SafeAreaInset.gridColumn: ✅
+SafeAreaInset.gridRow: ✅
+SafeAreaInset.isDraggable: ✓ dragAndDrop on SafeAreaInset: the relay's drag reports told by the driver, no drag WinUI began
+SafeAreaInset.layoutFrameChanged: ✅
 ScrollView.heldChanged: ✓ pressDown on ScrollView: the relay's report of the press handed to the host, no pointer sent
 SearchField.presentationFrameChanged: ✅
 SearchField.swipeDirections: ✓ pan on SearchField: the relay's report of the press dragged handed to the host, no pointer sent

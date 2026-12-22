@@ -30,8 +30,8 @@ Polyline.width: ✅
 ProgressBar.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
 Rectangle.accessibilityPresence: ✅
 Rectangle.isVisible: ✅
-SafeAreaInset.opacity: not realized
-SafeAreaInset.rotationX: not realized
+SafeAreaInset.opacity: ✅
+SafeAreaInset.rotationX: ✓ read rotationX of SafeAreaInset: the host's own transform, checked against the layer it composed itself
 ScrollView.pivotX: ✓ read pivotX of ScrollView: the host's own transform, checked against the layer it composed itself
 SearchField.accessibilityHint: ✅
 Separator.accessibilityPresence: ✅

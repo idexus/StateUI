@@ -44,7 +44,7 @@ ProgressBar.maximumWidth: ✅
 ProgressBar.pivotX: ✅
 Rectangle.rotationY: ✓ read rotationY of Rectangle: the host's own tip, checked against the projection it laid on the element
 Rectangle.zIndex: ✅
-SafeAreaInset.tooltip: not realized
+SafeAreaInset.tooltip: ✅
 ScrollView.rotationY: ✓ read rotationY of ScrollView: the host's own tip, checked against the projection it laid on the element
 ScrollView.zIndex: ✅
 SearchField.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.

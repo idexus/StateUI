@@ -30,7 +30,7 @@ Rectangle.maximumWidth: ✅
 Rectangle.minimumHeight: ✅
 Rectangle.minimumWidth: ✅
 Rectangle.scale: ✓ read scale of Rectangle: the host's own transform, checked against the layer it composed itself
-SafeAreaInset.accessibilityHeading: not realized
+SafeAreaInset.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
 ScrollView.accessibilityActionPerformed: ✅
 ScrollView.accessibilityActions: ✅
 SearchField.ignoresInput: ✅

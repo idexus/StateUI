@@ -101,13 +101,13 @@ Rectangle.pointerPressed: ✓ hover on Rectangle: the view's listening handed th
 Rectangle.pointerReleased: ✓ hover on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.presentationSample: ✅
 Rectangle.transitionScope: ✅
-SafeAreaInset.panTouchCount: not realized
-SafeAreaInset.panUpdated: not realized
-SafeAreaInset.pointerMoved: not realized
-SafeAreaInset.pointerPressed: not realized
-SafeAreaInset.pointerReleased: not realized
-SafeAreaInset.presentationSample: not realized
-SafeAreaInset.transitionScope: not realized
+SafeAreaInset.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
+SafeAreaInset.panUpdated: ✓ pan on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
+SafeAreaInset.pointerMoved: ✓ hover on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
+SafeAreaInset.pointerPressed: ✓ hover on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
+SafeAreaInset.pointerReleased: ✓ hover on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
+SafeAreaInset.presentationSample: ✅
+SafeAreaInset.transitionScope: ✅
 ScrollView.swipeDirections: ✓ pan on ScrollView: the view's listening handed the recognizer's states, no touch sent
 ScrollView.swipeThreshold: ✓ pan on ScrollView: the view's listening handed the recognizer's states, no touch sent
 ScrollView.swiped: ✓ pan on ScrollView: the view's listening handed the recognizer's states, no touch sent

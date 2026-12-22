@@ -21,7 +21,7 @@ Polygon.accessibilityIdentifier: ✅
 Polyline.accessibilityIdentifier: ✅
 ProgressBar.accessibilityIdentifier: ✅
 Rectangle.accessibilityIdentifier: ✅
-SafeAreaInset.accessibilityIdentifier: not realized
+SafeAreaInset.accessibilityIdentifier: ✅
 ScrollView.accessibilityIdentifier: ✅
 SearchField.accessibilityIdentifier: ✅
 Separator.accessibilityIdentifier: ✅

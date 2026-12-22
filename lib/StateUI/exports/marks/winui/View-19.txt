@@ -41,8 +41,8 @@ ProgressBar.layoutFrameChanged: ✅
 ProgressBar.localDragScope: ✓ pressDown on ProgressBar: the relay's report of the press handed to the host, no pointer sent
 Rectangle.tapped: ✓ pressDown on Rectangle: the relay's report of the press handed to the host, no pointer sent
 Rectangle.transition: ✅
-SafeAreaInset.pinchUpdated: not realized
-SafeAreaInset.presentationSample: not realized
+SafeAreaInset.pinchUpdated: ✓ pinch on SafeAreaInset: the relay's report of the manipulation handed to the host, no touch sent
+SafeAreaInset.presentationSample: ✅
 ScrollView.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 ScrollView.transitionID: ✅
 SearchField.dismissed: ✓ pressDown on SearchField: the relay's report of the press handed to the host, no pointer sent

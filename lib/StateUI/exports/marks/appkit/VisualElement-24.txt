@@ -29,8 +29,8 @@ Polyline.accessibilityAdjusted: ✅
 ProgressBar.zIndex: ✅
 Rectangle.isVisible: ✅
 Rectangle.rotation: ✓ read rotation of Rectangle: the host's own transform, checked against the layer it composed itself
-SafeAreaInset.accessibilityActionPerformed: not realized
-SafeAreaInset.accessibilityActions: not realized
+SafeAreaInset.accessibilityActionPerformed: ✅
+SafeAreaInset.accessibilityActions: ✅
 ScrollView.accessibilityHint: ✅
 SearchField.height: ✅
 SearchField.rotationY: ✓ read rotationY of SearchField: the host's own transform, checked against the layer it composed itself

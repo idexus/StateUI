@@ -94,9 +94,9 @@ ProgressBar.transition: ✅
 Rectangle.tapCount: ✓ tap on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.tapped: ✓ pressDown on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.transition: ✅
-SafeAreaInset.tapCount: not realized
-SafeAreaInset.tapped: not realized
-SafeAreaInset.transition: not realized
+SafeAreaInset.tapCount: ✓ tap on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
+SafeAreaInset.tapped: ✓ pressDown on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
+SafeAreaInset.transition: ✅
 ScrollView.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 ScrollView.dragEntered: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 ScrollView.dragExited: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session

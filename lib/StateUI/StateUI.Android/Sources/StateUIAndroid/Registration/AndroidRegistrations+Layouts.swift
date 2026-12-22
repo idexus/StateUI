@@ -66,7 +66,9 @@ extension AndroidRegistrations {
 
         // An inset stands on the ZStack: its views where its chain's one operation puts them.
         // Design: docs/design/host/layout.md#an-inset-chain
-        registry.add(SafeAreaInsetContract.self, create: { _ in AndroidZStackView() }) { _ in }
+        registry.add(SafeAreaInsetContract.self, create: { _ in AndroidZStackView() }) { inset in
+            inset.property(VisualElementContract.ignoresInput) { view, ignores in view.setIgnoresInput(ignores ?? false) }
+        }
 
         registry.add(ZStackContract.self, create: { _ in AndroidZStackView() }) { layout in
             layout.property(ZStackContract.localDropScope) { view, scope in view.takeLocalValues(scope != nil) }

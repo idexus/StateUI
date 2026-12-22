@@ -26,7 +26,7 @@ Polyline.accessibilityHeading: ☑️ AppKit marks a heading, not its level: eve
 ProgressBar.opacity: ✅
 ProgressBar.rotationX: ✓ read rotationX of ProgressBar: the host's own transform, checked against the layer it composed itself
 Rectangle.tooltip: ✅
-SafeAreaInset.zIndex: not realized
+SafeAreaInset.zIndex: ✅
 ScrollView.ignoresInput: ✅
 ScrollView.scaleY: ✓ read scaleY of ScrollView: the host's own transform, checked against the layer it composed itself
 SearchField.accessibilityPresence: ✅

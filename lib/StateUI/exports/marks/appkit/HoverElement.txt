@@ -35,8 +35,8 @@ ProgressBar.pointerEntered: ✓ hover on ProgressBar: handed to the host's recog
 ProgressBar.pointerExited: ✓ hover on ProgressBar: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.pointerEntered: ✓ hover on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.pointerExited: ✓ hover on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
-SafeAreaInset.pointerEntered: not realized
-SafeAreaInset.pointerExited: not realized
+SafeAreaInset.pointerEntered: ✓ hover on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
+SafeAreaInset.pointerExited: ✓ hover on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
 ScrollView.pointerEntered: ✓ hover on ScrollView: handed to the host's recognizer or handler, no NSEvent sent
 ScrollView.pointerExited: ✓ hover on ScrollView: handed to the host's recognizer or handler, no NSEvent sent
 SearchField.pointerEntered: ✓ hover on SearchField: handed to the host's recognizer or handler, no NSEvent sent

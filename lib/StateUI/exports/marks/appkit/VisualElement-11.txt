@@ -34,9 +34,9 @@ Polyline.scale: ✓ read scale of Polyline: the host's own transform, checked ag
 ProgressBar.accessibilityPresence: ✅
 Rectangle.accessibilityLabel: ✅
 Rectangle.isVisible: ✅
-SafeAreaInset.height: not realized
-SafeAreaInset.rotationY: not realized
-SafeAreaInset.width: not realized
+SafeAreaInset.height: ✅
+SafeAreaInset.rotationY: ✓ read rotationY of SafeAreaInset: the host's own transform, checked against the layer it composed itself
+SafeAreaInset.width: ✅
 ScrollView.pivotY: ✓ read pivotY of ScrollView: the host's own transform, checked against the layer it composed itself
 SearchField.accessibilityRole: ✅
 Separator.accessibilityLabel: ✅

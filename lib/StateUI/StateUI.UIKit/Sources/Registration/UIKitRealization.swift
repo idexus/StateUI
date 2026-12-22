@@ -32,14 +32,9 @@ enum UIKitRealization {
     /// Design: docs/design/views/controls.md#a-toggles-form
     static let platformToggle = ToggleForm.switch
 
-    /// What of an inset UIKit leaves out: one an arrangement holds as its own.
-    private static let arrangementsInset = "An arrangement's own inset - one written on a stack, tabs or a sidebar "
-        + "view - is kept the arrangement's and stands nowhere on the screen."
 
     /// Every record, beside what the registry's export says.
     static let records: [HostRecord] = [
-        .partial(SafeAreaInsetContract.edge, missing: arrangementsInset),
-        .complete(SafeAreaInsetContract.spacing),
         .complete(BottomViewContract.scrollEdge),
         // MARK: Tiers - a member every wearer realizes alike
         .complete(BarElementContract.barBackground),
@@ -253,7 +248,7 @@ enum UIKitRealization {
         .notPlanned(WindowContract.width, reason: Self.sizedBySystem),
         .notPlanned(WindowContract.x, reason: Self.placedBySystem),
         .notPlanned(WindowContract.y, reason: Self.placedBySystem),
-    ] + pickerWords + HostRecord.layout + HostRecord.layoutBodies
+    ] + pickerWords + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
         + HostRecord.barItemLook(notPlanned: "A bar's items stand in the system's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "UIKit's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")

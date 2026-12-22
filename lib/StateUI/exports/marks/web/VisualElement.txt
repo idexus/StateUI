@@ -593,39 +593,39 @@ Rectangle.translationX: ✅
 Rectangle.translationY: ✓ read translationY of Rectangle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Rectangle.width: ✅
 Rectangle.zIndex: ✅
-SafeAreaInset.accessibilityActionPerformed: not realized
-SafeAreaInset.accessibilityActions: not realized
-SafeAreaInset.accessibilityAdjusted: not realized
-SafeAreaInset.accessibilityHeading: not realized
-SafeAreaInset.accessibilityHint: not realized
-SafeAreaInset.accessibilityLabel: not realized
-SafeAreaInset.accessibilityPresence: not realized
-SafeAreaInset.accessibilityRole: not realized
-SafeAreaInset.accessibilityValue: not realized
-SafeAreaInset.height: not realized
-SafeAreaInset.ignoresInput: not realized
-SafeAreaInset.isVisible: not realized
-SafeAreaInset.layoutDirection: not realized
-SafeAreaInset.layoutFrame: not realized
-SafeAreaInset.maximumHeight: not realized
-SafeAreaInset.maximumWidth: not realized
-SafeAreaInset.minimumHeight: not realized
-SafeAreaInset.minimumWidth: not realized
-SafeAreaInset.opacity: not realized
-SafeAreaInset.pivotX: not realized
-SafeAreaInset.pivotY: not realized
-SafeAreaInset.presentationFrame: not realized
-SafeAreaInset.rotation: not realized
-SafeAreaInset.rotationX: not realized
-SafeAreaInset.rotationY: not realized
-SafeAreaInset.scale: not realized
-SafeAreaInset.scaleX: not realized
-SafeAreaInset.scaleY: not realized
-SafeAreaInset.tooltip: not realized
-SafeAreaInset.translationX: not realized
-SafeAreaInset.translationY: not realized
-SafeAreaInset.width: not realized
-SafeAreaInset.zIndex: not realized
+SafeAreaInset.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
+SafeAreaInset.accessibilityActions: – ARIA offers no action of an application's own words.
+SafeAreaInset.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
+SafeAreaInset.accessibilityHeading: ✅
+SafeAreaInset.accessibilityHint: ✅
+SafeAreaInset.accessibilityLabel: ✅
+SafeAreaInset.accessibilityPresence: ✅
+SafeAreaInset.accessibilityRole: ✅
+SafeAreaInset.accessibilityValue: ✅
+SafeAreaInset.height: ✅
+SafeAreaInset.ignoresInput: ✅
+SafeAreaInset.isVisible: ✅
+SafeAreaInset.layoutDirection: ✅
+SafeAreaInset.layoutFrame: ✅
+SafeAreaInset.maximumHeight: ✅
+SafeAreaInset.maximumWidth: ✅
+SafeAreaInset.minimumHeight: ✅
+SafeAreaInset.minimumWidth: ✅
+SafeAreaInset.opacity: ✅
+SafeAreaInset.pivotX: ✓ read pivotX of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.pivotY: ✓ read pivotY of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.presentationFrame: ✅
+SafeAreaInset.rotation: ✓ read rotation of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.rotationX: ✓ read rotationX of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.rotationY: ✓ read rotationY of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.scale: ✓ read scale of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.scaleX: ✓ read scaleX of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.scaleY: ✓ read scaleY of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.tooltip: ✅
+SafeAreaInset.translationX: ✓ read translationX of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.translationY: ✓ read translationY of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
+SafeAreaInset.width: ✅
+SafeAreaInset.zIndex: ✅
 ScrollView.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 ScrollView.accessibilityActions: – ARIA offers no action of an application's own words.
 ScrollView.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.

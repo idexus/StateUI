@@ -29,7 +29,7 @@ Polyline.tooltip: ✅
 ProgressBar.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Rectangle.opacity: ✅
 Rectangle.rotationX: ✓ read rotationX of Rectangle: the host's own transform, checked against the layer it composed itself
-SafeAreaInset.accessibilityAdjusted: not realized
+SafeAreaInset.accessibilityAdjusted: ✅
 ScrollView.accessibilityRole: ✅
 SearchField.maximumHeight: ✅
 SearchField.maximumWidth: ✅

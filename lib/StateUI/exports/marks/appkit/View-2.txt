@@ -94,9 +94,9 @@ ProgressBar.transitionID: ✅
 Rectangle.interaction: ✓ pressDown on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.layoutFrameChanged: ✅
 Rectangle.takesOneTapPerRun: ✓ tap on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
-SafeAreaInset.interaction: not realized
-SafeAreaInset.layoutFrameChanged: not realized
-SafeAreaInset.takesOneTapPerRun: not realized
+SafeAreaInset.interaction: ✓ pressDown on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
+SafeAreaInset.layoutFrameChanged: ✅
+SafeAreaInset.takesOneTapPerRun: ✓ tap on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
 ScrollView.droppedFileTypes: ✓ dropFiles on ScrollView: the window's drop routing told the driver's files, no dragging session
 ScrollView.filesDropped: ✓ dropFiles on ScrollView: the window's drop routing told the driver's files, no dragging session
 ScrollView.gridColumnSpan: ✅

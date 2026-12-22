@@ -49,7 +49,7 @@ enum WinUIRealization {
 
     /// Every record, the tiers' first.
     static let records: [HostRecord] = tierRecords + entryRecords + pageRecords
-        + HostRecord.layout + HostRecord.layoutBodies
+        + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
         + HostRecord.barItemLook(notPlanned: "A bar's commands stand in WinUI's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "WinUI's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")
@@ -132,14 +132,9 @@ enum WinUIRealization {
 
     ]
 
-    /// What of an inset WinUI leaves out: one an arrangement holds as its own.
-    private static let arrangementsInset = "An arrangement's own inset - one written on a stack, tabs or a sidebar "
-        + "view - is kept the arrangement's and stands nowhere on the screen."
 
     /// A control's or a part's own.
     private static let entryRecords: [HostRecord] = [
-        .partial(SafeAreaInsetContract.edge, missing: arrangementsInset),
-        .complete(SafeAreaInsetContract.spacing),
         .notPlanned(PageContract.backButtonTitle, reason: "WinUI's way back is an arrow, with no words."),
         .notPlanned(TextInputContract.selection, on: SearchFieldContract.self, reason: searchCaret),
         .notPlanned(TextInputContract.selectionChanged, on: SearchFieldContract.self, reason: searchCaret),

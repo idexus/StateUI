@@ -59,11 +59,11 @@ ProgressBar.tapCount: ✓ tap on ProgressBar: the relay's report of the tap hand
 ProgressBar.tapped: ✓ tap on ProgressBar: the relay's report of the tap handed to the host, no pointer sent
 Rectangle.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Rectangle.transition: ✅
-SafeAreaInset.area: not realized
-SafeAreaInset.layoutFrameChanged: not realized
-SafeAreaInset.pointerMoved: not realized
-SafeAreaInset.pointerPressed: not realized
-SafeAreaInset.pointerReleased: not realized
+SafeAreaInset.area: ✅
+SafeAreaInset.layoutFrameChanged: ✅
+SafeAreaInset.pointerMoved: ✓ hover on SafeAreaInset: the relay's report of the pointer handed to the host, no pointer sent
+SafeAreaInset.pointerPressed: ✓ hover on SafeAreaInset: the relay's report of the pointer handed to the host, no pointer sent
+SafeAreaInset.pointerReleased: ✓ hover on SafeAreaInset: the relay's report of the pointer handed to the host, no pointer sent
 ScrollView.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 SearchField.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 SearchField.layoutFrameChanged: ✅

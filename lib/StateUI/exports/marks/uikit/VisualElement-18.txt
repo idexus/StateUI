@@ -29,7 +29,7 @@ ProgressBar.height: ✅
 ProgressBar.rotationY: ✓ read rotationY of ProgressBar: the host's own transform, checked against the layer it composed itself
 ProgressBar.width: ✅
 Rectangle.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
-SafeAreaInset.accessibilityHeading: not realized
+SafeAreaInset.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
 ScrollView.layoutFrame: ✅
 ScrollView.translationX: ✓ read translationX of ScrollView: the host's own transform, checked against the layer it composed itself
 SearchField.accessibilityPresence: ✅

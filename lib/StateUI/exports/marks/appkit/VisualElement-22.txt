@@ -32,7 +32,7 @@ Polyline.accessibilityValue: ✅
 ProgressBar.layoutFrame: ✅
 ProgressBar.translationX: ✓ read translationX of ProgressBar: the host's own transform, checked against the layer it composed itself
 Rectangle.pivotX: ✓ read pivotX of Rectangle: the host's own transform, checked against the layer it composed itself
-SafeAreaInset.accessibilityRole: not realized
+SafeAreaInset.accessibilityRole: ✅
 ScrollView.accessibilityPresence: ✅
 SearchField.isVisible: ✅
 SearchField.rotation: ✓ read rotation of SearchField: the host's own transform, checked against the layer it composed itself

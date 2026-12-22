@@ -98,14 +98,14 @@ Rectangle.interaction: ✓ sweep on Rectangle: handed to the host's recognizer o
 Rectangle.isDraggable: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 Rectangle.layoutFrameChanged: ✅
 Rectangle.verticalAlignment: ✅
-SafeAreaInset.dragEnded: not realized
-SafeAreaInset.dragStarting: not realized
-SafeAreaInset.dragText: not realized
-SafeAreaInset.horizontalAlignment: not realized
-SafeAreaInset.interaction: not realized
-SafeAreaInset.isDraggable: not realized
-SafeAreaInset.layoutFrameChanged: not realized
-SafeAreaInset.verticalAlignment: not realized
+SafeAreaInset.dragEnded: ✓ dragAndDrop on SafeAreaInset: the drag source and the window's drop routing told by the driver, no dragging session
+SafeAreaInset.dragStarting: ✓ dragAndDrop on SafeAreaInset: the drag source and the window's drop routing told by the driver, no dragging session
+SafeAreaInset.dragText: ✓ dragAndDrop on SafeAreaInset: the drag source and the window's drop routing told by the driver, no dragging session
+SafeAreaInset.horizontalAlignment: ✅
+SafeAreaInset.interaction: ✓ sweep on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
+SafeAreaInset.isDraggable: ✓ dragAndDrop on SafeAreaInset: the drag source and the window's drop routing told by the driver, no dragging session
+SafeAreaInset.layoutFrameChanged: ✅
+SafeAreaInset.verticalAlignment: ✅
 ScrollView.layoutFrameChanged: ✅
 ScrollView.longPressed: ✓ longPress on ScrollView: handed to the host's recognizer or handler, no NSEvent sent
 ScrollView.margin: ✅

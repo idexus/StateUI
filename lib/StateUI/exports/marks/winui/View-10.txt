@@ -61,9 +61,9 @@ Rectangle.presentationFrameChanged: ✅
 Rectangle.swipeDirections: ✓ pan on Rectangle: the relay's report of the press dragged handed to the host, no pointer sent
 Rectangle.swipeThreshold: ✓ pan on Rectangle: the relay's report of the press dragged handed to the host, no pointer sent
 Rectangle.swiped: ✓ pan on Rectangle: the relay's report of the press dragged handed to the host, no pointer sent
-SafeAreaInset.panTouchCount: not realized
-SafeAreaInset.panUpdated: not realized
-SafeAreaInset.transition: not realized
+SafeAreaInset.panTouchCount: ✓ pan on SafeAreaInset: the relay's report of the press dragged handed to the host, no pointer sent
+SafeAreaInset.panUpdated: ✓ pan on SafeAreaInset: the relay's report of the press dragged handed to the host, no pointer sent
+SafeAreaInset.transition: ✅
 ScrollView.dragEnded: ✓ dragAndDrop on ScrollView: the relay's drag reports told by the driver, no drag WinUI began
 ScrollView.dragStarting: ✓ dragAndDrop on ScrollView: the relay's drag reports told by the driver, no drag WinUI began
 ScrollView.dragText: ✓ dragAndDrop on ScrollView: the relay's drag reports told by the driver, no drag WinUI began

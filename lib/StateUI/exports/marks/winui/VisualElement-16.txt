@@ -35,8 +35,8 @@ ProgressBar.layoutFrame: ✅
 ProgressBar.rotation: ✅
 Rectangle.accessibilityPresence: ✅
 Rectangle.scaleX: ✅
-SafeAreaInset.accessibilityPresence: not realized
-SafeAreaInset.opacity: not realized
+SafeAreaInset.accessibilityPresence: ✅
+SafeAreaInset.opacity: ✅
 ScrollView.accessibilityPresence: ✅
 ScrollView.scaleX: ✅
 SearchField.accessibilityHint: ✅

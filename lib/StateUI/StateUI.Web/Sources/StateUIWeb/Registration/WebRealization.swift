@@ -28,15 +28,10 @@ enum WebRealization {
     private static let noPull = "The DOM offers no pull to refresh of a part of a page - a browser's own pull "
         + "reloads the whole page: a page refreshes by a command."
 
-    /// What of an inset the Web leaves out: one an arrangement holds as its own.
-    private static let arrangementsInset = "An arrangement's own inset - one written on a stack, tabs or a sidebar "
-        + "view - is kept the arrangement's and stands nowhere on the screen."
 
     /// What the host's own records say, member by member, before what its registry says: what it realizes through
     /// the host layer's pages and chrome, outside the registry, and what a page never asks of the browser's window.
     static let records: [HostRecord] = [
-        .partial(SafeAreaInsetContract.edge, missing: arrangementsInset),
-        .complete(SafeAreaInsetContract.spacing),
         .notPlanned(ApplicationContract.replaceFile, reason: "A browser download exports a copy and grants no write access."),
         .complete(BottomViewContract.scrollEdge),
         .notPlanned(TextFieldElementContract.showsClearButton, on: TextFieldContract.self,
@@ -237,7 +232,7 @@ enum WebRealization {
             missing: "A page's fetch refuses the methods CONNECT, TRACE and TRACK: a request with one fails with that reason."),
         .notPlanned(ColorPickerContract.choosesOpacity,
             reason: "The browser's color input chooses no opacity: every color it gives is opaque."),
-    ] + pickerOpening + dayFields + HostRecord.layout + HostRecord.layoutBodies + HostRecord.barItemLook
+    ] + pickerOpening + dayFields + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset + HostRecord.barItemLook
         + HostRecord.toggleButtonsOwn(notPlanned: "The page's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")
 

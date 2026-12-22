@@ -32,7 +32,7 @@ ProgressBar.maximumHeight: ✅
 ProgressBar.maximumWidth: ✅
 ProgressBar.scaleX: ✓ read scaleX of ProgressBar: the host's own transform, checked against the layer it composed itself
 Rectangle.accessibilityPresence: ✅
-SafeAreaInset.accessibilityLabel: not realized
+SafeAreaInset.accessibilityLabel: ✅
 ScrollView.layoutDirection: ✅
 ScrollView.zIndex: ✅
 SearchField.pivotX: ✓ read pivotX of SearchField: the host's own transform, checked against the layer it composed itself

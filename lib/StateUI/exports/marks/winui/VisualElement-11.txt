@@ -42,7 +42,7 @@ ProgressBar.accessibilityPresence: ✅
 ProgressBar.opacity: ✅
 Rectangle.ignoresInput: ✅
 Rectangle.pivotY: ✅
-SafeAreaInset.accessibilityValue: not realized
+SafeAreaInset.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 ScrollView.ignoresInput: ✅
 ScrollView.pivotY: ✅
 SearchField.presentationFrame: ✅

@@ -35,14 +35,9 @@ enum AndroidRealization {
          reason: "Android has no color picker of its own: neither the platform nor its own libraries offer one."),
     ]
 
-    /// What of an inset Android leaves out: one an arrangement holds as its own.
-    private static let arrangementsInset = "An arrangement's own inset - one written on a stack, tabs or a sidebar "
-        + "view - is kept the arrangement's and stands nowhere on the screen."
 
     /// Every record, the tiers' first.
     static let records: [HostRecord] = [
-        .partial(SafeAreaInsetContract.edge, missing: arrangementsInset),
-        .complete(SafeAreaInsetContract.spacing),
         .complete(BottomViewContract.scrollEdge),
         // MARK: Tiers - a member every wearer realizes alike
         .notPlanned(LanguageElementContract.language,
@@ -268,7 +263,7 @@ enum AndroidRealization {
         .complete(LayoutContract.itemDismissed),
         .complete(LayoutContract.itemDragUpdated),
         .complete(LayoutContract.settled),
-    ] + windowRoom + wordsInTheirLanguage + HostRecord.layout + HostRecord.layoutBodies
+    ] + windowRoom + wordsInTheirLanguage + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
         + HostRecord.barItemLook(notPlanned: "A toolbar's actions stand in Android's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "Android's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")

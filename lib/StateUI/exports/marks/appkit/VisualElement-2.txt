@@ -31,7 +31,7 @@ ProgressBar.accessibilityPresence: ✅
 Rectangle.height: ✅
 Rectangle.rotationY: ✓ read rotationY of Rectangle: the host's own transform, checked against the layer it composed itself
 Rectangle.width: ✅
-SafeAreaInset.tooltip: not realized
+SafeAreaInset.tooltip: ✅
 ScrollView.accessibilityValue: ✅
 SearchField.maximumHeight: ✅
 SearchField.maximumWidth: ✅

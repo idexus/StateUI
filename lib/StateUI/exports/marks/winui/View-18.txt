@@ -65,10 +65,10 @@ ProgressBar.isDraggable: ✓ dragAndDrop on ProgressBar: the relay's drag report
 ProgressBar.layoutFrameChanged: ✅
 Rectangle.layoutBody: ✅
 Rectangle.takesOneTapPerRun: ✓ tap on Rectangle: the relay's report of the tap handed to the host, no pointer sent
-SafeAreaInset.presentationFrameChanged: not realized
-SafeAreaInset.swipeDirections: not realized
-SafeAreaInset.swipeThreshold: not realized
-SafeAreaInset.swiped: not realized
+SafeAreaInset.presentationFrameChanged: ✅
+SafeAreaInset.swipeDirections: ✓ pan on SafeAreaInset: the relay's report of the press dragged handed to the host, no pointer sent
+SafeAreaInset.swipeThreshold: ✓ pan on SafeAreaInset: the relay's report of the press dragged handed to the host, no pointer sent
+SafeAreaInset.swiped: ✓ pan on SafeAreaInset: the relay's report of the press dragged handed to the host, no pointer sent
 ScrollView.panTouchCount: ✓ pan on ScrollView: the relay's report of the press dragged handed to the host, no pointer sent
 ScrollView.panUpdated: ✓ pan on ScrollView: the relay's report of the press dragged handed to the host, no pointer sent
 ScrollView.transition: ✅

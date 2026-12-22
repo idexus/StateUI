@@ -30,7 +30,7 @@ ProgressBar.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - 
 Rectangle.scale: ✅
 Rectangle.translationX: ✅
 Rectangle.zIndex: ✅
-SafeAreaInset.pivotY: not realized
+SafeAreaInset.pivotY: ✓ read pivotY of SafeAreaInset: the host's own transform, checked against the layer it composed itself
 ScrollView.accessibilityPresence: ✅
 SearchField.accessibilityPresence: ✅
 Separator.zIndex: ✅

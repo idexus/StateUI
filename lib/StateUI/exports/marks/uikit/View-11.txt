@@ -92,9 +92,9 @@ ProgressBar.transition: ✅
 Rectangle.dismissed: ✓ pressDown on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.layoutBody: ✅
 Rectangle.splitLength: ✅
-SafeAreaInset.dismissed: not realized
-SafeAreaInset.layoutBody: not realized
-SafeAreaInset.splitLength: not realized
+SafeAreaInset.dismissed: ✓ pressDown on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
+SafeAreaInset.layoutBody: ✅
+SafeAreaInset.splitLength: ✅
 ScrollView.area: ✅
 ScrollView.interaction: ✓ pressDown on ScrollView: the view's listening handed the recognizer's states, no touch sent
 ScrollView.layoutFrameChanged: ✅

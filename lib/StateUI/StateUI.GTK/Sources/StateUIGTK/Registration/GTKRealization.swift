@@ -51,14 +51,9 @@ enum GTKRealization {
     private static let wordsAlone = "Pango sets a text's words by it - their breaks, hyphens and the typeface a "
         + "script falls back to; GTK gives no other widget a language of its own."
 
-    /// What of an inset GTK leaves out: one an arrangement holds as its own.
-    private static let arrangementsInset = "An arrangement's own inset - one written on a stack, tabs or a sidebar "
-        + "view - is kept the arrangement's and stands nowhere on the screen."
 
     /// Every record, the tiers' first.
     static let records: [HostRecord] = [
-        .partial(SafeAreaInsetContract.edge, missing: arrangementsInset),
-        .complete(SafeAreaInsetContract.spacing),
         .partial(BottomViewContract.scrollEdge, missing: "No edge: GNOME's flat bottom bar shows its shadow while the "
             + "content scrolls, whatever the edge says."),
         // MARK: Tiers - a member every wearer realizes alike
@@ -305,7 +300,7 @@ enum GTKRealization {
         .complete(WindowContract.windowValue),
         .notPlanned(WindowContract.x, reason: "GNOME places its windows itself: GTK 4 asks no place of the desktop."),
         .notPlanned(WindowContract.y, reason: "GNOME places its windows itself: GTK 4 asks no place of the desktop."),
-    ] + HostRecord.layout + HostRecord.layoutBodies
+    ] + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
         + HostRecord.barItemLook(notPlanned: "A bar's buttons stand in libadwaita's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "GTK's switch and check button draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")

@@ -33,9 +33,6 @@ enum AppKitRealization {
     private static let noPull = "AppKit offers no pull to refresh: a Mac application refreshes by a command - a "
         + "menu item, a toolbar button, ⌘R."
 
-    /// What of an inset AppKit leaves out: one an arrangement holds as its own.
-    private static let arrangementsInset = "An arrangement's own inset - one written on a stack, tabs or a sidebar "
-        + "view - is kept the arrangement's and stands nowhere on the screen."
 
     /// What the language of a branch reaches on AppKit.
     private static let wordsAlone = "A text's words carry it for VoiceOver; AppKit gives no other view a language of its own."
@@ -319,8 +316,6 @@ enum AppKitRealization {
         .complete(AutomationElementContract.accessibilityIdentifier, on: ZStackContract.self),
         .complete(VisualElementContract.ignoresInput, on: ZStackContract.self),
         .complete(PaddingElementContract.padding, on: ZStackContract.self),
-        .partial(SafeAreaInsetContract.edge, missing: arrangementsInset),
-        .complete(SafeAreaInsetContract.spacing),
         .complete(ZStackContract.localDropScope),
         .complete(ZStackContract.localDropUpdated),
         .complete(ZStackContract.localDropRefused),
@@ -351,7 +346,7 @@ enum AppKitRealization {
                     reason: "AppKit draws the switch in the accent color the user chooses; the check box takes a tint."),
         .notPlanned(IconPlacementElementContract.iconSpacing,
             reason: "AppKit's button stands its picture at its own gap from the words: it takes no other."),
-    ] + dayPickers + HostRecord.layout + HostRecord.layoutBodies
+    ] + dayPickers + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
         // A Mac's button takes no gap either: the tier's record speaks for every form, in one reason.
         + HostRecord.toggleButtonsOwn(notPlanned: "A Mac's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")

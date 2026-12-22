@@ -93,14 +93,14 @@ Rectangle.gridRow: ✅
 Rectangle.interaction: ✓ pressDown on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.layoutFrameChanged: ✅
 Rectangle.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
-SafeAreaInset.allowsDrop: not realized
-SafeAreaInset.dragEntered: not realized
-SafeAreaInset.dragExited: not realized
-SafeAreaInset.gridColumn: not realized
-SafeAreaInset.gridRow: not realized
-SafeAreaInset.interaction: not realized
-SafeAreaInset.layoutFrameChanged: not realized
-SafeAreaInset.textDropped: not realized
+SafeAreaInset.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+SafeAreaInset.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+SafeAreaInset.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+SafeAreaInset.gridColumn: ✅
+SafeAreaInset.gridRow: ✅
+SafeAreaInset.interaction: ✓ pressDown on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
+SafeAreaInset.layoutFrameChanged: ✅
+SafeAreaInset.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 ScrollView.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 ScrollView.panUpdated: ✓ pan on ScrollView: the view's listening handed the recognizer's states, no touch sent
 ScrollView.pointerMoved: ✓ hover on ScrollView: the view's listening handed the recognizer's states, no touch sent

@@ -39,8 +39,8 @@ ProgressBar.isVisible: ✅
 Rectangle.maximumHeight: ✅
 Rectangle.maximumWidth: ✅
 Rectangle.pivotX: ✅
-SafeAreaInset.accessibilityRole: not realized
-SafeAreaInset.translationY: not realized
+SafeAreaInset.accessibilityRole: – A WinUI control is its own kind to assistive technology; a stack or a grid StateUI draws says another.
+SafeAreaInset.translationY: ✅
 ScrollView.maximumHeight: ✅
 ScrollView.maximumWidth: ✅
 ScrollView.pivotX: ✅

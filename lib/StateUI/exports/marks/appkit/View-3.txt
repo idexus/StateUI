@@ -100,11 +100,11 @@ Rectangle.swipeThreshold: ✓ pan on Rectangle: handed to the host's recognizer 
 Rectangle.swiped: ✓ pan on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.tapped: ✓ pressDown on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.transition: ✅
-SafeAreaInset.swipeDirections: not realized
-SafeAreaInset.swipeThreshold: not realized
-SafeAreaInset.swiped: not realized
-SafeAreaInset.tapped: not realized
-SafeAreaInset.transition: not realized
+SafeAreaInset.swipeDirections: ✓ pan on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
+SafeAreaInset.swipeThreshold: ✓ pan on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
+SafeAreaInset.swiped: ✓ pan on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
+SafeAreaInset.tapped: ✓ pressDown on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
+SafeAreaInset.transition: ✅
 ScrollView.dismissed: ✓ pressDown on ScrollView: handed to the host's recognizer or handler, no NSEvent sent
 ScrollView.layoutBody: ✅
 ScrollView.splitLength: ✅

@@ -28,11 +28,11 @@ Polyline.maximumWidth: ✅
 Polyline.scaleX: ✓ read scaleX of Polyline: the host's own transform, checked against the layer it composed itself
 ProgressBar.accessibilityPresence: ✅
 Rectangle.accessibilityHint: ✅
-SafeAreaInset.maximumHeight: not realized
-SafeAreaInset.maximumWidth: not realized
-SafeAreaInset.minimumHeight: not realized
-SafeAreaInset.minimumWidth: not realized
-SafeAreaInset.scale: not realized
+SafeAreaInset.maximumHeight: ✅
+SafeAreaInset.maximumWidth: ✅
+SafeAreaInset.minimumHeight: ✅
+SafeAreaInset.minimumWidth: ✅
+SafeAreaInset.scale: ✓ read scale of SafeAreaInset: the host's own transform, checked against the layer it composed itself
 ScrollView.isVisible: ✅
 ScrollView.rotation: ✓ read rotation of ScrollView: the host's own transform, checked against the layer it composed itself
 SearchField.accessibilityValue: ✅

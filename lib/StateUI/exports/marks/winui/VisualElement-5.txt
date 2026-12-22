@@ -40,8 +40,8 @@ ProgressBar.accessibilityRole: – A WinUI control is its own kind to assistive 
 ProgressBar.translationY: ✅
 Rectangle.isVisible: ✅
 Rectangle.tooltip: ✅
-SafeAreaInset.rotationY: not realized
-SafeAreaInset.zIndex: not realized
+SafeAreaInset.rotationY: ✓ read rotationY of SafeAreaInset: the host's own tip, checked against the projection it laid on the element
+SafeAreaInset.zIndex: ✅
 ScrollView.tooltip: ✅
 SearchField.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
 SearchField.opacity: ✅

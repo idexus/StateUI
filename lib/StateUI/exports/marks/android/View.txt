@@ -809,51 +809,51 @@ Rectangle.transition: ✅
 Rectangle.transitionID: ✅
 Rectangle.transitionScope: ✅
 Rectangle.verticalAlignment: ✅
-SafeAreaInset.allowsDrop: not realized
-SafeAreaInset.area: not realized
-SafeAreaInset.dismissed: not realized
-SafeAreaInset.dragEnded: not realized
-SafeAreaInset.dragEntered: not realized
-SafeAreaInset.dragExited: not realized
-SafeAreaInset.dragStarting: not realized
-SafeAreaInset.dragText: not realized
-SafeAreaInset.droppedFileTypes: not realized
-SafeAreaInset.filesDropped: not realized
-SafeAreaInset.gridColumn: not realized
-SafeAreaInset.gridColumnSpan: not realized
-SafeAreaInset.gridRow: not realized
-SafeAreaInset.gridRowSpan: not realized
-SafeAreaInset.heldChanged: not realized
-SafeAreaInset.horizontalAlignment: not realized
-SafeAreaInset.interaction: not realized
-SafeAreaInset.isDraggable: not realized
-SafeAreaInset.layoutBody: not realized
-SafeAreaInset.layoutFrameChanged: not realized
-SafeAreaInset.localDragScope: not realized
-SafeAreaInset.longPressDuration: not realized
-SafeAreaInset.longPressed: not realized
-SafeAreaInset.margin: not realized
-SafeAreaInset.panTouchCount: not realized
-SafeAreaInset.panUpdated: not realized
-SafeAreaInset.pinchUpdated: not realized
-SafeAreaInset.pointerMoved: not realized
-SafeAreaInset.pointerPressed: not realized
-SafeAreaInset.pointerReleased: not realized
-SafeAreaInset.presentationFrameChanged: not realized
-SafeAreaInset.presentationSample: not realized
-SafeAreaInset.rotationUpdated: not realized
-SafeAreaInset.splitLength: not realized
-SafeAreaInset.swipeDirections: not realized
-SafeAreaInset.swipeThreshold: not realized
-SafeAreaInset.swiped: not realized
-SafeAreaInset.takesOneTapPerRun: not realized
-SafeAreaInset.tapCount: not realized
-SafeAreaInset.tapped: not realized
-SafeAreaInset.textDropped: not realized
-SafeAreaInset.transition: not realized
-SafeAreaInset.transitionID: not realized
-SafeAreaInset.transitionScope: not realized
-SafeAreaInset.verticalAlignment: not realized
+SafeAreaInset.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+SafeAreaInset.area: ✅
+SafeAreaInset.dismissed: ✅
+SafeAreaInset.dragEnded: ✓ dragAndDrop on SafeAreaInset: the views' drag listeners' reports told by the driver, no drag started
+SafeAreaInset.dragEntered: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+SafeAreaInset.dragExited: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+SafeAreaInset.dragStarting: ✓ dragAndDrop on SafeAreaInset: the views' drag listeners' reports told by the driver, no drag started
+SafeAreaInset.dragText: ✓ dragAndDrop on SafeAreaInset: the views' drag listeners' reports told by the driver, no drag started
+SafeAreaInset.droppedFileTypes: ✓ dropFiles on SafeAreaInset: the view's drag listener's report told the driver's documents, no drag started
+SafeAreaInset.filesDropped: ✓ dropFiles on SafeAreaInset: the view's drag listener's report told the driver's documents, no drag started
+SafeAreaInset.gridColumn: ✅
+SafeAreaInset.gridColumnSpan: ✅
+SafeAreaInset.gridRow: ✅
+SafeAreaInset.gridRowSpan: ✅
+SafeAreaInset.heldChanged: ✅
+SafeAreaInset.horizontalAlignment: ✅
+SafeAreaInset.interaction: ✅
+SafeAreaInset.isDraggable: ✓ dragAndDrop on SafeAreaInset: the views' drag listeners' reports told by the driver, no drag started
+SafeAreaInset.layoutBody: ✅
+SafeAreaInset.layoutFrameChanged: ✅
+SafeAreaInset.localDragScope: ✓ pressDown on a private drag source: the drag listener's reports told by the driver, no drag started
+SafeAreaInset.longPressDuration: – Android's long click comes after the system's long-press time: a view keeps no time of its own.
+SafeAreaInset.longPressed: ✅
+SafeAreaInset.margin: ✅
+SafeAreaInset.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
+SafeAreaInset.panUpdated: ✅
+SafeAreaInset.pinchUpdated: ✅
+SafeAreaInset.pointerMoved: ✅
+SafeAreaInset.pointerPressed: ✅
+SafeAreaInset.pointerReleased: ✅
+SafeAreaInset.presentationFrameChanged: ✅
+SafeAreaInset.presentationSample: ✅
+SafeAreaInset.rotationUpdated: ✅
+SafeAreaInset.splitLength: ✅
+SafeAreaInset.swipeDirections: ✅
+SafeAreaInset.swipeThreshold: ✅
+SafeAreaInset.swiped: ✅
+SafeAreaInset.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as Android clicks a list's item on every tap.
+SafeAreaInset.tapCount: ✅
+SafeAreaInset.tapped: ✅
+SafeAreaInset.textDropped: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
+SafeAreaInset.transition: ✅
+SafeAreaInset.transitionID: ✅
+SafeAreaInset.transitionScope: ✅
+SafeAreaInset.verticalAlignment: ✅
 ScrollView.allowsDrop: ✓ dragAndDrop on Rectangle: the views' drag listeners' reports told by the driver, no drag started
 ScrollView.area: ✅
 ScrollView.dismissed: ✅

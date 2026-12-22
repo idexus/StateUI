@@ -28,7 +28,7 @@ Polyline.pivotX: ✓ read pivotX of Polyline: the host's own transform, checked 
 ProgressBar.accessibilityValue: ✅
 Rectangle.layoutFrame: ✅
 Rectangle.translationX: ✓ read translationX of Rectangle: the host's own transform, checked against the layer it composed itself
-SafeAreaInset.layoutDirection: not realized
+SafeAreaInset.layoutDirection: ✅
 ScrollView.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
 SearchField.zIndex: ✅
 Separator.layoutFrame: ✅

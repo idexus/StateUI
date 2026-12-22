@@ -19,4 +19,16 @@ extension HostRecord {
     public static let layoutBodies: [HostRecord] = [
         .complete(LayoutElementContract.layoutBodies),
     ]
+
+    /// What every host records alike of an inset: its chain stands by the host layer's one operation on each, while
+    /// an arrangement keeps its own inset and no style names an inset - a modifier writes it, and no type stands for
+    /// it in a style.
+    /// Design: docs/design/host/layout.md#an-inset-chain
+    public static let safeAreaInset: [HostRecord] = [
+        .partial(SafeAreaInsetContract.edge, missing: "An arrangement's own inset - one written on a stack, tabs or a "
+            + "sidebar view - is kept the arrangement's and stands nowhere on the screen."),
+        .complete(SafeAreaInsetContract.spacing),
+        .notPlanned(StyledElementContract.style, on: SafeAreaInsetContract.self, reason: "An inset is written by a "
+            + "modifier, and no style names it: a style names a kind of view by its type, and none stands for an inset."),
+    ]
 }

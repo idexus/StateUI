@@ -93,14 +93,14 @@ Rectangle.gridRow: ✅
 Rectangle.interaction: ✓ pressDown on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.layoutFrameChanged: ✅
 Rectangle.textDropped: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
-SafeAreaInset.allowsDrop: not realized
-SafeAreaInset.dragEntered: not realized
-SafeAreaInset.dragExited: not realized
-SafeAreaInset.gridColumn: not realized
-SafeAreaInset.gridRow: not realized
-SafeAreaInset.interaction: not realized
-SafeAreaInset.layoutFrameChanged: not realized
-SafeAreaInset.textDropped: not realized
+SafeAreaInset.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+SafeAreaInset.dragEntered: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+SafeAreaInset.dragExited: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
+SafeAreaInset.gridColumn: ✅
+SafeAreaInset.gridRow: ✅
+SafeAreaInset.interaction: ✓ pressDown on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
+SafeAreaInset.layoutFrameChanged: ✅
+SafeAreaInset.textDropped: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 ScrollView.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 ScrollView.panUpdated: ✓ pan on ScrollView: handed to the host's recognizer or handler, no NSEvent sent
 ScrollView.pointerMoved: ✓ hover on ScrollView: handed to the host's recognizer or handler, no NSEvent sent

@@ -40,7 +40,7 @@ ProgressBar.minimumHeight: ✅
 ProgressBar.minimumWidth: ✅
 Rectangle.presentationFrame: ✅
 Rectangle.rotationX: ✓ read rotationX of Rectangle: the host's own tip, checked against the projection it laid on the element
-SafeAreaInset.accessibilityAdjusted: not realized
+SafeAreaInset.accessibilityAdjusted: – UI Automation steps a range by its numbers, which a view made of parts does not say.
 ScrollView.presentationFrame: ✅
 ScrollView.rotationX: ✓ read rotationX of ScrollView: the host's own tip, checked against the projection it laid on the element
 SearchField.accessibilityHeading: ✅

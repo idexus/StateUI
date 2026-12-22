@@ -29,7 +29,7 @@ ProgressBar.accessibilityActionPerformed: ✅
 ProgressBar.accessibilityActions: ✅
 Rectangle.presentationFrame: ✅
 Rectangle.translationY: ✓ read translationY of Rectangle: the host's own transform, checked against the layer it composed itself
-SafeAreaInset.pivotX: not realized
+SafeAreaInset.pivotX: ✓ read pivotX of SafeAreaInset: the host's own transform, checked against the layer it composed itself
 ScrollView.accessibilityPresence: ✅
 SearchField.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 Separator.presentationFrame: ✅

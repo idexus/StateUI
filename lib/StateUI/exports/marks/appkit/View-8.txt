@@ -96,10 +96,10 @@ Rectangle.interaction: ✓ pressDown on Rectangle: handed to the host's recogniz
 Rectangle.layoutFrameChanged: ✅
 Rectangle.localDragScope: ✓ pressDown on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.presentationFrameChanged: ✅
-SafeAreaInset.area: not realized
-SafeAreaInset.interaction: not realized
-SafeAreaInset.layoutFrameChanged: not realized
-SafeAreaInset.localDragScope: not realized
+SafeAreaInset.area: ✅
+SafeAreaInset.interaction: ✓ pressDown on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
+SafeAreaInset.layoutFrameChanged: ✅
+SafeAreaInset.localDragScope: ✓ pressDown on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
 ScrollView.longPressDuration: ✅
 ScrollView.presentationFrameChanged: ✅
 ScrollView.rotationUpdated: ✓ rotate on ScrollView: handed to the host's recognizer or handler, no NSEvent sent

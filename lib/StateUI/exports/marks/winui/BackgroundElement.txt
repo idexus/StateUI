@@ -19,7 +19,7 @@ Polygon.background: – A WinUI shape is its figure alone: it paints no ground a
 Polyline.background: – A WinUI shape is its figure alone: it paints no ground around it.
 ProgressBar.background: – WinUI's progress bar paints its Background as its track, no ground under its frame.
 Rectangle.background: – A WinUI shape is its figure alone: it paints no ground around it.
-SafeAreaInset.background: not realized
+SafeAreaInset.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 ScrollView.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 SearchField.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.
 Separator.background: ☑️ An element's acrylic is not drawn yet: a blur or glass shows the theme's color standing in, its tint over it.

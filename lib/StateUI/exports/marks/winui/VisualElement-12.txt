@@ -38,8 +38,8 @@ ProgressBar.height: ✅
 ProgressBar.width: ✅
 Rectangle.layoutFrame: ✅
 Rectangle.rotation: ✅
-SafeAreaInset.accessibilityActionPerformed: not realized
-SafeAreaInset.accessibilityActions: not realized
+SafeAreaInset.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
+SafeAreaInset.accessibilityActions: – UI Automation offers no action of an application's own words.
 ScrollView.layoutFrame: ✅
 ScrollView.rotation: ✅
 SearchField.rotationY: ✓ read rotationY of SearchField: the host's own tip, checked against the projection it laid on the element

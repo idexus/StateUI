@@ -57,10 +57,10 @@ Polyline.tapped: ✓ tap on Polyline: the relay's report of the tap handed to th
 ProgressBar.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 ProgressBar.transition: ✅
 Rectangle.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-SafeAreaInset.droppedFileTypes: not realized
-SafeAreaInset.filesDropped: not realized
-SafeAreaInset.tapCount: not realized
-SafeAreaInset.tapped: not realized
+SafeAreaInset.droppedFileTypes: ✓ dropFiles on SafeAreaInset: the relay's drop report told the driver's files, no drag WinUI began
+SafeAreaInset.filesDropped: ✓ dropFiles on SafeAreaInset: the relay's drop report told the driver's files, no drag WinUI began
+SafeAreaInset.tapCount: ✓ tap on SafeAreaInset: the relay's report of the tap handed to the host, no pointer sent
+SafeAreaInset.tapped: ✓ tap on SafeAreaInset: the relay's report of the tap handed to the host, no pointer sent
 ScrollView.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 ScrollView.layoutFrameChanged: ✅
 ScrollView.margin: ✅

@@ -1,4 +1,4 @@
-# revision 2.1
+# revision 3.1
 SafeAreaInset: ✅
 SafeAreaInset.edge: ☑️ An arrangement's own inset - one written on a stack, tabs or a sidebar view - is kept the arrangement's and stands nowhere on the screen.
 SafeAreaInset.spacing: ✅

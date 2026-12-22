@@ -35,8 +35,8 @@ ProgressBar.pointerEntered: ✅
 ProgressBar.pointerExited: ✅
 Rectangle.pointerEntered: ✅
 Rectangle.pointerExited: ✅
-SafeAreaInset.pointerEntered: not realized
-SafeAreaInset.pointerExited: not realized
+SafeAreaInset.pointerEntered: ✅
+SafeAreaInset.pointerExited: ✅
 ScrollView.pointerEntered: ✅
 ScrollView.pointerExited: ✅
 SearchField.pointerEntered: ✅

@@ -102,10 +102,10 @@ Rectangle.longPressDuration: ✅
 Rectangle.presentationFrameChanged: ✅
 Rectangle.rotationUpdated: ✓ rotate on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.transitionID: ✅
-SafeAreaInset.longPressDuration: not realized
-SafeAreaInset.presentationFrameChanged: not realized
-SafeAreaInset.rotationUpdated: not realized
-SafeAreaInset.transitionID: not realized
+SafeAreaInset.longPressDuration: ✅
+SafeAreaInset.presentationFrameChanged: ✅
+SafeAreaInset.rotationUpdated: ✓ rotate on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
+SafeAreaInset.transitionID: ✅
 ScrollView.interaction: ✓ pressDown on ScrollView: the view's listening handed the recognizer's states, no touch sent
 ScrollView.layoutFrameChanged: ✅
 ScrollView.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.

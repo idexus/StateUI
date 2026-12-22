@@ -28,7 +28,7 @@ Polyline.accessibilityRole: ✅
 ProgressBar.ignoresInput: ✅
 ProgressBar.scaleY: ✓ read scaleY of ProgressBar: the host's own transform, checked against the layer it composed itself
 Rectangle.layoutDirection: ✅
-SafeAreaInset.accessibilityHint: not realized
+SafeAreaInset.accessibilityHint: ✅
 ScrollView.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
 ScrollView.accessibilityPresence: ✅
 SearchField.pivotY: ✓ read pivotY of SearchField: the host's own transform, checked against the layer it composed itself

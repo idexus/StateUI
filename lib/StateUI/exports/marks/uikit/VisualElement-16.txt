@@ -24,8 +24,8 @@ Polyline.zIndex: ✅
 ProgressBar.isVisible: ✅
 ProgressBar.rotation: ✓ read rotation of ProgressBar: the host's own transform, checked against the layer it composed itself
 Rectangle.accessibilityAdjusted: ✅
-SafeAreaInset.presentationFrame: not realized
-SafeAreaInset.translationY: not realized
+SafeAreaInset.presentationFrame: ✅
+SafeAreaInset.translationY: ✓ read translationY of SafeAreaInset: the host's own transform, checked against the layer it composed itself
 ScrollView.maximumHeight: ✅
 ScrollView.maximumWidth: ✅
 ScrollView.scaleX: ✓ read scaleX of ScrollView: the host's own transform, checked against the layer it composed itself

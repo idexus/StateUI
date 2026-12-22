@@ -17,7 +17,7 @@ Polygon.style: ✅
 Polyline.style: ✅
 ProgressBar.style: ✅
 Rectangle.style: ✅
-SafeAreaInset.style: not realized
+SafeAreaInset.style: – An inset is written by a modifier, and no style names it: a style names a kind of view by its type, and none stands for an inset.
 ScrollView.style: ✅
 SearchField.style: ✅
 Separator.style: ✅

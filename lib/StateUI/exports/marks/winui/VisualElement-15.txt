@@ -37,8 +37,8 @@ ProgressBar.ignoresInput: ✅
 ProgressBar.pivotY: ✅
 Rectangle.accessibilityHeading: ✅
 Rectangle.scale: ✅
-SafeAreaInset.accessibilityHeading: not realized
-SafeAreaInset.isVisible: not realized
+SafeAreaInset.accessibilityHeading: ✅
+SafeAreaInset.isVisible: ✅
 ScrollView.accessibilityHeading: ✅
 ScrollView.scale: ✅
 SearchField.accessibilityLabel: ✅

@@ -42,8 +42,8 @@ ProgressBar.accessibilityAdjusted: – UI Automation steps a range by its number
 Rectangle.accessibilityPresence: ✅
 Rectangle.height: ✅
 Rectangle.width: ✅
-SafeAreaInset.accessibilityLabel: not realized
-SafeAreaInset.scaleY: not realized
+SafeAreaInset.accessibilityLabel: ✅
+SafeAreaInset.scaleY: ✅
 ScrollView.accessibilityPresence: ✅
 ScrollView.height: ✅
 ScrollView.width: ✅

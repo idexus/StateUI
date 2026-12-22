@@ -36,8 +36,8 @@ Polyline.scaleX: ✅
 ProgressBar.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Rectangle.accessibilityHeading: ✅
 Rectangle.isVisible: ✅
-SafeAreaInset.accessibilityHeading: not realized
-SafeAreaInset.scale: not realized
+SafeAreaInset.accessibilityHeading: ✅
+SafeAreaInset.scale: ✅
 ScrollView.accessibilityHeading: ✅
 ScrollView.isVisible: ✅
 SearchField.accessibilityPresence: ☑️ Hidden with its contents, WinUI leaves out the control itself; the parts its template draws stay where assistive technology meets them.
