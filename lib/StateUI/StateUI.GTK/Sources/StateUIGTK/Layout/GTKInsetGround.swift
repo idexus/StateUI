@@ -13,25 +13,33 @@ import CStateUIGTK
 struct GTKInsetGround {
     let ground: InsetGround
 
+    /// Names the theme's colors to the style sheet before a frame draws with them: a rule comes between frames.
+    init(_ ground: InsetGround) {
+        self.ground = ground
+        for name in ["headerbar_bg_color", "headerbar_shade_color", "headerbar_darker_shade_color"] {
+            _ = GTKStyleSheet.themed(name)
+        }
+    }
+
     /// How far a raised bar's shadow falls past it: GNOME's own.
     private static let shadow = (offset: 2.0, blur: 4.0)
 
-    /// Draws it for `widget`, a panel whose children stand over it.
-    func draw(_ snapshot: OpaquePointer, on widget: GTKWidget) {
+    /// Draws it in a panel's `snapshot`, whose children stand over it.
+    func draw(_ snapshot: OpaquePointer) {
         let frame = Self.graphene(ground.frame)
-        let surface = GTKBrush.themed("headerbar_bg_color", on: widget)
-        if ground.holdsLine, ground.treatment != .hard { drawShadow(snapshot, on: widget) }
-        for color in [surface, ground.hue.flatMap(GTKBrush.rgba)].compactMap({ $0 }) {
+        if ground.holdsLine, ground.treatment != .hard { drawShadow(snapshot) }
+        for color in [GTKStyleSheet.color(themed: "headerbar_bg_color"), ground.hue.flatMap(GTKBrush.rgba)].compactMap({ $0 }) {
             GTKBrush.solid(color).paint(snapshot, frame)
         }
+        guard let line = ground.lineFrame else { return }
         let name = ground.treatment == .hard ? "headerbar_darker_shade_color" : "headerbar_shade_color"
-        guard let line = ground.lineFrame, let color = GTKBrush.themed(name, on: widget) else { return }
-        GTKBrush.solid(color).paint(snapshot, Self.graphene(Self.past(line, ground.side, by: 1)))
+        GTKBrush.solid(GTKStyleSheet.color(themed: name)).paint(snapshot, Self.graphene(Self.past(line, ground.side, by: 1)))
     }
 
     /// The shadow past the ground's inner side alone.
-    private func drawShadow(_ snapshot: OpaquePointer, on widget: GTKWidget) {
-        guard let line = ground.lineFrame, var color = GTKBrush.themed("headerbar_shade_color", on: widget) else { return }
+    private func drawShadow(_ snapshot: OpaquePointer) {
+        guard let line = ground.lineFrame else { return }
+        var color = GTKStyleSheet.color(themed: "headerbar_shade_color")
         let (offset, blur) = Self.shadow
         let across = ground.side.runsAcross
         let reach = offset + blur

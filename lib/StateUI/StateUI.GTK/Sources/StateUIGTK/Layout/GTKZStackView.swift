@@ -66,7 +66,7 @@ final class GTKZStackView: GTKTravelingLayout {
     }
 
     override func drawBeneathChildren(_ snapshot: OpaquePointer) {
-        insetGround?.draw(snapshot, on: widget)
+        insetGround?.draw(snapshot)
     }
 
     /// The space GNOME puts between two views: an inset's spacing where it says none.

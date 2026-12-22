@@ -236,6 +236,25 @@ enum GTKStyleSheet {
         return name
     }
 
+    /// The class drawing a widget's words in the color the theme names `name`.
+    static func themed(_ name: String) -> String {
+        let wearing = "stateui-themed-" + name.map { $0 == "_" ? "-" : String($0) }.joined()
+        write(wearing, "color: @\(name);")
+        return wearing
+    }
+
+    /// That color under the theme in force, for what a panel draws itself: a label wearing the class, never shown, made
+    /// for each reading as the accent's is (`GTKEnvironment.accent`).
+    static func color(themed name: String) -> GdkRGBA {
+        let probe = gtk_label_new(nil)!
+        g_object_ref_sink(probe)
+        defer { g_object_unref(probe) }
+        gtk_widget_add_css_class(probe, themed(name))
+        var color = GdkRGBA()
+        gtk_widget_get_color(probe, &color)
+        return color
+    }
+
     /// The class standing a sheet - libadwaita's dialog - on `color`, laid over the surface its sheet paints.
     static func sheetGround(_ color: GdkRGBA) -> String {
         let name = "stateui-sheet-ground-" + hex(color)

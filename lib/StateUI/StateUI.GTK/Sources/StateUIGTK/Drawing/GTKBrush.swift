@@ -46,12 +46,6 @@ enum GTKBrush: Equatable {
                        alpha: Float(color.alpha))
     }
 
-    /// The color the theme names `name`, as `widget` wears it; nil for a name the theme has not.
-    @MainActor static func themed(_ name: String, on widget: GTKWidget) -> GdkRGBA? {
-        var color = GdkRGBA()
-        return stateui_gtk_theme_color(widget, name, &color) != 0 ? color : nil
-    }
-
     /// Paints `bounds` with the brush: a radial gradient is a circle, its radius the one reach (`HostBrush.reach`)
     /// across and down.
     /// Design: docs/design/types/brushes.md#geometry-in-fractions
