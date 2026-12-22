@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 @_spi(Host) import StateUI
-@_spi(Host) import StateUIHost
+@_spi(Host) @testable import StateUIHost
 @testable import StateUIWinUI
 @testable import StateUIWinUIDriver
 import StateUIConformance
@@ -158,6 +158,40 @@ final class WinUIZStackViewTests: XCTestCase {
             XCTAssertEqual(layouts[1].pixels(at: [(0.5, 0.5)]), [red], "a layout that does not clip cuts nothing")
             XCTAssertEqual(
                 layouts[2].pixels(at: [(0.5, 0.5), (50, 40)]), [0, red], "one that clips cuts its child's corner")
+        }
+    }
+
+    /// A VARIANT ONLY MEASURED KEEPS ITS SIZE, SO THE CHOICE STANDS: the program asked again in the room it was asked in
+    /// answers as it did and rests.
+    func testAVariantOnlyMeasuredKeepsItsSize() throws {
+        try onUIThread {
+            let chosen = Received<(best: Int, wide: Double)>()
+            let host = WinUIRuntime.running {
+                Layout([0, 1]) { index in
+                    Button(index == 0 ? "Wide" : "Narrow") {}.width(index == 0 ? 150 : 60).height(30).id(index == 0 ? "wide" : "narrow")
+                } placements: { context in
+                    let wide = context.subviews[0].sizeThatFits().width
+                    let best = wide <= context.bounds.width ? 0 : 1
+                    chosen.values.append((best, wide))
+                    return context.subviews.indices.map { index in
+                        index == best ? Placement(Rect(x: 0, y: 0, width: 60, height: 30)) : .measureOnly
+                    }
+                }
+                .width(120).height(40)
+            }
+            defer { host.finish() }
+            host.settle { chosen.values.last?.best == 1 }
+            for _ in 0..<5 { _ = host.frame() }
+            chosen.values = []
+            let layout = try XCTUnwrap(host.runtime.tree.root?.first(type: .layout))
+            for step in 0..<10 {
+                // Asked again, as a view sized anew or a word written has it asked.
+                layout.saysItsMeasure()
+                _ = layout.placeForTesting(in: Size(width: 120, height: 40))
+                _ = host.frame()
+                XCTAssertEqual(chosen.values.last?.wide, 150, "asked again \(step)")
+            }
+            XCTAssertFalse(chosen.values.contains { $0.best == 0 }, "the narrow one all along: \(chosen.values)")
         }
     }
 }
