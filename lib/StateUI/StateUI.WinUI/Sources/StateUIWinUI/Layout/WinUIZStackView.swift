@@ -77,6 +77,7 @@ final class WinUIZStackView: WinUITravelingLayout {
         if let element = chainElement, let chain = element.insetChainToPlaceChildren(
             in: Rect(x: 0, y: 0, width: bounds.width, height: bounds.height), standardSpacing: Self.standardSpacing,
             measure: Self.measure) {
+            if element.beginsInsetChain { element.keepChainScrollerClear(chain) }
             for item in items {
                 let child = element.children.first { $0.mount == item.mount }
                 let place: Rect? = child.flatMap { child in

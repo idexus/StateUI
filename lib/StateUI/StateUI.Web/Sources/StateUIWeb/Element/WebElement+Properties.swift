@@ -108,6 +108,7 @@ extension WebElement {
         let bounds = Rect(x: 0, y: 0, width: room.width, height: room.height)
         guard let chain = element.insetChainToPlaceChildren(in: bounds, standardSpacing: 8, measure: Self.measuring)
         else { return nil }
+        if element.beginsInsetChain { element.keepChainScrollerClear(chain) }
         return chain.run(of: element, measure: Self.measuring)
     }
 

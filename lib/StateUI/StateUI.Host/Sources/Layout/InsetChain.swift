@@ -111,6 +111,19 @@ extension MountedElement {
         return head
     }
 
+    /// Has the scroller the chain's content is, or holds alone, keep the chain's clearance as this inset's own part,
+    /// letting go of the part it kept on a scroller it reaches no longer - called by the holder of the chain's first
+    /// inset as it places it.
+    /// Design: docs/design/host/layout.md#an-inset-chain
+    public func keepChainScrollerClear(_ chain: InsetChainPlaces) {
+        let scroller = chain.content?.pageScroller
+        if insetScroller !== scroller {
+            insetScroller?.native.insetScroller?.keepLocal(.none, by: mount)
+            insetScroller = scroller
+        }
+        scroller?.native.insetScroller?.keepLocal(chain.clearance, by: mount)
+    }
+
     /// The chain places this view's holder stands its children by in `bounds`: those of the chain whose path it
     /// stands on, worked out from that chain's first inset in the same room - every view on a path stands in its
     /// first inset's whole room; nil off any chain's path.

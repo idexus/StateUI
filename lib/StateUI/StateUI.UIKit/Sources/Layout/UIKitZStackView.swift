@@ -97,6 +97,7 @@ class UIKitZStackView: UIKitLayoutView {
         // Design: docs/design/host/layout.md#an-inset-chain
         if let element = chainElement, let chain = element.insetChainToPlaceChildren(
             in: bounds, standardSpacing: Self.standardSpacing, measure: Self.measure) {
+            if element.beginsInsetChain { element.keepChainScrollerClear(chain) }
             for item in items {
                 let child = element.children.first { $0.mount == item.mount }
                 let place: Rect? = child.flatMap { child in

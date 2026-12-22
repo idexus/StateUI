@@ -41,6 +41,32 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
         }
     }
 
+    /// A SCROLLER RUNNING UNDER AN INSET CHAIN KEEPS ITS BANDS CLEAR: its first row starts below the heading, and an
+    /// inset no longer run under keeps nothing clear.
+    func testAScrollerUnderAnInsetChainKeepsItsBandsClear() throws {
+        let under = State(wrappedValue: true)
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            VStack { ScrollView { Text("First row").height(500) }.id("scroller") }
+                .ignoresSafeArea(under.wrappedValue ? .top : [])
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                .width(240).height(160).id("panel")
+        }
+        defer { host.finish() }
+        let panel = try XCTUnwrap(host.viewForTesting(id: .named("panel")))
+        func settle() {
+            host.runtime.pump.turn()
+            panel.window?.contentView?.layoutSubtreeIfNeeded()
+            panel.layoutSubtreeIfNeeded()
+        }
+        settle()
+        let native = try XCTUnwrap(host.viewForTesting(id: .named("scroller")))
+        let scroll = try XCTUnwrap((native as? NSScrollView) ?? native.subviews.compactMap { $0 as? NSScrollView }.first)
+        XCTAssertEqual(scroll.contentInsets.top, 35, accuracy: 1, "the heading kept clear")
+        under.wrappedValue = false
+        settle()
+        XCTAssertEqual(scroll.contentInsets.top, 0, accuracy: 1, "standing below it, nothing kept clear")
+    }
+
     func testScrollAndItemsRespectTheLocalHeaderAndClearItWhenContentMovesBelow() throws {
         for list in [false, true] {
             let under = State(wrappedValue: true), header = State(wrappedValue: 35.0)
