@@ -233,8 +233,9 @@ each time it stands, so the chain takes the page's space as it stands then,
 and a box says it again as its size turns - a keyboard come up, a bar shown
 or gone, two depths traded with the page's size the same - with nothing of
 the application's changing. The page pads itself again wherever its content
-runs under otherwise than it last padded by (`paddedEdges`) - its first
-space said, an edge a binding turned. Its scroller is the one writer of its
+runs under other physical sides than it last padded by (`paddedSides`) - its
+first space said, an edge a binding turned - and as its direction turns: the
+start its content ignores may stand on the other side then. Its scroller is the one writer of its
 padding: it shows the page's depths while no chain's part stands on it, and
 none once one does - told in the very update that stands or lets go of the
 part (`roomKeepsItsPart`), so the depths and the chain's numbers are written

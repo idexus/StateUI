@@ -444,4 +444,36 @@ final class WebInsetChainTests: XCTestCase {
             XCTAssertEqual(try clear(node), kept, accuracy: 0.5, "the chain standing: \(chain)")
         }
     }
+
+    /// A PAGE'S PADDING TURNS WITH ITS LANGUAGE'S DIRECTION: content ignoring its start, under depths of 12 at the left
+    /// and 40 at the right, has the page pad its right alone left to right, its left alone right to left, its right
+    /// again - the edges the content says the same.
+    func testAPagesPaddingTurnsWithItsLanguagesDirection() throws {
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                VStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(.start)
+                    .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(30) }
+                    .pageTitle("Notes")
+            } destination: { _ in Text("Pushed") }
+        }
+        let speak = { (direction: String) in
+            host.runtime.environmentChanged {
+                if let locale = WebEnvironment.locale(["en", "en-US", "", "h23", "1", direction]) {
+                    host.runtime.core.setUserLocale(locale)
+                }
+            }
+        }
+        defer { speak("ltr") }
+        host.settle { host.runtime.tree.root?.first(type: .scrollView) != nil }
+        let page = try XCTUnwrap((host.runtime.tree.root?.first(type: .page)?.native as? WebElement)?.view?.node)
+        try WebBrowser.run(
+            "e.style.setProperty('--stateui-over-left', '12px'); e.style.setProperty('--stateui-over-right', '40px')", on: page)
+        let padding = { (side: String) in try XCTUnwrap(WebBrowser.number("parseFloat(getComputedStyle(e).padding\(side))", on: page)) }
+        for (direction, left, right) in [("ltr", 0.0, 40.0), ("rtl", 12, 0), ("ltr", 0, 40)] {
+            _ = speak(direction)
+            host.settle { ((try? padding("Left")).map { abs($0 - left) < 0.5 }) == true && ((try? padding("Right")).map { abs($0 - right) < 0.5 }) == true }
+            XCTAssertEqual(try padding("Left"), left, accuracy: 0.5, "the left, \(direction)")
+            XCTAssertEqual(try padding("Right"), right, accuracy: 0.5, "the right, \(direction)")
+        }
+    }
 }

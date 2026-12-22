@@ -25,8 +25,8 @@ extension WebElement {
     /// its first and last rows clear, and one at its end stays there (`ScrollArithmetic.keptAtEnd`).
     func standInTheSafeArea() {
         guard type == .page, let view else { return }
-        paddedEdges = element.contentIgnoresSafeArea
         let under = SafeAreaArithmetic.under(element.contentIgnoresSafeArea, direction: element.layoutDirection)
+        paddedSides = [under.top, under.left, under.bottom, under.right]
         let scroller = element.pageScroller?.web.view
         let (standing, before) = (scroller.map(Self.standing) ?? .zero, scroller.map(Self.reach) ?? .zero)
         let edges = [("top", under.top), ("left", under.left), ("bottom", under.bottom), ("right", under.right)]
@@ -85,7 +85,8 @@ extension WebElement {
             x: lead.width, y: lead.height,
             width: max(0, page.width - lead.width - trail.width), height: max(0, page.height - lead.height - trail.height))
         element.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
-        if element.contentIgnoresSafeArea != paddedEdges { standInTheSafeArea() }
+        let under = SafeAreaArithmetic.under(element.contentIgnoresSafeArea, direction: element.layoutDirection)
+        if [under.top, under.left, under.bottom, under.right] != paddedSides { standInTheSafeArea() }
     }
 
     /// Sizes `boxes` as the depths the page pads by: the lead as wide as the left's and as tall as the top's, the trail

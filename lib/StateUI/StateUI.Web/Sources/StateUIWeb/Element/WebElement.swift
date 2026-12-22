@@ -38,8 +38,9 @@ final class WebElement: NativeElement {
     /// the right's at the other - which say what of the page is safe; made once a chain at its content asks.
     var depthBoxes: (lead: WebDOMView, trail: WebDOMView)?
 
-    /// The edges a page's content ran under as the page last padded itself by them; nil before it did.
-    var paddedEdges: SafeAreaEdges?
+    /// The physical sides a page's content ran under as the page last padded itself - top, left, bottom, right; nil
+    /// before it did.
+    var paddedSides: [Bool]?
 
     /// Whether the view listens for the user's asking for its context menu.
     var listensForMenu = false
@@ -155,6 +156,8 @@ final class WebElement: NativeElement {
         // The browser turns the children at once: where they stood is read first, for a turn that travels.
         host?.placements.beforeChange(along: layoutsUp)
         view?.setDirection(element.layoutDirection)
+        // A page pads its physical sides again: the start its content ignores may be the other side now.
+        standInTheSafeArea()
     }
 
     func deactivate() {
