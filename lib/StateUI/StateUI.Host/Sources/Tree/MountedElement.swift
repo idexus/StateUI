@@ -100,8 +100,9 @@
     var insetBarHeight = 0.0
     weak var insetScroller: MountedElement?
 
-    /// The scroller an inset chain this element begins keeps its bands clear on (`placesChildren(by:)`) - apart
-    /// from a local header's (`insetScroller`), so neither update takes the other's part away.
+    /// The scroller an inset chain this element begins keeps its bands clear on (`placesChildren(by:)`), as the
+    /// scroller's one chain part - apart from a local header's (`insetScroller`), so neither update takes the other's
+    /// part away.
     weak var chainScroller: MountedElement?
 
     /// Where the inset chain this element's holder last placed its children by stood: a chain standing otherwise
@@ -1051,12 +1052,7 @@
         isFadingOut = false
         insetScroller?.native.insetScroller?.keepLocal(.none, by: mount)
         insetScroller = nil
-        // A chain's part goes with its scroller's next update, where another chain may take it on in the same one.
-        // Design: docs/design/host/layout.md#a-chains-places-turning
-        if let scroller = chainScroller {
-            scroller.native.insetScroller?.letGoInNextUpdate(mount)
-            tree?.chainPartsLeaving.append(scroller)
-        }
+        // The chain's part is its scroller's: the tree lets it go once no chain reaches the scroller.
         chainScroller = nil
         native.deactivate()
         for child in held { child.detach(kept: false) }

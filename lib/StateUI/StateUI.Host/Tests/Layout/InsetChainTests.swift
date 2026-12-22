@@ -315,8 +315,10 @@ final class InsetChainTests: XCTestCase {
         outer.wrappedValue = false
         bench.render()
         XCTAssertTrue(inner(in: bench.runtime?.tree.root) === kept, "the same inset kept")
+        recording.keepClear(.none)
         kept.placesChildren(by: try placed(kept))
-        XCTAssertEqual(recording.applied.map(\.top), [20, 50, 20], "never nothing on its way")
+        XCTAssertEqual(Self.turns(recording.applied.map(\.top)), [20, 50, 20],
+                       "never nothing on its way, the page's own update between")
     }
 
     /// A CHAIN TAKEN AWAY FROM A SCROLLER KEPT LETS ITS PART GO AT ONCE: the scroller an identity scope keeps stands on
@@ -365,14 +367,96 @@ final class InsetChainTests: XCTestCase {
         let recording = ApplyingScroller()
         (scroller.native as? NoView)?.scroller = recording
         inner.chainScroller = scroller
-        recording.keepLocal(Clearance(top: 20, left: 0, bottom: 0, right: 0), by: inner.mount)
+        recording.keepLocal(Clearance(top: 20, left: 0, bottom: 0, right: 0), by: scroller.mount)
         XCTAssertEqual(recording.applied.map(\.top), [20], "the inner inset's part, as it began the chain")
 
         head.placesChildren(by: placed)
         XCTAssertEqual(recording.applied.map(\.top), [20, 50], "the whole chain's at once")
         XCTAssertNil(inner.chainScroller, "the inner inset keeps no part")
     }
+
+    /// The values `applied` turned through, each repeated application counted once.
+    private static func turns(_ applied: [Double]) -> [Double] {
+        applied.reduce(into: []) { turns, value in if turns.last != value { turns.append(value) } }
+    }
+
+    /// A SUCCESSOR THAT NEVER PLACES KEEPS NO PART LEFT BEHIND: a first inset taken from around a kept inset that is
+    /// never placed, then the kept inset taken away too, its scroller kept on - the scroller keeps nothing clear.
+    func testAnUnplacedSuccessorKeepsNoPartLeftBehind() throws {
+        let bench = LayoutBench()
+        let insets = State(wrappedValue: 2)
+        @ViewBuilder func rows() -> some View { VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top).id("rows") }
+        @ViewBuilder func inner() -> some View { rows().safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }.id("inner") }
+        bench.mounted {
+            ZStack {
+                if insets.wrappedValue == 2 {
+                    inner().safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                } else if insets.wrappedValue == 1 {
+                    inner()
+                } else {
+                    rows()
+                }
+            }
+            .identityScope(keeping: ["inner", "rows"])
+            .node
+        }
+        let outer = try XCTUnwrap(bench.runtime?.tree.root?.first(type: .safeAreaInset)?.insetChainHead)
+        let placed = try XCTUnwrap(outer.insetChainPlaces(in: room, space: nil, standardSpacing: 8, measure: measure))
+        let scroller = try XCTUnwrap(placed.content?.pageScroller)
+        let recording = ApplyingScroller()
+        (scroller.native as? NoView)?.scroller = recording
+        outer.placesChildren(by: placed)
+        insets.wrappedValue = 1
+        bench.render()
+        insets.wrappedValue = 0
+        bench.render()
+        XCTAssertTrue(bench.runtime?.tree.root?.first(type: .scrollView) === scroller, "the same scroller kept")
+        XCTAssertEqual(recording.applied.last?.top, 0, "nothing clear: \(recording.applied.map(\.top))")
+    }
+
+    /// TWO CHAINS EXCHANGING THEIR SCROLLERS HAND EACH OVER IN ONE UPDATE: chains 20 and 30 deep around two kept
+    /// scrollers trade them, and whichever places first, each scroller goes straight from one depth to the other.
+    func testTwoChainsExchangingScrollersHandEachOverInOneUpdate() throws {
+        for firstPlaced in [0, 1] {
+            let bench = LayoutBench()
+            let traded = State(wrappedValue: false)
+            @ViewBuilder func rows(_ id: String) -> some View {
+                VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top).id(id)
+            }
+            bench.mounted {
+                VStack {
+                    rows(traded.wrappedValue ? "y" : "x").safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
+                    rows(traded.wrappedValue ? "x" : "y").safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                }
+                .identityScope(keeping: ["x", "y"])
+                .node
+            }
+            func heads() -> [MountedElement] {
+                func all(_ element: MountedElement) -> [MountedElement] {
+                    (element.type == .safeAreaInset ? [element] : []) + element.children.flatMap(all)
+                }
+                return bench.runtime?.tree.root.map(all) ?? []
+            }
+            let place = { (head: MountedElement) throws -> InsetChainPlaces in
+                try XCTUnwrap(head.insetChainPlaces(in: self.room, space: nil, standardSpacing: 8, measure: self.measure))
+            }
+            let (a, b) = try (XCTUnwrap(heads().first), XCTUnwrap(heads().last))
+            let (x, y) = try (XCTUnwrap(place(a).content?.pageScroller), XCTUnwrap(place(b).content?.pageScroller))
+            let (recordingX, recordingY) = (ApplyingScroller(), ApplyingScroller())
+            (x.native as? NoView)?.scroller = recordingX
+            (y.native as? NoView)?.scroller = recordingY
+            a.placesChildren(by: try place(a))
+            b.placesChildren(by: try place(b))
+
+            traded.wrappedValue = true
+            bench.render()
+            for head in firstPlaced == 0 ? [a, b] : [b, a] { head.placesChildren(by: try place(head)) }
+            XCTAssertEqual(Self.turns(recordingX.applied.map(\.top)), [20, 30], "x, \(firstPlaced) first")
+            XCTAssertEqual(Self.turns(recordingY.applied.map(\.top)), [30, 20], "y, \(firstPlaced) first")
+        }
+    }
 }
+
 
 /// A scroller recording each clearance it applies.
 @MainActor

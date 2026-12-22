@@ -177,30 +177,29 @@ extension MountedElement {
         for view in chain.path.drop(while: { $0 !== self }).dropFirst() { view.native.layOutAgain() }
     }
 
-    /// Has the scroller `chain`'s content is, or holds alone, keep its clearance as `head`'s part, and every other view
-    /// on the path let go of a part it kept as a first inset once - on each scroller in one update, so a part passing
-    /// to the inset now outside it is never counted twice on its way.
+    /// Has the scroller `chain`'s content is, or holds alone, keep the chain's clearance as its one chain part - in
+    /// one update, the part another chain kept there replaced, and the room's own part let go where this is the room's
+    /// chain - and lets go of the part on a scroller `head` reached before where no chain reaches it any more.
     private static func keepChainClear(_ chain: InsetChainPlaces, head: MountedElement?) {
-        var updates: [(scroller: MountedElement, parts: [(mount: UInt64, clearance: Clearance)])] = []
-        func put(_ part: Clearance, of view: MountedElement, on scroller: MountedElement) {
-            if let index = updates.firstIndex(where: { $0.scroller === scroller }) {
-                updates[index].parts.append((view.mount, part))
-            } else {
-                updates.append((scroller, [(view.mount, part)]))
-            }
+        for view in chain.path where view !== head { view.chainScroller = nil }
+        guard let head else { return }
+        let scroller = chain.content?.pageScroller
+        if let kept = head.chainScroller, kept !== scroller, !kept.reachedByAChain { kept.letGoOfChainPart() }
+        head.chainScroller = scroller
+        guard let scroller, let native = scroller.native.insetScroller else { return }
+        if let tree = scroller.tree, !tree.chainScrollers.contains(where: { $0 === scroller }) {
+            tree.chainScrollers.append(scroller)
         }
-        for view in chain.path where view !== head {
-            guard let kept = view.chainScroller else { continue }
-            put(.none, of: view, on: kept)
-            view.chainScroller = nil
+        if head.roomStandingIt?.roomSpace != nil {
+            native.keepClear(page: .none, part: chain.clearance, by: scroller.mount)
+        } else {
+            native.keepLocal(chain.clearance, by: scroller.mount)
         }
-        if let head {
-            let scroller = chain.content?.pageScroller
-            if let kept = head.chainScroller, kept !== scroller { put(.none, of: head, on: kept) }
-            head.chainScroller = scroller
-            if let scroller { put(chain.clearance, of: head, on: scroller) }
-        }
-        for update in updates { update.scroller.native.insetScroller?.keepLocal(update.parts) }
+    }
+
+    /// Lets go of the chain part this scroller keeps.
+    fileprivate func letGoOfChainPart() {
+        native.insetScroller?.keepLocal(.none, by: mount)
     }
 
     /// The child this view arranges for the layout item `mount` - past an anchor, as `arrangedChildren` stands it.
@@ -332,20 +331,22 @@ private struct MeasuredChild: LayoutChild {
 }
 
 extension MountedTree {
-    /// The chain parts their first insets left in the patch just applied go at once on each scroller no chain reaches
-    /// any more; a scroller a chain still reaches takes them away in the update that chain places next.
+    /// The scrollers keeping a chain's part let it go once a patch is applied where no chain reaches them any more - a
+    /// chain taken away, its successor never placed, the scroller parked or gone; one a chain still reaches keeps it
+    /// for that chain to replace as it places.
     /// Design: docs/design/host/layout.md#a-chains-places-turning
-    func handOverChainParts() {
-        let leaving = chainPartsLeaving
-        chainPartsLeaving = []
-        for scroller in leaving where !scroller.reachedByAChain {
-            scroller.native.insetScroller?.letGoOfLeaving()
+    func letGoOfUnreachedChainParts() {
+        chainScrollers = chainScrollers.filter { scroller in
+            if scroller.reachedByAChain { return true }
+            scroller.letGoOfChainPart()
+            return false
         }
     }
 }
 
 extension MountedElement {
-    /// Whether this scroller still stands in the tree as what a chain's content is, or holds alone.
+    /// Whether this scroller stands in the tree as what a chain's content is, or holds alone - a scroller parked by an
+    /// identity scope stands on no chain's path.
     fileprivate var reachedByAChain: Bool {
         guard lifecycle == .active else { return false }
         var each = parent

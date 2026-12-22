@@ -1076,16 +1076,16 @@ it is laid out anew or a picture in it takes its size, and as the browser
 resizes it (`WebPlacements.sizedAnew`), and stands each child at an absolute
 box of its place (`WebLayoutView.standByChain`) before the browser's places
 are read, so the children travel there as every layout's do. Whichever holder places, the
-chain's clearance is kept as its first inset's part on the scroller its
-content is, and a view on the chain's path that began a chain once lets its own
-part go in the same update (`InsetScroller.keepLocal(_:)`), so the part passing
-on is never counted twice on its way. A first inset that leaves the tree has
-its part go with its scroller's next update (`InsetScroller.letGoInNextUpdate`):
-the chain that stands around the scroller now takes the part away as it keeps
-its own, in one update - 20, 50 and back to 20, never nothing on the way - and
-where no chain reaches the scroller any more, the part goes once the patch is
-applied (`MountedTree.handOverChainParts`). A view wrapping its content touches
-the page's chrome where the children holding a declaration on its path turn in
+chain's clearance is the scroller's one chain part (`placesChildren(by:)`),
+kept under the scroller's own key: a chain taking it on - a first inset added
+outside, taken away, two chains trading their scrollers - replaces the part in
+one update, never nothing nor both on the way, and a room's chain lets the
+room's own part go in that same update. A first inset reaching another
+scroller lets go of the part on the one it reached before where no chain
+reaches that one any more, and once each patch is applied the tree lets go of
+every part on a scroller no chain reaches - a chain taken away, its successor
+never placed, the scroller parked (`MountedTree.letGoOfUnreachedChainParts`).
+A view wrapping its content touches the page's chrome where the children holding a declaration on its path turn in
 a patch (`declaringOnItsPath`), told by where each was written before it and
 after.
 
