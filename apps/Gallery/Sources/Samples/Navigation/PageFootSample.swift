@@ -86,7 +86,7 @@ struct PageFootSample: SampleContent, ExampleContent {
                     .padding(horizontal: 7, vertical: 0)
                     .background(.glass(.regular.isInteractive(true)))
                     .shape(.roundedRectangle(oneLine / 2))
-                    .onFrameChanged { frame in
+                    .samples(\.layoutFrame) { frame in
                         if oneLine == 0 || frame.height < oneLine { oneLine = frame.height }
                     }
                     Button("Send", action: send)

@@ -51,13 +51,13 @@
     static var takesTheRoomOffered: ConformanceCase {
         ConformanceCase("aSurfaceTakesTheRoomAZStackOffers", proves: [
             VerdictSubject(SurfaceContract.self),
-        ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Surface")]) { s in
+        ], needs: [VerdictSubject(ViewContract.layoutFrame, on: "Surface")]) { s in
             let frames = Received<[Double]>()
             s.start {
                 VStack {
                     ZStack {
                         Surface(.blue)
-                            .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
+                            .hearsLayoutFrame { frames.values.append($0) }
                     }
                     .width(120)
                     .height(80)
@@ -75,7 +75,7 @@
     static func takesNoRoomAlong(_ orientation: Orientation) -> ConformanceCase {
         ConformanceCase("\(orientation).aSurfaceTakesNoRoomAlongItsStack", proves: [
             VerdictSubject(SurfaceContract.self),
-        ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle")]) { s in
+        ], needs: [VerdictSubject(ViewContract.layoutFrame, on: "Rectangle")]) { s in
             let last = Received<[Double]>()
             s.start {
                 VStack {
@@ -85,7 +85,7 @@
                             .fill(.red)
                             .width(20)
                             .height(20)
-                            .onEvent(ViewContract.layoutFrameChanged) { last.values.append($0) }
+                            .hearsLayoutFrame { last.values.append($0) }
                     }
                     .spacing(8)
                     .width(orientation == .horizontal ? 200 : 40)

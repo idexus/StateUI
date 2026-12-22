@@ -299,10 +299,10 @@ extension FramePresenter {
         }
     }
 
-    /// Has whoever reads a frame say it again where this frame draws a view elsewhere than the last did with no
+    /// Has every view whose frame is read say it again where this frame draws a view elsewhere than the last did with no
     /// toolkit laying anything out: a place its layout's run moved, a transform presented.
     /// Design: docs/design/host/runtime.md#two-rectangles
-    private func tellViewFrameReaders(_ frame: Presentation) {
+    private func reportMovedFrames(_ frame: Presentation) {
         let moved = frame.properties.values.contains { !$0.isDisjoint(with: Self.presentedGeometry) }
         if moved || frame.placesTraveled { runtime?.frames.laidOut() }
     }
@@ -383,7 +383,7 @@ extension FramePresenter {
         pending = Presentation()
         let completions = stateChannels.takeCompletions()
         if frame.needsLayout { prepareLayouts(&frame) }
-        tellViewFrameReaders(frame)
+        reportMovedFrames(frame)
         if !frame.states.isEmpty || !frame.properties.isEmpty {
             HostProbe.timed(.present) { presenter?.present(states: frame.states, properties: frame.properties) }
         }

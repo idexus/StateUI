@@ -141,7 +141,7 @@ final class AndroidScrollViewTests: XCTestCase {
                     Text("read")
                         .height(20)
                         .samples(\.layoutFrame, into: room.projectedValue)
-                        .onEvent(ViewContract.layoutFrameChanged) { numbers in reports.values.append(numbers) }
+                        .hearsLayoutFrame { numbers in reports.values.append(numbers) }
                 }
                 .padding(10)
             }

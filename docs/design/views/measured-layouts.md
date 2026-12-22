@@ -15,28 +15,27 @@ views can follow a finger with no view built.
 
 ## Frame reports
 
-`.onFrameChanged` reports the frame layout gave a view. It is called frame
+`.samples(\.layoutFrame)` reads the frame layout gave a view. It is called frame
 because a frame is where a view sits in its parent's coordinates; bounds would
 say the view's own.
 
-A handler says which of the view's two rectangles it hears (`ViewFrameStage`):
-where the layout puts the view, unless said, or the rectangle around what is
-drawn. Each is an event of its own, so a view is subscribed to the stage
-something reads and a handler of one hears nothing of the other; how a host's
-one report becomes both is the host layer's
+A key names which of the view's two rectangles it reads: where the layout puts
+the view, or the rectangle around what is drawn, `\.presentationFrame`. Each is a
+property of its own, so a view is followed for the one something reads; how a
+host's one report becomes both is the host layer's
 ([two rectangles](../host/runtime.md#two-rectangles)).
 
 One report carries every space. The host sends eight numbers - `x, y, width,
 height, windowX, windowY, safeX, safeY`: the frame in the parent, the same
 origin converted to the window, and the origin measured from where content can
-safely sit - and each handler takes the four its space means. No property says
-which space was asked for: the host computes all of them in one walk. A report
-of any other length is a version mismatch, not an event, and reaches no
-handler.
+safely sit - and each key takes the four its space means,
+`\.layoutFrame[in: .global]` the window's. No property says which space was asked
+for: the host computes all of them in one walk. A report of any other length is
+a version mismatch and reaches no reading.
 
-Nothing is measured unless something asks. A view with no handler and no
+Nothing is measured unless something asks. A view with no
 reading of its frame (`\.layoutFrame`, `\.presentationFrame`) is not
-subscribed at all, the rule every reported property follows: a frame moves at
+followed at all, the rule every reported property follows: a frame moves at
 every measure, and a standing subscription per control would cost real work
 for an answer nobody wanted.
 
@@ -48,21 +47,20 @@ itself or not, because scrolling changes the window and safe-area answers
 without the view's own frame moving; on the Web, what a call from the page
 laid out says it as that call ends, before the browser draws. Each report is
 deduplicated against the last, so a layout pass that writes four components is
-one report, and each handler deduplicates again in its own space, so a
-parent-space listener hears nothing of a scroll. A handler's memory starts
-afresh when the view is rebuilt, which costs one repeated report that the
-handler's own state write absorbs.
+one report, and each reading compares the part it takes, so one in the parent's
+space hears nothing of a scroll. A reading is kept across the renders of its
+view, and remembers what it was handed.
 
-Translation, rotation and scale are drawing transforms, not layout. At the
-layout's stage an animated translation reports nothing, and a view traveling
-to a new place reports where it is going, once; at the presentation's each
+Translation, rotation and scale are drawing transforms, not layout. In
+`layoutFrame` an animated translation reports nothing, and a view traveling
+to a new place reports where it is going, once; in `presentationFrame` each
 reports every step. An animated width reports every step of the layout it
-causes, at both.
+causes, in both.
 
 ## Frame reader
 
-`GeometryReader` is composed over the modifier, and earns its place by what the
-modifier cannot do: its content is built from the measurement. It hands its
+`GeometryReader` is composed over that reading, and earns its place by what a
+reading alone cannot do: its content is built from the measurement. It hands its
 content a `ViewGeometry` and holds each fact of the last report - the size, the
 frame in the parent, in the window, from the safe area - in a `@State` of its
 own, in a `Grid` that fills the offered space and reports its own frame. The

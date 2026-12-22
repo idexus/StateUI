@@ -22,7 +22,7 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
 
     static let id = "geometryReader"
     static let title = "Measuring a frame"
-    static let summary = "GeometryReader builds from its measured frame; `.onFrameChanged` reports any view's."
+    static let summary = "GeometryReader builds from its measured frame; `\\.layoutFrame` reads any view's."
 
     var examples: [Example] {
         [Example(self), Example(FrameStages())]
@@ -68,9 +68,9 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 // space. Nothing is measured unless something asks: a view
                 // with no handler and no reading of its frame is not even
                 // subscribed.
-                .onFrameChanged { slot = $0 }
-                .onFrameChanged(in: .global) { window = $0 }
-                .onFrameChanged(in: .safeArea) { safe = $0 }
+                .samples(\.layoutFrame) { slot = $0 }
+                .samples(\.layoutFrame[in: .global]) { window = $0 }
+                .samples(\.layoutFrame[in: .safeArea]) { safe = $0 }
                 // Read by its key into a state, with no handler; the text
                 // below is handed the state, so a new size builds nothing.
                 .samples(\.layoutFrame, into: readsSecond ? $second : $first)
@@ -141,9 +141,9 @@ struct GeometryReaderSample: SampleContent, ExampleContent {
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("A frame costs nothing until something asks for it: an `.onFrameChanged` "
-                + "handler, or a reading of `\\.layoutFrame` or `\\.presentationFrame` - a "
-                + "view with none of them is not even subscribed. A report comes when the frame "
+            Text("A frame costs nothing until something asks for it: a reading of "
+                + "`\\.layoutFrame` or `\\.presentationFrame` - a view with neither is "
+                + "not even followed. A report comes when the frame "
                 + "settles somewhere new, so dragging the slider re-lays the panel out and "
                 + "the button reports every step of its way.")
                 .font(.size(12))

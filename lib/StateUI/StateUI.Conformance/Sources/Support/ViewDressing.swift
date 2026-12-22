@@ -7,9 +7,9 @@
 /// pan carries, a handle - put on whatever kind the specimen is.
 @MainActor
 enum ViewDressing {
-    /// `view`, its frame at `stage` read by its key into `room`.
-    static func framed<V: View>(_ view: V, into room: Binding<Rect>, stage: ViewFrameStage = .layout) -> some View {
-        let key: KeyPath<SampleKeys<V>, SampleKey<Rect>> = stage == .layout ? \.layoutFrame : \.presentationFrame
+    /// `view`, its frame read by its key into `room`: where its layout puts it, or where it is `drawn`.
+    static func framed<V: View>(_ view: V, into room: Binding<Rect>, drawn: Bool = false) -> some View {
+        let key: KeyPath<SampleKeys<V>, SampleKey<Rect>> = drawn ? \.presentationFrame : \.layoutFrame
         return view.samples(key, into: room)
     }
 

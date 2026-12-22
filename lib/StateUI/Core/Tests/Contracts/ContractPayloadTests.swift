@@ -18,7 +18,6 @@ final class ContractPayloadTests: XCTestCase {
     /// Every event member's payload, as the hosts send it, decodes through the
     /// types it declares - and the table is every event member.
     func testEveryEventMembersPayloadDecodesAsDeclared() {
-        let frame: [Double] = [0, 0, 100, 40, 0, 0, 100, 40]
         let address = MemberValue.string("https://example.com")
 
         // What the tiers and mixins report.
@@ -32,8 +31,6 @@ final class ContractPayloadTests: XCTestCase {
         check(ViewContract.textDropped, [.string("dropped")])
         check(ViewContract.filesDropped, [[ChosenFile(address: "/Reports/Report.txt", name: "Report.txt")].memberValue])
         check(ViewContract.dragEnded)
-        check(ViewContract.layoutFrameChanged, [.numbers(frame)])
-        check(ViewContract.presentationFrameChanged, [.numbers(frame)])
         check(ViewContract.panUpdated, [.enumeration(1), .numbers([3, 4]), .numbers([300, -40]), .numbers([53, 24])])
         check(
             LayoutContract.itemDragUpdated,

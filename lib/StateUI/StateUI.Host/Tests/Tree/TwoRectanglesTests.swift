@@ -19,7 +19,13 @@ private struct StagedApplication: Application {
     var body: some Scene { WindowGroup { StagedPage() } }
 }
 
-/// A rectangle reading both of its rectangles, each by key into a state and by a handler, moved across by a state.
+/// The two rectangles' numbers whole, as the host says them.
+extension SampleKeys where Target == Rectangle {
+    fileprivate var layoutNumbers: SampleKey<[Double]> { SampleKey(ViewContract.layoutFrame) }
+    fileprivate var presentationNumbers: SampleKey<[Double]> { SampleKey(ViewContract.presentationFrame) }
+}
+
+/// A rectangle reading both of its rectangles, each into a state and by a closure, moved across by a state.
 private struct StagedPage: View {
     var body: some View {
         VStack {
@@ -29,8 +35,8 @@ private struct StagedPage: View {
                 .translationX(Staged.moved.projectedValue)
                 .samples(\.layoutFrame, into: Staged.layout.projectedValue)
                 .samples(\.presentationFrame, into: Staged.presentation.projectedValue)
-                .onEvent(ViewContract.layoutFrameChanged) { Staged.heardLayout.append($0) }
-                .onEvent(ViewContract.presentationFrameChanged) { Staged.heardPresentation.append($0) }
+                .samples(\.layoutNumbers) { Staged.heardLayout.append($0) }
+                .samples(\.presentationNumbers) { Staged.heardPresentation.append($0) }
         }
         .motionLaw(.none, for: Staged.moved.projectedValue)
     }
@@ -42,11 +48,25 @@ private final class Seated: PlacedView {
     var placedFrame = Rect(x: 0, y: 0, width: 0, height: 0)
 }
 
+/// A view its toolkit holds at one place, saying so whenever its host asks.
+@MainActor
+private final class Still: ViewFrameReporter {
+    private let element: MountedElement
+    private let numbers: [Double]
+    private unowned let runtime: HostRuntime
+
+    init(_ element: MountedElement, at numbers: [Double], in runtime: HostRuntime) {
+        (self.element, self.numbers, self.runtime) = (element, numbers, runtime)
+    }
+
+    func reportFrame() { element.reportFrame(numbers, in: runtime) }
+}
+
 /// The two rectangles a view has: where its layout puts it, and the rectangle around what is drawn of it - one
 /// while it stands at its place with no transform, apart while it travels there or is drawn moved.
 /// Design: docs/design/host/runtime.md#two-rectangles
 @MainActor
-final class ViewFrameStageTests: XCTestCase {
+final class TwoRectanglesTests: XCTestCase {
     /// A view a hundred by sixty, ten and twenty into its parent, its corner at 110, 120 in the window.
     private let standing: [Double] = [10, 20, 100, 60, 110, 120, 110, 80]
 
@@ -174,12 +194,69 @@ final class ViewFrameStageTests: XCTestCase {
         XCTAssertEqual(Staged.heardLayout.count, said, "come to rest: nothing new for the layout's stage")
     }
 
+    /// A WAY THAT ENDED BEFORE THE HOST SAYS WHERE THE VIEW STANDS leaves the layout's rectangle where it was going:
+    /// the numbers read a step before it landed are of the way, never the layout's.
+    func testAWayThatEndedLeavesTheLayoutsRectangleAtItsDestination() throws {
+        let (runtime, view, _) = try staged()
+        let (places, seat) = (TravelingPlaces(), Seated())
+        places.travelingLayouts = runtime.travelingLayouts
+        places.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+        func arrange(at place: Rect) {
+            places.patchArrived()
+            places.begin(width: 300, height: 200)
+            var values = LayoutValues()
+            (values.width, values.height) = (100, 60)
+            places.place(seat, mount: view.mount, at: place, values: values, natural: { _ in .zero }, enter: nil)
+        }
+        arrange(at: Rect(x: 10, y: 20, width: 100, height: 60))
+        view.reportFrame(standing, in: runtime)
+        settle(runtime)
+        arrange(at: Rect(x: 10, y: 60, width: 100, height: 60))
+        view.reportFrame([10, 58, 100, 60, 110, 158, 110, 118], in: runtime)
+        settle(runtime)
+        XCTAssertEqual(Staged.layout.wrappedValue.y, 60)
+        let said = Staged.heardLayout.count
+
+        runtime.travelingLayouts.remove(mount: view.mount)
+        settle(runtime)
+        XCTAssertEqual(Staged.layout.wrappedValue.y, 60, "landed, and its host has not said so yet")
+        view.reportFrame([10, 60, 100, 60, 110, 160, 110, 120], in: runtime)
+        settle(runtime)
+        XCTAssertEqual(Staged.layout.wrappedValue.y, 60)
+        XCTAssertEqual(Staged.heardLayout.count, said, "its destination was said once")
+    }
+
+    /// A WAY THAT BEGINS IS SAID AS ITS LAYOUT'S PASS ENDS, though the toolkit moved nothing yet: a reader of the
+    /// layout's rectangle hears the destination in the pass that decided it.
+    func testAWayThatBeginsIsSaidAsItsLayoutsPassEnds() throws {
+        let (runtime, view, _) = try staged()
+        let (places, seat, follower) = (TravelingPlaces(), Seated(), Still(view, at: standing, in: runtime))
+        places.travelingLayouts = runtime.travelingLayouts
+        places.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+        func arrange(at place: Rect) {
+            places.patchArrived()
+            places.begin(width: 300, height: 200)
+            var values = LayoutValues()
+            (values.width, values.height) = (100, 60)
+            places.place(seat, mount: view.mount, at: place, values: values, natural: { _ in .zero }, enter: nil)
+            runtime.frames.reportLaidOut()
+        }
+        runtime.frames.follow(follower, of: view, reads: true)
+        arrange(at: Rect(x: 10, y: 20, width: 100, height: 60))
+        XCTAssertEqual(Staged.layout.wrappedValue.y, 20)
+
+        arrange(at: Rect(x: 10, y: 60, width: 100, height: 60))
+        XCTAssertEqual(Staged.layout.wrappedValue.y, 60, "in the pass that decided it")
+        XCTAssertEqual(Staged.presentation.wrappedValue.y, 20, "it has not moved yet")
+    }
+
     /// THE LAST STEP OF A VALUE COMING TO REST IS SAID, however short: a width less than a billionth of a point
     /// from where it rests is another width, at both stages.
     func testTheLastStepOfAValueComingToRestIsSaid() throws {
         let (runtime, view, _) = try staged()
 
         view.reportFrame([10, 20, 89.99999999926833, 60, 110, 120, 110, 80], in: runtime)
+        settle(runtime)
         view.reportFrame([10, 20, 90, 60, 110, 120, 110, 80], in: runtime)
         settle(runtime)
 
@@ -195,6 +272,7 @@ final class ViewFrameStageTests: XCTestCase {
         let (runtime, view, _) = try staged()
 
         view.reportFrame([10, 20, 100, 60, 110, 120, 110, 80], in: runtime)
+        settle(runtime)
         view.reportFrame([10, 20, 100, 60, 110, 120.0000001, 110, 80.0000001], in: runtime)
         settle(runtime)
 

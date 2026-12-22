@@ -1,64 +1,59 @@
-# revision 50.3
-Button.accessibilityActionPerformed: ✅
-Button.accessibilityActions: ✅
-Button.layoutFrame: ✅
-Button.translationX: ✓ read translationX of Button: the host's own transform, checked against the layer it composed itself
-Canvas.layoutDirection: ✅
-Capsule.accessibilityRole: ✅
-ColorPicker.ignoresInput: ✅
-ColorPicker.scaleY: ✓ read scaleY of ColorPicker: the host's own transform, checked against the layer it composed itself
-DatePicker.layoutDirection: ✅
-Ellipse.accessibilityRole: ✅
-Grid.layoutDirection: ✅
+# revision 51.3
+Button.accessibilityValue: ✅
+Button.layoutDirection: ✅
+Canvas.ignoresInput: ✅
+Canvas.translationY: ✓ read translationY of Canvas: the host's own transform, checked against the layer it composed itself
+Capsule.rotationX: ✓ read rotationX of Capsule: the host's own transform, checked against the layer it composed itself
+ColorPicker.accessibilityPresence: ✅
+DatePicker.accessibilityRole: ✅
+Ellipse.ignoresInput: ✅
+Ellipse.translationY: ✓ read translationY of Ellipse: the host's own transform, checked against the layer it composed itself
+Grid.accessibilityPresence: ✅
 Image.accessibilityLabel: ✅
 ItemsView.maximumHeight: ✅
 ItemsView.maximumWidth: ✅
 ItemsView.minimumHeight: ✅
 ItemsView.minimumWidth: ✅
-ItemsView.scale: ✓ read scale of ItemsView: the host's own transform, checked against the layer it composed itself
-Layout.accessibilityPresence: ✅
-Line.isVisible: ✅
-Line.rotation: ✓ read rotation of Line: the host's own transform, checked against the layer it composed itself
-Map.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-Path.isVisible: ✅
-Path.rotation: ✓ read rotation of Path: the host's own transform, checked against the layer it composed itself
-Picker.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
-Polygon.zIndex: ✅
-Polyline.isVisible: ✅
-Polyline.rotation: ✓ read rotation of Polyline: the host's own transform, checked against the layer it composed itself
-ProgressBar.accessibilityAdjusted: – VoiceOver meets AppKit's own view here - a control, a box, a scroller, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+ItemsView.scaleY: ✓ read scaleY of ItemsView: the host's own transform, checked against the layer it composed itself
+Layout.accessibilityAdjusted: ✅
+Line.zIndex: ✅
+Map.isVisible: ✅
+Map.rotationY: ✓ read rotationY of Map: the host's own transform, checked against the layer it composed itself
+Path.accessibilityValue: ✅
+Picker.zIndex: ✅
+Polygon.isVisible: ✅
+Polygon.rotationY: ✓ read rotationY of Polygon: the host's own transform, checked against the layer it composed itself
+Polyline.accessibilityPresence: ✅
+ProgressBar.accessibilityValue: ✅
 Rectangle.scale: ✅
 Rectangle.translationX: ✅
 Rectangle.zIndex: ✅
-SafeAreaInset.pivotY: ✓ read pivotY of SafeAreaInset: the host's own transform, checked against the layer it composed itself
-ScrollView.accessibilityPresence: ✅
-SearchField.accessibilityPresence: ✅
-Separator.zIndex: ✅
-Slider.height: ✅
-Slider.rotationY: ✓ read rotationY of Slider: the host's own transform, checked against the layer it composed itself
-Slider.width: ✅
-Spacer.accessibilityHeading: does not apply - read a heading's level - AppKit marks a heading, not its level
-Spinner.presentationFrame: ✅
-Spinner.translationY: ✓ read translationY of Spinner: the host's own transform, checked against the layer it composed itself
-SplitView.accessibilityActionPerformed: ✅
-SplitView.accessibilityActions: ✅
-Stack.presentationFrame: ✅
-Stack.translationY: ✓ read translationY of Stack: the host's own transform, checked against the layer it composed itself
+SafeAreaInset.opacity: ✅
+SafeAreaInset.scale: ✓ read scale of SafeAreaInset: the host's own transform, checked against the layer it composed itself
+ScrollView.pivotX: ✓ read pivotX of ScrollView: the host's own transform, checked against the layer it composed itself
+SearchField.accessibilityValue: ✅
+Separator.accessibilityPresence: ✅
+Slider.zIndex: ✅
+Spacer.isVisible: ✅
+Spacer.rotationY: ✓ read rotationY of Spacer: the host's own transform, checked against the layer it composed itself
+Spinner.accessibilityHeading: ☑️ AppKit marks a heading, not its level: every level is a heading.
+SplitView.tooltip: ✅
+Stack.accessibilityLabel: ✅
 Stepper.accessibilityPresence: ✅
-Surface.ignoresInput: ✅
-Surface.scaleY: ✓ read scaleY of Surface: the host's own transform, checked against the layer it composed itself
-Text.accessibilityPresence: ✅
-TextEditor.pivotY: ✓ read pivotY of TextEditor: the host's own transform, checked against the layer it composed itself
-TextField.accessibilityActionPerformed: ✅
-TextField.accessibilityActions: ✅
-TimePicker.presentationFrame: ✅
-TimePicker.translationY: ✓ read translationY of TimePicker: the host's own transform, checked against the layer it composed itself
-Toggle.accessibilityLabel: ✅
-Toggle.height: ✅
-Toggle.rotationY: ✓ read rotationY of Toggle: the host's own transform, checked against the layer it composed itself
-Toggle.tooltip: ✅
-Toggle.width: ✅
-Toggle.zIndex: ✅
+Surface.rotationX: ✓ read rotationX of Surface: the host's own transform, checked against the layer it composed itself
+Text.pivotY: ✓ read pivotY of Text: the host's own transform, checked against the layer it composed itself
+TextEditor.tooltip: ✅
+TextField.accessibilityLabel: ✅
+TimePicker.maximumHeight: ✅
+TimePicker.maximumWidth: ✅
+TimePicker.minimumHeight: ✅
+TimePicker.minimumWidth: ✅
+TimePicker.scaleY: ✓ read scaleY of TimePicker: the host's own transform, checked against the layer it composed itself
+Toggle.accessibilityValue: ✅
+Toggle.ignoresInput: ✅
+Toggle.rotation: ✓ read rotation of Toggle: the host's own transform, checked against the layer it composed itself
+Toggle.translationY: ✓ read translationY of Toggle: the host's own transform, checked against the layer it composed itself
 Toolbar.pivotY: ✓ read pivotY of Toolbar: the host's own transform, checked against the layer it composed itself
-WebView.layoutDirection: ✅
-ZStack.accessibilityRole: ✅
+WebView.opacity: ✅
+WebView.scale: ✓ read scale of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.layoutDirection: ✅

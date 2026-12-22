@@ -153,7 +153,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
             // THE GRID THE ROOM FITS: a turned phone or a window grown or
             // shrunk moves icons to other boards, or makes them larger. The
             // room is heard as it is laid out, and no body reads it.
-            .onFrameChanged { try fitted(to: $0) }
+            .samples(\.layoutFrame) { fitted(to: $0) }
 
             // THE DOTS wear the same parameters - one state, so one motion: they go
             // with the hand and with every throw, no body read of it.
@@ -184,7 +184,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
     /// The grid `room` fits, written where it changed - the board in front
     /// the one that shows most of what it showed, at once, as the icons
     /// travel to their new places.
-    private func fitted(to room: Rect) throws {
+    private func fitted(to room: Rect) {
         let now = Fit.of(room)
         guard now != fit else { return }
         let showing = now.board(showing: Int(board.rounded()), of: fit, count: icons.count)
@@ -194,7 +194,7 @@ struct HomeScreenSample: SampleContent, ExampleContent {
         // Put there at once where the boards are shown - no travel between
         // two grids - and a plain write where nothing shows them yet.
         if let channel = $board.motionChannel {
-            try channel.move(to: Double(showing), .none)
+            _ = try? channel.move(to: Double(showing), .none)
         } else {
             board = Double(showing)
         }

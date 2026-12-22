@@ -14,7 +14,7 @@ extension StackElementFamily {
                 VerdictSubject(StackElementContract.lineSpacing, on: StackContract.self),
             ], needs: [
                 VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
-                VerdictSubject(ViewContract.layoutFrameChanged, on: RectangleContract.self),
+                VerdictSubject(ViewContract.layoutFrame, on: RectangleContract.self),
             ]) { s in
                 let step = State(wrappedValue: 0)
                 let third = Received<[Double]>()
@@ -26,7 +26,7 @@ extension StackElementFamily {
                                     .fill(.blue)
                                     .width(60)
                                     .height(20)
-                                    .onEvent(ViewContract.layoutFrameChanged) { if index == 2 { third.values.append($0) } }
+                                    .hearsLayoutFrame { if index == 2 { third.values.append($0) } }
                             }
                         }
                         .wraps(step.wrappedValue < 2)
@@ -54,7 +54,7 @@ extension StackElementFamily {
             ], needs: [
                 VerdictSubject(StackElementContract.wraps, on: StackContract.self),
                 VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
-                VerdictSubject(ViewContract.layoutFrameChanged, on: RectangleContract.self),
+                VerdictSubject(ViewContract.layoutFrame, on: RectangleContract.self),
             ]) { s in
                 let alignment = State(wrappedValue: TextAlignment.center)
                 let third = Received<[Double]>()
@@ -66,7 +66,7 @@ extension StackElementFamily {
                                     .fill(.blue)
                                     .width(60)
                                     .height(20)
-                                    .onEvent(ViewContract.layoutFrameChanged) { if index == 2 { third.values.append($0) } }
+                                    .hearsLayoutFrame { if index == 2 { third.values.append($0) } }
                             }
                         }
                         .wraps(true)
@@ -96,7 +96,7 @@ extension StackElementFamily {
             VerdictSubject(StackElementContract.spacing, on: StackContract.self),
             VerdictSubject(StackElementContract.lineSpacing, on: StackContract.self),
         ], needs: [
-            VerdictSubject(ViewContract.layoutFrameChanged, on: RectangleContract.self),
+            VerdictSubject(ViewContract.layoutFrame, on: RectangleContract.self),
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
         ]) { s in
             let gap = State(wrappedValue: 8.0)
@@ -109,7 +109,7 @@ extension StackElementFamily {
                     Rectangle().width(40).height(20)
                     Rectangle().width(40).height(30)
                     Rectangle().width(40).height(12)
-                        .onEvent(ViewContract.layoutFrameChanged) { third.values.append($0) }
+                        .hearsLayoutFrame { third.values.append($0) }
                 }
                 .spacing(gap.projectedValue)
                 .wraps(true)

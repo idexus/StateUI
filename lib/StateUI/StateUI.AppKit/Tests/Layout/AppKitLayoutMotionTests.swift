@@ -44,8 +44,7 @@ final class AppKitLayoutMotionTests: XCTestCase {
     private func stack(
         _ order: [String],
         law: MotionLaw? = .eased(.milliseconds(200), curve: .linear),
-        heights: [String: Double] = [:],
-        watched: String? = nil
+        heights: [String: Double] = [:]
     ) -> HostPatch {
         var stack = HostPatch(id: .named("stack"), type: .stack)
         if let law { stack.layoutMotion = HostLayoutMotion(law: law, lanes: .all) }
@@ -53,7 +52,6 @@ final class AppKitLayoutMotionTests: XCTestCase {
             var box = HostPatch(id: .named(name), type: .rectangle)
             box.properties[VisualElementContract.width.token] = .number(100)
             box.properties[VisualElementContract.height.token] = .number(heights[name] ?? 40)
-            if name == watched { box.events = .replace([.layoutFrameChanged: 7]) }
             return box
         })
         return stack

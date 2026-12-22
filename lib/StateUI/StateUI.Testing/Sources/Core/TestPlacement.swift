@@ -10,7 +10,10 @@ extension ToolkitlessDriver {
         let size = layout?.size
         let room = size.map { Rect(x: 0, y: 0, width: $0.width, height: $0.height) }
         TestPlacement(element: root, layout: layout, measurements: InsetMeasurements()).stand(at: room, holder: nil, in: runtime)
-        runtime.tree.reportFrameSets()
+        // The pass has ended, as a toolkit's does: whoever reads a frame is told now, whatever the clock.
+        // Design: docs/design/host/runtime.md#where-a-view-stands
+        runtime.frames.laidOut()
+        runtime.frames.reportLaidOut()
     }
 }
 

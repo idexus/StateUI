@@ -1,66 +1,65 @@
-# revision 50.1
-Button.accessibilityHeading: ☑️ UIKit marks a heading, not its level: every level is a heading.
-Canvas.isVisible: ✅
-Canvas.rotation: ✓ read rotation of Canvas: the host's own transform, checked against the layer it composed itself
-Capsule.accessibilityAdjusted: ✅
-ColorPicker.zIndex: ✅
-DatePicker.isVisible: ✅
-DatePicker.rotation: ✓ read rotation of DatePicker: the host's own transform, checked against the layer it composed itself
-Ellipse.accessibilityAdjusted: ✅
-Grid.isVisible: ✅
-Grid.rotation: ✓ read rotation of Grid: the host's own transform, checked against the layer it composed itself
+# revision 51.1
+Button.rotation: ✓ read rotation of Button: the host's own transform, checked against the layer it composed itself
+Button.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
+Canvas.accessibilityPresence: ✅
+Capsule.height: ✅
+Capsule.scaleX: ✓ read scaleX of Capsule: the host's own transform, checked against the layer it composed itself
+Capsule.width: ✅
+ColorPicker.pivotX: ✓ read pivotX of ColorPicker: the host's own transform, checked against the layer it composed itself
+DatePicker.accessibilityAdjusted: – VoiceOver meets UIKit's own view here - a control, a list, a map, a page - which steps as its own kind does, or not at all; a view StateUI draws takes a reader's steps.
+Ellipse.accessibilityPresence: ✅
+Grid.pivotX: ✓ read pivotX of Grid: the host's own transform, checked against the layer it composed itself
 Image.accessibilityValue: ✅
-ItemsView.layoutFrame: ✅
-ItemsView.translationX: ✓ read translationX of ItemsView: the host's own transform, checked against the layer it composed itself
-Layout.accessibilityRole: ✅
-Line.maximumHeight: ✅
-Line.maximumWidth: ✅
-Line.minimumHeight: ✅
-Line.minimumWidth: ✅
-Line.scale: ✓ read scale of Line: the host's own transform, checked against the layer it composed itself
-Map.accessibilityPresence: ✅
-Path.maximumHeight: ✅
-Path.maximumWidth: ✅
-Path.minimumHeight: ✅
-Path.minimumWidth: ✅
-Path.scale: ✓ read scale of Path: the host's own transform, checked against the layer it composed itself
-Picker.accessibilityPresence: ✅
-Polygon.accessibilityLabel: ✅
-Polyline.maximumHeight: ✅
-Polyline.maximumWidth: ✅
-Polyline.minimumHeight: ✅
-Polyline.minimumWidth: ✅
-Polyline.scale: ✓ read scale of Polyline: the host's own transform, checked against the layer it composed itself
-ProgressBar.accessibilityPresence: ✅
+ItemsView.zIndex: ✅
+Layout.accessibilityPresence: ✅
+Line.accessibilityLabel: ✅
+Map.maximumHeight: ✅
+Map.maximumWidth: ✅
+Map.minimumHeight: ✅
+Map.minimumWidth: ✅
+Map.scaleY: ✓ read scaleY of Map: the host's own transform, checked against the layer it composed itself
+Path.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
+Picker.accessibilityLabel: ✅
+Polygon.maximumHeight: ✅
+Polygon.maximumWidth: ✅
+Polygon.minimumHeight: ✅
+Polygon.minimumWidth: ✅
+Polygon.scaleY: ✓ read scaleY of Polygon: the host's own transform, checked against the layer it composed itself
+Polyline.pivotY: ✓ read pivotY of Polyline: the host's own transform, checked against the layer it composed itself
+ProgressBar.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
 Rectangle.accessibilityLabel: ✅
 Rectangle.isVisible: ✅
-SafeAreaInset.height: ✅
-SafeAreaInset.rotationY: ✓ read rotationY of SafeAreaInset: the host's own transform, checked against the layer it composed itself
-SafeAreaInset.width: ✅
-ScrollView.pivotY: ✓ read pivotY of ScrollView: the host's own transform, checked against the layer it composed itself
-SearchField.accessibilityRole: ✅
-Separator.accessibilityLabel: ✅
-Slider.ignoresInput: ✅
-Slider.scaleY: ✓ read scaleY of Slider: the host's own transform, checked against the layer it composed itself
-Spacer.layoutDirection: ✅
-Spinner.accessibilityPresence: ✅
-SplitView.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
-Stack.accessibilityPresence: ✅
-Stepper.accessibilityRole: ✅
-Surface.zIndex: ✅
-Text.pivotX: ✓ read pivotX of Text: the host's own transform, checked against the layer it composed itself
-TextEditor.height: ✅
-TextEditor.rotationY: ✓ read rotationY of TextEditor: the host's own transform, checked against the layer it composed itself
-TextEditor.width: ✅
-TextField.accessibilityHeading: does not apply - read a heading's level - UIKit marks a heading, not its level
-TimePicker.accessibilityPresence: ✅
-Toggle.accessibilityLabel: ✅
+SafeAreaInset.maximumHeight: ✅
+SafeAreaInset.maximumWidth: ✅
+SafeAreaInset.translationX: ✓ read translationX of SafeAreaInset: the host's own transform, checked against the layer it composed itself
+ScrollView.rotationX: ✓ read rotationX of ScrollView: the host's own transform, checked against the layer it composed itself
+SearchField.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
+Separator.pivotY: ✓ read pivotY of Separator: the host's own transform, checked against the layer it composed itself
+Slider.accessibilityLabel: ✅
+Spacer.maximumHeight: ✅
+Spacer.maximumWidth: ✅
+Spacer.minimumHeight: ✅
+Spacer.minimumWidth: ✅
+Spacer.scaleY: ✓ read scaleY of Spacer: the host's own transform, checked against the layer it composed itself
+Spinner.accessibilityHint: ✅
+SplitView.accessibilityPresence: ✅
+Stack.accessibilityValue: ✅
+Stepper.pivotY: ✓ read pivotY of Stepper: the host's own transform, checked against the layer it composed itself
+Surface.height: ✅
+Surface.scaleX: ✓ read scaleX of Surface: the host's own transform, checked against the layer it composed itself
+Surface.width: ✅
+Text.isVisible: ✅
+Text.rotationY: ✓ read rotationY of Text: the host's own transform, checked against the layer it composed itself
+TextEditor.accessibilityPresence: ✅
+TextField.accessibilityValue: ✅
+TimePicker.zIndex: ✅
 Toggle.accessibilityPresence: ✅
-Toggle.ignoresInput: ✅
-Toggle.scaleY: ✓ read scaleY of Toggle: the host's own transform, checked against the layer it composed itself
-Toolbar.height: ✅
+Toggle.opacity: ✅
+Toggle.scale: ✓ read scale of Toggle: the host's own transform, checked against the layer it composed itself
+Toggle.tooltip: – UIKit shows a tool tip on the Mac and on visionOS only: an iPhone and an iPad show none.
+Toolbar.isVisible: ✅
 Toolbar.rotationY: ✓ read rotationY of Toolbar: the host's own transform, checked against the layer it composed itself
-Toolbar.width: ✅
-WebView.isVisible: ✅
-WebView.rotation: ✓ read rotation of WebView: the host's own transform, checked against the layer it composed itself
-ZStack.accessibilityAdjusted: ✅
+WebView.maximumHeight: ✅
+WebView.maximumWidth: ✅
+WebView.translationX: ✓ read translationX of WebView: the host's own transform, checked against the layer it composed itself
+ZStack.rotation: ✓ read rotation of ZStack: the host's own transform, checked against the layer it composed itself

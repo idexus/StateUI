@@ -57,7 +57,7 @@ struct DeskHeader: View {
             .mirrorsRightToLeft(true)
         }
         .clipsContent(true)
-        .onFrameChanged(in: .global) { geometry.headers[panel.id] = $0 }
+        .samples(\.layoutFrame[in: .global]) { geometry.headers[panel.id] = $0 }
         .dragValue(.panel(panel.id), in: carry)
     }
 
@@ -66,7 +66,7 @@ struct DeskHeader: View {
         let holder = ZStack { content(part) }.clipsContent(true)
             .isEnabled(visible).ignoresInput(!visible)
         let view = visible ? holder : holder.accessibilityPresence(.hiddenWithContents)
-        return view.onFrameChanged { frame in
+        return view.samples(\.layoutFrame) { frame in
             let placed = frame.width > 0 && frame.height > 0
             if placed && !displayed.contains(part) { displayed.insert(part) }
             else if !placed && displayed.contains(part) { displayed.remove(part) }
@@ -134,7 +134,7 @@ struct DeskHeader: View {
                     .accessibilityLabel(session.title(item) + ", " + position + selection)
                     .accessibilityIdentifier("studio.tab.\(tab.number)")
                     .dragValue(.opening(tab), in: carry)
-                    .onFrameChanged(in: .global) { geometry.tabs[tab] = $0 })
+                    .samples(\.layoutFrame[in: .global]) { geometry.tabs[tab] = $0 })
             }
         }
         .spacing(Self.tabSpacing)

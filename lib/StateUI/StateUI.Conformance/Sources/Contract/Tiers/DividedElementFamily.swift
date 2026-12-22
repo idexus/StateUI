@@ -19,7 +19,7 @@
     static func takesItsRoom(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).eachDividerTakesTheRoomItIsGiven", proves: [
             VerdictSubject(DividedElementContract.dividerThickness, on: element),
-        ], needs: [VerdictSubject(ViewContract.presentationFrameChanged, on: RectangleContract.self)]) { s in
+        ], needs: [VerdictSubject(ViewContract.presentationFrame, on: RectangleContract.self)]) { s in
             let thickness = State(wrappedValue: 8.0)
             let frames = Received<[Double]>()
             s.start {
@@ -72,7 +72,7 @@ enum Divided {
     /// Two split panels, `thickness` between them, the second sending its frames to `frames`.
     static func layout(thickness: Binding<Double>, reporting frames: Received<[Double]>,
                        style: SplitDividerStyle? = nil) -> AnyView {
-        let reporter = { Rectangle().onEvent(ViewContract.presentationFrameChanged) { frames.values.append($0) } }
+        let reporter = { Rectangle().hearsPresentationFrame { frames.values.append($0) } }
         let split = SplitView(.horizontal) { Rectangle(); reporter() }.dividerThickness(thickness)
         return AnyView(style.map { split.dividerStyle($0) } ?? split)
     }

@@ -1,4 +1,4 @@
-# revision 50.1
+# revision 51.1
 Button.accessibilityActionPerformed: – ARIA offers no action of an application's own words.
 Button.accessibilityActions: – ARIA offers no action of an application's own words.
 Button.accessibilityAdjusted: – A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own.
@@ -12,7 +12,6 @@ Button.height: ✅
 Button.ignoresInput: ✅
 Button.isVisible: ✅
 Button.layoutDirection: ✅
-Button.layoutFrame: ✅
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
 Button.minimumHeight: ✅
@@ -20,7 +19,6 @@ Button.minimumWidth: ✅
 Button.opacity: ✅
 Button.pivotX: ✓ read pivotX of Button: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Button.pivotY: ✓ read pivotY of Button: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Button.presentationFrame: ✅
 Button.rotation: ✓ read rotation of Button: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Button.rotationX: ✓ read rotationX of Button: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Button.rotationY: ✓ read rotationY of Button: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -45,7 +43,6 @@ Canvas.height: ✅
 Canvas.ignoresInput: ✅
 Canvas.isVisible: ✅
 Canvas.layoutDirection: ✅
-Canvas.layoutFrame: ✅
 Canvas.maximumHeight: ✅
 Canvas.maximumWidth: ✅
 Canvas.minimumHeight: ✅
@@ -53,7 +50,6 @@ Canvas.minimumWidth: ✅
 Canvas.opacity: ✅
 Canvas.pivotX: ✓ read pivotX of Canvas: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Canvas.pivotY: ✓ read pivotY of Canvas: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Canvas.presentationFrame: ✅
 Canvas.rotation: ✓ read rotation of Canvas: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Canvas.rotationX: ✓ read rotationX of Canvas: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Canvas.rotationY: ✓ read rotationY of Canvas: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -78,7 +74,6 @@ Capsule.height: ✅
 Capsule.ignoresInput: ✅
 Capsule.isVisible: ✅
 Capsule.layoutDirection: ✅
-Capsule.layoutFrame: ✅
 Capsule.maximumHeight: ✅
 Capsule.maximumWidth: ✅
 Capsule.minimumHeight: ✅
@@ -86,7 +81,6 @@ Capsule.minimumWidth: ✅
 Capsule.opacity: ✅
 Capsule.pivotX: ✓ read pivotX of Capsule: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Capsule.pivotY: ✓ read pivotY of Capsule: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Capsule.presentationFrame: ✅
 Capsule.rotation: ✓ read rotation of Capsule: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Capsule.rotationX: ✓ read rotationX of Capsule: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Capsule.rotationY: ✓ read rotationY of Capsule: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -111,7 +105,6 @@ ColorPicker.height: ✅
 ColorPicker.ignoresInput: ✅
 ColorPicker.isVisible: ✅
 ColorPicker.layoutDirection: ✅
-ColorPicker.layoutFrame: ✅
 ColorPicker.maximumHeight: ✅
 ColorPicker.maximumWidth: ✅
 ColorPicker.minimumHeight: ✅
@@ -119,7 +112,6 @@ ColorPicker.minimumWidth: ✅
 ColorPicker.opacity: ✅
 ColorPicker.pivotX: ✓ read pivotX of ColorPicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 ColorPicker.pivotY: ✓ read pivotY of ColorPicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-ColorPicker.presentationFrame: ✅
 ColorPicker.rotation: ✓ read rotation of ColorPicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 ColorPicker.rotationX: ✓ read rotationX of ColorPicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 ColorPicker.rotationY: ✓ read rotationY of ColorPicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -144,7 +136,6 @@ DatePicker.height: ✅
 DatePicker.ignoresInput: ✅
 DatePicker.isVisible: ✅
 DatePicker.layoutDirection: – The browser lays a day's and a time's field out left to right in every direction, over any the page gives it.
-DatePicker.layoutFrame: ✅
 DatePicker.maximumHeight: ✅
 DatePicker.maximumWidth: ✅
 DatePicker.minimumHeight: ✅
@@ -152,7 +143,6 @@ DatePicker.minimumWidth: ✅
 DatePicker.opacity: ✅
 DatePicker.pivotX: ✓ read pivotX of DatePicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 DatePicker.pivotY: ✓ read pivotY of DatePicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-DatePicker.presentationFrame: ✅
 DatePicker.rotation: ✓ read rotation of DatePicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 DatePicker.rotationX: ✓ read rotationX of DatePicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 DatePicker.rotationY: ✓ read rotationY of DatePicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -177,7 +167,6 @@ Ellipse.height: ✅
 Ellipse.ignoresInput: ✅
 Ellipse.isVisible: ✅
 Ellipse.layoutDirection: ✅
-Ellipse.layoutFrame: ✅
 Ellipse.maximumHeight: ✅
 Ellipse.maximumWidth: ✅
 Ellipse.minimumHeight: ✅
@@ -185,7 +174,6 @@ Ellipse.minimumWidth: ✅
 Ellipse.opacity: ✅
 Ellipse.pivotX: ✓ read pivotX of Ellipse: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Ellipse.pivotY: ✓ read pivotY of Ellipse: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Ellipse.presentationFrame: ✅
 Ellipse.rotation: ✓ read rotation of Ellipse: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Ellipse.rotationX: ✓ read rotationX of Ellipse: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Ellipse.rotationY: ✓ read rotationY of Ellipse: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -210,7 +198,6 @@ Grid.height: ✅
 Grid.ignoresInput: ✅
 Grid.isVisible: ✅
 Grid.layoutDirection: ✅
-Grid.layoutFrame: ✅
 Grid.maximumHeight: ✅
 Grid.maximumWidth: ✅
 Grid.minimumHeight: ✅
@@ -218,7 +205,6 @@ Grid.minimumWidth: ✅
 Grid.opacity: ✅
 Grid.pivotX: ✓ read pivotX of Grid: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Grid.pivotY: ✓ read pivotY of Grid: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Grid.presentationFrame: ✅
 Grid.rotation: ✓ read rotation of Grid: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Grid.rotationX: ✓ read rotationX of Grid: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Grid.rotationY: ✓ read rotationY of Grid: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -243,7 +229,6 @@ Image.height: ✅
 Image.ignoresInput: ✅
 Image.isVisible: ✅
 Image.layoutDirection: ✅
-Image.layoutFrame: ✅
 Image.maximumHeight: ✅
 Image.maximumWidth: ✅
 Image.minimumHeight: ✅
@@ -251,7 +236,6 @@ Image.minimumWidth: ✅
 Image.opacity: ✅
 Image.pivotX: ✓ read pivotX of Image: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Image.pivotY: ✓ read pivotY of Image: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Image.presentationFrame: ✅
 Image.rotation: ✓ read rotation of Image: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Image.rotationX: ✓ read rotationX of Image: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Image.rotationY: ✓ read rotationY of Image: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -276,7 +260,6 @@ ItemsView.height: ✅
 ItemsView.ignoresInput: ✅
 ItemsView.isVisible: ✅
 ItemsView.layoutDirection: ✅
-ItemsView.layoutFrame: ✅
 ItemsView.maximumHeight: ✅
 ItemsView.maximumWidth: ✅
 ItemsView.minimumHeight: ✅
@@ -284,7 +267,6 @@ ItemsView.minimumWidth: ✅
 ItemsView.opacity: ✅
 ItemsView.pivotX: ✓ read pivotX of ItemsView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 ItemsView.pivotY: ✓ read pivotY of ItemsView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-ItemsView.presentationFrame: ✅
 ItemsView.rotation: ✓ read rotation of ItemsView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 ItemsView.rotationX: ✓ read rotationX of ItemsView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 ItemsView.rotationY: ✓ read rotationY of ItemsView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -309,7 +291,6 @@ Layout.height: ✅
 Layout.ignoresInput: ✅
 Layout.isVisible: ✅
 Layout.layoutDirection: ✅
-Layout.layoutFrame: ✅
 Layout.maximumHeight: ✅
 Layout.maximumWidth: ✅
 Layout.minimumHeight: ✅
@@ -317,7 +298,6 @@ Layout.minimumWidth: ✅
 Layout.opacity: ✅
 Layout.pivotX: ✓ read pivotX of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Layout.pivotY: ✓ read pivotY of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Layout.presentationFrame: ✅
 Layout.rotation: ✓ read rotation of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Layout.rotationX: ✓ read rotationX of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Layout.rotationY: ✓ read rotationY of Layout: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -342,7 +322,6 @@ Line.height: ✅
 Line.ignoresInput: ✅
 Line.isVisible: ✅
 Line.layoutDirection: ✅
-Line.layoutFrame: ✅
 Line.maximumHeight: ✅
 Line.maximumWidth: ✅
 Line.minimumHeight: ✅
@@ -350,7 +329,6 @@ Line.minimumWidth: ✅
 Line.opacity: ✅
 Line.pivotX: ✓ read pivotX of Line: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Line.pivotY: ✓ read pivotY of Line: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Line.presentationFrame: ✅
 Line.rotation: ✓ read rotation of Line: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Line.rotationX: ✓ read rotationX of Line: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Line.rotationY: ✓ read rotationY of Line: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -375,7 +353,6 @@ Map.height: 🧩
 Map.ignoresInput: 🧩
 Map.isVisible: 🧩
 Map.layoutDirection: 🧩
-Map.layoutFrame: 🧩
 Map.maximumHeight: 🧩
 Map.maximumWidth: 🧩
 Map.minimumHeight: 🧩
@@ -383,7 +360,6 @@ Map.minimumWidth: 🧩
 Map.opacity: 🧩
 Map.pivotX: 🧩
 Map.pivotY: 🧩
-Map.presentationFrame: 🧩
 Map.rotation: 🧩
 Map.rotationX: 🧩
 Map.rotationY: 🧩
@@ -408,7 +384,6 @@ Path.height: ✅
 Path.ignoresInput: ✅
 Path.isVisible: ✅
 Path.layoutDirection: ✅
-Path.layoutFrame: ✅
 Path.maximumHeight: ✅
 Path.maximumWidth: ✅
 Path.minimumHeight: ✅
@@ -416,7 +391,6 @@ Path.minimumWidth: ✅
 Path.opacity: ✅
 Path.pivotX: ✓ read pivotX of Path: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Path.pivotY: ✓ read pivotY of Path: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Path.presentationFrame: ✅
 Path.rotation: ✓ read rotation of Path: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Path.rotationX: ✓ read rotationX of Path: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Path.rotationY: ✓ read rotationY of Path: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -441,7 +415,6 @@ Picker.height: ✅
 Picker.ignoresInput: ✅
 Picker.isVisible: ✅
 Picker.layoutDirection: ✅
-Picker.layoutFrame: ✅
 Picker.maximumHeight: ✅
 Picker.maximumWidth: ✅
 Picker.minimumHeight: ✅
@@ -449,7 +422,6 @@ Picker.minimumWidth: ✅
 Picker.opacity: ✅
 Picker.pivotX: ✓ read pivotX of Picker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Picker.pivotY: ✓ read pivotY of Picker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Picker.presentationFrame: ✅
 Picker.rotation: ✓ read rotation of Picker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Picker.rotationX: ✓ read rotationX of Picker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Picker.rotationY: ✓ read rotationY of Picker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -474,7 +446,6 @@ Polygon.height: ✅
 Polygon.ignoresInput: ✅
 Polygon.isVisible: ✅
 Polygon.layoutDirection: ✅
-Polygon.layoutFrame: ✅
 Polygon.maximumHeight: ✅
 Polygon.maximumWidth: ✅
 Polygon.minimumHeight: ✅
@@ -482,7 +453,6 @@ Polygon.minimumWidth: ✅
 Polygon.opacity: ✅
 Polygon.pivotX: ✓ read pivotX of Polygon: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Polygon.pivotY: ✓ read pivotY of Polygon: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Polygon.presentationFrame: ✅
 Polygon.rotation: ✓ read rotation of Polygon: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Polygon.rotationX: ✓ read rotationX of Polygon: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Polygon.rotationY: ✓ read rotationY of Polygon: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -507,7 +477,6 @@ Polyline.height: ✅
 Polyline.ignoresInput: ✅
 Polyline.isVisible: ✅
 Polyline.layoutDirection: ✅
-Polyline.layoutFrame: ✅
 Polyline.maximumHeight: ✅
 Polyline.maximumWidth: ✅
 Polyline.minimumHeight: ✅
@@ -515,7 +484,6 @@ Polyline.minimumWidth: ✅
 Polyline.opacity: ✅
 Polyline.pivotX: ✓ read pivotX of Polyline: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Polyline.pivotY: ✓ read pivotY of Polyline: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Polyline.presentationFrame: ✅
 Polyline.rotation: ✓ read rotation of Polyline: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Polyline.rotationX: ✓ read rotationX of Polyline: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Polyline.rotationY: ✓ read rotationY of Polyline: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -540,7 +508,6 @@ ProgressBar.height: ✅
 ProgressBar.ignoresInput: ✅
 ProgressBar.isVisible: ✅
 ProgressBar.layoutDirection: ✅
-ProgressBar.layoutFrame: ✅
 ProgressBar.maximumHeight: ✅
 ProgressBar.maximumWidth: ✅
 ProgressBar.minimumHeight: ✅
@@ -548,7 +515,6 @@ ProgressBar.minimumWidth: ✅
 ProgressBar.opacity: ✅
 ProgressBar.pivotX: ✓ read pivotX of ProgressBar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 ProgressBar.pivotY: ✓ read pivotY of ProgressBar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-ProgressBar.presentationFrame: ✅
 ProgressBar.rotation: ✓ read rotation of ProgressBar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 ProgressBar.rotationX: ✓ read rotationX of ProgressBar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 ProgressBar.rotationY: ✓ read rotationY of ProgressBar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -573,7 +539,6 @@ Rectangle.height: ✅
 Rectangle.ignoresInput: ✅
 Rectangle.isVisible: ✅
 Rectangle.layoutDirection: ✅
-Rectangle.layoutFrame: ✅
 Rectangle.maximumHeight: ✅
 Rectangle.maximumWidth: ✅
 Rectangle.minimumHeight: ✅
@@ -581,7 +546,6 @@ Rectangle.minimumWidth: ✅
 Rectangle.opacity: ✅
 Rectangle.pivotX: ✓ read pivotX of Rectangle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Rectangle.pivotY: ✓ read pivotY of Rectangle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Rectangle.presentationFrame: ✅
 Rectangle.rotation: ✓ read rotation of Rectangle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Rectangle.rotationX: ✓ read rotationX of Rectangle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Rectangle.rotationY: ✓ read rotationY of Rectangle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -606,7 +570,6 @@ SafeAreaInset.height: ✅
 SafeAreaInset.ignoresInput: ✅
 SafeAreaInset.isVisible: ✅
 SafeAreaInset.layoutDirection: ✅
-SafeAreaInset.layoutFrame: ✅
 SafeAreaInset.maximumHeight: ✅
 SafeAreaInset.maximumWidth: ✅
 SafeAreaInset.minimumHeight: ✅
@@ -614,7 +577,6 @@ SafeAreaInset.minimumWidth: ✅
 SafeAreaInset.opacity: ✅
 SafeAreaInset.pivotX: ✓ read pivotX of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 SafeAreaInset.pivotY: ✓ read pivotY of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-SafeAreaInset.presentationFrame: ✅
 SafeAreaInset.rotation: ✓ read rotation of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 SafeAreaInset.rotationX: ✓ read rotationX of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 SafeAreaInset.rotationY: ✓ read rotationY of SafeAreaInset: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -639,7 +601,6 @@ ScrollView.height: ✅
 ScrollView.ignoresInput: ✅
 ScrollView.isVisible: ✅
 ScrollView.layoutDirection: ✅
-ScrollView.layoutFrame: ✅
 ScrollView.maximumHeight: ✅
 ScrollView.maximumWidth: ✅
 ScrollView.minimumHeight: ✅
@@ -647,7 +608,6 @@ ScrollView.minimumWidth: ✅
 ScrollView.opacity: ✅
 ScrollView.pivotX: ✓ read pivotX of ScrollView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 ScrollView.pivotY: ✓ read pivotY of ScrollView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-ScrollView.presentationFrame: ✅
 ScrollView.rotation: ✓ read rotation of ScrollView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 ScrollView.rotationX: ✓ read rotationX of ScrollView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 ScrollView.rotationY: ✓ read rotationY of ScrollView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -672,7 +632,6 @@ SearchField.height: ✅
 SearchField.ignoresInput: ✅
 SearchField.isVisible: ✅
 SearchField.layoutDirection: ✅
-SearchField.layoutFrame: ✅
 SearchField.maximumHeight: ✅
 SearchField.maximumWidth: ✅
 SearchField.minimumHeight: ✅
@@ -680,7 +639,6 @@ SearchField.minimumWidth: ✅
 SearchField.opacity: ✅
 SearchField.pivotX: ✓ read pivotX of SearchField: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 SearchField.pivotY: ✓ read pivotY of SearchField: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-SearchField.presentationFrame: ✅
 SearchField.rotation: ✓ read rotation of SearchField: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 SearchField.rotationX: ✓ read rotationX of SearchField: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 SearchField.rotationY: ✓ read rotationY of SearchField: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -705,7 +663,6 @@ Separator.height: ✅
 Separator.ignoresInput: ✅
 Separator.isVisible: ✅
 Separator.layoutDirection: ✅
-Separator.layoutFrame: ✅
 Separator.maximumHeight: ✅
 Separator.maximumWidth: ✅
 Separator.minimumHeight: ✅
@@ -713,7 +670,6 @@ Separator.minimumWidth: ✅
 Separator.opacity: ✅
 Separator.pivotX: ✓ read pivotX of Separator: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Separator.pivotY: ✓ read pivotY of Separator: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Separator.presentationFrame: ✅
 Separator.rotation: ✓ read rotation of Separator: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Separator.rotationX: ✓ read rotationX of Separator: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Separator.rotationY: ✓ read rotationY of Separator: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -738,7 +694,6 @@ Slider.height: ✅
 Slider.ignoresInput: ✅
 Slider.isVisible: ✅
 Slider.layoutDirection: ✅
-Slider.layoutFrame: ✅
 Slider.maximumHeight: ✅
 Slider.maximumWidth: ✅
 Slider.minimumHeight: ✅
@@ -746,7 +701,6 @@ Slider.minimumWidth: ✅
 Slider.opacity: ✅
 Slider.pivotX: ✓ read pivotX of Slider: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Slider.pivotY: ✓ read pivotY of Slider: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Slider.presentationFrame: ✅
 Slider.rotation: ✓ read rotation of Slider: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Slider.rotationX: ✓ read rotationX of Slider: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Slider.rotationY: ✓ read rotationY of Slider: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -771,7 +725,6 @@ Spacer.height: ✅
 Spacer.ignoresInput: ✅
 Spacer.isVisible: ✅
 Spacer.layoutDirection: ✅
-Spacer.layoutFrame: ✅
 Spacer.maximumHeight: ✅
 Spacer.maximumWidth: ✅
 Spacer.minimumHeight: ✅
@@ -779,7 +732,6 @@ Spacer.minimumWidth: ✅
 Spacer.opacity: ✅
 Spacer.pivotX: ✓ read pivotX of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Spacer.pivotY: ✓ read pivotY of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Spacer.presentationFrame: ✅
 Spacer.rotation: ✓ read rotation of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Spacer.rotationX: ✓ read rotationX of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Spacer.rotationY: ✓ read rotationY of Spacer: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -804,7 +756,6 @@ Spinner.height: ✅
 Spinner.ignoresInput: ✅
 Spinner.isVisible: ✅
 Spinner.layoutDirection: ✅
-Spinner.layoutFrame: ✅
 Spinner.maximumHeight: ✅
 Spinner.maximumWidth: ✅
 Spinner.minimumHeight: ✅
@@ -812,7 +763,6 @@ Spinner.minimumWidth: ✅
 Spinner.opacity: ✅
 Spinner.pivotX: ✓ read pivotX of Spinner: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Spinner.pivotY: ✓ read pivotY of Spinner: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Spinner.presentationFrame: ✅
 Spinner.rotation: ✓ read rotation of Spinner: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Spinner.rotationX: ✓ read rotationX of Spinner: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Spinner.rotationY: ✓ read rotationY of Spinner: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -837,7 +787,6 @@ SplitView.height: ✅
 SplitView.ignoresInput: ✅
 SplitView.isVisible: ✅
 SplitView.layoutDirection: ✅
-SplitView.layoutFrame: ✅
 SplitView.maximumHeight: ✅
 SplitView.maximumWidth: ✅
 SplitView.minimumHeight: ✅
@@ -845,7 +794,6 @@ SplitView.minimumWidth: ✅
 SplitView.opacity: ✅
 SplitView.pivotX: ✓ read pivotX of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 SplitView.pivotY: ✓ read pivotY of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-SplitView.presentationFrame: ✅
 SplitView.rotation: ✓ read rotation of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 SplitView.rotationX: ✓ read rotationX of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 SplitView.rotationY: ✓ read rotationY of SplitView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -870,7 +818,6 @@ Stack.height: ✅
 Stack.ignoresInput: ✅
 Stack.isVisible: ✅
 Stack.layoutDirection: ✅
-Stack.layoutFrame: ✅
 Stack.maximumHeight: ✅
 Stack.maximumWidth: ✅
 Stack.minimumHeight: ✅
@@ -878,7 +825,6 @@ Stack.minimumWidth: ✅
 Stack.opacity: ✅
 Stack.pivotX: ✓ read pivotX of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Stack.pivotY: ✓ read pivotY of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Stack.presentationFrame: ✅
 Stack.rotation: ✓ read rotation of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Stack.rotationX: ✓ read rotationX of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Stack.rotationY: ✓ read rotationY of Stack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -903,7 +849,6 @@ Stepper.height: ✅
 Stepper.ignoresInput: ✅
 Stepper.isVisible: ✅
 Stepper.layoutDirection: ✅
-Stepper.layoutFrame: ✅
 Stepper.maximumHeight: ✅
 Stepper.maximumWidth: ✅
 Stepper.minimumHeight: ✅
@@ -911,7 +856,6 @@ Stepper.minimumWidth: ✅
 Stepper.opacity: ✅
 Stepper.pivotX: ✓ read pivotX of Stepper: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Stepper.pivotY: ✓ read pivotY of Stepper: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Stepper.presentationFrame: ✅
 Stepper.rotation: ✓ read rotation of Stepper: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Stepper.rotationX: ✓ read rotationX of Stepper: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Stepper.rotationY: ✓ read rotationY of Stepper: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -936,7 +880,6 @@ Surface.height: ✅
 Surface.ignoresInput: ✅
 Surface.isVisible: ✅
 Surface.layoutDirection: ✅
-Surface.layoutFrame: ✅
 Surface.maximumHeight: ✅
 Surface.maximumWidth: ✅
 Surface.minimumHeight: ✅
@@ -944,7 +887,6 @@ Surface.minimumWidth: ✅
 Surface.opacity: ✅
 Surface.pivotX: ✓ read pivotX of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Surface.pivotY: ✓ read pivotY of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Surface.presentationFrame: ✅
 Surface.rotation: ✓ read rotation of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Surface.rotationX: ✓ read rotationX of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Surface.rotationY: ✓ read rotationY of Surface: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -969,7 +911,6 @@ Text.height: ✅
 Text.ignoresInput: ✅
 Text.isVisible: ✅
 Text.layoutDirection: ✅
-Text.layoutFrame: ✅
 Text.maximumHeight: ✅
 Text.maximumWidth: ✅
 Text.minimumHeight: ✅
@@ -977,7 +918,6 @@ Text.minimumWidth: ✅
 Text.opacity: ✅
 Text.pivotX: ✓ read pivotX of Text: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Text.pivotY: ✓ read pivotY of Text: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Text.presentationFrame: ✅
 Text.rotation: ✓ read rotation of Text: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Text.rotationX: ✓ read rotationX of Text: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Text.rotationY: ✓ read rotationY of Text: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -1002,7 +942,6 @@ TextEditor.height: ✅
 TextEditor.ignoresInput: ✅
 TextEditor.isVisible: ✅
 TextEditor.layoutDirection: ✅
-TextEditor.layoutFrame: ✅
 TextEditor.maximumHeight: ✅
 TextEditor.maximumWidth: ✅
 TextEditor.minimumHeight: ✅
@@ -1010,7 +949,6 @@ TextEditor.minimumWidth: ✅
 TextEditor.opacity: ✅
 TextEditor.pivotX: ✓ read pivotX of TextEditor: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 TextEditor.pivotY: ✓ read pivotY of TextEditor: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-TextEditor.presentationFrame: ✅
 TextEditor.rotation: ✓ read rotation of TextEditor: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 TextEditor.rotationX: ✓ read rotationX of TextEditor: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 TextEditor.rotationY: ✓ read rotationY of TextEditor: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -1035,7 +973,6 @@ TextField.height: ✅
 TextField.ignoresInput: ✅
 TextField.isVisible: ✅
 TextField.layoutDirection: ✅
-TextField.layoutFrame: ✅
 TextField.maximumHeight: ✅
 TextField.maximumWidth: ✅
 TextField.minimumHeight: ✅
@@ -1043,7 +980,6 @@ TextField.minimumWidth: ✅
 TextField.opacity: ✅
 TextField.pivotX: ✓ read pivotX of TextField: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 TextField.pivotY: ✓ read pivotY of TextField: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-TextField.presentationFrame: ✅
 TextField.rotation: ✓ read rotation of TextField: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 TextField.rotationX: ✓ read rotationX of TextField: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 TextField.rotationY: ✓ read rotationY of TextField: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -1068,7 +1004,6 @@ TimePicker.height: ✅
 TimePicker.ignoresInput: ✅
 TimePicker.isVisible: ✅
 TimePicker.layoutDirection: – The browser lays a day's and a time's field out left to right in every direction, over any the page gives it.
-TimePicker.layoutFrame: ✅
 TimePicker.maximumHeight: ✅
 TimePicker.maximumWidth: ✅
 TimePicker.minimumHeight: ✅
@@ -1076,7 +1011,6 @@ TimePicker.minimumWidth: ✅
 TimePicker.opacity: ✅
 TimePicker.pivotX: ✓ read pivotX of TimePicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 TimePicker.pivotY: ✓ read pivotY of TimePicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-TimePicker.presentationFrame: ✅
 TimePicker.rotation: ✓ read rotation of TimePicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 TimePicker.rotationX: ✓ read rotationX of TimePicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 TimePicker.rotationY: ✓ read rotationY of TimePicker: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -1101,7 +1035,6 @@ Toggle.height: ✅
 Toggle.ignoresInput: ✅
 Toggle.isVisible: ✅
 Toggle.layoutDirection: ✅
-Toggle.layoutFrame: ✅
 Toggle.maximumHeight: ✅
 Toggle.maximumWidth: ✅
 Toggle.minimumHeight: ✅
@@ -1109,7 +1042,6 @@ Toggle.minimumWidth: ✅
 Toggle.opacity: ✅
 Toggle.pivotX: ✓ read pivotX of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Toggle.pivotY: ✓ read pivotY of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Toggle.presentationFrame: ✅
 Toggle.rotation: ✓ read rotation of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Toggle.rotationX: ✓ read rotationX of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Toggle.rotationY: ✓ read rotationY of Toggle: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -1134,7 +1066,6 @@ Toolbar.height: ✅
 Toolbar.ignoresInput: ✅
 Toolbar.isVisible: ✅
 Toolbar.layoutDirection: ✅
-Toolbar.layoutFrame: ✅
 Toolbar.maximumHeight: ✅
 Toolbar.maximumWidth: ✅
 Toolbar.minimumHeight: ✅
@@ -1142,7 +1073,6 @@ Toolbar.minimumWidth: ✅
 Toolbar.opacity: ✅
 Toolbar.pivotX: ✓ read pivotX of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Toolbar.pivotY: ✓ read pivotY of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-Toolbar.presentationFrame: ✅
 Toolbar.rotation: ✓ read rotation of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Toolbar.rotationX: ✓ read rotationX of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 Toolbar.rotationY: ✓ read rotationY of Toolbar: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -1167,7 +1097,6 @@ WebView.height: ✅
 WebView.ignoresInput: ✅
 WebView.isVisible: ✅
 WebView.layoutDirection: ✅
-WebView.layoutFrame: ✅
 WebView.maximumHeight: ✅
 WebView.maximumWidth: ✅
 WebView.minimumHeight: ✅
@@ -1175,7 +1104,6 @@ WebView.minimumWidth: ✅
 WebView.opacity: ✅
 WebView.pivotX: ✓ read pivotX of WebView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 WebView.pivotY: ✓ read pivotY of WebView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-WebView.presentationFrame: ✅
 WebView.rotation: ✓ read rotation of WebView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 WebView.rotationX: ✓ read rotationX of WebView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 WebView.rotationY: ✓ read rotationY of WebView: the host's own transform: the page holds one matrix of it, its parts no longer told apart
@@ -1200,7 +1128,6 @@ ZStack.height: ✅
 ZStack.ignoresInput: ✅
 ZStack.isVisible: ✅
 ZStack.layoutDirection: ✅
-ZStack.layoutFrame: ✅
 ZStack.maximumHeight: ✅
 ZStack.maximumWidth: ✅
 ZStack.minimumHeight: ✅
@@ -1208,7 +1135,6 @@ ZStack.minimumWidth: ✅
 ZStack.opacity: ✅
 ZStack.pivotX: ✓ read pivotX of ZStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 ZStack.pivotY: ✓ read pivotY of ZStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
-ZStack.presentationFrame: ✅
 ZStack.rotation: ✓ read rotation of ZStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 ZStack.rotationX: ✓ read rotationX of ZStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart
 ZStack.rotationY: ✓ read rotationY of ZStack: the host's own transform: the page holds one matrix of it, its parts no longer told apart

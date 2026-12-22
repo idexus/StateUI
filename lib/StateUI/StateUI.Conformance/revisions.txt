@@ -51,10 +51,10 @@ Page 11
 PageElement 8
 IconElement 9
 BackgroundElement 16
-View 69
+View 70
 RefreshElement 2
 EnabledElement 20
-VisualElement 50
+VisualElement 51
 Shape 6
 BorderElement 22
 TextInput 15

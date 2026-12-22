@@ -1,7 +1,7 @@
-# revision 69.3
+# revision 70.3
 Button.gridColumnSpan: ✅
 Button.gridRowSpan: ✅
-Button.layoutFrameChanged: ✅
+Button.layoutFrame: ✅
 Button.localDragScope: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Button.tapped: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Button.transition: ✅
@@ -12,7 +12,7 @@ ColorPicker.pinchUpdated: ✓ pinch on ColorPicker: the relay's report of the ma
 ColorPicker.presentationSample: ✅
 DatePicker.gridColumnSpan: ✅
 DatePicker.gridRowSpan: ✅
-DatePicker.layoutFrameChanged: ✅
+DatePicker.layoutFrame: ✅
 DatePicker.localDragScope: ✓ pressDown on DatePicker: the relay's report of the press handed to the host, no pointer sent
 Ellipse.tapped: ✓ pressDown on Ellipse: the relay's report of the press handed to the host, no pointer sent
 Ellipse.transition: ✅
@@ -21,7 +21,7 @@ Image.pinchUpdated: ✓ pinch on Image: the relay's report of the manipulation h
 Image.presentationSample: ✅
 ItemsView.gridColumnSpan: ✅
 ItemsView.gridRowSpan: ✅
-ItemsView.layoutFrameChanged: ✅
+ItemsView.layoutFrame: ✅
 ItemsView.localDragScope: ✓ pressDown on ItemsView: the relay's report of the press handed to the host, no pointer sent
 Layout.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Layout.transitionID: ✅
@@ -37,7 +37,7 @@ Polyline.pinchUpdated: ✓ pinch on Polyline: the relay's report of the manipula
 Polyline.presentationSample: ✅
 ProgressBar.gridColumnSpan: ✅
 ProgressBar.gridRowSpan: ✅
-ProgressBar.layoutFrameChanged: ✅
+ProgressBar.layoutFrame: ✅
 ProgressBar.localDragScope: ✓ pressDown on ProgressBar: the relay's report of the press handed to the host, no pointer sent
 Rectangle.tapped: ✓ pressDown on Rectangle: the relay's report of the press handed to the host, no pointer sent
 Rectangle.transition: ✅
@@ -48,20 +48,20 @@ ScrollView.transitionID: ✅
 SearchField.dismissed: ✓ pressDown on SearchField: the relay's report of the press handed to the host, no pointer sent
 Separator.gridColumnSpan: ✅
 Separator.gridRowSpan: ✅
-Separator.layoutFrameChanged: ✅
+Separator.layoutFrame: ✅
 Separator.localDragScope: ✓ pressDown on Separator: the relay's report of the press handed to the host, no pointer sent
 Slider.pinchUpdated: ✓ pinch on Slider: the relay's report of the manipulation handed to the host, no touch sent
 Slider.presentationSample: ✅
 Spacer.gridColumnSpan: ✅
 Spacer.gridRowSpan: ✅
-Spacer.layoutFrameChanged: ✅
+Spacer.layoutFrame: ✅
 Spacer.localDragScope: ✓ pressDown on Spacer: the relay's report of the press handed to the host, no pointer sent
 Spinner.dismissed: ✓ pressDown on Spinner: the relay's report of the press handed to the host, no pointer sent
 SplitView.pinchUpdated: ✓ pinch on SplitView: the relay's report of the manipulation handed to the host, no touch sent
 SplitView.presentationSample: ✅
 Stack.gridColumnSpan: ✅
 Stack.gridRowSpan: ✅
-Stack.layoutFrameChanged: ✅
+Stack.layoutFrame: ✅
 Stack.localDragScope: ✓ pressDown on Stack: the relay's report of the press handed to the host, no pointer sent
 Stack.transitionID: ✅
 Stepper.tapped: ✓ pressDown on Stepper: the relay's report of the press handed to the host, no pointer sent
@@ -72,7 +72,7 @@ Text.tapped: ✓ pressDown on Text: the relay's report of the press handed to th
 Text.transition: ✅
 TextEditor.gridColumnSpan: ✅
 TextEditor.gridRowSpan: ✅
-TextEditor.layoutFrameChanged: ✅
+TextEditor.layoutFrame: ✅
 TextEditor.localDragScope: ✓ pressDown on TextEditor: the relay's report of the press handed to the host, no pointer sent
 TextField.tapped: ✓ pressDown on TextField: the relay's report of the press handed to the host, no pointer sent
 TextField.transition: ✅

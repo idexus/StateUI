@@ -90,7 +90,7 @@ struct WindowSample: SampleContent, ExampleContent {
                 .textColor(Palette.accent)
         }
         .spacing(12)
-        .onFrameChanged(in: .global) { frame in
+        .samples(\.layoutFrame[in: .global]) { frame in
             width = frame.width
             height = frame.height
         }

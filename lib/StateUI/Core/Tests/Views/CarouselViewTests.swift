@@ -35,8 +35,8 @@ final class CarouselViewTests: XCTestCase {
     }
 
     /// One frame report: eight numbers, of which these tests use the size.
-    private func frame(width: Double, height: Double) -> [MemberValue] {
-        [.numbers([0, 0, width, height, 0, 0, 0, 0])]
+    private func frame(width: Double, height: Double) -> MemberValue {
+        .numbers([0, 0, width, height, 0, 0, 0, 0])
     }
 
     /// The first node of a kind, however deep it sits.
@@ -48,20 +48,6 @@ final class CarouselViewTests: XCTestCase {
         }
 
         return nil
-    }
-
-    /// Every frame handler in a tree, each told the room as the host tells it.
-    private func frames(in patch: HostPatch) -> [Int] {
-        var found: [Int] = []
-
-        func walk(_ node: HostPatch) {
-            if let id = node.events?[.layoutFrameChanged] { found.append(id) }
-            node.children.forEach(walk)
-        }
-
-        walk(patch)
-
-        return found
     }
 
     /// The room the last `laid` laid out in - what `placements` feeds, so a
@@ -94,14 +80,14 @@ final class CarouselViewTests: XCTestCase {
         let first = renders.render(tree())
         program = board(first).program ?? program
 
-        var told: Set<Int> = []
+        var told: Set<ObjectIdentifier> = []
         var patch = first
         for _ in 0..<3 {
-            let untold = frames(in: patch).filter { !told.contains($0) }
+            let untold = renders.frameReaders().filter { !told.contains(ObjectIdentifier($0)) }
             guard !untold.isEmpty else { break }
-            for id in untold {
-                XCTAssertTrue(renders.fire(id, with: frame(width: width, height: height)))
-                told.insert(id)
+            for reader in untold {
+                reader.stands(frame(width: width, height: height))
+                told.insert(ObjectIdentifier(reader))
             }
             patch = renders.render(tree())
             program = board(patch).program ?? program

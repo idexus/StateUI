@@ -45,9 +45,9 @@
                 s.start {
                     VStack {
                         TextEditor(words.projectedValue).growsWithText(true).width(200)
-                            .onEvent(ViewContract.layoutFrameChanged) { growing.values.append($0) }.id("growing")
+                            .hearsLayoutFrame { growing.values.append($0) }.id("growing")
                         TextEditor(words.projectedValue).growsWithText(false).width(200)
-                            .onEvent(ViewContract.layoutFrameChanged) { fixed.values.append($0) }.id("fixed")
+                            .hearsLayoutFrame { fixed.values.append($0) }.id("fixed")
                         Button("More") { words.wrappedValue = "one\ntwo\nthree\nfour\nfive" }.id("change")
                     }
                     .alignment(horizontal: .start, vertical: .top)
@@ -67,9 +67,9 @@
                 let (editor, line) = (Received<[Double]>(), Received<[Double]>())
                 s.start {
                     VStack {
-                        Text("one").onEvent(ViewContract.layoutFrameChanged) { line.values.append($0) }.id("line")
+                        Text("one").hearsLayoutFrame { line.values.append($0) }.id("line")
                         TextEditor(State(wrappedValue: "one\ntwo\nthree").projectedValue).width(200)
-                            .onEvent(ViewContract.layoutFrameChanged) { editor.values.append($0) }.id("editor")
+                            .hearsLayoutFrame { editor.values.append($0) }.id("editor")
                     }
                     .alignment(horizontal: .start, vertical: .top)
                 }

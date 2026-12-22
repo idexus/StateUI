@@ -23,7 +23,7 @@
                             Rectangle()
                                 .fill(.red)
                                 .height(2000)
-                                .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
+                                .hearsLayoutFrame { frames.values.append($0) }
                         }
                         .orientations(.vertical)
                         .width(200).height(100)
@@ -45,7 +45,7 @@
                                 .fill(.red)
                                 .width(3000)
                                 .height(40)
-                                .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
+                                .hearsLayoutFrame { frames.values.append($0) }
                         }
                         .orientations(.horizontal)
                         .width(200).height(100)

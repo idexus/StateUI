@@ -89,7 +89,7 @@ final class WebSplitViewTests: XCTestCase {
             VStack {
                 SplitView(.horizontal) {
                     Rectangle().minimumWidth(120).splitLength(.fixed(60))
-                        .onEvent(ViewContract.layoutFrameChanged) { frame = $0 }
+                        .hearsLayoutFrame { frame = $0 }
                     Rectangle()
                 }
                 .dividerThickness(6)

@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-// `.onFrameChanged` hands its handler the four values its space means, out of
+// `.samples(\.layoutFrame)` hands its closure the four values its space means, out of
 // the one eight-number report the host sends - and a GeometryReader builds its
 // content FROM that measurement, holding it in a @State of its own. See
 // GeometryReader.swift.
@@ -19,7 +19,7 @@ final class GeometryReaderTests: XCTestCase {
 
     /// One report, as a host composes it: parent x, y, width, height,
     /// then the origin in the window, then in the safe area.
-    private let payload: [MemberValue] = [.numbers([10, 20, 300, 400, 110, 220, 110, 176])]
+    private let payload = MemberValue.numbers([10, 20, 300, 400, 110, 220, 110, 176])
 
     // MARK: - The modifier
 
@@ -27,14 +27,14 @@ final class GeometryReaderTests: XCTestCase {
         let renders = Renders()
         let heard = Heard()
 
-        let patch = renders.render(
+        renders.render(
             VStack {
                 Text("content")
             }
-            .onFrameChanged(in: space) { heard.frames.append($0) }
+            .samples(\.layoutFrame[in: space]) { heard.frames.append($0) }
             .node)
 
-        renders.fire(patch.events?[.layoutFrameChanged] ?? -1, with: payload)
+        renders.stands(payload)
         return heard.frames.last
     }
 
@@ -54,12 +54,12 @@ final class GeometryReaderTests: XCTestCase {
         let renders = Renders()
         let heard = Heard()
 
-        let patch = renders.render(
+        renders.render(
             VStack {}
-                .onFrameChanged { heard.frames.append($0) }
+                .samples(\.layoutFrame) { heard.frames.append($0) }
                 .node)
 
-        renders.fire(patch.events?[.layoutFrameChanged] ?? -1, with: payload)
+        renders.stands(payload)
 
         XCTAssertEqual(heard.frames.last, Rect(x: 10, y: 20, width: 300, height: 400))
     }
@@ -70,13 +70,13 @@ final class GeometryReaderTests: XCTestCase {
         let renders = Renders()
         let heard = Heard()
 
-        let patch = renders.render(
+        renders.render(
             VStack {}
-                .onFrameChanged { heard.frames.append($0) }
-                .onFrameChanged(in: .global) { heard.frames.append($0) }
+                .samples(\.layoutFrame) { heard.frames.append($0) }
+                .samples(\.layoutFrame[in: .global]) { heard.frames.append($0) }
                 .node)
 
-        renders.fire(patch.events?[.layoutFrameChanged] ?? -1, with: payload)
+        renders.stands(payload)
 
         XCTAssertEqual(heard.frames, [Rect(x: 10, y: 20, width: 300, height: 400), Rect(x: 110, y: 220, width: 300, height: 400)])
     }
@@ -89,18 +89,16 @@ final class GeometryReaderTests: XCTestCase {
         let parents = Heard()
         let windows = Heard()
 
-        let patch = renders.render(
+        renders.render(
             VStack {}
-                .onFrameChanged { parents.frames.append($0) }
-                .onFrameChanged(in: .global) { windows.frames.append($0) }
+                .samples(\.layoutFrame) { parents.frames.append($0) }
+                .samples(\.layoutFrame[in: .global]) { windows.frames.append($0) }
                 .node)
 
-        let id = patch.events?[.layoutFrameChanged] ?? -1
-
-        renders.fire(id, with: [.numbers([10, 20, 300, 400, 110, 220, 110, 176])])
+        renders.stands(.numbers([10, 20, 300, 400, 110, 220, 110, 176]))
 
         // What a scroll sends: the same parent frame, a moved window origin.
-        renders.fire(id, with: [.numbers([10, 20, 300, 400, 110, 470, 110, 426])])
+        renders.stands(.numbers([10, 20, 300, 400, 110, 470, 110, 426]))
 
         XCTAssertEqual(parents.frames, [Rect(x: 10, y: 20, width: 300, height: 400)],
             "the parent-space handler heard a scroll that never changed its answer")
@@ -109,37 +107,37 @@ final class GeometryReaderTests: XCTestCase {
 
     // MARK: - The stage
 
-    /// EACH STAGE IS AN EVENT OF ITS OWN: a handler at the layout stage hears where the layout puts the view and
-    /// never where it is drawn, and a handler at the presentation stage the other way round.
-    func testEachStageHearsItsOwnEvent() {
+    /// EACH RECTANGLE IS A KEY OF ITS OWN: a reading of the layout's hears where the layout puts the view and never where
+    /// it is drawn, and a reading of the drawn one the other way round.
+    func testEachRectangleIsReadByItsOwnKey() {
         let renders = Renders()
         let placed = Heard()
         let drawn = Heard()
 
-        let patch = renders.render(
+        renders.render(
             VStack {}
-                .onFrameChanged { placed.frames.append($0) }
-                .onFrameChanged(stage: .presentation) { drawn.frames.append($0) }
+                .samples(\.layoutFrame) { placed.frames.append($0) }
+                .samples(\.presentationFrame) { drawn.frames.append($0) }
                 .node)
 
-        renders.fire(patch.events?[.layoutFrameChanged] ?? -1, with: payload)
+        renders.stands(payload)
         XCTAssertEqual(placed.frames, [Rect(x: 10, y: 20, width: 300, height: 400)])
         XCTAssertTrue(drawn.frames.isEmpty, "the layout's frame reached the presentation's handler")
 
-        renders.fire(patch.events?[.presentationFrameChanged] ?? -1, with: [.numbers([14, 20, 300, 400, 114, 220, 114, 176])])
+        renders.stands(.numbers([14, 20, 300, 400, 114, 220, 114, 176]), drawn: true)
         XCTAssertEqual(drawn.frames, [Rect(x: 14, y: 20, width: 300, height: 400)])
         XCTAssertEqual(placed.frames.count, 1, "a step of the way is no frame of the layout's")
     }
 
-    /// A STAGE NOBODY READS IS NOT ASKED OF THE HOST: the view names the event of the stage it reads, alone.
-    func testAStageNotReadIsNotAsked() {
-        let drawn = Renders().render(VStack {}.onFrameChanged(stage: .presentation) { _ in }.node)
-        XCTAssertNotNil(drawn.events?[.presentationFrameChanged])
-        XCTAssertNil(drawn.events?[.layoutFrameChanged])
+    /// A RECTANGLE NOBODY READS IS NOT ASKED OF THE HOST: the view names the one it reads, alone.
+    func testARectangleNotReadIsNotAsked() {
+        let drawn = Renders()
+        drawn.render(VStack {}.samples(\.presentationFrame) { _ in }.node)
+        XCTAssertEqual([drawn.frameReaders(drawn: true).count, drawn.frameReaders().count], [1, 0])
 
-        let placed = Renders().render(VStack {}.onFrameChanged { _ in }.node)
-        XCTAssertNotNil(placed.events?[.layoutFrameChanged], "the layout's stage unless said")
-        XCTAssertNil(placed.events?[.presentationFrameChanged])
+        let placed = Renders()
+        placed.render(VStack {}.samples(\.layoutFrame) { _ in }.node)
+        XCTAssertEqual([placed.frameReaders(drawn: true).count, placed.frameReaders().count], [0, 1])
     }
 
     /// The gesture payloads' rule, kept here too: a report this side cannot
@@ -150,16 +148,13 @@ final class GeometryReaderTests: XCTestCase {
         let renders = Renders()
         let heard = Heard()
 
-        let patch = renders.render(
+        renders.render(
             VStack {}
-                .onFrameChanged { heard.frames.append($0) }
+                .samples(\.layoutFrame) { heard.frames.append($0) }
                 .node)
 
-        let id = patch.events?[.layoutFrameChanged] ?? -1
-
-        renders.fire(id, with: [])
-        renders.fire(id, with: [.numbers([10, 20, 300, 400])])
-        renders.fire(id, with: [.bool(true)])
+        renders.stands(.numbers([10, 20, 300, 400]))
+        renders.stands(.bool(true))
 
         XCTAssertTrue(heard.frames.isEmpty, "an unreadable report reached the handler")
     }
@@ -172,13 +167,13 @@ final class GeometryReaderTests: XCTestCase {
         let reader = reading { _ = width.wrappedValue }
         defer { _ = reader }
 
-        let patch = renders.render(
+        renders.render(
             VStack {}
-                .onFrameChanged { width.wrappedValue = $0.width }
+                .samples(\.layoutFrame) { width.wrappedValue = $0.width }
                 .node)
 
         Renderer.shared.clearInvalidation()
-        renders.fire(patch.events?[.layoutFrameChanged] ?? -1, with: payload)
+        renders.stands(payload)
 
         XCTAssertEqual(width.wrappedValue, 300)
         XCTAssertFalse(Renderer.shared.pendingChanges.isEmpty,
@@ -213,7 +208,7 @@ final class GeometryReaderTests: XCTestCase {
         XCTAssertEqual(grid?.children.count, 0, "content built before its frame was known")
 
         Renderer.shared.clearInvalidation()
-        renders.fire(grid?.events?[.layoutFrameChanged] ?? -1, with: payload)
+        renders.stands(payload)
 
         // The report wrote the reader's @State; the next render builds the
         // content from the measured frame.
@@ -248,7 +243,7 @@ final class GeometryReaderTests: XCTestCase {
         let grid = first.children.first?.children.first
 
         Renderer.shared.clearInvalidation()
-        renders.fire(grid?.events?[.layoutFrameChanged] ?? -1, with: payload)
+        renders.stands(payload)
 
         // The tracked path, exactly what the host takes after the handler's
         // write: only the views whose recorded reads moved are built again.
@@ -282,17 +277,15 @@ final class GeometryReaderTests: XCTestCase {
             Node(type: "Window", children: [VStack { GeometryReader { geometry in shown(geometry.frame) } }.node])
         }
 
-        let grid = renders.render(tree()).children.first?.children.first
-        let id = grid?.events?[.layoutFrameChanged] ?? -1
-
+        renders.render(tree())
         Renderer.shared.clearInvalidation()
-        renders.fire(id, with: payload)
+        renders.stands(payload)
         renders.revisit(changed: Renderer.shared.pendingChanges)
 
         for scrolled in 1...5 {
             Renderer.shared.clearInvalidation()
             let y = 220 - Double(scrolled * 40)
-            renders.fire(id, with: [.numbers([10, 20, 300, 400, 110, y, 110, y - 44])])
+            renders.stands(.numbers([10, 20, 300, 400, 110, y, 110, y - 44]))
             renders.revisit(changed: Renderer.shared.pendingChanges)
         }
 
@@ -320,16 +313,16 @@ final class GeometryReaderTests: XCTestCase {
         }
 
         let stack = try XCTUnwrap(renders.render(tree()).children.first)
-        let ids = stack.children.map { $0.events?[.layoutFrameChanged] ?? -1 }
-        XCTAssertEqual(ids.count, 2)
+        XCTAssertEqual(stack.children.count, 2)
+        let readers = 0..<2
         Renderer.shared.clearInvalidation()
-        for id in ids { renders.fire(id, with: payload) }
+        for reader in readers { renders.stands(payload, reader: reader) }
         renders.revisit(changed: Renderer.shared.pendingChanges)
 
         for scrolled in 1...3 {
             Renderer.shared.clearInvalidation()
             let y = 220 - Double(scrolled * 40)
-            for id in ids { renders.fire(id, with: [.numbers([10, 20, 300, 400, 110, y, 110, y - 44])]) }
+            for reader in readers { renders.stands(.numbers([10, 20, 300, 400, 110, y, 110, y - 44]), reader: reader) }
             renders.revisit(changed: Renderer.shared.pendingChanges)
         }
 
@@ -338,7 +331,7 @@ final class GeometryReaderTests: XCTestCase {
         Renderer.shared.clearInvalidation()
     }
 
-    /// Readers side by side, each its content's builds counted, and the event each reports its frame by.
+    /// Readers side by side, each its content's builds counted, and which of them each is.
     private func readers(_ contents: [(ViewGeometry) -> Void]) throws -> (Renders, [Int], [Heard]) {
         let renders = Renders()
         let counts = contents.map { _ in Heard() }
@@ -352,15 +345,14 @@ final class GeometryReaderTests: XCTestCase {
             }
         }.node])
         let stack = try XCTUnwrap(renders.render(tree).children.first)
-        let ids = stack.children.map { $0.events?[.layoutFrameChanged] ?? -1 }
-        XCTAssertEqual(ids.count, contents.count)
-        return (renders, ids, counts)
+        XCTAssertEqual(stack.children.count, contents.count)
+        return (renders, Array(contents.indices), counts)
     }
 
-    /// Fires `numbers` on the reader of event `id` and walks what its writes reach.
-    private func report(_ numbers: [Double], to id: Int, in renders: Renders) {
+    /// Tells the reader at `index` its frame is `numbers` and walks what its writes reach.
+    private func report(_ numbers: [Double], to index: Int, in renders: Renders) {
         Renderer.shared.clearInvalidation()
-        renders.fire(id, with: [.numbers(numbers)])
+        renders.stands(.numbers(numbers), reader: index)
         renders.revisit(changed: Renderer.shared.pendingChanges)
     }
 
@@ -437,9 +429,9 @@ final class GeometryReaderTests: XCTestCase {
             }.node])
         }
 
-        let grid = renders.render(tree()).children.first?.children.first
+        renders.render(tree())
         Renderer.shared.clearInvalidation()
-        renders.fire(grid?.events?[.layoutFrameChanged] ?? -1, with: payload)
+        renders.stands(payload)
         renders.revisit(changed: Renderer.shared.pendingChanges)
 
         XCTAssertEqual(seen.frames, [

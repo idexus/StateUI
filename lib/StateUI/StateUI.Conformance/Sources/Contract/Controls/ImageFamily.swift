@@ -23,7 +23,7 @@
                 let frames = Received<[Double]>()
                 s.start {
                     VStack {
-                        Image(.home).onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
+                        Image(.home).hearsLayoutFrame { frames.values.append($0) }
                             .id("image")
                     }
                     .alignment(horizontal: .start, vertical: .top)
@@ -45,7 +45,7 @@
                 s.start {
                     VStack {
                         Image(.bytes(Self.redPixels))
-                            .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("image")
+                            .hearsLayoutFrame { frames.values.append($0) }.id("image")
                     }
                     .alignment(horizontal: .start, vertical: .top)
                 }
@@ -96,7 +96,7 @@
             ]) { s in
                 let frames = Received<[Double]>()
                 s.start {
-                    VStack { Image("test_dot.png").onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("image") }
+                    VStack { Image("test_dot.png").hearsLayoutFrame { frames.values.append($0) }.id("image") }
                         .alignment(horizontal: .start, vertical: .top)
                 }
 
@@ -109,7 +109,7 @@
             ]) { s in
                 let frames = Received<[Double]>()
                 s.start {
-                    VStack { Image("test_wide.png").onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("image") }
+                    VStack { Image("test_wide.png").hearsLayoutFrame { frames.values.append($0) }.id("image") }
                         .alignment(horizontal: .start, vertical: .top)
                 }
 
@@ -125,7 +125,7 @@
                     VStack {
                         Image(wide.wrappedValue ? "test_wide.svg" : "test_dot.png")
                             .alignment(horizontal: .start)
-                            .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("image")
+                            .hearsLayoutFrame { frames.values.append($0) }.id("image")
                         Button("Wide") { wide.wrappedValue = true }.id("change")
                     }
                     .alignment(horizontal: .start, vertical: .top)
@@ -144,7 +144,7 @@
                 s.start {
                     VStack {
                         Image("nowhere.png").width(20).height(20)
-                            .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("image")
+                            .hearsLayoutFrame { frames.values.append($0) }.id("image")
                     }
                     .alignment(horizontal: .start, vertical: .top)
                 }
@@ -162,7 +162,7 @@
                     VStack {
                         Image(gone.wrappedValue ? "nowhere.png" : "test_dot.png")
                             .alignment(horizontal: .start)
-                            .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("image")
+                            .hearsLayoutFrame { frames.values.append($0) }.id("image")
                         Button("Gone") { gone.wrappedValue = true }.id("change")
                     }
                     .alignment(horizontal: .start, vertical: .top)
@@ -249,9 +249,9 @@
         var body: some View {
             let application = self.application
             return VStack {
-                Image("test_theme.png").onEvent(ViewContract.layoutFrameChanged) { themed.values.append($0) }
+                Image("test_theme.png").hearsLayoutFrame { themed.values.append($0) }
                     .alignment(horizontal: .start)
-                Image("test_dot.png").onEvent(ViewContract.layoutFrameChanged) { plain.values.append($0) }
+                Image("test_dot.png").hearsLayoutFrame { plain.values.append($0) }
                     .alignment(horizontal: .start)
                 Button("Dark") { application.theme = .dark }.id("dark")
                 Button("Light") { application.theme = .light }.id("light")

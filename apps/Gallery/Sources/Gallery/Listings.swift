@@ -6056,9 +6056,9 @@ enum Listings {
                     // space. Nothing is measured unless something asks: a view
                     // with no handler and no reading of its frame is not even
                     // subscribed.
-                    .onFrameChanged { slot = $0 }
-                    .onFrameChanged(in: .global) { window = $0 }
-                    .onFrameChanged(in: .safeArea) { safe = $0 }
+                    .samples(\.layoutFrame) { slot = $0 }
+                    .samples(\.layoutFrame[in: .global]) { window = $0 }
+                    .samples(\.layoutFrame[in: .safeArea]) { safe = $0 }
                     // Read by its key into a state, with no handler; the text
                     // below is handed the state, so a new size builds nothing.
                     .samples(\.layoutFrame, into: readsSecond ? $second : $first)
@@ -6601,7 +6601,7 @@ enum Listings {
                 // THE GRID THE ROOM FITS: a turned phone or a window grown or
                 // shrunk moves icons to other boards, or makes them larger. The
                 // room is heard as it is laid out, and no body reads it.
-                .onFrameChanged { try fitted(to: $0) }
+                .samples(\.layoutFrame) { fitted(to: $0) }
 
                 // THE DOTS wear the same parameters - one state, so one motion: they go
                 // with the hand and with every throw, no body read of it.
@@ -6632,7 +6632,7 @@ enum Listings {
         /// The grid `room` fits, written where it changed - the board in front
         /// the one that shows most of what it showed, at once, as the icons
         /// travel to their new places.
-        private func fitted(to room: Rect) throws {
+        private func fitted(to room: Rect) {
             let now = Fit.of(room)
             guard now != fit else { return }
             let showing = now.board(showing: Int(board.rounded()), of: fit, count: icons.count)
@@ -6642,7 +6642,7 @@ enum Listings {
             // Put there at once where the boards are shown - no travel between
             // two grids - and a plain write where nothing shows them yet.
             if let channel = $board.motionChannel {
-                try channel.move(to: Double(showing), .none)
+                _ = try? channel.move(to: Double(showing), .none)
             } else {
                 board = Double(showing)
             }
@@ -11477,7 +11477,7 @@ enum Listings {
                         .padding(horizontal: 7, vertical: 0)
                         .background(.glass(.regular.isInteractive(true)))
                         .shape(.roundedRectangle(oneLine / 2))
-                        .onFrameChanged { frame in
+                        .samples(\.layoutFrame) { frame in
                             if oneLine == 0 || frame.height < oneLine { oneLine = frame.height }
                         }
                         Button("Send", action: send)
@@ -17844,7 +17844,7 @@ enum Listings {
                     .textColor(Palette.accent)
             }
             .spacing(12)
-            .onFrameChanged(in: .global) { frame in
+            .samples(\.layoutFrame[in: .global]) { frame in
                 width = frame.width
                 height = frame.height
             }

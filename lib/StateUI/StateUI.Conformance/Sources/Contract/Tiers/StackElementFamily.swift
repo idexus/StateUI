@@ -34,7 +34,7 @@
                             .fill(.blue)
                             .width(20)
                             .height(20)
-                            .onEvent(ViewContract.layoutFrameChanged) { second.values.append($0) }
+                            .hearsLayoutFrame { second.values.append($0) }
                     }
                     .spacing(wide.wrappedValue ? 20 : 10)
                     Button("Wider") { wide.wrappedValue = true }.id("change")

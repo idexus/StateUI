@@ -1,4 +1,4 @@
-# revision 69.1
+# revision 70.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Button.area: ✅
 Button.dismissed: ✅
@@ -18,7 +18,7 @@ Button.horizontalAlignment: ✅
 Button.interaction: ✅
 Button.isDraggable: ✓ dragAndDrop on Button: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Button.layoutBody: ✅
-Button.layoutFrameChanged: ✅
+Button.layoutFrame: ✅
 Button.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Button.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Button.longPressed: ✅
@@ -29,7 +29,7 @@ Button.pinchUpdated: ✓ pinch on Button: the fingers' place handed to the host'
 Button.pointerMoved: ✅
 Button.pointerPressed: ✅
 Button.pointerReleased: ✅
-Button.presentationFrameChanged: ✅
+Button.presentationFrame: ✅
 Button.presentationSample: ✅
 Button.rotationUpdated: ✓ rotate on Button: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Button.splitLength: ✅
@@ -63,7 +63,7 @@ Canvas.horizontalAlignment: ✅
 Canvas.interaction: ✅
 Canvas.isDraggable: ✓ dragAndDrop on Canvas: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Canvas.layoutBody: ✅
-Canvas.layoutFrameChanged: ✅
+Canvas.layoutFrame: ✅
 Canvas.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Canvas.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Canvas.longPressed: ✅
@@ -74,7 +74,7 @@ Canvas.pinchUpdated: ✓ pinch on Canvas: the fingers' place handed to the host'
 Canvas.pointerMoved: ✅
 Canvas.pointerPressed: ✅
 Canvas.pointerReleased: ✅
-Canvas.presentationFrameChanged: ✅
+Canvas.presentationFrame: ✅
 Canvas.presentationSample: ✅
 Canvas.rotationUpdated: ✓ rotate on Canvas: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Canvas.splitLength: ✅
@@ -108,7 +108,7 @@ Capsule.horizontalAlignment: ✅
 Capsule.interaction: ✅
 Capsule.isDraggable: ✓ dragAndDrop on Capsule: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Capsule.layoutBody: ✅
-Capsule.layoutFrameChanged: ✅
+Capsule.layoutFrame: ✅
 Capsule.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Capsule.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Capsule.longPressed: ✅
@@ -119,7 +119,7 @@ Capsule.pinchUpdated: ✓ pinch on Capsule: the fingers' place handed to the hos
 Capsule.pointerMoved: ✅
 Capsule.pointerPressed: ✅
 Capsule.pointerReleased: ✅
-Capsule.presentationFrameChanged: ✅
+Capsule.presentationFrame: ✅
 Capsule.presentationSample: ✅
 Capsule.rotationUpdated: ✓ rotate on Capsule: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Capsule.splitLength: ✅
@@ -153,7 +153,7 @@ ColorPicker.horizontalAlignment: ✅
 ColorPicker.interaction: ✅
 ColorPicker.isDraggable: ✓ dragAndDrop on ColorPicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ColorPicker.layoutBody: ✅
-ColorPicker.layoutFrameChanged: ✅
+ColorPicker.layoutFrame: ✅
 ColorPicker.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 ColorPicker.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 ColorPicker.longPressed: ✅
@@ -164,7 +164,7 @@ ColorPicker.pinchUpdated: ✓ pinch on ColorPicker: the fingers' place handed to
 ColorPicker.pointerMoved: ✅
 ColorPicker.pointerPressed: ✅
 ColorPicker.pointerReleased: ✅
-ColorPicker.presentationFrameChanged: ✅
+ColorPicker.presentationFrame: ✅
 ColorPicker.presentationSample: ✅
 ColorPicker.rotationUpdated: ✓ rotate on ColorPicker: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 ColorPicker.splitLength: ✅
@@ -198,7 +198,7 @@ DatePicker.horizontalAlignment: ✅
 DatePicker.interaction: ✅
 DatePicker.isDraggable: ✓ dragAndDrop on DatePicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 DatePicker.layoutBody: ✅
-DatePicker.layoutFrameChanged: ✅
+DatePicker.layoutFrame: ✅
 DatePicker.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 DatePicker.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 DatePicker.longPressed: ✅
@@ -209,7 +209,7 @@ DatePicker.pinchUpdated: ✓ pinch on DatePicker: the fingers' place handed to t
 DatePicker.pointerMoved: ✅
 DatePicker.pointerPressed: ✅
 DatePicker.pointerReleased: ✅
-DatePicker.presentationFrameChanged: ✅
+DatePicker.presentationFrame: ✅
 DatePicker.presentationSample: ✅
 DatePicker.rotationUpdated: ✓ rotate on DatePicker: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 DatePicker.splitLength: ✅
@@ -243,7 +243,7 @@ Ellipse.horizontalAlignment: ✅
 Ellipse.interaction: ✅
 Ellipse.isDraggable: ✓ dragAndDrop on Ellipse: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Ellipse.layoutBody: ✅
-Ellipse.layoutFrameChanged: ✅
+Ellipse.layoutFrame: ✅
 Ellipse.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Ellipse.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Ellipse.longPressed: ✅
@@ -254,7 +254,7 @@ Ellipse.pinchUpdated: ✓ pinch on Ellipse: the fingers' place handed to the hos
 Ellipse.pointerMoved: ✅
 Ellipse.pointerPressed: ✅
 Ellipse.pointerReleased: ✅
-Ellipse.presentationFrameChanged: ✅
+Ellipse.presentationFrame: ✅
 Ellipse.presentationSample: ✅
 Ellipse.rotationUpdated: ✓ rotate on Ellipse: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Ellipse.splitLength: ✅
@@ -288,7 +288,7 @@ Grid.horizontalAlignment: ✅
 Grid.interaction: ✅
 Grid.isDraggable: ✓ dragAndDrop on Grid: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Grid.layoutBody: ✅
-Grid.layoutFrameChanged: ✅
+Grid.layoutFrame: ✅
 Grid.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Grid.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Grid.longPressed: ✅
@@ -299,7 +299,7 @@ Grid.pinchUpdated: ✓ pinch on Grid: the fingers' place handed to the host's re
 Grid.pointerMoved: ✅
 Grid.pointerPressed: ✅
 Grid.pointerReleased: ✅
-Grid.presentationFrameChanged: ✅
+Grid.presentationFrame: ✅
 Grid.presentationSample: ✅
 Grid.rotationUpdated: ✓ rotate on Grid: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Grid.splitLength: ✅
@@ -333,7 +333,7 @@ Image.horizontalAlignment: ✅
 Image.interaction: ✅
 Image.isDraggable: ✓ dragAndDrop on Image: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Image.layoutBody: ✅
-Image.layoutFrameChanged: ✅
+Image.layoutFrame: ✅
 Image.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Image.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Image.longPressed: ✅
@@ -344,7 +344,7 @@ Image.pinchUpdated: ✓ pinch on Image: the fingers' place handed to the host's 
 Image.pointerMoved: ✅
 Image.pointerPressed: ✅
 Image.pointerReleased: ✅
-Image.presentationFrameChanged: ✅
+Image.presentationFrame: ✅
 Image.presentationSample: ✅
 Image.rotationUpdated: ✓ rotate on Image: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Image.splitLength: ✅
@@ -378,7 +378,7 @@ ItemsView.horizontalAlignment: ✅
 ItemsView.interaction: ✅
 ItemsView.isDraggable: ✓ dragAndDrop on ItemsView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ItemsView.layoutBody: ✅
-ItemsView.layoutFrameChanged: ✅
+ItemsView.layoutFrame: ✅
 ItemsView.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 ItemsView.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 ItemsView.longPressed: ✅
@@ -389,7 +389,7 @@ ItemsView.pinchUpdated: ✓ pinch on ItemsView: the fingers' place handed to the
 ItemsView.pointerMoved: ✅
 ItemsView.pointerPressed: ✅
 ItemsView.pointerReleased: ✅
-ItemsView.presentationFrameChanged: ✅
+ItemsView.presentationFrame: ✅
 ItemsView.presentationSample: ✅
 ItemsView.rotationUpdated: ✓ rotate on ItemsView: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 ItemsView.splitLength: ✅
@@ -423,7 +423,7 @@ Layout.horizontalAlignment: ✅
 Layout.interaction: ✅
 Layout.isDraggable: ✓ dragAndDrop on Layout: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Layout.layoutBody: ✅
-Layout.layoutFrameChanged: ✅
+Layout.layoutFrame: ✅
 Layout.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Layout.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Layout.longPressed: ✅
@@ -434,7 +434,7 @@ Layout.pinchUpdated: ✓ pinch on Layout: the fingers' place handed to the host'
 Layout.pointerMoved: ✅
 Layout.pointerPressed: ✅
 Layout.pointerReleased: ✅
-Layout.presentationFrameChanged: ✅
+Layout.presentationFrame: ✅
 Layout.presentationSample: ✅
 Layout.rotationUpdated: ✓ rotate on Layout: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Layout.splitLength: ✅
@@ -468,7 +468,7 @@ Line.horizontalAlignment: ✅
 Line.interaction: ✅
 Line.isDraggable: ✓ dragAndDrop on Line: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Line.layoutBody: ✅
-Line.layoutFrameChanged: ✅
+Line.layoutFrame: ✅
 Line.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Line.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Line.longPressed: ✅
@@ -479,7 +479,7 @@ Line.pinchUpdated: ✓ pinch on Line: the fingers' place handed to the host's re
 Line.pointerMoved: ✅
 Line.pointerPressed: ✅
 Line.pointerReleased: ✅
-Line.presentationFrameChanged: ✅
+Line.presentationFrame: ✅
 Line.presentationSample: ✅
 Line.rotationUpdated: ✓ rotate on Line: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Line.splitLength: ✅
@@ -513,7 +513,7 @@ Map.horizontalAlignment: 🧩
 Map.interaction: 🧩
 Map.isDraggable: 🧩
 Map.layoutBody: 🧩
-Map.layoutFrameChanged: 🧩
+Map.layoutFrame: 🧩
 Map.localDragScope: 🧩
 Map.longPressDuration: 🧩
 Map.longPressed: 🧩
@@ -524,7 +524,7 @@ Map.pinchUpdated: 🧩
 Map.pointerMoved: 🧩
 Map.pointerPressed: 🧩
 Map.pointerReleased: 🧩
-Map.presentationFrameChanged: 🧩
+Map.presentationFrame: 🧩
 Map.presentationSample: 🧩
 Map.rotationUpdated: 🧩
 Map.splitLength: 🧩
@@ -558,7 +558,7 @@ Path.horizontalAlignment: ✅
 Path.interaction: ✅
 Path.isDraggable: ✓ dragAndDrop on Path: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Path.layoutBody: ✅
-Path.layoutFrameChanged: ✅
+Path.layoutFrame: ✅
 Path.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Path.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Path.longPressed: ✅
@@ -569,7 +569,7 @@ Path.pinchUpdated: ✓ pinch on Path: the fingers' place handed to the host's re
 Path.pointerMoved: ✅
 Path.pointerPressed: ✅
 Path.pointerReleased: ✅
-Path.presentationFrameChanged: ✅
+Path.presentationFrame: ✅
 Path.presentationSample: ✅
 Path.rotationUpdated: ✓ rotate on Path: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Path.splitLength: ✅
@@ -603,7 +603,7 @@ Picker.horizontalAlignment: ✅
 Picker.interaction: ✅
 Picker.isDraggable: ✓ dragAndDrop on Picker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Picker.layoutBody: ✅
-Picker.layoutFrameChanged: ✅
+Picker.layoutFrame: ✅
 Picker.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Picker.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Picker.longPressed: ✅
@@ -614,7 +614,7 @@ Picker.pinchUpdated: ✓ pinch on Picker: the fingers' place handed to the host'
 Picker.pointerMoved: ✅
 Picker.pointerPressed: ✅
 Picker.pointerReleased: ✅
-Picker.presentationFrameChanged: ✅
+Picker.presentationFrame: ✅
 Picker.presentationSample: ✅
 Picker.rotationUpdated: ✓ rotate on Picker: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Picker.splitLength: ✅
@@ -648,7 +648,7 @@ Polygon.horizontalAlignment: ✅
 Polygon.interaction: ✅
 Polygon.isDraggable: ✓ dragAndDrop on Polygon: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polygon.layoutBody: ✅
-Polygon.layoutFrameChanged: ✅
+Polygon.layoutFrame: ✅
 Polygon.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Polygon.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Polygon.longPressed: ✅
@@ -659,7 +659,7 @@ Polygon.pinchUpdated: ✓ pinch on Polygon: the fingers' place handed to the hos
 Polygon.pointerMoved: ✅
 Polygon.pointerPressed: ✅
 Polygon.pointerReleased: ✅
-Polygon.presentationFrameChanged: ✅
+Polygon.presentationFrame: ✅
 Polygon.presentationSample: ✅
 Polygon.rotationUpdated: ✓ rotate on Polygon: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Polygon.splitLength: ✅
@@ -693,7 +693,7 @@ Polyline.horizontalAlignment: ✅
 Polyline.interaction: ✅
 Polyline.isDraggable: ✓ dragAndDrop on Polyline: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Polyline.layoutBody: ✅
-Polyline.layoutFrameChanged: ✅
+Polyline.layoutFrame: ✅
 Polyline.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Polyline.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Polyline.longPressed: ✅
@@ -704,7 +704,7 @@ Polyline.pinchUpdated: ✓ pinch on Polyline: the fingers' place handed to the h
 Polyline.pointerMoved: ✅
 Polyline.pointerPressed: ✅
 Polyline.pointerReleased: ✅
-Polyline.presentationFrameChanged: ✅
+Polyline.presentationFrame: ✅
 Polyline.presentationSample: ✅
 Polyline.rotationUpdated: ✓ rotate on Polyline: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Polyline.splitLength: ✅
@@ -738,7 +738,7 @@ ProgressBar.horizontalAlignment: ✅
 ProgressBar.interaction: ✅
 ProgressBar.isDraggable: ✓ dragAndDrop on ProgressBar: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ProgressBar.layoutBody: ✅
-ProgressBar.layoutFrameChanged: ✅
+ProgressBar.layoutFrame: ✅
 ProgressBar.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 ProgressBar.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 ProgressBar.longPressed: ✅
@@ -749,7 +749,7 @@ ProgressBar.pinchUpdated: ✓ pinch on ProgressBar: the fingers' place handed to
 ProgressBar.pointerMoved: ✅
 ProgressBar.pointerPressed: ✅
 ProgressBar.pointerReleased: ✅
-ProgressBar.presentationFrameChanged: ✅
+ProgressBar.presentationFrame: ✅
 ProgressBar.presentationSample: ✅
 ProgressBar.rotationUpdated: ✓ rotate on ProgressBar: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 ProgressBar.splitLength: ✅
@@ -783,7 +783,7 @@ Rectangle.horizontalAlignment: ✅
 Rectangle.interaction: ✅
 Rectangle.isDraggable: ✓ dragAndDrop on Rectangle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Rectangle.layoutBody: ✅
-Rectangle.layoutFrameChanged: ✅
+Rectangle.layoutFrame: ✅
 Rectangle.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Rectangle.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Rectangle.longPressed: ✅
@@ -794,7 +794,7 @@ Rectangle.pinchUpdated: ✓ pinch on Rectangle: the fingers' place handed to the
 Rectangle.pointerMoved: ✅
 Rectangle.pointerPressed: ✅
 Rectangle.pointerReleased: ✅
-Rectangle.presentationFrameChanged: ✅
+Rectangle.presentationFrame: ✅
 Rectangle.presentationSample: ✅
 Rectangle.rotationUpdated: ✓ rotate on Rectangle: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Rectangle.splitLength: ✅
@@ -828,7 +828,7 @@ SafeAreaInset.horizontalAlignment: ✅
 SafeAreaInset.interaction: ✅
 SafeAreaInset.isDraggable: ✓ dragAndDrop on SafeAreaInset: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 SafeAreaInset.layoutBody: ✅
-SafeAreaInset.layoutFrameChanged: ✅
+SafeAreaInset.layoutFrame: ✅
 SafeAreaInset.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 SafeAreaInset.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 SafeAreaInset.longPressed: ✅
@@ -839,7 +839,7 @@ SafeAreaInset.pinchUpdated: ✓ pinch on SafeAreaInset: the fingers' place hande
 SafeAreaInset.pointerMoved: ✅
 SafeAreaInset.pointerPressed: ✅
 SafeAreaInset.pointerReleased: ✅
-SafeAreaInset.presentationFrameChanged: ✅
+SafeAreaInset.presentationFrame: ✅
 SafeAreaInset.presentationSample: ✅
 SafeAreaInset.rotationUpdated: ✓ rotate on SafeAreaInset: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 SafeAreaInset.splitLength: ✅
@@ -873,7 +873,7 @@ ScrollView.horizontalAlignment: ✅
 ScrollView.interaction: ✅
 ScrollView.isDraggable: ✓ dragAndDrop on ScrollView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ScrollView.layoutBody: ✅
-ScrollView.layoutFrameChanged: ✅
+ScrollView.layoutFrame: ✅
 ScrollView.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 ScrollView.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 ScrollView.longPressed: ✅
@@ -884,7 +884,7 @@ ScrollView.pinchUpdated: ✓ pinch on ScrollView: the fingers' place handed to t
 ScrollView.pointerMoved: ✅
 ScrollView.pointerPressed: ✅
 ScrollView.pointerReleased: ✅
-ScrollView.presentationFrameChanged: ✅
+ScrollView.presentationFrame: ✅
 ScrollView.presentationSample: ✅
 ScrollView.rotationUpdated: ✓ rotate on ScrollView: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 ScrollView.splitLength: ✅
@@ -918,7 +918,7 @@ SearchField.horizontalAlignment: ✅
 SearchField.interaction: ✅
 SearchField.isDraggable: ✓ dragAndDrop on SearchField: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 SearchField.layoutBody: ✅
-SearchField.layoutFrameChanged: ✅
+SearchField.layoutFrame: ✅
 SearchField.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 SearchField.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 SearchField.longPressed: ✅
@@ -929,7 +929,7 @@ SearchField.pinchUpdated: ✓ pinch on SearchField: the fingers' place handed to
 SearchField.pointerMoved: ✅
 SearchField.pointerPressed: ✅
 SearchField.pointerReleased: ✅
-SearchField.presentationFrameChanged: ✅
+SearchField.presentationFrame: ✅
 SearchField.presentationSample: ✅
 SearchField.rotationUpdated: ✓ rotate on SearchField: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 SearchField.splitLength: ✅
@@ -963,7 +963,7 @@ Separator.horizontalAlignment: ✅
 Separator.interaction: ✅
 Separator.isDraggable: ✓ dragAndDrop on Separator: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Separator.layoutBody: ✅
-Separator.layoutFrameChanged: ✅
+Separator.layoutFrame: ✅
 Separator.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Separator.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Separator.longPressed: ✅
@@ -974,7 +974,7 @@ Separator.pinchUpdated: ✓ pinch on Separator: the fingers' place handed to the
 Separator.pointerMoved: ✅
 Separator.pointerPressed: ✅
 Separator.pointerReleased: ✅
-Separator.presentationFrameChanged: ✅
+Separator.presentationFrame: ✅
 Separator.presentationSample: ✅
 Separator.rotationUpdated: ✓ rotate on Separator: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Separator.splitLength: ✅
@@ -1008,7 +1008,7 @@ Slider.horizontalAlignment: ✅
 Slider.interaction: ✅
 Slider.isDraggable: ✓ dragAndDrop on Slider: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Slider.layoutBody: ✅
-Slider.layoutFrameChanged: ✅
+Slider.layoutFrame: ✅
 Slider.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Slider.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Slider.longPressed: ✅
@@ -1019,7 +1019,7 @@ Slider.pinchUpdated: ✓ pinch on Slider: the fingers' place handed to the host'
 Slider.pointerMoved: ✅
 Slider.pointerPressed: ✅
 Slider.pointerReleased: ✅
-Slider.presentationFrameChanged: ✅
+Slider.presentationFrame: ✅
 Slider.presentationSample: ✅
 Slider.rotationUpdated: ✓ rotate on Slider: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Slider.splitLength: ✅
@@ -1053,7 +1053,7 @@ Spacer.horizontalAlignment: ✅
 Spacer.interaction: ✅
 Spacer.isDraggable: ✓ dragAndDrop on Spacer: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Spacer.layoutBody: ✅
-Spacer.layoutFrameChanged: ✅
+Spacer.layoutFrame: ✅
 Spacer.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Spacer.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Spacer.longPressed: ✅
@@ -1064,7 +1064,7 @@ Spacer.pinchUpdated: ✓ pinch on Spacer: the fingers' place handed to the host'
 Spacer.pointerMoved: ✅
 Spacer.pointerPressed: ✅
 Spacer.pointerReleased: ✅
-Spacer.presentationFrameChanged: ✅
+Spacer.presentationFrame: ✅
 Spacer.presentationSample: ✅
 Spacer.rotationUpdated: ✓ rotate on Spacer: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Spacer.splitLength: ✅
@@ -1098,7 +1098,7 @@ Spinner.horizontalAlignment: ✅
 Spinner.interaction: ✅
 Spinner.isDraggable: ✓ dragAndDrop on Spinner: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Spinner.layoutBody: ✅
-Spinner.layoutFrameChanged: ✅
+Spinner.layoutFrame: ✅
 Spinner.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Spinner.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Spinner.longPressed: ✅
@@ -1109,7 +1109,7 @@ Spinner.pinchUpdated: ✓ pinch on Spinner: the fingers' place handed to the hos
 Spinner.pointerMoved: ✅
 Spinner.pointerPressed: ✅
 Spinner.pointerReleased: ✅
-Spinner.presentationFrameChanged: ✅
+Spinner.presentationFrame: ✅
 Spinner.presentationSample: ✅
 Spinner.rotationUpdated: ✓ rotate on Spinner: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Spinner.splitLength: ✅
@@ -1143,7 +1143,7 @@ SplitView.horizontalAlignment: ✅
 SplitView.interaction: ✅
 SplitView.isDraggable: ✓ dragAndDrop on SplitView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 SplitView.layoutBody: ✅
-SplitView.layoutFrameChanged: ✅
+SplitView.layoutFrame: ✅
 SplitView.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 SplitView.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 SplitView.longPressed: ✅
@@ -1154,7 +1154,7 @@ SplitView.pinchUpdated: ✓ pinch on SplitView: the fingers' place handed to the
 SplitView.pointerMoved: ✅
 SplitView.pointerPressed: ✅
 SplitView.pointerReleased: ✅
-SplitView.presentationFrameChanged: ✅
+SplitView.presentationFrame: ✅
 SplitView.presentationSample: ✅
 SplitView.rotationUpdated: ✓ rotate on SplitView: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 SplitView.splitLength: ✅
@@ -1188,7 +1188,7 @@ Stack.horizontalAlignment: ✅
 Stack.interaction: ✅
 Stack.isDraggable: ✓ dragAndDrop on Stack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Stack.layoutBody: ✅
-Stack.layoutFrameChanged: ✅
+Stack.layoutFrame: ✅
 Stack.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Stack.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Stack.longPressed: ✅
@@ -1199,7 +1199,7 @@ Stack.pinchUpdated: ✓ pinch on Stack: the fingers' place handed to the host's 
 Stack.pointerMoved: ✅
 Stack.pointerPressed: ✅
 Stack.pointerReleased: ✅
-Stack.presentationFrameChanged: ✅
+Stack.presentationFrame: ✅
 Stack.presentationSample: ✅
 Stack.rotationUpdated: ✓ rotate on Stack: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Stack.splitLength: ✅
@@ -1233,7 +1233,7 @@ Stepper.horizontalAlignment: ✅
 Stepper.interaction: ✅
 Stepper.isDraggable: ✓ dragAndDrop on Stepper: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Stepper.layoutBody: ✅
-Stepper.layoutFrameChanged: ✅
+Stepper.layoutFrame: ✅
 Stepper.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Stepper.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Stepper.longPressed: ✅
@@ -1244,7 +1244,7 @@ Stepper.pinchUpdated: ✓ pinch on Stepper: the fingers' place handed to the hos
 Stepper.pointerMoved: ✅
 Stepper.pointerPressed: ✅
 Stepper.pointerReleased: ✅
-Stepper.presentationFrameChanged: ✅
+Stepper.presentationFrame: ✅
 Stepper.presentationSample: ✅
 Stepper.rotationUpdated: ✓ rotate on Stepper: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Stepper.splitLength: ✅
@@ -1278,7 +1278,7 @@ Surface.horizontalAlignment: ✅
 Surface.interaction: ✅
 Surface.isDraggable: ✓ dragAndDrop on Surface: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Surface.layoutBody: ✅
-Surface.layoutFrameChanged: ✅
+Surface.layoutFrame: ✅
 Surface.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Surface.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Surface.longPressed: ✅
@@ -1289,7 +1289,7 @@ Surface.pinchUpdated: ✓ pinch on Surface: the fingers' place handed to the hos
 Surface.pointerMoved: ✅
 Surface.pointerPressed: ✅
 Surface.pointerReleased: ✅
-Surface.presentationFrameChanged: ✅
+Surface.presentationFrame: ✅
 Surface.presentationSample: ✅
 Surface.rotationUpdated: ✓ rotate on Surface: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Surface.splitLength: ✅
@@ -1323,7 +1323,7 @@ Text.horizontalAlignment: ✅
 Text.interaction: ✅
 Text.isDraggable: ✓ dragAndDrop on Text: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Text.layoutBody: ✅
-Text.layoutFrameChanged: ✅
+Text.layoutFrame: ✅
 Text.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Text.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Text.longPressed: ✅
@@ -1334,7 +1334,7 @@ Text.pinchUpdated: ✓ pinch on Text: the fingers' place handed to the host's re
 Text.pointerMoved: ✅
 Text.pointerPressed: ✅
 Text.pointerReleased: ✅
-Text.presentationFrameChanged: ✅
+Text.presentationFrame: ✅
 Text.presentationSample: ✅
 Text.rotationUpdated: ✓ rotate on Text: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Text.splitLength: ✅
@@ -1368,7 +1368,7 @@ TextEditor.horizontalAlignment: ✅
 TextEditor.interaction: ✅
 TextEditor.isDraggable: ✓ dragAndDrop on TextEditor: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextEditor.layoutBody: ✅
-TextEditor.layoutFrameChanged: ✅
+TextEditor.layoutFrame: ✅
 TextEditor.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 TextEditor.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 TextEditor.longPressed: ✅
@@ -1379,7 +1379,7 @@ TextEditor.pinchUpdated: ✓ pinch on TextEditor: the fingers' place handed to t
 TextEditor.pointerMoved: ✅
 TextEditor.pointerPressed: ✅
 TextEditor.pointerReleased: ✅
-TextEditor.presentationFrameChanged: ✅
+TextEditor.presentationFrame: ✅
 TextEditor.presentationSample: ✅
 TextEditor.rotationUpdated: ✓ rotate on TextEditor: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 TextEditor.splitLength: ✅
@@ -1413,7 +1413,7 @@ TextField.horizontalAlignment: ✅
 TextField.interaction: ✅
 TextField.isDraggable: ✓ dragAndDrop on TextField: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TextField.layoutBody: ✅
-TextField.layoutFrameChanged: ✅
+TextField.layoutFrame: ✅
 TextField.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 TextField.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 TextField.longPressed: ✅
@@ -1424,7 +1424,7 @@ TextField.pinchUpdated: ✓ pinch on TextField: the fingers' place handed to the
 TextField.pointerMoved: ✅
 TextField.pointerPressed: ✅
 TextField.pointerReleased: ✅
-TextField.presentationFrameChanged: ✅
+TextField.presentationFrame: ✅
 TextField.presentationSample: ✅
 TextField.rotationUpdated: ✓ rotate on TextField: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 TextField.splitLength: ✅
@@ -1458,7 +1458,7 @@ TimePicker.horizontalAlignment: ✅
 TimePicker.interaction: ✅
 TimePicker.isDraggable: ✓ dragAndDrop on TimePicker: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 TimePicker.layoutBody: ✅
-TimePicker.layoutFrameChanged: ✅
+TimePicker.layoutFrame: ✅
 TimePicker.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 TimePicker.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 TimePicker.longPressed: ✅
@@ -1469,7 +1469,7 @@ TimePicker.pinchUpdated: ✓ pinch on TimePicker: the fingers' place handed to t
 TimePicker.pointerMoved: ✅
 TimePicker.pointerPressed: ✅
 TimePicker.pointerReleased: ✅
-TimePicker.presentationFrameChanged: ✅
+TimePicker.presentationFrame: ✅
 TimePicker.presentationSample: ✅
 TimePicker.rotationUpdated: ✓ rotate on TimePicker: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 TimePicker.splitLength: ✅
@@ -1503,7 +1503,7 @@ Toggle.horizontalAlignment: ✅
 Toggle.interaction: ✅
 Toggle.isDraggable: ✓ dragAndDrop on Toggle: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Toggle.layoutBody: ✅
-Toggle.layoutFrameChanged: ✅
+Toggle.layoutFrame: ✅
 Toggle.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Toggle.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Toggle.longPressed: ✅
@@ -1514,7 +1514,7 @@ Toggle.pinchUpdated: ✓ pinch on Toggle: the fingers' place handed to the host'
 Toggle.pointerMoved: ✅
 Toggle.pointerPressed: ✅
 Toggle.pointerReleased: ✅
-Toggle.presentationFrameChanged: ✅
+Toggle.presentationFrame: ✅
 Toggle.presentationSample: ✅
 Toggle.rotationUpdated: ✓ rotate on Toggle: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Toggle.splitLength: ✅
@@ -1548,7 +1548,7 @@ Toolbar.horizontalAlignment: ✅
 Toolbar.interaction: ✅
 Toolbar.isDraggable: ✓ dragAndDrop on Toolbar: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 Toolbar.layoutBody: ✅
-Toolbar.layoutFrameChanged: ✅
+Toolbar.layoutFrame: ✅
 Toolbar.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 Toolbar.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 Toolbar.longPressed: ✅
@@ -1559,7 +1559,7 @@ Toolbar.pinchUpdated: ✓ pinch on Toolbar: the fingers' place handed to the hos
 Toolbar.pointerMoved: ✅
 Toolbar.pointerPressed: ✅
 Toolbar.pointerReleased: ✅
-Toolbar.presentationFrameChanged: ✅
+Toolbar.presentationFrame: ✅
 Toolbar.presentationSample: ✅
 Toolbar.rotationUpdated: ✓ rotate on Toolbar: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 Toolbar.splitLength: ✅
@@ -1593,7 +1593,7 @@ WebView.horizontalAlignment: ✅
 WebView.interaction: ✅
 WebView.isDraggable: ✓ dragAndDrop on WebView: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 WebView.layoutBody: ✅
-WebView.layoutFrameChanged: ✅
+WebView.layoutFrame: ✅
 WebView.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 WebView.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 WebView.longPressed: ✅
@@ -1604,7 +1604,7 @@ WebView.pinchUpdated: ✓ pinch on WebView: the fingers' place handed to the hos
 WebView.pointerMoved: ✅
 WebView.pointerPressed: ✅
 WebView.pointerReleased: ✅
-WebView.presentationFrameChanged: ✅
+WebView.presentationFrame: ✅
 WebView.presentationSample: ✅
 WebView.rotationUpdated: ✓ rotate on WebView: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 WebView.splitLength: ✅
@@ -1638,7 +1638,7 @@ ZStack.horizontalAlignment: ✅
 ZStack.interaction: ✅
 ZStack.isDraggable: ✓ dragAndDrop on ZStack: the drag source's and the drop targets' signals told by the driver, no drag GTK began
 ZStack.layoutBody: ✅
-ZStack.layoutFrameChanged: ✅
+ZStack.layoutFrame: ✅
 ZStack.localDragScope: ✓ pressDown on a private drag source: the drag source's and the drop target's signals told by the driver, no drag GTK began
 ZStack.longPressDuration: ☑️ GTK waits from half to twice its long-press time: a time beyond either stands at that end.
 ZStack.longPressed: ✅
@@ -1649,7 +1649,7 @@ ZStack.pinchUpdated: ✓ pinch on ZStack: the fingers' place handed to the host'
 ZStack.pointerMoved: ✅
 ZStack.pointerPressed: ✅
 ZStack.pointerReleased: ✅
-ZStack.presentationFrameChanged: ✅
+ZStack.presentationFrame: ✅
 ZStack.presentationSample: ✅
 ZStack.rotationUpdated: ✓ rotate on ZStack: the fingers' turn handed to the host's recognizer as GTK's rotate would: GTK takes no touch a driver puts down
 ZStack.splitLength: ✅

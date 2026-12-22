@@ -22,7 +22,7 @@ extension StackFamily {
                                     .width(40)
                                     .height(name == "first" ? 20 : 30)
                                     .alignment(horizontal: .start)
-                                    .onEvent(ViewContract.layoutFrameChanged) {
+                                    .hearsLayoutFrame {
                                         (name == "first" ? first : second).values.append($0)
                                     }
                                     .id(name)
@@ -46,8 +46,8 @@ extension StackFamily {
                 s.start {
                     VStack {
                         VStack { Text(TextFamily.long).lineBreak(.wordWrap) }.width(100)
-                            .onEvent(ViewContract.layoutFrameChanged) { stack.values.append($0) }.id("stack")
-                        Text("Words").onEvent(ViewContract.layoutFrameChanged) { line.values.append($0) }.id("line")
+                            .hearsLayoutFrame { stack.values.append($0) }.id("stack")
+                        Text("Words").hearsLayoutFrame { line.values.append($0) }.id("line")
                     }
                     .alignment(horizontal: .start, vertical: .top)
                 }
@@ -76,11 +76,11 @@ extension StackFamily {
                                 if name == "a" {
                                     ViewDressing.wearing(TextField(typed[name]!.projectedValue).placeholder(name), handle)
                                         .onEvent(FocusElementContract.isFocusedChanged) { heard.values.append($0) }
-                                        .onEvent(ViewContract.layoutFrameChanged) { tops.values.append((name, $0[1])) }
+                                        .hearsLayoutFrame { tops.values.append((name, $0[1])) }
                                         .id(name)
                                 } else {
                                     TextField(typed[name]!.projectedValue).placeholder(name)
-                                        .onEvent(ViewContract.layoutFrameChanged) { tops.values.append((name, $0[1])) }
+                                        .hearsLayoutFrame { tops.values.append((name, $0[1])) }
                                         .id(name)
                                 }
                             }

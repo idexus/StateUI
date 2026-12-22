@@ -5,8 +5,8 @@
 @_spi(Host) @testable import StateUIHost
 import XCTest
 
-/// How the window's rectangle reads its frame: by key into the first state (0), into the second (1), nowhere (2) or
-/// by a handler (3) - and what the handler heard.
+/// How the window's rectangle reads its frame: into the first state (0), into the second (1), nowhere (2) or by a
+/// closure (3) - and what the closure was handed.
 @MainActor
 private enum Measuring {
     static var first = State(wrappedValue: Rect.zero)
@@ -26,13 +26,12 @@ private struct Measured: View {
         var view = Rectangle().width(100).height(60)
         if way == 0 { view = view.samples(\.layoutFrame, into: Measuring.first.projectedValue) }
         if way == 1 { view = view.samples(\.layoutFrame, into: Measuring.second.projectedValue) }
-        if way == 3 { view = view.onFrameChanged { Measuring.heard.append($0) } }
+        if way == 3 { view = view.samples(\.layoutFrame) { Measuring.heard.append($0) } }
         return view
     }
 }
 
-/// Where an element stands, said to what reads it - a handler - and handed to what reads it by key: once to each
-/// reader, and again as it changes.
+/// Where an element stands, handed to what reads it by key: once to each reader, and again as it changes.
 @MainActor
 final class FrameReportsTests: XCTestCase {
     private let standing: [Double] = [10, 20, 100, 60, 110, 120, 110, 80]
@@ -70,13 +69,12 @@ final class FrameReportsTests: XCTestCase {
         XCTAssertEqual(Measuring.second.wrappedValue, Rect(x: 10, y: 20, width: 100, height: 60))
     }
 
-    /// A handler of the frame's changes added since hears where the view stands, the view standing still.
-    func testAHandlerAddedSinceHearsTheStandingFrame() throws {
+    /// A closure reading the frame since is handed where the view stands, the view standing still.
+    func testAClosureAddedSinceIsHandedTheStandingFrame() throws {
         let (runtime, view) = try measured()
         Measuring.way.wrappedValue = 3
         runtime.pump.turn()
-        view.reportFrame(standing, in: runtime)
-        runtime.pump.turn()
+        stands(view, in: runtime)
         XCTAssertEqual(Measuring.heard, [Rect(x: 10, y: 20, width: 100, height: 60)])
     }
 
@@ -87,6 +85,6 @@ final class FrameReportsTests: XCTestCase {
         Measuring.first.wrappedValue = .zero
         stands(view, in: runtime)
         XCTAssertEqual(Measuring.first.wrappedValue, .zero)
-        XCTAssertEqual(view.reportedFrame, standing)
+        XCTAssertEqual(view.standingFrame?.layout, standing)
     }
 }

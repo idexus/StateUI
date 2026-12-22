@@ -125,10 +125,10 @@ there. This is distinct from `transform`, which moves the already drawn view
 about its center.
 
 Transforms are visual, not layout. They move no layout frame: a reading of
-where the layout puts the view - `.onFrameChanged`, `\.layoutFrame` - stays
-where it was, while one at `stage: .presentation`, where the view is drawn,
-follows a translation. Changing a layout property such as `width` reports at
-both stages, because it changes the settled rectangle. Host support for transform member groups remains explicit
+where the layout puts the view, `\.layoutFrame`, stays where it was, while
+`\.presentationFrame`, where the view is drawn, follows a translation. Changing a
+layout property such as `width` moves both, because it changes the settled
+rectangle. Host support for transform member groups remains explicit
 in the [platform matrix](../platform-contract.md#shared-view-members).
 
 ## Stacks
@@ -800,26 +800,24 @@ subscription. Any view can report its rectangle when that rectangle changes:
 @State private var safeRect = Rect.zero
 
 Text("Measured")
-    .onFrameChanged { rect = $0 }
-    .onFrameChanged(in: .global) { windowRect = $0 }
-    .onFrameChanged(in: .safeArea) { safeRect = $0 }
+    .samples(\.layoutFrame) { rect = $0 }
+    .samples(\.layoutFrame[in: .global]) { windowRect = $0 }
+    .samples(\.layoutFrame[in: .safeArea]) { safeRect = $0 }
 ```
 
-There are three readings of the same native measurement:
+One native measurement answers in two ways:
 
 | Surface | Use |
 | --- | --- |
-| `.samples(\.layoutFrame, into: $room)` | the parent-space rectangle read by its key into a state, once the frame showing it is shown |
-| `.onFrameChanged(in:)` | a handler run after layout for one selected coordinate space |
+| `.samples(\.layoutFrame, into: $room)` | the rectangle read by its key into a state, or handed to a closure, as the layout pass ends |
 | `GeometryReader` | local content rebuilt from its last measured rectangle |
 
-A view has two rectangles. A reading by key names the rectangle itself, and
-a handler names the one it wants with `stage:`, a `ViewFrameStage`:
+A view has two rectangles, a key each:
 
-| The rectangle | Its key | A handler's stage |
-| --- | --- | --- |
-| where the view's layout puts it | `\.layoutFrame` | `.layout`, unless said |
-| the rectangle around the view as it is drawn | `\.presentationFrame` | `.presentation` |
+| The rectangle | Its key |
+| --- | --- |
+| where the view's layout puts it | `\.layoutFrame` |
+| the rectangle around the view as it is drawn | `\.presentationFrame` |
 
 ```swift
 @State private var placed = Rect.zero
@@ -845,7 +843,7 @@ cases:
 
 The presentation's rectangle is the view's own: a transform on a layout
 above it is not in it, nor a tilt (`.rotationX`, `.rotationY`). Reading a
-frame, at either stage, changes nothing about how anything moves.
+frame, either one, changes nothing about how anything moves.
 
 A view can also be asked once, through its handle, how it stands now:
 
@@ -920,10 +918,11 @@ Grid { tiles }
 A frame's reading is a reading like any other: it takes a cadence, begins
 with where the view stands, and ends with its view
 ([the channel and sampled readings](../concepts/state-and-reactivity.md#the-channel-and-sampled-readings)).
-A handler, `.onFrameChanged`, hears the frame in the layout's own pass, in
-any coordinate space.
+It is handed over as the platform's layout pass ends, so what it changes is drawn
+in the frame that measured it.
 
-The coordinate spaces are:
+A frame's key answers in the parent's coordinates, and in another space by its
+name, `\.layoutFrame[in: .global]`:
 
 | Space | Origin |
 | --- | --- |
@@ -932,38 +931,30 @@ The coordinate spaces are:
 | `.safeArea` | window coordinates measured from the origin where this branch can safely place content |
 
 One host report carries the parent rectangle plus the same origin converted to
-global and safe-area coordinates. At the layout's stage every space reads
-where the layout placed the view: a transform - a move, a turn, a size, on
-the view or a layout above it - moves what is drawn, never that frame, in
-any space. Each modifier selects
-its own space and deduplicates independently. Thus an ancestor scroll can notify a `.global`
-listener while a `.parent` listener on the same view remains quiet.
+global and safe-area coordinates. In every space `\.layoutFrame` reads where the
+layout placed the view: a transform - a move, a turn, a size, on the view or a
+layout above it - moves what is drawn, never that frame. Each reading compares
+its own part, so an ancestor's scroll reaches a reading in `.global` while one in
+the parent's space on the same view stays quiet, and one of `.width` hears
+nothing of a move.
 
-A subscribed view reports after its first layout and whenever any fact needed
-for the selected answer changes:
+A view whose frame is read answers after its first layout and whenever any fact
+needed for the selected answer changes:
 
 - its own measured or arranged rectangle;
 - an ancestor's position;
 - an ancestor scroll that moves it relative to the window or safe area.
 
-The host coalesces a settled layout update, and StateUI suppresses an equal
-rectangle for each handler. A handler recreated by a body rebuild starts with
-no remembered rectangle and can therefore receive the standing value once
-again. A malformed frame payload is rejected rather than delivered as a
-partial rectangle.
-
-The handler runs as an ordinary StateUI event after layout. It may write state;
-such a write requests a later description. A handler that awaits names what a
-newer rectangle does while it runs: `.onFrameChanged(policy: .cancelPrevious) { frame
-in … }`. The
-report never changes layout by itself, nor any motion. At the layout's stage
-a visual transform never reports, because it does not alter the layout
-rectangle; an animated layout property - a width on its way - reports the
-rectangles that the host actually settles.
+The host coalesces a settled layout update into one reading. A closure may write
+state, which requests a later description; work that awaits belongs to a state's
+change, `.onChanged(width, policy: .cancelPrevious) { … }`. A reading never changes
+layout by itself, nor any motion. A visual transform never moves `\.layoutFrame`,
+because it does not alter the layout rectangle; an animated layout property - a
+width on its way - moves it by the rectangles that the host actually settles.
 
 `GeometryReader` hands its content a `ViewGeometry`: the reader's `size`, its
 `frame` in its parent, and `frame(in:)` in a `CoordinateSpace` - `.parent`,
-`.global` or `.safeArea`, as `.onFrameChanged(in:)` takes it too. The reader
+`.global` or `.safeArea`, as a frame's key takes it too. The reader
 owns each fact as a state of its own: of its measurements, only the facts its
 content reads build that content again, so content reading the size stands
 still as a scroll moves the reader in the window. The geometry stays tied to
@@ -978,8 +969,8 @@ GeometryReader { geometry in
 }
 ```
 
-Use a reader when layout-derived content belongs locally. Use
-`onFrameChanged` when another owner genuinely needs the measurement. Avoid
+Use a reader when layout-derived content belongs locally. Read the frame by its
+key when another owner genuinely needs the measurement. Avoid
 feedback where a measurement directly changes the dimension being measured
 without a stable stopping condition. A size derived from measurement says
 `.motionLaw(.none)` - nothing says it for the author: a measured size left to

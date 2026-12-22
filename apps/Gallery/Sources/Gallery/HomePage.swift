@@ -360,7 +360,7 @@ struct HomePage: View {
         // hears instead. This one is quiet - it writes only where the
         // answer actually flips, which a user does by turning the device or
         // dragging the window past a threshold.
-        .onFrameChanged { frame in
+        .samples(\.layoutFrame) { frame in
             let answer = Self.fitted(in: frame, at: ceiling, stepping: stepping).chrome
             guard answer != chrome else { return }
 

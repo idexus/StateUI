@@ -15,7 +15,7 @@
     private static var leavesTheKeyboard: ConformanceCase {
         ConformanceCase("aDragLeavesTheKeyboardWhereItStood", proves: [VerdictSubject(SplitDividerContract.self)], needs: [
             VerdictSubject(SplitViewContract.self), VerdictSubject(TextFieldContract.self),
-            VerdictSubject(ViewContract.layoutFrameChanged, on: RectangleContract.self),
+            VerdictSubject(ViewContract.layoutFrame, on: RectangleContract.self),
         ]) { s in
             let words = State(wrappedValue: "")
             let frames = Received<[Double]>()
@@ -25,7 +25,7 @@
                     TextField(words.projectedValue).id("field")
                     SplitView(.horizontal) {
                         Rectangle()
-                        Rectangle().onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
+                        Rectangle().hearsLayoutFrame { frames.values.append($0) }
                     }
                     .dividerThickness(8).width(208).height(80)
                 }
@@ -65,7 +65,7 @@
     private static var changesNeighbors: ConformanceCase {
         ConformanceCase("standsAloneAsTheBoundaryAfterItsPanel", proves: [
             VerdictSubject(SplitDividerContract.self), VerdictSubject(SplitDividerContract.after),
-        ], needs: [VerdictSubject(SplitViewContract.self), VerdictSubject(ViewContract.layoutFrameChanged, on: RectangleContract.self)]) { s in
+        ], needs: [VerdictSubject(SplitViewContract.self), VerdictSubject(ViewContract.layoutFrame, on: RectangleContract.self)]) { s in
             let order = State(wrappedValue: [1, 2, 3])
             let clock = DriverClock()
             let frames = [Received<[Double]>(), Received<[Double]>(), Received<[Double]>()]
@@ -73,7 +73,7 @@
                 VStack {
                     SplitView(.horizontal) {
                         ForEach(order.wrappedValue, id: \.self) { index in
-                            Rectangle().onEvent(ViewContract.layoutFrameChanged) { frames[index - 1].values.append($0) }
+                            Rectangle().hearsLayoutFrame { frames[index - 1].values.append($0) }
                         }
                     }
                     .dividerThickness(8).width(316).height(80)

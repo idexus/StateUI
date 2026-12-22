@@ -23,8 +23,8 @@ struct ShownReadingDeclaration {
     /// The state it is read into, where it is read into one.
     var into: ShownReadingTarget? = nil
 
-    /// The number of the rectangle the property holds that is read, where the key reads one.
-    var part: RectPart? = nil
+    /// What is read of a frame, where the property is one.
+    var part: FramePart? = nil
 
     /// What one delivery does with the value as the host shows it.
     let deliver: @MainActor (MemberValue) -> Void
@@ -76,8 +76,8 @@ final class ShownReading: AnyShownReading {
     /// What was last delivered - the part read, where the key reads one: the same again is no delivery.
     private var delivered: MemberValue?
 
-    /// The number of the rectangle the property holds that is read: another is another observation.
-    private let part: RectPart?
+    /// What is read of a frame - its coordinates, one number of it: another is another observation.
+    private let part: FramePart?
 
     /// What the view shows of what is read: all the host told, or the part of it.
     private var shown: MemberValue? {

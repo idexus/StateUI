@@ -1127,9 +1127,6 @@ swift.conformance ViewBuilder: Swift.Sendable
 swift.conformance ViewContract: StateUI.Tier
 swift.conformance ViewContract: StateUI.WornContract
 swift.conformance ViewContract: Swift.Sendable
-swift.conformance ViewFrameStage: Swift.Equatable
-swift.conformance ViewFrameStage: Swift.Hashable
-swift.conformance ViewFrameStage: Swift.Sendable
 swift.conformance ViewGeometry: Swift.Sendable
 swift.conformance ViewScope: StateUI.View
 swift.conformance ViewScope: StateUI.Views
@@ -1408,7 +1405,6 @@ swift.enum VerticalAlignment: enum VerticalAlignment
 swift.enum VerticalTextAlignment: enum VerticalTextAlignment
 swift.enum ViewBuilder: @MainActor @resultBuilder enum ViewBuilder
 swift.enum ViewContract: enum ViewContract
-swift.enum ViewFrameStage: enum ViewFrameStage
 swift.enum VisualElementContract: enum VisualElementContract
 swift.enum WebNavigationKind: enum WebNavigationKind
 swift.enum WebNavigationResult: enum WebNavigationResult
@@ -1729,8 +1725,6 @@ swift.enum.case VerticalAlignment.top: case top
 swift.enum.case VerticalTextAlignment.bottom: case bottom
 swift.enum.case VerticalTextAlignment.center: case center
 swift.enum.case VerticalTextAlignment.top: case top
-swift.enum.case ViewFrameStage.layout: case layout
-swift.enum.case ViewFrameStage.presentation: case presentation
 swift.enum.case WebNavigationKind.back: case back
 swift.enum.case WebNavigationKind.forward: case forward
 swift.enum.case WebNavigationKind.newPage: case newPage
@@ -2589,9 +2583,6 @@ swift.method View.onDropped(files:gate:_:): @MainActor func onDropped(files type
 swift.method View.onDropped(files:policy:_:): @MainActor func onDropped(files types: [FileType], policy: GatePolicy, _ handler: @escaping ValueEventHandler<[ChosenFile]>) -> Self.Modified
 swift.method View.onDropped(gate:_:): @MainActor func onDropped(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
 swift.method View.onDropped(policy:_:): @MainActor func onDropped(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
-swift.method View.onFrameChanged(in:stage:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, _ handler: @escaping @MainActor @Sendable (Rect) throws -> Void) -> Self.Modified
-swift.method View.onFrameChanged(in:stage:gate:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, gate: Gate, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
-swift.method View.onFrameChanged(in:stage:policy:_:): @MainActor func onFrameChanged(in space: CoordinateSpace = .parent, stage: ViewFrameStage = .layout, policy: GatePolicy, _ handler: @escaping ValueEventHandler<Rect>) -> Self.Modified
 swift.method View.onFramesChanged(for:_:): @MainActor func onFramesChanged<Key>(for type: Key.Type, _ handler: @escaping @MainActor @Sendable (FrameSet<Key>) -> Void) -> Self.Modified where Key : Hashable
 swift.method View.onLinkOpened(_:): @MainActor func onLinkOpened(_ handler: @escaping @MainActor @Sendable (String) throws -> Void) -> Self.Modified
 swift.method View.onLinkOpened(gate:_:): @MainActor func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Self.Modified
@@ -3038,7 +3029,7 @@ swift.property SampleKeys.cornerRadius: var cornerRadius: SampleKey<CornerRadius
 swift.property SampleKeys.fill: var fill: SampleKey<Material> { get } in extension where Target : FilledShape
 swift.property SampleKeys.fontSize: var fontSize: SampleKey<Double> { get } in extension where Target : FontElement, Target : VisualElement
 swift.property SampleKeys.height: var height: SampleKey<Double> { get } in extension where Target : VisualElement
-swift.property SampleKeys.layoutFrame: var layoutFrame: SampleKey<Rect> { get } in extension where Target : VisualElement
+swift.property SampleKeys.layoutFrame: var layoutFrame: SampleKey<Rect> { get } in extension where Target : View
 swift.property SampleKeys.letterSpacing: var letterSpacing: SampleKey<Double> { get } in extension where Target : LetterSpacingElement, Target : VisualElement
 swift.property SampleKeys.lineHeight: var lineHeight: SampleKey<Double> { get } in extension where Target : LineHeightElement, Target : VisualElement
 swift.property SampleKeys.lineSpacing: var lineSpacing: SampleKey<Double> { get } in extension where Target : StackElement
@@ -3057,7 +3048,7 @@ swift.property SampleKeys.pivotY: var pivotY: SampleKey<Double> { get } in exten
 swift.property SampleKeys.placeholderColor: var placeholderColor: SampleKey<Color> { get } in extension where Target : TextInput
 swift.property SampleKeys.preferredHeight: var preferredHeight: SampleKey<Double> { get } in extension where Target : SpacerProperties, Target : VisualElement
 swift.property SampleKeys.preferredWidth: var preferredWidth: SampleKey<Double> { get } in extension where Target : SpacerProperties, Target : VisualElement
-swift.property SampleKeys.presentationFrame: var presentationFrame: SampleKey<Rect> { get } in extension where Target : VisualElement
+swift.property SampleKeys.presentationFrame: var presentationFrame: SampleKey<Rect> { get } in extension where Target : View
 swift.property SampleKeys.rotation: var rotation: SampleKey<Double> { get } in extension where Target : VisualElement
 swift.property SampleKeys.rotationX: var rotationX: SampleKey<Double> { get } in extension where Target : VisualElement
 swift.property SampleKeys.rotationY: var rotationY: SampleKey<Double> { get } in extension where Target : VisualElement
@@ -3349,6 +3340,7 @@ swift.subscript Binding.subscript(dynamicMember:): @MainActor subscript<Subject>
 swift.subscript FrameSet.subscript(_:): subscript(key: Key) -> Rect? { get }
 swift.subscript LayoutSubviews.subscript(_:): subscript(index: Int) -> LayoutSubview<ID> { get }
 swift.subscript LayoutSubviews.subscript(id:): subscript(id id: ID) -> LayoutSubview<ID>? { get }
+swift.subscript SampleKey.subscript(in:): subscript(in space: CoordinateSpace) -> SampleKey<Rect> { get } in extension where Value == Rect
 swift.subscript SplitViewLayout.subscript(panel:along:): subscript(panel key: SplitPanelKey, along orientation: Orientation) -> SplitPanelAdjustment? { get set }
 swift.subscript SplitViewLayout.subscript(slackAlong:): subscript(slackAlong orientation: Orientation) -> Double { get set }
 swift.type.method Application.register(): @MainActor static func register()
@@ -4067,7 +4059,7 @@ swift.type.property ViewContract.horizontalAlignment: static let horizontalAlign
 swift.type.property ViewContract.interaction: static let interaction: ElementProgram<ViewContract, Interaction>
 swift.type.property ViewContract.isDraggable: static let isDraggable: ElementProperty<ViewContract, Bool>
 swift.type.property ViewContract.layoutBody: static let layoutBody: ElementProperty<ViewContract, LayoutBody>
-swift.type.property ViewContract.layoutFrameChanged: static let layoutFrameChanged: ElementEvent<ViewContract, [Double]>
+swift.type.property ViewContract.layoutFrame: static let layoutFrame: ElementProperty<ViewContract, [Double]>
 swift.type.property ViewContract.localDragScope: static let localDragScope: ElementProperty<ViewContract, Int>
 swift.type.property ViewContract.longPressDuration: static let longPressDuration: ElementProperty<ViewContract, Double>
 swift.type.property ViewContract.longPressed: static let longPressed: ElementEvent<ViewContract, Void>
@@ -4079,7 +4071,7 @@ swift.type.property ViewContract.pinchUpdated: static let pinchUpdated: ElementE
 swift.type.property ViewContract.pointerMoved: static let pointerMoved: ElementEvent<ViewContract, Point?>
 swift.type.property ViewContract.pointerPressed: static let pointerPressed: ElementEvent<ViewContract, Point?>
 swift.type.property ViewContract.pointerReleased: static let pointerReleased: ElementEvent<ViewContract, Point?>
-swift.type.property ViewContract.presentationFrameChanged: static let presentationFrameChanged: ElementEvent<ViewContract, [Double]>
+swift.type.property ViewContract.presentationFrame: static let presentationFrame: ElementProperty<ViewContract, [Double]>
 swift.type.property ViewContract.presentationSample: static let presentationSample: ElementAct<ViewContract, Void, PresentationSample>
 swift.type.property ViewContract.rotationUpdated: static let rotationUpdated: ElementEvent<ViewContract, (GesturePhase, Double, Double)>
 swift.type.property ViewContract.splitLength: static let splitLength: ElementProperty<ViewContract, GridLength>
@@ -4108,7 +4100,6 @@ swift.type.property VisualElementContract.height: static let height: ElementProp
 swift.type.property VisualElementContract.ignoresInput: static let ignoresInput: ElementProperty<VisualElementContract, Bool>
 swift.type.property VisualElementContract.isVisible: static let isVisible: ElementProperty<VisualElementContract, Bool>
 swift.type.property VisualElementContract.layoutDirection: static let layoutDirection: ElementProperty<VisualElementContract, LayoutDirection>
-swift.type.property VisualElementContract.layoutFrame: static let layoutFrame: ElementProperty<VisualElementContract, Rect>
 swift.type.property VisualElementContract.maximumHeight: static let maximumHeight: ElementProperty<VisualElementContract, Double>
 swift.type.property VisualElementContract.maximumWidth: static let maximumWidth: ElementProperty<VisualElementContract, Double>
 swift.type.property VisualElementContract.minimumHeight: static let minimumHeight: ElementProperty<VisualElementContract, Double>
@@ -4117,7 +4108,6 @@ swift.type.property VisualElementContract.name: static let name: String
 swift.type.property VisualElementContract.opacity: static let opacity: ElementProperty<VisualElementContract, Double>
 swift.type.property VisualElementContract.pivotX: static let pivotX: ElementProperty<VisualElementContract, Double>
 swift.type.property VisualElementContract.pivotY: static let pivotY: ElementProperty<VisualElementContract, Double>
-swift.type.property VisualElementContract.presentationFrame: static let presentationFrame: ElementProperty<VisualElementContract, Rect>
 swift.type.property VisualElementContract.rotation: static let rotation: ElementProperty<VisualElementContract, Double>
 swift.type.property VisualElementContract.rotationX: static let rotationX: ElementProperty<VisualElementContract, Double>
 swift.type.property VisualElementContract.rotationY: static let rotationY: ElementProperty<VisualElementContract, Double>

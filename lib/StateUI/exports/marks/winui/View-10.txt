@@ -1,6 +1,6 @@
-# revision 69.3
+# revision 70.3
 Button.heldChanged: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
-Button.presentationFrameChanged: ✅
+Button.presentationFrame: ✅
 Button.swipeDirections: ✓ pan on Button: the relay's report of the press dragged handed to the host, no pointer sent
 Button.swipeThreshold: ✓ pan on Button: the relay's report of the press dragged handed to the host, no pointer sent
 Button.swiped: ✓ pan on Button: the relay's report of the press dragged handed to the host, no pointer sent
@@ -10,14 +10,14 @@ Canvas.dragText: ✓ dragAndDrop on Canvas: the relay's drag reports told by the
 Canvas.gridColumn: ✅
 Canvas.gridRow: ✅
 Canvas.isDraggable: ✓ dragAndDrop on Canvas: the relay's drag reports told by the driver, no drag WinUI began
-Canvas.layoutFrameChanged: ✅
+Canvas.layoutFrame: ✅
 Capsule.layoutBody: ✅
 Capsule.takesOneTapPerRun: ✓ tap on Capsule: the relay's report of the tap handed to the host, no pointer sent
 ColorPicker.panTouchCount: ✓ pan on ColorPicker: the relay's report of the press dragged handed to the host, no pointer sent
 ColorPicker.panUpdated: ✓ pan on ColorPicker: the relay's report of the press dragged handed to the host, no pointer sent
 ColorPicker.transition: ✅
 DatePicker.heldChanged: ✓ pressDown on DatePicker: the relay's report of the press handed to the host, no pointer sent
-Ellipse.presentationFrameChanged: ✅
+Ellipse.presentationFrame: ✅
 Ellipse.swipeDirections: ✓ pan on Ellipse: the relay's report of the press dragged handed to the host, no pointer sent
 Ellipse.swipeThreshold: ✓ pan on Ellipse: the relay's report of the press dragged handed to the host, no pointer sent
 Ellipse.swiped: ✓ pan on Ellipse: the relay's report of the press dragged handed to the host, no pointer sent
@@ -33,13 +33,13 @@ Layout.dragText: ✓ dragAndDrop on Layout: the relay's drag reports told by the
 Layout.gridColumn: ✅
 Layout.gridRow: ✅
 Layout.isDraggable: ✓ dragAndDrop on Layout: the relay's drag reports told by the driver, no drag WinUI began
-Layout.layoutFrameChanged: ✅
+Layout.layoutFrame: ✅
 Line.layoutBody: ✅
 Line.takesOneTapPerRun: ✓ tap on Line: the relay's report of the tap handed to the host, no pointer sent
 Map.panTouchCount: 🧩
 Map.panUpdated: 🧩
 Map.transition: 🧩
-Path.presentationFrameChanged: ✅
+Path.presentationFrame: ✅
 Path.swipeDirections: ✓ pan on Path: the relay's report of the press dragged handed to the host, no pointer sent
 Path.swipeThreshold: ✓ pan on Path: the relay's report of the press dragged handed to the host, no pointer sent
 Path.swiped: ✓ pan on Path: the relay's report of the press dragged handed to the host, no pointer sent
@@ -49,15 +49,15 @@ Picker.dragText: ✓ dragAndDrop on Picker: the relay's drag reports told by the
 Picker.gridColumn: ✅
 Picker.gridRow: ✅
 Picker.isDraggable: ✓ dragAndDrop on Picker: the relay's drag reports told by the driver, no drag WinUI began
-Picker.layoutFrameChanged: ✅
+Picker.layoutFrame: ✅
 Polygon.layoutBody: ✅
 Polygon.takesOneTapPerRun: ✓ tap on Polygon: the relay's report of the tap handed to the host, no pointer sent
 Polyline.panTouchCount: ✓ pan on Polyline: the relay's report of the press dragged handed to the host, no pointer sent
 Polyline.panUpdated: ✓ pan on Polyline: the relay's report of the press dragged handed to the host, no pointer sent
 Polyline.transition: ✅
 ProgressBar.heldChanged: ✓ pressDown on ProgressBar: the relay's report of the press handed to the host, no pointer sent
-Rectangle.layoutFrameChanged: ✅
-Rectangle.presentationFrameChanged: ✅
+Rectangle.layoutFrame: ✅
+Rectangle.presentationFrame: ✅
 Rectangle.swipeDirections: ✓ pan on Rectangle: the relay's report of the press dragged handed to the host, no pointer sent
 Rectangle.swipeThreshold: ✓ pan on Rectangle: the relay's report of the press dragged handed to the host, no pointer sent
 Rectangle.swiped: ✓ pan on Rectangle: the relay's report of the press dragged handed to the host, no pointer sent
@@ -70,7 +70,7 @@ ScrollView.dragText: ✓ dragAndDrop on ScrollView: the relay's drag reports tol
 ScrollView.gridColumn: ✅
 ScrollView.gridRow: ✅
 ScrollView.isDraggable: ✓ dragAndDrop on ScrollView: the relay's drag reports told by the driver, no drag WinUI began
-ScrollView.layoutFrameChanged: ✅
+ScrollView.layoutFrame: ✅
 SearchField.layoutBody: ✅
 SearchField.takesOneTapPerRun: ✓ tap on SearchField: the relay's report of the tap handed to the host, no pointer sent
 Separator.heldChanged: ✓ pressDown on Separator: the relay's report of the press handed to the host, no pointer sent
@@ -85,7 +85,7 @@ SplitView.panUpdated: ✓ pan on SplitView: the relay's report of the press drag
 SplitView.transition: ✅
 SplitView.transitionID: ✅
 Stack.heldChanged: ✓ pressDown on Stack: the relay's report of the press handed to the host, no pointer sent
-Stepper.presentationFrameChanged: ✅
+Stepper.presentationFrame: ✅
 Stepper.swipeDirections: ✓ pan on Stepper: the relay's report of the press dragged handed to the host, no pointer sent
 Stepper.swipeThreshold: ✓ pan on Stepper: the relay's report of the press dragged handed to the host, no pointer sent
 Stepper.swiped: ✓ pan on Stepper: the relay's report of the press dragged handed to the host, no pointer sent
@@ -95,13 +95,13 @@ Surface.dragText: ✓ dragAndDrop on Surface: the relay's drag reports told by t
 Surface.gridColumn: ✅
 Surface.gridRow: ✅
 Surface.isDraggable: ✓ dragAndDrop on Surface: the relay's drag reports told by the driver, no drag WinUI began
-Surface.layoutFrameChanged: ✅
-Text.presentationFrameChanged: ✅
+Surface.layoutFrame: ✅
+Text.presentationFrame: ✅
 Text.swipeDirections: ✓ pan on Text: the relay's report of the press dragged handed to the host, no pointer sent
 Text.swipeThreshold: ✓ pan on Text: the relay's report of the press dragged handed to the host, no pointer sent
 Text.swiped: ✓ pan on Text: the relay's report of the press dragged handed to the host, no pointer sent
 TextEditor.heldChanged: ✓ pressDown on TextEditor: the relay's report of the press handed to the host, no pointer sent
-TextField.presentationFrameChanged: ✅
+TextField.presentationFrame: ✅
 TextField.swipeDirections: ✓ pan on TextField: the relay's report of the press dragged handed to the host, no pointer sent
 TextField.swipeThreshold: ✓ pan on TextField: the relay's report of the press dragged handed to the host, no pointer sent
 TextField.swiped: ✓ pan on TextField: the relay's report of the press dragged handed to the host, no pointer sent
@@ -111,7 +111,7 @@ TimePicker.dragText: ✓ dragAndDrop on TimePicker: the relay's drag reports tol
 TimePicker.gridColumn: ✅
 TimePicker.gridRow: ✅
 TimePicker.isDraggable: ✓ dragAndDrop on TimePicker: the relay's drag reports told by the driver, no drag WinUI began
-TimePicker.layoutFrameChanged: ✅
+TimePicker.layoutFrame: ✅
 Toggle.dragEnded: ✓ dragAndDrop on Toggle: the relay's drag reports told by the driver, no drag WinUI began
 Toggle.dragStarting: ✓ dragAndDrop on Toggle: the relay's drag reports told by the driver, no drag WinUI began
 Toggle.dragText: ✓ dragAndDrop on Toggle: the relay's drag reports told by the driver, no drag WinUI began
@@ -119,14 +119,14 @@ Toggle.gridColumn: ✅
 Toggle.gridRow: ✅
 Toggle.isDraggable: ✓ dragAndDrop on Toggle: the relay's drag reports told by the driver, no drag WinUI began
 Toggle.layoutBody: ✅
-Toggle.layoutFrameChanged: ✅
+Toggle.layoutFrame: ✅
 Toggle.panTouchCount: ✓ pan on Toggle: the relay's report of the press dragged handed to the host, no pointer sent
 Toggle.panUpdated: ✓ pan on Toggle: the relay's report of the press dragged handed to the host, no pointer sent
 Toggle.takesOneTapPerRun: ✓ tap on Toggle: the relay's report of the tap handed to the host, no pointer sent
 Toggle.transition: ✅
 Toolbar.layoutBody: ✅
 Toolbar.takesOneTapPerRun: ✓ tap on Toolbar: the relay's report of the tap handed to the host, no pointer sent
-WebView.presentationFrameChanged: ✅
+WebView.presentationFrame: ✅
 WebView.swipeDirections: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
 WebView.swipeThreshold: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
 WebView.swiped: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
@@ -136,4 +136,4 @@ ZStack.dragText: ✓ dragAndDrop on ZStack: the relay's drag reports told by the
 ZStack.gridColumn: ✅
 ZStack.gridRow: ✅
 ZStack.isDraggable: ✓ dragAndDrop on ZStack: the relay's drag reports told by the driver, no drag WinUI began
-ZStack.layoutFrameChanged: ✅
+ZStack.layoutFrame: ✅

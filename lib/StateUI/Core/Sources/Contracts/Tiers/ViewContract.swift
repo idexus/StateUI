@@ -56,14 +56,14 @@ public enum ViewContract: Tier {
     /// gone from the view - `false`. What `ControlState.dragging` follows.
     public static let heldChanged = ElementEvent<Self, Bool>("heldChanged", layer: .stateUI)
 
-    /// The view's layout gave it another place: eight numbers - x, y, width, height, the
-    /// window's x and y, and the safe area's x and y - of where it is put, whether or not it has come there.
-    public static let layoutFrameChanged = ElementEvent<Self, [Double]>("layoutFrameChanged", layer: .native)
+    /// Where the view's layout puts it, read by its key, `\.layoutFrame`: its destination, whether or not it
+    /// has come there. Eight numbers - x, y, width, height, the window's x and y, and the safe area's x and y - of
+    /// which the key takes its space's.
+    public static let layoutFrame = ElementProperty<Self, [Double]>("layoutFrame", layer: .native)
 
-    /// The view is drawn elsewhere: the same eight numbers of the rectangle around what is drawn of it - on its
-    /// way to its place, and under its own transform.
-    public static let presentationFrameChanged = ElementEvent<Self, [Double]>(
-        "presentationFrameChanged", layer: .native)
+    /// The rectangle around what is drawn of the view, read by its key, `\.presentationFrame`: on its way to
+    /// its place, and under its own transform. The same eight numbers.
+    public static let presentationFrame = ElementProperty<Self, [Double]>("presentationFrame", layer: .native)
 
     /// Which column of a Grid the view sits in.
     public static let gridColumn = ElementProperty<Self, Int>("gridColumn", layer: .stateUI, travels: false)
@@ -177,5 +177,5 @@ public enum ViewContract: Tier {
     public static let splitLength = ElementProperty<Self, GridLength>("splitLength", layer: .stateUI)
 
     /// The tier's own members.
-    public static let members: [any ContractMember] = [allowsDrop, area, dragEntered, dragExited, dragStarting, dragText, textDropped, droppedFileTypes, dragEnded, dismissed, filesDropped, heldChanged, layoutFrameChanged, presentationFrameChanged, gridColumn, gridColumnSpan, gridRow, gridRowSpan, longPressed, longPressDuration, horizontalAlignment, interaction, isDraggable, localDragScope, margin, panTouchCount, panUpdated, layoutBody, pinchUpdated, pointerMoved, pointerPressed, pointerReleased, presentationSample, rotationUpdated, swipeDirections, swipeThreshold, swiped, splitLength, takesOneTapPerRun, tapCount, tapped, transition, transitionID, transitionScope, verticalAlignment]
+    public static let members: [any ContractMember] = [allowsDrop, area, dragEntered, dragExited, dragStarting, dragText, textDropped, droppedFileTypes, dragEnded, dismissed, filesDropped, heldChanged, gridColumn, gridColumnSpan, gridRow, gridRowSpan, longPressed, longPressDuration, horizontalAlignment, interaction, isDraggable, localDragScope, margin, panTouchCount, panUpdated, layoutBody, layoutFrame, pinchUpdated, pointerMoved, pointerPressed, pointerReleased, presentationFrame, presentationSample, rotationUpdated, swipeDirections, swipeThreshold, swiped, splitLength, takesOneTapPerRun, tapCount, tapped, transition, transitionID, transitionScope, verticalAlignment]
 }

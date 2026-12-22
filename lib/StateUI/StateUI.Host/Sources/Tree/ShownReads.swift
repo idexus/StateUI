@@ -54,9 +54,7 @@ final class ShownReads {
         }
         for (element, frames) in read.values.sorted(by: { $0.element.mount < $1.element.mount })
         where element.viewFrameReads != frames {
-            let readers = element.viewFrameReaders
-            element.viewFrameReads = frames
-            element.settleViewFrameReaders(from: readers)
+            element.readFrame(as: frames)
             // One that is the application's no more is followed no more, whatever keeps it a while.
             if element.lifecycle == .active { element.native.viewFrameReadersChanged() }
         }

@@ -55,7 +55,7 @@
                 s.start {
                     VStack {
                         Text(Self.long).lineBreak(.wordWrap).maximumLines(lines.wrappedValue).width(100)
-                            .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("label")
+                            .hearsLayoutFrame { frames.values.append($0) }.id("label")
                         Button("More") { lines.wrappedValue = 3 }.id("change")
                         Button("Fewer") { lines.wrappedValue = 1 }.id("fewer")
                     }

@@ -40,12 +40,12 @@ extension KeyboardElementFamily {
         ConformanceCase("SplitDivider.theFocusedDividerTakesOnlyTheArrowsAcrossItsBoundary", proves: [
             VerdictSubject(KeyboardElementContract.keysTaken, on: SplitDividerContract.name),
             VerdictSubject(KeyboardElementContract.keyPressed, on: SplitDividerContract.name),
-        ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: RectangleContract.self)]) { s in
+        ], needs: [VerdictSubject(ViewContract.layoutFrame, on: RectangleContract.self)]) { s in
             let frame = Received<[Double]>()
             s.start {
                 VStack {
                     SplitView(.horizontal) {
-                        Rectangle().onEvent(ViewContract.layoutFrameChanged) { frame.values.append($0) }
+                        Rectangle().hearsLayoutFrame { frame.values.append($0) }
                         Rectangle()
                     }.dividerThickness(8).width(208).height(80)
                 }

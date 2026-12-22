@@ -512,9 +512,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A view's frame is read by its key.** `.frame(into:)` is gone. A view's two rectangles are properties it
   shows, read like any other: `\.layoutFrame` is where its layout puts it, `\.presentationFrame` the rectangle around
   what is drawn of it, and `\.layoutFrame.width` - `x`, `y`, `width`, `height` - one number, delivered as that
-  number changes. A reading is handed where the view stands as it begins, takes a cadence, and is delivered once
-  the frame showing it is shown or as the platform's layout pass ends; `.onFrameChanged` still hears the frame in
-  the layout's own pass.
+  number changes. A reading is handed where the view stands as it begins, takes a cadence, and is delivered as the
+  platform's layout pass ends or once the frame showing it is shown.
 
   ```swift
   // before
@@ -529,6 +528,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   A host built on `StateUIHost` answers `NativeElement.viewFrameReadersChanged()` with what it does as a patch is in:
   it follows its view while the tree reads where it stands. Its `standingValue(_:)` says where a scroller stands
   within its reach and what a slider and a stepper show, which a reading of them delivers.
+- **A frame has one reading.** `.onFrameChanged` is gone. Write `.samples(\.layoutFrame) { … }` for it,
+  `.samples(\.layoutFrame[in: .global]) { … }` for `in: .global`, and `\.layoutFrame.width` where one number is needed.
+  For a handler that awaits, read the frame into a state and write `.onChanged(state, policy:)` on it. In the
+  contracts `ViewContract.frameChanged` is gone, and `ViewContract.layoutFrame` holds the report's eight numbers.
 - **A reading reads what a view shows, by its key.** `.samples($fade, into: $shown, cadence)` becomes
   `.samples(\.opacity, into: $shown, cadence)` on the view that shows `fade`, or `.samples(\.opacity) { ... }`. It
   is taken once the frame showing it is shown, so its pace is counted in the time the host animates by, and the
@@ -616,10 +619,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   under their layout's `.motionLaw(_:)` and a size under its view's, read or not. A size or a place worked out from a
   measurement says `.motionLaw(.none)` itself - on the view for its size, on the layout for where it puts its
   children. A host built on `StateUIHost` no longer sets `TravelingPlaces.framesRead`.
-- **A frame is read where the layout puts the view.** `.onFrameChanged` and a reading of `\.layoutFrame` report the
+- **A frame is read where the layout puts the view.** A reading of `\.layoutFrame` reports the
   layout's rectangle: a view traveling to a new place reports where it is going, once, where it reported every step of
   the way. The steps are the presentation's (`\.presentationFrame`, below). In the contracts
-  `VisualElementContract.frame` is `layoutFrame` and `ViewContract.frameChanged` is `layoutFrameChanged`.
+  `VisualElementContract.frame` is `ViewContract.layoutFrame`.
 - **A hand's speed is no longer written into a value.** `$x.journey.velocity = update.velocity.x` is gone with the
   setter. A throw is a movement of its own: a cubic-out movement sets out three times as fast as it averages, so one
   to `update.total.x + update.velocity.x * seconds / 3` over `seconds` goes on at the hand's speed and slows to rest.
@@ -905,8 +908,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   layout's motion law or the application's, and what it holds moves with it. A child given its first place and one a
   resized window moved still stand there at once. A test that reads such a frame straight after `send(_:)` and
   `flush()` reads where it has got to: advance the clock, `perform(_:)` the act, or open the window with
-  `motionLaw: .none`. A reader of the presentation stage hears each place on the way and the place it lands at,
-  one of the layout stage where it goes. A frame read in the parent's space, `onFrameChanged(in: .parent)`, is now
+  `motionLaw: .none`. A reading of `\.presentationFrame` is handed each place on the way and the place it lands at,
+  one of `\.layoutFrame` where it goes. A frame read in the parent's space, `\.layoutFrame`, is now
   the view's place in the view holding it, as on every host, where a test window said where it stood in the window.
   [Testing](docs/interface/testing.md)
 - **StateUI's own applications and service are named under `dev.stateui`,** where each was under `com.stateui`: the
@@ -1431,10 +1434,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   write of another number of the same state leaves the hand its own either way.
 - **Snaps with no range.** `.snaps(.every(1))` on a value given no range is every whole number, worked out and
   never listed, and a list stands as written; only `.endpoints` needs a range.
-- **A view's two rectangles.** `.onFrameChanged(in:stage:)` takes a `ViewFrameStage`: `.layout`, unless said, is
-  where the view's layout puts it, and `.presentation` the rectangle around what is drawn of it - every step of
-  its way to a new place, and its own `.scale`, `.rotation` and move. A reading names each by its key, so one view
-  is read into two states: `.samples(\.layoutFrame, into: $placed).samples(\.presentationFrame, into: $drawn)`.
+- **A view's two rectangles.** `\.layoutFrame` is where the view's layout puts it, and `\.presentationFrame` the
+  rectangle around what is drawn of it - every step of its way to a new place, and its own `.scale`, `.rotation`
+  and move. Each has its key, so one view is read into two states: `.samples(\.layoutFrame, into: $placed).samples(\.presentationFrame, into: $drawn)`.
 - **A custom layout follows a state an engine works out.** `.following($tilt)` runs the arithmetic at a write of
   where the state is going, as before; where it needs where a value stands on its way, an engine sampling it writes
   a state the layout follows - `.engine(sampling: $tilt) { _, tilt in leaning = tilt.value; return .wait }` with

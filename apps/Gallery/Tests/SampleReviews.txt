@@ -51,12 +51,12 @@ FilesSample.swift 767a8a26df061299
 FontSample.swift 545abbffd87a7f7e
 FoundationProbeSample.swift 082c10765b6f8526
 GateSample.swift 7d1055a3324e7b4c
-GeometryReaderSample.swift f29bdeca55f83356
+GeometryReaderSample.swift e0eea8c35e439cd2
 GridSample.swift d0eb2c630aeaf987
 HTTPRequestSample.swift 1a3f2d610360cfb7
 HandMovesStateSample.swift b9dc6b7fb5b82ac1
 HandOnViewSample.swift b318f9469283d986
-HomeScreenSample.swift 29802bf05cc36223
+HomeScreenSample.swift e22cff32e1f2e533
 HostTimeSample.swift ee3f68a36d4d8f42
 IconButtonSample.swift dcdfbe150e013327
 IconSample.swift 7285229349d2efda
@@ -98,7 +98,7 @@ NextFieldSample.swift e81342fc982329ec
 OnChangedSample.swift 6b50ccf769a2ba63
 OutlineSample.swift 7dc05c5a74304f70
 PacedStateSample.swift 475c72f22d25259d
-PageFootSample.swift ffe6ce4c6b111df7
+PageFootSample.swift 4e028b35a24dab1c
 PanSample.swift 2c9ca8c43bd035b6
 PanelHeaderSample.swift 43433e348ad720ac
 PersistentStateSample.swift 59ff836e4d9457bb
@@ -168,5 +168,5 @@ WindowClosingSample.swift a4fa76cf0fc965ec
 WindowEditorsSample.swift 856435e199ee17c9
 WindowOverlaySample.swift de81ee3c1e890540
 WindowPhaseSample.swift b36eb51d20d25965
-WindowSample.swift a50a4d5b0b6b4bf2
+WindowSample.swift 2b234a554adfa2ac
 ZStackSample.swift e47f7a47007967d7

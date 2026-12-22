@@ -201,7 +201,7 @@ the application was compiled for.
 
 Use `device.info.formFactor` for a semantic form-factor decision, never for
 layout: a window can be smaller than its display, and resized. Lay out by the
-room a view is given - `.onFrameChanged` and `GeometryReader`
+room a view is given - `.samples(\.layoutFrame)` and `GeometryReader`
 ([layout](../interface/layout.md)) - and read display points (`pixels / density`) for the
 screen itself, whose numbers are nil before the first host report. Use `app.info.theme` only when logic itself branches on the
 theme; themed colors resolve through the style and color system directly.

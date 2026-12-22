@@ -18,7 +18,7 @@
             VerdictSubject(StackContract.self), VerdictSubject(StackContract.orientation),
         ], needs: [
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
-            VerdictSubject(ViewContract.layoutFrameChanged, on: RectangleContract.self),
+            VerdictSubject(ViewContract.layoutFrame, on: RectangleContract.self),
         ]) { s in
             let vertical = State(wrappedValue: false)
             let frames = Received<[Double]>()
@@ -27,7 +27,7 @@
                     Stack(vertical.wrappedValue ? .vertical : .horizontal) {
                         Rectangle().width(20).height(20)
                         Rectangle().width(20).height(20)
-                            .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
+                            .hearsLayoutFrame { frames.values.append($0) }
                             .id("cell")
                     }
                     .alignment(horizontal: .start, vertical: .top)

@@ -16,14 +16,14 @@
     private static var changesAxis: ConformanceCase {
         ConformanceCase("theAxisPlacesTheSamePanels", proves: [
             VerdictSubject(SplitViewContract.self), VerdictSubject(SplitViewContract.orientation),
-        ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: RectangleContract.self)]) { s in
+        ], needs: [VerdictSubject(ViewContract.layoutFrame, on: RectangleContract.self)]) { s in
             let axis = State(wrappedValue: Orientation.horizontal)
             let frame = Received<[Double]>()
             s.start {
                 VStack {
                     SplitView(axis.wrappedValue) {
                         Rectangle().splitLength(.fixed(50))
-                        Rectangle().onEvent(ViewContract.layoutFrameChanged) { frame.values.append($0) }.id("last")
+                        Rectangle().hearsLayoutFrame { frame.values.append($0) }.id("last")
                     }
                     .dividerThickness(8)
                     .width(200).height(160)
@@ -47,7 +47,7 @@
         ConformanceCase("anAdjustmentReturnsOnItsOwnAxis", proves: [
             VerdictSubject(SplitViewContract.resized), VerdictSubject(SplitViewContract.adjustments),
         ], needs: [
-            VerdictSubject(SplitDividerContract.self), VerdictSubject(ViewContract.layoutFrameChanged, on: RectangleContract.self),
+            VerdictSubject(SplitDividerContract.self), VerdictSubject(ViewContract.layoutFrame, on: RectangleContract.self),
         ]) { s in
             let axis = State(wrappedValue: Orientation.horizontal)
             let first = Received<[Double]>()
@@ -56,9 +56,9 @@
             s.start(clock: DriverClock()) {
                 VStack {
                     SplitView(axis.wrappedValue) {
-                        Rectangle().onEvent(ViewContract.layoutFrameChanged) { first.values.append($0) }
-                        Rectangle().onEvent(ViewContract.layoutFrameChanged) { middle.values.append($0) }
-                        Rectangle().onEvent(ViewContract.layoutFrameChanged) { last.values.append($0) }
+                        Rectangle().hearsLayoutFrame { first.values.append($0) }
+                        Rectangle().hearsLayoutFrame { middle.values.append($0) }
+                        Rectangle().hearsLayoutFrame { last.values.append($0) }
                     }
                     .dividerThickness(8).width(316).height(316)
                 }

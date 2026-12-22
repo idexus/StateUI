@@ -12,8 +12,8 @@ final class FrameKeyTests: XCTestCase {
     private var model = Model()
     private var generation: Int32 = 0
 
-    private let layoutFrame = VisualElementContract.layoutFrame.token
-    private let presentationFrame = VisualElementContract.presentationFrame.token
+    private let layoutFrame = ViewContract.layoutFrame.token
+    private let presentationFrame = ViewContract.presentationFrame.token
 
     override func setUp() async throws {
         OpenScenes.shared.reset()
@@ -44,32 +44,54 @@ final class FrameKeyTests: XCTestCase {
     /// woken for.
     @discardableResult
     private func stands(_ frame: Rect, at time: Double) throws -> Double? {
-        XCTAssertTrue(HostBoundary.shown(frame.memberValue, of: layoutFrame, at: try box()), "nothing reads it there")
+        let numbers = [frame.x, frame.y, frame.width, frame.height, frame.x + 100, frame.y + 100, frame.x + 100, frame.y + 60]
+        XCTAssertTrue(HostBoundary.shown(.numbers(numbers), of: layoutFrame, at: try box()), "nothing reads it there")
         return HostBoundary.frameApplied(at: time)
     }
 
-    /// A FRAME KEY NAMES THE CONTRACT'S MEMBER, AND ONE NUMBER OF IT: the whole reads back a rectangle, a number
-    /// of it that number - of what is a rectangle alone.
-    func testAFrameKeyNamesTheMemberAndANumberOfIt() {
+    /// A FRAME KEY NAMES THE CONTRACT'S MEMBER, ITS COORDINATES AND ONE NUMBER OF IT: the whole reads back a rectangle in
+    /// the space it names, a number of it that number - of a frame's eight numbers alone.
+    func testAFrameKeyNamesTheMemberItsSpaceAndANumberOfIt() {
         let keys = SampleKeys<Rectangle>()
-        let standing = Rect(x: 10, y: 20, width: 100, height: 60)
+        let report = MemberValue.numbers([10, 20, 100, 60, 110, 120, 110, 80])
 
         XCTAssertEqual(keys.layoutFrame.property, layoutFrame)
         XCTAssertEqual(keys.presentationFrame.property, presentationFrame)
-        XCTAssertNil(keys.layoutFrame.part, "the whole")
-        XCTAssertEqual(keys.layoutFrame.reading(standing.memberValue), standing)
+        let spaces: [(SampleKey<Rect>, CoordinateSpace, Rect)] = [
+            (keys.layoutFrame, .parent, Rect(x: 10, y: 20, width: 100, height: 60)),
+            (keys.layoutFrame[in: .global], .global, Rect(x: 110, y: 120, width: 100, height: 60)),
+            (keys.layoutFrame[in: .safeArea], .safeArea, Rect(x: 110, y: 80, width: 100, height: 60)),
+        ]
+        for (key, space, rect) in spaces {
+            XCTAssertEqual(key.part, FramePart(space: space))
+            XCTAssertEqual(key.reading(report), rect, "\(space)")
+            XCTAssertEqual(key.part?.of(report), rect.memberValue, "\(space)")
+        }
 
-        let numbers: [(SampleKey<Double>, RectPart, Double)] = [
-            (keys.layoutFrame.x, .x, 10), (keys.layoutFrame.y, .y, 20),
-            (keys.layoutFrame.width, .width, 100), (keys.presentationFrame.height, .height, 60),
+        let numbers: [(SampleKey<Double>, FramePart, Double)] = [
+            (keys.layoutFrame.x, FramePart(number: .x), 10), (keys.layoutFrame.y, FramePart(number: .y), 20),
+            (keys.layoutFrame.width, FramePart(number: .width), 100),
+            (keys.presentationFrame.height, FramePart(number: .height), 60),
+            (keys.layoutFrame[in: .safeArea].y, FramePart(space: .safeArea, number: .y), 80),
         ]
         for (key, part, number) in numbers {
             XCTAssertEqual(key.part, part)
-            XCTAssertEqual(key.reading(standing.memberValue), number, "\(part)")
-            XCTAssertEqual(part.of(standing.memberValue), .number(number), "\(part)")
+            XCTAssertEqual(key.reading(report), number, "\(part)")
+            XCTAssertEqual(part.of(report), .number(number), "\(part)")
         }
         XCTAssertEqual(keys.presentationFrame.height.property, presentationFrame)
-        XCTAssertNil(keys.layoutFrame.width.reading(.number(3)), "what is no rectangle has no width")
+        XCTAssertNil(keys.layoutFrame.width.reading(.number(3)), "what is no frame has no width")
+    }
+
+    /// A SCROLL IS DELIVERED TO THE SPACE IT MOVES: the window's corner moves, and the parent's reading hears nothing.
+    func testAMoveIsDeliveredToTheSpaceItMovesAlone() {
+        let renders = Renders()
+        var (inParent, inWindow): ([Double], [Double]) = ([], [])
+        renders.render(Rectangle().samples(\.layoutFrame.y) { inParent.append($0) }
+            .samples(\.layoutFrame[in: .global].y) { inWindow.append($0) }.node)
+        for y in [120.0, 90, 60] { renders.stands(.numbers([10, 20, 100, 60, 110, y, 110, y - 40])) }
+        XCTAssertEqual(inParent, [20])
+        XCTAssertEqual(inWindow, [120, 90, 60])
     }
 
     /// A RENDER NAMES A FRAME READ, ONCE A STAGE, AND DRIVES NOTHING: the whole and its numbers are one read of

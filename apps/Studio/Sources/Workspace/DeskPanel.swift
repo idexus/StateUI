@@ -30,7 +30,7 @@ struct DeskPanel: View {
         .onFocusWithinChanged { inside in
             if inside { session.edit { $0.activate(panel.id) } }
         }
-        .onFrameChanged(in: .global) { geometry.panels[panel.id] = $0 }
+        .samples(\.layoutFrame[in: .global]) { geometry.panels[panel.id] = $0 }
         .accessibilityIdentifier("studio.panel.\(panel.id)")
     }
 }

@@ -312,6 +312,25 @@ final class Renders {
         }
     }
 
+    /// The views reading their frame by key, in the tree's order: where the layout puts them, or where they are `drawn`.
+    func frameReaders(drawn: Bool = false) -> [RenderedNode] {
+        var found: [RenderedNode] = []
+        func walk(_ node: RenderedNode) {
+            if node.reads(frameOf: drawn) { found.append(node) }
+            node.children.forEach(walk)
+        }
+        rendered.map(walk)
+        return found
+    }
+
+    /// Tells the view reading its frame, the one at `index` among them, that its frame is `numbers`, as a host does once
+    /// a frame shows it.
+    func stands(_ numbers: MemberValue, reader index: Int = 0, drawn: Bool = false) {
+        let readers = frameReaders(drawn: drawn)
+        guard readers.indices.contains(index) else { return XCTFail("no view reads its frame at \(index)") }
+        readers[index].stands(numbers, drawn: drawn)
+    }
+
     /// Runs the closure an id refers to, the way a dispatched event does.
     ///
     /// Goes through `Renderer.start`, which is what `HostBoundary.dispatch`
@@ -1199,4 +1218,17 @@ func standing<Value: CarriedValue>(_ number: Int32, as kind: Value.Type) -> Valu
     hostAttachment(of: number)
         .flatMap(HostBoundary.value(for:))
         .flatMap(Value.init(carried:))
+}
+
+extension RenderedNode {
+    /// Whether the view reads where its layout puts it, or where it is `drawn`.
+    func reads(frameOf drawn: Bool) -> Bool {
+        shown.contains { $0.property == (drawn ? .presentationFrame : .layoutFrame) }
+    }
+
+    /// Tells the view's readings of its frame that it is `numbers`, and takes them.
+    func stands(_ numbers: MemberValue, drawn: Bool = false) {
+        for reading in shown where reading.property == (drawn ? .presentationFrame : .layoutFrame) { reading.tell(numbers) }
+        HostBoundary.frameApplied(at: 0)
+    }
 }

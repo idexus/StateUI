@@ -20,7 +20,7 @@ struct SplitWorkspace: View {
                     .ignoresInput(true)
             }
         }
-        .onFrameChanged(in: .global) { frame in
+        .samples(\.layoutFrame[in: .global]) { frame in
             geometry.surface = frame
             session.measured(frame, keyboardCover: window.isOnScreenKeyboardVisible)
         }

@@ -107,7 +107,7 @@
         _ content: () -> any View
     ) -> AnyView {
         let dressing = Dressing([
-            Write(SafeAreaElementContract.ignoresSafeArea, ignores), Hear(ViewContract.layoutFrameChanged, heard),
+            Write(SafeAreaElementContract.ignoresSafeArea, ignores), HearFrame(ViewContract.layoutFrame, heard),
         ], id: "layout")
         let held = AnyView(content())
         switch element {

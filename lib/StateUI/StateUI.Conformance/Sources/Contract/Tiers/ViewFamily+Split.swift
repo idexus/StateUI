@@ -10,7 +10,7 @@ extension ViewFamily {
         ConformanceCase("\(element).itsSplitLengthSetsTheRoomBeforeTheNextPanel", proves: [
             VerdictSubject(ViewContract.splitLength, on: element),
         ], needs: [
-            VerdictSubject(SplitViewContract.self), VerdictSubject(ViewContract.layoutFrameChanged, on: RectangleContract.self),
+            VerdictSubject(SplitViewContract.self), VerdictSubject(ViewContract.layoutFrame, on: RectangleContract.self),
         ]) { s in
             let width = State(wrappedValue: 64.0)
             let frame = Received<[Double]>()
@@ -18,7 +18,7 @@ extension ViewFamily {
                 VStack {
                     SplitView(.horizontal) {
                         Specimens.view(element, [Write(ViewContract.splitLength, GridLength.fixed(width.wrappedValue))])
-                        Rectangle().onEvent(ViewContract.layoutFrameChanged) { frame.values.append($0) }
+                        Rectangle().hearsLayoutFrame { frame.values.append($0) }
                     }
                     .dividerThickness(8).width(200).height(80)
                 }

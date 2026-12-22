@@ -335,28 +335,30 @@ private final class Renders {
     /// told it stands in a room, and described whole again - until no reader
     /// is left untold, as a reader builds its content only once it is told.
     func laid(_ tree: () -> Node, width: Double = 390, height: Double = 800) -> RenderedNode {
-        var told: Set<Int32> = []
-        var patch = render(tree())
+        var told: Set<ObjectIdentifier> = []
+        render(tree())
 
         for _ in 0..<3 {
-            var untold: [Int32] = []
+            var untold: [RenderedNode] = []
 
-            func walk(_ node: HostPatch) {
-                if let id = node.events?[.layoutFrameChanged], !told.contains(id) { untold.append(id) }
+            func walk(_ node: RenderedNode) {
+                let reads = node.shown.contains { $0.property == ViewContract.layoutFrame.token }
+                if reads, !told.contains(ObjectIdentifier(node)) { untold.append(node) }
                 node.children.forEach(walk)
             }
 
-            walk(patch)
+            rendered.map(walk)
             guard !untold.isEmpty else { break }
 
-            for id in untold {
-                fire(id, with: [.numbers([0, 0, width, height, 0, 0, 0, 0])])
-                told.insert(id)
+            for node in untold {
+                for reading in node.shown where reading.property == ViewContract.layoutFrame.token {
+                    reading.tell(.numbers([0, 0, width, height, 0, 0, 0, 0]))
+                }
+                told.insert(ObjectIdentifier(node))
             }
+            HostBoundary.frameApplied(at: 0)
 
-            let result = differ.reconcile(rendered, with: tree(), describeAll: true)
-            rendered = result.node
-            patch = result.patch
+            rendered = differ.reconcile(rendered, with: tree(), describeAll: true).node
         }
 
         return rendered!

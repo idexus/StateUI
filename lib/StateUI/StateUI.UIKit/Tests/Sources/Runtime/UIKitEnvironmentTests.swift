@@ -127,7 +127,7 @@ final class UIKitEnvironmentTests: XCTestCase {
                 Rectangle()
                     .fill(.steelBlue)
             }
-                .onFrameChanged { room in
+                .samples(\.layoutFrame) { room in
                     heard.values.append([
                         room.width > room.height, StandardEnvironment.device.display.orientation == .landscape,
                     ])

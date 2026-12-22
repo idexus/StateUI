@@ -13,11 +13,11 @@
         [
             ConformanceCase("standsAloneShowingItsRoot", proves: [
                 VerdictSubject(NavigationStackContract.self),
-            ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Text")]) { s in
+            ], needs: [VerdictSubject(ViewContract.layoutFrame, on: "Text")]) { s in
                 let frames = Received<[Double]>()
                 s.start {
                     NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
-                        Text("Root").onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
+                        Text("Root").hearsLayoutFrame { frames.values.append($0) }
                     } destination: { _ in Text("Pushed") }
                 }
                 s.settle { MemberCases.laidOut(frames) }

@@ -77,22 +77,22 @@
         ConformanceCase("Rectangle.aTransformMovesWhatIsDrawnNotItsFrame", proves: [
             VerdictSubject(VisualElementContract.translationX, on: "Rectangle"),
             VerdictSubject(VisualElementContract.scale, on: "Rectangle"),
-        ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle")]) { s in
+        ], needs: [VerdictSubject(ViewContract.layoutFrame, on: "Rectangle")]) { s in
             let outer = Received<[Double]>(), moved = Received<[Double]>()
             let held = Received<[Double]>(), inner = Received<[Double]>()
             s.start {
                 VStack {
                     Rectangle().fill(.red).width(40).height(20).translationX(50).scale(2)
-                        .onEvent(ViewContract.layoutFrameChanged) { moved.values.append($0) }
+                        .hearsLayoutFrame { moved.values.append($0) }
                     VStack {
                         Rectangle().fill(.blue).width(40).height(20)
-                            .onEvent(ViewContract.layoutFrameChanged) { inner.values.append($0) }
+                            .hearsLayoutFrame { inner.values.append($0) }
                     }
                     .translationX(30)
-                    .onEvent(ViewContract.layoutFrameChanged) { held.values.append($0) }
+                    .hearsLayoutFrame { held.values.append($0) }
                 }
                 .alignment(horizontal: .start, vertical: .top)
-                .onEvent(ViewContract.layoutFrameChanged) { outer.values.append($0) }
+                .hearsLayoutFrame { outer.values.append($0) }
             }
             s.settle { [outer, moved, held, inner].allSatisfy { !$0.values.isEmpty } }
             s.turn()
@@ -538,7 +538,7 @@
     static func directingItsChild(_ layout: String) -> ConformanceCase {
         ConformanceCase("\(layout).placesItsChildInItsDirection", proves: [
             VerdictSubject(VisualElementContract.layoutDirection, on: layout),
-        ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self), VerdictSubject(VisualElementContract.layoutFrame, on: "Rectangle")]) { s in
+        ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self), VerdictSubject(ViewContract.layoutFrame, on: "Rectangle")]) { s in
             let room = State(wrappedValue: Rect(x: -1, y: 0, width: 0, height: 0))
             let direction = State(wrappedValue: LayoutDirection.leftToRight)
             s.start {
@@ -604,7 +604,7 @@
     static func sized(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).standsAtItsStatedSize", proves: [
             VerdictSubject(VisualElementContract.width, on: element), VerdictSubject(VisualElementContract.height, on: element),
-        ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: element)]) { s in
+        ], needs: [VerdictSubject(ViewContract.layoutFrame, on: element)]) { s in
             let frames = Received<[Double]>()
             s.start {
                 VStack {
@@ -628,7 +628,7 @@
             VerdictSubject(VisualElementContract.minimumWidth, on: element),
             VerdictSubject(VisualElementContract.maximumHeight, on: element),
             VerdictSubject(VisualElementContract.minimumHeight, on: element),
-        ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: element)]) { s in
+        ], needs: [VerdictSubject(ViewContract.layoutFrame, on: element)]) { s in
             let narrowed = Received<[Double]>()
             let widened = Received<[Double]>()
             s.start {
@@ -661,7 +661,7 @@
             VerdictSubject(VisualElementContract.maximumWidth, on: element),
             VerdictSubject(VisualElementContract.maximumHeight, on: element),
         ], needs: [
-            VerdictSubject(ViewContract.layoutFrameChanged, on: element), VerdictSubject(ViewContract.horizontalAlignment, on: element),
+            VerdictSubject(ViewContract.layoutFrame, on: element), VerdictSubject(ViewContract.horizontalAlignment, on: element),
             VerdictSubject(ViewContract.verticalAlignment, on: element),
         ]) { s in
             let across = Received<[Double]>()
@@ -764,7 +764,7 @@
     @MainActor
     static func framed(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).itsFrameLandsInItsState", proves: [
-            VerdictSubject(VisualElementContract.layoutFrame, on: element),
+            VerdictSubject(ViewContract.layoutFrame, on: element),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let clock = DriverClock()
             let room = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
@@ -798,8 +798,8 @@
     @MainActor
     static func drawnFramed(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).itsDrawnFrameLandsInItsState", proves: [
-            VerdictSubject(VisualElementContract.presentationFrame, on: element),
-        ], needs: [VerdictSubject(VisualElementContract.layoutFrame, on: element)]) { s in
+            VerdictSubject(ViewContract.presentationFrame, on: element),
+        ], needs: [VerdictSubject(ViewContract.layoutFrame, on: element)]) { s in
             let placed = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
             let drawn = State(wrappedValue: Rect(x: 0, y: 0, width: 0, height: 0))
             s.start {
@@ -810,7 +810,7 @@
                             Write(ViewContract.horizontalAlignment, HorizontalAlignment.start),
                             Write(VisualElementContract.scale, 2),
                         ]), into: placed.projectedValue),
-                        into: drawn.projectedValue, stage: .presentation)
+                        into: drawn.projectedValue, drawn: true)
                 }
                 .alignment(horizontal: .start, vertical: .top)
             }

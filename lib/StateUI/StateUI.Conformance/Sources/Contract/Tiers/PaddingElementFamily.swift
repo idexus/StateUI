@@ -38,7 +38,7 @@
                             .width(20)
                             .height(20)
                             .alignment(horizontal: .start, vertical: .top)
-                            .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
+                            .hearsLayoutFrame { frames.values.append($0) }
                     }
                     Button("Wider") { wide.wrappedValue = true }.id("change")
                 }

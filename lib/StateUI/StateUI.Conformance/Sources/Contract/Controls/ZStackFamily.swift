@@ -21,13 +21,13 @@
                         ZStack {
                             Rectangle()
                                 .fill(.red)
-                                .onEvent(ViewContract.layoutFrameChanged) { back.values.append($0) }.id("back")
+                                .hearsLayoutFrame { back.values.append($0) }.id("back")
                             Rectangle()
                                 .fill(.blue)
                                 .width(20)
                                 .height(20)
                                 .alignment(horizontal: .start, vertical: .top)
-                                .onEvent(ViewContract.layoutFrameChanged) { front.values.append($0) }.id("front")
+                                .hearsLayoutFrame { front.values.append($0) }.id("front")
                         }
                         .width(60).height(40)
                     }
@@ -72,7 +72,7 @@
                         ZStack {
                             let child = Rectangle().fill(.blue)
                             (placed.wrappedValue ? child.area(.absolute(Rect(x: 10, y: 20, width: 30, height: 15))) : child)
-                                .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("child")
+                                .hearsLayoutFrame { frames.values.append($0) }.id("child")
                         }
                         .width(60).height(40)
                         .alignment(horizontal: .start)

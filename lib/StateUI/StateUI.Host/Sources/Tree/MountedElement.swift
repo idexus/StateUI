@@ -94,8 +94,6 @@
     /// Where the pointer last moved to over the element's view, since it came over it; nil before a move.
     var pointerMovedTo: Point?
 
-    /// The frame report this element last said, which a report the same says again to nobody - but to a reader
-    /// come since, which hears where the element stands once (`frameReportDue`).
     /// The scroller an inset chain this element begins keeps its bands clear on (`placesChildren(by:)`), by its mount,
     /// as the scroller's one chain part.
     var chainScroller: UInt64?
@@ -131,16 +129,13 @@
     /// before.
     var roomMeasure: (@MainActor (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size)?
 
-    var reportedFrame: [Double] = []
-    var reportedPresentation: [Double] = []
-    /// Whether the corner of the layout's frame last said was worked out while a place traveled.
-    var saidACornerWorkedOut = false
+    /// Whether a read of the element's frame came since its host last said where it stands.
     var frameReportDue = false
 
     /// Which of its two rectangles the application reads by key, and what its host last said of where it stands,
     /// kept while anything reads it (MountedElement+Frames.swift).
     var viewFrameReads = ViewFrameReads()
-    var standingNumbers: [Double]?
+    var standingFrame: StandingFrame?
 
     /// The room the toolkit last laid the element out in, and where it put it in what holds it; nil before it
     /// said.
@@ -603,7 +598,6 @@
 
         let previouslyShown = isPagePresented ? shownChildren : []
         let heardPull = hearsPull
-        let readFrameBefore = viewFrameReaders
         // A complete message names what stands as well as what changed: only what it names otherwise is a change.
         // Design: docs/design/host/patches.md#a-complete-message
         let complete = tree.appliesCompleteMessage
@@ -712,7 +706,6 @@
             }
         }
         // A reader of where the element stands come since hears the standing report (MountedElement+Frames.swift).
-        settleViewFrameReaders(from: readFrameBefore)
 
         for (property, attachment) in driven where attachment.direction != .in {
             drivenValues[property] = tree.core.value(for: attachment)

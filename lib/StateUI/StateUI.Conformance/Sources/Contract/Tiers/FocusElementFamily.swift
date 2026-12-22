@@ -72,7 +72,7 @@
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
             VerdictSubject(FocusElementContract.focus, on: field),
             VerdictSubject(VisualElementContract.height, on: field),
-            VerdictSubject(ViewContract.presentationFrameChanged, on: field),
+            VerdictSubject(ViewContract.presentationFrame, on: field),
         ]) { s in
             let handle = FocusHandle()
             let heard = Received<Bool>()
@@ -86,7 +86,7 @@
                     ViewDressing.wearing(Specimens.view(field, [
                         Write(VisualElementContract.height, room.wrappedValue),
                         Hear(FocusElementContract.isFocusedChanged) { heard.values.append($0) },
-                        Hear(ViewContract.presentationFrameChanged) { drawn.values.append($0) },
+                        HearFrame(ViewContract.presentationFrame) { drawn.values.append($0) },
                     ]), handle)
                 }
             }

@@ -341,7 +341,7 @@ enum Holding {
         ]
         if let ground { worn.append(Write(BackgroundElementContract.background, Material.color(ground))) }
         if let focus { worn.append(Hear(LayoutElementContract.focusWithinChanged, focus)) }
-        if let heard { worn.append(Hear(ViewContract.layoutFrameChanged, heard)) }
+        if let heard { worn.append(HearFrame(ViewContract.layoutFrame, heard)) }
         if let width {
             worn += [Write(VisualElementContract.width, width), Write(ViewContract.horizontalAlignment, HorizontalAlignment.start)]
         }

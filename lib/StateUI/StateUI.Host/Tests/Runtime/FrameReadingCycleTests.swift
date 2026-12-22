@@ -69,7 +69,7 @@ final class FrameReadingCycleTests: XCTestCase {
         XCTAssertEqual(model.sides, [100])
         XCTAssertEqual(model.drawn, [standing])
         XCTAssertEqual(model.paced, [100], "the first of a paced reading comes at once")
-        XCTAssertEqual(view.shownValue(.layoutFrame).flatMap(Rect.init(memberValue:)), standing)
+        XCTAssertEqual(view.shownValue(.layoutFrame).flatMap(FrameReport.init(memberValue:))?.frame, standing)
         XCTAssertFalse(clock.held, "nothing moves")
     }
 
@@ -348,7 +348,7 @@ private struct FramedPage: View {
                 .samples(\.presentationFrame.width, .every(.milliseconds(100))) { model.paced.append($0) }
                 .samples(\.presentationFrame) { model.drawn.append($0) }
         }
-        if model.heard { view = view.onFrameChanged { _ in } }
+        if model.heard { view = view.samples(\.layoutFrame) { _ in } }
         return VStack {
             if !model.gone { view.id("measured") }
             // A text is made anew as it turns selectable.

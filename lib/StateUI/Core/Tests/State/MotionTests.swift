@@ -469,22 +469,22 @@ final class MotionTests: XCTestCase {
                 VStack { ZStack { Text("x") }.width(width).id("held") }.id("room").node
             }),
             ("the layout's frame heard", { width in
-                VStack { ZStack { Text("x") }.width(width).id("held") }.onFrameChanged { _ in }.id("room").node
+                VStack { ZStack { Text("x") }.width(width).id("held") }.samples(\.layoutFrame) { _ in }.id("room").node
             }),
             ("the layout's frame read by key", { width in
                 VStack { ZStack { Text("x") }.width(width).id("held") }
                     .samples(\.layoutFrame, into: fed.projectedValue).id("room").node
             }),
             ("the view's own frame heard", { width in
-                VStack { ZStack { Text("x") }.width(width).onFrameChanged { _ in }.id("held") }.id("room").node
+                VStack { ZStack { Text("x") }.width(width).samples(\.layoutFrame) { _ in }.id("held") }.id("room").node
             }),
             ("the view's own drawn frame heard", { width in
-                VStack { ZStack { Text("x") }.width(width).onFrameChanged(stage: .presentation) { _ in }.id("held") }
+                VStack { ZStack { Text("x") }.width(width).samples(\.presentationFrame) { _ in }.id("held") }
                     .id("room").node
             }),
             ("a view beside it heard", { width in
                 VStack {
-                    Text("measured").onFrameChanged { _ in }
+                    Text("measured").samples(\.layoutFrame) { _ in }
                     ZStack { Text("x") }.width(width).id("held")
                 }
                 .id("room").node

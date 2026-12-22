@@ -22,7 +22,7 @@ final class WinUIFrameReportTests: XCTestCase {
                         .fill(.steelBlue)
                         .width(120)
                         .height(60)
-                        .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
+                        .hearsLayoutFrame { heard.values.append($0) }
                 }
                 .alignment(horizontal: .start, vertical: .top)
             }
@@ -46,7 +46,7 @@ final class WinUIFrameReportTests: XCTestCase {
                             .fill(.steelBlue)
                             .width(120)
                             .height(60)
-                            .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
+                            .hearsLayoutFrame { heard.values.append($0) }
                     }
                 }
                 .alignment(horizontal: .start, vertical: .top)
@@ -104,7 +104,7 @@ final class WinUIFrameReportTests: XCTestCase {
                             .fill(item == 2 ? .red : .blue)
                             .width(120)
                             .height(60)
-                            .onEvent(ViewContract.layoutFrameChanged) { if item == 2 { heard.values.append($0) } }
+                            .hearsLayoutFrame { if item == 2 { heard.values.append($0) } }
                     }
                     .width(200).height(300)
                 }

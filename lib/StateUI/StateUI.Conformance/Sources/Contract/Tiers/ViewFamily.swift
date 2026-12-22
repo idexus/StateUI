@@ -139,7 +139,7 @@
     @MainActor
     static var scrolledInItsWindow: ConformanceCase {
         ConformanceCase("aScrollMovesWhereAViewStandsInItsWindow", proves: [
-            VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle"),
+            VerdictSubject(ViewContract.layoutFrame, on: "Rectangle"),
         ], needs: [VerdictSubject(ScrollViewContract.self)]) { s in
             let clock = DriverClock()
             let frames = Received<[Double]>()
@@ -151,7 +151,7 @@
                                 .fill(.red)
                                 .width(120)
                                 .height(60)
-                                .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
+                                .hearsLayoutFrame { frames.values.append($0) }
                             Rectangle()
                                 .fill(.blue)
                                 .width(120)
@@ -182,7 +182,7 @@
     @MainActor
     static var scrolledInAList: ConformanceCase {
         ConformanceCase("aScrollMovesWhereAnItemStandsInItsWindow", proves: [
-            VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle"),
+            VerdictSubject(ViewContract.layoutFrame, on: "Rectangle"),
         ], needs: [VerdictSubject(ItemsViewContract.self)]) { s in
             let clock = DriverClock()
             let frames = Received<[Double]>()
@@ -193,7 +193,7 @@
                             .fill(item == 2 ? .red : .blue)
                             .width(120)
                             .height(60)
-                            .onEvent(ViewContract.layoutFrameChanged) { if item == 2 { frames.values.append($0) } }
+                            .hearsLayoutFrame { if item == 2 { frames.values.append($0) } }
                     }
                     .width(200).height(300).id("list")
                 }
@@ -219,7 +219,7 @@
     @MainActor
     static var atItsPagesCorner: ConformanceCase {
         ConformanceCase("aViewAtItsPagesCornerStandsAtTheSafeAreasCorner", proves: [
-            VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle"),
+            VerdictSubject(ViewContract.layoutFrame, on: "Rectangle"),
         ], needs: [VerdictSubject(NavigationStackContract.self)]) { s in
             let frames = Received<[Double]>()
             s.start {
@@ -229,7 +229,7 @@
                             .fill(.red)
                             .width(120)
                             .height(60)
-                            .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
+                            .hearsLayoutFrame { frames.values.append($0) }
                     }
                     .alignment(horizontal: .start, vertical: .top)
                     .pageTitle("Corner")
@@ -335,7 +335,7 @@
         ConformanceCase("\(element).aViewLeavingGoesByItsEffect", proves: [
             VerdictSubject(ViewContract.transition, on: element),
         ], needs: [
-            VerdictSubject(ViewContract.layoutFrameChanged, on: element), VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle"),
+            VerdictSubject(ViewContract.layoutFrame, on: element), VerdictSubject(ViewContract.layoutFrame, on: "Rectangle"),
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
         ]) { s in
             let clock = DriverClock()
@@ -394,7 +394,7 @@
         ConformanceCase("\(element).aViewComingBackGoesOnFromWhereItLeft", proves: [
             VerdictSubject(ViewContract.transition, on: element),
         ], needs: [
-            VerdictSubject(ViewContract.presentationFrameChanged, on: element),
+            VerdictSubject(ViewContract.presentationFrame, on: element),
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
         ]) { s in
             let clock = DriverClock()
@@ -407,7 +407,7 @@
                         Specimens.view(element, [
                             Write(VisualElementContract.width, 120), Write(VisualElementContract.height, 40),
                             Write(ViewContract.transition, Transition(enter: .translation(x: 80), exit: .translation(x: 40))),
-                            Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
+                            HearFrame(ViewContract.presentationFrame) { numbers in drawn.values.append(numbers) },
                         ])
                         .motionLaw(.eased(.milliseconds(600), curve: .linear))
                         .id(7)
@@ -460,7 +460,7 @@
         ConformanceCase("\(element).aViewMadeEntersFromWhereItsPartnerWasDrawn", proves: [
             VerdictSubject(ViewContract.transitionID, on: element),
         ], needs: [
-            VerdictSubject(ViewContract.presentationFrameChanged, on: element),
+            VerdictSubject(ViewContract.presentationFrame, on: element),
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
         ]) { s in
             let clock = DriverClock()
@@ -473,7 +473,7 @@
                         HStack {
                             Specimens.view(element, [
                                 Write(VisualElementContract.width, 160), Write(VisualElementContract.height, 80),
-                                Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
+                                HearFrame(ViewContract.presentationFrame) { numbers in drawn.values.append(numbers) },
                             ], id: "picture")
                             .transitionID("picture")
                             .motionLaw(.eased(.milliseconds(600), curve: .linear))
@@ -509,7 +509,7 @@
             VerdictSubject(ViewContract.transitionScope, on: element),
         ], needs: [
             VerdictSubject(ViewContract.transitionID, on: element),
-            VerdictSubject(ViewContract.presentationFrameChanged, on: element),
+            VerdictSubject(ViewContract.presentationFrame, on: element),
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
         ]) { s in
             let clock = DriverClock()
@@ -522,7 +522,7 @@
                         HStack {
                             Specimens.view(element, [
                                 Write(VisualElementContract.width, 160), Write(VisualElementContract.height, 80),
-                                Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
+                                HearFrame(ViewContract.presentationFrame) { numbers in drawn.values.append(numbers) },
                             ], id: "picture")
                             .transitionID("picture")
                             .transitionScope(apart.wrappedValue ? "detail" : "both")
@@ -562,7 +562,7 @@
     @MainActor
     static func joined(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).aViewJoiningSaysWhereItsLayoutPutsItAlone", proves: [
-            VerdictSubject(ViewContract.layoutFrameChanged, on: element),
+            VerdictSubject(ViewContract.layoutFrame, on: element),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let shown = State(wrappedValue: false)
             let placed = Received<[Double]>()
@@ -593,7 +593,7 @@
         ConformanceCase("\(element).aViewJoiningEntersFromItsEffect", proves: [
             VerdictSubject(ViewContract.transition, on: element),
         ], needs: [
-            VerdictSubject(ViewContract.presentationFrameChanged, on: element), VerdictSubject(ViewContract.layoutFrameChanged, on: element),
+            VerdictSubject(ViewContract.presentationFrame, on: element), VerdictSubject(ViewContract.layoutFrame, on: element),
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
         ]) { s in
             let clock = DriverClock()
@@ -607,7 +607,7 @@
                         reporting(element, placed, [
                             Write(VisualElementContract.width, 120), Write(VisualElementContract.height, 40),
                             Write(ViewContract.transition, Transition.symmetric(.translation(x: 80))),
-                            Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
+                            HearFrame(ViewContract.presentationFrame) { numbers in drawn.values.append(numbers) },
                         ])
                         .motionLaw(.eased(.milliseconds(600), curve: .linear))
                     }
@@ -646,7 +646,7 @@
     @MainActor
     static func margined(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).standsInsideItsMargin", proves: [
-            VerdictSubject(ViewContract.margin, on: element), VerdictSubject(ViewContract.layoutFrameChanged, on: element),
+            VerdictSubject(ViewContract.margin, on: element), VerdictSubject(ViewContract.layoutFrame, on: element),
         ]) { s in
             let frames = Received<[Double]>()
             s.start {
@@ -669,8 +669,8 @@
     @MainActor
     static func drawn(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).itsDrawnFrameFollowsItsTransform", proves: [
-            VerdictSubject(ViewContract.presentationFrameChanged, on: element),
-        ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: element)]) { s in
+            VerdictSubject(ViewContract.presentationFrame, on: element),
+        ], needs: [VerdictSubject(ViewContract.layoutFrame, on: element)]) { s in
             let placed = Received<[Double]>()
             let drawn = Received<[Double]>()
             s.start {
@@ -679,7 +679,7 @@
                         Write(VisualElementContract.width, 120), Write(VisualElementContract.height, 40),
                         Write(ViewContract.margin, Insets(start: 80, top: 40, end: 0, bottom: 0)),
                         Write(VisualElementContract.scale, 1.5), Write(VisualElementContract.translationX, 10),
-                        Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
+                        HearFrame(ViewContract.presentationFrame) { numbers in drawn.values.append(numbers) },
                     ])
                 }
                 .alignment(horizontal: .start, vertical: .top)
@@ -707,7 +707,7 @@
         ConformanceCase("\(element).itsPresentationIsReadOnDemand", proves: [
             VerdictSubject(ViewContract.presentationSample, on: element),
         ], needs: [
-            VerdictSubject(ViewContract.layoutFrameChanged, on: element), VerdictSubject(ViewContract.presentationFrameChanged, on: element),
+            VerdictSubject(ViewContract.layoutFrame, on: element), VerdictSubject(ViewContract.presentationFrame, on: element),
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
         ]) { s in
             let handle = PresentationHandle()
@@ -720,7 +720,7 @@
                         Write(VisualElementContract.width, 120), Write(VisualElementContract.height, 40),
                         Write(ViewContract.margin, Insets(start: 80, top: 40, end: 0, bottom: 0)),
                         Write(VisualElementContract.scale, 1.5), Write(VisualElementContract.translationX, 10),
-                        Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
+                        HearFrame(ViewContract.presentationFrame) { numbers in drawn.values.append(numbers) },
                     ]), handle)
                     Button("Read", policy: .ignoreWhileRunning) {
                         if let sample = try await handle.presentation() { read.values.append(sample) }
@@ -752,8 +752,8 @@
     @MainActor
     static var carriedToItsPlace: ConformanceCase {
         ConformanceCase("aViewCarriedToItsPlaceSaysItsWayToThePresentationAlone", proves: [
-            VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle"),
-            VerdictSubject(ViewContract.presentationFrameChanged, on: "Rectangle"),
+            VerdictSubject(ViewContract.layoutFrame, on: "Rectangle"),
+            VerdictSubject(ViewContract.presentationFrame, on: "Rectangle"),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let clock = DriverClock()
             let far = State(wrappedValue: false)
@@ -809,7 +809,7 @@
     static func aligned(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).standsWhereItsAlignmentPutsIt", proves: [
             VerdictSubject(ViewContract.horizontalAlignment, on: element), VerdictSubject(ViewContract.verticalAlignment, on: element),
-            VerdictSubject(ViewContract.layoutFrameChanged, on: element),
+            VerdictSubject(ViewContract.layoutFrame, on: element),
         ]) { s in
             let across = Received<[Double]>()
             let down = Received<[Double]>()
@@ -847,7 +847,7 @@
     @MainActor
     static func inArea(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).standsInItsArea", proves: [
-            VerdictSubject(ViewContract.area, on: element), VerdictSubject(ViewContract.layoutFrameChanged, on: element),
+            VerdictSubject(ViewContract.area, on: element), VerdictSubject(ViewContract.layoutFrame, on: element),
         ], needs: [
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
             VerdictSubject(ViewContract.horizontalAlignment, on: element), VerdictSubject(ViewContract.verticalAlignment, on: element),
@@ -908,7 +908,7 @@
     static func inCell(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).standsInItsCell", proves: [
             VerdictSubject(ViewContract.gridColumn, on: element), VerdictSubject(ViewContract.gridRow, on: element),
-            VerdictSubject(ViewContract.layoutFrameChanged, on: element),
+            VerdictSubject(ViewContract.layoutFrame, on: element),
         ], needs: [VerdictSubject(ViewContract.horizontalAlignment, on: element)]) { s in
             let frames = Received<[Double]>()
             s.start {
@@ -935,7 +935,7 @@
     static func acrossCells(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).standsAcrossTheCellsItSpans", proves: [
             VerdictSubject(ViewContract.gridColumnSpan, on: element), VerdictSubject(ViewContract.gridRowSpan, on: element),
-            VerdictSubject(ViewContract.layoutFrameChanged, on: element),
+            VerdictSubject(ViewContract.layoutFrame, on: element),
         ], needs: [VerdictSubject(ViewContract.horizontalAlignment, on: element)]) { s in
             let frames = Received<[Double]>()
             s.start {
@@ -1177,13 +1177,13 @@
     static func pressedByItself(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).aPressDrawsItAsItsEffectAnswers", proves: [
             VerdictSubject(ViewContract.interaction, on: element),
-        ], needs: [VerdictSubject(ViewContract.presentationFrameChanged, on: element)]) { s in
+        ], needs: [VerdictSubject(ViewContract.presentationFrame, on: element)]) { s in
             let (clock, drawn) = (DriverClock(), Received<[Double]>())
             s.start(clock: clock) {
                 VStack {
                     ViewDressing.pressed(Specimens.view(element, [
                         Write(VisualElementContract.width, 100), Write(VisualElementContract.height, 100),
-                        Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
+                        HearFrame(ViewContract.presentationFrame) { numbers in drawn.values.append(numbers) },
                     ]))
                 }
                 .alignment(horizontal: .start, vertical: .top)
@@ -1209,13 +1209,13 @@
     static func taken(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).theHandTakesTheViewItself", proves: [
             VerdictSubject(ViewContract.interaction, on: element),
-        ], needs: [VerdictSubject(ViewContract.presentationFrameChanged, on: element)]) { s in
+        ], needs: [VerdictSubject(ViewContract.presentationFrame, on: element)]) { s in
             let (clock, drawn) = (DriverClock(), Received<[Double]>())
             s.start(clock: clock) {
                 VStack {
                     ViewDressing.taken(Specimens.view(element, [
                         Write(VisualElementContract.width, 100), Write(VisualElementContract.height, 100),
-                        Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
+                        HearFrame(ViewContract.presentationFrame) { numbers in drawn.values.append(numbers) },
                     ]))
                 }
                 .alignment(horizontal: .start, vertical: .top)
@@ -1276,14 +1276,14 @@
         ConformanceCase("\(element).aViewThrownAwayIsToldAndComesBackWhereNobodyRemovesIt", proves: [
             VerdictSubject(ViewContract.dismissed, on: element),
         ], needs: [
-            VerdictSubject(ViewContract.interaction, on: element), VerdictSubject(ViewContract.presentationFrameChanged, on: element),
+            VerdictSubject(ViewContract.interaction, on: element), VerdictSubject(ViewContract.presentationFrame, on: element),
         ]) { s in
             let (clock, drawn, told) = (DriverClock(), Received<[Double]>(), Received<String>())
             s.start(clock: clock) {
                 VStack {
                     ViewDressing.thrown(Specimens.view(element, [
                         Write(VisualElementContract.width, 100), Write(VisualElementContract.height, 100),
-                        Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
+                        HearFrame(ViewContract.presentationFrame) { numbers in drawn.values.append(numbers) },
                         HearTwo(ViewContract.dismissed) { direction, _ in told.values.append("\(direction)") },
                     ]))
                 }
@@ -1350,14 +1350,14 @@
         ConformanceCase("\(element).aViewTakenFromTheHandIsNotDismissed", proves: [
             VerdictSubject(ViewContract.interaction, on: element),
         ], needs: [
-            VerdictSubject(ViewContract.dismissed, on: element), VerdictSubject(ViewContract.presentationFrameChanged, on: element),
+            VerdictSubject(ViewContract.dismissed, on: element), VerdictSubject(ViewContract.presentationFrame, on: element),
         ]) { s in
             let (clock, drawn, told) = (DriverClock(), Received<[Double]>(), Received<String>())
             s.start(clock: clock) {
                 VStack {
                     ViewDressing.thrown(Specimens.view(element, [
                         Write(VisualElementContract.width, 100), Write(VisualElementContract.height, 100),
-                        Hear(ViewContract.presentationFrameChanged) { numbers in drawn.values.append(numbers) },
+                        HearFrame(ViewContract.presentationFrame) { numbers in drawn.values.append(numbers) },
                         HearTwo(ViewContract.dismissed) { direction, _ in told.values.append("\(direction)") },
                     ]))
                 }
@@ -1615,7 +1615,7 @@
     static func reporting(
         _ element: String, _ frames: Received<[Double]>, _ worn: [any Worn], id: String = "specimen"
     ) -> AnyView {
-        Specimens.view(element, worn + [Hear(ViewContract.layoutFrameChanged) { numbers in frames.values.append(numbers) }], id: id)
+        Specimens.view(element, worn + [HearFrame(ViewContract.layoutFrame) { numbers in frames.values.append(numbers) }], id: id)
     }
 }
 
@@ -1635,8 +1635,8 @@ private struct Carried: View {
                 .width(40)
                 .height(40)
                 .alignment(horizontal: far.wrappedValue ? .end : .start)
-                .onEvent(ViewContract.layoutFrameChanged) { placed.values.append($0) }
-                .onEvent(ViewContract.presentationFrameChanged) { drawn.values.append($0) }
+                .hearsLayoutFrame { placed.values.append($0) }
+                .hearsPresentationFrame { drawn.values.append($0) }
                 .id("specimen")
         }
         .width(200)

@@ -47,7 +47,7 @@
         ConformanceCase("\(element).standsAsWideAsItsWords", proves: [
             VerdictSubject(PlaceholderElementContract.placeholder, on: element),
         ], needs: [
-            VerdictSubject(ViewContract.layoutFrameChanged, on: element), VerdictSubject(ViewContract.layoutFrameChanged, on: "Text"),
+            VerdictSubject(ViewContract.layoutFrame, on: element), VerdictSubject(ViewContract.layoutFrame, on: "Text"),
         ]) { s in
             for words in ["Search every note, folder and tag", nil] {
                 let field = Received<[Double]>(), measure = Received<[Double]>()

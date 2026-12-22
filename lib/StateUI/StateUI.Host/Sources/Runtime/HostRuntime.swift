@@ -120,7 +120,12 @@
             self?.holds.programChanged(on: element, from: before)
         }
         clock.onFrame = { [weak self] now in self?.displayCycle.frame(now: now) }
-        travelingLayouts.onStart = { [weak self] in self?.displayCycle.hold() }
+        // A way begun moves nothing yet, and puts what it carries elsewhere for whoever reads a frame.
+        // Design: docs/design/host/runtime.md#two-rectangles
+        travelingLayouts.onStart = { [weak self] in
+            self?.frames.laidOut()
+            self?.displayCycle.hold()
+        }
         sidebarSlides.onStart = { [weak self] in self?.displayCycle.hold() }
         framedHands.onOpen = { [weak self] in self?.displayCycle.hold() }
         displayCycle.runtime = self

@@ -26,7 +26,7 @@
                         Layout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
                             Rectangle()
                                 .fill(index == 0 ? .red : .blue)
-                                .onEvent(ViewContract.layoutFrameChanged) { (index == 0 ? first : second).values.append($0) }
+                                .hearsLayoutFrame { (index == 0 ? first : second).values.append($0) }
                         } placements: { _, _ in
                             [Placement(Rect(x: 0, y: 0, width: 20, height: 10)), Placement(Rect(x: 30, y: 10, width: 20, height: 20))]
                         }
@@ -51,7 +51,7 @@
                 VerdictSubject(LayoutContract.self), VerdictSubject(LayoutContract.layout),
             ], needs: [
                 VerdictSubject(ViewContract.transitionID, on: RectangleContract.self),
-                VerdictSubject(ViewContract.presentationFrameChanged, on: RectangleContract.self),
+                VerdictSubject(ViewContract.presentationFrame, on: RectangleContract.self),
                 VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
             ]) { s in
                 let clock = DriverClock()
@@ -70,7 +70,7 @@
                                         .fill(.blue)
                                         .transitionID(card)
                                         .motionLaw(way)
-                                        .onEvent(ViewContract.presentationFrameChanged) {
+                                        .hearsPresentationFrame {
                                             if card == 1 { drawn.values.append($0) }
                                         }
                                 } placements: { _, _ in
@@ -130,7 +130,7 @@
                             .fill(.blue)
                             .width(20)
                             .height(10)
-                            .onEvent(ViewContract.layoutFrameChanged) { above.values.append($0) }
+                            .hearsLayoutFrame { above.values.append($0) }
                         Layout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                             Rectangle()
                                 .fill(.red)
@@ -143,7 +143,7 @@
                             .fill(.green)
                             .width(20)
                             .height(10)
-                            .onEvent(ViewContract.layoutFrameChanged) { below.values.append($0) }
+                            .hearsLayoutFrame { below.values.append($0) }
                     }
                     .spacing(0)
                     .alignment(horizontal: .start, vertical: .top)
@@ -173,13 +173,13 @@
                                     .fill(.red)
                                     .width(width.projectedValue)
                                     .height(20)
-                                    .onEvent(ViewContract.layoutFrameChanged) { first.values.append($0) }
+                                    .hearsLayoutFrame { first.values.append($0) }
                             } else {
                                 Rectangle()
                                     .fill(.blue)
                                     .width(24)
                                     .height(30)
-                                    .onEvent(ViewContract.layoutFrameChanged) { second.values.append($0) }
+                                    .hearsLayoutFrame { second.values.append($0) }
                             }
                         } placements: { context, _ in
                             // Side by side, six points apart, each at the size it measures.
@@ -258,10 +258,10 @@
                     VStack {
                         Text("Measured words")
                             .alignment(horizontal: .start)
-                            .onEvent(ViewContract.layoutFrameChanged) { alone.values.append($0) }
+                            .hearsLayoutFrame { alone.values.append($0) }
                         Layout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                             Text("Measured words")
-                                .onEvent(ViewContract.layoutFrameChanged) { measured.values.append($0) }
+                                .hearsLayoutFrame { measured.values.append($0) }
                         } placements: { context, _ in
                             context.subviews.map { view in
                                 let size = view.sizeThatFits()
@@ -317,7 +317,7 @@
                         ZStack {
                             probe("layer")
                                 .alignment(vertical: .top)
-                                .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
+                                .hearsLayoutFrame { frames.values.append($0) }
                         }
                         .height(room.wrappedValue)
                     }
@@ -363,7 +363,7 @@
                             let width = context.proposal.width ?? 300
                             return Size(width: min(300, width), height: width < 250 ? 60 : 20)
                         }
-                        .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }
+                        .hearsLayoutFrame { frames.values.append($0) }
                     }
                     .spacing(0)
                     .width(wide.wrappedValue)
@@ -391,7 +391,7 @@
                             .fill(.blue)
                             .width(20)
                             .height(10)
-                            .onEvent(ViewContract.layoutFrameChanged) { above.values.append($0) }
+                            .hearsLayoutFrame { above.values.append($0) }
                         Layout([0], parameters: State(wrappedValue: 0.0).projectedValue) { _ in
                             Rectangle()
                                 .fill(.red)
@@ -413,7 +413,7 @@
                             .fill(.green)
                             .width(20)
                             .height(10)
-                            .onEvent(ViewContract.layoutFrameChanged) { below.values.append($0) }
+                            .hearsLayoutFrame { below.values.append($0) }
                     }
                     .spacing(0)
                     .alignment(horizontal: .start, vertical: .top)
@@ -491,7 +491,7 @@
                         Layout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
                             Rectangle()
                                 .fill(index == 0 ? .red : .blue)
-                                .onEvent(ViewContract.layoutFrameChanged) { (index == 0 ? first : second).values.append($0) }
+                                .hearsLayoutFrame { (index == 0 ? first : second).values.append($0) }
                         } placements: { _, _ in
                             [Placement(Rect(x: 0, y: 0, width: 20, height: 10)), Placement(Rect(x: 30, y: 10, width: 20, height: 20))]
                         }

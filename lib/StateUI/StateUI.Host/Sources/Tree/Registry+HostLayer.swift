@@ -101,10 +101,8 @@ extension Registry {
     /// Where a view stands and where it is drawn, said as the tree reads them (`MountedElement.reportFrame`), and
     /// what the user does to it with a finger, a pen or the mouse (`MountedElement.hear`).
     public func everyElementHearsTheUser() {
-        everyElementRealizes(VisualElementContract.layoutFrame)
-        everyElementRealizes(VisualElementContract.presentationFrame)
-        everyElementRaises(ViewContract.layoutFrameChanged)
-        everyElementRaises(ViewContract.presentationFrameChanged)
+        everyElementRealizes(ViewContract.layoutFrame)
+        everyElementRealizes(ViewContract.presentationFrame)
         everyElementRaises(ViewContract.tapped)
         everyElementRealizes(ViewContract.tapCount)
         everyElementRaises(ViewContract.longPressed)

@@ -35,8 +35,6 @@ How each of them realizes these members is on its own page.
 | `onDismissed` (`dismissed`) | event | `(ScreenDirection, Point)` | stateUI |
 | `onDropped` (`filesDropped`) | event | `[ChosenFile]` | native |
 | `heldChanged` | event | `Bool` | stateUI |
-| `layoutFrameChanged` | event | `[Double]` | native |
-| `presentationFrameChanged` | event | `[Double]` | native |
 | `gridColumn` | property | `Int` | stateUI |
 | `gridColumnSpan` | property | `Int` | stateUI |
 | `gridRow` | property | `Int` | stateUI |
@@ -51,10 +49,12 @@ How each of them realizes these members is on its own page.
 | `panTouchCount` | property | `Int` | structure |
 | `onPanUpdated` (`panUpdated`) | event | `(GesturePhase, Point, Point, Point)` | native |
 | `layoutBody` | property | `LayoutBody` | stateUI |
+| `layoutFrame` | property | `[Double]` | native |
 | `onPinchUpdated` (`pinchUpdated`) | event | `(GesturePhase, Double, Point, Double)` | native |
 | `onPointerMoved` (`pointerMoved`) | event | `Point?` | native |
 | `onPointerPressed` (`pointerPressed`) | event | `Point?` | native |
 | `onPointerReleased` (`pointerReleased`) | event | `Point?` | native |
+| `presentationFrame` | property | `[Double]` | native |
 | `presentationSample` | act | `() -> PresentationSample` | stateUI |
 | `onRotationUpdated` (`rotationUpdated`) | event | `(GesturePhase, Double, Double)` | native |
 | `swipeDirections` | property | `ScreenDirections` | structure |

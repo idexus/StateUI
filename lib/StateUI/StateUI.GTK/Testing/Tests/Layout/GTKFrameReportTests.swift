@@ -24,7 +24,7 @@ private struct FramesPage: View {
                 .width(wide ? 200 : 120)
                 .height(60)
                 .samples(\.layoutFrame, into: $room)
-                .onFrameChanged { frame in said = "\(Int(frame.width))x\(Int(frame.height))" }
+                .samples(\.layoutFrame) { frame in said = "\(Int(frame.width))x\(Int(frame.height))" }
             GeometryReader { geometry in Text("reader \(Int(geometry.size.width))") }
                 .width(90)
                 .height(20)
@@ -41,9 +41,9 @@ private struct PlacedOnAPage: View {
     var body: some View {
         let heard = self.heard
         return VStack {
-            Text("top").onFrameChanged(in: .global) { frame in heard.values.append("window \(Int(frame.y))") }
+            Text("top").samples(\.layoutFrame[in: .global]) { frame in heard.values.append("window \(Int(frame.y))") }
         }
-        .onFrameChanged(in: .safeArea) { frame in heard.values.append("page \(Int(frame.y))") }
+        .samples(\.layoutFrame[in: .safeArea]) { frame in heard.values.append("page \(Int(frame.y))") }
         .pageTitle("Placed")
     }
 }
@@ -77,7 +77,7 @@ final class GTKFrameReportTests: XCTestCase {
                         .width(wide.wrappedValue ? 200 : 120)
                         .height(60)
                         .motionLaw(.none)
-                        .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0[2]) }
+                        .hearsLayoutFrame { heard.values.append($0[2]) }
                 }
                 .alignment(horizontal: .start, vertical: .top)
             }
@@ -121,7 +121,7 @@ final class GTKFrameReportTests: XCTestCase {
                         .fill(.steelBlue)
                         .width(120)
                         .height(60)
-                        .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
+                        .hearsLayoutFrame { heard.values.append($0) }
                 }
                 .alignment(horizontal: .start, vertical: .top)
             }

@@ -144,7 +144,7 @@ lives, each by tests of its own:
                          (PresentationEngineTests, StateTests). A frame read
                          writes no transition, lane or arrangement: the host
                          layer makes both rectangles of the host's one report
-                         (MotionTests, ViewFrameStageTests)
+                         (MotionTests, TwoRectanglesTests)
   one way onto a         A place has one animation (AnimationTarget.placed):
   place                  a body's spring is that animation, and an element
                          running a layout program moves its children by its

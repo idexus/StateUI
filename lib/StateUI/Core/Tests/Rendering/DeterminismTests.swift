@@ -265,7 +265,7 @@ final class DeterminismTests: XCTestCase {
         ]
 
         let events: [EventKey] = [
-            .tapped, .isFocusedChanged, .clicked, .pointerEntered, .layoutFrameChanged,
+            .tapped, .isFocusedChanged, .clicked, .pointerEntered, .longPressed,
         ]
 
         // A button wears every one of them: a member its contract does not wear would be left out unordered.

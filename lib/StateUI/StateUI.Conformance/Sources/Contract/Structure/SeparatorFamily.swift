@@ -13,7 +13,7 @@
             MemberCases.standsAlone("Separator"),
             ConformanceCase("aLineStandsAcrossItsStack", proves: [
                 VerdictSubject(SeparatorContract.self),
-            ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Separator")]) { s in
+            ], needs: [VerdictSubject(ViewContract.layoutFrame, on: "Separator")]) { s in
                 let line = Received<[Double]>()
                 let below = Received<[Double]>()
                 s.start {
@@ -23,12 +23,12 @@
                                 .fill(.red)
                                 .width(40)
                                 .height(20)
-                            Separator().onEvent(ViewContract.layoutFrameChanged) { line.values.append($0) }
+                            Separator().hearsLayoutFrame { line.values.append($0) }
                             Rectangle()
                                 .fill(.blue)
                                 .width(40)
                                 .height(20)
-                                .onEvent(ViewContract.layoutFrameChanged) { below.values.append($0) }
+                                .hearsLayoutFrame { below.values.append($0) }
                         }
                         .spacing(0)
                         .width(200)

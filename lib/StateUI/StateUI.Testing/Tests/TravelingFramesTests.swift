@@ -58,8 +58,8 @@ final class TravelingFramesTests: XCTestCase {
                 Text("Top").width(200).height(40)
                 VStack {
                     Text("Held").width(40).height(40).accessibilityIdentifier("held")
-                        .onFrameChanged(in: .parent) { heard.laidOut["parent"] = $0 }
-                        .onFrameChanged(in: .global) { heard.laidOut["global"] = $0 }
+                        .samples(\.layoutFrame[in: .parent]) { heard.laidOut["parent"] = $0 }
+                        .samples(\.layoutFrame[in: .global]) { heard.laidOut["global"] = $0 }
                 }
                 .width(200).height(40)
             }
@@ -130,8 +130,8 @@ private struct ReadRows: View {
         VStack {
             ForEach(order, id: \.self) { name in
                 Text(name).width(200).height(40).accessibilityIdentifier(name)
-                    .onFrameChanged(in: .global, stage: .presentation) { heard.shown[name] = $0 }
-                    .onFrameChanged(in: .global) { heard.laidOut[name] = $0 }
+                    .samples(\.presentationFrame[in: .global]) { heard.shown[name] = $0 }
+                    .samples(\.layoutFrame[in: .global]) { heard.laidOut[name] = $0 }
             }
         }
     }

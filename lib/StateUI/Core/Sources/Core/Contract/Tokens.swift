@@ -167,8 +167,8 @@ extension NodeType {
     static let isFontAutoScalingEnabled = FontElementContract.isFontAutoScalingEnabled.token
     static let fontFamily = FontElementContract.fontFamily.token
     static let fontSize = FontElementContract.fontSize.token
-    static let layoutFrame = VisualElementContract.layoutFrame.token
-    static let presentationFrame = VisualElementContract.presentationFrame.token
+    static let layoutFrame = ViewContract.layoutFrame.token
+    static let presentationFrame = ViewContract.presentationFrame.token
     static let from = LineContract.from.token
     static let gridColumn = ViewContract.gridColumn.token
     static let gridColumnSpan = ViewContract.gridColumnSpan.token
@@ -329,8 +329,6 @@ extension NodeType {
     static let textDropped = ViewContract.textDropped.token
     static let filesDropped = ViewContract.filesDropped.token
     static let dragEnded = ViewContract.dragEnded.token
-    static let layoutFrameChanged = ViewContract.layoutFrameChanged.token
-    static let presentationFrameChanged = ViewContract.presentationFrameChanged.token
     static let focusWithinChanged = LayoutElementContract.focusWithinChanged.token
     static let keyboardVisibilityChanged = WindowContract.keyboardVisibilityChanged.token
     static let localDropUpdated = ZStackContract.localDropUpdated.token

@@ -13,11 +13,11 @@
         [
             ConformanceCase("standsAloneShowingItsFirstTab", proves: [
                 VerdictSubject(TabViewContract.self),
-            ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Text")]) { s in
+            ], needs: [VerdictSubject(ViewContract.layoutFrame, on: "Text")]) { s in
                 let frames = Received<[Double]>()
                 s.start {
                     TabView([0, 1]) { tab in
-                        tab == 0 ? Text("Tab 0").onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) } : Text("Tab 1")
+                        tab == 0 ? Text("Tab 0").hearsLayoutFrame { frames.values.append($0) } : Text("Tab 1")
                     }
                 }
                 s.settle { MemberCases.laidOut(frames) }

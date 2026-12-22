@@ -78,11 +78,11 @@ extension ZStackFamily {
                     Write(VisualElementContract.width, 40), Write(VisualElementContract.height, 40),
                     Write(ViewContract.area, Area.absolute(Rect(x: 10, y: 10, width: 40, height: 40))),
                 ])
-                .onFrameChanged(in: .global) { sources.values.append($0) }
+                .samples(\.layoutFrame[in: .global]) { sources.values.append($0) }
                 .dragValue(17, in: area)
             }
             .width(160).height(90)
-            .onFrameChanged(in: .global) { surfaces.values.append($0) }
+            .samples(\.layoutFrame[in: .global]) { surfaces.values.append($0) }
             .onLocalDropUpdated(in: area) { drop in
                 if drop.phase == .ended { values.values.append(drop.value); drops.values.append(drop.at) }
             }

@@ -1,4 +1,4 @@
-# revision 69.3
+# revision 70.3
 Button.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Button.tapped: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Button.transition: ✅
@@ -8,7 +8,7 @@ Capsule.pinchUpdated: ✓ pinch on Capsule: the relay's report of the manipulati
 Capsule.presentationSample: ✅
 ColorPicker.gridColumnSpan: ✅
 ColorPicker.gridRowSpan: ✅
-ColorPicker.layoutFrameChanged: ✅
+ColorPicker.layoutFrame: ✅
 ColorPicker.localDragScope: ✓ pressDown on ColorPicker: the relay's report of the press handed to the host, no pointer sent
 DatePicker.tapped: ✓ pressDown on DatePicker: the relay's report of the press handed to the host, no pointer sent
 DatePicker.transition: ✅
@@ -19,7 +19,7 @@ Grid.presentationSample: ✅
 Grid.transitionID: ✅
 Image.gridColumnSpan: ✅
 Image.gridRowSpan: ✅
-Image.layoutFrameChanged: ✅
+Image.layoutFrame: ✅
 Image.localDragScope: ✓ pressDown on Image: the relay's report of the press handed to the host, no pointer sent
 ItemsView.tapped: ✓ pressDown on ItemsView: the relay's report of the press handed to the host, no pointer sent
 ItemsView.transition: ✅
@@ -29,7 +29,7 @@ Line.pinchUpdated: ✓ pinch on Line: the relay's report of the manipulation han
 Line.presentationSample: ✅
 Map.gridColumnSpan: 🧩
 Map.gridRowSpan: 🧩
-Map.layoutFrameChanged: 🧩
+Map.layoutFrame: 🧩
 Map.localDragScope: 🧩
 Path.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Path.transitionID: ✅
@@ -38,7 +38,7 @@ Polygon.pinchUpdated: ✓ pinch on Polygon: the relay's report of the manipulati
 Polygon.presentationSample: ✅
 Polyline.gridColumnSpan: ✅
 Polyline.gridRowSpan: ✅
-Polyline.layoutFrameChanged: ✅
+Polyline.layoutFrame: ✅
 Polyline.localDragScope: ✓ pressDown on Polyline: the relay's report of the press handed to the host, no pointer sent
 ProgressBar.tapped: ✓ pressDown on ProgressBar: the relay's report of the press handed to the host, no pointer sent
 ProgressBar.transition: ✅
@@ -46,7 +46,7 @@ Rectangle.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the
 Rectangle.transitionID: ✅
 SafeAreaInset.gridColumnSpan: ✅
 SafeAreaInset.gridRowSpan: ✅
-SafeAreaInset.layoutFrameChanged: ✅
+SafeAreaInset.layoutFrame: ✅
 SafeAreaInset.localDragScope: ✓ pressDown on SafeAreaInset: the relay's report of the press handed to the host, no pointer sent
 ScrollView.dismissed: ✓ pressDown on ScrollView: the relay's report of the press handed to the host, no pointer sent
 SearchField.pinchUpdated: ✓ pinch on SearchField: the relay's report of the manipulation handed to the host, no touch sent
@@ -55,7 +55,7 @@ Separator.tapped: ✓ pressDown on Separator: the relay's report of the press ha
 Separator.transition: ✅
 Slider.gridColumnSpan: ✅
 Slider.gridRowSpan: ✅
-Slider.layoutFrameChanged: ✅
+Slider.layoutFrame: ✅
 Slider.localDragScope: ✓ pressDown on Slider: the relay's report of the press handed to the host, no pointer sent
 Spacer.tapped: ✓ pressDown on Spacer: the relay's report of the press handed to the host, no pointer sent
 Spacer.transition: ✅
@@ -63,7 +63,7 @@ Spinner.pinchUpdated: ✓ pinch on Spinner: the relay's report of the manipulati
 Spinner.presentationSample: ✅
 SplitView.gridColumnSpan: ✅
 SplitView.gridRowSpan: ✅
-SplitView.layoutFrameChanged: ✅
+SplitView.layoutFrame: ✅
 SplitView.localDragScope: ✓ pressDown on SplitView: the relay's report of the press handed to the host, no pointer sent
 Stack.tapped: ✓ pressDown on Stack: the relay's report of the press handed to the host, no pointer sent
 Stack.transition: ✅
@@ -80,7 +80,7 @@ TimePicker.dismissed: ✓ pressDown on TimePicker: the relay's report of the pre
 Toggle.dismissed: ✓ pressDown on Toggle: the relay's report of the press handed to the host, no pointer sent
 Toggle.gridColumnSpan: ✅
 Toggle.gridRowSpan: ✅
-Toggle.layoutFrameChanged: ✅
+Toggle.layoutFrame: ✅
 Toggle.localDragScope: ✓ pressDown on Toggle: the relay's report of the press handed to the host, no pointer sent
 Toggle.pinchUpdated: ✓ pinch on Toggle: the relay's report of the manipulation handed to the host, no touch sent
 Toggle.presentationSample: ✅

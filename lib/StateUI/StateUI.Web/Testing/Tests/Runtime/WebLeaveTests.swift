@@ -74,7 +74,7 @@ final class WebLeaveTests: XCTestCase {
                 Rectangle()
                     .fill(gradient)
                     .height(20)
-                    .onFrameChanged { _ in }
+                    .samples(\.layoutFrame) { _ in }
                 Canvas {}.height(20)
                 ItemsView(["one", "two", "three"]) { Text($0) }.height(80)
             }

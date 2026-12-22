@@ -26,7 +26,7 @@ extension SafeAreaInsetFamily {
                         }
                     }
                     .ignoresSafeArea(under.wrappedValue ? .top : [])
-                    .onFrameChanged(in: .global) { rooms.values.append($0) }
+                    .samples(\.layoutFrame[in: .global]) { rooms.values.append($0) }
                     .safeAreaInset(edge: .top) { Text("Header").height(headerHeight.wrappedValue).id("header") }
                     .width(240).height(160)
                 }

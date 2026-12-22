@@ -91,7 +91,7 @@ final class AppKitFrameTests: XCTestCase {
                     .fill(.steelBlue)
                     .width(120)
                     .height(60)
-                    .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
+                    .hearsLayoutFrame { heard.values.append($0) }
             }
             .alignment(horizontal: .start, vertical: .top)
         }
@@ -115,7 +115,7 @@ final class AppKitFrameTests: XCTestCase {
                         .fill(.steelBlue)
                         .width(120)
                         .height(60)
-                        .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
+                        .hearsLayoutFrame { heard.values.append($0) }
                 }
             }
             .alignment(horizontal: .start, vertical: .top)
@@ -140,7 +140,7 @@ final class AppKitFrameTests: XCTestCase {
                         .fill(.steelBlue)
                         .width(120)
                         .height(60)
-                        .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
+                        .hearsLayoutFrame { heard.values.append($0) }
                 }
                 .alignment(horizontal: .start, vertical: .top)
             }
@@ -166,7 +166,7 @@ final class AppKitFrameTests: XCTestCase {
                         .fill(item == 2 ? .firebrick : .steelBlue)
                         .width(120)
                         .height(60)
-                        .onEvent(ViewContract.layoutFrameChanged) { if item == 2 { heard.values.append($0) } }
+                        .hearsLayoutFrame { if item == 2 { heard.values.append($0) } }
                 }
                 .width(200).height(300)
             }
@@ -199,7 +199,7 @@ final class AppKitFrameTests: XCTestCase {
             } detail: {
                 Rectangle()
                     .fill(.steelBlue)
-                    .onEvent(ViewContract.layoutFrameChanged) { heard.values.append($0) }
+                    .hearsLayoutFrame { heard.values.append($0) }
             }
             .showsSidebar(shown.projectedValue)
         }
@@ -223,7 +223,6 @@ final class AppKitFrameTests: XCTestCase {
 
         var patch = HostPatch(id: .named("measured"), type: .text)
         patch.properties = [.text: .string("Measured")]
-        patch.events = .replace([.layoutFrameChanged: 50])
         host.applyForTesting(patch)
         let node = try XCTUnwrap(host.rootElementForTesting)
         let measured = try XCTUnwrap(node.view)
@@ -248,10 +247,10 @@ final class AppKitFrameTests: XCTestCase {
         let host = testRuntime(resourceDirectory: nil, presentsWindows: false)
         defer { host.finish() }
 
-        var patch = HostPatch(id: .named("measured"), type: .text)
-        patch.events = .replace([.layoutFrameChanged: 51])
-        host.applyForTesting(patch)
+        host.applyForTesting(HostPatch(id: .named("measured"), type: .text))
         let node = try XCTUnwrap(host.rootElementForTesting)
+        node.element.readFrame(as: ViewFrameReads(layout: true))
+        node.viewFrameReadersChanged()
         let measured = try XCTUnwrap(node.view)
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 400, height: 300),

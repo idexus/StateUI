@@ -27,7 +27,7 @@ extension StackFamily {
                                 .fill(.blue)
                                 .width(40)
                                 .height(20)
-                                .onEvent(ViewContract.layoutFrameChanged) { second.values.append($0) }
+                                .hearsLayoutFrame { second.values.append($0) }
                                 .id("second")
                         }
                         Button("Take") { both.wrappedValue = false }.id("change")
@@ -48,12 +48,12 @@ extension StackFamily {
                         HStack {
                             Text("Words far longer than the row they stand in has room for")
                                 .maximumLines(1)
-                                .onEvent(ViewContract.layoutFrameChanged) { words.values.append($0) }
+                                .hearsLayoutFrame { words.values.append($0) }
                             Rectangle()
                                 .fill(.blue)
                                 .width(60)
                                 .height(20)
-                                .onEvent(ViewContract.layoutFrameChanged) { box.values.append($0) }
+                                .hearsLayoutFrame { box.values.append($0) }
                         }
                         .spacing(0)
                         .width(200)

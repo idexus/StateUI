@@ -1,4 +1,4 @@
-# revision 50.1
+# revision 51.1
 Button.accessibilityActionPerformed: ✅
 Button.accessibilityActions: ✅
 Button.accessibilityAdjusted: ✅
@@ -12,7 +12,6 @@ Button.height: ✅
 Button.ignoresInput: not realized
 Button.isVisible: ✅
 Button.layoutDirection: ✅
-Button.layoutFrame: ✅
 Button.maximumHeight: ✅
 Button.maximumWidth: ✅
 Button.minimumHeight: ✅
@@ -20,7 +19,6 @@ Button.minimumWidth: ✅
 Button.opacity: ✅
 Button.pivotX: ✅
 Button.pivotY: ✅
-Button.presentationFrame: ✅
 Button.rotation: ✅
 Button.rotationX: ✅
 Button.rotationY: ✅
@@ -45,7 +43,6 @@ Canvas.height: ✅
 Canvas.ignoresInput: not realized
 Canvas.isVisible: ✅
 Canvas.layoutDirection: ✅
-Canvas.layoutFrame: ✅
 Canvas.maximumHeight: ✅
 Canvas.maximumWidth: ✅
 Canvas.minimumHeight: ✅
@@ -53,7 +50,6 @@ Canvas.minimumWidth: ✅
 Canvas.opacity: ✅
 Canvas.pivotX: ✅
 Canvas.pivotY: ✅
-Canvas.presentationFrame: ✅
 Canvas.rotation: ✅
 Canvas.rotationX: ✅
 Canvas.rotationY: ✅
@@ -78,7 +74,6 @@ Capsule.height: ✅
 Capsule.ignoresInput: not realized
 Capsule.isVisible: ✅
 Capsule.layoutDirection: ✅
-Capsule.layoutFrame: ✅
 Capsule.maximumHeight: ✅
 Capsule.maximumWidth: ✅
 Capsule.minimumHeight: ✅
@@ -86,7 +81,6 @@ Capsule.minimumWidth: ✅
 Capsule.opacity: ✅
 Capsule.pivotX: ✅
 Capsule.pivotY: ✅
-Capsule.presentationFrame: ✅
 Capsule.rotation: ✅
 Capsule.rotationX: ✅
 Capsule.rotationY: ✅
@@ -111,7 +105,6 @@ ColorPicker.height: – Android has no color picker of its own: neither the plat
 ColorPicker.ignoresInput: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.isVisible: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.layoutDirection: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
-ColorPicker.layoutFrame: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.maximumHeight: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.maximumWidth: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.minimumHeight: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
@@ -119,7 +112,6 @@ ColorPicker.minimumWidth: – Android has no color picker of its own: neither th
 ColorPicker.opacity: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.pivotX: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.pivotY: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
-ColorPicker.presentationFrame: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.rotation: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.rotationX: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
 ColorPicker.rotationY: – Android has no color picker of its own: neither the platform nor its own libraries offer one.
@@ -144,7 +136,6 @@ DatePicker.height: ✅
 DatePicker.ignoresInput: not realized
 DatePicker.isVisible: ✅
 DatePicker.layoutDirection: ✅
-DatePicker.layoutFrame: ✅
 DatePicker.maximumHeight: ✅
 DatePicker.maximumWidth: ✅
 DatePicker.minimumHeight: ✅
@@ -152,7 +143,6 @@ DatePicker.minimumWidth: ✅
 DatePicker.opacity: ✅
 DatePicker.pivotX: ✅
 DatePicker.pivotY: ✅
-DatePicker.presentationFrame: ✅
 DatePicker.rotation: ✅
 DatePicker.rotationX: ✅
 DatePicker.rotationY: ✅
@@ -177,7 +167,6 @@ Ellipse.height: ✅
 Ellipse.ignoresInput: not realized
 Ellipse.isVisible: ✅
 Ellipse.layoutDirection: ✅
-Ellipse.layoutFrame: ✅
 Ellipse.maximumHeight: ✅
 Ellipse.maximumWidth: ✅
 Ellipse.minimumHeight: ✅
@@ -185,7 +174,6 @@ Ellipse.minimumWidth: ✅
 Ellipse.opacity: ✅
 Ellipse.pivotX: ✅
 Ellipse.pivotY: ✅
-Ellipse.presentationFrame: ✅
 Ellipse.rotation: ✅
 Ellipse.rotationX: ✅
 Ellipse.rotationY: ✅
@@ -210,7 +198,6 @@ Grid.height: ✅
 Grid.ignoresInput: ✅
 Grid.isVisible: ✅
 Grid.layoutDirection: ✅
-Grid.layoutFrame: ✅
 Grid.maximumHeight: ✅
 Grid.maximumWidth: ✅
 Grid.minimumHeight: ✅
@@ -218,7 +205,6 @@ Grid.minimumWidth: ✅
 Grid.opacity: ✅
 Grid.pivotX: ✅
 Grid.pivotY: ✅
-Grid.presentationFrame: ✅
 Grid.rotation: ✅
 Grid.rotationX: ✅
 Grid.rotationY: ✅
@@ -243,7 +229,6 @@ Image.height: ✅
 Image.ignoresInput: not realized
 Image.isVisible: ✅
 Image.layoutDirection: ✅
-Image.layoutFrame: ✅
 Image.maximumHeight: ✅
 Image.maximumWidth: ✅
 Image.minimumHeight: ✅
@@ -251,7 +236,6 @@ Image.minimumWidth: ✅
 Image.opacity: ✅
 Image.pivotX: ✅
 Image.pivotY: ✅
-Image.presentationFrame: ✅
 Image.rotation: ✅
 Image.rotationX: ✅
 Image.rotationY: ✅
@@ -276,7 +260,6 @@ ItemsView.height: ✅
 ItemsView.ignoresInput: not realized
 ItemsView.isVisible: ✅
 ItemsView.layoutDirection: ✅
-ItemsView.layoutFrame: ✅
 ItemsView.maximumHeight: ✅
 ItemsView.maximumWidth: ✅
 ItemsView.minimumHeight: ✅
@@ -284,7 +267,6 @@ ItemsView.minimumWidth: ✅
 ItemsView.opacity: ✅
 ItemsView.pivotX: ✅
 ItemsView.pivotY: ✅
-ItemsView.presentationFrame: ✅
 ItemsView.rotation: ✅
 ItemsView.rotationX: ✅
 ItemsView.rotationY: ✅
@@ -309,7 +291,6 @@ Layout.height: ✅
 Layout.ignoresInput: ✅
 Layout.isVisible: ✅
 Layout.layoutDirection: ✅
-Layout.layoutFrame: ✅
 Layout.maximumHeight: ✅
 Layout.maximumWidth: ✅
 Layout.minimumHeight: ✅
@@ -317,7 +298,6 @@ Layout.minimumWidth: ✅
 Layout.opacity: ✅
 Layout.pivotX: ✅
 Layout.pivotY: ✅
-Layout.presentationFrame: ✅
 Layout.rotation: ✅
 Layout.rotationX: ✅
 Layout.rotationY: ✅
@@ -342,7 +322,6 @@ Line.height: ✅
 Line.ignoresInput: not realized
 Line.isVisible: ✅
 Line.layoutDirection: ✅
-Line.layoutFrame: ✅
 Line.maximumHeight: ✅
 Line.maximumWidth: ✅
 Line.minimumHeight: ✅
@@ -350,7 +329,6 @@ Line.minimumWidth: ✅
 Line.opacity: ✅
 Line.pivotX: ✅
 Line.pivotY: ✅
-Line.presentationFrame: ✅
 Line.rotation: ✅
 Line.rotationX: ✅
 Line.rotationY: ✅
@@ -375,7 +353,6 @@ Map.height: 🧩
 Map.ignoresInput: 🧩
 Map.isVisible: 🧩
 Map.layoutDirection: 🧩
-Map.layoutFrame: 🧩
 Map.maximumHeight: 🧩
 Map.maximumWidth: 🧩
 Map.minimumHeight: 🧩
@@ -383,7 +360,6 @@ Map.minimumWidth: 🧩
 Map.opacity: 🧩
 Map.pivotX: 🧩
 Map.pivotY: 🧩
-Map.presentationFrame: 🧩
 Map.rotation: 🧩
 Map.rotationX: 🧩
 Map.rotationY: 🧩
@@ -408,7 +384,6 @@ Path.height: ✅
 Path.ignoresInput: not realized
 Path.isVisible: ✅
 Path.layoutDirection: ✅
-Path.layoutFrame: ✅
 Path.maximumHeight: ✅
 Path.maximumWidth: ✅
 Path.minimumHeight: ✅
@@ -416,7 +391,6 @@ Path.minimumWidth: ✅
 Path.opacity: ✅
 Path.pivotX: ✅
 Path.pivotY: ✅
-Path.presentationFrame: ✅
 Path.rotation: ✅
 Path.rotationX: ✅
 Path.rotationY: ✅
@@ -441,7 +415,6 @@ Picker.height: ✅
 Picker.ignoresInput: not realized
 Picker.isVisible: ✅
 Picker.layoutDirection: ✅
-Picker.layoutFrame: ✅
 Picker.maximumHeight: ✅
 Picker.maximumWidth: ✅
 Picker.minimumHeight: ✅
@@ -449,7 +422,6 @@ Picker.minimumWidth: ✅
 Picker.opacity: ✅
 Picker.pivotX: ✅
 Picker.pivotY: ✅
-Picker.presentationFrame: ✅
 Picker.rotation: ✅
 Picker.rotationX: ✅
 Picker.rotationY: ✅
@@ -474,7 +446,6 @@ Polygon.height: ✅
 Polygon.ignoresInput: not realized
 Polygon.isVisible: ✅
 Polygon.layoutDirection: ✅
-Polygon.layoutFrame: ✅
 Polygon.maximumHeight: ✅
 Polygon.maximumWidth: ✅
 Polygon.minimumHeight: ✅
@@ -482,7 +453,6 @@ Polygon.minimumWidth: ✅
 Polygon.opacity: ✅
 Polygon.pivotX: ✅
 Polygon.pivotY: ✅
-Polygon.presentationFrame: ✅
 Polygon.rotation: ✅
 Polygon.rotationX: ✅
 Polygon.rotationY: ✅
@@ -507,7 +477,6 @@ Polyline.height: ✅
 Polyline.ignoresInput: not realized
 Polyline.isVisible: ✅
 Polyline.layoutDirection: ✅
-Polyline.layoutFrame: ✅
 Polyline.maximumHeight: ✅
 Polyline.maximumWidth: ✅
 Polyline.minimumHeight: ✅
@@ -515,7 +484,6 @@ Polyline.minimumWidth: ✅
 Polyline.opacity: ✅
 Polyline.pivotX: ✅
 Polyline.pivotY: ✅
-Polyline.presentationFrame: ✅
 Polyline.rotation: ✅
 Polyline.rotationX: ✅
 Polyline.rotationY: ✅
@@ -540,7 +508,6 @@ ProgressBar.height: ✅
 ProgressBar.ignoresInput: not realized
 ProgressBar.isVisible: ✅
 ProgressBar.layoutDirection: ✅
-ProgressBar.layoutFrame: ✅
 ProgressBar.maximumHeight: ✅
 ProgressBar.maximumWidth: ✅
 ProgressBar.minimumHeight: ✅
@@ -548,7 +515,6 @@ ProgressBar.minimumWidth: ✅
 ProgressBar.opacity: ✅
 ProgressBar.pivotX: ✅
 ProgressBar.pivotY: ✅
-ProgressBar.presentationFrame: ✅
 ProgressBar.rotation: ✅
 ProgressBar.rotationX: ✅
 ProgressBar.rotationY: ✅
@@ -573,7 +539,6 @@ Rectangle.height: ✅
 Rectangle.ignoresInput: not realized
 Rectangle.isVisible: ✅
 Rectangle.layoutDirection: ✅
-Rectangle.layoutFrame: ✅
 Rectangle.maximumHeight: ✅
 Rectangle.maximumWidth: ✅
 Rectangle.minimumHeight: ✅
@@ -581,7 +546,6 @@ Rectangle.minimumWidth: ✅
 Rectangle.opacity: ✅
 Rectangle.pivotX: ✅
 Rectangle.pivotY: ✅
-Rectangle.presentationFrame: ✅
 Rectangle.rotation: ✅
 Rectangle.rotationX: ✅
 Rectangle.rotationY: ✅
@@ -606,7 +570,6 @@ SafeAreaInset.height: ✅
 SafeAreaInset.ignoresInput: ✅
 SafeAreaInset.isVisible: ✅
 SafeAreaInset.layoutDirection: ✅
-SafeAreaInset.layoutFrame: ✅
 SafeAreaInset.maximumHeight: ✅
 SafeAreaInset.maximumWidth: ✅
 SafeAreaInset.minimumHeight: ✅
@@ -614,7 +577,6 @@ SafeAreaInset.minimumWidth: ✅
 SafeAreaInset.opacity: ✅
 SafeAreaInset.pivotX: ✅
 SafeAreaInset.pivotY: ✅
-SafeAreaInset.presentationFrame: ✅
 SafeAreaInset.rotation: ✅
 SafeAreaInset.rotationX: ✅
 SafeAreaInset.rotationY: ✅
@@ -639,7 +601,6 @@ ScrollView.height: ✅
 ScrollView.ignoresInput: not realized
 ScrollView.isVisible: ✅
 ScrollView.layoutDirection: ✅
-ScrollView.layoutFrame: ✅
 ScrollView.maximumHeight: ✅
 ScrollView.maximumWidth: ✅
 ScrollView.minimumHeight: ✅
@@ -647,7 +608,6 @@ ScrollView.minimumWidth: ✅
 ScrollView.opacity: ✅
 ScrollView.pivotX: ✅
 ScrollView.pivotY: ✅
-ScrollView.presentationFrame: ✅
 ScrollView.rotation: ✅
 ScrollView.rotationX: ✅
 ScrollView.rotationY: ✅
@@ -672,7 +632,6 @@ SearchField.height: ✅
 SearchField.ignoresInput: not realized
 SearchField.isVisible: ✅
 SearchField.layoutDirection: ✅
-SearchField.layoutFrame: ✅
 SearchField.maximumHeight: ✅
 SearchField.maximumWidth: ✅
 SearchField.minimumHeight: ✅
@@ -680,7 +639,6 @@ SearchField.minimumWidth: ✅
 SearchField.opacity: ✅
 SearchField.pivotX: ✅
 SearchField.pivotY: ✅
-SearchField.presentationFrame: ✅
 SearchField.rotation: ✅
 SearchField.rotationX: ✅
 SearchField.rotationY: ✅
@@ -705,7 +663,6 @@ Separator.height: ✅
 Separator.ignoresInput: not realized
 Separator.isVisible: ✅
 Separator.layoutDirection: ✅
-Separator.layoutFrame: ✅
 Separator.maximumHeight: ✅
 Separator.maximumWidth: ✅
 Separator.minimumHeight: ✅
@@ -713,7 +670,6 @@ Separator.minimumWidth: ✅
 Separator.opacity: ✅
 Separator.pivotX: ✅
 Separator.pivotY: ✅
-Separator.presentationFrame: ✅
 Separator.rotation: ✅
 Separator.rotationX: ✅
 Separator.rotationY: ✅
@@ -738,7 +694,6 @@ Slider.height: ✅
 Slider.ignoresInput: not realized
 Slider.isVisible: ✅
 Slider.layoutDirection: ✅
-Slider.layoutFrame: ✅
 Slider.maximumHeight: ✅
 Slider.maximumWidth: ✅
 Slider.minimumHeight: ✅
@@ -746,7 +701,6 @@ Slider.minimumWidth: ✅
 Slider.opacity: ✅
 Slider.pivotX: ✅
 Slider.pivotY: ✅
-Slider.presentationFrame: ✅
 Slider.rotation: ✅
 Slider.rotationX: ✅
 Slider.rotationY: ✅
@@ -771,7 +725,6 @@ Spacer.height: ✅
 Spacer.ignoresInput: ✅
 Spacer.isVisible: ✅
 Spacer.layoutDirection: ✅
-Spacer.layoutFrame: ✅
 Spacer.maximumHeight: ✅
 Spacer.maximumWidth: ✅
 Spacer.minimumHeight: ✅
@@ -779,7 +732,6 @@ Spacer.minimumWidth: ✅
 Spacer.opacity: ✅
 Spacer.pivotX: ✅
 Spacer.pivotY: ✅
-Spacer.presentationFrame: ✅
 Spacer.rotation: ✅
 Spacer.rotationX: ✅
 Spacer.rotationY: ✅
@@ -804,7 +756,6 @@ Spinner.height: ✅
 Spinner.ignoresInput: not realized
 Spinner.isVisible: ✅
 Spinner.layoutDirection: ✅
-Spinner.layoutFrame: ✅
 Spinner.maximumHeight: ✅
 Spinner.maximumWidth: ✅
 Spinner.minimumHeight: ✅
@@ -812,7 +763,6 @@ Spinner.minimumWidth: ✅
 Spinner.opacity: ✅
 Spinner.pivotX: ✅
 Spinner.pivotY: ✅
-Spinner.presentationFrame: ✅
 Spinner.rotation: ✅
 Spinner.rotationX: ✅
 Spinner.rotationY: ✅
@@ -837,7 +787,6 @@ SplitView.height: ✅
 SplitView.ignoresInput: ✅
 SplitView.isVisible: ✅
 SplitView.layoutDirection: ✅
-SplitView.layoutFrame: ✅
 SplitView.maximumHeight: ✅
 SplitView.maximumWidth: ✅
 SplitView.minimumHeight: ✅
@@ -845,7 +794,6 @@ SplitView.minimumWidth: ✅
 SplitView.opacity: ✅
 SplitView.pivotX: ✅
 SplitView.pivotY: ✅
-SplitView.presentationFrame: ✅
 SplitView.rotation: ✅
 SplitView.rotationX: ✅
 SplitView.rotationY: ✅
@@ -870,7 +818,6 @@ Stack.height: ✅
 Stack.ignoresInput: ✅
 Stack.isVisible: ✅
 Stack.layoutDirection: ✅
-Stack.layoutFrame: ✅
 Stack.maximumHeight: ✅
 Stack.maximumWidth: ✅
 Stack.minimumHeight: ✅
@@ -878,7 +825,6 @@ Stack.minimumWidth: ✅
 Stack.opacity: ✅
 Stack.pivotX: ✅
 Stack.pivotY: ✅
-Stack.presentationFrame: ✅
 Stack.rotation: ✅
 Stack.rotationX: ✅
 Stack.rotationY: ✅
@@ -903,7 +849,6 @@ Stepper.height: ✅
 Stepper.ignoresInput: not realized
 Stepper.isVisible: ✅
 Stepper.layoutDirection: ✅
-Stepper.layoutFrame: ✅
 Stepper.maximumHeight: ✅
 Stepper.maximumWidth: ✅
 Stepper.minimumHeight: ✅
@@ -911,7 +856,6 @@ Stepper.minimumWidth: ✅
 Stepper.opacity: ✅
 Stepper.pivotX: ✅
 Stepper.pivotY: ✅
-Stepper.presentationFrame: ✅
 Stepper.rotation: ✅
 Stepper.rotationX: ✅
 Stepper.rotationY: ✅
@@ -936,7 +880,6 @@ Surface.height: ✅
 Surface.ignoresInput: ✅
 Surface.isVisible: ✅
 Surface.layoutDirection: ✅
-Surface.layoutFrame: ✅
 Surface.maximumHeight: ✅
 Surface.maximumWidth: ✅
 Surface.minimumHeight: ✅
@@ -944,7 +887,6 @@ Surface.minimumWidth: ✅
 Surface.opacity: ✅
 Surface.pivotX: ✅
 Surface.pivotY: ✅
-Surface.presentationFrame: ✅
 Surface.rotation: ✅
 Surface.rotationX: ✅
 Surface.rotationY: ✅
@@ -969,7 +911,6 @@ Text.height: ✅
 Text.ignoresInput: not realized
 Text.isVisible: ✅
 Text.layoutDirection: ✅
-Text.layoutFrame: ✅
 Text.maximumHeight: ✅
 Text.maximumWidth: ✅
 Text.minimumHeight: ✅
@@ -977,7 +918,6 @@ Text.minimumWidth: ✅
 Text.opacity: ✅
 Text.pivotX: ✅
 Text.pivotY: ✅
-Text.presentationFrame: ✅
 Text.rotation: ✅
 Text.rotationX: ✅
 Text.rotationY: ✅
@@ -1002,7 +942,6 @@ TextEditor.height: ✅
 TextEditor.ignoresInput: not realized
 TextEditor.isVisible: ✅
 TextEditor.layoutDirection: ✅
-TextEditor.layoutFrame: ✅
 TextEditor.maximumHeight: ✅
 TextEditor.maximumWidth: ✅
 TextEditor.minimumHeight: ✅
@@ -1010,7 +949,6 @@ TextEditor.minimumWidth: ✅
 TextEditor.opacity: ✅
 TextEditor.pivotX: ✅
 TextEditor.pivotY: ✅
-TextEditor.presentationFrame: ✅
 TextEditor.rotation: ✅
 TextEditor.rotationX: ✅
 TextEditor.rotationY: ✅
@@ -1035,7 +973,6 @@ TextField.height: ✅
 TextField.ignoresInput: not realized
 TextField.isVisible: ✅
 TextField.layoutDirection: ✅
-TextField.layoutFrame: ✅
 TextField.maximumHeight: ✅
 TextField.maximumWidth: ✅
 TextField.minimumHeight: ✅
@@ -1043,7 +980,6 @@ TextField.minimumWidth: ✅
 TextField.opacity: ✅
 TextField.pivotX: ✅
 TextField.pivotY: ✅
-TextField.presentationFrame: ✅
 TextField.rotation: ✅
 TextField.rotationX: ✅
 TextField.rotationY: ✅
@@ -1068,7 +1004,6 @@ TimePicker.height: ✅
 TimePicker.ignoresInput: not realized
 TimePicker.isVisible: ✅
 TimePicker.layoutDirection: ✅
-TimePicker.layoutFrame: ✅
 TimePicker.maximumHeight: ✅
 TimePicker.maximumWidth: ✅
 TimePicker.minimumHeight: ✅
@@ -1076,7 +1011,6 @@ TimePicker.minimumWidth: ✅
 TimePicker.opacity: ✅
 TimePicker.pivotX: ✅
 TimePicker.pivotY: ✅
-TimePicker.presentationFrame: ✅
 TimePicker.rotation: ✅
 TimePicker.rotationX: ✅
 TimePicker.rotationY: ✅
@@ -1101,7 +1035,6 @@ Toggle.height: ✅
 Toggle.ignoresInput: not realized
 Toggle.isVisible: ✅
 Toggle.layoutDirection: ✅
-Toggle.layoutFrame: ✅
 Toggle.maximumHeight: ✅
 Toggle.maximumWidth: ✅
 Toggle.minimumHeight: ✅
@@ -1109,7 +1042,6 @@ Toggle.minimumWidth: ✅
 Toggle.opacity: ✅
 Toggle.pivotX: ✅
 Toggle.pivotY: ✅
-Toggle.presentationFrame: ✅
 Toggle.rotation: ✅
 Toggle.rotationX: ✅
 Toggle.rotationY: ✅
@@ -1134,7 +1066,6 @@ Toolbar.height: ✅
 Toolbar.ignoresInput: not realized
 Toolbar.isVisible: ✅
 Toolbar.layoutDirection: ✅
-Toolbar.layoutFrame: ✅
 Toolbar.maximumHeight: ✅
 Toolbar.maximumWidth: ✅
 Toolbar.minimumHeight: ✅
@@ -1142,7 +1073,6 @@ Toolbar.minimumWidth: ✅
 Toolbar.opacity: ✅
 Toolbar.pivotX: ✅
 Toolbar.pivotY: ✅
-Toolbar.presentationFrame: ✅
 Toolbar.rotation: ✅
 Toolbar.rotationX: ✅
 Toolbar.rotationY: ✅
@@ -1167,7 +1097,6 @@ WebView.height: ✅
 WebView.ignoresInput: not realized
 WebView.isVisible: ✅
 WebView.layoutDirection: ✅
-WebView.layoutFrame: ✅
 WebView.maximumHeight: ✅
 WebView.maximumWidth: ✅
 WebView.minimumHeight: ✅
@@ -1175,7 +1104,6 @@ WebView.minimumWidth: ✅
 WebView.opacity: ✅
 WebView.pivotX: ✅
 WebView.pivotY: ✅
-WebView.presentationFrame: ✅
 WebView.rotation: ✅
 WebView.rotationX: ✅
 WebView.rotationY: ✅
@@ -1200,7 +1128,6 @@ ZStack.height: ✅
 ZStack.ignoresInput: ✅
 ZStack.isVisible: ✅
 ZStack.layoutDirection: ✅
-ZStack.layoutFrame: ✅
 ZStack.maximumHeight: ✅
 ZStack.maximumWidth: ✅
 ZStack.minimumHeight: ✅
@@ -1208,7 +1135,6 @@ ZStack.minimumWidth: ✅
 ZStack.opacity: ✅
 ZStack.pivotX: ✅
 ZStack.pivotY: ✅
-ZStack.presentationFrame: ✅
 ZStack.rotation: ✅
 ZStack.rotationX: ✅
 ZStack.rotationY: ✅

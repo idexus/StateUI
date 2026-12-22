@@ -19,7 +19,7 @@
                 s.start {
                     VStack {
                         Text(TextFamily.long).lineBreak(wraps.wrappedValue ? .wordWrap : .noWrap).width(100)
-                            .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("label")
+                            .hearsLayoutFrame { frames.values.append($0) }.id("label")
                         Button("Wrap") { wraps.wrappedValue = true }.id("change")
                     }
                     .alignment(horizontal: .start, vertical: .top)
@@ -39,7 +39,7 @@
                 s.start {
                     VStack {
                         Button(TextFamily.long).lineBreak(wraps.wrappedValue ? .wordWrap : .noWrap).width(100)
-                            .onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }.id("caption")
+                            .hearsLayoutFrame { frames.values.append($0) }.id("caption")
                         Button("Wrap") { wraps.wrappedValue = true }.id("change")
                     }
                     .alignment(horizontal: .start, vertical: .top)

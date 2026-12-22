@@ -1,10 +1,10 @@
-# revision 69.3
+# revision 70.3
 Button.dismissed: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Button.pinchUpdated: ✓ pinch on Button: the relay's report of the manipulation handed to the host, no touch sent
 Button.presentationSample: ✅
 Canvas.gridColumnSpan: ✅
 Canvas.gridRowSpan: ✅
-Canvas.layoutFrameChanged: ✅
+Canvas.layoutFrame: ✅
 Canvas.localDragScope: ✓ pressDown on Canvas: the relay's report of the press handed to the host, no pointer sent
 Capsule.tapped: ✓ pressDown on Capsule: the relay's report of the press handed to the host, no pointer sent
 Capsule.transition: ✅
@@ -20,7 +20,7 @@ Image.transitionID: ✅
 ItemsView.dismissed: ✓ pressDown on ItemsView: the relay's report of the press handed to the host, no pointer sent
 Layout.gridColumnSpan: ✅
 Layout.gridRowSpan: ✅
-Layout.layoutFrameChanged: ✅
+Layout.layoutFrame: ✅
 Layout.localDragScope: ✓ pressDown on Layout: the relay's report of the press handed to the host, no pointer sent
 Line.tapped: ✓ pressDown on Line: the relay's report of the press handed to the host, no pointer sent
 Line.transition: ✅
@@ -30,22 +30,22 @@ Path.pinchUpdated: ✓ pinch on Path: the relay's report of the manipulation han
 Path.presentationSample: ✅
 Picker.gridColumnSpan: ✅
 Picker.gridRowSpan: ✅
-Picker.layoutFrameChanged: ✅
+Picker.layoutFrame: ✅
 Picker.localDragScope: ✓ pressDown on Picker: the relay's report of the press handed to the host, no pointer sent
 Polygon.tapped: ✓ pressDown on Polygon: the relay's report of the press handed to the host, no pointer sent
 Polygon.transition: ✅
 Polyline.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Polyline.transitionID: ✅
 ProgressBar.dismissed: ✓ pressDown on ProgressBar: the relay's report of the press handed to the host, no pointer sent
-Rectangle.layoutFrameChanged: ✅
+Rectangle.layoutFrame: ✅
 Rectangle.pinchUpdated: ✓ pinch on Rectangle: the relay's report of the manipulation handed to the host, no touch sent
-Rectangle.presentationFrameChanged: ✅
+Rectangle.presentationFrame: ✅
 Rectangle.presentationSample: ✅
 SafeAreaInset.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 SafeAreaInset.transitionID: ✅
 ScrollView.gridColumnSpan: ✅
 ScrollView.gridRowSpan: ✅
-ScrollView.layoutFrameChanged: ✅
+ScrollView.layoutFrame: ✅
 ScrollView.localDragScope: ✓ pressDown on ScrollView: the relay's report of the press handed to the host, no pointer sent
 SearchField.tapped: ✓ pressDown on SearchField: the relay's report of the press handed to the host, no pointer sent
 SearchField.transition: ✅
@@ -62,7 +62,7 @@ Stepper.pinchUpdated: ✓ pinch on Stepper: the relay's report of the manipulati
 Stepper.presentationSample: ✅
 Surface.gridColumnSpan: ✅
 Surface.gridRowSpan: ✅
-Surface.layoutFrameChanged: ✅
+Surface.layoutFrame: ✅
 Surface.localDragScope: ✓ pressDown on Surface: the relay's report of the press handed to the host, no pointer sent
 Text.pinchUpdated: ✓ pinch on Text: the relay's report of the manipulation handed to the host, no touch sent
 Text.presentationSample: ✅
@@ -71,12 +71,12 @@ TextField.pinchUpdated: ✓ pinch on TextField: the relay's report of the manipu
 TextField.presentationSample: ✅
 TimePicker.gridColumnSpan: ✅
 TimePicker.gridRowSpan: ✅
-TimePicker.layoutFrameChanged: ✅
+TimePicker.layoutFrame: ✅
 TimePicker.localDragScope: ✓ pressDown on TimePicker: the relay's report of the press handed to the host, no pointer sent
 Toggle.gridColumnSpan: ✅
 Toggle.gridRowSpan: ✅
 Toggle.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
-Toggle.layoutFrameChanged: ✅
+Toggle.layoutFrame: ✅
 Toggle.localDragScope: ✓ pressDown on Toggle: the relay's report of the press handed to the host, no pointer sent
 Toggle.tapped: ✓ pressDown on Toggle: the relay's report of the press handed to the host, no pointer sent
 Toggle.transition: ✅
@@ -87,5 +87,5 @@ WebView.pinchUpdated: – WebView2 gives the user's hand to its page: listened t
 WebView.presentationSample: ✅
 ZStack.gridColumnSpan: ✅
 ZStack.gridRowSpan: ✅
-ZStack.layoutFrameChanged: ✅
+ZStack.layoutFrame: ✅
 ZStack.localDragScope: ✓ pressDown on ZStack: the relay's report of the press handed to the host, no pointer sent

@@ -564,9 +564,8 @@ itself arrives while its place still travels. A label's or a button's new
 words show at once, laid out where its box is bound: the box grows its own
 size around them and cuts them on the way.
 Reading a frame changes no motion: children travel under their layout's law,
-read or not. `.onFrameChanged` and `\.layoutFrame` report the layout's
-rectangle - where a traveling view is going, once - and a reading at
-`stage: .presentation` follows the steps of the way. A size or a place worked
+read or not. `\.layoutFrame` is the layout's rectangle - where a traveling view
+is going, once - and `\.presentationFrame` follows the steps of the way. A size or a place worked
 out from a measurement says `.motionLaw(.none)` itself, on the view for its
 size or on the layout for where it puts its children. A child that
 joins a layout already standing fades in under the same law, unless a state

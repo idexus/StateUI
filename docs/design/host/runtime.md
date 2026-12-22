@@ -265,11 +265,12 @@ in the reading that frame hands over; a place the toolkit lays out is in it
 once the host has said so.
 
 ```text
-  a render names the read          ShownReads.set: the element's ViewFrameReads, a `reading` among
-      |                            its ViewFrameReaders; NativeElement.viewFrameReadersChanged() - its
-      v                            host follows the view
-  the host says where it stands    MountedElement.reportFrame keeps the numbers (standingNumbers);
-      |                            a reading is said nothing
+  a render names the read          ShownReads.set: the element's ViewFrameReads;
+      |                            NativeElement.viewFrameReadersChanged() - its host
+      v                            follows the view
+  the host says where it stands    MountedElement.reportFrame keeps the numbers, and where the
+      |                            layout puts it then (StandingFrame); the reader is told
+      |                            nothing yet
       v
   the frame is shown               DisplayCycle.present -> tellReadings
   or the layout pass ends          FrameFollowers.reportLaidOut -> tellReadings, in its transaction
@@ -550,14 +551,11 @@ applies it in its own arrange, before it draws and only once it has a size.
 
 ## Where a view stands
 
-An element whose frame the tree reads - a handler of its changes, or a
-reading by key - says where it stands on the display's next frame after
-anything was laid out or moved: the whole report to its handler, and nothing
-where the report is the one it last said - but to a handler come since, the
-view standing still, which hears where it stands once
-(`MountedElement.reportFrame`, the report due as the patch brings the
-reader). A reading is said nothing: it asks what the element shows once the
-frame is shown ([a frame read by key](#a-frame-read-by-key)). The runtime's
+An element whose frame the tree reads by key says where it stands on the
+display's next frame after anything was laid out or moved
+(`MountedElement.reportFrame`), the report due as a reading begins. The numbers
+are kept, and the reading asks what the element shows once the frame is shown
+([a frame read by key](#a-frame-read-by-key)). The runtime's
 `FrameFollowers` keeps the frames coming while a scroller moves or has
 something to say, a frame read may have moved, or a reader of an element's
 frame waits for it as its host follows the element again (`follow`), and on each frame lets the
@@ -609,13 +607,11 @@ rests.
 
 ## Two rectangles
 
-A view has two rectangles, and a reader says which it reads
-(`ViewFrameStage`): where its layout puts it, and the rectangle around what
-is drawn. A view at rest under no transform has one. Each stage is a member
-of its own - a property read by its key (`VisualElementContract.layoutFrame`,
-`presentationFrame`) and an event (`ViewContract.layoutFrameChanged`,
-`presentationFrameChanged`) - so a view asks its host for the stage
-something reads, and a reader of one hears nothing of the other.
+A view has two rectangles, and a reader names the one it reads by its key:
+where its layout puts it (`ViewContract.layoutFrame`), and the rectangle around
+what is drawn (`presentationFrame`). A view at rest under no transform has one.
+Each is a property of its own, so a view asks its host for the one something
+reads, and a reader of one hears nothing of the other.
 
 A host says one thing whichever is read: the numbers its toolkit holds now,
 the view's place with no transform in it. The host layer makes both
@@ -623,31 +619,36 @@ rectangles of them (`MountedElement.reportFrame`), the same on every host:
 
 ```text
                   its place                           its corner in the window
-  .layout         where the layout puts the view:     moved by what is left of its own way
+  layoutFrame     where the layout puts the view:     moved by what is left of its own way
                   where it is going, while it         and of the way of every layout
                   travels                             above it
-  .presentation   the rectangle around the place      moved as that rectangle's corner is
-                  as it stands now, under the
+  presentation-   the rectangle around the place      moved as that rectangle's corner is
+  Frame           as it stands now, under the
                   view's own transform
 ```
 
 - A place travels where its layout's motion carries the child or a layout
-  brings a body onto it (`MountedElement.travel`). The layout stage says
-  where it is going, once, as the layout decides it; the presentation stage
+  brings a body onto it (`MountedElement.travel`). `layoutFrame` says
+  where it is going, once, as the layout decides it; `presentationFrame`
   says every step of the way.
+- What is left of a way is of one moment with the numbers it is added to, so
+  the layout's rectangle is worked out as the host reports (`StandingFrame`)
+  and stands until its next report. A way that ends in a frame leaves it at its
+  destination, whose numbers the toolkit gives a frame later; a way that begins
+  asks for a report (`TravelingLayouts.onStart`), though nothing moved yet.
 - A transform - a move, a turn, a scale about the pivot - moves the
   presentation's rectangle alone (`HostDrawingTransform.bounds(of:)`). It
   is the view's own: the transform of a layout above it is not in the
   rectangle, and a tilt out of the page is left out, drawing inside what
   the flat view covers.
 - A size on its way under its own motion is a layout every frame - a stated
-  size is the layout's input - and both stages say every step.
+  size is the layout's input - and both say every step.
 
-Each stage is said where it differs from what that stage last said. A frame
+Each is told where it differs from what its reader was last told. A frame
 of the display cycle that draws a view elsewhere with no toolkit laying
 anything out - a place its layout's run moved, a transform presented - has
-the readers say again before it is presented
-(`DisplayCycle.tellViewFrameReaders`), so a reader of the presentation hears a
+the views read say again before it is presented
+(`DisplayCycle.reportMovedFrames`), so a reader of the presentation hears a
 rectangle in the frame that draws it.
 
 What reads a frame decides nothing about motion. A layout whose frame is
@@ -661,8 +662,8 @@ out from a measurement says its own motion
 
 The corner in the window a host says - `.global`, and `.safeArea` from it -
 is where the element's laid-out rectangle stands, no transform in it, as its
-place in its parent is: a transform moves what is drawn, which the
-presentation stage alone adds ([two rectangles](#two-rectangles)). A
+place in its parent is: a transform moves what is drawn, which
+`presentationFrame` alone adds ([two rectangles](#two-rectangles)). A
 toolkit's conversion to the window carries the transforms of the view and of
 every view above it on most hosts, so the rule is the host layer's
 (`MountedElement.cornerInWindow`): where no transform stands on the element

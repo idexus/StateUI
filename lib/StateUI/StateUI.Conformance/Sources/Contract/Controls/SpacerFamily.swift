@@ -22,7 +22,7 @@
     static func takesTheRoomLeft(_ orientation: Orientation) -> ConformanceCase {
         ConformanceCase("\(orientation).aSpacerTakesTheRoomItsStackLeaves", proves: [
             VerdictSubject(SpacerContract.self),
-        ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle")]) { s in
+        ], needs: [VerdictSubject(ViewContract.layoutFrame, on: "Rectangle")]) { s in
             let last = Received<[Double]>()
             s.start {
                 VStack {
@@ -36,7 +36,7 @@
                             .fill(.blue)
                             .width(20)
                             .height(20)
-                            .onEvent(ViewContract.layoutFrameChanged) { last.values.append($0) }
+                            .hearsLayoutFrame { last.values.append($0) }
                     }
                     .spacing(8)
                     .width(orientation == .horizontal ? 200 : 40)
@@ -55,14 +55,14 @@
     static func asksItsPreferredLength(_ orientation: Orientation) -> ConformanceCase {
         ConformanceCase("\(orientation).aStackMeasuredByItsChildrenCountsASpacersPreferredLength", proves: [
             preferred(orientation),
-        ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle")]) { s in
+        ], needs: [VerdictSubject(ViewContract.layoutFrame, on: "Rectangle")]) { s in
             let last = Received<[Double]>()
             s.start {
                 VStack {
                     Stack(orientation) {
                         box(.red)
                         asking(40, along: orientation)
-                        box(.blue).onEvent(ViewContract.layoutFrameChanged) { last.values.append($0) }
+                        box(.blue).hearsLayoutFrame { last.values.append($0) }
                     }
                 }
                 .alignment(horizontal: .start, vertical: .top)
@@ -79,15 +79,15 @@
     static func growsFromItsPreferredLengthAndGivesItBack(_ orientation: Orientation) -> ConformanceCase {
         ConformanceCase("\(orientation).spacersGrowFromTheirPreferredLengthsAndGiveThemBackInProportion", proves: [
             preferred(orientation),
-        ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle")]) { s in
+        ], needs: [VerdictSubject(ViewContract.layoutFrame, on: "Rectangle")]) { s in
             let boxes = (0..<4).map { _ in Received<[Double]>() }
             let along = orientation == .horizontal ? 0 : 1
             let pair = { (room: Double, first: Int) in
                 Stack(orientation) {
                     asking(40, along: orientation)
-                    box(.red, 10).onEvent(ViewContract.layoutFrameChanged) { boxes[first].values.append($0) }
+                    box(.red, 10).hearsLayoutFrame { boxes[first].values.append($0) }
                     asking(10, along: orientation)
-                    box(.blue, 10).onEvent(ViewContract.layoutFrameChanged) { boxes[first + 1].values.append($0) }
+                    box(.blue, 10).hearsLayoutFrame { boxes[first + 1].values.append($0) }
                 }
                 .width(orientation == .horizontal ? room : 10)
                 .height(orientation == .horizontal ? 10 : room)
@@ -113,7 +113,7 @@
     static func followsItsPreferredLengthsState() -> ConformanceCase {
         ConformanceCase("aSpacersPreferredLengthFollowsItsState", proves: [
             VerdictSubject(SpacerContract.preferredWidth),
-        ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle")]) { s in
+        ], needs: [VerdictSubject(ViewContract.layoutFrame, on: "Rectangle")]) { s in
             let last = Received<[Double]>()
             let gap = State(wrappedValue: 40.0)
             s.start {
@@ -121,7 +121,7 @@
                     Stack(.horizontal) {
                         box(.red)
                         Spacer().preferredWidth(gap.projectedValue)
-                        box(.blue).onEvent(ViewContract.layoutFrameChanged) { last.values.append($0) }
+                        box(.blue).hearsLayoutFrame { last.values.append($0) }
                     }
                 }
                 .alignment(horizontal: .start, vertical: .top)
@@ -141,8 +141,8 @@
         ConformanceCase("aRowShortOfRoomTakesItFromItsSpacerBeforeItsWords", proves: [
             VerdictSubject(SpacerContract.preferredWidth),
         ], needs: [
-            VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle"),
-            VerdictSubject(ViewContract.layoutFrameChanged, on: "Text"),
+            VerdictSubject(ViewContract.layoutFrame, on: "Rectangle"),
+            VerdictSubject(ViewContract.layoutFrame, on: "Text"),
         ]) { s in
             let words = Received<[Double]>()
             let last = Received<[Double]>()
@@ -150,9 +150,9 @@
             s.start {
                 VStack {
                     Stack(.horizontal) {
-                        Text("Short of room").onEvent(ViewContract.layoutFrameChanged) { words.values.append($0) }
+                        Text("Short of room").hearsLayoutFrame { words.values.append($0) }
                         Spacer().preferredWidth(16)
-                        box(.blue).onEvent(ViewContract.layoutFrameChanged) { last.values.append($0) }
+                        box(.blue).hearsLayoutFrame { last.values.append($0) }
                     }
                     .width(room.projectedValue)
                     .height(40)
@@ -177,7 +177,7 @@
     static func breaksAWrappingLine(_ orientation: Orientation) -> ConformanceCase {
         ConformanceCase("\(orientation).aWrappingStackBreaksAtTheLengthASpacerAsks", proves: [
             preferred(orientation),
-        ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Rectangle")]) { s in
+        ], needs: [VerdictSubject(ViewContract.layoutFrame, on: "Rectangle")]) { s in
             let last = Received<[Double]>()
             let horizontal = orientation == .horizontal
             s.start {
@@ -186,7 +186,7 @@
                         Rectangle().fill(.red).width(horizontal ? 120 : 20).height(horizontal ? 20 : 120)
                         asking(40, along: orientation)
                         Rectangle().fill(.blue).width(horizontal ? 40 : 20).height(horizontal ? 20 : 40)
-                            .onEvent(ViewContract.layoutFrameChanged) { last.values.append($0) }
+                            .hearsLayoutFrame { last.values.append($0) }
                     }
                     .spacing(0)
                     .wraps(true)

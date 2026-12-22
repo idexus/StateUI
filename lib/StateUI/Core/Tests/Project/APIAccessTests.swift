@@ -105,7 +105,7 @@ final class APIAccessTests: XCTestCase {
                 XCTAssertNotNil(refused, "an element's own member is handed to the shared machinery: \(own)")
                 XCTAssertTrue(refused?.contains("Tier") == true, refused ?? "no diagnostic")
             }
-            XCTAssertNil(try check(head + "registry.everyElementRaises(ViewContract.layoutFrameChanged)\n"
+            XCTAssertNil(try check(head + "registry.everyElementRaises(ViewContract.tapped)\n"
                 + "registry.everyElementRuns(ViewContract.interaction)\n}"), "a tier's event and program")
         }
     }

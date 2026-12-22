@@ -16,8 +16,8 @@ extension ViewFamily {
             VerdictSubject(ViewContract.transitionID, on: element),
         ], needs: [
             VerdictSubject(ViewContract.transitionID, on: RectangleContract.self),
-            VerdictSubject(ViewContract.presentationFrameChanged, on: RectangleContract.self),
-            VerdictSubject(ViewContract.layoutFrameChanged, on: RectangleContract.self),
+            VerdictSubject(ViewContract.presentationFrame, on: RectangleContract.self),
+            VerdictSubject(ViewContract.layoutFrame, on: RectangleContract.self),
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
         ]) { s in
             let clock = DriverClock()
@@ -251,7 +251,7 @@ extension ViewFamily {
             VerdictSubject(ViewContract.transitionID, on: element),
         ], needs: [
             VerdictSubject(ViewContract.transitionID, on: RectangleContract.self),
-            VerdictSubject(ViewContract.presentationFrameChanged, on: RectangleContract.self),
+            VerdictSubject(ViewContract.presentationFrame, on: RectangleContract.self),
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
         ]) { s in
             let clock = DriverClock()
@@ -294,8 +294,8 @@ private struct Swapped: View {
                         .fill(.red)
                         .width(160)
                         .height(80)
-                        .onEvent(ViewContract.presentationFrameChanged) { drawn.values.append($0) }
-                        .onEvent(ViewContract.layoutFrameChanged) { placed.values.append($0) }
+                        .hearsPresentationFrame { drawn.values.append($0) }
+                        .hearsLayoutFrame { placed.values.append($0) }
                         .id("picture")
                         .transitionID("picture")
                         .motionLaw(.eased(.milliseconds(600), curve: .linear))
@@ -394,10 +394,10 @@ enum SettingOut {
         if detailed {
             VStack {
                 Rectangle().fill(.red).width(160).height(80).transitionID("a")
-                    .onEvent(ViewContract.presentationFrameChanged) { first.values.append($0) }
+                    .hearsPresentationFrame { first.values.append($0) }
                     .motionLaw(.eased(.milliseconds(600), curve: .linear))
                 Rectangle().fill(.blue).width(100).height(50).transitionID("b")
-                    .onEvent(ViewContract.presentationFrameChanged) { second.values.append($0) }
+                    .hearsPresentationFrame { second.values.append($0) }
                     .motionLaw(.eased(.milliseconds(600), curve: .linear))
             }
             .alignment(horizontal: .start)

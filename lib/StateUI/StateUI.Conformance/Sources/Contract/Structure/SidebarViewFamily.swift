@@ -14,12 +14,12 @@
         [
             ConformanceCase("standsAloneShowingItsDetail", proves: [
                 VerdictSubject(SidebarViewContract.self),
-            ], needs: [VerdictSubject(ViewContract.layoutFrameChanged, on: "Text")]) { s in
+            ], needs: [VerdictSubject(ViewContract.layoutFrame, on: "Text")]) { s in
                 let frames = Received<[Double]>()
                 s.start {
                     SidebarView {
                         Text("Sidebar")
-                    } detail: { WideDetail(Text("Detail").onEvent(ViewContract.layoutFrameChanged) { frames.values.append($0) }) }
+                    } detail: { WideDetail(Text("Detail").hearsLayoutFrame { frames.values.append($0) }) }
                     .showsSidebar(State(wrappedValue: true).projectedValue)
                 }
                 s.settle { MemberCases.laidOut(frames) }

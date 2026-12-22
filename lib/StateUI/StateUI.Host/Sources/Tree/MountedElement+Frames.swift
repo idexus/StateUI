@@ -3,40 +3,49 @@
 
 @_spi(Host) import StateUI
 
-/// What reads one of an element's two rectangles: the handler of its changes, and a reading of it by key - which
-/// is said nothing, and asks what the element shows once the frame is shown.
-struct ViewFrameReader: Equatable {
-    let handler: Int32?
-    let reading: Bool
-
-    /// The reader of `handler` and `reading`; nil where there is neither.
-    init?(handler: Int32?, reading: Bool) {
-        guard handler != nil || reading else { return nil }
-        self.handler = handler
-        self.reading = reading
-    }
-}
-
 /// Which of an element's two rectangles the application reads by key.
 struct ViewFrameReads: Equatable {
     var layout = false
     var presentation = false
+
+    /// Whether it reads either.
+    var any: Bool { layout || presentation }
 }
 
-/// What reads where an element stands, a stage each.
-struct ViewFrameReaders: Equatable {
-    let layout: ViewFrameReader?
-    let presentation: ViewFrameReader?
+/// Where a view stood as its host last said it: the numbers of that moment, and where its layout put it then - worked
+/// out at once, as what is left of a way is of the same moment as the numbers it is added to.
+/// Design: docs/design/host/runtime.md#two-rectangles
+struct StandingFrame {
+    /// The host's eight numbers.
+    let numbers: [Double]
+
+    /// Where the layout puts the view, a report's eight numbers.
+    let layout: [Double]
+
+    /// Whether a way, the view's own or a layout's above it, carried the corners.
+    private let cornerWorkedOut: Bool
+
+    /// Where `numbers` say `element` stands, its layout's rectangle `last`'s where it is no other.
+    @MainActor
+    init(_ numbers: [Double], of element: MountedElement, after last: StandingFrame?) {
+        let (frame, carried) = element.layoutFrame(from: numbers)
+        self.numbers = numbers
+        if let last, !MountedElement.isAnother(frame, than: last.layout, cornerWorkedOut: carried || last.cornerWorkedOut) {
+            (layout, cornerWorkedOut) = (last.layout, last.cornerWorkedOut)
+        } else {
+            (layout, cornerWorkedOut) = (frame, carried)
+        }
+    }
 }
 
 /// Where an element stands, said to the tree that reads it, the same on every host.
 /// Design: docs/design/host/runtime.md#where-a-view-stands
 extension MountedElement {
-    /// Whether the tree reads where this element itself stands: a handler of its frame's changes, a reading of its
-    /// frame by key, a layout's program or a hand's unit worked out of its room, or - a sidebar view - the state its
-    /// sidebar's place drives (`reportSidebarOverlays(_:in:)`), said with it once laid out.
+    /// Whether the tree reads where this element itself stands: a reading of its frame by key, a layout's program or a
+    /// hand's unit worked out of its room, or - a sidebar view - the state its sidebar's place drives
+    /// (`reportSidebarOverlays(_:in:)`), said with it once laid out.
     public var readsOwnFrame: Bool {
-        hasFrameCollector || viewFrameReaders != nil || driven[.sidebarOverlays] != nil || layoutProgram != nil || movesByItsLength
+        hasFrameCollector || viewFrameReads.any || driven[.sidebarOverlays] != nil || layoutProgram != nil || movesByItsLength
             || holdsDismissing || interaction?.drag?.dismissal != nil
     }
 
@@ -65,19 +74,9 @@ extension MountedElement {
         } == true
     }
 
-    /// What reads this element's frame itself, a stage each - a handler of its changes, a reading by key - or nil
-    /// for nothing.
-    var viewFrameReaders: ViewFrameReaders? {
-        let layout = ViewFrameReader(handler: events[.layoutFrameChanged], reading: viewFrameReads.layout)
-        let presentation = ViewFrameReader(
-            handler: events[.presentationFrameChanged], reading: viewFrameReads.presentation)
-        return layout == nil && presentation == nil ? nil : ViewFrameReaders(layout: layout, presentation: presentation)
-    }
-
     /// Says where the element stands, as its host read it off the toolkit - `numbers`, a frame report's eight, the
-    /// view where it is now with no transform in them: to the layout stage's readers where its layout puts it, to
-    /// the presentation stage's the rectangle around what is drawn; each where that changed since it last said, or
-    /// a reader came since.
+    /// view where it is now with no transform in them: kept while its frame is read by key, which is told what it
+    /// shows once the frame is shown or the layout pass ends (`ShownReads.tell`).
     /// Design: docs/design/host/runtime.md#two-rectangles
     public func reportFrame(_ numbers: [Double], in runtime: HostRuntime) {
         guard lifecycle == .active else { return }
@@ -88,26 +87,10 @@ extension MountedElement {
             laidOutRoom = (numbers[2], numbers[3])
             layoutProgram?.layOut(numbers[2], numbers[3])
         }
-        guard let readers = viewFrameReaders else { return }
+        guard viewFrameReads.any else { return }
 
-        standingNumbers = numbers
-        let due = frameReportDue
+        standingFrame = numbers.count >= 8 ? StandingFrame(numbers, of: self, after: standingFrame) : nil
         frameReportDue = false
-        if let reader = readers.layout {
-            let (frame, carried) = layoutFrame(from: numbers)
-            if due || Self.isAnother(frame, than: reportedFrame, cornerWorkedOut: carried || saidACornerWorkedOut) {
-                reportedFrame = frame
-                saidACornerWorkedOut = carried
-                say(frame, to: reader, in: runtime)
-            }
-        }
-        if let reader = readers.presentation {
-            let frame = presentationFrame(from: numbers)
-            if due || frame != reportedPresentation {
-                reportedPresentation = frame
-                say(frame, to: reader, in: runtime)
-            }
-        }
     }
 
     /// Whether the layout stage's report is another than the one last said. A place - the first four numbers -
@@ -121,28 +104,20 @@ extension MountedElement {
         return zip(frame.dropFirst(4), said.dropFirst(4)).contains { abs($0 - $1) > 1e-6 }
     }
 
-    /// What reads the element's frame was `before`: a reader come since hears the standing report, and with none
-    /// left what the host last said is kept no more - a reader that comes later is said where the view stands then.
-    func settleViewFrameReaders(from before: ViewFrameReaders?) {
-        guard viewFrameReaders != before else { return }
-        frameReportDue = viewFrameReaders != nil
-        if viewFrameReaders == nil { standingNumbers = nil }
+    /// The element's frame is read as `reads` says from now on: a read come since is due the standing report, and with
+    /// none left what the host last said is kept no more - one that comes later is told where the view stands then.
+    func readFrame(as reads: ViewFrameReads) {
+        viewFrameReads = reads
+        frameReportDue = reads.any
+        guard !reads.any else { return }
+        standingFrame = nil
     }
 
-    /// The rectangle a key reads of the element - `.layoutFrame` or `.presentationFrame` - from what its host
-    /// last said and what is presented of it now; nil until its host said where it stands.
+    /// What a key reads of the element's frame - `.layoutFrame` or `.presentationFrame` - a report's eight numbers,
+    /// from what its host last said, a transform as it is presented now; nil until its host said where it stands.
     /// Design: docs/design/host/runtime.md#a-frame-read-by-key
     func shownFrame(_ property: PropertyKey) -> MemberValue? {
-        guard let numbers = standingNumbers, numbers.count >= 4 else { return nil }
-
-        let frame = property == .layoutFrame ? layoutFrame(from: numbers).frame : presentationFrame(from: numbers)
-        return Rect(x: frame[0], y: frame[1], width: frame[2], height: frame[3]).memberValue
-    }
-
-    private func say(_ numbers: [Double], to reader: ViewFrameReader, in runtime: HostRuntime) {
-        if let handler = reader.handler {
-            runtime.dispatch(handler, payload: [.numbers(numbers)])
-        }
+        standingFrame.map { .numbers(property == .layoutFrame ? $0.layout : presentationFrame(from: $0.numbers)) }
     }
 
     /// Where the element's place stands now and where its layout puts it, while the two differ: a child its

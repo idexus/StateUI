@@ -714,12 +714,15 @@ A closure is the receiver its place in the view says; a state read into is
 the receiver its field says (`FieldIdentity`), so a state that comes to hold
 another model is another receiver.
 
-A key may read one number of a rectangle a property holds -
-`\.layoutFrame.width` (`RectPart`). The host is named the property and tells
-the whole rectangle; the reading keeps the whole it was told, so the
-observation after it is handed all of it, and compares and remembers the
-number. A delivery comes as the number changes: a view moved aside, as wide
-as it was, delivers no width and books no wake.
+A frame's key reads a part of what its property holds (`FramePart`): the
+rectangle in one space's coordinates - the parent's, `\.layoutFrame[in: .global]`
+the window's - or one number of it, `\.layoutFrame.width`. The host is named the
+property and tells its eight numbers whole, every space in one report; the
+reading keeps the whole it was told, so the observation after it is handed all
+of it, and compares and remembers its part. A delivery comes as the part
+changes: a view moved aside, as wide as it was, delivers no width and books no
+wake, and a scroll that moves the window's corner alone delivers nothing to a
+reading in the parent's space.
 
 ## Conversions
 
