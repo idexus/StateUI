@@ -20,6 +20,14 @@ final class InsetScrollerTests: XCTestCase {
         XCTAssertEqual(scroller.applied.last, top(90), "a band gone takes only its own part")
         XCTAssertEqual(scroller.applied.count, 2)
     }
+
+    /// A CONTRIBUTION GONE FROM ONE GEOMETRY TAKES ITS FOLLOWER WITH IT: nothing hears the scroller for it.
+    func testAContributionGoneTakesItsFollower() {
+        let scroller = RecordingScroller()
+        scroller.keepLocal(top(30), by: 3, follow: {})
+        scroller.keepClear(page: top(60), local: [1: top(20)])
+        XCTAssertNil(scroller.scrollClearances.followers[3])
+    }
 }
 
 /// A scroller recording each clearance it applies.

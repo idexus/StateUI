@@ -26,6 +26,7 @@ extension InsetScroller {
     public func keepClear(page: Clearance, local: [UInt64: Clearance]) {
         scrollClearances.page = page
         scrollClearances.local = local.filter { $0.value != .none }
+        scrollClearances.followers = scrollClearances.followers.filter { scrollClearances.local[$0.key] != nil }
         applyClearance(scrollClearances.combined)
     }
 
