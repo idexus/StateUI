@@ -112,11 +112,6 @@ public struct ScrollView: ElementView, PaddingElement, BorderElement, ScrollView
     public func onScrollStopped(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
         onEvent(ScrollViewContract.scrollStopped, policy: policy, handler)
     }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onScrollStopped(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(ScrollViewContract.scrollStopped, gate: gate, handler)
-    }
 }
 
 extension ScrollView {

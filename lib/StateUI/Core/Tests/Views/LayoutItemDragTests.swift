@@ -163,7 +163,7 @@ final class LayoutItemDragTests: XCTestCase {
                 [Placement(Rect(x: 0, y: 0, width: 100, height: 100)), Placement(Rect(x: 50, y: 0, width: 100, height: 100), zIndex: 1)]
             }
             return (hears.wrappedValue
-                ? layout.onItemDismissed(gate: gate) { _ in try await Task.sleep(for: .seconds(60)) }
+                ? layout.onItemDismissed(policy: .through(gate)) { _ in try await Task.sleep(for: .seconds(60)) }
                 : layout).node
         }
         _ = bench.laid(renders, tree)

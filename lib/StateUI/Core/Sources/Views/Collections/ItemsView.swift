@@ -129,7 +129,7 @@ public struct ItemsView<ID: Hashable>: View, FocusElement, SafeAreaElement {
             }
 
             for selected in selected {
-                element.node.addHandler(ItemsViewContract.selectedItemsChanged.token, gate: selected.gate) {
+                element.node.addHandler(ItemsViewContract.selectedItemsChanged.token, policy: selected.policy) {
                     guard MemberValues.carried(
                         EventBuffer.current, by: ItemsViewContract.selectedItemsChanged.name, as: [String].self) != nil
                     else { return }
@@ -140,7 +140,7 @@ public struct ItemsView<ID: Hashable>: View, FocusElement, SafeAreaElement {
         }
 
         for activated in activated {
-            element.node.addHandler(ItemsViewContract.itemActivated.token, gate: activated.gate) {
+            element.node.addHandler(ItemsViewContract.itemActivated.token, policy: activated.policy) {
                 guard let identity = MemberValues.carried(
                     EventBuffer.current, by: ItemsViewContract.itemActivated.name, as: String.self),
                     let id = source.id(for: identity)
@@ -246,14 +246,7 @@ extension ItemsView {
     /// selection does while a run is under way.
     public func onSelectionChanged(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self {
         var copy = self
-        copy.selected.append(GatedHandler(run: handler, gate: .own(policy)))
-        return copy
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onSelectionChanged(gate: Gate, _ handler: @escaping EventHandler) -> Self {
-        var copy = self
-        copy.selected.append(GatedHandler(run: handler, gate: .shared(gate)))
+        copy.selected.append(GatedHandler(run: handler, policy: policy))
         return copy
     }
 
@@ -269,14 +262,7 @@ extension ItemsView {
     /// says what opening another item does while a run is under way.
     public func onItemActivated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ID>) -> Self {
         var copy = self
-        copy.activated.append(GatedValueHandler(run: handler, gate: .own(policy)))
-        return copy
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onItemActivated(gate: Gate, _ handler: @escaping ValueEventHandler<ID>) -> Self {
-        var copy = self
-        copy.activated.append(GatedValueHandler(run: handler, gate: .shared(gate)))
+        copy.activated.append(GatedValueHandler(run: handler, policy: policy))
         return copy
     }
 
@@ -297,14 +283,7 @@ extension ItemsView {
     ///         .onEndReached(within: 5, policy: .ignoreWhileRunning) { rows += try await nextPage() }
     public func onEndReached(within: Int = 0, policy: GatePolicy, _ handler: @escaping EventHandler) -> Self {
         var copy = self
-        copy.endReached = copy.reaching(within, GatedHandler(run: handler, gate: .own(policy)))
-        return copy
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onEndReached(within: Int = 0, gate: Gate, _ handler: @escaping EventHandler) -> Self {
-        var copy = self
-        copy.endReached = copy.reaching(within, GatedHandler(run: handler, gate: .shared(gate)))
+        copy.endReached = copy.reaching(within, GatedHandler(run: handler, policy: policy))
         return copy
     }
 
@@ -358,12 +337,7 @@ extension ItemsView {
     ///             try await inbox.reload()
     ///         }
     public func onRefreshRequested(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self {
-        wearing(.awaited(.own(policy), handler))
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onRefreshRequested(gate: Gate, _ handler: @escaping EventHandler) -> Self {
-        wearing(.awaited(.shared(gate), handler))
+        wearing(.awaited(policy, handler))
     }
 
     /// Whether the refresh is under way, both ways: the user's pull writes true into the state, and the

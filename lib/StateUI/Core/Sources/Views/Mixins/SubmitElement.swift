@@ -35,11 +35,6 @@ extension SubmitElement where Self: ModifiableElement {
         onEvent(SubmitElementContract.submitted, policy: policy, handler)
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onSubmitted(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(SubmitElementContract.submitted, gate: gate, handler)
-    }
-
     /// `submitLabel` from a state, `$x`: the host sets each new value as it
     /// stands, and no view is rebuilt for it.
     public func submitLabel(_ state: Binding<SubmitLabel>) -> Modified {

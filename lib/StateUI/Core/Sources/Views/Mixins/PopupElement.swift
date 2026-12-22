@@ -22,11 +22,6 @@ extension PopupElement {
         onEvent(PopupElementContract.opened, policy: policy, handler)
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onOpened(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(PopupElementContract.opened, gate: gate, handler)
-    }
-
     /// It has closed - by a choice, by a tap outside, or by the platform.
     public func onClosed(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
         onEvent(PopupElementContract.closed, handler)
@@ -36,11 +31,6 @@ extension PopupElement {
     /// again while a run is under way.
     public func onClosed(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
         onEvent(PopupElementContract.closed, policy: policy, handler)
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onClosed(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(PopupElementContract.closed, gate: gate, handler)
     }
 
     /// Whether its choices are showing.

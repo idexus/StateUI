@@ -13,19 +13,19 @@ struct ChangeWatch {
     let run: ErasedChangeHandler
 
     /// What a change does while a run is under way.
-    let gate: HandlerGate
+    let policy: GatePolicy
 
     /// A watch on one value. Written by `.onChanged`, never by hand.
-    init<Value: Equatable>(_ value: Value, gate: HandlerGate, run: @escaping ErasedChangeHandler) {
+    init<Value: Equatable>(_ value: Value, policy: GatePolicy, run: @escaping ErasedChangeHandler) {
         self.value = value
         self.matches = { stored in (stored as? Value).map { $0 == value } }
-        self.gate = gate
+        self.policy = policy
         self.run = run
     }
 
     /// A watch whose handler is a step: one that does not await, which passes no gate.
     /// Design: docs/design/core/runs.md#a-step
     init<Value: Equatable>(_ value: Value, step: @escaping @MainActor (Any, Any) throws -> Void) {
-        self.init(value, gate: .own(.runConcurrently)) { old, new in try step(old, new) }
+        self.init(value, policy: .ungated) { old, new in try step(old, new) }
     }
 }

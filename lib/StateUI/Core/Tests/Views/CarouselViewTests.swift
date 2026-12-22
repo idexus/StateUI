@@ -708,7 +708,7 @@ final class CarouselViewTests: XCTestCase {
         func tree() -> Node {
             let carousel = CarouselView(0..<3) { Text("\($0)") }.position(position.projectedValue)
             return (hears.wrappedValue
-                ? carousel.onPositionChanged(gate: gate) { _ in try await Task.sleep(for: .seconds(60)) }
+                ? carousel.onPositionChanged(policy: .through(gate)) { _ in try await Task.sleep(for: .seconds(60)) }
                 : carousel).node
         }
         _ = renders.render(tree())

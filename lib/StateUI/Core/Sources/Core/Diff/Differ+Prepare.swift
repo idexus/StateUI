@@ -203,7 +203,7 @@ extension Differ {
         if !replace, let state = work.controlState {
             for (index, listener) in heard {
                 found.append(FoundHandler(
-                    run: { try await listener.handler.run(state) }, gate: listener.handler.gate,
+                    run: { try await listener.handler.run(state) }, policy: listener.handler.policy,
                     owner: kept.owner(.controlState(index, listener.states))))
             }
         }
@@ -342,7 +342,7 @@ extension Differ {
             if watch.matches(old) == false {
                 let new = watch.value
                 found.append(FoundHandler(
-                    run: { try await watch.run(old, new) }, gate: watch.gate,
+                    run: { try await watch.run(old, new) }, policy: watch.policy,
                     owner: kept.owner(.watch(index, ObjectIdentifier(type(of: watch.value))))))
             }
         }

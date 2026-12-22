@@ -45,7 +45,7 @@ final class EventHandlers {
         guard handlers.allSatisfy({ $0.admits?(payload) ?? true }) else { return [] }
         return zip(handlers, owners).compactMap { handler, owner in
             guard handler.admits == nil else { return nil }
-            return handler.gate.runs(for: owner).start(handler.run, handler.gate.policy, payload: payload, owner: owner)
+            return handler.policy.runs(for: owner).start(handler.run, handler.policy, payload: payload, owner: owner)
         }
     }
 
@@ -57,7 +57,7 @@ final class EventHandlers {
     func start(at index: Int, payload: [MemberValue]?) -> Task<Void, Never>? {
         guard handlers.indices.contains(index), handlers[index].admits == nil else { return nil }
         let (handler, owner) = (handlers[index], owners[index])
-        return handler.gate.runs(for: owner).start(handler.run, handler.gate.policy, payload: payload, owner: owner)
+        return handler.policy.runs(for: owner).start(handler.run, handler.policy, payload: payload, owner: owner)
     }
 
     /// What starts `written` - a composed view's handlers, given the values of an event that came now - each
@@ -70,7 +70,7 @@ final class EventHandlers {
             for (handler, owner) in kept {
                 guard let self, self.owners.contains(where: { $0 === owner }) else { continue }
 
-                handler.gate.runs(for: owner).start(handler.run, handler.gate.policy, payload: nil, owner: owner)
+                handler.policy.runs(for: owner).start(handler.run, handler.policy, payload: nil, owner: owner)
             }
         }
     }
@@ -79,7 +79,7 @@ final class EventHandlers {
     /// kept at its place: the runs' tasks, each ended once its run has.
     func started(_ written: [GatedHandler]) -> [Task<Void, Never>] {
         zip(written, owners).map { handler, owner in
-            handler.gate.runs(for: owner).start(handler.run, handler.gate.policy, payload: nil, owner: owner)
+            handler.policy.runs(for: owner).start(handler.run, handler.policy, payload: nil, owner: owner)
         }
     }
 

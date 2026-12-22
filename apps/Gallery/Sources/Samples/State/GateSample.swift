@@ -127,11 +127,11 @@ private struct SaveAndDelete: ExampleContent {
                 .textColor(Palette.subtle)
 
             HStack {
-                Button("Save", gate: document, action: save)
+                Button("Save", policy: .through(document), action: save)
                     .isEnabled(!document.isBusy)
                     .accessibilityIdentifier("gate.save")
 
-                Button("Delete", gate: document, action: delete)
+                Button("Delete", policy: .through(document), action: delete)
                     .isEnabled(!document.isBusy)
                     .accessibilityIdentifier("gate.delete")
             }
@@ -288,7 +288,7 @@ private struct Uploads: ExampleContent {
                 .textColor(Palette.subtle)
 
             ForEach(files) { file in
-                Button("Send \(file)", gate: uploads) {
+                Button("Send \(file)", policy: .through(uploads)) {
                     try await Task.sleep(for: .milliseconds(1500))
                     sent.append(file)
                 }

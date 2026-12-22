@@ -108,11 +108,6 @@ public struct Map: ElementView, MapProperties {
     public func onLocationClicked(policy: GatePolicy, _ handler: @escaping ValueEventHandler<MapLocation>) -> Modified {
         onEvent(MapContract.locationClicked, policy: policy, handler)
     }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onLocationClicked(gate: Gate, _ handler: @escaping ValueEventHandler<MapLocation>) -> Modified {
-        onEvent(MapContract.locationClicked, gate: gate, handler)
-    }
 }
 
 /// A marker on the map, where it stands.
@@ -188,13 +183,6 @@ public struct MapMarker: Element {
         return copy
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onSelected(gate: Gate, _ handler: @escaping EventHandler) -> Self {
-        var copy = self
-        copy.node.addHandler(MapMarkerContract.selected, gate: gate, handler)
-        return copy
-    }
-
     /// Fires when the callout above the marker - its details - is tapped: the
     /// place a navigation usually goes.
     public func onDetailsClicked(_ handler: @escaping @MainActor () throws -> Void) -> Self {
@@ -208,13 +196,6 @@ public struct MapMarker: Element {
     public func onDetailsClicked(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self {
         var copy = self
         copy.node.addHandler(MapMarkerContract.detailsClicked, policy: policy, handler)
-        return copy
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onDetailsClicked(gate: Gate, _ handler: @escaping EventHandler) -> Self {
-        var copy = self
-        copy.node.addHandler(MapMarkerContract.detailsClicked, gate: gate, handler)
         return copy
     }
 }

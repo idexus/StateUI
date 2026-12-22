@@ -62,13 +62,13 @@ TextField($query)
     }
 ```
 
-The policy is written `policy:`, as a gate is `gate:`, after the event's own
+The policy is written `policy:` after the event's own
 arguments - `.onChanged(query, policy: .cancelPrevious)` - and after a button's
 words, `Button("Load", policy: .ignoreWhileRunning) { … }`. A policy gives the
 handler a gate of its own: two buttons written with `.ignoreWhileRunning` never
 hold each other back. Where several actions touch one thing - a save and a
 delete of one document - they pass through one `Gate`, kept in a state or a
-model and given as `gate:`, and its `isBusy` says whether a run is under way
+model and given as `policy: .through(gate)`, and its `isBusy` says whether a run is under way
 through it. This is a read-only fact; starting and completing work update it:
 
 ```swift
@@ -84,8 +84,8 @@ struct DocumentActions: View {
 
     var body: some View {
         HStack {
-            Button("Save", gate: busy) { await document.save() }.isEnabled(!busy.isBusy)
-            Button("Delete", gate: busy) { await document.delete() }.isEnabled(!busy.isBusy)
+            Button("Save", policy: .through(busy)) { await document.save() }.isEnabled(!busy.isBusy)
+            Button("Delete", policy: .through(busy)) { await document.delete() }.isEnabled(!busy.isBusy)
         }
     }
 }

@@ -76,11 +76,6 @@ public struct TimePicker: ElementView, TextColorElement, FontElement, TimePicker
         onEvent(TimePickerContract.timeChanged, policy: policy, handler)
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onTimeChanged(gate: Gate, _ handler: @escaping ValueEventHandler<ClockTime>) -> Modified {
-        onEvent(TimePickerContract.timeChanged, gate: gate, handler)
-    }
-
 }
 
 extension TimePicker {

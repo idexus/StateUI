@@ -100,16 +100,7 @@ extension StyleTarget {
         policy: GatePolicy,
         _ handler: @escaping ValueEventHandler<ControlState<Self>>
     ) -> Modified {
-        listening(states, GatedValueHandler(run: { try await handler(ControlState<Self>($0)) }, gate: .own(policy)))
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onControlStateChanged(
-        _ states: [ControlState<Self>] = [],
-        gate: Gate,
-        _ handler: @escaping ValueEventHandler<ControlState<Self>>
-    ) -> Modified {
-        listening(states, GatedValueHandler(run: { try await handler(ControlState<Self>($0)) }, gate: .shared(gate)))
+        listening(states, GatedValueHandler(run: { try await handler(ControlState<Self>($0)) }, policy: policy))
     }
 
     /// Hears the control entering `states`, which the listener's naming declares.

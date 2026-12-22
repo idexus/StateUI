@@ -52,13 +52,7 @@ public struct Button: ElementView, TextualElement, LetterSpacingElement, FontEle
     ///     Button("Load", policy: .ignoreWhileRunning) { items = try await load() }
     public init(_ text: String, policy: GatePolicy, action: @escaping EventHandler) {
         self.init(text)
-        node.addHandler(ClickElementContract.clicked.token, gate: .own(policy), action)
-    }
-
-    /// The same, through `gate`, which every action and task written with it shares.
-    public init(_ text: String, gate: Gate, action: @escaping EventHandler) {
-        self.init(text)
-        node.addHandler(ClickElementContract.clicked.token, gate: .shared(gate), action)
+        node.addHandler(ClickElementContract.clicked.token, policy: policy, action)
     }
 
     /// A button whose words are carried from a state - written by the host as they change, at no render - running
@@ -73,13 +67,7 @@ public struct Button: ElementView, TextualElement, LetterSpacingElement, FontEle
     /// The same, with an action that awaits: `policy` says what a click does while a run is under way.
     public init(_ text: Binding<String>, policy: GatePolicy, action: @escaping EventHandler) {
         self.init(text)
-        node.addHandler(ClickElementContract.clicked.token, gate: .own(policy), action)
-    }
-
-    /// The same, through `gate`, which every action and task written with it shares.
-    public init(_ text: Binding<String>, gate: Gate, action: @escaping EventHandler) {
-        self.init(text)
-        node.addHandler(ClickElementContract.clicked.token, gate: .shared(gate), action)
+        node.addHandler(ClickElementContract.clicked.token, policy: policy, action)
     }
 
     /// A button running `action` when it is chosen and showing `content` in place of its words, which name it still.
@@ -110,14 +98,6 @@ public struct Button: ElementView, TextualElement, LetterSpacingElement, FontEle
         node.stand(content: content)
     }
 
-    /// The same, through `gate`, which every action and task written with it shares.
-    public init<Content: Views>(
-        _ text: String, gate: Gate, action: @escaping EventHandler, @ViewBuilder content: @escaping () -> Content
-    ) {
-        self.init(text, gate: gate, action: action)
-        node.stand(content: content)
-    }
-
     /// A button whose words are carried from a state, running `action` when it is chosen and showing `content` in
     /// place of its words, which name it still.
     public init<Content: Views>(
@@ -134,14 +114,6 @@ public struct Button: ElementView, TextualElement, LetterSpacingElement, FontEle
         @ViewBuilder content: @escaping () -> Content
     ) {
         self.init(text, policy: policy, action: action)
-        node.stand(content: content)
-    }
-
-    /// The same, through `gate`, which every action and task written with it shares.
-    public init<Content: Views>(
-        _ text: Binding<String>, gate: Gate, action: @escaping EventHandler, @ViewBuilder content: @escaping () -> Content
-    ) {
-        self.init(text, gate: gate, action: action)
         node.stand(content: content)
     }
 

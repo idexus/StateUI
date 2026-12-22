@@ -44,7 +44,7 @@ final class TestWindowLifetimeTests: XCTestCase {
         var destroyed = 0
         var window: TestWindow? = try await TestWindow(motionLaw: .none) {
             Text("page")
-                .onAppearing(gate: gate) { try await Task.sleep(for: .seconds(60)) }
+                .onAppearing(policy: .through(gate)) { try await Task.sleep(for: .seconds(60)) }
                 .onDestroying { destroyed += 1 }
         }
         weak let released = window
@@ -63,7 +63,7 @@ final class TestWindowLifetimeTests: XCTestCase {
         var destroyed = 0
         let old = try await TestWindow(motionLaw: .none) {
             Text("page")
-                .onAppearing(gate: gate) { try await Task.sleep(for: .seconds(60)) }
+                .onAppearing(policy: .through(gate)) { try await Task.sleep(for: .seconds(60)) }
                 .onDestroying { destroyed += 1 }
         }
         XCTAssertTrue(gate.isBusy)
@@ -79,7 +79,7 @@ final class TestWindowLifetimeTests: XCTestCase {
         let farewell = Farewell()
         let window = try await TestWindow(motionLaw: .none) {
             Text("page").accessibilityIdentifier("page")
-                .onAppearing(gate: gate) { try await Task.sleep(for: .seconds(60)) }
+                .onAppearing(policy: .through(gate)) { try await Task.sleep(for: .seconds(60)) }
                 .onDestroying { await farewell.wait() }
         }
         let element = try window.element("page")
@@ -193,7 +193,7 @@ final class TestWindowLifetimeTests: XCTestCase {
         let old = TestWindow(driver: driver, motionLaw: .none) {
             Text("old").onDestroying {
                 successor = TestWindow(driver: driver, motionLaw: .none) {
-                    CounterPage().onAppearing(gate: service) { await work.wait() }
+                    CounterPage().onAppearing(policy: .through(service)) { await work.wait() }
                 }
             }
         }

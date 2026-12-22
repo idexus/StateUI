@@ -137,7 +137,7 @@ its new place - with a selection or without. A user-selected tab is reported
 into that same binding, and `.onSelectionChanged { }` hears it after the
 write - with a selection or without, written before it or after; assigning
 the binding, or the user choosing the tab already shown, is heard by none.
-`policy:` and `gate:` say what a handler that awaits does with the next one:
+`policy:` says what a handler that awaits does with the next one:
 
 ```swift
 enum Place: Hashable, CaseIterable { case notes, search }

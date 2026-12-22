@@ -85,11 +85,6 @@ public struct DatePicker: ElementView, TextColorElement, FontElement, DatePicker
         onEvent(DatePickerContract.dateChanged, policy: policy, handler)
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onDateChanged(gate: Gate, _ handler: @escaping ValueEventHandler<CalendarDate>) -> Modified {
-        onEvent(DatePickerContract.dateChanged, gate: gate, handler)
-    }
-
 }
 
 extension DatePicker {

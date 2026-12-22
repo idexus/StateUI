@@ -48,22 +48,25 @@ does while a run is under way through it:
                         waiting one runs - one at a time, in the order they came
   .runConcurrently      nothing is held back: this run starts beside the ones
                         under way
+  .through(gate)        as `gate` says, for a run of any handler or task
+                        sharing it
 ```
 
-A gate is a handler's own or shared, and the argument's label says which. A
-`GatePolicy` given alone - `Button("Save", policy: .ignoreWhileRunning)`, or
+A gate is a handler's own or shared, and its policy says which. One
+of the first four - `Button("Save", policy: .ignoreWhileRunning)`, or
 `policy: .cancelPrevious` after the event's own arguments, as in
 `.onChanged(query, policy: .cancelPrevious)` - gives the handler a gate of its
 own: its runs stand in its owner's slot, so two buttons written with
 `.ignoreWhileRunning` never hold each other back, and a policy has no `isBusy`
-to read. A `Gate` kept in a state or a model, always given as `gate:`, is
+to read. A `Gate` kept in a state or a model, given as `.through(gate)`, is
 shared by every handler and task written with it, from one control or several
 - a save and a delete of one document - and its `isBusy`, a state, says
-whether a run is under way or waits through it. Every awaiting modifier has
-both overloads; inside the library a handler keeps `HandlerGate`, `.own` or
-`.shared`, and its case says where a run goes - no cast decides it at run
-time. The policies are a struct's static members over an internal kind, so
-`.runConcurrently` names one thing given alone or to `Gate(_:)`. An element
+whether a run is under way or waits through it. So an awaiting modifier has
+one form, and a handler keeps one value, which says what its event does
+(`kind`, the shared gate's own) and where its run goes (`runs(for:)`). The
+policies are a struct's static members over an internal kind, so
+`.runConcurrently` names one thing given alone or to `Gate(_:)`; a gate made
+`.through` another takes its kind and shares nothing, which is said. An element
 leaving supersedes its owners' runs alone, so behind a shared gate the
 others' runs stand. Every run is numbered as it begins
 (`HandlerRun.number`; `begun`, how many have) and carries its origin: the
@@ -81,20 +84,20 @@ parent. So a test acting from a task through a gate still waits on the
 handlers its act raised, and a run superseded around the call refuses nothing
 they write.
 
-The policy is written `policy:`, as a shared gate is `gate:`, after the
+The policy is written `policy:` after the
 event's own arguments, which keep the step overload's spelling and its
 defaults: `.onEndReached(policy: .ignoreWhileRunning)`,
 `.onEndReached(within: 5, policy: .ignoreWhileRunning)`,
 `.onSwiped(directions: [.left], policy: .cancelPrevious)`. An argument that may
 be left out stands before `policy:` with its default, so each event is heard
-three ways - plainly, with a policy, through a gate - and never two ways with
+two ways - plainly and with a policy - and never two ways with
 a policy. `ModifierShapeTests` holds it: no policy stands unlabeled, and an
-event has as many policy forms as plain ones and gate ones.
+event has as many policy forms as plain ones.
 
 There is no default. Each event modifier comes as a step, `() throws ->
 Void`, which Swift picks for a closure with no `await`, and the same with a
-policy or a `gate:`, for a handler that awaits; an awaiting closure with
-neither meets only the step, and does not compile. `.onCreated` and `.onDestroying` take no
+policy, for a handler that awaits; an awaiting closure with
+none meets only the step, and does not compile. `.onCreated` and `.onDestroying` take no
 gate, as each comes once. The compiler asks the question where there is one, and only
 there.
 

@@ -94,11 +94,6 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
     public func onSelectionChanged(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
         onEvent(ChoiceElementContract.selectedIndexChanged, policy: policy) { (_: Int) in try await handler() }
     }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onSelectionChanged(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(ChoiceElementContract.selectedIndexChanged, gate: gate) { (_: Int) in try await handler() }
-    }
 }
 
 extension Picker {

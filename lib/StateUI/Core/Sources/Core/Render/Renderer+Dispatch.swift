@@ -67,7 +67,7 @@ extension Renderer {
         HostTeardown.$current.withValue(teardown) {
             HandlerRun.$current.withValue(nil) {
                 if let owner = found.owner {
-                    found.gate.runs(for: owner).start(found.run, found.gate.policy, payload: nil, owner: owner)
+                    found.policy.runs(for: owner).start(found.run, found.policy, payload: nil, owner: owner)
                 } else {
                     begin(found.run, payload: nil)
                 }

@@ -49,12 +49,12 @@ final class ControlContentFormsTests: XCTestCase {
         try check("a button", .button, Button("Row", action: {}), Button("Row", action: {}) { Text("Row") })
         try check("a button with a policy", .button, Button("Row", policy: .ignoreWhileRunning) {},
                   Button("Row", policy: .ignoreWhileRunning) {} content: { Text("Row") })
-        try check("a button through a gate", .button, Button("Row", gate: gate) {}, Button("Row", gate: gate) {} content: { Text("Row") })
+        try check("a button through a gate", .button, Button("Row", policy: .through(gate)) {}, Button("Row", policy: .through(gate)) {} content: { Text("Row") })
         try check("a button of a state's words", .button, Button(title, action: {}), Button(title, action: {}) { Text(title) })
         try check("a button of a state's words with a policy", .button, Button(title, policy: .ignoreWhileRunning) {},
                   Button(title, policy: .ignoreWhileRunning) {} content: { Text(title) })
-        try check("a button of a state's words through a gate", .button, Button(title, gate: gate) {},
-                  Button(title, gate: gate) {} content: { Text(title) })
+        try check("a button of a state's words through a gate", .button, Button(title, policy: .through(gate)) {},
+                  Button(title, policy: .through(gate)) {} content: { Text(title) })
 
         try check("a link", .button, Link("Row", address: "https://stateui.dev"), Link("Row", address: "https://stateui.dev") { Text("Row") })
         try check("a link of a state's address", .button, Link("Row", address: place), Link("Row", address: place) { Text("Row") })
@@ -74,7 +74,7 @@ final class ControlContentFormsTests: XCTestCase {
         try check("a button", .button, Button("Row", action: {}), Button("Row", action: {}, content: Self.row))
         try check("a button with a policy", .button, Button("Row", policy: .ignoreWhileRunning) {},
                   Button("Row", policy: .ignoreWhileRunning, action: {}, content: Self.row))
-        try check("a button through a gate", .button, Button("Row", gate: gate) {}, Button("Row", gate: gate, action: {}, content: Self.row))
+        try check("a button through a gate", .button, Button("Row", policy: .through(gate)) {}, Button("Row", policy: .through(gate), action: {}, content: Self.row))
         try check("a link", .button, Link("Row", address: "https://stateui.dev"), Link("Row", address: "https://stateui.dev", content: Self.row))
         try check("a toggle", .toggle, Toggle("Row", isOn: on.projectedValue), Toggle("Row", isOn: on.projectedValue, content: Self.row))
     }

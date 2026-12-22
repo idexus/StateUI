@@ -55,7 +55,7 @@ final class UserActionTests: XCTestCase {
                 TextField("A👩🏽‍💻B").onSelectionChanged { received.append($0) }.accessibilityIdentifier("field")
                 TextEditor("A👩🏽‍💻B").onSelectionChanged(policy: .cancelPrevious) { received.append($0) }
                     .accessibilityIdentifier("editor")
-                SearchField("A👩🏽‍💻B").onSelectionChanged(gate: gate) { received.append($0) }
+                SearchField("A👩🏽‍💻B").onSelectionChanged(policy: .through(gate)) { received.append($0) }
                     .accessibilityIdentifier("search")
             }
         }

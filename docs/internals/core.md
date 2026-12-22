@@ -443,8 +443,7 @@ the type's own ([where things live](../design/core/README.md#where-things-live))
   through - what an event that comes while a run is under way does: a
   handler's own policy, or a gate kept in a state and shared by every handler
   and task written with it; **`Task(gate:)`** starts work from code through a
-  shared gate. *Application.* **`HandlerGate`**, which of the two a handler
-  keeps, is internal.
+  shared gate. *Application.*
   ([A gate](../design/core/runs.md#a-gate),
   [work started from code](../design/core/runs.md#work-started-from-code))
 - **`GateRuns`**, **`RunOwner`**, **`ElementRuns`** and **`EventHandlers`**

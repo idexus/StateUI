@@ -424,7 +424,7 @@ struct Toolbar: View {
 
     var body: some View {
         HStack {
-            Button("Save", gate: document.saving) { await document.save() }
+            Button("Save", policy: .through(document.saving)) { await document.save() }
                 .isEnabled(!document.saving.isBusy)
             SearchField($query)
                 .onTextChanged(policy: .cancelPrevious) { text in
@@ -445,11 +445,11 @@ struct Toolbar: View {
 - **One gate for everything that touches one thing.** A policy given alone is
   the handler's own gate; a `Gate` is shared by every handler and task written
   with it - two buttons, an autosave - and its `isBusy` is a state a body
-  reads. The label says which kind a handler has: a policy is
-  `policy:` and a shared gate `gate:`, after the event's own arguments - only
+  reads. A handler says either the same way: `policy: .ignoreWhileRunning`,
+  `policy: .through(saving)`, after the event's own arguments - only
   the gate has `isBusy`, and only it takes a task.
-- **One spelling.** Shared work passes its gate written `gate:` wherever it
-  starts, an event or the application's code.
+- **One spelling.** An event has one form for a handler that awaits, whatever
+  its work shares.
 
 **Deliberately rejected:** a default gate, which would hide the one question
 an awaiting handler has to answer; a policy on each event

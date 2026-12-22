@@ -34,11 +34,6 @@ extension RangeElement where Self: ModifiableElement {
         onEvent(RangeElementContract.valueChanged, policy: policy, handler)
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onValueChanged(gate: Gate, _ handler: @escaping ValueEventHandler<Double>) -> Modified {
-        onEvent(RangeElementContract.valueChanged, gate: gate, handler)
-    }
-
     /// `maximum` from a state, `$x`: the host sets each new value as it stands,
     /// and no view is rebuilt for it.
     public func maximum(_ state: Binding<Double>) -> Modified {

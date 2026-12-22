@@ -497,14 +497,7 @@ public struct Layout<Items: RandomAccessCollection, ID: Hashable, Parameters: La
     /// The same, with a handler that awaits: its `policy` says what an activation does while a run is under way.
     public func onItemActivated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ID>) -> Self {
         var copy = self
-        copy.activated.append(GatedValueHandler(run: handler, gate: .own(policy)))
-        return copy
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onItemActivated(gate: Gate, _ handler: @escaping ValueEventHandler<ID>) -> Self {
-        var copy = self
-        copy.activated.append(GatedValueHandler(run: handler, gate: .shared(gate)))
+        copy.activated.append(GatedValueHandler(run: handler, policy: policy))
         return copy
     }
 
@@ -525,16 +518,7 @@ public struct Layout<Items: RandomAccessCollection, ID: Hashable, Parameters: La
         policy: GatePolicy, _ handler: @escaping ValueEventHandler<Parameters>
     ) -> Self where Parameters: LayoutParameters {
         var copy = self
-        copy.settled.append(GatedValueHandler(run: handler, gate: .own(policy)))
-        return copy
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onSettled(
-        gate: Gate, _ handler: @escaping ValueEventHandler<Parameters>
-    ) -> Self where Parameters: LayoutParameters {
-        var copy = self
-        copy.settled.append(GatedValueHandler(run: handler, gate: .shared(gate)))
+        copy.settled.append(GatedValueHandler(run: handler, policy: policy))
         return copy
     }
 
@@ -561,14 +545,7 @@ public struct Layout<Items: RandomAccessCollection, ID: Hashable, Parameters: La
         policy: GatePolicy, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>
     ) -> Self {
         var copy = self
-        copy.dragged.append(GatedValueHandler(run: handler, gate: .own(policy)))
-        return copy
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onItemDragUpdated(gate: Gate, _ handler: @escaping ValueEventHandler<ItemDragUpdate<ID>>) -> Self {
-        var copy = self
-        copy.dragged.append(GatedValueHandler(run: handler, gate: .shared(gate)))
+        copy.dragged.append(GatedValueHandler(run: handler, policy: policy))
         return copy
     }
 
@@ -593,14 +570,7 @@ public struct Layout<Items: RandomAccessCollection, ID: Hashable, Parameters: La
     ///     .onItemDismissed(policy: .cancelPrevious) { id in try await archive(id) }
     public func onItemDismissed(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ID>) -> Self {
         var copy = self
-        copy.dismissals.append(GatedValueHandler(run: handler, gate: .own(policy)))
-        return copy
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onItemDismissed(gate: Gate, _ handler: @escaping ValueEventHandler<ID>) -> Self {
-        var copy = self
-        copy.dismissals.append(GatedValueHandler(run: handler, gate: .shared(gate)))
+        copy.dismissals.append(GatedValueHandler(run: handler, policy: policy))
         return copy
     }
 

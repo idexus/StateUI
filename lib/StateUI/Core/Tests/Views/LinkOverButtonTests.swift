@@ -101,7 +101,7 @@ final class LinkOverButtonTests: XCTestCase {
         XCTAssertGreaterThan(button.count, 150, "the record names almost none of a button's methods")
         XCTAssertEqual(button.subtracting(link).sorted(), ["menu(_:)", "role(_:)", "showsMenuArrow(_:)"],
                        "a button's alone: its menu and its role in a window")
-        XCTAssertEqual(link.subtracting(button).sorted(), ["onClicked(_:)", "onClicked(gate:_:)", "onClicked(policy:_:)"],
+        XCTAssertEqual(link.subtracting(button).sorted(), ["onClicked(_:)", "onClicked(policy:_:)"],
                        "a link's alone: hearing its click beside the opening")
     }
 

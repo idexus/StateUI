@@ -32,16 +32,7 @@ extension ModifiableElement {
         policy: GatePolicy,
         _ handler: @escaping ValueEventHandler<repeat each Value>
     ) -> Modified {
-        hearing(event.token, HostEvents.heard(event, gate: .own(policy), handler))
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onHostEvent<Owner: ApplicationTier, each Value: HostRepresentable>(
-        _ event: ElementEvent<Owner, (repeat each Value)>,
-        gate: Gate,
-        _ handler: @escaping ValueEventHandler<repeat each Value>
-    ) -> Modified {
-        hearing(event.token, HostEvents.heard(event, gate: .shared(gate), handler))
+        hearing(event.token, HostEvents.heard(event, policy: policy, handler))
     }
 
     /// The view hearing `event` through `handler` while it stands.

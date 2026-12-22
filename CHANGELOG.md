@@ -38,12 +38,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   replace `topLeft:topRight:bottomLeft:bottomRight:` with `topStart:topEnd:bottomStart:bottomEnd:`.
   Remove manual swaps in right-to-left layouts. A uniform radius stays the same.
 
-- **Map locations.** Rename `Map.onLocationTapped` to `onLocationClicked`, including the `policy:` and `gate:`
-  forms. Map providers declare and raise `MapContract.locationClicked` in place of `locationTapped`.
+- **Map locations.** Rename `Map.onLocationTapped` to `onLocationClicked`, including its `policy:`
+  form. Map providers declare and raise `MapContract.locationClicked` in place of `locationTapped`.
   Marker selection and details still have their own events. `View.onTapped(count:)` keeps its name.
 
 - **Text input selection.** `TextField`, `TextEditor` and `SearchField` in page content offer
-  `onSelectionChanged` with a `TextSelection`, including `policy:` and `gate:`. Remove matching
+  `onSelectionChanged` with a `TextSelection`, including its `policy:` form. Remove matching
   convenience extensions to use the library implementation. A local `TextInput` extension can shadow
   the library method even in generic code. A local `TextEditor` extension takes precedence on that
   concrete type. A programmatic selection sends no event.
@@ -276,7 +276,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   name the button to assistive technology. [Images and media providers](docs/interface/controls-and-input.md#images-and-media-providers)
 - **What an element cannot be without stands in its initializer.** A `Button` is made of its words and its action,
   `Button("Save") { save() }`, where it was `Button("Save").onClicked { save() }`: an action that awaits names its
-  gate there, `Button("Load", policy: .ignoreWhileRunning) { … }` or `Button("Save", gate: saving) { … }`, words from
+  gate there, `Button("Load", policy: .ignoreWhileRunning) { … }` or `Button("Save", policy: .through(saving)) { … }`, words from
   a state are `Button($title) { … }`, and a function is `Button("Save", action: save)`. A `Button` takes no
   `.onClicked` - a link keeps it, hearing that it was chosen - and `Button()` is gone, as is a button with nothing
   to do: a picture alone is its words with `.shows(.iconOnly)`, which still name it to assistive technology, and a
@@ -311,6 +311,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `Button`, worded and drawn as it says, on a page's bar or anywhere a view goes -
   `Button("ⓘ") { window.toggleDebugInspector() }`. `DebugInspectorButton` and `ToolbarButton.debugInspector` are
   gone. [Inspector](docs/design/views/inspector.md)
+
+- **A shared gate is a policy.** `Button("Save", gate: saving)` is `Button("Save", policy: .through(saving))`, and every
+  event modifier's `gate:` form is its `policy:` form the same way: an event is heard plainly or with a policy, and
+  `.through(_:)` passes it through a `Gate` shared with other handlers and tasks. `Task(gate:)` stays. The
+  application's API is 73 declarations shorter. [Handlers that await](docs/interface/concurrency.md)
 
 - **A search stands on the bar it is written on.** `.toolbar(.bottom) { SearchField($query) }` and a `SearchField` in a
   `Toolbar` are a search on that bar, among its items, where they were left out; on an iPhone
@@ -462,7 +467,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `MultiBinding`. Rename the conformances; nothing else changes.
 - **A control's states are `ControlState`.** `VisualState<Target>` is `ControlState<Target>`, `.visualState(_:)` and
   `.visualState(_:_:)` are `.controlState(_:)` and `.controlState(_:_:)`, `.onVisualStateChanged` is
-  `.onControlStateChanged` with the same filter, `policy:` and `gate:`, and a style's scope `StyleScope.VisualState`
+  `.onControlStateChanged` with the same filter and `policy:`, and a style's scope `StyleScope.VisualState`
   is `StyleScope.InControlState`; `.pointerOver` is `.hovered`, its name `"Hovered"`, the events it follows still
   `pointerEntered` and `pointerExited`. What the states are and how they hold is unchanged: rename the calls. A
   state that sets nothing, or one only `.onControlStateChanged` names, never changes the look: Normal's values
@@ -867,11 +872,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `onEvent(LayoutContract.itemDragUpdated) { phase, at, velocity, still, index in ... }` - takes five values
   where it took four; `.onItemDragUpdated` hands one `ItemDragUpdate`, which names the view by its item's `id`.
 - **A view says its own dismissal.** `Layout.onItemDismissed(directions:threshold:_:)` is
-  `.onItemDismissed(_:)`, with its `policy:` and `gate:` forms: which throw dismisses a view is the view's to say -
+  `.onItemDismissed(_:)`, with its `policy:` form: which throw dismisses a view is the view's to say -
   `.interaction(.drag(.vertical, begins: .directional).dismissal(directions: .up, threshold: 120))` in its own body.
   A view whose item no handler removes now comes back to its place, once every handler has ended.
-- **A press held is a long press.** `.onHeld(minimum:_:)` is `.onLongPressed(minimum:_:)`, with its `policy:` and
-  `gate:` forms; a button's menu a held press opens is its `.contextMenu` (`ButtonMenuOpening.held` is gone). An
+- **A press held is a long press.** `.onHeld(minimum:_:)` is `.onLongPressed(minimum:_:)`, with its `policy:`
+  form; a button's menu a held press opens is its `.contextMenu` (`ButtonMenuOpening.held` is gone). An
   extension reads `ViewContract.longPressed` and `ViewContract.longPressDuration` for `held` and `holdDuration`,
   and a test sends `DriverAction.longPress`. "Hold" names only the hand's hold on a value or a view it moves.
 - **A part of a state is a binding.** `$draft.title` and `$rows[2]` are `Binding<String>` and `Binding<Row>`:
@@ -1120,7 +1125,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   builds nothing again, so a field in an inset keeps the keyboard. Written on a stack, tabs or a sidebar view, an
   inset is the arrangement's own: it stands around the pages and stays through a push or another tab.
   [Insets and scroll edges](docs/interface/layout.md#insets-and-scroll-edges)
-- **A tab view hears the user's selection.** `TabView.onSelectionChanged { }`, and its `policy:` and `gate:` forms,
+- **A tab view hears the user's selection.** `TabView.onSelectionChanged { }`, and its `policy:` form,
   runs once after the tab the user chose is written - with `.selection(_:)` or without, written before it or after;
   the application assigning the selection, or the user choosing the tab already shown, is heard by none. The tab
   the user chose lands on the selection as the user's, so a converted state takes it by its way back as a gesture.

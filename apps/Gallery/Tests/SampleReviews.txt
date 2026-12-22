@@ -50,7 +50,7 @@ EnvironmentSample.swift 36d2a95f46e592be
 FilesSample.swift 767a8a26df061299
 FontSample.swift 545abbffd87a7f7e
 FoundationProbeSample.swift 082c10765b6f8526
-GateSample.swift 7d1055a3324e7b4c
+GateSample.swift ba35cb5eb6456951
 GeometryReaderSample.swift e0eea8c35e439cd2
 GridSample.swift d0eb2c630aeaf987
 HTTPRequestSample.swift 1a3f2d610360cfb7
@@ -64,7 +64,7 @@ IdentitySample.swift 7ae91f21c48d6b76
 ImageSample.swift 7d963236b80f02d3
 InteropActsSample.swift 937a5330543006fe
 InteropControlSample.swift e5eed5c40fa8563c
-InteropEventsSample.swift bde40985d9aff823
+InteropEventsSample.swift d5ee7758a68ad2c1
 ItemActionsSample.swift 86374b402aa0c195
 ItemsViewSample.swift 734fa6732384c679
 KeyPressSample.swift 1b224f71cb193569

@@ -445,8 +445,8 @@ public struct Node {
 
     /// Adds a handler beside any the event already has, never instead of it; it starts runs as an owner of its own.
     /// Design: docs/design/core/identity-and-diffing.md#handlers-and-their-ids
-    mutating func addHandler(_ event: EventKey, gate: HandlerGate, _ handler: @escaping EventHandler) {
-        events[event, default: []].append(GatedHandler(run: handler, gate: gate))
+    mutating func addHandler(_ event: EventKey, policy: GatePolicy, _ handler: @escaping EventHandler) {
+        events[event, default: []].append(GatedHandler(run: handler, policy: policy))
     }
 
     /// Says, beside the event's handlers, whether an event carrying a payload runs them: none runs for one `admits`

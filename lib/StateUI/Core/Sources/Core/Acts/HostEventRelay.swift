@@ -16,19 +16,19 @@ struct HostEventDeclaration {
 final class HostEventRelay {
     let event: EventKey
     var handler: GatedValueHandler<[MemberValue]> {
-        didSet { subscription?.hand(relayed(through: handler.gate)) }
+        didSet { subscription?.hand(relayed(through: handler.policy)) }
     }
     private var subscription: HostEventSubscription?
 
     init(_ declaration: HostEventDeclaration) {
         event = declaration.event
         handler = declaration.handler
-        subscription = HostEvents.subscribe(declaration.event, relayed(through: declaration.handler.gate))
+        subscription = HostEvents.subscribe(declaration.event, relayed(through: declaration.handler.policy))
     }
 
     /// What the subscription runs: the last render's handler, through `gate`.
-    private func relayed(through gate: HandlerGate) -> GatedValueHandler<[MemberValue]> {
-        GatedValueHandler(run: { [weak self] payload in try await self?.handler.run(payload) }, gate: gate)
+    private func relayed(through policy: GatePolicy) -> GatedValueHandler<[MemberValue]> {
+        GatedValueHandler(run: { [weak self] payload in try await self?.handler.run(payload) }, policy: policy)
     }
 
     /// Stops hearing, and supersedes the runs under way.

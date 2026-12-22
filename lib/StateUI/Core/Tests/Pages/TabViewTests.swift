@@ -385,7 +385,7 @@ final class TabViewTests: XCTestCase {
             let gate = Gate(.ignoreWhileRunning)
             let bar = TabView(Tab.allCases) { TabPage(tab: $0) }.selection(selection.projectedValue)
             let observed = shared
-                ? bar.onSelectionChanged(gate: gate) { try await Task.sleep(for: .seconds(60)) }
+                ? bar.onSelectionChanged(policy: .through(gate)) { try await Task.sleep(for: .seconds(60)) }
                 : bar.onSelectionChanged(policy: .ignoreWhileRunning) { try await Task.sleep(for: .seconds(60)) }
             let renders = Renders()
             let patch = renders.settled(observed.node)
@@ -434,7 +434,7 @@ final class TabViewTests: XCTestCase {
         var heard = 0
         let renders = Renders()
         let patch = renders.settled(tabs(selection.projectedValue, [.home]).onSelectionChanged { heard += 1 }
-            .onSelectionChanged(gate: gate) { try await Task.sleep(for: .seconds(60)) }.node)
+            .onSelectionChanged(policy: .through(gate)) { try await Task.sleep(for: .seconds(60)) }.node)
         defer {
             renders.render(Text("gone").node)
             stateUIRunJobs()

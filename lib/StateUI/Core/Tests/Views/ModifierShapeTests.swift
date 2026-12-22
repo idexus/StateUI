@@ -69,12 +69,12 @@ final class ModifierShapeTests: XCTestCase {
         XCTAssertEqual(offenders, [], "a state only the platform writes is handed `into:`, and no other")
     }
 
-    /// A handler's policy is written `policy:`, as a gate is `gate:`, after every argument of the event's own, which
-    /// may be left out before it: each event is heard three ways - plainly, with a policy, through a gate - so a
-    /// policy is never spelled two ways for one event.
+    /// A handler's policy is written `policy:`, after every argument of the event's own, which may be left out before
+    /// it: each event is heard two ways - plainly and with a policy, a shared gate's among them - so a policy is never
+    /// spelled two ways for one event.
     func testAPolicyIsWrittenWithItsWord() throws {
         var unlabeled: [String] = []
-        var forms: [String: (plain: Int, policy: Int, gate: Int)] = [:]
+        var forms: [String: (plain: Int, policy: Int)] = [:]
 
         for source in try Self.views() {
             for found in source.text.matches(of: /public func (on\w+)(?:<[^>]*>)?\(([^{]*?)\)\s*->/) {
@@ -82,22 +82,20 @@ final class ModifierShapeTests: XCTestCase {
                     .joined(separator: " ")
                 let name = String(found.1)
                 if parameters.contains("_ policy: GatePolicy") { unlabeled.append("\(source.path) \(name)") }
-                var counted = forms[name] ?? (0, 0, 0)
+                var counted = forms[name] ?? (0, 0)
                 if parameters.contains("policy: GatePolicy") {
                     counted.policy += 1
-                } else if parameters.contains("gate: Gate") {
-                    counted.gate += 1
                 } else {
                     counted.plain += 1
                 }
                 forms[name] = counted
             }
         }
-        let uneven = forms.filter { $0.value.policy > 0 && ($0.value.policy != $0.value.plain || $0.value.policy != $0.value.gate) }
+        let uneven = forms.filter { $0.value.policy > 0 && $0.value.policy != $0.value.plain }
 
         XCTAssertGreaterThan(forms.values.filter { $0.policy > 0 }.count, 30, "the walk found almost no policy")
         XCTAssertEqual(unlabeled, [], "a policy is written `policy:`")
-        XCTAssertEqual(uneven.keys.sorted(), [], "an event heard with a policy in more forms than plainly or through a gate")
+        XCTAssertEqual(uneven.keys.sorted(), [], "an event heard with a policy in more forms than plainly")
     }
 
     /// A public modifier gives back `Modified` - its own type, for a control - where what it modifies carries

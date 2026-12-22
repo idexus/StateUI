@@ -110,16 +110,7 @@ public enum HostEvents {
         policy: GatePolicy,
         _ handler: @escaping ValueEventHandler<repeat each Value>
     ) -> HostEventSubscription {
-        subscribe(event.token, heard(event, gate: .own(policy), handler))
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public static func on<Owner: ApplicationTier, each Value: HostRepresentable>(
-        _ event: ElementEvent<Owner, (repeat each Value)>,
-        gate: Gate,
-        _ handler: @escaping ValueEventHandler<repeat each Value>
-    ) -> HostEventSubscription {
-        subscribe(event.token, heard(event, gate: .shared(gate), handler))
+        subscribe(event.token, heard(event, policy: policy, handler))
     }
 
     // MARK: - What a handler hears
@@ -142,7 +133,7 @@ public enum HostEvents {
     /// The same, for a handler that awaits, through `gate`.
     static func heard<Owner: ApplicationTier, each Value: HostRepresentable>(
         _ event: ElementEvent<Owner, (repeat each Value)>,
-        gate: HandlerGate,
+        policy: GatePolicy,
         _ handler: @escaping ValueEventHandler<repeat each Value>
     ) -> GatedValueHandler<[MemberValue]> {
         GatedValueHandler(run: { payload in
@@ -150,7 +141,7 @@ public enum HostEvents {
             else { return }
 
             try await handler(repeat each values)
-        }, gate: gate)
+        }, policy: policy)
     }
 
     /// Hands one subscription `handler`, its gate included, for the raises to come; its runs under way go on.
@@ -173,8 +164,8 @@ public enum HostEvents {
 
         for entry in handlers {
             let handler = entry.handler
-            handler.gate.runs(for: entry.owner).start(
-                { try await handler.run(payload) }, handler.gate.policy, payload: nil, owner: entry.owner)
+            handler.policy.runs(for: entry.owner).start(
+                { try await handler.run(payload) }, handler.policy, payload: nil, owner: entry.owner)
         }
 
         return handlers.count

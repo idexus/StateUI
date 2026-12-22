@@ -19,11 +19,6 @@ extension ToggleElement where Modified == Self {
     public func onToggled(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Bool>) -> Modified {
         modified { $0.addHandler(ToggleElementContract.toggled, policy: policy, handler) }
     }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onToggled(gate: Gate, _ handler: @escaping ValueEventHandler<Bool>) -> Modified {
-        modified { $0.addHandler(ToggleElementContract.toggled, gate: gate, handler) }
-    }
 }
 
 extension ToggleElement where Modified == Self {

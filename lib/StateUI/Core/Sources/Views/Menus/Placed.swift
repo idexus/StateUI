@@ -187,11 +187,6 @@ extension Placed where Item == Picker {
     public func onSelectionChanged(policy: GatePolicy, _ handler: @escaping EventHandler) -> Placed {
         with(item.onSelectionChanged(policy: policy, handler))
     }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onSelectionChanged(gate: Gate, _ handler: @escaping EventHandler) -> Placed {
-        with(item.onSelectionChanged(gate: gate, handler))
-    }
 }
 
 extension Placed where Item == Toggle {

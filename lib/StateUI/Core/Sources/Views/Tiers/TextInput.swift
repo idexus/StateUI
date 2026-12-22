@@ -25,11 +25,6 @@ extension TextInput {
         onEvent(TextInputContract.selectionChanged, policy: policy, handler)
     }
 
-    /// Reports user selections through a gate shared with other handlers.
-    public func onSelectionChanged(gate: Gate, _ handler: @escaping ValueEventHandler<TextSelection>) -> Modified {
-        onEvent(TextInputContract.selectionChanged, gate: gate, handler)
-    }
-
     /// Fires on every edit, with the whole of the new text. Runs after a
     /// binding's write, so the state already holds it.
     public func onTextChanged(_ handler: @escaping @MainActor (String) throws -> Void) -> Modified {
@@ -40,11 +35,6 @@ extension TextInput {
     /// again while a run is under way.
     public func onTextChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Modified {
         onEvent(TextInputContract.textChanged, policy: policy, handler)
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onTextChanged(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Modified {
-        onEvent(TextInputContract.textChanged, gate: gate, handler)
     }
 }
 

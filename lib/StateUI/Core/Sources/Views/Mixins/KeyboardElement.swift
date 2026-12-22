@@ -26,13 +26,7 @@ extension KeyboardElement {
     ///     TextField($query).onKeyPressed([.escape], policy: .ignoreWhileRunning) { _ in try await close() }
     public func onKeyPressed(_ keys: [Key], policy: GatePolicy, _ handler: @escaping ValueEventHandler<KeyPress>)
         -> Modified {
-        taking(keys, GatedValueHandler(run: handler, gate: .own(policy)))
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onKeyPressed(_ keys: [Key], gate: Gate, _ handler: @escaping ValueEventHandler<KeyPress>)
-        -> Modified {
-        taking(keys, GatedValueHandler(run: handler, gate: .shared(gate)))
+        taking(keys, GatedValueHandler(run: handler, policy: policy))
     }
 
     /// The field taking `keys` beside those it takes already, `handler` hearing those alone.
@@ -44,10 +38,7 @@ extension KeyboardElement {
             let pressed: ValueEventHandler<Key, KeyModifiers> = { key, modifiers in
                 if keys.contains(key) { try await handler.run(KeyPress(key, modifiers: modifiers)) }
             }
-            switch handler.gate {
-            case .own(let policy): $0.addHandler(KeyboardElementContract.keyPressed, policy: policy, pressed)
-            case .shared(let gate): $0.addHandler(KeyboardElementContract.keyPressed, gate: gate, pressed)
-            }
+            $0.addHandler(KeyboardElementContract.keyPressed, policy: handler.policy, pressed)
         }
     }
 }

@@ -17,11 +17,6 @@ extension ClickElement where Modified == Self {
     /// The same, with a handler that awaits: its `policy` says what the event does when it comes
     /// again while a run is under way.
     public func onClicked(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
-        modified { $0.addHandler(ClickElementContract.clicked.token, gate: .own(policy), handler) }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onClicked(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        modified { $0.addHandler(ClickElementContract.clicked.token, gate: .shared(gate), handler) }
+        modified { $0.addHandler(ClickElementContract.clicked.token, policy: policy, handler) }
     }
 }

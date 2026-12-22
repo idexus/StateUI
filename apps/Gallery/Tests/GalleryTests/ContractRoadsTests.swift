@@ -317,11 +317,11 @@ final class ContractRoadsTests: XCTestCase {
             name: "a button's awaited action written beside its initializer through a gate",
             closed: """
                 let saving = Gate(.ignoreWhileRunning)
-                _ = Button("Save") {}.onClicked(gate: saving) { try await Task.sleep(for: .seconds(1)) }
+                _ = Button("Save") {}.onClicked(policy: .through(saving)) { try await Task.sleep(for: .seconds(1)) }
                 """,
             open: """
                 let saving = Gate(.ignoreWhileRunning)
-                _ = Button("Save", gate: saving) { try await Task.sleep(for: .seconds(1)) }
+                _ = Button("Save", policy: .through(saving)) { try await Task.sleep(for: .seconds(1)) }
                 """),
         Road(
             name: "a button whose words come from a state with nothing to do",

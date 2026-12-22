@@ -456,7 +456,7 @@ struct SelectedWord: View {
 Use `.selection` for two-way state. To hear only user changes on a
 `TextField`, `TextEditor` or a `SearchField` in page content, use
 `.onSelectionChanged`. It supplies the range even without a binding.
-Use `policy:` or `gate:` when the handler awaits work. The native WinUI
+Use `policy:` when the handler awaits work. The native WinUI
 search box has no selection API. A toolbar search exposes the query and
 submission, so put the field in the page content when selection matters.
 

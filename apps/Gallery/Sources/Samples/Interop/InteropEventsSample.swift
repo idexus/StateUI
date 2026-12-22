@@ -58,7 +58,7 @@ struct InteropEventsSample: SampleContent, ExampleContent {
             Text("The host calls `StateUIEvents.raise(event, values)`, from any thread, "
                 + "when the platform reports something. Every `.onHostEvent` - and every "
                 + "`HostEvents.on` subscription - hears it in a job of the UI thread's, like a control's handler: on "
-                + "`MainActor`, free to write `@State`, and to await through a `gate:`. "
+                + "`MainActor`, free to write `@State`, and to await with a `policy:`. "
                 + "The head declares each event it raises with `StateUIEvents.declares`, so "
                 + "a handler listening for one nothing raises is told so once.")
                 .font(.size(12))

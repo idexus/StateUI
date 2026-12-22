@@ -44,19 +44,10 @@ extension ModifiableElement {
         modified { $0.addHandler(event, policy: policy, handler) }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onEvent<Owner: WornContract, each Value: HostRepresentable>(
-        _ event: ElementEvent<Owner, (repeat each Value)>,
-        gate: Gate,
-        _ handler: @escaping ValueEventHandler<repeat each Value>
-    ) -> Modified {
-        modified { $0.addHandler(event, gate: gate, handler) }
-    }
-
     /// Adds a handler beside any already there, by token - on this tier, so
     /// nothing reachable from a `Style` can put one in a bag of values.
     /// Design: docs/design/views/modifiers.md#a-handler-runs-beside-the-one-before
-    func addHandler(_ event: EventKey, gate: HandlerGate, _ handler: @escaping EventHandler) -> Modified {
-        modified { $0.addHandler(event, gate: gate, handler) }
+    func addHandler(_ event: EventKey, policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
+        modified { $0.addHandler(event, policy: policy, handler) }
     }
 }

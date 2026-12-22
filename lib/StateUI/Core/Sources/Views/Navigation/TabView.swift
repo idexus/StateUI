@@ -122,12 +122,7 @@ public struct TabView<Tab: Hashable>: ElementView, BuiltInArrangement, BarElemen
 
     /// The same, with a handler that awaits: its `policy` says what another selection does while a run is under way.
     public func onSelectionChanged(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
-        modified { $0.addHandler(TabViewContract.selectedTabChanged.token, gate: .own(policy), handler) }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onSelectionChanged(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        modified { $0.addHandler(TabViewContract.selectedTabChanged.token, gate: .shared(gate), handler) }
+        modified { $0.addHandler(TabViewContract.selectedTabChanged.token, policy: policy, handler) }
     }
 
     /// A page node wearing the key its tab gives it.

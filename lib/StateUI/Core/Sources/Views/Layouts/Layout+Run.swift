@@ -153,10 +153,7 @@ extension Layout {
             var tapped = AnyView(holder)
             for activated in activated {
                 let tap: EventHandler = { try await activated.run(id) }
-                tapped = switch activated.gate {
-                case .own(let policy): AnyView(tapped.onTapped(policy: policy, tap))
-                case .shared(let gate): AnyView(tapped.onTapped(gate: gate, tap))
-                }
+                tapped = AnyView(tapped.onTapped(policy: activated.policy, tap))
             }
             // A double-click opens the item once: its second click is no tap.
             return AnyView(tapped.takesOneTapPerRun())

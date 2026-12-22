@@ -97,13 +97,6 @@ public struct WebView: ElementView, WebViewProperties, FocusElement {
         }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onNavigating(gate: Gate, _ handler: @escaping ValueEventHandler<WebNavigation>) -> Modified {
-        onEvent(WebViewContract.navigating, gate: gate) { kind, address in
-            try await handler(WebNavigation(kind: kind, address: address))
-        }
-    }
-
     /// Fires when a navigation finished, with how it ended - the place to
     /// clear a spinner, or to say a page could not be fetched.
     public func onNavigated(_ handler: @escaping @MainActor (WebNavigationEnd) throws -> Void) -> Modified {
@@ -120,13 +113,6 @@ public struct WebView: ElementView, WebViewProperties, FocusElement {
         }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onNavigated(gate: Gate, _ handler: @escaping ValueEventHandler<WebNavigationEnd>) -> Modified {
-        onEvent(WebViewContract.navigated, gate: gate) { result, kind, address in
-            try await handler(WebNavigationEnd(result: result, kind: kind, address: address))
-        }
-    }
-
     /// Fires when the platform's web process died under the view - out of
     /// memory, usually - leaving it blank. `reload()` is the recovery.
     public func onProcessTerminated(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
@@ -137,11 +123,6 @@ public struct WebView: ElementView, WebViewProperties, FocusElement {
     /// again while a run is under way.
     public func onProcessTerminated(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
         onEvent(WebViewContract.processTerminated, policy: policy, handler)
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onProcessTerminated(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        onEvent(WebViewContract.processTerminated, gate: gate, handler)
     }
 }
 

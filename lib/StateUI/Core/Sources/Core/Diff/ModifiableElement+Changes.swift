@@ -51,16 +51,7 @@ extension ModifiableElement {
         policy: GatePolicy,
         _ handler: @escaping EventHandler
     ) -> Modified {
-        modified { $0.watches.append(ChangeWatch(value, gate: .own(policy)) { _, _ in try await handler() }) }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onChanged<Value: Equatable>(
-        _ value: Value,
-        gate: Gate,
-        _ handler: @escaping EventHandler
-    ) -> Modified {
-        modified { $0.watches.append(ChangeWatch(value, gate: .shared(gate)) { _, _ in try await handler() }) }
+        modified { $0.watches.append(ChangeWatch(value, policy: policy) { _, _ in try await handler() }) }
     }
 
     /// The same, handed the value it was and the value it now is.
@@ -105,23 +96,7 @@ extension ModifiableElement {
         _ handler: @escaping ValueEventHandler<Value, Value>
     ) -> Modified {
         modified {
-            $0.watches.append(ChangeWatch(value, gate: .own(policy)) { old, new in
-                // Both casts hold by construction: a slot is written by one modifier.
-                guard let old = old as? Value, let new = new as? Value else { return }
-
-                try await handler(old, new)
-            })
-        }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onChanged<Value: Equatable>(
-        _ value: Value,
-        gate: Gate,
-        _ handler: @escaping ValueEventHandler<Value, Value>
-    ) -> Modified {
-        modified {
-            $0.watches.append(ChangeWatch(value, gate: .shared(gate)) { old, new in
+            $0.watches.append(ChangeWatch(value, policy: policy) { old, new in
                 // Both casts hold by construction: a slot is written by one modifier.
                 guard let old = old as? Value, let new = new as? Value else { return }
 

@@ -146,7 +146,7 @@ final class PickerTests: XCTestCase {
         let gate = Gate(.ignoreWhileRunning)
         let renders = Renders()
         let patch = renders.render(
-            Picker(["A", "B"], selection: letter.projectedValue).onSelectionChanged(gate: gate) {
+            Picker(["A", "B"], selection: letter.projectedValue).onSelectionChanged(policy: .through(gate)) {
                 try await Task.sleep(for: .seconds(60))
             }.node)
         let changed = patch.events?["selectedIndexChanged"] ?? -1

@@ -175,14 +175,7 @@ public struct CarouselView<Items: RandomAccessCollection, ID: Hashable>: View {
     /// a run is under way.
     public func onPositionChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Int>) -> Self {
         var copy = self
-        copy.moved.append(GatedValueHandler(run: handler, gate: .own(policy)))
-        return copy
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onPositionChanged(gate: Gate, _ handler: @escaping ValueEventHandler<Int>) -> Self {
-        var copy = self
-        copy.moved.append(GatedValueHandler(run: handler, gate: .shared(gate)))
+        copy.moved.append(GatedValueHandler(run: handler, policy: policy))
         return copy
     }
 
@@ -207,14 +200,7 @@ public struct CarouselView<Items: RandomAccessCollection, ID: Hashable>: View {
     /// does while a run is under way.
     public func onItemActivated(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ID>) -> Self {
         var copy = self
-        copy.activated.append(GatedValueHandler(run: handler, gate: .own(policy)))
-        return copy
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onItemActivated(gate: Gate, _ handler: @escaping ValueEventHandler<ID>) -> Self {
-        var copy = self
-        copy.activated.append(GatedValueHandler(run: handler, gate: .shared(gate)))
+        copy.activated.append(GatedValueHandler(run: handler, policy: policy))
         return copy
     }
 

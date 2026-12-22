@@ -33,16 +33,6 @@ extension VisualElement {
         }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func accessibilityAction(_ name: String, gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        modified {
-            $0.offersAction(name)
-            $0.addHandler(VisualElementContract.accessibilityActionPerformed, gate: gate) {
-                if $0 == name { try await handler() }
-            }
-        }
-    }
-
     /// Runs when a screen reader steps this view up or down - a swipe up or down on a phone, the reader's keys on a
     /// desktop - on a view made of parts that says it is adjustable.
     ///
@@ -61,13 +51,6 @@ extension VisualElement {
         policy: GatePolicy, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>
     ) -> Modified {
         modified { $0.addHandler(VisualElementContract.accessibilityAdjusted, policy: policy, handler) }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onAccessibilityAdjusted(
-        gate: Gate, _ handler: @escaping ValueEventHandler<AccessibilityAdjustment>
-    ) -> Modified {
-        modified { $0.addHandler(VisualElementContract.accessibilityAdjusted, gate: gate, handler) }
     }
 }
 

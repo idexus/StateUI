@@ -137,11 +137,6 @@ extension View {
         pageSays { $0.modified { $0.addHandler(PageContract.appearing, policy: policy, handler) } }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onAppearing(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        pageSays { $0.modified { $0.addHandler(PageContract.appearing, gate: gate, handler) } }
-    }
-
     /// Runs as the page leaves the screen - covered, left, or another tab selected.
     public func onDisappearing(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
         pageSays { $0.modified { $0.addHandler(PageContract.disappearing, handler) } }
@@ -151,11 +146,6 @@ extension View {
     /// again while a run is under way.
     public func onDisappearing(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
         pageSays { $0.modified { $0.addHandler(PageContract.disappearing, policy: policy, handler) } }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onDisappearing(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        pageSays { $0.modified { $0.addHandler(PageContract.disappearing, gate: gate, handler) } }
     }
 
     /// Runs when a link is opened into the application - one the user chose elsewhere, of a scheme the
@@ -176,11 +166,6 @@ extension View {
     /// says what a link does when it comes again while a run is under way.
     public func onLinkOpened(policy: GatePolicy, _ handler: @escaping ValueEventHandler<String>) -> Modified {
         pageSays { $0.modified { $0.addHandler(OpenedLinkElementContract.linkOpened, policy: policy, handler) } }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onLinkOpened(gate: Gate, _ handler: @escaping ValueEventHandler<String>) -> Modified {
-        pageSays { $0.modified { $0.addHandler(OpenedLinkElementContract.linkOpened, gate: gate, handler) } }
     }
 
     /// Asks, before the window the page this view stands on stands in closes, whether it may: `true` closes it,
@@ -220,11 +205,6 @@ extension View {
         pageSays { $0.modified { $0.addHandler(PageContract.navigatedTo, policy: policy, handler) } }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onNavigatedTo(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        pageSays { $0.modified { $0.addHandler(PageContract.navigatedTo, gate: gate, handler) } }
-    }
-
     /// Runs as navigation is about to leave the page, while it is still on screen.
     public func onNavigatingFrom(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
         pageSays { $0.modified { $0.addHandler(PageContract.navigatingFrom, handler) } }
@@ -236,11 +216,6 @@ extension View {
         pageSays { $0.modified { $0.addHandler(PageContract.navigatingFrom, policy: policy, handler) } }
     }
 
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onNavigatingFrom(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        pageSays { $0.modified { $0.addHandler(PageContract.navigatingFrom, gate: gate, handler) } }
-    }
-
     /// Runs once navigation has left the page, its destination on screen.
     public func onNavigatedFrom(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
         pageSays { $0.modified { $0.addHandler(PageContract.navigatedFrom, handler) } }
@@ -250,10 +225,5 @@ extension View {
     /// again while a run is under way.
     public func onNavigatedFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
         pageSays { $0.modified { $0.addHandler(PageContract.navigatedFrom, policy: policy, handler) } }
-    }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onNavigatedFrom(gate: Gate, _ handler: @escaping EventHandler) -> Modified {
-        pageSays { $0.modified { $0.addHandler(PageContract.navigatedFrom, gate: gate, handler) } }
     }
 }

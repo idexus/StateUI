@@ -75,9 +75,4 @@ public struct ColorPicker: ElementView, ColorPickerProperties, FocusElement {
     public func onColorChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Color>) -> Modified {
         onEvent(ColorPickerContract.colorChanged, policy: policy, handler)
     }
-
-    /// The same, through `gate`, which every handler and task written with it shares.
-    public func onColorChanged(gate: Gate, _ handler: @escaping ValueEventHandler<Color>) -> Modified {
-        onEvent(ColorPickerContract.colorChanged, gate: gate, handler)
-    }
 }

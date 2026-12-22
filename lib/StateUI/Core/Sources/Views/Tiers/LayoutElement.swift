@@ -54,11 +54,6 @@ extension LayoutElement {
         onEvent(LayoutElementContract.focusWithinChanged, policy: policy, handler)
     }
 
-    /// The same observation through a shared gate.
-    public func onFocusWithinChanged(gate: Gate, _ handler: @escaping ValueEventHandler<Bool>) -> Modified {
-        onEvent(LayoutElementContract.focusWithinChanged, gate: gate, handler)
-    }
-
     /// `letsInputThrough` from a state, `$x`: the host sets each new value as
     /// it stands, and no view is rebuilt for it.
     public func letsInputThrough(_ state: Binding<Bool>) -> Modified {

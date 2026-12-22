@@ -29,7 +29,7 @@ final class ButtonShapesTests: XCTestCase {
         return [
             ("an action", VStack { Button("Save") {} }.node),
             ("an action under a policy", VStack { Button("Save", policy: .ignoreWhileRunning) {} }.node),
-            ("an action through a gate", VStack { Button("Save", gate: gate) {} }.node),
+            ("an action through a gate", VStack { Button("Save", policy: .through(gate)) {} }.node),
             ("words from a state", VStack { Button(title.projectedValue) {} }.node),
             ("modifiers on both sides", VStack {
                 Button("Turn") {}.isEnabled(false).id("turn").accessibilityLabel("Turn the page")

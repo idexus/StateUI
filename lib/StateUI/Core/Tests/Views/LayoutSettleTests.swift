@@ -70,7 +70,7 @@ final class LayoutSettleTests: XCTestCase {
                 (0..<4).map { Placement(Rect(x: (Double($0) - at) * 100, y: 0, width: 10, height: 10)) }
             }
             return (hears.wrappedValue
-                ? layout.onSettled(gate: gate) { _ in try await Task.sleep(for: .seconds(60)) }
+                ? layout.onSettled(policy: .through(gate)) { _ in try await Task.sleep(for: .seconds(60)) }
                 : layout).motionLaw(.eased(.milliseconds(160)), for: phase.projectedValue).node
         }
         _ = bench.laid(renders, built)
