@@ -13,7 +13,9 @@
 @_spi(Host) public enum ToolbarGroupFamily: ConformanceFamily {
     public static let name = "ToolbarGroup"
 
-    public static var cases: [ConformanceCase] { written.proving(ToolbarGroupContract.self) }
+    public static var cases: [ConformanceCase] {
+        (written + ToolbarSearchFieldFamily.written).proving(ToolbarGroupContract.self)
+    }
 
     /// Every case written for the contract: its own members, and a tier's its family takes up.
     @MainActor static var written: [ConformanceCase] {

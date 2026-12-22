@@ -24,7 +24,7 @@
         ConformanceCase("\(element).theKeyboardComingAndGoingIsHeard", proves: [
             VerdictSubject(FocusElementContract.focus, on: element), VerdictSubject(FocusElementContract.unfocus, on: element),
             VerdictSubject(FocusElementContract.isFocusedChanged, on: element),
-        ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+        ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)], mayProveAbsence: true) { s in
             let handle = FocusHandle()
             let heard = Received<Bool>()
             let took = Received<Bool>()
@@ -118,7 +118,7 @@
         ], needs: [
             VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
             VerdictSubject(FocusElementContract.focus, on: field),
-            VerdictSubject(VisualElementContract.isVisible, on: byItsHolder ? "VStack" : field),
+            VerdictSubject(VisualElementContract.isVisible, on: byItsHolder ? StackContract.name : field),
         ]) { s in
             let handle = FocusHandle()
             let heard = Received<Bool>()

@@ -301,7 +301,7 @@ import XCTest
         let driver = TreeDriver()
         defer { driver.close() }
         let harness = CaseHarness(driver: driver, case: example.name, report: { _ in })
-        do { try example.body(harness) } catch is DriverCannot { return }
+        try example.body(harness)
         XCTAssertGreaterThan(harness.failures, 0, "a search on no bar proved the bar it stands on")
     }
 
@@ -331,6 +331,8 @@ import XCTest
             }
         }
         func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? { element.value(property) }
+        /// It shows no bar.
+        func bar(showing search: MountedElement) throws -> BarPlace? { nil }
         func step() { runtime?.pump.turn() }
         func turn() { runtime?.pump.turn() }
         func frame() {}

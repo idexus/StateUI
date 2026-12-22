@@ -3,7 +3,7 @@
 
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
-@_spi(Host) import StateUIConformance
+@_spi(Host) @testable import StateUIConformance
 import XCTest
 
 /// Every cell of the control dictionary has a case of its own contract's family, so a host's run gives its verdict on
@@ -89,5 +89,51 @@ final class ContractCompletenessTests: XCTestCase {
     /// What the cases of the family named `name` cover.
     private static func covers(of name: String) -> [VerdictSubject] {
         Families.all.first { $0.name == name }?.cases.flatMap(\.proves) ?? []
+    }
+
+    /// EVERY PROOF A CASE WRITES STANDS IN ITS CONTRACT'S FAMILY: a case proving members of two contracts is written
+    /// once and taken up by each one's family (`proving`), which leaves out what is not its own - so a proof no family
+    /// takes up runs nowhere, and no mark says so.
+    func testEveryProofWrittenStandsInItsContractsFamily() {
+        let written: [(String, [ConformanceCase])] = [
+            ("BarItemElementCases", BarItemElementCases.written), ("Button", ButtonFamily.written),
+            ("ItemElementCases", ItemElementCases.written), ("MapMarker", MapMarkerFamily.written),
+            ("Menu", MenuFamily.written), ("MenuHeading", MenuHeadingFamily.written),
+            ("MenuPicker", MenuPickerFamily.written), ("PageElement", PageElementFamily.written),
+            ("Picker", PickerFamily.written), ("Shape", ShapeFamily.written), ("Stepper", StepperFamily.written),
+            ("Text", TextFamily.written), ("TextInput", TextInputFamily.written), ("TextSpan", TextSpanFamily.written),
+            ("TextualElement", TextualElementFamily.written), ("ToolbarButton", ToolbarButtonFamily.written),
+            ("ToolbarGroup", ToolbarGroupFamily.written), ("ToolbarLabel", ToolbarLabelFamily.written),
+            ("ToolbarSearchField", ToolbarSearchFieldFamily.written), ("VisualElement", VisualElementFamily.written),
+            ("Window", WindowFamily.written),
+        ]
+        let standing = Set(Families.all.flatMap { family in
+            family.cases.flatMap { each in each.proves.map { "\(family.name)/\(each.name): \($0)" } }
+        })
+        var lost: [String] = []
+        for (family, cases) in written {
+            for each in cases {
+                for subject in each.proves {
+                    let owner = subject.tier ?? subject.element
+                    let names = [each.name, "\(subject.element).\(each.name)"]
+                    if !names.contains(where: { standing.contains("\(owner)/\($0): \(subject)") }) {
+                        lost.append("\(family)/\(each.name): \(subject)")
+                    }
+                }
+            }
+        }
+        XCTAssertEqual(lost, [], "\(lost.count) proofs no family takes up, so none runs")
+    }
+
+    /// EVERY CASE NAMES ELEMENTS OF THE LIBRARY: one named by words is one a contract declares - of an unknown name the
+    /// register speaks by the tier alone, and the case runs where it should wait.
+    func testEveryCaseNamesElementsOfTheLibrary() {
+        let elements = Set(LibraryContracts.elements.map { $0.name })
+        let unknown = Families.all.flatMap { family in
+            family.cases.flatMap { each in
+                (each.proves + each.needs).filter { !elements.contains($0.element) }.map { "\(family.name)/\(each.name): \($0)" }
+            }
+        }
+        XCTAssertEqual(unknown, [])
     }
 }

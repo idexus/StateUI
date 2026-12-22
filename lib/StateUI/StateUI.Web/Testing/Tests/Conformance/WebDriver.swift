@@ -145,6 +145,15 @@ final class WebDriver: HostDriver {
         runtime?.frame()
     }
 
+    /// Which bar shows the search `search`, read from what the toolkit holds: its field in a bar, or its magnifier.
+    func bar(showing search: MountedElement) throws -> BarPlace? {
+        guard let field = (search.native as? WebElement)?.view else { return nil }
+        if try WebBrowser.truth("!!e.closest('.stateui-foot-bar')", on: field.node) { return .foot }
+        if try WebBrowser.truth("!!e.closest('.stateui-window > .stateui-bar')", on: field.node) { return .top }
+        let stands = try WebBrowser.truth("!!e.closest('.stateui-bar-search-part') && e.isConnected", on: field.node)
+        return stands && search.enclosing(type: .toolbar) != nil ? .content : nil
+    }
+
     /// How the bar's search `element` stands: always collapsed while its bar shows its magnifier, else as its field.
     private func searchCollapses(_ element: MountedElement) throws -> SearchCollapse {
         guard let field = (element.native as? WebElement)?.view else {

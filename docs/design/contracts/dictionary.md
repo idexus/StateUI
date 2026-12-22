@@ -265,8 +265,11 @@ again.
 So each host's own tests hold its verdict files to its register as it is
 today, running no case (`Conformance.outdated`): a member no case runs for
 carries the register's word whole; one a case runs for carries nothing only a
-register says, and the ☑️ its register gives. What only a run can say - ❌, ·,
-◐, ✓, a member proved absent - stands. A line it names is a family to run
+register says, and the ☑️ its register gives. What only a run can say stands: ❌,
+· of the driver, ◐ of a case that could not read, ✓ of a member realized whole, a
+member a case proved absent - where the case says it may (`mayProveAbsence`). A –
+beside any other case, a ✓ beside a member now realized in part, a ◐ that waited on
+a member and a case stopped by one never had are the register's. A line it names is a family to run
 again on that host with `--record`; no revision is raised, as no case changed.
 A file at another revision is left out: its marks show ⌛ already. An Android
 device reads no repository, so the tool lays the files beside the tests.

@@ -27,6 +27,23 @@ extension WinUIDriver {
         return stateui_winui_title_bar_middle_holds(try window(of: page).titleBar.handle, field.handle) ? .automatic : .always
     }
 
+    /// Which bar shows the search `search`, read from what the toolkit holds: its field in a bar, or its magnifier.
+    func bar(showing search: MountedElement) throws -> BarPlace? {
+        guard let box = (search.native as? WinUIElement)?.view as? WinUISearchFieldView, let page = search.enclosing(type: .page)
+        else { return nil }
+        let words = CoreLink().chromeWords.search
+        let shows = { (bar: WinUIBottomToolbarView) in
+            bar.search === box && (stateui_winui_is_loaded(box.handle) || bar.drawn.contains { $0.title == words })
+        }
+        if let bar = ((search.enclosing(type: .toolbar)?.native as? WinUIElement)?.view as? WinUIToolbarView)?.bar {
+            return shows(bar) ? .content : nil
+        }
+        if let foot = ((page.native as? WinUIElement)?.view as? WinUIPageView)?.toolbar, shows(foot) { return .foot }
+        let bar = try window(of: page).titleBar
+        let stands = stateui_winui_title_bar_middle_holds(bar.handle, box.handle) || bar.drawn.contains { $0.title == words }
+        return stands ? .top : nil
+    }
+
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
         if property == ToolbarSearchFieldContract.collapses.token { return try searchCollapses(element).memberValue }
         // What WinUI holds nothing of is not read: the case does not apply here.

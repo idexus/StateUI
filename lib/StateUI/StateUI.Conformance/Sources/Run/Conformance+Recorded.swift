@@ -41,12 +41,14 @@ extension Conformance {
     ) -> [String] {
         var said: [HostVerdict] = []
         var run: Set<String> = []
+        var absences: Set<String> = []
         for (index, each) in family.cases.enumerated() where part.holds(index) {
             let judgment = CaseJudgment(proving: each.proves, needing: each.needs, on: register)
             said += judgment.facts
             guard judgment.runs else { continue }
             said += judgment.proofs()
             run.formUnion(each.proves.map(\.description))
+            if each.mayProveAbsence { absences.formUnion(each.proves.map(\.description)) }
         }
         let today = Dictionary(HostVerdict.merged(said).map { ($0.subject, $0) }) { first, _ in first }
         let kept = Dictionary(recorded.map { ($0.subject, $0) }) { first, _ in first }
@@ -54,18 +56,24 @@ extension Conformance {
         return Set(today.keys).union(kept.keys).sorted().compactMap { subject in
             guard let now = today[subject] else { return "\(kept[subject]!) - and no case of the family covers it" }
             guard let mark = kept[subject] else { return "\(now) - and nothing is recorded" }
-            guard mark != now, !(run.contains(subject) && mark.isARunsWord) else { return nil }
+            guard mark != now, !(run.contains(subject) && mark.isARunsWord(beside: now, mayBeAbsent: absences.contains(subject)))
+            else { return nil }
             return "\(mark) - and the register says \(now)"
         }
     }
 }
 
 private extension HostVerdict {
-    /// Whether only a run says this of a member it ran a case for - it failed, could not, reached it through the
-    /// host's own, or proved it absent - so no register can say it is out of date.
-    var isARunsWord: Bool {
+    /// Whether only a run says this of a member it ran a case for, which the register gives `now` - it failed, could
+    /// not, reached it whole through the host's own, or proved it absent where a case may - so no register can say it
+    /// is out of date. What waits on a member, or stands beside one never had, is the register's.
+    func isARunsWord(beside now: HostVerdict, mayBeAbsent: Bool) -> Bool {
         switch mark {
-        case .failed, .cannot, .partly, .byHost, .inapplicable, .notPlanned: true
+        case .failed, .cannot: true
+        case .partly(let why): !why.hasPrefix("waits on ")
+        case .inapplicable(let why): !why.hasPrefix(CaseJudgment.stopped)
+        case .byHost: now.mark == .proven
+        case .notPlanned: mayBeAbsent
         case .proven, .partial, .notRealized, .waiting, .byApplication: false
         }
     }

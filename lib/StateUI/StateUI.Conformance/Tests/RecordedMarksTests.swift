@@ -18,10 +18,12 @@ final class RecordedMarksTests: XCTestCase {
     private let isOn = VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)
     private let toggled = VerdictSubject(ToggleElementContract.toggled, on: ToggleContract.self)
 
-    private func outdated(_ recorded: String..., by records: [HostRecord]) throws -> [String] {
+    private func outdated(
+        _ recorded: String..., by records: [HostRecord], mayProveAbsence: Bool = false
+    ) throws -> [String] {
         Judged.cases = [
             ConformanceCase("reads", proves: [isOn]) { _ in },
-            ConformanceCase("hears", proves: [toggled], needs: [isOn]) { _ in },
+            ConformanceCase("hears", proves: [toggled], needs: [isOn], mayProveAbsence: mayProveAbsence) { _ in },
         ]
         let verdicts = try XCTUnwrap(HostVerdict.read(recorded.joined(separator: "\n")))
         return Conformance.outdated(verdicts, of: Judged.self, by: HostRegister(records: records))
@@ -60,7 +62,8 @@ final class RecordedMarksTests: XCTestCase {
     func testWhatOnlyARunSaysStands() throws {
         let both: [HostRecord] = [.complete(ToggleElementContract.isOn), .complete(ToggleElementContract.toggled)]
         for word in ["❌ it failed", "cannot tap", "◐ cannot tap", "✓ a copy", "does not apply - nothing", "– never here"] {
-            XCTAssertEqual(try outdated("Toggle.isOn: ✅", "Toggle.toggled: \(word)", by: both), [], word)
+            XCTAssertEqual(
+                try outdated("Toggle.isOn: ✅", "Toggle.toggled: \(word)", by: both, mayProveAbsence: true), [], word)
         }
     }
 
@@ -83,5 +86,23 @@ final class RecordedMarksTests: XCTestCase {
         XCTAssertEqual(asked.filter { $0.hasPrefix("Button-") }, ["Button-1", "Button-2", "Button-3"])
         XCTAssertEqual(named.count, Families.all.count - 1, "each family with no file, and never the stale one")
         XCTAssertTrue(named.contains("Spinner: no verdict is recorded"))
+    }
+
+    /// A NEVER REALIZED SINCE IS NAMED, and so is a proof by the host's own road over a member realized in part, and
+    /// what waited on a member realized since: each is the register's word though a case runs now.
+    func testARegistersWordIsNamedThoughItsCaseRunsNow() throws {
+        let isOn = HostRecord.complete(ToggleElementContract.isOn)
+        let sound = HostRecord.partial(ToggleElementContract.toggled, missing: "A sound.")
+        XCTAssertEqual(
+            try outdated("Toggle.isOn: ✅", "Toggle.toggled: – No sound here.", by: [isOn, sound]),
+            ["Toggle.toggled: – No sound here. - and the register says Toggle.toggled: ☑️ A sound."])
+        XCTAssertEqual(
+            try outdated("Toggle.isOn: ✅", "Toggle.toggled: ✓ a copy", by: [isOn, sound]),
+            ["Toggle.toggled: ✓ a copy - and the register says Toggle.toggled: ☑️ A sound."])
+        for word in ["◐ waits on Toggle.isOn", "does not apply - its case covers Toggle.isOn too, which this host never has"] {
+            XCTAssertEqual(
+                try outdated("Toggle.isOn: ✅", "Toggle.toggled: \(word)", by: [isOn, .complete(ToggleElementContract.toggled)]),
+                ["Toggle.toggled: \(word) - and the register says Toggle.toggled: ✅"])
+        }
     }
 }

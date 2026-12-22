@@ -15,7 +15,7 @@ extension ConformanceCase {
         let (own, rest) = (proves.filter(owns), proves.filter { !owns($0) })
         let element = own.first?.element ?? ""
         let named = contract is any Tier.Type && !name.hasPrefix("\(element).") ? "\(element).\(name)" : name
-        return ConformanceCase(named, proves: own, needs: rest + needs, body)
+        return ConformanceCase(named, proves: own, needs: rest + needs, mayProveAbsence: mayProveAbsence, body)
     }
 }
 

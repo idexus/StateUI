@@ -392,6 +392,15 @@ final class GTKDriver: HostDriver {
         }
     }
 
+    /// Which bar shows the search `search`, read from what the toolkit holds: its field in a bar, or its magnifier.
+    func bar(showing search: MountedElement) throws -> BarPlace? {
+        guard let field = (search.native as? GTKElement)?.view?.widget else { return nil }
+        if gtk_widget_get_ancestor(field, gtk_action_bar_get_type()) != nil {
+            return search.enclosing(type: .toolbar) != nil ? .content : .foot
+        }
+        return gtk_widget_get_ancestor(field, gtk_search_bar_get_type()) != nil ? .top : nil
+    }
+
     /// How the bar's search `element` stands: always collapsed while its bar shows its magnifier - on a header bar the
     /// toggle its search bar is hidden behind - else as its field.
     private func searchCollapses(_ element: MountedElement) throws -> SearchCollapse {

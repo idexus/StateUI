@@ -277,7 +277,8 @@ final class WebInsetChainTests: XCTestCase {
         for size in [32.0, 16] {
             WebBrowser.ask([("fontSize", .number(size))])
             // The page's word is a job of the UI thread's, which runs as the test gives way.
-            for _ in 0..<50 where frame("heading").map({ ($0[3] > standing * 1.5) == (size == 32) }) != true {
+            for _ in 0..<50 {
+                guard frame("heading").map({ ($0[3] > standing * 1.5) == (size == 32) }) != true else { break }
                 host.step()
                 await Task.yield()
             }

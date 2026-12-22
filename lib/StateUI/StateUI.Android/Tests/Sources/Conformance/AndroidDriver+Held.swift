@@ -23,6 +23,26 @@ extension AndroidDriver {
         return .always
     }
 
+    /// Which bar shows the search `search`, read from what the toolkit holds: its field in a bar, or its magnifier.
+    func bar(showing search: MountedElement) throws -> BarPlace? {
+        guard let field = (search.native as? AndroidElement)?.view, let page = search.enclosing(type: .page) else { return nil }
+        // Android's search action holds the field as its action view, folded or not.
+        func shows(_ bar: AndroidBarView?) -> Bool {
+            guard let bar else { return false }
+            return Java.frame {
+                let find = Java.method(Java.findClass("android/view/Menu"), "findItem", "(I)Landroid/view/MenuItem;")
+                let view = Java.method(Java.findClass("android/view/MenuItem"), "getActionView", "()Landroid/view/View;")
+                guard let menu = Java.callObject(bar.reference, TestMenus.getMenu),
+                      let item = Java.callObject(menu, find, .int(Int32.max)), let held = Java.callObject(item, view)
+                else { return false }
+                return Java.jni.IsSameObject(Java.env, held, field.reference) != 0
+            }
+        }
+        if shows((search.enclosing(type: .toolbar)?.native as? AndroidElement)?.view as? AndroidBarView) { return .content }
+        if shows(((page.native as? AndroidElement)?.view as? AndroidPageView)?.toolbar) { return .foot }
+        return shows(Self.bar(over: page)) ? .top : nil
+    }
+
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
         if property == ToolbarSearchFieldContract.collapses.token { return try searchCollapses(element).memberValue }
         if element.type == .menuPicker { return try rowsHold(property, element) }

@@ -5,12 +5,44 @@
 @_spi(Host) import StateUIHost
 
 /// `SafeAreaElementContract` on a host: a layout, a scroller or a list standing a page whole runs under what stands over
-/// the page where it ignores the safe area, the keyboard included, and stands clear of it where it does not.
+/// the page where it ignores the safe area, the keyboard included, and stands clear of it where it does not - and in a
+/// panel, on every host, under an inset along an edge it ignores.
 @_spi(Host) public enum SafeAreaElementFamily: ConformanceFamily {
     public static let name = "SafeAreaElement"
 
     public static var cases: [ConformanceCase] {
-        Specimens.wearing(SafeAreaElementContract.self).flatMap { [underTheBars($0), clearOfTheKeyboard($0)] }
+        Specimens.wearing(SafeAreaElementContract.self)
+            .flatMap { [underTheBars($0), clearOfTheKeyboard($0), underAnInset($0)] }
+    }
+
+    /// An element in a panel runs under the inset along the edge it ignores, its room the panel's whole, and stands
+    /// clear of it again told to ignore none: what a desktop window, with nothing over its content, shows of it.
+    @MainActor
+    static func underAnInset(_ element: String) -> ConformanceCase {
+        ConformanceCase("\(element).runsUnderAnInsetAlongTheEdgeItIgnores", proves: [
+            VerdictSubject(SafeAreaElementContract.ignoresSafeArea, on: element),
+        ], needs: [VerdictSubject(SafeAreaInsetContract.self)]) { s in
+            let edges = State<SafeAreaEdges>(wrappedValue: [])
+            let frames = Received<[Double]>()
+            s.start {
+                VStack {
+                    standing(element, ignores: edges.wrappedValue, heard: { frames.values.append($0) }) {
+                        Rectangle().fill(.red)
+                    }
+                    .safeAreaInset(edge: .top) { Rectangle().fill(.blue).height(40) }
+                    .width(300).height(180)
+                }
+                .alignment(horizontal: .start, vertical: .top)
+            }
+            let stands = { (room: [Double]) in
+                frames.values.last.map { zip($0.prefix(4), room).allSatisfy { abs($0 - $1) < 1 } } == true
+            }
+            for (ignored, room) in [(SafeAreaEdges(), [0.0, 40, 300, 140]), (.top, [0, 0, 300, 180]), ([], [0, 40, 300, 140])] {
+                edges.wrappedValue = ignored
+                s.settle { stands(room) }
+                s.expect(stands(room), true, "\(room) ignoring \(ignored.rawValue): \(frames.values.last ?? [])")
+            }
+        }
     }
 
     /// An element standing a page whole reaches out under what stands over the page - a window's bar, a status bar, a

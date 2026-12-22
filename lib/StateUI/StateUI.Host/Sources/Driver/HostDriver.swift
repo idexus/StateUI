@@ -87,6 +87,10 @@
     /// The bar a toolbar standing in content shows as the user meets it, written as `bar(of:at:)` writes a page's.
     func toolbar(_ toolbar: MountedElement) throws -> String
 
+    /// Which bar shows the search `search`, as the toolkit holds it - its field or the magnifier it folds into; nil
+    /// where none does.
+    func bar(showing search: MountedElement) throws -> BarPlace?
+
     /// Whether `element` holds the keyboard.
     func focused(_ element: MountedElement) throws -> Bool
 
@@ -188,6 +192,11 @@
 }
 
 extension HostDriver {
+    /// None read: the driver has no path for it yet.
+    public func bar(showing search: MountedElement) throws -> BarPlace? {
+        throw DriverCannot("read the bar a search stands on")
+    }
+
     /// What `cannot` says of `ability`.
     public func reason(cannot ability: String) -> String? {
         cannot[ability]

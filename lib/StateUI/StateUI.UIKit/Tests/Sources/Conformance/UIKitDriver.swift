@@ -615,6 +615,22 @@ final class UIKitDriver: HostDriver {
         return element.children.lazy.compactMap { valueCarrier(in: $0) }.first
     }
 
+    /// Which bar shows the search `search`, read from what the toolkit holds: its field in a bar, or its magnifier.
+    func bar(showing search: MountedElement) throws -> BarPlace? {
+        guard let bar = (search.native as? UIKitElement)?.view as? UIKitBarSearchView else { return nil }
+        let controller = (search.enclosing(type: .page)?.native as? UIKitElement)?.controller
+        let isHeld = { (items: [UIBarButtonItem]?) in
+            items?.contains { $0.customView is UIKitBarSearchHolder && $0.customView === bar.superview } == true
+        }
+        if let toolbar = search.enclosing(type: .toolbar) {
+            return isHeld(((toolbar.native as? UIKitElement)?.view as? UIToolbar)?.items) ? .content : nil
+        }
+        if isHeld(controller?.toolbarItems) { return .foot }
+        guard let item = controller?.navigationItem, item.searchController?.searchBar === bar else { return nil }
+        // The system stands a phone's among its toolbar's items.
+        return controller?.toolbarItems?.contains { $0 === item.searchBarPlacementBarButtonItem } == true ? .foot : .top
+    }
+
     /// How the bar's search `element` stands: always collapsed while its bar shows its magnifier, else as its field.
     private func searchCollapses(_ element: MountedElement) throws -> SearchCollapse {
         guard let search = (element.native as? UIKitElement)?.view as? UIKitBarSearchView else {

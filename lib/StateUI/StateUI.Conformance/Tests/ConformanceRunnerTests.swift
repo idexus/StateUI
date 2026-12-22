@@ -213,7 +213,7 @@ final class ConformanceRunnerTests: XCTestCase {
                 s.fail("true expected, false came")
                 s.fail("a second")
             },
-            ConformanceCase("absent", proves: [VerdictSubject(ToggleContract.self)]) { s in
+            ConformanceCase("absent", proves: [VerdictSubject(ToggleContract.self)], mayProveAbsence: true) { s in
                 throw s.absent("Toggle takes no keyboard focus here: it refuses it, and nothing is heard")
             },
         ], on: RegisterOnly(realizing: [.complete(ToggleElementContract.isOn), .complete(ToggleElementContract.toggled)]))
@@ -503,5 +503,25 @@ final class ConformanceRunnerTests: XCTestCase {
             ConformanceCase("sees", proves: [VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)]) { _ in },
         ], on: driver)
         XCTAssertEqual(HostVerdict.text(said), "Toggle.isOn: ✅\n")
+    }
+
+    /// A CASE NEEDING WHAT THE HOST NEVER HAS DOES NOT APPLY THERE: it waits for nothing that will come, and gives way to
+    /// any other case of the same member.
+    func testACaseNeedingAMemberNeverHadDoesNotApply() {
+        let toggled = VerdictSubject(ToggleElementContract.toggled, on: ToggleContract.self)
+        let isOn = VerdictSubject(ToggleElementContract.isOn, on: ToggleContract.self)
+        let driver = RegisterOnly(realizing: [
+            .complete(ToggleElementContract.isOn), .complete(ToggleElementContract.toggled),
+            .notPlanned(StepperContract.step, reason: "No steps here."),
+        ])
+        let verdicts = run([
+            ConformanceCase("steps", proves: [isOn, toggled], needs: [VerdictSubject(StepperContract.step)]) { _ in },
+            ConformanceCase("reads", proves: [isOn]) { _ in },
+        ], on: driver)
+        XCTAssertEqual(HostVerdict.text(verdicts), """
+            Toggle.isOn: ✅
+            Toggle.toggled: does not apply - its case covers Stepper.step too, which this host never has
+
+            """)
     }
 }

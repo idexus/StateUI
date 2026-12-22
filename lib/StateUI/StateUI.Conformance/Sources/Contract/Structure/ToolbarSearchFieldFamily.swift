@@ -48,11 +48,12 @@
             ConformanceCase("aSearchStandsOnTheBarItIsWrittenOn", proves: [
                 VerdictSubject(ToolbarSearchFieldContract.self), VerdictSubject(ToolbarGroupContract.barEdge),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-                for inContent in [false, true] {
+                for (place, bar) in [(BarPlace.top, "the page's top bar"), (.foot, "the bar at the page's foot"), (.content, "a toolbar in content")] {
                     let query = State(wrappedValue: "")
-                    s.start { SearchedPage(query: query.projectedValue, inContent: inContent) }
-                    let bar = inContent ? "a toolbar in content" : "the bar at the page's foot"
+                    s.start { SearchedPage(query: query.projectedValue, place: place) }
                     let search = try s.element("search")
+                    try s.settle { try s.bar(showing: search) == place }
+                    s.expect(try s.bar(showing: search), place, "it stands on \(bar), and no other")
                     try s.perform(.type("coffee"), on: search)
                     s.settle { query.wrappedValue == "coffee" }
                     s.expect(query.wrappedValue, "coffee", "typed on \(bar)")
@@ -65,15 +66,17 @@
             ConformanceCase("aSearchThatAlwaysCollapsesIsItsMagnifier", proves: [
                 VerdictSubject(ToolbarSearchFieldContract.collapses),
             ]) { s in
-                for inContent in [false, true] {
+                for place in [BarPlace.top, .content] {
                     s.start {
-                        SearchedPage(query: State(wrappedValue: "").projectedValue, inContent: inContent, collapses: .always)
+                        SearchedPage(query: State(wrappedValue: "").projectedValue, place: place, collapses: .always)
                     }
                     let search = try s.element("search")
+                    try s.settle { try s.bar(showing: search) == place }
+                    s.expect(try s.bar(showing: search), place, "shown there, folded as it is")
                     try s.settle { try s.held(ToolbarSearchFieldContract.collapses, on: search) == .always }
                     s.expect(
                         try s.held(ToolbarSearchFieldContract.collapses, on: search), .always,
-                        inContent ? "in a toolbar in content" : "on the page's bar")
+                        place == .content ? "in a toolbar in content" : "on the page's bar")
                 }
             },
             MemberCases.holds(PlaceholderElementContract.placeholder, on: Self.name, "Search", then: "Find"),
@@ -98,16 +101,16 @@
 /// toolbar in its content.
 private struct SearchedPage: View {
     let query: Binding<String>
-    let inContent: Bool
+    let place: BarPlace
     var collapses: SearchCollapse?
 
     var body: some View {
         NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
             VStack {
                 Button("Tea") { query.wrappedValue = "tea" }.id("tea")
-                if inContent { Toolbar { search } }
+                if place == .content { Toolbar { search } }
             }
-            .toolbar(collapses == nil ? .bottom : .top) { if !inContent { search } }
+            .toolbar(place == .foot ? .bottom : .top) { if place != .content { search } }
         } destination: { _ in Text("Pushed") }
     }
 

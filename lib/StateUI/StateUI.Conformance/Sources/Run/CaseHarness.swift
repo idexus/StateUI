@@ -246,6 +246,12 @@
         return try driven { try driver.bar(of: page, at: edge) }
     }
 
+    /// Which bar shows the search `search` (`HostDriver.bar(showing:)`); nil where none does.
+    public func bar(showing search: MountedElement) throws -> BarPlace? {
+        note("read the bar a search stands on")
+        return try driven { try driver.bar(showing: search) }
+    }
+
     /// The bar a toolbar standing in content shows as the user meets it (`HostDriver.toolbar(_:)`).
     public func toolbar(_ toolbar: MountedElement) throws -> String {
         note("read the bar \(toolbar.type.name) shows")

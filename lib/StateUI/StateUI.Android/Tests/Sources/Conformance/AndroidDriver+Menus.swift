@@ -253,7 +253,7 @@ extension AndroidDriver {
 
     /// The bar over `page`: its stack's, else its sidebar view's column's - the sidebar's, or the detail's own; nil for
     /// none.
-    private static func bar(over page: MountedElement) -> AndroidBarView? {
+    static func bar(over page: MountedElement) -> AndroidBarView? {
         var (child, each) = (page, page.parent)
         while let found = each {
             let view = (found.native as? AndroidElement)?.view

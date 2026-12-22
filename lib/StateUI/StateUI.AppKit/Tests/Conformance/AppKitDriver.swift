@@ -246,6 +246,20 @@ final class AppKitDriver: HostDriver {
         return element.children.lazy.compactMap { partCarrier(in: $0) }.first
     }
 
+    /// Which bar shows the search `search`, read from what the toolkit holds: its field in a bar, or its magnifier.
+    func bar(showing search: MountedElement) throws -> BarPlace? {
+        guard let field = (search.native as? AppKitElement)?.view as? AppKitSearchFieldView else { return nil }
+        // On a strip the field stands over it, hidden while its magnifier shows.
+        if let strip = strip(holding: search), field.superview === strip {
+            return search.enclosing(type: .toolbar) != nil ? .content : .foot
+        }
+        let items = runtime?.windowsForTesting.flatMap(\.toolbarForTesting.toolbar.items) ?? []
+        let shown = items.contains { item in
+            (item as? NSSearchToolbarItem)?.searchField === field || item.itemIdentifier == AppKitWindowToolbar.searchButton
+        }
+        return shown ? .top : nil
+    }
+
     /// How the bar's search `element` stands: always collapsed while its bar shows its magnifier, else as its field.
     private func searchCollapses(_ element: MountedElement) throws -> SearchCollapse {
         guard let field = (element.native as? AppKitElement)?.view as? AppKitSearchFieldView else {

@@ -31,7 +31,7 @@
         } + [
             drawnAsOneFromAPlaceDrawnSmaller, scrolledInItsWindow, scrolledInAList, atItsPagesCorner, carriedToItsPlace, onAFirstBaseline, showsItsPress,
             coversABoundLook, pressedByAScreenReader,
-        ] + layoutUnderTheHand
+        ] + layoutUnderTheHand + VisualElementFamily.written.proving(ViewContract.self)
     }
 
     /// A view answering a tap is a button to assistive technology: a screen reader's press on it runs the handler a

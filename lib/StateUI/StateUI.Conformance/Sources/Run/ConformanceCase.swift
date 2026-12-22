@@ -15,18 +15,23 @@
     /// runs only on a host realizing it too, and says nothing of it.
     public let needs: [VerdictSubject]
 
+    /// Whether the case may end by proving its members absent on a host (`CaseHarness.absent`): a – of theirs is then
+    /// a run's word, and any other's the register's.
+    public let mayProveAbsence: Bool
+
     /// The case, through a session on the host it runs on.
     public let body: @MainActor (CaseHarness) throws -> Void
 
     /// A case named `name`, proving `proves` with the help of `needs`.
     @MainActor
     public init(
-        _ name: String, proves: [VerdictSubject], needs: [VerdictSubject] = [],
+        _ name: String, proves: [VerdictSubject], needs: [VerdictSubject] = [], mayProveAbsence: Bool = false,
         _ body: @escaping @MainActor (CaseHarness) throws -> Void
     ) {
         self.name = name
         self.proves = proves
         self.needs = needs
+        self.mayProveAbsence = mayProveAbsence
         self.body = body
     }
 }

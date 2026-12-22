@@ -295,7 +295,110 @@ extension SafeAreaInsetFamily {
                 s.expect(try s.focused(field), true, "the field keeps the keyboard")
                 s.expect(heard.values, [true], "and hears no going")
             },
+            onTheKeyboard(aroundTheStack: false), onTheKeyboard(aroundTheStack: true),
+            leftAtItsEnd(list: false), leftAtItsEnd(list: true),
         ]
+    }
+
+    /// Rows the user left at their end above a player around their stack stay there as the player grows, which takes the
+    /// room from the scroller itself: the last row on the player still.
+    @MainActor
+    static func leftAtItsEnd(list: Bool) -> ConformanceCase {
+        let name = list ? "aListLeftAtItsEndStaysThereAsItsRoomShrinks" : "aScrollerLeftAtItsEndStaysThereAsItsRoomShrinks"
+        return ConformanceCase(name, proves: [VerdictSubject(SafeAreaInsetContract.self)]) { s in
+            let tall = State(wrappedValue: 40.0)
+            @MainActor func content() -> any View {
+                if list { return ItemsView(0..<60) { Text("Item \($0)").padding(12) }.id("list") }
+                return ScrollView {
+                    VStack {
+                        Rectangle().fill(.red).height(3000)
+                        Rectangle().fill(.green).height(20).id("last")
+                    }
+                }
+                .id("rows")
+            }
+            s.start(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) { AnyView(content()) } destination: { _ in Text("Pushed") }
+                    .safeAreaInset(edge: .bottom) { Rectangle().fill(.blue).height(tall.wrappedValue).id("player") }
+            }
+            let player = { () throws -> Rect in try s.place(of: s.element("player")) }
+            let apart = { () throws -> Double in
+                let last = try s.place(of: list ? item(59, in: s) : s.element("last"))
+                return try player().y - last.y - last.height
+            }
+            s.settle { (try? player().height).map { abs($0 - 40) < 1 } == true }
+            // The rows are 3020 tall; a list is as tall as its items.
+            let rows = try s.element(list ? "list" : "rows")
+            let end = list ? 100_000 : 3020 - (try s.place(of: rows).height)
+            // A list learns how tall its last items are as they come into sight: the user goes on to its end.
+            for _ in 0..<5 {
+                guard (try? apart()).map({ abs($0) < 1 }) != true else { break }
+                try s.perform(.scroll(to: Point(x: 0, y: end)), on: rows)
+                s.turn()
+            }
+            s.settle { (try? apart()).map { abs($0) < 1 } == true }
+            s.expect(try apart(), 0, within: 1, "the last row on the player")
+
+            tall.wrappedValue = 100
+            s.settle { (try? player().height).map { abs($0 - 100) < 1 } == true && (try? apart()).map { abs($0) < 1 } == true }
+            s.expect(try player().height, 100, within: 1, "the player grew")
+            s.expect(try apart(), 0, within: 1, "the last row on it still")
+        }
+    }
+
+    /// A foot 40 tall under rows run to their last - written on the page's content, or on the stack around its pages -
+    /// stands on a keyboard as it comes up and grows, the last row on it still, and where it stood once it goes.
+    @MainActor
+    static func onTheKeyboard(aroundTheStack: Bool) -> ConformanceCase {
+        let name = aroundTheStack ? "aStacksInsetStandsOnTheKeyboard" : "aPagesInsetStandsOnTheKeyboard"
+        return ConformanceCase(name, proves: [
+            VerdictSubject(SafeAreaInsetContract.self),
+        ], needs: [VerdictSubject(ScrollViewContract.scrollOffset)]) { s in
+            let offset = State(wrappedValue: Point(x: 0, y: 0))
+            @MainActor func rows() -> some View {
+                ScrollView {
+                    VStack {
+                        Rectangle().fill(.red).height(3000)
+                        Rectangle().fill(.green).height(20).id("last")
+                    }
+                }
+                .scrollOffset(offset.projectedValue)
+                .ignoresSafeArea(.bottom)
+            }
+            @MainActor func foot() -> some View { Rectangle().fill(.blue).height(40).id("foot") }
+            let path = State(wrappedValue: [Int]()).projectedValue
+            if aroundTheStack {
+                s.start(reducesMotion: true) {
+                    NavigationStack(path) { rows() } destination: { _ in Text("Pushed") }
+                        .safeAreaInset(edge: .bottom) { foot() }
+                }
+            } else {
+                s.start(reducesMotion: true) {
+                    NavigationStack(path) { rows().safeAreaInset(edge: .bottom) { foot() } } destination: { _ in Text("Pushed") }
+                }
+            }
+            let stands = { () throws -> Rect in try s.place(of: s.element("foot")) }
+            let apart = { () throws -> Double in
+                let last = try s.place(of: s.element("last"))
+                return try stands().y - last.y - last.height
+            }
+            s.settle { (try? stands().height).map { abs($0 - 40) < 1 } == true }
+            let alone = try stands().y
+            offset.wrappedValue = Point(x: 0, y: 100_000)
+            try s.settle { try abs(apart()) < 1 }
+
+            try s.standUnderKeyboard(height: 300)
+            try s.settle { try stands().y < alone - 1 && abs(apart()) < 1 }
+            let up = try stands().y
+            s.expect(try apart(), 0, within: 1, "the last row on the foot, the keyboard up")
+            try s.standUnderKeyboard(height: 380)
+            try s.settle { try abs(stands().y - (up - 80)) < 1 && abs(apart()) < 1 }
+            s.expect(try stands().y, up - 80, within: 1, "on the keyboard as it grows by 80")
+            s.expect(try apart(), 0, within: 1, "the last row on it still")
+            try s.standUnderKeyboard(height: 0)
+            try s.settle { try abs(stands().y - alone) < 1 && abs(apart()) < 1 }
+            s.expect(try stands().y, alone, within: 1, "where it stood once the keyboard goes")
+        }
     }
 
     @MainActor

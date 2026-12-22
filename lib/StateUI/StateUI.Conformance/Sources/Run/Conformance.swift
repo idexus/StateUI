@@ -134,8 +134,10 @@
             }
             if let reason = driver.reason(cannot: cannot.ability) { return .cannot("\(cannot) - \(reason)") }
             harness.fail("the driver cannot \(cannot), and says nothing of why")
-        } catch let absence as CaseHarness.Absence where harness.failures == 0 {
+        } catch let absence as CaseHarness.Absence where harness.failures == 0 && each.mayProveAbsence {
             return .absent(absence.why)
+        } catch is CaseHarness.Absence where harness.failures == 0 {
+            harness.fail("proved its members absent, and never said it may: `mayProveAbsence`")
         } catch {
             harness.fail("threw \(error)")
         }
