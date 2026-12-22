@@ -452,6 +452,26 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertEqual(log.arranged, ["child", "bare", "stack"], "the bare one has no view; its parent places the child too")
     }
 
+    /// AN EDGE TURNED DEEP IN A SCOPE UNDER A LOCAL HEADER ARRANGES THE HEADER'S GRID: the scope it places spans the
+    /// header's row anew.
+    @MainActor
+    func testAnEdgeTurnedThroughAScopeArrangesTheHeadersGrid() {
+        let (tree, log) = Self.tree(viewless: [])
+        let layout = HostPatch(id: .named("rows"), type: .stack)
+        var scope = HostPatch(id: .named("scope"), type: .zStack)
+        scope.wrapsContent = true
+        scope.children = .arranged([layout])
+        var grid = HostPatch(id: .named("grid"), type: .grid)
+        grid.properties[GridContract.safeAreaInset.token] = ToolbarEdge.top.memberValue
+        grid.children = .arranged([scope, HostPatch(id: .named("header"), type: .text)])
+        tree.apply(grid, complete: true)
+        log.arranged.removeAll()
+
+        let rowsMount = tree.root!.children[0].children[0].mount
+        tree.present(states: [:], properties: [rowsMount: [.ignoresSafeArea]])
+        XCTAssertTrue(log.arranged.contains("grid"), "the grid places the scope again: \(log.arranged)")
+    }
+
     /// A CHILD IS THE BODY IT SAYS ITSELF, ELSE ITS LAYOUT'S FOR EVERY CHILD, else none said: what a layout reads of
     /// it carries the one that holds.
     @MainActor

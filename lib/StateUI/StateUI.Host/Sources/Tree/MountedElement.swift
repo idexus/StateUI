@@ -1233,6 +1233,8 @@
         if !presented.isEmpty { native.presentFrame(presented) }
         let inset = changed.contains(.ignoresSafeArea) ? localInset : nil
         inset?.grid.applyLocalSafeArea()
+        // The grid places the content it holds by the edges its content path ignores: deep in it, the grid arranges.
+        if let inset, inset.content !== self { inset.grid.native.arrangeChildren() }
         let insetChanged = inset?.content === self
         let moved = changed.subtracting(ownPlacementProperties).subtracting([.parameters])
         return FrameImpact(
