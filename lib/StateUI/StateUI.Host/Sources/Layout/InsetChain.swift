@@ -66,6 +66,32 @@ extension MountedElement {
             content: { width, height in path.content.map { measure($0, width, height) } ?? .zero })
     }
 
+    /// Stands the chain beginning at this inset in `bounds`: its places worked out (`insetChainPlaces`) and kept on
+    /// every view on its path, which a holder lower on the path places its children by. Nil where this view begins
+    /// no chain.
+    public func standInsetChain(
+        in bounds: Rect, space: LayoutSpace?, standardSpacing: Double,
+        measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
+    ) -> InsetChainPlaces? {
+        guard beginsInsetChain,
+              let places = insetChainPlaces(in: bounds, space: space, standardSpacing: standardSpacing, measure: measure)
+        else { return nil }
+        for element in InsetPath(from: self, standardSpacing: standardSpacing).passed { element.insetChain = places }
+        return places
+    }
+
+    /// The chain places this element's holder stands its children by: its own, beginning its chain, else those its
+    /// chain's first inset kept on it - nil off any chain's path.
+    public func insetChainToPlaceChildren(
+        in bounds: Rect, standardSpacing: Double, measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
+    ) -> InsetChainPlaces? {
+        if beginsInsetChain {
+            return standInsetChain(in: bounds, space: nil, standardSpacing: standardSpacing, measure: measure)
+        }
+        guard let chain = insetChain, chain.frame(of: self) != nil else { return nil }
+        return chain
+    }
+
     /// Where the views of the chain beginning at this inset stand in `bounds`, handed `space` - the bounds alone, for
     /// none: every band allocated once, each layer measured (`measure`) across its side. Nil for any other view.
     public func insetChainPlaces(

@@ -5,8 +5,9 @@
 @_spi(Host) import StateUIHost
 
 /// `SafeAreaInsetContract` on a host: a view written along an edge of another stands there, the other clear of it in
-/// the rest of its room, the last written outermost, apart by its spacing or over by less than nothing; around a stack
-/// it is the stack's own and stays the element it is as pages come and go.
+/// the rest of its room, the last written outermost, apart by its spacing or over by less than nothing - each at its
+/// exact place in a panel. An arrangement's own inset is proved by the core, which keeps it the arrangement's; no host
+/// stands it, as each host's register says.
 @_spi(Host) public enum SafeAreaInsetFamily: ConformanceFamily {
     public static let name = "SafeAreaInset"
 
@@ -56,33 +57,6 @@
                 spacing.wrappedValue = -10
                 try s.settle { try abs(content().y - 30) < 1 }
                 s.expect(try content(), Rect(x: 0, y: 30, width: 300, height: 150), within: 1, "over its last ten points")
-            },
-            ConformanceCase("aStacksInsetStaysItselfAsItsPagesComeAndGo", proves: [
-                VerdictSubject(SafeAreaInsetContract.self),
-            ], needs: [
-                VerdictSubject(NavigationStackContract.self), VerdictSubject(PageElementContract.title, on: "Page"),
-                VerdictSubject(SafeAreaInsetContract.edge, on: NavigationStackContract.nodeType.name),
-            ]) { s in
-                let path = State(wrappedValue: [Int]())
-                s.start {
-                    NavigationStack(path.projectedValue) {
-                        PhasePage(title: "Root", log: Received())
-                    } destination: { number in
-                        PhasePage(title: "Detail \(number)", log: Received())
-                    }
-                    .safeAreaInset(edge: .bottom, spacing: 0) { Text("Status").id("status") }
-                }
-                let window = try s.element(ofType: WindowContract.nodeType)
-                try s.settle { try s.held(WindowContract.title, on: window) == "Root" }
-                let status = try s.element("status")
-                try s.settle { try s.place(of: status).height > 0 }
-                for (path: next, title: title) in [(path: [7], title: "Detail 7"), (path: [], title: "Root")] {
-                    path.wrappedValue = next
-                    try s.settle { try s.held(WindowContract.title, on: window) == title }
-                    s.expect(try s.held(WindowContract.title, on: window), title, "the page shown")
-                    s.expect(try s.element("status") === status, true, "the same inset over \(title)")
-                    s.expect(try s.place(of: status).height > 0, true, "standing on the screen over \(title)")
-                }
             },
         ]
     }

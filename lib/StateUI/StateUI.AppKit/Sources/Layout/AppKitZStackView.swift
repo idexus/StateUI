@@ -39,6 +39,13 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
 
     private var items: [AppKitLayoutChild] = []
 
+    /// The element this ZStack stands, where an inset chain may run through it - an inset's, a scope's; nil for any
+    /// other.
+    weak var chainElement: MountedElement?
+
+    /// The space a Mac puts between two views: an inset's spacing where it says none.
+    static let standardSpacing = 8.0
+
     override var isFlipped: Bool { true }
     private(set) var takesLocalValues = false
 
@@ -106,7 +113,12 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
     }
 
     private func measuredContentSize(width: CGFloat?, height: CGFloat?) -> NSSize {
-        NSSize(ZStackArithmetic.size(
+        if let element = chainElement, let size = element.insetChainSize(
+            width: width.map(Double.init), height: height.map(Double.init), standardSpacing: Self.standardSpacing,
+            measure: Self.measure) {
+            return NSSize(size)
+        }
+        return NSSize(ZStackArithmetic.size(
             of: items, padding: padding, width: width.map(Double.init), height: height.map(Double.init),
             isCustomLayout: isCustomLayout, program: programSize))
     }
@@ -114,6 +126,23 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
     override func layout() {
         super.layout()
         defer { onLaidOut?() }
+
+        // On an inset chain's path: each view on it in the whole room, each layer at its band's place, the content by
+        // its own sizing and alignment in the room left it - one operation for every holder.
+        // Design: docs/design/host/layout.md#an-inset-chain
+        if let element = chainElement, let chain = element.insetChainToPlaceChildren(
+            in: bounds.placed, standardSpacing: Self.standardSpacing, measure: Self.measure) {
+            beginArrangement()
+            for item in items {
+                let child = element.children.first { $0.mount == item.mount }
+                let place: Rect? = child.flatMap { child in
+                    guard child === chain.content else { return chain.frame(of: child) }
+                    return item.isShown ? SingleChildArithmetic.place(of: item, in: chain.contentRoom, direction: direction) : nil
+                }
+                if let place { self.place(item, at: NSRect(placed: place)) } else { drawUnplaced(item) }
+            }
+            return
+        }
 
         if let asked = placementInRoom?(Size(bounds.size)), asked != placements {
             takingRun = true
@@ -157,4 +186,11 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
     }
 }
 
+extension AppKitZStackView {
+    /// `element`'s size as its view measures in a proposal of `width` and `height`, by its own layout values.
+    static func measure(_ element: MountedElement, _ width: Double?, _ height: Double?) -> Size {
+        guard let view = element.appKit.view else { return .zero }
+        return AppKitLayoutChild(view: view, values: element.layoutValues).size(offered: width, height: height)
+    }
+}
 #endif

@@ -9,7 +9,7 @@
 /// Design: docs/design/contracts/dictionary.md#marks
 enum AppKitRealization {
     /// The entries this host realizes none of: those it shows as unsupported, and the parts of one.
-    static let unrealized: [any ElementContract.Type] = [SafeAreaInsetContract.self]
+    static let unrealized: [any ElementContract.Type] = []
 
     /// The entries the Mac will not have; none.
     static let notPlanned: [(any ElementContract.Type, reason: String)] = []
@@ -32,6 +32,10 @@ enum AppKitRealization {
     /// Why no element is pulled to refresh here.
     private static let noPull = "AppKit offers no pull to refresh: a Mac application refreshes by a command - a "
         + "menu item, a toolbar button, ⌘R."
+
+    /// What of an inset AppKit leaves out: one an arrangement holds as its own.
+    private static let arrangementsInset = "An arrangement's own inset - one written on a stack, tabs or a sidebar "
+        + "view - is kept the arrangement's and stands nowhere on the screen."
 
     /// What the language of a branch reaches on AppKit.
     private static let wordsAlone = "A text's words carry it for VoiceOver; AppKit gives no other view a language of its own."
@@ -315,6 +319,8 @@ enum AppKitRealization {
         .complete(AutomationElementContract.accessibilityIdentifier, on: ZStackContract.self),
         .complete(VisualElementContract.ignoresInput, on: ZStackContract.self),
         .complete(PaddingElementContract.padding, on: ZStackContract.self),
+        .partial(SafeAreaInsetContract.edge, missing: arrangementsInset),
+        .complete(SafeAreaInsetContract.spacing),
         .complete(ZStackContract.localDropScope),
         .complete(ZStackContract.localDropUpdated),
         .complete(ZStackContract.localDropRefused),

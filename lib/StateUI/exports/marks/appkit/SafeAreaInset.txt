@@ -1,4 +1,4 @@
-# revision 1.1
-SafeAreaInset: not realized
-SafeAreaInset.edge: not realized
-SafeAreaInset.spacing: not realized
+# revision 2.1
+SafeAreaInset: ✅
+SafeAreaInset.edge: ☑️ An arrangement's own inset - one written on a stack, tabs or a sidebar view - is kept the arrangement's and stands nowhere on the screen.
+SafeAreaInset.spacing: ✅
