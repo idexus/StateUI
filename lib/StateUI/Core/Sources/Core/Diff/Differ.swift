@@ -211,13 +211,21 @@ final class Differ {
         if !standingAlready, let scoped = identityScopes.last, let key = rendered.identity,
            let old = scoped.previous[key], old.rendered === rendered, scoped.reserves(key) {
             _ = scoped.claim(key)
-            let result = revisitContents(rendered, walking: walking, standingAlready: false)
+            let result = continuing(rendered) { revisitContents(rendered, walking: walking, standingAlready: false) }
             result.node.standAsScopeEntry()
             scoped.current[key] = .init(written: old.written, rendered: result.node, parent: standing, providers: scope)
             return result
         }
+        return continuing(rendered) { revisitContents(rendered, walking: walking, standingAlready: standingAlready) }
+    }
+
+    /// `rendered` walked by `walk`, and continued where it is a page whose view says something else of it once the
+    /// walk returned (`continuedPage`) - the same on every road a walk enters an element by.
+    private func continuing(
+        _ rendered: RenderedNode, _ walk: () -> (node: RenderedNode, patch: HostPatch)
+    ) -> (node: RenderedNode, patch: HostPatch) {
         let said = rendered.type == .page ? rendered.children.first?.pageValues : nil
-        let result = revisitContents(rendered, walking: walking, standingAlready: standingAlready)
+        let result = walk()
         guard result.node === rendered, rendered.type == .page, rendered.children.first?.pageValues !== said else {
             return result
         }
@@ -344,6 +352,11 @@ final class Differ {
     func heard(_ handlerId: Int) {
         guard let phase = pagePhases[handlerId] else { return }
         if phase.appears { shownPages.insert(phase.page) } else { shownPages.remove(phase.page) }
+    }
+
+    /// Lets go of the phase held under `handlerId`, which its page no longer hears.
+    func forgetPhase(_ handlerId: Int) {
+        pagePhases.removeValue(forKey: handlerId)
     }
 
     /// Keeps the two phases of page `id` that tell whether it stands shown, under the ids its `events` hold them by.

@@ -230,6 +230,36 @@ private struct AnchoredInset: View {
     }
 }
 
+/// A presenter whose item sheet shows the renaming view.
+private struct ScopedSheetPresenter: View {
+    let item: Binding<Int?>
+    let builds: Builds
+
+    var body: some View {
+        Text("Presenter").sheet(item: item) { _ in Renaming(builds: builds) }
+    }
+}
+
+/// What ran, in order.
+private final class Log {
+    var entries: [String] = []
+}
+
+/// A count behind an anchor whose appearing phase says the count it captured.
+private struct AnchoredPhase: View {
+    @State private var count = 0
+    let log: Log
+
+    var body: some View {
+        ViewScope {
+            if count < 0 { Text("Never") } else {
+                Button("\(count)") { count += 1 }.onAppearing { [count, log] in log.entries.append("appeared \(count)") }
+            }
+        }
+        .onCreated {}
+    }
+}
+
 /// A count its own button moves, saying nothing of its page.
 private struct Counting: View {
     @State private var count = 0
@@ -1171,6 +1201,69 @@ final class PageTests: XCTestCase {
 
         let walked = renders.revisit(changed: Renderer.shared.pendingChanges)
         XCTAssertNil(walked.properties["PageElement.title"], "the outer title stands")
+        XCTAssertTrue(renders.revisit(changed: []).isEmpty, "and a walk after says nothing")
+    }
+
+    /// A PAGE AN IDENTITY SCOPE CLAIMS - an item sheet's - TAKES THE TITLE ITS VIEW SAYS ANEW, as any page does.
+    func testAScopedSheetPageTakesItsChangedTitle() throws {
+        let item = State(wrappedValue: Optional(7))
+        let builds = Builds()
+        let renders = Renders()
+        let first = renders.render(Node.page(
+            ScopedSheetPresenter(item: item.projectedValue, builds: builds).identityScope(keeping: [7])))
+        let page = try XCTUnwrap(first.subtree.first {
+            $0.type == .page && $0.properties["PageElement.title"] == .string("Home")
+        })
+        let rename = try XCTUnwrap(first.subtree.lazy.compactMap { $0.events?[.clicked] }.first)
+        XCTAssertTrue(renders.fire(rename))
+
+        let walked = renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertEqual(builds.count, 2)
+        XCTAssertEqual(walked.subtree.first { $0.id == page.id }?.properties["PageElement.title"], .string("Renamed"))
+    }
+
+    /// A PAGE LETTING A PHASE GO KEEPS NO RECORD OF IT.
+    func testAContinuingPageReleasesRemovedPhaseRecords() throws {
+        let differ = Differ()
+        let first = differ.reconcile(nil, with: Node.page(Text("Body").onDisappearing {}))
+        let next = differ.reconcile(first.node, with: Node.page(Text("Body")))
+        XCTAssertFalse(next.patch.replace)
+        XCTAssertTrue(next.node.events.isEmpty)
+        let records = try XCTUnwrap(
+            Mirror(reflecting: differ).descendant("pagePhases") as? [Int: (page: ElementID, appears: Bool)])
+        XCTAssertTrue(records.isEmpty)
+    }
+
+    /// A PHASE BEHIND AN ANCHOR WHOSE HANDLER CAPTURES A NEW VALUE RUNS IT UNDER THE SAME ID, the page's events
+    /// told nothing.
+    func testAPhaseBehindAnAnchorRunsItsNewCaptureUnderOneID() throws {
+        let log = Log()
+        let renders = Renders()
+        let first = renders.render(Node.page(AnchoredPhase(log: log)))
+        let appearing = try XCTUnwrap(first.events?[.appearing])
+        let count = try XCTUnwrap(first.subtree.lazy.compactMap { $0.events?[.clicked] }.first)
+        XCTAssertTrue(renders.fire(appearing))
+        for _ in 0..<2 {
+            XCTAssertTrue(renders.fire(count))
+            let walked = renders.revisit(changed: Renderer.shared.pendingChanges)
+            XCTAssertNil(walked.events, "the handled set stands")
+            XCTAssertTrue(renders.fire(appearing))
+        }
+        XCTAssertEqual(log.entries, ["appeared 0", "appeared 1", "appeared 2"])
+    }
+
+    /// A PAGE CONTINUED BY A WALK AGREES WITH THE SAME PAGE DESCRIBED FROM NOTHING.
+    func testAContinuedPageAgreesWithItsDescriptionFromNothing() throws {
+        let builds = Builds()
+        let renders = Renders()
+        let page = { Node.page(AnchoredRenaming(builds: builds, other: false).safeAreaInset(edge: .bottom) { Text("Bar") }) }
+        let first = renders.render(page())
+        let rename = try XCTUnwrap(first.subtree.lazy.compactMap { $0.events?[.clicked] }.first)
+        XCTAssertTrue(renders.fire(rename))
+        renders.revisit(changed: Renderer.shared.pendingChanges)
+
+        let whole = renders.renderFromScratch(page())
+        XCTAssertEqual(whole.properties["PageElement.title"], .string("Renamed"), "the tree it keeps says the same")
         XCTAssertTrue(renders.revisit(changed: []).isEmpty, "and a walk after says nothing")
     }
 
