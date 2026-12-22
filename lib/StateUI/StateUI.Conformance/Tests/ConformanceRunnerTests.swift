@@ -406,6 +406,21 @@ final class ConformanceRunnerTests: XCTestCase {
         XCTAssertEqual(failures, ["Nowhere · paints: \(red) expected, nothing came - on its outline"])
     }
 
+    /// A place stands within its tolerance only where each of its four numbers is a number within it: one a host
+    /// reads as not a number fails.
+    func testAPlaceWithANumberMissingFails() {
+        var said: [String] = []
+        let harness = CaseHarness(driver: RegisterOnly(realizing: []), case: "placed", report: { said.append($0.message) })
+        let place = Rect(x: 10, y: 20, width: 30, height: 40)
+        harness.expect(Rect(x: 10.5, y: 19.5, width: 30, height: 40.5), place, within: 1)
+        XCTAssertEqual(said, [])
+        for missing in [Rect(x: .nan, y: 20, width: 30, height: 40), Rect(x: 10, y: .nan, width: 30, height: 40),
+                        Rect(x: 10, y: 20, width: .nan, height: 40), Rect(x: 10, y: 20, width: 30, height: .nan)] {
+            harness.expect(missing, place, within: 1)
+        }
+        XCTAssertEqual(said.count, 4)
+    }
+
     /// What a driver cannot do is a failure unless the driver says why it cannot; where it says why, the members stay
     /// empty with its words.
     func testADriverThatCannotSaysWhyOrFails() {

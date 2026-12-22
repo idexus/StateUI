@@ -559,7 +559,7 @@
     ) {
         let numbers = [(actual.x, expected.x), (actual.y, expected.y), (actual.width, expected.width),
                        (actual.height, expected.height)]
-        guard numbers.contains(where: { abs($0.0 - $0.1) > tolerance }) else { return }
+        if numbers.allSatisfy({ $0.0.isFinite && abs($0.0 - $0.1) <= tolerance }) { return }
         fail("\(expected) expected, \(actual) came" + (message.isEmpty ? "" : " - \(message)"), file: file, line: line)
     }
 
