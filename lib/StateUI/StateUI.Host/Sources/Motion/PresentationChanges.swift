@@ -258,20 +258,12 @@
     /// A display frame ended: what arranged since the last is no change's to wait for any more, and a window
     /// with nothing left to wait for, or as old as it gets, is over.
     public func frameEnded() {
-        for group in waiting {
-            engineFrame(of: group)
-            guard group.framesLeft > 0 || !group.states.isEmpty else { continue }
+        for group in waiting where group.framesLeft > 0 {
             group.touched.subtract(arranged)
-            group.framesLeft = group.awaitsNothing ? 0 : max(0, group.framesLeft - 1)
-            if group.framesLeft == 0 {
-                group.touched.removeAll()
-                // A write a hand holds back sets out as the hand lets go: its run is taken then.
-                group.states = group.states.filter(holdsBack)
-            }
+            group.framesLeft = group.awaitsNothing ? 0 : group.framesLeft - 1
+            if group.framesLeft == 0 { group.touched.removeAll() }
         }
         arranged.removeAll(keepingCapacity: true)
-        settle()
-        // The frame is shown and read.
         answer()
     }
 
@@ -295,9 +287,17 @@
         }
     }
 
-    /// What is shown is shown and read: every change that is over is answered, as a movement is.
+    /// What is shown is shown and read: every change that is over is answered, as a movement is. What tells no run is
+    /// looked at here - after a frame, a render and a turn's drain alike: an engine stopped or gone, or a write a hand held
+    /// back landed at once, may leave no frame to come.
     /// Design: docs/design/host/motion.md#a-change-and-what-it-started
     func answer() {
+        for group in waiting {
+            engineFrame(of: group)
+            // A write a hand holds back sets out as the hand lets go: its run is taken then.
+            if group.framesLeft == 0 { group.states = group.states.filter(holdsBack) }
+        }
+        settle()
         let ready = over
         over = []
         for each in ready { core.answer(each.completion, settled: each.result) }

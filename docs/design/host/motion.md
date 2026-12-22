@@ -247,7 +247,11 @@ waits until the engine finishes it - `finish()` says so, never a value that happ
 to stand there - interrupted where it is sent elsewhere or stopped, or its engine
 goes. One a hand holds back sets out as the hand lets go: the state stays noted past
 the window while the write waits (`holdsBack`), and its run is taken as it is born.
-Neither holds the frame clock: the engine's `.again` and the hand do.
+Neither has an end the group is told of, and an engine stopped between frames, or a
+write landed at once as the hand lets go, may leave no frame to come: so both are
+looked at whenever what is shown was read - after a frame, a render and a turn's
+drain alike (`PresentationChanges.answer`) - and a change waits for no frame that
+nothing holds the clock for.
 
 What is born as a later patch is applied joins that patch's groups alone:
 the movement a later write starts in place of a member is that write's own,

@@ -514,10 +514,11 @@ final class PresentationChangesTests: XCTestCase {
         runtime.connectWindow()
         runtime.pump.turn()
         func frames(_ count: Int) {
+            // A display gives a frame only while the runtime holds the clock for it.
             for _ in 0..<count {
-                clock.time += 16
                 runtime.pump.turn()
-                runtime.displayCycle.frame(now: clock.time)
+                clock.time += 16
+                if clock.held { runtime.displayCycle.frame(now: clock.time) }
             }
         }
         frames(2)
@@ -560,6 +561,35 @@ final class PresentationChangesTests: XCTestCase {
         }
         XCTAssertEqual(fading.answered.settled, .settled)
         XCTAssertEqual(answeredAtTheLast, .some(nil), "the change was answered before its last reading was taken")
+    }
+
+    /// AN ENGINE STOPPED BETWEEN FRAMES ENDS A CHANGE'S WAIT: the stop takes the display's frames away with it, and the
+    /// change is answered all the same.
+    func testAChangeHearsAnEngineStoppedBetweenFrames() throws {
+        drivenShift.projectedValue.land(0)
+        DrivenApplication.register()
+        let clock = WoundClock()
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        // The frames a display gives: those the runtime holds the clock for, and no other.
+        func display(atMost count: Int) {
+            for _ in 0..<count where clock.held {
+                clock.time += 16
+                runtime.displayCycle.frame(now: clock.time)
+            }
+        }
+        display(atMost: 10)
+
+        let change = try drivenPanel.presentationChange { drivenShift.wrappedValue = 300 }
+        runtime.pump.turn()
+        display(atMost: 5)
+        XCTAssertNil(change.answered.settled, "the engine is on its way")
+
+        try drivenShift.projectedValue.motionChannel?.stop()
+        runtime.pump.turn()
+        display(atMost: 60)
+        XCTAssertEqual(change.answered.settled, .interrupted, "stopped where it stood")
     }
 }
 

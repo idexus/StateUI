@@ -71,9 +71,9 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
         XCTAssertNil(change.answered.settled, "the number stands under the hand")
 
         bench.hand(.ended)
-        bench.frames(4)
+        bench.displayed(atMost: 4)
         XCTAssertNil(change.answered.settled, "on its way since the hand let go")
-        bench.frames(40)
+        bench.displayed(atMost: 40)
         XCTAssertEqual(change.answered.settled, .settled)
         XCTAssertEqual(try XCTUnwrap(bench.standing).value[0], 3)
     }
