@@ -330,3 +330,32 @@ private struct MeasuredChild: LayoutChild {
     func size(offered width: Double?, height: Double?) -> Size { measure(width, height) }
     func firstBaseline(offered width: Double?) -> Double? { nil }
 }
+
+extension MountedTree {
+    /// The chain parts their first insets left in the patch just applied go at once on each scroller no chain reaches
+    /// any more; a scroller a chain still reaches takes them away in the update that chain places next.
+    /// Design: docs/design/host/layout.md#a-chains-places-turning
+    func handOverChainParts() {
+        let leaving = chainPartsLeaving
+        chainPartsLeaving = []
+        for scroller in leaving where !scroller.reachedByAChain {
+            scroller.native.insetScroller?.letGoOfLeaving()
+        }
+    }
+}
+
+extension MountedElement {
+    /// Whether this scroller still stands in the tree as what a chain's content is, or holds alone.
+    fileprivate var reachedByAChain: Bool {
+        guard lifecycle == .active else { return false }
+        var each = parent
+        while let element = each {
+            if element.type == .safeAreaInset, let head = element.insetChainHead,
+               InsetPath(from: head, standardSpacing: 0).content?.pageScroller === self {
+                return true
+            }
+            each = element.parent
+        }
+        return false
+    }
+}

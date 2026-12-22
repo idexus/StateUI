@@ -1079,8 +1079,12 @@ are read, so the children travel there as every layout's do. Whichever holder pl
 chain's clearance is kept as its first inset's part on the scroller its
 content is, and a view on the chain's path that began a chain once lets its own
 part go in the same update (`InsetScroller.keepLocal(_:)`), so the part passing
-on is never counted twice on its way; a former first inset off the path lets
-its part go as its own holder next places. A view wrapping its content touches
+on is never counted twice on its way. A first inset that leaves the tree has
+its part go with its scroller's next update (`InsetScroller.letGoInNextUpdate`):
+the chain that stands around the scroller now takes the part away as it keeps
+its own, in one update - 20, 50 and back to 20, never nothing on the way - and
+where no chain reaches the scroller any more, the part goes once the patch is
+applied (`MountedTree.handOverChainParts`). A view wrapping its content touches
 the page's chrome where the children holding a declaration on its path turn in
 a patch (`declaringOnItsPath`), told by where each was written before it and
 after.

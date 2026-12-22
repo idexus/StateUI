@@ -16,6 +16,7 @@
 extension InsetScroller {
     /// Sets the safe area imposed by the enclosing page.
     public func keepClear(_ clearance: Clearance) {
+        takeLeaving()
         scrollClearances.page = clearance
         applyClearance(scrollClearances.combined)
     }
@@ -24,6 +25,7 @@ extension InsetScroller {
     /// one geometry, one clearance, never a sum on its way.
     /// Design: docs/design/host/layout.md#the-contents-room
     public func keepClear(page: Clearance, local: [UInt64: Clearance]) {
+        takeLeaving()
         scrollClearances.page = page
         scrollClearances.local = local.filter { $0.value != .none }
         scrollClearances.followers = scrollClearances.followers.filter { scrollClearances.local[$0.key] != nil }
@@ -39,6 +41,7 @@ extension InsetScroller {
     /// a part passing from one contributor to another is never counted twice on its way, nor dropped.
     /// Design: docs/design/host/layout.md#a-chains-places-turning
     func keepLocal(_ parts: [(mount: UInt64, clearance: Clearance)]) {
+        takeLeaving()
         for (mount, clearance) in parts {
             scrollClearances.followers[mount] = nil
             if clearance == .none { scrollClearances.local.removeValue(forKey: mount) }
@@ -47,8 +50,31 @@ extension InsetScroller {
         applyClearance(scrollClearances.combined)
     }
 
+    /// Has the part `mount` contributed go with the scroller's next update: its contributor left, and another may take
+    /// it on in that update; `letGoOfLeaving` lets it go at once where none will.
+    func letGoInNextUpdate(_ mount: UInt64) {
+        scrollClearances.leaving.insert(mount)
+    }
+
+    /// Lets go at once of every part left to go with the next update.
+    func letGoOfLeaving() {
+        guard !scrollClearances.leaving.isEmpty else { return }
+        takeLeaving()
+        applyClearance(scrollClearances.combined)
+    }
+
+    /// Takes away the parts left to go, for the update under way to apply.
+    private func takeLeaving() {
+        for mount in scrollClearances.leaving {
+            scrollClearances.local.removeValue(forKey: mount)
+            scrollClearances.followers[mount] = nil
+        }
+        scrollClearances.leaving = []
+    }
+
     /// The part contributed by a particular inset layout.
     func keepLocal(_ clearance: Clearance, by mount: UInt64, follow: (@MainActor () -> Void)? = nil) {
+        takeLeaving()
         scrollClearances.followers[mount] = follow
         if clearance == .none { scrollClearances.local.removeValue(forKey: mount) }
         else { scrollClearances.local[mount] = clearance }
@@ -61,6 +87,8 @@ extension InsetScroller {
     var followers: [UInt64: @MainActor () -> Void] = [:]
     var page = Clearance.none
     var local: [UInt64: Clearance] = [:]
+    /// The contributors whose parts go with the next update.
+    var leaving: Set<UInt64> = []
     /// A scroller with no insets.
     public init() {}
 

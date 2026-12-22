@@ -182,6 +182,10 @@
     /// The private drag under way in this tree, until its source, surface or native session ends.
     var localDrag: LocalDropSession?
 
+    /// The scrollers a chain's first inset left during the patch being applied, its part going with the next update
+    /// of each (`handOverChainParts`).
+    var chainPartsLeaving: [MountedElement] = []
+
     /// The mounted root; nil before the first message.
     public private(set) var root: MountedElement?
 
@@ -474,6 +478,7 @@
         tally = inspecting || diagnostics.tallies ? ApplyTally() : nil
         defer {
             if previousPatchTime == nil { shared.patchApplied() }
+            if previousPatchTime == nil { handOverChainParts() }
             if let tally {
                 if inspecting, let generation = intake.generationBeingApplied {
                     core.inspected(tally, generation: generation)

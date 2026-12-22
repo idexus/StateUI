@@ -267,6 +267,88 @@ final class InsetChainTests: XCTestCase {
         XCTAssertEqual(placed.contentRoom, room, "under the rail at the left")
     }
 
+    /// A FIRST INSET TAKEN AWAY HANDS ITS CLEARANCE BACK IN ONE UPDATE: an inset kept by an identity scope stands
+    /// alone, then inside a first inset 30 deep, then alone again - its scroller keeping 20, 50 and 20, never nothing
+    /// on its way back.
+    func testAFirstInsetTakenAwayHandsItsClearanceBackInOneUpdate() throws {
+        let bench = LayoutBench()
+        let outer = State(wrappedValue: false)
+        @ViewBuilder func inner() -> some View {
+            VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }.id("inner")
+        }
+        bench.mounted {
+            ZStack {
+                if outer.wrappedValue {
+                    inner().safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                } else {
+                    inner()
+                }
+            }
+            .identityScope(keeping: ["inner"])
+            .node
+        }
+        // The inset whose layer says "Twenty", wherever the scope stands it.
+        func inner(in element: MountedElement?) -> MountedElement? {
+            guard let element else { return nil }
+            if element.type == .safeAreaInset, element.insetLayer?.first(type: .text)?.value(.text)?.string == "Twenty" {
+                return element
+            }
+            return element.children.lazy.compactMap { inner(in: $0) }.first
+        }
+        let kept = try XCTUnwrap(inner(in: bench.runtime?.tree.root))
+        let placed = { (head: MountedElement) throws -> InsetChainPlaces in
+            try XCTUnwrap(head.insetChainPlaces(in: self.room, space: nil, standardSpacing: 8, measure: self.measure))
+        }
+        let first = try placed(kept)
+        let scroller = try XCTUnwrap(first.content?.pageScroller)
+        let recording = ApplyingScroller()
+        (scroller.native as? NoView)?.scroller = recording
+        kept.placesChildren(by: first)
+
+        outer.wrappedValue = true
+        bench.render()
+        let head = try XCTUnwrap(kept.insetChainHead)
+        XCTAssertFalse(head === kept, "an inset outside it now")
+        head.placesChildren(by: try placed(head))
+
+        outer.wrappedValue = false
+        bench.render()
+        XCTAssertTrue(inner(in: bench.runtime?.tree.root) === kept, "the same inset kept")
+        kept.placesChildren(by: try placed(kept))
+        XCTAssertEqual(recording.applied.map(\.top), [20, 50, 20], "never nothing on its way")
+    }
+
+    /// A CHAIN TAKEN AWAY FROM A SCROLLER KEPT LETS ITS PART GO AT ONCE: the scroller an identity scope keeps stands on
+    /// with no inset around it, and keeps nothing clear as the patch that took the inset away is applied.
+    func testAChainTakenAwayFromAScrollerKeptLetsItsPartGoAtOnce() throws {
+        let bench = LayoutBench()
+        let inset = State(wrappedValue: true)
+        @ViewBuilder func rows() -> some View { VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top).id("rows") }
+        bench.mounted {
+            ZStack {
+                if inset.wrappedValue {
+                    rows().safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
+                } else {
+                    rows()
+                }
+            }
+            .identityScope(keeping: ["rows"])
+            .node
+        }
+        let head = try XCTUnwrap(bench.runtime?.tree.root?.first(type: .safeAreaInset))
+        let placed = try XCTUnwrap(head.insetChainPlaces(in: room, space: nil, standardSpacing: 8, measure: measure))
+        let scroller = try XCTUnwrap(placed.content?.pageScroller)
+        let recording = ApplyingScroller()
+        (scroller.native as? NoView)?.scroller = recording
+        head.placesChildren(by: placed)
+
+        inset.wrappedValue = false
+        bench.render()
+        XCTAssertTrue(bench.runtime?.tree.root?.first(type: .scrollView) === scroller, "the same scroller kept")
+        XCTAssertEqual(recording.applied.map(\.top), [20, 0], "nothing left clear once the patch is applied")
+    }
+
     /// A FIRST INSET'S CLEARANCE PASSES TO THE ONE NOW OUTSIDE IT IN ONE UPDATE: an inset that began the chain once and
     /// keeps 20 on its scroller, now inside a first inset 30 deep, has the scroller go from 20 to 50 at once - never
     /// 70 on its way, nor 0.

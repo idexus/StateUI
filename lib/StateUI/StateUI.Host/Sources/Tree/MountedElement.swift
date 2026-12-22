@@ -1051,7 +1051,12 @@
         isFadingOut = false
         insetScroller?.native.insetScroller?.keepLocal(.none, by: mount)
         insetScroller = nil
-        chainScroller?.native.insetScroller?.keepLocal(.none, by: mount)
+        // A chain's part goes with its scroller's next update, where another chain may take it on in the same one.
+        // Design: docs/design/host/layout.md#a-chains-places-turning
+        if let scroller = chainScroller {
+            scroller.native.insetScroller?.letGoInNextUpdate(mount)
+            tree?.chainPartsLeaving.append(scroller)
+        }
         chainScroller = nil
         native.deactivate()
         for child in held { child.detach(kept: false) }
