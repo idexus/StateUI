@@ -273,7 +273,10 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
         page?.placedFrame = room
         let scroller = page?.element.pageScroller?.uiKit.view as? UIKitPageScroller
         let standing = { [self] in
-            scroller?.keepClear(page?.element.pageClearance(room: room, safe: safe) ?? .none)
+            if let scroller {
+                if let page { page.element.keepClear(room: room, safe: safe, on: scroller) }
+                else { scroller.keepClear(.none) }
+            }
             bottomView.stand(at: bar, edge: page?.element.chromeBottomViewEdge ?? .automatic, scroller: scroller?.scroller)
         }
         if bottomView.arrives(at: bar) {

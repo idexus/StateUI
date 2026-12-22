@@ -93,8 +93,9 @@ private final class UIKitPopoverView: UIView {
             safe: safe, whole: whole,
             edges: element?.contentIgnoresSafeArea ?? [], direction: element?.layoutDirection ?? .leftToRight)
         content.frame = CGRect(x: room.x, y: room.y, width: room.width, height: room.height)
-        (element?.pageScroller?.uiKit.view as? UIKitPageScroller)?.keepClear(
-            element?.pageClearance(room: room, safe: safe) ?? .none)
+        if let element, let scroller = element.pageScroller?.uiKit.view as? UIKitPageScroller {
+            element.keepClear(room: room, safe: safe, on: scroller)
+        }
     }
 
     override func safeAreaInsetsDidChange() {

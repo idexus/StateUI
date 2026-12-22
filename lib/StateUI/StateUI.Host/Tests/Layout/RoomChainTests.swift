@@ -36,7 +36,7 @@ final class RoomChainTests: XCTestCase {
         let room = try XCTUnwrap(bench.element(.page))
         room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
         XCTAssertEqual(room.contentIgnoresSafeArea, .vertical, "the chain stands where its content runs under")
-        XCTAssertEqual(room.pageClearance(room: whole, safe: safe), Clearance.none, "the room keeps nothing itself")
+        XCTAssertFalse(room.chainKeepsClearance, "the room keeps its own until its chain stands its part")
 
         let head = try XCTUnwrap(room.arrangedChildren.first)
         let places = { try XCTUnwrap(head.insetChainToPlaceChildren(in: self.whole, standardSpacing: 8, measure: self.measure)) }
@@ -53,6 +53,7 @@ final class RoomChainTests: XCTestCase {
         let recording = RoomScroller()
         (scroller.native as? NoView)?.scroller = recording
         head.placesChildren(by: chain)
+        XCTAssertTrue(room.chainKeepsClearance, "the chain keeps it once it stands its part")
         inner.wrappedValue = false
         bench.render()
         head.placesChildren(by: try places())
@@ -131,6 +132,50 @@ final class RoomChainTests: XCTestCase {
         let chain = try XCTUnwrap(head.insetChainToPlaceChildren(in: standing, standardSpacing: 8, measure: measure))
         XCTAssertEqual(chain.frame(of: try XCTUnwrap(head.insetLayer)), Rect(x: 0, y: 200, width: 300, height: 40),
                        "above the keyboard, the chain standing in what is safe")
+    }
+
+    /// A PAGE AND ITS FIRST CHAIN TRADE THE CLEARANCE IN ONE UPDATE: the one scroller of a page under bars 60 deep keeps
+    /// 60; a first inset 30 deep coming takes 90 from it - the page laying itself out first keeping its 60 until the
+    /// chain stands - and going gives the page its 60 back: never nothing on the way.
+    func testAPageAndItsFirstChainTradeTheClearanceInOneUpdate() throws {
+        let bench = LayoutBench()
+        let inset = State(wrappedValue: false)
+        @ViewBuilder func rows() -> some View {
+            let column = VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top).id("rows")
+            if inset.wrappedValue { column.safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") } } else { column }
+        }
+        bench.mounted { rows().identityScope(keeping: ["rows"]).node }
+        let room = try XCTUnwrap(bench.element(.page))
+        room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        let scroller = try XCTUnwrap(room.pageScroller)
+        let recording = RoomScroller()
+        (scroller.native as? NoView)?.scroller = recording
+        // What a host does as it lays the room out.
+        func laysOut() {
+            let edges = room.contentIgnoresSafeArea
+            let standing = SafeAreaArithmetic.room(safe: safe, whole: whole, edges: edges, direction: .leftToRight)
+            room.keepClear(room: standing, safe: safe, on: recording)
+        }
+        laysOut()
+
+        inset.wrappedValue = true
+        bench.render()
+        XCTAssertTrue(room.pageScroller === scroller, "the same scroller under the chain")
+        laysOut()
+        let head = try XCTUnwrap(room.roomChainHead)
+        head.placesChildren(by: try XCTUnwrap(head.insetChainToPlaceChildren(in: whole, standardSpacing: 8, measure: measure)))
+        laysOut()
+
+        inset.wrappedValue = false
+        bench.render()
+        XCTAssertTrue(room.pageScroller === scroller, "the same scroller under the page")
+        laysOut()
+        XCTAssertEqual(Self.turns(recording.applied.map(\.top)), [60, 90, 60], "never nothing on the way")
+    }
+
+    /// `values` with each run of one value told once.
+    private static func turns(_ values: [Double]) -> [Double] {
+        values.reduce(into: []) { if $0.last != $1 { $0.append($1) } }
     }
 }
 

@@ -121,7 +121,10 @@ final class AndroidPageView: AndroidSingleChildView {
         }
         topLine.layout(Rect(x: bounds.x, y: safe.y, width: bounds.width, height: 1))
         let scroller = page?.pageScroller?.android.view as? AndroidPageScroller
-        scroller?.keepClear(page?.pageClearance(room: room, safe: clear) ?? .none)
+        if let scroller {
+            if let page { page.keepClear(room: room, safe: clear, on: scroller) }
+            else { scroller.keepClear(.none) }
+        }
         let follow: () -> Void = { [weak self, weak scroller] in
             guard let self else { return }
             line.setShown(edge != .none && ToolbarEdge.bottom.continues(scroller: scroller?.standing))

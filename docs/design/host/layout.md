@@ -1118,8 +1118,11 @@ below them nothing, one 45 down the bars' last 15. A holder laid out at another
 size than the room's now - a sidebar's resting width measured while it slides -
 takes the same depths of the bars on each side at its own size. The scroller the content is keeps the one clearance the chain
 works out - under bars 60 deep and two headings of 30 and 20, 110 - as the
-chain's part, and the room keeps none of its own (`pageClearance`), so nothing
-is counted twice; a heading gone, 90, in one more update. A space standing
+chain's part, and the room keeps none of its own, so nothing is counted twice;
+a heading gone, 90, in one more update. The room and its chain trade the
+clearance in one update each way (`keepClear(room:safe:on:)`): the room keeps
+its own - 60 under bars 60 deep - until its chain stands its part, 90, and
+takes it back in the update the chain's part goes, never nothing on the way. A space standing
 otherwise - a keyboard come up, the bars turned - lays the chain out again.
 Until a room's host says a space, the room stands its chain as any other
 content, in what is safe.

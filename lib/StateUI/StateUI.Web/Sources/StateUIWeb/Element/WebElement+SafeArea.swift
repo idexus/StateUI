@@ -74,9 +74,9 @@ extension WebElement {
         let read = WebRelay.places([(view.node, view.node), (view.node, box.node)])
         guard read.count == 2, let whole = read[0], let safe = read[1] else { return }
         let under = { SafeAreaArithmetic.under(self.element.contentIgnoresSafeArea, direction: self.element.layoutDirection) }
-        let (before, keeping) = (under(), element.chainKeepsClearance)
+        let before = under()
         element.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
-        if under() != before || element.chainKeepsClearance != keeping { standInTheSafeArea() }
+        if under() != before { standInTheSafeArea() }
     }
 
     /// Where a scroller stands, in CSS pixels.

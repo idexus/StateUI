@@ -110,11 +110,16 @@ extension WebElement {
     fileprivate func standInsetChain(in room: Size) {
         guard let layers = view as? WebLayoutView else { return }
         // A chain at a page's content stands by the page's space as it stands now.
-        (element.roomStandingIt?.native as? WebElement)?.sayRoomSpace()
+        let page = element.roomStandingIt?.native as? WebElement
+        page?.sayRoomSpace()
         let bounds = Rect(x: 0, y: 0, width: room.width, height: room.height)
         guard let chain = element.insetChainToPlaceChildren(in: bounds, standardSpacing: 8, measure: Self.measuring)
         else { return layers.standByChain(nil) }
+        let keeping = page?.element.chainKeepsClearance
         element.placesChildren(by: chain)
+        // The page lets its own depths go in the call its chain stands its part.
+        // Design: docs/design/host/layout.md#a-rooms-chain
+        if let page, page.element.chainKeepsClearance != keeping { page.standInTheSafeArea() }
         // Written each time, in the room it stands in: a size its first inset asks there, and none - containment
         // let go - on an inset that begins no chain any more.
         writeInsetChainSize(fittedTo: room.width)

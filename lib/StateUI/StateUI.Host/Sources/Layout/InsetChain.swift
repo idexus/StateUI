@@ -218,9 +218,20 @@ extension MountedElement {
         }
     }
 
-    /// Lets go of the chain part this scroller keeps.
+    /// Lets go of the chain part this scroller keeps - the room it is the scroller of keeping its own part again in
+    /// the same update.
     fileprivate func letGoOfChainPart() {
-        native.insetScroller?.keepLocal(.none, by: mount)
+        guard let native = native.insetScroller else { return }
+        guard let room = roomKeepingIt else { return native.keepLocal(.none, by: mount) }
+        native.keepClear(page: room.keptOwnClearance ?? .none, part: .none, by: mount)
+    }
+
+    /// The room this scroller is the scroller of, which says its space; nil for any other view.
+    private var roomKeepingIt: MountedElement? {
+        var each = parent
+        while let element = each, !element.isRoom { each = element.parent }
+        guard let room = each, room.roomSpace != nil, room.pageScroller === self else { return nil }
+        return room
     }
 
     /// The child this view arranges for the layout item `mount` - past an anchor, as `arrangedChildren` stands it.
@@ -312,16 +323,24 @@ extension MountedElement {
         roomChainHead?.native.layOutAgain()
     }
 
-    /// What a room's scroller keeps clear for the room itself standing its content in `room`, with `safe` clear of
-    /// its bars: the depth it reaches under, or none where a chain at its content keeps the whole clearance by the
-    /// space the room's host gave it.
-    public func pageClearance(room: Rect, safe: Rect) -> Clearance {
-        chainKeepsClearance ? .none : SafeAreaArithmetic.clearance(room: room, safe: safe)
+    /// Has `scroller`, the one this room's content is, keep the room's own part in one update - what of `room` reaches
+    /// past `safe`, or none while the chain at its content keeps the whole clearance there - a chain's part no chain
+    /// reaches any more let go with it: never nothing on the way.
+    /// Design: docs/design/host/layout.md#a-rooms-chain
+    public func keepClear(room: Rect, safe: Rect, on scroller: any InsetScroller) {
+        let own = SafeAreaArithmetic.clearance(room: room, safe: safe)
+        keptOwnClearance = own
+        let page = chainKeepsClearance ? .none : own
+        guard let element = pageScroller, element.native.insetScroller === scroller,
+              scroller.scrollClearances.local[element.mount] != nil, !element.reachedByAChain
+        else { return scroller.keepClear(page) }
+        scroller.keepClear(page: page, part: .none, by: element.mount)
+        tree?.chainScrollers.removeAll { $0 === element }
     }
 
     /// Whether a chain at this room's content keeps the whole clearance its scroller keeps, by the space the room's
-    /// host gave it: the room keeps none of its own.
-    public var chainKeepsClearance: Bool { roomSpace != nil && roomChainHead != nil }
+    /// host gave it - from when it stands its part there: the room keeps none of its own.
+    public var chainKeepsClearance: Bool { roomSpace != nil && roomChainHead?.chainScroller != nil }
 
     /// Where the views of the chain beginning at this inset stand in `bounds`, handed `space` - the bounds alone, for
     /// none: every band allocated once, each layer measured (`measure`) across its side. Nil for any other view.

@@ -112,6 +112,9 @@
     /// The layout space a room stands its content in, as its host last said (`standsContent(in:)`); nil before any.
     var roomSpace: LayoutSpace?
 
+    /// What a room keeps clear of its own on its scroller, as its host last worked it out; nil before any.
+    var keptOwnClearance: Clearance?
+
     /// Whether this element, a local header's content, runs under the header's edge, as last applied.
     var runsUnderItsHeader = false
     var reportedFrame: [Double] = []
