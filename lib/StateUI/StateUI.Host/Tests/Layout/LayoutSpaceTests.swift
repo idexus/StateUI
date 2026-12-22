@@ -29,6 +29,15 @@ final class LayoutSpaceTests: XCTestCase {
         XCTAssertEqual(across.whole, Rect(x: 0, y: 0, width: 100, height: 200))
     }
 
+    /// A CHILD WHOLLY UNDER THE BARS HOLDS WHAT IS SAFE AS AN EDGE BELOW IT: the safe area, which it does not meet,
+    /// stands at its foot, nothing of it on any other side; one beside the room's right holds it at its left.
+    func testAChildWhollyUnderTheBarsHoldsWhatIsSafeAsAnEdgeBelowIt() {
+        XCTAssertEqual(space.localized(to: Rect(x: 100, y: 0, width: 200, height: 30)).safe,
+                       Rect(x: 0, y: 30, width: 200, height: 0))
+        XCTAssertEqual(space.localized(to: Rect(x: 820, y: 100, width: 50, height: 50)).safe,
+                       Rect(x: 0, y: 0, width: 0, height: 50))
+    }
+
     /// A REGION MOVED WITHOUT THE ROOM RESIZING IS ANOTHER SPACE: what was placed in the old one is placed again.
     func testARegionMovedIsAnotherSpace() {
         var moved = space

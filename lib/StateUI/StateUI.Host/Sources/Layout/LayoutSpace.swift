@@ -22,20 +22,22 @@
     }
 
     /// The space as a child standing at `frame` holds it, in the child's own coordinates: each rectangle cut to the
-    /// child, and the part of each region meeting it.
+    /// child, each axis on its own - one the child does not meet an edge of nothing on the side it stands on, so a
+    /// child wholly under the bars keeps them over its top - and the part of each region meeting it.
     public func localized(to frame: Rect) -> LayoutSpace {
-        let local = { (rect: Rect) -> Rect? in
-            let left = max(rect.x, frame.x), top = max(rect.y, frame.y)
-            let right = min(rect.x + rect.width, frame.x + frame.width)
-            let bottom = min(rect.y + rect.height, frame.y + frame.height)
-            guard right >= left, bottom >= top else { return nil }
+        let cut = { (from: Double, to: Double, low: Double, high: Double) -> (Double, Double) in
+            (min(max(from, low), high), min(max(to, low), high))
+        }
+        let local = { (rect: Rect) -> Rect in
+            let (left, right) = cut(rect.x, rect.x + rect.width, frame.x, frame.x + frame.width)
+            let (top, bottom) = cut(rect.y, rect.y + rect.height, frame.y, frame.y + frame.height)
             return Rect(x: left - frame.x, y: top - frame.y, width: right - left, height: bottom - top)
         }
-        let empty = Rect(x: 0, y: 0, width: 0, height: 0)
         return LayoutSpace(
-            whole: local(whole) ?? empty, safe: local(safe) ?? empty, ground: local(ground) ?? empty,
+            whole: local(whole), safe: local(safe), ground: local(ground),
             regions: regions.compactMap { region in
-                local(region.frame).flatMap { $0.width > 0 && $0.height > 0 ? ReservedRegion(kind: region.kind, frame: $0) : nil }
+                let met = local(region.frame)
+                return met.width > 0 && met.height > 0 ? ReservedRegion(kind: region.kind, frame: met) : nil
             })
     }
 }

@@ -15,7 +15,7 @@ final class RoomChainTests: XCTestCase {
     private func measure(_ element: MountedElement, _ width: Double?, _ height: Double?) -> Size {
         let words = element.first(type: .text)?.value(.text)?.string ?? ""
         if element.first(type: .text)?.bool(.isVisible) == false { return .zero }
-        let depth: [String: Double] = ["Thirty": 30, "Twenty": 20, "Forty": 40]
+        let depth: [String: Double] = ["Thirty": 30, "Twenty": 20, "Forty": 40, "Nothing": 0]
         return Size(width: width ?? 300, height: depth[words] ?? height ?? 600)
     }
 
@@ -132,6 +132,32 @@ final class RoomChainTests: XCTestCase {
         let chain = try XCTUnwrap(head.insetChainToPlaceChildren(in: standing, standardSpacing: 8, measure: measure))
         XCTAssertEqual(chain.frame(of: try XCTUnwrap(head.insetLayer)), Rect(x: 0, y: 200, width: 300, height: 40),
                        "above the keyboard, the chain standing in what is safe")
+    }
+
+    /// A HEAD WHOLLY UNDER THE BARS KEEPS THEIR SIDE: a chain 240 by 40 at the top of a page under bars 60 deep stands
+    /// wholly under them - its scroller keeps all 40 clear at the top and nothing on the other sides; one at the foot
+    /// wholly under a keyboard 300 deep keeps all 40 at the foot.
+    func testAHeadWhollyUnderTheBarsKeepsTheirSide() throws {
+        let bench = LayoutBench()
+        let foot = State(wrappedValue: false)
+        bench.mounted {
+            VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.all)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Nothing") }
+                .width(240).height(40).alignment(vertical: foot.wrappedValue ? .bottom : .top)
+                .node
+        }
+        let room = try XCTUnwrap(bench.element(.page))
+        let head = try XCTUnwrap(room.roomChainHead)
+        let bounds = Rect(x: 0, y: 0, width: 240, height: 40)
+        room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        let under = try XCTUnwrap(head.insetChainToPlaceChildren(in: bounds, standardSpacing: 8, measure: measure))
+        XCTAssertEqual(under.clearance, Clearance(top: 40, left: 0, bottom: 0, right: 0), "all of it under the bars")
+
+        foot.wrappedValue = true
+        bench.render()
+        room.standsContent(in: LayoutSpace(whole: whole, safe: Rect(x: 0, y: 60, width: 300, height: 240), ground: whole))
+        let keyboard = try XCTUnwrap(head.insetChainToPlaceChildren(in: bounds, standardSpacing: 8, measure: measure))
+        XCTAssertEqual(keyboard.clearance, Clearance(top: 0, left: 0, bottom: 40, right: 0), "all of it under the keyboard")
     }
 
     /// A PAGE AND ITS FIRST CHAIN TRADE THE CLEARANCE IN ONE UPDATE: the one scroller of a page under bars 60 deep keeps
