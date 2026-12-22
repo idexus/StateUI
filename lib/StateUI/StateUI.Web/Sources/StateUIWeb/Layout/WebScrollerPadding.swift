@@ -51,6 +51,18 @@ struct WebScrollerPadding {
         }
     }
 
+    /// Runs `write`, which pads `view` anew: a scroller standing at its end stands at its new end - what it keeps clear
+    /// growing under a keyboard come up - and one elsewhere where it stood.
+    /// Design: docs/design/host/layout.md#a-bar-at-the-foot
+    @MainActor
+    static func keepingTheEnd(of view: WebDOMView, _ write: () -> Void) {
+        let (standing, before) = (WebElement.standing(view), WebElement.reach(view))
+        write()
+        guard let end = ScrollArithmetic.keptAtEnd(standing, reach: before, now: WebElement.reach(view)) else { return }
+        WebRelay.setNumber(view.node, "scrollLeft", end.x)
+        WebRelay.setNumber(view.node, "scrollTop", end.y)
+    }
+
     private static func sum(_ length: String?, _ depth: String?) -> String? {
         guard let depth else { return length }
         guard let length, length != "0px" else { return depth }

@@ -387,4 +387,30 @@ final class WebInsetChainTests: XCTestCase {
             XCTAssertEqual(try padding("Bottom", scroller), 0, accuracy: 0.001, "nothing at the foot, \(over)")
         }
     }
+
+    /// A SCROLLER AT ITS END STAYS THERE AS THE KEYBOARD TURNS: rows run to their last under a foot 40 tall at a page's
+    /// content stand at their last as a keyboard comes up 200 deep, stands 120 deep and goes.
+    func testAScrollerAtItsEndStaysThereAsTheKeyboardTurns() throws {
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                ZStack { ScrollView { Text("First row").height(2000) }.id("scroller") }.ignoresSafeArea(.bottom)
+                    .safeAreaInset(edge: .bottom, spacing: 0) { Text("Foot").height(40).id("foot") }
+                    .pageTitle("Notes")
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { _ = try? WebBrowser.run("document.documentElement.style.removeProperty('--stateui-keyboard')", on: 0) }
+        let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
+        host.settle { node("scroller") != nil }
+        let scroller = try XCTUnwrap(node("scroller"))
+        let end = { try XCTUnwrap(WebBrowser.number("e.scrollHeight - e.clientHeight", on: scroller)) }
+        let offset = { try XCTUnwrap(WebBrowser.number("e.scrollTop", on: scroller)) }
+        let clear = { try XCTUnwrap(WebBrowser.number("parseFloat(getComputedStyle(e).paddingBottom)", on: scroller)) }
+        try WebBrowser.run("e.scrollTop = e.scrollHeight", on: scroller)
+        host.settle { ((try? offset()).flatMap { o in (try? end()).map { abs(o - $0) < 1 } }) == true }
+        for depth in [200, 120, 0] {
+            try WebBrowser.run("document.documentElement.style.setProperty('--stateui-keyboard', '\(depth)px')", on: 0)
+            host.settle { ((try? clear()).map { abs($0 - Double(depth + 40)) < 0.5 }) == true }
+            XCTAssertEqual(try offset(), try end(), accuracy: 1, "at its last, the keyboard \(depth) deep")
+        }
+    }
 }

@@ -126,7 +126,8 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
     override func arrange(width: Int32, height: Int32) {
         guard let outer = refresh?.layout.reference ?? scrollers.first?.reference else { return }
 
-        let (standing, before) = (standingOffset, reach)
+        let (standing, before) = (standingOffset, reachBeforeClearance ?? reach)
+        reachBeforeClearance = nil
         Java.call(
             outer, JavaAPI.measure,
             .int(AndroidViewConstants.spec(AndroidViewConstants.exactly, width)),
@@ -163,9 +164,14 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
     /// Design: docs/design/platforms/android/pages.md#the-safe-area
     func applyClearance(_ clearance: Clearance) {
         guard clearance != kept else { return }
+        // The reach before the first change since the last layout: one at its end stays at its end as it is laid out.
+        if reachBeforeClearance == nil { reachBeforeClearance = reach }
         kept = clearance
         writeClearance()
     }
+
+    /// How far the scrollers reached before what they keep clear turned, until they are laid out again.
+    private var reachBeforeClearance: Point?
 
     /// Pads each scroller clear of what it keeps clear, its padding drawn through.
     private func writeClearance() {

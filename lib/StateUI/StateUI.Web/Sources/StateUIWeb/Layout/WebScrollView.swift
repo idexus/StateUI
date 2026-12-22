@@ -130,7 +130,9 @@ final class WebScrollView: WebLayoutView, FramedScroller {
     }
 
     private func padDocument() {
-        super.setPadding(padded.pixels(isRightToLeft ? .rightToLeft : .leftToRight))
-        padded.write(on: self)
+        WebScrollerPadding.keepingTheEnd(of: self) {
+            super.setPadding(padded.pixels(isRightToLeft ? .rightToLeft : .leftToRight))
+            padded.write(on: self)
+        }
     }
 }

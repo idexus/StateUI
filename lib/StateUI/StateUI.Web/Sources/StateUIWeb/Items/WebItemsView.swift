@@ -250,13 +250,13 @@ final class WebItemsView: WebDOMView {
         holders.viewportInsets = clearance
         guard clearance != padded.clearance else { return }
         padded.clearance = clearance
-        padded.write(on: self)
+        WebScrollerPadding.keepingTheEnd(of: self) { padded.write(on: self) }
     }
 
     func runUnder(_ depths: WebPageDepths) {
         guard depths != padded.depths else { return }
         padded.depths = depths
-        padded.write(on: self)
+        WebScrollerPadding.keepingTheEnd(of: self) { padded.write(on: self) }
     }
 
     override func setDirection(_ direction: LayoutDirection) {

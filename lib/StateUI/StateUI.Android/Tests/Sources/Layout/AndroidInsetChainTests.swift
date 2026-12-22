@@ -17,6 +17,7 @@ final class AndroidInsetChainTests: XCTestCase {
             ("testAPagesChainStandsItsBandsBelowTheBarsAndItsContentUnderThem",
              testAPagesChainStandsItsBandsBelowTheBarsAndItsContentUnderThem),
             ("testAKeyboardComingUpStandsAPagesChainOnIt", testAKeyboardComingUpStandsAPagesChainOnIt),
+            ("testAScrollerAtItsEndStaysThereAsTheKeyboardTurns", testAScrollerAtItsEndStaysThereAsTheKeyboardTurns),
         ]
     }
 
@@ -210,6 +211,33 @@ final class AndroidInsetChainTests: XCTestCase {
                 XCTAssertEqual(Self.top(scroller) + height(scroller), room, accuracy: 1, "under both")
                 let clear = Double(Java.callInt(scroller.scrollers[0].reference, TestJava.getPaddingBottom)) / scroller.density
                 XCTAssertEqual(clear, over + 40, accuracy: 1, "clear of each")
+            }
+        }
+    }
+
+    /// A SCROLLER AT ITS END STAYS THERE AS THE KEYBOARD TURNS: rows run to their last under a foot 40 tall at a stack
+    /// page's content stand at their last as a keyboard comes up 300 deep, stands 180 deep and goes.
+    func testAScrollerAtItsEndStaysThereAsTheKeyboardTurns() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    ZStack { ScrollView { Text("First row").height(2000) }.id("scroller") }.ignoresSafeArea(.bottom)
+                        .safeAreaInset(edge: .bottom, spacing: 0) { Text("Foot").height(40).id("foot") }
+                        .pageTitle("Notes")
+                } destination: { _ in Text("Pushed") }
+            }
+            host.insetsChanged(left: 0, top: 48, right: 0, bottom: 96, keyboard: 0)
+            host.layOut()
+            let scroller = try XCTUnwrap(host.view(id: .named("scroller")) as? AndroidScrollView)
+            Java.call(scroller.scrollers[0].reference, JavaAPI.scrollTo, .int(0), .int(1_000_000))
+            host.layOut()
+            XCTAssertGreaterThan(scroller.standing.reach.y, 0, "rows past the room")
+            XCTAssertEqual(scroller.standing.offset.y, scroller.standing.reach.y, accuracy: 1, "at its last")
+            for keyboard in [600, 360, 0] as [Int32] {
+                host.insetsChanged(left: 0, top: 48, right: 0, bottom: 96, keyboard: keyboard)
+                host.layOut()
+                XCTAssertEqual(scroller.standing.offset.y, scroller.standing.reach.y, accuracy: 1,
+                               "at its last, the keyboard \(keyboard) pixels deep")
             }
         }
     }

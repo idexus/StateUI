@@ -1179,7 +1179,11 @@ iOS 27 draws no soft edge at all.
 
 A scroller standing at its end stays at its end as what it reaches moves with
 its content the same - its room shrinking beside a growing bar, what it keeps
-clear growing under one, the keyboard rising (`ScrollArithmetic.keptAtEnd`); one
+clear growing under one, the keyboard rising (`ScrollArithmetic.keptAtEnd`) -
+whoever writes what it keeps clear, a chain's part as much as the page's: the
+reach before the change is read before the change is written, on the Web
+around each write of the scroller's or a list's padding, on Android before the
+first change since its last layout; one
 elsewhere stays where it is, and one that reached nothing stays at its start,
 so a field at the top of a short form stays in sight. The keeping is the
 scroller's own move, told to the tree as the user's is, so the state says
