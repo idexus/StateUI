@@ -360,9 +360,11 @@ The content at an inset chain's end turns the same way where it, or a view
 on its path, turns an edge it ignores (`MountedElement.ignoredEdgeTurned`):
 the chain's first inset lays out again, and - only where the sides the content
 runs under among those something stands on turn - the content and its rows
-arrive with the clearance its scroller keeps. An edge nothing covers, or one
-a view on the path ignored already, moves nothing, and the chain's motion goes
-on as it would. Otherwise a chain's holders travel as every layout does: each
+arrive with the clearance its scroller keeps. An edge nothing covers, one a
+view on the path ignored already, or a turn back before the chain is placed
+again moves nothing, and the chain's motion goes on as it would: the chain's
+arrivals stand apart from a header's, and a turn back withdraws them
+(`TravelingLayouts.underlapTurned`). Otherwise a chain's holders travel as every layout does: each
 begins its arrangement and places in the room it is bound for. A view under a local header
 (`.safeAreaInset`) that turns where it stands
 against the header's own edge - `ignoresSafeArea` letting it under the

@@ -139,13 +139,11 @@ extension MountedElement {
     func ignoredEdgeTurned() {
         guard let head = insetChainReaching else { return }
         head.native.layOutAgain()
-        // Only where the content runs under another side something stands on: an edge nothing covers, or one a view
-        // on the path ignored already, moves nothing, and the chain's motion goes on as it would.
+        // Only where the content runs under other sides something stands on than as it was placed: an edge nothing
+        // covers, one a view on the path ignored already, or a turn back before the placement moves nothing.
         let path = InsetPath(from: head, standardSpacing: 0)
-        guard let content = path.content, let stood = head.chainStood,
-              path.under.intersection(stood.covered) != stood.under
-        else { return }
-        tree?.travelingLayouts.safeAreaTurned(content)
+        guard let content = path.content, let stood = head.chainStood else { return }
+        tree?.travelingLayouts.underlapTurned(content, turned: path.under.intersection(stood.covered) != stood.under)
     }
 
     /// The first inset of the chain whose path reaches this view - a view on it, or the content at its end; nil for

@@ -299,7 +299,8 @@ extension PlacedView {
             if seats[mount] == nil { seats[mount] = Seat(view: view) }
             seats[mount]?.hidden = false
         }
-        if arrivals.remove(mount) != nil, transfer == nil { arrangement = ArrangementMotion(joins: arrangement.joins) }
+        let arrives = (arrivals.remove(mount) != nil) || (chainArrivals.remove(mount) != nil)
+        if arrives, transfer == nil { arrangement = ArrangementMotion(joins: arrangement.joins) }
 
         // A child with no seat yet is already where it belongs, and enters there.
         let framesWords = words != .none && view.takesWordsFrame
@@ -487,8 +488,10 @@ extension PlacedView {
         seats[mount]?.view?.travels(to: nil)
     }
 
-    /// The children whose next place arrives whatever their arrangement says (`safeAreaTurned`).
+    /// The children whose next place arrives whatever their arrangement says (`safeAreaTurned`), and apart from them
+    /// those an inset chain's underlap turned (`underlapTurned`), which a turn back before their placement withdraws.
     private var arrivals: Set<UInt64> = []
+    private var chainArrivals: Set<UInt64> = []
 
     /// Notes that `element` turned where it stands against the safe area: its next place and its children's arrive,
     /// as the depth a scroller in it keeps clear of a bar over it does, so its rows stand where they stood. Each waits
@@ -497,6 +500,15 @@ extension PlacedView {
     func safeAreaTurned(_ element: MountedElement) {
         arrivals.insert(element.mount)
         arrivals.formUnion(element.arrangedChildren.map(\.mount))
+    }
+
+    /// Notes whether `element`, an inset chain's content, runs under other sides than its chain was last placed by:
+    /// where it does, its next place and its children's arrive, as `safeAreaTurned` has them; where it does again as it
+    /// was placed, before that placement came, nothing of the turn is left to arrive.
+    /// Design: docs/design/host/motion.md#a-room-the-safe-area-turned
+    func underlapTurned(_ element: MountedElement, turned: Bool) {
+        let mounts = [element.mount] + element.arrangedChildren.map(\.mount)
+        if turned { chainArrivals.formUnion(mounts) } else { chainArrivals.subtract(mounts) }
     }
 
     func moving(_ element: MountedElement) {
@@ -508,6 +520,7 @@ extension PlacedView {
     public func remove(mount: UInt64) {
         transfers[mount] = nil
         arrivals.remove(mount)
+        chainArrivals.remove(mount)
         if let view = seats[mount]?.view { Self.stand(view, wordsIn: nil) }
         seats[mount] = nil
         if animator.animation(for: .placed(mount)) != nil { ended?(mount, .detached) }

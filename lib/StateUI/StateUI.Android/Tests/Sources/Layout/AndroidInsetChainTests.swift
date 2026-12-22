@@ -13,6 +13,7 @@ final class AndroidInsetChainTests: XCTestCase {
             ("testAnInsetChainStandsItsViewsAtExactPlaces", testAnInsetChainStandsItsViewsAtExactPlaces),
             ("testContentLetUnderAnInsetChainKeepsItsFirstRowStill", testContentLetUnderAnInsetChainKeepsItsFirstRowStill),
             ("testContentAChainsTurnMovesTravelsToItsNewPlace", testContentAChainsTurnMovesTravelsToItsNewPlace),
+            ("testAnEdgeTurnedAndBackBeforeALayoutLeavesTheMotion", testAnEdgeTurnedAndBackBeforeALayoutLeavesTheMotion),
         ]
     }
 
@@ -128,6 +129,33 @@ final class AndroidInsetChainTests: XCTestCase {
             clock.now = 200
             host.frame()
             XCTAssertEqual(content.placedFrame.y, 60, accuracy: 1, "40 below the heading")
+        }
+    }
+
+    /// AN EDGE TURNED AND BACK BEFORE A LAYOUT LEAVES THE CHAIN'S MOTION AS IT IS: the content let under the heading and
+    /// out again before Android lays it out, the spacing grown meanwhile, travels halfway in half the time - as the
+    /// spacing alone has it.
+    func testAnEdgeTurnedAndBackBeforeALayoutLeavesTheMotion() throws {
+        try onMainActor {
+            let clock = DriverClock()
+            let (spacing, under) = (State(wrappedValue: 0.0), State(wrappedValue: false))
+            let host = AndroidRuntime.running(clock: clock) {
+                ZStack { Rectangle().fill(.red) }.ignoresSafeArea(under.wrappedValue ? .top : []).id("content")
+                    .safeAreaInset(edge: .top, spacing: spacing.wrappedValue) { Rectangle().fill(.blue).height(20) }
+                    .width(300).height(180).id("panel")
+                    .motionLaw(.eased(.milliseconds(200), curve: .linear))
+            }
+            host.layOut()
+            let content = try XCTUnwrap(host.view(id: .named("content")))
+            XCTAssertEqual(content.placedFrame.y, 20, accuracy: 1, "below the heading")
+            under.wrappedValue = true
+            host.runtime.pump.turn()
+            (under.wrappedValue, spacing.wrappedValue) = (false, 40)
+            host.runtime.pump.turn()
+            host.layOut()
+            clock.now = 100
+            host.frame()
+            XCTAssertEqual(content.placedFrame.y, 40, accuracy: 4, "halfway on its way")
         }
     }
 }
