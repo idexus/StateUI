@@ -1507,7 +1507,9 @@ each of which begins anew: a page in a sheet hears nothing of the page under
 it (`MountedElement.scrollEdgeTreatment(at:)`). The word says a page's bars too: its bar and
 its bottom view show their edges as the nearest view around the page's
 scroller says, and only with no word as they say themselves
-(`barScrollEdge`, `chromeBottomViewEdge`). A word turned, come or gone is
+(`barScrollEdge`, `chromeBottomViewEdge`) - which an inset at that edge of the
+page's own scroller then takes too, so a bar and the inset touching it show
+one treatment. A word turned, come or gone is
 heard at once - the scrollers under its view show their edges again, and the
 bars with them.
 
@@ -1526,7 +1528,9 @@ a second ground. A scroller shows its edges where they turn and nowhere else
 keeping it clear otherwise, its rows standing elsewhere - a scroll, or a
 shorter list or a keyboard leaving them elsewhere with no scroll of their own,
 which every host tells as it tells a scroll (`localEdgesChanged`) - or a word
-on its edges turned, which shows the edge alone and lays nothing out. It
+on its edges turned, which shows the edge alone and lays nothing out. The
+scroller hears its edges before its insets hear their grounds, so a toolkit
+drawing the ground itself has its layers named by then. It
 follows its scrolling by a follower of its own, which nothing it keeps clear
 lets go of: an edge beside it keeps nothing clear.
 

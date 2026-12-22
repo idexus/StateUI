@@ -6,10 +6,17 @@
 extension MountedElement {
     /// What the edge on `side` of this scroller's room shows as its rows pass the surfaces over it: the word of the
     /// nearest view naming that side - from the scroller up through its page and the arrangement showing it, to the
-    /// window, a sheet or a popover, each of which begins anew - else `.automatic`.
+    /// window, a sheet or a popover, each of which begins anew - else what the page it is the scroller of has its bar
+    /// there show, else `.automatic`.
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
     public func scrollEdgeTreatment(at side: RoomSide) -> ScrollEdgeTreatment {
-        ScrollEdgeDeclaration.treatment(at: side, owners: scrollEdgeOwners)
+        if let said = ScrollEdgeDeclaration.said(at: side, owners: scrollEdgeOwners) { return said }
+        guard let page = enclosing(type: .page), page.pageScroller === self else { return .automatic }
+        return switch side {
+        case .top: page.barScrollEdge
+        case .bottom: page.chromeBottomViewEdge
+        case .left, .right: .automatic
+        }
     }
 
     /// What the views around this page's scroller - around its content, where it scrolls not at all - say of the edge
@@ -68,10 +75,11 @@ extension MountedElement {
         }
         let surfaces = edgeSurfaces
         let edges = self.edges(under: surfaces)
+        if edges != shownScrollEdges {
+            shownScrollEdges = edges
+            native.showScrollEdges(edges)
+        }
         showGrounds(under: surfaces, edges)
-        guard edges != shownScrollEdges else { return }
-        shownScrollEdges = edges
-        native.showScrollEdges(edges)
     }
 
     /// Shows the grounds of the chain this inset begins again where they turned, over content that scrolls not at all.

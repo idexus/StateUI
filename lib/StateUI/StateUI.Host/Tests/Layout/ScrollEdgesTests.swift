@@ -279,6 +279,7 @@ final class ScrollEdgesTests: XCTestCase {
         bench.render()
         XCTAssertEqual(page.barScrollEdge, .automatic)
         XCTAssertEqual(page.chromeBottomViewEdge, .hard, "the bar's own, with no word")
+        XCTAssertEqual(page.pageScroller?.scrollEdgeTreatment(at: .bottom), .hard, "the insets there with it")
         XCTAssertEqual(chrome.touched, [true], "the bars shown again")
     }
 
