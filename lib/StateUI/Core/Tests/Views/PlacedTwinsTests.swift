@@ -78,8 +78,6 @@ final class PlacedTwinsTests: XCTestCase {
         "menuBar(order:_:)",
         "onAppearing(_:)",
         "onAppearing(policy:_:)",
-        "onControlStateChanged(_:_:)",
-        "onControlStateChanged(_:policy:_:)",
         "onDisappearing(_:)",
         "onDisappearing(policy:_:)",
         "onDismissed(_:)",

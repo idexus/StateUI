@@ -25,9 +25,6 @@
         .menuToggle, .menuPicker, .menuHeading, .menuSeparator, .buttonMenu, .textSpans, .textSpan, .scrollEdge,
     ]
 
-    /// What stands on a bar among its groups: an action, a setting, words.
-    public static let toolbarItemTypes: Set<NodeType> = [.toolbarButton, .toolbarToggle, .toolbarLabel]
-
     /// The entries a menu draws itself.
     public static let menuTypes: Set<NodeType> = [
         .menuBar, .contextMenu, .buttonMenu, .menu, .menuItem, .menuToggle, .menuPicker, .menuHeading,

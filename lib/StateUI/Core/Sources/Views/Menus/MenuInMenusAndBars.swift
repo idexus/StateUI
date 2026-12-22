@@ -85,7 +85,12 @@ extension Menu {
     /// menu where something written on it was left out or keeps it off.
     @MainActor
     static func barProjection(_ menu: Menu) -> Projection {
-        let made = Button.entry(of: menu.node, on: Node(contract: ToolbarButtonContract.self))
+        var made = Button.entry(of: menu.node, on: Node(contract: ToolbarButtonContract.self))
+        // It joins the platform's menu on the menu bar alone.
+        if menu.node.identity?.value.base is PlatformMenu {
+            made.made.identity = nil
+            made.leftOut = (made.leftOut + ["joins"]).sorted()
+        }
         if made.wordless {
             complain(wordlessOnABar)
         } else if !made.refusing.isEmpty {

@@ -189,6 +189,26 @@ final class MenuAsAViewTests: XCTestCase {
                        ["panUpdated"])
         XCTAssertTrue(Menu.entry(of: Menu("Tab") { Button("Close") }.control(Control<Menu>()).node).refused)
     }
+
+    /// A JOIN STANDS BEFORE AN `.id`, whichever was written first and whether the menu was given its place between: the
+    /// `.id` is said, and the bar leaves the join out by name.
+    func testAJoinStandsBeforeAnIdInEitherOrder() {
+        let menu = Menu("File") { Button("Open") {} }
+        for placed in [menu.id("mine").joins(.file).placement(at: .start), menu.joins(.file).placement(at: .start).id("mine")] {
+            XCTAssertTrue(placed.node.identity?.value.base is PlatformMenu, "who it joins is who it is")
+            XCTAssertEqual(Menu.barProjection(placed.item).leftOut, ["joins"])
+        }
+        XCTAssertTrue(hasComplained("`.id` cannot stand beside"), "said of the id written after the join")
+    }
+
+    /// A MENU'S JOIN IS THE MENU BAR'S ALONE: on a page's bar it joins nothing, and is left out by name.
+    func testOnABarAJoinIsLeftOutByName() {
+        let made = Menu.barProjection(Menu("File") { Button("Open") {} }.joins(.file))
+
+        XCTAssertEqual(made.leftOut, ["joins"])
+        XCTAssertNil(made.made.identity, "who it joins is who it is on the menu bar alone")
+        XCTAssertFalse(made.refused, "the menu stands")
+    }
 }
 
 /// A view whose body is a menu.

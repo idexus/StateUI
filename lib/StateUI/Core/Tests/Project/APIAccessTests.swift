@@ -166,4 +166,16 @@ final class APIAccessTests: XCTestCase {
             }
         }
     }
+
+    /// AN EXTENSION'S OWN ITEM TAKES ITS PLACE as the library's do, and keeps what it wears: what a `ToolbarItem` asks is
+    /// all a place asks.
+    func testAnExtensionsItemTakesItsPlaceAndKeepsWhatItWears() throws {
+        try clients { check in
+            let item = "struct Scan: ToolbarItem, ActionElement {\nvar node = Node(contract: ToolbarButtonContract.self)\n}\n"
+            let bar = { (written: String) in item + Self.onActor("_ = Text(\"Page\").toolbar { \(written) }") }
+            XCTAssertNil(try check(bar("Scan()")), "standing as itself")
+            XCTAssertNil(try check(bar("Scan().placement(at: .overflow)")), "given its place")
+            XCTAssertNil(try check(bar("Scan().placement(at: .overflow).role(.destructive)")), "its tier after its place")
+        }
+    }
 }

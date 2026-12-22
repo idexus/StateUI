@@ -543,6 +543,31 @@ final class BarItemStyleTests: XCTestCase {
         XCTAssertEqual(restyled.first { $0.type == ToolbarButtonContract.nodeType }?.properties["textColor"], green,
                        "a sheet written anew")
     }
+
+    /// AN ITEM NO BAR SHOWS IS SAID AND TAKES NO PLACE: a view of the application's own wearing `ToolbarItem` is a page's
+    /// button there, which no host stands on a bar.
+    func testAnItemNoBarShowsIsSaidAndTakesNoPlace() throws {
+        let patches = bar { SaveAction() }
+
+        XCTAssertNil(patches.first { $0.type == ToolbarGroupContract.nodeType }, "it takes no place on the bar")
+        XCTAssertTrue(hasComplained("SaveAction on a bar stands nowhere"), "and is said by its type")
+    }
+
+    /// A LABEL'S KEY ON A BAR IS NO WORD OF PAGE CONTENT: what is written after it, before its place or after, says
+    /// nothing.
+    func testALabelsKeyOnABarSaysNothingOfPageContent() throws {
+        let key = StyleKey<Label>("status")
+        let said = WindowDiagnostics()
+        let patches = said.observing {
+            bar {
+                Label("Saved", icon: "mark.png").style(key).padding(4)
+                Label("Synced", icon: "mark.png").placement(at: .start).style(key).textColor(.red)
+                Label("Sent", icon: "mark.png").style(key).placement(at: .end).textColor(.red)
+            }
+        }
+        XCTAssertEqual(said.complaints.map(\.message), [])
+        XCTAssertEqual(try item("Synced", in: patches).properties[.textColor], red)
+    }
 }
 
 /// An action an extension writes on a bar itself: a bar's action node of its own making, its words written.
@@ -552,4 +577,9 @@ private struct ExtensionAction: ToolbarItem {
     init(words: String) {
         node.write(TextElementContract.text, words)
     }
+}
+
+/// A view of the application's own wearing `ToolbarItem`: its body is a page's button.
+private struct SaveAction: View, ToolbarItem {
+    var body: some View { Button("Save") {} }
 }

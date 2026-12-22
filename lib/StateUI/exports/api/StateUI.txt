@@ -2240,24 +2240,27 @@ swift.method PaddingElement.padding(start:top:end:bottom:): @MainActor func padd
 swift.method Picker.kind(_:): @MainActor func kind(_ value: PickerKind) -> Picker.Modified
 swift.method Picker.onSelectionChanged(_:): @MainActor func onSelectionChanged(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Picker.Modified
 swift.method Picker.onSelectionChanged(policy:_:): @MainActor func onSelectionChanged(policy: GatePolicy, _ handler: @escaping EventHandler) -> Picker.Modified
-swift.method Placed.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Placed<Item> in extension where Item : ButtonProperties, Item : View
+swift.method Placed.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Placed<Item> in extension where Item : ButtonProperties, Item : View, Item == Item.Modified
 swift.method Placed.contextMenu(_:): @MainActor func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Placed<Item> in extension where Item == Toggle
-swift.method Placed.controlState(_:): @MainActor func controlState(_ state: ControlState<Item>) -> Placed<Item> in extension where Item : StyleTarget
-swift.method Placed.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Item>, _ setters: (Styling<Item, StyleScope.InControlState>) -> Styling<Item, StyleScope.InControlState>) -> Placed<Item> in extension where Item : StyleTarget
+swift.method Placed.controlState(_:): @MainActor func controlState(_ state: ControlState<Item>) -> Placed<Item> in extension where Item : StyleTarget, Item == Item.Modified
+swift.method Placed.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Item>, _ setters: (Styling<Item, StyleScope.InControlState>) -> Styling<Item, StyleScope.InControlState>) -> Placed<Item> in extension where Item : StyleTarget, Item == Item.Modified
 swift.method Placed.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> Placed<Item>
 swift.method Placed.icon(_:): @MainActor func icon(_ value: ImageSource) -> Placed<Item> in extension where Item == Menu
 swift.method Placed.icon(_:): @MainActor func icon(_ value: ImageSource) -> Placed<Item> in extension where Item == Toggle
-swift.method Placed.id(_:): @MainActor func id(_ value: some Hashable) -> Placed<Item> in extension where Item : View
+swift.method Placed.id(_:): @MainActor func id(_ value: some Hashable) -> Placed<Item> in extension where Item : View, Item == Item.Modified
+swift.method Placed.id(_:): @MainActor func id(_ value: some Hashable) -> Placed<Item> in extension where Item == Menu
 swift.method Placed.joins(_:): @MainActor func joins(_ menu: StandardMenu) -> Placed<Item> in extension where Item == Menu
 swift.method Placed.kind(_:): @MainActor func kind(_ value: PickerKind) -> Placed<Item> in extension where Item == Picker
 swift.method Placed.kind(_:): @MainActor func kind(_ value: ToggleKind) -> Placed<Item> in extension where Item == Toggle
+swift.method Placed.onControlStateChanged(_:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Item>] = [], _ handler: @escaping @MainActor @Sendable (ControlState<Item>) throws -> Void) -> Placed<Item> in extension where Item : StyleTarget, Item == Item.Modified
+swift.method Placed.onControlStateChanged(_:policy:_:): @MainActor func onControlStateChanged(_ states: [ControlState<Item>] = [], policy: GatePolicy, _ handler: @escaping ValueEventHandler<ControlState<Item>>) -> Placed<Item> in extension where Item : StyleTarget, Item == Item.Modified
 swift.method Placed.onSelectionChanged(_:): @MainActor func onSelectionChanged(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Placed<Item> in extension where Item == Picker
 swift.method Placed.onSelectionChanged(policy:_:): @MainActor func onSelectionChanged(policy: GatePolicy, _ handler: @escaping EventHandler) -> Placed<Item> in extension where Item == Picker
 swift.method Placed.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> Placed<Item>
 swift.method Placed.role(_:): @MainActor func role(_ role: ButtonRole) -> Placed<Item> in extension where Item == Button
 swift.method Placed.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Placed<Item> in extension where Item == Menu
 swift.method Placed.style(_:): @MainActor func style(_ key: StyleKey<Button>?) -> Placed<Item> in extension where Item == Menu
-swift.method Placed.style(_:): @MainActor func style(_ key: StyleKey<Item>?) -> Placed<Item> in extension where Item : StyleTarget
+swift.method Placed.style(_:): @MainActor func style(_ key: StyleKey<Item>?) -> Placed<Item> in extension where Item : StyleTarget, Item == Item.Modified
 swift.method PlaceholderElement.placeholder(_:): @MainActor func placeholder(_ state: Binding<String>) -> Self.Modified in extension where Self : ModifiableElement
 swift.method PlaceholderElement.placeholder(_:): @MainActor func placeholder(_ value: String) -> Self.Modified
 swift.method PointsShape.fillRule(_:): @MainActor func fillRule(_ state: Binding<FillRule>) -> Self.Modified in extension where Self : ModifiableElement
@@ -2443,8 +2446,8 @@ swift.method ToolbarGroup.id(_:): @MainActor func id(_ value: some Hashable) -> 
 swift.method ToolbarGroup.isEnabled(_:): @MainActor func isEnabled(_ value: Bool) -> ToolbarGroup
 swift.method ToolbarGroup.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> ToolbarGroup
 swift.method ToolbarGroupProperties.spacing(_:): @MainActor func spacing(_ value: Double) -> Self.Modified
-swift.method ToolbarItem.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> Placed<Self> in extension where Self : VisualElement, Self == Self.Modified
-swift.method ToolbarItem.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> Placed<Self> in extension where Self : VisualElement, Self == Self.Modified
+swift.method ToolbarItem.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> Placed<Self>
+swift.method ToolbarItem.placement(_:at:order:): @MainActor func placement(_ pane: SidebarViewPane? = nil, at position: ToolbarPosition? = nil, order: Int? = nil) -> Placed<Self>
 swift.method Transition.initialAppearance(_:): func initialAppearance(_ enabled: Bool) -> Transition
 swift.method TransitionEffect.combined(with:): func combined(with other: TransitionEffect) -> TransitionEffect
 swift.method View.alignment(horizontal:): @MainActor func alignment(horizontal: Binding<HorizontalAlignment>) -> Self.Modified
@@ -3143,7 +3146,7 @@ swift.struct Path: @MainActor struct Path
 swift.struct PersistentKey: struct PersistentKey<Value> where Value : PersistentValue
 swift.struct Picker: @MainActor struct Picker
 swift.struct PinchUpdate: struct PinchUpdate
-swift.struct Placed: @MainActor struct Placed<Item> where Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
+swift.struct Placed: @MainActor struct Placed<Item> where Item : ToolbarItem
 swift.struct Placement: struct Placement
 swift.struct Point: struct Point
 swift.struct Polygon: @MainActor struct Polygon

@@ -53,6 +53,11 @@ public struct Label: View {
 
     /// Its picture before its words, in a row, both in its middle.
     public var body: some View {
+        // Built in page content alone: a bar makes its own of the words and never asks for it.
+        if written.value(StyledElementContract.style.token) != nil {
+            complain("A Label style applies on a bar. Set the font and color directly in page content.",
+                     code: .unsupportedContext)
+        }
         let row = HStack {
             picture
             words.alignment(vertical: .center)
@@ -87,8 +92,6 @@ extension Label {
             let key = StyledElementContract.style.token
             if content.value(key) != nil {
                 content.write({ $0.properties[key] = nil }, on: Self.self)
-                complain("A Label style applies on a bar. Set the font and color directly in page content.",
-                         code: .unsupportedContext)
             }
             return content.node(of: self)
         }

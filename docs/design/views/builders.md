@@ -397,7 +397,11 @@ it shows: with neither it stands on no bar, which is said.
 ## An item given its place
 
 What a bar takes is a `ToolbarItem`: the library's `Button`, `Link`, `Menu`,
-`Picker`, `Toggle`, `Text` and `Label`, and an extension's own. The bar makes
+`Picker`, `Toggle`, `Text` and `Label`, and an extension's own whose node is a
+bar's own element (`NodeType.toolbarItemTypes`, the one list the core and the
+hosts read). Any other - a view of the application's own wearing the protocol, an
+element of its own contract - no host stands on a bar, so it is said by its type
+and kept off; items used twice are a function under `@ToolbarBuilder`. The bar makes
 its own of each once, as it is built (`ToolbarItem.onBar`): a `BarItem`, the
 bar's node, the group it stands in alone and whether what was written on it
 keeps it off. A `SearchField`, a `Spacer` and a `ToolbarGroup` are no items: a
@@ -405,7 +409,8 @@ bar takes them, a group on it does not, which its builder's types say.
 
 `.placement` and `.hidesWithSidebar` stand once, on `ToolbarItem`, and give a
 `Placed` item: the element as written with its place beside it, which no
-stack, view or menu takes. It wears each tier the element wears, by one
+stack, view or menu takes. A place asks nothing of the item, a view or none. It
+wears each tier the element wears, by one
 conditional conformance a tier (`Placed: FontElement where Item:
 FontElement`), and hands each modifier to the element, so a member reads the
 same said before the place or after (`PlacedShapesTests`). What a view alone

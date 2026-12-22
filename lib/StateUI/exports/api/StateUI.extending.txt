@@ -713,60 +713,82 @@ swift.conformance Picker: StateUI.VisualElementProperties
 swift.conformance PickerContract: StateUI.Contract
 swift.conformance PickerContract: StateUI.ElementContract
 swift.conformance PickerKind: StateUI.HostRepresentable
-swift.conformance Placed: StateUI.AutomationElement
-swift.conformance Placed: StateUI.BorderElement where Item : BorderElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.ButtonMenuElement where Item : ButtonMenuElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.ButtonProperties where Item : ButtonProperties, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.ClickElement where Item : ClickElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.ContentModeElement where Item : ContentModeElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
+swift.conformance Placed: StateUI.ActionElement where Item : ActionElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.AutomationElement where Item : ActionElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.AutomationElement where Item : AutomationElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.AutomationElement where Item : ItemElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.AutomationElement where Item : ToolbarItem, Item : VisualElement
+swift.conformance Placed: StateUI.BarButtonElement where Item : BarButtonElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.BarItemElement where Item : BarButtonElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.BarItemElement where Item : BarItemElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.BorderElement where Item : BorderElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.ButtonMenuElement where Item : ButtonMenuElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.ButtonProperties where Item : ButtonProperties, Item : ToolbarItem
+swift.conformance Placed: StateUI.ClickElement where Item : ActionElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.ClickElement where Item : ClickElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.ContentModeElement where Item : ContentModeElement, Item : ToolbarItem
 swift.conformance Placed: StateUI.Element
-swift.conformance Placed: StateUI.Element where Item : PressElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.FontElement where Item : FontElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.IconPlacementElement where Item : IconPlacementElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.LetterSpacingElement where Item : LetterSpacingElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.LineBreakElement where Item : LineBreakElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.LineHeightElement where Item : LineHeightElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.ModifiableElement
-swift.conformance Placed: StateUI.ModifiableElement where Item : PressElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PaddingElement where Item : PaddingElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PlaceholderElement where Item : PlaceholderElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PressElement where Item : PressElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer
-swift.conformance Placed: StateUI.PropertyContainer where Item : BorderElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : ButtonMenuElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : ButtonProperties, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : ClickElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : ContentModeElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : FontElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : IconPlacementElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : LetterSpacingElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : LineBreakElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : LineHeightElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : PaddingElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : PlaceholderElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : PressElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : ShortcutElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : TextAlignmentElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : TextAndIconElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : TextColorElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : TextDecorationsElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : TextProperties, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : TextualElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : TintElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.PropertyContainer where Item : ToggleElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.ShortcutElement where Item : ShortcutElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.TextAlignmentElement where Item : TextAlignmentElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.TextAndIconElement where Item : TextAndIconElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.TextColorElement where Item : TextColorElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.TextColorElement where Item : TextualElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.TextDecorationsElement where Item : TextDecorationsElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.TextProperties where Item : TextProperties, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.TextualElement where Item : TextualElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.TintElement where Item : TintElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.ToggleElement where Item : ToggleElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
-swift.conformance Placed: StateUI.VisualElement
-swift.conformance Placed: StateUI.VisualElementProperties
-swift.conformance Placed: StateUI.VisualElementProperties where Item : TextAlignmentElement, Item : ToolbarItem, Item : VisualElement, Item == Item.Modified
+swift.conformance Placed: StateUI.Element where Item : ModifiableElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.Element where Item : PressElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.Element where Item : ToolbarItem, Item : VisualElement
+swift.conformance Placed: StateUI.FontElement where Item : FontElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.IconPlacementElement where Item : IconPlacementElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.ItemElement where Item : ItemElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.LetterSpacingElement where Item : LetterSpacingElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.LineBreakElement where Item : LineBreakElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.LineHeightElement where Item : LineHeightElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.ModifiableElement where Item : ModifiableElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.ModifiableElement where Item : PressElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.ModifiableElement where Item : ToolbarItem, Item : VisualElement
+swift.conformance Placed: StateUI.PaddingElement where Item : PaddingElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PlaceholderElement where Item : PlaceholderElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PressElement where Item : PressElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : ActionElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : AutomationElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : BarButtonElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : BarItemElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : BorderElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : ButtonMenuElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : ButtonProperties, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : ClickElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : ContentModeElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : FontElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : IconPlacementElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : ItemElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : LetterSpacingElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : LineBreakElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : LineHeightElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : ModifiableElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : PaddingElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : PlaceholderElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : PressElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : PropertyContainer, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : ShortcutElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : TextAlignmentElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : TextAndIconElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : TextColorElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : TextDecorationsElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : TextProperties, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : TextualElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : TintElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : ToggleElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.PropertyContainer where Item : ToolbarItem, Item : VisualElement
+swift.conformance Placed: StateUI.PropertyContainer where Item : ToolbarItem, Item : VisualElementProperties
+swift.conformance Placed: StateUI.ShortcutElement where Item : ItemElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.ShortcutElement where Item : ShortcutElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.TextAlignmentElement where Item : TextAlignmentElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.TextAndIconElement where Item : TextAndIconElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.TextColorElement where Item : TextColorElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.TextColorElement where Item : TextualElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.TextDecorationsElement where Item : TextDecorationsElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.TextProperties where Item : TextProperties, Item : ToolbarItem
+swift.conformance Placed: StateUI.TextualElement where Item : TextualElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.TintElement where Item : TintElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.ToggleElement where Item : ToggleElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.VisualElement where Item : ToolbarItem, Item : VisualElement
+swift.conformance Placed: StateUI.VisualElementProperties where Item : TextAlignmentElement, Item : ToolbarItem
+swift.conformance Placed: StateUI.VisualElementProperties where Item : ToolbarItem, Item : VisualElement
+swift.conformance Placed: StateUI.VisualElementProperties where Item : ToolbarItem, Item : VisualElementProperties
 swift.conformance PlaceholderElement: StateUI.PropertyContainer
 swift.conformance PlaceholderElementContract: StateUI.Contract
 swift.conformance Point: StateUI.CarriedValue
@@ -1778,7 +1800,7 @@ swift.method ModifiedContent.modified(_:): @MainActor func modified(_ change: (i
 swift.method Node.addHandler(_:_:): @MainActor mutating func addHandler<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, _ handler: @escaping @MainActor @Sendable (repeat each Value) throws -> Void) where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method Node.addHandler(_:policy:_:): @MainActor mutating func addHandler<Owner, each Value>(_ event: ElementEvent<Owner, (repeat each Value)>, policy: GatePolicy, _ handler: @escaping ValueEventHandler<repeat each Value>) where Owner : WornContract, repeat each Value : HostRepresentable
 swift.method Node.write(_:_:): @MainActor mutating func write<Owner, Value>(_ property: ElementProperty<Owner, Value>, _ value: Value) where Owner : WornContract, Value : HostRepresentable
-swift.method Placed.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Placed<Item>
+swift.method Placed.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Placed<Item> in extension where Item : PropertyContainer
 swift.method PositionDots.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> PositionDots
 swift.method PropertyContainer.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self in extension where Self == Self.Modified
 swift.method PropertyContainer.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> Self.Modified

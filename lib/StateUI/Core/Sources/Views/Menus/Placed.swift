@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-extension ToolbarItem where Self: VisualElement, Modified == Self {
+extension ToolbarItem {
     /// Where the item stands on its bar, each part only where said: the pane of its sidebar view it stands over - by
     /// default its declarer's - the edge of the bar or its overflow, and its order among the others there, lower
     /// earlier. In a `ToolbarGroup` an item stands where its group does.
@@ -42,7 +42,7 @@ extension ToolbarItem where Self: VisualElement, Modified == Self {
 ///             .role(.destructive)
 ///     }
 /// Design: docs/design/views/builders.md#a-button-on-a-bar
-public struct Placed<Item: ToolbarItem & VisualElement>: VisualElement, ToolbarItem where Item.Modified == Item {
+public struct Placed<Item: ToolbarItem>: ToolbarItem {
     /// The item, as written.
     var item: Item
 
@@ -54,15 +54,14 @@ public struct Placed<Item: ToolbarItem & VisualElement>: VisualElement, ToolbarI
         self.item = item
     }
 
-    /// The item's node, which every modifier writes on as it would before its place.
+    /// The item's node, which every modifier writes on as it would before its place; an item writing none keeps its own.
     public var node: Node {
         get { item.node }
-        set { item.node = newValue }
-    }
-
-    /// A copy with one thing changed on the item: what every modifier is built from.
-    public func modified(_ change: (inout Node) -> Void) -> Placed {
-        with(item.modified(change))
+        set {
+            guard var written = item as? any PropertyContainer else { return }
+            written.node = newValue
+            if let written = written as? Item { item = written }
+        }
     }
 
     /// Where it stands, each part only where said: the pane of its sidebar view, the edge of the bar or its overflow,
@@ -102,6 +101,23 @@ extension Placed: BarWritten {
 
 // What the item wears it wears placed: a tier a line.
 
+extension Placed: PropertyContainer where Item: PropertyContainer {
+    /// A copy with one thing changed on the item: what every modifier is built from.
+    public func modified(_ change: (inout Node) -> Void) -> Placed {
+        // The item's own road, which knows what it keeps beside its node; one answering another type is written on its node.
+        if let written = item.modified(change) as? Item { return with(written) }
+        var copy = self
+        change(&copy.node)
+        return copy
+    }
+}
+extension Placed: ModifiableElement where Item: ModifiableElement {}
+extension Placed: VisualElement where Item: VisualElement {}
+extension Placed: VisualElementProperties where Item: VisualElementProperties {}
+extension Placed: ActionElement where Item: ActionElement {}
+extension Placed: AutomationElement where Item: AutomationElement {}
+extension Placed: BarButtonElement where Item: BarButtonElement {}
+extension Placed: BarItemElement where Item: BarItemElement {}
 extension Placed: BorderElement where Item: BorderElement {}
 extension Placed: ButtonMenuElement where Item: ButtonMenuElement {}
 extension Placed: ButtonProperties where Item: ButtonProperties {}
@@ -109,6 +125,7 @@ extension Placed: ClickElement where Item: ClickElement {}
 extension Placed: ContentModeElement where Item: ContentModeElement {}
 extension Placed: FontElement where Item: FontElement {}
 extension Placed: IconPlacementElement where Item: IconPlacementElement {}
+extension Placed: ItemElement where Item: ItemElement {}
 extension Placed: LetterSpacingElement where Item: LetterSpacingElement {}
 extension Placed: LineBreakElement where Item: LineBreakElement {}
 extension Placed: LineHeightElement where Item: LineHeightElement {}
@@ -125,18 +142,18 @@ extension Placed: TextualElement where Item: TextualElement {}
 extension Placed: TintElement where Item: TintElement {}
 extension Placed: ToggleElement where Item: ToggleElement {}
 
-extension Placed where Item: View {
+extension Placed where Item: View, Item.Modified == Item {
     /// Who this item is among the others, as `View.id(_:)`.
     public func id(_ value: some Hashable) -> Placed { with(item.id(value)) }
 }
 
-extension Placed where Item: View & ButtonProperties {
+extension Placed where Item: View & ButtonProperties, Item.Modified == Item {
     /// The menu a held press or the other mouse button opens, as `View.contextMenu(_:)`: on a bar, the menu its held
     /// press opens. A placed `Menu` has none: it holds one set of entries.
     public func contextMenu(@MenuBuilder _ items: () -> MenuEntries) -> Placed { with(item.contextMenu(items)) }
 }
 
-extension Placed where Item: StyleTarget {
+extension Placed where Item: StyleTarget, Item.Modified == Item {
     /// The keyed style it wears, as the item's own `.style(_:)`: on a bar the one its key names, else the look of the
     /// bar's items of its kind (`.toolbarButton`, `.toolbarToggle`, `.toolbarText`, `.toolbarLabel`); nil for theirs.
     public func style(_ key: StyleKey<Item>?) -> Placed { with(item.style(key)) }
@@ -151,6 +168,21 @@ extension Placed where Item: StyleTarget {
 
     /// A state it is heard entering, as the item's own `.controlState(_:)`.
     public func controlState(_ state: ControlState<Item>) -> Placed { with(item.controlState(state)) }
+
+    /// Runs as it enters one of `states`, as the item's own `.onControlStateChanged(_:_:)`.
+    public func onControlStateChanged(
+        _ states: [ControlState<Item>] = [], _ handler: @escaping @MainActor (ControlState<Item>) throws -> Void
+    ) -> Placed {
+        with(item.onControlStateChanged(states, handler))
+    }
+
+    /// The same, with a handler that awaits: its `policy` says what entering a state does while a run is under way.
+    public func onControlStateChanged(
+        _ states: [ControlState<Item>] = [], policy: GatePolicy,
+        _ handler: @escaping ValueEventHandler<ControlState<Item>>
+    ) -> Placed {
+        with(item.onControlStateChanged(states, policy: policy, handler))
+    }
 }
 
 extension Placed where Item == Button {
@@ -159,6 +191,9 @@ extension Placed where Item == Button {
 }
 
 extension Placed where Item == Menu {
+    /// Who this menu is among the others, as `Menu.id(_:)`: a menu joining the platform's takes none, which is said.
+    public func id(_ value: some Hashable) -> Placed { with(item.id(value)) }
+
     /// The platform's menu it joins on the menu bar, as `Menu.joins(_:)`.
     public func joins(_ menu: StandardMenu) -> Placed { with(item.joins(menu)) }
 

@@ -602,8 +602,11 @@ Text(query.isEmpty ? "All notes" : "Results for \(query)")
 A page's actions are declared where the state they follow lives, with
 `.toolbar { }` on the page's view. Each item - a `Button`, an action, a
 `Link`, an action opening its address, a `Toggle`, a setting, or a `Text` or a
-`Label`, words standing where an action would - is a `ToolbarItem`, which an
-extension's own item is too, and stands alone or in a `ToolbarGroup`. Given its
+`Label`, words standing where an action would - is a `ToolbarItem` and stands
+alone or in a `ToolbarGroup`. An extension's own item is one where its node is
+a bar's own element (`ToolbarButtonContract`, `ToolbarToggleContract`,
+`ToolbarLabelContract`); any other, a view of yours among them, stands on no
+bar, which is said. Given its
 place by `.placement` or `.hidesWithSidebar`, it is a `Placed` item, which takes
 what the item takes, in any order. A `ToolbarBuilder`
 collects the bar's `ToolbarContent`, and a `ToolbarGroupBuilder` a group's

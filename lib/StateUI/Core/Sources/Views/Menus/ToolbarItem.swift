@@ -3,7 +3,9 @@
 
 /// An item of a bar: a `Button`, an action; a `Link`, an action opening its address; a `Menu`; a `Picker`, a button
 /// saying its selected value; a `Toggle`, a setting; a `Text` or a `Label`, words nobody chooses - standing alone or in
-/// a `ToolbarGroup`, or given its place there (`Placed`). An extension's own item is one too.
+/// a `ToolbarGroup`, or given its place there (`Placed`). An extension's own item is one where its node is a bar's own
+/// element - an action's, a setting's, words'. A view of the application's own is none: items written once are a
+/// function under `@ToolbarBuilder`.
 ///
 ///     .toolbar {
 ///         Button("Save") { save() }
@@ -21,8 +23,26 @@ protocol BarWritten: ToolbarItem {
 }
 
 extension ToolbarItem {
-    /// The item as its bar holds it; an extension's own as it stands.
-    var onBar: BarItem { (self as? any BarWritten)?.barItem ?? BarItem(node: node) }
+    /// The item as its bar holds it; an extension's own as it stands where a bar shows its node, else off the bar,
+    /// said once.
+    var onBar: BarItem {
+        if let written = (self as? any BarWritten)?.barItem { return written }
+        let own = node
+        let stands = NodeType.toolbarItemTypes.contains(own.type)
+        if !stands { complain(noBarsElement(Self.self), code: .unsupportedContext) }
+        return BarItem(node: own, refused: !stands)
+    }
+}
+
+/// What is said of an item no bar shows.
+private func noBarsElement(_ item: Any.Type) -> String {
+    "\(item) on a bar stands nowhere: a bar shows a Button, a Link, a Menu, a Picker, a Toggle, a Text or a Label, or "
+        + "an item whose node is a bar's own element. Write items used twice as a function under @ToolbarBuilder"
+}
+
+@_spi(Host) extension NodeType {
+    /// What stands on a bar among its groups: an action, a setting, words.
+    public static let toolbarItemTypes: Set<NodeType> = [.toolbarButton, .toolbarToggle, .toolbarLabel]
 }
 
 /// An item as its bar holds it: the bar's own node, and where it stands when it stands alone.
