@@ -312,6 +312,16 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `Button("ⓘ") { window.toggleDebugInspector() }`. `DebugInspectorButton` and `ToolbarButton.debugInspector` are
   gone. [Inspector](docs/design/views/inspector.md)
 
+- **A search stands on the bar it is written on.** `.toolbar(.bottom) { SearchField($query) }` and a `SearchField` in a
+  `Toolbar` are a search on that bar, among its items, where they were left out; on an iPhone
+  `.toolbar { SearchField($query) }` stands on the page's top bar, where the system moved it to the foot. To keep it
+  where the platform searches a page from, write `.toolbar(.searchEdge) { … }`: the foot on an iPhone, the top
+  elsewhere. `.collapses(.always)` stands a bar's search as its magnifier however wide the bar;
+  `.collapses(.automatic)` is a field where there is room and a magnifier where there is none, as the platform's bars
+  do. A host reports the edge with its device (`HostDeviceInfo.searchEdge`), and lays a strip's search out by
+  `BarPart.search` and `BarSearchFold`.
+  [A search on a bar](docs/interface/navigation-and-presentation.md#a-search-on-a-bar)
+
 - **An item given its place on a bar is `Placed<Item>`.** `.placement(_:at:order:)` and `.hidesWithSidebar(_:)` stand
   once, on `ToolbarItem` - which a `Button`, a `Link`, a `Menu`, a `Picker`, a `Toggle`, a `Text`, a `Label` and an
   extension's own item are - and give the item with its place, which takes what the item takes in any order: its

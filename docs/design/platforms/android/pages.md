@@ -103,7 +103,9 @@ expands across the bar as the magnifier is pressed and collapses again
 (`SHOW_AS_ACTION_COLLAPSE_ACTION_VIEW`). A change of the page's actions
 rewrites every item but the search's (`StateUIBar.setActions`), so a search
 the user opened stays open while they type; the item goes only when the page
-stops declaring the search, or declares another.
+stops declaring the search, or declares another. The bar at a page's foot and
+a toolbar in content are the same bar, and stand their search the same way; one
+that always collapses stands as every one does here.
 
 ## The bar at the foot
 

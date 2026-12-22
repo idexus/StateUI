@@ -615,7 +615,18 @@ final class UIKitDriver: HostDriver {
         return element.children.lazy.compactMap { valueCarrier(in: $0) }.first
     }
 
+    /// How the bar's search `element` stands: always collapsed while its bar shows its magnifier, else as its field.
+    private func searchCollapses(_ element: MountedElement) throws -> SearchCollapse {
+        guard let search = (element.native as? UIKitElement)?.view as? UIKitBarSearchView else {
+            throw DriverCannot(reading: ToolbarSearchFieldContract.collapses.token, of: element)
+        }
+        if element.enclosing(type: .toolbar) != nil { return search.holder.standing == .folded ? .always : .automatic }
+        let item = (element.enclosing(type: .page)?.native as? UIKitElement)?.controller?.navigationItem
+        return item?.preferredSearchBarPlacement == .integratedButton ? .always : .automatic
+    }
+
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
+        if property == ToolbarSearchFieldContract.collapses.token { return try searchCollapses(element).memberValue }
         if element.type == .window { return try windowHolds(property, element) }
         if property == ZStackContract.localDropRefused.token,
            let surface = (element.native as? UIKitElement)?.view as? UIKitZStackView {

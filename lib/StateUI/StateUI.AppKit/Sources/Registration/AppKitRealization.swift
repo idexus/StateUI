@@ -262,6 +262,7 @@ enum AppKitRealization {
         .unrealized(AutomationElementContract.accessibilityIdentifier, on: ToolbarLabelContract.self,
             why: "An NSToolbarItem holds no accessibility identifier."),
         .complete(ToolbarGroupContract.barEdge),
+        .complete(ToolbarSearchFieldContract.collapses),
         .complete(ToolbarGroupContract.order),
         .complete(ToolbarGroupContract.pane),
         .complete(ToolbarGroupContract.hidesWithSidebar),

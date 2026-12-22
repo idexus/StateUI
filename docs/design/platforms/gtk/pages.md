@@ -99,7 +99,20 @@ connected to the bar so its keys reach it. The toggle is pressed in while the
 search bar shows (`active` and `search-mode-enabled` bound both ways), and
 takes input while the field does (`sensitive` bound from the field), so the
 element's word is written once, on the field. The return key's word is left
-out: GTK gives an entry none.
+out: GTK gives an entry none. A search that always collapses stands as every
+one does here.
+
+## A search on an action bar
+
+At a page's foot and in a toolbar in content a search lays the action bar out as
+one row, its middle widget (`GTKBarSearch`): the groups at the start, the free
+room, the groups written before the search, its magnifier, its entry, the groups
+after it and More. The free room and the magnifier show while the search stands
+folded, the entry alone while it is opened across the bar, so nothing changes
+its parent as the search folds
+([a search with no room](../../host/pages.md#a-search-with-no-room)). Escape
+ends an opened search as it ends GNOME's search bar: its words go. With no
+search the bar keeps its two boxes at either end.
 
 ## The bar at the foot
 

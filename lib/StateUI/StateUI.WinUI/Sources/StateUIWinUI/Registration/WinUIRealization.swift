@@ -271,6 +271,7 @@ enum WinUIRealization {
         .partial(TimePickerContract.format,
             missing: "WinUI's time picker writes hours and minutes as the user's clock does, whatever the style asks: no seconds."),
         .complete(ToolbarGroupContract.barEdge),
+        .complete(ToolbarSearchFieldContract.collapses),
         .complete(ToolbarGroupContract.order),
         .complete(ToolbarGroupContract.pane),
         .complete(ToolbarGroupContract.hidesWithSidebar),

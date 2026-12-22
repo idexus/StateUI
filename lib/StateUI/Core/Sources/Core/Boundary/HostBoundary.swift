@@ -45,6 +45,7 @@
         update(device, \.name, info.name)
         update(device, \.platformVersion, info.platformVersion)
         update(device, \.isVirtual, info.isVirtual)
+        update(device, \.searchEdge, info.searchEdge)
     }
 
     /// Replaces the standard main-display report used by application builds.

@@ -20,6 +20,10 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate, AppKitS
         selectionMoved()
     }
     var onSubmitted: (() -> Void)?
+
+    /// Told as the bar it stands on may stand it otherwise: it lets the keyboard go - true - or the program writes its
+    /// words.
+    var onStandingChanged: ((_ letsKeyboardGo: Bool) -> Void)?
     private(set) var maximumLength: Int?
 
     /// Whether its element says it takes input - what a toolbar adopting the field puts back.
@@ -155,6 +159,11 @@ final class AppKitSearchFieldView: NSSearchField, NSSearchFieldDelegate, AppKitS
             currentEditor()?.string = text
         }
         selectionReports.wordsWritten(text)
+        onStandingChanged?(false)
+    }
+
+    func controlTextDidEndEditing(_ notification: Notification) {
+        onStandingChanged?(true)
     }
 
     func controlTextDidBeginEditing(_ notification: Notification) {

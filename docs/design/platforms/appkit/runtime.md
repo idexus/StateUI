@@ -180,7 +180,21 @@ words beside a picture are the whole toolbar's display mode, the user's.
 AppKit presents `ToolbarSearchField` in `NSSearchToolbarItem.searchField` at
 the end of the toolbar. This keeps the field visible as actions overflow.
 Adopting the field enables it, so the host restores the element's enabled
-state after adoption.
+state after adoption. The search item folds as the toolbar narrows and by no
+word of its application, so a search that always collapses is a magnifier among
+the bar's actions, which the search item replaces as it is pressed
+(`AppKitWindowToolbar.searchFold`) until its field lets the keyboard go empty.
+
+## A search on a strip
+
+On the strip at a page's foot and in a toolbar in content the search has a part
+in its run (`AppKitBarSearch`): the room its field stands in, flexible as the
+strip's room is, or the magnifier it folds into
+([a search with no room](../../host/pages.md#a-search-with-no-room)). The
+field itself is the strip's own subview, laid over its part - or across the
+strip while opened - so it stays one view in one place of the tree whichever
+way it stands: moved between superviews it would lose the keyboard. It is a
+small control, as the strip's others are.
 
 A toolbar's button holding a menu is AppKit's menu item: a `Menu`'s click
 opens the menu, an indicator saying so as the tree says; a button with its

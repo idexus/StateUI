@@ -163,6 +163,7 @@ enum WebRealization {
         .partial(ToolbarSpacerContract.width, missing:
             "The window's bar keeps no room between its parts, its title centered between them: room stands on the bar at a page's foot."),
         .complete(ToolbarGroupContract.barEdge),
+        .complete(ToolbarSearchFieldContract.collapses),
         .complete(ToolbarGroupContract.order),
         .complete(ToolbarGroupContract.pane),
         .complete(ToolbarGroupContract.hidesWithSidebar),

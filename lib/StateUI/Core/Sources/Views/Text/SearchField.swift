@@ -13,8 +13,10 @@
 /// What is searched for is never hidden: a field hiding its words is a
 /// `TextField`.
 ///
-/// Use it in the page content for a regular input. In `.toolbar { }` it becomes
-/// the page's native bar search. Read and write the query through its binding.
+/// Use it in the page content for a regular input. On a bar - `.toolbar { }`,
+/// `.toolbar(.bottom) { }`, a `Toolbar` - it is that bar's native search, a field
+/// where there is room for one, else its magnifier (`.collapses(_:)`). Read and
+/// write the query through its binding.
 ///
 /// Given a binding the field shows the value and writes every edit back; given a
 /// plain string it shows that, and `.onTextChanged` is how what is typed gets

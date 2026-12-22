@@ -1,0 +1,103 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
+
+/// The search on one of the Web's bars, the window's or one laid out in a strip: the slot holding its field and the
+/// magnifier it folds into, one shown at a time as the bar's fold says (`BarSearchFold`).
+/// Design: docs/design/platforms/web/pages.md#a-bar-with-no-room
+@MainActor
+final class WebBarSearch {
+    /// Its part among the bar's: the slot and the magnifier.
+    let part = WebDOMView(tag: "div")
+    private let slot = WebDOMView(tag: "div")
+    let button = WebDOMView(tag: "button")
+    private let glyph = WebDOMView(tag: "span")
+
+    /// Its field; nil for a bar holding no search.
+    private(set) weak var field: WebDOMView?
+
+    /// How it stands; nil for none.
+    private(set) var standing: BarSearchFold.Standing?
+
+    private var collapses = false
+    private var fold = BarSearchFold()
+
+    /// The bar it stands on, which says how its search stands, and what fits the bar again.
+    private unowned let bar: WebDOMView
+    private let fit: () -> Void
+
+    /// The search of `bar`, whose own buttons `own` dresses, `fit` fitting the bar again as the search may stand
+    /// otherwise.
+    init(on bar: WebDOMView, own: WebOwnButtons, fit: @escaping () -> Void) {
+        (self.bar, self.fit) = (bar, fit)
+        part.attribute("class", "stateui-bar-search-part")
+        slot.attribute("class", "stateui-bar-search")
+        let words = CoreLink().chromeWords.search
+        for (name, value) in [("type", "button"), ("aria-label", words), ("title", words)] { button.attribute(name, value) }
+        glyph.attribute("class", "stateui-glyph")
+        glyph.attribute("data-glyph", "search")
+        WebRelay.insert(glyph.node, into: button.node, at: 0)
+        WebRelay.insert(slot.node, into: part.node, at: 0)
+        WebRelay.insert(button.node, into: part.node, at: 1)
+        own.follow(button)
+        button.listen("click") { [weak self] in self?.open() }
+        stand(nil)
+    }
+
+    /// Holds `field` as the bar's search, always folded where it `collapses`; none for nil.
+    func show(_ field: WebDOMView?, collapses: Bool) {
+        self.collapses = collapses
+        guard field !== self.field else { return }
+        if let held = self.field, !held.isReleased { WebRelay.detach(held.node) }
+        self.field = field
+        fold = BarSearchFold()
+        stand(nil)
+        guard let field else { return }
+        WebRelay.insert(field.node, into: slot.node, at: 0)
+        // Opened from its magnifier, it folds again as it lets the keyboard go holding no words.
+        field.listen("focusout") { [weak self, weak field] in
+            guard let self, let field, !field.isReleased, field === self.field else { return }
+            fold.letKeyboardGo(holding: WebRelay.value(of: field.node))
+            fit()
+        }
+    }
+
+    /// Stands the search and as many of the bar's `groups` as fit beside it, `fits` trying a standing on the bar.
+    func fit(groups: Int, title position: TitlePosition = .automatic, fits: (BarFit.Standing) -> Bool) -> BarFit.Standing {
+        guard let field else {
+            stand(nil)
+            return BarFit.standing(groups: groups, title: position, fits: fits)
+        }
+        let holding = !WebRelay.value(of: field.node).isEmpty
+        // How it stands folded while the bar tries a standing: opened where it was, or holds words.
+        let folded: BarSearchFold.Standing = fold.isOpened || holding ? .opened : .folded
+        let found = fold.standing(groups: groups, title: position, holdingWords: holding, collapses: collapses) { trial, asField in
+            stand(asField ? .field : folded)
+            return fits(trial)
+        }
+        stand(found.search)
+        return found.bar
+    }
+
+    /// Shows the field or the magnifier as `standing` says, or neither.
+    private func stand(_ standing: BarSearchFold.Standing?) {
+        self.standing = standing
+        part.setShown(standing != nil)
+        slot.setShown(standing == .field || standing == .opened)
+        button.setShown(standing == .folded)
+        bar.attribute("data-search", standing == .opened ? "opened" : standing == .field ? "field" : nil)
+    }
+
+    /// The user pressed the magnifier: the field opens, holding the keyboard.
+    private func open() {
+        fold.open()
+        fit()
+        if let field { _ = WebRelay.focus(field.node) }
+    }
+
+    func release() {
+        for view in [glyph, button, slot, part] { view.release() }
+    }
+}

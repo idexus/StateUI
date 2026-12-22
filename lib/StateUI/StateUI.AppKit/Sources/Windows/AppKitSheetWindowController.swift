@@ -140,6 +140,7 @@ final class AppKitSheetWindowController: NSWindowController, NSWindowDelegate {
             actions: AppKitWindowController.groups(chrome.actions.end),
             overflow: chrome.actions.overflowSections.map { $0.map(AppKitWindowController.action) },
             search: chrome.actions.search?.appKit.view,
+            searchCollapses: chrome.actions.search?.alwaysCollapses == true,
             close: element.offersClose
                 ? AppKitToolbarAction(
                     identifier: AppKitWindowToolbar.close, title: words.close,

@@ -224,7 +224,7 @@ final class ContractTests: XCTestCase {
             AccessibilityHeadingLevel(rawValue: 1)!, AccessibilityRole.adjustable, AccessibilityPresence.hiddenWithContents,
             ScrollIndicatorVisibility(rawValue: 1)!,
             LineCap(rawValue: 1)!, LineJoin(rawValue: 1)!,
-            FillRule(rawValue: 1)!, DotShape(rawValue: 1)!, ToolbarPosition.overflow, SidebarViewPane.sidebar,
+            FillRule(rawValue: 1)!, DotShape(rawValue: 1)!, ToolbarPosition.overflow, SearchCollapse.always, SidebarViewPane.sidebar,
             SafeAreaEdges.top, SafeAreaEdge.end, IconSide(rawValue: 1)!, TextAndIconShown.textOnly, ButtonRole.cancel, ActionRole.destructive,
             DateFormat.medium, TitlePosition.start,
             TimeFormat.medium,

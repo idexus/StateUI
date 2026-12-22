@@ -70,8 +70,8 @@ final class ToolbarViewTests: XCTestCase {
         XCTAssertEqual(made.properties[BarElementContract.barButtonStyle.token], BarButtonStyle.plain.memberValue, "written on it")
     }
 
-    /// A SEARCH WRITTEN IN A TOOLBAR IS LEFT OUT, said once; the rest stands.
-    func testASearchWrittenInAToolbarIsLeftOut() throws {
+    /// A SEARCH WRITTEN IN A TOOLBAR IS ITS OWN, a bar's search standing among its items.
+    func testASearchWrittenInAToolbarIsItsOwn() throws {
         let query = State(wrappedValue: "")
         let shown = Renders().settled(VStack {
             Toolbar {
@@ -79,9 +79,8 @@ final class ToolbarViewTests: XCTestCase {
                 Button("Add") {}.id("add")
             }
         }.node)
-        XCTAssertNil(shown.subtree.first { $0.id == .named("search") })
-        XCTAssertNotNil(shown.subtree.first { $0.id == .named("add") }, "the rest stands")
-        XCTAssertTrue(hasComplained(SearchField.offAToolbar))
+        XCTAssertEqual(shown.subtree.first { $0.id == .named("search") }?.type, ToolbarSearchFieldContract.nodeType)
+        XCTAssertNotNil(shown.subtree.first { $0.id == .named("add") }, "beside the rest")
     }
 
     /// A TOOLBAR HOLDING NOTHING HOLDS NO GROUP: an item a condition takes away leaves the view, with no child.

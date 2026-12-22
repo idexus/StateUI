@@ -157,6 +157,7 @@ final class WinUIWindowController {
             }
         }
         chrome.search = composed.search?.winUI.view
+        chrome.searchCollapses = composed.search?.alwaysCollapses == true
         chrome.leading = BarPart.groups(of: composed.actions.start, leavingRoomOn: "WinUI's command bar").map { $0.map(Self.action) }
         chrome.trailing = BarPart.groups(of: composed.actions.end, leavingRoomOn: "WinUI's command bar").map { $0.map(Self.action) }
         chrome.overflow = composed.actions.overflowSections.map { $0.map(Self.action) }

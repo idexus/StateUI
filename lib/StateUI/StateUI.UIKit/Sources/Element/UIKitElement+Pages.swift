@@ -59,7 +59,10 @@ extension UIKitElement {
         chrome.leadingActions = Self.groups(actions.start, rooms: false)
         chrome.actions = Self.groups(actions.end, rooms: false)
         chrome.overflow = actions.overflowSections.map { $0.map(Self.action) }
-        chrome.search = (actions.search?.uiKit.view as? UIKitBarSearchView)?.controller
+        let search = actions.search ?? (Self.systemStandsTheFootsSearch ? element.chromeBottomActions.search : nil)
+        chrome.search = (search?.uiKit.view as? UIKitBarSearchView)?.controller
+        chrome.searchStandsAtTheFoot = search != nil && actions.search == nil
+        chrome.searchCollapses = search?.alwaysCollapses == true
         if element.offersItsSheetsClose { chrome.closes = { [weak self] in self?.closeItsSheet() } }
         return chrome
     }
@@ -69,8 +72,14 @@ extension UIKitElement {
     /// Design: docs/design/platforms/uikit/pages.md#the-bar-at-the-foot
     var toolbar: UIKitBottomToolbar {
         if type == .tabView { return element.selectedTab?.visiblePage?.uiKit.toolbar ?? UIKitBottomToolbar() }
-        return Self.toolbar(element.chromeBottomActions)
+        var toolbar = Self.toolbar(element.chromeBottomActions)
+        toolbar.systemStandsItsSearch = Self.systemStandsTheFootsSearch
+        toolbar.showsAgain = { [weak self] in self?.composeChrome() }
+        return toolbar
     }
+
+    /// Whether the system stands a page's search among the items of the bar at its foot: a phone's.
+    static var systemStandsTheFootsSearch: Bool { UIDevice.current.userInterfaceIdiom == .phone }
 
     /// The bar `actions` make, for a page's foot and for a toolbar standing in content alike.
     static func toolbar(_ actions: ChromeActions) -> UIKitBottomToolbar {
@@ -91,6 +100,8 @@ extension UIKitElement {
                 if rooms { return [.room(width: part.fixedWidth)] }
                 BarPart.roomLeftOut(on: "UIKit's navigation bar")
                 return nil
+            case .search(let search):
+                return (search.uiKit.view as? UIKitBarSearchView).map { [.search($0, collapses: search.alwaysCollapses)] }
             }
         }
     }

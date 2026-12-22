@@ -582,16 +582,17 @@ NavigationStack($path) {
 .pageBackground(.color(paper))
 ```
 
-Declare search on the page that uses the query. Use `.toolbar` for the
-page's search field and `.pageTitle` for its title. The platform positions
-the field. On an iPhone it can appear at the bottom of the screen.
+Declare search on the page that uses the query, on the bar it should stand
+on: `.toolbar` for the page's top bar, `.toolbar(.bottom)` for the bar at its
+foot, `.toolbar(.searchEdge)` for the one the platform searches a page from -
+the foot on an iPhone, the top elsewhere:
 
 ```swift
 @State private var query = ""
 
 Text(query.isEmpty ? "All notes" : "Results for \(query)")
     .pageTitle("Notes")
-    .toolbar {
+    .toolbar(.searchEdge) {
         SearchField($query).placeholder("Search notes")
     }
 ```
@@ -925,8 +926,8 @@ whole declaration at the foot of the page.
 | `Text` | `Style<Text>(.toolbarText)` | `Style<Text>(.toolbarText(.bottom))` |
 | `Label` | `Style<Label>(.toolbarLabel)` | `Style<Label>(.toolbarLabel(.bottom))` |
 
-A `Spacer` allocates room. It has no style role. Declare a page's search
-in `.toolbar { }`. The bottom toolbar does not accept a `SearchField`.
+A `Spacer` allocates room and a `SearchField` searches. Neither has a style
+role.
 
 Give plain text and labels with an icon separate styles. Each role applies
 to both edges. A style for one edge overrides only the properties it sets.
@@ -1109,9 +1110,8 @@ once for every toolbar in a `Style<Toolbar>`. Unsaid, it stands on what is
 under it, or on the `.background` it is given as any view; given both, the
 bar's ground stands. Holding nothing - its items behind a condition that is
 false - it stands not shown, as a view hidden: it takes no room, and what
-stood under it closes up. A page's search stands on
-its top bar alone: a `SearchField` written in a `Toolbar` is left out and said
-once.
+stood under it closes up. A `SearchField` in it is a bar's search
+([a search on a bar](#a-search-on-a-bar)), standing among its items.
 
 ### Check one appearance
 
@@ -1306,34 +1306,56 @@ there, said by name; among a panel's tools it stands as written, and its
 group's `…` holds its values. `Picker([50, 100, 200], selection: $zoom) {
 "\($0)%" }` on a page's bar says "100%" and offers the three.
 
-A `SearchField` written on a bar is the page's search, standing where the
-platform stands one - at the end of a Mac's toolbar, kept in sight as the
-actions with no room go behind the toolbar's own »; the system's search on an
-iPhone and an iPad; a
-magnifier on Android's bar that opens the field across it; the search box in
-the middle of a Windows title bar; a magnifier revealing a search bar under
-GNOME's header bar; at a browser's bar's end, folding into its magnifier
-before any action leaves for More:
+### A search on a bar
+
+A `SearchField` stands on the bar it is written on, on every platform; how it
+stands there is the platform's:
+
+| Platform | On the top bar | At the page's foot, and in a `Toolbar` |
+|---|---|---|
+| Mac | the toolbar's own search item, at its end | a field in the free room, else a magnifier |
+| iPhone | under the title, or a magnifier | at the foot the system's own; in a `Toolbar` a field in the free room, else a magnifier |
+| iPad | the navigation bar's own search | a field in the free room, else a magnifier |
+| Android | a magnifier opening the field across the bar | the same |
+| Windows | the box in the middle of the title bar | a box in the free room, else a magnifier |
+| GNOME | a magnifier revealing a search bar beneath the header bar | an entry in the free room, else a magnifier |
+| Web | a field at the bar's end, else a magnifier | a field in the free room, else a magnifier |
+
+A field in the free room parts the items as they are written: those before it
+stand before it, those after it after. The magnifier opens the field across
+the whole bar, holding the keyboard, until it lets the keyboard go holding no
+words. `.collapses(_:)` takes a `SearchCollapse`: `.always` stands the
+magnifier however wide the bar, `.automatic`, the default, does as the table
+says:
 
 ```swift
 @State private var query = ""
 
 Text("Results for \(query)")
-    .toolbar {
+    .toolbar(.bottom) {
         SearchField($query)
             .placeholder("Search notes")
+            .collapses(.always)
+        Button("Add") { query = "new" }
     }
 ```
 
+`.searchEdge` answers one of the two edges, `.top` or `.bottom`, by the device
+the application runs on, never by its window's width. Everything written in
+its block stands on that bar. To choose by a rule of your own, write the
+edge: `.toolbar(device.info.formFactor == .phone ? .bottom : .top) { … }`.
+
 What the user types lands on the state, and the program's words stand in the
 field; neither describes the page again, so a page reading the query is
-described as the query changes and nothing else is. A bar holds one search,
-on the page's top bar - on `.toolbar(.bottom)` and as a second one it is left
-out, said once - and no `ToolbarGroup` takes one. Its text, placeholder, being
+described as the query changes and nothing else is. A page holds one search
+on its two bars, the top bar's where both have one, and a `Toolbar` one of its
+own; another is left out, said once, and no `ToolbarGroup` takes one. Its
+text, placeholder, being
 enabled, submit and name for automation are a bar's search's; its look and
 clear button are left out there, said by name, and typing heard by
-`.onTextChanged` keeps it off the bar: hear it through its state. Among a
-panel's tools it stands as written; where the panel's header has no room for
+`.onTextChanged` keeps it off the bar: hear it through its state. Off a bar
+`.collapses` is left out, said once. Among a
+panel's tools a search stands as written; where the panel's header has no room for
 its tools and gives them up to its `…`, the field stands nowhere, which is
 said once.
 

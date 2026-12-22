@@ -20,7 +20,8 @@ appkit TextInput 5
 android TextInput 2
 ToolbarButton 10
 ToolbarToggle 5
-ToolbarGroup 13
+ToolbarGroup 14
+ToolbarSearchField 2
 MenuBar 5
 MenuItem 4
 winui MenuItem 2

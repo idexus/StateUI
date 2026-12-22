@@ -673,6 +673,7 @@ final class PagesTests: XCTestCase {
                 switch part {
                 case .group(let items): return group(items)
                 case .space: return "~"
+                case .search(let field): return "<\(Self.said(field.id))>"
                 }
             }.joined(separator: " ")
         }
@@ -750,6 +751,40 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(bar("detail", in: runtime), "|[save]|", "no action of the bar's")
         XCTAssertEqual(page.chromeActions.search?.id, .named("search"), "the page's own")
         XCTAssertTrue(hasComplained(ChromeActions.secondSearchWords), "the other said to be left out")
+    }
+
+    /// A search at a page's foot stands among the foot's parts where it was written: the bar is its host layer's to lay
+    /// out. Behind the overflow, which holds no field, it stands at the bar's end; alone, it is a bar.
+    func testAFootsSearchStandsAmongItsParts() throws {
+        let foot = { (id: String, held: HostPatch, position: ToolbarPosition) in
+            self.toolbarGroup(id, [held], at: position, bar: .bottom)
+        }
+        let search = node("search", .toolbarSearchField)
+        let shown = { (groups: [HostPatch]) throws -> ChromeActions in
+            let runtime = self.runtime(self.pageWindow(inner: groups)) { _ in }
+            return try XCTUnwrap(runtime.tree.root?.first(id: .named("detail"))).chromeBottomActions
+        }
+        let among = try shown([
+            foot("a", toolbarAction("add"), .end), foot("s", search, .end), foot("b", toolbarAction("sort"), .end),
+        ])
+        XCTAssertEqual(said(among), "|[add] <search> [sort]|")
+        XCTAssertEqual(among.search?.id, .named("search"))
+        XCTAssertEqual(among.groupsBeforeSearch, 1)
+
+        XCTAssertEqual(said(try shown([foot("s", search, .overflow)])), "|<search>|", "no menu holds a field")
+        XCTAssertTrue(try shown([foot("s", search, .start)]).isEmpty, "no action")
+        XCTAssertFalse(try shown([foot("s", search, .start)]).holdsNothing, "but a bar")
+    }
+
+    /// A page holds one search on its bars: beside the top bar's the foot's is left out, which is said.
+    func testAPageHoldsOneSearchOnItsBars() throws {
+        let foot = toolbarGroup("foot", [node("below", .toolbarSearchField)], bar: .bottom)
+        let runtime = runtime(pageWindow(inner: [toolbarGroup("top", [node("above", .toolbarSearchField)]), foot])) { _ in }
+        let page = try XCTUnwrap(runtime.tree.root?.first(id: .named("detail")))
+
+        XCTAssertEqual(page.chromeActions.search?.id, .named("above"))
+        XCTAssertTrue(page.chromeBottomActions.holdsNothing)
+        XCTAssertTrue(hasComplained(ChromeActions.bothBarsSearchWords))
     }
 
     /// Room written on a bar stands where it was written among the groups of its run, however many declarations the

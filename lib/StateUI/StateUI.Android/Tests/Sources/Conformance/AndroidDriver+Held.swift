@@ -12,7 +12,19 @@ import CStateUIAndroid
 /// transform, its node's words as TalkBack reads them - never from what the host last wrote.
 /// Design: docs/design/platforms/android/conformance.md#what-the-driver-reads
 extension AndroidDriver {
+    /// How the bar's search `element` stands: Android's bar shows its magnifier, whatever the search says.
+    private func searchCollapses(_ element: MountedElement) throws -> SearchCollapse {
+        let field = (element.native as? AndroidElement)?.view
+        var root = element
+        while let parent = root.parent { root = parent }
+        guard let field, Self.bars(in: root).contains(where: { $0.search === field }) else {
+            throw DriverCannot(reading: ToolbarSearchFieldContract.collapses.token, of: element)
+        }
+        return .always
+    }
+
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
+        if property == ToolbarSearchFieldContract.collapses.token { return try searchCollapses(element).memberValue }
         if element.type == .menuPicker { return try rowsHold(property, element) }
         if [.menuItem, .menuToggle, .toolbarButton, .toolbarToggle, .toolbarLabel].contains(element.type) { return try itemHolds(property, element) }
         if [.barBackground, .barForegroundColor].contains(property) {

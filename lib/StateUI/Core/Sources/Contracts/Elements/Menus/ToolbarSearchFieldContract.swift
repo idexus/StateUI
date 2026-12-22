@@ -1,8 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// The page's search on its bar - what a `SearchField` written in `.toolbar { }` is - standing where its platform
-/// stands a bar's search.
+/// The search on a bar - what a `SearchField` written in `.toolbar { }` or a `Toolbar` is - standing on the bar it is
+/// written on, as its platform stands a bar's search.
 public enum ToolbarSearchFieldContract: ElementContract {
     /// The node type the contract declares.
     public static let nodeType: NodeType = "ToolbarSearchField"
@@ -17,6 +17,10 @@ public enum ToolbarSearchFieldContract: ElementContract {
         PlaceholderElementContract.self, SubmitElementContract.self,
     ]
 
+    /// When it stands as its magnifier alone.
+    public static let collapses = ElementProperty<Self, SearchCollapse>(
+        "collapses", layer: .adaptive, travels: false, cleared: false, unsaid: .automatic)
+
     /// The element's own members.
-    public static let members: [any ContractMember] = []
+    public static let members: [any ContractMember] = [collapses]
 }

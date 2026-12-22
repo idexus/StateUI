@@ -236,6 +236,8 @@ enum PatchDump {
             return spelled(member, as: ScrollEdgeTreatment.self)
         case PropertyKey.position.name:
             return spelled(member, as: ToolbarPosition.self)
+        case ToolbarSearchFieldContract.collapses.token.name:
+            return spelled(member, as: SearchCollapse.self)
         case PropertyKey.pane.name:
             return spelled(member, as: SidebarViewPane.self)
         case PropertyKey.barEdge.name:

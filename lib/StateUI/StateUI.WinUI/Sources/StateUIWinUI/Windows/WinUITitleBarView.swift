@@ -29,7 +29,6 @@ final class WinUITitleBarView: WinUIView {
 
     /// Shows `chrome`, writing only the parts that changed.
     func apply(_ chrome: WinUIWindowChrome) {
-        let previous = self.chrome
         self.chrome = chrome
 
         // The bar's material: a color, or the in-app acrylic for a blur.
@@ -53,10 +52,46 @@ final class WinUITitleBarView: WinUIView {
                 theme?.rawValue ?? 0)
         }
 
+        let folded = foldsSearch()
         actions.show(
-            leading: chrome.leading, trailing: chrome.trailing, overflow: chrome.overflow, on: handle)
+            leading: chrome.leading, trailing: chrome.trailing + (folded ? [[magnifier]] : []), overflow: chrome.overflow,
+            on: handle)
+        let standing = folded ? nil : chrome.search
+        if standing !== standingSearch { stateui_winui_title_bar_set_search(handle, standing?.handle) }
+        standingSearch = standing
+    }
 
-        if previous.search !== chrome.search { stateui_winui_title_bar_set_search(handle, chrome.search?.handle) }
+    /// The search standing in the bar's middle, and the one the bar follows as it folds; nil for none.
+    private weak var standingSearch: WinUIView?
+    private weak var followedSearch: WinUISearchFieldView?
+
+    /// How a search that always collapses stands: its magnifier among the bar's actions until it is opened.
+    private var searchFold = BarSearchFold()
+
+    /// Whether the chrome's search stands as its magnifier, following one that may.
+    private func foldsSearch() -> Bool {
+        let search = chrome.searchCollapses ? chrome.search as? WinUISearchFieldView : nil
+        if search !== followedSearch {
+            followedSearch?.leavesItsBar()
+            followedSearch = search
+            searchFold = BarSearchFold()
+            search?.standsOnABar { [weak self] letsKeyboardGo in
+                guard let self, let search = followedSearch else { return }
+                if letsKeyboardGo || !stateui_winui_focused(search.handle) { searchFold.letKeyboardGo(holding: search.text) }
+                apply(chrome)
+            }
+        }
+        guard let search else { return false }
+        return searchFold.standing(room: 0, least: 0, holdingWords: !search.text.isEmpty, collapses: true) == .folded
+    }
+
+    private var magnifier: WinUIToolbarAction {
+        .search(isEnabled: followedSearch?.takesInput != false) { [weak self] in
+            guard let self, let search = followedSearch else { return }
+            searchFold.open()
+            apply(chrome)
+            _ = stateui_winui_focus(search.handle, true)
+        }
     }
 
     /// A key went down in the window, before the element holding the focus has it: whether a view took it.
@@ -76,6 +111,7 @@ final class WinUITitleBarView: WinUIView {
 
     override func detach() {
         super.detach()
+        followedSearch?.leavesItsBar()
         chrome = WinUIWindowChrome()
         actions = WinUIToolbarActions(bar: .titleBar)
     }

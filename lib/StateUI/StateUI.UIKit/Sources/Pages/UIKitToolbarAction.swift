@@ -49,6 +49,17 @@ struct UIKitToolbarAction {
         return room
     }
 
+    /// The bar's search, its field, and whether it always collapses; nil for another action.
+    var search: (view: UIKitBarSearchView, collapses: Bool)?
+
+    /// The search a toolbar holds among its items, typed into `view`.
+    static func search(_ view: UIKitBarSearchView, collapses: Bool) -> UIKitToolbarAction {
+        var search = UIKitToolbarAction(
+            title: "", icon: nil, isEnabled: true, isDestructive: false, identifier: nil, perform: {}, element: nil)
+        search.search = (view, collapses)
+        return search
+    }
+
     /// How tall a picture stands on a bar - the size a glass circle holds its symbol at, room around it - and on a
     /// bar made low by a phone on its side.
     static let glyphHeight = 20.0
@@ -75,6 +86,9 @@ struct UIKitToolbarAction {
         var showsPicture = true
         var isRoom = false
         var roomWidth: Double?
+        var search: ObjectIdentifier?
+        var searchCollapses = false
+        var searchIsOpened = false
     }
 
     var said: Said {
@@ -82,12 +96,21 @@ struct UIKitToolbarAction {
             title: title, icon: icon, isEnabled: isEnabled, isDestructive: isDestructive, identifier: identifier,
             mount: element?.element.mount, isOn: isOn, isLabel: isLabel, opening: menu?.opening ?? .none,
             menu: menu?.entries.map(\.said) ?? [], inOverflow: menu?.inOverflow?.map(\.said),
-            showsPicture: showsPicture, isRoom: isRoom, roomWidth: roomWidth)
+            showsPicture: showsPicture, isRoom: isRoom, roomWidth: roomWidth,
+            search: search.map { ObjectIdentifier($0.view) }, searchCollapses: search?.collapses == true)
     }
 
     /// A button of the bar, in `tint` - a painted bar's words, nil for the bar's own - or red where it destroys
     /// something.
     func barItem(tint: UIColor?) -> UIBarButtonItem {
+        if let search {
+            // On a toolbar the system stands no search in: a view of the toolbar's own.
+            search.view.holder.collapses = search.collapses
+            search.view.holder.take()
+            let item = UIBarButtonItem(customView: search.view.holder)
+            item.hidesSharedBackground = search.view.holder.standing != .folded
+            return item
+        }
         if isRoom {
             let room: UIBarButtonItem = roomWidth.map { .fixedSpace(CGFloat($0)) } ?? .flexibleSpace()
             room.identifier = Self.roomIdentifier
@@ -122,6 +145,7 @@ struct UIKitToolbarAction {
     /// The public bar item whose frame measures this action. It holds no handler or application element.
     func measuringItem() -> UIBarButtonItem {
         if isRoom { return .fixedSpace(CGFloat(roomWidth ?? 0)) }
+        if let search { return UIKitBarSearchHolder.measured(collapses: search.collapses) }
         if isLabel {
             let item = UIBarButtonItem(customView: UIKitBarLabel(title, image: image))
             item.hidesSharedBackground = true

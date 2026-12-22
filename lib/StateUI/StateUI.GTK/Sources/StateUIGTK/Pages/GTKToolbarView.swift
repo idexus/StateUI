@@ -22,6 +22,7 @@ final class GTKToolbarView: GTKView {
     /// A gradient follows the size the layout gives the bar: painted again as that size changes.
     override var placed: Rect? {
         didSet {
+            if let placed { bar.fit(width: placed.width) }
             guard HostBrush(look.background).isGradient, let placed,
                   Size(width: placed.width, height: placed.height) != paintedSize else { return }
             paint()

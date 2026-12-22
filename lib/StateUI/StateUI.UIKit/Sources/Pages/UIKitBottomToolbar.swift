@@ -18,13 +18,28 @@ struct UIKitBottomToolbar {
     /// Where the bar's free room goes (`BarFreeRoom`): between the edges unless an edge's room takes it.
     var freeRoom = BarFreeRoom(start: false, end: false)
 
+    /// Whether the system stands the bar's search among its items, as it does a phone's; and what has the bar shown again
+    /// as a search of its own opens across it.
+    var systemStandsItsSearch = false
+    var showsAgain: (() -> Void)?
+
+    /// The bar's search; nil for none.
+    private var search: (view: UIKitBarSearchView, collapses: Bool)? {
+        (leadingActions + actions).joined().lazy.compactMap(\.search).first
+    }
+
     /// What the space between the bar's edges, and its More button, are identified by.
     static let betweenIdentifier = "stateui.toolbar.between"
     static let moreIdentifier = "stateui.toolbar.more"
 
     /// What the bar's items say, the leading groups, the trailing and the overflow.
     var itemsSaid: [[UIKitToolbarAction.Said]] {
-        leadingActions.map { $0.map(\.said) } + [[]] + actions.map { $0.map(\.said) } + [[]] + overflow.map { $0.map(\.said) }
+        let said = { (action: UIKitToolbarAction) in
+            var said = action.said
+            said.searchIsOpened = !systemStandsItsSearch && action.search?.view.holder.isOpened == true
+            return said
+        }
+        return leadingActions.map { $0.map(said) } + [[]] + actions.map { $0.map(said) } + [[]] + overflow.map { $0.map(said) }
     }
 
     /// Puts it on `controller`'s toolbar items, made again only where they say something else than `standing` says;
@@ -32,13 +47,20 @@ struct UIKitBottomToolbar {
     func show(on controller: UIViewController, items standing: inout [[UIKitToolbarAction.Said]]?) {
         guard itemsSaid != standing else { return }
         standing = itemsSaid
-        controller.setToolbarItems(items(), animated: false)
+        controller.setToolbarItems(items(on: controller.navigationItem), animated: false)
         (controller.navigationController as? UIKitNavigationController)?.showTopsBar()
     }
 
     /// The bar's items as UIKit holds them, for a page's foot and for a toolbar standing in content alike: none
     /// where it holds nothing.
-    func items(measuring: Bool = false) -> [UIBarButtonItem] {
+    /// The search a phone's bar holds is the one its page's `navigationItem` holds.
+    func items(measuring: Bool = false, on navigationItem: UINavigationItem? = nil) -> [UIBarButtonItem] {
+        if !systemStandsItsSearch, !measuring, let holder = search?.view.holder {
+            holder.onOpened = showsAgain
+            holder.measuring = items(measuring: true)
+            // Opened, it stands across the bar alone.
+            if holder.isOpened { return [UIBarButtonItem(customView: holder)] }
+        }
         let more = UIBarButtonItem(
             title: CoreLink().chromeWords.more, image: UIImage(systemName: "ellipsis.circle"), primaryAction: nil,
             menu: measuring ? nil : UIKitToolbarAction.overflowMenu(overflow))
@@ -50,7 +72,13 @@ struct UIKitBottomToolbar {
             for (index, group) in groups.enumerated() {
                 let room = group.allSatisfy(\.isRoom)
                 if index > 0, !room, !groups[index - 1].allSatisfy(\.isRoom) { items.append(.fixedSpace()) }
-                items += group.map { measuring ? $0.measuringItem() : $0.barItem(tint: nil) }
+                items += group.map { action in
+                    if measuring { return action.measuringItem() }
+                    if action.search != nil, systemStandsItsSearch, let navigationItem {
+                        return navigationItem.searchBarPlacementBarButtonItem
+                    }
+                    return action.barItem(tint: nil)
+                }
             }
             if !more.isEmpty, !items.isEmpty, groups.last?.allSatisfy(\.isRoom) != true { items.append(.fixedSpace()) }
             return items + more
@@ -58,7 +86,9 @@ struct UIKitBottomToolbar {
         let leading = separate(leadingActions, [])
         let trailing = separate(actions, overflow.isEmpty ? [] : [more])
         // The free room stands between the edges unless an edge's room takes it; the edges stay told apart either way.
-        let between = !measuring && freeRoom.betweenEdges ? UIBarButtonItem.flexibleSpace() : UIBarButtonItem.fixedSpace(0)
+        // A search the system stands as a field takes that room itself.
+        let taken = systemStandsItsSearch && search?.collapses == false
+        let between = !measuring && freeRoom.betweenEdges && !taken ? UIBarButtonItem.flexibleSpace() : UIBarButtonItem.fixedSpace(0)
         between.identifier = Self.betweenIdentifier
         return leading.isEmpty && trailing.isEmpty ? [] : leading + [between] + trailing
     }

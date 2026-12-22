@@ -246,7 +246,22 @@ final class AppKitDriver: HostDriver {
         return element.children.lazy.compactMap { partCarrier(in: $0) }.first
     }
 
+    /// How the bar's search `element` stands: always collapsed while its bar shows its magnifier, else as its field.
+    private func searchCollapses(_ element: MountedElement) throws -> SearchCollapse {
+        guard let field = (element.native as? AppKitElement)?.view as? AppKitSearchFieldView else {
+            throw DriverCannot(reading: ToolbarSearchFieldContract.collapses.token, of: element)
+        }
+        if let search = strip(holding: element)?.search, search.field === field {
+            return search.standing == .folded ? .always : .automatic
+        }
+        let folded = runtime?.windowsForTesting.contains {
+            $0.toolbarForTesting.toolbar.items.contains { $0.itemIdentifier == AppKitWindowToolbar.searchButton }
+        }
+        return folded == true ? .always : .automatic
+    }
+
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
+        if property == ToolbarSearchFieldContract.collapses.token { return try searchCollapses(element).memberValue }
         layOutWindows()
         if element.type == .window { return try windowHolds(property, element) }
         if element.type == .sheet, property == .background { return try sheetGround(element) }

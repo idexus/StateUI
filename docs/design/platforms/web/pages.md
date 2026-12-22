@@ -133,7 +133,9 @@ lets the keyboard go holding no words. A search field matches the buttons on
 the bar. A glass bar gives it a capsule as tall as they are, flat among rounded
 ones, on a plain button's ground among plain ones, its magnifier at its
 start. The room's fields' look stands in the room alone, and the bar is not
-in it.
+in it. The bar at a page's foot and a toolbar in content hold the same
+(`WebBarSearch`) among their parts, the field there taking the strip's free
+room, no narrower than 160 pixels.
 
 ## The bar at the foot
 

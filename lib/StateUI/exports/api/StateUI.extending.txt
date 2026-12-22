@@ -914,6 +914,7 @@ swift.conformance ScrollView: StateUI.VisualElementProperties
 swift.conformance ScrollViewContract: StateUI.Contract
 swift.conformance ScrollViewContract: StateUI.ElementContract
 swift.conformance ScrollViewProperties: StateUI.PropertyContainer
+swift.conformance SearchCollapse: StateUI.HostRepresentable
 swift.conformance SearchField: StateUI.AutomationElement
 swift.conformance SearchField: StateUI.BorderElement
 swift.conformance SearchField: StateUI.Element
@@ -1711,6 +1712,7 @@ swift.init ScreenDirections.init(rawValue:): init(rawValue: Int32)
 swift.init ScrollAlignment.init(rawValue:): init?(rawValue: Int32)
 swift.init ScrollEdgeTreatment.init(rawValue:): init?(rawValue: Int32)
 swift.init ScrollIndicatorVisibility.init(rawValue:): init?(rawValue: Int32)
+swift.init SearchCollapse.init(rawValue:): init?(rawValue: Int32)
 swift.init SelectionMode.init(rawValue:): init?(rawValue: Int32)
 swift.init SessionPhase.init(rawValue:): init?(rawValue: Int32)
 swift.init SidebarViewPane.init(rawValue:): init?(rawValue: Int32)

@@ -290,7 +290,8 @@ final class UIKitRuntime {
         #endif
         return HostDeviceInfo(
             formFactor: device.userInterfaceIdiom == .pad ? .tablet : .phone, platform: "iOS", model: device.model,
-            manufacturer: "Apple", name: device.name, platformVersion: device.systemVersion, isVirtual: isVirtual)
+            manufacturer: "Apple", name: device.name, platformVersion: device.systemVersion, isVirtual: isVirtual,
+            searchEdge: device.userInterfaceIdiom == .phone ? .bottom : .top)
     }
 
     /// Shows every StateUI window in a window scene of its own, the first waiting one; a window the tree no longer

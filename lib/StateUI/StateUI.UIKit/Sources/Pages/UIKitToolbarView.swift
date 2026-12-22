@@ -70,6 +70,7 @@ final class UIKitToolbarView: UIToolbar {
 
     /// The material is painted at the bar's own size: a gradient is a picture as large as the bar.
     override func layoutSubviews() {
+        fitSearch()
         super.layoutSubviews()
         if painted != bounds.size { dress() }
     }
@@ -101,8 +102,19 @@ final class UIKitToolbarView: UIToolbar {
     private func widthOfItems(height: CGFloat) -> CGFloat {
         if let naturalWidth, measuredTraits == traitCollection { return naturalWidth }
         guard !measuringItems.isEmpty, let window else { return 0 }
-        let width = UIView.layoutFittingExpandedSize.width
-        let probe = UIToolbar(frame: CGRect(x: 0, y: 0, width: width, height: height))
+        guard let measured = Self.width(of: measuringItems, height: height, in: window) else {
+            // Before the window has laid the controls out, another read can obtain their frames.
+            return measuringItems.reduce(0) { $0 + $1.width }
+        }
+        naturalWidth = measured
+        measuredTraits = traitCollection
+        return measured
+    }
+
+    /// How wide UIKit stands `items` on a toolbar `height` tall in `window`, its outer insets included; nil before the
+    /// window has laid the controls out.
+    static func width(of items: [UIBarButtonItem], height: CGFloat, in window: UIWindow) -> CGFloat? {
+        let probe = UIToolbar(frame: CGRect(x: 0, y: 0, width: UIView.layoutFittingExpandedSize.width, height: height))
         probe.isHidden = true
         probe.isUserInteractionEnabled = false
         probe.accessibilityElementsHidden = true
@@ -110,27 +122,26 @@ final class UIKitToolbarView: UIToolbar {
         probe.traitOverrides.layoutDirection = .leftToRight
         window.addSubview(probe)
         defer { probe.removeFromSuperview() }
-        probe.setItems(measuringItems + [.flexibleSpace()], animated: false)
+        probe.setItems(items + [.flexibleSpace()], animated: false)
         probe.setNeedsLayout()
         probe.layoutIfNeeded()
-        let frames = measuringItems.compactMap { $0.frame(in: probe) }.filter { !$0.isEmpty }
-        let measured: CGFloat
-        if let run = frames.reduce(nil, { (span: CGRect?, item) in span?.union(item) ?? item }) {
-            // The run stands at the start. Read its native outer inset there; fixed room at either end
-            // belongs to that end alone. Nothing depends on where UIKit places a second arrangement.
-            let fixedRoom = { (item: UIBarButtonItem) in
-                item.customView == nil && item.image == nil && (item.title ?? "").isEmpty
-            }
-            let start = measuringItems.prefix(while: fixedRoom).reduce(0) { $0 + $1.width }
-            let end = measuringItems.reversed().prefix(while: fixedRoom).reduce(0) { $0 + $1.width }
-            measured = (run.maxX + max(0, run.minX - start) + end).rounded(.up)
-        } else {
-            // Before the window has laid the controls out, another read can obtain their frames.
-            return measuringItems.reduce(0) { $0 + $1.width }
+        let frames = items.compactMap { $0.frame(in: probe) }.filter { !$0.isEmpty }
+        guard let run = frames.reduce(nil, { (span: CGRect?, item) in span?.union(item) ?? item }) else { return nil }
+        // The run stands at the start. Read its native outer inset there; fixed room at either end
+        // belongs to that end alone. Nothing depends on where UIKit places a second arrangement.
+        let fixedRoom = { (item: UIBarButtonItem) in
+            item.customView == nil && item.image == nil && (item.title ?? "").isEmpty
         }
-        naturalWidth = measured
-        measuredTraits = traitCollection
-        return measured
+        let start = items.prefix(while: fixedRoom).reduce(0) { $0 + $1.width }
+        let end = items.reversed().prefix(while: fixedRoom).reduce(0) { $0 + $1.width }
+        return (run.maxX + max(0, run.minX - start) + end).rounded(.up)
+    }
+}
+
+extension UIToolbar {
+    /// Hands the search this toolbar holds as a view of its own the room the other items leave.
+    func fitSearch() {
+        items?.lazy.compactMap { $0.customView as? UIKitBarSearchHolder }.first?.fit(in: self)
     }
 }
 #endif

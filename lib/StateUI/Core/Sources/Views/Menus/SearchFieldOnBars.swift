@@ -15,13 +15,30 @@ extension SearchField {
             + "written with \(names.joined(separator: ", ")), it stands on no bar"
     }
 
-    /// What is said of a search field written on a page's foot.
-    static let offTheFoot = "A page's search stands on its top bar: a SearchField written in .toolbar(.bottom) was left out. "
-        + "Use .toolbar { SearchField($query) } on the page or put the field beside the bar."
+    /// When the search stands on its bar as its magnifier alone, which opens the field across the bar until it is
+    /// closed holding no words: `.automatic`, the default, as the platform's bars do; `.always`, however wide the bar.
+    ///
+    ///     .toolbar {
+    ///         SearchField($query).collapses(.always)
+    ///         Button("Add") { add() }
+    ///     }
+    ///
+    /// Off a bar a search field is a field: written there it is left out, which is said.
+    public func collapses(_ value: SearchCollapse) -> Modified {
+        let key = ToolbarSearchFieldContract.collapses.token
+        return modified { field in
+            // The bar's member, which a field in content wears not: put on it as it is, for its bar to take.
+            field.properties[key] = value.memberValue
+            // Run as a field in content is described; a bar takes the value and never runs it.
+            field.readsWhenDescribed(writing: key) { field in
+                field.properties[key] = nil
+                complain(Self.collapsesOffABar, code: .unsupportedContext)
+            }
+        }
+    }
 
-    /// What is said of a search written in a toolbar standing in content: it is left out.
-    static let offAToolbar = "A page's search stands on its top bar: a SearchField written in a Toolbar was left out. "
-        + "Use .toolbar { SearchField($query) } on the page or put the field beside the bar."
+    /// What is said of a search field in content told when to collapse.
+    static let collapsesOffABar = "A SearchField collapses on a bar alone: .collapses written on one in content was left out"
 
     /// What a search field on a bar is: the bar's search, its text crossing as it does in content - the state's own
     /// attachment, both ways, which nobody reads as the bar is described - or its written words; its placeholder and
@@ -29,9 +46,9 @@ extension SearchField {
     /// Design: docs/design/views/builders.md#a-search-field-on-a-bar
     @MainActor
     func barProjection() -> Projection {
-        let text = TextElementContract.text.token
+        let text = TextElementContract.text.token, collapses = ToolbarSearchFieldContract.collapses.token
         var made = node.projected(onto: Node(contract: ToolbarSearchFieldContract.self), by: ProjectionRules(
-            own: [text], carried: ProjectionRules.worn(by: ToolbarSearchFieldContract.self),
+            own: [text, collapses], carried: ProjectionRules.worn(by: ToolbarSearchFieldContract.self),
             readStates: [EnabledElementContract.isEnabled.token, PlaceholderElementContract.placeholder.token],
             carriedEvents: [SubmitElementContract.submitted.token]))
         if let tie = node.driven[text] {
@@ -39,6 +56,7 @@ extension SearchField {
         } else if let written = node.properties[text] {
             made.made.properties[text] = written
         }
+        made.made.properties[collapses] = node.properties[collapses]
         made.refusing = Array(Set(made.refusing)).sorted()
         made.leftOut = Array(Set(made.leftOut)).sorted()
         if !made.refusing.isEmpty {

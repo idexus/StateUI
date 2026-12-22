@@ -29,8 +29,11 @@ struct UIKitPageChrome {
     var overflow: [[UIKitToolbarAction]] = []
     /// What the bar's close button does, where the page's stack stands in a sheet and offers one; nil for none.
     var closes: (() -> Void)?
-    /// The page's search, the search controller the navigation item holds; nil for none.
+    /// The page's search, the search controller the navigation item holds; nil for none. Whether it is the bar's at the
+    /// page's foot, which the system stands among its items, and whether it always collapses into its magnifier.
     var search: UISearchController?
+    var searchStandsAtTheFoot = false
+    var searchCollapses = false
 
     /// What the bar's buttons say, the leading groups, the trailing, the overflow and the close.
     var buttonsSaid: [[UIKitToolbarAction.Said]] {
@@ -59,6 +62,16 @@ struct UIKitPageChrome {
         } else if item.titleView is UIKitNoTitleView {
             item.titleView = nil
         }
+        // Each bar's search stands on that bar: the system moves a phone's to the foot unless it is told not to.
+        // Design: docs/design/platforms/uikit/pages.md#the-bars-search
+        if item.searchBarPlacementAllowsToolbarIntegration != searchStandsAtTheFoot {
+            item.searchBarPlacementAllowsToolbarIntegration = searchStandsAtTheFoot
+        }
+        let placement: UINavigationItem.SearchBarPlacement = searchCollapses ? .integratedButton
+            : searchStandsAtTheFoot ? .integrated : .automatic
+        if item.preferredSearchBarPlacement != placement { item.preferredSearchBarPlacement = placement }
+        // Under the title it stays in sight: a search hidden until the page is pulled down is one nobody sees.
+        item.hidesSearchBarWhenScrolling = false
         if item.searchController !== search {
             item.searchController = search
             (search?.searchBar as? UIKitBarSearchView)?.item = item

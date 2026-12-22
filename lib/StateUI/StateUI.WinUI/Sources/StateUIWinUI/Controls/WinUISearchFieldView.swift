@@ -19,8 +19,37 @@ final class WinUISearchFieldView: WinUITextInputView {
         measuredOnOneLine(width: width, height: height)
     }
 
+    /// Told as the bar it stands on may stand it otherwise: it lets the keyboard go - true - or the program writes its
+    /// words.
+    private var onStandingChanged: ((_ letsKeyboardGo: Bool) -> Void)?
+
+    /// Whether its element says it takes input.
+    private(set) var takesInput = true
+
     init() {
         super.init { number in stateui_winui_search_make(number) }
+    }
+
+    /// Stands on a bar laying it out itself, which `changed` tells.
+    func standsOnABar(_ changed: @escaping (_ letsKeyboardGo: Bool) -> Void) {
+        onStandingChanged = changed
+        setFocusChanged { [weak self] focused in if !focused { self?.onStandingChanged?(true) } }
+    }
+
+    /// Leaves such a bar.
+    func leavesItsBar() {
+        onStandingChanged = nil
+        setFocusChanged(nil)
+    }
+
+    override func setText(_ text: String) {
+        super.setText(text)
+        onStandingChanged?(false)
+    }
+
+    override func setEnabled(_ enabled: Bool) {
+        super.setEnabled(enabled)
+        takesInput = enabled
     }
 
     override func setCasing(_ textCase: TextCase) {

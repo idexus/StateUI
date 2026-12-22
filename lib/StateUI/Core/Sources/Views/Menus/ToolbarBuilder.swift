@@ -36,8 +36,7 @@ public enum ToolbarBuilder {
         ToolbarContent(groups: expression.flatMap { $0.onBar.standingAlone })
     }
 
-    /// A search field: on a page's bar the bar's search, standing where its platform stands one, its text the state's
-    /// as in content.
+    /// A search field: the bar's search, its text the state's as in content.
     public static func buildExpression(_ expression: SearchField) -> ToolbarContent {
         ToolbarContent(groups: BarItem(expression.barProjection()).standingAlone)
     }

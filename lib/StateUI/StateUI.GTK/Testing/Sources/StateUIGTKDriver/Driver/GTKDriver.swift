@@ -391,7 +391,21 @@ final class GTKDriver: HostDriver {
         }
     }
 
+    /// How the bar's search `element` stands: always collapsed while its bar shows its magnifier - on a header bar the
+    /// toggle its search bar is hidden behind - else as its field.
+    private func searchCollapses(_ element: MountedElement) throws -> SearchCollapse {
+        let field = (element.native as? GTKElement)?.view
+        if let search = bottomToolbars().compactMap(\.search).first(where: { $0.field === field }) {
+            return search.standing == .folded ? .always : .automatic
+        }
+        guard let bars = pageBars().first(where: { $0.chrome.search === field && field != nil }),
+              let searching = bars.searchingForTesting
+        else { throw DriverCannot(reading: ToolbarSearchFieldContract.collapses.token, of: element) }
+        return gtk_search_bar_get_search_mode(searching.bar.opaque) == 0 ? .always : .automatic
+    }
+
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
+        if property == ToolbarSearchFieldContract.collapses.token { return try searchCollapses(element).memberValue }
         if property == ZStackContract.localDropRefused.token, let surface = (element.native as? GTKElement)?.view {
             // What the surface answers a part of its own carried over it, as GTK asks it while the drag moves.
             return (surface.localDropAction(carrying: true) == GdkDragAction(rawValue: 0)).memberValue

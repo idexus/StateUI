@@ -210,4 +210,85 @@ final class WinUIToolbarViewTests: XCTestCase {
             XCTAssertFalse(toolbar.isShown, "its actions changing show it no more")
         }
     }
+
+    /// A SEARCH IS A BOX BETWEEN THE ROW'S COMMAND BARS, the actions written before it before it and those after it
+    /// after; with no room it folds into its magnifier among the actions, which opens it across the row until it lets
+    /// the keyboard go empty; one that always collapses is its magnifier however wide the row.
+    func testASearchTakesTheRoomLeftOrFolds() throws {
+        try onUIThread {
+            let (query, wide) = (State(wrappedValue: ""), State(wrappedValue: 600.0))
+            let collapse = State(wrappedValue: SearchCollapse.automatic)
+            let host = WinUIRuntime.running {
+                VStack {
+                    Toolbar {
+                        Button("Add") {}.id("add")
+                        SearchField(query.projectedValue).collapses(collapse.wrappedValue).id("search")
+                        Button("Sort") {}.id("sort")
+                    }.id("bar")
+                }
+                .width(wide.wrappedValue)
+                .alignment(horizontal: .start)
+            }
+            let bar = try XCTUnwrap(host.views(WinUIToolbarView.self).first).bar
+            host.settle { bar.standing == .field && bar.search != nil }
+            let titles = { bar.drawn.map(\.title) }
+            XCTAssertEqual(bar.standing, .field)
+            XCTAssertEqual(titles(), ["Add", "Sort"], "around the box")
+
+            wide.wrappedValue = 220
+            host.settle { bar.standing == .folded }
+            let search = CoreLink().chromeWords.search
+            XCTAssertEqual(titles(), ["Add", search, "Sort"], "its magnifier where it was written")
+
+            bar.chose(1)
+            host.settle { bar.standing == .opened }
+            XCTAssertEqual(bar.standing, .opened)
+            XCTAssertEqual(titles(), [], "across the row")
+
+            query.wrappedValue = "rain"
+            host.runtime.pump.turn()
+            bar.search?.focusChanged(true)
+            bar.search?.focusChanged(false)
+            XCTAssertEqual(bar.standing, .opened, "words nobody sees narrow no page")
+            query.wrappedValue = ""
+            host.runtime.pump.turn()
+            XCTAssertEqual(bar.standing, .opened, "emptied under the keyboard it holds")
+            bar.search?.focusChanged(true)
+            bar.search?.focusChanged(false)
+            XCTAssertEqual(bar.standing, .folded, "let go empty")
+
+            wide.wrappedValue = 600
+            host.settle { bar.standing == .field }
+            XCTAssertEqual(bar.standing, .field, "room again")
+            collapse.wrappedValue = .always
+            host.settle { bar.standing == .folded }
+            XCTAssertEqual(titles(), ["Add", search, "Sort"], "always its magnifier")
+        }
+    }
+
+    /// ON THE TITLE BAR a search that always collapses is a magnifier after the actions until it is opened, then the
+    /// box in the bar's middle.
+    func testOnTheTitleBarACollapsedSearchIsAMagnifier() throws {
+        try onUIThread {
+            let query = State(wrappedValue: "")
+            let host = WinUIRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Notes").pageTitle("Notes").toolbar {
+                        Button("Add") {}
+                        SearchField(query.projectedValue).collapses(.always).id("search")
+                    }
+                } destination: { _ in Text("Note") }
+            }
+            let bar = try XCTUnwrap(host.window).titleBar
+            let search = CoreLink().chromeWords.search
+            host.settle { bar.drawn.map(\.title) == ["Add", search] }
+            XCTAssertEqual(bar.drawn.map(\.title), ["Add", search])
+            XCTAssertTrue(stateui_winui_title_bar_middle_holds(bar.handle, nil))
+
+            bar.chose(1)
+            host.settle { bar.drawn.map(\.title) == ["Add"] }
+            XCTAssertEqual(bar.drawn.map(\.title), ["Add"])
+            XCTAssertFalse(stateui_winui_title_bar_middle_holds(bar.handle, nil), "the box in the middle")
+        }
+    }
 }

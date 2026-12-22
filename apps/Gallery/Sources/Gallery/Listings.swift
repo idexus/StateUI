@@ -1424,11 +1424,18 @@ enum Listings {
         private let items = ["Alpha", "Beta", "Gamma", "Delta"]
 
         @State private var query = ""
+        @State private var edge = ToolbarEdge.searchEdge
+        @State private var collapses = false
 
         var body: some View {
             VStack {
                 Text("Search from the bar; these rows follow it.")
                     .font(.size(14))
+
+                Picker([ToolbarEdge.top, .bottom], selection: $edge) { $0 == .top ? "Top bar" : "Foot" }
+                    .accessibilityLabel("Bar")
+                    .kind(.segmented)
+                SwitchRow("Always a magnifier", $collapses)
 
                 VStack {
                     ForEach(matches) { item in
@@ -1441,17 +1448,23 @@ enum Listings {
                     .font(.size(12))
                     .textColor(Palette.subtle)
 
-                Button("Clear the search") { query = "" }
-                    .isEnabled(!query.isEmpty)
-                    .alignment(horizontal: .center)
+                // A toolbar in content has a search of its own, among its items.
+                Toolbar {
+                    Button("Clear") { query = "" }
+                        .isEnabled(!query.isEmpty)
+                    SearchField($query)
+                        .placeholder("Search here too")
+                        .collapses(collapses ? .always : .automatic)
+                        .accessibilityIdentifier("bar-search.inline")
+                }
             }
             .spacing(12)
-            // Written on the bar, the field is the page's search: a Mac's toolbar's search item, the system's search on
-            // an iPhone and an iPad, the bar's search action on Android, the title bar's search box on Windows, a
-            // magnifier revealing a search bar on GNOME, a search box folding into its magnifier in a browser.
-            .toolbar {
+            // It stands on the bar it is written on: `.searchEdge` is the one the platform searches a page from, the
+            // foot on an iPhone, the top elsewhere.
+            .toolbar(edge) {
                 SearchField($query)
                     .placeholder("Search the list")
+                    .collapses(collapses ? .always : .automatic)
                     .accessibilityIdentifier("bar-search.query")
             }
         }

@@ -16,6 +16,10 @@ final class GTKBottomToolbar {
     private let more: GTKWidget
     private let moreList: GTKWidget
 
+    /// The bar's search; nil for none. And the width it last stood in.
+    private(set) var search: GTKBarSearch?
+    private var width = 0.0
+
     /// What it shows, as it was last drawn.
     private(set) var actions = GTKBottomToolbarActions()
 
@@ -63,7 +67,14 @@ final class GTKBottomToolbar {
             while let child = gtk_widget_get_first_child(edge) { gtk_box_remove(edge.of(GtkBox.self), child) }
         }
         (buttons, labels) = ([], [])
-        for (edge, groups) in [(start, next.leading), (end, next.trailing)] {
+        hold(next.search)
+        let place = next.search?.place ?? 0
+        // With a search the groups stand in its row, before it and after it.
+        let runs = search.map { search in
+            [(search.leading, next.leading), (search.before, Array(next.trailing.prefix(place))),
+             (search.after, Array(next.trailing.dropFirst(place)))]
+        } ?? [(start, next.leading), (end, next.trailing)]
+        for (edge, groups) in runs {
             for group in groups {
                 let (box, joined) = GTKPageBars.box(of: group, on: .bottom)
                 for action in group {
@@ -91,7 +102,36 @@ final class GTKBottomToolbar {
                 return button
             }
         }
-        if !next.overflow.isEmpty { gtk_box_append(end.of(GtkBox.self), more) }
+        if !next.overflow.isEmpty { gtk_box_append((search?.after ?? end).of(GtkBox.self), more) }
+        standSearch()
+    }
+
+    /// Holds `said` as the bar's search, its row across the bar; the one it held keeps standing as it does.
+    private func hold(_ said: (field: GTKView, place: Int, collapses: Bool)?) {
+        if let search {
+            for run in [search.leading, search.before, search.after] {
+                while let child = gtk_widget_get_first_child(run) { gtk_box_remove(run.of(GtkBox.self), child) }
+            }
+        }
+        let field = said?.field as? GTKSearchFieldView
+        if field !== search?.field {
+            search?.release()
+            search = field.map { GTKBarSearch($0) { [weak self] in self?.standSearch() } }
+            gtk_action_bar_set_center_widget(widget.opaque, search?.row)
+        }
+        search?.take(collapses: said?.collapses == true, saying: CoreLink().chromeWords.search)
+    }
+
+    /// Stands the bar's search in the room a bar `width` wide leaves it.
+    func fit(width: Double) {
+        guard width > 0, width != self.width else { return }
+        self.width = width
+        standSearch()
+    }
+
+    private func standSearch() {
+        guard let search, width > 0 else { return }
+        search.stand(in: width) { GTKBarSearch.natural(widget) }
     }
 
     /// The rows of the More menu: its buttons, and the lines between its sections.

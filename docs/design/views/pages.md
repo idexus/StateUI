@@ -225,8 +225,8 @@ and the view's background shows where the bar is given none. Holding
 nothing, a toolbar stands not shown, as a view hidden does: no room, and no
 spacing of its own in the layout holding it.
 
-A search field stands on a page's top bar alone: written in a `Toolbar` it
-is left out and said by name (`SearchField.offAToolbar`). A `Toolbar`
+A search field in a `Toolbar` is the toolbar's own search, among its parts
+([a bar's search](../host/pages.md#a-bars-search)). A `Toolbar`
 written inside a control's content is left out as any control is there.
 
 ## An arrangement is a view

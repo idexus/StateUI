@@ -2,7 +2,7 @@
 
 # ToolbarSearchField
 
-The page's search on its bar - what a `SearchField` written in `.toolbar { }` is - standing where its platform stands a bar's search.
+The search on a bar - what a `SearchField` written in `.toolbar { }` or a `Toolbar` is - standing on the bar it is written on, as its platform stands a bar's search.
 
 ```swift
 @State var query = ""
@@ -34,20 +34,23 @@ Inherits: [AutomationElement](tiers/AutomationElement.md) · [PlaceholderElement
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (6)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>5 ✅ · 1 –</td><td><code>NSSearchToolbarItem</code> at the bar's end, which AppKit keeps in sight as the other items go behind its overflow</td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>6 ✅</td><td>the navigation item's <code>UISearchController</code>, where the system stands a page's search</td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>6 ✅</td><td>the search field as the <code>Toolbar</code>'s collapsible action view, behind a magnifier</td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>5 ✅ · 1 –</td><td><code>AutoSuggestBox</code> in the <code>TitleBar</code>'s content</td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>4 ✅ · 2 –</td><td>a search <code>GtkToggleButton</code> in the <code>AdwHeaderBar</code> revealing a <code>GtkSearchBar</code> with its <code>GtkSearchEntry</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>6 ✅</td><td><code>&lt;input type="search"&gt;</code> at the end of the window's bar</td></tr></tbody>
+<thead><tr><th>Host</th><th>Created</th><th>Members (7)</th><th>Realization</th></tr></thead>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>6 ✅ · 1 –</td><td><code>NSSearchToolbarItem</code> at the bar's end, which AppKit keeps in sight as the other items go behind its overflow; an <code>NSSearchField</code> on the strip at the page's foot</td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>7 ✅</td><td>the navigation item's <code>UISearchController</code>, on its bar or among a phone's <code>toolbarItems</code>; its <code>UISearchBar</code> in another <code>UIToolbar</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>7 ✅</td><td>the search field as the <code>Toolbar</code>'s collapsible action view, behind a magnifier</td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>6 ✅ · 1 –</td><td><code>AutoSuggestBox</code> in the <code>TitleBar</code>'s content, or between a foot's <code>CommandBar</code>s</td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>5 ✅ · 2 –</td><td>a search <code>GtkToggleButton</code> in the <code>AdwHeaderBar</code> revealing a <code>GtkSearchBar</code> with its <code>GtkSearchEntry</code>; the entry in a <code>GtkActionBar</code> at the page's foot</td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>7 ✅</td><td><code>&lt;input type="search"&gt;</code> at the end of the window's bar, or in the free room of a strip</td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/ToolbarSearchFieldContract.swift`.
 
 ## ToolbarSearchField's own members
 
-ToolbarSearchField declares no members of its own.
+<table>
+<thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
+<tbody><tr></tr><tr><td><code>collapses</code></td><td>property</td><td><code>SearchCollapse</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+</table>
 
 ## From [AutomationElement](tiers/AutomationElement.md)
 

@@ -17,16 +17,32 @@
     /// The groups behind the overflow, each a section of it, in reading order.
     public private(set) var overflowSections: [[MountedElement]] = []
 
-    /// The page's search on the bar, apart from its actions (`ToolbarSearchField`): the first in reading order - the
-    /// nearest declarer's - nil for none.
+    /// The search on the bar (`ToolbarSearchField`): the first in reading order - the nearest declarer's - nil for
+    /// none. A page's top bar stands it apart from its actions, as its platform does; a bar at a page's foot and a
+    /// toolbar standing in content hold it among their parts (`BarPart.search`).
+    /// Design: docs/design/host/pages.md#a-bars-search
     public private(set) var search: MountedElement?
 
     /// What is said, once, of a search declared for a bar already holding one: it is left out.
-    public static let secondSearchWords = "A page's bar holds one search: a second SearchField declared for it was left out"
+    public static let secondSearchWords = "A bar holds one search: a second SearchField declared for it was left out"
+
+    /// What is said, once, of a search at the foot of a page whose top bar holds one: it is left out.
+    public static let bothBarsSearchWords = "A page holds one search on its bars: the SearchField in .toolbar(.bottom) was "
+        + "left out beside the top bar's"
 
     /// Whether the bar holds no action, on it or behind its overflow - its room alone holds none.
     public var isEmpty: Bool {
         BarPart.groups(of: start).isEmpty && BarPart.groups(of: end).isEmpty && overflowSections.isEmpty
+    }
+
+    /// Whether the bar holds nothing to show: no action and no search.
+    public var holdsNothing: Bool { isEmpty && search == nil }
+
+    /// How many of the groups at the bar's end stand before the search held among them: those written before it there;
+    /// none where it stands at the start, or the bar holds none.
+    public var groupsBeforeSearch: Int {
+        let place = end.firstIndex { if case .search = $0 { true } else { false } }
+        return place.map { BarPart.groups(of: Array(end[..<$0])).count } ?? 0
     }
 
     /// The actions at the end in reading order, for a bar that draws no groups.
@@ -36,8 +52,8 @@
     public init() {}
 
     /// The actions of `declared` standing in `pane` of a sidebar view's bar - all of them where it is nil, a page off
-    /// any sidebar view - its sidebar shown on screen or not.
-    init(_ declared: [Declared], pane: SidebarViewPane?, sidebarShown: Bool) {
+    /// any sidebar view - its sidebar shown on screen or not; its search among its parts where `holdsSearch` says.
+    init(_ declared: [Declared], pane: SidebarViewPane?, sidebarShown: Bool, holdsSearch: Bool = false) {
         var placed: [(group: Declared, position: ToolbarPosition, index: Int)] = []
         for (index, group) in declared.enumerated() {
             guard var position = group.position else { continue }
@@ -61,24 +77,45 @@
             }
             let standing = placed.filter { $0.position == position }.sorted { key($0) < key($1) }
             for each in standing {
-                take(searchOf: each.group.element)
-                guard let part = Self.part(of: each.group.element) else { continue }
+                let searches = take(searchOf: each.group.element)
+                guard let part = searches && holdsSearch ? search.map(BarPart.search) : Self.part(of: each.group.element)
+                else { continue }
                 switch position {
                 case .start: start.append(part)
                 case .end: end.append(part)
-                case .overflow: if case .group(let items) = part { overflowSections.append(items) }
+                // No menu holds a field: a search placed behind the overflow stands at the bar's end.
+                case .overflow:
+                    switch part {
+                    case .group(let items): overflowSections.append(items)
+                    case .search: end.append(part)
+                    case .space: break
+                    }
                 }
             }
         }
         // Room alone stands on no bar: with no action, neither does the room among them.
-        if BarPart.groups(of: start + end).isEmpty { (start, end) = ([], []) }
+        if BarPart.groups(of: start + end).isEmpty, !holdsSearch || search == nil { (start, end) = ([], []) }
     }
 
     /// Takes the search `group` holds as the bar's, where the bar holds none yet; a second is left out, said once.
-    private mutating func take(searchOf group: MountedElement) {
-        guard let found = group.children.first(where: { $0.type == .toolbarSearchField }) else { return }
-        guard search == nil else { return Complaints.say(Self.secondSearchWords) }
+    /// Answers whether it took one.
+    private mutating func take(searchOf group: MountedElement) -> Bool {
+        guard let found = group.children.first(where: { $0.type == .toolbarSearchField }) else { return false }
+        guard search == nil else {
+            Complaints.say(Self.secondSearchWords)
+            return false
+        }
         search = found
+        return true
+    }
+
+    /// The same bar with no search on it.
+    func withoutSearch() -> ChromeActions {
+        var bar = self
+        bar.search = nil
+        let kept = { (parts: [BarPart]) in parts.filter { if case .search = $0 { false } else { true } } }
+        (bar.start, bar.end) = (kept(start), kept(end))
+        return bar
     }
 
     /// What a declared group stands as on its bar: its room where it holds one, else its items; nothing where it

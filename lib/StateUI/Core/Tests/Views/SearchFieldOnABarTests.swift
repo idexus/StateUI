@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 @_spi(Host) @testable import StateUI
+import Synchronization
 import XCTest
 
 /// What a search narrows: the words searched for, and where.
@@ -218,8 +219,8 @@ final class SearchFieldOnABarTests: XCTestCase {
         }
     }
 
-    /// A page's search stands on its top bar: written on its foot it is left out, which is said.
-    func testOnAPagesFootItIsLeftOut() throws {
+    /// A search stands on the bar it is written on: at the page's foot its group says the foot's edge.
+    func testAtAPagesFootItIsTheFootsSearch() throws {
         let query = State(wrappedValue: "")
         let patch = Renders().render(VStack {
             Text("Page").toolbar(.bottom) {
@@ -227,8 +228,44 @@ final class SearchFieldOnABarTests: XCTestCase {
                 Button("Add") {}.id("add")
             }
         }.node)
-        XCTAssertNil(patch.subtree.first { $0.id == .named("search") })
-        XCTAssertNotNil(patch.subtree.first { $0.id == .named("add") }, "the rest stands")
-        XCTAssertTrue(hasComplained(SearchField.offTheFoot))
+        let groups = patch.subtree.filter { $0.type == ToolbarGroupContract.nodeType }
+        XCTAssertEqual(try search(in: patch).type, ToolbarSearchFieldContract.nodeType)
+        XCTAssertEqual(groups.map { $0.properties[ToolbarGroupContract.barEdge.token] },
+                       [ToolbarEdge.bottom.memberValue, ToolbarEdge.bottom.memberValue])
+        XCTAssertEqual(try attachment(in: patch).direction, .inOut, "handed the state, as on the top bar")
+    }
+
+    /// `.searchEdge` is the edge the host says its platform searches a page from: the top until one says the foot.
+    func testTheSearchEdgeIsTheHosts() {
+        let device = StandardEnvironment.device.info
+        let report = { (edge: ToolbarEdge?) in
+            HostBoundary.setDeviceInfo(HostDeviceInfo(
+                formFactor: device.formFactor, platform: device.platform, model: device.model,
+                manufacturer: device.manufacturer, name: device.name, platformVersion: device.platformVersion,
+                isVirtual: device.isVirtual, searchEdge: edge ?? .top))
+        }
+        defer { report(nil) }
+        XCTAssertEqual(ToolbarEdge.searchEdge, .top)
+
+        report(.bottom)
+        XCTAssertEqual(ToolbarEdge.searchEdge, .bottom)
+        let node = Text("Page").toolbar(.searchEdge) { SearchField("") }.node
+        XCTAssertEqual(node.children.first?.properties[ToolbarGroupContract.barEdge.token], ToolbarEdge.bottom.memberValue)
+    }
+
+    /// When it collapses is the bar's search's to say; a field in content has no bar to collapse on, and leaves it out
+    /// by name.
+    func testCollapsingIsABarsAlone() throws {
+        let key = ToolbarSearchFieldContract.collapses.token
+        let heard = Mutex<[String]>([])
+        Complaints.route { complaint in heard.withLock { $0.append(complaint.message) } }
+        let onABar = Renders().render(page { SearchField("").collapses(.always).id("search") })
+        Complaints.route(to: nil)
+        XCTAssertEqual(try search(in: onABar).properties[key], SearchCollapse.always.memberValue)
+        XCTAssertEqual(heard.withLock { $0 }, [], "nothing is said on a bar")
+
+        let inContent = Renders().render(VStack { SearchField("").collapses(.always).id("search") }.node)
+        XCTAssertNil(try search(in: inContent).properties[key])
+        XCTAssertTrue(hasComplained(SearchField.collapsesOffABar))
     }
 }

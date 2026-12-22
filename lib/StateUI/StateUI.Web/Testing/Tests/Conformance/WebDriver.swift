@@ -145,7 +145,17 @@ final class WebDriver: HostDriver {
         runtime?.frame()
     }
 
+    /// How the bar's search `element` stands: always collapsed while its bar shows its magnifier, else as its field.
+    private func searchCollapses(_ element: MountedElement) throws -> SearchCollapse {
+        guard let field = (element.native as? WebElement)?.view else {
+            throw DriverCannot(reading: ToolbarSearchFieldContract.collapses.token, of: element)
+        }
+        let shown = try WebBrowser.truth("!e.closest('[hidden]') && e.getClientRects().length > 0", on: field.node)
+        return shown ? .automatic : .always
+    }
+
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
+        if property == ToolbarSearchFieldContract.collapses.token { return try searchCollapses(element).memberValue }
         if property == ZStackContract.localDropRefused.token, let surface = (element.native as? WebElement)?.view {
             // What the surface answers a part of its own over it, as the page tells the browser while the drag moves.
             return (try WebBrowser.evaluate("e.stateuiDropEffect()", on: surface.node) == "none").memberValue

@@ -43,10 +43,16 @@
             : ((inset, starts), (width - inset - ends, ends))
     }
 
-    /// The free room of a bar standing `start` and `end`: room saying no width is flexible.
+    /// The free room of a bar standing `start` and `end`: room saying no width is flexible, and so is the search
+    /// where it stands as a field (`searchIsField`).
     @MainActor
-    public init(start: [BarPart], end: [BarPart]) {
-        let flexible = { (part: BarPart) in if case .space = part { part.fixedWidth == nil } else { false } }
-        self.init(start: start, end: end, isFlexibleRoom: flexible)
+    public init(start: [BarPart], end: [BarPart], searchIsField: Bool = false) {
+        self.init(start: start, end: end) { part in
+            switch part {
+            case .space: part.fixedWidth == nil
+            case .search: searchIsField
+            case .group: false
+            }
+        }
     }
 }

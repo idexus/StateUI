@@ -34,7 +34,11 @@ extension UIKitElement {
             return toggle.setContent(element.controlContent?.uiKit.layoutItem, direction: element.layoutDirection)
         }
         // A toolbar standing in content shows its own groups, by a bar's rules.
-        if let bar = view as? UIKitToolbarView { return bar.show(Self.toolbar(element.toolbarActions)) }
+        if let bar = view as? UIKitToolbarView {
+            var toolbar = Self.toolbar(element.toolbarActions)
+            toolbar.showsAgain = { [weak self] in self?.arrangeChildren() }
+            return bar.show(toolbar)
+        }
         guard let layout = view as? UIKitLayoutView else { return }
         if let split = layout as? UIKitSplitView, let presentation = element.splitPresentation { split.connect(presentation) }
         if let handle = layout as? UIKitSplitDivider {

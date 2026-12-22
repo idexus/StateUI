@@ -230,7 +230,44 @@ class GTKTextFieldView: GTKView, GTKTextInputView {
 /// Design: docs/design/platforms/gtk/controls.md#a-search-field
 @MainActor
 final class GTKSearchFieldView: GTKTextFieldView {
+    /// Told as the bar it stands on may stand it otherwise: it lets the keyboard go - true - or the program writes its
+    /// words.
+    var onStandingChanged: ((_ letsKeyboardGo: Bool) -> Void)?
+
+    /// Whether it holds the keyboard.
+    private(set) var holdsKeyboard = false
+
     init() {
         super.init { gtk_search_entry_new() }
+        let focus = gtk_event_controller_focus_new()!
+        connectSignal(UnsafeMutableRawPointer(focus), "enter", number: number) {
+            (_: UnsafeMutableRawPointer?, data: gpointer?) in
+            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSearchFieldView)?.holdsKeyboard = true }
+        }
+        connectSignal(UnsafeMutableRawPointer(focus), "leave", number: number) {
+            (_: UnsafeMutableRawPointer?, data: gpointer?) in
+            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSearchFieldView)?.keyboardLeft() }
+        }
+        gtk_widget_add_controller(widget, focus)
+        // Escape ends a search on a bar, as in GNOME's search bar: its words go, and it lets the bar have its room.
+        connect("stop-search") { _, data in
+            MainActor.assumeIsolated { (GTKView.find(viewNumber(data)) as? GTKSearchFieldView)?.stopped() }
+        }
+    }
+
+    override func setText(_ text: String) {
+        super.setText(text)
+        onStandingChanged?(false)
+    }
+
+    private func keyboardLeft() {
+        holdsKeyboard = false
+        onStandingChanged?(true)
+    }
+
+    private func stopped() {
+        guard let onStandingChanged else { return }
+        gtk_editable_set_text(widget.opaque, "")
+        onStandingChanged(true)
     }
 }

@@ -49,6 +49,9 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
     /// The menu the More button opens.
     private let overflowMenu = NSMenu()
 
+    /// The strip's search; nil for none.
+    private(set) var search: AppKitBarSearch?
+
     override var isFlipped: Bool { true }
 
     init() {
@@ -96,6 +99,7 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
             || !same(next.overflow, shown.overflow)
         else { return }
         shown = next
+        hold(searchOf: (next.leading + next.trailing).joined().compactMap(\.search).first)
         leading.setViews(next.leading.map(group), in: .leading)
         let more = next.overflow.isEmpty ? [] : [moreButton(words: CoreLink().chromeWords)]
         trailing.setViews(next.trailing.map(group) + more, in: .leading)
@@ -108,7 +112,16 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
         needsLayout = true
     }
 
-    /// One group's controls, close together.
+    /// Holds `said` as the strip's search, its field over the strip; the one it held stays as it stands.
+    private func hold(searchOf said: (field: AppKitSearchFieldView, collapses: Bool)?) {
+        if search?.field !== said?.field {
+            search?.release()
+            search = said.map { said in AppKitBarSearch(said.field) { [weak self] in self?.needsLayout = true } }
+            if let field = search?.field { addSubview(field) }
+        }
+        if let said { search?.take(collapses: said.collapses, saying: CoreLink().chromeWords.search) }
+    }
+
     /// What the strip's room is identified by.
     static let roomIdentifier = NSUserInterfaceItemIdentifier("StateUI.room")
 
@@ -126,7 +139,9 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
         return room
     }
 
+    /// One group's controls, close together.
     private func group(_ actions: [AppKitToolbarAction]) -> NSView {
+        if actions.count == 1, actions[0].search != nil, let search { return search.part }
         // Room stands bare, taking what the strip leaves.
         if actions.count == 1, actions[0].isRoom {
             return control(actions[0])
@@ -257,6 +272,13 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
         super.layout()
         band.frame = bounds
         let size = { (stack: NSStackView) in stack.fittingSize }
+        if let search {
+            // The room for its field: what the others leave, its magnifier counted among none of them.
+            search.part.isField = false
+            let others = size(leading).width + size(trailing).width - search.part.intrinsicContentSize.width
+            search.stand(in: bounds.width - 3 * Self.inset - others)
+            for run in runs { run.isHidden = search.standing == .opened }
+        }
         let start = size(leading), end = size(trailing)
         // The leading groups take the room the trailing leave, an inset between, at the reading's start; the strip's
         // free room goes where the host layer's rule says (`BarFreeRoom`): to a run holding flexible room.
@@ -268,11 +290,22 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
             x: places.start.x, y: (bounds.height - start.height) / 2, width: places.start.width, height: start.height)
         trailing.frame = NSRect(
             x: places.end.x, y: (bounds.height - end.height) / 2, width: places.end.width, height: end.height)
+        placeSearchField()
+    }
+
+    /// Stands the search's field over its part of the strip, or across the strip where the user opened it.
+    private func placeSearchField() {
+        guard let search, search.standing != .folded else { return }
+        for run in runs { run.layoutSubtreeIfNeeded() }
+        let room = search.standing == .opened ? bounds.insetBy(dx: Self.inset, dy: 0) : convert(search.part.bounds, from: search.part)
+        let height = search.field.fittingSize.height
+        search.field.frame = NSRect(x: room.minX, y: (bounds.height - height) / 2, width: room.width, height: height)
     }
 
     /// Whether `view` is the strip's flexible room: room held to no width.
     private static func isFlexibleRoom(_ view: NSView) -> Bool {
-        view.identifier == roomIdentifier && !view.constraints.contains { $0.firstAttribute == .width && $0.relation == .equal }
+        if let part = view as? AppKitBarSearchPart { return part.isField }
+        return view.identifier == roomIdentifier && !view.constraints.contains { $0.firstAttribute == .width && $0.relation == .equal }
     }
 
     /// The identifier of `action`'s control, its toolbar item's.
@@ -295,6 +328,7 @@ final class AppKitBottomToolbar: NSView, AppKitHidingContents, AppKitDirectedLay
                     let fixed = view.constraints.first { $0.firstAttribute == .width && $0.relation == .equal }
                     return [(Self.roomIdentifier.rawValue + (fixed.map { ":\(Int($0.constant))" } ?? ""), true)]
                 }
+                if view is AppKitBarSearchPart { return [(AppKitBarSearchPart.identifier.rawValue, true)] }
                 guard let group = view as? NSStackView else { return nil }
                 return group.arrangedSubviews.map { control in
                     (control.identifier?.rawValue ?? "", (control as? NSControl)?.isEnabled ?? true)

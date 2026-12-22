@@ -40,6 +40,18 @@ final class ToolbarInContentTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(runtime.tree.root?.first(id: .named("empty"))).toolbarActions.isEmpty)
     }
 
+    /// A TOOLBAR HOLDING A SEARCH ALONE STANDS SHOWN: the search is what it shows.
+    func testASearchAloneIsSomethingToShow() throws {
+        var group = HostPatch(id: .named("find"), type: .toolbarGroup)
+        group.children = .arranged([HostPatch(id: .named("search"), type: .toolbarSearchField)])
+        var toolbar = HostPatch(id: .named("empty"), type: .toolbar)
+        toolbar.children = .arranged([group])
+        runtime.tree.apply(Self.holder(.changed([toolbar])), complete: true)
+        let shown = try XCTUnwrap(runtime.tree.root?.first(id: .named("empty")))
+        XCTAssertEqual(shown.toolbarActions.search?.id, .named("search"))
+        XCTAssertFalse(shown.holdsNothingToShow)
+    }
+
     /// WHAT CHANGES INSIDE IT TOUCHES NO CHROME: an item's words, its groups in a new order, the branch holding it
     /// turned disabled, the toolbar let go.
     func testWhatChangesInsideItTouchesNoChrome() {

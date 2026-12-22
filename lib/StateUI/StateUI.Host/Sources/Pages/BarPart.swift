@@ -3,8 +3,8 @@
 
 @_spi(Host) import StateUI
 
-/// One part of a bar's run at a position, the same on every host: a group of items standing together, or the bar's
-/// room - flexible, or of a fixed width.
+/// One part of a bar's run at a position, the same on every host: a group of items standing together, the bar's
+/// room - flexible, or of a fixed width - or, on a bar StateUI's hosts lay out, its search.
 /// Design: docs/design/host/pages.md#room-on-a-bar
 @_spi(Host) @MainActor public enum BarPart {
     /// Items standing together, one shared background where the platform draws one.
@@ -12,6 +12,10 @@
 
     /// The bar's room (`ToolbarSpacer`).
     case space(MountedElement)
+
+    /// The bar's search (`ToolbarSearchField`), a field taking the bar's free room or its magnifier
+    /// (`BarSearchFold`). A page's top bar stands its search as its platform does (`ChromeActions.search`).
+    case search(MountedElement)
 
     /// The items of a group; none for room.
     public var items: [MountedElement] {

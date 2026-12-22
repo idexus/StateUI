@@ -316,8 +316,11 @@ extension AndroidElement {
         guard let page = view as? AndroidPageView else { return }
         var content = AndroidBarView.Content()
         content.title = nil
-        let items = Self.fill(&content, with: element.chromeBottomActions, menus: [])
-        if let toolbar = page.showFootBar(items.isEmpty ? nil : content) { Self.offer(items, on: toolbar) }
+        let actions = element.chromeBottomActions
+        let items = Self.fill(&content, with: actions, menus: [])
+        guard let toolbar = page.showFootBar(actions.holdsNothing ? nil : content) else { return }
+        toolbar.showSearch(actions.search?.android.layoutItem?.view)
+        Self.offer(items, on: toolbar)
     }
 
     /// Shows a toolbar standing in content: its own groups on Android's toolbar, as a page's foot shows its
@@ -327,8 +330,10 @@ extension AndroidElement {
         var content = AndroidBarView.Content()
         content.title = nil
         content.background = bar.content.background
-        let items = Self.fill(&content, with: element.toolbarActions, menus: [])
+        let actions = element.toolbarActions
+        let items = Self.fill(&content, with: actions, menus: [])
         bar.show(content)
+        bar.showSearch(actions.search?.android.layoutItem?.view)
         Self.offer(items, on: bar)
         bar.requestLayout()
     }

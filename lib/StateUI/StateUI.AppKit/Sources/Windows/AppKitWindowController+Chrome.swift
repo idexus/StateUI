@@ -57,6 +57,7 @@ extension AppKitWindowController {
             actions: Self.groups(chrome.actions.end),
             overflow: chrome.actions.overflowSections.map { $0.map(Self.action) },
             search: chrome.search?.appKit.view,
+            searchCollapses: chrome.search?.alwaysCollapses == true,
             words: words))
         split?.onSidebarResized = { [weak self] in self?.toolbar.fitAgain() }
         synchronizeBar(window, brush: bar, split: split)
@@ -82,6 +83,8 @@ extension AppKitWindowController {
             switch part {
             case .group(let items): items.map(action)
             case .space: [.room(width: part.fixedWidth)]
+            case .search(let search):
+                (search.appKit.view as? AppKitSearchFieldView).map { [.search($0, collapses: search.alwaysCollapses)] } ?? []
             }
         }
     }

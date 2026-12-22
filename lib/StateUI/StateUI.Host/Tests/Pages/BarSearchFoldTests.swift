@@ -66,6 +66,29 @@ final class BarSearchFoldTests: XCTestCase {
         XCTAssertEqual(fold.standing(groups: 3, holdingWords: true, fits: fits(room: 400)).search, .field)
     }
 
+    /// A search that always collapses stands as its button however wide the bar, opens as any and folds again.
+    func testASearchThatAlwaysCollapsesIsNeverAFieldAmongTheItems() {
+        var fold = BarSearchFold()
+        let wide = fits(room: 4000)
+        XCTAssertEqual(fold.standing(groups: 3, collapses: true, fits: wide).search, .folded)
+        XCTAssertEqual(fold.standing(groups: 3, collapses: true, fits: wide).bar.groups, 3)
+        fold.open()
+        XCTAssertEqual(fold.standing(groups: 3, collapses: true, fits: wide).search, .opened)
+        XCTAssertEqual(fold.standing(groups: 3, collapses: true, fits: wide).search, .opened, "room forgets nothing")
+        fold.letKeyboardGo(holding: "")
+        XCTAssertEqual(fold.standing(groups: 3, collapses: true, fits: wide).search, .folded)
+        XCTAssertEqual(fold.standing(groups: 3, holdingWords: true, collapses: true, fits: wide).search, .opened)
+    }
+
+    /// On a strip whose items keep their places, the field stands where the room the others leave is wide enough.
+    func testOnAStripTheFieldStandsInTheRoomLeft() {
+        var fold = BarSearchFold()
+        XCTAssertEqual(fold.standing(room: 180, least: 160), .field)
+        XCTAssertEqual(fold.standing(room: 120, least: 160), .folded)
+        XCTAssertEqual(fold.standing(room: 180, least: 160, collapses: true), .folded)
+        XCTAssertEqual(fold.standing(room: 120, least: 160, holdingWords: true), .opened)
+    }
+
     func testRoomComingBackStandsTheFieldAndForgetsItWasOpened() {
         var fold = BarSearchFold()
         fold.open()

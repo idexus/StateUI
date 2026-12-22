@@ -141,11 +141,18 @@ struct GTKBottomToolbarActions {
     var trailing: [[GTKToolbarAction]] = []
     var overflow: [[GTKToolbarAction]] = []
 
-    /// Whether it holds no action.
-    var isEmpty: Bool { leading.isEmpty && trailing.isEmpty && overflow.isEmpty }
+    /// The bar's search - its field, how many of the trailing groups stand before it, and whether it always collapses;
+    /// nil for none.
+    var search: (field: GTKView, place: Int, collapses: Bool)?
 
-    init(leading: [[GTKToolbarAction]] = [], trailing: [[GTKToolbarAction]] = [], overflow: [[GTKToolbarAction]] = []) {
-        (self.leading, self.trailing, self.overflow) = (leading, trailing, overflow)
+    /// Whether it holds nothing.
+    var isEmpty: Bool { leading.isEmpty && trailing.isEmpty && overflow.isEmpty && search == nil }
+
+    init(
+        leading: [[GTKToolbarAction]] = [], trailing: [[GTKToolbarAction]] = [], overflow: [[GTKToolbarAction]] = [],
+        search: (field: GTKView, place: Int, collapses: Bool)? = nil
+    ) {
+        (self.leading, self.trailing, self.overflow, self.search) = (leading, trailing, overflow, search)
     }
 
     /// A bar's actions as the chrome names them: its groups at either edge, and those behind its More.
@@ -155,7 +162,10 @@ struct GTKBottomToolbarActions {
         }
         self.init(
             leading: groups(actions.start), trailing: groups(actions.end),
-            overflow: actions.overflowSections.map { $0.map(GTKToolbarAction.init) })
+            overflow: actions.overflowSections.map { $0.map(GTKToolbarAction.init) },
+            search: actions.search.flatMap { search in
+                search.gtk.view.map { ($0, actions.groupsBeforeSearch, search.alwaysCollapses) }
+            })
     }
 
     /// Whether it draws as `other` does.
@@ -165,6 +175,8 @@ struct GTKBottomToolbarActions {
                 pair.0.count == pair.1.count && zip(pair.0, pair.1).allSatisfy { $0.draws(like: $1) }
             }
         }
-        return groups(leading, other.leading) && groups(trailing, other.trailing) && groups(overflow, other.overflow)
+        return search?.field === other.search?.field && search?.place == other.search?.place
+            && search?.collapses == other.search?.collapses
+            && groups(leading, other.leading) && groups(trailing, other.trailing) && groups(overflow, other.overflow)
     }
 }

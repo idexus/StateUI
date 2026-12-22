@@ -771,6 +771,39 @@ extern "C" void stateui_winui_bottom_toolbar_set_actions(
     }
 }
 
+extern "C" void stateui_winui_bottom_toolbar_set_search(StateUIObjectRef handle, StateUIObjectRef view) {
+    try {
+        // The search stands in a column of its own, as wide as the command bars at either side leave.
+        auto foot = borrow<controls::Grid>(handle);
+        auto children = foot.Children();
+        auto columns = foot.ColumnDefinitions();
+        auto search = view ? as<xaml::FrameworkElement>(view) : xaml::FrameworkElement{nullptr};
+        if (children.Size() > 2) {
+            if (search && children.GetAt(2) == search.as<xaml::UIElement>()) return;
+            children.RemoveAt(2);
+        }
+        if (!search && columns.Size() == 2) return;
+        auto trailing = headEdges(foot).trailing;
+        auto star = xaml::GridLengthHelper::FromValueAndType(1, xaml::GridUnitType::Star);
+        columns.GetAt(0).Width(search ? xaml::GridLengthHelper::Auto() : star);
+        if (search && columns.Size() == 2) {
+            controls::ColumnDefinition middle;
+            middle.Width(star);
+            columns.InsertAt(1, middle);
+        } else if (!search) {
+            columns.RemoveAt(1);
+        }
+        controls::Grid::SetColumn(trailing, search ? 2 : 1);
+        if (!search) return;
+        controls::Grid::SetColumn(search, 1);
+        search.VerticalAlignment(xaml::VerticalAlignment::Center);
+        search.Margin({8, 0, 8, 0});
+        children.Append(search);
+    } catch (...) {
+        report("standing the search of a page's bar at its foot");
+    }
+}
+
 extern "C" void stateui_winui_bottom_toolbar_set_action_menu(
     StateUIObjectRef handle, int32_t place, bool longPress, void *snapshot, int32_t const *kinds, char const *const *titles,
     bool const *enabled, char const *const *identifiers, char const *const *icons, bool const *destructive,

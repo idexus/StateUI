@@ -1,18 +1,20 @@
 import StateUI
 
-/// A `SearchField` written on the page's bar - the page's search, where the platform stands one - and the rows it
-/// filters.
+/// A `SearchField` on the bar it is written on - the page's top bar, the bar at its foot, a toolbar in its content -
+/// and the rows it filters.
 struct BarSearchSample: SampleContent, ExampleContent {
     // listing: BarSearchSample
     /// What there is to search.
     private let items = ["Alpha", "Beta", "Gamma", "Delta"]
 
     @State private var query = ""
+    @State private var edge = ToolbarEdge.searchEdge
+    @State private var collapses = false
     // listing: end
 
     static let id = "bar-search"
     static let title = "Search on the bar"
-    static let summary = "The page's search on its bar, where each platform stands one, and the rows it filters."
+    static let summary = "A search on the bar it is written on, at the page's top or its foot, and the rows it filters."
 
     /// The bar is the sample: its title at the start, the search after it.
     static let titlePosition = TitlePosition.start
@@ -22,6 +24,11 @@ struct BarSearchSample: SampleContent, ExampleContent {
         VStack {
             Text("Search from the bar; these rows follow it.")
                 .font(.size(14))
+
+            Picker([ToolbarEdge.top, .bottom], selection: $edge) { $0 == .top ? "Top bar" : "Foot" }
+                .accessibilityLabel("Bar")
+                .kind(.segmented)
+            SwitchRow("Always a magnifier", $collapses)
 
             VStack {
                 ForEach(matches) { item in
@@ -34,17 +41,23 @@ struct BarSearchSample: SampleContent, ExampleContent {
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Button("Clear the search") { query = "" }
-                .isEnabled(!query.isEmpty)
-                .alignment(horizontal: .center)
+            // A toolbar in content has a search of its own, among its items.
+            Toolbar {
+                Button("Clear") { query = "" }
+                    .isEnabled(!query.isEmpty)
+                SearchField($query)
+                    .placeholder("Search here too")
+                    .collapses(collapses ? .always : .automatic)
+                    .accessibilityIdentifier("bar-search.inline")
+            }
         }
         .spacing(12)
-        // Written on the bar, the field is the page's search: a Mac's toolbar's search item, the system's search on
-        // an iPhone and an iPad, the bar's search action on Android, the title bar's search box on Windows, a
-        // magnifier revealing a search bar on GNOME, a search box folding into its magnifier in a browser.
-        .toolbar {
+        // It stands on the bar it is written on: `.searchEdge` is the one the platform searches a page from, the
+        // foot on an iPhone, the top elsewhere.
+        .toolbar(edge) {
             SearchField($query)
                 .placeholder("Search the list")
+                .collapses(collapses ? .always : .automatic)
                 .accessibilityIdentifier("bar-search.query")
         }
     }
@@ -57,14 +70,14 @@ struct BarSearchSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         VStack {
-            Text("The field is a `SearchField` written in `.toolbar { }`: the bar makes it the page's search, which "
-                + "each platform stands where its own applications stand one. What is typed lands on the state; "
-                + "the button writes the state, and the field shows it.")
+            Text("The field is a `SearchField` written in `.toolbar(edge) { }`: it stands on that bar as the platform's "
+                + "own searches do. The page begins with `.searchEdge`, the bar the platform searches a page from. What "
+                + "is typed lands on the state; the button writes the state, and the field shows it.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 
-            Text("A bar holds one search, and keeps it within reach where it has little room: a Mac keeps it in "
-                + "sight as other items give way, a browser folds it into its magnifier.")
+            Text("Where a bar has little room its search folds into a magnifier, which opens it across the bar; "
+                + "`.collapses(.always)` folds it however wide the bar.")
                 .font(.size(12))
                 .textColor(Palette.subtle)
 

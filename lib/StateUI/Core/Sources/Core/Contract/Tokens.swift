@@ -233,6 +233,7 @@ extension NodeType {
     static let opacity = VisualElementContract.opacity.token
     static let pane = ToolbarGroupContract.pane.token
     static let barEdge = ToolbarGroupContract.barEdge.token
+    static let collapses = ToolbarSearchFieldContract.collapses.token
     static let position = ToolbarGroupContract.position.token
     static let padding = PaddingElementContract.padding.token
     static let longPressDuration = ViewContract.longPressDuration.token

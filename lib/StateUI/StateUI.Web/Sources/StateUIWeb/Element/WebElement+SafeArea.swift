@@ -11,7 +11,7 @@ extension WebElement {
     func showFootBar() {
         guard type == .page, let view else { return }
         let actions = element.chromeBottomActions
-        guard !actions.isEmpty || footBar != nil else { return }
+        guard !actions.holdsNothing || footBar != nil else { return }
         let bar = footBar ?? WebFootBar(in: view) { [weak self] in self?.standInTheSafeArea() }
         footBar = bar
         bar.show(actions, buttons: element.barButtonStyle, groupSpacing: element.barGroupSpacing)

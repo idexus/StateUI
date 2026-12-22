@@ -32,6 +32,13 @@ struct WinUIToolbarAction {
     /// Whether it is words nobody chooses (`ToolbarLabel`).
     var isLabel = false
 
+    /// The magnifier a bar's search folds into, which `open` opens.
+    static func search(isEnabled: Bool, open: @escaping () -> Void) -> WinUIToolbarAction {
+        WinUIToolbarAction(
+            title: CoreLink().chromeWords.search, isEnabled: isEnabled, icon: WinUIPictures.lines(.icon(.search)),
+            showsWords: false, perform: open)
+    }
+
     /// Whether two actions draw the same button. What an action performs is taken again on every composition.
     func draws(like other: WinUIToolbarAction) -> Bool {
         title == other.title && isEnabled == other.isEnabled && identifier == other.identifier && icon == other.icon

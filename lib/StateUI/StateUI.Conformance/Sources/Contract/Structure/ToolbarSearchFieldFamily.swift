@@ -45,6 +45,37 @@
                 s.turn()
                 s.expect(heard.values, ["s", "s"], "each submission once")
             },
+            ConformanceCase("aSearchStandsOnTheBarItIsWrittenOn", proves: [
+                VerdictSubject(ToolbarSearchFieldContract.self), VerdictSubject(ToolbarGroupContract.barEdge),
+            ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                for inContent in [false, true] {
+                    let query = State(wrappedValue: "")
+                    s.start { SearchedPage(query: query.projectedValue, inContent: inContent) }
+                    let bar = inContent ? "a toolbar in content" : "the bar at the page's foot"
+                    let search = try s.element("search")
+                    try s.perform(.type("coffee"), on: search)
+                    s.settle { query.wrappedValue == "coffee" }
+                    s.expect(query.wrappedValue, "coffee", "typed on \(bar)")
+
+                    try s.perform(.activate, on: s.element("tea"))
+                    try s.settle { try s.held(TextElementContract.text, on: search) == "tea" }
+                    s.expect(try s.held(TextElementContract.text, on: search), "tea", "the program's words on \(bar)")
+                }
+            },
+            ConformanceCase("aSearchThatAlwaysCollapsesIsItsMagnifier", proves: [
+                VerdictSubject(ToolbarSearchFieldContract.collapses),
+            ]) { s in
+                for inContent in [false, true] {
+                    s.start {
+                        SearchedPage(query: State(wrappedValue: "").projectedValue, inContent: inContent, collapses: .always)
+                    }
+                    let search = try s.element("search")
+                    try s.settle { try s.held(ToolbarSearchFieldContract.collapses, on: search) == .always }
+                    s.expect(
+                        try s.held(ToolbarSearchFieldContract.collapses, on: search), .always,
+                        inContent ? "in a toolbar in content" : "on the page's bar")
+                }
+            },
             MemberCases.holds(PlaceholderElementContract.placeholder, on: Self.name, "Search", then: "Find"),
             MemberCases.holds(EnabledElementContract.isEnabled, on: Self.name, false, then: true),
             MemberCases.holds(SubmitElementContract.submitLabel, on: Self.name, .search, then: .go),
@@ -60,5 +91,28 @@
         NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
             DeclaringPage(beside: beside, search: { SearchField(query.projectedValue).onSubmitted(submitted).id("search") })
         } destination: { _ in Text("Pushed") }
+    }
+}
+
+/// A page searched on a bar of its own: at its foot - on its top bar where the search always collapses - or on a
+/// toolbar in its content.
+private struct SearchedPage: View {
+    let query: Binding<String>
+    let inContent: Bool
+    var collapses: SearchCollapse?
+
+    var body: some View {
+        NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+            VStack {
+                Button("Tea") { query.wrappedValue = "tea" }.id("tea")
+                if inContent { Toolbar { search } }
+            }
+            .toolbar(collapses == nil ? .bottom : .top) { if !inContent { search } }
+        } destination: { _ in Text("Pushed") }
+    }
+
+    private var search: SearchField {
+        let field = SearchField(query).id("search")
+        return collapses.map { field.collapses($0) } ?? field
     }
 }

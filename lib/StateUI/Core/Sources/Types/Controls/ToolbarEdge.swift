@@ -13,4 +13,14 @@ public enum ToolbarEdge: Int32, Sendable {
     case bottom = 1
 }
 
+extension ToolbarEdge {
+    /// The edge whose bar the platform stands a page's search on: the foot on an iPhone, else the top.
+    ///
+    ///     .toolbar(.searchEdge) { SearchField($query).placeholder("Search notes") }
+    ///
+    /// Everything written in that block stands on the bar the search does. It is the device's fact, the same in a
+    /// window of any width.
+    @MainActor public static var searchEdge: ToolbarEdge { StandardEnvironment.device.info.searchEdge }
+}
+
 extension ToolbarEdge: HostRepresentable {}

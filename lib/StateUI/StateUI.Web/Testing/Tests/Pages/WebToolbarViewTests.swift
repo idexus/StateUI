@@ -118,6 +118,58 @@ final class WebToolbarViewTests: XCTestCase {
         }
     }
 
+    /// A SEARCH IS A FIELD AMONG THE STRIP'S ACTIONS, in the room they leave; with none it folds into its magnifier,
+    /// which opens it across the strip holding the keyboard until it lets it go empty; one that always collapses is its
+    /// magnifier however wide the strip.
+    func testASearchTakesTheRoomLeftOrFolds() throws {
+        let (query, wide) = (State(wrappedValue: ""), State(wrappedValue: 600.0))
+        let collapse = State(wrappedValue: SearchCollapse.automatic)
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    Button("Add") {}.id("add")
+                    SearchField(query.projectedValue).collapses(collapse.wrappedValue).id("search")
+                    Button("Sort") {}.id("sort")
+                }.id("bar")
+            }.width(wide.wrappedValue)
+        }
+        defer { host.finish() }
+        let native = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        let standing = { native.search.standing }
+        host.settle { standing() == .field && (try? self.box(native, "width")) == 600 }
+        XCTAssertEqual(standing(), .field)
+        let order = try WebBrowser.evaluate("""
+            (() => { const at = (q) => e.querySelector(q).getBoundingClientRect(), f = at('input[type=search]');
+              const b = [...e.querySelectorAll('button')].filter((b) => /Add|Sort/.test(b.textContent)).map((b) => b.getBoundingClientRect());
+              return [b[0].right <= f.left, f.right <= b[1].left, f.width > 300].join(); })()
+            """, on: native.node)
+        XCTAssertEqual(order, "true,true,true", "Add before it, Sort after it, the free room its own")
+
+        wide.wrappedValue = 220
+        host.settle { standing() == .folded }
+        XCTAssertEqual(standing(), .folded)
+        XCTAssertTrue(try WebBrowser.truth("e.querySelector('input[type=search]').offsetParent === null", on: native.node))
+
+        try WebBrowser.run("e.querySelector('button[aria-label=Search]').click()", on: native.node)
+        host.settle { standing() == .opened }
+        XCTAssertEqual(standing(), .opened)
+        XCTAssertTrue(
+            try WebBrowser.truth("e.querySelector('input[type=search]').getBoundingClientRect().width > 170", on: native.node),
+            "across the strip")
+        XCTAssertTrue(try WebBrowser.truth("document.activeElement === e.querySelector('input[type=search]')", on: native.node))
+
+        try WebBrowser.run("document.activeElement.blur()", on: native.node)
+        host.settle { standing() == .folded }
+        XCTAssertEqual(standing(), .folded, "let go empty, it folds again")
+
+        wide.wrappedValue = 600
+        host.settle { standing() == .field }
+        XCTAssertEqual(standing(), .field, "room again")
+        collapse.wrappedValue = .always
+        host.settle { standing() == .folded }
+        XCTAssertEqual(standing(), .folded, "always its magnifier")
+    }
+
     private func box(_ view: WebDOMView, _ side: String) throws -> Double {
         try WebBrowser.number("e.getBoundingClientRect().\(side)", on: view.node) ?? 0
     }

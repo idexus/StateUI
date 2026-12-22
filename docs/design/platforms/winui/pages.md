@@ -103,7 +103,17 @@ A page's search on its bar (`ToolbarSearchField`) is the search box a
 `SearchField` is in content, WinUI's `AutoSuggestBox`, standing in the title
 bar's middle. The title and search field can appear together.
 The box is 320 to 500 pixels wide there. The return
-key's word is left out: WinUI gives a search box none.
+key's word is left out: WinUI gives a search box none. One that always
+collapses is a magnifier after the bar's actions, the middle empty, until it is
+opened (`WinUITitleBarView.searchFold`).
+
+On the row of command bars at a page's foot and in a toolbar in content the box
+stands in a column of its own between the two bars, as wide as they leave, the
+actions written before it in the bar before it. Folded
+([a search with no room](../../host/pages.md#a-search-with-no-room)) it is a
+command among the others; opened, the bars hold none. The row is fitted as it
+is measured, never as it is arranged: a command bar given other commands
+within an arrangement would ask for another pass.
 
 ## A bar's buttons
 

@@ -40,8 +40,19 @@ struct AppKitToolbarAction {
     /// The width of fixed room; nil for flexible room or another action.
     var roomWidth: Double?
 
+    /// The bar's search on a strip - its field, and whether it always collapses; nil for another action.
+    var search: (field: AppKitSearchFieldView, collapses: Bool)?
+
     /// Whether it is the bar's room, which AppKit's toolbar keeps itself.
     var isRoom: Bool { identifier == .flexibleSpace || identifier == .space }
+
+    /// The search a strip holds among its parts, typed into `field`.
+    static func search(_ field: AppKitSearchFieldView, collapses: Bool) -> AppKitToolbarAction {
+        var search = AppKitToolbarAction(
+            identifier: AppKitWindowToolbar.search, title: "", image: nil, isEnabled: true, perform: {})
+        search.search = (field, collapses)
+        return search
+    }
 
     /// Whether two actions draw the same toolbar item. What an action
     /// performs is taken again on every composition.
@@ -56,6 +67,8 @@ struct AppKitToolbarAction {
             && isLabel == other.isLabel
             && showsPicture == other.showsPicture
             && roomWidth == other.roomWidth
+            && search?.field === other.search?.field
+            && search?.collapses == other.search?.collapses
     }
 }
 
@@ -130,6 +143,8 @@ struct AppKitWindowChrome {
     var overflow: [[AppKitToolbarAction]] = []
     /// The page's search, the toolbar's search item at its end.
     var search: NSView?
+    /// Whether the search always stands as its magnifier until it is opened.
+    var searchCollapses = false
     /// The button closing the sheet a stack's bar stands in, at the trailing edge.
     var close: AppKitToolbarAction?
 
@@ -146,6 +161,7 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
     static let back = NSToolbarItem.Identifier("StateUI.back")
     static let title = NSToolbarItem.Identifier("StateUI.title")
     static let search = NSToolbarItem.Identifier("StateUI.search")
+    static let searchButton = NSToolbarItem.Identifier("StateUI.searchButton")
     static let overflow = NSToolbarItem.Identifier("StateUI.overflow")
     static let sidebarOverflow = NSToolbarItem.Identifier("StateUI.sidebarOverflow")
     static let close = NSToolbarItem.Identifier("StateUI.close")
@@ -178,6 +194,11 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
     private var menus: [NSToolbarItem.Identifier: NSMenu] = [:]
     private var words: ChromeWords?
 
+    /// How a search that always collapses stands: AppKit's search item folds as the bar narrows and never by its
+    /// application's word, so a magnifier of the bar's own stands until it is opened.
+    /// Design: docs/design/platforms/appkit/runtime.md#the-toolbar
+    private var searchFold = BarSearchFold()
+
     /// The last chrome is reused when the toolbar changes width.
     private var shown: AppKitWindowChrome?
 
@@ -198,6 +219,7 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
     /// The sidebar's part fits itself too: AppKit hides what it has no room for there, with no overflow of its own.
     /// Design: docs/design/platforms/appkit/runtime.md#sheets
     func apply(_ chrome: AppKitWindowChrome) {
+        follow(chrome)
         shown = chrome
         guard chrome.close != nil else { return layFittingTheSidebar(chrome) }
         let standing = BarFit.standing(
@@ -207,6 +229,40 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
             return fitsItsWindow
         }
         lay(chrome, keeping: standing.groups)
+    }
+
+    /// Follows the search of `chrome` where it always collapses: it folds again as it lets the keyboard go empty.
+    private func follow(_ chrome: AppKitWindowChrome) {
+        if chrome.search !== shown?.search {
+            (shown?.search as? AppKitSearchFieldView)?.onStandingChanged = nil
+            searchFold = BarSearchFold()
+        }
+        guard let field = chrome.search as? AppKitSearchFieldView else { return }
+        field.onStandingChanged = !chrome.searchCollapses ? nil : { [weak self, weak field] letsKeyboardGo in
+            guard let self, let field, let shown else { return }
+            if letsKeyboardGo || field.currentEditor() == nil { searchFold.letKeyboardGo(holding: field.stringValue) }
+            apply(shown)
+        }
+    }
+
+    /// Whether the search of `chrome` stands as its magnifier.
+    private func foldsSearch(of chrome: AppKitWindowChrome) -> Bool {
+        guard chrome.searchCollapses, let field = chrome.search as? NSSearchField else { return false }
+        return searchFold.standing(room: 0, least: 0, holdingWords: !field.stringValue.isEmpty, collapses: true) == .folded
+    }
+
+    /// The button a collapsed search stands as: it stands the toolbar's own search item in its place, opened.
+    private func magnifier(of chrome: AppKitWindowChrome) -> AppKitToolbarAction {
+        AppKitToolbarAction(
+            identifier: Self.searchButton, title: chrome.words.search,
+            image: NSImage(systemSymbolName: "magnifyingglass", accessibilityDescription: chrome.words.search),
+            isEnabled: (chrome.search as? AppKitSearchFieldView)?.takesInput != false,
+            perform: { [weak self] in
+                guard let self, let shown else { return }
+                searchFold.open()
+                apply(shown)
+                toolbar.items.lazy.compactMap { $0 as? NSSearchToolbarItem }.first?.beginSearchInteraction()
+            })
     }
 
     /// Fits the bar to its window again, as the window or its sidebar resizes.
@@ -325,8 +381,13 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate {
             nextIdentifiers.append(Self.overflow)
         }
         if let search = chrome.search {
-            nextIdentifiers.append(Self.search)
-            nextViews[Self.search] = search
+            if foldsSearch(of: chrome) {
+                nextIdentifiers.append(Self.searchButton)
+                nextActions[Self.searchButton] = magnifier(of: chrome)
+            } else {
+                nextIdentifiers.append(Self.search)
+                nextViews[Self.search] = search
+            }
         }
         if let close = chrome.close {
             nextIdentifiers.append(Self.close)

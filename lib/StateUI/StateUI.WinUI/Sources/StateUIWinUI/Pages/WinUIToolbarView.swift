@@ -42,7 +42,8 @@ final class WinUIToolbarView: WinUILayoutView {
     /// What it asks of its layout (`ToolbarRoom`): the width offered by the row's own height, what its actions ask
     /// where none is offered. Holding nothing it is hidden by the host layer's rule, and asked nothing.
     override func contentSize(width: Double?, height: Double? = nil) -> Size {
-        ToolbarRoom.size(offered: width, natural: bar.measured(width: nil))
+        if let width, !Self.inArrangement { bar.fit(width: width) }
+        return ToolbarRoom.size(offered: width, natural: bar.measured(width: nil))
     }
 
     override func arrange(in bounds: Rect) {

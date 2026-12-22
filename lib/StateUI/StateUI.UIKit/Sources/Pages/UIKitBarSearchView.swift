@@ -4,9 +4,10 @@
 #if os(iOS)
 import UIKit
 
-/// The page's search on its bar (`ToolbarSearchField`): the search bar of the search controller the page's navigation
-/// item holds, standing where the system stands a page's search. What the user types is told as it changes, and the
-/// search key told as pressed; the program's words are put in unheard.
+/// The search on a bar (`ToolbarSearchField`): the search bar of the search controller the page's navigation item
+/// holds, which the system stands on the page's top bar or on a phone's at its foot; on another toolbar a view of the
+/// toolbar's own (`UIKitBarSearchHolder`). What the user types is told as it changes, and the search key told as
+/// pressed; the program's words are put in unheard.
 /// Design: docs/design/platforms/uikit/pages.md#the-bars-search
 @MainActor
 final class UIKitBarSearchView: UISearchBar, UISearchBarDelegate, UISearchControllerDelegate {
@@ -19,6 +20,12 @@ final class UIKitBarSearchView: UISearchBar, UISearchBarDelegate, UISearchContro
         controller.delegate = self
         return controller
     }()
+
+    /// What stands it on a toolbar the system stands no search in; nil until one does.
+    private(set) lazy var holder = UIKitBarSearchHolder(self)
+
+    /// Whether such a toolbar holds it.
+    private var isHeld: Bool { superview is UIKitBarSearchHolder }
 
     /// The words it last told or was given: UIKit empties the bar as the user cancels the search, telling its delegate
     /// nothing, so the search ending tells what it holds.
@@ -60,6 +67,11 @@ final class UIKitBarSearchView: UISearchBar, UISearchBarDelegate, UISearchContro
     func show(_ words: String) {
         told = words
         if text != words { text = words }
+        if isHeld { holder.wordsWritten() }
+    }
+
+    func searchBarTextDidEndEditing(_ searchBar: UISearchBar) {
+        if isHeld { holder.letKeyboardGo() }
     }
 
     func searchBar(_ searchBar: UISearchBar, textDidChange searchText: String) {

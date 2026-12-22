@@ -13,14 +13,14 @@ extension MountedElement {
         let groups = children.filter { $0.type == .toolbarGroup }.map {
             ChromeActions.Declared($0, depth: 0, declarersPane: .detail)
         }
-        return ChromeActions(groups, pane: nil, sidebarShown: true)
+        return ChromeActions(groups, pane: nil, sidebarShown: true, holdsSearch: true)
     }
 
     /// Whether this is a toolbar holding nothing to show. It then stands not shown, as a page's foot holding none
     /// stands nowhere: the one rule that shows any view hides it, so its layout gives it neither room nor spacing -
     /// and nothing of a host's own writes its view's showing from what its bar holds.
     public var holdsNothingToShow: Bool {
-        type == .toolbar && toolbarActions.isEmpty
+        type == .toolbar && toolbarActions.holdsNothing
     }
 
     /// A render changed what this toolbar holds: it shows its bar again, is shown or hidden as it now holds

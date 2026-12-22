@@ -12,7 +12,23 @@ import CStateUIWinUI
 /// keeps it.
 /// Design: docs/design/platforms/winui/conformance.md#what-the-driver-reads
 extension WinUIDriver {
+    /// How the bar's search `element` stands: always collapsed while its bar shows its magnifier, else as its box.
+    private func searchCollapses(_ element: MountedElement) throws -> SearchCollapse {
+        let field = (element.native as? WinUIElement)?.view
+        if let bar = ((element.enclosing(type: .toolbar)?.native as? WinUIElement)?.view as? WinUIToolbarView)?.bar {
+            return bar.standing == .folded ? .always : .automatic
+        }
+        guard let field, let page = element.enclosing(type: .page) else {
+            throw DriverCannot(reading: ToolbarSearchFieldContract.collapses.token, of: element)
+        }
+        if let foot = ((page.native as? WinUIElement)?.view as? WinUIPageView)?.toolbar, foot.search === field {
+            return foot.standing == .folded ? .always : .automatic
+        }
+        return stateui_winui_title_bar_middle_holds(try window(of: page).titleBar.handle, field.handle) ? .automatic : .always
+    }
+
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
+        if property == ToolbarSearchFieldContract.collapses.token { return try searchCollapses(element).memberValue }
         // What WinUI holds nothing of is not read: the case does not apply here.
         if platformHasNone["read \(property.memberName) of \(element.type.name)"] != nil {
             throw DriverCannot(reading: property, of: element)

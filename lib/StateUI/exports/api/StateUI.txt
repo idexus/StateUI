@@ -824,6 +824,10 @@ swift.conformance ScrollView: StateUI.Views
 swift.conformance ScrollView: Swift.Sendable
 swift.conformance ScrollViewContract: StateUI.WornContract
 swift.conformance ScrollViewContract: Swift.Sendable
+swift.conformance SearchCollapse: Swift.Equatable
+swift.conformance SearchCollapse: Swift.Hashable
+swift.conformance SearchCollapse: Swift.RawRepresentable
+swift.conformance SearchCollapse: Swift.Sendable
 swift.conformance SearchField: StateUI.TextInput
 swift.conformance SearchField: StateUI.View
 swift.conformance SearchField: StateUI.Views
@@ -1333,6 +1337,7 @@ swift.enum ScrollEdgeContract: enum ScrollEdgeContract
 swift.enum ScrollEdgeTreatment: enum ScrollEdgeTreatment
 swift.enum ScrollIndicatorVisibility: enum ScrollIndicatorVisibility
 swift.enum ScrollViewContract: enum ScrollViewContract
+swift.enum SearchCollapse: enum SearchCollapse
 swift.enum SearchFieldContract: enum SearchFieldContract
 swift.enum SeparatorContract: enum SeparatorContract
 swift.enum SessionElementContract: enum SessionElementContract
@@ -1656,6 +1661,8 @@ swift.enum.case ScrollEdgeTreatment.none: case none
 swift.enum.case ScrollIndicatorVisibility.automatic: case automatic
 swift.enum.case ScrollIndicatorVisibility.never: case never
 swift.enum.case ScrollIndicatorVisibility.visible: case visible
+swift.enum.case SearchCollapse.always: case always
+swift.enum.case SearchCollapse.automatic: case automatic
 swift.enum.case SessionPhase.active: case active
 swift.enum.case SessionPhase.background: case background
 swift.enum.case SessionPhase.inactive: case inactive
@@ -2371,6 +2378,7 @@ swift.method ScrollViewProperties.orientations(_:): @MainActor func orientations
 swift.method ScrollViewProperties.scrollIndicator(horizontal:): @MainActor func scrollIndicator(horizontal: ScrollIndicatorVisibility) -> Self.Modified
 swift.method ScrollViewProperties.scrollIndicator(horizontal:vertical:): @MainActor func scrollIndicator(horizontal: ScrollIndicatorVisibility, vertical: ScrollIndicatorVisibility) -> Self.Modified
 swift.method ScrollViewProperties.scrollIndicator(vertical:): @MainActor func scrollIndicator(vertical: ScrollIndicatorVisibility) -> Self.Modified
+swift.method SearchField.collapses(_:): @MainActor func collapses(_ value: SearchCollapse) -> SearchField
 swift.method Shape.dashPhase(_:): @MainActor func dashPhase(_ state: Binding<Double>) -> Self.Modified
 swift.method Shape.lineCap(_:): @MainActor func lineCap(_ state: Binding<LineCap>) -> Self.Modified
 swift.method Shape.lineWidth(_:): @MainActor func lineWidth(_ state: Binding<Double>) -> Self.Modified
@@ -3951,6 +3959,7 @@ swift.type.property ToggleElementContract.isOn: static let isOn: ElementProperty
 swift.type.property ToggleElementContract.name: static let name: String
 swift.type.property ToggleElementContract.offIcon: static let offIcon: ElementProperty<ToggleElementContract, ImageSource>
 swift.type.property ToggleElementContract.toggled: static let toggled: ElementEvent<ToggleElementContract, Bool>
+swift.type.property ToolbarEdge.searchEdge: @MainActor static var searchEdge: ToolbarEdge { get }
 swift.type.property ToolbarGroupContract.barEdge: static let barEdge: ElementProperty<ToolbarGroupContract, ToolbarEdge>
 swift.type.property ToolbarGroupContract.hidesWithSidebar: static let hidesWithSidebar: ElementProperty<ToolbarGroupContract, Bool>
 swift.type.property ToolbarGroupContract.order: static let order: ElementProperty<ToolbarGroupContract, Int>
@@ -3958,6 +3967,7 @@ swift.type.property ToolbarGroupContract.pane: static let pane: ElementProperty<
 swift.type.property ToolbarGroupContract.position: static let position: ElementProperty<ToolbarGroupContract, ToolbarPosition>
 swift.type.property ToolbarGroupContract.spacing: static let spacing: ElementProperty<ToolbarGroupContract, Double>
 swift.type.property ToolbarGroupContract.standsAlone: static let standsAlone: ElementProperty<ToolbarGroupContract, Bool>
+swift.type.property ToolbarSearchFieldContract.collapses: static let collapses: ElementProperty<ToolbarSearchFieldContract, SearchCollapse>
 swift.type.property ToolbarSpacerContract.width: static let width: ElementProperty<ToolbarSpacerContract, Double>
 swift.type.property TransitionEffect.identity: static let identity: TransitionEffect
 swift.type.property TransitionEffect.opacity: static let opacity: TransitionEffect

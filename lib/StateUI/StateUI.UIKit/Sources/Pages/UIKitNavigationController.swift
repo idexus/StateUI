@@ -34,6 +34,7 @@ final class UIKitNavigationController: UINavigationController, UINavigationContr
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        toolbar.fitSearch()
         guard navigationBar.bounds.width != barWidth else { return }
         barWidth = navigationBar.bounds.width
         onBarResized?()

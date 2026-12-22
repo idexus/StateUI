@@ -41,6 +41,7 @@ final class AndroidPagesTests: XCTestCase {
             ("testAPagesToolbarItemsAreTheBarsActions", testAPagesToolbarItemsAreTheBarsActions),
             ("testGroupsBehindTheOverflowAreSectionsOfItsMenu", testGroupsBehindTheOverflowAreSectionsOfItsMenu),
             ("testThePagesSearchIsTheBarsSearchActionHoldingItsField", testThePagesSearchIsTheBarsSearchActionHoldingItsField),
+            ("testASearchStandsOnTheBarItIsWrittenOn", testASearchStandsOnTheBarItIsWrittenOn),
             ("testCollapsingTheBarsSearchEmptiesItsState", testCollapsingTheBarsSearchEmptiesItsState),
             ("testALeadingGroupStandsFirstAmongTheActions", testALeadingGroupStandsFirstAmongTheActions),
             ("testTheBarsActionsStandInItsWordsColor", testTheBarsActionsStandInItsWordsColor),
@@ -978,6 +979,29 @@ final class AndroidPagesTests: XCTestCase {
             host.runtime.pump.turn()
             let kept = try XCTUnwrap(Java.callObject(menu, findItem, .int(Int32.max)), "kept as the actions change")
             XCTAssertTrue(Java.jni.IsSameObject(Java.env, kept, item) != 0, "the same action")
+        }
+    }
+
+    /// A search at a page's foot is that bar's search action, and one in a toolbar in content the toolbar's: neither
+    /// stands on the page's top bar, and each is something its bar shows with no action beside it.
+    func testASearchStandsOnTheBarItIsWrittenOn() throws {
+        try onMainActor {
+            let query = State(wrappedValue: "")
+            let host = AndroidRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    VStack {
+                        Toolbar { SearchField(query.projectedValue).id("inner") }
+                    }
+                    .pageTitle("Notes")
+                    .toolbar(.bottom) { SearchField(query.projectedValue).collapses(.always).id("foot") }
+                } destination: { _ in Text("Note") }
+            }
+            let view = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? AndroidElement)?.view }
+            let bars = host.views(AndroidBarView.self)
+            XCTAssertNil(try XCTUnwrap(host.views(AndroidNavigationStackView.self).first).bar.search, "none on the top bar")
+            let foot = try XCTUnwrap(host.views(AndroidPageView.self).first?.toolbar)
+            XCTAssertTrue(foot.search === view("foot"))
+            XCTAssertTrue(bars.contains { $0 !== foot && $0.search === view("inner") && view("inner") != nil })
         }
     }
 

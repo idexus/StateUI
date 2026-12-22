@@ -20,6 +20,9 @@ struct WinUIWindowChrome {
 
     /// The page's search on its bar, in the title bar's middle; nil for none.
     var search: WinUIView?
+
+    /// Whether the search always stands as its magnifier until it is opened.
+    var searchCollapses = false
     var leading: [[WinUIToolbarAction]] = []
     var trailing: [[WinUIToolbarAction]] = []
     /// The groups behind "more", each a section of its menu.

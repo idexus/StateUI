@@ -248,10 +248,17 @@ final class GTKPageBars {
             self.searching = nil
         }
         guard let field else { return }
+        let made = Self.searching(field)
+        adw_toolbar_view_add_top_bar(widget.opaque, made.bar)
+        gtk_box_insert_child_after(endBox.of(GtkBox.self), made.toggle, trailingGroups)
+        searching = made
+    }
+
+    /// GNOME's search on a bar: a search bar holding `field`, and the magnifier's toggle revealing it.
+    static func searching(_ field: GTKView) -> (bar: GTKWidget, toggle: GTKWidget) {
         let bar = gtk_search_bar_new()!
         gtk_search_bar_set_child(bar.opaque, field.widget)
         gtk_search_bar_connect_entry(bar.opaque, field.widget.opaque)
-        adw_toolbar_view_add_top_bar(widget.opaque, bar)
         let toggle = gtk_toggle_button_new()!
         gtk_button_set_icon_name(toggle.of(GtkButton.self), "system-search-symbolic")
         gtk_widget_set_tooltip_text(toggle, CoreLink().chromeWords.search)
@@ -261,8 +268,7 @@ final class GTKPageBars {
         g_object_bind_property(
             UnsafeMutableRawPointer(field.widget), "sensitive", UnsafeMutableRawPointer(toggle), "sensitive",
             STATEUI_BINDING_SYNC_CREATE)
-        gtk_box_insert_child_after(endBox.of(GtkBox.self), toggle, trailingGroups)
-        searching = (bar, toggle)
+        return (bar, toggle)
     }
 
     /// The sidebar's toggle at the bar's start, pressed in while the sidebar shows, while the page offers it.
@@ -390,6 +396,7 @@ final class GTKPageBars {
             paintBar(background: chrome.barBackground, foreground: chrome.barForeground)
         }
         let width = room
+        bottomToolbar?.fit(width: Double(width))
         guard width > 0, width != fittedWidth else { return }
         fittedWidth = width
         let fitting = BarFit.standing(groups: groups.count) { trial in

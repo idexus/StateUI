@@ -11,7 +11,7 @@ extension MountedElement {
     public var showsWindowPageBar: Bool {
         guard type == PageContract.nodeType, value(.showsNavigationBar)?.bool != false else { return false }
         let actions = chromeActions
-        return !actions.isEmpty || actions.search != nil
+        return !actions.holdsNothing
     }
 
     /// This page's actions for its chrome: its own groups, and under a sidebar view its part of the sidebar view's one
@@ -22,10 +22,14 @@ extension MountedElement {
         return actions(on: .top)
     }
 
-    /// This page's actions for the bar at its foot (`.toolbar(.bottom)`), by the rules of its top bar's.
+    /// This page's actions for the bar at its foot (`.toolbar(.bottom)`), by the rules of its top bar's; a search among
+    /// them where the top bar holds none.
     /// Design: docs/design/host/pages.md#a-pages-actions
     public var chromeBottomActions: ChromeActions {
-        actions(on: .bottom)
+        let bar = actions(on: .bottom)
+        guard bar.search != nil, chromeActions.search != nil else { return bar }
+        Complaints.say(ChromeActions.bothBarsSearchWords)
+        return bar.withoutSearch()
     }
 
     /// This page's actions for the bar at `edge`.
@@ -35,7 +39,8 @@ extension MountedElement {
         }
         guard let (split, pane) = splitBarPane else {
             return ChromeActions(
-                onEdge(arrangementsGroups(as: .detail) + ownGroups(as: .detail)), pane: nil, sidebarShown: true)
+                onEdge(arrangementsGroups(as: .detail) + ownGroups(as: .detail)), pane: nil, sidebarShown: true,
+                holdsSearch: edge == .bottom)
         }
         let other = (pane == .sidebar ? split.arrangedChildren.dropFirst().first : split.arrangedChildren.first)?
             .visiblePage
@@ -45,7 +50,8 @@ extension MountedElement {
         }
         let others = other?.ownGroups(as: pane == .sidebar ? .detail : .sidebar) ?? []
         return ChromeActions(
-            onEdge(around + stacks + ownGroups(as: pane) + others), pane: pane, sidebarShown: split.sidebarIsVisible)
+            onEdge(around + stacks + ownGroups(as: pane) + others), pane: pane, sidebarShown: split.sidebarIsVisible,
+            holdsSearch: edge == .bottom)
     }
 
     /// The groups the stacks and tabs around this page declare for every page they show, their pane unsaid being

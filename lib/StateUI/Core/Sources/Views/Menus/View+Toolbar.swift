@@ -27,13 +27,14 @@ extension View {
     ///
     /// Given `.bottom`, the items stand on a bar at the page's foot instead -
     /// a desktop's thin status bar, a phone's bottom toolbar - by the same
-    /// rules; an inset at the page's foot stands above them.
+    /// rules; an inset at the page's foot stands above them. Given
+    /// `.searchEdge`, they stand on the bar the platform searches a page from.
     ///
     /// - Parameters:
     ///   - edge: the edge of the page whose bar the items stand on.
     ///   - content: the items and groups, in reading order.
     public func toolbar(_ edge: ToolbarEdge = .top, @ToolbarBuilder _ content: () -> ToolbarContent) -> Modified {
-        let groups = content().groups(standingAt: edge, searchLeftOut: SearchField.offTheFoot)
+        let groups = content().groups(standingAt: edge)
         // After the element's own children; the host finds them by type.
         // Design: docs/design/views/modifiers.md#slot-children
         return modified { $0.children.append(contentsOf: groups) }
@@ -41,16 +42,12 @@ extension View {
 }
 
 extension ToolbarContent {
-    /// The groups as they stand on a bar at `edge` - a page's slot and a `Toolbar` alike: off the top a search is
-    /// left out, said by `searchLeftOut`, and each group says its edge; each group and item is dressed for the edge.
+    /// The groups as they stand on a bar at `edge` - a page's slot and a `Toolbar` alike: off the top each group says
+    /// its edge; each group and item is dressed for the edge.
     @MainActor
-    func groups(standingAt edge: ToolbarEdge, searchLeftOut: String) -> [Node] {
+    func groups(standingAt edge: ToolbarEdge) -> [Node] {
         var groups = self.groups
         if edge != .top {
-            // A page's search stands on its top bar alone.
-            let searching = groups.count
-            groups.removeAll { $0.children.contains { $0.type == .toolbarSearchField } }
-            if groups.count < searching { complain(searchLeftOut, code: .unsupportedContext) }
             for index in groups.indices {
                 groups[index].write(ToolbarGroupContract.barEdge, edge)
                 // A lone item's group is who its item is on this bar, apart from the same id on the view's other bar.

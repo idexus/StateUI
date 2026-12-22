@@ -47,4 +47,68 @@ final class GTKBarSearchTests: XCTestCase {
             XCTAssertEqual(query.wrappedValue, "", "the search ended by its toggle empties the state")
         }
     }
+
+    /// ON AN ACTION BAR the search is a field among the bar's actions, in the room they leave: Add before it, Sort
+    /// after it. With no room it folds into its magnifier, which opens it across the bar holding the keyboard, until
+    /// it lets the keyboard go holding no words; one that always collapses is its magnifier however wide the bar.
+    func testOnAnActionBarItTakesTheRoomLeftOrFolds() throws {
+        try onUIThread {
+            let (query, wide) = (State(wrappedValue: ""), State(wrappedValue: 600.0))
+            let collapse = State(wrappedValue: SearchCollapse.automatic)
+            let host = GTKRuntime.running(reducesMotion: true) {
+                VStack {
+                    Toolbar {
+                        Button("Add") {}.id("add")
+                        SearchField(query.projectedValue).collapses(collapse.wrappedValue).id("search")
+                        Button("Sort") {}.id("sort")
+                    }
+                    .width(wide.wrappedValue)
+                    TextField("").id("beside")
+                }
+            }
+            host.layOut()
+            let bar = try XCTUnwrap(host.views(GTKToolbarView.self).first).bar
+            let search = try XCTUnwrap(bar.search)
+            let place = { (widget: GTKWidget) -> (x: Double, width: Double) in
+                var at = graphene_point_t(x: 0, y: 0), from = graphene_point_t(x: 0, y: 0)
+                _ = gtk_widget_compute_point(widget, bar.widget, &from, &at)
+                return (Double(at.x), Double(gtk_widget_get_width(widget)))
+            }
+            XCTAssertEqual(search.standing, .field)
+            let field = place(search.field.widget)
+            XCTAssertGreaterThan(field.width, 300, "the room the actions leave")
+            XCTAssertEqual(bar.buttons.count, 2)
+            XCTAssertLessThan(place(bar.buttons[0].widget).x, field.x, "Add before it")
+            XCTAssertGreaterThanOrEqual(place(bar.buttons[1].widget).x, field.x + field.width, "Sort after it")
+
+            wide.wrappedValue = 220
+            host.settle { search.standing == .folded }
+            XCTAssertEqual(search.standing, .folded)
+            XCTAssertNotEqual(gtk_widget_get_mapped(search.button.widget), 0)
+            XCTAssertEqual(gtk_widget_get_mapped(search.field.widget), 0)
+
+            search.button.onClicked?()
+            host.settle { gtk_widget_get_mapped(search.field.widget) != 0 }
+            host.layOut()
+            XCTAssertEqual(search.standing, .opened)
+            XCTAssertGreaterThan(place(search.field.widget).width, 170, "across the bar")
+            XCTAssertEqual(gtk_widget_get_mapped(bar.buttons[0].widget), 0)
+
+            query.wrappedValue = "rain"
+            host.runtime.pump.turn()
+            search.field.onStandingChanged?(true)
+            XCTAssertEqual(search.standing, .opened, "words nobody sees narrow no page")
+            query.wrappedValue = ""
+            host.runtime.pump.turn()
+            search.field.onStandingChanged?(true)
+            XCTAssertEqual(search.standing, .folded)
+
+            wide.wrappedValue = 600
+            host.settle { search.standing == .field }
+            XCTAssertEqual(search.standing, .field, "room again")
+            collapse.wrappedValue = .always
+            host.settle { search.standing == .folded }
+            XCTAssertEqual(search.standing, .folded, "always its magnifier")
+        }
+    }
 }

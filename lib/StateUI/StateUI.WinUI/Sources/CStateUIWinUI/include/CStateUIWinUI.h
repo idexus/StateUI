@@ -1465,6 +1465,8 @@ void stateui_winui_bottom_toolbar_set_actions(StateUIObjectRef bar, char const *
                                         int32_t const *keys, int32_t const *modifiers, bool const *givesWay,
                                         int32_t const *states, int32_t const *openings, int32_t const *capsules,
                                         int32_t count);
+/// Stands `view`, the bar's search, in the room between its leading actions and the rest; null takes it out.
+void stateui_winui_bottom_toolbar_set_search(StateUIObjectRef bar, StateUIObjectRef view);
 void stateui_winui_bottom_toolbar_set_action_menu(StateUIObjectRef bar, int32_t place, bool longPress, void *snapshot,
                                             int32_t const *kinds, char const *const *titles, bool const *enabled,
                                             char const *const *identifiers, char const *const *icons,

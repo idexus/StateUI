@@ -120,8 +120,18 @@ element's identifier, as an action does.
 ## The bar's search
 
 A page's search on its bar (`ToolbarSearchField`) is the search controller
-its navigation item holds, which the system stands where it stands a page's
-search - under the title, at a phone's foot - and hides as it hides one. The
+its navigation item holds. The system moves a phone's search to its toolbar
+unless it is told not to (`searchBarPlacementAllowsToolbarIntegration`), so
+a search written on the top bar says no and stands there, and one written at the
+foot says yes and stands among the toolbar's items as the item's own
+`searchBarPlacementBarButtonItem`; `.integratedButton` stands one that always
+collapses as its magnifier. On a toolbar the system stands no search in - an
+iPad's at a page's foot, one in content - the element's search bar is a view of
+the toolbar's (`UIKitBarSearchHolder`), folding by the host layer's rule
+([a search with no room](../../host/pages.md#a-search-with-no-room)). UIKit
+stands a toolbar's view as large as it asks and hides one that does not fit, so
+the holder asks for the room the other items leave, measured as the toolbar's
+own width is. The
 element's view is the controller's search bar: a `UISearchController`
 subclass hands UIKit the element's own `UISearchBar` as its bar, the bar
 holds the controller and the controller holds the bar weakly, so neither

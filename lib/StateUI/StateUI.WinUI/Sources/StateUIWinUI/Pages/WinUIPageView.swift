@@ -34,7 +34,7 @@ final class WinUIPageView: WinUISingleChildView {
 
     /// Shows `actions` on the bar at the page's foot; none takes the bar away.
     func showToolbar(_ actions: ChromeActions) {
-        let made = actions.isEmpty ? nil : toolbar ?? WinUIBottomToolbarView()
+        let made = actions.holdsNothing ? nil : toolbar ?? WinUIBottomToolbarView()
         made?.show(actions)
         guard made !== toolbar else { return }
         toolbar?.detach()
@@ -54,7 +54,8 @@ final class WinUIPageView: WinUISingleChildView {
 
     /// How tall the bar at the foot stands at `width`; nought for none.
     private func footHeight(width: Double?) -> Double {
-        toolbar?.measured(width: width).height ?? 0
+        if let width, !Self.inArrangement { toolbar?.fit(width: width) }
+        return toolbar?.measured(width: width).height ?? 0
     }
 
     override func contentSize(width: Double?, height: Double? = nil) -> Size {

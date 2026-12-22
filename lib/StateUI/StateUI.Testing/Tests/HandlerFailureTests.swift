@@ -14,7 +14,7 @@ final class HandlerFailureTests: XCTestCase {
     func testDiagnosticsBelongToTheirWindowBeforeDeduplication() async throws {
         for _ in 1...2 {
             let window = try await TestWindow(motionLaw: .none) {
-                Toolbar { SearchField("") }
+                SearchField("").collapses(.always)
             }
             XCTAssertTrue(window.complaints.contains { $0.code == .unsupportedContext })
             try await window.close()

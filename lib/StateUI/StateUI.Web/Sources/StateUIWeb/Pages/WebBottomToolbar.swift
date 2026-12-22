@@ -35,6 +35,9 @@ final class WebBottomToolbar: WebDOMView {
     private var rooms: [WebBarRoom] = []
     private var runs: [[MountedElement]] = []
 
+    /// The bar's search among its parts.
+    private(set) lazy var search = WebBarSearch(on: self, own: own) { [weak self] in self?.fit() }
+
     /// The groups placed behind the bar.
     private var placed: [[MountedElement]] = []
 
@@ -92,7 +95,7 @@ final class WebBottomToolbar: WebDOMView {
         attribute("data-bar-button-style",
                   style == .automatic ? (WebRelay.touchScreen == 0 ? "plain" : nil) : WebWindowBar.look(of: style))
         self.style("--stateui-bar-spacing", WebCSS.pixels(groupSpacing))
-        own.show(more)
+        for button in [more, search.button] { own.show(button) }
     }
 
     /// Wears the ground and the color a toolbar standing in content says: a color, a gradient over its size or a
@@ -107,7 +110,7 @@ final class WebBottomToolbar: WebDOMView {
 
     /// Whether it holds anything to show.
     var holdsItems: Bool {
-        !(runs.isEmpty && placed.isEmpty)
+        !(runs.isEmpty && placed.isEmpty) || search.field != nil
     }
 
     /// Shows `actions`, each item keeping its button.
@@ -115,6 +118,7 @@ final class WebBottomToolbar: WebDOMView {
         var pool = groups
         var roomPool = rooms
         var kept: [ObjectIdentifier: WebBarButton] = [:]
+        search.show((actions.search?.native as? WebElement)?.view, collapses: actions.search?.alwaysCollapses == true)
         let ending = place(actions.end, on: trailing, from: &pool, rooms: &roomPool, keeping: &kept)
         parts = place(actions.start, on: leading, from: &pool, rooms: &roomPool, keeping: &kept) + ending
         groups = parts.compactMap { $0.view as? WebBarGroup }
@@ -140,6 +144,9 @@ final class WebBottomToolbar: WebDOMView {
     ) -> [Placed] {
         parts.enumerated().map { place, part in
             switch part {
+            case .search:
+                WebRelay.insert(search.part.node, into: edge.node, at: place)
+                return Placed(view: search.part, edge: edge)
             case .space(let room):
                 let view = rooms.isEmpty ? WebBarRoom() : rooms.removeFirst()
                 view.show(room)
@@ -162,7 +169,7 @@ final class WebBottomToolbar: WebDOMView {
 
     /// Stands as many groups as fit, the first in reading order, and the rest behind More.
     private func fit() {
-        let standing = BarFit.standing(groups: groups.count) { trial in
+        let standing = search.fit(groups: groups.count) { trial in
             stand(trial.groups)
             return !WebRelay.crowded(node)
         }
@@ -174,9 +181,11 @@ final class WebBottomToolbar: WebDOMView {
     /// Design: docs/design/host/pages.md#room-on-a-bar
     private func stand(_ count: Int) {
         let kept = BarPart.fitting(parts, groups: count) { $0.view is WebBarGroup }.kept
-        for part in parts { part.view.setShown(kept.contains { $0.view === part.view }) }
-        let free = BarFreeRoom(start: kept.filter { $0.edge === leading }, end: kept.filter { $0.edge === trailing }) {
-            ($0.view as? WebBarRoom)?.flexes == true
+        // The search shows itself, whatever groups leave.
+        for part in parts where part.view !== search.part { part.view.setShown(kept.contains { $0.view === part.view }) }
+        let standing = parts.filter { part in part.view === search.part || kept.contains { $0.view === part.view } }
+        let free = BarFreeRoom(start: standing.filter { $0.edge === leading }, end: standing.filter { $0.edge === trailing }) {
+            $0.view === search.part ? search.standing != .folded : ($0.view as? WebBarRoom)?.flexes == true
         }
         leading.attribute("data-flexes", free.start ? "" : nil)
         trailing.attribute("data-flexes", free.end ? "" : nil)
@@ -193,6 +202,7 @@ final class WebBottomToolbar: WebDOMView {
         for button in buttons.values { button.release() }
         for group in groups { group.release() }
         for room in rooms { room.release() }
+        search.release()
         for part in [glyph, more, leading, trailing] { part.release() }
         super.release()
     }

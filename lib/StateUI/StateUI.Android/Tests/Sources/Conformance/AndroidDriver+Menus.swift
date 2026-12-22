@@ -242,7 +242,7 @@ extension AndroidDriver {
     }
 
     /// The bars of every stack under `root`, and of every page's foot.
-    private static func bars(in root: MountedElement) -> [AndroidBarView] {
+    static func bars(in root: MountedElement) -> [AndroidBarView] {
         let view = (root.native as? AndroidElement)?.view
         let split = (view as? AndroidSidebarView).map { [$0.drawer.bar] + ($0.framesDetail ? [$0.detailColumn.bar] : []) }
         let foot = (view as? AndroidPageView)?.toolbar.map { [$0] }

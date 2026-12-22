@@ -275,13 +275,17 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
    bar has no room for it, and - opened from there - in the room of the title and the actions, beside the way back:
    the end's part takes the title's column through the bar's end, the title and the other actions leave the line
    while the field holds it, so nothing of the bar stands under the field (pages.md#a-search-with-no-room). */
-.stateui-bar-search { display: flex; align-items: center; }
+.stateui-bar-search, .stateui-bar-search-part { display: flex; align-items: center; min-width: 0; }
 .stateui-bar-search > .stateui-field { width: 200px; min-width: 0; }
 .stateui-bar[data-search="opened"] .stateui-bar-title { display: none; }
 .stateui-bar[data-search="opened"] > .stateui-bar-actions { grid-column: 2 / -1; justify-self: stretch; min-width: 0; }
-.stateui-bar[data-search="opened"] > .stateui-bar-actions > :not(.stateui-bar-search) { display: none; }
-.stateui-bar[data-search="opened"] .stateui-bar-search { flex: 1 1 auto; min-width: 0; }
-.stateui-bar[data-search="opened"] .stateui-bar-search > .stateui-field { width: 100%; }
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-search="opened"] > .stateui-bar-actions > :not(.stateui-bar-search-part) { display: none; }
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-search="opened"] :is(.stateui-bar-search, .stateui-bar-search-part) { flex: 1 1 auto; }
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-search="opened"] .stateui-bar-search > .stateui-field { width: 100%; }
+/* On a strip the field takes the free room, no narrower than a few words. */
+.stateui-bottom-toolbar[data-search="field"] .stateui-bar-search-part { flex: 1 1 160px; min-width: 160px; }
+.stateui-bottom-toolbar[data-search="field"] .stateui-bar-search { flex: 1 1 auto; }
+.stateui-bottom-toolbar[data-search="field"] .stateui-bar-search > .stateui-field { width: 100%; }
 
 /* With a sidebar view, five columns: the part over the sidebar - the toggle alone while the sidebar is hidden - what
    leads the detail, the title, the trailing actions, and a last part as wide as the first while the sidebar is
@@ -460,7 +464,7 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 }
 /* The actions at an edge of the bar: each group of them together on a glass of its own, apart from the next. */
 .stateui-bar-actions { display: flex; align-items: center; gap: var(--stateui-bar-spacing, 8px); min-width: 0; }
-.stateui-bar-group, .stateui-bar-actions > button {
+.stateui-bar-group, .stateui-bar-actions > button, .stateui-bar-search-part > button {
   display: flex;
   align-items: center;
   min-width: 0;
@@ -504,7 +508,7 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 :is(.stateui-bar, .stateui-bottom-toolbar) button img { width: 22px; height: 22px; }
 /* Plain buttons: no background at rest, one under the pointer - the Web's own look for a bar's buttons, a desktop's
    bar at a page's foot wearing it where its page says no other. */
-:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-button-style="plain"] :is(button, .stateui-bar-group, .stateui-bar-actions > button) {
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-button-style="plain"] :is(button, .stateui-bar-group, .stateui-bar-actions > button, .stateui-bar-search-part > button) {
   background: transparent;
   box-shadow: none;
   border-radius: 6px;
@@ -524,7 +528,7 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
   border-radius: 6px;
 }
 /* Rounded buttons: a flat rounded rectangle behind each, a group of them sharing one. */
-:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-button-style="rounded"] :is(button, .stateui-bar-group, .stateui-bar-actions > button, input[type="search"]) {
+:is(.stateui-bar, .stateui-bottom-toolbar)[data-bar-button-style="rounded"] :is(button, .stateui-bar-group, .stateui-bar-actions > button, .stateui-bar-search-part > button, input[type="search"]) {
   border-radius: 8px;
   box-shadow: none;
 }

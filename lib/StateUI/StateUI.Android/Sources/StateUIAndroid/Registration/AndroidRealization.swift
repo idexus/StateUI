@@ -225,6 +225,7 @@ enum AndroidRealization {
         .complete(IconElementContract.icon, on: ToolbarLabelContract.self),
         .complete(TextElementContract.text, on: ToolbarLabelContract.self),
         .complete(ToolbarGroupContract.barEdge),
+        .complete(ToolbarSearchFieldContract.collapses),
         .complete(ToolbarGroupContract.order),
         .complete(ToolbarGroupContract.pane),
         .complete(ToolbarGroupContract.hidesWithSidebar),
