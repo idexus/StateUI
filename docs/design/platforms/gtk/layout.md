@@ -82,6 +82,17 @@ narrower than its least, and then at its natural height for that width - a
 label wraps to the width it is given. Its first baseline is measured at that
 width too, and at no width where GTK's 32-bit pixels cannot hold it.
 
+## A view only measured
+
+A layout choosing among variants measures each and stands one
+(`Placement.measureOnly` for the rest). GTK measures a widget that is not visible as
+nothing, and a choice made by its size then goes the other way each time it is asked.
+So a view only measured stays visible and its parent maps it not
+(`gtk_widget_set_child_visible`): GTK measures it, draws it nowhere, and neither the
+pointer nor the keyboard reaches it; assistive technology is told it is hidden
+(`GTKView.setMeasuredOnly`). A view the application hides is not visible, and takes
+no room.
+
 ## Where a view stands
 
 A view whose frame the tree reads - a handler for its changes, or a reading

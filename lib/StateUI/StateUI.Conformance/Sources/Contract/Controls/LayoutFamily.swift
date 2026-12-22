@@ -219,7 +219,7 @@
                 // Two variants: the wide one stands where it fits, else the narrow one - chosen by the wide one's
                 // own measure, taken while it stands only measured. A host measuring a hidden view as nothing would
                 // choose the wide one at any width.
-                let width = State(wrappedValue: 120.0)
+                let (width, answers) = (State(wrappedValue: 120.0), Received<Int>())
                 s.start {
                     VStack {
                         Layout([0, 1], parameters: State(wrappedValue: 0.0).projectedValue) { index in
@@ -231,6 +231,7 @@
                         } placements: { context, _ in
                             let wide = context.subviews[0].sizeThatFits()
                             let chosen = wide.width <= context.bounds.width ? 0 : 1
+                            answers.values.append(chosen)
                             return context.subviews.indices.map { index in
                                 guard index == chosen else { return .measureOnly }
                                 let size = context.subviews[index].sizeThatFits()
@@ -247,6 +248,11 @@
                     try s.settle { try s.isShown(chosen) && !s.isShown(other) }
                     s.expect(try s.isShown(chosen), true, "at \(room) the \(chosen) one stands")
                     s.expect(try s.isShown(other), false, "at \(room) the \(other) one is only measured")
+                    // Asked again it answers as it did: the one only measured measures as it does shown.
+                    answers.values = []
+                    for _ in 0..<10 { s.frame() }
+                    s.expect(answers.values.filter { $0 != (chosen == "wide" ? 0 : 1) }, [], "at \(room) it stays its choice")
+                    s.expect(try s.isShown(chosen), true, "at \(room) the \(chosen) one stands still")
                     s.expect(try s.reaches(s.element(chosen), at: Point(x: 30, y: 15)), true, "and the one standing is reached")
                 }
             },

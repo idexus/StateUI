@@ -236,4 +236,32 @@ final class GTKZStackViewTests: XCTestCase {
                 layouts[2].pixels(at: [(0.5, 0.5), (50, 40)]), [0, red], "one that clips cuts its child's corner")
         }
     }
+
+    /// A VARIANT ONLY MEASURED KEEPS ITS SIZE, SO THE CHOICE STANDS: the program asked again in the room it was asked in
+    /// answers as it did and rests - while the variant left out is drawn nowhere, takes no focus and is read by nobody.
+    func testAVariantOnlyMeasuredKeepsItsSize() throws {
+        try onUIThread {
+            let chosen = Received<Int>()
+            let host = GTKRuntime.running {
+                Layout([0, 1]) { index in
+                    Button(index == 0 ? "Wide" : "Narrow") {}.width(index == 0 ? 150 : 60).height(30).id(index == 0 ? "wide" : "narrow")
+                } placements: { context in
+                    let best = context.subviews[0].sizeThatFits().width <= context.bounds.width ? 0 : 1
+                    chosen.values.append(best)
+                    return context.subviews.indices.map { index in
+                        index == best ? Placement(Rect(x: 0, y: 0, width: 60, height: 30)) : .measureOnly
+                    }
+                }
+                .width(120).height(40)
+            }
+            defer { host.finish() }
+            let mapped = { (id: String) in host.view(id: .named(id)).map { gtk_widget_get_mapped($0.widget) != 0 } }
+            host.settle { mapped("narrow") == true && mapped("wide") == false }
+            chosen.values = []
+            for _ in 0..<20 { host.frame() }
+            XCTAssertFalse(chosen.values.contains(0), "the narrow one all along: \(chosen.values)")
+            XCTAssertEqual(mapped("narrow"), true)
+            XCTAssertEqual(mapped("wide"), false, "drawn nowhere")
+        }
+    }
 }

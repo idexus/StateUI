@@ -164,6 +164,27 @@ class GTKView {
         gtk_widget_set_visible(widget, shown ? 1 : 0)
     }
 
+    /// Whether the view stands only to be measured: a widget not visible measures nothing in GTK, so it stays visible and
+    /// its parent maps it not - drawn nowhere, reached by nothing - and is read by nobody.
+    /// Design: docs/design/platforms/gtk/layout.md#a-view-only-measured
+    func setMeasuredOnly(_ only: Bool) {
+        guard only != isMeasuredOnly else { return }
+        isMeasuredOnly = only
+        gtk_widget_set_child_visible(widget, only ? 0 : 1)
+        Self.hideFromReaders(widget, only)
+    }
+    private var isMeasuredOnly = false
+
+    /// Keeps `widget`, and what it holds, out of what assistive technology reads, or lets it be read again.
+    static func hideFromReaders(_ widget: GTKWidget, _ hides: Bool) {
+        var state = GTK_ACCESSIBLE_STATE_HIDDEN
+        var hidden = GValue()
+        g_value_init(&hidden, g_type_from_name("gboolean"))
+        g_value_set_boolean(&hidden, hides ? 1 : 0)
+        gtk_accessible_update_state_value(OpaquePointer(widget), 1, &state, &hidden)
+        g_value_unset(&hidden)
+    }
+
     /// How opaque the view's own property draws it, under a placing run's opacity; written only where it differs.
     func setOpacity(_ opacity: Double) {
         guard opacity != self.opacity else { return }

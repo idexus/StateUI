@@ -120,12 +120,7 @@ final class GTKSidebarView: GTKLayoutView {
         guard let sidebar = adw_overlay_split_view_get_sidebar(native) else { return }
         let shows = adw_overlay_split_view_get_show_sidebar(native) != 0
         gtk_widget_set_can_focus(sidebar, shows ? 1 : 0)
-        var state = GTK_ACCESSIBLE_STATE_HIDDEN
-        var hidden = GValue()
-        g_value_init(&hidden, g_type_from_name("gboolean"))
-        g_value_set_boolean(&hidden, shows ? 0 : 1)
-        gtk_accessible_update_state_value(OpaquePointer(sidebar), 1, &state, &hidden)
-        g_value_unset(&hidden)
+        GTKView.hideFromReaders(sidebar, !shows)
     }
 
     /// A frame around `view`, the one it stands in already where it does.
