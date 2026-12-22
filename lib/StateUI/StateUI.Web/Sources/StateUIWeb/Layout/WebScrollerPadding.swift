@@ -70,14 +70,20 @@ struct WebScrollerPadding: Equatable {
     }
 
     /// Runs `write`, which pads `view` anew: a scroller standing at its end stands at its new end - what it keeps clear
-    /// growing under a keyboard come up - and one elsewhere where it stood.
+    /// growing under a keyboard come up - and one elsewhere where it stood. The browser counts across from the side
+    /// the document starts on, below nought right to left, and so is the end told: from the start. It says both numbers
+    /// in whole pixels, each rounded its own way, so one within a pixel of the end stands at it.
     /// Design: docs/design/host/layout.md#a-scrollers-end
     @MainActor
-    static func keepingTheEnd(of view: WebDOMView, _ write: () -> Void) {
-        let (standing, before) = (WebElement.standing(view), WebElement.reach(view))
+    static func keepingTheEnd(of view: WebDOMView?, _ write: () -> Void) {
+        guard let view else { return write() }
+        let across: Double = view.isRightToLeft ? -1 : 1
+        let (at, before) = (WebElement.standing(view), WebElement.reach(view))
+        let snapped = { (offset: Double, end: Double) in end - offset <= 1 ? end : offset }
+        let standing = Point(x: snapped(at.x * across, before.x), y: snapped(at.y, before.y))
         write()
         guard let end = ScrollArithmetic.keptAtEnd(standing, reach: before, now: WebElement.reach(view)) else { return }
-        WebRelay.setNumber(view.node, "scrollLeft", end.x)
+        WebRelay.setNumber(view.node, "scrollLeft", end.x * across)
         WebRelay.setNumber(view.node, "scrollTop", end.y)
     }
 

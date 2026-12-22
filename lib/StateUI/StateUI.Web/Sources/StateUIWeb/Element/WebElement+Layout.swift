@@ -51,6 +51,7 @@ extension WebElement {
     }
 
     func layOutAgain() {
+        followTheSidesItsContentRunsUnder()
         frame?.stand()
         guard let layout = view as? WebLayoutView else { return }
         layout.placing?.layOutAgain(layout)

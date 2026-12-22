@@ -385,6 +385,39 @@ final class WebInsetChainTests: XCTestCase {
         }
     }
 
+    /// A BOUND EDGE STILL MOVES A PAGE'S ROOM ONCE ITS CHAIN IS GONE: the inset taken away from content an identity scope
+    /// keeps, the edge its binding ignores stands the scroller under the bar and back below it, clear of it each time.
+    func testABoundPageEdgeStillTurnsAfterItsChainLeaves() throws {
+        let (edges, inset) = (State(wrappedValue: SafeAreaEdges.top), State(wrappedValue: true))
+        @ViewBuilder func rows() -> some View {
+            VStack { ScrollView { Text("First row").height(900) }.id("scroller") }
+                .ignoresSafeArea(edges.projectedValue).id("rows")
+        }
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                (inset.wrappedValue
+                    ? AnyView(rows().safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }) : AnyView(rows()))
+                    .identityScope(keeping: ["rows"])
+                    .pageTitle("Notes")
+            } destination: { _ in Text("Pushed") }
+        }
+        let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
+        let top = { (node: Int32) in try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().top", on: node)) }
+        host.settle { node("heading").flatMap { try? top($0) }.map { $0 > 0 } == true }
+        let (bars, scroller) = (try top(XCTUnwrap(node("heading"))), try XCTUnwrap(node("scroller")))
+
+        inset.wrappedValue = false
+        host.settle { node("heading") == nil && ((try? WebBrowser.clear(.top, of: scroller)).map { abs($0 - bars) < 0.5 }) == true }
+        XCTAssertEqual(node("scroller"), scroller, "the same scroller kept")
+        for (ignored, standing, kept) in [(SafeAreaEdges.top, 0.0, bars), ([], bars, 0), (.top, 0, bars)] {
+            edges.wrappedValue = ignored
+            host.settle { ((try? top(scroller)).map { abs($0 - standing) < 0.5 }) == true }
+            XCTAssertEqual(try top(scroller), standing, accuracy: 0.5, "the scroller ignoring \(ignored.rawValue)")
+            XCTAssertEqual(try XCTUnwrap(WebBrowser.clear(.top, of: scroller)), kept, accuracy: 0.5,
+                           "its clearance ignoring \(ignored.rawValue)")
+        }
+    }
+
     /// A PAGE'S CHAIN FOLLOWS ITS DEPTHS AT AN UNCHANGED SIZE: depths over the page of 60 and 20 traded for 20 and 60 in
     /// one step - the safe area moved, its size the same - stand the heading and the foot on them and the scroller
     /// clear of each.
@@ -468,6 +501,66 @@ final class WebInsetChainTests: XCTestCase {
             try WebBrowser.run("document.documentElement.style.setProperty('--stateui-keyboard', '\(depth)px')", on: 0)
             host.settle { ((try? clear()).map { abs($0 - Double(depth + 40)) < 0.5 }) == true }
             XCTAssertEqual(try offset(), try end(), accuracy: 1, "at its last, the keyboard \(depth) deep")
+        }
+    }
+
+    /// A PAGE'S FIRST FRAME STANDS WHERE IT STAYS: a heading and a foot around rows let under both, a row of bars at the
+    /// page's foot, are read before the page goes on a frame - the first row clear of the heading, the scroller clear
+    /// of the foot - and the frames after it move nothing.
+    func testAPagesFirstFrameStandsWhereItStays() throws {
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                ZStack { ScrollView { Text("First row").height(2000).id("row") }.id("scroller") }.ignoresSafeArea(.vertical)
+                    .safeAreaInset(edge: .top) { Text("Heading").height(35).id("heading") }
+                    .safeAreaInset(edge: .bottom) { Text("Foot").height(40).id("foot") }
+                    .toolbar(.bottom) { Button("Done") {} }
+                    .pageTitle("Notes")
+            } destination: { _ in Text("Pushed") }
+        }
+        let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
+        let read = { () throws -> [Double] in
+            try ["heading", "row", "foot", "scroller"].flatMap { id in
+                try ["top", "bottom"].map { side in
+                    try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().\(side)", on: XCTUnwrap(node(id))))
+                }
+            } + [XCTUnwrap(WebBrowser.clear(.bottom, of: XCTUnwrap(node("scroller"))))]
+        }
+        let first = try read()
+        XCTAssertEqual(first[2], first[1], accuracy: 0.5, "the first row right below the heading")
+        XCTAssertEqual(first[8], first[7] - first[4], accuracy: 0.5, "clear of the foot and of the bar under it")
+        for _ in 0..<5 { WebBrowser.pause() }
+        XCTAssertEqual(try read(), first, "nothing moved after the first frame")
+    }
+
+    /// A ROW AT ITS END STAYS THERE WHICHEVER WAY IT READS: columns run to their last under a rail at the end that grows
+    /// and shrinks stand at their last, left to right and right to left alike - and at their first where they stood so.
+    func testARowAtItsEndStaysThereWhicheverWayItReads() throws {
+        for direction in [LayoutDirection.leftToRight, .rightToLeft] {
+            let rail = State(wrappedValue: 40.0)
+            let host = WebRuntime.running {
+                VStack {
+                    ZStack { ScrollView { Text("Columns").width(2000) }.orientations(.horizontal).id("scroller") }.ignoresSafeArea(.end)
+                        .safeAreaInset(edge: .end) { Text("Rail").width(rail.wrappedValue).id("rail") }
+                        .width(300).height(120)
+                }
+                .layoutDirection(direction)
+            }
+            let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
+            host.settle { node("scroller").flatMap { try? WebBrowser.clear(.end, of: $0) } == 40 }
+            let scroller = try XCTUnwrap(node("scroller"))
+            let end = { try XCTUnwrap(WebBrowser.number("e.scrollWidth - e.clientWidth", on: scroller)) }
+            let offset = { try XCTUnwrap(WebBrowser.number("Math.abs(e.scrollLeft)", on: scroller)) }
+            try WebBrowser.run("e.scrollLeft = \(direction == .rightToLeft ? "-" : "")e.scrollWidth", on: scroller)
+            host.settle { ((try? offset()).flatMap { o in (try? end()).map { abs(o - $0) < 1 } }) == true }
+            for width in [90.0, 60, 40] {
+                rail.wrappedValue = width
+                host.settle { (try? WebBrowser.clear(.end, of: scroller)) == width }
+                XCTAssertEqual(try offset(), try end(), accuracy: 1, "at its last, \(direction), the rail \(width) wide")
+            }
+            try WebBrowser.run("e.scrollLeft = 0", on: scroller)
+            rail.wrappedValue = 90
+            host.settle { (try? WebBrowser.clear(.end, of: scroller)) == 90 }
+            XCTAssertEqual(try offset(), 0, accuracy: 1, "at its first, \(direction)")
         }
     }
 

@@ -34,18 +34,15 @@ extension WebElement {
         let under = SafeAreaArithmetic.under(element.contentIgnoresSafeArea, direction: element.layoutDirection)
         paddedSides = [under.top, under.left, under.bottom, under.right]
         let scroller = element.pageScroller?.web.view
-        let (standing, before) = (scroller.map(Self.standing) ?? .zero, scroller.map(Self.reach) ?? .zero)
         let edges = [("top", under.top), ("left", under.left), ("bottom", under.bottom), ("right", under.right)]
-        for (edge, runsUnder) in edges { view.style("padding-\(edge)", runsUnder ? nil : depth(edge)) }
-        if let depthBoxes { sizeDepthBoxes(depthBoxes) }
-        // The scroller pads itself, its author's padding beside the depths, which it shows while no chain's part stands
-        // on it (`roomKeepsItsPart`); an item scrolled into view stands clear too.
-        (scroller as? any WebPageScroller)?.runUnder(WebPageDepths(
-            top: under.top ? depth("top") : nil, left: under.left ? depth("left") : nil,
-            bottom: under.bottom ? depth("bottom") : nil, right: under.right ? depth("right") : nil))
-        if let scroller, let end = ScrollArithmetic.keptAtEnd(standing, reach: before, now: Self.reach(scroller)) {
-            WebRelay.setNumber(scroller.node, "scrollLeft", end.x)
-            WebRelay.setNumber(scroller.node, "scrollTop", end.y)
+        WebScrollerPadding.keepingTheEnd(of: scroller) {
+            for (edge, runsUnder) in edges { view.style("padding-\(edge)", runsUnder ? nil : depth(edge)) }
+            if let depthBoxes { sizeDepthBoxes(depthBoxes) }
+            // The scroller pads itself, its author's padding beside the depths, which it shows while no chain's part
+            // stands on it (`roomKeepsItsPart`); an item scrolled into view stands clear too.
+            (scroller as? any WebPageScroller)?.runUnder(WebPageDepths(
+                top: under.top ? depth("top") : nil, left: under.left ? depth("left") : nil,
+                bottom: under.bottom ? depth("bottom") : nil, right: under.right ? depth("right") : nil))
         }
         // What stands in the page has nothing over it on an edge the page stands its content clear of.
         let pads = edges.filter { !$0.1 }.map(\.0).joined(separator: " ")
@@ -91,6 +88,13 @@ extension WebElement {
             x: lead.width, y: lead.height,
             width: max(0, page.width - lead.width - trail.width), height: max(0, page.height - lead.height - trail.height))
         element.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        followTheSidesItsContentRunsUnder()
+    }
+
+    /// Pads the page again where its content runs under other sides than it last padded by: an edge a binding turned is
+    /// no change of the page's own, nor of any size its observers follow.
+    func followTheSidesItsContentRunsUnder() {
+        guard type == .page, paddedSides != nil else { return }
         let under = SafeAreaArithmetic.under(element.contentIgnoresSafeArea, direction: element.layoutDirection)
         if [under.top, under.left, under.bottom, under.right] != paddedSides { standInTheSafeArea() }
     }
