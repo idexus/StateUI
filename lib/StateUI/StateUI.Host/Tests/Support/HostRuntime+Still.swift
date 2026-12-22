@@ -41,6 +41,9 @@ final class NoView: NativeElement {
         self.presentsView = presentsView
     }
     func standingValue(_ property: PropertyKey) -> MemberValue? { nil }
+    /// The scroller a test gives the view, keeping what it is handed to keep clear.
+    var scroller: (any InsetScroller)?
+    var insetScroller: (any InsetScroller)? { scroller }
     /// Whether the view takes its properties' movements; a test that moves one says so.
     var animatesProperties = false
     func animates(_ property: PropertyKey) -> Bool { animatesProperties }

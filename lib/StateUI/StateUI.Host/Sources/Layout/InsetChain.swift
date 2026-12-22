@@ -166,21 +166,36 @@ extension MountedElement {
     /// as it stood. Called by the holder of every view on a chain's path as it places, before it places a child.
     /// Design: docs/design/host/layout.md#a-chains-places-turning
     public func placesChildren(by chain: InsetChainPlaces) {
-        let head = insetChainHead
-        if head !== self { keepChainClear(on: nil, chain.clearance) }
-        head?.keepChainClear(on: chain.content?.pageScroller, chain.clearance)
+        Self.keepChainClear(chain, head: insetChainHead)
         guard chainStood != chain.standing else { return }
         chainStood = chain.standing
         for view in chain.path.drop(while: { $0 !== self }).dropFirst() { view.native.layOutAgain() }
     }
 
-    /// Has `scroller` keep `clearance` as this view's part - letting go of the part it kept on a scroller before.
-    private func keepChainClear(on scroller: MountedElement?, _ clearance: Clearance) {
-        if chainScroller !== scroller {
-            chainScroller?.native.insetScroller?.keepLocal(.none, by: mount)
-            chainScroller = scroller
+    /// Has the scroller `chain`'s content is, or holds alone, keep its clearance as `head`'s part, and every other view
+    /// on the path let go of a part it kept as a first inset once - on each scroller in one update, so a part passing
+    /// to the inset now outside it is never counted twice on its way.
+    private static func keepChainClear(_ chain: InsetChainPlaces, head: MountedElement?) {
+        var updates: [(scroller: MountedElement, parts: [(mount: UInt64, clearance: Clearance)])] = []
+        func put(_ part: Clearance, of view: MountedElement, on scroller: MountedElement) {
+            if let index = updates.firstIndex(where: { $0.scroller === scroller }) {
+                updates[index].parts.append((view.mount, part))
+            } else {
+                updates.append((scroller, [(view.mount, part)]))
+            }
         }
-        scroller?.native.insetScroller?.keepLocal(clearance, by: mount)
+        for view in chain.path where view !== head {
+            guard let kept = view.chainScroller else { continue }
+            put(.none, of: view, on: kept)
+            view.chainScroller = nil
+        }
+        if let head {
+            let scroller = chain.content?.pageScroller
+            if let kept = head.chainScroller, kept !== scroller { put(.none, of: head, on: kept) }
+            head.chainScroller = scroller
+            if let scroller { put(chain.clearance, of: head, on: scroller) }
+        }
+        for update in updates { update.scroller.native.insetScroller?.keepLocal(update.parts) }
     }
 
     /// The child this view arranges for the layout item `mount` - past an anchor, as `arrangedChildren` stands it.

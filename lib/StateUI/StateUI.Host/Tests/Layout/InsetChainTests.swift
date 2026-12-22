@@ -249,4 +249,37 @@ final class InsetChainTests: XCTestCase {
         XCTAssertEqual(placed.frame(of: try XCTUnwrap(head.insetLayer)), Rect(x: 0, y: 0, width: 100, height: 180))
         XCTAssertEqual(placed.contentRoom, room, "under the rail at the left")
     }
+
+    /// A FIRST INSET'S CLEARANCE PASSES TO THE ONE NOW OUTSIDE IT IN ONE UPDATE: an inset that began the chain once and
+    /// keeps 20 on its scroller, now inside a first inset 30 deep, has the scroller go from 20 to 50 at once - never
+    /// 70 on its way, nor 0.
+    func testAFirstInsetsClearancePassesOnInOneUpdate() throws {
+        let head = try head {
+            VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .node
+        }
+        let inner = try XCTUnwrap(head.insetContentChild)
+        let placed = try places(head)
+        let scroller = try XCTUnwrap(placed.content?.pageScroller)
+        let recording = ApplyingScroller()
+        (scroller.native as? NoView)?.scroller = recording
+        inner.chainScroller = scroller
+        recording.keepLocal(Clearance(top: 20, left: 0, bottom: 0, right: 0), by: inner.mount)
+        XCTAssertEqual(recording.applied.map(\.top), [20], "the inner inset's part, as it began the chain")
+
+        head.placesChildren(by: placed)
+        XCTAssertEqual(recording.applied.map(\.top), [20, 50], "the whole chain's at once")
+        XCTAssertNil(inner.chainScroller, "the inner inset keeps no part")
+    }
+}
+
+/// A scroller recording each clearance it applies.
+@MainActor
+private final class ApplyingScroller: InsetScroller {
+    var standing: (offset: Point, reach: Point) = (.zero, .zero)
+    var scrollClearances = ScrollClearances()
+    var applied: [Clearance] = []
+    func applyClearance(_ value: Clearance) { applied.append(value) }
 }

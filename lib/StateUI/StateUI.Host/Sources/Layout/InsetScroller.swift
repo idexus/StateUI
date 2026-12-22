@@ -35,6 +35,18 @@ extension InsetScroller {
         for key in scrollClearances.followers.keys.sorted() { scrollClearances.followers[key]?() }
     }
 
+    /// The parts given at once - each contributor's by its mount, `.none` letting one go - and their sum applied once:
+    /// a part passing from one contributor to another is never counted twice on its way, nor dropped.
+    /// Design: docs/design/host/layout.md#a-chains-places-turning
+    func keepLocal(_ parts: [(mount: UInt64, clearance: Clearance)]) {
+        for (mount, clearance) in parts {
+            scrollClearances.followers[mount] = nil
+            if clearance == .none { scrollClearances.local.removeValue(forKey: mount) }
+            else { scrollClearances.local[mount] = clearance }
+        }
+        applyClearance(scrollClearances.combined)
+    }
+
     /// The part contributed by a particular inset layout.
     func keepLocal(_ clearance: Clearance, by mount: UInt64, follow: (@MainActor () -> Void)? = nil) {
         scrollClearances.followers[mount] = follow
