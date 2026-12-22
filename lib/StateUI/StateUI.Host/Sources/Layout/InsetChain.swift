@@ -527,6 +527,20 @@ extension MountedTree {
 }
 
 extension MountedElement {
+    /// Has each chain reading its scroller's window through this view lay out again, this view standing what it holds
+    /// otherwise - a layout program moving it, a clip turned - though nothing of its own size turned.
+    /// Design: docs/design/host/layout.md#a-chains-places-turning
+    func windowTurned() {
+        var each = parent
+        while let element = each {
+            if element.type == .safeAreaInset, element.insetChainHead === element,
+               InsetPath(from: element, standardSpacing: 0).content?.scrollerWalk.contains(where: { $0 === self }) == true {
+                element.native.layOutAgain()
+            }
+            each = element.parent
+        }
+    }
+
     /// Whether this inset reaches `scroller` as the tree stands now - active, the first of its chain, out of any scope's
     /// keeping, the chain's content the scroller or holding it alone - whatever it last placed by.
     fileprivate func reaches(_ scroller: MountedElement) -> Bool {

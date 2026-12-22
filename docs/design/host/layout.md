@@ -1071,6 +1071,13 @@ the layer's depth. A window with no toolkit places by the same operation
 
 ## A chain's places turning
 
+The window of a chain's scroller turning lays the chain out again too, though
+nothing of the holder's size turned: a view the window is read through
+standing what it holds otherwise - a layout program moving the scroller, its
+first places or those of a new room, a clip turned - has each first inset
+whose chain reads through it lay out again (`windowTurned`), so the scroller
+keeps clear what covers it where it stands now.
+
 A band turning - a heading grown, a spacing changed, a layer hidden - moves
 every view under it on the path, yet leaves each of their frames as it stood:
 each stands in the whole room. A toolkit lays out again only a view whose

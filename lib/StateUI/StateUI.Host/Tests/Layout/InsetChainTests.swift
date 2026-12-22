@@ -13,8 +13,12 @@ final class InsetChainTests: XCTestCase {
     /// The proposals each view was measured in, by its words.
     private var asked: [String: [(Double?, Double?)]] = [:]
 
+    /// The benches the tests mounted their trees on, the last the newest.
+    private var benches: [LayoutBench] = []
+
     private func head(_ tree: @escaping () -> Node) throws -> MountedElement {
         let bench = LayoutBench()
+        benches.append(bench)
         bench.mounted(tree)
         let head = try XCTUnwrap(bench.element(.page)?.arrangedChildren.first)
         XCTAssertTrue(head.beginsInsetChain)
@@ -277,6 +281,51 @@ final class InsetChainTests: XCTestCase {
                 XCTAssertEqual(edge == .top ? clearance.top : clearance.bottom, kept, "\(edge) \(top) to \(top + height)")
             }
         }
+    }
+
+    /// A PROGRAM MOVING ITS SCROLLER LAYS ITS CHAIN OUT AGAIN: under a heading 30 tall, a layout program standing its
+    /// scroller 15 down, then 40, by its parameters alone - its own room the same - has the chain lay out again, and
+    /// the scroller keep 15 clear, then nothing.
+    func testAProgramMovingItsScrollerLaysItsChainOutAgain() throws {
+        let down = State(wrappedValue: 0.0)
+        let bench = LayoutBench()
+        bench.laid({
+            Layout([0], parameters: down.projectedValue) { _ in ScrollView { Text("Filling") } } placements: { _, y in
+                [Placement(Rect(x: 0, y: y, width: 300, height: 140))]
+            }
+            .ignoresSafeArea(.top)
+            .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+            .node
+        }, room: room)
+        let head = try XCTUnwrap(bench.element(.page)?.arrangedChildren.first)
+        XCTAssertEqual(try places(head).clearance.top, 30)
+        for (y, kept) in [(15.0, 15.0), (40, 0)] {
+            let laid = (head.native as? NoView)?.laidOutAgain ?? 0
+            down.wrappedValue = y
+            bench.frames()
+            XCTAssertGreaterThan((head.native as? NoView)?.laidOutAgain ?? 0, laid, "the chain laid out again, \(y) down")
+            XCTAssertEqual(try places(head).clearance.top, kept, "\(y) down")
+        }
+    }
+
+    /// A VIEW TURNING WHETHER IT CLIPS LAYS ITS CHAIN OUT AGAIN: the stack pulling a scroller 20 under a heading 30 tall
+    /// starting to clip what it holds - nothing of its size turning - has the chain lay out again, keeping nothing
+    /// clear.
+    func testAViewTurningWhetherItClipsLaysItsChainOutAgain() throws {
+        let clips = State(wrappedValue: false)
+        let head = try head {
+            VStack { ScrollView { Text("Rows") }.margin(start: 0, top: -20, end: 0, bottom: 0) }
+                .clipsContent(clips.wrappedValue)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .node
+        }
+        let bench = try XCTUnwrap(benches.last)
+        XCTAssertEqual(try places(head).clearance.top, 20)
+        let laid = (head.native as? NoView)?.laidOutAgain ?? 0
+        clips.wrappedValue = true
+        bench.render()
+        XCTAssertGreaterThan((head.native as? NoView)?.laidOutAgain ?? 0, laid, "the chain laid out again")
+        XCTAssertEqual(try places(head).clearance.top, 0)
     }
 
     /// A SCROLLER STANDS WHERE ITS HOLDER STANDS IT: under a heading 30 tall, one in a grid's second row below a first
