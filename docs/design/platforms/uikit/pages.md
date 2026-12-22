@@ -38,6 +38,9 @@ window's root, a tab, a column and a sheet hold the container, and the stack's,
 the tabs' or the split's controller is its child. UIKit works the child's safe
 area out from where it stands, so a navigation bar under a banner no longer
 reaches under the status bar and a tab bar over a player keeps clear of nothing.
+The container holds its child from the moment it is made: a sidebar view's column
+looks for a navigation controller in what it is given, stands the sidebar's button
+on that one's bar, and lays a second bar over a container in which it finds none.
 The container keeps clear of the keyboard at its foot as a page does, so an
 inset there stands on it. What UIKit reads off the controller it holds - a
 stack's navigation item, a tab's - is written on the container.

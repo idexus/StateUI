@@ -172,6 +172,16 @@ final class UIKitSidebarViewTests: XCTestCase {
         let view = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? UIKitElement)?.view }
         host.settle { split.view.window != nil && view("row")?.window != nil && split.displayMode != .secondaryOnly }
         guard split.displayMode == .oneBesideSecondary else { throw XCTSkip("a phone's sidebar slides over the detail") }
+        // UIKit may say the first sidebar shown once the room is known: the detail comes beside it by a slide, whose
+        // frames the test gives.
+        host.settle {
+            clock.now += 100
+            host.frame()
+            return (view("row")?.bounds.width ?? .infinity) < split.view.bounds.width - 200
+        }
+        clock.now += 2_000
+        host.frame()
+        host.layOut()
         let (row, summary) = (try XCTUnwrap(view("row")), try XCTUnwrap(view("summary") as? UIKitTextView))
         let rowWords = try XCTUnwrap(view("rowWords"))
         var stood = (row: row.bounds.width, summary: summary.bounds.width, rowWords: rowWords.bounds.width)
@@ -453,12 +463,54 @@ final class UIKitSidebarViewTests: XCTestCase {
         XCTAssertNotNil(tabs.view.window)
         XCTAssertNotEqual(tabs.navigationController?.isNavigationBarHidden, false, "no bar laid over the tabs")
 
-        let sidebar = try XCTUnwrap((Self.controller(of: .sidebarView, in: host) as? UISplitViewController)?
-            .viewController(for: .primary))
+        let sidebar = try XCTUnwrap(Self.controller(of: .page, in: host), "the sidebar's page, first in the tree")
         menuOpen.wrappedValue = true
         host.runtime.pump.turn()
         host.settle { sidebar.view.window != nil && sidebar.navigationController?.isNavigationBarHidden == false }
         XCTAssertEqual(sidebar.navigationController?.isNavigationBarHidden, false, "the sidebar's bar shows")
+    }
+
+    /// A STACK BESIDE A SIDEBAR STANDS UNDER ONE BAR, ITS OWN, WITH THE SIDEBAR'S BUTTON ON IT - bare, with an inset around
+    /// it, and as its first inset comes: UIKit lays no second bar over it.
+    @MainActor
+    func testAStackBesideASidebarStandsUnderItsOneBar() throws {
+        for around in [[], [SafeAreaEdge.top], [.bottom]] {
+            let insets = State(wrappedValue: around)
+            let host = UIKitRuntime.running(reducesMotion: true) {
+                SidebarView { Text("Menu") } detail: { FramedStack(insets: insets.projectedValue) }
+                .showsSidebar(State(wrappedValue: false).projectedValue)
+            }
+            defer { host.finish() }
+            let stack = try XCTUnwrap(Self.controller(of: .navigationStack, in: host) as? UINavigationController)
+            host.settle { stack.view.window != nil && stack.navigationBar.bounds.height > 0 }
+            for step in ["as it comes", "a foot more"] {
+                let window = try XCTUnwrap(stack.view.window)
+                host.settle { Self.shownBars(in: window) == [stack.navigationBar] }
+                XCTAssertEqual(Self.shownBars(in: window), [stack.navigationBar], "\(step), insets at \(around)")
+                // The sidebar's button before the way back.
+                XCTAssertEqual(
+                    Self.controls(in: stack.navigationBar).filter { $0.minX < window.bounds.width / 3 }.count, 2,
+                    "\(step), insets at \(around)")
+                insets.wrappedValue = around + [.bottom]
+                host.settle { stack.view.window != nil }
+            }
+        }
+    }
+
+    /// The navigation bars `view` shows, none in a view hidden.
+    @MainActor
+    private static func shownBars(in view: UIView) -> [UINavigationBar] {
+        guard !view.isHidden, view.alpha > 0 else { return [] }
+        if let bar = view as? UINavigationBar { return bar.convert(bar.bounds, to: nil).maxY > 0 ? [bar] : [] }
+        return view.subviews.flatMap(shownBars)
+    }
+
+    /// Where the buttons a bar shows stand in its window, each once.
+    @MainActor
+    private static func controls(in view: UIView) -> [CGRect] {
+        guard !view.isHidden, view.alpha > 0 else { return [] }
+        if view is UIControl, view.bounds.width > 0 { return [view.convert(view.bounds, to: nil)] }
+        return view.subviews.flatMap(controls)
     }
 
     /// The controller of the first element of `type` in the host's tree.
@@ -468,5 +520,20 @@ final class UIKitSidebarViewTests: XCTestCase {
             element.type == type ? element : element.children.lazy.compactMap(find).first
         }
         return host.runtime.tree.root.flatMap(find).flatMap { ($0.native as? UIKitElement)?.controller }
+    }
+}
+
+/// A stack with a page pushed, and an inset around it at each of `insets`' edges.
+private struct FramedStack: View {
+    @Binding var insets: [SafeAreaEdge]
+
+    var body: some View {
+        var stack = NavigationStack(State(wrappedValue: [1]).projectedValue) {
+            Text("Root").pageTitle("Root")
+        } destination: { number in
+            Text("Pushed \(number)").pageTitle("Pushed")
+        }
+        for edge in insets { stack = stack.safeAreaInset(edge: edge) { Text("Around").height(40) } }
+        return stack
     }
 }

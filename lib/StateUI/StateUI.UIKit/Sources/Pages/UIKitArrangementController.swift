@@ -21,6 +21,10 @@ final class UIKitArrangementController: UIViewController, UIKitSheetStanding {
     init(around arrangement: UIViewController, of element: MountedElement) {
         (self.arrangement, self.element) = (arrangement, element)
         super.init(nibName: nil, bundle: nil)
+        // Its child from the start: a sidebar view's column looks for a navigation controller as it takes this one, and lays
+        // a second bar over one it does not find.
+        // Design: docs/design/platforms/uikit/pages.md#an-arrangements-insets
+        addChild(arrangement)
     }
 
     @available(*, unavailable)
@@ -30,7 +34,6 @@ final class UIKitArrangementController: UIViewController, UIKitSheetStanding {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        addChild(arrangement)
         view.addSubview(arrangement.view)
         arrangement.didMove(toParent: self)
         stand()
