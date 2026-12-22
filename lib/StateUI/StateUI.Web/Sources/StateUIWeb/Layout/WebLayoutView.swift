@@ -92,6 +92,24 @@ class WebLayoutView: WebDOMView {
     /// Design: docs/design/host/layout.md#a-chains-places-turning
     var standsChainInRoom: (@MainActor (Size) -> Void)?
 
+    /// What an inset's layer draws while content passes under it; nil until any does.
+    private var insetGround: WebInsetGround?
+
+    /// Shows `ground` under the inset this layer holds; none for nil.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    func showGround(_ ground: InsetGround?) {
+        guard ground != nil || insetGround != nil else { return }
+        let shown = insetGround ?? WebInsetGround(in: self)
+        insetGround = shown
+        shown.show(ground)
+    }
+
+    override func release() {
+        insetGround?.release()
+        insetGround = nil
+        super.release()
+    }
+
     /// Where the chain stands each child, in order; nil while no chain stands them.
     private(set) var chainFrames: [Rect?]?
 

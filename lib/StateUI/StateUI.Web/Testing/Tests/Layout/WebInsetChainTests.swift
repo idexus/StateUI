@@ -51,6 +51,40 @@ final class WebInsetChainTests: XCTestCase {
                        accuracy: 0.01, "as transparent as written")
     }
 
+    /// AN INSET SHOWS ITS GROUND WHILE ROWS PASS UNDER IT: bare at rest, a blur its own size under it
+    /// and a line over it along its hard edge once rows are scrolled 10 under, no line for the automatic edge, and
+    /// nothing for no edge or for rows back at rest.
+    func testAnInsetShowsItsGroundWhileRowsPassUnderIt() throws {
+        let treatment = State(wrappedValue: ScrollEdgeTreatment.hard)
+        let host = WebRuntime.running {
+            Grid { ScrollView { Rectangle().fill(.red).height(900) }.id("scroller") }
+                .ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                .scrollEdge(treatment.wrappedValue, at: .top)
+                .width(240).height(160).id("panel")
+        }
+        let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
+        host.settle { node("heading").map { WebRelay.size(of: $0).height == 35 } == true }
+        let heading = try XCTUnwrap(node("heading"))
+        // What the layer draws beside the heading: each box's height as it stands, and whether it stands over it.
+        let shown = {
+            try ["ground", "line"].map { part in
+                try WebBrowser.number(
+                    "e.parentElement.querySelector(':scope > .stateui-inset-\(part)')?.getBoundingClientRect().height ?? 0",
+                    on: heading) ?? 0
+            }
+        }
+        XCTAssertEqual(try shown(), [0, 0], "bare at rest")
+        for (word, stands, drawn) in [
+            (ScrollEdgeTreatment.hard, 10.0, [35.0, 1]), (.automatic, 10, [35, 0]), (.none, 10, [0, 0]), (.hard, 0, [0, 0]),
+        ] {
+            treatment.wrappedValue = word
+            try WebBrowser.run("e.scrollTop = \(Int(stands))", on: try XCTUnwrap(node("scroller")))
+            host.settle { (try? shown()) == drawn }
+            XCTAssertEqual(try shown(), drawn, "\(word), \(stands) on")
+        }
+    }
+
     /// A CHAIN ASKS ITS OWN SIZE OF THE PAGE: in a column, an inset with a heading 30 tall over a body 100 tall stands
     /// 130 tall, what follows it below - and 100 where the body runs under the heading.
     func testAChainAsksItsOwnSizeOfThePage() throws {
@@ -456,7 +490,7 @@ final class WebInsetChainTests: XCTestCase {
                     .pageTitle("Notes")
             } destination: { _ in Text("Pushed") }
         }
-        let speak = { (direction: String) in
+        let speak = { (direction: String) -> Void in
             host.runtime.environmentChanged {
                 if let locale = WebEnvironment.locale(["en", "en-US", "", "h23", "1", direction]) {
                     host.runtime.core.setUserLocale(locale)

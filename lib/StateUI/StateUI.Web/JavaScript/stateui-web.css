@@ -154,6 +154,17 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 }
 /* A hard edge draws a line along the top. */
 .stateui-bottom-view[data-under][data-edge="hard"]::before { border-top: 0.5px solid var(--stateui-separator); }
+/* What an inset's layer draws while content passes under it, as a bottom view does: a blur in the page's hue under the
+   inset, and a line over it along a hard edge (layout.md#a-scrolling-boundary). */
+.stateui-inset-ground, .stateui-inset-line { position: absolute; pointer-events: none; }
+.stateui-inset-ground[hidden], .stateui-inset-line[hidden] { display: none; }
+.stateui-inset-ground {
+  z-index: -1;
+  background: color-mix(in srgb, var(--stateui-page, var(--stateui-surface)) 50%, transparent);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+}
+.stateui-inset-line { z-index: 2147483647; background: var(--stateui-separator); }
 /* A page's bar at its foot (.toolbar(.bottom)), under its view: its groups at either edge, in the window's bar's
    buttons. */
 .stateui-bottom-toolbar {

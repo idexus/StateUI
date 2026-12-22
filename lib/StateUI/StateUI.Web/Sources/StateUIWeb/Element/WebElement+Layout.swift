@@ -55,6 +55,10 @@ extension WebElement {
         layout.placing?.layOutAgain(layout)
     }
 
+    func showGround(_ ground: InsetGround?) {
+        (view as? WebLayoutView)?.showGround(ground)
+    }
+
     /// Hands a text its runs, a collection its changed entries and a page structure its pages; else a layout its
     /// children's views in order, each with what its place reads.
     func arrangeChildren() {
