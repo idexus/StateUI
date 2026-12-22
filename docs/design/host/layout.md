@@ -1506,6 +1506,18 @@ page and the arrangement showing it, to the window, a sheet or a popover,
 each of which begins anew: a page in a sheet hears nothing of the page under
 it (`MountedElement.scrollEdgeTreatment(at:)`).
 
+A scroller's edges are worked out from one origin, the edge of its window
+(`MountedElement.scrollEdges`): each chain reaching it gives, with what it
+keeps clear, the surfaces it stands over each edge - its room's bars where it
+is a room's chain, each band from the outer edge of its ground to the inner
+edge of its layer - as far in from the window's edge as they stand
+(`ScrollEdgeSurfaces`), and a room no chain keeps clear gives its own bars. A
+surface beside the window ends at its edge and stands from as far out as it
+reaches, less than nothing. The rows rest by what the scroller keeps clear on
+that side and stand where it scrolled to. Bars 60 deep and a heading 30 below
+them make one ground 90 deep, its line at 90; a heading 16 below that one,
+a second ground.
+
 ## A local safe-area inset
 
 A local header or footer stands in an automatic grid track. The content normally fills the other

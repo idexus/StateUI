@@ -107,7 +107,7 @@
 
     /// What each chain reaching this scroller keeps clear of it, by its first inset's mount: the scroller keeps the
     /// widest of them on each side as its one chain part.
-    var chainContributions: [UInt64: (head: Weak<MountedElement>, clearance: Clearance)] = [:]
+    var chainContributions: [UInt64: ChainContribution] = [:]
 
     /// Where the inset chain this element's holder last placed its children by stood: a chain standing otherwise
     /// has every holder below it on the path lay out again.

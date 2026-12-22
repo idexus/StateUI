@@ -19,6 +19,9 @@
     /// What a scroller the content is, or holds alone, keeps clear where it stands in the content's room: each band
     /// and bar counted once, by what of it covers that window of the scroller.
     public let clearance: Clearance
+    /// The surfaces over each edge of that window - the room's bars, each band from its ground to its layer - as far
+    /// in from the window's edge as they stand, the outermost first.
+    let edges: [RoomSide: [ScrollBoundary.Surface]]
     /// The views on the path, its first inset first.
     let path: [MountedElement]
 
@@ -32,6 +35,7 @@
         let content: ObjectIdentifier?
         let contentRoom: Rect
         let clearance: Clearance
+        let edges: [RoomSide: [ScrollBoundary.Surface]]
         let covered: Set<RoomSide>
         let under: Set<RoomSide>
     }
@@ -39,7 +43,7 @@
     var standing: Standing {
         Standing(
             frames: frames, content: content.map(ObjectIdentifier.init), contentRoom: contentRoom, clearance: clearance,
-            covered: covered, under: under)
+            edges: edges, covered: covered, under: under)
     }
 
     /// Where `element` - a view on the path, an inset's layer, or the content - stands; nil for a content hidden and
@@ -48,12 +52,22 @@
 
     init(
         frames: [ObjectIdentifier: Rect], content: MountedElement?, contentRoom: Rect, places: [InsetAllocation.Place],
-        clearance: Clearance, path: [MountedElement], covered: Set<RoomSide>, under: Set<RoomSide>
+        clearance: Clearance, edges: [RoomSide: [ScrollBoundary.Surface]], path: [MountedElement], covered: Set<RoomSide>,
+        under: Set<RoomSide>
     ) {
         (self.frames, self.content, self.contentRoom, self.places, self.clearance, self.path) =
             (frames, content, contentRoom, places, clearance, path)
-        (self.covered, self.under) = (covered, under)
+        (self.edges, self.covered, self.under) = (edges, covered, under)
     }
+}
+
+/// What one chain reaching a scroller gives it: what it keeps clear of it, the surfaces it stands over its edges and
+/// the sides its content runs under them.
+struct ChainContribution {
+    let head: Weak<MountedElement>
+    let clearance: Clearance
+    let edges: [RoomSide: [ScrollBoundary.Surface]]
+    let under: Set<RoomSide>
 }
 
 extension MountedElement {
@@ -258,7 +272,8 @@ extension MountedElement {
         if let tree = scroller.tree, !tree.chainScrollers.contains(where: { $0 === scroller }) {
             tree.chainScrollers.append(scroller)
         }
-        scroller.chainContributions[head.mount] = (Weak(head), chain.clearance)
+        scroller.chainContributions[head.mount] = ChainContribution(
+            head: Weak(head), clearance: chain.clearance, edges: chain.edges, under: chain.under)
         scroller.keepLiveChainPart()
     }
 
@@ -298,7 +313,7 @@ extension MountedElement {
     }
 
     /// The room this scroller is the scroller of, which says its space; nil for any other view.
-    private var roomKeepingIt: MountedElement? {
+    var roomKeepingIt: MountedElement? {
         var each = parent
         while let element = each, !element.isRoom { each = element.parent }
         guard let room = each, room.roomSpace != nil, room.pageScroller === self else { return nil }
@@ -425,14 +440,31 @@ extension MountedElement {
     /// whose host keeps its part otherwise (`roomKeepsItsPart`), never having said it keeps it by them.
     /// Design: docs/design/host/layout.md#a-rooms-chain
     var ownClearance: Clearance {
-        guard let space = roomSpace else { return .none }
+        guard roomMeasure != nil, let (window, space) = ownWindow else { return .none }
+        return SafeAreaArithmetic.clearance(room: window, safe: space.safe)
+    }
+
+    /// The surfaces this room's bars stand over its scroller's window, and the sides its content runs under them, by
+    /// the space its host last said; nil before any.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    var ownEdges: (surfaces: [RoomSide: [ScrollBoundary.Surface]], under: Set<RoomSide>)? {
+        guard let (window, space) = ownWindow else { return nil }
+        let under = SafeAreaArithmetic.under(contentIgnoresSafeArea, direction: layoutDirection)
+        let sides: [RoomSide?] = [under.top ? .top : nil, under.left ? .left : nil, under.bottom ? .bottom : nil,
+                                  under.right ? .right : nil]
+        let bars = ScrollEdgeSurfaces.bars(whole: space.whole, safe: space.safe)
+        return (ScrollEdgeSurfaces.over(window, standing: bars), Set(sides.compactMap { $0 }))
+    }
+
+    /// Where this room's scroller stands in the room its content stands in, by the space its host last said - placed
+    /// by the room's measure where its host gave one - and that space; nil before any.
+    private var ownWindow: (window: Rect, space: LayoutSpace)? {
+        guard let space = roomSpace else { return nil }
         let room = SafeAreaArithmetic.room(
             safe: space.safe, whole: space.whole, edges: contentIgnoresSafeArea, direction: layoutDirection)
-        guard let (spacing, measure) = roomMeasure else { return .none }
-        guard let content = arrangedChildren.first else { return SafeAreaArithmetic.clearance(room: room, safe: space.safe) }
-        let shown = Self.viewport(
-            from: content, at: room, within: space.whole, standardSpacing: spacing, measure: measure)
-        return SafeAreaArithmetic.clearance(room: shown, safe: space.safe)
+        guard let (spacing, measure) = roomMeasure, let content = arrangedChildren.first else { return (room, space) }
+        let shown = Self.viewport(from: content, at: room, within: space.whole, standardSpacing: spacing, measure: measure)
+        return (shown, space)
     }
 
     /// Whether a chain at this room's content keeps the whole clearance its scroller keeps, by the space the room's
@@ -489,9 +521,12 @@ extension MountedElement {
             safe.y + safe.height < whole.y + whole.height ? .bottom : nil,
             safe.x + safe.width < whole.x + whole.width ? .right : nil,
         ].compactMap { $0 })
+        let standing = ScrollEdgeSurfaces.bars(whole: space.whole, safe: space.safe)
+            + allocation.places.map { (side: $0.side, ground: $0.ground, layer: $0.layer) }
         return InsetChainPlaces(
-            frames: frames, content: path.content, contentRoom: room, places: allocation.places,
-            clearance: clearance, path: path.passed, covered: covered, under: path.under.intersection(covered))
+            frames: frames, content: path.content, contentRoom: room, places: allocation.places, clearance: clearance,
+            edges: ScrollEdgeSurfaces.over(viewport ?? room, standing: standing), path: path.passed, covered: covered,
+            under: path.under.intersection(covered))
     }
 }
 
@@ -543,7 +578,7 @@ extension MountedElement {
 
     /// Whether this inset reaches `scroller` as the tree stands now - active, the first of its chain, out of any scope's
     /// keeping, the chain's content the scroller or holding it alone - whatever it last placed by.
-    fileprivate func reaches(_ scroller: MountedElement) -> Bool {
+    func reaches(_ scroller: MountedElement) -> Bool {
         lifecycle == .active && insetChainHead === self && !isParked
             && InsetPath(from: self, standardSpacing: 0).content?.pageScroller === scroller
     }
