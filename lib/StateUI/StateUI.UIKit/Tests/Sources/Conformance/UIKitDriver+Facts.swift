@@ -268,12 +268,29 @@ extension UIKitDriver {
         return Self.met(view).accessibilityTraits.contains(.header)
     }
 
-    /// The effect of the scroller UIKit names the layer over, or the layer's own blur over content that scrolls not.
+    /// The effect of the scroller UIKit names the layer over, which UIKit draws while rows stand past their rest there;
+    /// or the layer's own blur over content that scrolls not.
     func showsEdge(under view: MountedElement) throws -> Bool {
         guard let layer = (view.parent?.native as? UIKitElement)?.view as? UIKitZStackView else {
             throw DriverCannot("read the edge under an inset")
         }
-        return UIKitScrollEdges.shown(under: layer).map { $0 != .none } ?? (layer.insetGround?.blur.isHidden == false)
+        guard let shown = UIKitScrollEdges.shown(under: layer) else { return layer.insetGround?.blur.isHidden == false }
+        return shown != .none && Self.rowsPass(under: layer)
+    }
+
+    /// Whether the rows of the scroller `layer` is named over stand past their rest at its edge.
+    private static func rowsPass(under layer: UIView) -> Bool {
+        layer.interactions.contains { interaction in
+            guard let named = interaction as? UIScrollEdgeElementContainerInteraction, let scroller = named.scrollView
+            else { return false }
+            let (at, clear, room, size) = (scroller.contentOffset, scroller.adjustedContentInset, scroller.bounds.size, scroller.contentSize)
+            return switch named.edge {
+            case .top: at.y + clear.top > 0.5
+            case .left: at.x + clear.left > 0.5
+            case .bottom: size.height + clear.bottom - room.height - at.y > 0.5
+            default: size.width + clear.right - room.width - at.x > 0.5
+            }
+        }
     }
 
     /// The layout's children by where each one's view stands among its view's subviews - a higher layer's

@@ -319,6 +319,8 @@ final class GTKItemsView: GTKLayoutView, InsetScroller {
             place()
         }
         let before = standing
+        // Rows come or gone move how far the list reaches, told once GTK has laid them out: no scroll tells it.
+        tellShowing()
         scroller.layout(bounds)
         if owesScroll {
             owesScroll = false
@@ -529,6 +531,7 @@ final class GTKItemsView: GTKLayoutView, InsetScroller {
             guard let self else { return }
             tellsShowing = false
             guard !released, let list else { return }
+            scrollEdgesChanged()
             holders.showing(made.values.filter { Self.stands($0, inViewOf: list) }.compactMap(\.identity))
         }
     }

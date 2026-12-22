@@ -72,4 +72,36 @@ final class GTKTabViewTests: XCTestCase {
             XCTAssertEqual(host.windowTitle, "Home")
         }
     }
+
+    /// A TAB OUT OF SIGHT TURNS NO EDGE OF THE BAR: its rows, moved by their state while another tab shows, leave the
+    /// other's bar flat.
+    func testATabOutOfSightTurnsNoEdgeOfTheBar() throws {
+        try onUIThread {
+            let (tab, offset) = (State(wrappedValue: 0), State(wrappedValue: Point(x: 0, y: 0)))
+            let host = GTKRuntime.running(reducesMotion: true) {
+                TabView([0, 1]) { number in
+                    if number == 0 {
+                        ScrollView { Rectangle().fill(.red).height(3000) }.scrollOffset(offset.projectedValue)
+                    } else {
+                        Text("Second")
+                    }
+                }
+                .selection(tab.projectedValue)
+                .scrollEdge(.hard, at: .top)
+            }
+            let bars = try XCTUnwrap(host.window?.pageBars)
+            let style = { adw_toolbar_view_get_top_bar_style(bars.widget.opaque) }
+            offset.wrappedValue = Point(x: 0, y: 100)
+            host.settle { style() == ADW_TOOLBAR_RAISED_BORDER }
+            XCTAssertEqual(style(), ADW_TOOLBAR_RAISED_BORDER, "its rows past the bar")
+            offset.wrappedValue = Point(x: 0, y: 0)
+            host.settle { style() == ADW_TOOLBAR_FLAT }
+
+            tab.wrappedValue = 1
+            host.settle { host.views(GTKTabView.self).first?.shownIndex == 1 }
+            offset.wrappedValue = Point(x: 0, y: 100)
+            for _ in 0..<3 { host.step() }
+            XCTAssertEqual(style(), ADW_TOOLBAR_FLAT, "the second tab's bar")
+        }
+    }
 }

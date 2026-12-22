@@ -34,17 +34,13 @@ final class FootBarPlaceTests: XCTestCase {
                        Clearance(top: 60, left: 0, bottom: 80, right: 0))
     }
 
-    /// A SCROLLER KEEPING ITS SIDES CLEAR lays its content between them where it moves only down, its top and foot
-    /// scrolled under; one moving only across lays it between its top and foot; one moving both ways in all of it.
-    func testAScrollerLaysItsContentClearAcrossTheWaysItDoesNotMove() {
-        let bounds = Size(width: 400, height: 300)
-        let clearance = Clearance(top: 20, left: 40, bottom: 30, right: 30)
-        XCTAssertEqual(ScrollArithmetic.viewport(bounds, keeping: clearance, orientations: .vertical),
-                       Size(width: 330, height: 300))
-        XCTAssertEqual(ScrollArithmetic.viewport(bounds, keeping: clearance, orientations: .horizontal),
-                       Size(width: 400, height: 250))
+    /// A SCROLLER KEEPING ITS SIDES CLEAR lays its content between them, whichever way it moves: content shorter than
+    /// what is left rests clear, with nothing to scroll.
+    func testAScrollerLaysItsContentClearOnEverySide() {
         XCTAssertEqual(
-            ScrollArithmetic.viewport(bounds, keeping: clearance, orientations: [.horizontal, .vertical]), bounds)
+            ScrollArithmetic.viewport(
+                Size(width: 400, height: 300), keeping: Clearance(top: 20, left: 40, bottom: 30, right: 30)),
+            Size(width: 330, height: 250))
     }
 
     /// The keyboard stands over a room's foot in place of the system's bar while it is the higher, never on it.

@@ -31,6 +31,15 @@ extern "C" StateUIObjectRef stateui_winui_scroller_make(int64_t view) {
             auto scroller = sender.as<controls::ScrollViewer>();
             callbacks.scrolled(view, scroller.HorizontalOffset(), scroller.VerticalOffset());
         }));
+        // Rows come or gone move how far it reaches, where the view does not move at all.
+        auto reaches = guarded("handling a turned reach",
+            [view](winrt::Microsoft::UI::Xaml::DependencyObject const &sender,
+                   winrt::Microsoft::UI::Xaml::DependencyProperty const &) {
+            auto scroller = sender.as<controls::ScrollViewer>();
+            callbacks.scrolled(view, scroller.HorizontalOffset(), scroller.VerticalOffset());
+        });
+        scroller.RegisterPropertyChangedCallback(controls::ScrollViewer::ScrollableHeightProperty(), reaches);
+        scroller.RegisterPropertyChangedCallback(controls::ScrollViewer::ScrollableWidthProperty(), reaches);
         scroller.DirectManipulationStarted(guarded("handling DirectManipulationStarted",
             [view](IInspectable const &, IInspectable const &) {
             callbacks.held(view, true);

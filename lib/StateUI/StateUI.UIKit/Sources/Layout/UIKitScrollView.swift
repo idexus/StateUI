@@ -108,7 +108,7 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
         let frame = CGRect(x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height)
         if scroller.frame != frame { scroller.frame = frame }
         let viewport = ScrollArithmetic.viewport(
-            Size(width: bounds.width, height: bounds.height), keeping: kept.clearance, orientations: orientations)
+            Size(width: bounds.width, height: bounds.height), keeping: kept.clearance)
         let size = document.documentSize(in: viewport)
         let documentSize = CGSize(width: size.width, height: size.height)
         if document.frame.size != documentSize { document.frame = CGRect(origin: .zero, size: documentSize) }

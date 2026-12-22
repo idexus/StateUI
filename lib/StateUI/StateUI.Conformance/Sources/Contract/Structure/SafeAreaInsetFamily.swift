@@ -12,6 +12,32 @@
 
     public static var cases: [ConformanceCase] {
         [
+            ConformanceCase("anInsetLosingARowGivesItsRoomBack", proves: [VerdictSubject(SafeAreaInsetContract.edge)]) { s in
+                let noted = State(wrappedValue: true)
+                s.start(reducesMotion: true) {
+                    Rectangle().fill(.red).id("content")
+                        .safeAreaInset(edge: .start) {
+                            VStack {
+                                if noted.wrappedValue { Rectangle().fill(.green).width(60).height(20) }
+                                Rectangle().fill(.blue).width(40).height(20)
+                            }
+                        }
+                        .safeAreaInset(edge: .top) {
+                            VStack {
+                                if noted.wrappedValue { Rectangle().fill(.green).height(25) }
+                                Rectangle().fill(.blue).height(40)
+                            }
+                        }
+                        .width(300).height(180).id("panel")
+                }
+                let content = { () throws -> Rect in try relative(s, "content") }
+                for (note, place) in [(true, Rect(x: 60, y: 65, width: 240, height: 115)),
+                                      (false, Rect(x: 40, y: 40, width: 260, height: 140))] {
+                    noted.wrappedValue = note
+                    try s.settle { try abs(content().y - place.y) < 1 && abs(content().x - place.x) < 1 }
+                    s.expect(try content(), place, within: 1, "the content beside its insets, the note \(note ? "there" : "gone")")
+                }
+            },
             ConformanceCase("standsAloneAlongItsViewsEdge", proves: [VerdictSubject(SafeAreaInsetContract.self)]) { s in
                 s.start {
                     Rectangle().fill(.red).id("content")

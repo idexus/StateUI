@@ -30,7 +30,10 @@ final class WebScrollView: WebLayoutView, FramedScroller {
         super.init(arrangement: .single)
         attribute("class", "stateui-scroller")
         listen("scroll") { [weak self] in self?.scrolled() }
-        followSize { [weak self] in self?.laidOut() }
+        followSize { [weak self] in
+            self?.laidOut()
+            self?.scrollEdgesChanged()
+        }
         listen("pointerdown") { [weak self] in
             self?.scrollerOffset.userTookHold()
             self?.userScroll.holdBegan()
@@ -150,6 +153,22 @@ final class WebScrollView: WebLayoutView, FramedScroller {
     ) {
         super.setItems(items, travelers: travelers, leaving: kept, presented: presented)
         padDocument()
+        followTheDocument()
+    }
+
+    /// The document's views, each with what follows its size: rows coming and going move how far the scroller reaches,
+    /// which no scroll tells.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    private var followed: [(view: WebDOMView, follower: Int)] = []
+
+    private func followTheDocument() {
+        guard !followed.map(\.view).elementsEqual(children, by: ===) else { return }
+        for gone in followed where !children.contains(where: { $0 === gone.view }) { gone.view.stopFollowingSize(gone.follower) }
+        followed = children.map { view in
+            followed.first { $0.view === view } ?? (view, view.followSize { [weak self] in self?.scrollEdgesChanged() })
+        }
+        // The last row gone leaves nothing to tell its size.
+        scrollEdgesChanged()
     }
 
     /// Each child stands in the document's column, in a row of its own, between the tracks kept clear.

@@ -141,6 +141,8 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing, InsetScroll
             if let vertical { Java.call(vertical.reference, JavaAPI.scrollTo, .int(0), .int(pixels(end.y))) }
             if let horizontal { Java.call(horizontal.reference, JavaAPI.scrollTo, .int(pixels(end.x)), .int(0)) }
         }
+        // Rows come or gone tell no scroll.
+        scrollEdgesChanged()
     }
 
     /// The farthest Android's scrollers stand, in points: the content and what they keep clear, past their viewport.

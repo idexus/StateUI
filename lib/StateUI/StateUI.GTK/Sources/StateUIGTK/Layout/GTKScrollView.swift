@@ -133,6 +133,8 @@ final class GTKScrollView: GTKLayoutView, InsetScroller {
         } else if let end = ScrollArithmetic.keptAtEnd(before.offset, reach: before.reach, now: scroller.standing.reach) {
             scroller.move(to: end)
         }
+        // Rows come or gone move how far it reaches, which no scroll tells.
+        scrollEdgesChanged()
     }
 
     // MARK: - The user's movement

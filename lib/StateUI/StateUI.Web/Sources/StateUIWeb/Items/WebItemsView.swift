@@ -42,6 +42,9 @@ final class WebItemsView: WebDOMView {
         style("--stateui-selection-highlight", WebCSS.number(SelectionHighlight.opacity * 100) + "%")
         content.attribute("class", "stateui-items-content")
         WebRelay.insert(content.node, into: node, at: 0)
+        // Items coming and going move how far the list reaches, and its room how much of it shows: no scroll tells either.
+        content.followSize { [weak self] in self?.scrollEdgesChanged() }
+        followSize { [weak self] in self?.scrollEdgesChanged() }
         lay(.list())
         hear(.listKey) { [weak self] in self?.pressed() }
         // The user taking the list: where it stands is theirs.

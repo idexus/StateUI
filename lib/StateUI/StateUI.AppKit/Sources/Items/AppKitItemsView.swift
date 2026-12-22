@@ -84,6 +84,10 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
         scroller.contentView.postsBoundsChangedNotifications = true
         NotificationCenter.default.addObserver(
             self, selector: #selector(scrolled), name: NSView.boundsDidChangeNotification, object: scroller.contentView)
+        // Rows come or gone move how far it reaches, and no scroll.
+        collection.postsFrameChangedNotifications = true
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(scrolled), name: NSView.frameDidChangeNotification, object: collection)
         NotificationCenter.default.addObserver(
             self, selector: #selector(userScrolls), name: NSScrollView.willStartLiveScrollNotification, object: scroller)
         addSubview(scroller)

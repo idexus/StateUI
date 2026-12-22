@@ -269,7 +269,8 @@ final class AppKitScrollView: NSScrollView, AppKitHidingContents, AppKitWidthCon
     override func layout() {
         super.layout()
         cutToShape()
-        documentSurface.arrange(in: contentSize)
+        documentSurface.arrange(in: NSSize(ScrollArithmetic.viewport(
+            Size(width: contentSize.width, height: contentSize.height), keeping: clearance)))
         super.layout()
 
         if let target = scrollerOffset.laidOutNow() {

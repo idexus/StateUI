@@ -20,9 +20,9 @@ extension SafeAreaInsetFamily {
                 VStack {
                     Grid {
                         if list {
-                            ItemsView(0..<40) { n in Text("Item \(n)").height(30) }.id("scroller")
+                            ItemsView(0..<40) { n in VStack { Text("Item \(n)").height(30).id("row \(n)") } }.id("scroller")
                         } else {
-                            ScrollView { Text("Document").height(900) }.id("scroller")
+                            ScrollView { Text("Document").height(900).id("row 0") }.id("scroller")
                         }
                     }
                     .ignoresSafeArea(under.wrappedValue ? .top : [])
@@ -41,10 +41,20 @@ extension SafeAreaInsetFamily {
             expectHeight(160, "the content occupies the full height below the overlay")
             s.expect(rooms.values.last?.y, below - 30, "the scrollable view reaches the panel's top")
             let (scroller, header) = (try s.element("scroller"), try s.element("header"))
+            // The first row at rest stands on the header's foot, clear of it.
+            let clear = { () throws -> Double in
+                let (row, over) = (try s.place(of: s.element("row 0")), try s.place(of: header))
+                return row.y - over.y - over.height
+            }
+            s.settle { (try? clear()).map { abs($0) < 1 } == true }
+            s.expect(try clear(), 0, within: 1, "the first row rests clear of its header")
             try s.perform(.scroll(to: Point(x: 0, y: 80)), on: scroller)
             try s.settle { try s.showsEdge(under: header) }
             s.expect(try s.showsEdge(under: header), true, "the visible rows pass under their header")
             try s.perform(.scroll(to: .zero), on: scroller)
+            try s.settle { try !s.showsEdge(under: header) }
+            s.expect(try s.showsEdge(under: header), false, "the header's edge gone at the document's start")
+            s.expect(try clear(), 0, within: 1, "and the first row clear of it again")
             under.wrappedValue = false
             headerHeight.wrappedValue = 41
             expectHeight(119, "the changed header reserves its new height once")

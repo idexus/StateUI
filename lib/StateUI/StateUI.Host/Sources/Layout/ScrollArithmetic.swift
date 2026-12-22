@@ -61,16 +61,12 @@
         return (document, direction.places(place, in: Rect(x: 0, y: 0, width: document.width, height: document.height)))
     }
 
-    /// The room a scroller keeping `clearance` clear lays its content in: its `bounds` less the clearance across the
-    /// ways it does not move - between its sides where it moves only down, between its top and foot where only
-    /// across - while along the way it moves its content scrolls under the clearance.
-    /// Design: docs/design/host/layout.md#the-safe-area
-    public static func viewport(_ bounds: Size, keeping clearance: Clearance, orientations: Orientations) -> Size {
-        Size(
-            width: orientations.contains(.horizontal)
-                ? bounds.width : max(0, bounds.width - clearance.left - clearance.right),
-            height: orientations.contains(.vertical)
-                ? bounds.height : max(0, bounds.height - clearance.top - clearance.bottom))
+    /// The room a scroller keeping `clearance` clear lays its content in: its `bounds` less the clearance on every side.
+    /// Content shorter than that rests clear with nothing to scroll; longer, it passes under the clearance as it moves.
+    /// Design: docs/design/host/layout.md#scrolling
+    public static func viewport(_ bounds: Size, keeping clearance: Clearance) -> Size {
+        Size(width: max(0, bounds.width - clearance.left - clearance.right),
+             height: max(0, bounds.height - clearance.top - clearance.bottom))
     }
 
     /// Whether the content is held to the scroller's width: it scrolls only down, or not at all.

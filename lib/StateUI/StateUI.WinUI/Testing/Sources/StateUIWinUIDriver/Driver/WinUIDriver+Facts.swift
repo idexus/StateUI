@@ -69,7 +69,7 @@ extension WinUIDriver {
         guard let layer = (view.parent?.native as? WinUIElement)?.view as? WinUIZStackView else {
             throw DriverCannot("read the edge under an inset")
         }
-        return layer.insetGround?.acrylic.isShown == true
+        return layer.insetGround.map { stateui_winui_is_shown($0.acrylic.handle) } ?? false
     }
 
     /// The layout's children by where each one's view is drawn in its panel: by `Canvas.ZIndex`, then its place

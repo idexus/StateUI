@@ -12,6 +12,7 @@
 
     public static var cases: [ConformanceCase] {
         [
+            turnsWithItsRows(list: false), turnsWithItsRows(list: true),
             ConformanceCase("aWordTurnsTheEdgesItNamesAlone", proves: [
                 VerdictSubject(ScrollEdgeContract.self), VerdictSubject(ScrollEdgeContract.edges),
             ]) { s in
@@ -61,11 +62,53 @@
             }
             let heading = try s.element("heading")
             try s.settle { try abs(s.place(of: heading).height - 40) < 1 }
-            if scrolls { try s.perform(.scroll(to: Point(x: 0, y: 60)), on: s.element("scroller")) }
+            if scrolls {
+                s.turn()
+                s.expect(try s.showsEdge(under: heading), false, "nothing drawn while nothing passes under")
+                try s.perform(.scroll(to: Point(x: 0, y: 60)), on: s.element("scroller"))
+            }
             for (word, drawn) in [(ScrollEdgeTreatment.hard, true), (.none, false), (.automatic, true)] {
                 treatment.wrappedValue = word
                 try s.settle { try s.showsEdge(under: heading) == drawn }
                 s.expect(try s.showsEdge(under: heading), drawn, "an edge, the word \(word)")
+            }
+            guard scrolls else { return }
+            try s.perform(.scroll(to: .zero), on: s.element("scroller"))
+            try s.settle { try !s.showsEdge(under: heading) }
+            s.expect(try s.showsEdge(under: heading), false, "and none with the rows back at rest")
+        }
+    }
+}
+
+extension ScrollEdgeFamily {
+    /// Rows come and gone under an inset at the foot, nothing scrolled: its edge shows once they go on under it, and
+    /// goes as they end above it.
+    @MainActor
+    private static func turnsWithItsRows(list: Bool) -> ConformanceCase {
+        ConformanceCase(list ? "anInsetsEdgeTurnsAsItemsComeWithNoScroll" : "anInsetsEdgeTurnsAsRowsComeWithNoScroll", proves: [
+            VerdictSubject(ScrollEdgeContract.treatment),
+        ]) { s in
+            let rows = State(wrappedValue: 1)
+            s.start(reducesMotion: true) {
+                Grid {
+                    if list {
+                        ItemsView(0..<rows.wrappedValue) { Text("Item \($0)").height(30) }
+                    } else {
+                        ScrollView { Rectangle().fill(.red).height(Double(rows.wrappedValue) * 30) }
+                    }
+                }
+                .ignoresSafeArea(.bottom)
+                .safeAreaInset(edge: .bottom) { Rectangle().fill(.blue).height(40).id("footing") }
+                .scrollEdge(.hard, at: .bottom)
+                .width(300).height(180)
+            }
+            let footing = try s.element("footing")
+            try s.settle { try abs(s.place(of: footing).height - 40) < 1 }
+            s.expect(try s.showsEdge(under: footing), false, "one row, ending above it")
+            for (count, drawn) in [(30, true), (1, false)] {
+                rows.wrappedValue = count
+                try s.settle { try s.showsEdge(under: footing) == drawn }
+                s.expect(try s.showsEdge(under: footing), drawn, "\(count) rows, nothing scrolled")
             }
         }
     }

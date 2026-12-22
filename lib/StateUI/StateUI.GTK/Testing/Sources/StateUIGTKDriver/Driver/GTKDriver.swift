@@ -123,6 +123,7 @@ final class GTKDriver: HostDriver {
     private static let headerClass = "the class of the host's style sheet the header wears: GTK reads back no background"
 
     private static let byHostReasons = [
+        "read the edge under an inset": "the ground the host's layer draws: GTK's snapshot holds none of it",
         "read keyboardShortcut of ToolbarButton": "the host's own record: a header bar's button shows no shortcut",
         "close on Popover": "the popover popped down as a click beside it pops it down, no click sent",
         "read the ground of Sheet": "the class of the host's style sheet the dialog wears: GTK reads back no background",

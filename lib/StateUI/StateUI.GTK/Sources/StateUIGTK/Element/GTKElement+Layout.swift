@@ -25,7 +25,9 @@ extension GTKElement {
     }
 
     func showBarEdges(_ edges: [RoomSide: BarEdge]) {
-        (view as? GTKPageView)?.bars?.show(edges)
+        // Tabs share one frame: a page out of sight writes no edge of the page the frame shows.
+        guard let page = view as? GTKPageView, let bars = page.bars, bars.chrome.page === page else { return }
+        bars.show(edges)
     }
 
     func showGround(_ ground: InsetGround?) {
