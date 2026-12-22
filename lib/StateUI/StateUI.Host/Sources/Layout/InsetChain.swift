@@ -263,8 +263,8 @@ extension MountedElement {
         for view in chain.path where view !== head { view.chainScroller = nil }
         guard let head else { return }
         let scroller = chain.content?.pageScroller
-        let kept = head.chainScroller
-        head.chainScroller = scroller
+        let kept = head.chainScroller.flatMap { head.tree?.element(mount: $0) }
+        head.chainScroller = scroller?.mount
         if let kept, kept !== scroller { kept.keepLiveChainPart() }
         let shows = chain.content.flatMap(chain.frame(of:)) != nil && !head.isParked
         head.stillSurfaces = scroller == nil && shows ? chain.edges : nil
@@ -579,6 +579,22 @@ extension MountedElement {
                 element.native.layOutAgain()
             }
             each = element.parent
+        }
+    }
+
+    /// Has each chain seeking its scroller through this view, whose children turned, lay out again where it finds
+    /// another there than it last placed by, or none - though this view stands as it stood.
+    /// Design: docs/design/host/layout.md#a-chains-places-turning
+    func chainScrollerTurned() {
+        var (child, each) = (self, parent)
+        while let element = each {
+            let forwards = element.forwardsContent(to: child)
+            guard forwards || element.type != .safeAreaInset && element.arrangedChildren.count == 1 else { return }
+            if element.type == .safeAreaInset, element.chainStood != nil, element.insetChainHead === element,
+               InsetPath(from: element, standardSpacing: 0).content?.pageScroller?.mount != element.chainScroller {
+                element.native.layOutAgain()
+            }
+            (child, each) = (element, element.parent)
         }
     }
 

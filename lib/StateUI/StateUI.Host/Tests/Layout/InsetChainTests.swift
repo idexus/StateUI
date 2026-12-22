@@ -659,7 +659,7 @@ final class InsetChainTests: XCTestCase {
         let scroller = try XCTUnwrap(placed.content?.pageScroller)
         let recording = ApplyingScroller()
         (scroller.native as? NoView)?.scroller = recording
-        inner.chainScroller = scroller
+        inner.chainScroller = scroller.mount
         recording.keepLocal(Clearance(top: 20, left: 0, bottom: 0, right: 0), by: scroller.mount)
         XCTAssertEqual(recording.applied.map(\.top), [20], "the inner inset's part, as it began the chain")
 

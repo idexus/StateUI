@@ -100,10 +100,10 @@
     var insetBarHeight = 0.0
     weak var insetScroller: MountedElement?
 
-    /// The scroller an inset chain this element begins keeps its bands clear on (`placesChildren(by:)`), as the
-    /// scroller's one chain part - apart from a local header's (`insetScroller`), so neither update takes the other's
-    /// part away.
-    weak var chainScroller: MountedElement?
+    /// The scroller an inset chain this element begins keeps its bands clear on (`placesChildren(by:)`), by its mount,
+    /// as the scroller's one chain part - apart from a local header's (`insetScroller`), so neither update takes the
+    /// other's part away.
+    var chainScroller: UInt64?
 
     /// What each chain reaching this scroller keeps clear of it, by its first inset's mount: the scroller keeps the
     /// widest of them on each side as its one chain part.
@@ -765,6 +765,7 @@
             if declaringOnItsPath != declaringBefore { declaringTurned() }
             if scrollEdgeWords != words { scrollEdgeWordsTurned() }
             childrenNeedArranging = true
+            chainScrollerTurned()
             // Other children stand at the places a layout program measures by.
             measuredAgainForItsLayout()
 

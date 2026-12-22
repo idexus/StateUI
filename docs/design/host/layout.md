@@ -1076,7 +1076,11 @@ nothing of the holder's size turned: a view the window is read through
 standing what it holds otherwise - a layout program moving the scroller, its
 first places or those of a new room, a clip turned - has each first inset
 whose chain reads through it lay out again (`windowTurned`), so the scroller
-keeps clear what covers it where it stands now.
+keeps clear what covers it where it stands now. So does another scroller come
+to stand there, or none: a view holding it stands at the frame it stood at,
+so no toolkit lays the chain's holder out for it, yet the new scroller must
+keep the bands clear, and still content stand under their grounds
+(`chainScrollerTurned`).
 
 A band turning - a heading grown, a spacing changed, a layer hidden - moves
 every view under it on the path, yet leaves each of their frames as it stood:

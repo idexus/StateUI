@@ -275,6 +275,39 @@ final class ScrollEdgesTests: XCTestCase {
         XCTAssertEqual(heading.shownGrounds.last, .some(nil), "the layer as written")
     }
 
+    /// ANOTHER SCROLLER IN A CHAIN'S CONTENT LAYS THE CHAIN OUT AGAIN, the view holding it standing as it stood: rows
+    /// replaced by others, by a picture, and by rows again - each kept clear by the chain as it places - and not for
+    /// a change leaving the scroller.
+    func testAnotherScrollerInAChainsContentLaysTheChainOutAgain() throws {
+        let shows = State(wrappedValue: 0)
+        _ = try page({
+            VStack {
+                if shows.wrappedValue == 2 {
+                    Text("Long")
+                } else {
+                    ScrollView { Text("Rows") }.id(shows.wrappedValue)
+                }
+            }
+            .ignoresSafeArea(.top)
+            .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+            .node
+        }, recording: EdgeScroller())
+        let bench = try XCTUnwrap(benches.last)
+        let head = try XCTUnwrap(bench.element(.page)?.roomChainHead)
+        let native = try XCTUnwrap(head.native as? NoView)
+        for shown in [1, 2, 3] {
+            let laid = native.laidOutAgain
+            shows.wrappedValue = shown
+            bench.render()
+            XCTAssertGreaterThan(native.laidOutAgain, laid, "content \(shown)")
+            head.placesChildren(by: try XCTUnwrap(
+                head.insetChainToPlaceChildren(in: whole, standardSpacing: 8, measure: measure)))
+        }
+        let laid = native.laidOutAgain
+        bench.render()
+        XCTAssertEqual(native.laidOutAgain, laid, "the same scroller")
+    }
+
     /// STILL CONTENT STANDS UNDER WHAT REACHES OVER IT: a picture ignoring the top of a room under a heading has the
     /// heading draw its ground at once, with no scroller to follow; the picture clear of it, none.
     func testStillContentStandsUnderWhatReachesOverIt() throws {
