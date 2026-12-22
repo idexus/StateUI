@@ -198,7 +198,7 @@ extension AppKitWindowContentView {
         page?.frame = NSRect(x: room.x, y: room.y, width: room.width, height: room.height)
         let scroller = visiblePage?.pageScroller?.appKit.view as? AppKitPageScroller
         if let scroller {
-            if let visiblePage { visiblePage.keepClear(room: room, safe: safe, on: scroller) }
+            if let visiblePage { visiblePage.keepClear(on: scroller, measure: AppKitZStackView.measure) }
             else { scroller.keepClear(.none) }
         }
         bottomView.stand(at: place, over: visiblePage, scroller: scroller)

@@ -267,7 +267,8 @@ extension MountedElement {
             part = Clearance(top: max(part.top, each.top), left: max(part.left, each.left),
                              bottom: max(part.bottom, each.bottom), right: max(part.right, each.right))
         }
-        if roomKeepingIt?.chainKeepsClearance == true {
+        chainPartStands = true
+        if roomKeepingIt?.roomChainHead != nil {
             native.keepClear(page: .none, part: part, by: mount)
         } else {
             native.keepLocal(part, by: mount)
@@ -277,9 +278,10 @@ extension MountedElement {
     /// Lets go of the chain part this scroller keeps - the room it is the scroller of keeping its own part again in
     /// the same update.
     fileprivate func letGoOfChainPart() {
+        chainPartStands = false
         guard let native = native.insetScroller else { return }
         guard let room = roomKeepingIt else { return native.keepLocal(.none, by: mount) }
-        native.keepClear(page: room.keptOwnClearance ?? .none, part: .none, by: mount)
+        native.keepClear(page: room.ownClearance, part: .none, by: mount)
     }
 
     /// The room this scroller is the scroller of, which says its space; nil for any other view.
@@ -385,25 +387,45 @@ extension MountedElement {
         roomChainHead?.native.layOutAgain()
     }
 
-    /// Has `scroller`, the one this room's content is, keep the room's own part in one update - what of `room` reaches
-    /// past `safe`, or none while the chain at its content keeps the whole clearance there - a chain's part no chain
-    /// reaches any more let go with it: never nothing on the way.
+    /// Has `scroller`, the one this room's content is, keep the room's own part in one update - its `ownClearance`,
+    /// its views measured by `measure`, or none while a chain's part stands there - a chain's part no chain reaches
+    /// any more let go with it: never nothing on the way.
     /// Design: docs/design/host/layout.md#a-rooms-chain
-    public func keepClear(room: Rect, safe: Rect, on scroller: any InsetScroller) {
-        let own = SafeAreaArithmetic.clearance(room: room, safe: safe)
-        keptOwnClearance = own
-        let page = chainKeepsClearance ? .none : own
+    public func keepClear(
+        on scroller: any InsetScroller,
+        measure: @escaping @MainActor (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
+    ) {
+        roomMeasure = measure
+        let page = chainKeepsClearance ? .none : ownClearance
         guard let element = pageScroller, element.native.insetScroller === scroller,
               scroller.scrollClearances.local[element.mount] != nil, !element.reachedByAChain
         else { return scroller.keepClear(page) }
         element.chainContributions = [:]
+        element.chainPartStands = false
         scroller.keepClear(page: page, part: .none, by: element.mount)
         tree?.chainScrollers.removeAll { $0 === element }
     }
 
+    /// What this room keeps clear of its own on its scroller, by the space its host last said and its content's edges
+    /// as they stand: what covers the scroller where it stands in the room its content stands in - the room's
+    /// measure placing it - nothing where it shows nothing; none before any space.
+    /// Design: docs/design/host/layout.md#a-rooms-chain
+    var ownClearance: Clearance {
+        guard let space = roomSpace else { return .none }
+        let room = SafeAreaArithmetic.room(
+            safe: space.safe, whole: space.whole, edges: contentIgnoresSafeArea, direction: layoutDirection)
+        guard let content = arrangedChildren.first, let measure = roomMeasure else {
+            return SafeAreaArithmetic.clearance(room: room, safe: space.safe)
+        }
+        let shown = Self.viewport(from: content, at: room, within: space.whole, measure: measure)
+        return shown.isEmpty ? .none : SafeAreaArithmetic.clearance(room: shown, safe: space.safe)
+    }
+
     /// Whether a chain at this room's content keeps the whole clearance its scroller keeps, by the space the room's
-    /// host gave it - from when it stands its part there: the room keeps none of its own.
-    public var chainKeepsClearance: Bool { roomSpace != nil && roomChainHead?.chainScroller != nil }
+    /// host gave it - while a chain's part stands there, whichever chain stood it: the room keeps none of its own.
+    public var chainKeepsClearance: Bool {
+        roomSpace != nil && roomChainHead != nil && pageScroller?.chainPartStands == true
+    }
 
     /// Where the views of the chain beginning at this inset stand in `bounds`, handed `space` - the bounds alone, for
     /// none: every band allocated once, each layer measured (`measure`) across its side. Nil for any other view.

@@ -89,7 +89,7 @@ final class AppKitPaneView: AppKitSingleChildView, AppKitRoom {
         super.layout()
         let scroller = column?.visiblePage?.pageScroller?.appKit.view as? AppKitPageScroller
         if let scroller {
-            if let page = column?.visiblePage { page.keepClear(room: childRoom, safe: safe, on: scroller) }
+            if let page = column?.visiblePage { page.keepClear(on: scroller, measure: AppKitZStackView.measure) }
             else { scroller.keepClear(.none) }
         }
         bottomView.stand(at: place, over: column?.visiblePage, scroller: scroller)

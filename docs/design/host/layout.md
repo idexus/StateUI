@@ -1144,9 +1144,16 @@ takes the same depths of the bars on each side at its own size. The scroller the
 works out - under bars 60 deep and two headings of 30 and 20, 110 - as the
 chain's part, and the room keeps none of its own, so nothing is counted twice;
 a heading gone, 90, in one more update. The room and its chain trade the
-clearance in one update each way (`keepClear(room:safe:on:)`): the room keeps
-its own - 60 under bars 60 deep - until its chain stands its part, 90, and
-takes it back in the update the chain's part goes, never nothing on the way. A space standing
+clearance in one update each way (`keepClear(on:measure:)`): the room keeps
+its own - 60 under bars 60 deep - while no chain's part stands on its scroller,
+whichever chain stood it, and takes it back in the update the last part goes,
+never nothing on the way nor both: an outer heading gone from a kept inner
+inset hands 110 straight to 80. The room's own part is worked out from the
+space its host last said and its content's edges as they stand
+(`ownClearance`) - a chain leaving as the content stops ignoring the bars
+leaves nothing kept clear at once - and covers the scroller where it stands in
+that room, as a chain's does: a plain page standing its scroller in an area 40
+down under bars 60 deep keeps 20. A space standing
 otherwise - a keyboard come up, the bars turned - lays the chain out again.
 Until a room's host says a space, the room stands its chain as any other
 content, in what is safe.

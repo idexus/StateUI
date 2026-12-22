@@ -198,11 +198,7 @@ final class RoomChainTests: XCTestCase {
         let recording = RoomScroller()
         (scroller.native as? NoView)?.scroller = recording
         // What a host does as it lays the room out.
-        func laysOut() {
-            let edges = room.contentIgnoresSafeArea
-            let standing = SafeAreaArithmetic.room(safe: safe, whole: whole, edges: edges, direction: .leftToRight)
-            room.keepClear(room: standing, safe: safe, on: recording)
-        }
+        func laysOut() { layOut(room, on: recording) }
         laysOut()
 
         inset.wrappedValue = true
@@ -218,6 +214,97 @@ final class RoomChainTests: XCTestCase {
         XCTAssertTrue(room.pageScroller === scroller, "the same scroller under the page")
         laysOut()
         XCTAssertEqual(Self.turns(recording.applied.map(\.top)), [60, 90, 60], "never nothing on the way")
+    }
+
+    /// A ROOM HANDS AN OUTER CHAIN BACK TO ITS KEPT INNER ONE: under bars 60 deep, a heading 30 outside a kept inset 20
+    /// keeps 110; the outer heading gone, the room laying itself out before the inner inset stands adds nothing of its
+    /// own - 110 straight to 80, never 170.
+    func testARoomHandsAnOuterChainBackToItsKeptInnerOne() throws {
+        let bench = LayoutBench()
+        let outer = State(wrappedValue: true)
+        @ViewBuilder func rows() -> some View {
+            let inner = VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }.id("inner")
+            if outer.wrappedValue { inner.safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") } } else { inner }
+        }
+        bench.mounted { rows().identityScope(keeping: ["inner"]).node }
+        let room = try XCTUnwrap(bench.element(.page))
+        room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        let scroller = try XCTUnwrap(room.pageScroller)
+        let recording = RoomScroller()
+        (scroller.native as? NoView)?.scroller = recording
+        func laysOut() { layOut(room, on: recording) }
+        func headPlaces() throws {
+            let head = try XCTUnwrap(room.roomChainHead)
+            head.placesChildren(by: try XCTUnwrap(head.insetChainToPlaceChildren(in: whole, standardSpacing: 8, measure: measure)))
+        }
+        laysOut()
+        try headPlaces()
+        outer.wrappedValue = false
+        bench.render()
+        XCTAssertTrue(room.pageScroller === scroller, "the same scroller")
+        laysOut()
+        try headPlaces()
+        XCTAssertEqual(Self.turns(recording.applied.map(\.top)), [60, 110, 80], "never the room's own beside the chain's")
+    }
+
+    /// A CHAIN LEAVING AS THE ROOM'S EDGES TURN GIVES THE ROOM ITS NEW CLEARANCE: content under bars 60 deep and a
+    /// heading 30 keeps 90; the heading gone and the content clear of the bars in one change, it keeps nothing - at
+    /// once, never the room's 60 of before.
+    func testAChainLeavingAsTheRoomsEdgesTurnGivesTheRoomItsNewClearance() throws {
+        let bench = LayoutBench()
+        let chained = State(wrappedValue: true)
+        @ViewBuilder func rows() -> some View {
+            let column = VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(chained.wrappedValue ? .top : []).id("rows")
+            if chained.wrappedValue { column.safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") } } else { column }
+        }
+        bench.mounted { rows().identityScope(keeping: ["rows"]).node }
+        let room = try XCTUnwrap(bench.element(.page))
+        room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        let scroller = try XCTUnwrap(room.pageScroller)
+        let recording = RoomScroller()
+        (scroller.native as? NoView)?.scroller = recording
+        layOut(room, on: recording)
+        let head = try XCTUnwrap(room.roomChainHead)
+        head.placesChildren(by: try XCTUnwrap(head.insetChainToPlaceChildren(in: whole, standardSpacing: 8, measure: measure)))
+        layOut(room, on: recording)
+
+        chained.wrappedValue = false
+        bench.render()
+        XCTAssertTrue(room.pageScroller === scroller, "the same scroller")
+        XCTAssertEqual(recording.applied.last?.top, 0, "nothing kept clear, at once")
+        layOut(room, on: recording)
+        XCTAssertEqual(Self.turns(recording.applied.map(\.top)), [60, 90, 0])
+    }
+
+    /// A PLAIN ROOM KEEPS CLEAR ONLY THE BARS OVER ITS SCROLLER: a page under bars 60 deep standing its scroller in an
+    /// area 40 down keeps 20 clear; an inset of nothing around it changes nothing.
+    func testAPlainRoomKeepsClearOnlyTheBarsOverItsScroller() throws {
+        let rows = { ZStack { ScrollView { Text("Rows") }.area(.absolute(Rect(x: 0, y: 40, width: 300, height: 300))) } }
+        for chained in [false, true] {
+            let bench = LayoutBench()
+            bench.mounted {
+                chained
+                    ? rows().ignoresSafeArea(.top).safeAreaInset(edge: .top, spacing: 0) { Text("Nothing") }.node
+                    : rows().ignoresSafeArea(.top).node
+            }
+            let room = try XCTUnwrap(bench.element(.page))
+            room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+            let recording = RoomScroller()
+            (try XCTUnwrap(room.pageScroller).native as? NoView)?.scroller = recording
+            layOut(room, on: recording)
+            if let head = room.roomChainHead {
+                head.placesChildren(by: try XCTUnwrap(
+                    head.insetChainToPlaceChildren(in: whole, standardSpacing: 8, measure: measure)))
+                layOut(room, on: recording)
+            }
+            XCTAssertEqual(recording.applied.last?.top, 20, "the bars' last 20 over the scroller, chained: \(chained)")
+        }
+    }
+
+    /// What a host does as it lays `room` out, its scroller `recording`.
+    private func layOut(_ room: MountedElement, on recording: RoomScroller) {
+        room.keepClear(on: recording, measure: measure)
     }
 
     /// `values` with each run of one value told once.

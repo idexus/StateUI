@@ -116,8 +116,11 @@
     /// The layout space a room stands its content in, as its host last said (`standsContent(in:)`); nil before any.
     var roomSpace: LayoutSpace?
 
-    /// What a room keeps clear of its own on its scroller, as its host last worked it out; nil before any.
-    var keptOwnClearance: Clearance?
+    /// How a room's host measures the views of its content, as it last said it keeps its scroller clear; nil before.
+    var roomMeasure: (@MainActor (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size)?
+
+    /// Whether a chain's part stands on this scroller now, whichever chain last stood it.
+    var chainPartStands = false
 
     /// Whether this element, a local header's content, runs under the header's edge, as last applied.
     var runsUnderItsHeader = false
