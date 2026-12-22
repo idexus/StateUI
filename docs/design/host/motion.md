@@ -356,7 +356,11 @@ explains.
 
 ## A room the safe area turned
 
-A view under a local header (`.safeAreaInset`) that turns where it stands
+The content at an inset chain's end turns the same way where it, or a view
+on its path, turns an edge it ignores (`MountedElement.ignoredEdgeTurned`):
+the chain's first inset lays out again, and the content and its rows arrive
+with the clearance its scroller keeps. A view under a local header
+(`.safeAreaInset`) that turns where it stands
 against the header's own edge - `ignoresSafeArea` letting it under the
 header, or keeping it clear again; another edge moves nothing there and is
 no turn (`MountedElement.runsUnderItsHeader`) - takes its new place at once, and its children

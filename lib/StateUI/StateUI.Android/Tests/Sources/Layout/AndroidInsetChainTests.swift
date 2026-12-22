@@ -9,7 +9,10 @@ import XCTest
 /// An inset chain on Android's ZStack holders: each view at the place the host layer's one operation gives it.
 final class AndroidInsetChainTests: XCTestCase {
     static var allTests: [(String, (AndroidInsetChainTests) -> () throws -> Void)] {
-        [("testAnInsetChainStandsItsViewsAtExactPlaces", testAnInsetChainStandsItsViewsAtExactPlaces)]
+        [
+            ("testAnInsetChainStandsItsViewsAtExactPlaces", testAnInsetChainStandsItsViewsAtExactPlaces),
+            ("testContentLetUnderAnInsetChainKeepsItsFirstRowStill", testContentLetUnderAnInsetChainKeepsItsFirstRowStill),
+        ]
     }
 
     /// AN INSET CHAIN STANDS ITS VIEWS AT EXACT PLACES IN A PANEL: a heading 20 tall over the whole top, a rail 100
@@ -45,6 +48,56 @@ final class AndroidInsetChainTests: XCTestCase {
                                "\(direction)")
                 XCTAssertEqual(try place("content"), Rect(x: rightToLeft ? 0 : 100, y: 20, width: 200, height: 160),
                                "\(direction)")
+            }
+        }
+    }
+
+    @MainActor private static let getTranslationY = Java.method(JavaAPI.view, "getTranslationY", "()F")
+
+    /// CONTENT LET UNDER AN INSET CHAIN KEEPS ITS FIRST ROW STILL, another patch arriving before Android lays out: the
+    /// content and its rows arrive with the depth its scroller keeps clear, on every frame.
+    func testContentLetUnderAnInsetChainKeepsItsFirstRowStill() throws {
+        try onMainActor {
+            let clock = DriverClock()
+            let (under, words) = (State(wrappedValue: false), State(wrappedValue: "One"))
+            let host = AndroidRuntime.running(clock: clock) {
+                Grid { ScrollView { Text("First row").height(500).id("row0") }.id("scroller") }
+                    .ignoresSafeArea(under.wrappedValue ? .top : [])
+                    .safeAreaInset(edge: .top, spacing: 0) { Text(words.wrappedValue).height(35) }
+                    .width(240).height(160).id("panel")
+                    .motionLaw(.eased(.milliseconds(300), curve: .linear))
+            }
+            host.layOut()
+            let panel = try XCTUnwrap(host.view(id: .named("panel")))
+            let row = try XCTUnwrap(host.view(id: .named("row0")))
+            // Where the row stands in the panel as Android draws it: each view's top and move, less its parent's scroll.
+            @MainActor func rowY() -> Double {
+                Java.frame {
+                    var (y, view) = (0.0, row.outermost)
+                    while Java.jni.IsSameObject(Java.env, view, panel.outermost) == 0 {
+                        y += Double(Java.callInt(view, TestJava.getTop)) + Double(Java.callFloat(view, Self.getTranslationY))
+                        guard let parent = Java.callObject(view, JavaAPI.getParent) else { break }
+                        y -= Double(Java.callInt(parent, JavaAPI.getScrollY))
+                        view = parent
+                    }
+                    return y / row.density
+                }
+            }
+            XCTAssertEqual(rowY(), 35, accuracy: 1, "below the header")
+            for turn in [true, false] {
+                under.wrappedValue = turn
+                host.runtime.pump.turn()
+                words.wrappedValue = turn ? "Two" : "One"
+                host.runtime.pump.turn()
+                host.layOut()
+                var seen = [rowY()]
+                for _ in 1...8 {
+                    clock.now += 40
+                    host.frame()
+                    host.layOut()
+                    seen.append(rowY())
+                }
+                XCTAssertTrue(seen.allSatisfy { abs($0 - 35) < 1 }, "the first row stands still: \(seen)")
             }
         }
     }

@@ -182,6 +182,55 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
         }
     }
 
+    /// CONTENT LET UNDER AN INSET CHAIN KEEPS ITS FIRST ROW STILL: the content and its rows arrive with the depth its
+    /// scroller keeps clear, as under a local header, whatever the scroller.
+    func testContentLetUnderAnInsetChainKeepsItsFirstRowStill() throws {
+        for list in [false, true] {
+            var now = 0.0
+            let under = State(wrappedValue: false)
+            let host = AppKitRuntime.running(clock: { now }) {
+                Grid {
+                    if list { ItemsView(0..<40) { Text("Item \($0)").id("row\($0)") }.id("scroller") }
+                    else { ScrollView { Text("First row").height(500).id("row0") }.id("scroller") }
+                }
+                .ignoresSafeArea(under.wrappedValue ? .top : [])
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Header").height(35) }
+                .width(240).height(160).id("panel")
+            }
+            defer { host.finish() }
+            let panel = try XCTUnwrap(host.viewForTesting(id: .named("panel")))
+            panel.frame.size = NSSize(width: 240, height: 160)
+            func settle() {
+                host.runtime.pump.turn()
+                panel.window?.contentView?.layoutSubtreeIfNeeded()
+                panel.layoutSubtreeIfNeeded()
+                _ = host.runtime.frames.reportLaidOut()
+            }
+            settle()
+            func firstRow() -> NSView? {
+                if let row = host.viewForTesting(id: .named("row0")) { return row }
+                let native = host.viewForTesting(id: .named("scroller"))
+                let scroll = (native as? NSScrollView) ?? native?.subviews.compactMap { $0 as? NSScrollView }.first
+                return (scroll?.documentView as? NSCollectionView)?.item(at: IndexPath(item: 0, section: 0))?.view
+            }
+            let row = try XCTUnwrap(firstRow())
+            func rowY() -> CGFloat { row.convert(row.bounds, to: panel).minY }
+            XCTAssertEqual(rowY(), 35, accuracy: 1, "below the header")
+            for turn in [true, false] {
+                under.wrappedValue = turn
+                settle()
+                var seen: [CGFloat] = [rowY()]
+                for _ in 1...8 {
+                    now += 40
+                    host.advanceAnimationsForTesting()
+                    settle()
+                    seen.append(rowY())
+                }
+                XCTAssertTrue(seen.allSatisfy { abs($0 - 35) < 1 }, "the first row stands still: \(seen)")
+            }
+        }
+    }
+
     func testBottomInsetGrowsWithTheHeadersFontAndAddsToThePagesClearance() throws {
         let font = State(wrappedValue: 14.0)
         let host = AppKitRuntime.running(reducesMotion: true) {

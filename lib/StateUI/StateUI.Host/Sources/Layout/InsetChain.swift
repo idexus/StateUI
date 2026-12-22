@@ -122,6 +122,16 @@ extension MountedElement {
         return insetChainReaching
     }
 
+    /// An edge this view - the content at a chain's end, or a view on its path - ignores turned: the chain's first
+    /// inset lays out again, and the content and its rows arrive at their next places with the depth its scroller
+    /// keeps clear, so the first row stands where it stood. Nothing off a chain.
+    /// Design: docs/design/host/motion.md#a-room-the-safe-area-turned
+    func ignoredEdgeTurned() {
+        guard let head = insetChainReaching else { return }
+        head.native.layOutAgain()
+        if let content = InsetPath(from: head, standardSpacing: 0).content { tree?.travelingLayouts.safeAreaTurned(content) }
+    }
+
     /// The first inset of the chain whose path reaches this view - a view on it, or the content at its end; nil for
     /// any other: what turns the room this view lays out turns that chain.
     var insetChainReaching: MountedElement? {
