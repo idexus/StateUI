@@ -255,6 +255,23 @@ final class ScrollEdgesTests: XCTestCase {
         XCTAssertEqual(heading.shownGrounds.last, .some(nil), "the others at rest, clear of it")
     }
 
+    /// A SCROLLER DRAWN NO MORE TAKES ITS EDGES OFF THE INSETS OVER IT: what its toolkit hung on a heading goes with it,
+    /// so the heading over what comes in its place draws its own.
+    func testAScrollerDrawnNoMoreTakesItsEdgesOffTheInsetsOverIt() throws {
+        let scrolls = State(wrappedValue: true)
+        let scroller = try page({
+            VStack {
+                if scrolls.wrappedValue { ScrollView { Text("Rows") } } else { Text("Still") }
+            }
+            .ignoresSafeArea(.top).safeAreaInset(edge: .top) { Text("Thirty") }.node
+        }, recording: EdgeScroller())
+        let rows = try XCTUnwrap(scroller.native as? NoView)
+        XCTAssertEqual(rows.shownEdges.last?.isEmpty, false, "its edge under the heading")
+        scrolls.wrappedValue = false
+        try XCTUnwrap(benches.last).render()
+        XCTAssertEqual(rows.shownEdges.last, [:], "none as it goes")
+    }
+
     /// A WORD OF NO EDGE TAKES THE GROUND AWAY: a heading rows pass under draws its ground hard as the page says so,
     /// and none as it says `.none`, with no scroll between.
     func testAWordOfNoEdgeTakesTheGroundAway() throws {

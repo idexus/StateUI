@@ -122,8 +122,13 @@ extension MountedElement {
         groundedLayers = Set(grounds.keys)
     }
 
-    /// This view goes: the grounds it had its layers show, where no other has claimed them since, go with it.
-    func letGoOfItsGrounds() {
+    /// This view is drawn no more: the edges it had its toolkit hang on the insets over it go with it, and the grounds it
+    /// had them show, where no other has claimed them since.
+    func letGoOfItsEdges() {
+        if shownScrollEdges != nil {
+            shownScrollEdges = nil
+            native.showScrollEdges([:])
+        }
         if !groundedLayers.isEmpty { showGrounds(under: [:], [:]) }
     }
 

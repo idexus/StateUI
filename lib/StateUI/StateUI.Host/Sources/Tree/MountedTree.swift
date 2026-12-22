@@ -747,7 +747,7 @@
         if scopedElements[element.id]?.object === element { scopedElements[element.id] = nil }
         frameCollectors.remove(element.mount)
         chainScrollers.removeAll { $0 === element }
-        element.letGoOfItsGrounds()
+        element.letGoOfItsEdges()
         byMount[element.mount] = nil
         describedMotions.remove(mount: element.mount)
     }
