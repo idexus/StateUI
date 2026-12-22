@@ -158,7 +158,7 @@ extension MountedElement {
     /// The views a room's scroller is sought through: its content - or this element, for no room - then the content
     /// each view wrapping one stands for, or the one view a layout holds alone, to a scroller or to a layout holding
     /// more.
-    private var scrollerWalk: [MountedElement] {
+    var scrollerWalk: [MountedElement] {
         var walk: [MountedElement] = []
         var held = isRoom ? arrangedChildren.first : self
         while let element = held {
@@ -174,7 +174,7 @@ extension MountedElement {
     }
 
     /// Whether this element scrolls: a ScrollView, or an ItemsView, whose native collection scrolls.
-    private var isScroller: Bool { type == .scrollView || type == .itemsView }
+    var isScroller: Bool { type == .scrollView || type == .itemsView }
 }
 
 extension MountedElement {

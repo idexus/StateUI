@@ -190,6 +190,23 @@ final class InsetChainTests: XCTestCase {
         }.left, 0, "narrow in the middle, beside the rail")
     }
 
+    /// A SCROLLER DEEPER IN THE CONTENT KEEPS CLEAR WHAT COVERS IT WHERE IT STANDS: under a band 30 tall, content
+    /// filling the room holds its scroller 20 down by its padding, or by the scroller's own margin, and the scroller
+    /// keeps 10 clear; 40 down, nothing.
+    func testAScrollerDeeperInTheContentKeepsClearWhatCoversIt() throws {
+        func clearance<Content: View>(_ content: @escaping () -> Content) throws -> Double {
+            let head = try head { content().safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }.node }
+            return try places(head).clearance.top
+        }
+        XCTAssertEqual(try clearance { VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top) }, 30, "filling")
+        XCTAssertEqual(try clearance {
+            VStack { ScrollView { Text("Rows") } }.padding(Insets(start: 0, top: 20, end: 0, bottom: 0)).ignoresSafeArea(.top)
+        }, 10, "20 down by the padding of what holds it")
+        XCTAssertEqual(try clearance {
+            VStack { ScrollView { Text("Rows") }.margin(start: 0, top: 40, end: 0, bottom: 0) }.ignoresSafeArea(.top)
+        }, 0, "40 down by its own margin")
+    }
+
     /// A CHAIN'S SIZE IS WRITTEN ON ITS FIRST INSET ALONE: as wide as it asks by itself, as tall as it asks in the
     /// width its view was last laid out to - words wrapping to two lines in 200 - and nothing on an inset inside it.
     func testAChainsSizeIsWrittenOnItsFirstInsetAlone() throws {

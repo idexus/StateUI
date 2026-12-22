@@ -95,6 +95,26 @@ extension MountedElement {
             })
     }
 
+    /// Where the scroller `content` is, or holds alone, stands with `content` at `frame`: each view on the way to it
+    /// stands its child in what its padding leaves, the child's margins kept clear, filling the rest - `frame` itself
+    /// where `content` holds no scroller alone.
+    /// Design: docs/design/host/layout.md#an-inset-chain
+    static func viewport(from content: MountedElement, at frame: Rect) -> Rect {
+        let walk = content.scrollerWalk
+        guard walk.last?.isScroller == true else { return frame }
+        return zip(walk, walk.dropFirst()).reduce(frame) { frame, step in
+            let (holder, child) = step
+            guard !holder.wrapsContent else { return frame }
+            let padding = holder.insets(.padding).sides(in: holder.layoutDirection)
+            let margin = child.layoutValues.margin.sides(in: holder.layoutDirection)
+            let (left, top) = (padding.left + margin.left, padding.top + margin.top)
+            return Rect(
+                x: frame.x + left, y: frame.y + top,
+                width: max(0, frame.width - left - padding.right - margin.right),
+                height: max(0, frame.height - top - padding.bottom - margin.bottom))
+        }
+    }
+
     /// The size a host writes on the view of an inset beginning a chain where its toolkit takes the size as written -
     /// the Web: as wide as the chain asks by itself, as tall as it asks in `width` - its holder's room as it places,
     /// else the width the view was last laid out to; nil for any other view.
@@ -284,6 +304,7 @@ extension MountedElement {
             }
         }
         if let element = path.content, let content { frames[ObjectIdentifier(element)] = content }
+        let viewport = path.content.flatMap { element in content.map { Self.viewport(from: element, at: $0) } }
         let (whole, safe) = (space.whole, allocation.safe)
         let covered = Set<RoomSide>([
             safe.y > whole.y ? .top : nil, safe.x > whole.x ? .left : nil,
@@ -292,7 +313,7 @@ extension MountedElement {
         ].compactMap { $0 })
         return InsetChainPlaces(
             frames: frames, content: path.content, contentRoom: room, places: allocation.places,
-            clearance: SafeAreaArithmetic.clearance(room: content ?? room, safe: allocation.safe), path: path.passed,
+            clearance: SafeAreaArithmetic.clearance(room: viewport ?? room, safe: allocation.safe), path: path.passed,
             covered: covered, under: path.under.intersection(covered))
     }
 }
