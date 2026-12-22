@@ -37,6 +37,11 @@
     /// Each child's place in the order the last arrangement wrote them - known before the children are made.
     private(set) var writingOrder: [ElementID: Int] = [:]
 
+    /// The order the children were written in before the patch being applied wrote them anew: kept while they are
+    /// reconciled, so a child leaving, or moving between the content and a private structure, is told by where it
+    /// stood; nil otherwise.
+    private(set) var formerWritingOrder: [ElementID: Int]?
+
     /// The properties the patches described.
     public private(set) var properties: [PropertyKey: MemberValue] = [:]
 
@@ -723,6 +728,8 @@
             childrenNeedArranging = false
 
         case .arranged(let childPatches):
+            formerWritingOrder = writingOrder
+            defer { formerWritingOrder = nil }
             writingOrder = Dictionary(childPatches.enumerated().map { ($1.id, $0) }) { first, _ in first }
             arrange(childPatches, tree: tree)
             childrenNeedArranging = true

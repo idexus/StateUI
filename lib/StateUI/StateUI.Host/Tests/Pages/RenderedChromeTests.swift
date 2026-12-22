@@ -168,6 +168,37 @@ final class RenderedChromeTests: XCTestCase {
         XCTAssertTrue(touches(Self.content(.changed([replaced]))), "the group left the page")
     }
 
+    /// AN INSET'S LAYER REPLACED TOUCHES NO CHROME OF THE PAGE: what left stood off the page's path, as what came.
+    func testAnInsetsLayerReplacedTouchesNoPageChrome() {
+        var layer = HostPatch(id: .named("layer"), type: .zStack)
+        layer.children = .arranged([Self.holder(.arranged([Self.group()]))])
+        var inset = HostPatch(id: .named("inset"), type: .safeAreaInset)
+        inset.wrapsContent = true
+        inset.children = .arranged([HostPatch(id: .named("body"), type: .text), layer])
+        _ = touches(Self.content(.arranged([inset])))
+
+        var another = HostPatch(id: .named("another layer"), type: .zStack)
+        another.children = .arranged([HostPatch(id: .named("words"), type: .text)])
+        var replaced = HostPatch(id: .named("inset"), type: .safeAreaInset)
+        replaced.children = .arranged([HostPatch(id: .named("body"), type: .text), another])
+        XCTAssertFalse(touches(Self.content(.changed([replaced]))), "a private layer went")
+    }
+
+    /// A DECLARATION MOVED FROM AN INSET'S CONTENT INTO ITS LAYER TOUCHES THE CHROME: the two children traded their
+    /// places, and the page takes the group no longer.
+    func testADeclarationMovedIntoAnInsetsLayerTouchesTheChrome() {
+        let holding = Self.holder(.arranged([Self.group()]))
+        let plain = HostPatch(id: .named("plain"), type: .zStack)
+        var inset = HostPatch(id: .named("inset"), type: .safeAreaInset)
+        inset.wrapsContent = true
+        inset.children = .arranged([holding, plain])
+        _ = touches(Self.content(.arranged([inset])))
+
+        var traded = HostPatch(id: .named("inset"), type: .safeAreaInset)
+        traded.children = .arranged([plain, holding])
+        XCTAssertTrue(touches(Self.content(.changed([traded]))), "the group left the page's path")
+    }
+
     private func touches(_ patch: HostPatch) -> Bool {
         runtime.tree.apply(patch, complete: false)
         return runtime.tree.takeChromeTouched()
