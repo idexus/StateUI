@@ -43,4 +43,33 @@ final class UIKitInsetChainTests: XCTestCase {
                            "\(direction)")
         }
     }
+
+    /// A PAGE'S CHAIN STANDS ITS BANDS BELOW THE BARS AND ITS CONTENT UNDER THEM: a heading 35 tall at a stack page's
+    /// content stands below the navigation bar, the scroller ignoring the top runs under both from the window's top,
+    /// and keeps clear the bars' depth and the heading's at once.
+    func testAPagesChainStandsItsBandsBelowTheBarsAndItsContentUnderThem() throws {
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                VStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(.top)
+                    .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                    .pageTitle("Notes")
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        func view(_ id: String) -> UIView? {
+            func find(_ element: MountedElement) -> MountedElement? {
+                element.id == .named(id) ? element : element.children.lazy.compactMap(find).first
+            }
+            return host.runtime.tree.root.flatMap(find).flatMap { ($0.native as? UIKitElement)?.view }
+        }
+        host.settle { host.frame(); return (view("heading")?.frame.height ?? 0) > 0 }
+        let heading = try XCTUnwrap(view("heading"))
+        let window = try XCTUnwrap(heading.window)
+        let bars = heading.convert(heading.bounds, to: window).minY
+        XCTAssertGreaterThan(bars, 40, "below the status and navigation bars")
+        let scroller = try XCTUnwrap(view("scroller") as? UIKitPageScroller)
+        XCTAssertEqual(scroller.scroller.convert(scroller.scroller.bounds, to: window).minY, 0, accuracy: 1,
+                       "under the bars")
+        XCTAssertEqual(scroller.scroller.contentInset.top, bars + 35, accuracy: 1, "clear of both at once")
+    }
 }

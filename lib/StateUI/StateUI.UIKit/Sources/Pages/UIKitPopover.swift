@@ -85,12 +85,16 @@ private final class UIKitPopoverView: UIView {
         super.layoutSubviews()
         let inside = bounds.inset(by: safeAreaInsets)
         let safe = Rect(x: inside.minX, y: inside.minY, width: inside.width, height: inside.height)
+        let whole = Rect(x: 0, y: 0, width: bounds.width, height: bounds.height)
+        // The popover's space, a chain at its content standing its bands by it.
+        // Design: docs/design/host/layout.md#a-rooms-chain
+        element?.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
         let room = SafeAreaArithmetic.room(
-            safe: safe, whole: Rect(x: 0, y: 0, width: bounds.width, height: bounds.height),
+            safe: safe, whole: whole,
             edges: element?.contentIgnoresSafeArea ?? [], direction: element?.layoutDirection ?? .leftToRight)
         content.frame = CGRect(x: room.x, y: room.y, width: room.width, height: room.height)
         (element?.pageScroller?.uiKit.view as? UIKitPageScroller)?.keepClear(
-            SafeAreaArithmetic.clearance(room: room, safe: safe))
+            element?.pageClearance(room: room, safe: safe) ?? .none)
     }
 
     override func safeAreaInsetsDidChange() {

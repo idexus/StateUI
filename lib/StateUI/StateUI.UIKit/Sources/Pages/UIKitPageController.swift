@@ -260,6 +260,8 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
                               whole: wholeRect)
             : nil
         let safe = bar?.safe ?? Rect(x: inside.minX, y: inside.minY, width: inside.width, height: inside.height)
+        // The page's space, a chain at its content standing its bands by it. Design: docs/design/host/layout.md#a-rooms-chain
+        page?.element.standsContent(in: LayoutSpace(whole: wholeRect, safe: safe, ground: wholeRect))
         let room = SafeAreaArithmetic.room(
             safe: safe, whole: wholeRect,
             edges: page?.element.contentIgnoresSafeArea ?? [], direction: page?.element.layoutDirection ?? .leftToRight)
@@ -271,7 +273,7 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
         page?.placedFrame = room
         let scroller = page?.element.pageScroller?.uiKit.view as? UIKitPageScroller
         let standing = { [self] in
-            scroller?.keepClear(SafeAreaArithmetic.clearance(room: room, safe: safe))
+            scroller?.keepClear(page?.element.pageClearance(room: room, safe: safe) ?? .none)
             bottomView.stand(at: bar, edge: page?.element.chromeBottomViewEdge ?? .automatic, scroller: scroller?.scroller)
         }
         if bottomView.arrives(at: bar) {
