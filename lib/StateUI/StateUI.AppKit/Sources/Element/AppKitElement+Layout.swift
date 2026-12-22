@@ -30,6 +30,10 @@ extension AppKitElement {
         view?.needsLayout = true
     }
 
+    func showGround(_ ground: InsetGround?) {
+        (view as? AppKitZStackView)?.showGround(ground)
+    }
+
     func arrangeChildren() {
         guard let view else { return }
         if let items = view as? AppKitItemsView { return items.childrenChanged() }

@@ -1553,6 +1553,30 @@ content ignores: a heading whose spacing of -10 stands it over its rows draws
 its ground at rest, and content that scrolls not at all stands under every
 inset reaching over it (`stillSurfaces`).
 
+Each host draws the ground as its toolkit stands a bar over content:
+
+- UIKit draws a scroller's edge itself, by the scroller's own edge effect
+  under every view an interaction names as standing over it: the scroller
+  names the layers over each of its edges (`UIKitScrollEdges`,
+  `MountedElement.insetLayers(over:)`) and shows the treatment, and the layers
+  draw nothing. Only over content that does not scroll does a layer draw a
+  blur of its own (`UIKitInsetGround`), told again as a scroller comes to
+  pass under it or goes.
+- AppKit and the Web draw the blur their pages' bars draw, in
+  `BottomViewPlace.tint`'s share of the page's hue, and a line along a hard
+  edge alone (`AppKitInsetGround`, `WebInsetGround`).
+- Android and WinUI, whose bars show a divider for either treatment, stand
+  the theme's divider along the edge; the ground is the page's color on
+  Android, which blurs nothing behind a view (`AndroidInsetGround`), and the
+  theme's in-app acrylic on Windows (`WinUIInsetGround`).
+- GTK draws in the layer itself what libadwaita gives a raised bar: the
+  header bar's color, and past its inner side the bar's shadow, or its border
+  for a hard edge (`GTKInsetGround`).
+
+The ground and its line are the host's, never the layer's children: they stand
+beneath and over them whatever order the layer draws those in, take no input,
+and are made with the first ground the layer shows.
+
 ## A local safe-area inset
 
 A local header or footer stands in an automatic grid track. The content normally fills the other

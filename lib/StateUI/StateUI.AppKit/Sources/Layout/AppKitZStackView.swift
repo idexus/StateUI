@@ -43,6 +43,22 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
     /// other.
     weak var chainElement: MountedElement?
 
+    /// What an inset's layer draws while content passes under it; nil until any does.
+    private(set) var insetGround: AppKitInsetGround?
+
+    /// Shows `ground` under the inset; none for nil.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    func showGround(_ ground: InsetGround?) {
+        guard ground != nil || insetGround != nil else { return }
+        let shown = insetGround ?? AppKitInsetGround()
+        if insetGround == nil {
+            addSubview(shown.blur, positioned: .below, relativeTo: subviews.first { !($0 is any AppKitBackdrop) })
+            insetGround = shown
+            orderChildren()
+        }
+        shown.show(ground, in: window)
+    }
+
     /// The space a Mac puts between two views: an inset's spacing where it says none.
     static let standardSpacing = 8.0
 
@@ -95,7 +111,8 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
     /// last. Turned in place, a child taken out and put back leaves the window, and a gesture under way on it is
     /// cancelled: the order is stood again only where it moved. Design: docs/design/platforms/appkit/views.md#a-child-turned-in-place
     override func orderChildren() {
-        standInDrawingOrder(of: items, placedBy: placements?.places ?? [])
+        let children = viewsInDrawingOrder(of: items, placedBy: placements?.places ?? []) { view, _ in view }
+        replaceSubviews(with: children + (insetGround.map { [$0.line] } ?? []))
     }
 
     override var intrinsicContentSize: NSSize {

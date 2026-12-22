@@ -86,6 +86,14 @@ final class AppKitMaterialView: NSVisualEffectView, AppKitBackdrop {
         wash.frame = bounds
     }
 
+    /// Tints the blur under a page's edge in `hue`, else in `window`'s own color, in `BottomViewPlace.tint`'s share.
+    func tint(with hue: MemberValue?, in window: NSWindow?) {
+        let color = hue.flatMap(paintedColor) ?? window?.backgroundColor
+        wash.wantsLayer = true
+        wash.layer?.backgroundColor = color.map { $0.withAlphaComponent($0.alphaComponent * BottomViewPlace.tint) }?.cgColor
+        wash.isHidden = color == nil
+    }
+
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("AppKitMaterialView is made in code")

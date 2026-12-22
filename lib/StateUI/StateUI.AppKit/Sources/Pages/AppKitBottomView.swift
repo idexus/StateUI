@@ -83,11 +83,7 @@ final class AppKitBottomView: AppKitSingleChildView {
     func stand(at place: BottomViewPlace?, over page: MountedElement?, scroller: AppKitPageScroller?) {
         guard let place else { return frame = .zero }
         edge = page?.chromeBottomViewEdge ?? .automatic
-        let color = page?.bottomViewTint.flatMap(paintedColor) ?? window?.backgroundColor
-        ground.wash.wantsLayer = true
-        ground.wash.layer?.backgroundColor = color.map { $0.withAlphaComponent($0.alphaComponent * BottomViewPlace.tint) }?
-            .cgColor
-        ground.wash.isHidden = color == nil
+        ground.tint(with: page?.bottomViewTint, in: window)
         frame = NSRect(placed: place.ground)
         let view = place.bar.height - toolbarHeight
         barRoom = Rect(x: place.bar.x - place.ground.x, y: 0, width: place.bar.width, height: view)

@@ -40,11 +40,7 @@ final class AppKitTopEdgeView: NSView {
         if ground.superview !== self { addSubview(ground) }
         if line.superview !== self { addSubview(line) }
         edge = page?.barScrollEdge ?? .automatic
-        let color = page?.bottomViewTint.flatMap(paintedColor) ?? window?.backgroundColor
-        ground.wash.wantsLayer = true
-        ground.wash.layer?.backgroundColor = color.map { $0.withAlphaComponent($0.alphaComponent * BottomViewPlace.tint) }?
-            .cgColor
-        ground.wash.isHidden = color == nil
+        ground.tint(with: page?.bottomViewTint, in: window)
         frame = NSRect(placed: band)
         runsUnder = page.map { SafeAreaArithmetic.under($0.contentIgnoresSafeArea, direction: $0.layoutDirection).top }
             ?? false
