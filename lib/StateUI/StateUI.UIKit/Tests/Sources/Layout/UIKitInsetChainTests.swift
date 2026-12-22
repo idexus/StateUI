@@ -72,4 +72,38 @@ final class UIKitInsetChainTests: XCTestCase {
                        "under the bars")
         XCTAssertEqual(scroller.scroller.contentInset.top, bars + 35, accuracy: 1, "clear of both at once")
     }
+
+    /// A BOUND EDGE INSIDE A PAGE'S CHAIN MOVES THE PAGE'S ROOM: the content's ignored edges a binding turns - no other
+    /// change - let the scroller under the bars and the heading, and back out below them.
+    func testABoundEdgeInsideAPagesChainMovesThePagesRoom() throws {
+        let edges = State(wrappedValue: SafeAreaEdges())
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                VStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(edges.projectedValue)
+                    .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                    .pageTitle("Notes")
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        func view(_ id: String) -> UIView? {
+            func find(_ element: MountedElement) -> MountedElement? {
+                element.id == .named(id) ? element : element.children.lazy.compactMap(find).first
+            }
+            return host.runtime.tree.root.flatMap(find).flatMap { ($0.native as? UIKitElement)?.view }
+        }
+        host.settle { host.frame(); return (view("heading")?.frame.height ?? 0) > 0 }
+        let heading = try XCTUnwrap(view("heading"))
+        let window = try XCTUnwrap(heading.window)
+        let bars = heading.convert(heading.bounds, to: window).minY
+        let scroller = try XCTUnwrap(view("scroller") as? UIKitPageScroller)
+        let top = { scroller.scroller.convert(scroller.scroller.bounds, to: window).minY }
+        XCTAssertEqual(top(), bars + 35, accuracy: 1, "below the bars and the heading")
+        XCTAssertEqual(scroller.scroller.contentInset.top, 0, accuracy: 1)
+        for (ignored, standing, clear) in [(SafeAreaEdges.top, 0.0, bars + 35), ([], bars + 35, 0)] {
+            edges.wrappedValue = ignored
+            host.settle { host.frame(); return abs(top() - standing) < 1 }
+            XCTAssertEqual(top(), standing, accuracy: 1, "the scroller ignoring \(ignored.rawValue)")
+            XCTAssertEqual(scroller.scroller.contentInset.top, clear, accuracy: 1, "its clearance ignoring \(ignored.rawValue)")
+        }
+    }
 }
