@@ -1,4 +1,4 @@
-# revision 70.3
+# revision 71.3
 Button.dismissed: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Button.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Button.transitionID: ✅
@@ -17,6 +17,7 @@ Grid.gridColumnSpan: ✅
 Grid.gridRowSpan: ✅
 Grid.layoutFrame: ✅
 Grid.localDragScope: ✓ pressDown on Grid: the relay's report of the press handed to the host, no pointer sent
+Image.layoutFrame: ✅
 Image.tapped: ✓ pressDown on Image: the relay's report of the press handed to the host, no pointer sent
 Image.transition: ✅
 ItemsView.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
@@ -37,11 +38,13 @@ Polygon.gridColumnSpan: ✅
 Polygon.gridRowSpan: ✅
 Polygon.layoutFrame: ✅
 Polygon.localDragScope: ✓ pressDown on Polygon: the relay's report of the press handed to the host, no pointer sent
+Polyline.layoutFrame: ✅
 Polyline.tapped: ✓ pressDown on Polyline: the relay's report of the press handed to the host, no pointer sent
 Polyline.transition: ✅
 ProgressBar.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 ProgressBar.transitionID: ✅
 Rectangle.dismissed: ✓ pressDown on Rectangle: the relay's report of the press handed to the host, no pointer sent
+SafeAreaInset.layoutFrame: ✅
 SafeAreaInset.tapped: ✓ pressDown on SafeAreaInset: the relay's report of the press handed to the host, no pointer sent
 SafeAreaInset.transition: ✅
 ScrollView.pinchUpdated: ✓ pinch on ScrollView: the relay's report of the manipulation handed to the host, no touch sent
@@ -85,6 +88,6 @@ Toolbar.gridColumnSpan: ✅
 Toolbar.gridRowSpan: ✅
 Toolbar.layoutFrame: ✅
 Toolbar.localDragScope: ✓ pressDown on Toolbar: the relay's report of the press handed to the host, no pointer sent
-WebView.dismissed: waits on WebView.interaction
+WebView.dismissed: does not apply - its case covers WebView.interaction too, which this host never has
 ZStack.pinchUpdated: ✓ pinch on ZStack: the relay's report of the manipulation handed to the host, no touch sent
 ZStack.presentationSample: ✅

@@ -1,4 +1,4 @@
-# revision 70.1
+# revision 71.1
 Button.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 Button.panUpdated: ✓ pan on Button: the view's listening handed the recognizer's states, no touch sent
 Button.pointerMoved: ✓ hover on Button: the view's listening handed the recognizer's states, no touch sent
@@ -13,6 +13,7 @@ Button.transition: ✅
 Button.transitionScope: ✅
 Canvas.dismissed: ✓ pressDown on Canvas: the view's listening handed the recognizer's states, no touch sent
 Canvas.layoutBody: ✅
+Canvas.presentationFrame: ✅
 Canvas.splitLength: ✅
 Capsule.area: ✅
 Capsule.interaction: ✓ pressDown on Capsule: the view's listening handed the recognizer's states, no touch sent
@@ -55,6 +56,7 @@ Layout.tapped: ✓ pressDown on Layout: the view's listening handed the recogniz
 Layout.transition: ✅
 Line.dismissed: ✓ pressDown on Line: the view's listening handed the recognizer's states, no touch sent
 Line.layoutBody: ✅
+Line.presentationFrame: ✅
 Line.splitLength: ✅
 Map.area: ✅
 Map.interaction: ✓ pressDown on Map: the view's listening handed the recognizer's states, no touch sent
@@ -119,6 +121,7 @@ Separator.rotationUpdated: ✓ rotate on Separator: the view's listening handed 
 Separator.transitionID: ✅
 Slider.dismissed: ✓ pressDown on Slider: the view's listening handed the recognizer's states, no touch sent
 Slider.layoutBody: ✅
+Slider.presentationFrame: ✅
 Slider.splitLength: ✅
 Spacer.area: ✅
 Spacer.interaction: ✓ pressDown on Spacer: the view's listening handed the recognizer's states, no touch sent
@@ -135,6 +138,7 @@ SplitView.transition: ✅
 SplitView.transitionID: ✅
 Stack.dismissed: ✓ pressDown on Stack: the view's listening handed the recognizer's states, no touch sent
 Stack.layoutBody: ✅
+Stack.presentationFrame: ✅
 Stack.splitLength: ✅
 Stepper.longPressDuration: ✅
 Stepper.presentationFrame: ✅

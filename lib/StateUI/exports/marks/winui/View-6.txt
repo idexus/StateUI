@@ -1,4 +1,4 @@
-# revision 70.3
+# revision 71.3
 Button.heldChanged: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Button.panTouchCount: ✓ pan on Button: the relay's report of the press dragged handed to the host, no pointer sent
 Button.panUpdated: ✓ pan on Button: the relay's report of the press dragged handed to the host, no pointer sent
@@ -27,6 +27,7 @@ Grid.gridColumn: ✅
 Grid.gridRow: ✅
 Grid.isDraggable: ✓ dragAndDrop on Grid: the relay's drag reports told by the driver, no drag WinUI began
 Grid.layoutFrame: ✅
+Grid.presentationFrame: ✅
 Grid.transitionID: ✅
 Image.layoutBody: ✅
 Image.takesOneTapPerRun: ✓ tap on Image: the relay's report of the tap handed to the host, no pointer sent
@@ -58,6 +59,7 @@ Polygon.gridColumn: ✅
 Polygon.gridRow: ✅
 Polygon.isDraggable: ✓ dragAndDrop on Polygon: the relay's drag reports told by the driver, no drag WinUI began
 Polygon.layoutFrame: ✅
+Polygon.presentationFrame: ✅
 Polyline.layoutBody: ✅
 Polyline.takesOneTapPerRun: ✓ tap on Polyline: the relay's report of the tap handed to the host, no pointer sent
 ProgressBar.panTouchCount: ✓ pan on ProgressBar: the relay's report of the press dragged handed to the host, no pointer sent
@@ -92,6 +94,7 @@ Spinner.gridColumn: ✅
 Spinner.gridRow: ✅
 Spinner.isDraggable: ✓ dragAndDrop on Spinner: the relay's drag reports told by the driver, no drag WinUI began
 Spinner.layoutFrame: ✅
+Spinner.presentationFrame: ✅
 SplitView.layoutBody: ✅
 SplitView.takesOneTapPerRun: ✓ tap on SplitView: the relay's report of the tap handed to the host, no pointer sent
 Stack.panTouchCount: ✓ pan on Stack: the relay's report of the press dragged handed to the host, no pointer sent
@@ -131,7 +134,7 @@ Toolbar.gridColumn: ✅
 Toolbar.gridRow: ✅
 Toolbar.isDraggable: ✓ dragAndDrop on Toolbar: the relay's drag reports told by the driver, no drag WinUI began
 Toolbar.layoutFrame: ✅
-WebView.heldChanged: waits on WebView.interaction
+WebView.heldChanged: does not apply - its case covers WebView.interaction too, which this host never has
 ZStack.presentationFrame: ✅
 ZStack.swipeDirections: ✓ pan on ZStack: the relay's report of the press dragged handed to the host, no pointer sent
 ZStack.swipeThreshold: ✓ pan on ZStack: the relay's report of the press dragged handed to the host, no pointer sent

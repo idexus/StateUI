@@ -1,4 +1,4 @@
-# revision 70.2
+# revision 71.2
 Button.dragEnded: ✓ dragAndDrop on Button: the drag source and the window's drop routing told by the driver, no dragging session
 Button.dragStarting: ✓ dragAndDrop on Button: the drag source and the window's drop routing told by the driver, no dragging session
 Button.dragText: ✓ dragAndDrop on Button: the drag source and the window's drop routing told by the driver, no dragging session
@@ -27,6 +27,7 @@ ColorPicker.gridColumn: ✅
 ColorPicker.gridRow: ✅
 ColorPicker.interaction: ✓ pressDown on ColorPicker: handed to the host's recognizer or handler, no NSEvent sent
 ColorPicker.layoutFrame: ✅
+ColorPicker.presentationFrame: ✅
 ColorPicker.textDropped: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 DatePicker.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 DatePicker.panUpdated: ✓ pan on DatePicker: handed to the host's recognizer or handler, no NSEvent sent
@@ -118,6 +119,7 @@ Separator.gridColumn: ✅
 Separator.gridRow: ✅
 Separator.interaction: ✓ pressDown on Separator: handed to the host's recognizer or handler, no NSEvent sent
 Separator.layoutFrame: ✅
+Separator.presentationFrame: ✅
 Separator.textDropped: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 Slider.layoutFrame: ✅
 Slider.longPressed: ✓ longPress on Slider: handed to the host's recognizer or handler, no NSEvent sent
@@ -152,6 +154,7 @@ Stepper.gridColumn: ✅
 Stepper.gridRow: ✅
 Stepper.interaction: ✓ pressDown on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.layoutFrame: ✅
+Stepper.presentationFrame: ✅
 Stepper.textDropped: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 Surface.dismissed: ✓ pressDown on Surface: handed to the host's recognizer or handler, no NSEvent sent
 Surface.layoutBody: ✅
@@ -204,5 +207,6 @@ ZStack.gridColumn: ✅
 ZStack.gridRow: ✅
 ZStack.interaction: ✓ pressDown on ZStack: handed to the host's recognizer or handler, no NSEvent sent
 ZStack.layoutFrame: ✅
+ZStack.presentationFrame: ✅
 ZStack.textDropped: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 ZStack.transitionID: ✅

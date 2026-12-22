@@ -1,8 +1,8 @@
-# revision 1.1
-Grid.ignoresSafeArea: does not apply - stand the window under a keyboard - GNOME docks no keyboard over a desktop window
-ItemsView.ignoresSafeArea: does not apply - stand the window under a keyboard - GNOME docks no keyboard over a desktop window
-Layout.ignoresSafeArea: does not apply - stand the window under a keyboard - GNOME docks no keyboard over a desktop window
-ScrollView.ignoresSafeArea: does not apply - stand the window under a keyboard - GNOME docks no keyboard over a desktop window
-SplitView.ignoresSafeArea: does not apply - stand the window under a keyboard - GNOME docks no keyboard over a desktop window
-Stack.ignoresSafeArea: does not apply - stand the window under a keyboard - GNOME docks no keyboard over a desktop window
-ZStack.ignoresSafeArea: does not apply - stand the window under a keyboard - GNOME docks no keyboard over a desktop window
+# revision 2.1
+Grid.ignoresSafeArea: ✅
+ItemsView.ignoresSafeArea: ✅
+Layout.ignoresSafeArea: ✅
+ScrollView.ignoresSafeArea: ✅
+SplitView.ignoresSafeArea: ✅
+Stack.ignoresSafeArea: ✅
+ZStack.ignoresSafeArea: ✅

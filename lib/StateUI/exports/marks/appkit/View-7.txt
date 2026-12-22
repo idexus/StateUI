@@ -1,8 +1,9 @@
-# revision 70.2
+# revision 71.2
 Button.layoutFrame: ✅
 Button.longPressed: ✓ longPress on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.margin: ✅
 Button.pinchUpdated: ✓ pinch on Button: handed to the host's recognizer or handler, no NSEvent sent
+Button.presentationFrame: ✅
 Button.tapCount: ✓ tap on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.tapped: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.transition: ✅
@@ -51,6 +52,7 @@ ItemsView.isDraggable: ✓ dragAndDrop on ItemsView: the drag source and the win
 ItemsView.layoutFrame: ✅
 ItemsView.verticalAlignment: ✅
 Layout.interaction: ✓ sweep on Layout: handed to the host's recognizer or handler, no NSEvent sent
+Layout.presentationFrame: ✅
 Layout.tapCount: ✓ tap on Layout: handed to the host's recognizer or handler, no NSEvent sent
 Layout.tapped: ✓ pressDown on Layout: handed to the host's recognizer or handler, no NSEvent sent
 Layout.transition: ✅
@@ -77,6 +79,7 @@ Picker.area: ✅
 Picker.interaction: ✓ pressDown on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.layoutFrame: ✅
 Picker.localDragScope: ✓ pressDown on Picker: handed to the host's recognizer or handler, no NSEvent sent
+Polygon.layoutFrame: ✅
 Polygon.longPressDuration: ✅
 Polygon.presentationFrame: ✅
 Polygon.rotationUpdated: ✓ rotate on Polygon: handed to the host's recognizer or handler, no NSEvent sent
@@ -111,6 +114,7 @@ ScrollView.longPressed: ✓ longPress on ScrollView: handed to the host's recogn
 ScrollView.margin: ✅
 ScrollView.pinchUpdated: ✓ pinch on ScrollView: handed to the host's recognizer or handler, no NSEvent sent
 ScrollView.transition: ✅
+SearchField.presentationFrame: ✅
 SearchField.tapCount: ✓ tap on SearchField: handed to the host's recognizer or handler, no NSEvent sent
 SearchField.tapped: ✓ pressDown on SearchField: handed to the host's recognizer or handler, no NSEvent sent
 SearchField.transition: ✅
@@ -140,6 +144,7 @@ Spinner.gridColumnSpan: ✅
 Spinner.gridRowSpan: ✅
 Spinner.heldChanged: ✓ pressDown on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.layoutFrame: ✅
+SplitView.presentationFrame: ✅
 SplitView.tapCount: ✓ tap on SplitView: handed to the host's recognizer or handler, no NSEvent sent
 SplitView.tapped: ✓ pressDown on SplitView: handed to the host's recognizer or handler, no NSEvent sent
 SplitView.transition: ✅
@@ -157,6 +162,7 @@ Stepper.swipeThreshold: ✓ pan on Stepper: handed to the host's recognizer or h
 Stepper.swiped: ✓ pan on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.tapped: ✓ pressDown on Stepper: handed to the host's recognizer or handler, no NSEvent sent
 Stepper.transition: ✅
+Surface.layoutFrame: ✅
 Surface.longPressDuration: ✅
 Surface.presentationFrame: ✅
 Surface.rotationUpdated: ✓ rotate on Surface: handed to the host's recognizer or handler, no NSEvent sent

@@ -104,7 +104,7 @@ of its members each meets, and why a cell is empty.
 | [Grid](controls/Grid.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Image](controls/Image.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ItemsView](controls/ItemsView.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Layout](controls/Layout.md) | stateUI | ✅ | ◐ | ◐ | ✅ | ✅ | ✅ |
+| [Layout](controls/Layout.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Line](controls/Line.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Map](controls/Map.md) | provider | ✅ | ✅ | 🧩 | 🧩 | 🧩 | 🧩 |
 | [MapMarker](controls/MapMarker.md) | provider | ✅ | ✅ | 🧩 | 🧩 | 🧩 | 🧩 |
@@ -127,7 +127,7 @@ of its members each meets, and why a cell is empty.
 | [Rectangle](controls/Rectangle.md) | stateUI | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [SafeAreaInset](controls/SafeAreaInset.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Scene](controls/Scene.md) | structure | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [ScrollEdge](controls/ScrollEdge.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [ScrollEdge](controls/ScrollEdge.md) | adaptive | ✅ | ✅ | ✅ | ✅ | ✓ | ✅ |
 | [ScrollView](controls/ScrollView.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [SearchField](controls/SearchField.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Separator](controls/Separator.md) | native | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -494,10 +494,10 @@ Every control, and every part an application, its windows and its pages are made
 | [ColorPicker](controls/ColorPicker.md) | 89 | 45 ✅ · 3 ☑️ · 39 ✓ · 2 – | 42 ✅ · 3 ☑️ · 38 ✓ · 6 – | 89 – | 50 ✅ · 3 ☑️ · 30 ✓ · 6 – | 56 ✅ · 3 ☑️ · 23 ✓ · 7 – | 61 ✅ · 2 ☑️ · 22 ✓ · 4 – |
 | [DatePicker](controls/DatePicker.md) | 101 | 50 ✅ · 3 ☑️ · 40 ✓ · 8 – | 43 ✅ · 2 ☑️ · 38 ✓ · 14 – | 74 ✅ · 6 ☑️ · 14 ✓ · 5 – | 60 ✅ · 5 ☑️ · 30 ✓ · 6 – | 65 ✅ · 6 ☑️ · 23 ✓ · 7 – | 69 ✅ · 2 ☑️ · 22 ✓ · 7 – |
 | [Ellipse](controls/Ellipse.md) | 91 | 48 ✅ · 3 ☑️ · 39 ✓ · 1 – | 47 ✅ · 4 ☑️ · 38 ✓ · 2 – | 70 ✅ · 6 ☑️ · 11 ✓ · 3 – | 49 ✅ · 3 ☑️ · 32 ✓ · 7 – | 57 ✅ · 4 ☑️ · 23 ✓ · 7 – | 63 ✅ · 3 ☑️ · 22 ✓ · 3 – |
-| [Grid](controls/Grid.md) | 96 | 53 ✅ · 2 ☑️ · 39 ✓ · 1 – | 52 ✅ · 3 ☑️ · 38 ✓ · 2 – | 77 ✅ · 5 ☑️ · 11 ✓ · 3 – | 58 ✅ · 3 ☑️ · 30 ✓ · 4 – | 63 ✅ · 2 ☑️ · 23 ✓ · 7 – | 69 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Grid](controls/Grid.md) | 96 | 53 ✅ · 2 ☑️ · 39 ✓ · 1 – | 52 ✅ · 3 ☑️ · 38 ✓ · 2 – | 77 ✅ · 5 ☑️ · 11 ✓ · 3 – | 59 ✅ · 3 ☑️ · 30 ✓ · 4 – | 64 ✅ · 2 ☑️ · 23 ✓ · 7 – | 69 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Image](controls/Image.md) | 87 | 43 ✅ · 3 ☑️ · 39 ✓ · 1 – | 44 ✅ · 3 ☑️ · 38 ✓ · 2 – | 66 ✅ · 5 ☑️ · 11 ✓ · 3 – | 46 ✅ · 2 ☑️ · 32 ✓ · 7 – | 53 ✅ · 3 ☑️ · 23 ✓ · 7 – | 59 ✅ · 2 ☑️ · 22 ✓ · 3 – |
-| [ItemsView](controls/ItemsView.md) | 100 | 50 ✅ · 3 ☑️ · 42 ✓ · 5 – | 49 ✅ · 3 ☑️ · 42 ✓ · 6 – | 78 ✅ · 5 ☑️ · 12 ✓ · 4 – | 57 ✅ · 3 ☑️ · 30 ✓ · 9 – | 63 ✅ · 2 ☑️ · 23 ✓ · 10 – | 69 ✅ · 2 ☑️ · 23 ✓ · 6 – |
-| [Layout](controls/Layout.md) | 97 | 51 ✅ · 2 ☑️ · 39 ✓ · 1 – | 52 ✅ · 3 ☑️ · 38 ✓ · 2 – | 75 ✅ · 5 ☑️ · 11 ✓ · 3 – | 57 ✅ · 3 ☑️ · 30 ✓ · 6 – | 60 ✅ · 2 ☑️ · 23 ✓ · 7 – | 70 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [ItemsView](controls/ItemsView.md) | 100 | 50 ✅ · 3 ☑️ · 42 ✓ · 5 – | 49 ✅ · 3 ☑️ · 42 ✓ · 6 – | 78 ✅ · 5 ☑️ · 12 ✓ · 4 – | 58 ✅ · 3 ☑️ · 30 ✓ · 9 – | 64 ✅ · 2 ☑️ · 23 ✓ · 10 – | 69 ✅ · 2 ☑️ · 23 ✓ · 6 – |
+| [Layout](controls/Layout.md) | 97 | 51 ✅ · 2 ☑️ · 39 ✓ · 1 – | 52 ✅ · 3 ☑️ · 38 ✓ · 2 – | 75 ✅ · 5 ☑️ · 11 ✓ · 3 – | 58 ✅ · 3 ☑️ · 30 ✓ · 6 – | 61 ✅ · 2 ☑️ · 23 ✓ · 7 – | 70 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Line](controls/Line.md) | 92 | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 49 ✅ · 3 ☑️ · 38 ✓ · 2 – | 72 ✅ · 5 ☑️ · 11 ✓ · 3 – | 51 ✅ · 2 ☑️ · 32 ✓ · 7 – | 59 ✅ · 3 ☑️ · 23 ✓ · 7 – | 65 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Map](controls/Map.md) | 91 | 46 ✅ · 3 ☑️ · 40 ✓ · 2 – | 46 ✅ · 3 ☑️ · 39 ✓ · 3 – | 91 🧩 | 91 🧩 | 91 🧩 | 91 🧩 |
 | [Path](controls/Path.md) | 94 | 51 ✅ · 3 ☑️ · 39 ✓ · 1 – | 50 ✅ · 4 ☑️ · 38 ✓ · 2 – | 73 ✅ · 6 ☑️ · 11 ✓ · 3 – | 52 ✅ · 3 ☑️ · 32 ✓ · 7 – | 60 ✅ · 4 ☑️ · 23 ✓ · 7 – | 66 ✅ · 3 ☑️ · 22 ✓ · 3 – |
@@ -507,14 +507,14 @@ Every control, and every part an application, its windows and its pages are made
 | [ProgressBar](controls/ProgressBar.md) | 85 | 40 ✅ · 3 ☑️ · 39 ✓ · 3 – | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 65 ✅ · 5 ☑️ · 11 ✓ · 3 – | 46 ✅ · 2 ☑️ · 30 ✓ · 7 – | 51 ✅ · 3 ☑️ · 24 ✓ · 7 – | 58 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Rectangle](controls/Rectangle.md) | 94 | 53 ✅ · 3 ☑️ · 37 ✓ · 1 – | 52 ✅ · 4 ☑️ · 36 ✓ · 2 – | 73 ✅ · 6 ☑️ · 11 ✓ · 3 – | 52 ✅ · 3 ☑️ · 32 ✓ · 7 – | 62 ✅ · 4 ☑️ · 21 ✓ · 7 – | 68 ✅ · 3 ☑️ · 20 ✓ · 3 – |
 | [SafeAreaInset](controls/SafeAreaInset.md) | 85 | 41 ✅ · 3 ☑️ · 39 ✓ · 2 – | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 65 ✅ · 5 ☑️ · 11 ✓ · 4 – | 44 ✅ · 3 ☑️ · 30 ✓ · 7 – | 51 ✅ · 2 ☑️ · 23 ✓ · 8 – | 57 ✅ · 2 ☑️ · 22 ✓ · 4 – |
-| [ScrollView](controls/ScrollView.md) | 99 | 47 ✅ · 4 ☑️ · 40 ✓ · 8 – | 51 ✅ · 3 ☑️ · 38 ✓ · 5 – | 74 ✅ · 5 ☑️ · 12 ✓ · 7 – | 56 ✅ · 3 ☑️ · 30 ✓ · 9 – | 63 ✅ · 2 ☑️ · 23 ✓ · 10 – | 66 ✅ · 2 ☑️ · 22 ✓ · 9 – |
+| [ScrollView](controls/ScrollView.md) | 99 | 47 ✅ · 4 ☑️ · 40 ✓ · 8 – | 51 ✅ · 3 ☑️ · 38 ✓ · 5 – | 74 ✅ · 5 ☑️ · 12 ✓ · 7 – | 57 ✅ · 3 ☑️ · 30 ✓ · 9 – | 64 ✅ · 2 ☑️ · 23 ✓ · 10 – | 66 ✅ · 2 ☑️ · 22 ✓ · 9 – |
 | [SearchField](controls/SearchField.md) | 114 | 62 ✅ · 5 ☑️ · 39 ✓ · 6 – | 68 ✅ · 3 ☑️ · 40 ✓ · 3 – | 89 ✅ · 6 ☑️ · 13 ✓ · 4 – | 68 ✅ · 7 ☑️ · 30 ✓ · 9 – | 72 ✅ · 5 ☑️ · 29 ✓ · 8 – | 87 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Separator](controls/Separator.md) | 83 | 39 ✅ · 3 ☑️ · 39 ✓ · 2 – | 39 ✅ · 3 ☑️ · 38 ✓ · 3 – | 63 ✅ · 5 ☑️ · 11 ✓ · 3 – | 42 ✅ · 3 ☑️ · 31 ✓ · 6 – | 50 ✅ · 3 ☑️ · 23 ✓ · 7 – | 56 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Slider](controls/Slider.md) | 93 | 46 ✅ · 3 ☑️ · 39 ✓ · 3 – | 44 ✅ · 3 ☑️ · 40 ✓ · 6 – | 69 ✅ · 5 ☑️ · 11 ✓ · 7 – | 52 ✅ · 3 ☑️ · 30 ✓ · 6 – | 57 ✅ · 3 ☑️ · 24 ✓ · 9 – | 66 ✅ · 1 ☑️ · 22 ✓ · 4 – |
 | [Spacer](controls/Spacer.md) | 88 | 46 ✅ · 2 ☑️ · 39 ✓ · 1 – | 45 ✅ · 3 ☑️ · 38 ✓ · 2 – | 69 ✅ · 5 ☑️ · 11 ✓ · 3 – | 49 ✅ · 3 ☑️ · 32 ✓ · 4 – | 56 ✅ · 2 ☑️ · 23 ✓ · 7 – | 61 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Spinner](controls/Spinner.md) | 85 | 39 ✅ · 3 ☑️ · 40 ✓ · 3 – | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 65 ✅ · 5 ☑️ · 11 ✓ · 3 – | 43 ✅ · 3 ☑️ · 31 ✓ · 7 – | 52 ✅ · 3 ☑️ · 23 ✓ · 7 – | 58 ✅ · 2 ☑️ · 22 ✓ · 3 – |
-| [SplitView](controls/SplitView.md) | 97 | 50 ✅ · 2 ☑️ · 39 ✓ · 1 – | 51 ✅ · 3 ☑️ · 38 ✓ · 2 – | 75 ✅ · 5 ☑️ · 11 ✓ · 3 – | 56 ✅ · 3 ☑️ · 31 ✓ · 6 – | 60 ✅ · 2 ☑️ · 23 ✓ · 7 – | 70 ✅ · 2 ☑️ · 22 ✓ · 3 – |
-| [Stack](controls/Stack.md) | 97 | 55 ✅ · 2 ☑️ · 38 ✓ · 1 – | 53 ✅ · 3 ☑️ · 38 ✓ · 2 – | 78 ✅ · 5 ☑️ · 11 ✓ · 3 – | 60 ✅ · 3 ☑️ · 29 ✓ · 4 – | 64 ✅ · 2 ☑️ · 23 ✓ · 7 – | 70 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [SplitView](controls/SplitView.md) | 97 | 50 ✅ · 2 ☑️ · 39 ✓ · 1 – | 51 ✅ · 3 ☑️ · 38 ✓ · 2 – | 75 ✅ · 5 ☑️ · 11 ✓ · 3 – | 57 ✅ · 3 ☑️ · 31 ✓ · 6 – | 61 ✅ · 2 ☑️ · 23 ✓ · 7 – | 70 ✅ · 2 ☑️ · 22 ✓ · 3 – |
+| [Stack](controls/Stack.md) | 97 | 55 ✅ · 2 ☑️ · 38 ✓ · 1 – | 53 ✅ · 3 ☑️ · 38 ✓ · 2 – | 78 ✅ · 5 ☑️ · 11 ✓ · 3 – | 61 ✅ · 3 ☑️ · 29 ✓ · 4 – | 65 ✅ · 2 ☑️ · 23 ✓ · 7 – | 70 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Stepper](controls/Stepper.md) | 91 | 47 ✅ · 3 ☑️ · 39 ✓ · 2 – | 44 ✅ · 3 ☑️ · 38 ✓ · 6 – | 67 ✅ · 5 ☑️ · 11 ✓ · 7 – | 51 ✅ · 4 ☑️ · 30 ✓ · 6 – | 58 ✅ · 3 ☑️ · 23 ✓ · 7 – | 64 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Surface](controls/Surface.md) | 86 | 44 ✅ · 2 ☑️ · 39 ✓ · 1 – | 43 ✅ · 3 ☑️ · 38 ✓ · 2 – | 67 ✅ · 5 ☑️ · 11 ✓ · 3 – | 47 ✅ · 3 ☑️ · 32 ✓ · 4 – | 54 ✅ · 2 ☑️ · 23 ✓ · 7 – | 59 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Text](controls/Text.md) | 101 | 56 ✅ · 4 ☑️ · 39 ✓ · 1 – | 58 ✅ · 2 ☑️ · 38 ✓ · 2 – | 81 ✅ · 6 ☑️ · 11 ✓ · 2 – | 61 ✅ · 3 ☑️ · 31 ✓ · 6 – | 67 ✅ · 4 ☑️ · 24 ✓ · 6 – | 74 ✅ · 2 ☑️ · 22 ✓ · 3 – |
@@ -524,11 +524,11 @@ Every control, and every part an application, its windows and its pages are made
 | [Toggle](controls/Toggle.md) | 111 | 56 ✅ · 11 ☑️ · 39 ✓ · 4 – | 54 ✅ · 12 ☑️ · 39 ✓ · 6 – | 75 ✅ · 17 ☑️ · 12 ✓ · 5 – | 63 ✅ · 12 ☑️ · 30 ✓ · 6 – | 67 ✅ · 12 ☑️ · 25 ✓ · 7 – | 75 ✅ · 11 ☑️ · 22 ✓ · 3 – |
 | [Toolbar](controls/Toolbar.md) | 87 | 39 ✅ · 4 ☑️ · 39 ✓ · 5 – | 41 ✅ · 4 ☑️ · 38 ✓ · 4 – | 62 ✅ · 6 ☑️ · 11 ✓ · 7 – | 44 ✅ · 4 ☑️ · 30 ✓ · 8 – | 51 ✅ · 4 ☑️ · 23 ✓ · 9 – | 59 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [WebView](controls/WebView.md) | 97 | 52 ✅ · 3 ☑️ · 40 ✓ · 2 – | 52 ✅ · 3 ☑️ · 39 ✓ · 3 – | 74 ✅ · 5 ☑️ · 11 ✓ · 6 – | 56 ✅ · 14 ✓ · 24 – | 64 ✅ · 3 ☑️ · 23 ✓ · 7 – | 64 ✅ · 2 ☑️ · 22 ✓ · 6 – |
-| [ZStack](controls/ZStack.md) | 95 | 49 ✅ · 2 ☑️ · 42 ✓ · 1 – | 48 ✅ · 3 ☑️ · 41 ✓ · 2 – | 73 ✅ · 5 ☑️ · 13 ✓ · 4 – | 54 ✅ · 3 ☑️ · 33 ✓ · 4 – | 59 ✅ · 2 ☑️ · 26 ✓ · 7 – | 65 ✅ · 2 ☑️ · 25 ✓ · 3 – |
-| ✅ |  | 1837 | 1824 | 2564 | 1960 | 2176 | 2405 |
+| [ZStack](controls/ZStack.md) | 95 | 49 ✅ · 2 ☑️ · 42 ✓ · 1 – | 48 ✅ · 3 ☑️ · 41 ✓ · 2 – | 73 ✅ · 5 ☑️ · 13 ✓ · 4 – | 55 ✅ · 3 ☑️ · 33 ✓ · 4 – | 60 ✅ · 2 ☑️ · 26 ✓ · 7 – | 65 ✅ · 2 ☑️ · 25 ✓ · 3 – |
+| ✅ |  | 1837 | 1824 | 2564 | 1967 | 2183 | 2405 |
 | ✓ |  | 1456 | 1429 | 402 | 1094 | 857 | 794 |
 | – |  | 96 | 137 | 230 | 246 | 270 | 145 |
-| **Met** | 3537 | **3389** | **3390** | **3196** | **3300** | **3303** | **3344** |
+| **Met** | 3537 | **3389** | **3390** | **3196** | **3307** | **3310** | **3344** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -554,7 +554,7 @@ Every control, and every part an application, its windows and its pages are made
 | [Page](controls/Page.md) | 15 | 11 ✅ · 1 ✓ | 14 ✅ · 1 ✓ | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ · 1 – | 12 ✅ · 1 ✓ · 2 – | 13 ✅ · 1 ✓ |
 | [Popover](controls/Popover.md) | 2 | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 2 ✅ |
 | [Scene](controls/Scene.md) | 4 | 4 ✅ | 3 ✅ | 3 ✅ | 4 ✅ | 4 ✅ | 3 ✅ · 1 – |
-| [ScrollEdge](controls/ScrollEdge.md) | 2 | 1 ✅ · 1 ☑️ | 2 ✅ | 2 ✅ | 2 ✅ | 1 ✅ · 1 ☑️ | 2 ✅ |
+| [ScrollEdge](controls/ScrollEdge.md) | 2 | 1 ✅ · 1 ☑️ | 2 ✅ | 2 ✅ | 2 ✅ | 1 ☑️ · 1 ✓ | 2 ✅ |
 | [Sheet](controls/Sheet.md) | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
 | [SidebarView](controls/SidebarView.md) | 14 | 8 ✅ · 2 ☑️ · 1 ✓ · 3 – | 9 ✅ · 3 ✓ · 2 – | 4 ✅ · 4 ☑️ · 4 ✓ · 2 – | 7 ✅ · 3 ☑️ · 2 ✓ · 2 – | 6 ✅ · 3 ☑️ · 1 ✓ · 3 – | 10 ✅ · 3 ☑️ · 1 ✓ |
 | [SplitDivider](controls/SplitDivider.md) | 7 | 6 ✅ · 1 ✓ | 4 ✅ · 3 ✓ | 5 ✅ · 2 ✓ | 6 ✅ · 1 ✓ | 5 ✅ · 2 ✓ | 7 ✅ |
@@ -568,8 +568,8 @@ Every control, and every part an application, its windows and its pages are made
 | [ToolbarSpacer](controls/ToolbarSpacer.md) | 1 | 1 ☑️ | 1 ☑️ | 1 – | 1 – | 1 – | 1 ☑️ |
 | [ToolbarToggle](controls/ToolbarToggle.md) | 26 | 7 ✅ · 1 ☑️ · 17 – | 8 ✅ · 1 ☑️ · 17 – | 6 ✅ · 2 ☑️ · 18 – | 7 ✅ · 2 ✓ · 17 – | 8 ✅ · 18 – | 26 ✅ |
 | [Window](controls/Window.md) | 24 | 15 ✅ · 2 ☑️ · 5 ✓ · 1 – | 4 ✅ · 1 ☑️ · 4 ✓ · 9 – | 3 ✅ · 2 ☑️ · 5 ✓ · 12 – | 17 ✅ · 1 ☑️ · 5 ✓ · 1 – | 9 ✅ · 3 ☑️ · 4 ✓ · 8 – | 4 ✅ · 1 ☑️ · 4 ✓ · 15 – |
-| ✅ |  | 134 | 136 | 112 | 152 | 125 | 208 |
-| ✓ |  | 28 | 29 | 27 | 21 | 19 | 14 |
+| ✅ |  | 134 | 136 | 112 | 152 | 124 | 208 |
+| ✓ |  | 28 | 29 | 27 | 21 | 20 | 14 |
 | – |  | 69 | 74 | 91 | 70 | 92 | 18 |
 | **Met** | 255 | **231** | **239** | **230** | **243** | **236** | **240** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
@@ -672,7 +672,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [Rectangle](controls/Rectangle.md) | `cornerRadius` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [SafeAreaInset](controls/SafeAreaInset.md) | `edge`, `spacing` | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
 | [Scene](controls/Scene.md) | `windowClosed` | 1 | 1 ✅ |  |  | 1 ✅ | 1 ✅ | 1 – |
-| [ScrollEdge](controls/ScrollEdge.md) | `edges`, `treatment` | 2 | 1 ✅ · 1 ☑️ | 2 ✅ | 2 ✅ | 2 ✅ | 1 ✅ · 1 ☑️ | 2 ✅ |
+| [ScrollEdge](controls/ScrollEdge.md) | `edges`, `treatment` | 2 | 1 ✅ · 1 ☑️ | 2 ✅ | 2 ✅ | 2 ✅ | 1 ☑️ · 1 ✓ | 2 ✅ |
 | [ScrollView](controls/ScrollView.md) | `orientations`, `horizontalScrollIndicator`, `scrollOffset`, `onScrollStopped` (`scrollStopped`), `verticalScrollIndicator` | 5 | 4 ✅ · 1 ✓ | 3 ✅ | 5 ✅ | 5 ✅ | 5 ✅ | 5 ✅ |
 | [SidebarView](controls/SidebarView.md) | `showsSidebar`, `showsSidebarToggle`, `showsSidebarChanged`, `sidebarBackground`, `sidebarOverlayBackground`, `sidebarOverlays` | 6 | 5 ✅ · 1 – | 4 ✅ · 2 ✓ | 1 ✅ · 2 ☑️ · 3 ✓ | 3 ✅ · 2 ☑️ · 1 ✓ | 4 ✅ · 2 ☑️ | 4 ✅ · 2 ☑️ |
 | [Spacer](controls/Spacer.md) | `preferredWidth`, `preferredHeight` | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |

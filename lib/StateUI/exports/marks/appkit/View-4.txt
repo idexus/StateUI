@@ -1,4 +1,4 @@
-# revision 70.2
+# revision 71.2
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 Button.dragEntered: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 Button.dragExited: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
@@ -29,6 +29,7 @@ DatePicker.area: ✅
 DatePicker.interaction: ✓ pressDown on DatePicker: handed to the host's recognizer or handler, no NSEvent sent
 DatePicker.layoutFrame: ✅
 DatePicker.localDragScope: ✓ pressDown on DatePicker: handed to the host's recognizer or handler, no NSEvent sent
+DatePicker.presentationFrame: ✅
 Ellipse.longPressDuration: ✅
 Ellipse.presentationFrame: ✅
 Ellipse.rotationUpdated: ✓ rotate on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
@@ -78,6 +79,7 @@ Path.area: ✅
 Path.interaction: ✓ pressDown on Path: handed to the host's recognizer or handler, no NSEvent sent
 Path.layoutFrame: ✅
 Path.localDragScope: ✓ pressDown on Path: handed to the host's recognizer or handler, no NSEvent sent
+Path.presentationFrame: ✅
 Picker.longPressDuration: ✅
 Picker.presentationFrame: ✅
 Picker.rotationUpdated: ✓ rotate on Picker: handed to the host's recognizer or handler, no NSEvent sent
@@ -109,6 +111,7 @@ SafeAreaInset.longPressed: ✓ longPress on SafeAreaInset: handed to the host's 
 SafeAreaInset.margin: ✅
 SafeAreaInset.pinchUpdated: ✓ pinch on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
 SafeAreaInset.transition: ✅
+ScrollView.layoutFrame: ✅
 ScrollView.tapCount: ✓ tap on ScrollView: handed to the host's recognizer or handler, no NSEvent sent
 ScrollView.tapped: ✓ pressDown on ScrollView: handed to the host's recognizer or handler, no NSEvent sent
 ScrollView.transition: ✅
@@ -165,6 +168,7 @@ Stepper.splitLength: ✅
 Surface.interaction: ✓ pressDown on Surface: handed to the host's recognizer or handler, no NSEvent sent
 Surface.layoutFrame: ✅
 Surface.takesOneTapPerRun: ✓ tap on Surface: handed to the host's recognizer or handler, no NSEvent sent
+Text.layoutFrame: ✅
 Text.tapCount: ✓ tap on Text: handed to the host's recognizer or handler, no NSEvent sent
 Text.tapped: ✓ pressDown on Text: handed to the host's recognizer or handler, no NSEvent sent
 Text.transition: ✅
@@ -196,6 +200,7 @@ Toggle.presentationFrame: ✅
 Toggle.rotationUpdated: ✓ rotate on Toggle: handed to the host's recognizer or handler, no NSEvent sent
 Toggle.takesOneTapPerRun: ✓ tap on Toggle: handed to the host's recognizer or handler, no NSEvent sent
 Toggle.transitionID: ✅
+Toolbar.layoutFrame: ✅
 Toolbar.tapCount: ✓ tap on Toolbar: handed to the host's recognizer or handler, no NSEvent sent
 Toolbar.tapped: ✓ pressDown on Toolbar: handed to the host's recognizer or handler, no NSEvent sent
 Toolbar.transition: ✅

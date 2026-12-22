@@ -1,4 +1,4 @@
-# revision 70.3
+# revision 71.3
 Button.area: ✅
 Button.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Button.layoutFrame: ✅
@@ -8,6 +8,7 @@ Button.pointerPressed: ✓ hover on Button: the relay's report of the pointer ha
 Button.pointerReleased: ✓ hover on Button: the relay's report of the pointer handed to the host, no pointer sent
 Canvas.droppedFileTypes: ✓ dropFiles on Canvas: the relay's drop report told the driver's files, no drag WinUI began
 Canvas.filesDropped: ✓ dropFiles on Canvas: the relay's drop report told the driver's files, no drag WinUI began
+Canvas.layoutFrame: ✅
 Canvas.tapCount: ✓ tap on Canvas: the relay's report of the tap handed to the host, no pointer sent
 Canvas.tapped: ✓ tap on Canvas: the relay's report of the tap handed to the host, no pointer sent
 Capsule.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
@@ -29,6 +30,7 @@ ItemsView.layoutFrame: ✅
 ItemsView.margin: ✅
 Layout.droppedFileTypes: ✓ dropFiles on Layout: the relay's drop report told the driver's files, no drag WinUI began
 Layout.filesDropped: ✓ dropFiles on Layout: the relay's drop report told the driver's files, no drag WinUI began
+Layout.layoutFrame: ✅
 Layout.tapCount: ✓ tap on Layout: the relay's report of the tap handed to the host, no pointer sent
 Layout.tapped: ✓ tap on Layout: the relay's report of the tap handed to the host, no pointer sent
 Line.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
@@ -57,6 +59,7 @@ Rectangle.pointerReleased: ✓ hover on Rectangle: the relay's report of the poi
 SafeAreaInset.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 ScrollView.droppedFileTypes: ✓ dropFiles on ScrollView: the relay's drop report told the driver's files, no drag WinUI began
 ScrollView.filesDropped: ✓ dropFiles on ScrollView: the relay's drop report told the driver's files, no drag WinUI began
+ScrollView.layoutFrame: ✅
 ScrollView.tapCount: ✓ tap on ScrollView: the relay's report of the tap handed to the host, no pointer sent
 ScrollView.tapped: ✓ tap on ScrollView: the relay's report of the tap handed to the host, no pointer sent
 SearchField.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
@@ -99,6 +102,7 @@ TextField.pointerPressed: ✓ hover on TextField: the relay's report of the poin
 TextField.pointerReleased: ✓ hover on TextField: the relay's report of the pointer handed to the host, no pointer sent
 TimePicker.droppedFileTypes: ✓ dropFiles on TimePicker: the relay's drop report told the driver's files, no drag WinUI began
 TimePicker.filesDropped: ✓ dropFiles on TimePicker: the relay's drop report told the driver's files, no drag WinUI began
+TimePicker.layoutFrame: ✅
 TimePicker.tapCount: ✓ tap on TimePicker: the relay's report of the tap handed to the host, no pointer sent
 TimePicker.tapped: ✓ tap on TimePicker: the relay's report of the tap handed to the host, no pointer sent
 Toggle.droppedFileTypes: ✓ dropFiles on Toggle: the relay's drop report told the driver's files, no drag WinUI began

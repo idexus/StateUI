@@ -1,4 +1,4 @@
-# revision 70.1
+# revision 71.1
 Button.droppedFileTypes: ✓ dropFiles on Button: the drop interaction's handler told the driver's files, no drag session
 Button.filesDropped: ✓ dropFiles on Button: the drop interaction's handler told the driver's files, no drag session
 Button.gridColumnSpan: ✅
@@ -6,6 +6,7 @@ Button.gridRowSpan: ✅
 Button.heldChanged: ✓ pressDown on Button: the view's listening handed the recognizer's states, no touch sent
 Button.interaction: ✓ pressDown on Button: the view's listening handed the recognizer's states, no touch sent
 Button.layoutFrame: ✅
+Button.presentationFrame: ✅
 Button.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 Canvas.dragEnded: ✓ dragAndDrop on Canvas: the drag and drop interactions' handlers called, no drag session
 Canvas.dragStarting: ✓ dragAndDrop on Canvas: the drag and drop interactions' handlers called, no drag session
@@ -31,6 +32,7 @@ DatePicker.gridRow: ✅
 DatePicker.interaction: ✓ pressDown on DatePicker: the view's listening handed the recognizer's states, no touch sent
 DatePicker.layoutFrame: ✅
 DatePicker.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+Ellipse.layoutFrame: ✅
 Ellipse.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 Ellipse.panUpdated: ✓ pan on Ellipse: the view's listening handed the recognizer's states, no touch sent
 Ellipse.pointerMoved: ✓ hover on Ellipse: the view's listening handed the recognizer's states, no touch sent
@@ -78,6 +80,7 @@ Path.gridRow: ✅
 Path.interaction: ✓ pressDown on Path: the view's listening handed the recognizer's states, no touch sent
 Path.layoutFrame: ✅
 Path.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
+Picker.layoutFrame: ✅
 Picker.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 Picker.panUpdated: ✓ pan on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.pointerMoved: ✓ hover on Picker: the view's listening handed the recognizer's states, no touch sent
@@ -108,6 +111,7 @@ SafeAreaInset.rotationUpdated: ✓ rotate on SafeAreaInset: the view's listening
 SafeAreaInset.transitionID: ✅
 ScrollView.interaction: ✓ pressDown on ScrollView: the view's listening handed the recognizer's states, no touch sent
 ScrollView.layoutFrame: ✅
+ScrollView.presentationFrame: ✅
 ScrollView.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 SearchField.droppedFileTypes: ✓ dropFiles on SearchField: the drop interaction's handler told the driver's files, no drag session
 SearchField.filesDropped: ✓ dropFiles on SearchField: the drop interaction's handler told the driver's files, no drag session
@@ -160,6 +164,7 @@ Surface.tapped: ✓ pressDown on Surface: the view's listening handed the recogn
 Surface.transition: ✅
 Text.interaction: ✓ pressDown on Text: the view's listening handed the recognizer's states, no touch sent
 Text.layoutFrame: ✅
+Text.presentationFrame: ✅
 Text.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 TextEditor.dismissed: ✓ pressDown on TextEditor: the view's listening handed the recognizer's states, no touch sent
 TextEditor.layoutBody: ✅
@@ -194,6 +199,7 @@ Toggle.transition: ✅
 Toggle.transitionScope: ✅
 Toolbar.interaction: ✓ pressDown on Toolbar: the view's listening handed the recognizer's states, no touch sent
 Toolbar.layoutFrame: ✅
+Toolbar.presentationFrame: ✅
 Toolbar.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 WebView.layoutFrame: ✅
 WebView.longPressed: ✓ longPress on WebView: the view's listening handed the recognizer's states, no touch sent

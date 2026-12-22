@@ -1,4 +1,4 @@
-# revision 70.3
+# revision 71.3
 Button.heldChanged: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Button.presentationFrame: ✅
 Button.swipeDirections: ✓ pan on Button: the relay's report of the press dragged handed to the host, no pointer sent
@@ -27,6 +27,7 @@ Image.panTouchCount: ✓ pan on Image: the relay's report of the press dragged h
 Image.panUpdated: ✓ pan on Image: the relay's report of the press dragged handed to the host, no pointer sent
 Image.transition: ✅
 ItemsView.heldChanged: ✓ pressDown on ItemsView: the relay's report of the press handed to the host, no pointer sent
+ItemsView.presentationFrame: ✅
 Layout.dragEnded: ✓ dragAndDrop on Layout: the relay's drag reports told by the driver, no drag WinUI began
 Layout.dragStarting: ✓ dragAndDrop on Layout: the relay's drag reports told by the driver, no drag WinUI began
 Layout.dragText: ✓ dragAndDrop on Layout: the relay's drag reports told by the driver, no drag WinUI began
@@ -56,6 +57,7 @@ Polyline.panTouchCount: ✓ pan on Polyline: the relay's report of the press dra
 Polyline.panUpdated: ✓ pan on Polyline: the relay's report of the press dragged handed to the host, no pointer sent
 Polyline.transition: ✅
 ProgressBar.heldChanged: ✓ pressDown on ProgressBar: the relay's report of the press handed to the host, no pointer sent
+ProgressBar.presentationFrame: ✅
 Rectangle.layoutFrame: ✅
 Rectangle.presentationFrame: ✅
 Rectangle.swipeDirections: ✓ pan on Rectangle: the relay's report of the press dragged handed to the host, no pointer sent
@@ -101,6 +103,7 @@ Text.swipeDirections: ✓ pan on Text: the relay's report of the press dragged h
 Text.swipeThreshold: ✓ pan on Text: the relay's report of the press dragged handed to the host, no pointer sent
 Text.swiped: ✓ pan on Text: the relay's report of the press dragged handed to the host, no pointer sent
 TextEditor.heldChanged: ✓ pressDown on TextEditor: the relay's report of the press handed to the host, no pointer sent
+TextEditor.presentationFrame: ✅
 TextField.presentationFrame: ✅
 TextField.swipeDirections: ✓ pan on TextField: the relay's report of the press dragged handed to the host, no pointer sent
 TextField.swipeThreshold: ✓ pan on TextField: the relay's report of the press dragged handed to the host, no pointer sent

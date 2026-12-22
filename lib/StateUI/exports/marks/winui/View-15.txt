@@ -1,4 +1,4 @@
-# revision 70.3
+# revision 71.3
 Button.gridColumnSpan: ✅
 Button.gridRowSpan: ✅
 Button.layoutFrame: ✅
@@ -8,6 +8,7 @@ Button.presentationSample: ✅
 Canvas.tapped: ✓ pressDown on Canvas: the relay's report of the press handed to the host, no pointer sent
 Canvas.transition: ✅
 Capsule.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Capsule.layoutFrame: ✅
 Capsule.transitionID: ✅
 ColorPicker.dismissed: ✓ pressDown on ColorPicker: the relay's report of the press handed to the host, no pointer sent
 DatePicker.pinchUpdated: ✓ pinch on DatePicker: the relay's report of the manipulation handed to the host, no touch sent
@@ -24,6 +25,7 @@ ItemsView.presentationSample: ✅
 Layout.tapped: ✓ pressDown on Layout: the relay's report of the press handed to the host, no pointer sent
 Layout.transition: ✅
 Line.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Line.layoutFrame: ✅
 Line.transitionID: ✅
 Map.dismissed: 🧩
 Path.gridColumnSpan: ✅
@@ -45,6 +47,7 @@ SafeAreaInset.dismissed: ✓ pressDown on SafeAreaInset: the relay's report of t
 ScrollView.tapped: ✓ pressDown on ScrollView: the relay's report of the press handed to the host, no pointer sent
 ScrollView.transition: ✅
 SearchField.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+SearchField.layoutFrame: ✅
 SearchField.transitionID: ✅
 Separator.pinchUpdated: ✓ pinch on Separator: the relay's report of the manipulation handed to the host, no touch sent
 Separator.presentationSample: ✅
@@ -82,6 +85,7 @@ Toggle.tapped: ✓ pressDown on Toggle: the relay's report of the press handed t
 Toggle.transition: ✅
 Toggle.transitionID: ✅
 Toolbar.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+Toolbar.layoutFrame: ✅
 Toolbar.transitionID: ✅
 WebView.gridColumnSpan: ✅
 WebView.gridRowSpan: ✅

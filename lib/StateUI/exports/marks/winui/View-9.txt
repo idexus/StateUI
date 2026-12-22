@@ -1,4 +1,4 @@
-# revision 70.3
+# revision 71.3
 Button.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Button.layoutFrame: ✅
 Button.margin: ✅
@@ -24,6 +24,7 @@ Grid.tapped: ✓ tap on Grid: the relay's report of the tap handed to the host, 
 Image.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Image.transition: ✅
 ItemsView.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+ItemsView.layoutFrame: ✅
 Layout.area: ✅
 Layout.layoutFrame: ✅
 Layout.pointerMoved: ✓ hover on Layout: the relay's report of the pointer handed to the host, no pointer sent
@@ -50,6 +51,7 @@ Polygon.tapped: ✓ tap on Polygon: the relay's report of the tap handed to the 
 Polyline.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
 Polyline.transition: ✅
 ProgressBar.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+ProgressBar.layoutFrame: ✅
 Rectangle.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 Rectangle.layoutFrame: ✅
 Rectangle.margin: ✅
@@ -88,6 +90,7 @@ Text.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layo
 Text.layoutFrame: ✅
 Text.margin: ✅
 TextEditor.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
+TextEditor.layoutFrame: ✅
 TextField.interaction: ☑️ A wheel's notch steps nothing: a wheel reaches the layout as WinUI's own scroller takes it, its tracker's - a notch goes as far as the platform scrolls for it, and the tracker tells no notch.
 TextField.layoutFrame: ✅
 TextField.margin: ✅

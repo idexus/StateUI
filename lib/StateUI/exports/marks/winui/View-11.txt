@@ -1,5 +1,6 @@
-# revision 70.3
+# revision 71.3
 Button.dismissed: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
+Button.layoutFrame: ✅
 Button.pinchUpdated: ✓ pinch on Button: the relay's report of the manipulation handed to the host, no touch sent
 Button.presentationSample: ✅
 Canvas.gridColumnSpan: ✅
@@ -64,9 +65,11 @@ Surface.gridColumnSpan: ✅
 Surface.gridRowSpan: ✅
 Surface.layoutFrame: ✅
 Surface.localDragScope: ✓ pressDown on Surface: the relay's report of the press handed to the host, no pointer sent
+Text.layoutFrame: ✅
 Text.pinchUpdated: ✓ pinch on Text: the relay's report of the manipulation handed to the host, no touch sent
 Text.presentationSample: ✅
 TextEditor.dismissed: ✓ pressDown on TextEditor: the relay's report of the press handed to the host, no pointer sent
+TextField.layoutFrame: ✅
 TextField.pinchUpdated: ✓ pinch on TextField: the relay's report of the manipulation handed to the host, no touch sent
 TextField.presentationSample: ✅
 TimePicker.gridColumnSpan: ✅

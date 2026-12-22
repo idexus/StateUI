@@ -37,8 +37,8 @@ See [the dictionary](README.md) for how a mark is given.
 <tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>50 ✅ · 2 ☑️ · 39 ✓ · 1 –</td><td>scrollable <code>NSView</code> layout</td></tr></tbody>
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>51 ✅ · 3 ☑️ · 38 ✓ · 2 –</td><td>scrollable <code>UIView</code> layout</td></tr></tbody>
 <tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>75 ✅ · 5 ☑️ · 11 ✓ · 3 –</td><td>scrollable <code>ViewGroup</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>56 ✅ · 3 ☑️ · 31 ✓ · 6 –</td><td>scrollable <code>Panel</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>60 ✅ · 2 ☑️ · 23 ✓ · 7 –</td><td>scrollable GTK layout</td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>57 ✅ · 3 ☑️ · 31 ✓ · 6 –</td><td>scrollable <code>Panel</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>61 ✅ · 2 ☑️ · 23 ✓ · 7 –</td><td>scrollable GTK layout</td></tr></tbody>
 <tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>70 ✅ · 2 ☑️ · 22 ✓ · 3 –</td><td>scrollable DOM layout</td></tr></tbody>
 </table>
 
@@ -286,8 +286,7 @@ An element that may run under what stands over its page, as a page's own content
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>ignoresSafeArea</code></td><td>property</td><td><code>SafeAreaEdges</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">·</td><td align="center">·</td><td align="center">✅</td></tr>
-<tr><td colspan="9">WinUI 3: cannot stand the window under a keyboard - Windows docks no keyboard over a desktop window<br>GTK 4: cannot stand the window under a keyboard - GNOME docks no keyboard over a desktop window</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>ignoresSafeArea</code></td><td>property</td><td><code>SafeAreaEdges</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>
 
 ## From [DividedElement](tiers/DividedElement.md)

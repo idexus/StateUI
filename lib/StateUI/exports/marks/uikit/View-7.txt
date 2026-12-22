@@ -1,8 +1,9 @@
-# revision 70.1
+# revision 71.1
 Button.layoutFrame: ✅
 Button.longPressed: ✓ longPress on Button: the view's listening handed the recognizer's states, no touch sent
 Button.margin: ✅
 Button.pinchUpdated: ✓ pinch on Button: the view's listening handed the recognizer's states, no touch sent
+Button.presentationFrame: ✅
 Button.tapCount: ✓ tap on Button: the view's listening handed the recognizer's states, no touch sent
 Button.tapped: ✓ pressDown on Button: the view's listening handed the recognizer's states, no touch sent
 Button.transition: ✅
@@ -51,6 +52,7 @@ ItemsView.isDraggable: ✓ dragAndDrop on ItemsView: the drag and drop interacti
 ItemsView.layoutFrame: ✅
 ItemsView.verticalAlignment: ✅
 Layout.interaction: ✓ sweep on Layout: the view's listening handed the recognizer's states, no touch sent
+Layout.presentationFrame: ✅
 Layout.tapCount: ✓ tap on Layout: the view's listening handed the recognizer's states, no touch sent
 Layout.tapped: ✓ pressDown on Layout: the view's listening handed the recognizer's states, no touch sent
 Layout.transition: ✅
@@ -77,6 +79,7 @@ Picker.area: ✅
 Picker.interaction: ✓ pressDown on Picker: the view's listening handed the recognizer's states, no touch sent
 Picker.layoutFrame: ✅
 Picker.localDragScope: ✓ pressDown on Picker: the view's listening handed the recognizer's states, no touch sent
+Polygon.layoutFrame: ✅
 Polygon.longPressDuration: ✅
 Polygon.presentationFrame: ✅
 Polygon.rotationUpdated: ✓ rotate on Polygon: the view's listening handed the recognizer's states, no touch sent
@@ -111,6 +114,7 @@ ScrollView.longPressed: ✓ longPress on ScrollView: the view's listening handed
 ScrollView.margin: ✅
 ScrollView.pinchUpdated: ✓ pinch on ScrollView: the view's listening handed the recognizer's states, no touch sent
 ScrollView.transition: ✅
+SearchField.presentationFrame: ✅
 SearchField.tapCount: ✓ tap on SearchField: the view's listening handed the recognizer's states, no touch sent
 SearchField.tapped: ✓ pressDown on SearchField: the view's listening handed the recognizer's states, no touch sent
 SearchField.transition: ✅
@@ -140,6 +144,7 @@ Spinner.gridColumnSpan: ✅
 Spinner.gridRowSpan: ✅
 Spinner.heldChanged: ✓ pressDown on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.layoutFrame: ✅
+SplitView.presentationFrame: ✅
 SplitView.tapCount: ✓ tap on SplitView: the view's listening handed the recognizer's states, no touch sent
 SplitView.tapped: ✓ pressDown on SplitView: the view's listening handed the recognizer's states, no touch sent
 SplitView.transition: ✅
@@ -157,6 +162,7 @@ Stepper.swipeThreshold: ✓ pan on Stepper: the view's listening handed the reco
 Stepper.swiped: ✓ pan on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.tapped: ✓ pressDown on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.transition: ✅
+Surface.layoutFrame: ✅
 Surface.longPressDuration: ✅
 Surface.presentationFrame: ✅
 Surface.rotationUpdated: ✓ rotate on Surface: the view's listening handed the recognizer's states, no touch sent

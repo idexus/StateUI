@@ -1,4 +1,4 @@
-# revision 70.2
+# revision 71.2
 Button.area: ✅
 Button.dismissed: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.interaction: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
@@ -48,6 +48,7 @@ Image.pointerPressed: ✓ hover on Image: handed to the host's recognizer or han
 Image.pointerReleased: ✓ hover on Image: handed to the host's recognizer or handler, no NSEvent sent
 Image.presentationSample: ✅
 Image.transitionScope: ✅
+ItemsView.presentationFrame: ✅
 ItemsView.swipeDirections: ✓ pan on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
 ItemsView.swipeThreshold: ✓ pan on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
 ItemsView.swiped: ✓ pan on ItemsView: handed to the host's recognizer or handler, no NSEvent sent
@@ -95,11 +96,13 @@ ProgressBar.pointerPressed: ✓ hover on ProgressBar: handed to the host's recog
 ProgressBar.pointerReleased: ✓ hover on ProgressBar: handed to the host's recognizer or handler, no NSEvent sent
 ProgressBar.presentationSample: ✅
 ProgressBar.transitionScope: ✅
+Rectangle.presentationFrame: ✅
 Rectangle.swipeDirections: ✓ pan on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.swipeThreshold: ✓ pan on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.swiped: ✓ pan on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.tapped: ✓ pressDown on Rectangle: handed to the host's recognizer or handler, no NSEvent sent
 Rectangle.transition: ✅
+SafeAreaInset.presentationFrame: ✅
 SafeAreaInset.swipeDirections: ✓ pan on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
 SafeAreaInset.swipeThreshold: ✓ pan on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
 SafeAreaInset.swiped: ✓ pan on SafeAreaInset: handed to the host's recognizer or handler, no NSEvent sent
@@ -167,6 +170,7 @@ TextField.pointerPressed: ✓ hover on TextField: handed to the host's recognize
 TextField.pointerReleased: ✓ hover on TextField: handed to the host's recognizer or handler, no NSEvent sent
 TextField.presentationSample: ✅
 TextField.transitionScope: ✅
+TimePicker.presentationFrame: ✅
 TimePicker.swipeDirections: ✓ pan on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
 TimePicker.swipeThreshold: ✓ pan on TimePicker: handed to the host's recognizer or handler, no NSEvent sent
 TimePicker.swiped: ✓ pan on TimePicker: handed to the host's recognizer or handler, no NSEvent sent

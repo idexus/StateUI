@@ -25,8 +25,8 @@ Map.pointerEntered: 🧩
 Map.pointerExited: 🧩
 Path.pointerEntered: ✅
 Path.pointerExited: ✅
-Picker.pointerEntered: waits on Picker.pointerReleased
-Picker.pointerExited: waits on Picker.pointerReleased
+Picker.pointerEntered: does not apply - its case covers Picker.pointerReleased too, which this host never has
+Picker.pointerExited: does not apply - its case covers Picker.pointerReleased too, which this host never has
 Polygon.pointerEntered: ✅
 Polygon.pointerExited: ✅
 Polyline.pointerEntered: ✅

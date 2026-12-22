@@ -1,4 +1,4 @@
-# revision 70.1
+# revision 71.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Button.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Button.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
@@ -46,6 +46,7 @@ Image.layoutFrame: ✅
 Image.longPressed: ✓ longPress on Image: the view's listening handed the recognizer's states, no touch sent
 Image.margin: ✅
 Image.pinchUpdated: ✓ pinch on Image: the view's listening handed the recognizer's states, no touch sent
+Image.presentationFrame: ✅
 Image.transition: ✅
 ItemsView.tapCount: ✓ tap on ItemsView: the view's listening handed the recognizer's states, no touch sent
 ItemsView.tapped: ✓ pressDown on ItemsView: the view's listening handed the recognizer's states, no touch sent
@@ -90,6 +91,7 @@ ProgressBar.layoutFrame: ✅
 ProgressBar.longPressed: ✓ longPress on ProgressBar: the view's listening handed the recognizer's states, no touch sent
 ProgressBar.margin: ✅
 ProgressBar.pinchUpdated: ✓ pinch on ProgressBar: the view's listening handed the recognizer's states, no touch sent
+ProgressBar.presentationFrame: ✅
 ProgressBar.transition: ✅
 Rectangle.tapCount: ✓ tap on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.tapped: ✓ pressDown on Rectangle: the view's listening handed the recognizer's states, no touch sent
@@ -128,6 +130,7 @@ Spinner.layoutFrame: ✅
 Spinner.longPressed: ✓ longPress on Spinner: the view's listening handed the recognizer's states, no touch sent
 Spinner.margin: ✅
 Spinner.pinchUpdated: ✓ pinch on Spinner: the view's listening handed the recognizer's states, no touch sent
+Spinner.presentationFrame: ✅
 Spinner.transition: ✅
 SplitView.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 SplitView.panUpdated: ✓ pan on SplitView: the view's listening handed the recognizer's states, no touch sent
@@ -172,6 +175,7 @@ TextField.layoutFrame: ✅
 TextField.longPressed: ✓ longPress on TextField: the view's listening handed the recognizer's states, no touch sent
 TextField.margin: ✅
 TextField.pinchUpdated: ✓ pinch on TextField: the view's listening handed the recognizer's states, no touch sent
+TextField.presentationFrame: ✅
 TextField.transition: ✅
 TimePicker.tapCount: ✓ tap on TimePicker: the view's listening handed the recognizer's states, no touch sent
 TimePicker.tapped: ✓ pressDown on TimePicker: the view's listening handed the recognizer's states, no touch sent

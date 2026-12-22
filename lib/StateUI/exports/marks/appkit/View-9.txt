@@ -1,4 +1,4 @@
-# revision 70.2
+# revision 71.2
 Button.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 Button.panUpdated: ✓ pan on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.pointerMoved: ✓ hover on Button: handed to the host's recognizer or handler, no NSEvent sent
@@ -13,6 +13,7 @@ Button.transition: ✅
 Button.transitionScope: ✅
 Canvas.dismissed: ✓ pressDown on Canvas: handed to the host's recognizer or handler, no NSEvent sent
 Canvas.layoutBody: ✅
+Canvas.presentationFrame: ✅
 Canvas.splitLength: ✅
 Capsule.area: ✅
 Capsule.interaction: ✓ pressDown on Capsule: handed to the host's recognizer or handler, no NSEvent sent
@@ -55,6 +56,7 @@ Layout.tapped: ✓ pressDown on Layout: handed to the host's recognizer or handl
 Layout.transition: ✅
 Line.dismissed: ✓ pressDown on Line: handed to the host's recognizer or handler, no NSEvent sent
 Line.layoutBody: ✅
+Line.presentationFrame: ✅
 Line.splitLength: ✅
 Map.area: ✅
 Map.interaction: ✓ pressDown on Map: handed to the host's recognizer or handler, no NSEvent sent
@@ -119,6 +121,7 @@ Separator.rotationUpdated: ✓ rotate on Separator: handed to the host's recogni
 Separator.transitionID: ✅
 Slider.dismissed: ✓ pressDown on Slider: handed to the host's recognizer or handler, no NSEvent sent
 Slider.layoutBody: ✅
+Slider.presentationFrame: ✅
 Slider.splitLength: ✅
 Spacer.area: ✅
 Spacer.interaction: ✓ pressDown on Spacer: handed to the host's recognizer or handler, no NSEvent sent
@@ -135,6 +138,7 @@ SplitView.transition: ✅
 SplitView.transitionID: ✅
 Stack.dismissed: ✓ pressDown on Stack: handed to the host's recognizer or handler, no NSEvent sent
 Stack.layoutBody: ✅
+Stack.presentationFrame: ✅
 Stack.splitLength: ✅
 Stepper.longPressDuration: ✅
 Stepper.presentationFrame: ✅

@@ -1,4 +1,4 @@
-# revision 70.1
+# revision 71.1
 Button.dragEnded: ✓ dragAndDrop on Button: the drag and drop interactions' handlers called, no drag session
 Button.dragStarting: ✓ dragAndDrop on Button: the drag and drop interactions' handlers called, no drag session
 Button.dragText: ✓ dragAndDrop on Button: the drag and drop interactions' handlers called, no drag session
@@ -27,6 +27,7 @@ ColorPicker.gridColumn: ✅
 ColorPicker.gridRow: ✅
 ColorPicker.interaction: ✓ pressDown on ColorPicker: the view's listening handed the recognizer's states, no touch sent
 ColorPicker.layoutFrame: ✅
+ColorPicker.presentationFrame: ✅
 ColorPicker.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 DatePicker.panTouchCount: ☑️ The host layer hears a one-finger pan only; any other `panTouchCount` turns the pan off.
 DatePicker.panUpdated: ✓ pan on DatePicker: the view's listening handed the recognizer's states, no touch sent
@@ -118,6 +119,7 @@ Separator.gridColumn: ✅
 Separator.gridRow: ✅
 Separator.interaction: ✓ pressDown on Separator: the view's listening handed the recognizer's states, no touch sent
 Separator.layoutFrame: ✅
+Separator.presentationFrame: ✅
 Separator.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Slider.layoutFrame: ✅
 Slider.longPressed: ✓ longPress on Slider: the view's listening handed the recognizer's states, no touch sent
@@ -152,6 +154,7 @@ Stepper.gridColumn: ✅
 Stepper.gridRow: ✅
 Stepper.interaction: ✓ pressDown on Stepper: the view's listening handed the recognizer's states, no touch sent
 Stepper.layoutFrame: ✅
+Stepper.presentationFrame: ✅
 Stepper.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Surface.dismissed: ✓ pressDown on Surface: the view's listening handed the recognizer's states, no touch sent
 Surface.layoutBody: ✅
@@ -204,5 +207,6 @@ ZStack.gridColumn: ✅
 ZStack.gridRow: ✅
 ZStack.interaction: ✓ pressDown on ZStack: the view's listening handed the recognizer's states, no touch sent
 ZStack.layoutFrame: ✅
+ZStack.presentationFrame: ✅
 ZStack.textDropped: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 ZStack.transitionID: ✅

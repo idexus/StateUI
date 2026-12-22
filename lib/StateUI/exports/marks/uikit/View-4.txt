@@ -1,4 +1,4 @@
-# revision 70.1
+# revision 71.1
 Button.allowsDrop: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Button.dragEntered: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
 Button.dragExited: ✓ dragAndDrop on Rectangle: the drag and drop interactions' handlers called, no drag session
@@ -29,6 +29,7 @@ DatePicker.area: ✅
 DatePicker.interaction: ✓ pressDown on DatePicker: the view's listening handed the recognizer's states, no touch sent
 DatePicker.layoutFrame: ✅
 DatePicker.localDragScope: ✓ pressDown on DatePicker: the view's listening handed the recognizer's states, no touch sent
+DatePicker.presentationFrame: ✅
 Ellipse.longPressDuration: ✅
 Ellipse.presentationFrame: ✅
 Ellipse.rotationUpdated: ✓ rotate on Ellipse: the view's listening handed the recognizer's states, no touch sent
@@ -78,6 +79,7 @@ Path.area: ✅
 Path.interaction: ✓ pressDown on Path: the view's listening handed the recognizer's states, no touch sent
 Path.layoutFrame: ✅
 Path.localDragScope: ✓ pressDown on Path: the view's listening handed the recognizer's states, no touch sent
+Path.presentationFrame: ✅
 Picker.longPressDuration: ✅
 Picker.presentationFrame: ✅
 Picker.rotationUpdated: ✓ rotate on Picker: the view's listening handed the recognizer's states, no touch sent
@@ -109,6 +111,7 @@ SafeAreaInset.longPressed: ✓ longPress on SafeAreaInset: the view's listening 
 SafeAreaInset.margin: ✅
 SafeAreaInset.pinchUpdated: ✓ pinch on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
 SafeAreaInset.transition: ✅
+ScrollView.layoutFrame: ✅
 ScrollView.tapCount: ✓ tap on ScrollView: the view's listening handed the recognizer's states, no touch sent
 ScrollView.tapped: ✓ pressDown on ScrollView: the view's listening handed the recognizer's states, no touch sent
 ScrollView.transition: ✅
@@ -165,6 +168,7 @@ Stepper.splitLength: ✅
 Surface.interaction: ✓ pressDown on Surface: the view's listening handed the recognizer's states, no touch sent
 Surface.layoutFrame: ✅
 Surface.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
+Text.layoutFrame: ✅
 Text.tapCount: ✓ tap on Text: the view's listening handed the recognizer's states, no touch sent
 Text.tapped: ✓ pressDown on Text: the view's listening handed the recognizer's states, no touch sent
 Text.transition: ✅
@@ -196,6 +200,7 @@ Toggle.presentationFrame: ✅
 Toggle.rotationUpdated: ✓ rotate on Toggle: the view's listening handed the recognizer's states, no touch sent
 Toggle.takesOneTapPerRun: – A touch's tap starts its own run: every tap on the view is one, as UIKit performs a list item's action on every tap.
 Toggle.transitionID: ✅
+Toolbar.layoutFrame: ✅
 Toolbar.tapCount: ✓ tap on Toolbar: the view's listening handed the recognizer's states, no touch sent
 Toolbar.tapped: ✓ pressDown on Toolbar: the view's listening handed the recognizer's states, no touch sent
 Toolbar.transition: ✅

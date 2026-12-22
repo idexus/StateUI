@@ -1,4 +1,4 @@
-# revision 70.1
+# revision 71.1
 Button.interaction: ✓ pressDown on Button: the view's listening handed the recognizer's states, no touch sent
 Button.layoutFrame: ✅
 Button.longPressDuration: ✅
@@ -81,6 +81,7 @@ Polygon.panUpdated: ✓ pan on Polygon: the view's listening handed the recogniz
 Polygon.pointerMoved: ✓ hover on Polygon: the view's listening handed the recognizer's states, no touch sent
 Polygon.pointerPressed: ✓ hover on Polygon: the view's listening handed the recognizer's states, no touch sent
 Polygon.pointerReleased: ✓ hover on Polygon: the view's listening handed the recognizer's states, no touch sent
+Polygon.presentationFrame: ✅
 Polygon.presentationSample: ✅
 Polygon.transitionScope: ✅
 Polyline.swipeDirections: ✓ pan on Polyline: the view's listening handed the recognizer's states, no touch sent
@@ -150,6 +151,7 @@ Surface.panUpdated: ✓ pan on Surface: the view's listening handed the recogniz
 Surface.pointerMoved: ✓ hover on Surface: the view's listening handed the recognizer's states, no touch sent
 Surface.pointerPressed: ✓ hover on Surface: the view's listening handed the recognizer's states, no touch sent
 Surface.pointerReleased: ✓ hover on Surface: the view's listening handed the recognizer's states, no touch sent
+Surface.presentationFrame: ✅
 Surface.presentationSample: ✅
 Surface.transitionScope: ✅
 Text.longPressDuration: ✅
@@ -180,6 +182,7 @@ Toggle.panUpdated: ✓ pan on Toggle: the view's listening handed the recognizer
 Toggle.pointerMoved: ✓ hover on Toggle: the view's listening handed the recognizer's states, no touch sent
 Toggle.pointerPressed: ✓ hover on Toggle: the view's listening handed the recognizer's states, no touch sent
 Toggle.pointerReleased: ✓ hover on Toggle: the view's listening handed the recognizer's states, no touch sent
+Toggle.presentationFrame: ✅
 Toggle.presentationSample: ✅
 Toggle.tapCount: ✓ tap on Toggle: the view's listening handed the recognizer's states, no touch sent
 Toggle.tapped: ✓ pressDown on Toggle: the view's listening handed the recognizer's states, no touch sent

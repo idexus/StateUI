@@ -1,4 +1,4 @@
-# revision 70.1
+# revision 71.1
 Button.area: ✅
 Button.dismissed: ✓ pressDown on Button: the view's listening handed the recognizer's states, no touch sent
 Button.interaction: ✓ pressDown on Button: the view's listening handed the recognizer's states, no touch sent
@@ -48,6 +48,7 @@ Image.pointerPressed: ✓ hover on Image: the view's listening handed the recogn
 Image.pointerReleased: ✓ hover on Image: the view's listening handed the recognizer's states, no touch sent
 Image.presentationSample: ✅
 Image.transitionScope: ✅
+ItemsView.presentationFrame: ✅
 ItemsView.swipeDirections: ✓ pan on ItemsView: the view's listening handed the recognizer's states, no touch sent
 ItemsView.swipeThreshold: ✓ pan on ItemsView: the view's listening handed the recognizer's states, no touch sent
 ItemsView.swiped: ✓ pan on ItemsView: the view's listening handed the recognizer's states, no touch sent
@@ -95,11 +96,13 @@ ProgressBar.pointerPressed: ✓ hover on ProgressBar: the view's listening hande
 ProgressBar.pointerReleased: ✓ hover on ProgressBar: the view's listening handed the recognizer's states, no touch sent
 ProgressBar.presentationSample: ✅
 ProgressBar.transitionScope: ✅
+Rectangle.presentationFrame: ✅
 Rectangle.swipeDirections: ✓ pan on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.swipeThreshold: ✓ pan on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.swiped: ✓ pan on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.tapped: ✓ pressDown on Rectangle: the view's listening handed the recognizer's states, no touch sent
 Rectangle.transition: ✅
+SafeAreaInset.presentationFrame: ✅
 SafeAreaInset.swipeDirections: ✓ pan on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
 SafeAreaInset.swipeThreshold: ✓ pan on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
 SafeAreaInset.swiped: ✓ pan on SafeAreaInset: the view's listening handed the recognizer's states, no touch sent
@@ -167,6 +170,7 @@ TextField.pointerPressed: ✓ hover on TextField: the view's listening handed th
 TextField.pointerReleased: ✓ hover on TextField: the view's listening handed the recognizer's states, no touch sent
 TextField.presentationSample: ✅
 TextField.transitionScope: ✅
+TimePicker.presentationFrame: ✅
 TimePicker.swipeDirections: ✓ pan on TimePicker: the view's listening handed the recognizer's states, no touch sent
 TimePicker.swipeThreshold: ✓ pan on TimePicker: the view's listening handed the recognizer's states, no touch sent
 TimePicker.swiped: ✓ pan on TimePicker: the view's listening handed the recognizer's states, no touch sent

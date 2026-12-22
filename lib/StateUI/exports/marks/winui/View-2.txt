@@ -1,4 +1,4 @@
-# revision 70.3
+# revision 71.3
 Button.layoutBody: ✅
 Button.panTouchCount: ✓ pan on Button: the relay's report of the press dragged handed to the host, no pointer sent
 Button.panUpdated: ✓ pan on Button: the relay's report of the press dragged handed to the host, no pointer sent
@@ -20,6 +20,7 @@ DatePicker.layoutBody: ✅
 DatePicker.takesOneTapPerRun: ✓ tap on DatePicker: the relay's report of the tap handed to the host, no pointer sent
 Ellipse.panTouchCount: ✓ pan on Ellipse: the relay's report of the press dragged handed to the host, no pointer sent
 Ellipse.panUpdated: ✓ pan on Ellipse: the relay's report of the press dragged handed to the host, no pointer sent
+Ellipse.presentationFrame: ✅
 Ellipse.transition: ✅
 Grid.presentationFrame: ✅
 Grid.swipeDirections: ✓ pan on Grid: the relay's report of the press dragged handed to the host, no pointer sent
@@ -50,6 +51,7 @@ Map.isDraggable: 🧩
 Map.layoutFrame: 🧩
 Path.panTouchCount: ✓ pan on Path: the relay's report of the press dragged handed to the host, no pointer sent
 Path.panUpdated: ✓ pan on Path: the relay's report of the press dragged handed to the host, no pointer sent
+Path.presentationFrame: ✅
 Path.transition: ✅
 Picker.heldChanged: ✓ pressDown on Picker: the relay's report of the press handed to the host, no pointer sent
 Polygon.presentationFrame: ✅
@@ -106,6 +108,7 @@ Stack.layoutBody: ✅
 Stack.takesOneTapPerRun: ✓ tap on Stack: the relay's report of the tap handed to the host, no pointer sent
 Stepper.panTouchCount: ✓ pan on Stepper: the relay's report of the press dragged handed to the host, no pointer sent
 Stepper.panUpdated: ✓ pan on Stepper: the relay's report of the press dragged handed to the host, no pointer sent
+Stepper.presentationFrame: ✅
 Stepper.transition: ✅
 Surface.heldChanged: ✓ pressDown on Surface: the relay's report of the press handed to the host, no pointer sent
 Text.panTouchCount: ✓ pan on Text: the relay's report of the press dragged handed to the host, no pointer sent
@@ -135,6 +138,7 @@ Toolbar.swipeThreshold: ✓ pan on Toolbar: the relay's report of the press drag
 Toolbar.swiped: ✓ pan on Toolbar: the relay's report of the press dragged handed to the host, no pointer sent
 WebView.panTouchCount: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
 WebView.panUpdated: – WebView2 gives the user's hand to its page: listened to by WinUI, it ends the process (fail-fast in Microsoft.UI.Xaml.Controls).
+WebView.presentationFrame: ✅
 WebView.transition: ✅
 ZStack.heldChanged: ✓ pressDown on ZStack: the relay's report of the press handed to the host, no pointer sent
 ZStack.transitionID: ✅

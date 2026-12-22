@@ -1,6 +1,7 @@
-# revision 70.2
+# revision 71.2
 Button.dismissed: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.layoutBody: ✅
+Button.layoutFrame: ✅
 Button.splitLength: ✅
 Button.swipeDirections: ✓ pan on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.swipeThreshold: ✓ pan on Button: handed to the host's recognizer or handler, no NSEvent sent
@@ -31,6 +32,7 @@ Ellipse.horizontalAlignment: ✅
 Ellipse.interaction: ✓ sweep on Ellipse: handed to the host's recognizer or handler, no NSEvent sent
 Ellipse.isDraggable: ✓ dragAndDrop on Ellipse: the drag source and the window's drop routing told by the driver, no dragging session
 Ellipse.layoutFrame: ✅
+Ellipse.presentationFrame: ✅
 Ellipse.verticalAlignment: ✅
 Grid.tapCount: ✓ tap on Grid: handed to the host's recognizer or handler, no NSEvent sent
 Grid.tapped: ✓ pressDown on Grid: handed to the host's recognizer or handler, no NSEvent sent
@@ -53,6 +55,7 @@ ItemsView.transitionScope: ✅
 Layout.dismissed: ✓ pressDown on Layout: handed to the host's recognizer or handler, no NSEvent sent
 Layout.interaction: ✓ pressDown on Layout: handed to the host's recognizer or handler, no NSEvent sent
 Layout.layoutBody: ✅
+Layout.layoutFrame: ✅
 Layout.splitLength: ✅
 Layout.transitionID: ✅
 Line.area: ✅
@@ -76,6 +79,7 @@ Picker.horizontalAlignment: ✅
 Picker.interaction: ✓ sweep on Picker: handed to the host's recognizer or handler, no NSEvent sent
 Picker.isDraggable: ✓ dragAndDrop on Picker: the drag source and the window's drop routing told by the driver, no dragging session
 Picker.layoutFrame: ✅
+Picker.presentationFrame: ✅
 Picker.verticalAlignment: ✅
 Polygon.layoutFrame: ✅
 Polygon.longPressed: ✓ longPress on Polygon: handed to the host's recognizer or handler, no NSEvent sent
@@ -115,6 +119,7 @@ ScrollView.tapped: ✓ pressDown on ScrollView: handed to the host's recognizer 
 ScrollView.transition: ✅
 SearchField.dismissed: ✓ pressDown on SearchField: handed to the host's recognizer or handler, no NSEvent sent
 SearchField.layoutBody: ✅
+SearchField.layoutFrame: ✅
 SearchField.splitLength: ✅
 Separator.interaction: ✓ pressDown on Separator: handed to the host's recognizer or handler, no NSEvent sent
 Separator.layoutFrame: ✅
@@ -137,6 +142,7 @@ Spinner.layoutFrame: ✅
 Spinner.textDropped: ✓ dragAndDrop on Rectangle: the drag source and the window's drop routing told by the driver, no dragging session
 SplitView.dismissed: ✓ pressDown on SplitView: handed to the host's recognizer or handler, no NSEvent sent
 SplitView.layoutBody: ✅
+SplitView.layoutFrame: ✅
 SplitView.splitLength: ✅
 Stack.area: ✅
 Stack.interaction: ✓ pressDown on Stack: handed to the host's recognizer or handler, no NSEvent sent
@@ -189,6 +195,7 @@ Toggle.layoutFrame: ✅
 Toggle.longPressed: ✓ longPress on Toggle: handed to the host's recognizer or handler, no NSEvent sent
 Toggle.margin: ✅
 Toggle.pinchUpdated: ✓ pinch on Toggle: handed to the host's recognizer or handler, no NSEvent sent
+Toggle.presentationFrame: ✅
 Toggle.transition: ✅
 Toggle.verticalAlignment: ✅
 Toolbar.swipeDirections: ✓ pan on Toolbar: handed to the host's recognizer or handler, no NSEvent sent

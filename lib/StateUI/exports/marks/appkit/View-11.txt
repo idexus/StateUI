@@ -1,4 +1,4 @@
-# revision 70.2
+# revision 71.2
 Button.area: ✅
 Button.interaction: ✓ pressDown on Button: handed to the host's recognizer or handler, no NSEvent sent
 Button.layoutFrame: ✅
@@ -16,6 +16,7 @@ Capsule.gridColumnSpan: ✅
 Capsule.gridRowSpan: ✅
 Capsule.heldChanged: ✓ pressDown on Capsule: handed to the host's recognizer or handler, no NSEvent sent
 Capsule.layoutFrame: ✅
+Capsule.presentationFrame: ✅
 ColorPicker.dragEnded: ✓ dragAndDrop on ColorPicker: the drag source and the window's drop routing told by the driver, no dragging session
 ColorPicker.dragStarting: ✓ dragAndDrop on ColorPicker: the drag source and the window's drop routing told by the driver, no dragging session
 ColorPicker.dragText: ✓ dragAndDrop on ColorPicker: the drag source and the window's drop routing told by the driver, no dragging session
@@ -40,6 +41,7 @@ Grid.pointerReleased: ✓ hover on Grid: handed to the host's recognizer or hand
 Grid.presentationSample: ✅
 Grid.transitionID: ✅
 Grid.transitionScope: ✅
+Image.layoutFrame: ✅
 Image.swipeDirections: ✓ pan on Image: handed to the host's recognizer or handler, no NSEvent sent
 Image.swipeThreshold: ✓ pan on Image: handed to the host's recognizer or handler, no NSEvent sent
 Image.swiped: ✓ pan on Image: handed to the host's recognizer or handler, no NSEvent sent
@@ -61,6 +63,7 @@ Map.gridColumnSpan: ✅
 Map.gridRowSpan: ✅
 Map.heldChanged: ✓ pressDown on Map: handed to the host's recognizer or handler, no NSEvent sent
 Map.layoutFrame: ✅
+Map.presentationFrame: ✅
 Path.layoutFrame: ✅
 Path.longPressed: ✓ longPress on Path: handed to the host's recognizer or handler, no NSEvent sent
 Path.margin: ✅
@@ -84,6 +87,7 @@ Polyline.pointerPressed: ✓ hover on Polyline: handed to the host's recognizer 
 Polyline.pointerReleased: ✓ hover on Polyline: handed to the host's recognizer or handler, no NSEvent sent
 Polyline.presentationSample: ✅
 Polyline.transitionScope: ✅
+ProgressBar.layoutFrame: ✅
 ProgressBar.swipeDirections: ✓ pan on ProgressBar: handed to the host's recognizer or handler, no NSEvent sent
 ProgressBar.swipeThreshold: ✓ pan on ProgressBar: handed to the host's recognizer or handler, no NSEvent sent
 ProgressBar.swiped: ✓ pan on ProgressBar: handed to the host's recognizer or handler, no NSEvent sent
@@ -120,6 +124,8 @@ Spacer.gridColumnSpan: ✅
 Spacer.gridRowSpan: ✅
 Spacer.heldChanged: ✓ pressDown on Spacer: handed to the host's recognizer or handler, no NSEvent sent
 Spacer.layoutFrame: ✅
+Spacer.presentationFrame: ✅
+Spinner.layoutFrame: ✅
 Spinner.swipeDirections: ✓ pan on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.swipeThreshold: ✓ pan on Spinner: handed to the host's recognizer or handler, no NSEvent sent
 Spinner.swiped: ✓ pan on Spinner: handed to the host's recognizer or handler, no NSEvent sent
@@ -159,6 +165,7 @@ TextEditor.pointerPressed: ✓ hover on TextEditor: handed to the host's recogni
 TextEditor.pointerReleased: ✓ hover on TextEditor: handed to the host's recognizer or handler, no NSEvent sent
 TextEditor.presentationSample: ✅
 TextEditor.transitionScope: ✅
+TextField.layoutFrame: ✅
 TextField.swipeDirections: ✓ pan on TextField: handed to the host's recognizer or handler, no NSEvent sent
 TextField.swipeThreshold: ✓ pan on TextField: handed to the host's recognizer or handler, no NSEvent sent
 TextField.swiped: ✓ pan on TextField: handed to the host's recognizer or handler, no NSEvent sent
@@ -191,6 +198,7 @@ WebView.gridColumnSpan: ✅
 WebView.gridRowSpan: ✅
 WebView.heldChanged: ✓ pressDown on WebView: handed to the host's recognizer or handler, no NSEvent sent
 WebView.layoutFrame: ✅
+WebView.presentationFrame: ✅
 ZStack.dragEnded: ✓ dragAndDrop on ZStack: the drag source and the window's drop routing told by the driver, no dragging session
 ZStack.dragStarting: ✓ dragAndDrop on ZStack: the drag source and the window's drop routing told by the driver, no dragging session
 ZStack.dragText: ✓ dragAndDrop on ZStack: the drag source and the window's drop routing told by the driver, no dragging session
