@@ -1504,7 +1504,12 @@ view saying `.automatic` says it, and nothing further out is heard. With no
 word, `.automatic`. The views heard stand from the scroller up through its
 page and the arrangement showing it, to the window, a sheet or a popover,
 each of which begins anew: a page in a sheet hears nothing of the page under
-it (`MountedElement.scrollEdgeTreatment(at:)`).
+it (`MountedElement.scrollEdgeTreatment(at:)`). The word says a page's bars too: its bar and
+its bottom view show their edges as the nearest view around the page's
+scroller says, and only with no word as they say themselves
+(`barScrollEdge`, `chromeBottomViewEdge`). A word turned, come or gone is
+heard at once - the scrollers under its view show their edges again, and the
+bars with them.
 
 A scroller's edges are worked out from one origin, the edge of its window
 (`MountedElement.scrollEdges`): each chain reaching it gives, with what it

@@ -12,11 +12,24 @@ extension MountedElement {
         ScrollEdgeDeclaration.treatment(at: side, owners: scrollEdgeOwners)
     }
 
+    /// What the views around this page's scroller - around its content, where it scrolls not at all - say of the edge
+    /// its bar at `side` shows; nil where none names it.
+    func barEdgeSaid(at side: RoomSide) -> ScrollEdgeTreatment? {
+        let page = visiblePage ?? self
+        guard let held = page.pageScroller ?? page.arrangedChildren.first else { return nil }
+        return ScrollEdgeDeclaration.said(at: side, owners: held.scrollEdgeOwners)
+    }
+
     /// What each edge of this scroller's room shows now, on each side something stands over: the nearest word naming
     /// it and the boundary its rows pass - the surfaces the chains reaching it stand there and its room's bars, from one
     /// origin, its window's edge - its rows resting by what it keeps clear and standing where it scrolled to.
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
     public var scrollEdges: [RoomSide: ScrollEdge] { edges(under: edgeSurfaces) }
+
+    /// The layers of the insets standing over `edge` of this scroller, the outermost first.
+    public func insetLayers(over edge: ScrollEdge) -> [MountedElement] {
+        edge.layers.compactMap { tree?.element(mount: $0) }
+    }
 
     /// The surfaces over each edge of this scroller's window, the outermost first: the bands of the chains reaching
     /// it, and its room's bars - which a room's chain gives with its bands.
@@ -40,7 +53,8 @@ extension MountedElement {
                 surfaces: surfaces.map(\.reach), resting: kept.depth(on: side),
                 scrolled: standing.map { ScrollBoundary.scrolled(at: side, offset: $0.offset, reach: $0.reach) },
                 runsUnder: surfaces.contains { $0.reach.inner > ScrollBoundary.touching })
-            edges[side] = ScrollEdge(treatment: scrollEdgeTreatment(at: side), boundary: boundary)
+            edges[side] = ScrollEdge(
+                treatment: scrollEdgeTreatment(at: side), boundary: boundary, layers: surfaces.compactMap(\.owner))
         }
     }
 
@@ -93,8 +107,13 @@ extension MountedElement {
             element.children.forEach(turn)
         }
         turn(self)
+        // The bars of the page shown over them show the word too.
+        if standsOnAPagesPath { tree?.chromeTouched = true }
         if let head = insetChainHead, head !== self, head.stillSurfaces != nil { head.stillEdgesTurned() }
     }
+
+    /// The words on scroll edges this view holds, by their mounts.
+    var scrollEdgeWords: [UInt64] { children.filter { $0.type == ScrollEdgeContract.nodeType }.map(\.mount) }
 
     /// The views with a word on this scroller's edges, the nearest first, each one's words in the order written, each
     /// word's start and end as its view lays out.

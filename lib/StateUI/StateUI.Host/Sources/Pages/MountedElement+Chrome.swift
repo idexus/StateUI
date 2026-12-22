@@ -97,9 +97,10 @@ extension MountedElement {
         return true
     }
 
-    /// How what scrolls under this page's bottom view shows at its edge, as the bar declared innermost says.
+    /// How what scrolls under this page's bottom view shows at its edge: as the nearest view naming the foot's edge
+    /// says (`scrollEdge(_:at:)`), else as the bar declared innermost.
     public var chromeBottomViewEdge: ScrollEdgeTreatment {
-        declared(.bottomView).last?.element.value(.scrollEdge).flatMap(ScrollEdgeTreatment.init(memberValue:))
+        barEdgeSaid(at: .bottom) ?? declared(.bottomView).last?.element.value(.scrollEdge).flatMap(ScrollEdgeTreatment.init(memberValue:))
             ?? .automatic
     }
 
@@ -146,10 +147,10 @@ extension MountedElement {
         barValue(.barButtonStyle)?.enumeration.flatMap(BarButtonStyle.init(rawValue:)) ?? .automatic
     }
 
-    /// How what scrolls under this element's bar shows at its edge, found as its bar's colors; `.automatic` where
-    /// none is declared.
+    /// How what scrolls under this element's bar shows at its edge: as the nearest view naming the top edge says
+    /// (`scrollEdge(_:at:)`), else found as its bar's colors; `.automatic` where none is declared.
     public var barScrollEdge: ScrollEdgeTreatment {
-        barValue(.barScrollEdge).flatMap(ScrollEdgeTreatment.init(memberValue:)) ?? .automatic
+        barEdgeSaid(at: .top) ?? barValue(.barScrollEdge).flatMap(ScrollEdgeTreatment.init(memberValue:)) ?? .automatic
     }
 
     /// The room between this element's bar's groups, found as its bar's colors; nil for the host's own.

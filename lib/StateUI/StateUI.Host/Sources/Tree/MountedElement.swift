@@ -757,12 +757,13 @@
             childrenNeedArranging = false
 
         case .arranged(let childPatches):
-            let declaringBefore = declaringOnItsPath
+            let (declaringBefore, words) = (declaringOnItsPath, scrollEdgeWords)
             formerWritingOrder = writingOrder
             defer { formerWritingOrder = nil }
             writingOrder = Dictionary(childPatches.enumerated().map { ($1.id, $0) }) { first, _ in first }
             arrange(childPatches, tree: tree)
             if declaringOnItsPath != declaringBefore { declaringTurned() }
+            if scrollEdgeWords != words { scrollEdgeWordsTurned() }
             childrenNeedArranging = true
             // Other children stand at the places a layout program measures by.
             measuredAgainForItsLayout()
@@ -859,7 +860,7 @@
         // The chain its path reaches stands otherwise, its first row still. Design: docs/design/host/motion.md#a-room-the-safe-area-turned
         if changed.contains(.ignoresSafeArea), described { ignoredEdgeTurned() }
         if changed.contains(.clipsContent), described { windowTurned() }
-        if type == ScrollEdgeContract.nodeType { parent?.scrollEdgeWordsTurned() }
+        if type == ScrollEdgeContract.nodeType, described, !changed.isEmpty { parent?.scrollEdgeWordsTurned() }
         if !applying.untouched { native.applied(changed: presenting, wasDescribed: described) }
         if insetEdge != nil || insetScroller != nil { applyLocalSafeArea() }
         described = true

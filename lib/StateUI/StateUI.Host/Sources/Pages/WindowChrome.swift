@@ -120,11 +120,11 @@
     }
 
     /// Whether the chrome shows what an element of `type` moves on a frame in `changed`: a window's frame, an
-    /// arrangement's bar colors, a page's words on its bar, a bottom view's edge - the chrome is composed again as
+    /// arrangement's bar colors, a page's words on its bar, a bar's edge - the chrome is composed again as
     /// they move.
     public static func follows(_ type: NodeType, changed: Set<PropertyKey>) -> Bool {
         followed.contains(type) || type == .page && !changed.isDisjoint(with: pageValues)
-            || type == .bottomView && changed.contains(.scrollEdge)
+            || type == .bottomView && changed.contains(.scrollEdge) || type == ScrollEdgeContract.nodeType
     }
 
     private static let followed: Set<NodeType> = [.window, .navigationStack, .tabView, .sidebarView]

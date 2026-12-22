@@ -11,6 +11,8 @@
     public let treatment: ScrollEdgeTreatment
     /// The surfaces over the edge, as the rows stand against them now.
     public let boundary: ScrollBoundary
+    /// The inset layers standing over the edge, the outermost first, by their mounts.
+    let layers: [UInt64]
 }
 
 /// One surface over an edge of a scroller's window: where its ground and its layer stand, how far in from the window's

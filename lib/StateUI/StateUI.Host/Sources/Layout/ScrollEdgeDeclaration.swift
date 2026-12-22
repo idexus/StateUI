@@ -28,10 +28,12 @@
     /// `.automatic`. `owners` stand nearest first, each one's declarations in the order written; an owner saying
     /// `.automatic` says it, so nothing further out counts.
     public static func treatment(at side: RoomSide, owners: [[ScrollEdgeDeclaration]]) -> ScrollEdgeTreatment {
-        for owner in owners {
-            if let said = owner.last(where: { $0.names(side) }) { return said.treatment }
-        }
-        return .automatic
+        said(at: side, owners: owners) ?? .automatic
+    }
+
+    /// What `owners` say of the edge on `side`, as `treatment(at:owners:)` finds it; nil where none names it.
+    static func said(at side: RoomSide, owners: [[ScrollEdgeDeclaration]]) -> ScrollEdgeTreatment? {
+        owners.lazy.compactMap { owner in owner.last { $0.names(side) }?.treatment }.first
     }
 
     /// Each edge alone.

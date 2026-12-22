@@ -241,6 +241,71 @@ final class ScrollEdgesTests: XCTestCase {
         let heading = try XCTUnwrap(layer(saying: "Thirty", under: benches.last?.element(.page)))
         XCTAssertEqual(heading.shownGrounds.last??.frame, Rect(x: 0, y: 0, width: 300, height: 30))
     }
+
+    /// A WORD COMING AND GOING TURNS THE EDGE: a stack coming to say `.hard` at its top shows its scroller's edge hard,
+    /// and the platform's own again once it says nothing.
+    func testAWordComingAndGoingTurnsTheEdge() throws {
+        let says = State(wrappedValue: false)
+        let recording = EdgeScroller()
+        let scroller = try page({
+            let rows = VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top).id("rows")
+            return says.wrappedValue ? rows.scrollEdge(.hard, at: .top).node : rows.node
+        }, recording: recording)
+        let native = try XCTUnwrap(scroller.native as? NoView)
+        for (word, shown) in [(true, ScrollEdgeTreatment.hard), (false, .automatic)] {
+            says.wrappedValue = word
+            try XCTUnwrap(benches.last).render()
+            XCTAssertTrue(benches.last?.element(.scrollView) === scroller, "the same scroller")
+            XCTAssertEqual(native.shownEdges.last?[.top]?.treatment, shown, "said: \(word)")
+        }
+    }
+
+    /// A WORD SAYS THE BARS' EDGES TOO: a page's scroller saying `.hard` at its top and `.none` at its foot has the
+    /// page's bar and its bottom view show so, whatever they say themselves; with no word, what they say.
+    func testAWordSaysTheBarsEdgesToo() throws {
+        let says = State(wrappedValue: true)
+        let bench = LayoutBench()
+        bench.mounted {
+            let rows = ScrollView { Text("Rows") }.id("rows")
+            let said = says.wrappedValue ? rows.scrollEdge(.hard, at: .top).scrollEdge(.none, at: .bottom).node : rows.node
+            return AnyView(node: said).bottomView(scrollEdge: .hard) { Text("Bar") }.node
+        }
+        let page = try XCTUnwrap(bench.element(.page))
+        XCTAssertEqual(page.barScrollEdge, .hard)
+        XCTAssertEqual(page.chromeBottomViewEdge, .none, "the word before the bar's own")
+        let chrome = Chrome()
+        bench.runtime?.toolkit = chrome
+        says.wrappedValue = false
+        bench.render()
+        XCTAssertEqual(page.barScrollEdge, .automatic)
+        XCTAssertEqual(page.chromeBottomViewEdge, .hard, "the bar's own, with no word")
+        XCTAssertEqual(chrome.touched, [true], "the bars shown again")
+    }
+
+    /// EVERY LAYER OVER AN EDGE IS NAMED WITH IT, the outermost first: two headings under a page's bars.
+    func testEveryLayerOverAnEdgeIsNamedWithIt() throws {
+        let scroller = try page({
+            VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .node
+        }, recording: EdgeScroller())
+        let top = try XCTUnwrap(scroller.scrollEdges[.top])
+        let said = scroller.insetLayers(over: top).map { $0.first(type: .text)?.value(.text)?.string }
+        XCTAssertEqual(said, ["Thirty", "Twenty"])
+    }
+}
+
+/// A toolkit recording whether each render it shows touched the chrome.
+@MainActor
+private final class Chrome: RuntimeToolkit {
+    var touched: [Bool] = []
+    func presentRendered(touchedChrome: Bool) { touched.append(touchedChrome) }
+    func presentFrame(movedChrome: Bool) {}
+    func perform(_ call: HostActCall) {}
+    func open(link address: String) {}
+    func turn(_ toggle: MountedElement) {}
+    func focus(_ element: MountedElement) {}
 }
 
 /// A scroller standing where a test says, keeping clear what it is told.
