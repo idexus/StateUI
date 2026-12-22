@@ -1169,7 +1169,11 @@ space its host last said and its content's edges as they stand
 (`ownClearance`) - a chain leaving as the content stops ignoring the bars
 leaves nothing kept clear at once - and covers the scroller where it stands in
 that room, as a chain's does: a plain page standing its scroller in an area 40
-down under bars 60 deep keeps 20. A space standing
+down under bars 60 deep keeps 20. A host keeping the room's part apart from its
+numbers - the Web's page, by its CSS depths - never says it keeps the room
+clear by them, so the room's own part in numbers is none there, and the
+scroller hears in the same update whether the room keeps its part
+(`InsetScroller.roomKeepsItsPart`). A space standing
 otherwise - a keyboard come up, the bars turned - lays the chain out again.
 Until a room's host says a space, the room stands its chain as any other
 content, in what is safe.

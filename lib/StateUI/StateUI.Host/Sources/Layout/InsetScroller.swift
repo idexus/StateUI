@@ -11,9 +11,15 @@
     var scrollClearances: ScrollClearances { get set }
     /// Applies their sum to the platform's content and scroll indicators.
     func applyClearance(_ value: Clearance)
+    /// Says whether the room keeps its own part on this scroller - none while a chain at its content keeps the whole
+    /// clearance - for a scroller whose room's part stands apart from its numbers, to apply with the next sum.
+    func roomKeepsItsPart(_ keeps: Bool)
 }
 
 extension InsetScroller {
+    /// A scroller whose room's part is in its numbers has nothing more to do.
+    public func roomKeepsItsPart(_ keeps: Bool) {}
+
     /// Sets the safe area imposed by the enclosing page.
     public func keepClear(_ clearance: Clearance) {
         scrollClearances.page = clearance
@@ -35,10 +41,11 @@ extension InsetScroller {
         for key in scrollClearances.followers.keys.sorted() { scrollClearances.followers[key]?() }
     }
 
-    /// Sets the page's part and `part` as `mount`'s at once, and applies their sum once: a room's chain taking the
-    /// whole clearance on from the page in one update.
+    /// Sets the page's part and `part` as `mount`'s at once, and applies their sum once - the room keeping its own
+    /// part or not (`roomKeeps`) in the same update: a room's chain taking the whole clearance on from the page.
     /// Design: docs/design/host/layout.md#a-rooms-chain
-    func keepClear(page: Clearance, part: Clearance, by mount: UInt64) {
+    func keepClear(page: Clearance, part: Clearance, by mount: UInt64, roomKeeps: Bool) {
+        roomKeepsItsPart(roomKeeps)
         scrollClearances.page = page
         scrollClearances.followers[mount] = nil
         if part == .none { scrollClearances.local.removeValue(forKey: mount) } else { scrollClearances.local[mount] = part }

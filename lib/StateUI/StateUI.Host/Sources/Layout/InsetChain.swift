@@ -282,7 +282,7 @@ extension MountedElement {
         }
         chainPartStands = true
         if roomKeepingIt?.roomChainHead != nil {
-            native.keepClear(page: .none, part: part, by: mount)
+            native.keepClear(page: .none, part: part, by: mount, roomKeeps: false)
         } else {
             native.keepLocal(part, by: mount)
         }
@@ -294,7 +294,7 @@ extension MountedElement {
         chainPartStands = false
         guard let native = native.insetScroller else { return }
         guard let room = roomKeepingIt else { return native.keepLocal(.none, by: mount) }
-        native.keepClear(page: room.ownClearance, part: .none, by: mount)
+        native.keepClear(page: room.ownClearance, part: .none, by: mount, roomKeeps: true)
     }
 
     /// The room this scroller is the scroller of, which says its space; nil for any other view.
@@ -415,21 +415,21 @@ extension MountedElement {
         else { return scroller.keepClear(page) }
         element.chainContributions = [:]
         element.chainPartStands = false
-        scroller.keepClear(page: page, part: .none, by: element.mount)
+        scroller.keepClear(page: page, part: .none, by: element.mount, roomKeeps: !chainKeepsClearance)
         tree?.chainScrollers.removeAll { $0 === element }
     }
 
     /// What this room keeps clear of its own on its scroller, by the space its host last said and its content's edges
     /// as they stand: what covers the scroller where it stands in the room its content stands in - the room's
-    /// measure placing it - nothing where it shows nothing; none before any space.
+    /// measure placing it - nothing where it shows nothing; none before any space, and none in numbers for a room
+    /// whose host keeps its part otherwise (`roomKeepsItsPart`), never having said it keeps it by them.
     /// Design: docs/design/host/layout.md#a-rooms-chain
     var ownClearance: Clearance {
         guard let space = roomSpace else { return .none }
         let room = SafeAreaArithmetic.room(
             safe: space.safe, whole: space.whole, edges: contentIgnoresSafeArea, direction: layoutDirection)
-        guard let content = arrangedChildren.first, let (spacing, measure) = roomMeasure else {
-            return SafeAreaArithmetic.clearance(room: room, safe: space.safe)
-        }
+        guard let (spacing, measure) = roomMeasure else { return .none }
+        guard let content = arrangedChildren.first else { return SafeAreaArithmetic.clearance(room: room, safe: space.safe) }
         let shown = Self.viewport(
             from: content, at: room, within: space.whole, standardSpacing: spacing, measure: measure)
         return SafeAreaArithmetic.clearance(room: shown, safe: space.safe)

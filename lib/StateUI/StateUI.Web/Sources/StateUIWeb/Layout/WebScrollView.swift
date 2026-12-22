@@ -112,24 +112,33 @@ final class WebScrollView: WebLayoutView, FramedScroller {
 
     override func setDirection(_ direction: LayoutDirection) {
         super.setDirection(direction)
-        padDocument()
+        padDocument(always: true)
     }
 
     var scrollClearances = ScrollClearances()
 
+    /// What it padded its document by last.
+    private var written = WebScrollerPadding()
+
     func applyClearance(_ clearance: Clearance) {
-        guard clearance != padded.clearance else { return }
         padded.clearance = clearance
         padDocument()
     }
 
+    func roomKeepsItsPart(_ keeps: Bool) {
+        padded.showsDepths = keeps
+    }
+
     func runUnder(_ depths: WebPageDepths) {
-        guard depths != padded.depths else { return }
         padded.depths = depths
         padDocument()
     }
 
-    private func padDocument() {
+    /// Pads the document as `padded` says, where it says otherwise than it did - `always` as its direction turns: what
+    /// the scroller keeps clear and its page's depths in one write, never one beside the other on the way.
+    private func padDocument(always: Bool = false) {
+        guard always || padded != written else { return }
+        written = padded
         WebScrollerPadding.keepingTheEnd(of: self) {
             super.setPadding(padded.pixels(isRightToLeft ? .rightToLeft : .leftToRight))
             padded.write(on: self)

@@ -32,12 +32,11 @@ extension WebElement {
         let edges = [("top", under.top), ("left", under.left), ("bottom", under.bottom), ("right", under.right)]
         for (edge, runsUnder) in edges { view.style("padding-\(edge)", runsUnder ? nil : depth(edge)) }
         if let depthBoxes { sizeDepthBoxes(depthBoxes) }
-        // The scroller pads itself, its author's padding beside the depths; an item scrolled into view stands clear too
-        // - of none where a chain at the content keeps its whole clearance.
-        let runs = element.chainKeepsClearance ? (top: false, left: false, bottom: false, right: false) : under
+        // The scroller pads itself, its author's padding beside the depths, which it shows while no chain's part stands
+        // on it (`roomKeepsItsPart`); an item scrolled into view stands clear too.
         (scroller as? any WebPageScroller)?.runUnder(WebPageDepths(
-            top: runs.top ? depth("top") : nil, left: runs.left ? depth("left") : nil,
-            bottom: runs.bottom ? depth("bottom") : nil, right: runs.right ? depth("right") : nil))
+            top: under.top ? depth("top") : nil, left: under.left ? depth("left") : nil,
+            bottom: under.bottom ? depth("bottom") : nil, right: under.right ? depth("right") : nil))
         if let scroller, let end = ScrollArithmetic.keptAtEnd(standing, reach: before, now: Self.reach(scroller)) {
             WebRelay.setNumber(scroller.node, "scrollLeft", end.x)
             WebRelay.setNumber(scroller.node, "scrollTop", end.y)

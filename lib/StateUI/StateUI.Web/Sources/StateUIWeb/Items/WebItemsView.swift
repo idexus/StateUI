@@ -246,16 +246,28 @@ final class WebItemsView: WebDOMView {
 
     var scrollClearances = ScrollClearances()
 
+    /// What it padded itself by last.
+    private var written = WebScrollerPadding()
+
     func applyClearance(_ clearance: Clearance) {
         holders.viewportInsets = clearance
-        guard clearance != padded.clearance else { return }
         padded.clearance = clearance
-        WebScrollerPadding.keepingTheEnd(of: self) { padded.write(on: self) }
+        pad()
+    }
+
+    func roomKeepsItsPart(_ keeps: Bool) {
+        padded.showsDepths = keeps
     }
 
     func runUnder(_ depths: WebPageDepths) {
-        guard depths != padded.depths else { return }
         padded.depths = depths
+        pad()
+    }
+
+    /// Pads the list as `padded` says, where it says otherwise than it did, in one write.
+    private func pad() {
+        guard padded != written else { return }
+        written = padded
         WebScrollerPadding.keepingTheEnd(of: self) { padded.write(on: self) }
     }
 

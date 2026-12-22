@@ -27,10 +27,12 @@ struct WebPageDepths: Equatable {
 /// What pads a scroller's document, written by one owner so no part overwrites another: the author's padding, what it
 /// keeps clear of a view over it (`keepClear`), and the depth of its page's bars where it runs under them.
 /// Design: docs/design/platforms/web/pages.md#the-safe-area
-struct WebScrollerPadding {
+struct WebScrollerPadding: Equatable {
     var authored: Insets?
     var clearance = Clearance.none
     var depths = WebPageDepths()
+    /// Whether the page's depths stand here: none while a chain at its content keeps the whole clearance in numbers.
+    var showsDepths = true
 
     /// The padding in pixels, the depths of the page's bars aside: the author's with what it keeps clear added.
     func pixels(_ direction: LayoutDirection) -> Insets? {
@@ -43,11 +45,12 @@ struct WebScrollerPadding {
     func write(on view: WebDOMView) {
         let direction: LayoutDirection = view.isRightToLeft ? .rightToLeft : .leftToRight
         let scroll = clearance == .none ? nil : SafeAreaArithmetic.padding(Insets(0), keeping: clearance, direction: direction)
+        let depth = { (side: String) in showsDepths ? depths.depth(on: side, direction) : nil }
         for (side, length) in WebCSS.sides(pixels(direction)) {
-            view.style("padding-\(side)", Self.sum(length, depths.depth(on: side, direction)))
+            view.style("padding-\(side)", Self.sum(length, depth(side)))
         }
         for (side, length) in WebCSS.sides(scroll) {
-            view.style("scroll-padding-\(side)", Self.sum(length, depths.depth(on: side, direction)))
+            view.style("scroll-padding-\(side)", Self.sum(length, depth(side)))
         }
     }
 

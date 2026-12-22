@@ -413,4 +413,35 @@ final class WebInsetChainTests: XCTestCase {
             XCTAssertEqual(try offset(), try end(), accuracy: 1, "at its last, the keyboard \(depth) deep")
         }
     }
+
+    /// A PAGE KEEPS ITS DEPTHS OR ITS CHAIN'S CLEARANCE, NEVER THEIR SUM: rows under bars 60 deep keep 60; a chain of 30
+    /// and 20 coming keeps 110, going 60, coming again 110 - whichever of its holders places first.
+    func testAPageKeepsItsDepthsOrItsChainsClearanceNeverTheirSum() throws {
+        let chained = State(wrappedValue: true)
+        @ViewBuilder func rows() -> some View {
+            let column = VStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(.top).id("rows")
+            if chained.wrappedValue {
+                column.safeAreaInset(edge: .top, spacing: 0) { Text("Inner").height(20) }
+                    .safeAreaInset(edge: .top, spacing: 0) { Text("Outer").height(30) }
+            } else {
+                column
+            }
+        }
+        let host = WebRuntime.running {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                rows().identityScope(keeping: ["rows"]).pageTitle("Notes")
+            } destination: { _ in Text("Pushed") }
+        }
+        let scroller = { (host.runtime.tree.root?.first(type: .scrollView)?.native as? WebElement)?.view?.node }
+        let clear = { (node: Int32) in try XCTUnwrap(WebBrowser.number("parseFloat(getComputedStyle(e).paddingTop)", on: node)) }
+        host.settle { scroller() != nil }
+        let page = try XCTUnwrap((host.runtime.tree.root?.first(type: .page)?.native as? WebElement)?.view?.node)
+        try WebBrowser.run("e.style.setProperty('--stateui-over-top', '60px')", on: page)
+        for (chain, kept) in [(true, 110.0), (false, 60), (true, 110)] {
+            chained.wrappedValue = chain
+            let node = try XCTUnwrap(scroller())
+            host.settle { ((try? clear(node)).map { abs($0 - kept) < 0.5 }) == true }
+            XCTAssertEqual(try clear(node), kept, accuracy: 0.5, "the chain standing: \(chain)")
+        }
+    }
 }

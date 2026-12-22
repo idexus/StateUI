@@ -234,10 +234,13 @@ and a box says it again as its size turns - a keyboard come up, a bar shown
 or gone, two depths traded with the page's size the same - with nothing of
 the application's changing. The page pads itself again wherever its content
 runs under otherwise than it last padded by (`paddedEdges`) - its first
-space said, an edge a binding turned - and its scroller takes none of the
-page's depths once the chain stands its part there, in the same call
-(`chainKeepsClearance`): the chain keeps its whole clearance, the bars' and
-its bands' at once.
+space said, an edge a binding turned. Its scroller is the one writer of its
+padding: it shows the page's depths while no chain's part stands on it, and
+none once one does - told in the very update that stands or lets go of the
+part (`roomKeepsItsPart`), so the depths and the chain's numbers are written
+together, never their sum nor nothing on the way, whichever of the chain's
+holders places first. The room's own part is the depths alone: none of it in
+numbers.
 
 ## The keyboard
 
