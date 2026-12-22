@@ -110,10 +110,12 @@ extension UIKitDriver {
         }
         guard NodeType.pageTypes.contains(element.type), let controller = (element.native as? UIKitElement)?.controller
         else { return nil }
+        // The tab bar shows the item of the controller it holds: the page's, or an arrangement's frame around it.
+        let tab = sequence(first: controller, next: \.parent).first { $0.parent is UITabBarController }?.tabBarItem
         let onTab = controller.tabBarController != nil
         switch property {
-        case PageElementContract.title.token where onTab: return (controller.tabBarItem.title ?? "").memberValue
-        case .icon where onTab: return controller.tabBarItem.image?.accessibilityIdentifier.map { .string($0) }
+        case PageElementContract.title.token where onTab: return (tab?.title ?? "").memberValue
+        case .icon where onTab: return tab?.image?.accessibilityIdentifier.map { .string($0) }
         case PageElementContract.title.token: return (controller.navigationItem.title ?? "").memberValue
         case .showsBackButton: return (!controller.navigationItem.hidesBackButton).memberValue
         case .showsCloseButton: return (Self.closeAction(on: controller) != nil).memberValue
