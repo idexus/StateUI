@@ -67,5 +67,7 @@ struct MovingEditorSample: SampleContent, ExampleContent {
             The parent reserves one ID for both panels. Only one panel shows the editor at a time. \
             On its own page, the title written inside the scope and the inset follows the editor.
             """)
+            .font(.size(12))
+            .textColor(Palette.subtle)
     }
 }

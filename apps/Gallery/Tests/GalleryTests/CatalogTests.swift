@@ -545,6 +545,27 @@ final class CatalogTests: XCTestCase {
         node.properties[key]
     }
 
+    /// EVERY SAMPLE'S NOTES LOOK ALIKE: each of their texts small and in the subtle color, whoever wrote it.
+    func testEverySamplesNotesLookAlike() {
+        func texts(_ node: Node) -> [Node] { (node.type == .text ? [node] : []) + node.children.flatMap(texts) }
+        var look = Text("").font(.size(12)).textColor(Palette.subtle).node.properties
+        look["text"] = nil
+        XCTAssertGreaterThanOrEqual(look.count, 2, "a size and a color")
+        var (looked, odd) = (0, [String]())
+        for sample in catalog().groups.flatMap(\.samples) {
+            for (place, example) in sample.examples.enumerated() {
+                guard let notes = example.notes else { continue }
+                for text in texts(AnyView(notes).node) {
+                    looked += 1
+                    let wears = look.allSatisfy { text.properties[$0.key] == $0.value }
+                    if !wears { odd.append("\(sample.id), example \(place + 1)") }
+                }
+            }
+        }
+        XCTAssertGreaterThan(looked, 50, "the notes were read")
+        XCTAssertEqual(odd, [])
+    }
+
     // MARK: - The list
 
     func testEverySampleIsReachableByAnIdOfItsOwn() {

@@ -91,7 +91,7 @@ MaterialsSample.swift 2aec8df4a5b50075
 MenuBarSample.swift 71f3f56ba8f18538
 ModalSample.swift b5ae0f409b7f1d67
 MotionLawSample.swift 9e3636d858b586d5
-MovingEditorSample.swift e8507bfde71a61fa
+MovingEditorSample.swift 5a342cff8d738d70
 MultiWindowSample.swift 440bbb5c69c098be
 NavigationSample.swift 2bda7246010e0876
 NextFieldSample.swift e81342fc982329ec
@@ -133,7 +133,7 @@ SidebarViewSample.swift bf3fc0af014154a7
 SizingSample.swift a3e08c6932cdc100
 SliderSample.swift 7e9d6b9dec8aaa01
 SpinnerSample.swift fb31e1c012d342d7
-SplitViewSample.swift 397a889b0c2fb827
+SplitViewSample.swift bf64c7a9910be8b3
 StackInsetSample.swift 2bc387a9aa5cb8dc
 StackLayoutSample.swift cfa5532f646c33fd
 StateClassSample.swift 4f455bb94363cab4

@@ -89,7 +89,13 @@ struct SplitViewSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Resize the comparison, then choose Swap panel sizes to exchange the widths or heights on the current axis. Each axis remembers its divider positions across launches until Reset sizes. Move the pointer over the panels to show the capsule or the dots on every divider - the dots in a narrower divider of their own; each turns the accent under the pointer and while you drag it, and a line always stands. Own draws a capsule of the sample's own: orange under the pointer, green while you drag it.")
+        Text("Resize the comparison, then choose Swap panel sizes to exchange the widths or heights on the current "
+            + "axis. Each axis remembers its divider positions across launches until Reset sizes. Move the pointer "
+            + "over the panels to show the capsule or the dots on every divider - the dots in a narrower divider of "
+            + "their own; each turns the accent under the pointer and while you drag it, and a line always stands. "
+            + "Own draws a capsule of the sample's own: orange under the pointer, green while you drag it.")
+            .font(.size(12))
+            .textColor(Palette.subtle)
     }
 }
 
