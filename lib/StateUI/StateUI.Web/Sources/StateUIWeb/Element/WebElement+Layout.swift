@@ -12,6 +12,8 @@ extension WebElement {
         (view as? WebSplitView)?.arrange()
         writeProgramSize()
         standBound()
+        // A chain's views measured anew stand otherwise, its holder's own size the same or not.
+        if let layers = view as? WebLayoutView, layers.placesByChain { layers.placing?.layOutAgain(layers) }
     }
 
     /// Stands a text bound while the room around it travels by itself at its bound box, its words in the frame they

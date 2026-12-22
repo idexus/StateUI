@@ -19,7 +19,7 @@ final class WebElement: NativeElement {
 
     weak var host: WebRuntime?
 
-    /// The size its layout's program last wrote on its view; nil before any.
+    /// The size last written on its view as its own - its layout program's, or the chain it begins; nil before any.
     var writtenProgramSize: Size?
 
     /// The kinds of the user's input the view listens for already.

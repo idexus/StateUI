@@ -178,4 +178,52 @@ final class WebInsetChainTests: XCTestCase {
         host.step()
         XCTAssertEqual(try top(), 60, accuracy: 0.5, "40 below the heading")
     }
+
+    /// A CHAIN GROWN BY A PICTURE GROWS THE LAYOUT MEASURING IT: a program that sizes itself by an inset 100 tall
+    /// stands 120 tall as a picture 20 tall arrives in the inset's band, and what follows it moves down by as much.
+    func testAChainGrownByAPictureGrowsTheLayoutMeasuringIt() throws {
+        let host = WebRuntime.running {
+            VStack {
+                Layout([0]) { _ in
+                    Text("Body").height(100)
+                        .safeAreaInset(edge: .top, spacing: 0) { Image("nowhere.png") }
+                } placements: { context in
+                    [Placement(context.bounds)]
+                }
+                .measure { context in context.subviews[0].sizeThatFits() }
+                .id("measuring")
+                Text("After").id("after")
+            }
+        }
+        let frame = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.frameNumbers() }
+        host.settle { frame("after").map { $0[1] > 0 } == true }
+        XCTAssertEqual(try XCTUnwrap(frame("measuring"))[3], 100, accuracy: 0.5, "no picture yet")
+        let picture = try XCTUnwrap(host.views(WebImageView.self).first)
+        picture.attribute("src", "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'/%3E")
+        host.settle { frame("measuring").map { $0[3] > 100.5 } == true }
+        XCTAssertEqual(try XCTUnwrap(frame("measuring"))[3], 120, accuracy: 0.5, "as tall as the inset grown")
+        XCTAssertEqual(try XCTUnwrap(frame("after"))[1], 120, accuracy: 0.5, "what follows moved down")
+    }
+
+    /// A CHAIN'S BAND THE BROWSER'S FONT SIZE GROWS MOVES ITS CONTENT, its panel's size the same: the heading's words
+    /// at twice the size stand the content below them, and back.
+    func testABandTheFontSizeGrowsMovesTheContent() throws {
+        let host = WebRuntime.running {
+            Rectangle().fill(.red).id("content")
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").id("heading") }
+                .width(300).height(180).id("panel")
+        }
+        defer { WebBrowser.ask([("fontSize", .number(16))]) }
+        let frame = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.frameNumbers() }
+        host.settle { frame("content").map { $0[1] > 0 } == true }
+        let standing = try XCTUnwrap(frame("content"))[1]
+        for size in [32.0, 16] {
+            WebBrowser.ask([("fontSize", .number(size))])
+            WebBrowser.pause()
+            for _ in 0..<6 { host.step() }
+            let heading = try XCTUnwrap(frame("heading"))[3]
+            XCTAssertEqual(try XCTUnwrap(frame("content"))[1], heading, accuracy: 0.5, "below the heading at \(size)")
+            if size == 32 { XCTAssertGreaterThan(heading, standing * 1.5, "grown") }
+        }
+    }
 }

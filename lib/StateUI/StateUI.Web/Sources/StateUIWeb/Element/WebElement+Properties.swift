@@ -127,6 +127,10 @@ extension WebElement {
         let size = element.writtenInsetChainSize(fittedTo: width, standardSpacing: 8, measure: Self.measuring)
         view.style("contain", size == nil ? nil : "size")
         view.style("contain-intrinsic-size", size.map { "\(WebCSS.signedPixels($0.width)) \(WebCSS.signedPixels($0.height))" })
+        // A size written anew measures otherwise for the layout program placing this one, as a program's own does.
+        guard size != writtenProgramSize else { return }
+        writtenProgramSize = size
+        if let runtime = host?.runtime { element.parent?.viewsSizedAnew(in: runtime)?.native.invalidateMeasurements() }
     }
 
     /// `element`'s size as the browser lays its view out in a proposal of `width` and `height` - a rail measured in the

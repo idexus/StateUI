@@ -539,7 +539,10 @@ chain writes the size the chain asks the same way
 the chain out, as tall as the chain asks in the room it works it out in -
 a band or the content measured anew, or the browser resizing the holder,
 changes it with no frame read; an inset beginning no chain any more lets its
-size containment go. The browser measures the chain's views as every host's
+size containment go. A size written anew has a layout program measuring the
+inset measure it again, as a program's own written size does, and the views'
+measurements forgotten - the text size turned - have the chain worked out
+again, its holder's box the same. The browser measures the chain's views as every host's
 layout child is measured: offered and sized by each view's stated sizes and
 bounds.
 
