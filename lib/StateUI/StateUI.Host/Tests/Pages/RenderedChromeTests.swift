@@ -155,6 +155,19 @@ final class RenderedChromeTests: XCTestCase {
         XCTAssertFalse(touches(Self.content(.changed([changedInset]))), "holders in another order")
     }
 
+    /// AN INSET'S CONTENT REPLACED, ITS DECLARATION GONE WITH IT, TOUCHES THE CHROME: the page takes the group no
+    /// longer, though the replacement stands first as the content did.
+    func testAnInsetsContentReplacedWithItsDeclarationTouchesTheChrome() {
+        var inset = HostPatch(id: .named("inset"), type: .safeAreaInset)
+        inset.wrapsContent = true
+        inset.children = .arranged([Self.holder(.arranged([Self.group()])), HostPatch(id: .named("layer"), type: .zStack)])
+        _ = touches(Self.content(.arranged([inset])))
+
+        var replaced = HostPatch(id: .named("inset"), type: .safeAreaInset)
+        replaced.children = .arranged([HostPatch(id: .named("plain"), type: .text), HostPatch(id: .named("layer"), type: .zStack)])
+        XCTAssertTrue(touches(Self.content(.changed([replaced]))), "the group left the page")
+    }
+
     private func touches(_ patch: HostPatch) -> Bool {
         runtime.tree.apply(patch, complete: false)
         return runtime.tree.takeChromeTouched()

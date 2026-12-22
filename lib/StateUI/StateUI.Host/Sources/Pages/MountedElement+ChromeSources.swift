@@ -88,9 +88,11 @@ extension MountedElement {
     }
 
     /// Whether `child` stands on a page's path through this element: every child, but of a view wrapping its content
-    /// its content and what is declared on it alone.
+    /// its content and what is declared on it alone - and a child leaving it, which no writing places any more, as it
+    /// stood: on the path, so its leaving touches the chrome where it held a declaration.
     func standsOnItsPath(_ child: MountedElement) -> Bool {
-        !wrapsContent || writingOrder[child.id] == 0 || Self.declarationTypes.contains(child.type)
+        guard wrapsContent, let place = writingOrder[child.id] else { return true }
+        return place == 0 || Self.declarationTypes.contains(child.type)
     }
 
     /// Whether what this element holds is its own, on no page's path: a slot, a collection's items, and a toolbar
