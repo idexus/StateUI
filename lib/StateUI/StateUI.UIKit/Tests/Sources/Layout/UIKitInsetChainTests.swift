@@ -106,4 +106,43 @@ final class UIKitInsetChainTests: XCTestCase {
             XCTAssertEqual(scroller.scroller.contentInset.top, clear, accuracy: 1, "its clearance ignoring \(ignored.rawValue)")
         }
     }
+
+    /// A KEYBOARD COMING UP STANDS A PAGE'S CHAIN ON IT: a foot 40 tall at a stack page's content stands on a keyboard
+    /// 300 deep and on the screen's own foot as it goes, nothing of the application's changing; the scroller ignoring
+    /// the bottom runs under both, keeping clear of each.
+    func testAKeyboardComingUpStandsAPagesChainOnIt() throws {
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                ZStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(.bottom)
+                    .safeAreaInset(edge: .bottom, spacing: 0) { Text("Foot").height(40).id("foot") }
+                    .pageTitle("Notes")
+            } destination: { _ in Text("Pushed") }
+        }
+        defer { host.finish() }
+        func view(_ id: String) -> UIView? {
+            func find(_ element: MountedElement) -> MountedElement? {
+                element.id == .named(id) ? element : element.children.lazy.compactMap(find).first
+            }
+            return host.runtime.tree.root.flatMap(find).flatMap { ($0.native as? UIKitElement)?.view }
+        }
+        host.settle { host.frame(); return (view("foot")?.frame.height ?? 0) > 0 }
+        let foot = try XCTUnwrap(view("foot"))
+        let window = try XCTUnwrap(foot.window)
+        let screen = window.screen
+        let scroller = try XCTUnwrap(view("scroller") as? UIKitPageScroller)
+        let bottom = { (view: UIView) in view.convert(view.bounds, to: window).maxY }
+        let system = window.safeAreaInsets.bottom
+        for keyboard in [300.0, 0] {
+            let frame = CGRect(x: 0, y: screen.bounds.maxY - keyboard, width: screen.bounds.width, height: max(keyboard, 1))
+            NotificationCenter.default.post(name: UIResponder.keyboardWillChangeFrameNotification, object: nil, userInfo: [
+                UIResponder.keyboardFrameEndUserInfoKey: NSValue(cgRect: frame),
+                UIResponder.keyboardAnimationDurationUserInfoKey: 0.0,
+            ])
+            let over = max(system, keyboard)
+            host.settle { host.frame(); return abs(bottom(foot) - (window.bounds.maxY - over)) < 1 }
+            XCTAssertEqual(bottom(foot), window.bounds.maxY - over, accuracy: 1, "on what stands at the foot, \(keyboard)")
+            XCTAssertEqual(bottom(scroller.scroller), window.bounds.maxY, accuracy: 1, "under both, \(keyboard)")
+            XCTAssertEqual(scroller.scroller.contentInset.bottom, over + 40, accuracy: 1, "clear of each, \(keyboard)")
+        }
+    }
 }

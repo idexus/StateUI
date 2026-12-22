@@ -16,6 +16,7 @@ final class AndroidInsetChainTests: XCTestCase {
             ("testAnEdgeTurnedAndBackBeforeALayoutLeavesTheMotion", testAnEdgeTurnedAndBackBeforeALayoutLeavesTheMotion),
             ("testAPagesChainStandsItsBandsBelowTheBarsAndItsContentUnderThem",
              testAPagesChainStandsItsBandsBelowTheBarsAndItsContentUnderThem),
+            ("testAKeyboardComingUpStandsAPagesChainOnIt", testAKeyboardComingUpStandsAPagesChainOnIt),
         ]
     }
 
@@ -177,25 +178,55 @@ final class AndroidInsetChainTests: XCTestCase {
             host.layOut()
             let heading = try XCTUnwrap(host.view(id: .named("heading")))
             let scroller = try XCTUnwrap(host.view(id: .named("scroller")) as? AndroidScrollView)
-            // Where each stands from the outermost view, as Android draws it: each view's top and move up the tree.
-            @MainActor func top(_ view: AndroidView) -> Double {
-                Java.frame {
-                    var (y, each) = (0.0, view.outermost)
-                    while true {
-                        y += Double(Java.callInt(each, TestJava.getTop)) + Double(Java.callFloat(each, Self.getTranslationY))
-                        guard let parent = Java.callObject(each, JavaAPI.getParent),
-                              Java.jni.IsInstanceOf(Java.env, parent, JavaAPI.view) != 0
-                        else { break }
-                        y -= Double(Java.callInt(parent, JavaAPI.getScrollY))
-                        each = parent
-                    }
-                    return y / view.density
-                }
-            }
-            let bars = top(heading) - top(scroller)
+            let bars = Self.top(heading) - Self.top(scroller)
             XCTAssertGreaterThanOrEqual(bars, 0, "the heading below whatever stands over the page")
             let padding = Double(Java.callInt(scroller.scrollers[0].reference, TestJava.getPaddingTop)) / scroller.density
             XCTAssertEqual(padding, bars + 35, accuracy: 1, "clear of both at once")
+        }
+    }
+
+    /// A KEYBOARD COMING UP STANDS A PAGE'S CHAIN ON IT: a foot 40 tall at a stack page's content stands on a keyboard
+    /// 300 deep and on the navigation bar as it goes, nothing of the application's changing; the scroller ignoring the
+    /// bottom runs under both, keeping clear of each.
+    func testAKeyboardComingUpStandsAPagesChainOnIt() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    ZStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(.bottom)
+                        .safeAreaInset(edge: .bottom, spacing: 0) { Text("Foot").height(40).id("foot") }
+                        .pageTitle("Notes")
+                } destination: { _ in Text("Pushed") }
+            }
+            for keyboard in [600, 0] as [Int32] {
+                host.insetsChanged(left: 0, top: 48, right: 0, bottom: 96, keyboard: keyboard)
+                host.layOut()
+                let foot = try XCTUnwrap(host.view(id: .named("foot")))
+                let scroller = try XCTUnwrap(host.view(id: .named("scroller")) as? AndroidScrollView)
+                let height = { (view: AndroidView) in
+                    Java.frame { Double(Java.callInt(view.outermost, TestJava.getHeight)) / view.density }
+                }
+                let (room, over) = (1920 / foot.density, Double(max(96, keyboard)) / foot.density)
+                XCTAssertEqual(Self.top(foot) + height(foot), room - over, accuracy: 1, "on what stands at the foot")
+                XCTAssertEqual(Self.top(scroller) + height(scroller), room, accuracy: 1, "under both")
+                let clear = Double(Java.callInt(scroller.scrollers[0].reference, TestJava.getPaddingBottom)) / scroller.density
+                XCTAssertEqual(clear, over + 40, accuracy: 1, "clear of each")
+            }
+        }
+    }
+
+    /// Where `view` stands from the outermost view, as Android draws it: each view's top and move up the tree.
+    @MainActor private static func top(_ view: AndroidView) -> Double {
+        Java.frame {
+            var (y, each) = (0.0, view.outermost)
+            while true {
+                y += Double(Java.callInt(each, TestJava.getTop)) + Double(Java.callFloat(each, getTranslationY))
+                guard let parent = Java.callObject(each, JavaAPI.getParent),
+                      Java.jni.IsInstanceOf(Java.env, parent, JavaAPI.view) != 0
+                else { break }
+                y -= Double(Java.callInt(parent, JavaAPI.getScrollY))
+                each = parent
+            }
+            return y / view.density
         }
     }
 }
