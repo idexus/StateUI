@@ -951,6 +951,24 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertNotEqual(widths().bar, before)
         XCTAssertEqual(widths().drawn, widths().bar, "the window narrower")
     }
+
+    /// THE ROOM BESIDE A STACK'S PAGES IS THEIR GROUND: under an inset around it in a sheet stands the window's color, as
+    /// under the pages - or the stack's own background - and never the system's own sheet.
+    @MainActor
+    func testAnInsetAroundASheetsStackStandsOnItsPagesGround() throws {
+        for own in [nil, Color(hex: 0x204060)] {
+            let host = UIKitRuntime.running(reducesMotion: true) { PaintedWindowsSheet(own: own) }
+            defer { host.finish() }
+            let field = { (host.runtime.tree.root?.first(id: .named("field"))?.native as? UIKitElement)?.view }
+            let stack = { (host.runtime.tree.root?.first(type: .navigationStack)?.native as? UIKitElement)?.controller }
+            host.settle { field()?.window != nil && stack()?.parent?.view.window != nil }
+            let beside = try XCTUnwrap(stack()?.parent?.view, "the frame around the stack")
+            XCTAssertTrue(try XCTUnwrap(field()).isDescendant(of: beside))
+            let wanted = try XCTUnwrap(UIColor(stateUI: (own ?? Color(hex: 0x512BD4)).memberValue))
+            host.settle { beside.backgroundColor == wanted }
+            XCTAssertEqual(beside.backgroundColor, wanted, "its own \(String(describing: own))")
+        }
+    }
 }
 
 /// A page that names itself.
@@ -974,5 +992,22 @@ private struct WindowPaintedPage: View {
 
     var body: some View {
         Text("Plain").onCreated { window.background = .color(Color(hex: 0x512BD4)) }
+    }
+}
+
+/// A window painted, whose sheet is a stack with a field around it.
+private struct PaintedWindowsSheet: View {
+    let own: Color?
+    @Environment(\.window) private var window
+
+    var body: some View {
+        Text("Plain").onCreated { window.background = .color(Color(hex: 0x512BD4)) }
+            .sheet(isPresented: State(wrappedValue: true).projectedValue) { tour }
+    }
+
+    private var tour: some View {
+        let stack = NavigationStack(State(wrappedValue: [Int]()).projectedValue) { Text("Stop") } destination: { _ in Text("Next") }
+            .safeAreaInset(edge: .bottom) { TextField(State(wrappedValue: "").projectedValue).id("field") }
+        return own.map { stack.background($0) } ?? stack
     }
 }

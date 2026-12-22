@@ -62,7 +62,17 @@ final class UIKitArrangementController: UIViewController, UIKitSheetStanding {
             if shown.superview === view { view.bringSubviewToFront(shown) } else { view.addSubview(shown) }
         }
         held = views
+        showGround()
         view.setNeedsLayout()
+    }
+
+    /// Stands the insets on what the arrangement's pages stand on (`insetsGround`), in a sheet as in a window; on what is
+    /// behind it while it holds none.
+    /// Design: docs/design/host/pages.md#a-pages-ground
+    func showGround() {
+        let ground = held.isEmpty ? nil : element.flatMap { HostBrush($0.insetsGround.painted).firstColor }
+        let color = ground.flatMap(UIColor.init(stateUI:))
+        if view.backgroundColor != color { view.backgroundColor = color }
     }
 
     override func viewSafeAreaInsetsDidChange() {

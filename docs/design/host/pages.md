@@ -199,6 +199,10 @@ changes, its pages are drawn again (`pagesGroundedAnew`), and a page made
 under it presents the background it never wrote. A window whose color
 changes stands every page in it (`MountedElement.pages`) on the new one.
 
+What shows beside an arrangement's pages, under the insets around it, is their ground
+too: what a page of it stands on where it says nothing (`insetsGround`), in a sheet as
+in a window. In a sidebar it is the sidebar's material, and nothing is drawn over it.
+
 A surface laid over the page - a sheet, a sidebar sliding over the detail -
 stands on the window's background where the application says nothing of it
 (`overlaidGround`), so the window's color reaches every surface the user

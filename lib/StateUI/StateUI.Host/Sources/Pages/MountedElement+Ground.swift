@@ -35,6 +35,19 @@ extension MountedElement {
         return nil
     }
 
+    /// What shows beside this arrangement's pages, under the insets around it: what its pages stand on where they say
+    /// nothing - its own background, else the nearest around it, else its window's; empty in a sidebar, whose material
+    /// shows there, and where none says one.
+    /// Design: docs/design/host/pages.md#a-pages-ground
+    @MainActor public var insetsGround: HostMaterial {
+        var (child, each) = (self, parent)
+        while let element = each, value(.background) == nil {
+            if element.type == .sidebarView, element.children.first === child { return HostMaterial(nil) }
+            (child, each) = (element, element.parent)
+        }
+        return HostMaterial(pageBackground ?? enclosing(type: .window)?.value(.background))
+    }
+
     /// What a host draws behind this element: a page's background (`pageBackground`), none for an arrangement - its
     /// background is its pages' - and any other element's own.
     /// Design: docs/design/host/pages.md#a-pages-ground

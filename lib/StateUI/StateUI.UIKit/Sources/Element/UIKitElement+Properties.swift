@@ -43,6 +43,7 @@ extension UIKitElement {
         for page in element.pagesGroundedAnew(by: changed) {
             (page.native as? UIKitElement)?.applyProperties(changed: [.background])
         }
+        if changed.contains(.background), container?.isViewLoaded == true { container?.showGround() }
         guard let view else {
             if !changed.isDisjoint(with: MountedElement.arrangedProperties) { parent?.invalidateMeasurements() }
             return

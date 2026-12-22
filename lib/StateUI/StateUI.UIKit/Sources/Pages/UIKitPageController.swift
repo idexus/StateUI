@@ -248,6 +248,7 @@ extension UIViewController {
     /// Has every page under this controller - its children, and what it presents - show its background again.
     func showPageBackgrounds() {
         (self as? UIKitPageController)?.showBackground()
+        (self as? UIKitArrangementController)?.showGround()
         for child in children { child.showPageBackgrounds() }
         presentedViewController?.showPageBackgrounds()
     }
