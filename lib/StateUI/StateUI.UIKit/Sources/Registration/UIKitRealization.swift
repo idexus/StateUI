@@ -11,7 +11,7 @@
 /// Design: docs/design/contracts/dictionary.md#marks
 enum UIKitRealization {
     /// The entries this host realizes none of yet: it shows each one's name in red where it belongs.
-    static let unrealized: [any ElementContract.Type] = [SafeAreaInsetContract.self]
+    static let unrealized: [any ElementContract.Type] = []
 
     /// The entries an iPhone and an iPad will not have; none.
     static let notPlanned: [(any ElementContract.Type, reason: String)] = []
@@ -32,8 +32,14 @@ enum UIKitRealization {
     /// Design: docs/design/views/controls.md#a-toggles-form
     static let platformToggle = ToggleForm.switch
 
+    /// What of an inset UIKit leaves out: one an arrangement holds as its own.
+    private static let arrangementsInset = "An arrangement's own inset - one written on a stack, tabs or a sidebar "
+        + "view - is kept the arrangement's and stands nowhere on the screen."
+
     /// Every record, beside what the registry's export says.
     static let records: [HostRecord] = [
+        .partial(SafeAreaInsetContract.edge, missing: arrangementsInset),
+        .complete(SafeAreaInsetContract.spacing),
         .complete(BottomViewContract.scrollEdge),
         // MARK: Tiers - a member every wearer realizes alike
         .complete(BarElementContract.barBackground),

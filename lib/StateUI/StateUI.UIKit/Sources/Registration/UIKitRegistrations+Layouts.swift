@@ -75,6 +75,10 @@ extension UIKitRegistrations {
             fill.applies(LayoutMembers.regionMembers) { view, values in applyBox(view, values) }
         }
 
+        // An inset stands on the ZStack: its views where its chain's one operation puts them.
+        // Design: docs/design/host/layout.md#an-inset-chain
+        registry.add(SafeAreaInsetContract.self, create: { _ in UIKitZStackView() }) { _ in }
+
         // A custom layout stands on the ZStack: its children where its run of placements puts them.
         registry.add(LayoutContract.self, create: { _ in
             let layout = UIKitZStackView()
