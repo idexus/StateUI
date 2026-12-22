@@ -38,7 +38,8 @@ See [the dictionary](README.md) for how a mark is given.
 <tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>1 ✅</td><td>custom <code>NSView</code> over the page's foot</td></tr></tbody>
 <tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>1 ✅</td><td>custom <code>UIView</code> over the page's foot, its edge <code>UIScrollEdgeElementContainerInteraction</code></td></tr></tbody>
 <tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>1 ✅</td><td>custom <code>ViewGroup</code> child of the page, beneath its content</td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>1 ✅</td><td>custom <code>Panel</code> child of the page, beneath its content</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2">WinUI 3</td><td align="center">❌</td><td>1 ✅</td><td>custom <code>Panel</code> child of the page, beneath its content</td></tr>
+<tr><td colspan="3">threw Rectangle stands in no window yet</td></tr></tbody>
 <tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>1 ☑️</td><td><code>AdwToolbarView</code> bottom bar</td></tr></tbody>
 <tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>1 ✅</td><td><code>&lt;div&gt;</code> over the page's foot</td></tr></tbody>
 </table>

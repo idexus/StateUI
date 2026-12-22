@@ -1,3 +1,3 @@
 # revision 9.1
-BottomView: ✅
+BottomView: ❌ threw Rectangle stands in no window yet
 BottomView.scrollEdge: ✅
