@@ -11,7 +11,7 @@ import CStateUIGTK
 /// builds what a cell holds and decides what a click and Return open. The list is a room: it asks for none, and stands where it is put.
 /// Design: docs/design/platforms/gtk/items.md
 @MainActor
-final class GTKItemsView: GTKLayoutView, GTKPageScroller {
+final class GTKItemsView: GTKLayoutView, InsetScroller {
     let holders: ItemHolders
 
     private let scroller = GTKWidgetView { gtk_scrolled_window_new() }
@@ -353,7 +353,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
     /// The scrolled window moved: the entries in view are told, and the edges over the page follow.
     private func scrolled() {
         tellShowing()
-        localEdgesChanged()
+        scrollEdgesChanged()
     }
 
     // MARK: - What the list says

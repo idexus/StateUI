@@ -44,7 +44,7 @@ final class WinUIElement: NativeElement {
 
     // MARK: - The native half's part in a patch
 
-    var insetScroller: (any InsetScroller)? { view as? any WinUIPageScroller }
+    var insetScroller: (any InsetScroller)? { view as? any InsetScroller }
 
     var presentsView: Bool { view != nil }
 

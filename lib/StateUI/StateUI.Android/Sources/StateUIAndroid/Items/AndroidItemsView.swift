@@ -10,7 +10,7 @@ import CStateUIAndroid
 /// TalkBack; StateUI builds what a cell holds and decides what a tap selects and opens (`ItemsTap`).
 /// Design: docs/design/platforms/android/items.md
 @MainActor
-final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScroller {
+final class AndroidItemsView: AndroidView, AndroidRefreshing, InsetScroller {
     let holders: ItemHolders
 
     private var layout = ItemsLayout.list()
@@ -194,7 +194,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     func showing(_ identities: [String]) {
         guard !released else { return }
         holders.showing(identities)
-        localEdgesChanged()
+        scrollEdgesChanged()
     }
 
     // MARK: - A page's scroller

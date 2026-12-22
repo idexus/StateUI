@@ -57,4 +57,22 @@ extension MountedElement {
         guard type == .safeAreaInset, wrapsContent else { return nil }
         return children.first { writingOrder[$0.id] == 0 }
     }
+
+    /// An inset's layer: the child written after its content - its only child, for an arrangement's own inset -
+    /// told by where it was written, before an anchor stands for anything; nil for any other view.
+    public var insetLayer: MountedElement? {
+        guard type == .safeAreaInset else { return nil }
+        return wrapsContent ? children.first { writingOrder[$0.id] == 1 } : children.first
+    }
+
+    /// This inset's band: its side as its direction lays its edge out, its spacing, and whether its layer shows a
+    /// view; nil for any other view.
+    var band: SafeAreaInsetArithmetic.Band? {
+        guard type == .safeAreaInset,
+              let edge = value(SafeAreaInsetContract.edge.token).flatMap(SafeAreaEdge.init(memberValue:))
+        else { return nil }
+        let spacing = value(SafeAreaInsetContract.spacing.token)?.number ?? 0
+        let shows = insetLayer?.arrangedChildren.contains { $0.value(.isVisible) != .bool(false) } ?? false
+        return SafeAreaInsetArithmetic.Band(side: RoomSide(edge, direction: layoutDirection), spacing: spacing, shows: shows)
+    }
 }

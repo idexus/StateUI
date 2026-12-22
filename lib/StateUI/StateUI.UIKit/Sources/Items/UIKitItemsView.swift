@@ -321,7 +321,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         holders.showing(shownIdentities)
-        localEdgesChanged()
+        scrollEdgesChanged()
     }
 
     /// Tells the tree every item selected now.

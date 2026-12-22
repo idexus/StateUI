@@ -83,17 +83,13 @@ final class AndroidPageView: AndroidSingleChildView {
         let (whole, clear) = place.map { ($0.above, $0.safe) } ?? (pageBounds, safe)
         // The page's space, a chain at its content standing its bands by it. Design: docs/design/host/layout.md#a-rooms-chain
         page?.standsContent(in: LayoutSpace(whole: whole, safe: clear, ground: whole))
-        let room = SafeAreaArithmetic.room(
-            safe: clear, whole: whole, edges: page?.contentIgnoresSafeArea ?? [],
-            direction: page?.layoutDirection ?? direction)
+        let room = page?.contentRoom ?? clear
         item.view.layout(SingleChildArithmetic.place(of: item, in: room, direction: direction))
         if let place {
             toolbar?.layout(Rect(x: bounds.x, y: place.bar.y, width: bounds.width, height: place.bar.height))
             line.layout(Rect(x: bounds.x, y: place.bar.y, width: bounds.width, height: 1))
         }
         topLine.layout(Rect(x: bounds.x, y: safe.y, width: bounds.width, height: 1))
-        if let page, let scroller = page.pageScroller?.android.view as? AndroidPageScroller {
-            page.keepClear(on: scroller, measure: AndroidZStackView.measure)
-        }
+        page?.keepsScrollerClear(measure: AndroidZStackView.measure)
     }
 }

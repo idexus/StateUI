@@ -7,7 +7,7 @@
 /// A ScrollView: a StateUI layout holding WinUI's own scroller around the document it moves.
 /// Design: docs/design/platforms/winui/layout.md#scrolling
 @MainActor
-final class WinUIScrollView: WinUILayoutView {
+final class WinUIScrollView: WinUILayoutView, InsetScroller {
     /// Says, on a display frame, where the user moved the scroller from and to, in DIPs.
     var onOffsetChanged: ((Point, Point) -> Void)?
 
@@ -177,7 +177,7 @@ final class WinUIScrollView: WinUILayoutView {
     /// The scroller's view changed: the program's move arriving, or the user's, joined to the moves before it until
     /// the display's next frame.
     private func scrolled(to standing: Point) {
-        localEdgesChanged()
+        scrollEdgesChanged()
         guard let moved = scrollerOffset.toolkitMoved(to: standing) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)
     }

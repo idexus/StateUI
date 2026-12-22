@@ -34,7 +34,7 @@ final class WebItemsView: WebDOMView {
         attribute("class", "stateui-items")
         listen("scroll") { [weak self] in
             self?.holders.viewportMoved()
-            self?.localEdgesChanged()
+            self?.scrollEdgesChanged()
         }
         // The room an empty cell keeps, down and across, as every host's does (`ItemHolders.estimatedExtent`).
         style("--stateui-item-down", WebCSS.pixels(ItemHolders.estimatedExtent(across: false)))

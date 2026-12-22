@@ -26,7 +26,7 @@ extension MountedElement {
     /// The surfaces over each edge of this scroller's window, the outermost first: the bands of the chains reaching
     /// it, and its room's bars - which a room's chain gives with its bands.
     var edgeSurfaces: [RoomSide: [EdgeSurface]] {
-        var surfaces = chainPartStands ? [:] : roomKeepingIt?.ownEdges ?? [:]
+        var surfaces = native.insetScroller?.scrollClearances.chain != nil ? [:] : roomKeepingIt?.ownEdges ?? [:]
         for key in chainContributions.keys.sorted() {
             guard let each = chainContributions[key], each.head.object?.reaches(self) == true else { continue }
             surfaces.merge(each.edges) { $0 + $1 }
@@ -37,8 +37,9 @@ extension MountedElement {
     /// How deep this scroller's rows rest on each side: what it keeps clear, its room's own part among it where its host
     /// pads it itself; none for a view that scrolls not at all.
     private var restingClearance: Clearance {
-        guard let kept = native.insetScroller?.scrollClearances.combined else { return .none }
-        guard !chainPartStands, let room = roomKeepingIt, room.padsItsScrollerItself else { return kept }
+        guard let parts = native.insetScroller?.scrollClearances else { return .none }
+        let kept = parts.combined
+        guard parts.chain == nil, let room = roomKeepingIt, room.padsItsScrollerItself else { return kept }
         let own = room.clearanceByItsSpace
         return Clearance(top: kept.top + own.top, left: kept.left + own.left, bottom: kept.bottom + own.bottom,
                          right: kept.right + own.right)

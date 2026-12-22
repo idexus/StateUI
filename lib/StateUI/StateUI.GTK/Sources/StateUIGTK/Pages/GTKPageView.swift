@@ -25,8 +25,6 @@ final class GTKPageView: GTKSingleChildView {
     override func arrange(in bounds: Rect) {
         page?.standsContent(in: LayoutSpace(whole: bounds, safe: bounds, ground: bounds))
         super.arrange(in: bounds)
-        if let page, let scroller = page.pageScroller?.gtk.view as? GTKPageScroller {
-            page.keepClear(on: scroller, measure: GTKZStackView.measure)
-        }
+        page?.keepsScrollerClear(measure: GTKZStackView.measure)
     }
 }

@@ -42,7 +42,7 @@ final class AppKitCollectionView: NSCollectionView {
 /// Design: docs/design/platforms/appkit/items.md
 @MainActor
 final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWidthConstrainedMeasuring,
-    NSCollectionViewDelegate, AppKitPageScroller {
+    NSCollectionViewDelegate, InsetScroller {
     override func accessibilityChildren() -> [Any]? {
         AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
     }
@@ -317,7 +317,7 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
 
     @objc private func scrolled() {
         holders.showing(shownIdentities)
-        localEdgesChanged()
+        scrollEdgesChanged()
     }
 
     // MARK: - What the user does

@@ -30,7 +30,7 @@ final class ScrollEdgesTests: XCTestCase {
         room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
         let scroller = try XCTUnwrap(room.pageScroller)
         (scroller.native as? NoView)?.scroller = recording
-        room.keepClear(on: recording, measure: measure)
+        room.keepsScrollerClear(measure: measure)
         if let head = room.roomChainHead {
             head.placesChildren(by: try XCTUnwrap(
                 head.insetChainToPlaceChildren(in: whole, measure: measure)))
@@ -106,10 +106,10 @@ final class ScrollEdgesTests: XCTestCase {
         XCTAssertEqual(native.shownEdges.last?[.top]?.boundary.covered, false, "bare at once")
         let shown = native.shownEdges.count
         recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
-        recording.localEdgesChanged()
+        recording.scrollEdgesChanged()
         XCTAssertEqual(native.shownEdges.count, shown + 1)
         XCTAssertEqual(native.shownEdges.last?[.top]?.boundary.covered, true, "covered as it stands on")
-        recording.localEdgesChanged()
+        recording.scrollEdgesChanged()
         XCTAssertEqual(native.shownEdges.count, shown + 1, "the same edges: nothing shown")
     }
 
@@ -159,7 +159,7 @@ final class ScrollEdgesTests: XCTestCase {
             (0, nil),
         ] {
             recording.standing = (Point(x: 0, y: stands), Point(x: 0, y: 400))
-            recording.localEdgesChanged()
+            recording.scrollEdgesChanged()
             XCTAssertEqual(heading.shownGrounds.last, .some(ground), "\(stands) on")
         }
         XCTAssertEqual(heading.shownGrounds.count, 2, "told as it turned alone")
@@ -182,7 +182,7 @@ final class ScrollEdgesTests: XCTestCase {
                     .node
             }, recording: recording)
             recording.standing = (Point(x: 0, y: 100), Point(x: 0, y: 400))
-            recording.localEdgesChanged()
+            recording.scrollEdgesChanged()
             for words in ["Twenty", "Thirty"] {
                 let shown = try XCTUnwrap(layer(saying: words, under: benches.last?.element(.page))).shownGrounds.last ?? nil
                 XCTAssertEqual(shown?.frame, drawn[words]?.0, "\(words), \(spacing) apart")
@@ -216,7 +216,7 @@ final class ScrollEdgesTests: XCTestCase {
                 .node
         }, recording: recording)
         recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
-        recording.localEdgesChanged()
+        recording.scrollEdgesChanged()
         let page = try XCTUnwrap(benches.last?.element(.page))
         let heading = try XCTUnwrap(layer(saying: "Thirty", under: page))
         XCTAssertNotNil(page.pageHue, "the page says its background")
@@ -239,7 +239,7 @@ final class ScrollEdgesTests: XCTestCase {
                 .node
         }, recording: recording)
         recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
-        recording.localEdgesChanged()
+        recording.scrollEdgesChanged()
         let bench = try XCTUnwrap(benches.last)
         let heading = try XCTUnwrap(layer(saying: "Thirty", under: bench.element(.page)))
         XCTAssertNotNil(heading.shownGrounds.last ?? nil, "the rows under it")
@@ -248,7 +248,7 @@ final class ScrollEdgesTests: XCTestCase {
         let room = try XCTUnwrap(bench.element(.page))
         let next = EdgeScroller()
         (try XCTUnwrap(room.pageScroller).native as? NoView)?.scroller = next
-        room.keepClear(on: next, measure: measure)
+        room.keepsScrollerClear(measure: measure)
         let head = try XCTUnwrap(room.roomChainHead)
         head.placesChildren(by: try XCTUnwrap(
             head.insetChainToPlaceChildren(in: whole, measure: measure)))
@@ -267,7 +267,7 @@ final class ScrollEdgesTests: XCTestCase {
                 .node
         }, recording: recording)
         recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
-        recording.localEdgesChanged()
+        recording.scrollEdgesChanged()
         let heading = try XCTUnwrap(layer(saying: "Thirty", under: benches.last?.element(.page)))
         XCTAssertEqual(heading.shownGrounds.last??.treatment, .hard)
         treatment.wrappedValue = .none
@@ -300,7 +300,7 @@ final class ScrollEdgesTests: XCTestCase {
                         try XCTUnwrap(layer(saying: "Twenty", under: panes[1]))]
         for (scrolled, drawn) in [(0, [true, false]), (1, [true, true])] {
             rows[scrolled].standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
-            rows[scrolled].localEdgesChanged()
+            rows[scrolled].scrollEdgesChanged()
             XCTAssertEqual(headings.map { ($0.shownGrounds.last ?? nil) != nil }, drawn, "pane \(scrolled) scrolled")
         }
     }
@@ -415,8 +415,8 @@ final class ScrollEdgesTests: XCTestCase {
             XCTAssertNil(room.barEdges[.top], "at rest")
             let told = native.shownBarEdges.count
             recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
-            recording.localEdgesChanged()
-            recording.localEdgesChanged()
+            recording.scrollEdgesChanged()
+            recording.scrollEdgesChanged()
             XCTAssertEqual(room.barEdges[.top], BarEdge(treatment: .automatic, holdsLine: line), "an inset: \(inset)")
             XCTAssertEqual(native.shownBarEdges.count, told + 1, "told once")
         }
@@ -432,7 +432,7 @@ final class ScrollEdgesTests: XCTestCase {
             whole: whole, safe: Rect(x: 0, y: 60, width: 300, height: 500), ground: whole))
         for (stands, sides) in [(0.0, [RoomSide.bottom]), (200, [.top, .bottom]), (400, [.top])] {
             recording.standing = (Point(x: 0, y: stands), Point(x: 0, y: 400))
-            recording.localEdgesChanged()
+            recording.scrollEdgesChanged()
             XCTAssertEqual(Set(room.barEdges.keys), Set(sides), "\(stands) on")
         }
     }
@@ -454,7 +454,7 @@ final class ScrollEdgesTests: XCTestCase {
             }
             for (stands, top, bottom) in [(0.0, false, true), (100, true, true), (400, true, false)] {
                 recording.standing = (Point(x: 0, y: stands), Point(x: 0, y: 400))
-                recording.localEdgesChanged()
+                recording.scrollEdgesChanged()
                 XCTAssertEqual(room.barEdges[.top] != nil, top, "\(stands) on, an inset: \(inset)")
                 XCTAssertEqual(room.barEdges[.bottom] != nil, bottom, "\(stands) on, the foot")
             }
@@ -474,7 +474,7 @@ final class ScrollEdgesTests: XCTestCase {
         room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
         for (stands, shown) in [(0.0, false), (10, true), (0, false)] {
             recording.standing = (Point(x: 0, y: stands), Point(x: 0, y: 400))
-            recording.localEdgesChanged()
+            recording.scrollEdgesChanged()
             XCTAssertEqual(room.barEdges[.top] != nil, shown, "\(stands) on")
         }
     }
@@ -529,7 +529,7 @@ final class ScrollEdgesTests: XCTestCase {
             return treatment.wrappedValue.map { rows.scrollEdge($0, at: .top).node } ?? rows.node
         }, recording: recording)
         recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
-        recording.localEdgesChanged()
+        recording.scrollEdgesChanged()
         let room = try XCTUnwrap(benches.last?.element(.page))
         for (word, shown) in [(ScrollEdgeTreatment.hard, ScrollEdgeTreatment.hard), (ScrollEdgeTreatment.none, nil), (nil, .automatic)]
             as [(ScrollEdgeTreatment?, ScrollEdgeTreatment?)] {

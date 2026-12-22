@@ -13,7 +13,7 @@ import QuartzCore
 /// when it hears it stop.
 @MainActor
 final class AppKitScrollView: NSScrollView, AppKitHidingContents, AppKitWidthConstrainedMeasuring,
-    AppKitDirectedLayout {
+    AppKitDirectedLayout, InsetScroller {
     override func accessibilityChildren() -> [Any]? {
         AppKitHiddenContents.children(of: self) { super.accessibilityChildren() }
     }
@@ -279,7 +279,7 @@ final class AppKitScrollView: NSScrollView, AppKitHidingContents, AppKitWidthCon
             // Only a scroller the content left off its reach: a move stops a throw and cuts the stretch past an edge.
             scrollClip(to: reachable(normalized(standing(contentView.bounds.origin))))
         }
-        localEdgesChanged()
+        scrollEdgesChanged()
     }
 
     override func scrollWheel(with event: NSEvent) {
@@ -354,7 +354,7 @@ final class AppKitScrollView: NSScrollView, AppKitHidingContents, AppKitWidthCon
     /// The clip view moved: the user's move, told where it stands first - the report runs the render that writes
     /// the state back, and that write is told apart from an application's by where the scroller already stands.
     @objc private func clipBoundsChanged(_ notification: Notification) {
-        localEdgesChanged()
+        scrollEdgesChanged()
         guard let moved = scrollerOffset.toolkitMoved(to: Point(offset)) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)
     }

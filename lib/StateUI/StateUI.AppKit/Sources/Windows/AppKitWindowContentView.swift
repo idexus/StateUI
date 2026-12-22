@@ -200,16 +200,9 @@ extension AppKitWindowContentView {
         let safe = place?.safe ?? safeAreaRect.placed
         // The page's space, a chain at its content standing its bands by it. Design: docs/design/host/layout.md#a-rooms-chain
         visiblePage?.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
-        let room = SafeAreaArithmetic.room(
-            safe: safe, whole: whole,
-            edges: visiblePage?.contentIgnoresSafeArea ?? [], direction: visiblePage?.layoutDirection ?? .leftToRight)
+        let room = visiblePage?.contentRoom ?? safe
         page?.frame = NSRect(x: room.x, y: room.y, width: room.width, height: room.height)
-        let scroller = visiblePage?.pageScroller?.appKit.view as? AppKitPageScroller
-        if let scroller {
-            if let visiblePage { visiblePage.keepClear(
-                on: scroller, measure: AppKitZStackView.measure) }
-            else { scroller.keepClear(.none) }
-        }
+        visiblePage?.keepsScrollerClear(measure: AppKitZStackView.measure)
         footBar.stand(at: place)
         if topEdge.superview !== self, let page { addSubview(topEdge, positioned: .above, relativeTo: page) }
         topEdge.frame = barBand

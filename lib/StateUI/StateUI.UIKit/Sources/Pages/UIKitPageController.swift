@@ -232,18 +232,14 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
         let safe = Rect(x: inside.minX, y: inside.minY, width: inside.width, height: inside.height)
         // The page's space, a chain at its content standing its bands by it. Design: docs/design/host/layout.md#a-rooms-chain
         page?.element.standsContent(in: LayoutSpace(whole: wholeRect, safe: safe, ground: wholeRect))
-        let room = SafeAreaArithmetic.room(
-            safe: safe, whole: wholeRect,
-            edges: page?.element.contentIgnoresSafeArea ?? [], direction: page?.element.layoutDirection ?? .leftToRight)
+        let room = page?.element.contentRoom ?? safe
         // While a sidebar slides beside it, every box of the page follows the slide live and each text's words stand
         // laid out where they rest - UIKit gives the safe area of where the sidebar is going at once.
         bindWords(
             resting: slidingInset.map { Size(width: room.width + Double($0) - leadingSafeInset, height: room.height) },
             standing: room.width)
         page?.placedFrame = room
-        if let page, let scroller = page.element.pageScroller?.uiKit.view as? UIKitPageScroller {
-            page.element.keepClear(on: scroller, measure: UIKitZStackView.measure)
-        }
+        page?.element.keepsScrollerClear(measure: UIKitZStackView.measure)
         page?.view?.layoutIfNeeded()
         // What reads a frame says where it stands within this pass, and what that moves is laid out again: a room
         // UIKit alone narrowed - a sidebar sliding - places its layout in the frame that measured it.

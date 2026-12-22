@@ -339,7 +339,7 @@ final class RoomChainTests: XCTestCase {
 
     /// What a host does as it lays `room` out, its scroller `recording`.
     private func layOut(_ room: MountedElement, on recording: RoomScroller) {
-        room.keepClear(on: recording, measure: measure)
+        room.keepsScrollerClear(measure: measure)
     }
 
     /// `values` with each run of one value told once.

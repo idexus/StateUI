@@ -89,14 +89,9 @@ private final class UIKitPopoverView: UIView {
         // The popover's space, a chain at its content standing its bands by it.
         // Design: docs/design/host/layout.md#a-rooms-chain
         element?.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
-        let room = SafeAreaArithmetic.room(
-            safe: safe, whole: whole,
-            edges: element?.contentIgnoresSafeArea ?? [], direction: element?.layoutDirection ?? .leftToRight)
+        let room = element?.contentRoom ?? safe
         content.frame = CGRect(x: room.x, y: room.y, width: room.width, height: room.height)
-        if let element, let scroller = element.pageScroller?.uiKit.view as? UIKitPageScroller {
-            element.keepClear(
-                on: scroller, measure: UIKitZStackView.measure)
-        }
+        element?.keepsScrollerClear(measure: UIKitZStackView.measure)
     }
 
     override func safeAreaInsetsDidChange() {

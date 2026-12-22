@@ -79,7 +79,7 @@ final class WebScrollView: WebLayoutView, FramedScroller {
 
     /// The element scrolled: the user's movement, unless it is the program's move arriving.
     private func scrolled() {
-        localEdgesChanged()
+        scrollEdgesChanged()
         guard let moved = scrollerOffset.toolkitMoved(to: WebRelay.scroll(of: node)) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)
     }

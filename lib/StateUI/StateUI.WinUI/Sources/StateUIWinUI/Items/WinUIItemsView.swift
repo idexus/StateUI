@@ -10,7 +10,7 @@ import CStateUIWinUI
 /// tells Narrator; StateUI builds what a cell holds. The list is a room: it asks for none, and stands where it is put.
 /// Design: docs/design/platforms/winui/items.md
 @MainActor
-final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
+final class WinUIItemsView: WinUILayoutView, InsetScroller {
     let holders: ItemHolders
 
     /// WinUI's own list, which the relay's callbacks name.
@@ -257,7 +257,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
     /// The entries in view, told as the view or its extent changes: the edges over the page follow them.
     func showing(_ places: ClosedRange<Int>) {
         guard !released else { return }
-        localEdgesChanged()
+        scrollEdgesChanged()
         let identities = holders.identities
         holders.showing(places.clamped(to: 0...max(identities.count - 1, 0)).compactMap {
             identities.indices.contains($0) ? identities[$0] : nil

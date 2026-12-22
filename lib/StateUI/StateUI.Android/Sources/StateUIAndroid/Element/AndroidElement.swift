@@ -45,7 +45,7 @@ final class AndroidElement: NativeElement {
 
     // MARK: - The native half's part in a patch
 
-    var insetScroller: (any InsetScroller)? { view as? any AndroidPageScroller }
+    var insetScroller: (any InsetScroller)? { view as? any InsetScroller }
 
     var presentsView: Bool { view != nil }
 

@@ -9,7 +9,7 @@ import CStateUIAndroid
 /// or the second inside the first for both - around the document it moves.
 /// Design: docs/design/platforms/android/layout.md#scrolling
 @MainActor
-final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
+final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing, InsetScroller {
     /// Says, on a display frame, where the user moved the scroller from and to, in points.
     var onOffsetChanged: ((Point, Point) -> Void)?
 
@@ -196,7 +196,7 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
 
     /// Android moved the scroller: where to, joined to the moves before it until the display's next frame.
     func scrolled() {
-        localEdgesChanged()
+        scrollEdgesChanged()
         guard let moved = scrollerOffset.toolkitMoved(to: standingOffset) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)
     }

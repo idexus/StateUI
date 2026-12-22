@@ -86,12 +86,7 @@ final class AppKitPaneView: AppKitSingleChildView, AppKitRoom, AppKitBarredRoom 
         // The page's space, a chain at its content standing its bands by it. Design: docs/design/host/layout.md#a-rooms-chain
         column?.visiblePage?.standsContent(in: LayoutSpace(whole: bounds.placed, safe: safe, ground: bounds.placed))
         super.layout()
-        let scroller = column?.visiblePage?.pageScroller?.appKit.view as? AppKitPageScroller
-        if let scroller {
-            if let page = column?.visiblePage { page.keepClear(
-                on: scroller, measure: AppKitZStackView.measure) }
-            else { scroller.keepClear(.none) }
-        }
+        column?.visiblePage?.keepsScrollerClear(measure: AppKitZStackView.measure)
         footBar.stand(at: place)
         if topEdge.superview !== self { addSubview(topEdge, positioned: .above, relativeTo: item?.view) }
         topEdge.frame = barBand

@@ -5,28 +5,28 @@
 @_spi(Host) @testable import StateUIHost
 import XCTest
 
-/// A scroller keeping its contributions clear: one geometry, one clearance applied.
+/// A scroller keeping clear what its room and its chains take: one geometry, one clearance applied.
 @MainActor
 final class InsetScrollerTests: XCTestCase {
     private func top(_ value: Double) -> Clearance { Clearance(top: value, left: 0, bottom: 0, right: 0) }
 
-    /// ONE GEOMETRY APPLIES ONE CLEARANCE: the page's and every local inset's together, never a sum on its way.
+    /// ONE GEOMETRY APPLIES ONE CLEARANCE: the room's part and the chains' together, never a sum on its way; a part gone
+    /// takes only its own.
     func testOneGeometryAppliesOneClearance() {
         let scroller = RecordingScroller()
-        scroller.keepClear(page: top(60), local: [1: top(30), 2: top(20)])
+        scroller.keepClear(room: top(60), chain: top(50))
         XCTAssertEqual(scroller.applied, [top(110)])
 
-        scroller.keepClear(page: top(60), local: [1: top(30)])
-        XCTAssertEqual(scroller.applied.last, top(90), "a band gone takes only its own part")
-        XCTAssertEqual(scroller.applied.count, 2)
+        scroller.keepClear(room: top(60), chain: nil)
+        XCTAssertEqual(scroller.applied, [top(110), top(60)], "the chains gone")
     }
 
-    /// A CONTRIBUTION GONE FROM ONE GEOMETRY TAKES ITS FOLLOWER WITH IT: nothing hears the scroller for it.
-    func testAContributionGoneTakesItsFollower() {
+    /// A ROOM'S PART TURNS UNDER A CHAIN'S AS IT STANDS.
+    func testARoomsPartLeavesAChainsStanding() {
         let scroller = RecordingScroller()
-        scroller.keepLocal(top(30), by: 3, follow: {})
-        scroller.keepClear(page: top(60), local: [1: top(20)])
-        XCTAssertNil(scroller.scrollClearances.followers[3])
+        scroller.keepClear(room: top(60), chain: top(50))
+        scroller.keepClear(top(20))
+        XCTAssertEqual(scroller.applied.last, top(70))
     }
 }
 

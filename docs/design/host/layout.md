@@ -987,17 +987,16 @@ A view lays its content in a layout space (`LayoutSpace`): `whole`, where the
 content may draw, `safe`, what stands clear of everything over the room, and
 `ground`, how far an inset's ground may reach. A room hands its space to its
 content path, and the insets along it are allocated once, outermost first, as
-one list of bands (`MountedElement.contentStanding`): an inset nested in
+one list of bands (`MountedElement.insetChainPlaces`): an inset nested in
 another is a band inside it, never a room of its own counted again. The
 content stands in what they leave safe, reaching out to `whole` on each edge
 it - or a scope on its path - ignores the safe area on, and its scroller keeps
 one clearance, from that room to what stays safe: under two top insets of 30
-and 20 below 60 of bars, 110, each counted once. A scroller keeps each
-contribution as a part of its own - the page's, and each chain's or local
-header's by its mount (`InsetScroller.keepLocal`) - and applies their sum,
-keeping its position and its end in that update (`ScrollArithmetic`); the
-page's part and a header's, given by one geometry, are handed together
-(`InsetScroller.keepClear(page:local:)`), never a sum on its way. A space
+and 20 below 60 of bars, 110, each counted once. A scroller keeps two parts
+clear (`ScrollClearances`) - its room's, and what the chains reaching it take
+together - handed to it at once (`MountedElement.keepClear(chain:)`), and
+applies their sum, keeping its position and its end in that update
+(`ScrollArithmetic`), never a sum on its way. A space
 also carries what the platform keeps inside the room (`ReservedRegion`): a
 division between two usable parts, or something standing over it. A child
 takes the space as it stands at its frame (`LayoutSpace.localized`), each
@@ -1165,7 +1164,7 @@ takes the same depths of the bars on each side at its own size. The scroller the
 works out - under bars 60 deep and two headings of 30 and 20, 110 - as the
 chain's part, and the room keeps none of its own, so nothing is counted twice;
 a heading gone, 90, in one more update. The room and its chain trade the
-clearance in one update each way (`keepClear(on:measure:)`): the room keeps
+clearance in one update each way (`keepsScrollerClear(measure:)`): the room keeps
 its own - 60 under bars 60 deep - while no chain's part stands on its scroller,
 whichever chain stood it, and takes it back in the update the last part goes,
 never nothing on the way nor both: an outer heading gone from a kept inner
@@ -1524,7 +1523,7 @@ a second ground. A scroller shows its edges where they turn and nowhere else
 (`scrollEdgesTurned`, `NativeElement.showScrollEdges`): a chain or its room
 keeping it clear otherwise, its rows standing elsewhere - a scroll, or a
 shorter list or a keyboard leaving them elsewhere with no scroll of their own,
-which every host tells as it tells a scroll (`localEdgesChanged`) - or a word
+which every host tells as it tells a scroll (`scrollEdgesChanged`) - or a word
 on its edges turned, which shows the edge alone and lays nothing out. The
 scroller hears its edges before its insets hear their grounds, so a toolkit
 drawing the ground itself has its layers named by then. It

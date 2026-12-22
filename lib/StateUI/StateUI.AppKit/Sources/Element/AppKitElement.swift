@@ -105,7 +105,7 @@ final class AppKitElement: NSObject, NativeElement {
 
     // MARK: - The native half's part in a patch
 
-    var insetScroller: (any InsetScroller)? { view as? any AppKitPageScroller }
+    var insetScroller: (any InsetScroller)? { view as? any InsetScroller }
 
     var presentsView: Bool { view != nil }
 

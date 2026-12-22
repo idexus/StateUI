@@ -131,9 +131,6 @@
     /// before.
     var roomMeasure: (@MainActor (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size)?
 
-    /// Whether a chain's part stands on this scroller now, whichever chain last stood it.
-    var chainPartStands = false
-
     var reportedFrame: [Double] = []
     var reportedPresentation: [Double] = []
     /// Whether the corner of the layout's frame last said was worked out while a place traveled.

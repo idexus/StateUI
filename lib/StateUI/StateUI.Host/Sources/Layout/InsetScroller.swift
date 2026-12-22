@@ -3,13 +3,14 @@
 
 @_spi(Host) import StateUI
 
-/// A scroller keeping clear both the page's bars and each local inset it stands under.
+/// A view a page scrolls by - a ScrollView's, an ItemsView's: it keeps clear what stands over it, and says where it
+/// stands.
 @_spi(Host) @MainActor public protocol InsetScroller: AnyObject {
-    /// Where the content stands, measured from its first row clear of the bars.
+    /// Where the content stands and the farthest it stands, measured from its first row clear of the bars.
     var standing: (offset: Point, reach: Point) { get }
-    /// The contributions to the inset its native view shows.
+    /// What it keeps clear, and for whom.
     var scrollClearances: ScrollClearances { get set }
-    /// Applies their sum to the platform's content and scroll indicators.
+    /// Applies what it keeps clear to the platform's content and scroll indicators.
     func applyClearance(_ value: Clearance)
     /// Says whether the room keeps its own part on this scroller - none while a chain at its content keeps the whole
     /// clearance - for a scroller whose room's part stands apart from its numbers, to apply with the next sum.
@@ -20,65 +21,40 @@ extension InsetScroller {
     /// A scroller whose room's part is in its numbers has nothing more to do.
     public func roomKeepsItsPart(_ keeps: Bool) {}
 
-    /// Sets the safe area imposed by the enclosing page.
+    /// Keeps `clearance` clear for its room, whatever chains keep on it.
     public func keepClear(_ clearance: Clearance) {
-        scrollClearances.page = clearance
-        applyClearance(scrollClearances.combined)
+        keepClear(room: clearance, chain: scrollClearances.chain)
     }
 
-    /// Sets every contribution at once - the page's and each local inset's, by its mount - and applies their sum once:
-    /// one geometry, one clearance, never a sum on its way.
-    /// Design: docs/design/host/layout.md#the-contents-room
-    public func keepClear(page: Clearance, local: [UInt64: Clearance]) {
-        scrollClearances.page = page
-        scrollClearances.local = local.filter { $0.value != .none }
-        scrollClearances.followers = scrollClearances.followers.filter { scrollClearances.local[$0.key] != nil }
-        applyClearance(scrollClearances.combined)
-    }
-
-    /// Tells local inset edges when their scroller moves or its content extent changes, and its own edges after them.
-    public func localEdgesChanged() {
-        for key in scrollClearances.followers.keys.sorted() { scrollClearances.followers[key]?() }
-        scrollClearances.edgesFollower?()
-    }
-
-    /// Sets the page's part and `part` as `mount`'s at once, and applies their sum once - the room keeping its own
-    /// part or not (`roomKeeps`) in the same update: a room's chain taking the whole clearance on from the page.
+    /// Keeps clear what its room takes and what the chains reaching it do, nil for no chain, in one update: one
+    /// geometry, one clearance, never a sum on its way.
     /// Design: docs/design/host/layout.md#a-rooms-chain
-    func keepClear(page: Clearance, part: Clearance, by mount: UInt64, roomKeeps: Bool) {
-        roomKeepsItsPart(roomKeeps)
-        scrollClearances.page = page
-        scrollClearances.followers[mount] = nil
-        if part == .none { scrollClearances.local.removeValue(forKey: mount) } else { scrollClearances.local[mount] = part }
+    func keepClear(room: Clearance, chain: Clearance?) {
+        (scrollClearances.room, scrollClearances.chain) = (room, chain)
         applyClearance(scrollClearances.combined)
     }
 
-    /// The part contributed by a particular inset layout.
-    func keepLocal(_ clearance: Clearance, by mount: UInt64, follow: (@MainActor () -> Void)? = nil) {
-        scrollClearances.followers[mount] = follow
-        if clearance == .none { scrollClearances.local.removeValue(forKey: mount) }
-        else { scrollClearances.local[mount] = clearance }
-        applyClearance(scrollClearances.combined)
+    /// Tells the scroller's edges it moved or its content's extent changed.
+    public func scrollEdgesChanged() {
+        scrollClearances.edgesFollower?()
     }
 }
 
-/// The safe-area clearances belonging to one scroller, retained independently by contributor.
+/// What a scroller keeps clear, each part by whom it is for.
 @_spi(Host) public struct ScrollClearances {
-    var followers: [UInt64: @MainActor () -> Void] = [:]
     /// What the scroller's edges follow it by, whatever it keeps clear: an edge beside it keeps nothing clear.
     var edgesFollower: (@MainActor () -> Void)?
-    var page = Clearance.none
-    var local: [UInt64: Clearance] = [:]
-    /// A scroller with no insets.
+    /// What its room's bars take.
+    var room = Clearance.none
+    /// What the chains reaching it take together; nil while none stands its part.
+    var chain: Clearance?
+    /// A scroller with nothing over it.
     public init() {}
 
+    /// Both parts together, which its host applies.
     var combined: Clearance {
-        local.keys.sorted().reduce(into: page) { sum, key in
-            guard let part = local[key] else { return }
-            sum.top += part.top
-            sum.bottom += part.bottom
-            sum.left += part.left
-            sum.right += part.right
-        }
+        guard let chain else { return room }
+        return Clearance(top: room.top + chain.top, left: room.left + chain.left,
+                         bottom: room.bottom + chain.bottom, right: room.right + chain.right)
     }
 }

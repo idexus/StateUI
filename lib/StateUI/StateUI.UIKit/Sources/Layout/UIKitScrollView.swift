@@ -146,7 +146,7 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
     func scrollViewDidScroll(_ scroller: UIScrollView) {
         // A scroll moves whatever stands in the scroller, whoever moved it: a frame read under it is said again.
         laidOut?()
-        localEdgesChanged()
+        scrollEdgesChanged()
         guard let moved = scrollerOffset.toolkitMoved(to: toolkitStanding) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)
     }

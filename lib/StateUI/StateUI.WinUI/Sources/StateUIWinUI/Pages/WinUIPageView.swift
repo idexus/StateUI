@@ -79,8 +79,6 @@ final class WinUIPageView: WinUISingleChildView {
         }
         page?.standsContent(in: LayoutSpace(whole: room, safe: room, ground: room))
         super.arrange(in: room)
-        if let page, let scroller = page.pageScroller?.winUI.view as? WinUIPageScroller {
-            page.keepClear(on: scroller, measure: WinUIZStackView.measure)
-        }
+        page?.keepsScrollerClear(measure: WinUIZStackView.measure)
     }
 }

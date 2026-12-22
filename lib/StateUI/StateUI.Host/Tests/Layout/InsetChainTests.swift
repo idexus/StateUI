@@ -84,6 +84,26 @@ final class InsetChainTests: XCTestCase {
         XCTAssertEqual(placed.contentRoom, room)
     }
 
+    /// AN ANCHOR STANDING FOR AN INSET'S CONTENT IS NEVER ITS LAYER: a hidden banner takes nothing and is not measured, a
+    /// shown one its depth, whatever the content stands on.
+    func testAnAnchorIsNeverTheInsetsLayer() throws {
+        for shows in [false, true] {
+            asked = [:]
+            let other = false
+            let head = try head {
+                ViewScope { if other { Text("Other") } else { Text("Body") } }
+                    .onCreated {}
+                    .safeAreaInset(edge: .top, spacing: 8) { Text("Thirty").isVisible(shows) }
+                    .node
+            }
+            XCTAssertEqual(head.children.first?.type, .anchor)
+            let placed = try places(head)
+            XCTAssertEqual(asked["Thirty"]?.count ?? 0, shows ? 1 : 0, "shown: \(shows)")
+            XCTAssertEqual(placed.places.first?.reserved, shows ? 38 : 0, "shown: \(shows)")
+            XCTAssertEqual(placed.contentRoom.y, shows ? 38 : 0, "shown: \(shows)")
+        }
+    }
+
     /// A CHAIN OF INSETS STANDS AS ONE ALLOCATION: the outer heading over the whole top, the rail under it, the words
     /// beside the rail, each inset on the path in the whole room.
     func testAChainOfInsetsStandsAsOneAllocation() throws {
@@ -644,7 +664,7 @@ final class InsetChainTests: XCTestCase {
         let recording = ApplyingScroller()
         (scroller.native as? NoView)?.scroller = recording
         inner.chainScroller = scroller.mount
-        recording.keepLocal(Clearance(top: 20, left: 0, bottom: 0, right: 0), by: scroller.mount)
+        recording.keepClear(room: .none, chain: Clearance(top: 20, left: 0, bottom: 0, right: 0))
         XCTAssertEqual(recording.applied.map(\.top), [20], "the inner inset's part, as it began the chain")
 
         head.placesChildren(by: placed)

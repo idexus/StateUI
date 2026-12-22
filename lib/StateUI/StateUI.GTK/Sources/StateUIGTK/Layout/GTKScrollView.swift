@@ -7,7 +7,7 @@
 /// A ScrollView: a StateUI layout holding GTK's own scroller around the document it moves.
 /// Design: docs/design/platforms/gtk/layout.md#scrolling
 @MainActor
-final class GTKScrollView: GTKLayoutView {
+final class GTKScrollView: GTKLayoutView, InsetScroller {
     /// Says, on a display frame, where the user moved the scroller from and to.
     var onOffsetChanged: ((Point, Point) -> Void)?
 
@@ -140,7 +140,7 @@ final class GTKScrollView: GTKLayoutView {
     /// The scroller's view changed: the user's move, joined to the moves before it until the display's next frame;
     /// the program's own move is its write's echo.
     private func scrolled(to standing: Point) {
-        localEdgesChanged()
+        scrollEdgesChanged()
         guard let moved = scrollerOffset.toolkitMoved(to: standing) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)
     }
