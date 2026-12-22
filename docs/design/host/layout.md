@@ -1065,8 +1065,8 @@ above, and only where the chain turned, so the words end: the holders below
 place by the chain the one above them placed by, which stands as they
 remember once they have. When each view lays out again is its toolkit's: each
 marks a view to lay out where its parent places it next - AppKit's `needsLayout`, UIKit's `setNeedsLayout`, Android's
-`requestLayout`, which stops at the parent laying out and has its place
-measure and lay the view out, WinUI's `InvalidateArrange` and GTK's
+`requestLayout`, which the parent's place honors by measuring and laying the
+view out even at the frame it stood at, WinUI's `InvalidateArrange` and GTK's
 `queue_allocate`. The Web places a call's layouts as one batch and the layouts
 told so in another round of the same call, until none is; there a chain's
 holder works the chain out again as its children are set, as a layout under
@@ -1075,9 +1075,13 @@ resizes it (`WebPlacements.sizedAnew`), and stands each child at an absolute
 box of its place (`WebLayoutView.standByChain`) before the browser's places
 are read, so the children travel there as every layout's do. Whichever holder places, the
 chain's clearance is kept as its first inset's part on the scroller its
-content is, and a view that began a chain once lets its own part go in the
-same update (`InsetScroller.keepLocal(_:)`), so the part passing on is never
-counted twice on its way.
+content is, and a view on the chain's path that began a chain once lets its own
+part go in the same update (`InsetScroller.keepLocal(_:)`), so the part passing
+on is never counted twice on its way; a former first inset off the path lets
+its part go as its own holder next places. A view wrapping its content touches
+the page's chrome where the children holding a declaration on its path turn in
+a patch (`declaringOnItsPath`), told by where each was written before it and
+after.
 
 ## A bar at the foot
 

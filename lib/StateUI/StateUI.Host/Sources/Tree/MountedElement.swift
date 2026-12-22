@@ -728,10 +728,12 @@
             childrenNeedArranging = false
 
         case .arranged(let childPatches):
+            let declaringBefore = declaringOnItsPath
             formerWritingOrder = writingOrder
             defer { formerWritingOrder = nil }
             writingOrder = Dictionary(childPatches.enumerated().map { ($1.id, $0) }) { first, _ in first }
             arrange(childPatches, tree: tree)
+            if declaringOnItsPath != declaringBefore { declaringTurned() }
             childrenNeedArranging = true
             // Other children stand at the places a layout program measures by.
             measuredAgainForItsLayout()

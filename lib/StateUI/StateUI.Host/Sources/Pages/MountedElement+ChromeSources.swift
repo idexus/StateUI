@@ -95,6 +95,21 @@ extension MountedElement {
         return place == 0 || Self.declarationTypes.contains(child.type)
     }
 
+    /// The children of a view wrapping its content that stand on a page's path holding a declaration; none for any
+    /// other view, whose children all stand on it.
+    var declaringOnItsPath: Set<ElementID> {
+        guard wrapsContent else { return [] }
+        return Set(held.lazy.filter { self.standsOnItsPath($0) && $0.holdsDeclarations }.map(\.id))
+    }
+
+    /// The children holding a declaration on a page's path through this view turned in a patch - a branch moved into
+    /// its private structure and emptied in the same one included: the chrome is touched where the view stands on
+    /// its page's path.
+    func declaringTurned() {
+        guard let tree, !tree.chromeTouched, standsOnAPagesPath else { return }
+        tree.chromeTouched = true
+    }
+
     /// Whether `child` stood on a page's path through this element before the patch being applied wrote its children
     /// anew; where none is being applied, whether it stands there.
     func stoodOnItsPath(_ child: MountedElement) -> Bool {

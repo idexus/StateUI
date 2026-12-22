@@ -199,6 +199,20 @@ final class RenderedChromeTests: XCTestCase {
         XCTAssertTrue(touches(Self.content(.changed([traded]))), "the group left the page's path")
     }
 
+    /// A DECLARATION GONE AS ITS BRANCH MOVES INTO AN INSET'S LAYER TOUCHES THE CHROME: the branch, emptied in the same
+    /// change that traded the two children's places, held the page's group before it.
+    func testADeclarationGoneAsItsBranchMovesIntoTheLayerTouchesTheChrome() {
+        let plain = HostPatch(id: .named("plain"), type: .zStack)
+        var inset = HostPatch(id: .named("inset"), type: .safeAreaInset)
+        inset.wrapsContent = true
+        inset.children = .arranged([Self.holder(.arranged([Self.group()])), plain])
+        _ = touches(Self.content(.arranged([inset])))
+
+        var traded = HostPatch(id: .named("inset"), type: .safeAreaInset)
+        traded.children = .arranged([plain, Self.holder(.arranged([]))])
+        XCTAssertTrue(touches(Self.content(.changed([traded]))), "the group left the page")
+    }
+
     private func touches(_ patch: HostPatch) -> Bool {
         runtime.tree.apply(patch, complete: false)
         return runtime.tree.takeChromeTouched()
