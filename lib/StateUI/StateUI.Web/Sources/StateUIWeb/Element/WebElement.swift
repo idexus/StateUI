@@ -125,9 +125,10 @@ final class WebElement: NativeElement {
         configurePopover()
         viewFrameReadersChanged()
         if let picture = view as? WebImageView, picture.onSized == nil {
-            picture.onSized = { [weak self] in
+            picture.onSized = { [weak self, weak picture] in
                 guard let self, let host else { return }
                 element.viewsSizedAnew(in: host.runtime)
+                if let picture { host.placements.sizedAnew(picture) }
             }
         }
     }

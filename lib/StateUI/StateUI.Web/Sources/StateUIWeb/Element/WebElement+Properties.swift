@@ -110,16 +110,18 @@ extension WebElement {
         guard let chain = element.insetChainToPlaceChildren(in: bounds, standardSpacing: 8, measure: Self.measuring)
         else { return nil }
         element.placesChildren(by: chain)
-        if element.beginsInsetChain { writeInsetChainSize() }
+        // Written on every run, in the room it stands in: a size its first inset asks there, and none - containment
+        // let go - on an inset that begins no chain any more.
+        writeInsetChainSize(fittedTo: room.width)
         return chain.run(of: element)
     }
 
     /// Writes the size the chain this inset begins asks as the size CSS takes its box to have, as a custom layout's
     /// is; nothing where it begins none, its box sized by what it holds.
     /// Design: docs/design/host/layout.md#a-size-written-on-the-view
-    func writeInsetChainSize() {
+    func writeInsetChainSize(fittedTo width: Double? = nil) {
         guard let view else { return }
-        let size = element.writtenInsetChainSize(standardSpacing: 8, measure: Self.measuring)
+        let size = element.writtenInsetChainSize(fittedTo: width, standardSpacing: 8, measure: Self.measuring)
         view.style("contain", size == nil ? nil : "size")
         view.style("contain-intrinsic-size", size.map { "\(WebCSS.signedPixels($0.width)) \(WebCSS.signedPixels($0.height))" })
     }
@@ -131,7 +133,12 @@ extension WebElement {
         guard element.layoutProgram == nil, let placed = web.placedElement?.view else {
             return web.measured(width: width, height: height).size
         }
-        return placed.withOwnWords { WebRelay.fitting(placed.node, width: width, height: height) }
+        // Offered and sized by its own stated sizes and bounds, as every host's layout child is.
+        let values = element.layoutValues
+        let fitted = placed.withOwnWords {
+            WebRelay.fitting(placed.node, width: values.offer(width), height: values.offerHeight(height))
+        }
+        return values.sized(fitted)
     }
 }
 

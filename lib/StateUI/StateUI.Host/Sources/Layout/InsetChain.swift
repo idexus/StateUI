@@ -100,17 +100,18 @@ extension MountedElement {
     }
 
     /// The size a host writes on the view of an inset beginning a chain where its toolkit takes the size as written -
-    /// the Web: as wide as the chain asks by itself, as tall as it asks in the width the view was last laid out to;
-    /// nil for any other view.
+    /// the Web: as wide as the chain asks by itself, as tall as it asks in `width` - its holder's room as it places,
+    /// else the width the view was last laid out to; nil for any other view.
     /// Design: docs/design/host/layout.md#a-size-written-on-the-view
     public func writtenInsetChainSize(
-        standardSpacing: Double, measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
+        fittedTo width: Double? = nil, standardSpacing: Double,
+        measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
     ) -> Size? {
         guard beginsInsetChain,
               let natural = insetChainSize(width: nil, height: nil, standardSpacing: standardSpacing, measure: measure)
         else { return nil }
-        let fitted = laidOutRoom.flatMap {
-            insetChainSize(width: $0.width, height: nil, standardSpacing: standardSpacing, measure: measure)
+        let fitted = (width ?? laidOutRoom?.width).flatMap {
+            insetChainSize(width: $0, height: nil, standardSpacing: standardSpacing, measure: measure)
         }
         return Size(width: natural.width, height: fitted?.height ?? natural.height)
     }

@@ -89,4 +89,62 @@ final class WebInsetChainTests: XCTestCase {
             XCTAssertEqual(try XCTUnwrap(frame("content"))[2], width - 100, accuracy: 0.5, "the content beside the rail")
         }
     }
+
+    /// A CHAIN THE BROWSER NARROWS ASKS THE HEIGHT ITS WORDS TAKE THERE: an inset as tall as its words beside a rail,
+    /// made narrower by the page alone, grows as they wrap onto more lines, and what follows it moves down with it -
+    /// with nothing reading its frame.
+    func testAChainTheBrowserNarrowsAsksTheHeightItsWordsTake() throws {
+        let host = WebRuntime.running {
+            VStack {
+                Text("Words long enough to wrap onto more lines as the room around them narrows, and more again")
+                    .safeAreaInset(edge: .start, spacing: 0) { Rectangle().fill(.green).width(100) }.id("inset")
+                Text("After").id("after")
+            }
+            .alignment(horizontal: .start, vertical: .top)
+        }
+        let frame = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.frameNumbers() }
+        host.settle { frame("after").map { $0[1] > 0 } == true }
+        let inset = try XCTUnwrap((host.runtime.tree.root?.first(id: .named("inset"))?.native as? WebElement)?.view?.node)
+        try WebBrowser.run("e.style.width = '400px'", on: inset)
+        host.settle { frame("inset").map { abs($0[2] - 400) < 0.5 } == true }
+        let (wide, below) = (try XCTUnwrap(frame("inset"))[3], try XCTUnwrap(frame("after"))[1])
+        try WebBrowser.run("e.style.width = '200px'", on: inset)
+        host.settle { frame("inset").map { $0[3] > wide + 1 } == true }
+        let tall = try XCTUnwrap(frame("inset"))[3]
+        XCTAssertGreaterThan(tall, wide + 1, "taller as its words wrap")
+        XCTAssertEqual(try XCTUnwrap(frame("after"))[1] - below, tall - wide, accuracy: 0.5, "what follows moves down")
+    }
+
+    /// A CHAIN ASKS THE SIZE ITS CONTENT STATES: a body stated 100 tall under a heading 30 tall stands the inset 130
+    /// tall in a column, whatever its words measure.
+    func testAChainAsksTheSizeItsContentStates() throws {
+        let host = WebRuntime.running {
+            VStack {
+                Text("Body").height(100)
+                    .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(30) }.id("inset")
+                Text("After").id("after")
+            }
+        }
+        let frame = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.frameNumbers() }
+        host.settle { frame("after").map { $0[1] > 0 } == true }
+        XCTAssertEqual(try XCTUnwrap(frame("inset"))[3], 130, accuracy: 0.5, "the inset")
+        XCTAssertEqual(try XCTUnwrap(frame("after"))[1], 130, accuracy: 0.5, "what follows it")
+    }
+
+    /// A PICTURE ARRIVING IN A BAND STANDS THE CHAIN AGAIN, with no patch and no resize behind it: its file read after
+    /// the chain was placed, the band takes its height and the content stands below it.
+    func testAPictureArrivingInABandStandsTheChainAgain() throws {
+        let host = WebRuntime.running {
+            Rectangle().fill(.red).id("content")
+                .safeAreaInset(edge: .top, spacing: 0) { Image("nowhere.png") }
+                .width(300).height(180)
+        }
+        let frame = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.frameNumbers() }
+        host.settle { frame("content").map { $0[3] > 0 } == true }
+        XCTAssertEqual(try XCTUnwrap(frame("content"))[1], 0, accuracy: 0.5, "no picture yet: the content at the top")
+        let picture = try XCTUnwrap(host.views(WebImageView.self).first)
+        picture.attribute("src", "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='20'/%3E")
+        host.settle { frame("content").map { $0[1] > 0 } == true }
+        XCTAssertEqual(try XCTUnwrap(frame("content"))[1], 20, accuracy: 0.5, "below the picture's height")
+    }
 }

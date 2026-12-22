@@ -65,6 +65,17 @@ final class WebPlacements {
         if !layingOutAgain.contains(where: { $0 === layout }) { layingOutAgain.append(layout) }
     }
 
+    /// `view` was laid out or sized anew: a chain whose band or content holds it stands otherwise - each holder
+    /// standing a chain above it asks its run again in this call.
+    /// Design: docs/design/host/layout.md#a-chains-places-turning
+    func sizedAnew(_ view: WebDOMView) {
+        var each = view.placingLayout
+        while let holder = each {
+            if holder.placesByChain { layOutAgain(holder) }
+            each = holder.placingLayout
+        }
+    }
+
     /// `view`'s place moved: it is drawn there once the call is over.
     func moved(_ view: WebDOMView) {
         moved[ObjectIdentifier(view)] = view
@@ -84,15 +95,7 @@ final class WebPlacements {
         for layout in above { layout.places.patchArrived() }
         let layouts = (arranged + above).filter { !$0.isReleased }
         arranged = []
-        // A layout laid out anew in a chain's band or content moves the chain's views: each holder standing a chain
-        // above it asks its run again. Design: docs/design/host/layout.md#a-chains-places-turning
-        for layout in layouts {
-            var each = layout.placingLayout
-            while let holder = each {
-                if holder.placesByChain { layOutAgain(holder) }
-                each = holder.placingLayout
-            }
-        }
+        for layout in layouts { sizedAnew(layout) }
         if !layouts.isEmpty { place(layouts) }
         while !layingOutAgain.isEmpty {
             let again = layingOutAgain.filter { !$0.isReleased }
