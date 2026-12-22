@@ -275,6 +275,50 @@ final class ScrollEdgesTests: XCTestCase {
         XCTAssertEqual(heading.shownGrounds.last, .some(nil), "the layer as written")
     }
 
+    /// TWO PANES SHOW THEIR OWN EDGES: rows scrolled under one pane's heading draw that heading's ground, the pane beside
+    /// it bare until its own rows scroll.
+    func testTwoPanesShowTheirOwnEdges() throws {
+        let bench = LayoutBench()
+        benches.append(bench)
+        bench.mounted {
+            HStack {
+                Grid { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                    .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                Grid { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                    .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
+            }.node
+        }
+        let panes = try XCTUnwrap(bench.element(.page)?.arrangedChildren.first).arrangedChildren
+        XCTAssertEqual(panes.count, 2)
+        let rows = [EdgeScroller(), EdgeScroller()]
+        for (pane, rows) in zip(panes, rows) {
+            (pane.first(type: .scrollView)?.native as? NoView)?.scroller = rows
+            pane.placesChildren(by: try XCTUnwrap(
+                pane.insetChainPlaces(in: whole, space: nil, standardSpacing: 8, measure: measure)))
+        }
+        let headings = [try XCTUnwrap(layer(saying: "Thirty", under: panes[0])),
+                        try XCTUnwrap(layer(saying: "Twenty", under: panes[1]))]
+        for (scrolled, drawn) in [(0, [true, false]), (1, [true, true])] {
+            rows[scrolled].standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
+            rows[scrolled].localEdgesChanged()
+            XCTAssertEqual(headings.map { ($0.shownGrounds.last ?? nil) != nil }, drawn, "pane \(scrolled) scrolled")
+        }
+    }
+
+    /// A HEADING OVER ROWS BESIDE A BAR DRAWS ITS OWN GROUND, the bar's apart: under a plain page's bar 60 deep, which
+    /// its rows stand below, a heading 30 whose spacing of -10 stands it over them draws one its own depth at rest.
+    func testAHeadingOverRowsBesideABarDrawsItsOwnGround() throws {
+        let scroller = try page({
+            Grid { ScrollView { Text("Rows") } }
+                .safeAreaInset(edge: .top, spacing: -10) { Text("Thirty") }
+                .node
+        }, recording: EdgeScroller())
+        let boundary = try XCTUnwrap(scroller.scrollEdges[.top]).boundary
+        XCTAssertEqual(boundary.line, 10, "the heading's foot, 10 into the rows")
+        let heading = try XCTUnwrap(layer(saying: "Thirty", under: benches.last?.element(.page)))
+        XCTAssertEqual(heading.shownGrounds.last??.frame, Rect(x: 0, y: 0, width: 300, height: 30), "the bar draws its own")
+    }
+
     /// ANOTHER SCROLLER IN A CHAIN'S CONTENT LAYS THE CHAIN OUT AGAIN, the view holding it standing as it stood: rows
     /// replaced by others, by a picture, and by rows again - each kept clear by the chain as it places - and not for
     /// a change leaving the scroller.
