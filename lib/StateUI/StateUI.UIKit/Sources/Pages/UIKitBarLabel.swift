@@ -17,7 +17,8 @@ final class UIKitBarLabel: UIStackView {
         words.text = text
         words.font = .preferredFont(forTextStyle: .footnote)
         words.adjustsFontForContentSizeCategory = true
-        picture.image = image
+        // A bar's button draws a picture in its own color where the picture keeps none; an image view is asked to.
+        picture.image = image?.renderingMode == .automatic ? image?.withRenderingMode(.alwaysTemplate) : image
         picture.isHidden = image == nil
         addArrangedSubview(picture)
         addArrangedSubview(words)

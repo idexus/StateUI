@@ -467,6 +467,66 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertTrue(page.navigationController === navigation)
     }
 
+    /// WORDS ON A BAR AND THEIR PICTURE ARE ONE COLOR, the bar's words', at the top and at the foot: a picture of the
+    /// platform's icons is drawn in it as a button's is, and again as the bar takes another.
+    @MainActor
+    func testABarsWordsAndTheirPictureAreOneColor() throws {
+        let words = State(wrappedValue: Color.white)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                Text("Root").pageTitle("Root")
+                    .toolbar { Label("Favorites", icon: .star) }
+                    .toolbar(.bottom) { Label("Saved", icon: .star) }
+            } destination: { _ in Text("Pushed") }
+            .barBackground(.color(.black)).barForegroundColor(words.wrappedValue)
+        }
+        defer { host.finish() }
+        let page = { (host.runtime.tree.root?.first(type: .page)?.native as? UIKitElement)?.controller }
+        let labels = {
+            ((page()?.navigationItem.trailingItemGroups.flatMap(\.barButtonItems) ?? []) + (page()?.toolbarItems ?? []))
+                .compactMap { $0.customView as? UIKitBarLabel }
+        }
+        for color in [Color.white, .red] {
+            words.wrappedValue = color
+            let wanted = try XCTUnwrap(UIColor(stateUI: color.memberValue))
+            host.settle { labels().count == 2 && labels()[0].words.textColor == wanted }
+            XCTAssertEqual(labels().count, 2, "one on each bar")
+            let top = try XCTUnwrap(labels().first)
+            XCTAssertEqual(top.words.textColor, wanted)
+            XCTAssertEqual(Self.drawnColor(of: top.picture), Self.components(wanted), "the picture at the top")
+            let foot = try XCTUnwrap(labels().last)
+            XCTAssertEqual(
+                Self.drawnColor(of: foot.picture), Self.components(foot.words.textColor.resolvedColor(with: foot.traitCollection)),
+                "the picture at the foot")
+        }
+    }
+
+    /// The color of the most opaque pixel `picture` draws, its red, green and blue of 0 to 255.
+    @MainActor
+    private static func drawnColor(of picture: UIImageView) -> [Int] {
+        let size = CGSize(width: 24, height: 24)
+        let drawn = UIImageView(image: picture.image)
+        (drawn.tintColor, drawn.frame, drawn.contentMode) = (picture.tintColor, CGRect(origin: .zero, size: size), .scaleAspectFit)
+        drawn.overrideUserInterfaceStyle = picture.traitCollection.userInterfaceStyle
+        var pixels = [UInt8](repeating: 0, count: 24 * 24 * 4)
+        pixels.withUnsafeMutableBytes { bytes in
+            guard let context = CGContext(
+                data: bytes.baseAddress, width: 24, height: 24, bitsPerComponent: 8, bytesPerRow: 96,
+                space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            else { return }
+            drawn.layer.render(in: context)
+        }
+        let best = stride(from: 0, to: pixels.count, by: 4).max { pixels[$0 + 3] < pixels[$1 + 3] } ?? 0
+        let alpha = max(1, Double(pixels[best + 3]))
+        return (0..<3).map { Int((Double(pixels[best + $0]) * 255 / alpha / 5).rounded()) * 5 }
+    }
+
+    private static func components(_ color: UIColor) -> [Int] {
+        var (red, green, blue, alpha): (CGFloat, CGFloat, CGFloat, CGFloat) = (0, 0, 0, 0)
+        color.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        return [red, green, blue].map { Int(($0 * 255 / 5).rounded()) * 5 }
+    }
+
     /// THE FOOT'S BUTTONS ARE UIKIT'S OWN: on a phone and a tablet the bar at a page's foot stands its actions as
     /// UIKit's bar button items - no view of StateUI's in their place, its glass UIKit's - a desktop's bare foot being
     /// another platform's.
