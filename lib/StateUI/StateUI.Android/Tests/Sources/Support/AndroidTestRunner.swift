@@ -55,6 +55,7 @@ nonisolated(unsafe) let testCases: [XCTestCaseEntry] = [
     testCase(AndroidTextInputViewTests.allTests),
     testCase(AndroidStackViewTests.allTests),
     testCase(AndroidGridViewTests.allTests),
+    testCase(AndroidInsetChainTests.allTests),
     testCase(AndroidZStackViewTests.allTests),
     testCase(AndroidItemCellTests.allTests),
     testCase(AndroidItemsViewTests.allTests),

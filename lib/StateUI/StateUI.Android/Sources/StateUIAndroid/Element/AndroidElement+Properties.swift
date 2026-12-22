@@ -92,6 +92,7 @@ extension AndroidElement {
                 picture.onSized = { [weak self] in self?.invalidateMeasurements() }
             }
             if let layers = view as? AndroidZStackView {
+                if element.type == .zStack || element.type == .safeAreaInset { layers.chainElement = element }
                 layers.placements = element.placements
                 layers.programSize = element.programSize
                 if layers.onLaidOut == nil, element.type == .layout {
