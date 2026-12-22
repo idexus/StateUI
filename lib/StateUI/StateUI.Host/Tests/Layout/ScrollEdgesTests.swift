@@ -191,6 +191,46 @@ final class ScrollEdgesTests: XCTestCase {
         }
     }
 
+    /// THE LINE STANDS ALONG THE GROUND'S INNER SIDE, one thick, on whichever side of the room it is - and nowhere where
+    /// another ground holds it.
+    func testTheLineStandsAlongTheGroundsInnerSide() {
+        let frame = Rect(x: 0, y: -30, width: 300, height: 50)
+        for (side, line) in [
+            (RoomSide.top, Rect(x: 0, y: 19, width: 300, height: 1)), (.bottom, Rect(x: 0, y: -30, width: 300, height: 1)),
+            (.left, Rect(x: 299, y: -30, width: 1, height: 50)), (.right, Rect(x: 0, y: -30, width: 1, height: 50)),
+        ] {
+            XCTAssertEqual(InsetGround(side: side, frame: frame, treatment: .hard, holdsLine: true).lineFrame, line, "\(side)")
+            XCTAssertNil(InsetGround(side: side, frame: frame, treatment: .hard, holdsLine: false).lineFrame, "\(side)")
+        }
+    }
+
+    /// A SCROLLER THAT LEAVES TAKES THE GROUND ITS ROWS HAD WITH IT: rows scrolled under a heading replaced by others at
+    /// rest leave the heading bare.
+    func testAScrollerThatLeavesTakesItsGroundWithIt() throws {
+        let first = State(wrappedValue: true)
+        let recording = EdgeScroller()
+        _ = try page({
+            VStack { ScrollView { Text("Rows") }.id(first.wrappedValue ? "first" : "second") }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .node
+        }, recording: recording)
+        recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
+        recording.localEdgesChanged()
+        let bench = try XCTUnwrap(benches.last)
+        let heading = try XCTUnwrap(layer(saying: "Thirty", under: bench.element(.page)))
+        XCTAssertNotNil(heading.shownGrounds.last ?? nil, "the rows under it")
+        first.wrappedValue = false
+        bench.render()
+        let room = try XCTUnwrap(bench.element(.page))
+        let next = EdgeScroller()
+        (try XCTUnwrap(room.pageScroller).native as? NoView)?.scroller = next
+        room.keepClear(on: next, standardSpacing: 8, measure: measure)
+        let head = try XCTUnwrap(room.roomChainHead)
+        head.placesChildren(by: try XCTUnwrap(
+            head.insetChainToPlaceChildren(in: whole, standardSpacing: 8, measure: measure)))
+        XCTAssertEqual(heading.shownGrounds.last, .some(nil), "the others at rest, clear of it")
+    }
+
     /// A WORD OF NO EDGE TAKES THE GROUND AWAY: a heading rows pass under draws its ground hard as the page says so,
     /// and none as it says `.none`, with no scroll between.
     func testAWordOfNoEdgeTakesTheGroundAway() throws {

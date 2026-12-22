@@ -16,4 +16,16 @@
     public let treatment: ScrollEdgeTreatment
     /// Whether the edge's one line stands along its inner side: the innermost ground's alone.
     public let holdsLine: Bool
+
+    /// Where the edge's line stands, in the layer's own coordinates: along the ground's inner side, one thick; nil
+    /// where another ground holds it. A host drawing one stands it over the inset, which may be opaque.
+    public var lineFrame: Rect? {
+        guard holdsLine else { return nil }
+        return switch side {
+        case .top: Rect(x: frame.x, y: frame.y + frame.height - 1, width: frame.width, height: 1)
+        case .bottom: Rect(x: frame.x, y: frame.y, width: frame.width, height: 1)
+        case .left: Rect(x: frame.x + frame.width - 1, y: frame.y, width: 1, height: frame.height)
+        case .right: Rect(x: frame.x, y: frame.y, width: 1, height: frame.height)
+        }
+    }
 }
