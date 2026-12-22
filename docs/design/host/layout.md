@@ -32,7 +32,7 @@ A layout's values are read off the element once, by the host layer
 reads the same margin, alignment and stated size. An element saying no
 horizontal alignment fills its slot across, but a link, which stands at its
 words' size at the slot's start - read and clicked on its words, as every
-platform's own link is (`NodeType.unsaidHorizontal`). The toolkit supplies only
+platform's own link is. The toolkit supplies only
 what it alone knows: whether the child is shown, and how big its view is for a
 width it is offered - a text wraps, an image keeps its ratio. The arithmetic
 is pure, so a host calls it from its own layout pass - `layout()` on AppKit, a
@@ -1001,30 +1001,11 @@ and 20 below 60 of bars, 110, each counted once. A scroller keeps two parts
 clear (`ScrollClearances`) - its room's, and what the chains reaching it take
 together - handed to it at once (`MountedElement.keepClear(chain:)`), and
 applies their sum, keeping its position and its end in that update
-(`ScrollArithmetic`), never a sum on its way. A space
-also carries what the platform keeps inside the room (`ReservedRegion`): a
-division between two usable parts, or something standing over it. A child
+(`ScrollArithmetic`), never a sum on its way. A child
 takes the space as it stands at its frame (`LayoutSpace.localized`), each
-rectangle cut to it and each region's part meeting it in its own
-coordinates, so a hinge through a room stands where it meets each pane; a
-region moved without the room resizing makes another space. An inset touches
+rectangle cut to it in its own coordinates. An inset touches
 what it leaves where it says no spacing, and one whose layer shows no view
 takes nothing.
-
-## A bar's surfaces
-
-Where an author asks a bar to stand - a page's top, its foot - is not where
-its toolkit draws it: one native bar may span two panes, one group may stand
-on two edges. A host reports what it draws as surfaces (`BarSurface`): whose
-actions each shows, its side and frame, whether content runs under it or
-stands beside it, whether the toolkit's safe area holds its depth already, and
-whether it takes part in a scroll edge's look. The host layer reads them by
-viewport: a surface stands over a pane only by the part of it along that
-pane's span (`BarSurface.over`), so one pane scrolled shows nothing over the
-other, and a viewport's content keeps clear only of the surfaces overlapping
-it, as deep as the deepest reaches in, none the safe area counted already
-(`BarSurface.clearance`). A host that knows only the resulting safe area
-reports nothing more; nothing is read from a toolkit's private parts.
 
 ## An inset chain
 
@@ -1262,6 +1243,16 @@ scroller's own less what it keeps clear (`ScrollerRoom`): an inset grown by 60
 over a list's foot takes as much of it as a list made 60 shorter, and either
 way the list scrolls 60 on. Nothing is read of the content come in the same
 pass, so an item added there is left to the scroll the program asks for.
+
+AppKit's, UIKit's and the browser's scrollers move by what they keep clear at once,
+and move nothing as their own room turns: they are asked once they stand in it
+(`ScrollerRoom.turned`), the reach they had worked out from the room they had. A
+browser rounds an offset to a pixel, UIKit to a part of one, so within a point of the
+end is at it. A list that guesses the heights of items out of sight has its last item
+brought to the end again, as one scrolled to is (`ItemHolders.keepsItsEnd`): the end
+moves as the items are measured. AppKit's works those heights out again as its size
+turns, so where it stood is read before, and UIKit's is moved before its cells are laid
+out - the last cell, out of the smaller room a moment, would end showing.
 
 ## A bar at the top
 

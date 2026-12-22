@@ -35,6 +35,21 @@
         if before == nil { before = standing }
     }
 
+    /// The scroller stands in `size` already, at `standing` as its toolkit says now, one that moves nothing as its room
+    /// turns: how the room turned, the scroller at its end where it stood within `slack` of it. What it keeps clear is
+    /// that toolkit's to move by, so it is never told here.
+    public mutating func turned(to size: Size, standing: Standing, within slack: Double = 0) -> Turn? {
+        guard let was = room, was != size else {
+            room = size
+            return nil
+        }
+        // What it reached in the room it had, its content the same.
+        let reach = Point(
+            x: max(0, standing.reach.x - was.width + size.width), y: max(0, standing.reach.y - was.height + size.height))
+        let at = { (offset: Double, end: Double) in end - offset <= slack ? max(offset, end) : offset }
+        return laidOut(in: size, from: (Point(x: at(standing.offset.x, reach.x), y: at(standing.offset.y, reach.y)), reach))
+    }
+
     /// The scroller was laid out in `size`, having stood at `standing` before: how its room turned, its reach grown by
     /// what the room lost - content come meanwhile moves nothing; nil where the room stands as it stood.
     public mutating func laidOut(in size: Size, from standing: Standing) -> Turn? {

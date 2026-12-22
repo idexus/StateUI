@@ -23,6 +23,9 @@ final class WebScrollView: WebLayoutView, FramedScroller {
     /// writes (`ScrollerOffset`).
     private var scrollerOffset = ScrollerOffset()
 
+    /// The room its content scrolls in.
+    private var room = ScrollerRoom()
+
     /// Where the scroller stands, within its reach.
     var offset: Point { scrollerOffset.standing }
 
@@ -31,8 +34,10 @@ final class WebScrollView: WebLayoutView, FramedScroller {
         attribute("class", "stateui-scroller")
         listen("scroll") { [weak self] in self?.scrolled() }
         followSize { [weak self] in
-            self?.laidOut()
-            self?.scrollEdgesChanged()
+            guard let self else { return }
+            laidOut()
+            WebScrollerPadding.keepTheEnd(of: self, in: &room)
+            scrollEdgesChanged()
         }
         listen("pointerdown") { [weak self] in
             self?.scrollerOffset.userTookHold()

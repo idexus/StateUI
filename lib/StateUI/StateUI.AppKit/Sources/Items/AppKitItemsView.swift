@@ -112,7 +112,22 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
         if scroller.frame != bounds { scroller.frame = bounds }
         measureResized()
         holders.showing(shownIdentities)
-        if resized { roomChanged() }
+        // At its end it stays there; the item the program scrolled to stands again.
+        let turn = room.laidOut(in: Size(width: bounds.width, height: bounds.height), from: stoodBefore ?? standing)
+        stoodBefore = nil
+        if turn?.end != nil, !gliding { holders.keepsItsEnd() }
+        if resized || turn != nil { roomChanged() }
+    }
+
+    /// The room its items stand in, and where the list stood as its size last turned: resized, AppKit's layout works the
+    /// items' heights out again and says another reach until they are measured.
+    /// Design: docs/design/host/layout.md#a-scrollers-end
+    private var room = ScrollerRoom()
+    private var stoodBefore: ScrollerRoom.Standing?
+
+    override func setFrameSize(_ newSize: NSSize) {
+        if newSize != frame.size, stoodBefore == nil { stoodBefore = standing }
+        super.setFrameSize(newSize)
     }
 
     // MARK: - A page's scroller

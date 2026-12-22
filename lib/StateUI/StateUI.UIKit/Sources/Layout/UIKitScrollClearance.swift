@@ -38,6 +38,11 @@ final class UIKitScrollClearance {
         scroller.horizontalScrollIndicatorInsets = UIEdgeInsets(top: 0, left: left, bottom: 0, right: right)
     }
 
+    /// Where `scroller` stands and the farthest it stands, counted from its first content kept clear.
+    func stands(_ scroller: UIScrollView) -> ScrollerRoom.Standing {
+        (standing(of: scroller), reach(of: scroller, keeping: clearance))
+    }
+
     /// The farthest `scroller` stands keeping `clearance` clear: its content and the clearance past its viewport.
     func reach(of scroller: UIScrollView, keeping clearance: Clearance) -> Point {
         Point(

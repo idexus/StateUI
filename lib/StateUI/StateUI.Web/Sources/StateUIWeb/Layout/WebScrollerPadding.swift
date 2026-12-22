@@ -87,6 +87,22 @@ struct WebScrollerPadding: Equatable {
         WebRelay.setNumber(view.node, "scrollTop", end.y)
     }
 
+    /// The browser laid `view` out: at its end in the room it had, it stands at its end in the one it has now, which
+    /// the browser keeps for it only as the room grows.
+    /// Design: docs/design/host/layout.md#a-scrollers-end
+    @MainActor
+    static func keepTheEnd(of view: WebDOMView, in room: inout ScrollerRoom) {
+        guard WebRelay.isLaidOut(view.node) else { return }
+        let across: Double = view.isRightToLeft ? -1 : 1
+        let at = WebElement.standing(view)
+        let size = Size(
+            width: WebRelay.number(of: view.node, "clientWidth"), height: WebRelay.number(of: view.node, "clientHeight"))
+        let standing = (offset: Point(x: at.x * across, y: at.y), reach: WebElement.reach(view))
+        guard let end = room.turned(to: size, standing: standing, within: 1)?.end else { return }
+        WebRelay.setNumber(view.node, "scrollLeft", end.x * across)
+        WebRelay.setNumber(view.node, "scrollTop", end.y)
+    }
+
     private static func sum(_ length: String?, _ depth: String?) -> String? {
         guard let depth else { return length }
         guard let length, length != "0px" else { return depth }

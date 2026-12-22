@@ -14,22 +14,25 @@ enum UIKitKeyboardPlace {
     private static var frame: CGRect?
     private static weak var keyboardScreen: UIScreen?
 
-    /// The views laid out again as the keyboard moves.
-    private static let followers = NSHashTable<UIView>.weakObjects()
-
-    private static let windows = NSMapTable<UIWindow, MountedElement>.weakToWeakObjects()
+    /// The views laid out again as the keyboard moves, and the windows told of it, each in the order it came to
+    /// follow: held weakly, the ones gone dropped as the keyboard next moves.
+    private struct Follower { weak var view: UIView? }
+    private struct Told { weak var window: UIWindow?; weak var element: MountedElement? }
+    private static var followers: [Follower] = []
+    private static var windows: [Told] = []
 
     /// What hears the keyboard move, made with the first follower.
     private static var observer: NSObjectProtocol?
 
     /// Has `view` laid out again each time the keyboard moves, within the keyboard's animation.
     static func follow(_ view: UIView) {
-        followers.add(view)
+        if !followers.contains(where: { $0.view === view }) { followers.append(Follower(view: view)) }
         observe()
     }
 
     static func follow(_ window: UIWindow, for element: MountedElement) {
-        windows.setObject(element, forKey: window)
+        windows.removeAll { $0.window == nil || $0.window === window }
+        windows.append(Told(window: window, element: element))
         observe()
         element.reportOnScreenKeyboard(height(over: window) > 0)
     }
@@ -68,10 +71,10 @@ enum UIKitKeyboardPlace {
         frame = end
         keyboardScreen = screen
         // The windows as they stand now: telling one may have another followed, which changes the table walked.
-        for window in windows.keyEnumerator().allObjects.compactMap({ $0 as? UIWindow }) {
-            windows.object(forKey: window)?.reportOnScreenKeyboard(height(over: window) > 0)
-        }
-        let views = followers.allObjects
+        // The windows as they stand now: telling one may have another followed.
+        for told in windows { if let window = told.window { told.element?.reportOnScreenKeyboard(height(over: window) > 0) } }
+        followers.removeAll { $0.view == nil }
+        let views = followers.compactMap(\.view)
         views.forEach { $0.setNeedsLayout() }
         UIView.animate(withDuration: duration, delay: 0, options: UIView.AnimationOptions(rawValue: curve << 16)) {
             views.forEach { $0.layoutIfNeeded() }

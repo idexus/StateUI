@@ -46,6 +46,7 @@ final class WebItemsView: WebDOMView {
         content.followSize { [weak self] in self?.scrollEdgesChanged() }
         followSize { [weak self] in
             guard let self else { return }
+            WebScrollerPadding.keepTheEnd(of: self, in: &room)
             scrollEdgesChanged()
             // The item the program scrolled to stands again in a room that turned.
             // Design: docs/design/host/items.md#scrolling-to-an-item
@@ -250,6 +251,9 @@ final class WebItemsView: WebDOMView {
     private var padded = WebScrollerPadding()
 
     var scrollClearances = ScrollClearances()
+
+    /// The room its items stand in.
+    private var room = ScrollerRoom()
 
     /// What it padded itself by last.
     private var written = WebScrollerPadding()

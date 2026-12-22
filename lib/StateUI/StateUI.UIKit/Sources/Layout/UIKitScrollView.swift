@@ -113,8 +113,17 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
         let documentSize = CGSize(width: size.width, height: size.height)
         if document.frame.size != documentSize { document.frame = CGRect(origin: .zero, size: documentSize) }
         if scroller.contentSize != documentSize { scroller.contentSize = documentSize }
-        if let target = scrollerOffset.laidOutNow() { move(to: target) }
+        let turn = room.turned(to: Size(width: bounds.width, height: bounds.height), standing: kept.stands(scroller))
+        if let target = scrollerOffset.laidOutNow() {
+            move(to: target)
+        } else if let end = turn?.end {
+            scroller.contentOffset = native(of: end)
+        }
     }
+
+    /// The room its content scrolls in: one that shrank keeps a scroller at its end there.
+    /// Design: docs/design/host/layout.md#a-scrollers-end
+    private var room = ScrollerRoom()
 
     /// What the scroller keeps clear on each edge - the bars a room's scroller reaches under - so its first and last
     /// content scroll out from under them; its offsets are counted from its first content clear of them.

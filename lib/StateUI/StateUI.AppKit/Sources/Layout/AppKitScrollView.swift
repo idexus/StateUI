@@ -74,6 +74,10 @@ final class AppKitScrollView: NSScrollView, AppKitHidingContents, AppKitWidthCon
         }
     }
 
+    /// The room its content scrolls in: one that shrank keeps a scroller at its end there.
+    /// Design: docs/design/host/layout.md#a-scrollers-end
+    private var room = ScrollerRoom()
+
     /// The farthest the scroller stands keeping `clearance` clear: its content and the clearance past its viewport.
     private func reach(keeping clearance: Clearance) -> Point {
         let document = documentSurface.frame.size
@@ -273,8 +277,14 @@ final class AppKitScrollView: NSScrollView, AppKitHidingContents, AppKitWidthCon
             Size(width: contentSize.width, height: contentSize.height), keeping: clearance)))
         super.layout()
 
+        let turn = room.turned(
+            to: Size(width: contentSize.width, height: contentSize.height),
+            standing: (Point(standing(contentView.bounds.origin)), reach(keeping: clearance)))
         if let target = scrollerOffset.laidOutNow() {
             move(to: NSPoint(x: target.x, y: target.y))
+        } else if let end = turn?.end, !userScroll.isMoving {
+            contentView.scroll(to: native(NSPoint(x: end.x, y: end.y)))
+            reflectScrolledClipView(contentView)
         } else if !userScroll.isMoving, reachable(normalized(standing(contentView.bounds.origin)))
             != standing(contentView.bounds.origin) {
             // Only a scroller the content left off its reach: a move stops a throw and cuts the stretch past an edge.

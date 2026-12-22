@@ -310,6 +310,14 @@
         scrollTarget ?? stood
     }
 
+    /// The list stood at its end as its room turned: its last item is brought to the end again, as one scrolled to is -
+    /// until its height is known, where a toolkit guesses the heights of items out of sight.
+    /// Design: docs/design/host/layout.md#a-scrollers-end
+    public func keepsItsEnd() {
+        guard scrollTarget == nil, let last = identities.last else { return }
+        scroll(to: last, alignment: .end, answering: nil)
+    }
+
     /// The user moved the list: where it stands is theirs.
     public func userScrolled() {
         anchor = nil

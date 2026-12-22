@@ -51,4 +51,21 @@ final class ScrollerRoomTests: XCTestCase {
         XCTAssertEqual(
             room.laidOut(in: size, from: (Point(x: 0, y: 100), Point(x: 0, y: 660))), ScrollerRoom.Turn(end: nil))
     }
+
+    /// A TOOLKIT THAT MOVES NOTHING AS A ROOM TURNS IS TOLD WHERE THE END IS NOW: a scroller at its end in the room it had
+    /// goes to its end in the one it has, one short of it stays, and one its toolkit rounded within a pixel of it counts.
+    func testARoomThatTurnedAlreadyKeepsTheEnd() {
+        for (stood, slack, end) in [(300.0, 0.0, 400.0), (299.2, 1, 400), (299.2, 0, nil), (120, 1, nil)] as [(Double, Double, Double?)] {
+            var room = ScrollerRoom()
+            XCTAssertNil(room.turned(to: Size(width: 200, height: 500), standing: (Point(x: 0, y: stood), Point(x: 0, y: 300))))
+            // Its room shrank by 100, its content the same: it reaches 100 on and stands where it stood.
+            let turn = room.turned(
+                to: Size(width: 200, height: 400), standing: (Point(x: 0, y: stood), Point(x: 0, y: 400)), within: slack)
+            XCTAssertEqual(turn?.end?.y, end, "stood at \(stood), within \(slack)")
+            XCTAssertNil(
+                room.turned(to: Size(width: 200, height: 400), standing: (Point(x: 0, y: stood), Point(x: 0, y: 400))),
+                "the same room again")
+        }
+    }
+
 }

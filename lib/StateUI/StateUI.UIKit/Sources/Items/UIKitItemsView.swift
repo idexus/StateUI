@@ -55,8 +55,19 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         let resized = collection.frame.size != bounds.size
         if collection.frame != bounds { collection.frame = bounds }
         holders.showing(shownIdentities)
-        if resized { roomChanged() }
+        guard resized else { return }
+        // At its end it stays there, before its cells are laid out in the room: the last would end showing and come back.
+        // The item the program scrolled to stands again.
+        let size = Size(width: bounds.width, height: bounds.height)
+        if room.turned(to: size, standing: kept.stands(collection), within: 1)?.end != nil, !gliding, !glideOwed {
+            holders.keepsItsEnd()
+        }
+        roomChanged()
     }
+
+    /// The room its items stand in.
+    /// Design: docs/design/host/layout.md#a-scrollers-end
+    private var room = ScrollerRoom()
 
     /// As wide as it is offered and as tall as nothing asks: its room is what its layout gives it.
     override func sizeThatFits(_ size: CGSize) -> CGSize {
