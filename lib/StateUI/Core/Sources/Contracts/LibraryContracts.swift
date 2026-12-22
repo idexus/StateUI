@@ -56,7 +56,6 @@
         FocusElementContract.self,
         RefreshElementContract.self,
         BarElementContract.self,
-        BarScrollEdgeElementContract.self,
         ActionElementContract.self,
         ButtonMenuElementContract.self,
         TextAndIconElementContract.self,
@@ -68,7 +67,7 @@
 
     /// Every element: one contract per node type the library declares.
     public static let elements: [any ElementContract.Type] = [
-        SpinnerContract.self, AnchorContract.self, ApplicationContract.self, BottomViewContract.self,
+        SpinnerContract.self, AnchorContract.self, ApplicationContract.self,
         SafeAreaInsetContract.self, ScrollEdgeContract.self,
         ButtonContract.self, ButtonMenuContract.self, CanvasContract.self, CapsuleContract.self,
         ColorPickerContract.self, ContextMenuContract.self, DatePickerContract.self,

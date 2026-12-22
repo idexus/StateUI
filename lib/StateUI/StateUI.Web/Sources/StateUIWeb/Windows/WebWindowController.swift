@@ -92,7 +92,7 @@ final class WebWindowController {
         if let overlays = changes.overlays { window.showOverlays(overlays.compactMap(\.web.view)) }
         if let pages = changes.sheets { showSheets(pages) }
         if changes.sheets != nil || changes.sheetOverlays != nil { laySheetOverlays() }
-        for page in element.pages { page.web.showBottomView() }
+        for page in element.pages { page.web.showFootBar() }
         adaptSidebar()
     }
 

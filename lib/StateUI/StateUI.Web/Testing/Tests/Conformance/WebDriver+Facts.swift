@@ -323,7 +323,7 @@ extension WebDriver {
 
     /// The bar at `page`'s foot: its groups at either edge, then those behind its More; nothing while it shows none.
     private func toolbar(of page: MountedElement) throws -> String {
-        try said((page.native as? WebElement)?.bottomView?.toolbar)
+        try said((page.native as? WebElement)?.footBar?.toolbar)
     }
 
     /// The bar a toolbar standing in content shows: its own, read as a page's foot is.
@@ -416,7 +416,7 @@ extension WebDriver {
     func footToolbars(in element: MountedElement?) -> [WebBottomToolbar] {
         guard let element else { return [] }
         // A page's foot, and a toolbar standing in content: the one bar.
-        let own = element.type == .page ? [(element.native as? WebElement)?.bottomView?.toolbar].compactMap { $0 }
+        let own = element.type == .page ? [(element.native as? WebElement)?.footBar?.toolbar].compactMap { $0 }
             : element.type == .toolbar ? [(element.native as? WebElement)?.view as? WebBottomToolbar].compactMap { $0 } : []
         return own + element.children.flatMap { footToolbars(in: $0) }
     }

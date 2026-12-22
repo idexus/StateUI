@@ -258,7 +258,8 @@ final class AndroidInsetChainTests: XCTestCase {
             host.layOut()
             let element = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("heading")))
             let layer = try XCTUnwrap((element.parent?.native as? AndroidElement)?.view as? AndroidZStackView)
-            XCTAssertNil(layer.insetGround, "bare at rest")
+            let resting = try XCTUnwrap(layer.insetGround, "held before any shows, so showing one asks for no layout")
+            XCTAssertEqual([resting.surface.isShown, resting.line.isShown], [false, false], "bare at rest")
             for (word, stands, shown) in [
                 (ScrollEdgeTreatment.hard, 10.0, true), (.automatic, 10, true), (.none, 10, false), (.hard, 0, false),
             ] {

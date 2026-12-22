@@ -39,7 +39,6 @@ enum AppKitRealization {
 
     /// Every record, the tiers' first.
     static let records: [HostRecord] = [
-        .complete(BottomViewContract.scrollEdge),
         // MARK: Tiers - a member every wearer realizes alike
         .notPlanned(RefreshElementContract.isRefreshEnabled, reason: Self.noPull),
         .notPlanned(RefreshElementContract.isRefreshing, reason: Self.noPull),
@@ -48,8 +47,6 @@ enum AppKitRealization {
             reason: "The user's accent stands on the Mac: StateUI does not override it with the application's."),
         .partial(BarElementContract.barBackground,
             missing: "The bars' band is painted under the toolbar's own material: a blur or glass shows its color."),
-        .partial(BarScrollEdgeElementContract.barScrollEdge,
-                 missing: "No edge: AppKit's toolbar keeps macOS's own edge over what scrolls under it."),
         .notPlanned(BarElementContract.barButtonStyle, reason: "The toolbar's items keep the Mac's own look."),
         .partial(BarElementContract.barForegroundColor,
             missing: "Only the title takes it, over a band painted in a bar color; the toolbar's items keep the system's color."),
@@ -347,6 +344,7 @@ enum AppKitRealization {
         .notPlanned(IconPlacementElementContract.iconSpacing,
             reason: "AppKit's button stands its picture at its own gap from the words: it takes no other."),
     ] + dayPickers + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
+        + HostRecord.scrollEdge(missing: "No edge under a sidebar's bar: macOS keeps its own over what scrolls under it.")
         // A Mac's button takes no gap either: the tier's record speaks for every form, in one reason.
         + HostRecord.toggleButtonsOwn(notPlanned: "A Mac's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")

@@ -310,23 +310,14 @@ extension AndroidElement {
         (view as? AndroidSidebarView).map { !$0.overlays && $0.isPresented } ?? false
     }
 
-    /// Shows the edge the bar over a page stands at while its rows go on past the bar's foot, as its path declares it.
-    /// Design: docs/design/host/layout.md#a-bar-at-the-top
-    func showTopEdge() {
-        (view as? AndroidPageView)?.showTopEdge(element.barScrollEdge)
-    }
-
-    /// Shows a page's bottom view - the one declared innermost on its path - at its foot, above its bar at its foot
-    /// (`.toolbar(.bottom)`): Android's toolbar holding its actions as a stack's bar does.
+    /// Shows a page's bar at its foot (`.toolbar(.bottom)`): Android's toolbar holding its actions as a stack's bar does.
     /// Design: docs/design/platforms/android/pages.md#the-bar-at-the-foot
-    func showBottomView() {
+    func showFootBar() {
         guard let page = view as? AndroidPageView else { return }
         var content = AndroidBarView.Content()
         content.title = nil
         let items = Self.fill(&content, with: element.chromeBottomActions, menus: [])
-        let toolbar = page.showBottomView(
-            element.chromeBottomView, edge: element.chromeBottomViewEdge, toolbar: items.isEmpty ? nil : content)
-        if let toolbar { Self.offer(items, on: toolbar) }
+        if let toolbar = page.showFootBar(items.isEmpty ? nil : content) { Self.offer(items, on: toolbar) }
     }
 
     /// Shows a toolbar standing in content: its own groups on Android's toolbar, as a page's foot shows its

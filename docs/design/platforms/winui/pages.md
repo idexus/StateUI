@@ -169,9 +169,8 @@ with no bound, so words standing in one never end short in an ellipsis;
 behind that "more" they are an entry nobody chooses, and while the start
 holds more than its room the bar shows two "more" buttons, the start's and
 the end's (`WinUIPagesTests`, a sidebar's pane's head the same).
-It stands under the page's bottom view (`.bottomView`), beside the content as
-Windows' bars stand, the line along their top shown while rows go on past
-them. Words on a bar (`ToolbarLabel`), on either bar, stand as a control
+It stands beside the content as Windows' bars stand, the line along its top
+shown while rows go on past it. Words on a bar (`ToolbarLabel`), on either bar, stand as a control
 holding its picture and words in the theme's secondary color of words
 (`TextFillColorSecondaryBrush`), with no fill and no stop for the keyboard,
 told by its place as an action is; a painted bar's words color leaves them
@@ -228,11 +227,10 @@ headed before.
 
 ## A page's view
 
-A page is a panel of its own: its content under its heading, its bottom view
-beneath the content above the bar at its foot, and the line along each bar's
-edge, which shows while rows go on past the bar. Each line is hidden from
-the page's first moment and shows only once the window tells the page which
-edge its bar shows. An overlay, a list's row and a popover are plain panels
+A page is a panel of its own: its content under its heading, the bar at its
+foot beneath the content, and the line along each bar's
+edge, which shows while rows go on past the bar, as the host layer tells the page
+(`barEdges`). An overlay, a list's row and a popover are plain panels
 of one child: none holds a page's bars or their lines, so none draws a
 page's edge.
 

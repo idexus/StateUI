@@ -75,9 +75,6 @@ final class AppKitWindowController: NSWindowController {
     /// opaque window. See `AppKitWindowContentView.backdrop`.
     var backdrop: Blur.Thickness?
 
-    /// The bars' edge the rooms were last laid out for.
-    var shownBarScrollEdge = ScrollEdgeTreatment.automatic
-
     var pageMenuItemsForTesting: [NSMenuItem] { AppKitMenus.items(pageMenus) }
     var modalCountForTesting: Int { modals.count }
     var modalsForTesting: [AppKitSheetWindowController] { modals }
@@ -203,7 +200,7 @@ final class AppKitWindowController: NSWindowController {
 
         let arrangement = shownWindow.arrangement
         content.visiblePage = arrangement?.visiblePage
-        content.showBottomView(of: arrangement?.type == .sidebarView ? nil : arrangement?.visiblePage)
+        content.showFootBar(of: arrangement?.type == .sidebarView ? nil : arrangement?.visiblePage)
         (arrangement?.appKit.view as? AppKitSidebarView)?.columnsChanged()
         content.set(
             page: arrangement?.appKit.presentableViews.first,

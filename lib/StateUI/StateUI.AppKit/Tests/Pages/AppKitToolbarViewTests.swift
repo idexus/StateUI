@@ -88,7 +88,7 @@ final class AppKitToolbarViewTests: XCTestCase {
         XCTAssertEqual(shown.leading.map(\.count), [1])
         XCTAssertEqual(shown.trailing.map(\.count), [1])
         XCTAssertEqual(shown.overflow.count, 1)
-        XCTAssertNil(host.nativeViews(AppKitBottomView.self).first { $0.showsAnything }, "no page's foot shows them")
+        XCTAssertNil(host.nativeViews(AppKitFootBar.self).first { $0.showsAnything }, "no page's foot shows them")
     }
 
     /// READ RIGHT TO LEFT ITS LEADING ACTION STANDS AT THE RIGHT, the reading's start, and the rest at the left.

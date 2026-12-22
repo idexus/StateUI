@@ -11,8 +11,8 @@
 # Raise a family's revision where a change changes what its cases prove - the
 # cases, or what every host decides alike - and a host's own where that host's
 # change alone does. A change that proves nothing new raises nothing.
-SafeAreaInset 4
-ScrollEdge 2
+SafeAreaInset 5
+ScrollEdge 3
 TextEditor 4
 SidebarView 10
 android TextAlignmentElement 2
@@ -122,7 +122,6 @@ ZStack 6
 Popover 6
 TextualElement 8
 TextAndIconElement 9
-BottomView 9
 appkit Layout 3
 gtk Layout 2
 web Layout 3

@@ -40,7 +40,7 @@ struct SamplePage: View {
         // Under the bars and a phone's home indicator, as the group's list
         // runs: its rows scroll under a glass bar, the first and the last
         // stopping clear of it.
-        Grid { scrolling }
+        scrolling
             .ignoresSafeArea(.all)
             .galleryPage(sample.title)
             .pageTitlePosition(nav.titleAtStart ? .start : sample.titlePosition)

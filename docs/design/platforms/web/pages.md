@@ -138,10 +138,9 @@ in it.
 ## The bar at the foot
 
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand in a
-`toolbar` of their own under the page's bottom view (`.bottomView`), both in the
-one holder over the page's foot: the page stands clear of their height
-together, and they stand on the page while nothing passes under them and on
-the bar's blur while rows do. Its groups and buttons are the window bar's -
+`toolbar` of their own over the page's foot (`WebFootBar`): the page stands
+clear of its height, and it stands on the page while nothing passes under it
+and on the bar's blur while rows do. Its groups and buttons are the window bar's -
 each item keeping its button across renders - standing as the
 `barButtonStyle` written for the page's bar says, its groups as far apart as
 its `barGroupSpacing` says (`WebLookTests`), both read from the page's path
@@ -219,11 +218,11 @@ it. A view's frame is told from the corner below the bar
 
 ## A chain at a page's content
 
-A page whose content begins an inset chain says its layout space as the
+A page says its layout space as the
 browser lays it out ([a room's chain](../../host/layout.md#a-rooms-chain)):
 its whole box, and what of it stands clear of what is over it, read off the
 sizes of two boxes of its own (`.stateui-safe-area`) as large as the depths
-the page pads by - the same `--stateui-over-*` sums, its bottom view's height
+the page pads by - the same `--stateui-over-*` sums, its bar's height
 at the foot: one at its top left corner as wide as the left's depth and as
 tall as the top's, one at the other corner the right's and the foot's. Their
 sizes, read as CSS lays them out, are what is over each edge exactly - a

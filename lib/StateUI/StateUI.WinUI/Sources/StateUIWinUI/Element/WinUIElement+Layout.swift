@@ -23,6 +23,10 @@ extension WinUIElement {
         (view as? WinUILayoutView)?.invalidateArrange()
     }
 
+    func showBarEdges(_ edges: [RoomSide: BarEdge]) {
+        (view as? WinUIPageView)?.show(edges)
+    }
+
     func showGround(_ ground: InsetGround?) {
         (view as? WinUIZStackView)?.showGround(ground)
     }

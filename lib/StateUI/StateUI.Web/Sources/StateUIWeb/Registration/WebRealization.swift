@@ -33,7 +33,6 @@ enum WebRealization {
     /// the host layer's pages and chrome, outside the registry, and what a page never asks of the browser's window.
     static let records: [HostRecord] = [
         .notPlanned(ApplicationContract.replaceFile, reason: "A browser download exports a copy and grants no write access."),
-        .complete(BottomViewContract.scrollEdge),
         .notPlanned(TextFieldElementContract.showsClearButton, on: TextFieldContract.self,
             reason: "The browser's text field has no button of its own that empties it."),
         // MARK: Tiers - a member every wearer realizes alike
@@ -49,7 +48,6 @@ enum WebRealization {
             reason: "A browser's screen reader steps a slider by the keys it sends the page, not by a step of its own."),
         .partial(BarElementContract.barBackground,
             missing: "A page has no glass: glass is drawn as the blur as clear as it is, a filter under its color."),
-        .complete(BarScrollEdgeElementContract.barScrollEdge),
         .complete(BarElementContract.barButtonStyle),
         .complete(BarElementContract.barForegroundColor),
         .complete(MenuBarContract.order),
@@ -232,7 +230,8 @@ enum WebRealization {
             missing: "A page's fetch refuses the methods CONNECT, TRACE and TRACK: a request with one fails with that reason."),
         .notPlanned(ColorPickerContract.choosesOpacity,
             reason: "The browser's color input chooses no opacity: every color it gives is opaque."),
-    ] + pickerOpening + dayFields + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset + HostRecord.barItemLook
+    ] + pickerOpening + dayFields + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
+        + HostRecord.scrollEdge() + HostRecord.barItemLook
         + HostRecord.toggleButtonsOwn(notPlanned: "The page's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")
 

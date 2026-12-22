@@ -1,4 +1,0 @@
-# revision 1.1
-NavigationStack.barScrollEdge: ☑️ No edge: GNOME's flat header bar shows its shadow while the content scrolls.
-SidebarView.barScrollEdge: ☑️ No edge: GNOME's flat header bar shows its shadow while the content scrolls.
-TabView.barScrollEdge: ☑️ No edge: GNOME's flat header bar shows its shadow while the content scrolls.

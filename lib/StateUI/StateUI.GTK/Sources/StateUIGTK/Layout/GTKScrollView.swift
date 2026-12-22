@@ -121,7 +121,7 @@ final class GTKScrollView: GTKLayoutView {
 
     /// Stands GTK's scroller over the whole of the room, then an offset the tree wrote before there was one - or at
     /// its end still where it stood at its end as its room changed, a move of its own told as the user's is.
-    /// Design: docs/design/host/layout.md#a-bar-at-the-foot
+    /// Design: docs/design/host/layout.md#a-scrollers-end
     override func arrange(in bounds: Rect) {
         let before = scroller.standing
         scroller.layout(bounds)
@@ -134,17 +134,13 @@ final class GTKScrollView: GTKLayoutView {
 
     // MARK: - The user's movement
 
-    /// The scroller's view changed: the user's move, joined to the moves before it until the display's next frame;
-    /// the program's own move is its write's echo.
-    /// What runs as the scroller moves, whoever moved it: a bottom view beside the page follows the rows going on.
-    var standingChanged: (() -> Void)?
-
     /// Where the scroller stands and the farthest it stands.
     var standing: (offset: Point, reach: Point) { scroller.standing }
 
+    /// The scroller's view changed: the user's move, joined to the moves before it until the display's next frame;
+    /// the program's own move is its write's echo.
     private func scrolled(to standing: Point) {
         localEdgesChanged()
-        standingChanged?()
         guard let moved = scrollerOffset.toolkitMoved(to: standing) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)
     }

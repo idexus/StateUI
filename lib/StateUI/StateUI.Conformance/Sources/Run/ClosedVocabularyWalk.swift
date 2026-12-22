@@ -101,8 +101,6 @@
             written.flatMap { Value(memberValue: $0.value) }
         }
         switch element {
-        case "BottomView" where member == nil || member == BottomViewContract.scrollEdge.name:
-            return AnyView(words.bottomView(scrollEdge: says(ScrollEdgeTreatment.self) ?? .automatic) { Text("Bar") })
         case "MapMarker" where member == nil || member == MapMarkerContract.meaning.name:
             let marker = MapMarker("Home", at: MapLocation(latitude: 52.23, longitude: 21.02))
             let map = Map(region: MapRegion(center: MapLocation(latitude: 52.23, longitude: 21.01),
@@ -119,7 +117,7 @@
             return AnyView(words.scrollEdge(says(ScrollEdgeTreatment.self) ?? .automatic))
         case "ScrollEdge" where member == ScrollEdgeContract.edges.name:
             return AnyView(words.scrollEdge(.automatic, at: says(SafeAreaEdges.self) ?? .vertical))
-        case "BottomView", "MapMarker", "Page", "ScrollEdge":
+        case "MapMarker", "Page", "ScrollEdge":
             return AnyView(Text("No page writes \(member ?? "")"))
         default:
             return BarElementFamily.declaring(element, written.map { [$0.worn] } ?? [], beside: after)

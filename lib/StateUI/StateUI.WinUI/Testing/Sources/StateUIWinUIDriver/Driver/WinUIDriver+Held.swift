@@ -21,13 +21,6 @@ extension WinUIDriver {
         if property == ZStackContract.localDropRefused.token, let surface = (element.native as? WinUIElement)?.view {
             return stateui_winui_refuses_parts(surface.handle).memberValue
         }
-        if property == .barScrollEdge {
-            return ((element.visiblePage?.native as? WinUIElement)?.view as? WinUIPageView)?.topEdge.memberValue
-        }
-        if property == .scrollEdge,
-           let page = (element.enclosing(type: .page)?.native as? WinUIElement)?.view as? WinUIPageView {
-            return page.edge.memberValue
-        }
         let view = (element.native as? WinUIElement)?.view
         let cannot = DriverCannot(reading: property, of: element)
         switch element.type {

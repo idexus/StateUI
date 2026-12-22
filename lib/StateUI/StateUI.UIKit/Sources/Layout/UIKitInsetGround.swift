@@ -11,7 +11,7 @@ import UIKit
 /// Design: docs/design/host/layout.md#a-scrolling-boundary
 @MainActor
 final class UIKitInsetGround {
-    let blur = UIVisualEffectView(effect: UIBlurEffect(style: UIKitBackdropView.style(BottomViewPlace.blur)))
+    let blur = UIVisualEffectView(effect: UIBlurEffect(style: UIKitBackdropView.style(InsetGround.blur)))
     let line = UIView()
 
     init() {
@@ -27,7 +27,7 @@ final class UIKitInsetGround {
         if let ground { blur.frame = Self.rect(ground.frame) }
         if let line { self.line.frame = Self.rect(line) }
         blur.contentView.backgroundColor = ground?.hue.flatMap(UIColor.init(stateUI:)).map {
-            $0.withAlphaComponent($0.cgColor.alpha * BottomViewPlace.tint)
+            $0.withAlphaComponent($0.cgColor.alpha * InsetGround.tint)
         }
     }
 

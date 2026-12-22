@@ -104,15 +104,13 @@ out: GTK gives an entry none.
 ## The bar at the foot
 
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand on
-GNOME's action bar (`GtkActionBar`), a bottom bar of the page's toolbar view
-beneath the holder of its bottom view (`.bottomView`): the toolbar view stands
-its bottom bars in the order they came, so the holder and the action bar are
-made together, the holder first, each shown only while it holds anything.
+GNOME's action bar (`GtkActionBar`), a bottom bar of the page's toolbar view,
+made with the first actions and shown only while it holds any.
 Its leading groups stand at its start and the rest at its end, as the header
 bar's buttons but bare - no group linked on a ground there (`CapsulePlace` at
 the foot), each button flat as the action bar stands it, lit under the
 pointer - and a More menu button of those placed behind it ends it; the
-bottom bars' edge is the bottom view's (`GTKPageBars.showEdges`). Words on a bar
+bars' edges are the ones the page's rows make (`GTKPageBars.show`). Words on a bar
 (`ToolbarLabel`), on either bar, are a label GNOME dims as a secondary one
 (`dim-label`), its picture before it, ending short in an ellipsis where the
 bar has less room than they ask - a label asks its natural width as its least

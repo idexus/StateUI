@@ -7,13 +7,11 @@ import AppKit
 @_spi(Host) import StateUIHost
 
 /// A view a page scrolls by - a ScrollView's, an ItemsView's - kept clear of the bars over it.
-/// Design: docs/design/host/layout.md#a-bar-at-the-foot
+/// Design: docs/design/host/layout.md#a-scrollers-end
 @MainActor
 protocol AppKitPageScroller: InsetScroller {
     var standing: (offset: Point, reach: Point) { get }
 
-    /// What runs as where it stands, or how far it reaches, changes.
-    var standingChanged: (() -> Void)? { get set }
 }
 
 extension AppKitScrollView: AppKitPageScroller {}

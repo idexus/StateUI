@@ -4,23 +4,21 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// `BottomViewContract` on a host: the view a page declares at its foot stands there as tall as it lays out, the page's
-/// content clear above it and growing smaller as it grows; a scroller let under it at its end stays at its end, one
-/// elsewhere where it is - a list's as a ScrollView's, its last item brought to rest clear above it, a list that
-/// becomes the page's scroller too; the edge it shows over what scrolls under it is the one its view says.
-@_spi(Host) public enum BottomViewFamily: ConformanceFamily {
-    public static let name = "BottomView"
-
-    public static var cases: [ConformanceCase] {
+extension SafeAreaInsetFamily {
+    /// An inset at the foot of a page's content stands as tall as it lays out, the content clear above it and growing
+    /// smaller as it grows; a scroller let under it at its end stays at its end, one elsewhere where it is - a list's as
+    /// a ScrollView's, its last item brought to rest clear above it, a list that becomes the page's scroller too; and
+    /// its edge changes under a field in it, which keeps the keyboard.
+    @MainActor
+    static var atAPagesFoot: [ConformanceCase] {
         [
-            ConformanceCase("aPagesContentStandsClearAboveItsBottomView", proves: [VerdictSubject(BottomViewContract.self)]) { s in
+            ConformanceCase("aPagesContentStandsClearAboveAnInsetAtItsFoot", proves: [VerdictSubject(SafeAreaInsetContract.self)]) { s in
                 let tall = State(wrappedValue: 40.0)
                 s.start {
                     Rectangle()
                         .fill(.red)
                         .id("content")
-                        .pageTitle("Foot")
-                        .bottomView {
+                        .safeAreaInset(edge: .bottom) {
                             Rectangle()
                                 .fill(.blue)
                                 .height(tall.wrappedValue)
@@ -44,7 +42,7 @@
                          "smaller by what the bar grew: \(content.height) to \(grown.height)")
             },
             ConformanceCase("aScrollerAtItsEndStaysThereAsTheBarGrows", proves: [
-                VerdictSubject(BottomViewContract.self),
+                VerdictSubject(SafeAreaInsetContract.self),
             ], needs: [VerdictSubject(ScrollViewContract.scrollOffset)]) { s in
                 let tall = State(wrappedValue: 40.0)
                 let offset = State(wrappedValue: Point(x: 0, y: 0))
@@ -59,8 +57,7 @@
                         .id("scroller")
                     }
                     .ignoresSafeArea(.all)
-                    .pageTitle("Foot")
-                    .bottomView {
+                    .safeAreaInset(edge: .bottom) {
                         Rectangle()
                             .fill(.blue)
                             .height(tall.wrappedValue)
@@ -84,7 +81,7 @@
                 s.expect(abs(try standing() - (end + 60)) < 1, true, "at its end still: \(end) to \(try standing())")
             },
             ConformanceCase("aListAtItsEndStaysThereAsTheBarGrows", proves: [
-                VerdictSubject(BottomViewContract.self),
+                VerdictSubject(SafeAreaInsetContract.self),
             ], needs: [VerdictSubject(ItemsViewContract.scrollTo), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let tall = State(wrappedValue: 40.0)
                 let handle = Control<ItemsView<Int>>()
@@ -95,8 +92,7 @@
                             .id("list")
                     }
                     .ignoresSafeArea(.all)
-                    .pageTitle("Foot")
-                    .bottomView {
+                    .safeAreaInset(edge: .bottom) {
                         Button("To the end", policy: .ignoreWhileRunning) { try await handle.scroll(to: 59, alignment: .end) }
                             .height(tall.wrappedValue)
                             .id("go")
@@ -114,8 +110,8 @@
                 s.expect(try resting(), true,
                          "the last item on the grown bar: \(String(describing: foot())), \(try s.place(of: s.element("go")))")
             },
-            ConformanceCase("aListUnderItsBottomViewBringsItsLastItemClearAboveIt", proves: [
-                VerdictSubject(BottomViewContract.self),
+            ConformanceCase("aListUnderAnInsetAtItsFootBringsItsLastItemClearAboveIt", proves: [
+                VerdictSubject(SafeAreaInsetContract.self),
             ], needs: [VerdictSubject(ItemsViewContract.scrollTo), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let handle = Control<ItemsView<Int>>()
                 s.start(reducesMotion: true) {
@@ -125,8 +121,7 @@
                             .id("list")
                     }
                     .ignoresSafeArea(.all)
-                    .pageTitle("Foot")
-                    .bottomView {
+                    .safeAreaInset(edge: .bottom) {
                         Button("To the end", policy: .ignoreWhileRunning) { try await handle.scroll(to: 59, alignment: .end) }
                             .id("go")
                     }
@@ -141,7 +136,7 @@
                 s.expect(foot().map { abs($0 - bar.y) < 1 }, true, "the last item at rest on the bar: \(String(describing: foot())), \(bar)")
             },
             ConformanceCase("aListThatBecomesThePagesScrollerBringsItsLastItemClearAboveIt", proves: [
-                VerdictSubject(BottomViewContract.self),
+                VerdictSubject(SafeAreaInsetContract.self),
             ], needs: [VerdictSubject(ItemsViewContract.scrollTo), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
                 let handle = Control<ItemsView<Int>>()
                 let noted = State(wrappedValue: true)
@@ -155,8 +150,7 @@
                     }
                     .rows(.automatic(count: 1), .proportional(1))
                     .ignoresSafeArea(.all)
-                    .pageTitle("Foot")
-                    .bottomView {
+                    .safeAreaInset(edge: .bottom) {
                         Button("To the end", policy: .ignoreWhileRunning) { try await handle.scroll(to: 59, alignment: .end) }
                             .id("go")
                     }
@@ -172,62 +166,8 @@
                 s.settle { foot().map { abs($0 - bar.y) < 1 } ?? false }
                 s.expect(foot().map { abs($0 - bar.y) < 1 }, true, "the last item at rest on the bar: \(String(describing: foot())), \(bar)")
             },
-            ConformanceCase("aStacksBottomViewStandsOnThePageItShows", proves: [VerdictSubject(BottomViewContract.self)]) { s in
-                let path = State(wrappedValue: [Int]())
-                s.start {
-                    NavigationStack(path.projectedValue) {
-                        Rectangle().fill(.red).id("root").pageTitle("Root")
-                    } destination: { _ in
-                        Rectangle().fill(.green).id("pushed").pageTitle("Pushed")
-                    }
-                    .bottomView {
-                        Rectangle()
-                            .fill(.blue)
-                            .height(40)
-                            .id("bar")
-                    }
-                }
-                try s.settle { try standsTall(s.place(of: s.element("bar")), 40) }
-                s.expect(try s.place(of: s.element("bar")).height, 40, within: 1, "under the root")
-
-                path.wrappedValue = [1]
-                try s.settle { try s.isShown("pushed") && standsTall(s.place(of: s.element("bar")), 40) }
-                s.expect(try s.place(of: s.element("bar")).height, 40, within: 1, "under the page pushed")
-
-                path.wrappedValue = []
-                try s.settle { try !s.isShown("pushed") && standsTall(s.place(of: s.element("bar")), 40) }
-                s.expect(try s.place(of: s.element("bar")).height, 40, within: 1, "under the root again")
-            },
-            ConformanceCase("aBottomViewsScrollEdgeHoldsWhatItsViewSays", proves: [VerdictSubject(BottomViewContract.scrollEdge)]) { s in
-                let edge = State(wrappedValue: ScrollEdgeTreatment.hard)
-                s.start {
-                    Grid {
-                        ScrollView {
-                            Rectangle()
-                                .fill(.red)
-                                .height(3000)
-                        }
-                    }
-                    .ignoresSafeArea(.all)
-                    .pageTitle("Foot")
-                    .bottomView(scrollEdge: edge.wrappedValue) {
-                        Rectangle()
-                            .fill(.blue)
-                            .height(40)
-                            .id("bar")
-                    }
-                }
-                let bar = try s.element("bar")
-                try s.settle { try s.held(BottomViewContract.scrollEdge, on: bar) == .hard }
-                s.expect(try s.held(BottomViewContract.scrollEdge, on: bar), .hard, "the edge the view gave")
-
-                edge.wrappedValue = .none
-                try s.settle { try s.held(BottomViewContract.scrollEdge, on: bar) == ScrollEdgeTreatment.none }
-                s.expect(try s.held(BottomViewContract.scrollEdge, on: bar), ScrollEdgeTreatment.none,
-                    "the edge it changed to")
-            },
-            ConformanceCase("aBottomViewsScrollEdgeFromAStateChangesUnderAFieldKeepingTheKeyboard", proves: [
-                VerdictSubject(BottomViewContract.scrollEdge),
+            ConformanceCase("anInsetsEdgeFromAStateChangesUnderAFieldKeepingTheKeyboard", proves: [
+                VerdictSubject(SafeAreaInsetContract.self),
             ], needs: [
                 VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self),
                 VerdictSubject(FocusElementContract.focus, on: "TextField"),
@@ -246,8 +186,7 @@
                         }
                     }
                     .ignoresSafeArea(.all)
-                    .pageTitle("Foot")
-                    .bottomView(scrollEdge: edge.projectedValue) {
+                    .safeAreaInset(edge: .bottom) {
                         HStack {
                             ViewDressing.wearing(TextField(typed.projectedValue).placeholder("Message"), handle)
                                 .onEvent(FocusElementContract.isFocusedChanged) { heard.values.append($0) }
@@ -255,18 +194,20 @@
                             Button("Focus", policy: .ignoreWhileRunning) { _ = try await handle.focus() }
                                 .id("focus")
                         }
+                        .id("row")
                     }
+                    .scrollEdge(edge.projectedValue, at: .bottom)
                 }
-                let field = try s.element("field")
-                try s.settle { try s.held(BottomViewContract.scrollEdge, on: field) == .hard }
+                let (field, row) = (try s.element("field"), try s.element("row"))
+                try s.settle { try s.showsEdge(under: row) }
+                s.expect(try s.showsEdge(under: row), true, "its edge, the rows short of their end")
                 try s.perform(.activate, on: s.element("focus"))
                 s.settle { heard.values == [true] }
                 s.expect(heard.values, [true], "the keyboard came to the field at the foot")
 
                 edge.wrappedValue = .none
-                try s.settle { try s.held(BottomViewContract.scrollEdge, on: field) == ScrollEdgeTreatment.none }
-                s.expect(try s.held(BottomViewContract.scrollEdge, on: field), ScrollEdgeTreatment.none,
-                    "the edge the state was written")
+                try s.settle { try !s.showsEdge(under: row) }
+                s.expect(try s.showsEdge(under: row), false, "the edge the state was written")
                 s.expect(try s.focused(field), true, "the field keeps the keyboard")
                 s.expect(heard.values, [true], "and hears no going")
             },

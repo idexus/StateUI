@@ -136,8 +136,8 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
         if let target = scrollerOffset.laidOutNow() {
             move(to: target)
         } else if let end = ScrollArithmetic.keptAtEnd(standing, reach: before, now: reach) {
-            // At its end still as its room shrinks or grows - a bottom view growing beside it: a move of its own,
-            // told as the user's is. Design: docs/design/host/layout.md#a-bar-at-the-foot
+            // At its end still as its room shrinks or grows - an inset growing beside it: a move of its own,
+            // told as the user's is. Design: docs/design/host/layout.md#a-scrollers-end
             if let vertical { Java.call(vertical.reference, JavaAPI.scrollTo, .int(0), .int(pixels(end.y))) }
             if let horizontal { Java.call(horizontal.reference, JavaAPI.scrollTo, .int(pixels(end.x)), .int(0)) }
         }
@@ -191,16 +191,12 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing {
 
     // MARK: - The user's movement
 
-    /// What runs as the scroller moves, whoever moved it: a bottom view beside the page follows the rows going on.
-    var standingChanged: (() -> Void)?
-
     /// Where the scroller stands and the farthest it stands, in points.
     var standing: (offset: Point, reach: Point) { (standingOffset, reach) }
 
     /// Android moved the scroller: where to, joined to the moves before it until the display's next frame.
     func scrolled() {
         localEdgesChanged()
-        standingChanged?()
         guard let moved = scrollerOffset.toolkitMoved(to: standingOffset) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)
     }

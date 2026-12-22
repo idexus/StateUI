@@ -97,7 +97,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     }
 
     /// Places the list at `place`: a grid's columns follow its width, told before the recycler lays its cells out in
-    /// it; at its end, it stays at its end as its room changes - a bottom view growing beside it.
+    /// it; at its end, it stays at its end as its room changes - an inset growing beside it.
     override func layout(_ place: Rect) {
         if case .grid = layout, place.width != width {
             width = place.width
@@ -107,19 +107,17 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
                 writePlacement(placement)
             }
         }
-        let (before, was) = (standing, placedSize)
+        let before = standing
         super.layout(place)
-        // The recycler lays out from its first item; its reach grows by what its room lost, an item come meanwhile
-        // left to its own scroll. Design: docs/design/platforms/android/items.md#scrolling-to-an-item
-        guard let was, let now = placedSize, was != now else { return }
-        let reach = Point(
-            x: max(0, before.reach.x + Double(was.width - now.width) / density),
-            y: max(0, before.reach.y + Double(was.height - now.height) / density))
-        guard let end = ScrollArithmetic.keptAtEnd(before.offset, reach: before.reach, now: reach) else { return }
+        // The recycler lays out from its first item. Design: docs/design/host/layout.md#a-scrollers-end
+        guard let end = room.laidOut(in: Size(width: place.width, height: place.height), from: before)?.end else { return }
         let after = standing.offset
         let along = layout.isAcross ? end.x - after.x : end.y - after.y
         Java.call(reference, JavaAPI.scrollItemsAlong, .int(pixels(along)))
     }
+
+    /// The room its items stand in.
+    private var room = ScrollerRoom()
 
     /// The width the list was last given, in points.
     private var width = 0.0
@@ -192,12 +190,11 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
         holders.endShowing(in: cell)
     }
 
-    /// The items in view, told once a scroll or a layout is over: a bottom view over the list follows them.
+    /// The items in view, told once a scroll or a layout is over: the edges over the list follow them.
     func showing(_ identities: [String]) {
         guard !released else { return }
         holders.showing(identities)
         localEdgesChanged()
-        standingChanged?()
     }
 
     // MARK: - A page's scroller
@@ -213,14 +210,13 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, AndroidPageScrolle
     func applyClearance(_ clearance: Clearance) {
         holders.viewportInsets = clearance
         guard clearance != kept else { return }
+        room.keepClear(clearance, from: standing)
         kept = clearance
         Java.call(reference, JavaAPI.setClipToPadding, .bool(false))
         Java.call(
             reference, JavaAPI.itemsPad, .int(pixels(clearance.left)), .int(pixels(clearance.top)),
             .int(pixels(clearance.right)), .int(pixels(clearance.bottom)))
     }
-
-    var standingChanged: (() -> Void)?
 
     var standing: (offset: Point, reach: Point) {
         let along = Double(Java.callInt(reference, JavaAPI.itemsScrolled)) / density

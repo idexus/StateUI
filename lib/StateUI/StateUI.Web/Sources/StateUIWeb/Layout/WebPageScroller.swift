@@ -8,8 +8,6 @@
 /// Design: docs/design/host/layout.md#the-safe-area
 @MainActor
 protocol WebPageScroller: InsetScroller {
-    var standingChanged: (() -> Void)? { get set }
-
     /// Pads its document by `depths`, what stands over its page on each edge it runs under.
     func runUnder(_ depths: WebPageDepths)
 }

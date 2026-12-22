@@ -37,7 +37,7 @@ extension AppKitElement {
             page.translatesAutoresizingMaskIntoConstraints = true
             return page
 
-        case .sheet, .overlay, .bottomView, .toolbarGroup, .menuBar, .contextMenu,
+        case .sheet, .overlay, .toolbarGroup, .menuBar, .contextMenu,
              .menu, .menuItem, .menuToggle,
              .textSpans, .textSpan:
             return nil

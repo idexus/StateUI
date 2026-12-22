@@ -16,9 +16,15 @@
     public let treatment: ScrollEdgeTreatment
     /// Whether the edge's one line stands along its inner side: the innermost ground's alone.
     public let holdsLine: Bool
-    /// The color the ground takes its hue from: what the page it stands on stands on (`bottomViewTint`), as the page's
+    /// The color the ground takes its hue from: what the page it stands on stands on (`pageHue`), as the page's
     /// bars take theirs; nil for the platform's own.
     public let hue: MemberValue?
+
+    /// How thick the blur a host draws under an edge is: the rows show through it blurred, not hidden.
+    public static let blur = Blur.Thickness.regular
+
+    /// How much of the page's own color tints that blur, so the rows blur in the page's hue.
+    public static let tint = 0.5
 
     /// Where the edge's line stands, in the layer's own coordinates: along the ground's inner side, one thick; nil
     /// where another ground holds it. A host drawing one stands it over the inset, which may be opaque.

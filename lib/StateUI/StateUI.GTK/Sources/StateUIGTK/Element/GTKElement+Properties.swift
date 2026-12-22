@@ -24,7 +24,7 @@ extension GTKElement {
         }
 
         switch type {
-        case .page: return GTKSingleChildView()
+        case .page: return GTKPageView(page: element)
         case .popover: return GTKPopoverView()
         case .overlay:
             let overlay = GTKSingleChildView()

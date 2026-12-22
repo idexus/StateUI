@@ -1500,7 +1500,7 @@ final class WebLookTests: XCTestCase {
                 Grid { ScrollView { Text("rows").height(2000) }.id("rows") }.ignoresSafeArea(.all).pageTitle("Edge")
             } destination: { _ in Text("Pushed") }
             .barBackground(.transparent)
-            .barScrollEdge(edge.wrappedValue)
+            .scrollEdge(edge.wrappedValue, at: .top)
         }
         let rows = { (host.runtime.tree.root?.first(id: .named("rows"))?.native as? WebElement)?.view?.node }
         host.settle { rows() != nil }

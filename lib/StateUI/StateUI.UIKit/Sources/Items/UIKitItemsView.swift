@@ -73,7 +73,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     var scrollClearances = ScrollClearances()
 
     /// Keeps `clearance` clear: its first and last items scroll out from under the bars, its end kept as they grow.
-    /// Design: docs/design/host/layout.md#a-bar-at-the-foot
+    /// Design: docs/design/host/layout.md#a-scrollers-end
     func applyClearance(_ clearance: Clearance) {
         holders.viewportInsets = clearance
         guard clearance != kept.clearance else { return }
@@ -319,13 +319,9 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         holders.userActivated(identity)
     }
 
-    /// What runs as where it stands changes, whoever moved it.
-    var standingChanged: (() -> Void)?
-
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         holders.showing(shownIdentities)
         localEdgesChanged()
-        standingChanged?()
     }
 
     /// Tells the tree every item selected now.

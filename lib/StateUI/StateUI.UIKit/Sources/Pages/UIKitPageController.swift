@@ -21,9 +21,6 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
     /// The blur or glass a sidebar page stands on, under what it shows; nil while it stands on a color.
     private var ground: (view: UIKitBackdropView, material: HostMaterial)?
 
-    /// The page's bottom view, over its foot.
-    private let bottomView = UIKitBottomView()
-
     init(page: UIKitElement) {
         self.page = page
         super.init(nibName: nil, bundle: nil)
@@ -46,29 +43,6 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
         // The page lays itself out again as the keyboard moves, within its animation.
         // Design: docs/design/platforms/uikit/pages.md#the-keyboard
         UIKitKeyboardPlace.follow(view)
-    }
-
-    /// The edge the page's scroller shows under the bar at its top, as the bar's path declares it.
-    private(set) var topEdge = ScrollEdgeTreatment.automatic
-
-    /// Has the page's scroller show `edge` under the bar at its top, from its next layout.
-    /// Design: docs/design/host/layout.md#a-bar-at-the-top
-    func showTopEdge(_ edge: ScrollEdgeTreatment) {
-        guard edge != topEdge else { return }
-        topEdge = edge
-        view.setNeedsLayout()
-    }
-
-    /// Shows `bar` - the page's bottom view - over its foot; nil for none.
-    func showBottomView(_ bar: MountedElement?) {
-        loadViewIfNeeded()
-        bottomView.show(bar)
-        if bar == nil {
-            bottomView.removeFromSuperview()
-        } else if bottomView.superview !== view {
-            view.insertSubview(bottomView, aboveSubview: page?.view ?? view)
-        }
-        view.setNeedsLayout()
     }
 
     /// The page's background - its own, else its arrangement's (`pageBackground`), a color or a gradient - behind the
@@ -255,11 +229,7 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
         // Design: docs/design/host/layout.md#the-safe-area
         let (inside, whole) = (view.bounds.inset(by: insets), whole)
         let wholeRect = Rect(x: whole.minX, y: whole.minY, width: whole.width, height: whole.height)
-        let bar = bottomView.superview === view
-            ? bottomView.place(safe: Rect(x: inside.minX, y: inside.minY, width: inside.width, height: inside.height),
-                              whole: wholeRect)
-            : nil
-        let safe = bar?.safe ?? Rect(x: inside.minX, y: inside.minY, width: inside.width, height: inside.height)
+        let safe = Rect(x: inside.minX, y: inside.minY, width: inside.width, height: inside.height)
         // The page's space, a chain at its content standing its bands by it. Design: docs/design/host/layout.md#a-rooms-chain
         page?.element.standsContent(in: LayoutSpace(whole: wholeRect, safe: safe, ground: wholeRect))
         let room = SafeAreaArithmetic.room(
@@ -271,27 +241,9 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
             resting: slidingInset.map { Size(width: room.width + Double($0) - leadingSafeInset, height: room.height) },
             standing: room.width)
         page?.placedFrame = room
-        let scroller = page?.element.pageScroller?.uiKit.view as? UIKitPageScroller
-        let standing = { [self] in
-            if let scroller {
-                if let page { page.element.keepClear(
-                    on: scroller, measure: UIKitZStackView.measure) }
-                else { scroller.keepClear(.none) }
-            }
-            bottomView.stand(at: bar, edge: page?.element.chromeBottomViewEdge ?? .automatic, scroller: scroller?.scroller)
+        if let page, let scroller = page.element.pageScroller?.uiKit.view as? UIKitPageScroller {
+            page.element.keepClear(on: scroller, measure: UIKitZStackView.measure)
         }
-        if bottomView.arrives(at: bar) {
-            // A bar arriving, and what it changes in the page, stand at once: inside an animation - UIKit's slide of
-            // a sidebar, the page laid out for the first time - each travels from the column's top.
-            UIView.performWithoutAnimation {
-                standing()
-                UIKitBottomView.layOutWhole(bottomView)
-                if let scroller { UIKitBottomView.layOutWhole(scroller.scroller) }
-            }
-        } else {
-            standing()
-        }
-        scroller?.scroller.topEdgeEffect.show(topEdge)
         page?.view?.layoutIfNeeded()
         // What reads a frame says where it stands within this pass, and what that moves is laid out again: a room
         // UIKit alone narrowed - a sidebar sliding - places its layout in the frame that measured it.

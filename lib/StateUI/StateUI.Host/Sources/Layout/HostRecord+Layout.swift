@@ -31,4 +31,13 @@ extension HostRecord {
         .notPlanned(StyledElementContract.style, on: SafeAreaInsetContract.self, reason: "An inset is written by a "
             + "modifier, and no style names it: a style names a kind of view by its type, and none stands for an inset."),
     ]
+
+    /// What every host records alike of a word on scroll edges: the host layer finds the nearest word for each edge and
+    /// tells every bar and inset there how it shows. A host whose platform's bars keep an edge of their own says what
+    /// is `missing`.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    public static func scrollEdge(missing: String? = nil) -> [HostRecord] {
+        [.complete(ScrollEdgeContract.edges),
+         missing.map { .partial(ScrollEdgeContract.treatment, missing: $0) } ?? .complete(ScrollEdgeContract.treatment)]
+    }
 }

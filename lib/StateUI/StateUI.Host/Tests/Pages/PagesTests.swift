@@ -9,13 +9,6 @@ import XCTest
 /// the same on every host.
 @MainActor
 final class PagesTests: XCTestCase {
-    /// A bottom view's edge, from a state as it is written, composes the chrome again as a page's words do; no other
-    /// change of a bottom view does.
-    func testABottomViewsEdgeComposesTheChromeAgain() {
-        XCTAssertTrue(WindowChrome.follows(.bottomView, changed: [.scrollEdge]))
-        XCTAssertFalse(WindowChrome.follows(.bottomView, changed: [.opacity]))
-    }
-
     private func node(
         _ id: String, _ type: NodeType, _ properties: [PropertyKey: MemberValue] = [:], events: [EventKey: Int32] = [:],
         children: [HostPatch] = []
@@ -36,24 +29,6 @@ final class PagesTests: XCTestCase {
         runtime.tree.apply(node("window", .window, children: [stack]), complete: true)
 
         XCTAssertEqual(try XCTUnwrap(runtime.tree.root).pages.map(\.id), [.named("root"), .named("pushed")])
-    }
-
-    /// The bars' scroll edge is the nearest declared on the visible page's path - a stack inside tabs saying its own over the
-    /// tabs' - and `.automatic` where none is.
-    func testTheBarsScrollEdgeIsTheNearestOnThePath() throws {
-        let runtime = HostRuntime.still()
-        let inner = node("inner", .navigationStack, [.barScrollEdge: ScrollEdgeTreatment.none.memberValue],
-            children: [node("page", .page)])
-        let tabs = node("tabs", .tabView, [.barScrollEdge: ScrollEdgeTreatment.hard.memberValue],
-            children: [inner, node("b", .page)])
-        runtime.tree.apply(node("window", .window, children: [tabs]), complete: true)
-        let window = try XCTUnwrap(runtime.tree.root)
-        let arrangement = try XCTUnwrap(window.first(id: .named("tabs")))
-
-        XCTAssertEqual(WindowChrome(window: window, arrangement: arrangement).barScrollEdge, ScrollEdgeTreatment.none,
-            "the stack's own")
-        XCTAssertEqual(WindowChrome(window: window, arrangement: nil).barScrollEdge, .automatic, "none declared")
-        XCTAssertEqual(try XCTUnwrap(window.first(id: .named("b"))).barScrollEdge, .hard, "the tabs' on the other page")
     }
 
     /// A sheet has no bar of its own: a stack on its visible path brings one, where its top page keeps it.
@@ -1186,58 +1161,6 @@ final class PagesTests: XCTestCase {
         XCTAssertFalse(try XCTUnwrap(runtime.tree.root?.first(id: .named("own"))).paintsSidebar)
     }
 
-    /// The bottom view declared innermost on a page's path stands at its foot: the page's own, else its stack's - on
-    /// the page the stack shows, and on none under it.
-    func testTheInnermostBottomViewStandsAtTheShownPagesFoot() throws {
-        let runtime = runtime(node("window", .window, children: [
-            node("tabs", .tabView, [.selectedTab: .number(0)], children: [
-                node("stack", .navigationStack, children: [
-                    node("home", .page),
-                    node("detail", .page, children: [
-                        node("content", .stack, children: [node("bar", .bottomView, children: [node("own", .text)])]),
-                    ]),
-                    node("outer", .bottomView, children: [node("shared", .text)]),
-                ]),
-                node("plain", .navigationStack, children: [
-                    node("root", .page),
-                    node("top", .page),
-                    node("around", .bottomView, children: [node("stacks", .text)]),
-                ]),
-            ]),
-        ])) { _ in }
-        let root = try XCTUnwrap(runtime.tree.root)
-
-        XCTAssertEqual(root.first(id: .named("detail"))?.chromeBottomView?.id, .named("own"), "the page's own")
-        XCTAssertNil(root.first(id: .named("home"))?.chromeBottomView, "a page under the top")
-        XCTAssertNil(root.first(id: .named("top"))?.chromeBottomView, "the top of a tab not selected")
-    }
-
-    /// A sidebar view shows both its pages, each with its own bottom view - the sidebar's while it shows - and a stack in
-    /// its detail shows its top page's alone: each arrangement on the way says whether it shows the branch.
-    func testASidebarViewGivesBothItsPagesTheirBarsAndItsDetailsStackItsTopsAlone() throws {
-        func tree(_ sidebarShown: Bool) -> HostPatch {
-            node("window", .window, children: [
-                node("split", .sidebarView, [.showsSidebar: .bool(sidebarShown)], children: [
-                    node("sidebar", .page, children: [node("sideBar", .bottomView, children: [node("side", .text)])]),
-                    node("stack", .navigationStack, children: [
-                        node("under", .page, children: [node("underBar", .bottomView, children: [node("unseen", .text)])]),
-                        node("detail", .page, children: [
-                            node("mainBar", .bottomView, children: [node("main", .text)]),
-                        ]),
-                    ]),
-                ]),
-            ])
-        }
-        let shown = try XCTUnwrap(runtime(tree(true)) { _ in }.tree.root)
-        XCTAssertEqual(shown.first(id: .named("sidebar"))?.chromeBottomView?.id, .named("side"), "the sidebar's own")
-        XCTAssertEqual(shown.first(id: .named("detail"))?.chromeBottomView?.id, .named("main"), "the detail's own")
-        XCTAssertNil(shown.first(id: .named("under"))?.chromeBottomView, "a page under the top")
-
-        let hidden = try XCTUnwrap(runtime(tree(false)) { _ in }.tree.root)
-        XCTAssertNil(hidden.first(id: .named("sidebar"))?.chromeBottomView, "a sidebar not shown")
-        XCTAssertEqual(hidden.first(id: .named("detail"))?.chromeBottomView?.id, .named("main"))
-    }
-
     /// The bar's look a path declares is its nearest arrangement's, one value at a time: a stack further in paints
     /// its own bar. A sidebar wears its own sidebar view's bar and nothing from around it; a sheet wears the look of the
     /// bar over the view presenting it, and its own stack's over that.
@@ -1529,7 +1452,6 @@ final class PagesTests: XCTestCase {
         for type in [NodeType.page, .stack] {
             let runtime = runtime(node("declarer", type, children: [
                 node("items", .toolbarGroup),
-                node("view", .bottomView, children: [node("field", .textField)]),
                 node("words", .text),
             ])) { _ in }
             let declarer = try XCTUnwrap(runtime.tree.root)

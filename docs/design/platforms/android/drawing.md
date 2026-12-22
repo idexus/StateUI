@@ -74,6 +74,19 @@ at once, without laying out anything around the layout: its places need no
 room. The shade a placed layout lays over a card is the holder's
 second child, drawn at the run's shade.
 
+## Drawn over a layout
+
+The ground and the line an inset draws while content passes under it, and the
+lines along a page's bars, stand over a layout and take no room in it. They
+turn as the list under them scrolls, and as it is laid out - while the page's
+own pass still goes on. Android loses a layout asked for there: a view whose
+parent was laid out already marks it and every view up to the page as asking,
+and the page, laying out, clears its own mark alone. The views between keep
+theirs, so the next ask stops at them and no pass ever comes. So nothing drawn
+over a layout asks for one: an inset's layer holds its ground and line from its
+first place on (`AndroidZStackView`), and each is drawn or left undrawn where
+it stands (`AndroidView.setDrawn`, `INVISIBLE` and never `GONE`).
+
 ## Pictures
 
 A picture crosses as a file name, and the files are the application's

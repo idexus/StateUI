@@ -60,7 +60,7 @@ final class AppKitScrollView: NSScrollView, AppKitHidingContents, AppKitWidthCon
 
     /// Keeps `clearance` clear, the scroller standing where the tree has it - or at its end still where it stood at
     /// its end, a move of its own told as the user's is (`ScrollArithmetic.keptAtEnd`).
-    /// Design: docs/design/host/layout.md#a-bar-at-the-foot
+    /// Design: docs/design/host/layout.md#a-scrollers-end
     func applyClearance(_ clearance: Clearance) {
         guard clearance != self.clearance else { return }
         let (standing, before) = (offset, reach(keeping: self.clearance))
@@ -280,7 +280,6 @@ final class AppKitScrollView: NSScrollView, AppKitHidingContents, AppKitWidthCon
             scrollClip(to: reachable(normalized(standing(contentView.bounds.origin))))
         }
         localEdgesChanged()
-        standingChanged?()
     }
 
     override func scrollWheel(with event: NSEvent) {
@@ -347,10 +346,6 @@ final class AppKitScrollView: NSScrollView, AppKitHidingContents, AppKitWidthCon
         userScroll.holdEnded(rests: true)
     }
 
-    /// What runs as where the scroller stands, or how far it reaches, changes - whoever moved it, or its content laid
-    /// out: a bottom view over the scroller follows what stands under it.
-    var standingChanged: (() -> Void)?
-
     /// Where the scroller stands and the farthest it stands, counted from its first content kept clear.
     var standing: (offset: Point, reach: Point) {
         (Point(offset), reach(keeping: clearance))
@@ -360,7 +355,6 @@ final class AppKitScrollView: NSScrollView, AppKitHidingContents, AppKitWidthCon
     /// the state back, and that write is told apart from an application's by where the scroller already stands.
     @objc private func clipBoundsChanged(_ notification: Notification) {
         localEdgesChanged()
-        standingChanged?()
         guard let moved = scrollerOffset.toolkitMoved(to: Point(offset)) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)
     }

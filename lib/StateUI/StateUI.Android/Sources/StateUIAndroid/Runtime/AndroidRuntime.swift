@@ -457,14 +457,10 @@ final class AndroidRuntime {
         showPageBars(of: window)
     }
 
-    /// Each page's bottom view and edges as they stand - a bottom view's edge from a state too. The pages losing
-    /// their bottom view let go of it before the one shown takes it: one view stands in one place.
+    /// The window's own bar, and each page's at its foot, as they stand.
     private func showPageBars(of window: MountedElement) {
         shownWindow.arrangement?.android.refreshWindowPageBar()
-        for page in window.pages.sorted(by: { $0.chromeBottomView == nil && $1.chromeBottomView != nil }) {
-            (page.native as? AndroidElement)?.showBottomView()
-            (page.native as? AndroidElement)?.showTopEdge()
-        }
+        for page in window.pages { (page.native as? AndroidElement)?.showFootBar() }
     }
 
     /// Goes the way back the window offers the user - a sidebar sliding over the page closing first, then the host

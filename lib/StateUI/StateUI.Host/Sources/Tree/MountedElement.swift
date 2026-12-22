@@ -124,6 +124,9 @@
     /// The layout space a room stands its content in, as its host last said (`standsContent(in:)`); nil before any.
     var roomSpace: LayoutSpace?
 
+    /// The edges this room's bars showed last; nil before any.
+    var shownBarEdges: [RoomSide: BarEdge]?
+
     /// The measure a room's host lays its content's views out by, as it last said it keeps its scroller clear; nil
     /// before.
     var roomMeasure: (@MainActor (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size)?

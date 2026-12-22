@@ -65,7 +65,6 @@ final class AppKitConformanceTests: XCTestCase {
     @MainActor func testSheet() { conform(SheetFamily.self) }
     @MainActor func testNavigationStack() { conform(NavigationStackFamily.self) }
     @MainActor func testOverlay() { conform(OverlayFamily.self) }
-    @MainActor func testBottomView() { conform(BottomViewFamily.self) }
     @MainActor func testSafeAreaInset() { conform(SafeAreaInsetFamily.self) }
     @MainActor func testScrollEdge() { conform(ScrollEdgeFamily.self) }
     @MainActor func testSafeAreaElement() { conform(SafeAreaElementFamily.self) }
@@ -165,7 +164,6 @@ final class AppKitConformanceTests: XCTestCase {
     @MainActor func testFocusElement() { conform(FocusElementFamily.self) }
     @MainActor func testRefreshElement() { conform(RefreshElementFamily.self) }
     @MainActor func testBarElement() { conform(BarElementFamily.self) }
-    @MainActor func testBarScrollEdgeElement() { conform(BarScrollEdgeElementFamily.self) }
     @MainActor func testToolbar() { conform(ToolbarFamily.self) }
     @MainActor func testActionElement() { conform(ActionElementFamily.self) }
     @MainActor func testButtonMenuElement() { conform(ButtonMenuElementFamily.self) }

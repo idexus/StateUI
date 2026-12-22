@@ -5,32 +5,16 @@
 @_spi(Host) import StateUIHost
 
 /// A page: its content in the room the safe area gives it - clear of what stands over the page, or under it where
-/// the content says so - its scroller keeping clear what it reaches under (`SafeAreaArithmetic`); its bottom view at
-/// its foot above its bar at its foot, beside the content as Android's bars stand (`BottomViewPlace`).
+/// the content says so - its scroller keeping clear what it reaches under (`SafeAreaArithmetic`); its bar at its foot
+/// beside the content, as Android's bars stand (`FootBarPlace`), and the line along each bar while rows go on past it.
 /// Design: docs/design/platforms/android/pages.md#the-safe-area
 @MainActor
 final class AndroidPageView: AndroidSingleChildView {
     private weak var page: MountedElement?
 
-    /// The page's bottom view, whose values the page reads again each time it lays out: it stands in a slot, which no
-    /// layout arranges.
-    private weak var bar: MountedElement?
-
-    /// The bottom view, held after the content's.
-    private var barView: AndroidView?
-
-    /// The line along the bar's top while rows go on past it - its hard edge, which Android draws for none.
-    private let line = AndroidSeparatorView()
-
-    /// The edge the bar shows while rows go on past it.
-    private(set) var edge = ScrollEdgeTreatment.automatic
-
-    /// The line along the page's top, under the bar standing beside it, while rows go on past the bar's foot - its
-    /// edge (`barScrollEdge`), the hard one where the edge is the platform's.
-    private let topLine = AndroidSeparatorView()
-
-    /// The edge the bar over the page shows while rows go on past its foot.
-    private(set) var topEdge = ScrollEdgeTreatment.automatic
+    /// The lines along the bars' edges at the page's top and foot while rows go on past them, whatever the edge shows:
+    /// Android draws none for a bar beside its page.
+    private let (topLine, line) = (AndroidSeparatorView(), AndroidSeparatorView())
 
     /// The page's bar at its foot, Android's toolbar holding its actions; nil while it holds none.
     private(set) var toolbar: AndroidBarView?
@@ -50,31 +34,26 @@ final class AndroidPageView: AndroidSingleChildView {
     init(page: MountedElement) {
         self.page = page
         super.init()
+        show(page.barEdges)
     }
 
-    /// Shows `bar` - the page's bottom view - at its foot, with `edge` while rows go on past it, above the bar at its
-    /// foot showing `actions`; nil for none. The bar at the foot, where one shows.
-    func showBottomView(_ bar: MountedElement?, edge: ScrollEdgeTreatment,
-        toolbar actions: AndroidBarView.Content?) -> AndroidBarView? {
-        self.bar = bar
-        self.edge = edge
-        let view = bar?.android.layoutItem?.view
+    /// Shows `actions` on the bar at the page's foot; nil for none. The bar, where one shows.
+    func showFootBar(_ actions: AndroidBarView.Content?) -> AndroidBarView? {
         let made = actions.map { _ in toolbar ?? AndroidBarView() }
         defer { requestLayout() }
         if let made, let actions { made.show(actions) }
-        guard view !== barView || made !== toolbar else { return made }
+        guard made !== toolbar else { return made }
         if made == nil { toolbar?.detach() }
-        (barView, toolbar) = (view, made)
+        toolbar = made
         holdChildren()
         return made
     }
 
-    /// Shows `edge` under the bar over the page while rows go on past its foot.
-    /// Design: docs/design/host/layout.md#a-bar-at-the-top
-    func showTopEdge(_ edge: ScrollEdgeTreatment) {
-        guard edge != topEdge else { return }
-        topEdge = edge
-        requestLayout()
+    /// Shows the line along each bar whose edge holds one, `edges` the bars' as they stand (`barEdges`).
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    func show(_ edges: [RoomSide: BarEdge]) {
+        topLine.setDrawn(edges[.top]?.holdsLine == true)
+        line.setDrawn(edges[.bottom]?.holdsLine == true)
     }
 
     override func detach() {
@@ -84,8 +63,7 @@ final class AndroidPageView: AndroidSingleChildView {
     }
 
     override func heldViews() -> [AndroidView] {
-        (actionBar.map { [$0] } ?? []) + super.heldViews() + (barView.map { [$0] } ?? []) + (toolbar.map { [$0] } ?? [])
-            + (barView != nil || toolbar != nil ? [line] : []) + [topLine]
+        (actionBar.map { [$0] } ?? []) + super.heldViews() + (toolbar.map { [$0, line] } ?? []) + [topLine]
     }
 
     override func arrange(in bounds: Rect) {
@@ -100,11 +78,7 @@ final class AndroidPageView: AndroidSingleChildView {
             x: pageBounds.x + pageInsets.left, y: pageBounds.y + pageInsets.top,
             width: max(0, pageBounds.width - pageInsets.left - pageInsets.right),
             height: max(0, pageBounds.height - pageInsets.top - pageInsets.bottom))
-        let barItem = bar?.android.layoutItem.flatMap { $0.isShown ? $0 : nil }
-        let viewHeight = barItem.map { SingleChildArithmetic.size(of: $0, width: safe.width).height } ?? 0
-        let toolbarHeight = toolbar?.height(width: bounds.width) ?? 0
-        let place = barItem != nil || toolbar != nil
-            ? BottomViewPlace(height: viewHeight + toolbarHeight, safe: safe, whole: pageBounds) : nil
+        let place = toolbar.map { FootBarPlace(height: $0.height(width: bounds.width), safe: safe, whole: pageBounds) }
         // The bar stands beside the content, as the bar at the top does: the content's room ends above it.
         let (whole, clear) = place.map { ($0.above, $0.safe) } ?? (pageBounds, safe)
         // The page's space, a chain at its content standing its bands by it. Design: docs/design/host/layout.md#a-rooms-chain
@@ -114,24 +88,12 @@ final class AndroidPageView: AndroidSingleChildView {
             direction: page?.layoutDirection ?? direction)
         item.view.layout(SingleChildArithmetic.place(of: item, in: room, direction: direction))
         if let place {
-            let viewRoom = Rect(x: place.bar.x, y: place.bar.y, width: place.bar.width, height: viewHeight)
-            if let barItem { barItem.view.layout(SingleChildArithmetic.place(of: barItem, in: viewRoom, direction: direction)) }
-            toolbar?.layout(Rect(x: bounds.x, y: place.bar.y + viewHeight, width: bounds.width, height: toolbarHeight))
+            toolbar?.layout(Rect(x: bounds.x, y: place.bar.y, width: bounds.width, height: place.bar.height))
             line.layout(Rect(x: bounds.x, y: place.bar.y, width: bounds.width, height: 1))
         }
         topLine.layout(Rect(x: bounds.x, y: safe.y, width: bounds.width, height: 1))
-        let scroller = page?.pageScroller?.android.view as? AndroidPageScroller
-        if let scroller {
-            if let page { page.keepClear(
-                on: scroller, measure: AndroidZStackView.measure) }
-            else { scroller.keepClear(.none) }
+        if let page, let scroller = page.pageScroller?.android.view as? AndroidPageScroller {
+            page.keepClear(on: scroller, measure: AndroidZStackView.measure)
         }
-        let follow: () -> Void = { [weak self, weak scroller] in
-            guard let self else { return }
-            line.setShown(edge != .none && ToolbarEdge.bottom.continues(scroller: scroller?.standing))
-            topLine.setShown(topEdge != .none && ToolbarEdge.top.continues(scroller: scroller?.standing))
-        }
-        scroller?.standingChanged = follow
-        follow()
     }
 }

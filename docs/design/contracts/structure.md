@@ -30,7 +30,7 @@ own.
 ## Slots
 
 A slot is an element whose only job is to say where the one view it holds
-goes: a page's `BottomView`. The view inside is an ordinary part of the tree, built
+goes: a sheet's, a popover's. The view inside is an ordinary part of the tree, built
 where it is shown, so a composed view there reads its own state and builds
 again when that state moves.
 

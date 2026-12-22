@@ -104,11 +104,10 @@ it comes from - and glided to the rest of the way, as long as a near glide.
 The list a page scrolls by keeps the bars over it clear as a ScrollView does
 ([a bar at the foot](../../host/layout.md#a-bar-at-the-foot)): the clearance
 is the recycler's own padding, its items drawn through it, so its offsets and
-its reach count from its first item clear. A bottom view stands beside it, and
-the recycler lays out again from its first item as its room changes: where it
-stood at its end, it scrolls on to its end (`ScrollArithmetic.keptAtEnd`), its
-reach grown by what its room lost - an item come meanwhile is left to the
-scroll the program asks for, never jumped to. Its
+its reach count from its first item clear. The page's bars stand beside it, and
+the recycler lays out again from its first item as its room turns: where it
+stood at its end, it scrolls on to its end ([a scroller's
+end](../../host/layout.md#a-scrollers-end)). Its
 reach is exact while its last item is laid out - the recycler's own range is an
 estimate from the items it measured. It says where it stands as each scroll or
 layout ends, so the bar's line shows while items go on past it. The recycler

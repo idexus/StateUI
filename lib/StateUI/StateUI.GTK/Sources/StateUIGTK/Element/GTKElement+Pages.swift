@@ -50,10 +50,7 @@ extension GTKElement {
         var chrome = GTKPageChrome()
         chrome.title = element.barTitle(applicationName: host?.runtime.core.applicationName ?? "")
         chrome.showsTitle = value(.showsTitle)?.bool != false
-        chrome.bottomView = element.chromeBottomView?.gtk.view
-        chrome.bottomViewEdge = element.chromeBottomViewEdge
-        chrome.bottomViewScroller = element.pageScroller?.gtk.view as? GTKPageScroller
-        chrome.barScrollEdge = element.barScrollEdge
+        chrome.page = view as? GTKPageView
         chrome.showsBar = value(.showsNavigationBar)?.bool != false
         chrome.offersBack = value(.showsBackButton)?.bool != false
         chrome.offersClose = element.enclosing(type: .sheet) == nil || element.offersItsSheetsClose

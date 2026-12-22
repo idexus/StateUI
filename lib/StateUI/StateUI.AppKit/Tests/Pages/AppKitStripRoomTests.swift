@@ -42,7 +42,7 @@ final class AppKitStripRoomTests: XCTestCase {
     }
 
     private static func strip(_ view: NSView) -> AppKitBottomToolbar? {
-        if let bar = view as? AppKitBottomView, bar.showsAnything { return bar.toolbar }
+        if let bar = view as? AppKitFootBar, bar.showsAnything { return bar.toolbar }
         return view.subviews.lazy.compactMap(strip).first
     }
 

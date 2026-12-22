@@ -309,26 +309,23 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         Size(width: width ?? 0, height: 0)
     }
 
-    /// Stands the scrolled window over the whole room; a grid's columns follow the width. As the room changes - a
-    /// bottom view growing beside it - a list at its end stays at its end, its reach grown by what the room lost
-    /// (`ScrollArithmetic.keptAtEnd`), and the item the program scrolled to stands again (`ItemHolders.roomChanged`).
+    /// Stands the scrolled window over the whole room; a grid's columns follow the width. As the room changes - an
+    /// inset growing over it - a list at its end stays at its end (`ScrollerRoom`), and the item the program scrolled to
+    /// stands again (`ItemHolders.roomChanged`).
     /// Design: docs/design/platforms/gtk/items.md#scrolling-to-an-item
     override func arrange(in bounds: Rect) {
         if bounds.width != width {
             width = bounds.width
             place()
         }
-        let (before, was) = (standing, laidOutIn)
-        laidOutIn = bounds
+        let before = standing
         scroller.layout(bounds)
         if owesScroll {
             owesScroll = false
             bring(glides: false)
         }
-        guard let was, was.width != bounds.width || was.height != bounds.height else { return }
-        let now = Point(
-            x: max(0, before.reach.x + was.width - bounds.width), y: max(0, before.reach.y + was.height - bounds.height))
-        if let end = ScrollArithmetic.keptAtEnd(before.offset, reach: before.reach, now: now) {
+        guard let turn = room.laidOut(in: Size(width: bounds.width, height: bounds.height), from: before) else { return }
+        if let end = turn.end {
             let scrolled = scroller.widget.opaque
             if let across = gtk_scrolled_window_get_hadjustment(scrolled) { gtk_adjustment_set_value(across, end.x) }
             if let down = gtk_scrolled_window_get_vadjustment(scrolled) { gtk_adjustment_set_value(down, end.y) }
@@ -336,12 +333,10 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         if let target = holders.roomChanged() { _ = stand(target.identity, alignment: target.alignment) }
     }
 
-    /// The room the list last stood in; nil before its first arrangement.
-    private var laidOutIn: Rect?
+    /// The room its items stand in.
+    private var room = ScrollerRoom()
 
     // MARK: - A page's scroller
-
-    var standingChanged: (() -> Void)?
 
     var standing: (offset: Point, reach: Point) {
         let scrolled = scroller.widget.opaque
@@ -355,11 +350,10 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         return (Point(x: across.0, y: down.0), Point(x: across.1, y: down.1))
     }
 
-    /// The scrolled window moved: the entries in view are told, and a bottom view beside the page follows.
+    /// The scrolled window moved: the entries in view are told, and the edges over the page follow.
     private func scrolled() {
         tellShowing()
         localEdgesChanged()
-        standingChanged?()
     }
 
     // MARK: - What the list says
@@ -566,7 +560,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         stopGliding()
         holders.scroll(to: identity, alignment: alignment, answering: call)
         guard list != nil, holders.scrollTarget != nil else { return }
-        guard laidOutIn != nil else { return owesScroll = true }
+        guard room.isLaidOut else { return owesScroll = true }
         bring(glides: ItemsScrollTarget.glides(reducingMotion: reducesMotion()))
     }
 
@@ -636,6 +630,7 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
     func applyClearance(_ clearance: Clearance) {
         holders.viewportInsets = clearance
         guard clearance != self.clearance else { return }
+        room.keepClear(clearance, from: standing)
         self.clearance = clearance
         padList()
     }
@@ -646,6 +641,9 @@ final class GTKItemsView: GTKLayoutView, GTKPageScroller {
         guard let list else { return }
         let sides = SafeAreaArithmetic.padding(Insets(0), keeping: clearance, direction: .leftToRight).sides(in: .leftToRight)
         swapClass(&clearanceClass, to: clearance == .none ? nil : GTKStyleSheet.padding(sides), on: list)
+        // Read, GTK works the style out now rather than after the pass under way, which lays the list out by it.
+        var color = GdkRGBA()
+        gtk_widget_get_color(list, &color)
     }
 
     /// Whether a glide to an item is under way.

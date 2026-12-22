@@ -10,28 +10,34 @@ struct PanelHeaderSample: SampleContent, ExampleContent {
 
     // listing: PanelHeaderSample
     @State private var under = true
+    @State private var edge = ScrollEdgeTreatment.automatic
 
     var body: some View {
         Grid {
-            Toggle("Under the headers", isOn: $under).kind(.switch).gridRow(0)
+            HStack {
+                Toggle("Under the headers", isOn: $under).kind(.switch)
+                Picker([.automatic, .hard, .none], selection: $edge) { "\($0)".titled }
+                    .accessibilityLabel("Edge")
+                    .kind(.segmented)
+            }
+            .spacing(16)
+            .wraps(true)
+            .gridRow(0)
             SplitView(.horizontal) {
-                Grid {
-                    ItemsView(1..<61) { Text("File \($0).md").padding(horizontal: 12, vertical: 8) }
-                }
-                .ignoresSafeArea(under ? .top : [])
-                .safeAreaInset(edge: .top) { heading("Files") }
-                .id("files")
+                ItemsView(1..<61) { Text("File \($0).md").padding(horizontal: 12, vertical: 8) }
+                    .ignoresSafeArea(under ? .top : [])
+                    .safeAreaInset(edge: .top) { heading("Files") }
+                    .id("files")
 
-                Grid {
-                    ScrollView {
-                        VStack { ForEach(1..<41) { Text("Line \($0) of the note") } }
-                            .spacing(10).padding(12)
-                    }
+                ScrollView {
+                    VStack { ForEach(1..<41) { Text("Line \($0) of the note") } }
+                        .spacing(10).padding(12)
                 }
                 .ignoresSafeArea(under ? .top : [])
                 .safeAreaInset(edge: .top) { heading("Note") }
                 .id("note")
             }
+            .scrollEdge($edge, at: .top)
             .gridRow(1)
         }
         .rows(.automatic, .fill)
@@ -42,12 +48,12 @@ struct PanelHeaderSample: SampleContent, ExampleContent {
         Text(title)
             .font(.weight(.semibold))
             .padding(horizontal: 12, vertical: 8)
-            .background(Palette.field)
     }
     // listing: end
 
     var notes: (any View)? {
-        Text("Scroll either panel. With the switch on, rows pass beneath the header. Turn it off to keep the rows below.")
+        Text("Scroll either panel. With the switch on, rows pass beneath the header, which shows them as the edge says. "
+            + "Turn it off to keep the rows below.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }

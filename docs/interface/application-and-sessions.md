@@ -883,9 +883,9 @@ no application of itself: AppKit shows at the trailing edge of the title bar
 only what the sidebar's page says. The visible page's title still names the
 window to the system.
 [BarElement](../controls/tiers/BarElement.md) lists each value of the bar's
-look and [BarScrollEdgeElement](../controls/tiers/BarScrollEdgeElement.md) its
-edge, and the page of each arrangement wearing them says what each host does
-with it.
+look, and the page of each arrangement wearing it says what each host does with
+it; [`.scrollEdge`](layout.md#insets-and-scroll-edges) says how rows show at its
+edge.
 
 ## Reading support status
 

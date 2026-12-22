@@ -120,13 +120,19 @@ class UIKitZStackView: UIKitLayoutView {
         // Design: docs/design/host/layout.md#an-inset-chain
         if let element = chainElement, let chain = element.insetChainToPlaceChildren(
             in: bounds, measure: Self.measure) {
-            element.placesChildren(by: chain)
-            for item in items {
-                let child = element.arrangedChild(mount: item.mount)
-                let place = child.flatMap(chain.frame(of:))
-                if let place { self.place(item, at: place) }
+            let places = items.map { element.arrangedChild(mount: $0.mount).flatMap(chain.frame(of:)) }
+            let stands = {
+                element.placesChildren(by: chain)
+                for (item, place) in zip(self.items, places) { if let place { self.place(item, at: place) } }
             }
-            return
+            guard zip(items, places).contains(where: { Self.arrives($0.view, at: $1) }) else { return stands() }
+            // An inset arriving, and what it changes around it, stand at once: inside an animation of UIKit's - its slide
+            // of a sidebar, a page laid out for the first time - each would travel from where nothing stood.
+            // Design: docs/design/platforms/uikit/layout.md#an-inset-arriving
+            return UIView.performWithoutAnimation {
+                stands()
+                Self.layOutWhole(self)
+            }
         }
         if let asked = placementInRoom?(Size(width: bounds.width, height: bounds.height)), asked != placements {
             takingRun = true
@@ -173,6 +179,20 @@ class UIKitZStackView: UIKitLayoutView {
     }
 }
 extension UIKitZStackView {
+    /// Whether `view` comes to stand at `place` from no size at all.
+    private static func arrives(_ view: UIView, at place: Rect?) -> Bool {
+        (view.bounds.width == 0 || view.bounds.height == 0) && place.map { $0.width > 0 && $0.height > 0 } == true
+    }
+
+    /// Lays out `view` and every view in it now, each in turn: one laid out later, inside an animation, would travel.
+    private static func layOutWhole(_ view: UIView) {
+        var laying: [UIView] = view.subviews
+        while let each = laying.popLast() {
+            each.layoutIfNeeded()
+            laying += each.subviews
+        }
+    }
+
     /// `element`'s size as its view measures in a proposal of `width` and `height`, by its own layout values.
     static func measure(_ element: MountedElement, _ width: Double?, _ height: Double?) -> Size {
         guard let view = element.uiKit.view else { return .zero }

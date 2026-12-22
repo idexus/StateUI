@@ -78,13 +78,16 @@ enum ScrollEdgeSurfaces {
         }
     }
 
-    /// The bars of a room, as `whole` reaches past `safe` on each side.
+    /// The bars of a room, as `whole` reaches past `safe` on each side - and at the top and the foot, where nothing
+    /// stands over the room, the bar its host may stand outside it, touching its edge: a host without one shows none.
     static func bars(whole: Rect, safe: Rect) -> [Standing] {
         let (right, bottom) = (whole.x + whole.width, whole.y + whole.height)
         let (safeRight, safeBottom) = (safe.x + safe.width, safe.y + safe.height)
         let bars: [(RoomSide, Rect)] = [
-            (.top, Rect(x: whole.x, y: whole.y, width: whole.width, height: safe.y - whole.y)),
-            (.bottom, Rect(x: whole.x, y: safeBottom, width: whole.width, height: bottom - safeBottom)),
+            (.top, safe.y > whole.y ? Rect(x: whole.x, y: whole.y, width: whole.width, height: safe.y - whole.y)
+                : Rect(x: whole.x, y: whole.y - 1, width: whole.width, height: 1)),
+            (.bottom, safeBottom < bottom ? Rect(x: whole.x, y: safeBottom, width: whole.width, height: bottom - safeBottom)
+                : Rect(x: whole.x, y: bottom, width: whole.width, height: 1)),
             (.left, Rect(x: whole.x, y: whole.y, width: safe.x - whole.x, height: whole.height)),
             (.right, Rect(x: safeRight, y: whole.y, width: right - safeRight, height: whole.height)),
         ]

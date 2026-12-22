@@ -18,7 +18,7 @@ and this table maps the two.
 | layer (`ElementLayer`) | implementation source | who realizes a node type or a member: the platform, an adaptation, StateUI, the structure or a provider |
 | `Text` (the element) | text, label | words shown and not edited; in a comment "a text" is a `Text`, its runs `TextSpan`s; a platform's own label control - `UILabel`, `GtkLabel` - keeps its name |
 | `Label` (the element) | label | words with their picture, the two one row: a composition in content, the bar's words on a bar; `accessibilityLabel` is a caption naming something else |
-| slot | named placeholder | a structural child that holds authored content in a known place: `BottomView` |
+| slot | named placeholder | a structural child that holds authored content in a known place: a sheet's page |
 | slot child | auxiliary child | a child a modifier appends after the laid-out ones: a context menu |
 | watcher (`.onChanged`) | change observer | a view that runs code when a value it watches changes |
 | mixin tier | mixin, trait | a tier several contracts wear for one group of members |
@@ -172,7 +172,8 @@ and this table maps the two.
 | surface (`Surface`) | filler view, background view | a view holding nothing that takes the room it is offered, made of its background's material |
 | spacer (`Spacer`) | spacer, flexible space | room that pushes along a stack, taking what its siblings leave; "space" stays a coordinate space and a key |
 | orientations (`Orientations`) | scroll axes | across, up and down, both (`.all`) or none: the ways a scroller scrolls and a dragged view follows the hand |
-| bottom view (`.bottomView`) | bottom accessory, input bar | the view a page stands at its foot, above the keyboard; the bar a page's `.toolbar(.bottom)` items stand on is the bottom bar |
+| inset (`.safeAreaInset(edge:)`) | accessory view, input bar | a view along an edge of another, which keeps clear of it; the bar a page's `.toolbar(.bottom)` items stand on is the bar at its foot |
+| scroll edge (`.scrollEdge(_:at:)`) | bar shadow, blur edge | how rows show where they pass under a bar or an inset |
 | sidebar pane (`SidebarViewPane`) | sidebar, detail column | the sidebar or detail pane of a `SidebarView`, identified by `.sidebar` or `.detail` when placing a toolbar item |
 | split view (`SplitView`) | resizable panes | a row or column of panels whose neighbors can exchange room across their shared divider |
 | split divider | adjustable separator | the focusable handle between neighboring panels, with a system or author-supplied drawing |

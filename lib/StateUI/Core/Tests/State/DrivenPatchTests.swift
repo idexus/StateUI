@@ -591,10 +591,9 @@ final class DrivenPatchTests: XCTestCase {
             (split.barGroupSpacing(number.projectedValue).node, BarElementContract.barGroupSpacing.token,
              "barGroupSpacing"),
             (split.barButtonStyle(look.projectedValue).node, BarElementContract.barButtonStyle.token, "barButtonStyle"),
-            (split.barScrollEdge(edge.projectedValue).node, BarScrollEdgeElementContract.barScrollEdge.token, "barScrollEdge"),
-            (Text("Page").bottomView(scrollEdge: edge.projectedValue) { Text("Foot") }.node.children
-                .first { $0.type == BottomViewContract.nodeType } ?? Node(contract: BottomViewContract.self),
-             BottomViewContract.scrollEdge.token, "bottomView's scrollEdge"),
+            (Text("Page").scrollEdge(edge.projectedValue).node.children
+                .first { $0.type == ScrollEdgeContract.nodeType } ?? Node(contract: ScrollEdgeContract.self),
+             ScrollEdgeContract.treatment.token, "scrollEdge"),
         ]
 
         for (node, property, what) in driven {
@@ -603,28 +602,4 @@ final class DrivenPatchTests: XCTestCase {
         }
     }
 
-    /// EACH EDGE ITS OWN STATE: a bar's edge and its page's bottom view's are two members on two nodes, each driven
-    /// by the state handed to it - a write to one is not the other's.
-    func testABarsEdgeAndABottomViewsEdgeAreTwoStates() throws {
-        let barEdge = State(wrappedValue: ScrollEdgeTreatment.hard)
-        let footEdge = State(wrappedValue: ScrollEdgeTreatment.hard)
-        let page = Text("Page").bottomView(scrollEdge: footEdge.projectedValue) { Text("Foot") }
-        let foot = try XCTUnwrap(page.node.children.first { $0.type == BottomViewContract.nodeType })
-        let bar = SidebarView { Text("x") } detail: { Text("y") }.barScrollEdge(barEdge.projectedValue).node
-
-        let ofBar = try XCTUnwrap(bar.driven[BarScrollEdgeElementContract.barScrollEdge.token])
-        let ofFoot = try XCTUnwrap(foot.driven[BottomViewContract.scrollEdge.token])
-        XCTAssertFalse(ofBar.state === ofFoot.state, "two states stand on two images")
-        XCTAssertNil(foot.driven[BarScrollEdgeElementContract.barScrollEdge.token], "the foot holds no bar's edge")
-        XCTAssertNil(bar.driven[BottomViewContract.scrollEdge.token], "the bar holds no foot's edge")
-
-        let before = ofBar.current?()
-        XCTAssertNotNil(before, "the bar's edge is read")
-        XCTAssertEqual(before, ofFoot.current?(), "both hard")
-        footEdge.wrappedValue = .none
-        XCTAssertEqual(ofBar.current?(), before, "the foot's write leaves the bar's edge")
-        XCTAssertNotEqual(ofFoot.current?(), before, "and moves the foot's own")
-        barEdge.wrappedValue = .automatic
-        XCTAssertNotEqual(ofBar.current?(), before, "the bar's write moves the bar's")
-    }
 }

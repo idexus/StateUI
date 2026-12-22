@@ -128,8 +128,6 @@ extension UIKitElement {
                     on: controller.navigationItem, barSize: UIKitNavigationController.barBackground(of: controller),
                     buttons: &barButtonsSaid)
                 toolbar.show(on: controller, items: &toolbarItemsSaid)
-                (controller as? UIKitPageController)?.showBottomView(element.chromeBottomView)
-                (controller as? UIKitPageController)?.showTopEdge(element.barScrollEdge)
             }
         case .tabView:
             if let controller {

@@ -78,6 +78,10 @@
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
     func showScrollEdges(_ edges: [RoomSide: ScrollEdge])
 
+    /// Shows how the bars over this room show their edges now, by side; a side left out stands bare.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    func showBarEdges(_ edges: [RoomSide: BarEdge])
+
     /// Shows `ground` under this inset layer, over the content passing under it; nil for none, the layer standing as
     /// its author wrote it.
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
@@ -172,6 +176,9 @@
 
     /// A view that is no inset's layer draws no ground.
     public func showGround(_ ground: InsetGround?) {}
+
+    /// Nothing of most views': a page's or a popover's.
+    public func showBarEdges(_ edges: [RoomSide: BarEdge]) {}
 
     /// A view keeps no child that left: what it drops is gone at once.
     public var keepsExits: Bool { false }

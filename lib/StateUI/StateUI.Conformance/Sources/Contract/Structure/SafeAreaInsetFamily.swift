@@ -103,7 +103,7 @@
                 try s.settle { try abs(content().y - 30) < 1 }
                 s.expect(try content(), Rect(x: 0, y: 30, width: 300, height: 150), within: 1, "over its last ten points")
             },
-        ]
+        ] + atAPagesFoot
     }
 
     /// A panel 300 by 180 laid out `direction`: a rail 100 wide at the start and a heading 20 tall at the top around

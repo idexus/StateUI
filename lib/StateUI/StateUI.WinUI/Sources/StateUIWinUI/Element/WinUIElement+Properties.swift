@@ -39,7 +39,7 @@ extension WinUIElement {
             return registered
         }
         switch type {
-        case .page: return WinUIPageView()
+        case .page: return WinUIPageView(page: element)
         case .overlay: return WinUISingleChildView()
         case .popover: return WinUIPopoverView()
         case .navigationStack:

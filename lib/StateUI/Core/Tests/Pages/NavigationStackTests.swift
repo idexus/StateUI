@@ -189,7 +189,6 @@ final class NavigationStackTests: XCTestCase {
                 .barForegroundColor(.white)
                 .barButtonStyle(.plain)
                 .barGroupSpacing(12)
-                .barScrollEdge(.hard)
                 .node
                 .built
                 .properties

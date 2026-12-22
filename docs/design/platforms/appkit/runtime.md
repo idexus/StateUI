@@ -193,9 +193,8 @@ an item standing in two menus.
 
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) stand in a
 strip of AppKit's accessory bar controls, 28 points tall, at the foot of the
-page's room - a window, a sheet, a sidebar view's pane - under the page's bottom
-view (`.bottomView`) and on the same ground: both stand over the page in its
-safe area, on the page while nothing passes under them and on the bar's
+page's room - a window, a sheet, a sidebar view's pane (`AppKitFootBar`): over
+the page in its safe area, on the page while nothing passes under it and on its
 edge while rows do. The strip's leading groups stand at its start and the
 rest at its end, each group's controls close together and the groups apart.
 Every control there is an `NSButton` of the accessory bar's bezel, small and

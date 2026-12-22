@@ -339,8 +339,7 @@ final class ControlTests: XCTestCase {
                 .stroke(.lightGray)
                 .lineWidth(1)
                 .shape(.roundedRectangle(12))
-                .clipsContent(true)
-                .bottomView(scrollEdge: .hard) { Text("At the foot") }),
+                .clipsContent(true)),
 
             ControlCase("SafeAreaInset", source: "View+SafeAreaInset.swift",
                 Text("Messages").safeAreaInset(edge: .bottom) { Text("At the foot") }),

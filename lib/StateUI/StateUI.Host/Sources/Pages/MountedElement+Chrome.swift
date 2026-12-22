@@ -78,14 +78,6 @@ extension MountedElement {
         return nil
     }
 
-    /// What stands at this page's foot: the bottom view declared innermost on its path; nil where none, and for a page
-    /// its stack or tabs do not show - a bar declared around the pages stands on the one shown, the one view in one
-    /// place.
-    public var chromeBottomView: MountedElement? {
-        guard isShownByItsArrangements else { return nil }
-        return declared(.bottomView).last?.element.children.lazy.compactMap(\.presentingElement).first
-    }
-
     /// Whether every arrangement around this page shows it (`shows`): the top of each stack, the selected tab, a split
     /// view's sidebar while it shows - each by the branch it holds the page in.
     private var isShownByItsArrangements: Bool {
@@ -95,13 +87,6 @@ extension MountedElement {
             (child, each) = (element, element.parent)
         }
         return true
-    }
-
-    /// How what scrolls under this page's bottom view shows at its edge: as the nearest view naming the foot's edge
-    /// says (`scrollEdge(_:at:)`), else as the bar declared innermost.
-    public var chromeBottomViewEdge: ScrollEdgeTreatment {
-        barEdgeSaid(at: .bottom) ?? declared(.bottomView).last?.element.value(.scrollEdge).flatMap(ScrollEdgeTreatment.init(memberValue:))
-            ?? .automatic
     }
 
     /// The menus this page's window shows on its menu bar while the page is shown, composed from its path.
@@ -145,12 +130,6 @@ extension MountedElement {
     /// How this element's bar's buttons stand, found as its bar's colors; `.automatic` where none is declared.
     public var barButtonStyle: BarButtonStyle {
         barValue(.barButtonStyle)?.enumeration.flatMap(BarButtonStyle.init(rawValue:)) ?? .automatic
-    }
-
-    /// How what scrolls under this element's bar shows at its edge: as the nearest view naming the top edge says
-    /// (`scrollEdge(_:at:)`), else found as its bar's colors; `.automatic` where none is declared.
-    public var barScrollEdge: ScrollEdgeTreatment {
-        barEdgeSaid(at: .top) ?? barValue(.barScrollEdge).flatMap(ScrollEdgeTreatment.init(memberValue:)) ?? .automatic
     }
 
     /// The room between this element's bar's groups, found as its bar's colors; nil for the host's own.

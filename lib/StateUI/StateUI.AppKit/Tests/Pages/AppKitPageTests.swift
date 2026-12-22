@@ -1216,7 +1216,7 @@ final class AppKitPageTests: XCTestCase {
 
     /// The bar at the foot under `view`, where it shows anything.
     private static func bottomToolbar(_ view: NSView) -> AppKitBottomToolbar? {
-        if let bar = view as? AppKitBottomView, bar.showsAnything { return bar.toolbar }
+        if let bar = view as? AppKitFootBar, bar.showsAnything { return bar.toolbar }
         return view.subviews.lazy.compactMap(bottomToolbar).first
     }
 
@@ -1254,7 +1254,7 @@ final class AppKitPageTests: XCTestCase {
             controller.toolbarForTesting.itemForTesting(AppKitWindowToolbar.overflow) as? NSMenuToolbarItem)
         XCTAssertEqual(said(more.menu.items), ["Rename", "Move", "-", "Delete"])
         func bottomToolbar(_ view: NSView) -> AppKitBottomToolbar? {
-            if let bar = view as? AppKitBottomView, bar.showsAnything { return bar.toolbar }
+            if let bar = view as? AppKitFootBar, bar.showsAnything { return bar.toolbar }
             return view.subviews.lazy.compactMap(bottomToolbar).first
         }
         let foot = try XCTUnwrap(controller.window?.contentView.flatMap(bottomToolbar))

@@ -35,10 +35,8 @@ enum UIKitRealization {
 
     /// Every record, beside what the registry's export says.
     static let records: [HostRecord] = [
-        .complete(BottomViewContract.scrollEdge),
         // MARK: Tiers - a member every wearer realizes alike
         .complete(BarElementContract.barBackground),
-        .complete(BarScrollEdgeElementContract.barScrollEdge),
         .notPlanned(BarElementContract.barButtonStyle, reason: "The bar's buttons keep iOS's own look."),
         .partial(BarElementContract.barButtonStyle, on: ToolbarContract.self, supporting: [.automatic, .plain, .glass],
             missing: "Inline toolbars support plain and shared glass. The rounded style uses UIKit’s standard appearance."),
@@ -249,6 +247,7 @@ enum UIKitRealization {
         .notPlanned(WindowContract.x, reason: Self.placedBySystem),
         .notPlanned(WindowContract.y, reason: Self.placedBySystem),
     ] + pickerWords + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
+        + HostRecord.scrollEdge()
         + HostRecord.barItemLook(notPlanned: "A bar's items stand in the system's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "UIKit's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")

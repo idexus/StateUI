@@ -54,20 +54,23 @@ final class AndroidZStackView: AndroidTravelingLayout {
     /// other.
     weak var chainElement: MountedElement?
 
-    /// What an inset's layer draws while content passes under it; nil until any does.
+    /// What an inset's layer draws while content passes under it, held from its first place on; nil for any other view.
     private(set) var insetGround: AndroidInsetGround?
+
+    /// Holds the ground an inset's layer draws, before it is laid out: held only once it shows, as a pass goes on, it
+    /// would ask for a layout the pass loses.
+    /// Design: docs/design/platforms/android/drawing.md#drawn-over-a-layout
+    private func holdGround() {
+        guard insetGround == nil else { return }
+        insetGround = AndroidInsetGround()
+        holdChildren()
+        orderChildren()
+    }
 
     /// Shows `ground` under the inset; none for nil.
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
     func showGround(_ ground: InsetGround?) {
-        guard ground != nil || insetGround != nil else { return }
-        let shown = insetGround ?? AndroidInsetGround()
-        if insetGround == nil {
-            insetGround = shown
-            holdChildren()
-            orderChildren()
-        }
-        shown.show(ground)
+        insetGround?.show(ground)
     }
 
     override func setChildren(_ views: [AndroidView]) {
@@ -97,6 +100,7 @@ final class AndroidZStackView: AndroidTravelingLayout {
         if let element = chainElement, let chain = element.insetChainToPlaceChildren(
             in: Rect(x: 0, y: 0, width: bounds.width, height: bounds.height),
             measure: Self.measure) {
+            element.insetLayer.map { ($0.android.view as? AndroidZStackView)?.holdGround() }
             element.placesChildren(by: chain)
             beginArrangement(width: bounds.width, height: bounds.height)
             for item in items { item.view.setPlacedDrawing(nil, opacity: 1) }

@@ -38,6 +38,15 @@ extension AppKitElement {
         }
     }
 
+    /// The page's room draws its bars' edges.
+    func showBarEdges(_ edges: [RoomSide: BarEdge]) {
+        var holder = view?.superview
+        while let each = holder {
+            if let room = each as? AppKitBarredRoom { return room.showBarEdges(of: element) }
+            holder = each.superview
+        }
+    }
+
     func showGround(_ ground: InsetGround?) {
         (view as? AppKitZStackView)?.showGround(ground)
     }

@@ -220,10 +220,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   toggle's own states stand on the bar, where the bar left them out. The bar's own buttons wear the look of their
   bar's edge.
   [Navigation and presentation](docs/interface/navigation-and-presentation.md)
-- **A bar's scroll edge is a tier of its own.** `barScrollEdge` belongs to `BarScrollEdgeElementContract`, the tier
-  `BarScrollEdgeElement` a stack, tabs and a sidebar view wear beside `BarElement`, where it was
-  `BarElementContract`'s: an extension reading it writes `BarScrollEdgeElementContract.barScrollEdge`.
-  `.barScrollEdge(_:)` is written as before.
+- **One word says how rows show at an edge.** Replace `.barScrollEdge(x)` on a stack, tabs or a sidebar view with
+  `.scrollEdge(x)`, or `.scrollEdge(x, at: .top)` for the bar at the top alone; it takes a state as it did. The word
+  stands on any view and the nearest one around the rows says it, so a page's content may say its own, and it serves
+  the bars and every inset. `BarElementContract.barScrollEdge` is gone.
+  [Insets and scroll edges](docs/interface/layout.md#insets-and-scroll-edges)
 - **A row of dots hides a single item by `.hidesForSingleItem(_:)`,** where it was `.hidesForSinglePage(_:)`: the
   row of one item is hidden, counted among the items, so twelve items under `.maximumVisible(1)` still show their
   one dot.
@@ -684,11 +685,13 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   it was a `Fill`: `Surface(.blur(.regular))`, styled by `Style<Surface>`, its contract `SurfaceContract` and its node
   type `"Surface"`. A shape's `fill` stays what paints its inside. The dictionary's page and every host's marks
   follow.
-- **A page's bottom view says what it is.** The view a page stands at its foot is declared by
-  `.bottomView(scrollEdge:_:)`, where it was `.bottomBar(scrollEdge:_:)` - its contract
-  `BottomViewContract` and its node type `"BottomView"`; the bar a page's `.toolbar(.bottom)` items stand on is the one
-  bottom bar. For a host, the place it stands in is `BottomViewPlace` and a page's is `chromeBottomView`, where they
-  were `BottomBarPlace` and `chromeBottomBar`. The dictionary's page and every host's marks follow.
+- **A view at a page's foot is an inset.** Replace `.bottomBar { … }` on a page's content with
+  `.safeAreaInset(edge: .bottom) { … }`, and its `scrollEdge:` with `.scrollEdge(x, at: .bottom)` after it. It stands
+  clear of the keyboard as it did, on a page and in any panel. A `ScrollView` or an `ItemsView` whose rows are to pass
+  under it says `.ignoresSafeArea(.bottom)` itself, with no layout around it. `BottomBarContract` and the node type
+  `"BottomBar"` are gone; the bar a page's `.toolbar(.bottom)` items stand on is the one bottom bar. For a host, that
+  bar's place is `FootBarPlace`, where it was `BottomBarPlace`, and `chromeBottomBar` is gone.
+  [A view at the foot](docs/interface/navigation-and-presentation.md#a-view-at-the-foot)
 - **A spacer says what it is.** The room that pushes along a stack is a `Spacer`, where it was a `Space` - "space"
   stays the word of a coordinate space and the key: `Spacer()`, `Style<Spacer>`, its contract `SpacerContract` and its
   node type `"Spacer"`.
@@ -784,9 +787,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   selected is `NativeElement.selectedTabIndex`, where it was `chosenTab`; and a picker's words as the tree writes them
   are `PickerOptions` - its `options`, written by `write(_:selectedIndex:selectedIndexChanged:)` - where they were
   `PickerChoices`, `choices` and `chosen:`. The names alone change.
-- **For a host: one rule says it once.** Whether a page's bar shows its edge is `ToolbarEdge`'s
-  `covers(contentRunsUnder:scroller:)` and `continues(scroller:)` at either edge, where `TopBarEdge` and
-  `BottomViewPlace` said it twice; `BottomViewPlace` keeps the bar's place. A stack runs along an `Orientation`, the
+- **For a host: one rule says it once.** Which edges a page's bars show is told to its native element,
+  `showBarEdges(_:)` handing a `BarEdge` for each side - its treatment, whether it holds the line - where a host asked
+  `TopBarEdge` and `BottomBarPlace` as the page scrolled. A stack runs along an `Orientation`, the
   library's own, where `StackArithmetic.Axis` copied it: a host's stack view is made with `orientation:`. The look a
   bar's items wear is `HostRecord.barItemLook` and `HostRecord.barItemLook(notPlanned:)`, where `BarItemLook` held
   them. What only Apple's platforms draw stands in StateUI.Apple: `PlatformIcon.sfSymbol` there, and a marker's look
@@ -1094,9 +1097,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A link's own content.** `Link("Documentation", address: a) { … }` stands views of your own in place of
   the link's words on every platform; its address, its one opening and its name - its words, named anew as they
   change, the content left standing - stay the link's. In a menu and on a bar the link shows its words.
-- **A bottom view's edge from a state.** `.bottomView(scrollEdge: $edge) { … }` sets the edge as the state is written,
-  building nothing again, so a field in the view keeps the keyboard - as `.barScrollEdge($edge)` does for the bar.
-  [Navigation and presentation](docs/interface/navigation-and-presentation.md)
+- **An inset along any edge.** `.safeAreaInset(edge:spacing:) { … }` stands a view along the top, the foot, the start
+  or the end of any view, which keeps clear of it - several at once, the last written the outermost. A `ScrollView` and
+  an `ItemsView` take `.ignoresSafeArea` themselves, so their rows pass under a bar or an inset, the first and the last
+  stopping clear, and the edge there shows as `.scrollEdge(_:at:)` says. Written from a state, `.scrollEdge($edge)`
+  builds nothing again, so a field in an inset keeps the keyboard.
+  [Insets and scroll edges](docs/interface/layout.md#insets-and-scroll-edges)
 - **A tab view hears the user's selection.** `TabView.onSelectionChanged { }`, and its `policy:` and `gate:` forms,
   runs once after the tab the user chose is written - with `.selection(_:)` or without, written before it or after;
   the application assigning the selection, or the user choosing the tab already shown, is heard by none. The tab
@@ -1958,7 +1964,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   more with every property an element holds; an element is now made before its patch is applied, and a level costs
   some 4.5 KB.
 - **On WinUI a scroller the program moves as its room shrinks stands where it was sent.** Where the room shrank -
-  a bottom view growing below it - before WinUI had moved the scroller, one sent to its end came to rest short of
+  a view growing below it - before WinUI had moved the scroller, one sent to its end came to rest short of
   its new end, and one sent away from its end went back to it.
 
 - **A test window honors its motion law from the first render.** With a

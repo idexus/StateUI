@@ -112,13 +112,13 @@ timeout, sixty times at most, and stands it on every frame it is laid out on
 while the host layer holds it; entries coming to the cells start the frames
 again. A scroll of the user's - a wheel's, a touchpad's - lets it go.
 
-The list a page scrolls by tells where it stands, so a bottom view beside
+The list a page scrolls by tells where it stands, so a bar beside
 the page shows its hard edge while items go on past it ([a bar at the
 foot](../../host/layout.md#a-bar-at-the-foot)). Where it stood at its end as
-its room changes - the bar growing beside it - it stays at its end
-(`ScrollArithmetic.keptAtEnd`): its reach grows by what the room lost, read
-from the room and not from the adjustment, so an item come in the same pass
-is left to the scroll the program asks for rather than scrolled to. The item
+its room turns, it stays at its end ([a scroller's
+end](../../host/layout.md#a-scrollers-end)): what the list keeps clear is its padding
+in the style sheet, worked out as it is written, for GTK would work it out only
+after the pass that lays the list out. The item
 the program scrolled to stands again in the room that changed, until anything
 else moves the list ([scrolling to an
 item](../../host/items.md#scrolling-to-an-item)); and a list GTK has not

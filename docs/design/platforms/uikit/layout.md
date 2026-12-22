@@ -20,9 +20,7 @@ which has the layout the child stood in let it go first: no item of that
 layout names the child any more, and a split lets the pane that held it go
 with it. Two layouts both naming one view would take it back from each
 other in turn as each lays itself out - each `addSubview` asks the other's
-layout again - and one layout pass would never end. A stack's bar at the foot
-is such a view: each page holds its own bottom view, and the page shown now
-takes the bar from the page shown before.
+layout again - and one layout pass would never end.
 
 ## A view kept as it leaves
 
@@ -90,3 +88,15 @@ next frame wherever a view reads the offset - a label saying how far down -
 and a frame set every time would fold the rubber band at the edge back each
 frame, under the finger still pulling it: the stretch would shake rather than
 stretch.
+
+## An inset arriving
+
+An inset whose view comes to show something - a foot empty until its page has
+something to say there - goes from no height to a height in one layout pass.
+UIKit runs that pass inside its own animations: its slide of a sidebar shown
+for the first time, a page pushed. Placed there, the inset's layer, the view in
+it and the scroller it makes room on each travel from where they stood, down
+from the page's top. So a chain in which a view arrives stands its views, and
+lays out everything in them, outside any animation
+(`UIKitZStackView.arrange(in:)`); one moving with its page moves as the page
+does.

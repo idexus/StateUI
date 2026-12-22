@@ -201,18 +201,6 @@ final class AppKitDriver: HostDriver {
         }
     }
 
-    /// The edge the band under the toolbar shows over `page`: the band of the room nearest the page's view.
-    static func bandEdge(over page: MountedElement?) -> MemberValue? {
-        var view = (page?.native as? AppKitElement)?.view
-        while let standing = view {
-            if let band = standing.superview?.subviews.lazy.compactMap({ $0 as? AppKitTopEdgeView }).first {
-                return band.edge.memberValue
-            }
-            view = standing.superview
-        }
-        return nil
-    }
-
     func frame() {
         runtime?.displayFrameForTesting()
         layOutWindows()
@@ -260,7 +248,6 @@ final class AppKitDriver: HostDriver {
 
     func held(_ property: PropertyKey, on element: MountedElement) throws -> MemberValue? {
         layOutWindows()
-        if property == .barScrollEdge { return Self.bandEdge(over: element.visiblePage) }
         if element.type == .window { return try windowHolds(property, element) }
         if element.type == .sheet, property == .background { return try sheetGround(element) }
         if element.type == .popover, property == .isPresented {

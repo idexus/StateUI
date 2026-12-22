@@ -91,10 +91,6 @@ final class WebWindowBar: WebDOMView {
     /// listener the bar hears it by, let go of as another scroller stands there; and whether each part shows its edge.
     private weak var pageUnder: MountedElement?
     private weak var sideUnder: MountedElement?
-    private weak var pageRows: WebDOMView?
-    private weak var sideRows: WebDOMView?
-    private var scrolled: (page: Int32?, side: Int32?) = (nil, nil)
-    private var edges = (page: false, side: false)
 
     init() {
         super.init(tag: "header")
@@ -198,8 +194,6 @@ final class WebWindowBar: WebDOMView {
         let clear = HostBrush(chrome.background).isClear
         style("--stateui-bar-filter", clear ? "none" : styles["backdrop-filter"] ?? nil)
         attribute("data-clear", clear ? "" : nil)
-        // How what scrolls under the bar shows at its edge: a line along its foot where it is hard, nothing for none.
-        attribute("data-edge", chrome.barScrollEdge == .none ? "none" : chrome.barScrollEdge == .hard ? "hard" : nil)
         // Words the tree gives no color stand light on a dark band and dark on a light one.
         style("--stateui-bar-foreground",
             WebCSS.color(BandTextColor.color(on: chrome.background, written: chrome.foreground)))
@@ -247,40 +241,22 @@ final class WebWindowBar: WebDOMView {
         fit()
     }
 
-    /// Follows what of `page` stands under the bar, and of `sidebar` under its part over a sidebar, and shows each
-    /// part's edge while anything does (`ToolbarEdge.covers`): `data-under` over the page, `data-side-under` over the
-    /// sidebar.
+    /// Shows the edges `page`'s rows make under the bar, and `sidebar`'s under its part over a sidebar, as they stand and
+    /// from now on (`barEdges`): `data-under` over the page, `data-side-under` over the sidebar, `data-edge`
+    /// and `data-side-edge` for a hard one's line.
     /// Design: docs/design/host/layout.md#a-bar-at-the-top
     func follow(page: MountedElement?, sidebar: MountedElement?) {
         (pageUnder, sideUnder) = (page, sidebar)
+        for each in [page, sidebar] { each?.web.onBarEdges = { [weak self] in self?.showEdges() } }
         showEdges()
     }
 
-    /// Each part's edge, read again from its page as its rows move.
     private func showEdges() {
-        let page = covers(pageUnder, listened: &pageRows, by: &scrolled.page)
-        let side = covers(sideUnder, listened: &sideRows, by: &scrolled.side)
-        if page != edges.page { attribute("data-under", page ? "" : nil) }
-        if side != edges.side { attribute("data-side-under", side ? "" : nil) }
-        edges = (page, side)
-    }
-
-    /// Whether anything of `page` stands under its part of the bar, its scroller listened to by one `listener`.
-    private func covers(_ page: MountedElement?, listened: inout WebDOMView?, by listener: inout Int32?) -> Bool {
-        let rows = page?.pageScroller?.web.view
-        if rows !== listened {
-            if let listener { WebRelay.forget(listener) }
-            listener = rows.map { rows in
-                let heard = WebRelay.listener { [weak self] in self?.showEdges() }
-                WebRelay.listen(rows.node, "scroll", heard)
-                return heard
-            }
-            listened = rows
-        }
-        guard let page else { return false }
-        let runs = SafeAreaArithmetic.under(page.contentIgnoresSafeArea, direction: page.layoutDirection).top
-        let scroller = rows.map { (offset: WebElement.standing($0), reach: WebElement.reach($0)) }
-        return ToolbarEdge.top.covers(contentRunsUnder: runs, scroller: scroller)
+        let (page, side) = (pageUnder?.barEdges[.top], sideUnder?.barEdges[.top])
+        attribute("data-under", page == nil ? nil : "")
+        attribute("data-side-under", side == nil ? nil : "")
+        attribute("data-edge", page?.linedHard == true ? "hard" : nil)
+        attribute("data-side-edge", side?.linedHard == true ? "hard" : nil)
     }
 
     /// Stands `runs` on `edge`, each a group of buttons - a group of `pool` taken before one is made, an item's
@@ -409,7 +385,6 @@ final class WebWindowBar: WebDOMView {
     }
 
     override func release() {
-        for listener in [scrolled.page, scrolled.side] { if let listener { WebRelay.forget(listener) } }
         for button in buttons.values { button.release() }
         for group in groups + sideGroups { group.release() }
         for shape in glyphs { shape.release() }

@@ -396,13 +396,6 @@ final class GTKDriver: HostDriver {
             // What the surface answers a part of its own carried over it, as GTK asks it while the drag moves.
             return (surface.localDropAction(carrying: true) == GdkDragAction(rawValue: 0)).memberValue
         }
-        if property == .scrollEdge,
-           let page = (element.enclosing(type: .page)?.native as? GTKElement)?.view as? GTKSingleChildView {
-            return page.bottomViewEdge?.memberValue
-        }
-        if property == .barScrollEdge {
-            return ((element.visiblePage?.native as? GTKElement)?.view as? GTKSingleChildView)?.barScrollEdge?.memberValue
-        }
         if element.type == .toolbarLabel, let held = labelHolds(property, element) { return held }
         if [.toolbarButton, .toolbarToggle, .toolbarLabel].contains(element.type) { return try actionHolds(property, element) }
         if element.type == .toolbarGroup, property.memberName == "standsAlone" {

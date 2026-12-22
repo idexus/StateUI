@@ -144,11 +144,9 @@ final class GTKPageBars {
         }
         // The tabs this frame held may stand on another tab's frame since: it takes them back.
         if chrome.tabs !== self.chrome.tabs || !holds(chrome.tabs) { showTabs(chrome.tabs) }
-        if chrome.bottomView !== self.chrome.bottomView { showBottomView(chrome.bottomView) }
         showFoot(chrome.foot)
-        showEdges(
-            bottom: chrome.bottomView == nil && chrome.foot.isEmpty ? nil : chrome.bottomViewEdge,
-            top: chrome.barScrollEdge, following: chrome.bottomViewScroller)
+        chrome.page?.bars = self
+        show(chrome.page?.barEdges ?? [:])
         if chrome.barBackground != self.chrome.barBackground || chrome.barForeground != self.chrome.barForeground {
             paintBar(background: chrome.barBackground, foreground: chrome.barForeground)
         }
@@ -210,73 +208,32 @@ final class GTKPageBars {
         return tabsRow != nil && gtk_widget_get_parent(tabs.widget) == tabsRow
     }
 
-    /// The holder of the page's bottom view beneath its content; nil until the page shows one or a bar at its foot.
-    private var bottomHolder: GTKWidget?
-
-    /// The page's bar at its foot, beneath its bottom view; nil until the page shows one.
+    /// The page's bar at its foot; nil until the page shows one.
     private(set) var bottomToolbar: GTKBottomToolbar?
 
-    /// The holder of the bottom view, made with the bar at the foot beneath it: the toolbar view stands its bottom
-    /// bars in the order they came.
-    private func holder() -> GTKWidget {
-        if let bottomHolder { return bottomHolder }
-        let made = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0)!
-        gtk_widget_set_visible(made, 0)
-        adw_toolbar_view_add_bottom_bar(widget.opaque, made)
-        bottomHolder = made
-        let foot = GTKBottomToolbar()
-        gtk_widget_set_visible(foot.widget, 0)
-        adw_toolbar_view_add_bottom_bar(widget.opaque, foot.widget)
-        bottomToolbar = foot
-        return made
-    }
-
-    /// Shows `actions` on the bar at the page's foot, beneath its bottom view; none hides it.
+    /// Shows `actions` on the bar at the page's foot; none hides it.
     /// Design: docs/design/platforms/gtk/pages.md#the-bar-at-the-foot
     private func showFoot(_ actions: GTKBottomToolbarActions) {
         guard !actions.isEmpty || bottomToolbar != nil else { return }
-        _ = holder()
-        bottomToolbar?.show(actions)
-        if let bottomToolbar { gtk_widget_set_visible(bottomToolbar.widget, actions.isEmpty ? 0 : 1) }
+        let foot = bottomToolbar ?? {
+            let made = GTKBottomToolbar()
+            adw_toolbar_view_add_bottom_bar(widget.opaque, made.widget)
+            bottomToolbar = made
+            return made
+        }()
+        foot.show(actions)
+        gtk_widget_set_visible(foot.widget, actions.isEmpty ? 0 : 1)
     }
 
-    /// The page's bottom view beneath its content, as GNOME's applications stand theirs: beside the content, which
-    /// ends above it - in a holder of the frame's own, taken from another frame's where it stood there.
-    /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-    private func showBottomView(_ bar: GTKView?) {
-        if let shown = chrome.bottomView, let holder = bottomHolder, gtk_widget_get_parent(shown.widget) == holder {
-            gtk_box_remove(holder.of(GtkBox.self), shown.widget)
+    /// Shows the bars' edges, GNOME's own: a flat bar, which shows its shadow while the content scrolls whatever the edge
+    /// says, and for a hard one a border on its own ground, where the edge's line is the bar's.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    func show(_ edges: [RoomSide: BarEdge]) {
+        let style = { (side: RoomSide) in
+            edges[side].map { $0.treatment == .hard && $0.holdsLine } == true ? ADW_TOOLBAR_RAISED_BORDER : ADW_TOOLBAR_FLAT
         }
-        guard let bar else {
-            if let bottomHolder { gtk_widget_set_visible(bottomHolder, 0) }
-            return
-        }
-        if let row = gtk_widget_get_parent(bar.widget),
-           g_type_check_instance_is_a(row.of(GTypeInstance.self), gtk_box_get_type()) != 0 {
-            gtk_box_remove(row.of(GtkBox.self), bar.widget)
-        }
-        let holder = holder()
-        gtk_box_append(holder.of(GtkBox.self), bar.widget)
-        gtk_widget_set_visible(holder, 1)
-    }
-
-    /// The bars' edges, GNOME's own: a flat bar, which shows its shadow while the content scrolls, for the platform's;
-    /// a border on its own ground while `scroller`'s rows go on past it, for a hard one - the bottom view's past its
-    /// top, the header bar's past its foot. A flat bar shows its shadow whatever the edge says.
-    /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-    private func showEdges(bottom: ScrollEdgeTreatment?, top: ScrollEdgeTreatment,
-        following scroller: GTKPageScroller?) {
-        (page as? GTKSingleChildView)?.bottomViewEdge = bottom
-        (page as? GTKSingleChildView)?.barScrollEdge = top
-        let show: () -> Void = { [weak self, weak scroller] in
-            guard let self else { return }
-            let hardFoot = bottom == .hard && ToolbarEdge.bottom.continues(scroller: scroller?.standing)
-            adw_toolbar_view_set_bottom_bar_style(widget.opaque, hardFoot ? ADW_TOOLBAR_RAISED_BORDER : ADW_TOOLBAR_FLAT)
-            let hardTop = top == .hard && ToolbarEdge.top.continues(scroller: scroller?.standing)
-            adw_toolbar_view_set_top_bar_style(widget.opaque, hardTop ? ADW_TOOLBAR_RAISED_BORDER : ADW_TOOLBAR_FLAT)
-        }
-        scroller?.standingChanged = show
-        show()
+        adw_toolbar_view_set_bottom_bar_style(widget.opaque, style(.bottom))
+        adw_toolbar_view_set_top_bar_style(widget.opaque, style(.top))
     }
 
     /// The page's search, as GNOME's applications stand one: a search bar beneath the header bar holding `field`,

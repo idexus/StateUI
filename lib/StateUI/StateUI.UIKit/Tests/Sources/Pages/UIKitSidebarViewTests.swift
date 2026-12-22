@@ -290,7 +290,7 @@ final class UIKitSidebarViewTests: XCTestCase {
         try assertStandsAtOnce(from: [1], to: [2])
     }
 
-    /// A PAGE'S FOOT STANDS AT ITS FOOT FROM ITS FIRST FRAME: a bottom view laid out for the first time inside an
+    /// A PAGE'S FOOT STANDS AT ITS FOOT FROM ITS FIRST FRAME: an inset laid out for the first time inside an
     /// animation - a sidebar's page as UIKit slides the sidebar in for the first time - is not carried down to its
     /// place from the top, nor is what it shows grown from nothing.
     @MainActor
@@ -299,24 +299,15 @@ final class UIKitSidebarViewTests: XCTestCase {
         let host = UIKitRuntime.running {
             Grid { ScrollView { VStack { Text("Rows") } } }
                 .ignoresSafeArea(.all)
-                .pageTitle("Menu")
-                .bottomView {
+                .safeAreaInset(edge: .bottom) {
                     ZStack { if shows.wrappedValue { Text("Foot").padding(horizontal: 12, vertical: 8).background(.gray) } }
                 }
+                .pageTitle("Menu")
         }
         defer { host.finish() }
         let controller = try XCTUnwrap(Self.controller(of: .page, in: host) as? UIKitPageController)
         let page: UIView = controller.view
         host.settle { page.window != nil }
-        // A bar showing nothing arrives nowhere, however often its page is laid out: what moves with the page moves.
-        let bar = try XCTUnwrap(page.subviews.compactMap { $0 as? UIKitBottomView }.first)
-        let empty = BottomViewPlace(
-            height: 0, safe: Rect(x: 0, y: 0, width: 320, height: 600), whole: Rect(x: 0, y: 0, width: 320, height: 640))
-        XCTAssertFalse(bar.arrives(at: empty), "no height, no arrival")
-        XCTAssertFalse(bar.arrives(at: nil))
-        XCTAssertTrue(bar.arrives(at: BottomViewPlace(
-            height: 36, safe: Rect(x: 0, y: 0, width: 320, height: 600), whole: Rect(x: 0, y: 0, width: 320, height: 640))))
-
         UIView.animate(withDuration: 1) {
             shows.wrappedValue = true
             host.runtime.pump.turn()
@@ -346,9 +337,6 @@ final class UIKitSidebarViewTests: XCTestCase {
             laying += view.subviews
         }
         XCTAssertEqual(travelling, [], "nothing of the page travels to the foot")
-        XCTAssertFalse(bar.arrives(at: BottomViewPlace(
-            height: 36, safe: Rect(x: 0, y: 0, width: 320, height: 600), whole: Rect(x: 0, y: 0, width: 320, height: 640))),
-            "a bar standing has arrived")
     }
 
     /// The stack's top page, its path moved from `before` to `after` as the sidebar goes, stands where it is laid

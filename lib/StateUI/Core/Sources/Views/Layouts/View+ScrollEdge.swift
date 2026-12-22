@@ -3,7 +3,7 @@
 
 extension View {
     /// How rows scrolling past `edges` of this view's room show where a bar or an inset stands over them: the
-    /// nearest view naming an edge says it: `.automatic` unless said - the platform's own, and where it draws none a
+    /// nearest view naming an edge says it, by the last word on it: `.automatic` unless said - the platform's own, and where it draws none a
     /// blur that shows only while something passes under - `.hard`, the rows cut off on every platform, or `.none`.
     ///
     ///     ScrollView { rows }.scrollEdge(.hard, at: .top)

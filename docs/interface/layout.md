@@ -1021,8 +1021,8 @@ Every room a page stands in - a window, a sheet, a popover - has a safe area:
 the part of it clear of what stands over the page there. That is a phone's
 status bar, notch and home indicator, the keyboard, a popover's arrow, and the
 page's own bars - a stack's, the tabs', a sidebar view column's part of the bar,
-its bottom view.
-A page's own layout stands clear of all of it by default; `ignoresSafeArea`
+its bar at its foot.
+A page's own content - a layout, a `ScrollView`, an `ItemsView` - stands clear of all of it by default; `ignoresSafeArea`
 names the edges it runs under instead - `.all` edge to edge, `.top`,
 `[.start, .top]` - so its background colors the status bar's strip and its
 rows scroll under a translucent bar, the first and the last stopping clear
@@ -1047,14 +1047,64 @@ struct Header: View {
 Words under the bars are hidden by them, so a layout that runs under them
 pads its words clear. A bar a platform stands beside the page rather than
 over it has nothing to run under, and a desktop window with nothing over its
-content has its whole room safe. A header or a footer of a page's content, or of a panel, stands along its edge with
-`.safeAreaInset(edge: .top) { header }`, the content clear of it.
-When a layout ignores the top safe area, its rows can scroll under the header
-and its first row stays clear at rest. A header on a blur lets the rows show
-through as much as the platform's own material does; a header that must stay
-legible over them takes an opaque color. `clipsContent` controls whether descendants may draw
+content has its whole room safe. A header or a footer of a page's content, or of a panel, is an
+[inset](#insets-and-scroll-edges).
+`clipsContent` controls whether descendants may draw
 outside the assigned rectangle, cut to the layout's shape where it names one.
 The [platform contract](../platform-contract.md) says where each is realized.
+
+## Insets and scroll edges
+
+`.safeAreaInset(edge:)` stands a view along an edge of another, which keeps clear of it - a header of a panel, a rail
+beside a document, a field at the foot of a page:
+
+```swift
+import StateUI
+
+struct NotesPanel: View {
+    var body: some View {
+        ScrollView {
+            VStack { ForEach(1..<41) { Text("Line \($0)") } }
+                .spacing(10)
+        }
+        .ignoresSafeArea(.top)
+        .safeAreaInset(edge: .start) { Text("Outline").width(120) }
+        .safeAreaInset(edge: .top) { Text("Note").padding(12) }
+    }
+}
+```
+
+The last inset written is the outermost: here the heading runs across the whole panel and the rail stands under it,
+beside the document. Each stands in what the ones outside it leave, and touches what it leaves; `spacing: 8` leaves a
+gap, and `spacing: -8` lets the content reach eight points under it. `edge` is `.top`, `.bottom`, `.start` or `.end`, the
+last two the content's own: right to left, the start is the right edge.
+
+Where an inset stands follows from what it is written on. On a page's content it stands within the page's bars - under
+the one at the top, over the keyboard at the foot. On a view inside a page it stands along that view's own edge.
+
+Content stands clear of its insets until it says otherwise. A `ScrollView` or an `ItemsView` ignoring the edge an inset
+stands along scrolls its rows under it, the first and the last stopping clear; a picture ignoring it lies under it.
+
+How rows show as they pass under a bar or an inset is a word of the views around them, `.scrollEdge(_:at:)`:
+
+```swift
+@State private var path: [Int] = []
+let messages = Text("Messages")
+
+NavigationStack($path) {
+    ScrollView { messages }
+        .ignoresSafeArea(.all)
+        .safeAreaInset(edge: .bottom) { Text("12 unread") }
+} destination: { _ in Text("") }
+.scrollEdge(.hard, at: .top)
+```
+
+`.automatic`, what it is unsaid, is the platform's own edge - a soft one, or the page's color and a line where its bars
+stand beside a page; `.hard` cuts the rows off, a line along the edge; `.none` shows them as they are, but where the
+platform's own bar keeps its shadow. The nearest view naming an edge says it, by the last word it was given: a word on a
+stack is every page's, one on a page's content its own. A bar and an inset touching it stand on one ground, with one line at the inner edge. Nothing is
+drawn while nothing passes under, so a header needs no background of its own. `.scrollEdge($edge)` takes the edge from a
+state: the host shows each new one as it is written and builds nothing again, so a field in an inset keeps the keyboard.
 
 ## StateUI-authored layouts
 

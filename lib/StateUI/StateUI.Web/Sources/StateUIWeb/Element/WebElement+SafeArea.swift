@@ -7,20 +7,26 @@
 /// A page against what stands over its room - the depths the stylesheet passes down as `--stateui-over-*`.
 /// Design: docs/design/platforms/web/pages.md#the-safe-area
 extension WebElement {
-    /// Shows a page's bottom view - the one declared innermost on its path - and its bar at its foot over its foot, and
-    /// stands the page clear of them.
-    func showBottomView() {
+    /// Shows a page's bar at its foot, and stands the page clear of it.
+    func showFootBar() {
         guard type == .page, let view else { return }
-        let shown = element.chromeBottomView?.web.placedElement
         let actions = element.chromeBottomActions
-        guard shown != nil || !actions.isEmpty || bottomView != nil else { return }
-        let bar = bottomView ?? WebBottomView(in: view) { [weak self] in self?.standInTheSafeArea() }
-        bottomView = bar
-        bar.show(shown, toolbar: actions, buttons: element.barButtonStyle, groupSpacing: element.barGroupSpacing)
+        guard !actions.isEmpty || footBar != nil else { return }
+        let bar = footBar ?? WebFootBar(in: view) { [weak self] in self?.standInTheSafeArea() }
+        footBar = bar
+        bar.show(actions, buttons: element.barButtonStyle, groupSpacing: element.barGroupSpacing)
+        bar.show(element.barEdges[.bottom])
         standInTheSafeArea()
     }
 
-    /// Stands the page's content clear of what stands over it - its bottom view included - but on an edge where the
+    /// The bar over the page and the one at its foot show the edges the page's rows make.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    func showBarEdges(_ edges: [RoomSide: BarEdge]) {
+        footBar?.show(edges[.bottom])
+        onBarEdges?()
+    }
+
+    /// Stands the page's content clear of what stands over it - its bar at its foot included - but on an edge where the
     /// content ignores the safe area (`SafeAreaArithmetic.under`); a scroller let under keeps it as its own padding,
     /// its first and last rows clear, and one at its end stays there (`ScrollArithmetic.keptAtEnd`).
     func standInTheSafeArea() {
@@ -41,15 +47,15 @@ extension WebElement {
             WebRelay.setNumber(scroller.node, "scrollLeft", end.x)
             WebRelay.setNumber(scroller.node, "scrollTop", end.y)
         }
-        bottomView?.follow(runsUnder: under.bottom, scroller: scroller, edge: element.chromeBottomViewEdge)
         // What stands in the page has nothing over it on an edge the page stands its content clear of.
         let pads = edges.filter { !$0.1 }.map(\.0).joined(separator: " ")
         view.attribute("data-pads", pads.isEmpty ? nil : pads)
+        sayRoomSpace()
     }
 
-    /// How deep what stands over the page reaches on `edge`, as CSS writes it: its bottom view's height over its foot.
+    /// How deep what stands over the page reaches on `edge`, as CSS writes it: its bar's height over its foot.
     private func depth(_ edge: String) -> String {
-        let foot = bottomView?.height ?? 0
+        let foot = footBar?.height ?? 0
         return edge == "bottom" && foot > 0
             ? "calc(var(--stateui-over-bottom) + \(WebCSS.pixels(foot) ?? "0px"))" : "var(--stateui-over-\(edge))"
     }

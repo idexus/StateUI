@@ -119,19 +119,19 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 .stateui-window:has(> .stateui-bar:not([hidden])) > :is(.stateui-room, .stateui-overlays) {
   --stateui-over-top: calc(var(--stateui-bar-height) + env(safe-area-inset-top, 0px));
 }
-/* What a page stands its content clear of is nothing more to what stands in it - but its bottom view, over the foot of
+/* What a page stands its content clear of is nothing more to what stands in it - but its bar at its foot, over the foot of
    the page's whole room, which stands on what stands under the room. */
-[data-pads~="top"] > :not(.stateui-bottom-view, .stateui-safe-area) { --stateui-over-top: 0px; }
-[data-pads~="left"] > :not(.stateui-bottom-view, .stateui-safe-area) { --stateui-over-left: 0px; }
-[data-pads~="bottom"] > :not(.stateui-bottom-view, .stateui-safe-area) { --stateui-over-bottom: 0px; }
-[data-pads~="right"] > :not(.stateui-bottom-view, .stateui-safe-area) { --stateui-over-right: 0px; }
+[data-pads~="top"] > :not(.stateui-foot-bar, .stateui-safe-area) { --stateui-over-top: 0px; }
+[data-pads~="left"] > :not(.stateui-foot-bar, .stateui-safe-area) { --stateui-over-left: 0px; }
+[data-pads~="bottom"] > :not(.stateui-foot-bar, .stateui-safe-area) { --stateui-over-bottom: 0px; }
+[data-pads~="right"] > :not(.stateui-foot-bar, .stateui-safe-area) { --stateui-over-right: 0px; }
 /* What of a page is safe, read by the host: two boxes as large as the depths the page pads by, which nothing sees
    or hits. */
 .stateui-safe-area { position: absolute; visibility: hidden; pointer-events: none; }
-/* A page's bottom view over the foot of its room, as the window's bar is over its top: the page stands clear of it, its
+/* A page's bar at its foot, over the foot of its room, as the window's bar is over its top: the page stands clear of it, its
    rows scrolling under it where the page says so. It stands on the page while nothing passes under it, and on a blur
    while the rows do, a line along it where the edge is hard (data-under, data-edge, layout.md#a-bar-at-the-foot). */
-.stateui-bottom-view {
+.stateui-foot-bar {
   position: absolute;
   left: 0;
   right: 0;
@@ -140,21 +140,21 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
   display: grid;
   padding: 0 var(--stateui-over-right) var(--stateui-over-bottom) var(--stateui-over-left);
 }
-.stateui-bottom-view[hidden] { display: none; }
-.stateui-bottom-view[data-under]::before {
+.stateui-foot-bar[hidden] { display: none; }
+.stateui-foot-bar[data-under]::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  /* The page's own hue over the blur in BottomViewPlace.tint's share. */
+  /* The page's own hue over the blur in InsetGround.tint's share. */
   background: color-mix(in srgb, var(--stateui-page, var(--stateui-surface)) 50%, transparent);
   backdrop-filter: blur(20px) saturate(1.6);
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
 }
 /* A hard edge draws a line along the top. */
-.stateui-bottom-view[data-under][data-edge="hard"]::before { border-top: 0.5px solid var(--stateui-separator); }
-/* What an inset's layer draws while content passes under it, as a bottom view does: a blur in the page's hue under the
+.stateui-foot-bar[data-under][data-edge="hard"]::before { border-top: 0.5px solid var(--stateui-separator); }
+/* What an inset's layer draws while content passes under it, as a page's bars do: a blur in the page's hue under the
    inset, and a line over it along a hard edge (layout.md#a-scrolling-boundary). */
 .stateui-inset-ground, .stateui-inset-line { position: absolute; pointer-events: none; }
 .stateui-inset-ground[hidden], .stateui-inset-line[hidden] { display: none; }
@@ -227,9 +227,9 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
   -webkit-backdrop-filter: var(--stateui-bar-filter, saturate(180%) blur(18px));
 }
 /* A clear bar stands on what is under it while nothing of the page is, and on a blur in the page's hue while the
-   page's rows pass under it - the bottom view's automatic edge (data-under, layout.md#a-bar-at-the-top); a hard edge
-   adds a line along its foot, and none shows the rows as they are (data-edge). */
-.stateui-bar[data-clear][data-under]:not([data-edge="none"])::before {
+   page's rows pass under it - an edge (data-under, layout.md#a-bar-at-the-top); a hard edge
+   adds a line along its foot (data-edge). */
+.stateui-bar[data-clear][data-under]::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -376,7 +376,7 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
     -webkit-backdrop-filter: var(--stateui-sidebar-filter, none);
   }
   .stateui-bar[data-sidebar="shown"][data-clear][data-under]::before { inset-inline-start: var(--stateui-sidebar-width); }
-  .stateui-bar[data-sidebar="shown"][data-clear][data-side-under]:not([data-edge="none"]) .stateui-bar-side::before {
+  .stateui-bar[data-sidebar="shown"][data-clear][data-side-under] .stateui-bar-side::before {
     content: "";
     position: absolute;
     inset-block: 0;
@@ -387,7 +387,7 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
     backdrop-filter: blur(20px) saturate(1.6);
     -webkit-backdrop-filter: blur(20px) saturate(1.6);
   }
-  .stateui-bar[data-sidebar="shown"][data-clear][data-side-under][data-edge="hard"] .stateui-bar-side::before {
+  .stateui-bar[data-sidebar="shown"][data-clear][data-side-under][data-side-edge="hard"] .stateui-bar-side::before {
     border-bottom: 0.5px solid var(--stateui-separator);
   }
   .stateui-bar[data-sidebar="shown"] .stateui-bar-start { padding-inline-start: 10px; }

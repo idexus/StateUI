@@ -92,6 +92,8 @@ final class NoView: NativeElement {
     var shownEdges: [[RoomSide: ScrollEdge]] = []
     func showScrollEdges(_ edges: [RoomSide: ScrollEdge]) { shownEdges.append(edges) }
     /// The grounds it was asked to show under it, in turn.
+    var shownBarEdges: [[RoomSide: BarEdge]] = []
+    func showBarEdges(_ edges: [RoomSide: BarEdge]) { shownBarEdges.append(edges) }
     var shownGrounds: [InsetGround?] = []
     func showGround(_ ground: InsetGround?) { shownGrounds.append(ground) }
     /// How many times the element's children were drawn again in their layout's order.

@@ -147,8 +147,8 @@ final class AppKitSidebarView: AppKitPanelView {
 
     /// A column's page changed - pushed, popped, its edges said anew: each pane lays its column again.
     func columnsChanged() {
-        sidebarSurface.showBottomView()
-        detailSurface.showBottomView()
+        sidebarSurface.showFootBar()
+        detailSurface.showFootBar()
     }
 
     func setItems(_ items: [AppKitLayoutChild]) {

@@ -14,14 +14,17 @@ final class AndroidInsetGround {
     let line = AndroidSeparatorView()
 
     init() {
-        for view in [surface, line] { view.setIgnoresInput(true) }
+        for view in [surface, line] {
+            view.setIgnoresInput(true)
+            view.setDrawn(false)
+        }
     }
 
     /// Stands as `ground` says; hidden for none.
     func show(_ ground: InsetGround?) {
         let line = ground?.lineFrame
-        surface.setShown(ground != nil)
-        self.line.setShown(line != nil)
+        surface.setDrawn(ground != nil)
+        self.line.setDrawn(line != nil)
         if let ground {
             surface.paint(ground.hue)
             surface.layout(ground.frame)

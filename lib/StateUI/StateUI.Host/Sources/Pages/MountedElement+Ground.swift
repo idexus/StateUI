@@ -12,10 +12,10 @@ extension MountedElement {
         HostMaterial(enclosing(type: .window)?.value(.background))
     }
 
-    /// The color this page's bottom view tints its blur with (`BottomViewPlace.tint`): what the page stands on - its
+    /// The color the grounds of this page's edges take their hue from (`InsetGround.tint`): what it stands on - its
     /// own background, its arrangement's, else its window's - its color, or its blur's tint; nil where it says nothing.
-    /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-    @MainActor public var bottomViewTint: MemberValue? {
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    @MainActor public var pageHue: MemberValue? {
         let ground = HostMaterial(pageBackground ?? enclosing(type: .window)?.value(.background))
         return ground.paint ?? ground.painted
     }

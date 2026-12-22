@@ -80,6 +80,14 @@ built. A bring asked before the list's first frames are composed - a list just
 loaded - takes a scroll that ends where it began: the relay compares where the
 scroll ended with where `BringingIntoView` said it would stand, within the
 scroller's reach, and asks the bring again, unanimated, at most three times.
+
+WinUI brings an item within its scroller's whole viewport, under what stands
+over the list too. So each container hears the request before the scroller
+does (`BringIntoViewRequested`) and widens the place asked for by what the list
+keeps clear at each end (`ItemsView.Padding`): the item then stands where every
+alignment says in the room the bars and the insets leave, the program bringing
+it or the keyboard moving to it.
+
 ## Its room
 
 WinUI's `ScrollView`, the one an `ItemsView` holds, takes its viewport from
@@ -95,12 +103,11 @@ letter a line - and keeps that height in its estimate of the list's extent,
 which then moves under a scroll the program asks for.
 
 The list a page scrolls by tells where it stands as its view or its extent
-changes, so a bottom view beside the page shows its line while items go on
+changes, so a bar beside the page shows its line while items go on
 past it ([a bar at the foot](../../host/layout.md#a-bar-at-the-foot)). Where
-it stood at its end as its room changes - the bar growing beside it - its
-view moves on to its end, unanimated (`ScrollArithmetic.keptAtEnd`): its reach
-grows by what the room lost, read from the room, so an item come in the same
-pass is left to the scroll the program asks for.
+it stood at its end as its room turns, its view moves on to its end,
+unanimated ([a scroller's
+end](../../host/layout.md#a-scrollers-end)).
 
 ## A cell
 

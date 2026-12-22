@@ -116,7 +116,7 @@ final class AppKitBarLabelTests: XCTestCase {
 
     /// The bar at the foot of the window's page, where it shows anything.
     private static func bottomToolbar(_ view: NSView) -> AppKitBottomToolbar? {
-        if let bar = view as? AppKitBottomView, bar.showsAnything { return bar.toolbar }
+        if let bar = view as? AppKitFootBar, bar.showsAnything { return bar.toolbar }
         return view.subviews.lazy.compactMap(bottomToolbar).first
     }
 

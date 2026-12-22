@@ -232,9 +232,14 @@ target the view already stands at is not moved to at all, as the scroller
 would say nothing of it, and a user's hold forgets the target. Until the view
 arrives the scroller stands where the program sent it: a room changing in
 that time keeps a scroller sent to its end at its new end
-([a bar at the foot](../../host/layout.md#a-bar-at-the-foot)) by where the host
+([a scroller's end](../../host/layout.md#a-scrollers-end)) by where the host
 layer says it stands, not by the `ScrollViewer`'s offset, which is still the
 one it left.
+
+What a scroller keeps clear is its document's padding, and WinUI arranges no
+view whose own place stands: the document alone would grow under a scroller
+that never hears of it. So the scroller asks to be arranged as what it keeps
+clear turns, and moves to its new end there.
 
 ## The pull to refresh
 

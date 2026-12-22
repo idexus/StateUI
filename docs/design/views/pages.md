@@ -217,8 +217,8 @@ page's foot do (`BarStanding`): an item wears the styles a foot's item
 wears, and a look written for the foot dresses both. Its own look is a
 bar's (`BarElement`: `.barBackground`, `.barForegroundColor`,
 `.barButtonStyle`, `.barGroupSpacing`), on it or in a `Style<Toolbar>`; it
-wears a view's tiers besides, and no scroll edge - that is a page's bar's
-(`BarScrollEdgeElement`), which follows a page's scroller.
+wears a view's tiers besides, and shows no scroll edge - that is a page's
+bar's, which follows a page's scroller.
 
 Given both a `.background` and a `.barBackground`, the bar's ground stands,
 and the view's background shows where the bar is given none. Holding

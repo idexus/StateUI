@@ -142,6 +142,14 @@ class AndroidView {
         Java.call(outermost, JavaAPI.setVisibility, .int(shown ? AndroidViewConstants.visible : AndroidViewConstants.gone))
     }
 
+    /// Draws the view where it stands, or leaves it undrawn there: its room stays its own, so nothing is laid out again -
+    /// an ask made while a pass goes on would be lost.
+    /// Design: docs/design/platforms/android/drawing.md#drawn-over-a-layout
+    func setDrawn(_ drawn: Bool) {
+        Java.call(
+            outermost, JavaAPI.setVisibility, .int(drawn ? AndroidViewConstants.visible : AndroidViewConstants.invisible))
+    }
+
     /// Makes the view and everything in it deaf to touches, which go to whatever stands behind it.
     func setIgnoresInput(_ ignores: Bool) {
         Java.callStatic(JavaAPI.viewGroupHost, JavaAPI.setIgnoresInput, .object(outermost), .bool(ignores))

@@ -210,7 +210,7 @@ final class AppKitBarTests: XCTestCase {
                     .ignoresSafeArea(.all)
                     .pageTitle("Rows")
             } destination: { _ in Text("Next") }
-            .barScrollEdge(edge.wrappedValue)
+            .scrollEdge(edge.wrappedValue, at: .top)
         }
         defer { host.finish() }
         let window = try XCTUnwrap(host.windowsForTesting.first?.window)
@@ -224,7 +224,7 @@ final class AppKitBarTests: XCTestCase {
                 window.layoutIfNeeded()
             }
         }
-        let band = { content.subviews.lazy.compactMap { $0 as? AppKitTopEdgeView }.first }
+        let band = { content.subviews.lazy.compactMap { $0 as? AppKitBarEdgeView }.first }
         let line = { band()?.subviews.lazy.compactMap { $0 as? NSBox }.first }
         content.layoutSubtreeIfNeeded()
         XCTAssertEqual(band()?.isHidden, true, "the rows at their start")

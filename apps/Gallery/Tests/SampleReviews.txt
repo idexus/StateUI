@@ -14,7 +14,6 @@ ApplicationSessionSample.swift 05dd8ac0eeb0ecc0
 BarSearchSample.swift a2594aea3c39a182
 BatterySample.swift 817b8b9499ded9f9
 BindingReaderSample.swift 3c74292c7e27ac74
-BottomViewSample.swift 57c7b17d721bffc7
 BoundPropertiesSample.swift e7cefa37abc1475f
 BrushSample.swift a3847b8363310914
 BuilderSample.swift 74d61d8436549e3c
@@ -99,8 +98,9 @@ NextFieldSample.swift e81342fc982329ec
 OnChangedSample.swift 6b50ccf769a2ba63
 OutlineSample.swift 7dc05c5a74304f70
 PacedStateSample.swift 475c72f22d25259d
+PageFootSample.swift ffe6ce4c6b111df7
 PanSample.swift 2c9ca8c43bd035b6
-PanelHeaderSample.swift d362b56239cd1d3d
+PanelHeaderSample.swift 43433e348ad720ac
 PersistentStateSample.swift 59ff836e4d9457bb
 PickerSample.swift 03fb23dacf758769
 PinchSample.swift 4ae7d4e3d60fc980
@@ -129,7 +129,7 @@ ShapesSample.swift b0fb9c214eeb86cb
 ShareSample.swift dffac75bab7d27e5
 SheetsSample.swift 8a49e9dee9ded621
 ShortcutSample.swift f36079547c1eedf3
-SidebarViewSample.swift 931951aca5fc679f
+SidebarViewSample.swift bf3fc0af014154a7
 SizingSample.swift a3e08c6932cdc100
 SliderSample.swift 7e9d6b9dec8aaa01
 SpinnerSample.swift fb31e1c012d342d7

@@ -28,6 +28,10 @@ extension AndroidElement {
         view?.requestLayout()
     }
 
+    func showBarEdges(_ edges: [RoomSide: BarEdge]) {
+        (view as? AndroidPageView)?.show(edges)
+    }
+
     func showGround(_ ground: InsetGround?) {
         (view as? AndroidZStackView)?.showGround(ground)
     }

@@ -129,20 +129,9 @@ width, which UIKit draws as separate shared backgrounds; a flexible space
 stands between the leading groups and the rest, and the overflow is a More
 button at the end. The flexible space and the More button carry the same
 `identifier` on every page, so UIKit carries them across a move as the same
-items. A bottom view (`.bottomView`) stands above the toolbar, as the safe
-area UIKit gives the page already ends at it.
-
-A bottom view coming to stand - from no height to a height, as when its
-page is laid out for the first time inside an animation: a sidebar's page
-as UIKit slides the sidebar in for the first time - stands at its place
-outside the animation, and so does everything its arrival changes in the
-page: what it shows, the room the scroller keeps clear of it, the
-scroller's indicator and the edge UIKit draws under it
-(`UIKitBottomView.arrives`, `UIKitPageController`). The trap: inside the
-animation UIKit moves each of them from where it stood before - a view with
-no frame stands at the column's top - so the bar and the edge under it
-travel down to the foot. Once it stands, it moves with its page as UIKit
-moves it - over the keyboard, with a column's slide.
+items. An inset at a page's foot stands above the toolbar, as the safe
+area UIKit gives the page already ends at it; one coming to stand inside an
+animation stands at once ([an inset arriving](layout.md#an-inset-arriving)).
 
 Words on a bar (`ToolbarLabel`) are a bar button holding a label - its
 picture before its words in the footnote's size, in the bar's words' color
@@ -341,8 +330,8 @@ within the safe area, the first lowest, and a touch beside what one holds
 reaches the page under it; every sheet UIKit presents stands over them. What
 a sheet's own page declares stands in a layer of the sheet's
 (`UIKitOverlayView`): a view over the presented controller's view within its
-safe area, brought to the front each time it is laid - over the page and its
-bottom view, which stands just over the page - and under a sheet presented
+safe area, brought to the front each time it is laid - over the page and
+its insets - and under a sheet presented
 over it. A page pushed in a sheet's stack changes what the sheet lays, so the
 layer is laid again over it. A touch on the layer beside what it holds goes
 on to the sheet, and a sheet gone takes its layer with it.

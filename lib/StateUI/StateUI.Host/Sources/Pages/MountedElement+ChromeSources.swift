@@ -83,7 +83,7 @@ extension MountedElement {
     /// Whether a declaration the chrome takes stands in this element's tree, as a page's path finds them: looking
     /// into no other slot, into no collection's items and into no toolbar standing in content.
     var holdsDeclarations: Bool {
-        if Self.declarationTypes.contains(type) { return !standsInAToolbar }
+        if Self.shownInChrome.contains(type) { return !standsInAToolbar }
         if keepsWhatItHolds { return false }
         return held.contains { standsOnItsPath($0) && $0.holdsDeclarations }
     }
@@ -92,7 +92,7 @@ extension MountedElement {
     /// its content and what is declared on it alone - and a child leaving it as it stood before it left.
     func standsOnItsPath(_ child: MountedElement) -> Bool {
         guard wrapsContent, let place = writingOrder[child.id] ?? formerWritingOrder?[child.id] else { return true }
-        return place == 0 || Self.declarationTypes.contains(child.type)
+        return place == 0 || Self.shownInChrome.contains(child.type)
     }
 
     /// The children of a view wrapping its content that stand on a page's path holding a declaration; none for any
@@ -114,7 +114,7 @@ extension MountedElement {
     /// anew; where none is being applied, whether it stands there.
     func stoodOnItsPath(_ child: MountedElement) -> Bool {
         guard wrapsContent, let place = formerWritingOrder?[child.id] else { return standsOnItsPath(child) }
-        return place == 0 || Self.declarationTypes.contains(child.type)
+        return place == 0 || Self.shownInChrome.contains(child.type)
     }
 
     /// Whether what this element holds is its own, on no page's path: a slot, a collection's items, and a toolbar
@@ -141,14 +141,10 @@ extension MountedElement {
         }
     }
 
-    /// The declarations the chrome takes from a page's path: its actions, its bottom view, its menus,
-    /// its overlays.
-    private static let declarationTypes = shownInChrome.union([.bottomView])
-
-    /// The declarations whose views the chrome shows, so a change inside one shows the chrome again - not a bottom
-    /// bar, which its room lays out as a page's own view.
+    /// The declarations the chrome takes from a page's path and shows - its actions, its menus, its overlays: a change
+    /// inside one shows the chrome again.
     private static let shownInChrome: Set<NodeType> = [.toolbarGroup, .menuBar, .overlay]
 
     /// The elements the chrome is made of by their type.
-    private static let chromeTypes = declarationTypes.union(NodeType.pageTypes).union([.application, .scene, .window, .sheet])
+    private static let chromeTypes = shownInChrome.union(NodeType.pageTypes).union([.application, .scene, .window, .sheet])
 }

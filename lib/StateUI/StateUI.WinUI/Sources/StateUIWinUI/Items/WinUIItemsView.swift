@@ -128,6 +128,7 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
     func applyClearance(_ clearance: Clearance) {
         holders.viewportInsets = clearance
         guard clearance != self.clearance else { return }
+        room.keepClear(clearance, from: standing)
         self.clearance = clearance
         padList()
     }
@@ -160,28 +161,22 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
         return super.measure(width: width, height: height)
     }
 
-    /// Stands WinUI's list in the room; at its end, it stays at its end as its room changes - a bottom view growing
-    /// beside it - its reach grown by what the room lost, an item come meanwhile left to the scroll the program asks
-    /// for (`ScrollArithmetic.keptAtEnd`).
+    /// Stands WinUI's list in the room; at its end, it stays at its end as its room changes - an inset growing
+    /// over it (`ScrollerRoom`).
     /// Design: docs/design/platforms/winui/items.md#its-room
     override func arrange(in bounds: Rect) {
-        let (before, was) = (standing, laidOutIn)
-        laidOutIn = bounds
+        let before = standing
         _ = list.measure(width: bounds.width, height: bounds.height)
         list.layout(bounds)
-        guard let was, was.width != bounds.width || was.height != bounds.height else { return }
-        let now = Point(
-            x: max(0, before.reach.x + was.width - bounds.width), y: max(0, before.reach.y + was.height - bounds.height))
-        guard let end = ScrollArithmetic.keptAtEnd(before.offset, reach: before.reach, now: now) else { return }
+        let turn = room.laidOut(in: Size(width: bounds.width, height: bounds.height), from: before)
+        guard let end = turn?.end else { return }
         stateui_winui_items_move_to(list.handle, end.x, end.y)
     }
 
-    /// The room the list last stood in; nil before its first arrangement.
-    private var laidOutIn: Rect?
+    /// The room its items stand in.
+    private var room = ScrollerRoom()
 
     // MARK: - A page's scroller
-
-    var standingChanged: (() -> Void)?
 
     /// Where the list's view stands, and the farthest it reaches, in DIPs.
     var standing: (offset: Point, reach: Point) {
@@ -259,11 +254,10 @@ final class WinUIItemsView: WinUILayoutView, WinUIPageScroller {
         holders.userPressed(.return)
     }
 
-    /// The entries in view, told as the view or its extent changes: a bottom view beside the page follows them.
+    /// The entries in view, told as the view or its extent changes: the edges over the page follow them.
     func showing(_ places: ClosedRange<Int>) {
         guard !released else { return }
         localEdgesChanged()
-        standingChanged?()
         let identities = holders.identities
         holders.showing(places.clamped(to: 0...max(identities.count - 1, 0)).compactMap {
             identities.indices.contains($0) ? identities[$0] : nil

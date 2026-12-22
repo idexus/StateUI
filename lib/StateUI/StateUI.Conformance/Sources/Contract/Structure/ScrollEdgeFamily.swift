@@ -4,47 +4,36 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// `ScrollEdgeContract` on a host: a view's word on how rows passing some edges of its room show is held for those
-/// edges as the view says it, one lent by a state follows the state as it is written, and an inset shows the edge it
-/// says over what passes under it - rows scrolled there, or content that does not scroll - and none for none.
+/// `ScrollEdgeContract` on a host: a view's word on how rows passing some edges of its room show turns those edges
+/// alone, the last word naming one saying it, and an inset shows the edge a word says over what passes under it - rows
+/// scrolled there, or content that does not scroll - and none for none, as a state writes it.
 @_spi(Host) public enum ScrollEdgeFamily: ConformanceFamily {
     public static let name = "ScrollEdge"
 
     public static var cases: [ConformanceCase] {
         [
-            ConformanceCase("aWordHoldsTheEdgesItNames", proves: [
+            ConformanceCase("aWordTurnsTheEdgesItNamesAlone", proves: [
                 VerdictSubject(ScrollEdgeContract.self), VerdictSubject(ScrollEdgeContract.edges),
             ]) { s in
+                let named = State(wrappedValue: ScrollEdgeTreatment.none)
                 s.start {
-                    Grid {
-                        ScrollView { Rectangle().fill(.red).height(2000) }
-                    }
-                    .ignoresSafeArea(.vertical)
-                    .scrollEdge(.hard, at: .top)
-                    .pageTitle("Edges")
+                    ScrollView { Rectangle().fill(.red).height(2000) }.id("scroller")
+                        .ignoresSafeArea(.vertical)
+                        .safeAreaInset(edge: .top) { Rectangle().fill(.blue).height(40).id("heading") }
+                        .safeAreaInset(edge: .bottom) { Rectangle().fill(.blue).height(40).id("footing") }
+                        .scrollEdge(.hard)
+                        .scrollEdge(named.projectedValue, at: .top)
+                        .width(300).height(180)
                 }
-                let word = try s.element(ofType: .scrollEdge)
-                try s.settle { try s.held(ScrollEdgeContract.edges, on: word) == .top }
-                s.expect(try s.held(ScrollEdgeContract.edges, on: word), .top, "the top alone")
-            },
-            ConformanceCase("aWordFromAStateFollowsTheState", proves: [VerdictSubject(ScrollEdgeContract.treatment)]) { s in
-                let treatment = State(wrappedValue: ScrollEdgeTreatment.hard)
-                s.start {
-                    Grid {
-                        ScrollView { Rectangle().fill(.red).height(2000) }
-                    }
-                    .ignoresSafeArea(.vertical)
-                    .scrollEdge(treatment.projectedValue)
-                    .pageTitle("Edges")
+                let (heading, footing) = (try s.element("heading"), try s.element("footing"))
+                try s.settle { try abs(s.place(of: footing).height - 40) < 1 }
+                try s.perform(.scroll(to: Point(x: 0, y: 60)), on: s.element("scroller"))
+                for (word, drawn) in [(ScrollEdgeTreatment.none, false), (.hard, true)] {
+                    named.wrappedValue = word
+                    try s.settle { try s.showsEdge(under: heading) == drawn && s.showsEdge(under: footing) }
+                    s.expect(try s.showsEdge(under: heading), drawn, "the edge the last word names, the word \(word)")
+                    s.expect(try s.showsEdge(under: footing), true, "the other by the word before it")
                 }
-                let word = try s.element(ofType: .scrollEdge)
-                try s.settle { try s.held(ScrollEdgeContract.treatment, on: word) == .hard }
-                s.expect(try s.held(ScrollEdgeContract.treatment, on: word), .hard, "the treatment the view gave")
-
-                treatment.wrappedValue = ScrollEdgeTreatment.none
-                try s.settle { try s.held(ScrollEdgeContract.treatment, on: word) == ScrollEdgeTreatment.none }
-                s.expect(try s.held(ScrollEdgeContract.treatment, on: word), ScrollEdgeTreatment.none,
-                         "and the one the state was given")
             },
             shows("anInsetShowsTheEdgeOfRowsScrolledUnderIt", scrolls: true),
             shows("anInsetShowsTheEdgeOfStillContentUnderIt", scrolls: false),

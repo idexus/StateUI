@@ -146,6 +146,24 @@ namespace {
             auto panel = callbacks.itemCell(view, kind, &number);
             controls::ItemContainer container;
             if (panel) container.Child(as<xaml::UIElement>(panel));
+            // Brought into view - by the program, by the keyboard moving to it - an item stands clear of what the list
+            // keeps clear, whatever the alignment. Design: docs/design/platforms/winui/items.md#scrolling-to-an-item
+            container.BringIntoViewRequested(guarded("handling BringIntoViewRequested",
+                [weak = get_weak()](IInspectable const &, xaml::BringIntoViewRequestedEventArgs const &args) {
+                auto self = weak.get();
+                auto owner = self ? self->list.get() : nullptr;
+                if (!owner) return;
+                auto clear = owner.Padding();
+                auto place = args.TargetRect();
+                if (self->layoutKind == StateUIItemsLayoutKindRow) {
+                    place.X -= static_cast<float>(clear.Left);
+                    place.Width += static_cast<float>(clear.Left + clear.Right);
+                } else {
+                    place.Y -= static_cast<float>(clear.Top);
+                    place.Height += static_cast<float>(clear.Top + clear.Bottom);
+                }
+                args.TargetRect(place);
+            }));
             if (panel && kind == StateUIItemKindItem) {
                 // A tap on an item is the list's, taken before its container would invoke the item on it; WinUI tells
                 // the second of a run as a double tap.

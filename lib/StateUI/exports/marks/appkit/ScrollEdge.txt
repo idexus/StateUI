@@ -1,4 +1,4 @@
-# revision 2.1
-ScrollEdge: waits on ScrollEdge.edges
-ScrollEdge.edges: not realized
-ScrollEdge.treatment: not realized
+# revision 3.1
+ScrollEdge: ✅
+ScrollEdge.edges: ✅
+ScrollEdge.treatment: ☑️ No edge under a sidebar's bar: macOS keeps its own over what scrolls under it.

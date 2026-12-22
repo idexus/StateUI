@@ -124,7 +124,7 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
 
     /// Keeps `clearance` clear, the scroller standing where the tree has it - or at its end still where it stood at
     /// its end, a move of its own told as the user's is (`ScrollArithmetic.keptAtEnd`).
-    /// Design: docs/design/host/layout.md#a-bar-at-the-foot
+    /// Design: docs/design/host/layout.md#a-scrollers-end
     func applyClearance(_ clearance: Clearance) {
         guard clearance != kept.clearance else { return }
         kept.keep(clearance, on: scroller) { move in ProgramWrite.perform(move) }
@@ -143,14 +143,10 @@ final class UIKitScrollView: UIKitLayoutView, UIScrollViewDelegate, UIKitRefresh
 
     // MARK: - The user's movement
 
-    /// What runs as where it stands changes, whoever moved it.
-    var standingChanged: (() -> Void)?
-
     func scrollViewDidScroll(_ scroller: UIScrollView) {
         // A scroll moves whatever stands in the scroller, whoever moved it: a frame read under it is said again.
         laidOut?()
         localEdgesChanged()
-        standingChanged?()
         guard let moved = scrollerOffset.toolkitMoved(to: toolkitStanding) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)
     }

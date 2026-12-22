@@ -35,7 +35,6 @@ final class WebItemsView: WebDOMView {
         listen("scroll") { [weak self] in
             self?.holders.viewportMoved()
             self?.localEdgesChanged()
-            self?.standingChanged?()
         }
         // The room an empty cell keeps, down and across, as every host's does (`ItemHolders.estimatedExtent`).
         style("--stateui-item-down", WebCSS.pixels(ItemHolders.estimatedExtent(across: false)))
@@ -240,9 +239,6 @@ final class WebItemsView: WebDOMView {
 
     /// What the list keeps clear of a view standing over it (`keepClear`) and its page's depths it runs under.
     private var padded = WebScrollerPadding()
-
-    /// What runs as where it stands changes, whoever moved it.
-    var standingChanged: (() -> Void)?
 
     var scrollClearances = ScrollClearances()
 

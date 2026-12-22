@@ -595,15 +595,6 @@ extension ControlDictionary {
                 .format(.short)
             """#),
 
-        (BottomViewContract.self, #"""
-            @State var draft = ""
-
-            Text("Messages")
-                .bottomView {
-                    TextEditor($draft).growsWithText(true)
-                }
-            """#),
-
         (SafeAreaInsetContract.self, #"""
             @State var draft = ""
 
@@ -1104,21 +1095,6 @@ extension ControlDictionary {
                     }
                     .barBackground(.cornflowerBlue)
                     .barForegroundColor(.white)
-                }
-            }
-            """#),
-
-        (BarScrollEdgeElementContract.self, #"""
-            struct MainPage: View {
-                @State private var path: [Int] = []
-
-                var body: some View {
-                    NavigationStack($path) {
-                        Text("Inbox")
-                    } destination: { message in
-                        Text("Message \(message)")
-                    }
-                    .barScrollEdge(.hard)
                 }
             }
             """#),

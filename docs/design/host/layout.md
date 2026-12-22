@@ -1185,46 +1185,22 @@ content, in what is safe.
 
 ## A bar at the foot
 
-A page's bottom view (`.bottomView`) is a view the page stands at its foot, in a
-layer of its own the core wraps it in - no layout arranges what a slot holds,
-so the layer places it as its values say. It stands across the safe area as
-tall as it lays out at that width, measured again on every layout, its foot on
-the safe area's foot (`BottomViewPlace`): above a phone's home indicator, its
-ground running down to the room's edge, and on the keyboard while one shows.
-What stands over a room's foot is the keyboard while it is the higher, else
-the system's bar - never both (`SafeAreaArithmetic.bottom`). The innermost
-declaration on a page's path wins, and a bar declared
-on a stack or tabs stands on the one page they show (`chromeBottomView`): one
-view stands in one place, so a host hands it from the page losing it to the
-page taking it in that order.
+A page's bar at its foot (`.toolbar(.bottom)`) stands across the safe area as
+tall as it lays out, its foot on the safe area's foot (`FootBarPlace`): above a
+phone's home indicator, its ground running down to the room's edge, and on the
+keyboard while one shows. What stands over a room's foot is the keyboard while
+it is the higher, else the system's bar - never both
+(`SafeAreaArithmetic.bottom`).
 
 The page's safe area ends above the bar: its content stands clear of it, and
 a scroller let under scrolls under it, its last row stopping clear. A host
 stands the bar as its platform's bars stand: over the page where they stand
 over it - the page keeping clear what the bar and what stands under it take
 (`safe`) - else beside it, the page's whole room the one above the bar
-(`above`). What the bar holds is laid out as a page's own view, so a change
-inside it - a word typed into its field - shows no chrome again; the bar's
-coming and going does.
+(`above`). Any other view at a page's foot is an inset of its content
+([a room's chain](#a-rooms-chain)), above the bar.
 
-A bar stands on the page while nothing stands under it, and shows its edge
-(`ScrollEdgeTreatment`, the bar's `scrollEdge`) while its page's rows go on past it - under it
-where they run under the room's foot (`ToolbarEdge.covers`), beyond its top
-where it stands beside the page (`continues`), its scroller short of its end.
-`.automatic` is the platform's: UIKit's own scroll edge effect under the bar
-(`UIScrollEdgeElementContainerInteraction`, soft on iOS 26, hard on iOS 27),
-GNOME's flat bottom bar, which shows its shadow while the content scrolls; on
-AppKit and the Web, which draw none, a blur in the page's hue under the bar
-(`BottomViewPlace.blur`, `tint`), and where the bar stands beside the page -
-Android, WinUI - the hard one. `.hard` cuts the rows off at the bar: UIKit's
-hard edge, the same blur with a line along its top on AppKit and the Web, the
-theme's line along the bar where it stands beside the page, GNOME's bar with
-its border. On iOS 27 the automatic edge takes its shape from the glass the
-bar holds; a view StateUI draws shapes nothing.
-`.none` shows the rows as they are - all but GNOME's flat bar, whose shadow
-stays. A soft edge drawn by StateUI itself is no road yet: a masked blur
-crossfades sharp rows into blurred ones rather than blurring them more, and
-iOS 27 draws no soft edge at all.
+## A scroller's end
 
 A scroller standing at its end stays at its end as what it reaches moves with
 its content the same - its room shrinking beside a growing bar, what it keeps
@@ -1239,27 +1215,43 @@ scroller's own move, told to the tree as the user's is, so the state says
 where it stands. Content growing at the end moves nothing: a list that loads
 more as it is reached must not follow what it loaded.
 
+Android's recycler, GTK's and WinUI's list and WinUI's scroller tell their new
+reach only after their own pass, and the lists lay out again from their first
+item. There the reach is worked out from the room the content scrolls in - the
+scroller's own less what it keeps clear (`ScrollerRoom`): an inset grown by 60
+over a list's foot takes as much of it as a list made 60 shorter, and either
+way the list scrolls 60 on. Nothing is read of the content come in the same
+pass, so an item added there is left to the scroll the program asks for.
+
 ## A bar at the top
 
-A page's top bar - the window's, a sheet's - shows its edge as the bottom view
-does: it stands on what is under it while nothing of the page is, and shows
-its edge while the page's rows pass under it (`ToolbarEdge.covers`): where its
-content runs under the room's top, its scroller's rows once they scroll past
-their start - at their start the first row stands clear below the bar - and
-anything else it holds always. Beside a sidebar each part of the bar follows
-its own page. The arrangement says which edge (`barScrollEdge`), as a bottom
-bar says its own: `.automatic`, the platform's own where its bars draw one -
-UIKit's top edge effect, macOS's over a sidebar, GNOME's flat header bar -
-else the bottom view's blur in the page's hue (`BottomViewPlace.blur`, `tint`),
-which hides while nothing passes under the bar - on the Web, and on AppKit
-under the toolbar over a detail, a page or a sheet, where macOS draws none for
-StateUI's content - and the hard one where the bar stands beside the page
-(Android, WinUI); `.hard`, UIKit's hard
-edge, the blur with a line along the bar's foot on the Web and - drawn by the
-host, as AppKit's toolbar takes no style - on AppKit, the theme's line under a
-bar beside the page while the rows go on past its foot
-(`ToolbarEdge.continues`), GNOME's raised border; `.none`, the rows as they
-are, but macOS and GNOME keep their own edge.
+A page's bars - the window's or a sheet's at the top, its own at its foot -
+stand on what is under them while nothing of the page is, and show the edge
+its rows make as they pass under ([a scrolling
+boundary](#a-scrolling-boundary)). The host layer tells the page's native half
+(`NativeElement.showBarEdges`, `MountedElement.barEdges`): for each side its
+bars' edge shows at, the treatment and whether the bar holds the edge's line -
+an inset touching it, further in, holds it otherwise. A host decides nothing
+of it and follows no scroller for it. Beside a sidebar each part of the bar
+shows its own page's.
+
+`.automatic` is the platform's own where its bars draw one - UIKit's scroll
+edge effect, macOS's over a sidebar, GNOME's flat bars, which show their shadow
+while the content scrolls - else a blur in the page's hue (`InsetGround.blur`,
+`tint`), on the Web, and on AppKit under the toolbar over a detail, a page or
+a sheet, where macOS draws none for StateUI's content; and the theme's line
+where the bar stands beside the page (Android, WinUI). `.hard` is UIKit's hard
+edge, the blur with a line along the bar on the Web and on AppKit, the theme's
+line, GNOME's raised border. `.none` shows the rows as they are, but macOS and
+GNOME keep their own edge. A soft edge drawn by StateUI itself is no road yet: a
+masked blur crossfades sharp rows into blurred ones rather than blurring them
+more, and iOS 27 draws no soft edge at all.
+
+A bar standing outside the room its page's content has - Android's, WinUI's
+and GNOME's beside the page - is no part of that room's space, so a room is
+taken to have a bar touching it at its top and its foot wherever nothing
+stands over it (`ScrollEdgeSurfaces.bars`): its edge shows while the rows go on
+past it. A host with no bar there shows none.
 
 ## Words on a painted band
 
@@ -1509,12 +1501,10 @@ view saying `.automatic` says it, and nothing further out is heard. With no
 word, `.automatic`. The views heard stand from the scroller up through its
 page and the arrangement showing it, to the window, a sheet or a popover,
 each of which begins anew: a page in a sheet hears nothing of the page under
-it (`MountedElement.scrollEdgeTreatment(at:)`). The word says a page's bars too: its bar and
-its bottom view show their edges as the nearest view around the page's
-scroller says, and only with no word as they say themselves
-(`barScrollEdge`, `chromeBottomViewEdge`) - which an inset at that edge of the
-page's own scroller then takes too, so a bar and the inset touching it show
-one treatment. A word turned, come or gone is
+it (`MountedElement.scrollEdgeTreatment(at:)`). An arrangement keeps what is
+declared on it apart from its pages, so the words are read from all it holds.
+The word says a page's bars too, so a bar and the inset touching it show one
+treatment. A word turned, come or gone is
 heard at once - the scrollers under its view show their edges again, and the
 bars with them.
 
@@ -1526,7 +1516,9 @@ edge of its layer - as far in from the window's edge as they stand
 (`ScrollEdgeSurfaces`), and a room no chain keeps clear gives its own bars. A
 surface beside the window ends at its edge and stands from as far out as it
 reaches, less than nothing. The rows rest by what the scroller keeps clear on
-that side and stand where it scrolled to. Bars 60 deep and a heading 30 below
+that side - or, where the host pads it itself and no number is told, by the
+room's own space (`padsItsScrollerItself`, the Web's page) - and stand where
+it scrolled to. Bars 60 deep and a heading 30 below
 them make one ground 90 deep, its line at 90; a heading 16 below that one,
 a second ground. A scroller shows its edges where they turn and nowhere else
 (`scrollEdgesTurned`, `NativeElement.showScrollEdges`): a chain or its room
@@ -1564,7 +1556,7 @@ Each host draws the ground as its toolkit stands a bar over content:
   blur of its own (`UIKitInsetGround`), told again as a scroller comes to
   pass under it or goes.
 - AppKit and the Web draw the blur their pages' bars draw, in
-  `BottomViewPlace.tint`'s share of the page's hue, and a line along a hard
+  `InsetGround.tint`'s share of the page's hue, and a line along a hard
   edge alone (`AppKitInsetGround`, `WebInsetGround`).
 - Android and WinUI, whose bars show a divider for either treatment, stand
   the theme's divider along the edge; the ground is the page's color on

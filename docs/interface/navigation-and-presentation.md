@@ -821,7 +821,7 @@ own look, as it does a bar's buttons. What a bar cannot show, a line limit
 say, is left out; what no bar honors - a handler, being enabled, a name for
 automation - keeps the words off the bar, and the library names each. Words
 from a state, `Text($status)`, are read from it as the bar is described, so a
-write changes the bar's words without building the page again. A page's bottom view (`.bottomView`) stands
+write changes the bar's words without building the page again. An [inset at the page's foot](#a-view-at-the-foot) stands
 above it, both in the safe area. On iOS the bar is its navigation
 controller's toolbar, so a page shows it inside a `NavigationStack`, as it
 shows its top bar.
@@ -1003,11 +1003,10 @@ Every item on a bar is a `BarItemElement`, which says its `background`; a
 bar's button and toggle are `BarButtonElement`s: the pointer over one and a
 press on it are the states their style follows, as a button's are.
 
-## A bar at the foot
+## A view at the foot
 
-`.bottomView { }` stands a view at the foot of the page, declared where the
-state it follows lives - a message's field and its Send button, a line of
-what the page holds:
+An inset stands a view along an edge of a page's content - a message's field and its Send button at the foot, a line of
+what the page holds under its bar:
 
 ```swift
 import StateUI
@@ -1022,19 +1021,16 @@ struct Conversation: View {
     @State private var draft = ""
 
     var body: some View {
-        Grid {
-            ScrollView {
-                VStack {
-                    ForEach(messages, id: \.id) { message in
-                        Text(message.words)
-                    }
+        ScrollView {
+            VStack {
+                ForEach(messages, id: \.id) { message in
+                    Text(message.words)
                 }
-                .spacing(8)
             }
+            .spacing(8)
         }
         .ignoresSafeArea(.all)
-        .pageTitle("Conversation")
-        .bottomView {
+        .safeAreaInset(edge: .bottom) {
             HStack {
                 TextEditor($draft)
                     .growsWithText(true)
@@ -1046,60 +1042,17 @@ struct Conversation: View {
             .spacing(8)
             .padding(12)
         }
+        .pageTitle("Conversation")
     }
 }
 ```
 
-The bar is as tall as it lays out, so it grows with the field's lines, and
-it stands on the keyboard while one shows. The page's safe area ends above it:
-its content stands clear of it, and a scroller let under the bars scrolls under
-it, its last row stopping clear. A scroller at its end stays at its end as the
-bar grows or the keyboard rises, so the last message stays in sight; one
-elsewhere stays where it is.
-
-The bar stands on the page while nothing passes under it. While the rows go on
-past it, its `scrollEdge` says how they show there: `.automatic`, what it is unsaid,
-is the platform's own edge, `.hard` cuts them off at the bar on a blur with a
-line along it, and `.none` shows them as they are:
-
-```swift
-struct Composer: View {
-    @Binding var draft: String
-    var body: some View { TextField($draft) }
-}
-
-@State private var draft = ""
-let messages = Text("Messages")
-
-ScrollView { messages }
-    .bottomView(scrollEdge: .hard) {
-        Composer(draft: $draft)
-    }
-```
-
-Where the platform's bars stand over the page the
-bar does too, the rows softening as they pass under it; where they stand
-beside the page, the page ends above it. Declared on a stack or a window's
-page, a bottom view stands on every page shown there that declares none of its
-own; the innermost declaration wins. `scrollEdge: $edge` takes the edge from a
-state: the host sets each new edge as it is written and builds nothing again,
-so a field in the view keeps the keyboard.
-
-The bar at the top shows its edge the same way. A stack, tabs or a sidebar view
-says it with `.barScrollEdge(_:)`, beside its bar's look: `.automatic` is the
-platform's own, and where it draws none a blur that hides while nothing
-passes under the bar; `.hard` adds a line along its foot on every platform;
-`.none` shows the rows as they are where the platform lets it:
-
-```swift
-@State private var path: [Int] = []
-let messages = Text("Messages")
-
-NavigationStack($path) {
-    ScrollView { messages }
-} destination: { _ in Text("") }
-.barScrollEdge(.hard)
-```
+The inset is as tall as it lays out, so it grows with the field's lines, and it stands on the keyboard while one shows.
+The content's safe area ends above it: a view stands clear of it, and a scroller let under it scrolls its rows under it,
+the last one stopping clear. A scroller at its end stays at its end as the inset grows or the keyboard rises, so the last
+message stays in sight; one elsewhere stays where it is.
+[Insets and scroll edges](layout.md#insets-and-scroll-edges) says the rest: every edge, several insets at once, and how
+rows show as they pass under one.
 
 ## A toolbar in content
 

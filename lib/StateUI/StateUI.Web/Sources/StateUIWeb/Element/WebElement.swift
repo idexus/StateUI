@@ -31,8 +31,11 @@ final class WebElement: NativeElement {
     /// The width the browser gave a custom layout's box when its program's size was last written for it.
     var programWidthWritten: Double?
 
-    /// A page's bottom view over its foot, made once one is declared.
-    var bottomView: WebBottomView?
+    /// The page's bar at its foot, once it has shown one.
+    var footBar: WebFootBar?
+
+    /// What the bar over the page does as the edges the page's rows make turn (`showBarEdges`).
+    var onBarEdges: (@MainActor () -> Void)?
 
     /// Two boxes in a page as large as the depths it pads by - the top's and the left's at its corner, the foot's and
     /// the right's at the other - which say what of the page is safe; made once a chain at its content asks.
@@ -163,8 +166,8 @@ final class WebElement: NativeElement {
     func deactivate() {
         menuShown?.takeDown()
         host?.placements.beforeChange(along: layoutsUp)
-        bottomView?.release()
-        bottomView = nil
+        footBar?.release()
+        footBar = nil
         depthBoxes?.lead.release()
         depthBoxes?.trail.release()
         depthBoxes = nil

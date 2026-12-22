@@ -1,3 +1,0 @@
-# revision 9.1
-BottomView: ✅
-BottomView.scrollEdge: ✅

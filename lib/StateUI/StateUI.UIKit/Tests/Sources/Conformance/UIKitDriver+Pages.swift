@@ -105,10 +105,6 @@ extension UIKitDriver {
            let menu = (element.native as? UIKitElement)?.menuIdentifier, let item = barButton(holding: menu) {
             return (item.title ?? "").memberValue
         }
-        if property == .barScrollEdge {
-            // The edge the page the arrangement shows has its scroller draw under the bar at its top.
-            return ((element.visiblePage?.native as? UIKitElement)?.controller as? UIKitPageController)?.topEdge.memberValue
-        }
         if [.barBackground, .barForegroundColor].contains(property) {
             return Self.barHolds(property, of: element)
         }

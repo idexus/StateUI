@@ -51,9 +51,6 @@
     /// How the bars' buttons stand: the nearest declared on the visible page's path, `.automatic` where none is.
     public var barButtonStyle = BarButtonStyle.automatic
 
-    /// How what scrolls under the bars shows at their edge: the nearest declared on the visible page's path.
-    public var barScrollEdge = ScrollEdgeTreatment.automatic
-
     /// The room between the bars' groups: the nearest declared on the visible page's path; nil for the host's own.
     public var barGroupSpacing: Double?
 
@@ -87,7 +84,6 @@
         material = page?.barMaterial ?? HostMaterial(nil)
         barButtonStyle = page?.barButtonStyle ?? .automatic
         barGroupSpacing = page?.barGroupSpacing
-        barScrollEdge = page?.barScrollEdge ?? .automatic
         if let page { menus = page.chromeMenus }
         sidebarView = arrangement?.type == .sidebarView ? arrangement : nil
         showsSidebarToggle = sidebarView?.offersSidebarToggle ?? false
@@ -120,11 +116,9 @@
     }
 
     /// Whether the chrome shows what an element of `type` moves on a frame in `changed`: a window's frame, an
-    /// arrangement's bar colors, a page's words on its bar, a bar's edge - the chrome is composed again as
-    /// they move.
+    /// arrangement's bar colors, a page's words on its bar - the chrome is composed again as they move.
     public static func follows(_ type: NodeType, changed: Set<PropertyKey>) -> Bool {
         followed.contains(type) || type == .page && !changed.isDisjoint(with: pageValues)
-            || type == .bottomView && changed.contains(.scrollEdge) || type == ScrollEdgeContract.nodeType
     }
 
     private static let followed: Set<NodeType> = [.window, .navigationStack, .tabView, .sidebarView]

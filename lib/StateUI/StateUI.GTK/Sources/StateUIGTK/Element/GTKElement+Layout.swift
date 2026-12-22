@@ -24,6 +24,10 @@ extension GTKElement {
         if let view { gtk_widget_queue_allocate(view.widget) }
     }
 
+    func showBarEdges(_ edges: [RoomSide: BarEdge]) {
+        (view as? GTKPageView)?.bars?.show(edges)
+    }
+
     func showGround(_ ground: InsetGround?) {
         (view as? GTKZStackView)?.insetGround = ground.map(GTKInsetGround.init)
     }

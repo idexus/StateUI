@@ -760,9 +760,6 @@ final class UIKitDriver: HostDriver {
             return (pulled.refresh.scroller?.refreshControl != nil).memberValue
         case (.isRefreshing, let pulled as any UIKitRefreshing):
             return (pulled.refresh.scroller?.refreshControl?.isRefreshing ?? false).memberValue
-        case (.scrollEdge, let shown?):
-            let bar = sequence(first: shown, next: \.superview).lazy.compactMap { $0 as? UIKitBottomView }.first
-            return bar?.shownEdge?.memberValue
         case (.scrollOffset, let scroll as UIKitScrollView):
             return scroll.toolkitStanding.memberValue
         case (.orientations, let scroll as UIKitScrollView): return scroll.orientations.memberValue

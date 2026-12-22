@@ -50,13 +50,13 @@ enum WinUIRealization {
     /// Every record, the tiers' first.
     static let records: [HostRecord] = tierRecords + entryRecords + pageRecords
         + HostRecord.layout + HostRecord.layoutBodies + HostRecord.safeAreaInset
+        + HostRecord.scrollEdge()
         + HostRecord.barItemLook(notPlanned: "A bar's commands stand in WinUI's own look.")
         + HostRecord.toggleButtonsOwn(notPlanned: "WinUI's switch and check box draw their own control: neither "
             + "stands in a box or beside a picture as a toggle's button does.")
 
     /// A tier's member every wearer realizes alike.
     private static let tierRecords: [HostRecord] = [
-        .complete(BottomViewContract.scrollEdge),
         .complete(LanguageElementContract.language),
         .notPlanned(ApplicationContract.useAccentColor,
             reason: "The user's accent stands on Windows: StateUI does not override it with the application's."),
@@ -83,7 +83,6 @@ enum WinUIRealization {
         .partial(BarElementContract.barBackground,
             missing: "WinUI has no glass: a bar of glass shows the in-app acrylic at its fallback thickness. A gradient "
                 + "out from a point is drawn over the bar's box as an ellipse."),
-        .complete(BarScrollEdgeElementContract.barScrollEdge),
         .notPlanned(BarElementContract.barButtonStyle, reason: "The bar's buttons keep WinUI's own look."),
         .complete(BarElementContract.barForegroundColor),
         .complete(ToggleElementContract.isOn, on: MenuToggleContract.self),

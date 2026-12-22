@@ -25,15 +25,6 @@ extension AppKitWindowController {
         let bar = AppKitBrush(chrome.background)
         let foreground = chrome.foreground.flatMap(nsColor)
         window.title = chrome.title ?? element.appKit.core.applicationName
-        // The bars' edge is shown as the rooms lay out, the band under the toolbar with them.
-        if chrome.barScrollEdge != shownBarScrollEdge {
-            shownBarScrollEdge = chrome.barScrollEdge
-            func layOutAgain(_ view: NSView) {
-                view.needsLayout = true
-                view.subviews.forEach(layOutAgain)
-            }
-            layOutAgain(content)
-        }
         // A painted band draws the window's title in its own foreground.
         window.titleVisibility = !bar.paints && chrome.showsTitle ? .visible : .hidden
         let paintedTitle: NSView? = chrome.background.flatMap { band in
@@ -79,7 +70,7 @@ extension AppKitWindowController {
             })
         synchronizeTabRow(window, windowTabs(arrangement))
         // The bars at the pages' feet follow their actions as the top bar does.
-        content.showBottomView(of: arrangement?.type == .sidebarView ? nil : arrangement?.visiblePage)
+        content.showFootBar(of: arrangement?.type == .sidebarView ? nil : arrangement?.visiblePage)
         split?.columnsChanged()
     }
 

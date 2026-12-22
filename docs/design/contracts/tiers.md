@@ -55,12 +55,12 @@ Swift protocols behind them refine each other.
   SubmitElement                          a submission, and its key's caption
   ButtonMenuElement                      a menu a button opens
   RefreshElement                         a refresh the user pulls
+  SafeAreaElement                        the edges it runs under the bars and insets at
   FocusElement                           the keyboard put on it and taken off
   KeyboardElement                        keys a field takes while it holds the keyboard
   PageElement  (+ BackgroundElement, IconElement)
                                          a title, an icon, a link its window is given
   BarElement                             a bar's look: its material, colors, buttons
-  BarScrollEdgeElement                   an arrangement's bar's edge over what scrolls
   PresentedElement                       whether a sheet or a popover is shown
   SessionElement                         a scene's and a window's phases
 
@@ -132,6 +132,7 @@ Swift protocols behind them refine each other.
   SubmitElement        SearchField, TextField
   ButtonMenuElement    Button, ToolbarButton
   RefreshElement       ItemsView, ScrollView
+  SafeAreaElement      ItemsView, ScrollView, every layout
   KeyboardElement      every TextInput (SearchField, TextEditor, TextField),
                        and the library's SplitDivider
   FocusElement         Button, ColorPicker, DatePicker, ItemsView, Link,
@@ -139,10 +140,9 @@ Swift protocols behind them refine each other.
                        Toggle, WebView, every TextInput
   PageElement          NavigationStack, Page, TabView
   BarElement           NavigationStack, SidebarView, TabView
-  BarScrollEdgeElement NavigationStack, SidebarView, TabView
   PresentedElement     Popover, Sheet
   SessionElement       Scene, Window
-  no tier              Anchor, Application, BottomView, ButtonMenu,
+  no tier              Anchor, Application, ButtonMenu,
                        ContextMenu, MapMarker, MenuBar, MenuSeparator, Overlay,
                        TextSpans
 ```

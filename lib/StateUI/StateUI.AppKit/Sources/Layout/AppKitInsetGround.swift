@@ -11,7 +11,7 @@ import AppKit
 /// Design: docs/design/host/layout.md#a-scrolling-boundary
 @MainActor
 final class AppKitInsetGround {
-    let blur = AppKitMaterialView(BottomViewPlace.blur, behindWindow: false)
+    let blur = AppKitMaterialView(InsetGround.blur, behindWindow: false)
     let line: NSBox = {
         let line = NSBox()
         line.boxType = .separator

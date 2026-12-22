@@ -7,12 +7,17 @@ import AppKit
 @_spi(Host) import StateUIHost
 
 /// A container whose size its place decides - a sidebar view's pane, a window's content - giving its child all of it.
-///
-/// A change inside a room is laid out inside it: the measurement climb stops
-/// below the room, and nothing around it - a sidebar view item's glass container
-/// included - is asked.
+/// The measurement climb stops below it: a change inside asks nothing around it.
 @MainActor
 protocol AppKitRoom: NSView {}
+
+/// A room whose page's bars show their edges in views of the room's own: a window's content, a sidebar view's pane.
+@MainActor
+protocol AppKitBarredRoom: NSView {
+    /// Shows the edges `page`'s bars show now, where it is the page this room shows.
+    /// Design: docs/design/host/layout.md#a-scrolling-boundary
+    func showBarEdges(of page: MountedElement)
+}
 
 extension AppKitRoom {
     /// Lays `page` out and lets what reads a frame say where it stands, laying it out again where anything did:

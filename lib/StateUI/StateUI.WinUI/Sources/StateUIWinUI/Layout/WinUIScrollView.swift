@@ -124,8 +124,11 @@ final class WinUIScrollView: WinUILayoutView {
     /// Keeps `clearance` clear: the document's first and last content scroll out from under what stands over it.
     func applyClearance(_ clearance: Clearance) {
         guard clearance != self.clearance else { return }
+        room.keepClear(clearance, from: (offset, scroller.standing.reach))
         self.clearance = clearance
         padDocument()
+        // WinUI arranges no view whose own place stands: the document alone grew.
+        invalidateArrange()
     }
 
     private func padDocument() {
@@ -148,30 +151,24 @@ final class WinUIScrollView: WinUILayoutView {
         return super.measure(width: width, height: height)
     }
 
-    /// What runs as the scroller moves, whoever moved it: a bottom view beside the page follows the rows going on.
-    var standingChanged: (() -> Void)?
-
     /// Where the scroller stands and the farthest it stands, in DIPs.
     var standing: (offset: Point, reach: Point) { scroller.standing }
 
-    /// The room the scroller last stood in; nil before its first arrangement.
-    private var laidOutIn: Rect?
+    /// The room its content scrolls in.
+    private var room = ScrollerRoom()
 
     /// Stands WinUI's scroller over the whole of the room, then an offset the tree wrote before there was one - or at
-    /// its end still where it stood at its end as its room changed, a move of its own told as the user's is. Where it
-    /// stood is the host's word, a move of the program's on its way included; WinUI tells the new reach once its own
-    /// pass is over: it is the old one and what the room lost.
+    /// its end still where it stood at its end as its room turned, a move of its own told as the user's is. Where it
+    /// stood is the host's word, a move of the program's on its way included.
     /// Design: docs/design/platforms/winui/layout.md#the-programs-move
     override func arrange(in bounds: Rect) {
-        let (before, was) = ((offset: offset, reach: scroller.standing.reach), laidOutIn)
-        laidOutIn = bounds
+        let before = (offset, scroller.standing.reach)
         outermost.layout(bounds)
+        let turn = room.laidOut(in: Size(width: bounds.width, height: bounds.height), from: before)
         if let target = scrollerOffset.laidOutNow() {
             move(to: target)
-        } else if let was {
-            let now = Point(
-                x: max(0, before.reach.x + was.width - bounds.width), y: max(0, before.reach.y + was.height - bounds.height))
-            if let end = ScrollArithmetic.keptAtEnd(before.offset, reach: before.reach, now: now) { scroller.move(to: end) }
+        } else if let end = turn?.end {
+            scroller.move(to: end)
         }
     }
 
@@ -181,7 +178,6 @@ final class WinUIScrollView: WinUILayoutView {
     /// the display's next frame.
     private func scrolled(to standing: Point) {
         localEdgesChanged()
-        standingChanged?()
         guard let moved = scrollerOffset.toolkitMoved(to: standing) else { return }
         userScroll.userMoved(from: moved.from, to: moved.to)
     }

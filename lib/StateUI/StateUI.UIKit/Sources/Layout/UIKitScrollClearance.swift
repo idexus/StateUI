@@ -10,7 +10,7 @@ import UIKit
 /// the clearance as its content inset and its indicators', its offsets counted from its first content clear, and its
 /// end kept where the clearance changes (`ScrollArithmetic.keptAtEnd`). A class: moving the scroller tells its
 /// delegate at once, which reads where it stands while the clearance is being kept.
-/// Design: docs/design/host/layout.md#a-bar-at-the-foot
+/// Design: docs/design/host/layout.md#a-scrollers-end
 @MainActor
 final class UIKitScrollClearance {
     /// What the scroller keeps clear on each edge.
@@ -59,15 +59,13 @@ final class UIKitScrollClearance {
 }
 
 /// A view a page scrolls by - a ScrollView's, an ItemsView's: kept clear of the bars over it, its scroll view showing
-/// the edge a bottom view asks for.
-/// Design: docs/design/host/layout.md#a-bar-at-the-foot
+/// the edges its page's words ask for.
+/// Design: docs/design/host/layout.md#a-scrollers-end
 @MainActor
 protocol UIKitPageScroller: InsetScroller {
     /// UIKit's scroll view it moves.
     var scroller: UIScrollView { get }
 
-    /// What runs as where it stands, or how far it reaches, changes.
-    var standingChanged: (() -> Void)? { get set }
 }
 
 extension UIKitPageScroller {

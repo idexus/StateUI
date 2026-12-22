@@ -59,7 +59,6 @@ extension NodeType {
     static let surface = SurfaceContract.nodeType
     static let navigationStack = NavigationStackContract.nodeType
     static let controlContent = ControlContentContract.nodeType
-    static let bottomView = BottomViewContract.nodeType
     static let safeAreaInset = SafeAreaInsetContract.nodeType
     static let scrollEdge = ScrollEdgeContract.nodeType
     static let overlay = OverlayContract.nodeType
@@ -112,7 +111,6 @@ extension NodeType {
     static let allowsDrop = ViewContract.allowsDrop.token
     static let area = ViewContract.area.token
     static let orientations = ScrollViewContract.orientations.token
-    static let barScrollEdge = BarScrollEdgeElementContract.barScrollEdge.token
     static let barForegroundColor = BarElementContract.barForegroundColor.token
     static let endReachedWithin = ItemsViewContract.endReachedWithin.token
     static let hidesWhenInactive = WindowContract.hidesWhenInactive.token
@@ -124,7 +122,6 @@ extension NodeType {
     static let pivotY = VisualElementContract.pivotY.token
     static let contentMode = ContentModeElementContract.contentMode.token
     static let growsWithText = TextEditorContract.growsWithText.token
-    static let scrollEdge = BottomViewContract.scrollEdge.token
     static let edge = SafeAreaInsetContract.edge.token
     static let edges = ScrollEdgeContract.edges.token
     static let treatment = ScrollEdgeContract.treatment.token

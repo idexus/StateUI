@@ -16,14 +16,16 @@ import AppKit
 /// A room: a change inside the page is laid out by the page, and the window is
 /// not asked.
 @MainActor
-final class AppKitWindowContentView: NSView, AppKitRoom {
+final class AppKitWindowContentView: NSView, AppKitRoom, AppKitBarredRoom {
     private weak var page: NSView?
     private var pageSpansTitleBar = false
     private let overlaySurface = AppKitOverlayView()
-    private let bottomView = AppKitBottomView()
+
+    /// The page's bar at its foot, over the window's.
+    private let footBar = AppKitFootBar()
 
     /// The band under the toolbar showing its edge while the page's rows pass under it.
-    private let topEdge = AppKitTopEdgeView()
+    private let topEdge = AppKitBarEdgeView(at: .top)
 
     /// The window's own material, under the page, while the window lets the
     /// desktop show through it.
@@ -131,7 +133,7 @@ final class AppKitWindowContentView: NSView, AppKitRoom {
             }
         }
 
-        if bottomView.superview === self, let page { addSubview(bottomView, positioned: .above, relativeTo: page) }
+        if footBar.superview === self, let page { addSubview(footBar, positioned: .above, relativeTo: page) }
         overlaySurface.setItems(overlays)
         if overlays.isEmpty {
             overlaySurface.removeFromSuperview()
@@ -172,23 +174,29 @@ final class AppKitWindowContentView: NSView, AppKitRoom {
 }
 
 extension AppKitWindowContentView {
-    /// Shows `page`'s bottom view and its bar at its foot over the page's foot; nothing for no page.
-    func showBottomView(of page: MountedElement?) {
-        bottomView.show(page)
-        if !bottomView.showsAnything {
-            bottomView.removeFromSuperview()
-        } else if bottomView.superview !== self {
-            addSubview(bottomView, positioned: .below, relativeTo: overlaySurface.superview === self ? overlaySurface : nil)
+    /// Shows `page`'s bar at its foot over the window's; nothing for no page.
+    func showFootBar(of page: MountedElement?) {
+        footBar.show(page)
+        if !footBar.showsAnything {
+            footBar.removeFromSuperview()
+        } else if footBar.superview !== self {
+            addSubview(footBar, positioned: .below, relativeTo: overlaySurface.superview === self ? overlaySurface : nil)
         }
         needsLayout = true
     }
 
-    /// Lays the page in the room its content stands in - clear of the toolbar and the bottom view, or under them where
+    func showBarEdges(of page: MountedElement) {
+        guard page === visiblePage else { return }
+        topEdge.showEdge(of: page)
+        footBar.showEdge()
+    }
+
+    /// Lays the page in the room its content stands in - clear of the toolbar and the bar at its foot, or under them where
     /// it says so - and has its scroller keep clear what it reaches under (`SafeAreaArithmetic`).
     /// Design: docs/design/host/layout.md#the-safe-area
     private func layPage() {
         let whole = Rect(x: 0, y: 0, width: bounds.width, height: bounds.height)
-        let place = bottomView.superview === self ? bottomView.place(safe: safeAreaRect.placed, whole: whole) : nil
+        let place = footBar.superview === self ? footBar.place(safe: safeAreaRect.placed, whole: whole) : nil
         let safe = place?.safe ?? safeAreaRect.placed
         // The page's space, a chain at its content standing its bands by it. Design: docs/design/host/layout.md#a-rooms-chain
         visiblePage?.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
@@ -202,13 +210,10 @@ extension AppKitWindowContentView {
                 on: scroller, measure: AppKitZStackView.measure) }
             else { scroller.keepClear(.none) }
         }
-        bottomView.stand(at: place, over: visiblePage, scroller: scroller)
+        footBar.stand(at: place)
         if topEdge.superview !== self, let page { addSubview(topEdge, positioned: .above, relativeTo: page) }
-        topEdge.stand(in: Rect(x: 0, y: 0, width: whole.width, height: max(0, safe.y)), over: visiblePage, scroller: scroller)
-        scroller?.standingChanged = { [weak self] in
-            self?.bottomView.follow()
-            self?.topEdge.follow()
-        }
+        topEdge.frame = barBand
+        topEdge.showEdge(of: visiblePage)
     }
 }
 

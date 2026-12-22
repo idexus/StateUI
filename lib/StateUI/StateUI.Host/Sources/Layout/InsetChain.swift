@@ -429,7 +429,14 @@ extension MountedElement {
     /// standing otherwise lays that chain out again.
     /// Design: docs/design/host/layout.md#a-rooms-chain
     public func standsContent(in space: LayoutSpace) {
-        guard isRoom, space != roomSpace else { return }
+        guard isRoom else { return }
+        // Its scroller, kept clear next, says its bars' edges; content standing still says them now, and a scroller its
+        // host pads itself.
+        defer {
+            if padsItsScrollerItself { pageScroller?.scrollEdgesTurned() }
+            if pageScroller == nil { barEdgesTurned() }
+        }
+        guard space != roomSpace else { return }
         roomSpace = space
         roomChainHead?.native.layOutAgain()
     }
@@ -444,7 +451,10 @@ extension MountedElement {
     ) {
         roomMeasure = measure
         let page = chainKeepsClearance ? .none : ownClearance
-        defer { pageScroller?.scrollEdgesTurned() }
+        defer {
+            pageScroller?.scrollEdgesTurned()
+            barEdgesTurned()
+        }
         guard let element = pageScroller, element.native.insetScroller === scroller,
               scroller.scrollClearances.local[element.mount] != nil, !element.reachedByAChain
         else { return scroller.keepClear(page) }
@@ -460,7 +470,16 @@ extension MountedElement {
     /// whose host keeps its part otherwise (`roomKeepsItsPart`), never having said it keeps it by them.
     /// Design: docs/design/host/layout.md#a-rooms-chain
     var ownClearance: Clearance {
-        guard roomMeasure != nil, let (window, space) = ownWindow else { return .none }
+        padsItsScrollerItself ? .none : clearanceByItsSpace
+    }
+
+    /// Whether this room's host keeps its own part on its scroller otherwise than in numbers (`roomKeepsItsPart`): it
+    /// said its space, never keeping it by its measure.
+    var padsItsScrollerItself: Bool { roomMeasure == nil }
+
+    /// What covers this room's scroller of the room's own, whichever way its host keeps it clear: how deep its rows rest.
+    var clearanceByItsSpace: Clearance {
+        guard let (window, space) = ownWindow else { return .none }
         return SafeAreaArithmetic.clearance(room: window, safe: space.safe)
     }
 
@@ -497,6 +516,7 @@ extension MountedElement {
         measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
     ) -> InsetChainPlaces? {
         guard type == .safeAreaInset else { return nil }
+        let isRooms = space != nil
         let space = space ?? LayoutSpace(whole: bounds, safe: bounds, ground: bounds)
         let path = InsetPath(from: self)
         let allocation = SafeAreaInsetArithmetic.allocate(
@@ -538,7 +558,7 @@ extension MountedElement {
             safe.y + safe.height < whole.y + whole.height ? .bottom : nil,
             safe.x + safe.width < whole.x + whole.width ? .right : nil,
         ].compactMap { $0 })
-        let standing = ScrollEdgeSurfaces.bars(whole: space.whole, safe: space.safe)
+        let standing = (isRooms ? ScrollEdgeSurfaces.bars(whole: space.whole, safe: space.safe) : [])
             + zip(path.insets, allocation.places).map { inset, place in
                 (side: place.side, ground: place.ground, layer: place.layer, owner: inset.insetLayer?.mount)
             }

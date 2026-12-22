@@ -68,7 +68,6 @@ final class GTKConformanceTests: XCTestCase {
     func testSheet() { conform(SheetFamily.self) }
     func testNavigationStack() { conform(NavigationStackFamily.self) }
     func testOverlay() { conform(OverlayFamily.self) }
-    func testBottomView() { conform(BottomViewFamily.self) }
     func testSafeAreaInset() { conform(SafeAreaInsetFamily.self) }
     func testScrollEdge() { conform(ScrollEdgeFamily.self) }
     func testSafeAreaElement() { conform(SafeAreaElementFamily.self) }
@@ -133,7 +132,6 @@ final class GTKConformanceTests: XCTestCase {
     func testFocusElement() { conform(FocusElementFamily.self) }
     func testRefreshElement() { conform(RefreshElementFamily.self) }
     func testBarElement() { conform(BarElementFamily.self) }
-    func testBarScrollEdgeElement() { conform(BarScrollEdgeElementFamily.self) }
     func testToolbar() { conform(ToolbarFamily.self) }
     func testActionElement() { conform(ActionElementFamily.self) }
     func testButtonMenuElement() { conform(ButtonMenuElementFamily.self) }

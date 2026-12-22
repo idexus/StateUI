@@ -65,7 +65,6 @@ final class AndroidConformanceTests: XCTestCase {
             ("testSheet", testSheet),
             ("testNavigationStack", testNavigationStack),
             ("testOverlay", testOverlay),
-            ("testBottomView", testBottomView),
             ("testSafeAreaInset", testSafeAreaInset),
             ("testScrollEdge", testScrollEdge),
             ("testSafeAreaElement", testSafeAreaElement),
@@ -130,7 +129,6 @@ final class AndroidConformanceTests: XCTestCase {
             ("testFocusElement", testFocusElement),
             ("testRefreshElement", testRefreshElement),
             ("testBarElement", testBarElement),
-            ("testBarScrollEdgeElement", testBarScrollEdgeElement),
             ("testToolbar", testToolbar),
             ("testActionElement", testActionElement),
             ("testButtonMenuElement", testButtonMenuElement),
@@ -195,7 +193,6 @@ final class AndroidConformanceTests: XCTestCase {
     func testSheet() throws { try conform(SheetFamily.self) }
     func testNavigationStack() throws { try conform(NavigationStackFamily.self) }
     func testOverlay() throws { try conform(OverlayFamily.self) }
-    func testBottomView() throws { try conform(BottomViewFamily.self) }
     func testSafeAreaInset() throws { try conform(SafeAreaInsetFamily.self) }
     func testScrollEdge() throws { try conform(ScrollEdgeFamily.self) }
     func testSafeAreaElement() throws { try conform(SafeAreaElementFamily.self) }
@@ -260,7 +257,6 @@ final class AndroidConformanceTests: XCTestCase {
     func testFocusElement() throws { try conform(FocusElementFamily.self) }
     func testRefreshElement() throws { try conform(RefreshElementFamily.self) }
     func testBarElement() throws { try conform(BarElementFamily.self) }
-    func testBarScrollEdgeElement() throws { try conform(BarScrollEdgeElementFamily.self) }
     func testToolbar() throws { try conform(ToolbarFamily.self) }
     func testActionElement() throws { try conform(ActionElementFamily.self) }
     func testButtonMenuElement() throws { try conform(ButtonMenuElementFamily.self) }

@@ -21,9 +21,6 @@ extension AppKitDriver {
         if let toggle = view as? AppKitToggleButtonView, let held = pictureHolds(property, toggle) { return held }
         switch (property, view) {
         case (.clipsContent, _) where !(view is NSControl): return view.clipsToBounds.memberValue
-        case (.scrollEdge, _):
-            let bar = sequence(first: view, next: \.superview).lazy.compactMap { $0 as? AppKitBottomView }.first
-            return bar?.edge.memberValue
         case (.scrollOffset, let scroll as AppKitScrollView):
             return Point(scroll.offset).memberValue
         case (.scrollOffset, let scroll as NSScrollView):

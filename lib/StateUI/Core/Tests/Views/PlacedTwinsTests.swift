@@ -48,7 +48,6 @@ final class PlacedTwinsTests: XCTestCase {
         "alignment(vertical:)",
         "area(_:)",
         "backButtonTitle(_:)",
-        "bottomView(scrollEdge:_:)",
         "control(_:)",
         "controlState(_:of:_:)",
         "dragText(_:)",

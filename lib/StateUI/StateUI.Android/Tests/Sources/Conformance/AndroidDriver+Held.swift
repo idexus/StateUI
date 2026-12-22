@@ -25,13 +25,6 @@ extension AndroidDriver {
         if property == PageElementContract.title.token || property == .icon, let tabs = element.parent, tabs.type == .tabView {
             return try tabHolds(property, of: element, in: tabs)
         }
-        if property == .barScrollEdge {
-            return ((element.visiblePage?.native as? AndroidElement)?.view as? AndroidPageView)?.topEdge.memberValue
-        }
-        if property == .scrollEdge,
-           let page = (element.enclosing(type: .page)?.native as? AndroidElement)?.view as? AndroidPageView {
-            return page.edge.memberValue
-        }
         if element.type == .window, property == WindowContract.title.token { return Self.activityTitle() }
         if element.type == .window, property == .background { return Self.windowBackground() }
         if element.type == .sheet, property == .background {

@@ -32,18 +32,12 @@ See [the dictionary](README.md) for how a mark is given.
 
 <table>
 <thead><tr><th>Host</th><th>Created</th><th>Members (2)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2">AppKit</td><td align="center">⏸</td><td></td><td>structure</td></tr>
-<tr><td colspan="3">waits on ScrollEdge.edges, not realized yet</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2">UIKit</td><td align="center">⏸</td><td></td><td>structure</td></tr>
-<tr><td colspan="3">waits on ScrollEdge.edges, not realized yet</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2">Android Views</td><td align="center">⏸</td><td></td><td>structure</td></tr>
-<tr><td colspan="3">waits on ScrollEdge.edges, not realized yet</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2">WinUI 3</td><td align="center">⏸</td><td></td><td>structure</td></tr>
-<tr><td colspan="3">waits on ScrollEdge.edges, not realized yet</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2">GTK 4</td><td align="center">⏸</td><td></td><td>structure</td></tr>
-<tr><td colspan="3">waits on ScrollEdge.edges, not realized yet</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2">Web</td><td align="center">⏸</td><td></td><td>structure</td></tr>
-<tr><td colspan="3">waits on ScrollEdge.edges, not realized yet</td></tr></tbody>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>1 ✅ · 1 ☑️</td><td>structure</td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>2 ✅</td><td>structure</td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>2 ✅</td><td>structure</td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>2 ✅</td><td>structure</td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>1 ✅ · 1 ☑️</td><td>structure</td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>2 ✅</td><td>structure</td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Slots/ScrollEdgeContract.swift`.
@@ -52,8 +46,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Slots/ScrollEdgeContrac
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>edges</code></td><td>property</td><td><code>SafeAreaEdges</code></td><td>stateUI</td><td align="center"></td><td align="center"></td><td align="center"></td><td align="center"></td><td align="center"></td><td align="center"></td></tr>
-<tr><td colspan="9">AppKit, UIKit, Android Views, WinUI 3, GTK 4, Web: not realized</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>treatment</code></td><td>property</td><td><code>ScrollEdgeTreatment</code></td><td>adaptive</td><td align="center"></td><td align="center"></td><td align="center"></td><td align="center"></td><td align="center"></td><td align="center"></td></tr>
-<tr><td colspan="9">AppKit, UIKit, Android Views, WinUI 3, GTK 4, Web: not realized</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>edges</code></td><td>property</td><td><code>SafeAreaEdges</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>treatment</code></td><td>property</td><td><code>ScrollEdgeTreatment</code></td><td>adaptive</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td></tr>
+<tr><td colspan="9">AppKit: No edge under a sidebar's bar: macOS keeps its own over what scrolls under it.<br>GTK 4: No edge under a bar: GNOME's flat bars show their shadow while the content scrolls.</td></tr></tbody>
 </table>

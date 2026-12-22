@@ -56,7 +56,7 @@ struct WebScrollerPadding: Equatable {
 
     /// Runs `write`, which pads `view` anew: a scroller standing at its end stands at its new end - what it keeps clear
     /// growing under a keyboard come up - and one elsewhere where it stood.
-    /// Design: docs/design/host/layout.md#a-bar-at-the-foot
+    /// Design: docs/design/host/layout.md#a-scrollers-end
     @MainActor
     static func keepingTheEnd(of view: WebDOMView, _ write: () -> Void) {
         let (standing, before) = (WebElement.standing(view), WebElement.reach(view))

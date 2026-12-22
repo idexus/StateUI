@@ -1,9 +1,9 @@
 import StateUI
 
-/// A conversation whose field and Send button stand at the foot of its page: the bottom view grows with the field's
-/// lines and stands on the keyboard, and at the conversation's end the last message stays in sight as it grows.
-struct BottomViewSample: SampleContent, ExampleContent {
-    // listing: BottomViewSample
+/// A conversation whose field and Send button stand at the foot of its page: the inset grows with the field's lines and
+/// stands on the keyboard, and at the conversation's end the last message stays in sight as it grows.
+struct PageFootSample: SampleContent, ExampleContent {
+    // listing: PageFootSample
     @State private var presented = false
     @State private var path: [Int] = []
     @State private var messages = Self.talk
@@ -21,7 +21,7 @@ struct BottomViewSample: SampleContent, ExampleContent {
         let mine: Bool
     }
 
-    /// A conversation long enough to scroll under the bottom view.
+    /// A conversation long enough to scroll under the field.
     static let talk: [Message] = [
         ("Are we still on for Saturday?", false), ("Yes! Ten o'clock at the station?", true),
         ("Perfect. Should I bring anything?", false), ("Just good shoes - the trail is muddy after the rain.", true),
@@ -37,14 +37,14 @@ struct BottomViewSample: SampleContent, ExampleContent {
 
     // listing: end
 
-    static let id = "bottomView"
-    static let title = "Bottom view"
-    static let summary = "A view at the foot of a page: the page stands clear of it, its rows scrolling under it."
+    static let id = "pageFoot"
+    static let title = "Page foot"
+    static let summary = "A field at the foot of a page: the page stands clear of it, its rows scrolling under it."
 
-    // listing: BottomViewSample
+    // listing: PageFootSample
     var body: some View {
         VStack {
-            // How the rows show at the edges of the bar and the bottom view as they pass under them.
+            // How the rows show at the edges of the bar and the field as they pass under them.
             Picker(Self.edges, selection: $edge) { "\($0)".titled }
                 .accessibilityLabel("Edge")
                 .kind(.segmented)
@@ -57,27 +57,22 @@ struct BottomViewSample: SampleContent, ExampleContent {
 
     private var conversation: some View {
         NavigationStack($path) {
-            Grid {
-                // Theirs on the left, ours on the right; the list opens at
-                // its end, and a message sent scrolls there.
-                ItemsView(Array(messages.indices)) { index in
-                    VStack { bubble(messages[index]) }
-                        .padding(horizontal: 16, vertical: 4)
-                }
-                .layout(.list())
-                .control(list)
-                .onCreated { try await list.scroll(to: messages.count - 1, alignment: .end) }
-                .onChanged(messages.count, policy: .cancelPrevious) {
-                    try await list.scroll(to: messages.count - 1, alignment: .end)
-                }
+            // Theirs on the left, ours on the right; the list opens at its
+            // end, and a message sent scrolls there.
+            ItemsView(Array(messages.indices)) { index in
+                VStack { bubble(messages[index]) }
+                    .padding(horizontal: 16, vertical: 4)
+            }
+            .layout(.list())
+            .control(list)
+            .onCreated { try await list.scroll(to: messages.count - 1, alignment: .end) }
+            .onChanged(messages.count, policy: .cancelPrevious) {
+                try await list.scroll(to: messages.count - 1, alignment: .end)
             }
             .ignoresSafeArea(.all)
-            .galleryPage("Conversation")
-            // The field grows with its lines, and the bottom view with it; the
-            // rows pass under it, and under the field's glass. Its edge comes
-            // from the picker's state as it is written: nothing is built
-            // again, and a field being typed into keeps the keyboard.
-            .bottomView(scrollEdge: $edge) {
+            // The field grows with its lines, and the inset with it; the rows
+            // pass under it, and under the field's glass.
+            .safeAreaInset(edge: .bottom) {
                 Grid {
                     ZStack {
                         TextEditor($draft)
@@ -102,11 +97,14 @@ struct BottomViewSample: SampleContent, ExampleContent {
                 .columnSpacing(10)
                 .padding(12)
             }
+            .galleryPage("Conversation")
         } destination: { _ in
             Text("")
         }
-        // The bar at the top shows the same edge as the bottom view.
-        .barScrollEdge($edge)
+        // The bar at the top and the field show the same edge, which comes
+        // from the picker's state as it is written: nothing is built again,
+        // and a field being typed into keeps the keyboard.
+        .scrollEdge($edge)
     }
 
     private func send() {
@@ -133,7 +131,7 @@ struct BottomViewSample: SampleContent, ExampleContent {
 
     var notes: (any View)? {
         Text("Choose how the rows show at the edges, open the conversation and scroll; at its end write a few "
-            + "lines: the bottom view grows with them, and the last message stays in sight. Send adds yours on the "
+            + "lines: the foot grows with them, and the last message stays in sight. Send adds yours on the "
             + "right and takes the conversation to its end.")
             .font(.size(12))
             .textColor(Palette.subtle)

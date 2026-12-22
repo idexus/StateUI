@@ -139,9 +139,6 @@ extension WebDriver {
         case (.scrollOffset, is WebScrollView):
             let offset = try numbers("[e.scrollLeft, e.scrollTop]", on: e)
             return offset.count == 2 ? Point(x: offset[0], y: offset[1]).memberValue : nil
-        case (.scrollEdge, _):
-            let edge = try WebBrowser.evaluate("e.closest('.stateui-bottom-view')?.dataset.edge ?? ''", on: e)
-            return (edge == "none" ? ScrollEdgeTreatment.none : edge == "hard" ? .hard : .automatic).memberValue
         default: break
         }
         if let shape = view as? WebShapeView, let held = try shapeHolds(property, shape) { return held }
@@ -185,9 +182,6 @@ extension WebDriver {
             let style: BarButtonStyle = look == "plain" ? .plain : look == "rounded" ? .rounded : .glass
             return .some(style.memberValue)
         case (_, .barForegroundColor): return .some(try barColor("--stateui-bar-foreground", over: element))
-        case (_, .barScrollEdge):
-            let edge = try WebBrowser.evaluate("e.dataset.edge ?? ''", on: standingBar(over: element).node) ?? ""
-            return .some((edge == "none" ? ScrollEdgeTreatment.none : edge == "hard" ? .hard : .automatic).memberValue)
         case (.page, .showsNavigationBar):
             guard let bar = try? bar(over: element) else { return nil }
             return try (!WebBrowser.truth("e.hidden", on: bar)).memberValue

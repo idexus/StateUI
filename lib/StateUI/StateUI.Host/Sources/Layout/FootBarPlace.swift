@@ -3,11 +3,11 @@
 
 @_spi(Host) import StateUI
 
-/// Where a page's bottom view stands and what it leaves the page, the same on every host: as tall as it lays out, its
-/// foot on the safe area's - on the keyboard while one shows, else above a phone's home indicator - and its ground out
-/// to the room's sides and down to its foot.
+/// Where a page's bar at its foot stands (`.toolbar(.bottom)`) and what it leaves the page, the same on every host: as
+/// tall as it lays out, its foot on the safe area's - on the keyboard while one shows, else above a phone's home
+/// indicator - and its ground out to the room's sides and down to its foot.
 /// Design: docs/design/host/layout.md#a-bar-at-the-foot
-@_spi(Host) public struct BottomViewPlace: Equatable, Sendable {
+@_spi(Host) public struct FootBarPlace: Equatable, Sendable {
     /// Where the bar's view stands: across the safe area, as tall as it lays out, its foot on the safe area's.
     public let bar: Rect
 
@@ -19,12 +19,6 @@
 
     /// The room above the bar - where a host's bars stand beside the page, the whole room its content has.
     public let above: Rect
-
-    /// How thick the blur under a hard edge is, where a host draws it: the rows show through it blurred, not hidden.
-    public static let blur = Blur.Thickness.regular
-
-    /// How much of the page's own color tints that blur, so the rows blur in the page's hue.
-    public static let tint = 0.5
 
     /// The place of a bar `height` tall at the foot of a page whose safe area is `safe` in the room `whole`; never
     /// taller than the safe area.

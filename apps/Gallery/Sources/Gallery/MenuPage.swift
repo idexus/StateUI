@@ -52,22 +52,20 @@ struct MenuPage: View {
     var body: some View {
         // The rows run under the bars, the first and the last stopping clear
         // of them.
-        Grid {
-            ScrollView {
-                rows
-            }
+        ScrollView {
+            rows
         }
         .ignoresSafeArea(.all)
-        .pageTitle("StateUI")
-        .pageIcon(Self.mark)
         // The line about what this is stands at the menu's foot, and the rows
         // scroll under it.
-        .bottomView {
+        .safeAreaInset(edge: .bottom) {
             ZStack {
                 footer
                 WindowPhaseLog(log: log)
             }
         }
+        .pageTitle("StateUI")
+        .pageIcon(Self.mark)
     }
 
     /// Home, one row per group, the row that is not always listed, and the one
