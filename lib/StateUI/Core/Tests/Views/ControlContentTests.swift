@@ -195,7 +195,7 @@ final class ControlContentTests: XCTestCase {
                     .safeAreaInset(edge: .top) {
                         HStack {
                             Text("New")
-                            Toggle("Mute", isOn: false)
+                            Slider(State(wrappedValue: 0.5).projectedValue)
                         }
                     }
                     .scrollEdge(.hard)
@@ -205,7 +205,7 @@ final class ControlContentTests: XCTestCase {
         XCTAssertNotNil(slot.subtree.first { $0.type == SafeAreaInsetContract.nodeType }, "the inset stands")
         XCTAssertEqual(slot.subtree.filter { $0.type == .text }.compactMap { $0.properties["text"] },
                        [.string("Account"), .string("New")], "both its words")
-        XCTAssertNil(slot.subtree.first { $0.type == .toggle }, "the control in it left out")
+        XCTAssertNil(slot.subtree.first { $0.type == .slider }, "the control in it left out")
         XCTAssertTrue(said(since: before, "SafeAreaInset that takes input").isEmpty, "the inset takes none")
         XCTAssertTrue(said(since: before, "ScrollEdge that takes input").isEmpty, "nor the word")
     }
