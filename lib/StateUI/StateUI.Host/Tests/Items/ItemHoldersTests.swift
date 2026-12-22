@@ -732,6 +732,18 @@ final class ItemHoldersTests: XCTestCase {
         XCTAssertEqual(SelectionHighlight.argb(over: 0xFF0A_84FF), 0x330A_84FF)
         XCTAssertEqual(SelectionHighlight.argb(over: 0x8012_3456), 0x3312_3456, "the accent's own alpha gives way")
     }
+
+    /// A LIST KEPT AT ITS END KEEPS THE ITEM THE PROGRAM STOOD: it stands there again as the room turns, never the last
+    /// item in its place.
+    func testAListKeptAtItsEndKeepsTheItemTheProgramStood() {
+        let stood = ItemsScrollTarget(identity: token(97, in: holders), alignment: .start)
+        holders.hold(token(97, in: holders), in: Cell())
+        holders.scroll(to: token(97, in: holders), alignment: .start, answering: nil)
+        XCTAssertEqual(holders.laidOut(), stood)
+
+        XCTAssertTrue(holders.keepsItsEnd())
+        XCTAssertEqual(holders.roomChanged(), stood)
+    }
 }
 
 private struct PlainListApplication: Application {

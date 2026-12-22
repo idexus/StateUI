@@ -297,6 +297,38 @@ extension SafeAreaInsetFamily {
             },
             onTheKeyboard(aroundTheStack: false), onTheKeyboard(aroundTheStack: true),
             leftAtItsEnd(list: false), leftAtItsEnd(list: true),
+            ConformanceCase("aListEndingInAFooterStaysAtItsEndAsItsRoomShrinks", proves: [
+                VerdictSubject(SafeAreaInsetContract.self),
+            ]) { s in
+                let tall = State(wrappedValue: 40.0)
+                s.start(reducesMotion: true) {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        ItemsView(0..<60) { Text("Item \($0)").padding(12) }
+                            .footer { Text("The end").padding(12) }
+                            .id("list")
+                    } destination: { _ in Text("Pushed") }
+                    .safeAreaInset(edge: .bottom) { Rectangle().fill(.blue).height(tall.wrappedValue).id("player") }
+                }
+                let player = { () throws -> Rect in try s.place(of: s.element("player")) }
+                let apart = { () throws -> Double in
+                    let end = try s.place(of: footer(in: s))
+                    return try player().y - end.y - end.height
+                }
+                s.settle { (try? player().height).map { abs($0 - 40) < 1 } == true }
+                for _ in 0..<5 {
+                    guard (try? apart()).map({ abs($0) < 1 }) != true else { break }
+                    try s.perform(.scroll(to: Point(x: 0, y: 100_000)), on: s.element("list"))
+                    s.turn()
+                }
+                s.settle { (try? apart()).map { abs($0) < 1 } == true }
+                tall.wrappedValue = 100
+                s.settle { (try? player().height).map { abs($0 - 100) < 1 } == true && (try? apart()).map { abs($0) < 1 } == true }
+                s.expect(try apart(), 0, within: 1, "the footer on the player still")
+
+                tall.wrappedValue = 40
+                s.settle { (try? player().height).map { abs($0 - 40) < 1 } == true && (try? apart()).map { abs($0) < 1 } == true }
+                s.expect(try apart(), 0, within: 1, "and as the player gives the room back")
+            },
         ]
     }
 
@@ -343,6 +375,10 @@ extension SafeAreaInsetFamily {
             s.settle { (try? player().height).map { abs($0 - 100) < 1 } == true && (try? apart()).map { abs($0) < 1 } == true }
             s.expect(try player().height, 100, within: 1, "the player grew")
             s.expect(try apart(), 0, within: 1, "the last row on it still")
+
+            tall.wrappedValue = 40
+            s.settle { (try? player().height).map { abs($0 - 40) < 1 } == true && (try? apart()).map { abs($0) < 1 } == true }
+            s.expect(try apart(), 0, within: 1, "and as it gives the room back")
         }
     }
 
@@ -404,12 +440,22 @@ extension SafeAreaInsetFamily {
     @MainActor
     private static func item(_ position: Int, in harness: CaseHarness) throws -> MountedElement {
         let list = try harness.element("list")
-        guard let entries = list.value(ItemsViewContract.items.token).flatMap(ItemsEntries.init(memberValue:)) else {
-            throw StateUIError.noItem("\(position)")
-        }
-        let items = entries.sections.flatMap(\.items)
+        let items = entries(of: list)?.sections.flatMap(\.items) ?? []
         guard items.indices.contains(position) else { throw StateUIError.noItem("\(position)") }
         return try harness.item(items[position], of: list)
+    }
+
+    /// The list's footer, which the list names itself.
+    @MainActor
+    private static func footer(in harness: CaseHarness) throws -> MountedElement {
+        let list = try harness.element("list")
+        guard let footer = entries(of: list)?.footer else { throw StateUIError.noItem("footer") }
+        return try harness.item(footer, of: list)
+    }
+
+    @MainActor
+    private static func entries(of list: MountedElement) -> ItemsEntries? {
+        list.value(ItemsViewContract.items.token).flatMap(ItemsEntries.init(memberValue:))
     }
 }
 

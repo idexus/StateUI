@@ -311,11 +311,19 @@
     }
 
     /// The list stood at its end as its room turned: its last item is brought to the end again, as one scrolled to is -
-    /// until its height is known, where a toolkit guesses the heights of items out of sight.
+    /// until its height is known, where a toolkit guesses the heights of items out of sight. An item the program stood
+    /// stays the program's, brought where it put it. Whether an item holds the list: none does one that a footer ends,
+    /// which its host stands at its reach.
     /// Design: docs/design/host/layout.md#a-scrollers-end
-    public func keepsItsEnd() {
-        guard scrollTarget == nil, let last = identities.last else { return }
+    public func keepsItsEnd() -> Bool {
+        guard scrollTarget == nil else { return true }
+        if let stood {
+            scrollTarget = stood
+            return true
+        }
+        guard let last = identities.last, isItem(last) else { return false }
         scroll(to: last, alignment: .end, answering: nil)
+        return true
     }
 
     /// The user moved the list: where it stands is theirs.

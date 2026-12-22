@@ -115,7 +115,7 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
         // At its end it stays there; the item the program scrolled to stands again.
         let turn = room.laidOut(in: Size(width: bounds.width, height: bounds.height), from: stoodBefore ?? standing)
         stoodBefore = nil
-        if turn?.end != nil, !gliding { holders.keepsItsEnd() }
+        if turn?.end != nil, !gliding, !holders.keepsItsEnd() { stand(at: standing.reach) }
         if resized || turn != nil { roomChanged() }
     }
 

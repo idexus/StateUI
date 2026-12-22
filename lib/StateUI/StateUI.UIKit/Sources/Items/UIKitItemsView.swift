@@ -59,8 +59,9 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         // At its end it stays there, before its cells are laid out in the room: the last would end showing and come back.
         // The item the program scrolled to stands again.
         let size = Size(width: bounds.width, height: bounds.height)
-        if room.turned(to: size, standing: kept.stands(collection), within: 1)?.end != nil, !gliding, !glideOwed {
-            holders.keepsItsEnd()
+        if let end = room.turned(to: size, standing: kept.stands(collection), within: 1)?.end, !gliding, !glideOwed {
+            guard holders.keepsItsEnd() else { return collection.setContentOffset(kept.native(of: end), animated: false) }
+            return settle()
         }
         roomChanged()
     }
@@ -493,19 +494,23 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         }
     }
 
-    /// Scrolls to `target`, kept within reach.
+    /// Scrolls to `target`, kept within reach, and rests there: the cells it brings are measured, which may end the
+    /// content nearer than UIKit guessed - past its end UIKit would set out on an animated way back.
     func scrollForTesting(to target: Point) {
         collection.layoutIfNeeded()
-        let size = collection.contentSize
-        let bounds = collection.bounds.size
         // `target` counts from the first item kept clear, as the list says where it stands.
         let inset = collection.adjustedContentInset
-        collection.setContentOffset(CGPoint(
-            x: RangeArithmetic.clamped(target.x - inset.left, lower: -inset.left,
-                upper: max(-inset.left, size.width + inset.right - bounds.width)),
-            y: RangeArithmetic.clamped(target.y - inset.top, lower: -inset.top,
-                upper: max(-inset.top, size.height + inset.bottom - bounds.height))), animated: false)
-        collection.layoutIfNeeded()
+        var native = CGPoint(x: target.x - inset.left, y: target.y - inset.top)
+        for _ in 0..<10 {
+            let (size, bounds) = (collection.contentSize, collection.bounds.size)
+            let within = CGPoint(
+                x: RangeArithmetic.clamped(native.x, lower: -inset.left, upper: max(-inset.left, size.width + inset.right - bounds.width)),
+                y: RangeArithmetic.clamped(native.y, lower: -inset.top, upper: max(-inset.top, size.height + inset.bottom - bounds.height)))
+            guard within != native || collection.contentOffset != within else { return }
+            native = within
+            collection.setContentOffset(within, animated: false)
+            collection.layoutIfNeeded()
+        }
     }
 }
 #endif
