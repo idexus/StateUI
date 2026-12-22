@@ -458,6 +458,47 @@ final class InsetChainTests: XCTestCase {
         XCTAssertEqual([laidOut(head), laidOut(inner), laidOut(scope)], [0, 2, 3], "as it placed last")
     }
 
+    /// A toolkit that takes what a frame presents.
+    private final class Presenting: RuntimeToolkit {
+        func presentRendered(touchedChrome: Bool) {}
+        func presentFrame(movedChrome: Bool) {}
+        func perform(_ call: HostActCall) {}
+        func open(link address: String) {}
+        func turn(_ toggle: MountedElement) {}
+        func focus(_ element: MountedElement) {}
+    }
+
+    /// AN INSET'S VIEW COMING OR GOING TURNS ITS BAND, AND ITS CHAIN HEARS IT: the view fades where it stands, its own
+    /// size as it was, so no toolkit would say anything turned - described or by a bound state alike.
+    func testAnInsetsViewComingOrGoingLaysItsChainOutAgain() throws {
+        let (described, bound) = (State(wrappedValue: true), State(wrappedValue: true))
+        let bench = LayoutBench()
+        benches.append(bench)
+        bench.mounted {
+            Text("Body")
+                .safeAreaInset(edge: .start) { Text("Rail").isVisible(bound.projectedValue) }
+                .safeAreaInset(edge: .top) { ViewScope { Text("Thirty").isVisible(described.wrappedValue) }.onCreated {} }
+                .node
+        }
+        let head = try XCTUnwrap(bench.element(.page)?.arrangedChildren.first)
+        XCTAssertTrue(head.beginsInsetChain)
+        let asked = { (head.native as? NoView)?.laidOutAgain ?? 0 }
+        let presenting = Presenting()
+        bench.runtime?.toolkit = presenting
+        for visible in [false, true] {
+            var before = asked()
+            described.wrappedValue = visible
+            bench.runtime?.pump.turn()
+            XCTAssertGreaterThan(asked(), before, "described \(visible)")
+
+            before = asked()
+            bound.wrappedValue = visible
+            bench.runtime?.pump.turn()
+            bench.frames(3)
+            XCTAssertGreaterThan(asked(), before, "bound \(visible), further in")
+        }
+    }
+
     /// AN EDGE IS IGNORED AS THE VIEW SAYING IT LAYS ITS START OUT: content left to right ignoring its start runs
     /// under the left, whatever a scope around it says.
     func testAnEdgeIsIgnoredAsTheViewSayingItLaysItOut() throws {

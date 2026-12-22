@@ -93,6 +93,18 @@ extension MountedElement {
         tree?.travelingLayouts.underlapTurned(content, turned: path.under.intersection(stood.covered) != stood.under)
     }
 
+    /// This view, one an inset shows, came to show or went: the inset's band opened or closed, though nothing's own size
+    /// turned - the view fades where it stands - so what stands by the band lays out again: the chain from its first
+    /// inset, or the arrangement the inset stands around.
+    /// Design: docs/design/host/layout.md#a-chains-places-turning
+    func insetBandTurned() {
+        var layer = parent
+        while let each = layer, each.type == .anchor { layer = each.parent }
+        guard let layer, let inset = layer.parent, inset.insetLayer === layer else { return }
+        if let arrangement = inset.parent, arrangement.isArrangement { return arrangement.native.layOutAgain() }
+        inset.insetChainReaching?.native.layOutAgain()
+    }
+
     /// The room - a page, a popover - whose content this view is, or stands for on its content path; nil for any other:
     /// it places its content by the edges it ignores.
     private var roomOfContent: MountedElement? {

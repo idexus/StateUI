@@ -847,6 +847,7 @@
         // The chain its path reaches stands otherwise, its first row still. Design: docs/design/host/motion.md#a-room-the-safe-area-turned
         if changed.contains(.ignoresSafeArea), described { ignoredEdgeTurned() }
         if changed.contains(.clipsContent), described { windowTurned() }
+        if changed.contains(.isVisible), described { insetBandTurned() }
         if type == ScrollEdgeContract.nodeType, described, !changed.isEmpty { parent?.scrollEdgeWordsTurned() }
         if changed.contains(.background), described { pageGroundTurned() }
         if !applying.untouched { native.applied(changed: presenting, wasDescribed: described) }
@@ -1273,6 +1274,7 @@
         // lays out again, and the views below it after it. Design: docs/design/host/layout.md#a-chains-places-turning
         if changed.contains(.ignoresSafeArea) { ignoredEdgeTurned() }
         if changed.contains(.clipsContent) { windowTurned() }
+        if changed.contains(.isVisible) { insetBandTurned() }
         if type == ScrollEdgeContract.nodeType { parent?.scrollEdgeWordsTurned() }
         if changed.contains(.background) { pageGroundTurned() }
         let moved = changed.subtracting(ownPlacementProperties).subtracting([.parameters])
