@@ -107,8 +107,9 @@ extension MountedElement {
 
     /// The edges a room's content runs under the bars on - a page's, a popover's: what its content says, and each
     /// view its content path passes through (`wrappedContent`) up to one standing its content in a room of its own,
-    /// each read in the direction of the view saying it and named in this one's; this element's own and its path's,
-    /// for no room.
+    /// each read in the direction of the view saying it and named in this one's - and, once the room's host said its
+    /// space, past the first inset of a chain at its content the sides that chain's content runs under; this
+    /// element's own and its path's, for no room.
     /// Design: docs/design/host/layout.md#the-content-path
     public var contentIgnoresSafeArea: SafeAreaEdges {
         var edges: SafeAreaEdges = []

@@ -364,7 +364,8 @@ arrive with the clearance its scroller keeps. An edge nothing covers, one a
 view on the path ignored already, or a turn back before the chain is placed
 again moves nothing, and the chain's motion goes on as it would: the chain's
 arrivals stand apart from a header's, and a turn back withdraws them
-(`TravelingLayouts.underlapTurned`). Otherwise a chain's holders travel as every layout does: each
+(`TravelingLayouts.underlapTurned`). A placement marked by both takes both
+at once, so the next change travels again. Otherwise a chain's holders travel as every layout does: each
 begins its arrangement and places in the room it is bound for. A view under a local header
 (`.safeAreaInset`) that turns where it stands
 against the header's own edge - `ignoresSafeArea` letting it under the

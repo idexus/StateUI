@@ -16,8 +16,8 @@
     public let contentRoom: Rect
     /// Each band's place, the outermost first.
     public let places: [InsetAllocation.Place]
-    /// What a scroller the content is, or holds alone, keeps clear where the content stands: each band and bar
-    /// counted once, by what of it covers the content.
+    /// What a scroller the content is, or holds alone, keeps clear where it stands in the content's room: each band
+    /// and bar counted once, by what of it covers that window of the scroller.
     public let clearance: Clearance
     /// The views on the path, its first inset first.
     let path: [MountedElement]

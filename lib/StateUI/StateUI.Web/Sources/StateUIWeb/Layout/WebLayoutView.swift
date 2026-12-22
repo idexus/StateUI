@@ -69,8 +69,8 @@ class WebLayoutView: WebDOMView {
     /// Design: docs/design/host/layout.md#placed-in-the-pass
     var placementInRoom: (@MainActor (Size) -> HostPlacements?)?
 
-    /// Whether an inset chain's run stands the layout's children: its children set anew, a layout under it laid out
-    /// anew, or its own room turned has it ask the run again in the same call.
+    /// Whether an inset chain's places stand the layout's children: its children set anew, a layout under it laid out
+    /// anew, or its own room turned has it work them out again in the same call.
     /// Design: docs/design/host/layout.md#a-chains-places-turning
     var placesByChain = false {
         didSet {
@@ -531,7 +531,7 @@ class WebLayoutView: WebDOMView {
         view.drawInRun(
             placements.drawing(of: index), size: Size(width: place.width, height: place.height),
             at: Point(x: fromRight ? -place.x : place.x, y: place.y))
-        // A card's shade only where the run carries one: a run with none - an inset chain's - darkens no child.
+        // A card's shade only where the run carries one: a run with none darkens no child.
         if placement.shade != HostPlacement.unshaded { (view as? WebLayoutView)?.setShadeOpacity(placement.drawnShade) }
     }
 

@@ -7,15 +7,15 @@
 import StateUIConformance
 import XCTest
 
-/// An inset chain on the Web's layout views: the run that stands its views leaves what the author wrote as it was.
+/// An inset chain on the Web's layout views: each view stands at its place's box, and what the author wrote of it as
+/// it was.
 @MainActor
 final class WebInsetChainTests: XCTestCase {
     override func setUp() async throws {
         WebTestLoop.started
     }
 
-    /// A GRID AS AN INSET'S CONTENT KEEPS EVERY CHILD SHOWN: the run standing it carries no shade, and darkens no
-    /// child as a card's.
+    /// A GRID AS AN INSET'S CONTENT KEEPS EVERY CHILD SHOWN: the chain standing it darkens no child as a card's.
     func testAGridAsAnInsetsContentKeepsEveryChildShown() throws {
         let host = WebRuntime.running {
             Grid {
@@ -31,8 +31,8 @@ final class WebInsetChainTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(view("second")).opacity, 1, "the second child stands as written")
     }
 
-    /// AN INSET'S CONTENT TAKES ITS MARGINS ONCE AND KEEPS ITS OWN OPACITY: the run stands the view where its margins
-    /// leave it, the browser adding none to that, and draws it as transparent as the author wrote.
+    /// AN INSET'S CONTENT TAKES ITS MARGINS ONCE AND KEEPS ITS OWN OPACITY: the chain stands the view where its margins
+    /// leave it, the browser adding none to that, and it is drawn as transparent as the author wrote.
     func testAnInsetsContentTakesItsMarginsOnceAndKeepsItsOpacity() throws {
         let host = WebRuntime.running {
             Text("Body").width(80).height(20).margin(start: 4, top: 3, end: 6, bottom: 5)
