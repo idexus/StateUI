@@ -485,6 +485,8 @@ final class InsetChainTests: XCTestCase {
         bench.render()
         XCTAssertTrue(head(in: bench.runtime?.tree.root) === kept, "the same inset, parked")
         XCTAssertEqual(recording.applied.last?.top, 0, "nothing kept clear for a parked chain")
+        kept.placesChildren(by: try placed())
+        XCTAssertEqual(recording.applied.last?.top, 0, "nor as the parked chain places")
 
         shown.wrappedValue = true
         bench.render()
@@ -624,6 +626,51 @@ final class InsetChainTests: XCTestCase {
             for head in firstPlaced == 0 ? [a, b] : [b, a] { head.placesChildren(by: try place(head)) }
             XCTAssertEqual(Self.turns(recordingX.applied.map(\.top)), [20, 30], "x, \(firstPlaced) first")
             XCTAssertEqual(Self.turns(recordingY.applied.map(\.top)), [30, 20], "y, \(firstPlaced) first")
+        }
+    }
+
+    /// TWO CHAINS EXCHANGING THEIR SCROLLERS NEVER KEEP A FORMER EDGE: a chain 20 at the top and one 30 at the foot
+    /// around two kept scrollers trade them; whichever places first, each scroller goes straight from the one to the
+    /// other, never keeping both.
+    func testTwoChainsExchangingScrollersNeverKeepAFormerEdge() throws {
+        let top = Clearance(top: 20, left: 0, bottom: 0, right: 0), foot = Clearance(top: 0, left: 0, bottom: 30, right: 0)
+        for firstPlaced in [0, 1] {
+            let bench = LayoutBench()
+            let traded = State(wrappedValue: false)
+            @ViewBuilder func rows(_ id: String) -> some View {
+                VStack { ScrollView { Text("Long") } }.ignoresSafeArea(.vertical).id(id)
+            }
+            bench.mounted {
+                VStack {
+                    rows(traded.wrappedValue ? "y" : "x").safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
+                    rows(traded.wrappedValue ? "x" : "y").safeAreaInset(edge: .bottom, spacing: 0) { Text("Thirty") }
+                }
+                .identityScope(keeping: ["x", "y"])
+                .node
+            }
+            func heads() -> [MountedElement] {
+                func all(_ element: MountedElement) -> [MountedElement] {
+                    (element.type == .safeAreaInset ? [element] : []) + element.children.flatMap(all)
+                }
+                return bench.runtime?.tree.root.map(all) ?? []
+            }
+            let place = { (head: MountedElement) throws -> InsetChainPlaces in
+                try XCTUnwrap(head.insetChainPlaces(in: self.room, space: nil, standardSpacing: 8, measure: self.measure))
+            }
+            let (a, b) = try (XCTUnwrap(heads().first), XCTUnwrap(heads().last))
+            let (x, y) = try (XCTUnwrap(place(a).content?.pageScroller), XCTUnwrap(place(b).content?.pageScroller))
+            let (recordingX, recordingY) = (ApplyingScroller(), ApplyingScroller())
+            (x.native as? NoView)?.scroller = recordingX
+            (y.native as? NoView)?.scroller = recordingY
+            a.placesChildren(by: try place(a))
+            b.placesChildren(by: try place(b))
+
+            traded.wrappedValue = true
+            bench.render()
+            for head in firstPlaced == 0 ? [a, b] : [b, a] { head.placesChildren(by: try place(head)) }
+            let turns = { (applied: [Clearance]) in applied.reduce(into: [Clearance]()) { if $0.last != $1 { $0.append($1) } } }
+            XCTAssertEqual(turns(recordingX.applied), [top, foot], "x, \(firstPlaced) first")
+            XCTAssertEqual(turns(recordingY.applied), [foot, top], "y, \(firstPlaced) first")
         }
     }
 }

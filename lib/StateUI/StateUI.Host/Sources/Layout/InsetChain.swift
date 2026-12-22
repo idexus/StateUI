@@ -241,7 +241,7 @@ extension MountedElement {
         let kept = head.chainScroller
         head.chainScroller = scroller
         if let kept, kept !== scroller { kept.keepLiveChainPart() }
-        guard let scroller else { return }
+        guard let scroller, !head.isParked else { return }
         if let tree = scroller.tree, !tree.chainScrollers.contains(where: { $0 === scroller }) {
             tree.chainScrollers.append(scroller)
         }
@@ -256,10 +256,7 @@ extension MountedElement {
     /// Design: docs/design/host/layout.md#a-chains-places-turning
     fileprivate func keepLiveChainPart(whereOneWent: Bool = false) {
         let before = chainContributions.count
-        chainContributions = chainContributions.filter {
-            guard let head = $0.value.head.object else { return false }
-            return head.lifecycle == .active && head.chainScroller === self
-        }
+        chainContributions = chainContributions.filter { $0.value.head.object?.reaches(self) == true }
         guard let native = native.insetScroller, !whereOneWent || chainContributions.count < before else { return }
         guard !chainContributions.isEmpty else {
             if before > 0, !reachedByAChain { letGoOfChainPart() }
@@ -492,9 +489,16 @@ extension MountedTree {
 }
 
 extension MountedElement {
+    /// Whether this inset reaches `scroller` as the tree stands now - active, the first of its chain, out of any scope's
+    /// keeping, the chain's content the scroller or holding it alone - whatever it last placed by.
+    fileprivate func reaches(_ scroller: MountedElement) -> Bool {
+        lifecycle == .active && insetChainHead === self && !isParked
+            && InsetPath(from: self, standardSpacing: 0).content?.pageScroller === scroller
+    }
+
     /// Whether this view stands in the private structure of a scope above it - its keeping - with whatever chain holds
     /// it there.
-    private var isParked: Bool {
+    fileprivate var isParked: Bool {
         var (child, each) = (self, parent)
         while let element = each {
             if element.wrapsContent, !element.standsContentInItsOwnRoom, !element.standsOnItsPath(child) { return true }

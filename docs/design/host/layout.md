@@ -1098,7 +1098,13 @@ at the foot - each keep their own contribution, by first inset
 (`keepLiveChainPart`), and the part is the widest of them on each side: each
 covers the scroller from its edge, so the widest is all they cover together,
 where a sum would count overlapping bands twice. Whichever places first, the
-scroller keeps 30 and 20; the inner chain gone, the outer's 30 alone. A first inset reaching another
+scroller keeps 30 and 20; the inner chain gone, the outer's 30 alone. A
+contribution lives while its first inset reaches the scroller as the tree
+stands now - active, still the first of its chain, out of a scope's keeping,
+its content the scroller or holding it alone - not by where it last placed: two
+chains trading their scrollers, one 20 at the top and one 30 at the foot, hand
+each scroller straight from the one to the other, never both; and a parked
+first inset placing stands nothing. A first inset reaching another
 scroller lets go of the part on the one it reached before where no chain
 reaches that one any more, and once each patch is applied the tree lets go of
 every part on a scroller no chain reaches - a chain taken away, its successor
