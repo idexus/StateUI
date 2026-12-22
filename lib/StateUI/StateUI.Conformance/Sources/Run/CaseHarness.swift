@@ -552,6 +552,17 @@
             + (message.isEmpty ? "" : " - \(message)"), file: file, line: line)
     }
 
+    /// Expects `actual` within `tolerance` of `expected` on each of its four numbers: a place a host's pixels round.
+    public func expect(
+        _ actual: Rect, _ expected: Rect, within tolerance: Double, _ message: String = "",
+        file: StaticString = #filePath, line: UInt = #line
+    ) {
+        let numbers = [(actual.x, expected.x), (actual.y, expected.y), (actual.width, expected.width),
+                       (actual.height, expected.height)]
+        guard numbers.contains(where: { abs($0.0 - $0.1) > tolerance }) else { return }
+        fail("\(expected) expected, \(actual) came" + (message.isEmpty ? "" : " - \(message)"), file: file, line: line)
+    }
+
     /// Expects `actual` to show `expected`, as a screen shows a color StateUI draws.
     public func expect(
         _ actual: ShownColor?, shows expected: Color, _ message: String = "", file: StaticString = #filePath,
