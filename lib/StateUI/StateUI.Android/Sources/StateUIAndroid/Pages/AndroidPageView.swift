@@ -107,6 +107,8 @@ final class AndroidPageView: AndroidSingleChildView {
             ? BottomViewPlace(height: viewHeight + toolbarHeight, safe: safe, whole: pageBounds) : nil
         // The bar stands beside the content, as the bar at the top does: the content's room ends above it.
         let (whole, clear) = place.map { ($0.above, $0.safe) } ?? (pageBounds, safe)
+        // The page's space, a chain at its content standing its bands by it. Design: docs/design/host/layout.md#a-rooms-chain
+        page?.standsContent(in: LayoutSpace(whole: whole, safe: clear, ground: whole))
         let room = SafeAreaArithmetic.room(
             safe: clear, whole: whole, edges: page?.contentIgnoresSafeArea ?? [],
             direction: page?.layoutDirection ?? direction)
@@ -119,7 +121,7 @@ final class AndroidPageView: AndroidSingleChildView {
         }
         topLine.layout(Rect(x: bounds.x, y: safe.y, width: bounds.width, height: 1))
         let scroller = page?.pageScroller?.android.view as? AndroidPageScroller
-        scroller?.keepClear(SafeAreaArithmetic.clearance(room: room, safe: clear))
+        scroller?.keepClear(page?.pageClearance(room: room, safe: clear) ?? .none)
         let follow: () -> Void = { [weak self, weak scroller] in
             guard let self else { return }
             line.setShown(edge != .none && ToolbarEdge.bottom.continues(scroller: scroller?.standing))

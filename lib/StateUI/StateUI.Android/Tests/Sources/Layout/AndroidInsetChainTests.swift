@@ -14,6 +14,8 @@ final class AndroidInsetChainTests: XCTestCase {
             ("testContentLetUnderAnInsetChainKeepsItsFirstRowStill", testContentLetUnderAnInsetChainKeepsItsFirstRowStill),
             ("testContentAChainsTurnMovesTravelsToItsNewPlace", testContentAChainsTurnMovesTravelsToItsNewPlace),
             ("testAnEdgeTurnedAndBackBeforeALayoutLeavesTheMotion", testAnEdgeTurnedAndBackBeforeALayoutLeavesTheMotion),
+            ("testAPagesChainStandsItsBandsBelowTheBarsAndItsContentUnderThem",
+             testAPagesChainStandsItsBandsBelowTheBarsAndItsContentUnderThem),
         ]
     }
 
@@ -156,6 +158,44 @@ final class AndroidInsetChainTests: XCTestCase {
             clock.now = 100
             host.frame()
             XCTAssertEqual(content.placedFrame.y, 40, accuracy: 4, "halfway on its way")
+        }
+    }
+
+    /// A PAGE'S CHAIN STANDS ITS BANDS BELOW THE BARS AND ITS CONTENT UNDER THEM: a heading 35 tall at a stack page's
+    /// content stands at the top of what is safe, the scroller ignoring the top runs from the page's top, and keeps
+    /// clear what stands over it and the heading at once - on Android the page's bar stands beside the content, so
+    /// nothing stands over it there.
+    func testAPagesChainStandsItsBandsBelowTheBarsAndItsContentUnderThem() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    VStack { ScrollView { Text("First row").height(900) }.id("scroller") }.ignoresSafeArea(.top)
+                        .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(35).id("heading") }
+                        .pageTitle("Notes")
+                } destination: { _ in Text("Pushed") }
+            }
+            host.layOut()
+            let heading = try XCTUnwrap(host.view(id: .named("heading")))
+            let scroller = try XCTUnwrap(host.view(id: .named("scroller")) as? AndroidScrollView)
+            // Where each stands from the outermost view, as Android draws it: each view's top and move up the tree.
+            @MainActor func top(_ view: AndroidView) -> Double {
+                Java.frame {
+                    var (y, each) = (0.0, view.outermost)
+                    while true {
+                        y += Double(Java.callInt(each, TestJava.getTop)) + Double(Java.callFloat(each, Self.getTranslationY))
+                        guard let parent = Java.callObject(each, JavaAPI.getParent),
+                              Java.jni.IsInstanceOf(Java.env, parent, JavaAPI.view) != 0
+                        else { break }
+                        y -= Double(Java.callInt(parent, JavaAPI.getScrollY))
+                        each = parent
+                    }
+                    return y / view.density
+                }
+            }
+            let bars = top(heading) - top(scroller)
+            XCTAssertGreaterThanOrEqual(bars, 0, "the heading below whatever stands over the page")
+            let padding = Double(Java.callInt(scroller.scrollers[0].reference, TestJava.getPaddingTop)) / scroller.density
+            XCTAssertEqual(padding, bars + 35, accuracy: 1, "clear of both at once")
         }
     }
 }
