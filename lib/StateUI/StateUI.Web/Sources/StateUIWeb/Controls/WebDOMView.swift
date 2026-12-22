@@ -90,6 +90,8 @@ class WebDOMView {
 
     /// Whether the run last stood the view from its layout's right edge, the run standing right to left.
     var placedFromRight = false
+    /// Whether an inset chain stands the view at an absolute box of its place.
+    var standsByChain = false
 
     /// How far the view is drawn from where the browser lays it out while its place travels.
     var travelOffset: (x: Double, y: Double)?

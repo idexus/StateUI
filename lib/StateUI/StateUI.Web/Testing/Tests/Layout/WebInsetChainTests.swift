@@ -147,4 +147,35 @@ final class WebInsetChainTests: XCTestCase {
         host.settle { frame("content").map { $0[1] > 0 } == true }
         XCTAssertEqual(try XCTUnwrap(frame("content"))[1], 20, accuracy: 0.5, "below the picture's height")
     }
+
+    /// CONTENT A CHAIN'S TURN MOVES TRAVELS TO ITS NEW PLACE under the panel's law, as any layout's child does: the
+    /// inset's spacing grown from 0 to 40, halfway through the content stands halfway there.
+    func testContentAChainsTurnMovesTravelsToItsNewPlace() throws {
+        let (clock, spacing) = (DriverClock(), State(wrappedValue: 0.0))
+        let host = WebRuntime.running(clock: clock) {
+            Rectangle().fill(.red).id("content")
+                .safeAreaInset(edge: .top, spacing: spacing.wrappedValue) { Rectangle().fill(.blue).height(20) }
+                .width(300).height(180).id("panel")
+                .motionLaw(.eased(.milliseconds(200), curve: .linear))
+        }
+        let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
+        host.settle { node("content") != nil }
+        let (panel, content) = (try XCTUnwrap(node("panel")), try XCTUnwrap(node("content")))
+        let top = { () throws -> Double in
+            try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().top", on: content))
+                - XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().top", on: panel))
+        }
+        host.settle { (try? top()).map { abs($0 - 20) < 0.5 } == true }
+        XCTAssertEqual(try top(), 20, accuracy: 0.5, "below the heading")
+
+        spacing.wrappedValue = 40
+        host.step()
+        clock.now += 100
+        host.frame()
+        XCTAssertEqual(try top(), 40, accuracy: 2, "halfway on its way")
+        clock.now += 200
+        host.frame()
+        host.step()
+        XCTAssertEqual(try top(), 60, accuracy: 0.5, "40 below the heading")
+    }
 }

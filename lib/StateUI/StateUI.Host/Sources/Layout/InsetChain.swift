@@ -46,19 +46,6 @@
     /// any other view.
     public func frame(of element: MountedElement) -> Rect? { frames[ObjectIdentifier(element)] }
 
-    /// The chain's places as a run for `holder`'s children in order, as a holder placing children by a run stands
-    /// them: each at its frame, any other at none - in physical rectangles, mirrored by nothing.
-    @MainActor
-    public func run(of holder: MountedElement) -> HostPlacements {
-        let places = holder.arrangedChildren.enumerated().map { index, child -> HostPlacement in
-            let rect = frame(of: child)
-            return HostPlacement(
-                bounds: rect ?? Rect(x: 0, y: 0, width: 0, height: 0), translationX: 0, translationY: 0, rotation: 0,
-                scaleX: 1, scaleY: 1, opacity: rect == nil ? 0 : 1, zIndex: index, shade: HostPlacement.unshaded)
-        }
-        return HostPlacements(places: places, direction: .leftToRight)
-    }
-
     init(
         frames: [ObjectIdentifier: Rect], content: MountedElement?, contentRoom: Rect, places: [InsetAllocation.Place],
         clearance: Clearance, path: [MountedElement], covered: Set<RoomSide>, under: Set<RoomSide>

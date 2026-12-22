@@ -80,10 +80,49 @@ class WebLayoutView: WebDOMView {
             } else if let follower = chainRoomFollower {
                 stopFollowingSize(follower)
                 chainRoomFollower = nil
+                standByChain(nil)
             }
         }
     }
     private var chainRoomFollower: Int?
+
+    /// Works out the chain's places in the room the browser gave the layout and stands its children by them
+    /// (`standByChain`), asked in the pass that lays it out - before its children's places are read, so they travel
+    /// there as every layout's do.
+    /// Design: docs/design/host/layout.md#a-chains-places-turning
+    var standsChainInRoom: (@MainActor (Size) -> Void)?
+
+    /// Where the chain stands each child, in order; nil while no chain stands them.
+    private(set) var chainFrames: [Rect?]?
+
+    /// Stands each child at an absolute box of its place in `frames`, a child with none by its own values, and every
+    /// one by its own values again for none: where the browser lays them out is where they travel to.
+    func standByChain(_ frames: [Rect?]?) {
+        guard frames != chainFrames else { return }
+        chainFrames = frames
+        for (index, view) in children.enumerated() {
+            if let frames, index < frames.count, let rect = frames[index] {
+                standInChain(view, at: rect)
+            } else {
+                place(view, values(at: index))
+            }
+        }
+    }
+
+    /// Stands `view` at the absolute box `rect`: the place counts its margins already, and no slot bounds it.
+    private func standInChain(_ view: WebDOMView, at rect: Rect) {
+        view.standsByChain = true
+        view.style("position", "absolute")
+        view.style("grid-area", nil)
+        view.style("left", WebCSS.pixels(rect.x))
+        view.style("top", WebCSS.pixels(rect.y))
+        view.style("width", WebCSS.pixels(rect.width))
+        view.style("height", WebCSS.pixels(rect.height))
+        for name in ["right", "bottom", "min-width", "min-height"] { view.style(name, nil) }
+        view.style("max-width", "none")
+        view.style("max-height", "none")
+        for (side, _) in WebCSS.sides(nil, margin: true) { view.style("margin-\(side)", nil) }
+    }
 
     /// The ways the layout scrolls its child, which there is no larger than its room.
     var scrolls = (across: false, down: false) {
@@ -250,6 +289,8 @@ class WebLayoutView: WebDOMView {
         for (index, view) in children.enumerated() {
             if index < run.count, let placements {
                 placeByRun(view, placements, at: index)
+            } else if let frames = chainFrames, index < frames.count, let rect = frames[index] {
+                standInChain(view, at: rect)
             } else {
                 place(view, values(at: index))
             }
@@ -296,8 +337,9 @@ class WebLayoutView: WebDOMView {
     func place(_ view: WebDOMView, _ values: LayoutValues) {
         // Placed by a run no more: the run let go first, drawn as transparent as the author wrote alone, in the flow
         // again - the run's position and corner gone, the place's own written below.
-        if view.placedByRun != nil {
+        if view.placedByRun != nil || view.standsByChain {
             view.placedByRun = nil
+            view.standsByChain = false
             view.setOpacity(view.opacity)
             for name in ["position", "top", "left"] { view.style(name, nil) }
         }

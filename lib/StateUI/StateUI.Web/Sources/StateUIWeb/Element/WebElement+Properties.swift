@@ -75,13 +75,14 @@ extension WebElement {
             if layers.placementInRoom == nil, element.type == .layout {
                 layers.placementInRoom = element.placementInRoom
             } else if element.type == .safeAreaInset || element.type == .zStack {
-                // An inset chain's views stand by its one operation's run, in the room the browser gave the holder.
-                // Design: docs/design/host/layout.md#an-inset-chain
+                // An inset chain's views stand at its one operation's places in the room the browser gave the holder,
+                // and travel there as every layout's children do. Design: docs/design/host/layout.md#an-inset-chain
                 layers.placesByChain = element.type == .safeAreaInset || element.wrapsContent
+                layers.placementInRoom = nil
                 if layers.placesByChain {
-                    layers.placementInRoom = { [weak self] room in self?.insetChainRun(in: room) }
+                    layers.standsChainInRoom = { [weak self] room in self?.standInsetChain(in: room) }
                 } else {
-                    layers.placementInRoom = nil
+                    layers.standsChainInRoom = nil
                 }
             }
             layers.setPlacement(element.placements)
@@ -104,16 +105,18 @@ extension WebElement {
 }
 
 extension WebElement {
-    /// The run an inset chain's holder stands its children by in `room`: nil off any chain's path.
-    fileprivate func insetChainRun(in room: Size) -> HostPlacements? {
+    /// Stands an inset chain's holder's children at the chain's places in `room` - each by its own values off any
+    /// chain's path.
+    fileprivate func standInsetChain(in room: Size) {
+        guard let layers = view as? WebLayoutView else { return }
         let bounds = Rect(x: 0, y: 0, width: room.width, height: room.height)
         guard let chain = element.insetChainToPlaceChildren(in: bounds, standardSpacing: 8, measure: Self.measuring)
-        else { return nil }
+        else { return layers.standByChain(nil) }
         element.placesChildren(by: chain)
-        // Written on every run, in the room it stands in: a size its first inset asks there, and none - containment
+        // Written each time, in the room it stands in: a size its first inset asks there, and none - containment
         // let go - on an inset that begins no chain any more.
         writeInsetChainSize(fittedTo: room.width)
-        return chain.run(of: element)
+        layers.standByChain(element.arrangedChildren.map(chain.frame(of:)))
     }
 
     /// Writes the size the chain this inset begins asks as the size CSS takes its box to have, as a custom layout's

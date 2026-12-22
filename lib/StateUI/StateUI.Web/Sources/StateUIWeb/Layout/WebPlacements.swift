@@ -66,7 +66,7 @@ final class WebPlacements {
     }
 
     /// `view` was laid out or sized anew: a chain whose band or content holds it stands otherwise - each holder
-    /// standing a chain above it asks its run again in this call.
+    /// standing a chain above it stands its children again in this call.
     /// Design: docs/design/host/layout.md#a-chains-places-turning
     func sizedAnew(_ view: WebDOMView) {
         var each = view.placingLayout
@@ -115,11 +115,16 @@ final class WebPlacements {
     private func place(_ layouts: [WebLayoutView]) {
         // A custom layout takes its program's run in the room the browser gave it before any child's place is read:
         // each child's first place is the program's. Design: docs/design/host/layout.md#placed-in-the-pass
-        let asking = layouts.filter { $0.placementInRoom != nil }
+        // An inset chain's holder stands its children at their places the same way, which they then travel to.
+        let asking = layouts.filter { $0.placementInRoom != nil || $0.standsChainInRoom != nil }
         for (layout, room) in zip(asking, WebRelay.places(asking.map { ($0.node, $0.node) })) {
-            guard let room, let run = layout.placementInRoom?(Size(width: room.width, height: room.height)),
-                  !run.places.isEmpty
-            else { continue }
+            guard let room else { continue }
+            let size = Size(width: room.width, height: room.height)
+            if let stand = layout.standsChainInRoom {
+                stand(size)
+                continue
+            }
+            guard let run = layout.placementInRoom?(size), !run.places.isEmpty else { continue }
             layout.setPlacement(run)
         }
         let layouts = layouts.filter(\.travels)

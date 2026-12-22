@@ -535,8 +535,8 @@ gave the box, within the padding - read off the frame the view reports
 (`laidOutRoom`), which it does at the end of the call that changed the page
 and whenever its size moves, before the page draws. An inset beginning a
 chain writes the size the chain asks the same way
-(`MountedElement.writtenInsetChainSize`), and again each time its holder asks
-the chain's run, as tall as the chain asks in the room the run is asked in -
+(`MountedElement.writtenInsetChainSize`), and again each time its holder works
+the chain out, as tall as the chain asks in the room it works it out in -
 a band or the content measured anew, or the browser resizing the holder,
 changes it with no frame read; an inset beginning no chain any more lets its
 size containment go. The browser measures the chain's views as every host's
@@ -1066,9 +1066,11 @@ marks a view to lay out where its parent places it next - AppKit's `needsLayout`
 measure and lay the view out, WinUI's `InvalidateArrange` and GTK's
 `queue_allocate`. The Web places a call's layouts as one batch and the layouts
 told so in another round of the same call, until none is; there a chain's
-holder asks its run again as its children are set, as a layout under it is
-laid out anew or a picture in it takes its size, and as the browser resizes
-it (`WebPlacements.sizedAnew`). Whichever holder places, the
+holder works the chain out again as its children are set, as a layout under
+it is laid out anew or a picture in it takes its size, and as the browser
+resizes it (`WebPlacements.sizedAnew`), and stands each child at an absolute
+box of its place (`WebLayoutView.standByChain`) before the browser's places
+are read, so the children travel there as every layout's do. Whichever holder places, the
 chain's clearance is kept as its first inset's part on the scroller its
 content is, and a view that began a chain once lets its own part go in the
 same update (`InsetScroller.keepLocal(_:)`), so the part passing on is never
