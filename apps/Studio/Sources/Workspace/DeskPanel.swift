@@ -19,7 +19,7 @@ struct DeskPanel: View {
                 }
             }
             .rows(.fill)
-            .safeAreaInset(.top) { DeskHeader(session: session, panel: panel, carry: carry, geometry: geometry) }
+            .safeAreaInset(edge: .top, spacing: 0) { DeskHeader(session: session, panel: panel, carry: carry, geometry: geometry) }
         }
         .rows(.fill)
         .padding(Self.inset)

@@ -11698,7 +11698,7 @@ enum Listings {
                         ItemsView(1..<61) { Text("File \($0).md").padding(horizontal: 12, vertical: 8) }
                     }
                     .ignoresSafeArea(under ? .top : [])
-                    .safeAreaInset(.top) { heading("Files") }
+                    .safeAreaInset(edge: .top, spacing: 0) { heading("Files") }
                     .id("files")
 
                     Grid {
@@ -11708,7 +11708,7 @@ enum Listings {
                         }
                     }
                     .ignoresSafeArea(under ? .top : [])
-                    .safeAreaInset(.top) { heading("Note") }
+                    .safeAreaInset(edge: .top, spacing: 0) { heading("Note") }
                     .id("note")
                 }
                 .gridRow(1)
