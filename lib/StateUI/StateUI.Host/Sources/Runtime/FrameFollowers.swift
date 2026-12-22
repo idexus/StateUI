@@ -131,7 +131,10 @@
                 if !scroller.wantsFrames { scrollers[order] = nil }
             }
 
+            let owed = placesOwed
             reportEveryViewFrame()
+            // The pass the last frame's places waited for said nothing: told now as they stand, never held on.
+            if owed { runtime.displayCycle.readLayoutWhenShown() }
         }
     }
 

@@ -11,6 +11,7 @@ import XCTest
 @MainActor
 final class TravelingReadingCycleTests: XCTestCase {
     private final class Presenting: RuntimeToolkit {
+        var laysOutAfterFrame = false
         func presentRendered(touchedChrome: Bool) {}
         func presentFrame(movedChrome: Bool) {}
         func perform(_ call: HostActCall) {}
@@ -63,6 +64,40 @@ final class TravelingReadingCycleTests: XCTestCase {
         }
         XCTAssertEqual(view.placedFrame.y, 180)
         XCTAssertEqual(read.drawn.count, 11, "at rest, then the ten frames of the way: \(read.drawn.map(\.y))")
+    }
+
+    /// A PASS THAT SAYS NOTHING STARVES NO READING: on a toolkit that lays out after its frame, a place whose pass never
+    /// came is read on the frame after, not first where its way ends.
+    func testAPlaceWhosePassSaysNothingIsReadOnTheNextFrame() throws {
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+        let read = Read()
+        reading = read
+        Renderer.shared.setApplication(CarriedApplication())
+        let home = Home()
+        let runtime = HostRuntime(
+            clock: clock, reducesMotion: { false }, makeNative: { PlacedHalf($0, in: home) }, log: { _ in })
+        home.runtime = runtime
+        toolkit.laysOutAfterFrame = true
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let card = try XCTUnwrap(runtime.tree.root?.first(type: .rectangle))
+        let view = try XCTUnwrap(card.native as? PlacedHalf)
+        for (y, frames) in [(20.0, 2), (180, 12)] {
+            runtime.travelingLayouts.place(
+                view, mount: card.mount, at: Rect(x: 10, y: y, width: 100, height: 60), stated: [], words: .none,
+                natural: { _ in Size(width: 100, height: 60) }, enter: nil,
+                in: ArrangementMotion(law: .eased(.milliseconds(160), curve: .linear), lanes: .all, joins: true), room: nil)
+            for _ in 0..<frames {
+                clock.time += 16
+                runtime.pump.turn()
+                runtime.displayCycle.frame(now: clock.time)
+                runtime.pump.turn()
+            }
+        }
+        let way = read.drawn.map(\.y).filter { $0 > 20 && $0 < 180 }
+        XCTAssertGreaterThanOrEqual(way.count, 3, "read on its way: \(read.drawn.map(\.y))")
     }
 }
 

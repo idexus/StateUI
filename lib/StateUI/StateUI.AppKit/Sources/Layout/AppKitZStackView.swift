@@ -12,8 +12,17 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
     AppKitMeasurementCaching {
     let measurements = MeasurementCache()
     var placements: HostPlacements? {
-        didSet { if !takingRun { needsLayout = true } }
+        didSet {
+            guard !takingRun else { return }
+            // A run moving on stands its children at once in the room it last stood them in, so its frame reads them there.
+            guard let run = placements, !run.places.isEmpty, oldValue?.places.isEmpty == false, runRoom == bounds.size
+            else { return needsLayout = true }
+            if run != oldValue { apply(run) }
+        }
     }
+
+    /// The room the run last stood its children in.
+    private var runRoom: NSSize?
 
     /// The run a custom layout's program stands its children by in a room, asked in the pass that lays out a child
     /// it has shown no place for, or in a room its places were not asked in (`MountedElement.placementInRoom`).
@@ -164,6 +173,7 @@ class AppKitZStackView: AppKitTravelingLayout, AppKitWidthConstrainedMeasuring,
         }
         if let run = placements, !run.places.isEmpty {
             apply(run)
+            runRoom = bounds.size
             return
         }
 

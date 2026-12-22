@@ -182,6 +182,9 @@ final class AndroidDriver: HostDriver {
     func frame() {
         runtime?.frame()
         layOut()
+        // As the window is about to be drawn, what reads a frame says where it stands, and what that changed is laid out
+        // again (`StateUIDrawing`).
+        if runtime?.runtime.frames.reportLaidOut() == true { layOut() }
     }
 
     /// Runs the UI thread's own messages for `millis` milliseconds: a web page's client, a choreographer's frame, a

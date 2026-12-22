@@ -271,6 +271,44 @@ final class AppKitFrameTests: XCTestCase {
         XCTAssertEqual(Array(values.prefix(4)), [5, 6, 40, 20])
         XCTAssertEqual(Array(values[4..<6]), [25, 76])
     }
+
+    /// A CARD A PROGRAM CARRIES IS READ WHERE THE FRAME DRAWS IT, on each frame of its way: never the frame's before.
+    @MainActor
+    func testACardAProgramCarriesIsReadOnTheFrameThatDrawsIt() throws {
+        var now = 0.0
+        let (turn, read) = (State(wrappedValue: 0.0), Received<Rect>())
+        let host = AppKitRuntime.running(clock: { now }) {
+            VStack {
+                Layout([0], parameters: turn.projectedValue) { _ in
+                    Rectangle().samples(\.presentationFrame[in: .global]) { read.values.append($0) }.id("card")
+                } placements: { _, at in [Placement(Rect(x: at * 160, y: 0, width: 40, height: 40))] }
+                .width(240).height(60)
+            }
+            .motionLaw(.eased(.milliseconds(320), curve: .linear), for: turn.projectedValue)
+        }
+        defer { host.finish() }
+        let content = try XCTUnwrap(host.windowsForTesting.first?.window?.contentView)
+        func frame() {
+            now += 16
+            host.displayFrameForTesting()
+            content.layoutSubtreeIfNeeded()
+        }
+        for _ in 0..<4 { frame() }
+        turn.wrappedValue = 1
+        host.runtime.pump.turn()
+        let (rested, standing) = (read.values.count, try XCTUnwrap(read.values.last))
+        var (behind, gone) = (0.0, 0.0)
+        for _ in 0..<16 {
+            frame()
+            let card = try XCTUnwrap(host.viewForTesting(id: .named("card")))
+            let drawn = Double(card.convert(card.bounds, to: nil).minX)
+            behind = max(behind, abs(try XCTUnwrap(read.values.last).x - drawn))
+            gone = drawn - standing.x
+        }
+        XCTAssertGreaterThan(gone, 100, "the program carried it")
+        XCTAssertGreaterThan(read.values.count - rested, 10, "read frame after frame")
+        XCTAssertLessThan(behind, 0.5, "read where the frame before drew it")
+    }
 }
 
 @MainActor

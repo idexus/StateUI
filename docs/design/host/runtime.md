@@ -670,12 +670,15 @@ rectangle in the frame that draws it.
 
 A place moved this way is said once the toolkit answers for it, never joined to
 the frame before: AppKit and UIKit answer with the view's own frame as it is
-set, so their views say it as the frame is presented; Android, WinUI, GTK and
+set - a layout program's run moving on stands its children at once, in the room
+it last stood them in - so their views say it as the frame is presented; Android, WinUI, GTK and
 the Web lay out after it (`RuntimeToolkit.laysOutAfterFrame`), so the reading
 waits for their pass, in the same frame
 (`FrameFollowers.placesPresented`). Told at once there, the old place under the
 new transform would be a rectangle nothing stood at, and the right one a second
-delivery in the same frame.
+delivery in the same frame. A pass that says nothing - a place its toolkit had
+nothing to lay out for - holds no reading back: the next frame tells it as the
+view stands then (`FrameFollowers.commit`).
 
 What reads a frame decides nothing about motion. A layout whose frame is
 read brings its children onto their places, and a size in it travels, as

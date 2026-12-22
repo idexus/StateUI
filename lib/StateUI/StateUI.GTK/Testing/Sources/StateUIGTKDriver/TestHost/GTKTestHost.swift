@@ -206,10 +206,12 @@ extension GTKRuntime {
         (runtime.tree.root?.first(id: id)?.native as? GTKElement)?.view
     }
 
-    /// One display frame at the clock's time, then the layout GTK runs in it.
+    /// One display frame at the clock's time, then the layout GTK runs in it - and again where what a reader of a frame
+    /// said changed it, as the frame clock repeats it (`GTKWindow.reportLaidOut`).
     func frame() {
         runtime.displayCycle.frame(now: frameClock.now())
         layOut()
+        if runtime.frames.reportLaidOut() { layOut() }
     }
 
     /// Runs GTK's layout of the shown window now.
