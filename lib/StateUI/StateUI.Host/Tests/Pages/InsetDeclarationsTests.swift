@@ -46,4 +46,22 @@ final class InsetDeclarationsTests: XCTestCase {
         XCTAssertEqual(words(plain.chromeActions.start), ["A", "B"])
         XCTAssertEqual(words(inset.chromeActions.start), ["A", "B"], "the inset moves neither")
     }
+
+    /// AN ANCHOR BETWEEN TWO DECLARATIONS ADDS NO DEPTH: they keep the order written.
+    func testAnAnchorBetweenDeclarationsAddsNoDepth() throws {
+        let other = false
+        let shown = try page {
+            ViewScope {
+                if other { Text("Other") } else { Text("Body") }
+            }
+            .onCreated {}
+            .toolbar { Button("A").placement(at: .start) }
+            .safeAreaInset(edge: .top) { Text("Banner") }
+            .toolbar { Button("B").placement(at: .start) }
+            .node
+        }
+        XCTAssertNotNil(shown.first(type: .anchor))
+        XCTAssertEqual(Set(shown.declarations(.toolbarGroup).map(\.depth)).count, 1)
+        XCTAssertEqual(words(shown.chromeActions.start), ["A", "B"])
+    }
 }
