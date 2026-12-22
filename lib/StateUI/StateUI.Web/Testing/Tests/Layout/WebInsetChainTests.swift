@@ -226,4 +226,22 @@ final class WebInsetChainTests: XCTestCase {
             if size == 32 { XCTAssertGreaterThan(heading, standing * 1.5, "grown") }
         }
     }
+
+    /// A CHAIN KEEPS A NEGATIVE CONTENT ORIGIN: content top-aligned with margins of -12 at its start and -40 at its top,
+    /// under a heading 30 tall, stands 12 left of the panel and 10 above it, as its margins say.
+    func testAChainKeepsANegativeContentOrigin() throws {
+        let host = WebRuntime.running {
+            Rectangle().fill(.red).height(100).alignment(vertical: .top)
+                .margin(start: -12, top: -40, end: 0, bottom: 0).id("content")
+                .safeAreaInset(edge: .top, spacing: 0) { Rectangle().fill(.blue).height(30) }
+                .width(300).height(180).id("panel")
+        }
+        let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
+        host.settle { node("content") != nil && node("panel") != nil }
+        let (panel, content) = (try XCTUnwrap(node("panel")), try XCTUnwrap(node("content")))
+        let side = { (name: String, node: Int32) in try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().\(name)", on: node)) }
+        host.settle { ((try? side("left", content)) ?? 0) - ((try? side("left", panel)) ?? 0) < -1 }
+        XCTAssertEqual(try side("left", content) - side("left", panel), -12, accuracy: 0.5, "12 left of the panel")
+        XCTAssertEqual(try side("top", content) - side("top", panel), -10, accuracy: 0.5, "10 above it")
+    }
 }

@@ -117,6 +117,48 @@ final class WebPlacingRunTests: XCTestCase {
         XCTAssertEqual(WebPage.style(of: card.node, "top"), "", "no run's corner")
     }
 
+    /// A CHILD TAKEN FROM A RUN INTO A CHAIN STANDS AS ITS AUTHOR WROTE IT: moved straight into a holder standing its
+    /// children by a chain's places, the card is drawn at its own 0.4 at its box, the run's move and opacity let go.
+    func testAChildTakenFromARunIntoAChainStandsAsItsAuthorWroteIt() {
+        let (run, chain) = (WebLayoutView(arrangement: .layers), WebLayoutView(arrangement: .layers))
+        let (card, other) = (WebLayoutView(arrangement: .single), WebLayoutView(arrangement: .single))
+        defer { for view in [run, chain, card, other] { view.release() } }
+        run.setItems([(card, { LayoutValues() })])
+        card.setOpacity(0.4)
+        run.setPlacement(HostPlacements(places: [
+            HostPlacement(
+                bounds: Rect(x: 30, y: 40, width: 100, height: 100), translationX: 0, translationY: 0, rotation: 0,
+                scaleX: 1, scaleY: 1, opacity: 0.5, zIndex: 0, shade: 0),
+        ], direction: .leftToRight))
+        chain.setItems([(other, { LayoutValues() })])
+        chain.standByChain([Rect(x: 0, y: 0, width: 300, height: 20), Rect(x: 0, y: 20, width: 300, height: 160)])
+
+        run.setItems([])
+        chain.setItems([(other, { LayoutValues() }), (card, { LayoutValues() })])
+        XCTAssertNil(card.placedByRun, "the run let go")
+        XCTAssertEqual(Double(WebPage.style(of: card.node, "opacity")) ?? -1, 0.4, accuracy: 0.001, "its own opacity alone")
+        XCTAssertEqual(WebPage.style(of: card.node, "transform"), "", "the run's move gone")
+        XCTAssertEqual(WebPage.style(of: card.node, "top"), "20px", "at the chain's box")
+    }
+
+    /// A LAYERED LAYOUT LEAVING A RUN KEEPS ITS OWN POSITIONING: back in a column's flow, it stands relative again, the
+    /// box its own children are placed in.
+    func testALayeredLayoutLeavingARunKeepsItsOwnPositioning() {
+        let (run, column) = (WebLayoutView(arrangement: .layers), WebLayoutView(arrangement: .stack(.vertical)))
+        let card = WebLayoutView(arrangement: .layers)
+        defer { for view in [run, column, card] { view.release() } }
+        run.setItems([(card, { LayoutValues() })])
+        run.setPlacement(HostPlacements(places: [
+            HostPlacement(
+                bounds: Rect(x: 0, y: 0, width: 100, height: 100), translationX: 0, translationY: 0, rotation: 0,
+                scaleX: 1, scaleY: 1, opacity: 1, zIndex: 0, shade: 0),
+        ], direction: .leftToRight))
+        XCTAssertEqual(WebPage.style(of: card.node, "position"), "absolute")
+        run.setItems([])
+        column.setItems([(card, { LayoutValues() })])
+        XCTAssertEqual(WebPage.style(of: card.node, "position"), "relative", "its own positioning back")
+    }
+
     /// A RUN'S PLACE IS A MOVE, drawn over the layout's corner on a layer of the card's own: what moves every frame
     /// is composed by the browser, with no layout of the page.
     func testARunsPlaceIsAMoveOnALayerOfItsOwn() {

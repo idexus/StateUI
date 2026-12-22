@@ -111,11 +111,12 @@ class WebLayoutView: WebDOMView {
 
     /// Stands `view` at the absolute box `rect`: the place counts its margins already, and no slot bounds it.
     private func standInChain(_ view: WebDOMView, at rect: Rect) {
+        if view.placedByRun != nil { letGoOfOuterPlace(view) }
         view.standsByChain = true
         view.style("position", "absolute")
         view.style("grid-area", nil)
-        view.style("left", WebCSS.pixels(rect.x))
-        view.style("top", WebCSS.pixels(rect.y))
+        view.style("left", WebCSS.signedPixels(rect.x))
+        view.style("top", WebCSS.signedPixels(rect.y))
         view.style("width", WebCSS.pixels(rect.width))
         view.style("height", WebCSS.pixels(rect.height))
         for name in ["right", "bottom", "min-width", "min-height"] { view.style(name, nil) }
@@ -335,20 +336,7 @@ class WebLayoutView: WebDOMView {
     /// across its slot - in a grid's cell, along both axes.
     /// Design: docs/design/platforms/web/layout.md#a-childs-place
     func place(_ view: WebDOMView, _ values: LayoutValues) {
-        // Placed by a run no more: the run let go first, drawn as transparent as the author wrote alone, in the flow
-        // again - the run's position and corner gone, the place's own written below.
-        if view.placedByRun != nil || view.standsByChain {
-            view.placedByRun = nil
-            view.standsByChain = false
-            view.setOpacity(view.opacity)
-            for name in ["position", "top", "left"] { view.style(name, nil) }
-        }
-        if view.placedFromRight {
-            view.style("right", nil)
-            view.placedFromRight = false
-        }
-        view.drawInRun(nil, size: nil)
-        view.style("will-change", nil)
+        letGoOfOuterPlace(view)
         for (side, length) in WebCSS.sides(values.margin, margin: true) { view.style("margin-\(side)", length) }
         // A child is no larger than its slot - across a stack, in a cell, an area or a room it does not scroll in.
         let area = arrangement == .layers ? values.area.map { box(of: $0, margin: values.margin) } : nil
@@ -462,6 +450,25 @@ class WebLayoutView: WebDOMView {
         }
     }
 
+    /// Lets go of a run's or a chain's place of `view`: drawn as transparent as the author wrote alone, its corner,
+    /// move and layer gone, standing by its own positioning again - a layered layout the box its children stand in.
+    /// Design: docs/design/platforms/web/layout.md#a-placing-run
+    private func letGoOfOuterPlace(_ view: WebDOMView) {
+        if view.placedByRun != nil || view.standsByChain {
+            view.placedByRun = nil
+            view.standsByChain = false
+            view.setOpacity(view.opacity)
+            view.style("position", (view as? WebLayoutView)?.arrangement == .layers ? "relative" : nil)
+            for name in ["top", "left"] { view.style(name, nil) }
+        }
+        if view.placedFromRight {
+            view.style("right", nil)
+            view.placedFromRight = false
+        }
+        view.drawInRun(nil, size: nil)
+        view.style("will-change", nil)
+    }
+
     /// A ZStack's child in its area's box, where it stands by its own size and alignments as in any slot - mirrored
     /// right to left, its start edge the room's right - else in the whole room, the one cell every child shares.
     /// Design: docs/design/platforms/web/layout.md#a-childs-area
@@ -491,6 +498,7 @@ class WebLayoutView: WebDOMView {
         let (placement, place, last) = (placements.places[index], placements.writtenPlace(of: index), view.placedByRun)
         view.placedByRun = placement
         if last == nil {
+            view.standsByChain = false
             view.style("position", "absolute")
             view.style("grid-area", nil)
             // The place is a move drawn over the layout's corner, which the browser composes each frame without
