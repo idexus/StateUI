@@ -13,6 +13,9 @@ struct PointerSample: SampleContent, ExampleContent {
     static let title = "Pointer"
     static let summary = "A pointer entering, moving, pressing and letting go over one view."
 
+    /// A phone has no pointer to come over a view: a finger presses and lets go.
+    static let formFactors: Set<FormFactor> = [.tablet, .desktop]
+
     // A gesture sample is not put in a scroller: a scroller would claim the
     // drag before the example heard about it, so the page holds the example
     // still - see SampleContent.scrolls.

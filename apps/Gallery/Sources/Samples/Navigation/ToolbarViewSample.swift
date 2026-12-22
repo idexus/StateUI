@@ -7,6 +7,14 @@ struct ToolbarViewSample: SampleContent, ExampleContent {
     @State private var list = "Milk, eggs"
     @State private var locked = false
     @State private var tools = true
+    @State private var look = BarButtonStyle.automatic
+
+    // The looks this platform gives a bar's buttons: the platform's own first.
+    private var looks: [BarButtonStyle] {
+        [.automatic, .plain, .glass, .rounded].filter {
+            $0 == .automatic || device.honors(BarElementContract.barButtonStyle, on: ToolbarContract.self, value: $0)
+        }
+    }
     // listing: end
 
     static let id = "toolbarView"
@@ -16,8 +24,12 @@ struct ToolbarViewSample: SampleContent, ExampleContent {
     // listing: ToolbarViewSample
     var body: some View {
         VStack {
-            Text("Add bread, lock the list, clear it from More. Turn the tools off: the bar takes no room.")
+            Text("Choose the buttons' look. Add bread, lock the list, clear it from More, turn the tools off.")
                 .font(.size(14))
+
+            Picker(looks, selection: $look) { Self.name(of: $0) }
+                .kind(.segmented)
+                .accessibilityIdentifier("toolbarView.look")
 
             Toggle("Tools", isOn: $tools).kind(.switch)
                 .accessibilityIdentifier("toolbarView.tools")
@@ -37,8 +49,7 @@ struct ToolbarViewSample: SampleContent, ExampleContent {
                 }
             }
             .accessibilityIdentifier("toolbarView.bar")
-            .barButtonStyle(device.honors(BarElementContract.barButtonStyle, on: ToolbarContract.self, value: .plain)
-                ? .plain : .automatic)
+            .barButtonStyle(look)
 
             Text(list.isEmpty ? "Nothing to buy" : list)
                 .accessibilityIdentifier("toolbarView.list")
@@ -49,6 +60,15 @@ struct ToolbarViewSample: SampleContent, ExampleContent {
                 .textColor(Palette.subtle)
         }
         .spacing(16)
+    }
+
+    private static func name(of look: BarButtonStyle) -> String {
+        switch look {
+        case .automatic: "Automatic"
+        case .plain: "Plain"
+        case .glass: "Glass"
+        case .rounded: "Rounded"
+        }
     }
 
     private func add() {

@@ -27,6 +27,9 @@ struct MenuBarSample: SampleContent, ExampleContent {
     static let title = "Menu bar"
     static let summary = "A page's own menus, joined with the platform's by identity."
 
+    /// An iPhone has no menu bar.
+    static func shows(_ device: Device) -> Bool { !(device.info.platform == "iOS" && device.info.formFactor == .phone) }
+
     // listing: MenuBarSample
     var body: some View {
         VStack {
