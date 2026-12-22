@@ -109,7 +109,6 @@ enum WebRealization {
         .complete(PageContract.disappearing),
         .complete(PageContract.navigatedFrom),
         .complete(PageContract.navigatedTo),
-        .complete(PageContract.navigatingFrom),
         .complete(PageContract.showsBackButton),
         .complete(PageContract.showsCloseButton),
         .complete(PageContract.showsNavigationBar),

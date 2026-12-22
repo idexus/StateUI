@@ -159,7 +159,6 @@ enum AndroidRealization {
         .complete(PresentedElementContract.isPresentedChanged, on: PopoverContract.self),
         .complete(PageContract.navigatedFrom),
         .complete(PageContract.navigatedTo),
-        .complete(PageContract.navigatingFrom),
         .partial(PopupElementContract.isOpen, on: PickerContract.self,
             missing: "Android closes the list only when the user does: `false` does not close it."),
         .complete(SessionElementContract.activated, on: SceneContract.self),

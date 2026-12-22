@@ -196,7 +196,6 @@ enum GTKRealization {
         .complete(PresentedElementContract.isPresentedChanged, on: PopoverContract.self),
         .complete(PageContract.navigatedFrom),
         .complete(PageContract.navigatedTo),
-        .complete(PageContract.navigatingFrom),
         .notPlanned(PopupElementContract.closed, on: PickerContract.self, reason: "GTK's drop-down tells no one its list opened or closed."),
         .notPlanned(TextAlignmentElementContract.horizontalTextAlignment, on: PickerContract.self,
             reason: "GTK's drop-down draws its selected option with the factory "

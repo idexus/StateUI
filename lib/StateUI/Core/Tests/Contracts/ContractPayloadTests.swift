@@ -83,7 +83,6 @@ final class ContractPayloadTests: XCTestCase {
         check(PageContract.disappearing)
         check(PageContract.navigatedFrom)
         check(PageContract.navigatedTo)
-        check(PageContract.navigatingFrom)
         check(PopupElementContract.closed)
         check(PopupElementContract.opened)
         check(ChoiceElementContract.selectedIndexChanged, [.number(-1)])

@@ -1894,7 +1894,6 @@ private extension AppKitPageTests {
             .appearing: base,
             .disappearing: base + 1,
             .navigatedTo: base + 2,
-            .navigatingFrom: base + 3,
             .navigatedFrom: base + 4,
         ])
         page.children = .arranged([label])

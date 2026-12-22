@@ -405,7 +405,7 @@ which stands on a page - an arrangement is the page itself - and says what
 that page is by modifier: its values with `.pageTitle`, `.pageIcon`,
 `.pageBackground`, `.showsNavigationBar`, `.showsTitle`, `.pageTitlePosition`,
 `.showsBackButton` and `.backButtonTitle`; its phases with `.onAppearing`, `.onDisappearing`,
-`.onNavigatedTo`, `.onNavigatingFrom` and `.onNavigatedFrom`; and what stands
+`.onNavigatedTo` and `.onNavigatedFrom`; and what stands
 on its bar and over its window with `.toolbar { }` and
 `.overlays { }`
 ([What a view says of its page](../interface/application-and-sessions.md#what-a-view-says-of-its-page)).

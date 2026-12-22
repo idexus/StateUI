@@ -81,7 +81,6 @@ private struct EveryPropertyPage: View {
             .onWindowCloseRequested { true }
             .onDisappearing {}
             .onNavigatedTo {}
-            .onNavigatingFrom {}
             .onNavigatedFrom {}
     }
 }

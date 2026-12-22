@@ -205,17 +205,6 @@ extension View {
         pageSays { $0.modified { $0.addHandler(PageContract.navigatedTo, policy: policy, handler) } }
     }
 
-    /// Runs as navigation is about to leave the page, while it is still on screen.
-    public func onNavigatingFrom(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
-        pageSays { $0.modified { $0.addHandler(PageContract.navigatingFrom, handler) } }
-    }
-
-    /// The same, with a handler that awaits: its `policy` says what the event does when it comes
-    /// again while a run is under way.
-    public func onNavigatingFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Modified {
-        pageSays { $0.modified { $0.addHandler(PageContract.navigatingFrom, policy: policy, handler) } }
-    }
-
     /// Runs once navigation has left the page, its destination on screen.
     public func onNavigatedFrom(_ handler: @escaping @MainActor () throws -> Void) -> Modified {
         pageSays { $0.modified { $0.addHandler(PageContract.navigatedFrom, handler) } }

@@ -208,7 +208,6 @@ enum AppKitRealization {
         .complete(IconElementContract.icon, on: PageContract.self),
         .complete(PageContract.navigatedFrom),
         .complete(PageContract.navigatedTo),
-        .complete(PageContract.navigatingFrom),
         .complete(PageElementContract.title, on: PageContract.self),
         .complete(PickerContract.kind),
         .complete(ToggleContract.kind),

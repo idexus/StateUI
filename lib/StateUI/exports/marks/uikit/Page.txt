@@ -1,11 +1,10 @@
-# revision 11.1
+# revision 12.1
 Page: ✅
 Page.appearing: ✅
 Page.backButtonTitle: ✅
 Page.disappearing: ✅
 Page.navigatedFrom: ✅
 Page.navigatedTo: ✅
-Page.navigatingFrom: ✅
 Page.showsBackButton: ✅
 Page.showsCloseButton: ✅
 Page.showsNavigationBar: ✅

@@ -33,7 +33,7 @@
             },
             ConformanceCase("aPushIsHeardByThePagesInOrder", proves: [
                 VerdictSubject(PageContract.appearing), VerdictSubject(PageContract.disappearing), VerdictSubject(PageContract.navigatedTo),
-                VerdictSubject(PageContract.navigatingFrom), VerdictSubject(PageContract.navigatedFrom),
+                VerdictSubject(PageContract.navigatedFrom),
             ]) { s in
                 let path = State(wrappedValue: [Int]())
                 let log = Received<String>()
@@ -46,9 +46,9 @@
 
                 log.values = []
                 path.wrappedValue = [1]
-                s.settle { log.values.count == 5 }
+                s.settle { log.values.count == 4 }
                 s.expect(log.values, [
-                    "Root navigatingFrom", "Root disappearing", "Root navigatedFrom",
+                    "Root disappearing", "Root navigatedFrom",
                     "Pushed appearing", "Pushed navigatedTo",
                 ], "the root leaves before the pushed page comes")
             },

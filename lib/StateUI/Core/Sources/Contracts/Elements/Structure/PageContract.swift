@@ -45,13 +45,10 @@ public enum PageContract: ElementContract {
     /// The user has arrived at the page.
     public static let navigatedTo = ElementEvent<Self, Void>("navigatedTo", layer: .adaptive)
 
-    /// The user is leaving the page for another.
-    public static let navigatingFrom = ElementEvent<Self, Void>("navigatingFrom", layer: .adaptive)
-
     /// The element's own members.
     public static let members: [any ContractMember] = [
         appearing, backButtonTitle, disappearing, showsBackButton, showsCloseButton, showsNavigationBar,
         showsTitle, titlePosition,
-        navigatedFrom, navigatedTo, navigatingFrom,
+        navigatedFrom, navigatedTo,
     ]
 }

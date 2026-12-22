@@ -86,8 +86,7 @@ final class PagesTests: XCTestCase {
     }
 
     private let first = [EventKey.appearing: Int32(2), .navigatedTo: 3]
-    private let second = [EventKey.appearing: Int32(4), .navigatedTo: 5, .navigatingFrom: 6, .disappearing: 7,
-                          .navigatedFrom: 8]
+    private let second = [EventKey.appearing: Int32(4), .navigatedTo: 5, .disappearing: 7, .navigatedFrom: 8]
 
     /// A window's visible page hears it is shown, navigated to as its stack's top, and then the window that it was
     /// made - before the host shows it.
@@ -113,7 +112,7 @@ final class PagesTests: XCTestCase {
 
         runtime.tree.apply(stackWindow([node("a", .page, events: first)]), complete: false)
 
-        XCTAssertEqual(told, [6, 7, 8, 2, 3])
+        XCTAssertEqual(told, [7, 8, 2, 3])
     }
 
     /// A page made anew where one stood - another view in the stack's place - hears it is shown, as a page pushed

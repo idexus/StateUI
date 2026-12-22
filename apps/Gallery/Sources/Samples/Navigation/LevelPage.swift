@@ -37,7 +37,6 @@ struct LevelPage: View {
     /// reason that was never one - the application waking, a tab bar
     /// rebuilding. Side by side, the difference is the whole lesson.
     @State private var navigatedTo = 0
-    @State private var leaving = 0
     @State private var left = 0
 
     /// What this page asks of its stack's bar: to show, to offer the way back, and where to stand its title.
@@ -58,7 +57,7 @@ struct LevelPage: View {
                 .textColor(Palette.subtle)
                 .textAlignment(horizontal: .center)
 
-            Text("navigated to \(navigatedTo)× · leaving \(leaving)× · left \(left)×")
+            Text("navigated to \(navigatedTo)× · left \(left)×")
                 .font(.size(13))
                 .textColor(Palette.subtle)
                 .textAlignment(horizontal: .center)
@@ -95,14 +94,13 @@ struct LevelPage: View {
         .showsBackButton($offersBack)
         .pageTitlePosition($titlePosition)
         // What this page sees of its own life, one count per moment. Appearing
-        // and disappearing answer visibility; the other three answer a move.
+        // and disappearing answer visibility; the other two answer a move.
         // `onAppearing` runs on every arrival, the first one included, which
         // makes it the moment to refresh what may have changed while the page
         // was covered.
         .onAppearing { arrivals += 1 }
         .onDisappearing { departures += 1 }
         .onNavigatedTo { navigatedTo += 1 }
-        .onNavigatingFrom { leaving += 1 }
         .onNavigatedFrom { left += 1 }
     }
 }

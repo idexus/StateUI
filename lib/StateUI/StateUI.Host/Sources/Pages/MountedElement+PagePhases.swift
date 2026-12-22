@@ -18,7 +18,6 @@ extension MountedElement {
                 tellPhase(.appearing)
                 if reason == .navigation { tellPhase(.navigatedTo) }
             } else {
-                if reason == .navigation { tellPhase(.navigatingFrom) }
                 takePointerOff()
                 tellPhase(.disappearing)
                 if reason == .navigation { tellPhase(.navigatedFrom) }

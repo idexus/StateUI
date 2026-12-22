@@ -107,8 +107,6 @@ final class PlacedTwinsTests: XCTestCase {
         "onNavigatedFrom(policy:_:)",
         "onNavigatedTo(_:)",
         "onNavigatedTo(policy:_:)",
-        "onNavigatingFrom(_:)",
-        "onNavigatingFrom(policy:_:)",
         "onPanUpdated(touchCount:_:)",
         "onPanUpdated(touchCount:policy:_:)",
         "onPinchUpdated(_:)",

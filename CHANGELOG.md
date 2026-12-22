@@ -312,6 +312,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `Button("ⓘ") { window.toggleDebugInspector() }`. `DebugInspectorButton` and `ToolbarButton.debugInspector` are
   gone. [Inspector](docs/design/views/inspector.md)
 
+- **A page leaves in two phases.** `.onNavigatingFrom` is gone: it ran in the turn `.onDisappearing` does, and held no
+  move back. Write `.onDisappearing` for a page going out of sight, whatever hides it, and `.onNavigatedFrom` for one
+  a navigation move left. A page asked before its window closes answers `.onWindowCloseRequested`.
+  [What a view says of its page](docs/interface/application-and-sessions.md#what-a-view-says-of-its-page)
+
 - **A shared gate is a policy.** `Button("Save", gate: saving)` is `Button("Save", policy: .through(saving))`, and every
   event modifier's `gate:` form is its `policy:` form the same way: an event is heard plainly or with a policy, and
   `.through(_:)` passes it through a `Gate` shared with other handlers and tasks. `Task(gate:)` stays. The

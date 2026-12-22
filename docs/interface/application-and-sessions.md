@@ -812,12 +812,11 @@ general visibility from navigation-specific movement:
 | --- | --- |
 | `.onAppearing` | as the page is about to become visible, including a return or tab selection |
 | `.onNavigatedTo` | once a navigation move has arrived at it |
-| `.onNavigatingFrom` | as a navigation move is about to leave it |
 | `.onDisappearing` | as it is covered or left, including a tab selection change |
 | `.onNavigatedFrom` | once the navigation move away from it has completed |
 
 A navigation arrival runs `.onAppearing` and then `.onNavigatedTo`. A
-navigation departure runs `.onNavigatingFrom`, `.onDisappearing`, and then
+navigation departure runs `.onDisappearing` and then
 `.onNavigatedFrom`; a tab switch needs only disappearance and appearance. A
 host does not invent navigation phases for a visibility change that was not a
 navigation move, and a page whose view hears no phase is told none.

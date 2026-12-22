@@ -302,7 +302,7 @@ final class AndroidPagesTests: XCTestCase {
             path.wrappedValue.append(1)
             host.runtime.pump.turn()
             XCTAssertEqual(log.values, [
-                "Root navigatingFrom", "Root disappearing", "Root navigatedFrom",
+                "Root disappearing", "Root navigatedFrom",
                 "Pushed appearing", "Pushed navigatedTo",
             ])
 

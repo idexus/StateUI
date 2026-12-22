@@ -162,7 +162,6 @@ enum UIKitRealization {
         .complete(IconElementContract.icon, on: PageContract.self),
         .complete(PageContract.navigatedFrom),
         .complete(PageContract.navigatedTo),
-        .complete(PageContract.navigatingFrom),
         .complete(PageElementContract.title, on: PageContract.self),
         .complete(ToggleContract.kind),
         .complete(ShortcutElementContract.keyboardShortcut, on: ToggleContract.self),

@@ -10,7 +10,6 @@ extension View {
         onAppearing { log?.values.append("\(name) appearing") }
             .onDisappearing { log?.values.append("\(name) disappearing") }
             .onNavigatedTo { log?.values.append("\(name) navigatedTo") }
-            .onNavigatingFrom { log?.values.append("\(name) navigatingFrom") }
             .onNavigatedFrom { log?.values.append("\(name) navigatedFrom") }
     }
 }

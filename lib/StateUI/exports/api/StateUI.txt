@@ -2523,8 +2523,6 @@ swift.method View.onNavigatedFrom(_:): @MainActor func onNavigatedFrom(_ handler
 swift.method View.onNavigatedFrom(policy:_:): @MainActor func onNavigatedFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method View.onNavigatedTo(_:): @MainActor func onNavigatedTo(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
 swift.method View.onNavigatedTo(policy:_:): @MainActor func onNavigatedTo(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
-swift.method View.onNavigatingFrom(_:): @MainActor func onNavigatingFrom(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified
-swift.method View.onNavigatingFrom(policy:_:): @MainActor func onNavigatingFrom(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified
 swift.method View.onPanUpdated(touchCount:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, _ handler: @escaping @MainActor @Sendable (PanUpdate) throws -> Void) -> Self.Modified
 swift.method View.onPanUpdated(touchCount:policy:_:): @MainActor func onPanUpdated(touchCount: Int? = nil, policy: GatePolicy, _ handler: @escaping ValueEventHandler<PanUpdate>) -> Self.Modified
 swift.method View.onPinchUpdated(_:): @MainActor func onPinchUpdated(_ handler: @escaping @MainActor @Sendable (PinchUpdate) throws -> Void) -> Self.Modified
@@ -3732,7 +3730,6 @@ swift.type.property PageContract.backButtonTitle: static let backButtonTitle: El
 swift.type.property PageContract.disappearing: static let disappearing: ElementEvent<PageContract, Void>
 swift.type.property PageContract.navigatedFrom: static let navigatedFrom: ElementEvent<PageContract, Void>
 swift.type.property PageContract.navigatedTo: static let navigatedTo: ElementEvent<PageContract, Void>
-swift.type.property PageContract.navigatingFrom: static let navigatingFrom: ElementEvent<PageContract, Void>
 swift.type.property PageContract.showsBackButton: static let showsBackButton: ElementProperty<PageContract, Bool>
 swift.type.property PageContract.showsCloseButton: static let showsCloseButton: ElementProperty<PageContract, Bool>
 swift.type.property PageContract.showsNavigationBar: static let showsNavigationBar: ElementProperty<PageContract, Bool>

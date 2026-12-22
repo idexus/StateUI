@@ -348,7 +348,6 @@ extension NodeType {
     static let navigatedFrom = PageContract.navigatedFrom.token
     static let navigatedTo = PageContract.navigatedTo.token
     static let navigating = WebViewContract.navigating.token
-    static let navigatingFrom = PageContract.navigatingFrom.token
     static let opened = PopupElementContract.opened.token
     static let longPressed = ViewContract.longPressed.token
     static let colorChanged = ColorPickerContract.colorChanged.token
