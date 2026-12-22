@@ -324,6 +324,45 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
         XCTAssertEqual(placed.place.width, Double(bound.width), accuracy: 0.5, "placed across that room")
     }
 
+    /// AN EDGE IGNORED WHERE NO BAND STANDS LEAVES THE CHAIN'S MOTION AS IT IS: the inset's spacing grown under the
+    /// panel's law travels its content the same whether or not, in the same change, the content starts ignoring its
+    /// foot, where nothing stands to run under.
+    func testAnEdgeIgnoredWhereNoBandStandsLeavesTheChainsMotion() throws {
+        func travel(ignoringTheFoot: Bool) throws -> [CGFloat] {
+            var now = 0.0
+            let (spacing, foot) = (State(wrappedValue: 0.0), State(wrappedValue: false))
+            let host = AppKitRuntime.running(reducesMotion: false, clock: { now }) {
+                ZStack { Rectangle().fill(.red) }.ignoresSafeArea(foot.wrappedValue ? .bottom : []).id("content")
+                    .safeAreaInset(edge: .top, spacing: spacing.wrappedValue) { Rectangle().fill(.blue).height(20) }
+                    .width(240).height(160).id("panel")
+                    .motionLaw(.eased(.milliseconds(200), curve: .linear))
+            }
+            defer { host.finish() }
+            let panel = try XCTUnwrap(host.viewForTesting(id: .named("panel")))
+            func settle() {
+                host.runtime.pump.turn()
+                panel.window?.contentView?.layoutSubtreeIfNeeded()
+                _ = host.runtime.frames.reportLaidOut()
+            }
+            settle()
+            let content = try XCTUnwrap(host.viewForTesting(id: .named("content")))
+            spacing.wrappedValue = 40
+            if ignoringTheFoot { foot.wrappedValue = true }
+            settle()
+            var seen = [content.convert(content.bounds, to: panel).minY]
+            for _ in 1...5 {
+                now += 40
+                host.advanceAnimationsForTesting()
+                settle()
+                seen.append(content.convert(content.bounds, to: panel).minY)
+            }
+            return seen
+        }
+        let alone = try travel(ignoringTheFoot: false)
+        XCTAssertGreaterThan(alone[1], alone[0] + 1, "the spacing alone travels the content: \(alone)")
+        XCTAssertEqual(try travel(ignoringTheFoot: true), alone, "and the foot ignored besides changes none of it")
+    }
+
     func testBottomInsetGrowsWithTheHeadersFontAndAddsToThePagesClearance() throws {
         let font = State(wrappedValue: 14.0)
         let host = AppKitRuntime.running(reducesMotion: true) {

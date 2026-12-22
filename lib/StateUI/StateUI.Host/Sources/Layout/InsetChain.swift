@@ -22,16 +22,24 @@
     /// The views on the path, its first inset first.
     let path: [MountedElement]
 
+    /// The sides something stands over the room on - a band, a bar - and those of them the content runs under.
+    let covered: Set<RoomSide>
+    let under: Set<RoomSide>
+
     /// Where the chain stands its views, each told by its identity: two chains standing alike place alike.
     struct Standing: Equatable {
         let frames: [ObjectIdentifier: Rect]
         let content: ObjectIdentifier?
         let contentRoom: Rect
         let clearance: Clearance
+        let covered: Set<RoomSide>
+        let under: Set<RoomSide>
     }
 
     var standing: Standing {
-        Standing(frames: frames, content: content.map(ObjectIdentifier.init), contentRoom: contentRoom, clearance: clearance)
+        Standing(
+            frames: frames, content: content.map(ObjectIdentifier.init), contentRoom: contentRoom, clearance: clearance,
+            covered: covered, under: under)
     }
 
     /// Where `element` - a view on the path, an inset's layer, or the content - stands; nil for a content hidden and
@@ -53,10 +61,11 @@
 
     init(
         frames: [ObjectIdentifier: Rect], content: MountedElement?, contentRoom: Rect, places: [InsetAllocation.Place],
-        clearance: Clearance, path: [MountedElement]
+        clearance: Clearance, path: [MountedElement], covered: Set<RoomSide>, under: Set<RoomSide>
     ) {
         (self.frames, self.content, self.contentRoom, self.places, self.clearance, self.path) =
             (frames, content, contentRoom, places, clearance, path)
+        (self.covered, self.under) = (covered, under)
     }
 }
 
@@ -130,7 +139,13 @@ extension MountedElement {
     func ignoredEdgeTurned() {
         guard let head = insetChainReaching else { return }
         head.native.layOutAgain()
-        if let content = InsetPath(from: head, standardSpacing: 0).content { tree?.travelingLayouts.safeAreaTurned(content) }
+        // Only where the content runs under another side something stands on: an edge nothing covers, or one a view
+        // on the path ignored already, moves nothing, and the chain's motion goes on as it would.
+        let path = InsetPath(from: head, standardSpacing: 0)
+        guard let content = path.content, let stood = head.chainStood,
+              path.under.intersection(stood.covered) != stood.under
+        else { return }
+        tree?.travelingLayouts.safeAreaTurned(content)
     }
 
     /// The first inset of the chain whose path reaches this view - a view on it, or the content at its end; nil for
@@ -217,9 +232,16 @@ extension MountedElement {
             }
         }
         if let element = path.content, let content { frames[ObjectIdentifier(element)] = content }
+        let (whole, safe) = (space.whole, allocation.safe)
+        let covered = Set<RoomSide>([
+            safe.y > whole.y ? .top : nil, safe.x > whole.x ? .left : nil,
+            safe.y + safe.height < whole.y + whole.height ? .bottom : nil,
+            safe.x + safe.width < whole.x + whole.width ? .right : nil,
+        ].compactMap { $0 })
         return InsetChainPlaces(
             frames: frames, content: path.content, contentRoom: room, places: allocation.places,
-            clearance: SafeAreaArithmetic.clearance(room: content ?? room, safe: allocation.safe), path: path.passed)
+            clearance: SafeAreaArithmetic.clearance(room: content ?? room, safe: allocation.safe), path: path.passed,
+            covered: covered, under: path.under.intersection(covered))
     }
 }
 
