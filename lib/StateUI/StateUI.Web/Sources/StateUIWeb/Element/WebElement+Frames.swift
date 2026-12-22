@@ -25,7 +25,7 @@ extension WebElement: ViewFrameReporter {
         element.reportFrame(numbers, in: host.runtime)
         // A custom layout laid out to another width says another height of its own, written before the page draws:
         // once a width, so a frame that moved nothing across asks no program.
-        if element.type == .layout, numbers.count >= 4, numbers[2] != programWidthWritten {
+        if element.type == .layout || element.type == .safeAreaInset, numbers.count >= 4, numbers[2] != programWidthWritten {
             programWidthWritten = numbers[2]
             writeProgramSize()
         }

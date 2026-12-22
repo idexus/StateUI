@@ -50,4 +50,23 @@ final class WebInsetChainTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.number("parseFloat(getComputedStyle(e).opacity)", on: body) ?? 0, 0.35,
                        accuracy: 0.01, "as transparent as written")
     }
+
+    /// A CHAIN ASKS ITS OWN SIZE OF THE PAGE: in a column, an inset with a heading 30 tall over a body 100 tall stands
+    /// 130 tall, what follows it below - and 100 where the body runs under the heading.
+    func testAChainAsksItsOwnSizeOfThePage() throws {
+        for under in [false, true] {
+            let host = WebRuntime.running {
+                VStack {
+                    VStack { Text("Body").height(100) }.ignoresSafeArea(under ? .top : []).id("body")
+                        .safeAreaInset(edge: .top, spacing: 0) { Text("Heading").height(30) }.id("inset")
+                    Text("After").id("after")
+                }
+            }
+            let frame = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.frameNumbers() }
+            host.settle { frame("after").map { $0[1] > 0 } == true }
+            XCTAssertEqual(try XCTUnwrap(frame("inset"))[3], under ? 100 : 130, accuracy: 0.5, "the inset, under: \(under)")
+            XCTAssertEqual(try XCTUnwrap(frame("after"))[1], under ? 100 : 130, accuracy: 0.5, "what follows it")
+            XCTAssertEqual(try XCTUnwrap(frame("body"))[1], under ? 0 : 30, accuracy: 0.5, "the body")
+        }
+    }
 }

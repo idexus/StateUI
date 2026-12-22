@@ -34,6 +34,7 @@ extension WebElement {
     /// says by itself, as tall as it says in the width the browser last gave the box.
     /// Design: docs/design/host/layout.md#a-size-written-on-the-view
     func writeProgramSize() {
+        if element.type == .safeAreaInset { return writeInsetChainSize() }
         guard element.type == .layout, let view else { return }
         let said = element.writtenProgramSize()
         view.style("contain-intrinsic-size", said.map { "\(WebCSS.signedPixels($0.width)) \(WebCSS.signedPixels($0.height))" })

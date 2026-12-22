@@ -110,7 +110,18 @@ extension WebElement {
         guard let chain = element.insetChainToPlaceChildren(in: bounds, standardSpacing: 8, measure: Self.measuring)
         else { return nil }
         element.placesChildren(by: chain)
+        if element.beginsInsetChain { writeInsetChainSize() }
         return chain.run(of: element)
+    }
+
+    /// Writes the size the chain this inset begins asks as the size CSS takes its box to have, as a custom layout's
+    /// is; nothing where it begins none, its box sized by what it holds.
+    /// Design: docs/design/host/layout.md#a-size-written-on-the-view
+    func writeInsetChainSize() {
+        guard let view else { return }
+        let size = element.writtenInsetChainSize(standardSpacing: 8, measure: Self.measuring)
+        view.style("contain", size == nil ? nil : "size")
+        view.style("contain-intrinsic-size", size.map { "\(WebCSS.signedPixels($0.width)) \(WebCSS.signedPixels($0.height))" })
     }
 
     /// `element`'s size as the browser lays its view out in a proposal of `width` and `height` - a rail measured in the

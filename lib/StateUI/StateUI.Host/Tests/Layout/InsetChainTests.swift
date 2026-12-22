@@ -190,6 +190,20 @@ final class InsetChainTests: XCTestCase {
         }.left, 0, "narrow in the middle, beside the rail")
     }
 
+    /// A CHAIN'S SIZE IS WRITTEN ON ITS FIRST INSET ALONE: as wide as it asks by itself, as tall as it asks in the
+    /// width its view was last laid out to - words wrapping to two lines in 200 - and nothing on an inset inside it.
+    func testAChainsSizeIsWrittenOnItsFirstInsetAlone() throws {
+        let head = try head {
+            Text("Body").safeAreaInset(edge: .top, spacing: 0) { Text("Heading") }
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
+                .node
+        }
+        XCTAssertEqual(head.writtenInsetChainSize(standardSpacing: 8, measure: measure), Size(width: 300, height: 60))
+        head.laidOutRoom = (200, 180)
+        XCTAssertEqual(head.writtenInsetChainSize(standardSpacing: 8, measure: measure), Size(width: 300, height: 80))
+        XCTAssertNil(try XCTUnwrap(head.insetContentChild).writtenInsetChainSize(standardSpacing: 8, measure: measure))
+    }
+
     /// A CHAIN STANDING OTHERWISE LAYS OUT EVERY HOLDER BELOW ITS PLACER: a heading grown leaves the frames of the
     /// views under it on the path as they stood, yet their children move - so each lays out again, once for each
     /// turn, and nothing above the holder that placed is asked.

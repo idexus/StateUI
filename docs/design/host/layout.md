@@ -533,7 +533,10 @@ the box out by CSS. So the Web writes two answers as one size
 asked with no width, and the height it says in the width the browser last
 gave the box, within the padding - read off the frame the view reports
 (`laidOutRoom`), which it does at the end of the call that changed the page
-and whenever its size moves, before the page draws.
+and whenever its size moves, before the page draws. An inset beginning a
+chain writes the size the chain asks the same way
+(`MountedElement.writtenInsetChainSize`), each time its holder asks the
+chain's run too, since a band or the content measured anew changes it.
 
 ```text
   the box stretched across a column       as tall as the program says in the column's width
