@@ -8,11 +8,11 @@
 public protocol Arrangement: ElementView, BarElement {}
 
 extension Arrangement {
-    /// Stands `content` along `edge` of this arrangement as its own, staying as its pages change: outside its pages
-    /// and bars where the platform permits, else at the nearest place that keeps it the arrangement's own, in its
-    /// order - or left out and said where none does. The last inset written is outermost; each earlier one stands in
-    /// the safe area the outer ones leave, `spacing` apart as a view's inset is. What it returns is the arrangement,
-    /// taking its own modifiers after it.
+    /// Stands `content` along `edge` of this arrangement as its own, around its pages and staying as they change, so a
+    /// field in it keeps the keyboard through a push. It stands outside the arrangement's bars, and under the window's
+    /// where the window shows them itself. The last inset written is outermost; each earlier one stands in the safe
+    /// area the outer ones leave, `spacing` apart as a view's inset is. What it returns is the arrangement, taking its
+    /// own modifiers after it.
     ///
     ///     NavigationStack($path) { Home() } destination: { Detail(item: $0) }
     ///         .safeAreaInset(edge: .top) { Announcement() }

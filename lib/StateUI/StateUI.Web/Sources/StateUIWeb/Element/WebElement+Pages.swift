@@ -21,14 +21,14 @@ extension WebElement {
     /// Stands an arrangement's pages where they go: a stack's one over another, a sidebar view's in its panes.
     func arrangePages() -> Bool {
         let arranged = element.arrangedChildren.compactMap(\.web.placedElement).map { item in
-            (view: item.view!, values: { [weak item] in item?.element.layoutValues ?? LayoutValues() })
+            (view: item.standingView!, values: { [weak item] in item?.element.layoutValues ?? LayoutValues() })
         }
         switch view {
         case let stack as WebNavigationStackView:
             stack.show(
                 arranged.map(\.0),
                 leaving: element.presentedChildren.filter { $0.lifecycle == .exiting }.compactMap { page in
-                    page.web.view.map { (page.mount, $0) }
+                    page.web.standingView.map { (page.mount, $0) }
                 },
                 presented: element.presentedMounts { $0.web.placedElement?.element.mount }.mounts)
         case let split as WebSidebarView:

@@ -34,6 +34,12 @@ final class AppKitPaneView: AppKitSingleChildView, AppKitRoom, AppKitBarredRoom 
         didSet { needsLayout = true }
     }
 
+    /// The insets of the arrangements the column shows; its sidebar view's own stand in the window.
+    let insets = AppKitArrangementInsets()
+
+    /// The space the column's page stands in, past the insets around it; the pane's own before its first layout.
+    private var space: LayoutSpace?
+
     /// The column's visible page's bar at its foot, over the pane's.
     private let footBar = AppKitFootBar()
 
@@ -64,14 +70,15 @@ final class AppKitPaneView: AppKitSingleChildView, AppKitRoom, AppKitBarredRoom 
 
     /// Where the bar at the pane's foot stands; nil where it shows none.
     private var footBarPlace: FootBarPlace? {
-        footBar.superview === self ? footBar.place(safe: safeAreaRect.placed, whole: bounds.placed) : nil
+        footBar.superview === self
+            ? footBar.place(safe: space?.safe ?? safeAreaRect.placed, whole: space?.whole ?? bounds.placed) : nil
     }
 
     /// The room the column's content stands in against the pane's safe area, the bar at its foot standing over it.
     override var childRoom: Rect {
         let page = column?.visiblePage
         return SafeAreaArithmetic.room(
-            safe: footBarPlace?.safe ?? safeAreaRect.placed, whole: bounds.placed,
+            safe: footBarPlace?.safe ?? space?.safe ?? safeAreaRect.placed, whole: space?.whole ?? bounds.placed,
             edges: page?.contentIgnoresSafeArea ?? [], direction: page?.layoutDirection ?? .leftToRight)
     }
 
@@ -81,10 +88,15 @@ final class AppKitPaneView: AppKitSingleChildView, AppKitRoom, AppKitBarredRoom 
 
     override func layout() {
         laysOut?(Double(bounds.width))
+        let pane = LayoutSpace(whole: bounds.placed, safe: safeAreaRect.placed, ground: bounds.placed)
+        let places = column?.visiblePage?.placesAroundPage(
+            past: column?.enclosing(type: .sidebarView), in: pane, measure: AppKitZStackView.measure)
+        let space = insets.stand(places, in: self, over: item?.view, of: pane)
+        self.space = space
         let place = footBarPlace
-        let safe = place?.safe ?? safeAreaRect.placed
+        let safe = place?.safe ?? space.safe
         // The page's space, a chain at its content standing its bands by it. Design: docs/design/host/layout.md#a-rooms-chain
-        column?.visiblePage?.standsContent(in: LayoutSpace(whole: bounds.placed, safe: safe, ground: bounds.placed))
+        column?.visiblePage?.standsContent(in: LayoutSpace(whole: space.whole, safe: safe, ground: space.ground))
         super.layout()
         column?.visiblePage?.keepsScrollerClear(measure: AppKitZStackView.measure)
         footBar.stand(at: place)

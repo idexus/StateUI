@@ -20,7 +20,7 @@ extension WinUIElement {
     }
 
     func layOutAgain() {
-        (view as? WinUILayoutView)?.invalidateArrange()
+        (frame ?? view as? WinUILayoutView)?.invalidateArrange()
     }
 
     func showBarEdges(_ edges: [RoomSide: BarEdge]) {
@@ -34,6 +34,7 @@ extension WinUIElement {
     /// Hands a layout its children's items, in order - a page's slots furnish it and stand in none of its room - and
     /// a label the runs of its spans.
     func arrangeChildren() {
+        if frame != nil { _ = standingView }
         if let items = view as? WinUIItemsView { return items.childrenChanged() }
         if let label = view as? WinUITextView {
             return arrangeRuns(of: label)
@@ -106,7 +107,7 @@ extension WinUIElement {
 
     /// What this element gives the layout it stands in: its view, or the first view of an element drawn by its parent.
     var layoutItem: WinUILayoutChild? {
-        guard let view else { return element.arrangedChildren.lazy.compactMap(\.winUI.layoutItem).first }
+        guard let view = standingView else { return element.arrangedChildren.lazy.compactMap(\.winUI.layoutItem).first }
 
         var item = WinUILayoutChild(view: view, values: element.layoutValues, isShown: isShown)
         item.mount = element.mount

@@ -6,8 +6,7 @@
 
 /// `SafeAreaInsetContract` on a host: a view written along an edge of another stands there, the other clear of it in
 /// the rest of its room, the last written outermost, apart by its spacing or over by less than nothing - each at its
-/// exact place in a panel. An arrangement's own inset is proved by the core, which keeps it the arrangement's; no host
-/// stands it, as each host's register says.
+/// exact place in a panel. An arrangement's own insets stand around its pages and stay as they change.
 @_spi(Host) public enum SafeAreaInsetFamily: ConformanceFamily {
     public static let name = "SafeAreaInset"
 
@@ -59,6 +58,27 @@
                 s.expect(try relative(s, "inner"), Rect(x: 0, y: 30, width: 300, height: 20), within: 1, "the inner under it")
                 s.expect(try relative(s, "content"), Rect(x: 0, y: 50, width: 300, height: 130), within: 1, "the rest")
             },
+            ConformanceCase("aHeadingShownAgainOnceItIsGoneTakesItsBandBack", proves: [
+                VerdictSubject(SafeAreaInsetContract.edge),
+            ], needs: [VerdictSubject(VisualElementContract.isVisible, on: "Rectangle")]) { s in
+                let shown = State(wrappedValue: true)
+                s.start {
+                    Rectangle().fill(.red).id("content")
+                        .safeAreaInset(edge: .top) {
+                            Rectangle().fill(.blue).height(40).isVisible(shown.wrappedValue).id("heading")
+                        }
+                        .width(300).height(180).id("panel")
+                }
+                let heading = try s.element("heading")
+                for (top, visible) in [(40.0, true), (0, false), (40, true)] {
+                    shown.wrappedValue = visible
+                    // A view hidden fades out first: its toolkit hides it once that ends.
+                    try s.settle { try s.held(VisualElementContract.isVisible, on: heading) == visible
+                        && abs(relative(s, "content").y - top) < 0.5 && abs(relative(s, "content").height - 180 + top) < 0.5 }
+                    s.expect(try relative(s, "content"), Rect(x: 0, y: top, width: 300, height: 180 - top), within: 1,
+                             "the content under a heading \(visible ? "shown" : "gone")")
+                }
+            },
             ConformanceCase("anOuterBandTurningMovesTheInnerOnes", proves: [VerdictSubject(SafeAreaInsetContract.edge)]) { s in
                 let (height, spacing, shown) = (State(wrappedValue: 20.0), State(wrappedValue: 0.0), State(wrappedValue: true))
                 s.start {
@@ -103,7 +123,7 @@
                 try s.settle { try abs(content().y - 30) < 1 }
                 s.expect(try content(), Rect(x: 0, y: 30, width: 300, height: 150), within: 1, "over its last ten points")
             },
-        ] + atAPagesFoot
+        ] + atAPagesFoot + aroundAnArrangement
     }
 
     /// A panel 300 by 180 laid out `direction`: a rail 100 wide at the start and a heading 20 tall at the top around

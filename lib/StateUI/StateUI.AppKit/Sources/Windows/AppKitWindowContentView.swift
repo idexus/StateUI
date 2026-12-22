@@ -21,6 +21,14 @@ final class AppKitWindowContentView: NSView, AppKitRoom, AppKitBarredRoom {
     private var pageSpansTitleBar = false
     private let overlaySurface = AppKitOverlayView()
 
+    /// The insets of the arrangements it shows.
+    let insets = AppKitArrangementInsets()
+
+    /// The sidebar view the window shows, spanning it, whose own insets stand around both its panes; nil for another.
+    weak var sidebarView: MountedElement? {
+        didSet { needsLayout = true }
+    }
+
     /// The page's bar at its foot, over the window's.
     private let footBar = AppKitFootBar()
 
@@ -163,7 +171,9 @@ final class AppKitWindowContentView: NSView, AppKitRoom, AppKitBarredRoom {
         band.frame = barBand
         band.brush = barBrush
         if pageSpansTitleBar {
-            page?.frame = bounds
+            let space = LayoutSpace(whole: bounds.placed, safe: safeAreaRect.placed, ground: bounds.placed)
+            let places = sidebarView?.arrangementPlaces(in: space, measure: AppKitZStackView.measure)
+            page?.frame = NSRect(placed: insets.stand(places, in: self, over: page, of: space).whole)
         } else {
             layPage()
         }
@@ -196,10 +206,13 @@ extension AppKitWindowContentView {
     /// Design: docs/design/host/layout.md#the-safe-area
     private func layPage() {
         let whole = Rect(x: 0, y: 0, width: bounds.width, height: bounds.height)
-        let place = footBar.superview === self ? footBar.place(safe: safeAreaRect.placed, whole: whole) : nil
-        let safe = place?.safe ?? safeAreaRect.placed
+        let window = LayoutSpace(whole: whole, safe: safeAreaRect.placed, ground: whole)
+        let space = insets.stand(
+            visiblePage?.placesAroundPage(in: window, measure: AppKitZStackView.measure), in: self, over: page, of: window)
+        let place = footBar.superview === self ? footBar.place(safe: space.safe, whole: space.whole) : nil
+        let safe = place?.safe ?? space.safe
         // The page's space, a chain at its content standing its bands by it. Design: docs/design/host/layout.md#a-rooms-chain
-        visiblePage?.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        visiblePage?.standsContent(in: LayoutSpace(whole: space.whole, safe: safe, ground: space.ground))
         let room = visiblePage?.contentRoom ?? safe
         page?.frame = NSRect(x: room.x, y: room.y, width: room.width, height: room.height)
         visiblePage?.keepsScrollerClear(measure: AppKitZStackView.measure)

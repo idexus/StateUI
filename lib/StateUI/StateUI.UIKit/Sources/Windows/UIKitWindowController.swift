@@ -152,7 +152,7 @@ final class UIKitWindowController {
                 guard let self, let runtime, let element else { return }
                 runtime.goBack(.dismissSheets(shownWindow.sheets.dropFirst(remaining).reversed()), in: element)
             }
-            root.present(sheets.compactMap(\.uiKit.controller), animated: !runtime.reducesMotion())
+            root.present(sheets.compactMap(\.uiKit.standingController), animated: !runtime.reducesMotion())
         }
         shownWindow.arrangement?.uiKit.composeChrome()
         singlePageNavigation?.showTopsBar()
@@ -166,7 +166,7 @@ final class UIKitWindowController {
     /// A single page's navigation controller presents its toolbar items. The page stays mounted as either bar comes or goes.
     private func showArrangement(_ arrangement: MountedElement?) {
         guard let page = arrangement, page.type == PageContract.nodeType, let controller = page.uiKit.controller else {
-            root.show(arrangement?.uiKit.controller)
+            root.show(arrangement?.uiKit.standingController)
             singlePageNavigation = nil
             return
         }
@@ -182,7 +182,7 @@ final class UIKitWindowController {
     /// (`SheetSizeArithmetic`).
     /// Design: docs/design/platforms/uikit/pages.md#sheets
     private func askSize(of sheet: MountedElement) {
-        guard let controller = sheet.uiKit.controller, let bounds = window?.bounds.size else { return }
+        guard let controller = sheet.uiKit.standingController, let bounds = window?.bounds.size else { return }
         let room = SheetRoom(
             least: Self.leastSheet, standard: Size(width: 0, height: 0),
             most: Size(width: Double(bounds.width) - 64, height: Double(bounds.height) - 64))
@@ -239,7 +239,7 @@ final class UIKitWindowController {
             sheetOverlayViews[key] = nil
         }
         for (sheet, overlays) in sheets {
-            guard let controller = sheet.uiKit.controller else { continue }
+            guard let controller = sheet.uiKit.standingController else { continue }
             let overlayView = sheetOverlayViews[ObjectIdentifier(sheet)] ?? UIKitOverlayView()
             sheetOverlayViews[ObjectIdentifier(sheet)] = overlayView
             overlayView.stand(over: controller)

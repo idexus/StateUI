@@ -50,7 +50,7 @@ final class WinUIWindowController {
         stand(changes)
         // The sidebars over the detail stand on the window's background too; the sheets do as they are shown.
         if changes.traits != nil { for split in element.sidebarViews { split.winUI.groundSidebar() } }
-        if let (_, arrangement) = changes.arrangement { window.show(arrangement?.winUI.view) }
+        if let (_, arrangement) = changes.arrangement { window.show(arrangement?.winUI.standingView) }
         showSheets(shownWindow.sheets, in: runtime)
         if let overlays = changes.overlays { window.showOverlays(overlays.compactMap(\.winUI.view)) }
         for (page, sheet) in sheets {
@@ -97,11 +97,11 @@ final class WinUIWindowController {
         let fits = SheetSizeArithmetic.asks(page)
         guard let element, page.bringsABar else {
             return sheet.show(
-                title: "", page: page.winUI.view, back: nil, close: nil, words: CoreLink().chromeWords, fits: fits)
+                title: "", page: page.winUI.standingView, back: nil, close: nil, words: CoreLink().chromeWords, fits: fits)
         }
         let chrome = WindowChrome(window: element, arrangement: page)
         sheet.show(
-            title: chrome.showsTitle ? chrome.title ?? "" : "", page: page.winUI.view,
+            title: chrome.showsTitle ? chrome.title ?? "" : "", page: page.winUI.standingView,
             back: chrome.back.map { back in
                 { [weak element, weak stack = back.stack] in
                     if let element, let stack { runtime.goBack(.pop(stack), in: element) }

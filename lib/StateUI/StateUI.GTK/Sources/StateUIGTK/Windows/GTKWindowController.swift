@@ -57,9 +57,9 @@ final class GTKWindowController {
         if let hidden = changes.hidden { window.setHidden(hidden) }
         if let (_, arrangement) = changes.arrangement {
             if let arrangement, GTKElement.framedTypes.contains(arrangement.type) {
-                window.show(page: arrangement.gtk.view)
+                window.show(page: arrangement.gtk.standingView)
             } else {
-                window.show(arrangement?.gtk.view)
+                window.show(arrangement?.gtk.standingView)
             }
         }
         if let pages = changes.sheets { showSheets(pages, in: runtime) }
@@ -83,11 +83,11 @@ final class GTKWindowController {
     /// closes, the top first, and one new is shown over those before it.
     /// Design: docs/design/platforms/gtk/pages.md#sheets
     private func showSheets(_ pages: [MountedElement], in runtime: HostRuntime) {
-        let change = SheetChange(from: sheets, to: pages) { $0.element === $1 && $1.gtk.view === $0.sheet.page }
+        let change = SheetChange(from: sheets, to: pages) { $0.element === $1 && $1.gtk.standingView === $0.sheet.page }
         for entry in change.leaving { entry.sheet.close() }
         sheets.removeLast(sheets.count - change.kept)
         for page in change.coming {
-            guard let view = page.gtk.view else { continue }
+            guard let view = page.gtk.standingView else { continue }
             // A page stands on the dialog alone - a sheet has no bar of its own; a tabbed view in the frame its
             // switcher stands in.
             let sheet = GTKSheet(page: view, framed: page.type == .tabView)

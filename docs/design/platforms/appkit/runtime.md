@@ -223,6 +223,17 @@ size (`AppKitBarLabelTests`). The strip is made again only where an action
 draws otherwise, and follows the page's actions whenever the window's chrome
 is composed.
 
+## An arrangement's insets
+
+A Mac window holds the bars of every arrangement it shows in its one toolbar,
+so an arrangement's own insets stand under it, in the room showing the pages
+(`AppKitArrangementInsets`): the window's content, a sheet's, a sidebar view's
+pane. The outermost arrangement's stand outermost, and a sidebar view's own
+around both its panes, in the window. They are views of the room and not of any
+page's, so a page pushed or a tab chosen takes none of them out of the window,
+and a field in one keeps the keyboard. A room is asked to lay out again as one
+of them asks another size, as for its bar at the foot.
+
 ## A toolbar standing in content
 
 A `Toolbar` is the strip a page's foot stands (`AppKitBottomToolbar`), as a

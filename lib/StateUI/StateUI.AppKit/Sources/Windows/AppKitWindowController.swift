@@ -200,6 +200,7 @@ final class AppKitWindowController: NSWindowController {
 
         let arrangement = shownWindow.arrangement
         content.visiblePage = arrangement?.visiblePage
+        content.sidebarView = arrangement?.type == .sidebarView ? arrangement : nil
         content.showFootBar(of: arrangement?.type == .sidebarView ? nil : arrangement?.visiblePage)
         (arrangement?.appKit.view as? AppKitSidebarView)?.columnsChanged()
         content.set(

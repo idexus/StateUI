@@ -36,12 +36,12 @@ See [the dictionary](README.md) for how a mark is given.
 
 <table>
 <thead><tr><th>Host</th><th>Created</th><th>Members (87)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>42 ✅ · 4 ☑️ · 39 ✓ · 2 –</td><td>custom <code>NSView</code>, the layout's holder</td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>42 ✅ · 4 ☑️ · 38 ✓ · 3 –</td><td>custom <code>UIView</code>, the layout's holder</td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>66 ✅ · 6 ☑️ · 11 ✓ · 4 –</td><td>custom <code>ViewGroup</code>, the layout's holder</td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>45 ✅ · 4 ☑️ · 30 ✓ · 7 –</td><td>custom <code>Panel</code>, the layout's holder</td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>52 ✅ · 3 ☑️ · 23 ✓ · 8 –</td><td>custom <code>GtkWidget</code>, the layout's holder</td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>58 ✅ · 3 ☑️ · 22 ✓ · 4 –</td><td>CSS grid, one shared cell</td></tr></tbody>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>43 ✅ · 3 ☑️ · 39 ✓ · 2 –</td><td>custom <code>NSView</code>, the layout's holder</td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>43 ✅ · 3 ☑️ · 38 ✓ · 3 –</td><td>custom <code>UIView</code>, the layout's holder</td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>67 ✅ · 5 ☑️ · 11 ✓ · 4 –</td><td>custom <code>ViewGroup</code>, the layout's holder</td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>46 ✅ · 3 ☑️ · 30 ✓ · 7 –</td><td>custom <code>Panel</code>, the layout's holder</td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>53 ✅ · 2 ☑️ · 23 ✓ · 8 –</td><td>custom <code>GtkWidget</code>, the layout's holder</td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>59 ✅ · 2 ☑️ · 22 ✓ · 4 –</td><td>CSS grid, one shared cell</td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/SafeAreaInsetContract.swift`.
@@ -50,8 +50,7 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/SafeAreaInsetCo
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>edge</code></td><td>property</td><td><code>SafeAreaEdge</code></td><td>stateUI</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td></tr>
-<tr><td colspan="9">AppKit, UIKit, Android Views, WinUI 3, GTK 4, Web: An arrangement's own inset - one written on a stack, tabs or a sidebar view - is kept the arrangement's and stands nowhere on the screen.</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>edge</code></td><td>property</td><td><code>SafeAreaEdge</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>spacing</code></td><td>property</td><td><code>Double</code></td><td>stateUI</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>
 

@@ -86,6 +86,20 @@ final class WebElement: NativeElement {
 
     var presentsView: Bool { view != nil }
 
+    /// The view standing for the element where a window, a sheet or another arrangement holds it: its own, or for an
+    /// arrangement holding insets the frame they stand in around it, made once and kept.
+    /// Design: docs/design/host/layout.md#an-arrangements-insets
+    var standingView: WebDOMView? {
+        guard let view, frame != nil || !element.arrangementInsets.isEmpty else { return view }
+        let standing = frame ?? WebArrangementFrame(around: view, of: element)
+        frame = standing
+        standing.stand()
+        return standing
+    }
+
+    /// The frame around an arrangement holding insets; nil until it holds any.
+    private(set) var frame: WebArrangementFrame?
+
     /// A slider's or a stepper's value as it stands on the page, where an animation of it starts.
     func standingValue(_ property: PropertyKey) -> MemberValue? {
         if property == .scrollOffset { return (view as? WebScrollView).map { $0.offset.memberValue } }
@@ -174,6 +188,7 @@ final class WebElement: NativeElement {
         // A view drawn on as it leaves stays on the page, which its holder stands it out of, until its release.
         // Design: docs/design/platforms/web/layout.md#a-view-kept-as-it-leaves
         if !element.staysDrawn { view?.release() }
+        frame?.release()
     }
 
     func releasePresentation() {

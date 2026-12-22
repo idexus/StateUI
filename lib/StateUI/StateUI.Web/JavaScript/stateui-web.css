@@ -808,6 +808,12 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
 
 /* A stack shows its top page. */
 .stateui-stack { display: grid; min-height: 0; min-width: 0; }
+/* An arrangement's own insets around it, each in its track (WebArrangementFrame). On an edge with no inset an inset stands
+   clear of what is over the room there, and the arrangement keeps the depth for its pages. */
+.stateui-arrangement-frame { display: grid; min-height: 0; min-width: 0; }
+.stateui-arrangement-frame > * { min-height: 0; min-width: 0; }
+.stateui-arrangement-frame > [data-side="across"] { margin: 0 var(--stateui-over-right) 0 var(--stateui-over-left); }
+.stateui-arrangement-frame > [data-side="down"] { margin: var(--stateui-over-top) 0 var(--stateui-over-bottom) 0; }
 .stateui-stack > [data-covered] { display: none !important; }
 
 /* A collection: a scroller asking for no room of its own, over a cell an entry - down, across or in columns - one

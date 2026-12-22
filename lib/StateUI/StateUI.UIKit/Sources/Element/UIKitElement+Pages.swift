@@ -123,14 +123,14 @@ extension UIKitElement {
     func composeChrome() {
         switch type {
         case .page:
-            if let controller {
+            if let controller = standingController {
                 chrome.show(
                     on: controller.navigationItem, barSize: UIKitNavigationController.barBackground(of: controller),
                     buttons: &barButtonsSaid)
                 toolbar.show(on: controller, items: &toolbarItemsSaid)
             }
         case .tabView:
-            if let controller {
+            if let controller = standingController {
                 chrome.show(
                     on: controller.navigationItem, barSize: UIKitNavigationController.barBackground(of: controller),
                     buttons: &barButtonsSaid)
@@ -162,18 +162,18 @@ extension UIKitElement {
             guard let navigation = controller as? UIKitNavigationController else { return }
             navigation.onPopped = { [weak self] staying in self?.userPopped(staying: staying) }
             navigation.showsBar = { [weak self] shown in
-                self?.arranged.first { $0.controller === shown }?.element.showsTheStacksBar ?? true
+                self?.arranged.first { $0.standingController === shown }?.element.showsTheStacksBar ?? true
             }
             navigation.onBarResized = { [weak self] in self?.paintBarsGradientAgain() }
             // A page comes in wearing its own bar: UIKit takes the bar's look as the move starts, which a layout in
             // the same turn - a sidebar going - can start before the window's chrome is composed.
             arranged.forEach { $0.composeChrome() }
-            navigation.setPages(arranged.compactMap(\.controller), reducingMotion: host?.reducesMotion() ?? true)
+            navigation.setPages(arranged.compactMap(\.standingController), reducingMotion: host?.reducesMotion() ?? true)
         case .tabView:
             guard let tabs = controller as? UIKitTabBarController else { return }
             let shownInstead = tabs.show(
                 arranged.compactMap { tab in
-                    tab.controller.map { (tab.element.id, $0, tab.value(PageElementContract.title.token)?.string ?? "", HostPicture(tab.value(.icon))) }
+                    tab.standingController.map { (tab.element.id, $0, tab.value(PageElementContract.title.token)?.string ?? "", HostPicture(tab.value(.icon))) }
                 },
                 requested: element.whole(.selectedTab))
             if let shownInstead { host?.runtime.tabShownInstead(element, shownInstead) }
@@ -181,7 +181,8 @@ extension UIKitElement {
             tabs.onBarResized = { [weak self] in self?.paintBarsGradientAgain() }
         case .sidebarView:
             guard let split = controller as? UIKitSidebarViewController else { return }
-            split.show(sidebar: arranged.first?.controller, detail: arranged.dropFirst().first?.controller)
+            split.show(
+                sidebar: arranged.first?.standingController, detail: arranged.dropFirst().first?.standingController)
             split.onPresentationChanged = { [weak self] presented in self?.sidebarChanged(to: presented) }
             if let host { split.slide(on: host.runtime.sidebarSlides, mount: element.mount) }
             if changed.contains(.showsSidebar) { split.present(value(.showsSidebar)?.bool == true) }

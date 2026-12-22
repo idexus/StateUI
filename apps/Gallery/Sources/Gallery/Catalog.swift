@@ -427,6 +427,7 @@ final class Catalog {
                 Sample(ShareSample()),
                 Sample(ToolbarSample(nav: nav)),
                 Sample(PageFootSample()),
+                Sample(StackInsetSample()),
                 Sample(ToolbarViewSample()),
                 Sample(ToolbarLayersSample(nav: nav)),
                 Sample(MenuBarSample()),

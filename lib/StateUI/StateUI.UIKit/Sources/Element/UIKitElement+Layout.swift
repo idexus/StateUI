@@ -21,7 +21,7 @@ extension UIKitElement {
 
     /// A page is laid out by its controller.
     func layOutAgain() {
-        (controller?.view ?? view)?.setNeedsLayout()
+        (container?.view ?? controller?.view ?? view)?.setNeedsLayout()
     }
 
     func arrangeChildren() {

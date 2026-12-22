@@ -1196,9 +1196,14 @@ bar. On a side with no inset it reaches the room's edge, under what covers that.
 No page runs under an arrangement's inset, so it draws no edge.
 
 A host whose arrangement is a view holds it in a frame with the insets' views
-around it (Android's `AndroidArrangementFrame`), made as it first holds an inset
+around it - Android's, GTK's and WinUI's `…ArrangementFrame`, a CSS grid on the
+Web, a container on UIKit - made as it first holds an inset
 and kept from then on, and shows the frame wherever a window, a sheet or another
-arrangement would show the view (`standingView`).
+arrangement would show the view (`standingView`). A host whose window shows
+every arrangement's bars itself - AppKit's toolbar - stands the insets of all
+the arrangements around the page in the one room under them, the outermost
+arrangement's first (`placesAroundPage`); a bar of the window's stands beyond a
+top inset then, and shows no edge over it (`standsPastAnArrangementsInset`).
 
 ## A bar at the foot
 

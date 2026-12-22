@@ -21,7 +21,7 @@ extension GTKElement {
     }
 
     func layOutAgain() {
-        if let view { gtk_widget_queue_allocate(view.widget) }
+        if let view = frame ?? view { gtk_widget_queue_allocate(view.widget) }
     }
 
     func showBarEdges(_ edges: [RoomSide: BarEdge]) {
@@ -35,6 +35,7 @@ extension GTKElement {
     /// Hands a layout its children's items, in order - a page's slots furnish its header bar and stand in none of
     /// its room - and a label the runs of its spans.
     func arrangeChildren() {
+        if frame != nil { _ = standingView }
         if let items = view as? GTKItemsView { return items.childrenChanged() }
         if let label = view as? GTKTextView {
             return arrangeRuns(of: label)
@@ -109,7 +110,7 @@ extension GTKElement {
 
     /// What this element gives the layout it stands in: its view, or the first view of an element drawn by its parent.
     var layoutItem: GTKLayoutChild? {
-        guard let view else { return element.arrangedChildren.lazy.compactMap(\.gtk.layoutItem).first }
+        guard let view = standingView else { return element.arrangedChildren.lazy.compactMap(\.gtk.layoutItem).first }
 
         var item = GTKLayoutChild(view: view, values: element.layoutValues, isShown: isShown)
         item.mount = element.mount

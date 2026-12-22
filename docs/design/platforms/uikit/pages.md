@@ -30,6 +30,18 @@ slides. A frame report's safe area is that same one -
 the page's, under its stack's bar as well as the status bar - so a view at its
 page's top corner reads nothing from it.
 
+## An arrangement's insets
+
+An arrangement holding insets of its own stands in a container
+(`UIKitArrangementController`) with their views around its controller's: the
+window's root, a tab, a column and a sheet hold the container, and the stack's,
+the tabs' or the split's controller is its child. UIKit works the child's safe
+area out from where it stands, so a navigation bar under a banner no longer
+reaches under the status bar and a tab bar over a player keeps clear of nothing.
+The container keeps clear of the keyboard at its foot as a page does, so an
+inset there stands on it. What UIKit reads off the controller it holds - a
+stack's navigation item, a tab's - is written on the container.
+
 ## The keyboard
 
 A page stands clear of the keyboard docked at its screen's foot, as of the

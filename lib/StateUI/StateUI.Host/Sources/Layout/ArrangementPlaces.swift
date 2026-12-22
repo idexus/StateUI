@@ -28,7 +28,28 @@ extension MountedElement {
     public func arrangementPlaces(
         in space: LayoutSpace, measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
     ) -> ArrangementPlaces? {
-        let standing = arrangementBands
+        Self.places(of: arrangementBands, in: space, measure: measure)
+    }
+
+    /// Where the insets of the arrangements around this page stand in `space`, the outermost arrangement's first -
+    /// those further in than `arrangement` alone, where one is given - and what they leave the page; nil for none: a
+    /// host whose window shows every arrangement's bars itself stands them all in the one room under its bars.
+    /// Design: docs/design/host/layout.md#an-arrangements-insets
+    public func placesAroundPage(
+        past arrangement: MountedElement? = nil, in space: LayoutSpace,
+        measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
+    ) -> ArrangementPlaces? {
+        let around = arrangementsAround
+        let inner = around.firstIndex { $0 === arrangement }.map { Array(around[($0 + 1)...]) } ?? around
+        return Self.places(of: inner.flatMap(\.arrangementBands), in: space, measure: measure)
+    }
+
+    private typealias Standing = (inset: MountedElement, layer: MountedElement, band: SafeAreaInsetArithmetic.Band)
+
+    private static func places(
+        of standing: [Standing], in space: LayoutSpace,
+        measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
+    ) -> ArrangementPlaces? {
         guard !standing.isEmpty else { return nil }
         let allocation = SafeAreaInsetArithmetic.allocate(
             standing.map(\.band), whole: space.whole, safe: space.safe, ground: space.ground
@@ -60,8 +81,21 @@ extension MountedElement {
             band: { index, width, height in measure(standing[index].layer, width, height) }, content: pages)
     }
 
+    /// The insets around this arrangement, the outermost first, each with the side it stands on and whether it shows a
+    /// view: what a host whose toolkit allocates the bands itself reads.
+    public var arrangementSides: [(inset: MountedElement, side: RoomSide, shows: Bool)] {
+        arrangementBands.map { ($0.inset, $0.band.side, $0.band.shows) }
+    }
+
+    /// Whether this page stands past an inset of an arrangement around it at `side`: a bar of the window's there stands
+    /// beyond the inset, touches none of the page's rows and shows no edge.
+    /// Design: docs/design/host/layout.md#an-arrangements-insets
+    public func standsPastAnArrangementsInset(at side: RoomSide) -> Bool {
+        arrangementsAround.contains { $0.arrangementSides.contains { $0.shows && $0.side == side } }
+    }
+
     /// The insets around this arrangement with their layers and bands, the outermost first.
-    private var arrangementBands: [(inset: MountedElement, layer: MountedElement, band: SafeAreaInsetArithmetic.Band)] {
+    private var arrangementBands: [Standing] {
         arrangementInsets.compactMap { inset in
             inset.band.flatMap { band in inset.insetLayer.map { (inset, $0, band) } }
         }

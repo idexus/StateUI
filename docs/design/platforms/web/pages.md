@@ -242,6 +242,18 @@ together, never their sum nor nothing on the way, whichever of the chain's
 holders places first. The room's own part is the depths alone: none of it in
 numbers.
 
+## An arrangement's insets
+
+An arrangement holding insets of its own stands in a frame
+(`WebArrangementFrame`), a CSS grid: a track for each inset along its side, the
+arrangement in the middle. The outermost inset spans the whole of its side, each
+further in what those outside it left, so the browser allocates the bands as
+their views size, and none is measured by the host. The frame pads by what
+stands over the room on each side an inset shows on (`data-pads`), and nothing
+inside keeps clear of it again; on a side with none the insets stand clear of it
+by a margin and the arrangement keeps the depth for its pages. The window's bar
+stands beyond the frame, so past a top inset it shows no edge.
+
 ## The keyboard
 
 A phone's browser lays its keyboard over the page and leaves the page's own

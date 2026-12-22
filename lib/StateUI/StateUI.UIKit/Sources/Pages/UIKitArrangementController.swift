@@ -1,0 +1,83 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+#if os(iOS)
+import UIKit
+@_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
+
+/// An arrangement of pages with its own insets around it: a container over the arrangement's own controller, each
+/// inset's view in its band - so a page pushed or a tab chosen moves none of them.
+/// Design: docs/design/platforms/uikit/pages.md#an-arrangements-insets
+@MainActor
+final class UIKitArrangementController: UIViewController, UIKitSheetStanding {
+    /// What runs once the controller has left the screen, as a sheet (`UIKitSheetStanding`).
+    var leftScreen: (() -> Void)?
+
+    private weak var element: MountedElement?
+    private let arrangement: UIViewController
+    private var held: [UIView] = []
+
+    init(around arrangement: UIViewController, of element: MountedElement) {
+        (self.arrangement, self.element) = (arrangement, element)
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("UIKitArrangementController is made in code")
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        addChild(arrangement)
+        view.addSubview(arrangement.view)
+        arrangement.didMove(toParent: self)
+        stand()
+        // The insets stand on the keyboard as it moves, within its animation.
+        // Design: docs/design/platforms/uikit/pages.md#the-keyboard
+        UIKitKeyboardPlace.follow(view)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        leftScreen?()
+    }
+
+    override var childForStatusBarStyle: UIViewController? { arrangement }
+    override var childForStatusBarHidden: UIViewController? { arrangement }
+    override var childForHomeIndicatorAutoHidden: UIViewController? { arrangement }
+
+    /// Holds the insets' views as the arrangement holds them now.
+    func stand() {
+        guard isViewLoaded else { return }
+        let views = (element?.arrangementInsets ?? []).compactMap(\.uiKit.view)
+        for gone in held where gone.superview === view && !views.contains(where: { $0 === gone }) { gone.removeFromSuperview() }
+        for shown in views where shown.superview !== view { view.addSubview(shown) }
+        held = views
+        view.setNeedsLayout()
+    }
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        view.setNeedsLayout()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        var insets = view.safeAreaInsets
+        insets.bottom = SafeAreaArithmetic.bottom(system: insets.bottom, keyboard: UIKitKeyboardPlace.height(over: view))
+        let (whole, inside) = (view.bounds, view.bounds.inset(by: insets))
+        let space = LayoutSpace(
+            whole: Rect(x: 0, y: 0, width: whole.width, height: whole.height),
+            safe: Rect(x: inside.minX, y: inside.minY, width: inside.width, height: inside.height),
+            ground: Rect(x: 0, y: 0, width: whole.width, height: whole.height))
+        let places = element?.arrangementPlaces(in: space, measure: UIKitZStackView.measure)
+        for (inset, frame) in places?.insets ?? [] {
+            inset.uiKit.view?.frame = CGRect(x: frame.x, y: frame.y, width: frame.width, height: frame.height)
+        }
+        let room = (places?.space ?? space).whole
+        arrangement.view.frame = CGRect(x: room.x, y: room.y, width: room.width, height: room.height)
+    }
+}
+#endif

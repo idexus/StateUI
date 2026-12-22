@@ -8,8 +8,7 @@ public enum SafeAreaInsetContract: ElementContract {
     public static let nodeType: NodeType = "SafeAreaInset"
 
     /// Each host stands the view where its platform lets a view stand along that edge: on a page within its bars;
-    /// around an arrangement outside its pages and bars where the platform permits, else at the nearest place that
-    /// keeps it the arrangement's own, in its order - and where none does, it is left out and said.
+    /// around an arrangement outside its pages and its bars, under the window's where the window shows them itself.
     public static let layer: ElementLayer = .adaptive
 
     /// Around a view it is the view its parent places, with what a view's modifier writes after it; around an

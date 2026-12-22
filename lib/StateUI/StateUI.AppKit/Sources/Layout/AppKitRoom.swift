@@ -14,6 +14,9 @@ protocol AppKitRoom: NSView {}
 /// A room whose page's bars show their edges in views of the room's own: a window's content, a sidebar view's pane.
 @MainActor
 protocol AppKitBarredRoom: NSView {
+    /// The insets of the arrangements it shows.
+    var insets: AppKitArrangementInsets { get }
+
     /// Shows the edges `page`'s bars show now, where it is the page this room shows.
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
     func showBarEdges(of page: MountedElement)

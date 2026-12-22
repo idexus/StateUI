@@ -104,6 +104,7 @@ extension GTKElement {
             // Asked to measure again, a layout is allocated again too, its children arranged anew: one whose own size
             // stays would otherwise lay a child at its former place. Design: docs/design/platforms/gtk/layout.md#measured-again
             (each.gtk.view as? GTKLayoutView)?.invalidateMeasurements()
+            each.gtk.frame?.invalidateMeasurements()
             // A button holding content keeps its content's size in a layout of its own, which is no element's view.
             (each.gtk.view as? GTKButtonView)?.contentLayout?.forgetMeasurements()
             (each.gtk.view as? GTKToggleView)?.contentLayout?.forgetMeasurements()

@@ -54,6 +54,11 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
         layTheStacksBar(animated: animated)
     }
 
+    /// Whether the tabs are what `stack` shows, themselves or in the container their insets stand in.
+    private func stands(on stack: UINavigationController) -> Bool {
+        stack.topViewController === self || stack.topViewController.map { $0 === parent } == true
+    }
+
     /// What runs as the tab bar takes another width - laid out the first time, the device turned, the window resized.
     var onBarResized: (() -> Void)?
     private var barWidth: CGFloat = 0
@@ -67,7 +72,7 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        guard let stack = uiKitsOwnStack, stack.topViewController !== self else { return }
+        guard let stack = uiKitsOwnStack, !stands(on: stack) else { return }
         stack.setNavigationBarHidden(false, animated: animated)
     }
 
@@ -77,7 +82,7 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
     }
 
     private func layTheStacksBar(animated: Bool) {
-        guard let stack = uiKitsOwnStack, stack.topViewController === self,
+        guard let stack = uiKitsOwnStack, stands(on: stack),
               stack.isNavigationBarHidden == showsTheStacksBar
         else { return }
         stack.setNavigationBarHidden(!showsTheStacksBar, animated: animated)

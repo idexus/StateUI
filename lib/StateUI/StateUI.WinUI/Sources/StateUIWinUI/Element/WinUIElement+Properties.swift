@@ -118,6 +118,7 @@ extension WinUIElement {
         let walk = element.measuredUpward()
         for each in walk.layouts {
             (each.winUI.view as? WinUILayoutView)?.forgetMeasurements()
+            each.winUI.frame?.forgetMeasurements()
             // A button holding content keeps its content's size in a layout of its own, which is no element's view.
             (each.winUI.view as? WinUIButtonView)?.contentLayout?.forgetMeasurements()
             (each.winUI.view as? WinUIToggleView)?.contentLayout?.forgetMeasurements()

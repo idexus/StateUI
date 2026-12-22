@@ -132,6 +132,7 @@ extension WebElement {
         // A size written anew measures otherwise for the layout program placing this one, as a program's own does.
         guard size != writtenProgramSize else { return }
         writtenProgramSize = size
+        element.parent?.web.frame?.stand()
         if let runtime = host?.runtime { element.parent?.viewsSizedAnew(in: runtime)?.native.invalidateMeasurements() }
     }
 

@@ -36,9 +36,11 @@ final class AppKitBarEdgeView: NSView {
     /// A click on the band goes on to the page under it.
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 
-    /// Shows the edge `page`'s bar at this side shows, over the whole of the band.
+    /// Shows the edge `page`'s bar at this side shows, over the whole of the band; none where an arrangement's inset
+    /// stands between the window's toolbar and the page.
     func showEdge(of page: MountedElement?) {
-        let edge = page?.barEdges[side].flatMap { macOSDrawsItsEdge && $0.treatment == .automatic ? nil : $0 }
+        let apart = side == .top && page?.standsPastAnArrangementsInset(at: .top) == true
+        let edge = (apart ? nil : page)?.barEdges[side].flatMap { macOSDrawsItsEdge && $0.treatment == .automatic ? nil : $0 }
         isHidden = edge == nil
         ground.show(edge?.ground(over: bounds.placed, at: side, hue: page?.pageHue), in: window)
     }

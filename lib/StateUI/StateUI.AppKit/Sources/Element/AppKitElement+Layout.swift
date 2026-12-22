@@ -29,7 +29,7 @@ extension AppKitElement {
     /// A page is laid out by what holds it: its window, a sidebar view's pane.
     func layOutAgain() {
         view?.needsLayout = true
-        guard type == .page else { return }
+        guard type == .page || element.isArrangement else { return }
         view?.window?.contentView?.needsLayout = true
         var holder = view?.superview
         while let each = holder {

@@ -252,7 +252,11 @@ final class WebWindowBar: WebDOMView {
     }
 
     private func showEdges() {
-        let (page, side) = (pageUnder?.barEdges[.top], sideUnder?.barEdges[.top])
+        // The window's bar stands beyond an inset of an arrangement's, and no row passes under it there.
+        let edge = { (page: MountedElement?) in
+            page?.standsPastAnArrangementsInset(at: .top) == true ? nil : page?.barEdges[.top]
+        }
+        let (page, side) = (edge(pageUnder), edge(sideUnder))
         attribute("data-under", page == nil ? nil : "")
         attribute("data-side-under", side == nil ? nil : "")
         attribute("data-edge", page?.linedHard == true ? "hard" : nil)

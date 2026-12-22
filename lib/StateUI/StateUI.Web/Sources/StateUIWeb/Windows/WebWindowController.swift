@@ -88,7 +88,7 @@ final class WebWindowController {
             WebRelay.keepPageColor(Self.pageColor(traits.background))
             groundTheSurfacesOverThePage(element)
         }
-        if let (_, arrangement) = changes.arrangement { window.show(arrangement?.web.view) }
+        if let (_, arrangement) = changes.arrangement { window.show(arrangement?.web.standingView) }
         if let overlays = changes.overlays { window.showOverlays(overlays.compactMap(\.web.view)) }
         if let pages = changes.sheets { showSheets(pages) }
         if changes.sheets != nil || changes.sheetOverlays != nil { laySheetOverlays() }
@@ -136,7 +136,7 @@ final class WebWindowController {
     /// closes, the top first, and one new is shown over those before it.
     /// Design: docs/design/platforms/web/pages.md#sheets
     private func showSheets(_ pages: [MountedElement]) {
-        let change = SheetChange(from: sheets, to: pages) { $0.element === $1 && $1.web.view === $0.sheet.page }
+        let change = SheetChange(from: sheets, to: pages) { $0.element === $1 && $1.web.standingView === $0.sheet.page }
         for entry in change.leaving {
             // A page the tree keeps as its sheet closes moves out with it; the tree lets it go once it is out.
             guard entry.element.lifecycle == .exiting else {
@@ -152,7 +152,7 @@ final class WebWindowController {
         }
         sheets.removeLast(sheets.count - change.kept)
         for page in change.coming {
-            guard let view = page.web.view else { continue }
+            guard let view = page.web.standingView else { continue }
             let sheet = WebSheet(page: view)
             sheet.onClosedByUser = { [weak self] in self?.dismissTopSheet() }
             sheet.bar.onBack = { [weak self] in

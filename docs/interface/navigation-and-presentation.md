@@ -50,8 +50,10 @@ struct MainPage: View {
 
 An arrangement of pages - `NavigationStack`, `TabView`, `SidebarView` - wears
 `Arrangement`. What is written on it stays its own: an inset along one of
-its edges stays as its pages come and go, and the arrangement's own modifiers
-follow it in any order:
+its edges stands around its pages and its bars - under the window's bar where
+the window shows them itself, as on the Mac and the Web - and stays as they
+change, so a field in it keeps the keyboard through a push. The arrangement's
+own modifiers follow it in any order:
 
 ```swift
 struct OfflinePage: View {

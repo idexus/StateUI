@@ -114,6 +114,20 @@ final class UIKitElement: NativeElement {
 
     var presentsView: Bool { view != nil }
 
+    /// The controller standing for a page or an arrangement where a window, a sheet or another arrangement holds it: its
+    /// own, or for an arrangement holding insets the container they stand in around it, made once and kept.
+    /// Design: docs/design/host/layout.md#an-arrangements-insets
+    var standingController: UIViewController? {
+        guard let controller, container != nil || !element.arrangementInsets.isEmpty else { return controller }
+        let standing = container ?? UIKitArrangementController(around: controller, of: element)
+        container = standing
+        standing.stand()
+        return standing
+    }
+
+    /// The container around an arrangement holding insets; nil until it holds any.
+    private(set) var container: UIKitArrangementController?
+
     func standingValue(_ property: PropertyKey) -> MemberValue? {
         switch property {
         case .opacity: drawing.map { .number($0.opacity) }
