@@ -207,6 +207,20 @@ final class InsetChainTests: XCTestCase {
         }, 0, "40 down by its own margin")
     }
 
+    /// A SCROLLER IN AN AREA KEEPS CLEAR WHAT COVERS IT THERE: under a band 30 tall, a ZStack standing its scroller in
+    /// an area 40 down keeps nothing clear, one 20 down keeps 10 - where the ZStack places it, by its own arithmetic.
+    func testAScrollerInAnAreaKeepsClearWhatCoversItThere() throws {
+        for (down, kept) in [(40.0, 0.0), (20, 10)] {
+            let head = try head {
+                ZStack { ScrollView { Text("Rows") }.area(.absolute(Rect(x: 0, y: down, width: 300, height: 140))) }
+                    .ignoresSafeArea(.top)
+                    .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                    .node
+            }
+            XCTAssertEqual(try places(head).clearance.top, kept, "an area \(down) down")
+        }
+    }
+
     /// A CHAIN'S SIZE IS WRITTEN ON ITS FIRST INSET ALONE: as wide as it asks by itself, as tall as it asks in the
     /// width its view was last laid out to - words wrapping to two lines in 200 - and nothing on an inset inside it.
     func testAChainsSizeIsWrittenOnItsFirstInsetAlone() throws {

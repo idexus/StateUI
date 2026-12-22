@@ -96,22 +96,42 @@ extension MountedElement {
     }
 
     /// Where the scroller `content` is, or holds alone, stands with `content` at `frame`: each view on the way to it
-    /// stands its child in what its padding leaves, the child's margins kept clear, filling the rest - `frame` itself
-    /// where `content` holds no scroller alone.
+    /// places its child as its own arithmetic does - a ZStack by its area and alignment, a stack along its axis -
+    /// measured (`measure`) as its holder measures; any other stands it in what its padding leaves, its margins clear,
+    /// filling the rest. `frame` itself where `content` holds no scroller alone.
     /// Design: docs/design/host/layout.md#an-inset-chain
-    static func viewport(from content: MountedElement, at frame: Rect) -> Rect {
+    @MainActor
+    static func viewport(
+        from content: MountedElement, at frame: Rect,
+        measure: (_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size
+    ) -> Rect {
         let walk = content.scrollerWalk
         guard walk.last?.isScroller == true else { return frame }
-        return zip(walk, walk.dropFirst()).reduce(frame) { frame, step in
-            let (holder, child) = step
-            guard !holder.wrapsContent else { return frame }
-            let padding = holder.insets(.padding).sides(in: holder.layoutDirection)
-            let margin = child.layoutValues.margin.sides(in: holder.layoutDirection)
-            let (left, top) = (padding.left + margin.left, padding.top + margin.top)
-            return Rect(
-                x: frame.x + left, y: frame.y + top,
-                width: max(0, frame.width - left - padding.right - margin.right),
-                height: max(0, frame.height - top - padding.bottom - margin.bottom))
+        return withoutActuallyEscaping(measure) { measure in
+            zip(walk, walk.dropFirst()).reduce(frame) { frame, step in
+                let (holder, child) = step
+                guard !holder.wrapsContent else { return frame }
+                let item = MeasuredChild(values: child.layoutValues, isShown: true) { measure(child, $0, $1) }
+                let (padding, direction) = (holder.insets(.padding), holder.layoutDirection)
+                switch holder.type {
+                case .zStack:
+                    return ZStackArithmetic.places(of: [item], in: frame, padding: padding, direction: direction).first
+                        .flatMap { $0 } ?? frame
+                case .stack:
+                    let orientation = holder.value(StackContract.orientation.token).flatMap(Orientation.init(memberValue:))
+                        ?? .vertical
+                    return StackArithmetic.places(
+                        of: [item], orientation: orientation, spacing: 0, padding: padding, in: frame, direction: direction
+                    ).first.flatMap { $0 } ?? frame
+                default:
+                    let inside = padding.sides(in: direction), margin = child.layoutValues.margin.sides(in: direction)
+                    let (left, top) = (inside.left + margin.left, inside.top + margin.top)
+                    return Rect(
+                        x: frame.x + left, y: frame.y + top,
+                        width: max(0, frame.width - left - inside.right - margin.right),
+                        height: max(0, frame.height - top - inside.bottom - margin.bottom))
+                }
+            }
         }
     }
 
@@ -333,7 +353,9 @@ extension MountedElement {
             }
         }
         if let element = path.content, let content { frames[ObjectIdentifier(element)] = content }
-        let viewport = path.content.flatMap { element in content.map { Self.viewport(from: element, at: $0) } }
+        let viewport = path.content.flatMap { element in
+            content.map { Self.viewport(from: element, at: $0, measure: measure) }
+        }
         let (whole, safe) = (space.whole, allocation.safe)
         let covered = Set<RoomSide>([
             safe.y > whole.y ? .top : nil, safe.x > whole.x ? .left : nil,

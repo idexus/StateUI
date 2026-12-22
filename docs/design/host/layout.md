@@ -1039,9 +1039,10 @@ single child is (`InsetChainPlaces.frame(of:)`). A scroller the content is, or
 holds alone, keeps clear what of the bands covers the content where the content
 stands: a margin standing it below a band, or a narrow content centered beside
 a rail, keeps nothing clear of it; a scroller deeper in the content keeps
-clear what covers it where the views holding it stand it - each one's padding
-and the scroller's own margins taken from the content's frame, the rest filled
-(`MountedElement.viewport(from:at:)`). A scope's parking place and an inset's layer
+clear what covers it where the views holding it stand it - a ZStack by the
+scroller's area and alignment, a stack along its axis, each by its own
+arithmetic; any other layout by its padding and the scroller's margins, the
+rest filled (`MountedElement.viewport(from:at:measure:)`). A scope's parking place and an inset's layer
 are never on the path. Each holder on the path works the chain out from its
 first inset, in that inset's whole room, which is its own, with the
 measurements as they stand: the working out is arithmetic, a native view
