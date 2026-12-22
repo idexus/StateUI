@@ -41,7 +41,7 @@ See [the dictionary](README.md) for how a mark is given.
 <tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>1 ✅ · 1 ☑️</td><td>custom <code>ViewGroup</code>, the layout's holder</td></tr></tbody>
 <tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>1 ✅ · 1 ☑️</td><td>custom <code>Panel</code>, the layout's holder</td></tr></tbody>
 <tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>1 ✅ · 1 ☑️</td><td>custom <code>GtkWidget</code>, the layout's holder</td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">⌛</td><td></td><td>CSS grid, one shared cell</td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>1 ✅ · 1 ☑️</td><td>CSS grid, one shared cell</td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/SafeAreaInsetContract.swift`.
@@ -50,9 +50,9 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Layouts/SafeAreaInsetCo
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td rowspan="2"><code>edge</code></td><td>property</td><td><code>SafeAreaEdge</code></td><td>stateUI</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">⌛</td></tr>
-<tr><td colspan="9">AppKit, UIKit, Android Views, WinUI 3, GTK 4: An arrangement's own inset - one written on a stack, tabs or a sidebar view - is kept the arrangement's and stands nowhere on the screen.</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>spacing</code></td><td>property</td><td><code>Double</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">⌛</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>edge</code></td><td>property</td><td><code>SafeAreaEdge</code></td><td>stateUI</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">☑️</td></tr>
+<tr><td colspan="9">AppKit, UIKit, Android Views, WinUI 3, GTK 4, Web: An arrangement's own inset - one written on a stack, tabs or a sidebar view - is kept the arrangement's and stands nowhere on the screen.</td></tr></tbody>
+<tbody><tr></tr><tr><td><code>spacing</code></td><td>property</td><td><code>Double</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 </table>
 
 ## From [AutomationElement](tiers/AutomationElement.md)

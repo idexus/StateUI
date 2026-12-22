@@ -63,6 +63,10 @@ extension WebRegistrations {
             }
         }
 
+        // An inset stands on the ZStack: its views where its chain's one operation puts them.
+        // Design: docs/design/host/layout.md#an-inset-chain
+        registry.add(SafeAreaInsetContract.self, create: { _ in WebLayoutView(arrangement: .layers) }) { _ in }
+
         registry.add(ZStackContract.self, create: { _ in WebLayoutView(arrangement: .layers) }) { layers in
             layers.property(ZStackContract.localDropScope) { view, scope in view.takeLocalValues(scope != nil) }
             layers.declares(ZStackContract.localDropUpdated)

@@ -74,6 +74,14 @@ extension WebElement {
         if let layers = view as? WebLayoutView, layers.arrangement == .layers {
             if layers.placementInRoom == nil, element.type == .layout {
                 layers.placementInRoom = element.placementInRoom
+            } else if element.type == .safeAreaInset || element.type == .zStack {
+                // An inset chain's views stand by its one operation's run, in the room the browser gave the holder.
+                // Design: docs/design/host/layout.md#an-inset-chain
+                if element.type == .safeAreaInset || element.wrapsContent {
+                    layers.placementInRoom = { [weak self] room in self?.insetChainRun(in: room) }
+                } else {
+                    layers.placementInRoom = nil
+                }
             }
             layers.setPlacement(element.placements)
             writeProgramSize()
@@ -93,3 +101,19 @@ extension WebElement {
         }
     }
 }
+
+extension WebElement {
+    /// The run an inset chain's holder stands its children by in `room`: nil off any chain's path.
+    fileprivate func insetChainRun(in room: Size) -> HostPlacements? {
+        let bounds = Rect(x: 0, y: 0, width: room.width, height: room.height)
+        guard let chain = element.insetChainToPlaceChildren(in: bounds, standardSpacing: 8, measure: Self.measuring)
+        else { return nil }
+        return chain.run(of: element, measure: Self.measuring)
+    }
+
+    /// `element`'s size as the browser lays its view out in a proposal of `width` and `height`.
+    fileprivate static func measuring(_ element: MountedElement, _ width: Double?, _ height: Double?) -> Size {
+        (element.native as? WebElement)?.measured(width: width, height: height).size ?? .zero
+    }
+}
+
