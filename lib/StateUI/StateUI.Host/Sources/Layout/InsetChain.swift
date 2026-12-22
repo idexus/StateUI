@@ -229,7 +229,19 @@ extension MountedElement {
                             in: frame, direction: element.parent?.layoutDirection ?? room.layoutDirection)
                     }
                 }
-                return space.localized(to: frame)
+                // What of the bars covers the first inset there, as deep on each side at the size its holder lays it
+                // out at - a sidebar's resting width measured while it slides.
+                let local = space.localized(to: frame)
+                let (whole, safe) = (local.whole, local.safe)
+                let (left, top) = (safe.x - whole.x, safe.y - whole.y)
+                let right = whole.x + whole.width - safe.x - safe.width
+                let bottom = whole.y + whole.height - safe.y - safe.height
+                let room = Rect(x: 0, y: 0, width: bounds.width, height: bounds.height)
+                return LayoutSpace(
+                    whole: room,
+                    safe: Rect(x: left, y: top, width: max(0, bounds.width - left - right),
+                               height: max(0, bounds.height - top - bottom)),
+                    ground: room)
             }
         }
         return head.insetChainPlaces(in: bounds, space: space, standardSpacing: standardSpacing, measure: measure)

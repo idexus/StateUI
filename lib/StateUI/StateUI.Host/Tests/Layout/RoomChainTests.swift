@@ -93,6 +93,25 @@ final class RoomChainTests: XCTestCase {
         }
     }
 
+    /// A CHAIN LAID OUT AT ANOTHER WIDTH THAN ITS ROOM'S STANDS BY THE ROOM'S BARS AT THAT WIDTH: measured at the 400
+    /// a sidebar's slide comes to rest at, in a room 300 wide now, its heading stands below the bars across 400, and
+    /// its scroller keeps the bars and the heading clear.
+    func testAChainLaidOutAtAnotherWidthStandsByTheRoomsBarsThere() throws {
+        let bench = LayoutBench()
+        bench.mounted {
+            VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .node
+        }
+        let room = try XCTUnwrap(bench.element(.page))
+        room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        let head = try XCTUnwrap(room.roomChainHead)
+        let resting = Rect(x: 0, y: 0, width: 400, height: 600)
+        let chain = try XCTUnwrap(head.insetChainToPlaceChildren(in: resting, standardSpacing: 8, measure: measure))
+        XCTAssertEqual(chain.frame(of: try XCTUnwrap(head.insetLayer)), Rect(x: 0, y: 60, width: 400, height: 30))
+        XCTAssertEqual(chain.clearance.top, 90)
+    }
+
     /// A ROOM STANDING ITS CONTENT ANEW HAS ITS CHAIN STAND AGAIN: another safe rectangle in the same whole room - a
     /// keyboard come up - lays the chain's first inset out again.
     func testARoomsSpaceTurningLaysItsChainOutAgain() throws {
