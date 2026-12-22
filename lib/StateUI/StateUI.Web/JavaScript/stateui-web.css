@@ -909,8 +909,10 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
   .stateui-stack > [data-returning] { animation: stateui-slide-back 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
 }
 
-/* A scroller. */
+/* A scroller. Its offset counts from its first content clear and moves by a hand or the program alone: a browser
+   anchoring its rows as what it keeps clear grows over them would move it itself (layout.md#a-scrollers-own-size). */
 .stateui-scroller {
+  overflow-anchor: none;
   min-height: 0;
   min-width: 0;
   scrollbar-width: thin;

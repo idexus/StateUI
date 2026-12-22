@@ -65,9 +65,7 @@ final class AppKitSheetWindowController: NSWindowController, NSWindowDelegate {
         element = node.element
         guard let window else { return }
 
-        content.visiblePage = element.visiblePage
-        content.showFootBar(of: element.visiblePage)
-        content.set(page: node.presentablePageView, overlays: stateUIOwner?.overlays(ofSheet: element) ?? [])
+        content.show(element, overlays: stateUIOwner?.overlays(ofSheet: element) ?? [])
         let chrome = WindowChrome(window: element, arrangement: element)
         window.title = chrome.title ?? node.core.applicationName
         showBar(chrome, in: window)
@@ -125,6 +123,7 @@ final class AppKitSheetWindowController: NSWindowController, NSWindowDelegate {
         let brush = element.bringsABar ? AppKitBrush(chrome.background) : AppKitBrush()
         window.titlebarAppearsTransparent = brush.paints
         content.barBrush = brush
+        (element.appKit.view as? AppKitSidebarView)?.setDetailBarBrush(brush)
         guard element.bringsABar else { return window.toolbar = nil }
         let words = element.appKit.core.chromeWords
         toolbar.apply(AppKitWindowChrome(

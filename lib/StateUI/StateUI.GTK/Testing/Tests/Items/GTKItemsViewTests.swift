@@ -82,6 +82,30 @@ final class GTKItemsViewTests: XCTestCase {
             XCTAssertFalse(list.glidesForTesting, "too far to be laid out: brought into view at once")
         }
     }
+
+    /// A DEPTH A LIST KEEPS CLEAR IS NO RULE OF ITS OWN: a foot growing a point at a time over it writes the list's one
+    /// rule again, never one for each depth.
+    func testAFootGrowingOverAListAddsNoRuleADepth() throws {
+        try onUIThread {
+            let tall = State(wrappedValue: 40.0)
+            let host = GTKRuntime.running(reducesMotion: true) {
+                VStack {
+                    Grid { ItemsView(0..<40) { Text("Item \($0)") } }
+                        .ignoresSafeArea(.bottom)
+                        .safeAreaInset(edge: .bottom) { Rectangle().fill(.blue).height(tall.wrappedValue) }
+                        .width(300).height(300)
+                }
+            }
+            let list = try XCTUnwrap(host.views(GTKItemsView.self).first)
+            host.settle { list.shownRows.count > 1 }
+            let rules = GTKStyleSheet.ruleCount
+            for depth in 41...60 {
+                tall.wrappedValue = Double(depth)
+                host.step()
+            }
+            XCTAssertLessThanOrEqual(GTKStyleSheet.ruleCount, rules + 1, "a rule for each depth on the way")
+        }
+    }
 }
 
 extension GTKItemsViewTests {

@@ -486,5 +486,34 @@ final class AppKitSafeAreaInsetTests: XCTestCase {
             XCTAssertEqual(Double(tint?.brightnessComponent ?? -1), standing, accuracy: 0.05, name.rawValue)
         }
     }
+
+    /// A SIDEBAR VIEW IN A SHEET STANDS ITS DETAIL'S INSET ONCE, in the detail's pane as a window's does: the player at the
+    /// sheet's foot, the page down to it.
+    func testASidebarViewInASheetStandsItsDetailsInsetOnce() throws {
+        let host = AppKitRuntime.running(reducesMotion: true) {
+            Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                SidebarView { Text("Menu").pageTitle("Menu") } detail: {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        ZStack { Rectangle().fill(.red) }.id("page").pageTitle("Page")
+                    } destination: { _ in Text("Pushed") }
+                    .safeAreaInset(edge: .bottom) { Rectangle().fill(.blue).height(60).id("player") }
+                }
+            }
+        }
+        defer { host.finish() }
+        let sheet = try XCTUnwrap(host.windowsForTesting.first?.modalsForTesting.first?.window)
+        let content = try XCTUnwrap(sheet.contentView)
+        func place(_ id: String) throws -> NSRect {
+            let view = try XCTUnwrap(host.viewForTesting(id: .named(id)))
+            return view.convert(view.bounds, to: content)
+        }
+        for pass in 1...3 {
+            host.runtime.pump.turn()
+            content.needsLayout = true
+            sheet.layoutIfNeeded()
+            XCTAssertEqual(try place("player").maxY, content.bounds.maxY, accuracy: 1, "pass \(pass): at the sheet's foot")
+            XCTAssertEqual(try place("page").maxY, try place("player").minY, accuracy: 1, "pass \(pass): the page to it")
+        }
+    }
 }
 #endif

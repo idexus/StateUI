@@ -44,7 +44,13 @@ final class WebItemsView: WebDOMView {
         WebRelay.insert(content.node, into: node, at: 0)
         // Items coming and going move how far the list reaches, and its room how much of it shows: no scroll tells either.
         content.followSize { [weak self] in self?.scrollEdgesChanged() }
-        followSize { [weak self] in self?.scrollEdgesChanged() }
+        followSize { [weak self] in
+            guard let self else { return }
+            scrollEdgesChanged()
+            // The item the program scrolled to stands again in a room that turned.
+            // Design: docs/design/host/items.md#scrolling-to-an-item
+            stand(holders.roomChanged())
+        }
         lay(.list())
         hear(.listKey) { [weak self] in self?.pressed() }
         // The user taking the list: where it stands is theirs.
@@ -268,6 +274,7 @@ final class WebItemsView: WebDOMView {
         guard padded != written else { return }
         written = padded
         WebScrollerPadding.keepingTheEnd(of: self) { padded.write(on: self) }
+        stand(holders.roomChanged())
     }
 
     override func setDirection(_ direction: LayoutDirection) {

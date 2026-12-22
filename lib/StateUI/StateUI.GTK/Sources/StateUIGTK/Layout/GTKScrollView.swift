@@ -107,9 +107,14 @@ final class GTKScrollView: GTKLayoutView, InsetScroller {
     /// Keeps `clearance` clear: the document's first and last content scroll out from under what stands over it.
     func applyClearance(_ clearance: Clearance) {
         guard clearance != self.clearance else { return }
+        room.keepClear(clearance, from: scroller.standing)
         self.clearance = clearance
         padDocument()
     }
+
+    /// The room its content scrolls in: what the room lost keeps it at its end, never content come at it.
+    /// Design: docs/design/host/layout.md#a-scrollers-end
+    private var room = ScrollerRoom()
 
     private func padDocument() {
         document.padding = SafeAreaArithmetic.padding(padding, keeping: clearance, direction: direction)
@@ -128,9 +133,10 @@ final class GTKScrollView: GTKLayoutView, InsetScroller {
     override func arrange(in bounds: Rect) {
         let before = scroller.standing
         scroller.layout(bounds)
+        let turn = room.laidOut(in: Size(width: bounds.width, height: bounds.height), from: before)
         if let target = scrollerOffset.laidOutNow() {
             move(to: target)
-        } else if let end = ScrollArithmetic.keptAtEnd(before.offset, reach: before.reach, now: scroller.standing.reach) {
+        } else if let end = turn?.end {
             scroller.move(to: end)
         }
         // Rows come or gone move how far it reaches, which no scroll tells.

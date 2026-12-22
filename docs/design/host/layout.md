@@ -1256,7 +1256,8 @@ more as it is reached must not follow what it loaded.
 
 Android's recycler, GTK's and WinUI's list and WinUI's scroller tell their new
 reach only after their own pass, and the lists lay out again from their first
-item. There the reach is worked out from the room the content scrolls in - the
+item; GTK's scroller tells at once a reach its room and its content moved together. There
+the reach is worked out from the room the content scrolls in - the
 scroller's own less what it keeps clear (`ScrollerRoom`): an inset grown by 60
 over a list's foot takes as much of it as a list made 60 shorter, and either
 way the list scrolls 60 on. Nothing is read of the content come in the same

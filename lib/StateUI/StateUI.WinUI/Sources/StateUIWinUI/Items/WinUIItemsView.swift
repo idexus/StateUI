@@ -168,9 +168,17 @@ final class WinUIItemsView: WinUILayoutView, InsetScroller {
         let before = standing
         _ = list.measure(width: bounds.width, height: bounds.height)
         list.layout(bounds)
-        let turn = room.laidOut(in: Size(width: bounds.width, height: bounds.height), from: before)
-        guard let end = turn?.end else { return }
-        stateui_winui_items_move_to(list.handle, end.x, end.y)
+        guard let turn = room.laidOut(in: Size(width: bounds.width, height: bounds.height), from: before) else { return }
+        if let end = turn.end { stateui_winui_items_move_to(list.handle, end.x, end.y) }
+        // The item the program scrolled to stands again, once WinUI's list has laid itself out in the room.
+        // Design: docs/design/host/items.md#scrolling-to-an-item
+        guard holders.roomChanged() != nil else { return }
+        WinUIRuntime.afterLayout { [weak self] in
+            guard let self, !released, let target = holders.roomChanged(),
+                  let index = holders.identities.firstIndex(of: target.identity)
+            else { return }
+            stateui_winui_items_scroll_to(list.handle, Int32(index), target.alignment.rawValue, false)
+        }
     }
 
     /// The room its items stand in.

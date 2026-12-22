@@ -124,3 +124,13 @@ else moves the list ([scrolling to an
 item](../../host/items.md#scrolling-to-an-item)); and a list GTK has not
 given its room yet - an adjustment with no page - has laid nothing out, so a
 scroll asked as the list is made waits for it.
+
+## What a list keeps clear
+
+A list pads itself by what stands over it - a page's bar, an inset it runs under
+- as a class of the style sheet, the padding GTK lays its rows by. Such a depth
+is not one of a few, as an author's paddings are: a hand dragging a foot over the
+list turns it every frame, and an inset growing with its words too. So the list
+owns its one rule in a sheet of its own (`GTKClearanceRule`), written again as the
+depth turns and taken away with the list; in the shared sheet each depth would
+leave a rule for good, the whole sheet read again with every one.

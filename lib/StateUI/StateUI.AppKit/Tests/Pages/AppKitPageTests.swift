@@ -1796,6 +1796,40 @@ final class AppKitPageTests: XCTestCase {
                 abs((way.dropLast().last ?? stood) - rests), 40, "\(room), arrived with no jump from \(stood): \(way)")
         }
     }
+
+    /// A WINDOW'S OVERLAY STANDS OVER ITS ARRANGEMENT'S INSETS WHICHEVER CAME FIRST: a notice coming while a player stands
+    /// takes the press over it, as one that stood before the player.
+    @MainActor
+    func testAnOverlayStandsOverAnArrangementsInsetWhicheverCameFirst() throws {
+        for overlayFirst in [true, false] {
+            let (notice, playing) = (State(wrappedValue: overlayFirst), State(wrappedValue: !overlayFirst))
+            let host = AppKitRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Home")
+                } destination: { _ in Text("Pushed") }
+                .safeAreaInset(edge: .bottom) {
+                    VStack { if playing.wrappedValue { Rectangle().fill(.blue).height(60).id("player") } }
+                }
+                .overlays { VStack { if notice.wrappedValue { Rectangle().fill(.green).id("notice") } } }
+            }
+            defer { host.finish() }
+            let window = try XCTUnwrap(host.windowsForTesting.first?.window)
+            window.layoutIfNeeded()
+            (notice.wrappedValue, playing.wrappedValue) = (true, true)
+            for _ in 0..<2 {
+                host.runtime.pump.turn()
+                window.layoutIfNeeded()
+            }
+            let (content, over) = (try XCTUnwrap(window.contentView), try XCTUnwrap(host.viewForTesting(id: .named("notice"))))
+            let player = try XCTUnwrap(host.viewForTesting(id: .named("player")))
+            XCTAssertEqual(player.bounds.height, 60, accuracy: 1)
+            let middle = player.convert(NSPoint(x: player.bounds.midX, y: player.bounds.midY), to: content.superview)
+            let hit = content.hitTest(middle)
+            // The notice or the stack holding it: never the player's.
+            XCTAssertTrue(hit.map { $0.isDescendant(of: over) || over.isDescendant(of: $0) } ?? false,
+                          "the overlay first: \(overlayFirst), the press reaches \(String(describing: hit))")
+        }
+    }
 }
 
 /// What a pushed page asks of the navigation furniture above it.

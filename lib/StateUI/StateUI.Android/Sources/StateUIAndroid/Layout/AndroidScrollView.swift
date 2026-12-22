@@ -126,16 +126,16 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing, InsetScroll
     override func arrange(width: Int32, height: Int32) {
         guard let outer = refresh?.layout.reference ?? scrollers.first?.reference else { return }
 
-        let (standing, before) = (standingOffset, reachBeforeClearance ?? reach)
-        reachBeforeClearance = nil
+        let before = standing
         Java.call(
             outer, JavaAPI.measure,
             .int(AndroidViewConstants.spec(AndroidViewConstants.exactly, width)),
             .int(AndroidViewConstants.spec(AndroidViewConstants.exactly, height)))
         Java.call(outer, JavaAPI.layout, .int(0), .int(0), .int(width), .int(height))
+        let turn = room.laidOut(in: Size(width: Double(width) / density, height: Double(height) / density), from: before)
         if let target = scrollerOffset.laidOutNow() {
             move(to: target)
-        } else if let end = ScrollArithmetic.keptAtEnd(standing, reach: before, now: reach) {
+        } else if let end = turn?.end {
             // At its end still as its room shrinks or grows - an inset growing beside it: a move of its own,
             // told as the user's is. Design: docs/design/host/layout.md#a-scrollers-end
             if let vertical { Java.call(vertical.reference, JavaAPI.scrollTo, .int(0), .int(pixels(end.y))) }
@@ -166,14 +166,13 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing, InsetScroll
     /// Design: docs/design/platforms/android/pages.md#the-safe-area
     func applyClearance(_ clearance: Clearance) {
         guard clearance != kept else { return }
-        // The reach before the first change since the last layout: one at its end stays at its end as it is laid out.
-        if reachBeforeClearance == nil { reachBeforeClearance = reach }
+        room.keepClear(clearance, from: standing)
         kept = clearance
         writeClearance()
     }
 
-    /// How far the scrollers reached before what they keep clear turned, until they are laid out again.
-    private var reachBeforeClearance: Point?
+    /// The room its content scrolls in.
+    private var room = ScrollerRoom()
 
     /// Pads each scroller clear of what it keeps clear, its padding drawn through.
     private func writeClearance() {

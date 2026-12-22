@@ -110,10 +110,14 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, InsetScroller {
         let before = standing
         super.layout(place)
         // The recycler lays out from its first item. Design: docs/design/host/layout.md#a-scrollers-end
-        guard let end = room.laidOut(in: Size(width: place.width, height: place.height), from: before)?.end else { return }
-        let after = standing.offset
-        let along = layout.isAcross ? end.x - after.x : end.y - after.y
-        Java.call(reference, JavaAPI.scrollItemsAlong, .int(pixels(along)))
+        guard let turn = room.laidOut(in: Size(width: place.width, height: place.height), from: before) else { return }
+        if let end = turn.end {
+            let after = standing.offset
+            let along = layout.isAcross ? end.x - after.x : end.y - after.y
+            Java.call(reference, JavaAPI.scrollItemsAlong, .int(pixels(along)))
+        }
+        // The item the program scrolled to stands again. Design: docs/design/host/items.md#scrolling-to-an-item
+        if let target = holders.roomChanged() { stand(target) }
     }
 
     /// The room its items stand in.
@@ -259,6 +263,12 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, InsetScroller {
     /// the host layer says (`ItemHolders.laidOut`); whether one is held still.
     func rested() -> Bool {
         guard let target = holders.laidOut() else { return false }
+        stand(target)
+        return holders.scrollTarget != nil
+    }
+
+    /// Stands the item `target` names where its alignment says, at once.
+    private func stand(_ target: ItemsScrollTarget) {
         Java.frame {
             Java.call(reference, JavaAPI.standItem, .object(Java.string(target.identity)), .int(target.alignment.rawValue))
         }

@@ -146,7 +146,8 @@ final class AppKitWindowContentView: NSView, AppKitRoom, AppKitBarredRoom {
         if overlays.isEmpty {
             overlaySurface.removeFromSuperview()
         } else if overlaySurface.superview !== self {
-            addSubview(overlaySurface, positioned: .above, relativeTo: page)
+            // Over all that stands here - the page's bars, the insets around it - whichever came first.
+            addSubview(overlaySurface, positioned: .above, relativeTo: nil)
         }
 
         invalidateIntrinsicContentSize()
@@ -184,13 +185,26 @@ final class AppKitWindowContentView: NSView, AppKitRoom, AppKitBarredRoom {
 }
 
 extension AppKitWindowContentView {
+    /// Shows `arrangement` - a window's, a sheet's - under `overlays`: a sidebar view spans it, each pane standing its own
+    /// column's insets and foot bar; any other's page stands clear of the bars here.
+    /// Design: docs/design/platforms/appkit/runtime.md#sheets
+    func show(_ arrangement: MountedElement?, overlays: [AppKitLayoutChild]) {
+        let split = arrangement?.type == .sidebarView ? arrangement : nil
+        visiblePage = arrangement?.visiblePage
+        sidebarView = split
+        showFootBar(of: split == nil ? arrangement?.visiblePage : nil)
+        (split?.appKit.view as? AppKitSidebarView)?.columnsChanged()
+        set(page: arrangement?.appKit.presentableViews.first, overlays: overlays, spansTitleBar: split != nil)
+    }
+
     /// Shows `page`'s bar at its foot over the window's; nothing for no page.
     func showFootBar(of page: MountedElement?) {
         footBar.show(page)
         if !footBar.showsAnything {
             footBar.removeFromSuperview()
         } else if footBar.superview !== self {
-            addSubview(footBar, positioned: .below, relativeTo: overlaySurface.superview === self ? overlaySurface : nil)
+            let overlaid = overlaySurface.superview === self
+            addSubview(footBar, positioned: overlaid ? .below : .above, relativeTo: overlaid ? overlaySurface : nil)
         }
         needsLayout = true
     }

@@ -401,7 +401,7 @@ enum GTKStyleSheet {
     }
 
     /// A number as CSS writes it: whole without a point, where it is a whole number Int holds.
-    private static func css(_ number: Double) -> String {
+    static func css(_ number: Double) -> String {
         Int(exactly: number).map(String.init) ?? String(number)
     }
 }

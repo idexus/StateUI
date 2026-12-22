@@ -336,7 +336,11 @@ the scroller's own size, and lays it out at its whole length once the box
 stands: the document starts clear of the top and scrolls clear of the foot
 ([scrolling](../../host/layout.md#scrolling)). As padding it would stand in
 the size a stack gives the scroller, which would keep it after the content no
-longer reached under the band. Several children stand one below another, each
+longer reached under the band. A track is no padding to a browser that anchors a scroller's rows, either: Chrome
+keeps rows in place as a track over them grows, moving the offset by as much and
+raising a `scroll` read as the user's, where a padding's change moves nothing - so a
+scroller anchors none (`overflow-anchor: none`), its offset counted from its first
+content clear as on every host. Several children stand one below another, each
 in a row of its own between the two. A list, which has no size of its own along
 the way it scrolls, takes it as padding.
 

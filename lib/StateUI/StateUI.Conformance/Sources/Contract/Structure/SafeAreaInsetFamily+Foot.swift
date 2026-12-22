@@ -12,6 +12,90 @@ extension SafeAreaInsetFamily {
     @MainActor
     static var atAPagesFoot: [ConformanceCase] {
         [
+            ConformanceCase("anItemScrolledToStandsAgainAsTheBarGrows", proves: [
+                VerdictSubject(SafeAreaInsetContract.self),
+            ], needs: [VerdictSubject(ItemsViewContract.scrollTo), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+                let tall = State(wrappedValue: 40.0)
+                let handle = Control<ItemsView<Int>>()
+                s.start(reducesMotion: true) {
+                    Grid {
+                        ItemsView(0..<60) { Text("Item \($0)").padding(12) }.control(handle).id("list")
+                    }
+                    .ignoresSafeArea(.all)
+                    .safeAreaInset(edge: .bottom) {
+                        Button("To the thirtieth", policy: .ignoreWhileRunning) {
+                            try await handle.scroll(to: 30, alignment: .end)
+                        }
+                        .height(tall.wrappedValue)
+                        .id("go")
+                    }
+                }
+                s.settle { (try? item(0, in: s)) != nil }
+                let foot = { (try? s.place(of: item(30, in: s))).map { $0.y + $0.height } }
+                let resting = { try foot().map { abs($0 - (try s.place(of: s.element("go")).y)) < 1 } ?? false }
+                try s.perform(.activate, on: s.element("go"))
+                try s.settle { try resting() }
+                s.expect(try resting(), true, "the item on the bar: \(String(describing: foot()))")
+
+                tall.wrappedValue = 100
+                try s.settle { try standsTall(s.place(of: s.element("go")), 100) }
+                try s.settle { try resting() }
+                s.expect(try resting(), true, "on the grown bar still: \(String(describing: foot()))")
+            },
+            ConformanceCase("aLeavingPanelsListKeepsItsRows", proves: [
+                VerdictSubject(SafeAreaInsetContract.self),
+            ], needs: [
+                VerdictSubject(ViewContract.transition, on: "Grid"),
+                VerdictSubject(ItemsViewContract.self),
+            ]) { s in
+                let clock = DriverClock()
+                let shown = State(wrappedValue: true)
+                s.start(clock: clock) {
+                    VStack {
+                        Text("Above").height(40)
+                        if shown.wrappedValue {
+                            Grid {
+                                ItemsView(0..<40) { Text("Item \($0)").height(30) }
+                                    .id("list")
+                            }
+                            .ignoresSafeArea(.top)
+                            .safeAreaInset(edge: .top) { Text("Heading").height(30).id("heading") }
+                            .width(240).height(160)
+                            .transition(Transition(enter: .identity, exit: .opacity))
+                            .motionLaw(.eased(.milliseconds(600), curve: .linear))
+                            .id("panel")
+                        }
+                        Text("Below")
+                    }
+                    .alignment(horizontal: .start, vertical: .top)
+                }
+                s.frames(of: clock, until: 200)
+                s.settle { (try? item(0, in: s)) != nil }
+                let row = try item(0, in: s)
+                let panel = try s.element("panel")
+                let heading = try s.element("heading")
+                let position = { () throws -> Double in
+                    try s.place(of: row).y - s.place(of: heading).y
+                }
+                s.settle { (try? position()).map { abs($0 - 30) < 1 } == true }
+                let before = try s.place(of: row)
+                s.expect(try position(), 30, within: 1, "the first item below its heading")
+
+                shown.wrappedValue = false
+                s.settle { panel.lifecycle != .active }
+                s.expect(panel.lifecycle == .exiting, true, "the panel is still drawn")
+                for time in [300.0, 500] {
+                    s.frames(of: clock, until: time)
+                    let now = try? s.place(of: row)
+                    s.expect(now != nil, true, "the list lost its first cell while fading at \(time)")
+                    if let now {
+                        s.expect(now, before, within: 1, "the item stayed in its cell at \(time)")
+                    }
+                }
+                s.frames(of: clock, until: 1_400)
+                s.settle { panel.lifecycle == .released && row.lifecycle == .released }
+                s.expect(row.lifecycle == .released, true, "the list released with its panel")
+            },
             ConformanceCase("aPagesContentStandsClearAboveAnInsetAtItsFoot", proves: [VerdictSubject(SafeAreaInsetContract.self)]) { s in
                 let tall = State(wrappedValue: 40.0)
                 s.start {

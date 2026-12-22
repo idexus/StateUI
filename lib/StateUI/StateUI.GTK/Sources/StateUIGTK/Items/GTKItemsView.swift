@@ -627,6 +627,7 @@ final class GTKItemsView: GTKLayoutView, InsetScroller {
     /// What the list keeps clear of a view standing over it (`keepClear`), and the class padding the list by it.
     private var clearance = Clearance.none
     private var clearanceClass: String?
+    private lazy var clearanceRule = GTKClearanceRule(of: number)
 
     var scrollClearances = ScrollClearances()
 
@@ -643,7 +644,8 @@ final class GTKItemsView: GTKLayoutView, InsetScroller {
     private func padList() {
         guard let list else { return }
         let sides = SafeAreaArithmetic.padding(Insets(0), keeping: clearance, direction: .leftToRight).sides(in: .leftToRight)
-        swapClass(&clearanceClass, to: clearance == .none ? nil : GTKStyleSheet.padding(sides), on: list)
+        if clearance != .none { clearanceRule.write(sides) }
+        swapClass(&clearanceClass, to: clearance == .none ? nil : clearanceRule.name, on: list)
         // Read, GTK works the style out now rather than after the pass under way, which lays the list out by it.
         var color = GdkRGBA()
         gtk_widget_get_color(list, &color)

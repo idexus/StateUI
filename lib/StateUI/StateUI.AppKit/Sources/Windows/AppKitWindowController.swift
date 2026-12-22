@@ -198,15 +198,8 @@ final class AppKitWindowController: NSWindowController {
             }
         }
 
-        let arrangement = shownWindow.arrangement
-        content.visiblePage = arrangement?.visiblePage
-        content.sidebarView = arrangement?.type == .sidebarView ? arrangement : nil
-        content.showFootBar(of: arrangement?.type == .sidebarView ? nil : arrangement?.visiblePage)
-        (arrangement?.appKit.view as? AppKitSidebarView)?.columnsChanged()
-        content.set(
-            page: arrangement?.appKit.presentableViews.first,
-            overlays: shownWindow.overlays.compactMap { $0.children.first?.appKit.layoutItem },
-            spansTitleBar: arrangement?.type == .sidebarView)
+        content.show(
+            shownWindow.arrangement, overlays: shownWindow.overlays.compactMap { $0.children.first?.appKit.layoutItem })
         if window.contentView !== content {
             content.frame = NSRect(origin: .zero, size: window.contentLayoutRect.size)
             content.autoresizingMask = [.width, .height]

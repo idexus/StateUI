@@ -289,7 +289,9 @@ room](../../host/pages.md#a-bar-with-no-room)) - its groups in reading order
 while every item stays in sight, the rest behind its More - tried on every
 composition and as the sheet resizes. The way back and the close button stand
 at the toolbar's high visibility priority, the last to go where even no group
-fits. A sheet whose arrangement brings no bar has no toolbar at all. A sheet stands as large as
+fits. A sheet whose arrangement brings no bar has no toolbar at all. A sheet's content
+shows its arrangement by the window's own road (`AppKitWindowContentView.show`):
+a sidebar view spans it, each pane standing its own column's insets and foot bar. A sheet stands as large as
 its page asks ([a sheet's size](../../host/pages.md#a-sheets-size)): at least
 320 x 180, 560 x 480 for a page asking none, at most the window it hangs from
 less 24 points a side; the user resizing it keeps that size until the page

@@ -84,6 +84,28 @@
                 try s.settle { try s.held(ScrollViewContract.scrollOffset, on: scroller) == Point(x: 0, y: 1500) }
                 s.expect(try s.held(ScrollViewContract.scrollOffset, on: scroller), Point(x: 0, y: 1500), "no further than its end")
             },
+            ConformanceCase("contentGrownPastItsEndMovesItNowhere", proves: [
+                VerdictSubject(ScrollViewContract.scrollOffset),
+            ]) { s in
+                let (tall, offset) = (State(wrappedValue: 2000.0), State(wrappedValue: Point(x: 0, y: 0)))
+                s.start(reducesMotion: true) {
+                    VStack {
+                        ScrollView { Rectangle().fill(.red).height(tall.wrappedValue).id("rows") }
+                            .scrollOffset(offset.projectedValue)
+                            .width(200).height(500).id("scroller")
+                    }
+                    .alignment(horizontal: .start, vertical: .top)
+                }
+                let scroller = try s.element("scroller")
+                offset.wrappedValue = Point(x: 0, y: 1500)
+                try s.settle { try s.held(ScrollViewContract.scrollOffset, on: scroller) == Point(x: 0, y: 1500) }
+
+                tall.wrappedValue = 2600
+                try s.settle { try abs(s.place(of: s.element("rows")).height - 2600) < 1 }
+                s.turn()
+                s.expect(try s.held(ScrollViewContract.scrollOffset, on: scroller), Point(x: 0, y: 1500),
+                         "where it stood, the new rows below it")
+            },
             ConformanceCase("anOffsetSentPastItsEndIsReadAtItsEnd", proves: [
                 VerdictSubject(ScrollViewContract.scrollOffset),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
