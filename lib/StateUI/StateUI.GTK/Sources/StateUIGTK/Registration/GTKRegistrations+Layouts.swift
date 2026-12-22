@@ -56,6 +56,10 @@ extension GTKRegistrations {
         }
         registry.add(SeparatorContract.self, create: { _ in GTKSeparatorView() })
 
+        // An inset stands on the ZStack: its views where its chain's one operation puts them.
+        // Design: docs/design/host/layout.md#an-inset-chain
+        registry.add(SafeAreaInsetContract.self, create: { _ in GTKZStackView() }) { _ in }
+
         registry.add(ZStackContract.self, create: { _ in GTKZStackView() }) { layout in
             layout.property(ZStackContract.localDropScope) { view, scope in view.takeLocalValues(scope != nil) }
             layout.declares(ZStackContract.localDropUpdated)

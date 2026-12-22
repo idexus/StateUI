@@ -17,7 +17,7 @@ enum GTKRealization {
         + "stands on its button and on a bar."
 
     /// The entries this host realizes none of: those it shows as unsupported, and the parts of one.
-    static let unrealized: [any ElementContract.Type] = [SafeAreaInsetContract.self]
+    static let unrealized: [any ElementContract.Type] = []
 
     /// The entries this host leaves to the application, which registers its own control for each: the platform has
     /// no map of its own, and a map needs a provider and its key.
@@ -51,8 +51,14 @@ enum GTKRealization {
     private static let wordsAlone = "Pango sets a text's words by it - their breaks, hyphens and the typeface a "
         + "script falls back to; GTK gives no other widget a language of its own."
 
+    /// What of an inset GTK leaves out: one an arrangement holds as its own.
+    private static let arrangementsInset = "An arrangement's own inset - one written on a stack, tabs or a sidebar "
+        + "view - is kept the arrangement's and stands nowhere on the screen."
+
     /// Every record, the tiers' first.
     static let records: [HostRecord] = [
+        .partial(SafeAreaInsetContract.edge, missing: arrangementsInset),
+        .complete(SafeAreaInsetContract.spacing),
         .partial(BottomViewContract.scrollEdge, missing: "No edge: GNOME's flat bottom bar shows its shadow while the "
             + "content scrolls, whatever the edge says."),
         // MARK: Tiers - a member every wearer realizes alike

@@ -78,6 +78,7 @@ extension GTKElement {
             view.setAccessibility(element.accessibilityDescription)
         }
         if let layers = view as? GTKZStackView {
+            if element.type == .zStack || element.type == .safeAreaInset { layers.chainElement = element }
             layers.placements = element.placements
             layers.programSize = element.programSize
             if layers.onLaidOut == nil, element.type == .layout {
