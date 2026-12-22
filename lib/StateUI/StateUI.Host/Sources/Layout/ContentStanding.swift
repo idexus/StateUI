@@ -27,29 +27,12 @@ extension MountedElement {
     public func contentStanding(
         in space: LayoutSpace, standardSpacing: Double, depth: (_ inset: MountedElement, _ across: Double) -> Double
     ) -> ContentStanding {
-        var insets: [MountedElement] = []
-        var bands: [SafeAreaInsetArithmetic.Band] = []
-        var ignored: SafeAreaEdges = []
-        var content: MountedElement?
-        var held = isRoom ? arrangedChildren.first : self
-        while let element = held {
-            ignored.formUnion(element.ignoresSafeArea)
-            if let band = element.band(standardSpacing: standardSpacing) {
-                insets.append(element)
-                bands.append(band)
-                held = element.wrappedContent
-            } else if element.wrapsContent, element.insetEdge == nil {
-                held = element.wrappedContent
-            } else {
-                content = element
-                held = nil
-            }
-        }
+        let path = InsetPath(from: isRoom ? arrangedChildren.first : self, standardSpacing: standardSpacing)
         let allocation = SafeAreaInsetArithmetic.allocate(
-            bands, whole: space.whole, safe: space.safe, ground: space.ground) { depth(insets[$0], $1) }
-        let room = allocation.room(ignoring: ignored, direction: content?.layoutDirection ?? .leftToRight)
+            path.bands, whole: space.whole, safe: space.safe, ground: space.ground) { depth(path.insets[$0], $1) }
+        let room = allocation.room(under: path.under)
         return ContentStanding(
-            insets: insets, places: allocation.places, content: room, scroller: content?.pageScroller,
+            insets: path.insets, places: allocation.places, content: room, scroller: path.content?.pageScroller,
             clearance: SafeAreaArithmetic.clearance(room: room, safe: allocation.safe))
     }
 

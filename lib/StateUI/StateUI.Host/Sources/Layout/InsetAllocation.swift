@@ -36,6 +36,17 @@
     /// How far the ground of an inset inside them may reach: what their grounds and spacings left.
     public let ground: Rect
 
+    /// The room content running under `sides` stands in: `safe`, reaching out to `whole` on each of those sides.
+    public func room(under sides: Set<RoomSide>) -> Rect {
+        var (top, left) = (safe.y, safe.x)
+        var (bottom, right) = (safe.y + safe.height, safe.x + safe.width)
+        if sides.contains(.top) { top = whole.y }
+        if sides.contains(.left) { left = whole.x }
+        if sides.contains(.bottom) { bottom = whole.y + whole.height }
+        if sides.contains(.right) { right = whole.x + whole.width }
+        return Rect(x: left, y: top, width: max(0, right - left), height: max(0, bottom - top))
+    }
+
     /// The room the content stands in: `safe`, reaching out to `whole` on each edge it ignores the safe area on
     /// (`edges`, its start and end as `direction` lays them out).
     public func room(ignoring edges: SafeAreaEdges, direction: LayoutDirection) -> Rect {

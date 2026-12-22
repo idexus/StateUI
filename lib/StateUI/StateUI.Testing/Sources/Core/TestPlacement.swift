@@ -9,7 +9,7 @@ extension ToolkitlessDriver {
         guard let runtime, let root = runtime.tree.root else { return }
         let size = layout?.size
         let room = size.map { Rect(x: 0, y: 0, width: $0.width, height: $0.height) }
-        TestPlacement(element: root, layout: layout).stand(at: room, holder: nil, in: runtime)
+        TestPlacement(element: root, layout: layout, measurements: InsetMeasurements()).stand(at: room, holder: nil, in: runtime)
         runtime.tree.reportFrameSets()
     }
 }
@@ -17,13 +17,22 @@ extension ToolkitlessDriver {
 @MainActor private struct TestPlacement: LayoutChild {
     let element: MountedElement
     let layout: TestLayout?
-    /// The space an inset standing in another was handed by it; nil for any other view.
-    var space: LayoutSpace? = nil
+    /// What this pass measured of an inset chain's views.
+    let measurements: InsetMeasurements
+    /// The places of the inset chain this view stands on the path of; nil off any.
+    var chain: InsetChainPlaces? = nil
     /// The spacing an inset saying none takes, as a toolkit's standard.
     static let standardSpacing = 8.0
     var values: LayoutValues { element.layoutValues }
     var isShown: Bool { element.bool(.isVisible) != false }
-    var children: [Self] { element.children.map { Self(element: $0, layout: layout) } }
+    var children: [Self] { element.children.map { Self(element: $0, layout: layout, measurements: measurements) } }
+
+    /// Measures `view` once for each proposal this pass.
+    private func measured(_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size {
+        measurements.size(of: view, width: width, height: height) {
+            Self(element: view, layout: layout, measurements: measurements).size(offered: width, height: height)
+        }
+    }
     var padding: Insets { element.value(.padding).flatMap(Insets.init(memberValue:)) ?? Insets(0) }
     var orientation: Orientation {
         element.value(StackContract.orientation.token).flatMap(Orientation.init(memberValue:)) ?? .vertical
@@ -47,9 +56,8 @@ extension ToolkitlessDriver {
                                         padding: padding, width: w, height: h)
         } else if element.type == .zStack {
             size = ZStackArithmetic.size(of: children, padding: padding, width: w, height: h)
-        } else if let inset = element.insetSize(width: w, height: h, standardSpacing: Self.standardSpacing, measure: {
-            Self(element: $0, layout: layout).size(offered: $1, height: $2)
-        }) {
+        } else if let inset = element.insetChainSize(
+            width: w, height: h, standardSpacing: Self.standardSpacing, measure: measured) {
             size = inset
         } else {
             size = SingleChildArithmetic.size(of: children.first, width: w, height: h)
@@ -84,12 +92,12 @@ extension ToolkitlessDriver {
             let across = list.items.layout.isAcross
             let viewport = layout == nil ? nil : (room ?? .zero)
             list.display(width: viewport?.width ?? values.width, height: viewport?.height ?? values.height) { item, cross in
-                Self(element: item, layout: layout).size(offered: across ? nil : cross, height: across ? cross : nil)
+                Self(element: item, layout: layout, measurements: measurements).size(offered: across ? nil : cross, height: across ? cross : nil)
             }
             if let bounds {
                 for row in list.places(in: bounds) {
                     (row.item.native as? ToolkitlessView)?.estimatedRow = row.estimated
-                    Self(element: row.item, layout: layout).stand(at: row.place, holder: view, in: runtime)
+                    Self(element: row.item, layout: layout, measurements: measurements).stand(at: row.place, holder: view, in: runtime)
                 }
             }
             return
@@ -99,19 +107,25 @@ extension ToolkitlessDriver {
         let places: [Rect?]
         var travels = false
         if let bounds {
+            let chain = element.beginsInsetChain
+                ? element.insetChainPlaces(in: bounds, space: nil, standardSpacing: Self.standardSpacing, measure: measured)
+                : self.chain
             switch element.type {
-            case .safeAreaInset:
-                let placed = element.insetPlaces(
-                    in: bounds, space: space, standardSpacing: Self.standardSpacing,
-                    measure: { Self(element: $0, layout: layout).size(offered: $1, height: $2) })
-                let content = element.insetContentChild, layer = element.insetLayer
+            case _ where chain != nil:
+                // On an inset chain's path: each view on it in the whole room, each layer at its band's place, the
+                // content by its own sizing and alignment in the room left it.
+                let chain = chain!
+                let layer = element.insetLayer
                 items = items.map { item in
                     var each = item
-                    if item.element === content, item.element.placed?.type == .safeAreaInset { each.space = placed?.contentSpace }
+                    if chain.frame(of: item.element) != nil, item.element !== layer { each.chain = chain }
                     return each
                 }
                 places = items.map { item in
-                    item.element === content ? placed?.content : item.element === layer ? placed?.layer : nil
+                    if item.element === chain.content {
+                        return item.isShown ? SingleChildArithmetic.place(of: item, in: chain.contentRoom, direction: direction) : nil
+                    }
+                    return chain.frame(of: item.element)
                 }
             case _ where element.layoutProgram != nil:
                 for item in items {
@@ -146,7 +160,7 @@ extension ToolkitlessDriver {
                               natural: { child.size(offered: $0) }, enter: nil)
             child.layOut(in: Size(width: place.width, height: place.height), in: runtime)
         }
-        for slot in element.slots { Self(element: slot, layout: layout).stand(at: bounds, holder: view, in: runtime) }
+        for slot in element.slots { Self(element: slot, layout: layout, measurements: measurements).stand(at: bounds, holder: view, in: runtime) }
     }
 }
 

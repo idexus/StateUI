@@ -1006,21 +1006,26 @@ it, as deep as the deepest reaches in, none the safe area counted already
 (`BarSurface.clearance`). A host that knows only the resulting safe area
 reports nothing more; nothing is read from a toolkit's private parts.
 
-## An inset's measured places
+## An inset chain
 
-A host measures an inset's views with its toolkit and the host layer places
-them, one operation for every holder (`MountedElement.insetSize`,
-`insetPlaces`). Asked its size, an inset has its layer measured across its
-side in what the proposal offers - a top band in the width, a rail in the
-height, an unbounded side left unbounded - and its content in what the layer
-leaves, but on a side the content runs under. Placed in its bounds, it is
-handed the space of the inset it stands in, or its bounds alone: its layer
-stands at its band's place, as deep as it measured and no deeper than the
-room, and its content in what the layer leaves - reaching under the layer on
-each edge it ignores the safe area on - or in the whole room where the
-content is another inset, which takes on what this one left safe
-(`InsetPlaces.contentSpace`). A chain of insets so places exactly as one
-allocation of its bands. The layer is the inset's own `ZStack`: it stands the
+The insets along a view's content path are one chain, worked out once from
+its first inset (`beginsInsetChain`) by one walk (`InsetPath`): through each
+anchor to what it holds, each scope to its content, each inset to its content,
+to the content the author wrote. The walk gathers the bands, outermost first,
+and the sides the content runs under, each edge resolved by the direction of
+the view saying it. Asked its size, the chain is measured by one arithmetic
+(`insetChainSize`, `SafeAreaInsetArithmetic.size`): each band in what the
+bands outside it leave across its side, the content in what they all leave
+but on the sides it runs under - so content under two top bands asks its own
+height, not theirs added. Placed in its bounds, handed a space or its bounds
+alone (`insetChainPlaces`), every band is allocated once; each view on the
+path stands in the whole room, each inset's layer at its band's place, and the
+content in the room left it by its own size, margins and alignment - the
+single-child arithmetic, applied once, by the holder of the content
+(`InsetChainPlaces.contentRoom`). A scope's parking place and an inset's layer
+are never on the path. One pass measures a view once for each proposal, its
+width and height either unbounded, whether its size or its place asks it
+(`InsetMeasurements`). The layer is the inset's own `ZStack`: it stands the
 author's view by its margins and alignment, so a margin is measured once, in
 the layer's depth. A window with no toolkit places by the same operation
 ([A window with no toolkit](testing.md#a-window-with-no-toolkit)).

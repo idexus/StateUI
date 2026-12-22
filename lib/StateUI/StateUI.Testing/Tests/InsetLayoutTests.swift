@@ -49,4 +49,51 @@ final class InsetLayoutTests: XCTestCase {
         XCTAssertEqual(try window.element("body").frame().y, 28, "as deep as the badge and its margins")
         try await window.close()
     }
+
+    /// A SCOPE BETWEEN TWO INSETS PASSES THE WHOLE ROOM ON: the outer band at the top, the inner under it, the body
+    /// ignoring the top reaching the window's top under both.
+    func testAScopeBetweenInsetsPassesTheWholeRoomOn() async throws {
+        let window = try await TestWindow(configuration: .init(layout: plain), motionLaw: .none) {
+            VStack { Text("Body") }.ignoresSafeArea(.top).accessibilityIdentifier("body")
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Inner").accessibilityIdentifier("inner").height(20) }
+                .identityScope(keeping: [1])
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Outer").accessibilityIdentifier("outer").height(30) }
+        }
+        XCTAssertEqual(try window.element("outer").frame().y, 0)
+        XCTAssertEqual(try window.element("inner").frame().y, 30)
+        XCTAssertEqual(try window.element("body").frame(), Rect(x: 0, y: 0, width: 300, height: 180))
+        try await window.close()
+    }
+
+    /// AN ANCHOR BETWEEN TWO INSETS PASSES WHAT THE OUTER LEFT: the inner band stands under the outer.
+    func testAnAnchorBetweenInsetsPassesWhatTheOuterLeft() async throws {
+        let other = false
+        let window = try await TestWindow(configuration: .init(layout: plain), motionLaw: .none) {
+            ViewScope {
+                if other { Text("Other") } else {
+                    Text("Body").accessibilityIdentifier("body")
+                        .safeAreaInset(edge: .top, spacing: 0) { Text("Inner").accessibilityIdentifier("inner").height(20) }
+                }
+            }
+            .onCreated {}
+            .safeAreaInset(edge: .top, spacing: 0) { Text("Outer").accessibilityIdentifier("outer").height(30) }
+        }
+        XCTAssertEqual(try window.element("inner").frame().y, 30)
+        XCTAssertEqual(try window.element("body").frame().y, 50)
+        try await window.close()
+    }
+
+    /// AN INSET'S CONTENT STANDS BY ITS OWN SIZE, MARGINS AND ALIGNMENT in the room the inset leaves it.
+    func testAnInsetsContentStandsByItsOwnSizeAndAlignment() async throws {
+        let window = try await TestWindow(configuration: .init(layout: plain), motionLaw: .none) {
+            Text("Body").accessibilityIdentifier("body").width(80).height(20)
+                .margin(start: 4, top: 3, end: 6, bottom: 5).alignment(horizontal: .end, vertical: .top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Header").height(30) }
+        }
+        XCTAssertEqual(try window.element("body").frame(), Rect(x: 214, y: 33, width: 80, height: 20))
+        try await window.close()
+    }
+
+    /// A window 300 by 180 measuring nothing by name.
+    private var plain: TestLayout { TestLayout(size: Size(width: 300, height: 180)) }
 }

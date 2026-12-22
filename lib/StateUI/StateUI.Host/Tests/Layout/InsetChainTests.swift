@@ -1,0 +1,135 @@
+// SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
+// SPDX-License-Identifier: Apache-2.0
+
+@_spi(Host) @testable import StateUI
+@_spi(Host) @testable import StateUIHost
+import XCTest
+
+/// What an inset chain asks of its room and where its views stand, worked out once from its first inset and measured
+/// as a toolkit measures: a rail 100 wide, bands as deep as their words say, words two lines - 40 - in less than 250.
+@MainActor
+final class InsetChainTests: XCTestCase {
+    private let room = Rect(x: 0, y: 0, width: 300, height: 180)
+    /// The proposals each view was measured in, by its words.
+    private var asked: [String: [(Double?, Double?)]] = [:]
+
+    private func head(_ tree: @escaping () -> Node) throws -> MountedElement {
+        let bench = LayoutBench()
+        bench.mounted(tree)
+        let head = try XCTUnwrap(bench.element(.page)?.arrangedChildren.first)
+        XCTAssertTrue(head.beginsInsetChain)
+        return head
+    }
+
+    private func measure(_ element: MountedElement, _ width: Double?, _ height: Double?) -> Size {
+        let words = element.first(type: .text)?.value(.text)?.string ?? ""
+        asked[words, default: []].append((width, height))
+        if element.first(type: .text)?.bool(.isVisible) == false { return .zero }
+        switch words {
+        case "Rail": return Size(width: 100, height: height ?? 180)
+        case "Heading": return Size(width: width ?? 300, height: 20)
+        case "Thirty": return Size(width: width ?? 300, height: 30)
+        case "Twenty": return Size(width: width ?? 300, height: 20)
+        case "Wide": return Size(width: 500, height: height ?? 180)
+        case "Tall": return Size(width: width ?? 300, height: 100)
+        default: return Size(width: width ?? 300, height: (width ?? 300) < 250 ? 40 : 20)
+        }
+    }
+
+    private func places(_ head: MountedElement) throws -> InsetChainPlaces {
+        try XCTUnwrap(head.insetChainPlaces(in: room, space: nil, standardSpacing: 8, measure: measure))
+    }
+
+    /// A RAIL NARROWS WHAT STANDS BESIDE IT: the words are measured in the width it leaves, and wrap.
+    func testARailNarrowsTheWordsBesideIt() throws {
+        let head = try head { Text("Body").safeAreaInset(edge: .start, spacing: 0) { Text("Rail") }.node }
+        XCTAssertEqual(head.insetChainSize(width: 300, height: 180, standardSpacing: 8, measure: measure),
+                       Size(width: 300, height: 180))
+        XCTAssertEqual(asked["Body"]?.last?.0, 200, "in what the rail leaves")
+        let placed = try places(head)
+        XCTAssertEqual(placed.frame(of: try XCTUnwrap(head.insetLayer)), Rect(x: 0, y: 0, width: 100, height: 180))
+        XCTAssertEqual(placed.contentRoom, Rect(x: 100, y: 0, width: 200, height: 180))
+    }
+
+    /// AN INSET AT THE START STANDS WHERE ITS DIRECTION STARTS: the right, right to left.
+    func testARailStandsWhereItsDirectionStarts() throws {
+        let head = try head {
+            Text("Body").safeAreaInset(edge: .start, spacing: 0) { Text("Rail") }.layoutDirection(.rightToLeft).node
+        }
+        let placed = try places(head)
+        XCTAssertEqual(placed.frame(of: try XCTUnwrap(head.insetLayer)), Rect(x: 200, y: 0, width: 100, height: 180))
+        XCTAssertEqual(placed.contentRoom, Rect(x: 0, y: 0, width: 200, height: 180))
+    }
+
+    /// AN INSET DEEPER THAN ITS ROOM TAKES THE ROOM AND NO MORE: what it leaves is nothing, never less.
+    func testAnInsetDeeperThanItsRoomTakesTheRoom() throws {
+        let placed = try places(try head { Text("Body").safeAreaInset(edge: .start, spacing: 8) { Text("Wide") }.node })
+        XCTAssertEqual(placed.places.first?.layer.width, 300)
+        XCTAssertEqual(placed.contentRoom.width, 0)
+        XCTAssertGreaterThanOrEqual(placed.contentRoom.x, 0)
+    }
+
+    /// AN INSET WHOSE VIEW IS HIDDEN TAKES NOTHING: its content stands in the whole room.
+    func testAnInsetWhoseViewIsHiddenTakesNothing() throws {
+        let placed = try places(try head {
+            Text("Body").safeAreaInset(edge: .top, spacing: 8) { Text("Heading").isVisible(false) }.node
+        })
+        XCTAssertEqual(placed.places.first?.reserved, 0)
+        XCTAssertEqual(placed.contentRoom, room)
+    }
+
+    /// A CHAIN OF INSETS STANDS AS ONE ALLOCATION: the outer heading over the whole top, the rail under it, the words
+    /// beside the rail, each inset on the path in the whole room.
+    func testAChainOfInsetsStandsAsOneAllocation() throws {
+        let head = try head {
+            Text("Body").safeAreaInset(edge: .start, spacing: 0) { Text("Rail") }
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading") }
+                .node
+        }
+        let placed = try places(head)
+        let inner = try XCTUnwrap(head.insetContentChild)
+        XCTAssertEqual(placed.frame(of: try XCTUnwrap(head.insetLayer)), Rect(x: 0, y: 0, width: 300, height: 20))
+        XCTAssertEqual(placed.frame(of: inner), room, "the inner inset in the whole room")
+        XCTAssertEqual(placed.frame(of: try XCTUnwrap(inner.insetLayer)), Rect(x: 0, y: 20, width: 100, height: 160))
+        XCTAssertEqual(placed.contentRoom, Rect(x: 100, y: 20, width: 200, height: 160))
+        XCTAssertEqual(asked["Rail"]?.last?.1, 160, "the rail measured in the height the heading left")
+    }
+
+    /// CONTENT RUNNING UNDER A CHAIN ASKS ITS OWN SIZE ALONE: under two top bands of 30 and 20, words 100 tall ask
+    /// 100, not 130 - as one chain's arithmetic says.
+    func testContentRunningUnderAChainAsksItsOwnSize() throws {
+        let head = try head {
+            VStack { Text("Tall") }.ignoresSafeArea(.top)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Twenty") }
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Thirty") }
+                .node
+        }
+        XCTAssertEqual(head.insetChainSize(width: 300, height: nil, standardSpacing: 8, measure: measure)?.height, 100)
+    }
+
+    /// ONE PASS MEASURES A VIEW ONCE FOR EACH PROPOSAL, whether its size or its place asks it.
+    func testOnePassMeasuresAViewOnceForEachProposal() throws {
+        let head = try head { Text("Body").safeAreaInset(edge: .start, spacing: 0) { Text("Rail") }.node }
+        let pass = InsetMeasurements()
+        let counted = { (view: MountedElement, width: Double?, height: Double?) -> Size in
+            pass.size(of: view, width: width, height: height) { self.measure(view, width, height) }
+        }
+        _ = head.insetChainSize(width: 300, height: 180, standardSpacing: 8, measure: counted)
+        _ = head.insetChainPlaces(in: room, space: nil, standardSpacing: 8, measure: counted)
+        XCTAssertEqual(asked["Rail"]?.filter { $0.0 == nil && $0.1 == 180 }.count, 1)
+    }
+
+    /// AN EDGE IS IGNORED AS THE VIEW SAYING IT LAYS ITS START OUT: content left to right ignoring its start runs
+    /// under the left, whatever a scope around it says.
+    func testAnEdgeIsIgnoredAsTheViewSayingItLaysItOut() throws {
+        let head = try head {
+            VStack { Text("Body") }.ignoresSafeArea(.start).layoutDirection(.leftToRight)
+                .identityScope(keeping: [1]).layoutDirection(.rightToLeft)
+                .safeAreaInset(edge: .start, spacing: 0) { Text("Rail") }.layoutDirection(.leftToRight)
+                .node
+        }
+        let placed = try places(head)
+        XCTAssertEqual(placed.frame(of: try XCTUnwrap(head.insetLayer)), Rect(x: 0, y: 0, width: 100, height: 180))
+        XCTAssertEqual(placed.contentRoom, room, "under the rail at the left")
+    }
+}
