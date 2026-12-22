@@ -209,9 +209,10 @@ what stands in it then has nothing over that edge (`data-pads`) - but on an
 edge where the content lets itself under (`SafeAreaArithmetic.under`), where
 the content's scroller takes that padding instead, its rows scrolling under
 the bar's material, the first and the last clear of it. The scroller writes
-its padding itself (`WebScrollerPadding`): the author's padding, what it keeps
-clear of a header over it and the page's depths on its logical sides, each
-side one sum, so none of them overwrites another. The page stands so
+what stands around its document itself (`WebScrollerPadding`): the author's
+padding, and what it keeps clear of a header over it with the page's depths on
+its logical sides, each side one sum, so none of them overwrites another
+([its own size](layout.md#a-scrollers-own-size)). The page stands so
 again as it changes, and as a view it seeks its scroller through changes - its
 content, or a view a layout on the way holds alone (`roomSeekingScroller`):
 another view may be its scroller then. The overlays stand clear of all of
@@ -235,7 +236,8 @@ and a box says it again as its size turns - a keyboard come up, a bar shown
 or gone, two depths traded with the page's size the same - with nothing of
 the application's changing. The page pads itself again wherever its content
 runs under other physical sides than it last padded by (`paddedSides`) - its
-first space said, an edge a binding turned - and as its direction turns: the
+first space said, an edge a binding turned, a chain at its content or none -
+and as its direction turns: the
 start its content ignores may stand on the other side then. Its scroller is the one writer of its
 padding: it shows the page's depths while no chain's part stands on it, and
 none once one does - told in the very update that stands or lets go of the

@@ -6,7 +6,8 @@
 /// A scroller's arithmetic: its content's size, and the document the content stands in.
 /// Design: docs/design/host/layout.md#scrolling
 @_spi(Host) public enum ScrollArithmetic {
-    /// The content's natural size for the width offered; a scroller along its width offers none.
+    /// The content's natural size for the width offered; a scroller along its width offers none. `padding` is the
+    /// author's alone: a size counting what the scroller keeps clear would keep what it once stood under.
     @MainActor
     public static func contentSize<Child: LayoutChild>(
         of item: Child?, padding: Insets, orientations: Orientations, width offered: Double?, height: Double? = nil

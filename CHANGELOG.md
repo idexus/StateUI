@@ -1542,6 +1542,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   in content that ignores the safe area lost that padding on every edge it ran under: the bar's depth took its place.
   It now stands beside it, the first row the padding's depth below the bar.
   [Layout](docs/interface/layout.md)
+- **A scroller is as tall as its content on GTK, Windows and the Web.** One standing at its content's size that had
+  run under an inset or a bar stayed taller by what it had kept clear there, after its content ended above it.
 - **On iOS a list in a row stands at no width and says so.** An `ItemsView` in an `HStack` with no width of its own
   was laid out by UIKit at a width of no number, and UIKit reported an invalid frame; it now stands at none, as a
   list in a column with no height of its own does, and says it has no room. A `TextEditor` that does not grow asked

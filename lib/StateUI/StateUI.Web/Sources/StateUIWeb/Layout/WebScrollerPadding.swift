@@ -24,8 +24,8 @@ struct WebPageDepths: Equatable {
     }
 }
 
-/// What pads a scroller's document, written by one owner so no part overwrites another: the author's padding, what it
-/// keeps clear of a view over it (`keepClear`), and the depth of its page's bars where it runs under them.
+/// What stands around a scroller's document, written by one owner so no part overwrites another: the author's padding,
+/// what it keeps clear of a view over it (`keepClear`), and the depth of its page's bars where it runs under them.
 /// Design: docs/design/platforms/web/pages.md#the-safe-area
 struct WebScrollerPadding: Equatable {
     var authored: Insets?
@@ -34,24 +34,39 @@ struct WebScrollerPadding: Equatable {
     /// Whether the page's depths stand here: none while a chain at its content keeps the whole clearance in numbers.
     var showsDepths = true
 
-    /// The padding in pixels, the depths of the page's bars aside: the author's with what it keeps clear added.
-    func pixels(_ direction: LayoutDirection) -> Insets? {
-        clearance == .none ? authored
-            : SafeAreaArithmetic.padding(authored ?? Insets(0), keeping: clearance, direction: direction)
-    }
-
-    /// Writes the padding and the scroll padding on `view`, which scrolls an item into view clear of what stands over it.
+    /// Pads `view`, a list, by all of it, and scrolls an item into view clear of what stands over it.
     @MainActor
     func write(on view: WebDOMView) {
         let direction: LayoutDirection = view.isRightToLeft ? .rightToLeft : .leftToRight
-        let scroll = clearance == .none ? nil : SafeAreaArithmetic.padding(Insets(0), keeping: clearance, direction: direction)
-        let depth = { (side: String) in showsDepths ? depths.depth(on: side, direction) : nil }
-        for (side, length) in WebCSS.sides(pixels(direction)) {
-            view.style("padding-\(side)", Self.sum(length, depth(side)))
+        let whole = clearance == .none ? authored
+            : SafeAreaArithmetic.padding(authored ?? Insets(0), keeping: clearance, direction: direction)
+        for (side, length) in WebCSS.sides(whole) {
+            view.style("padding-\(side)", Self.sum(length, depth(side, direction)))
         }
-        for (side, length) in WebCSS.sides(scroll) {
-            view.style("scroll-padding-\(side)", Self.sum(length, depth(side)))
-        }
+        for (side, length) in kept(direction) { view.style("scroll-padding-\(side)", length) }
+    }
+
+    /// Pads `view`, a scroller's grid, by the author's padding, and stands its document - `rows` and `columns` - between
+    /// tracks as deep as what it keeps clear, which no size of its own counts.
+    /// Design: docs/design/platforms/web/layout.md#a-scrollers-own-size
+    @MainActor
+    func writeTracks(on view: WebDOMView, rows: String, columns: String) {
+        let kept = Dictionary(uniqueKeysWithValues: kept(view.isRightToLeft ? .rightToLeft : .leftToRight))
+        for (side, length) in WebCSS.sides(authored) { view.style("padding-\(side)", length) }
+        for (side, length) in kept { view.style("scroll-padding-\(side)", length) }
+        let track = { (side: String) in kept[side]?.map { "calc(\($0) + 0%)" } ?? "0px" }
+        view.style("grid-template-rows", "\(track("block-start")) \(rows) \(track("block-end"))")
+        view.style("grid-template-columns", "\(track("inline-start")) \(columns) \(track("inline-end"))")
+    }
+
+    /// How deep it keeps clear on each logical side, the page's depth there added; nil where nothing stands over it.
+    private func kept(_ direction: LayoutDirection) -> [(String, String?)] {
+        let clear = clearance == .none ? nil : SafeAreaArithmetic.padding(Insets(0), keeping: clearance, direction: direction)
+        return WebCSS.sides(clear).map { ($0, Self.sum($1, depth($0, direction))) }
+    }
+
+    private func depth(_ side: String, _ direction: LayoutDirection) -> String? {
+        showsDepths ? depths.depth(on: side, direction) : nil
     }
 
     /// Runs `write`, which pads `view` anew: a scroller standing at its end stands at its new end - what it keeps clear

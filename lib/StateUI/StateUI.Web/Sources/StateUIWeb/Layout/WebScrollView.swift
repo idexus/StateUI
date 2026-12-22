@@ -53,9 +53,7 @@ final class WebScrollView: WebLayoutView, FramedScroller {
         // Its own ways it keeps to itself; across them the user's scrolling goes on to the scroller around it.
         style("overscroll-behavior-x", across ? "contain" : "auto")
         style("overscroll-behavior-y", down ? "contain" : "auto")
-        // At least its content and at least the view: a track grows to its maximum only into room left over.
-        style("grid-template-columns", across ? "minmax(max-content, 1fr)" : "minmax(0, 1fr)")
-        style("grid-template-rows", down ? "minmax(max-content, 1fr)" : "minmax(0, 1fr)")
+        padDocument()
         attribute("data-bars", bars == .never ? "never" : nil)
         if let target = scrollerOffset.written(offset, orientations: orientations) {
             move(to: target)
@@ -113,8 +111,8 @@ final class WebScrollView: WebLayoutView, FramedScroller {
 
     var scrollClearances = ScrollClearances()
 
-    /// What it padded its document by last.
-    private var written = WebScrollerPadding()
+    /// What stands around its document and the tracks that hold it, as written last.
+    private var written: (padded: WebScrollerPadding, rows: String, columns: String)?
 
     func applyClearance(_ clearance: Clearance) {
         padded.clearance = clearance
@@ -130,14 +128,34 @@ final class WebScrollView: WebLayoutView, FramedScroller {
         padDocument()
     }
 
-    /// Pads the document as `padded` says, where it says otherwise than it did - `always` as its direction turns: what
-    /// the scroller keeps clear and its page's depths in one write, never one beside the other on the way.
+    /// Stands the document among what `padded` says, where anything is otherwise than it was - `always` as its
+    /// direction turns: what the scroller keeps clear and its page's depths in one write, never one beside the other
+    /// on the way. The document is at least its content and at least the view along the ways it scrolls: a track grows
+    /// to its maximum only into room left over. Several children stand one below another.
     private func padDocument(always: Bool = false) {
-        guard always || padded != written else { return }
-        written = padded
+        let rows = [scrolls.down ? "minmax(max-content, 1fr)" : "minmax(0, 1fr)"] + Array(repeating: "auto", count: max(0, children.count - 1))
+        let next = (padded, rows.joined(separator: " "), scrolls.across ? "minmax(max-content, 1fr)" : "minmax(0, 1fr)")
+        guard always || written.map({ $0 != next }) ?? true else { return }
+        written = next
         WebScrollerPadding.keepingTheEnd(of: self) {
-            super.setPadding(padded.pixels(isRightToLeft ? .rightToLeft : .leftToRight))
-            padded.write(on: self)
+            super.setPadding(padded.authored)
+            padded.writeTracks(on: self, rows: next.1, columns: next.2)
         }
+    }
+
+    override func setItems(
+        _ items: [(view: WebDOMView, values: () -> LayoutValues)],
+        travelers: [(mount: UInt64, enter: ((LayoutEntry) -> Void)?)] = [],
+        leaving kept: [(mount: UInt64, view: WebDOMView)] = [], presented: [UInt64] = []
+    ) {
+        super.setItems(items, travelers: travelers, leaving: kept, presented: presented)
+        padDocument()
+    }
+
+    /// Each child stands in the document's column, in a row of its own, between the tracks kept clear.
+    override func place(_ view: WebDOMView, _ values: LayoutValues) {
+        super.place(view, values)
+        let row = children.firstIndex { $0 === view } ?? 0
+        view.style("grid-area", "\(row + 2) / 2")
     }
 }

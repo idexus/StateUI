@@ -1053,8 +1053,8 @@ scroller's margins, the rest filled (`MountedElement.viewport(from:at:within:mea
 what of it shows: what stands in the chain's room and in each view on the way
 that clips what it holds, which nothing covers past. A scroller a stack stands
 at its measured 600 in a room 180 tall keeps clear the 30 of a band at the
-room's foot, and a measure counting what the scroller keeps clear grows
-nothing; one its stack pulls 20 up under a heading 30 tall by its margin keeps
+room's foot, its own size its content's alone ([scrolling](#scrolling)); one
+its stack pulls 20 up under a heading 30 tall by its margin keeps
 20 clear, the stack clipping nothing, and none where the stack clips; one
 standing wholly out of the room shows nothing and keeps nothing clear. What
 covers it is never more than it: one 10 tall wholly under a heading 30 tall
@@ -1232,8 +1232,8 @@ its content the same - its room shrinking beside a growing bar, what it keeps
 clear growing under one, the keyboard rising (`ScrollArithmetic.keptAtEnd`) -
 whoever writes what it keeps clear, a chain's part as much as the page's: the
 reach before the change is read before the change is written, on the Web
-around each write of the scroller's or a list's padding, on Android before the
-first change since its last layout; one
+around each write of what stands around the scroller's or a list's document, on
+Android before the first change since its last layout; one
 elsewhere stays where it is, and one that reached nothing stays at its start,
 so a field at the top of a short form stays in sight. The keeping is the
 scroller's own move, told to the tree as the user's is, so the state says
@@ -1431,6 +1431,14 @@ width is its own to decide. A filling child stated no width takes the width
 it is held to. The document the content stands in is never smaller than the
 viewport: along an axis the scroller scrolls it is as large as the content
 with its padding and margin, and along any other it is the viewport's.
+
+A scroller's own size is its content's with the author's padding, never with
+what it keeps clear of a view over it. What it keeps clear follows from where
+it stands, and where it stands from its size: a size counting the clearance
+keeps what the scroller once stood under. Content of 600 points shortened to
+100 above a foot of 30 would leave the scroller 130 tall, where one made with
+100 stands 100 tall. So every host measures it apart from the clearance
+(`ScrollArithmetic.contentSize` is given the author's padding alone).
 
 ## An offset the tree writes
 

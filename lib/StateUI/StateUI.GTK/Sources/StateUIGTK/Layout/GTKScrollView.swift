@@ -115,8 +115,11 @@ final class GTKScrollView: GTKLayoutView, InsetScroller {
         document.padding = SafeAreaArithmetic.padding(padding, keeping: clearance, direction: direction)
     }
 
+    /// Its content's size with the author's padding: what it keeps clear is its place's, never its size's.
+    /// Design: docs/design/host/layout.md#scrolling
     override func contentSize(width: Double?, height: Double? = nil) -> Size {
-        document.contentSize(width: width, height: height)
+        ScrollArithmetic.contentSize(
+            of: document.items.first, padding: padding, orientations: orientations, width: width, height: height)
     }
 
     /// Stands GTK's scroller over the whole of the room, then an offset the tree wrote before there was one - or at

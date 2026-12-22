@@ -93,3 +93,80 @@ extension SafeAreaInsetFamily {
         }
     }
 }
+
+extension SafeAreaInsetFamily {
+    /// A scroller as tall as its content in a room running under a foot: the content shortened until it ends above
+    /// the foot, the scroller is as tall as one that was never longer - what it kept clear is no part of its size.
+    @MainActor
+    static var asTallAsItsContent: ConformanceCase {
+        ConformanceCase("aScrollersSizeIsItsContentsWhateverItKeptClear", proves: [
+            VerdictSubject(SafeAreaInsetContract.edge),
+        ]) { s in
+            let height = State(wrappedValue: 600.0)
+            s.start(reducesMotion: true) {
+                VStack {
+                    ScrollView { Rectangle().fill(.red).width(200).height(height.wrappedValue) }.id("scroller")
+                }
+                .alignment(vertical: .top)
+                .ignoresSafeArea(.bottom)
+                .safeAreaInset(edge: .bottom) { Rectangle().fill(.blue).height(30).id("foot") }
+                .width(300).height(180).id("panel")
+            }
+            let tall = { () throws -> Double in try s.place(of: s.element("scroller")).height }
+            for content in [600.0, 150, 100, 600, 100] {
+                height.wrappedValue = content
+                try s.settle { try abs(tall() - content) < 1 }
+                s.expect(try tall(), content, within: 1, "the scroller of content \(content) tall")
+            }
+        }
+    }
+}
+
+extension SafeAreaInsetFamily {
+    /// A panel leaving by an effect, its rows let under its header: it is drawn as it stood until it is gone - its
+    /// first row clear of the header still - and then nothing holds it.
+    @MainActor
+    static var stillAsItLeaves: ConformanceCase {
+        ConformanceCase("aLeavingPanelsRowsStandWhereTheyStood", proves: [
+            VerdictSubject(SafeAreaInsetContract.self),
+        ], needs: [VerdictSubject(ViewContract.transition, on: "Grid")]) { s in
+            let clock = DriverClock()
+            let shown = State(wrappedValue: true)
+            s.start(clock: clock) {
+                VStack {
+                    if shown.wrappedValue {
+                        Grid { ScrollView { Text("First row").height(900).id("row") }.id("rows") }
+                            .ignoresSafeArea(.top)
+                            .safeAreaInset(edge: .top) { Text("Header").height(30).id("header") }
+                            .width(240).height(160)
+                            .transition(Transition(enter: .identity, exit: .opacity))
+                            .motionLaw(.eased(.milliseconds(600), curve: .linear))
+                            .id("panel")
+                    }
+                    Text("Beside").id("beside")
+                }
+                .alignment(horizontal: .start, vertical: .top)
+            }
+            s.frames(of: clock, until: 200)
+            let (panel, row, header) = (try s.element("panel"), try s.element("row"), try s.element("header"))
+            let clear = { () throws -> Double in try s.place(of: row).y - s.place(of: header).y }
+            s.settle { (try? clear()).map { abs($0 - 30) < 1 } == true }
+            s.expect(try clear(), 30, within: 1, "the first row clear of its header")
+            try s.perform(.scroll(to: Point(x: 0, y: 80)), on: s.element("rows"))
+            try s.settle { try s.showsEdge(under: header) && abs(clear() + 50) < 1 }
+            s.expect(try s.showsEdge(under: header), true, "the rows under the header, their edge shown")
+
+            shown.wrappedValue = false
+            s.settle { panel.lifecycle != .active }
+            guard panel.lifecycle != .released else { return s.fail("the panel left at once, its exit not drawn") }
+            for time in [300.0, 500] {
+                s.frames(of: clock, until: time)
+                s.expect(try clear(), -50, within: 1, "where it was scrolled to as the panel fades, at \(time)")
+                s.expect(try s.showsEdge(under: header), true, "their edge still, at \(time)")
+            }
+            s.frames(of: clock, until: 1_400)
+            s.settle { panel.lifecycle == .released && row.lifecycle == .released }
+            s.expect(row.lifecycle == .released, true, "let go of once it is gone")
+        }
+    }
+}

@@ -135,8 +135,11 @@ final class WinUIScrollView: WinUILayoutView, InsetScroller {
         document.padding = SafeAreaArithmetic.padding(padding, keeping: clearance, direction: direction)
     }
 
+    /// Its content's size with the author's padding: what it keeps clear is its place's, never its size's.
+    /// Design: docs/design/host/layout.md#scrolling
     override func contentSize(width: Double?, height: Double? = nil) -> Size {
-        document.contentSize(width: width, height: height)
+        ScrollArithmetic.contentSize(
+            of: document.items.first, padding: padding, orientations: orientations, width: width, height: height)
     }
 
     /// Measures WinUI's scroller in every pass, as every child is, with no room the way it scrolls: it measures its

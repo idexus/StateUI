@@ -33,6 +33,20 @@ enum WebBrowser {
         try evaluate(script, on: element).flatMap(Double.init)
     }
 
+    /// How far inside `edge` of a scroller its document stands: the author's padding and the track kept clear there.
+    /// Design: docs/design/platforms/web/layout.md#a-scrollers-own-size
+    static func clear(_ edge: SafeAreaEdge, of scroller: Int32) throws -> Double? {
+        let (axis, track, side) = switch edge {
+        case .top: ("Rows", "tracks[0]", "BlockStart")
+        case .bottom: ("Rows", "tracks[tracks.length - 1]", "BlockEnd")
+        case .start: ("Columns", "tracks[0]", "InlineStart")
+        case .end: ("Columns", "tracks[tracks.length - 1]", "InlineEnd")
+        }
+        return try number(
+            "(() => { const style = getComputedStyle(e), tracks = style.gridTemplate\(axis).split(' ');"
+                + " return parseFloat(style.padding\(side)) + parseFloat(\(track)); })()", on: scroller)
+    }
+
     /// `script`'s value on `element` as true or false.
     static func truth(_ script: String, on element: Int32) throws -> Bool {
         try evaluate(script, on: element) == "true"

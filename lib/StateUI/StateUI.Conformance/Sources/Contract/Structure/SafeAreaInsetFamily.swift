@@ -103,7 +103,7 @@
             },
             ignoring("itsContentRunsUnderTheEdgeItIsWrittenToIgnore", bound: false),
             ignoring("itsContentRunsUnderTheEdgeItsBindingIgnores", bound: true),
-            keepsClear(list: false), keepsClear(list: true), stillAsItTurns,
+            keepsClear(list: false), keepsClear(list: true), stillAsItTurns, asTallAsItsContent, stillAsItLeaves,
             ConformanceCase("itsSpacingStandsTheContentApartOrOverIt", proves: [
                 VerdictSubject(SafeAreaInsetContract.spacing),
             ]) { s in
@@ -120,7 +120,7 @@
                 s.expect(try content(), Rect(x: 0, y: 56, width: 300, height: 124), within: 1, "apart by its spacing")
 
                 spacing.wrappedValue = -10
-                try s.settle { try abs(content().y - 30) < 1 }
+                try s.settle { try abs(content().y - 30) < 0.5 && abs(content().height - 150) < 0.5 }
                 s.expect(try content(), Rect(x: 0, y: 30, width: 300, height: 150), within: 1, "over its last ten points")
             },
         ] + atAPagesFoot + aroundAnArrangement

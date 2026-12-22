@@ -326,6 +326,20 @@ only into room left over, so content wider than the view stands centered over
 both its edges. The view's defaults - down, with its bars - stand from its
 making, as an applier runs only for a member the tree states.
 
+### A scroller's own size
+
+What a scroller keeps clear - of an inset over it, of its page's bars - is no
+padding but a track of its grid on that side, `calc(30px + 0%)`, the document's
+own track between them. The browser takes a track with a percentage for `auto`
+as it works out a box from its content, so an empty one counts for nothing in
+the scroller's own size, and lays it out at its whole length once the box
+stands: the document starts clear of the top and scrolls clear of the foot
+([scrolling](../../host/layout.md#scrolling)). As padding it would stand in
+the size a stack gives the scroller, which would keep it after the content no
+longer reached under the band. Several children stand one below another, each
+in a row of its own between the two. A list, which has no size of its own along
+the way it scrolls, takes it as padding.
+
 Bars always shown are `overflow: scroll`, standing whether or not there is
 anything to scroll to; bars never shown are hidden by the page's style.
 

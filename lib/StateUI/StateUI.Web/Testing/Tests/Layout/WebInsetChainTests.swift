@@ -315,7 +315,7 @@ final class WebInsetChainTests: XCTestCase {
         }
         let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
         let top = { (node: Int32) in try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().top", on: node)) }
-        let clear = { (node: Int32) in try XCTUnwrap(WebBrowser.number("parseFloat(getComputedStyle(e).paddingTop)", on: node)) }
+        let clear = { (node: Int32) in try XCTUnwrap(WebBrowser.clear(.top, of: node)) }
         let bar = "document.querySelector('.stateui-window > .stateui-bar').getBoundingClientRect().bottom"
         host.settle { node("scroller").flatMap { try? top($0) } == 0 }
         let (heading, scroller) = (try XCTUnwrap(node("heading")), try XCTUnwrap(node("scroller")))
@@ -344,7 +344,7 @@ final class WebInsetChainTests: XCTestCase {
         let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
         let bottom = { (node: Int32) in try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().bottom", on: node)) }
         let clear = { (node: Int32) in
-            try XCTUnwrap(WebBrowser.number("parseFloat(getComputedStyle(e).paddingBottom)", on: node))
+            try XCTUnwrap(WebBrowser.clear(.bottom, of: node))
         }
         host.settle { node("foot") != nil && node("scroller") != nil }
         let (foot, scroller) = (try XCTUnwrap(node("foot")), try XCTUnwrap(node("scroller")))
@@ -371,7 +371,7 @@ final class WebInsetChainTests: XCTestCase {
         }
         let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
         let top = { (node: Int32) in try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().top", on: node)) }
-        let clear = { (node: Int32) in try XCTUnwrap(WebBrowser.number("parseFloat(getComputedStyle(e).paddingTop)", on: node)) }
+        let clear = { (node: Int32) in try XCTUnwrap(WebBrowser.clear(.top, of: node)) }
         host.settle { node("heading") != nil && node("scroller") != nil }
         let (heading, scroller) = (try XCTUnwrap(node("heading")), try XCTUnwrap(node("scroller")))
         host.settle { ((try? top(heading)) ?? 0) > 0 }
@@ -399,8 +399,8 @@ final class WebInsetChainTests: XCTestCase {
         }
         let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
         let side = { (name: String, node: Int32) in try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().\(name)", on: node)) }
-        let padding = { (name: String, node: Int32) in
-            try XCTUnwrap(WebBrowser.number("parseFloat(getComputedStyle(e).padding\(name))", on: node))
+        let clear = { (edge: SafeAreaEdge, node: Int32) in
+            try XCTUnwrap(WebBrowser.clear(edge, of: node))
         }
         host.settle { node("heading") != nil && node("foot") != nil && node("scroller") != nil }
         let page = try XCTUnwrap((host.runtime.tree.root?.first(type: .page)?.native as? WebElement)?.view?.node)
@@ -413,8 +413,8 @@ final class WebInsetChainTests: XCTestCase {
             host.settle { ((try? side("top", heading)).map { abs($0 - (top + over)) < 0.5 }) == true }
             XCTAssertEqual(try side("top", heading), top + over, accuracy: 0.5, "the heading below \(over)")
             XCTAssertEqual(try side("bottom", foot), bottom - under, accuracy: 0.5, "the foot above \(under)")
-            XCTAssertEqual(try padding("Top", scroller), over + 30, accuracy: 0.5, "clear of the top, \(over)")
-            XCTAssertEqual(try padding("Bottom", scroller), under + 40, accuracy: 0.5, "clear of the foot, \(under)")
+            XCTAssertEqual(try clear(.top, scroller), over + 30, accuracy: 0.5, "clear of the top, \(over)")
+            XCTAssertEqual(try clear(.bottom, scroller), under + 40, accuracy: 0.5, "clear of the foot, \(under)")
         }
     }
 
@@ -429,8 +429,8 @@ final class WebInsetChainTests: XCTestCase {
             } destination: { _ in Text("Pushed") }
         }
         let node = { (id: String) in (host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement)?.view?.node }
-        let padding = { (name: String, node: Int32) in
-            try XCTUnwrap(WebBrowser.number("parseFloat(getComputedStyle(e).padding\(name))", on: node))
+        let clear = { (edge: SafeAreaEdge, node: Int32) in
+            try XCTUnwrap(WebBrowser.clear(edge, of: node))
         }
         host.settle { node("heading") != nil && node("scroller") != nil }
         let page = try XCTUnwrap((host.runtime.tree.root?.first(type: .page)?.native as? WebElement)?.view?.node)
@@ -439,9 +439,9 @@ final class WebInsetChainTests: XCTestCase {
             try WebBrowser.run(
                 "e.style.setProperty('--stateui-over-top', '\(over)px'); e.style.setProperty('--stateui-over-bottom', '0px')",
                 on: page)
-            host.settle { ((try? padding("Top", scroller)).map { abs($0 - (over + 30)) < 0.01 }) == true }
-            XCTAssertEqual(try padding("Top", scroller), over + 30, accuracy: 0.01, "clear of the top, \(over)")
-            XCTAssertEqual(try padding("Bottom", scroller), 0, accuracy: 0.001, "nothing at the foot, \(over)")
+            host.settle { ((try? clear(.top, scroller)).map { abs($0 - (over + 30)) < 0.01 }) == true }
+            XCTAssertEqual(try clear(.top, scroller), over + 30, accuracy: 0.01, "clear of the top, \(over)")
+            XCTAssertEqual(try clear(.bottom, scroller), 0, accuracy: 0.001, "nothing at the foot, \(over)")
         }
     }
 
@@ -461,7 +461,7 @@ final class WebInsetChainTests: XCTestCase {
         let scroller = try XCTUnwrap(node("scroller"))
         let end = { try XCTUnwrap(WebBrowser.number("e.scrollHeight - e.clientHeight", on: scroller)) }
         let offset = { try XCTUnwrap(WebBrowser.number("e.scrollTop", on: scroller)) }
-        let clear = { try XCTUnwrap(WebBrowser.number("parseFloat(getComputedStyle(e).paddingBottom)", on: scroller)) }
+        let clear = { try XCTUnwrap(WebBrowser.clear(.bottom, of: scroller)) }
         try WebBrowser.run("e.scrollTop = e.scrollHeight", on: scroller)
         host.settle { ((try? offset()).flatMap { o in (try? end()).map { abs(o - $0) < 1 } }) == true }
         for depth in [200, 120, 0] {
@@ -490,7 +490,7 @@ final class WebInsetChainTests: XCTestCase {
             } destination: { _ in Text("Pushed") }
         }
         let scroller = { (host.runtime.tree.root?.first(type: .scrollView)?.native as? WebElement)?.view?.node }
-        let clear = { (node: Int32) in try XCTUnwrap(WebBrowser.number("parseFloat(getComputedStyle(e).paddingTop)", on: node)) }
+        let clear = { (node: Int32) in try XCTUnwrap(WebBrowser.clear(.top, of: node)) }
         host.settle { scroller() != nil }
         let page = try XCTUnwrap((host.runtime.tree.root?.first(type: .page)?.native as? WebElement)?.view?.node)
         try WebBrowser.run("e.style.setProperty('--stateui-over-top', '60px')", on: page)

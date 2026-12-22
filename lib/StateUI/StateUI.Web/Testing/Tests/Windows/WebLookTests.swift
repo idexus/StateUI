@@ -417,7 +417,7 @@ final class WebLookTests: XCTestCase {
         under.wrappedValue = true
         host.settle { (try? top()) == 0 }
         XCTAssertEqual(try XCTUnwrap(top()), 0, accuracy: 0.5, "under it")
-        let clear = try XCTUnwrap(WebBrowser.number("parseFloat(getComputedStyle(e).paddingTop)", on: node))
+        let clear = try XCTUnwrap(WebBrowser.clear(.top, of: node))
         XCTAssertEqual(clear, bar, accuracy: 0.5, "its first row clear of it")
     }
 
@@ -434,12 +434,12 @@ final class WebLookTests: XCTestCase {
         let node = try XCTUnwrap(rows())
         let bar = try XCTUnwrap(WebBrowser.number(
             "document.querySelector('.stateui-window > .stateui-bar').getBoundingClientRect().height", on: 0))
-        let padding = { (side: String) in try WebBrowser.number("parseFloat(getComputedStyle(e).padding\(side))", on: node) }
-        host.settle { (try? padding("Top")) == bar + 20 }
-        XCTAssertEqual(try XCTUnwrap(padding("Top")), bar + 20, accuracy: 0.5, "the bar's depth and the author's padding")
-        XCTAssertEqual(try XCTUnwrap(padding("Bottom")), 54, accuracy: 0.5, "the indicator's depth and the padding")
-        for side in ["Left", "Right"] {
-            XCTAssertEqual(try XCTUnwrap(padding(side)), 20, accuracy: 0.5, "the author's padding \(side)")
+        let clear = { (edge: SafeAreaEdge) in try WebBrowser.clear(edge, of: node) }
+        host.settle { (try? clear(.top)) == bar + 20 }
+        XCTAssertEqual(try XCTUnwrap(clear(.top)), bar + 20, accuracy: 0.5, "the bar's depth and the author's padding")
+        XCTAssertEqual(try XCTUnwrap(clear(.bottom)), 54, accuracy: 0.5, "the indicator's depth and the padding")
+        for side in [SafeAreaEdge.start, .end] {
+            XCTAssertEqual(try XCTUnwrap(clear(side)), 20, accuracy: 0.5, "the author's padding \(side)")
         }
     }
 
