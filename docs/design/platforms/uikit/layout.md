@@ -12,6 +12,17 @@ stands each child by its bounds and center, on its way there where the
 layout moves. A change that alters a size is measured again up to the
 window; one that does not - a color, a value - measures nothing.
 
+## One view, one layout
+
+A view stands in one layout at a time. A layout standing its children in
+itself, or in its box's glass, has the layout a child stood in let it go
+first (`UIKitLayoutView.standChildren`): no item of that layout names the
+child any more. Two layouts both naming one view would take it back from each
+other in turn as each lays itself out - each `addSubview` asks the other's
+layout again - and one layout pass would never end. A stack's bar at the foot
+is such a view: each page holds its own bottom view, and the page shown now
+takes the bar from the page shown before.
+
 ## A view kept as it leaves
 
 A stack, a grid and a ZStack keep a child that left

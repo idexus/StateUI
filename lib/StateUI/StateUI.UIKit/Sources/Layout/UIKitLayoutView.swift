@@ -96,9 +96,28 @@ class UIKitLayoutView: UIView, UIKitSteppable {
         let first = host === self && box.backdropView != nil ? 1 : 0
         for (index, item) in items.enumerated()
         where item.view.superview !== host || host.subviews.firstIndex(of: item.view) != first + index {
+            // One view stands in one layout: the one holding it lets it go, or the two take it back in turn.
+            if let former = Self.holding(item.view), former !== self { former.letGo(item.view) }
             host.insertSubview(item.view, at: first + index)
         }
         orderChildren()
+    }
+
+    /// The layout holding `view` as one of its children - in itself or in its box's glass; nil for none.
+    private static func holding(_ view: UIView) -> UIKitLayoutView? {
+        var each = view.superview
+        while let ancestor = each {
+            if let layout = ancestor as? UIKitLayoutView { return layout.items.contains { $0.view === view } ? layout : nil }
+            each = ancestor.superview
+        }
+        return nil
+    }
+
+    /// Lets go of `view`, another layout taking it: no item of this layout's names it any more.
+    private func letGo(_ view: UIView) {
+        items.removeAll { $0.view === view }
+        forgetMeasurements()
+        setNeedsLayout()
     }
 
     /// Stands the children again where their host changed - the box's interactive glass came or went - their order
