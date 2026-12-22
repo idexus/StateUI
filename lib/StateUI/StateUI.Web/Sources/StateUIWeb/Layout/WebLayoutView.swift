@@ -294,6 +294,8 @@ class WebLayoutView: WebDOMView {
     /// across its slot - in a grid's cell, along both axes.
     /// Design: docs/design/platforms/web/layout.md#a-childs-place
     func place(_ view: WebDOMView, _ values: LayoutValues) {
+        // Placed by a run no more, it is drawn as transparent as the author wrote alone.
+        if view.placedByRun != nil { view.setOpacity(view.opacity) }
         view.placedByRun = nil
         if view.placedFromRight {
             view.style("right", nil)
@@ -450,9 +452,13 @@ class WebLayoutView: WebDOMView {
             view.style("top", "0px")
             view.style("bottom", nil)
             view.style("will-change", "transform")
-            // The run's size, whatever the room's: a slot's bound would squash a card a short room scales down.
+            // The run's size, whatever the room's: a slot's bound would squash a card a short room scales down, and
+            // a least would stretch it; its place counts its margins already.
             view.style("max-width", "none")
             view.style("max-height", "none")
+            view.style("min-width", nil)
+            view.style("min-height", nil)
+            for (side, _) in WebCSS.sides(nil, margin: true) { view.style("margin-\(side)", nil) }
         }
         // Right to left the view stands at the right corner and moves left: the mirror of its place, the room unread.
         let fromRight = placements.direction == .rightToLeft
@@ -465,7 +471,9 @@ class WebLayoutView: WebDOMView {
             view.style("width", WebCSS.pixels(place.width))
             view.style("height", WebCSS.pixels(place.height))
         }
-        view.style("opacity", placement.drawnOpacity >= 1 ? nil : WebCSS.number(placement.drawnOpacity))
+        // Drawn as the run says over what the author wrote of its opacity.
+        let opacity = placement.drawnOpacity * view.opacity
+        view.style("opacity", opacity >= 1 ? nil : WebCSS.number(max(0, opacity)))
         view.drawInRun(
             placements.drawing(of: index), size: Size(width: place.width, height: place.height),
             at: Point(x: fromRight ? -place.x : place.x, y: place.y))

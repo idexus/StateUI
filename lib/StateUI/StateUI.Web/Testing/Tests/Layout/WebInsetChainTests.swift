@@ -30,4 +30,24 @@ final class WebInsetChainTests: XCTestCase {
         host.settle { view("second") != nil }
         XCTAssertEqual(try XCTUnwrap(view("second")).opacity, 1, "the second child stands as written")
     }
+
+    /// AN INSET'S CONTENT TAKES ITS MARGINS ONCE AND KEEPS ITS OWN OPACITY: the run stands the view where its margins
+    /// leave it, the browser adding none to that, and draws it as transparent as the author wrote.
+    func testAnInsetsContentTakesItsMarginsOnceAndKeepsItsOpacity() throws {
+        let host = WebRuntime.running {
+            Text("Body").width(80).height(20).margin(start: 4, top: 3, end: 6, bottom: 5)
+                .alignment(horizontal: .end, vertical: .top).opacity(0.35).id("body")
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Header").height(30) }
+                .width(300).height(180).id("panel")
+        }
+        let element = { (id: String) in host.runtime.tree.root?.first(id: .named(id))?.native as? WebElement }
+        host.settle { element("body")?.frameNumbers().map { $0[2] == 80 } == true }
+        let (panel, body) = (try XCTUnwrap(element("panel")?.view?.node), try XCTUnwrap(element("body")?.view?.node))
+        let left = { (node: Int32) in try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().left", on: node)) }
+        let top = { (node: Int32) in try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().top", on: node)) }
+        XCTAssertEqual(try left(body) - left(panel), 214, accuracy: 0.5, "its end margin once")
+        XCTAssertEqual(try top(body) - top(panel), 33, accuracy: 0.5, "its top margin once, under the header")
+        XCTAssertEqual(try WebBrowser.number("parseFloat(getComputedStyle(e).opacity)", on: body) ?? 0, 0.35,
+                       accuracy: 0.01, "as transparent as written")
+    }
 }
