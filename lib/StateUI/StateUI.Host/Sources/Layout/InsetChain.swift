@@ -29,7 +29,7 @@
         guard let content, content.bool(.isVisible) != false else { return nil }
         return withoutActuallyEscaping(measure) { measure in
             SingleChildArithmetic.place(
-                of: MeasuredChild(values: content.layoutValues, measure: measure), in: contentRoom,
+                of: MeasuredChild(values: content.layoutValues, isShown: true, measure: measure), in: contentRoom,
                 direction: content.layoutDirection)
         }
     }
@@ -92,7 +92,17 @@ extension MountedElement {
             runsUnder: (path.under.contains(.top), path.under.contains(.left), path.under.contains(.bottom),
                         path.under.contains(.right)),
             band: { index, width, height in path.insets[index].insetLayer.map { measure($0, width, height) } ?? .zero },
-            content: { width, height in path.content.map { measure($0, width, height) } ?? .zero })
+            content: { width, height in
+                // The content asks its own size, its margins with it, and nothing hidden: the single-child arithmetic.
+                withoutActuallyEscaping(measure) { measure in
+                    let child = path.content.map { content in
+                        MeasuredChild(values: content.layoutValues, isShown: content.bool(.isVisible) != false) {
+                            measure(content, $0, $1)
+                        }
+                    }
+                    return SingleChildArithmetic.size(of: child, width: width, height: height)
+                }
+            })
     }
 
     /// The first inset of the chain whose path this view - an inset, a scope, an anchor - stands on: itself, beginning
@@ -122,6 +132,11 @@ extension MountedElement {
             insetScroller = scroller
         }
         scroller?.native.insetScroller?.keepLocal(chain.clearance, by: mount)
+    }
+
+    /// The child this view arranges for the layout item `mount` - past an anchor, as `arrangedChildren` stands it.
+    public func arrangedChild(mount: UInt64) -> MountedElement? {
+        arrangedChildren.first { $0.mount == mount }
     }
 
     /// The chain places this view's holder stands its children by in `bounds`: those of the chain whose path it
@@ -162,14 +177,15 @@ extension MountedElement {
     }
 }
 
-/// A child the single-child arithmetic places by its values and a measure alone.
+/// A child the single-child arithmetic sizes and places by its values and its holder's measure - which, as every
+/// layout child's, takes its stated size and leaves its margins to the arithmetic.
 @MainActor
 private struct MeasuredChild: LayoutChild {
     let values: LayoutValues
+    let isShown: Bool
     let measure: (_ width: Double?, _ height: Double?) -> Size
 
-    var isShown: Bool { true }
     func size(offered width: Double?) -> Size { size(offered: width, height: nil) }
-    func size(offered width: Double?, height: Double?) -> Size { values.sized(measure(values.offer(width), values.offerHeight(height))) }
+    func size(offered width: Double?, height: Double?) -> Size { measure(width, height) }
     func firstBaseline(offered width: Double?) -> Double? { nil }
 }

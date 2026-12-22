@@ -39,6 +39,26 @@
                 "heading": Rect(x: 0, y: 0, width: 200, height: 20), "rail": Rect(x: 200, y: 0, width: 100, height: 180),
                 "content": Rect(x: 0, y: 20, width: 200, height: 160),
             ]),
+            ConformanceCase("anAnchorBetweenInsetsPassesWhatTheOuterLeft", proves: [
+                VerdictSubject(SafeAreaInsetContract.edge),
+            ]) { s in
+                let other = State(wrappedValue: false)
+                s.start {
+                    ViewScope {
+                        if other.wrappedValue { Text("Other") } else {
+                            Rectangle().fill(.red).id("content")
+                                .safeAreaInset(edge: .top, spacing: 0) { Rectangle().fill(.green).height(20).id("inner") }
+                        }
+                    }
+                    .onCreated {}
+                    .safeAreaInset(edge: .top, spacing: 0) { Rectangle().fill(.blue).height(30).id("outer") }
+                    .width(300).height(180).id("panel")
+                }
+                try s.settle { try abs(relative(s, "content").y - 50) < 1 }
+                s.expect(try relative(s, "outer"), Rect(x: 0, y: 0, width: 300, height: 30), within: 1, "the outer band")
+                s.expect(try relative(s, "inner"), Rect(x: 0, y: 30, width: 300, height: 20), within: 1, "the inner under it")
+                s.expect(try relative(s, "content"), Rect(x: 0, y: 50, width: 300, height: 130), within: 1, "the rest")
+            },
             ConformanceCase("itsSpacingStandsTheContentApartOrOverIt", proves: [
                 VerdictSubject(SafeAreaInsetContract.spacing),
             ]) { s in

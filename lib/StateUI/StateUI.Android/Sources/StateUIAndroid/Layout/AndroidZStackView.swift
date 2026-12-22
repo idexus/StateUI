@@ -77,7 +77,7 @@ final class AndroidZStackView: AndroidTravelingLayout {
             measure: Self.measure) {
             if element.beginsInsetChain { element.keepChainScrollerClear(chain) }
             for item in items {
-                let child = element.children.first { $0.mount == item.mount }
+                let child = element.arrangedChild(mount: item.mount)
                 let place: Rect? = child.flatMap { child in
                     guard child === chain.content else { return chain.frame(of: child) }
                     return item.isShown ? SingleChildArithmetic.place(of: item, in: chain.contentRoom, direction: direction) : nil

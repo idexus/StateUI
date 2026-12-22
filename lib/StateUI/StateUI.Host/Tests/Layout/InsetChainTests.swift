@@ -107,6 +107,26 @@ final class InsetChainTests: XCTestCase {
         XCTAssertEqual(head.insetChainSize(width: 300, height: nil, standardSpacing: 8, measure: measure)?.height, 100)
     }
 
+    /// A CHAIN ASKS ITS CONTENT'S MARGINS WITH ITS SIZE, AND NOTHING OF A HIDDEN CONTENT: an 80 by 20 content with
+    /// margins of 4 and 6 across, 3 and 5 down, under a heading 20 tall, asks 90 by 48.
+    func testAChainAsksItsContentsMarginsAndNothingOfAHiddenOne() throws {
+        let sized = try head {
+            Text("Badge").width(80).height(20).margin(start: 4, top: 3, end: 6, bottom: 5)
+                .safeAreaInset(edge: .top, spacing: 0) { Text("Heading") }
+                .node
+        }
+        let measured = { (view: MountedElement, width: Double?, height: Double?) -> Size in
+            view.type == .text && view.value(.text)?.string == "Badge" ? Size(width: 80, height: 20) : self.measure(view, width, height)
+        }
+        XCTAssertEqual(sized.insetChainSize(width: nil, height: nil, standardSpacing: 8, measure: measured),
+                       Size(width: 300, height: 48))
+        let hidden = try head {
+            Text("Badge").isVisible(false).safeAreaInset(edge: .top, spacing: 0) { Text("Heading") }.node
+        }
+        XCTAssertEqual(hidden.insetChainSize(width: nil, height: nil, standardSpacing: 8, measure: measure)?.height, 20,
+                       "the heading alone")
+    }
+
     /// ONE PASS MEASURES A VIEW ONCE FOR EACH PROPOSAL, whether its size or its place asks it.
     func testOnePassMeasuresAViewOnceForEachProposal() throws {
         let head = try head { Text("Body").safeAreaInset(edge: .start, spacing: 0) { Text("Rail") }.node }
