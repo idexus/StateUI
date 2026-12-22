@@ -978,9 +978,9 @@ another is a band inside it, never a room of its own counted again. The
 content stands in what they leave safe, reaching out to `whole` on each edge
 it - or a scope on its path - ignores the safe area on, and its scroller keeps
 one clearance, from that room to what stays safe: under two top insets of 30
-and 20 below 60 of bars, 110, each counted once. One owner sets it, after all
-the geometry is known, so a scroller's position and its end are kept in one
-operation (`ScrollArithmetic`). An inset takes the platform's standard spacing
+and 20 below 60 of bars, 110, each counted once. A host laying the room
+applies that one clearance once all the geometry is known, keeping the
+scroller's position and its end in that update (`ScrollArithmetic`). An inset takes the platform's standard spacing
 where it says none, and one whose layer shows no view takes nothing.
 
 ## A bar's surfaces

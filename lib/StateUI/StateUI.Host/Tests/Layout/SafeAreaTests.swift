@@ -160,6 +160,47 @@ final class SafeAreaTests: XCTestCase {
         }
     }
 
+    /// A VIEW TURNING INTO A WRAPPER, OR OUT OF ONE, SAYS SO TO ITS ROOM: the room's content path moved, and the
+    /// room seeks its scroller again.
+    @MainActor
+    func testChangingTheContentRoleInvalidatesTheRoom() throws {
+        let runtime = HostRuntime.still()
+        var wrapper = HostPatch(id: .named("scope"), type: .zStack)
+        wrapper.children = .arranged([Self.layout(["rows"], scroller: .itemsView), HostPatch(id: .named("other"), type: .text)])
+        var page = HostPatch(id: .named("page"), type: .page)
+        page.children = .arranged([wrapper])
+        runtime.tree.apply(page, complete: true)
+        let room = try XCTUnwrap(runtime.tree.root)
+        let held = try XCTUnwrap(room.first(id: .named("scope")))
+        let native = try XCTUnwrap(held.native as? NoView)
+        native.appliedChanges = []
+        XCTAssertNil(room.pageScroller)
+
+        var role = HostPatch(id: held.id, type: held.type)
+        role.wrapsContent = true
+        var patch = HostPatch(id: room.id, type: room.type)
+        patch.children = .changed([role])
+        runtime.tree.apply(patch, complete: false)
+        XCTAssertEqual(room.pageScroller?.id, .named("rows"))
+        XCTAssertTrue(room.childrenNeedArranging || !native.appliedChanges.isEmpty, "the room is told")
+    }
+
+    /// AN OLD GRID INSET TAKES THE EDGES ITS CONTENT IGNORES THROUGH A SCOPE: its content runs under the header.
+    @MainActor
+    func testTheGridInsetHonorsEdgesThroughAScope() throws {
+        let bench = LayoutBench()
+        bench.mounted {
+            VStack { ScrollView { Text("Row") } }.ignoresSafeArea(.top).identityScope(keeping: [1])
+                .safeAreaInset(.top) { Text("Header") }
+                .node
+        }
+        let grid = try XCTUnwrap(bench.element(.grid))
+        let content = try XCTUnwrap(grid.insetContent)
+        XCTAssertEqual(content.contentIgnoresSafeArea, [.top])
+        XCTAssertEqual(content.layoutValues.row, 0)
+        XCTAssertEqual(content.layoutValues.rowSpan, 2)
+    }
+
     /// A stack named `id` holding a `scroller` for the first name and text for the rest.
     private static func layout(_ names: [String], scroller: NodeType, id: String = "stack") -> HostPatch {
         var stack = HostPatch(id: .named(id), type: .stack)

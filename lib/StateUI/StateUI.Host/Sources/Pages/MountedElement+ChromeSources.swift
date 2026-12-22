@@ -11,7 +11,14 @@ extension MountedElement {
     /// A render made this element, or lets go of it.
     func madeOrLeftByRender() {
         touchesItsToolbar()
-        if Self.chromeTypes.contains(type), !standsInAToolbar { tree?.chromeTouched = true }
+        if Self.chromeTypes.contains(type), !standsInAToolbar, standsOnAPagesPath { tree?.chromeTouched = true }
+    }
+
+    /// This element turned into a view wrapping its content, or out of one: the chrome follows where its own
+    /// structure holds a declaration, which the page takes no longer, or takes now.
+    func contentRoleTurned() {
+        guard let tree, !tree.chromeTouched else { return }
+        if children.contains(where: { writingOrder[$0.id] != 0 && $0.holdsDeclarations }) { tree.chromeTouched = true }
     }
 
     /// A render changed this element's `changed` values, its handlers or which children it holds.
@@ -49,14 +56,25 @@ extension MountedElement {
     /// Whether the chrome is made of this element: a window, its scene and application, an arrangement of pages or
     /// a page, a declaration the chrome takes, or what one holds.
     var makesChrome: Bool {
-        if Self.chromeTypes.contains(type) { return !standsInAToolbar }
+        if Self.chromeTypes.contains(type) { return !standsInAToolbar && standsOnAPagesPath }
 
         var each = parent
         while let element = each, element.type != .window, !NodeType.pageTypes.contains(element.type) {
-            if Self.shownInChrome.contains(element.type) { return !element.standsInAToolbar }
+            if Self.shownInChrome.contains(element.type) { return !element.standsInAToolbar && element.standsOnAPagesPath }
             each = element.parent
         }
         return false
+    }
+
+    /// Whether this element stands on its page's path: no view wrapping its content holds it in its own structure - an
+    /// inset's layer, a scope's parking place - on the way up to the page.
+    var standsOnAPagesPath: Bool {
+        var (child, each) = (self, parent)
+        while let element = each, element.type != .window, !NodeType.pageTypes.contains(element.type) {
+            if !element.standsOnItsPath(child) { return false }
+            (child, each) = (element, element.parent)
+        }
+        return true
     }
 
     /// Whether a declaration the chrome takes stands in this element's tree, as a page's path finds them: looking

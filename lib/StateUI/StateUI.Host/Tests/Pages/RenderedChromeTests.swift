@@ -87,6 +87,40 @@ final class RenderedChromeTests: XCTestCase {
 
     // MARK: - A window over a page
 
+    /// A VIEW TURNING INTO A WRAPPER TOUCHES THE CHROME WHERE ITS OWN STRUCTURE HELD A DECLARATION: it declares for
+    /// the page no longer.
+    func testChangingTheContentRoleChangesTheChromePath() {
+        var wrapper = HostPatch(id: .named("wrap"), type: .zStack)
+        wrapper.children = .arranged([HostPatch(id: .named("body"), type: .text), Self.holder(.arranged([Self.group()]))])
+        _ = touches(Self.content(.arranged([wrapper])))
+
+        var role = HostPatch(id: wrapper.id, type: wrapper.type)
+        role.wrapsContent = true
+        XCTAssertTrue(touches(Self.content(.changed([role]))))
+    }
+
+    /// AN ACTION IN AN INSET'S LAYER CHANGED TOUCHES NO CHROME OF THE PAGE: it is no declaration of the page.
+    func testChangingAnInsetsPrivateActionTouchesNoPageChrome() {
+        var layer = HostPatch(id: .named("layer"), type: .zStack)
+        layer.children = .arranged([Self.group()])
+        var inset = HostPatch(id: .named("inset"), type: .safeAreaInset)
+        inset.wrapsContent = true
+        inset.children = .arranged([HostPatch(id: .named("body"), type: .text), layer])
+        _ = touches(Self.content(.arranged([inset])))
+
+        var words = HostPatch(id: .named("action words"), type: .text)
+        words.properties[.text] = .string("Changed")
+        var action = HostPatch(id: .named("action"), type: .toolbarButton)
+        action.children = .changed([words])
+        var group = HostPatch(id: .named("group"), type: .toolbarGroup)
+        group.children = .changed([action])
+        var changedLayer = HostPatch(id: .named("layer"), type: .zStack)
+        changedLayer.children = .changed([group])
+        var changedInset = HostPatch(id: .named("inset"), type: .safeAreaInset)
+        changedInset.children = .changed([changedLayer])
+        XCTAssertFalse(touches(Self.content(.changed([changedInset]))))
+    }
+
     private func touches(_ patch: HostPatch) -> Bool {
         runtime.tree.apply(patch, complete: false)
         return runtime.tree.takeChromeTouched()

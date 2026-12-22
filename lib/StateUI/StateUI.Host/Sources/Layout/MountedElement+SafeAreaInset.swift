@@ -14,6 +14,18 @@ extension MountedElement {
         children.first { writingOrder[$0.id] == 0 }
     }
 
+    /// The local header's grid whose content this element stands for - its parent's, or one reached up through the
+    /// views wrapping it as their content - with that content; nil for none.
+    var localInset: (grid: MountedElement, content: MountedElement)? {
+        var (child, each) = (self, parent)
+        while let element = each {
+            if element.insetEdge != nil { return element.insetContent === child ? (element, child) : nil }
+            guard element.wrapsContent, element.wrappedContent === child else { return nil }
+            (child, each) = (element, element.parent)
+        }
+        return nil
+    }
+
     /// A bar follows its frame so the native scroller receives the height at which its contents were laid out.
     var measuresInsetBar: Bool {
         guard let parent, parent.insetEdge != nil else { return false }
@@ -23,7 +35,7 @@ extension MountedElement {
     /// The nested content reaches under the automatic row only where it explicitly ignores that edge.
     func placeInLocalSafeArea(_ values: inout LayoutValues) {
         guard let parent, let edge = parent.insetEdge, parent.writingOrder[id] == 0,
-              ignoresSafeArea.contains(edge == .top ? .top : .bottom) else { return }
+              contentIgnoresSafeArea.contains(edge == .top ? .top : .bottom) else { return }
         values.row = 0
         values.rowSpan = 2
     }
@@ -33,7 +45,7 @@ extension MountedElement {
         let edge = insetEdge
         let child = insetContent
         var scroller: MountedElement?
-        if let edge, child?.ignoresSafeArea.contains(edge == .top ? .top : .bottom) == true {
+        if let edge, child?.contentIgnoresSafeArea.contains(edge == .top ? .top : .bottom) == true {
             scroller = child?.pageScroller
         }
         if insetScroller !== scroller {
@@ -41,7 +53,8 @@ extension MountedElement {
             insetScroller = scroller
         }
         guard let edge, let scroller else {
-            reportInsetEdge(covered: edge.map { child?.ignoresSafeArea.contains($0 == .top ? .top : .bottom) == true } ?? false)
+            reportInsetEdge(
+                covered: edge.map { child?.contentIgnoresSafeArea.contains($0 == .top ? .top : .bottom) == true } ?? false)
             return
         }
         let depth = insetBarHeight

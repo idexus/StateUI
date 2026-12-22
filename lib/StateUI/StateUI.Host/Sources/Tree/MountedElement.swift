@@ -44,7 +44,7 @@
     public private(set) var menuKey: HostMenuKey?
 
     /// Whether the element wraps its content: its first child as written is the content, standing for it - an
-    /// inset's, a scope's - and its other children are its own (`contentPath`).
+    /// inset's, a scope's - and its other children are its own (`wrappedContent`).
     public private(set) var wrapsContent = false
 
     /// The properties bound to states, by property.
@@ -559,7 +559,10 @@
         // Design: docs/design/host/runtime.md#the-mounts-stack
         let patch = tree.appliesCompleteMessage ? completed(patch) : patch
         if let key = patch.menuKey { menuKey = key }
+        // A view turning into a wrapper, or out of one, moves its room's content path and the page's declarations.
+        let roleTurned = patch.wrapsContent.map { $0 != wrapsContent } ?? false
         if let wraps = patch.wrapsContent { wrapsContent = wraps }
+        if roleTurned { contentRoleTurned() }
         let sceneBegan: ContinuousClock.Instant? = tree.tally != nil && patch.type == .scene ? .now : nil
         tree.tally?.nodes += 1
 
@@ -698,6 +701,7 @@
         // A child a new arrangement names for its order alone: nothing of it changed - the hand's program included,
         // which the native half takes as it is applied.
         let untouched = described && changed.isEmpty && !eventsReplaced && patch.layoutMotion == nil && !childrenChanged
+            && patch.wrapsContent == nil
             && patch.interaction == nil
         return Applying(
             sceneBegan: sceneBegan, previouslyShown: previouslyShown, changed: changed, received: received,
@@ -730,7 +734,7 @@
     /// Whether `childPatch` asks this element to arrange its children again (`childrenNeedArranging`).
     private func asksArranging(_ childPatch: HostPatch) -> Bool {
         let ownValues = !childPatch.properties.isEmpty || !childPatch.clearedProperties.isEmpty
-        if childPatch.replace || childPatch.driven != nil || childPatch.layoutMotion != nil
+        if childPatch.replace || childPatch.driven != nil || childPatch.layoutMotion != nil || childPatch.wrapsContent != nil
             || NodeType.pageTypes.contains(childPatch.type) && ownValues {
             return true
         }
@@ -801,10 +805,10 @@
         if !described, type == .page, value(.background) == nil, pageBackground != nil { presenting.insert(.background) }
         // Under a local header, its place and its children's arrive with the depth its scroller keeps clear.
         // Design: docs/design/host/motion.md#a-room-the-safe-area-turned
-        if changed.contains(.ignoresSafeArea), let edge = parent?.insetEdge {
-            let under = ignoresSafeArea.contains(edge == .top ? .top : .bottom)
-            if described, under != runsUnderItsHeader { tree.travelingLayouts.safeAreaTurned(self) }
-            runsUnderItsHeader = under
+        if changed.contains(.ignoresSafeArea), let (grid, content) = localInset, let edge = grid.insetEdge {
+            let under = content.contentIgnoresSafeArea.contains(edge == .top ? .top : .bottom)
+            if described, under != content.runsUnderItsHeader { tree.travelingLayouts.safeAreaTurned(content) }
+            content.runsUnderItsHeader = under
         }
         if !applying.untouched { native.applied(changed: presenting, wasDescribed: described) }
         if insetEdge != nil || insetScroller != nil { applyLocalSafeArea() }
@@ -1227,8 +1231,9 @@
         if crosses { native.applied(changed: [.isVisible], wasDescribed: true) }
         let presented = crosses ? changed.subtracting([.isVisible]) : changed
         if !presented.isEmpty { native.presentFrame(presented) }
-        let insetChanged = changed.contains(.ignoresSafeArea) && parent?.insetEdge != nil
-        if insetChanged { parent?.applyLocalSafeArea() }
+        let inset = changed.contains(.ignoresSafeArea) ? localInset : nil
+        inset?.grid.applyLocalSafeArea()
+        let insetChanged = inset?.content === self
         let moved = changed.subtracting(ownPlacementProperties).subtracting([.parameters])
         return FrameImpact(
             arrangesChildren: !moved.subtracting(Self.drawnOverProperties).isEmpty,
