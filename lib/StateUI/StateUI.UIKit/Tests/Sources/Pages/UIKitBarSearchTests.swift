@@ -289,15 +289,18 @@ final class UIKitBarSearchTests: XCTestCase {
     }
 
     /// A SEARCH WHOSE PAGE LEFT THE SCREEN TAKES NO KEYBOARD AS IT COMES BACK: one given the keyboard again as its
-    /// toolbar's items were set waits for it only while its page stands.
+    /// toolbar's items were set waits for it only while its page stands - on a bar of the page's and in its content alike.
     func testASearchWhosePageLeftWaitsForNoKeyboard() throws {
-        let host = page(.top)
+        let query = query
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack { Toolbar { SearchField(query.projectedValue).id("search") }.width(340) }
+        }
         defer { host.finish() }
         let page = try XCTUnwrap(controller(in: host) as? UIKitPageController)
-        let bar = UIKitBarSearchView(frame: .zero)
-        let holder = UIKitBarSearchHolder(bar)
-        holder.take()
-        page.toolbarItems = [UIBarButtonItem(customView: holder)]
+        host.settle { self.search(in: host)?.holder != nil }
+        let bar = try XCTUnwrap(search(in: host))
+        let holder = try XCTUnwrap(bar.holder)
+        holder.removeFromSuperview()
         holder.typeOn()
         XCTAssertTrue(holder.isTypedIn, "off its window, it waits")
 

@@ -33,7 +33,7 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
-        for item in toolbarItems ?? [] { (item.customView as? UIKitBarSearchHolder)?.leavesItsPage() }
+        page?.searchesLeave()
         leftScreen?()
     }
 
