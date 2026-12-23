@@ -266,6 +266,25 @@ final class FrameReadingCycleTests: XCTestCase {
         XCTAssertEqual(model.sides, [100, 220])
         XCTAssertEqual(model.room.width, 220)
     }
+
+    /// A PRESENTATION THAT ENDED ASKS FOR NO FRAME, a reading it waited to take later neither.
+    func testEndingThePresentationCancelsItsReadingDeadline() throws {
+        let (runtime, _, _) = try mounted()
+        frame(runtime)
+        stands(runtime, at: [10, 20, 140, 60, 10, 20, 10, 20])
+
+        let deadline = try XCTUnwrap(runtime.displayCycle.wake.time)
+        XCTAssertFalse(clock.held)
+
+        runtime.endPresentation()
+        XCTAssertNil(runtime.displayCycle.wake.time,
+                     "the retired presentation kept its deadline")
+
+        clock.time = deadline
+        runtime.displayCycle.wake.fire()
+        XCTAssertFalse(clock.held,
+                       "the deadline restarted the retired clock")
+    }
 }
 
 /// Where the rectangle stands, as a toolkit would say it, and the runtime its native half follows through.

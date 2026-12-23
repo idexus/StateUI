@@ -296,6 +296,7 @@ extension FramePresenter {
     /// Holds the frame clock while an animation or the core's cycle moves, or the presenter wants frames; at rest,
     /// the lists the toolkit laid out since are checked for room.
     public func hold() {
+        guard !isOver else { return }
         clock.held = !isAtRest
         if !clock.held { runtime?.frames.cameToRest() }
 
@@ -385,6 +386,15 @@ extension FramePresenter {
         for motion in finished { _ = core.complete(motion.completion, as: motion.result) }
         for action in actions { action() }
     }
+
+    /// The presentation is over: it asks for no frame from here on, nor for one at a time a reading waits for.
+    func end() {
+        isOver = true
+        wakes = nil
+        wake.cancel()
+        clock.held = false
+    }
+    private var isOver = false
 
     /// Shows what a drain worked out at once between frames; inside a frame it waits for the frame's walk.
     private func showIfBetweenFrames() {

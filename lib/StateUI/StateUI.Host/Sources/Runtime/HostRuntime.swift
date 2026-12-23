@@ -295,7 +295,7 @@
         tree.changes.endPresentation()
         stateChannels.endPresentation(for: core)
         tree.root?.leave()
-        clock.held = false
+        displayCycle.end()
     }
 
     /// The application is ending: every window hears it is going.
@@ -458,7 +458,14 @@ extension HostRuntime: TurnPresenter {
         Task { @MainActor [weak self] in self?.giveLinks() }
     }
 
-    func perform(_ call: HostActCall) { toolkit?.perform(call) }
+    /// Has the toolkit perform `call`; one that let go of the runtime already performs nothing, and whoever awaits it hears so.
+    func perform(_ call: HostActCall) {
+        guard let toolkit else {
+            if let waiter = call.completion { _ = core.fail(waiter, reason: "nothing presents the application now") }
+            return
+        }
+        toolkit.perform(call)
+    }
 }
 
 /// A runtime with no presenter - its host gone, a test's host replaced - presents and renders nothing on its frames.

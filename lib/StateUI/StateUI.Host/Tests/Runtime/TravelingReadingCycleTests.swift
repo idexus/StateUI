@@ -509,6 +509,47 @@ final class TravelingReadingCycleTests: XCTestCase {
         runtime.endPresentation()
         XCTAssertEqual(sent.resultSoFar, .reached)
     }
+
+    /// AN ACT LEFT WITH NOBODY TO PERFORM IT IS ANSWERED: the toolkit let go of before the presentation ended.
+    func testAnActLeftForAClosingHostGetsAnAnswer() throws {
+        let shift = State(wrappedValue: 0.0)
+        let panel = Control<Stack>()
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack { Text("Panel").translationX(shift.projectedValue) }
+                .control(panel)
+        })
+        let runtime = HostRuntime(
+            clock: clock, reducesMotion: { false },
+            makeNative: { _ in NoView() }, log: { _ in })
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        runtime.pump.turn()
+
+        try XCTUnwrap(shift.projectedValue.motionChannel)
+            .move(to: 100, .eased(.seconds(1), curve: .linear))
+        runtime.pump.turn()
+
+        var answered = false
+        let id = Renderer.shared.book { _ in answered = true }
+        defer { _ = runtime.core.cancel(id) }
+        let call = HostActCall(
+            act: .presentationSample,
+            arguments: [try panel.address.target],
+            completion: id)
+
+        toolkit.onFrame = {
+            runtime.displayCycle.whenPresented { runtime.perform(call) }
+        }
+        clock.time = 16
+        runtime.displayCycle.frame(now: 16)
+        toolkit.onFrame = {}
+        XCTAssertFalse(answered)
+
+        runtime.toolkit = nil
+        runtime.endPresentation()
+        XCTAssertTrue(answered,
+                      "the retired host discarded an awaited act")
+    }
 }
 
 /// The runtime the native halves follow through.

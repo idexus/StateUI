@@ -344,13 +344,15 @@ presented is over then (`HostRuntime.endPresentation`), and nothing of it will c
 
 - what waited for its next frame is said and performed first, as that frame would: the
   movements an author's animator finished answer `.reached`, which the core has already let go
-  of, then the acts run on what still stands;
+  of, then the acts run on what still stands, or fail where the toolkit has let go already
+  (`HostRuntime.perform`);
 - every presentation change it carried is answered - one already over as it ended, any other
   interrupted ([a change and what it started](motion.md#a-change-and-what-it-started));
 - every movement of its state channels that somebody awaits ends `.detached`: the next runtime
   opens channels of its own, which know nothing of these runs, and the core counts the same
   consumers, so it would answer nobody;
-- its tree leaves, and it lets the frame clock go.
+- its tree leaves, and it lets the frame clock go for good (`DisplayCycle.end`), with the time a
+  reading waited for.
 
 The trap is leaving the tree alone: the last movement of a change then ends with nobody left
 to answer it, and a handler waits for ever in an application that runs on.
