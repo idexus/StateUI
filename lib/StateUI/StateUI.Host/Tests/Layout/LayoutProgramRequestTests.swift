@@ -21,11 +21,11 @@ final class LayoutProgramRequestTests: XCTestCase {
     /// parameter - shifted by where the motion set out, a `leap` a unit - the last of them at its room's right
     /// edge where `fills`.
     private func program(
-        _ revision: UInt64, keys: [Int] = [1, 2, 3], gap: Double = 100, leap: Double = 0, fills: Bool = false,
-        asked: Asked? = nil
+        _ revision: UInt64, slot: UInt64 = 1, keys: [Int] = [1, 2, 3], gap: Double = 100, leap: Double = 0,
+        fills: Bool = false, asked: Asked? = nil
     ) -> HostLayoutProgram {
         HostLayoutProgram(
-            slot: 1, revision: revision, layOut: { _, _ in }, answered: { HostLayoutAnswer() }, frontItemUnit: nil,
+            slot: slot, revision: revision, layOut: { _, _ in }, answered: { HostLayoutAnswer() }, frontItemUnit: nil,
             place: { lanes, from, width, _ in
                 asked?.at.append((lanes[0], width))
                 return HostLayoutAnswer(children: keys.enumerated().map { index, key in
@@ -76,6 +76,17 @@ final class LayoutProgramRequestTests: XCTestCase {
         XCTAssertEqual(request.change.places.mapValues(\.bounds.x), [1: -25, 2: 25, 3: 75], "at 0.5, the new gap")
         XCTAssertEqual(answer.children.map(\.target.bounds.x), [-50, 0, 50], "the frame's own places, at 1")
         XCTAssertEqual(asked.at.map(\.lane), [0.5, 1], "where the parameters stand, last")
+    }
+
+    /// ANOTHER LAYOUT IS ANOTHER DESCRIPTION, though both number their builds from one.
+    func testAnotherLayoutOfTheSameNumberIsAnotherDescription() {
+        var request = LayoutProgramRequest()
+        _ = request.ask(program(1), at: [0], from: [0], in: room)
+
+        _ = request.ask(program(1, slot: 2, gap: 50), at: [0], from: [0], in: room)
+
+        XCTAssertTrue(request.change.described)
+        XCTAssertEqual(request.change.places.mapValues(\.bounds.x), [2: 50, 3: 100])
     }
 
     /// A VIEW JOINING IS THE CHANGE'S, AT ITS PLACE; the views the change moves nowhere are not.

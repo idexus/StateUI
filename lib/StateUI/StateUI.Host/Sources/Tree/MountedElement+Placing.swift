@@ -104,11 +104,12 @@ extension MountedElement {
             && programPlaces.indices.contains(index)
     }
 
-    /// What the program answers this frame, asked where the parameters stand. Nil where the program answers at no
-    /// parameters, they have no channel yet, or no room was laid out.
+    /// What the program answers this frame, asked where the parameters stand - at no numbers for a layout placed by
+    /// none, whose change of description is measured as any other's. Nil where the program is asked at none of the
+    /// host's, the parameters stand nowhere yet, or no room was laid out.
     /// Design: docs/design/host/layout.md#asked-in-the-hosts-frame
     func askProgram(_ program: HostLayoutProgram) -> HostLayoutAnswer? {
-        guard program.place != nil, let samples = programSamples, let room = laidOutRoom,
+        guard program.place != nil, let samples = driven[.parameters] == nil ? [] : programSamples, let room = laidOutRoom,
               room.width > 0, room.height > 0
         else { return nil }
 

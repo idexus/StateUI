@@ -239,9 +239,8 @@ may keep moving:
   (`describedAnew`, `LayoutProgramChange.described`) - the changes whose patch described
   it wait until its children stand, and one that waited for their way before is
   interrupted, as by any movement sent elsewhere; the same description built again, its
-  motion having set out from another place, is no other. A layout of no parameters is asked
-  at none, so its answer says it: another description's, a child put elsewhere
-  (`describedElsewhere`) - the room alone interrupts nothing;
+  motion having set out from another place, is no other, and neither is a room that moves
+  beside it: a description is measured in the room the last frame stood in;
 - a state of the change arrived - its run at its end, at once, by an engine, or as a hand
   let go: the children of each layout it runs that are still on their way are waited for,
   looked at once as the arrival is shown (`childrenStillMove`).

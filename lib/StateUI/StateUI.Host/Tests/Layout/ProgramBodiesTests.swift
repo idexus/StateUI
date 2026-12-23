@@ -359,6 +359,33 @@ final class ProgramBodiesTests: XCTestCase {
         XCTAssertEqual(back.answered.settled, .settled)
     }
 
+    /// A LAYOUT OF NO PARAMETERS BRINGS ITS VIEWS TO THEIR PLACES AS ANY OTHER: a new order slides, a view joining fades in,
+    /// and a room that changes places them at once.
+    func testAChangeOfALayoutOfNoParametersTravels() throws {
+        let items = State(wrappedValue: [0, 1, 2])
+        let bench = try Bench(reducesMotion: false) {
+            Layout(items.wrappedValue) { Text("\($0)") } placements: { context in
+                context.subviews.indices.map {
+                    Placement(Rect(x: Double($0) * context.bounds.width / 3, y: 0, width: 10, height: 10))
+                }
+            }
+        }
+        XCTAssertEqual(bench.shown, [0, 100, 200])
+
+        items.wrappedValue = [2, 1, 0, 3]
+        bench.frames(2)
+        let sliding = bench.shown
+        XCTAssertGreaterThan(sliding[0], 100, "the last goes to the front from where it stood")
+        XCTAssertLessThan(sliding[2], 100, "and the first to the third place")
+        XCTAssertLessThan(bench.placements[3].opacity, 0.5, "the one joining fades in")
+        bench.frames(60)
+        XCTAssertEqual(bench.shown, [0, 100, 200, 300])
+
+        bench.layout.reportFrame([0, 0, 330, 200, 0, 0, 0, 0], in: bench.runtime)
+        bench.frames(2)
+        XCTAssertEqual(bench.shown, [0, 110, 220, 330], "a room's change is none of the layout's")
+    }
+
     /// ANOTHER DESCRIPTION OF A LAYOUT OF NO PARAMETERS INTERRUPTS THE CHANGE BEFORE, whoever wrote it: a plain write sends
     /// its children elsewhere too, and a room that moves them sends them nowhere else.
     func testOnlyAnotherDescriptionSendsTheChildrenOfNoParametersElsewhere() throws {

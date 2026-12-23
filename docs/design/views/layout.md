@@ -424,6 +424,8 @@ one is told where parameters are going. The host reads a layout no numbers
 move (`MountedElement.programSamples` is nil) and asks its program where it
 stands - when its room changes, a view measures otherwise, or a followed state
 is written (`NoLayoutParametersTests`, `ProgramNoLayoutParametersTests`).
+Another description it asks as any layout's, at no numbers: a change brings
+the views to their places by their bodies ([bodies](#bodies)).
 
 What belongs to real parameters is closed by the type, each a road
 `ContractRoadsTests` holds shut: `\.parameters` (`ParameterizedLayout` is the

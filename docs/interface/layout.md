@@ -1547,7 +1547,8 @@ struct TurningCards: View {
 
 ### Animate changes to the children
 
-A change of the layout where its parameters stand travels too. A view
+A change of the layout where its parameters stand travels too, and so does a
+change of a layout with no parameters. A view
 joining fades in where the arithmetic puts it; one leaving goes at once and
 the others close up; a new order slides; and a value read in the body - a
 switch between a fan and a pile - takes every view from where it was to its

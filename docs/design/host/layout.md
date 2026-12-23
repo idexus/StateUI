@@ -627,9 +627,10 @@ follows, the parameters written. And after the frame's channels were
 animated, for every layout whose parameters' state one of them moved
 (`MountedTree.layouts(movedBy:)`): that frame of the way is no cycle of
 the core, and the children stand where the sample the frame shows puts
-them, not a frame behind. A program that places by no numbers, a layout
-whose parameters have no channel yet and one with no room are read at no
-parameters (`answered`).
+them, not a frame behind. A layout placed by no parameters is asked at no
+numbers, its change measured as any other's. A program that answers at none
+of the host's, a layout whose parameters stand nowhere yet and one with no
+room are read where they stand (`answered`).
 
 Where the motion set out is kept on the element (`LayoutProgramRequest.from`,
 `programSetOut`). While nothing moves the parameters - no hand holds one
@@ -642,7 +643,7 @@ motion sets out from that mark, either way
 A change of the layout is measured as the element asks (`LayoutProgramRequest`).
 It keeps what it last asked - the build, the samples, the place set out
 from, the room - and each child's place by key. Handed a program of
-another build, or another place the motion set out from, it first asks
+another build or another layout, or another place the motion set out from, it first asks
 where the last frame stood - those samples, that room:
 
 ```text

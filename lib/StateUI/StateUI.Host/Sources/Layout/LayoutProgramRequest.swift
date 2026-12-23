@@ -18,6 +18,7 @@ struct LayoutProgramChange: Equatable {
 struct LayoutProgramRequest: Equatable {
     /// What the element last asked the program, and what it was answered.
     private struct Asked: Equatable {
+        var slot: UInt64
         var revision: UInt64
         var samples: [Double]
         var from: [Double]
@@ -43,13 +44,15 @@ struct LayoutProgramRequest: Equatable {
     ) -> HostLayoutAnswer? {
         guard let place = program.place else { return nil }
 
-        if let last, last.revision != program.revision || last.from != from {
+        // Each layout numbers its builds from one: another build is another number, or another layout's.
+        let another = last.map { $0.slot != program.slot || $0.revision != program.revision } ?? false
+        if let last, another || last.from != from {
             let before = place(last.samples, from, last.room.width, last.room.height)
             var places: [Int: HostPlacement] = [:]
             for view in before.children where last.targets[view.key] != view.target { places[view.key] = view.target }
             if !places.isEmpty {
                 // Built again to say the same, only the other place the motion set out from moved a view.
-                let described = last.revision != program.revision && (last.from == from
+                let described = another && (last.from == from
                     || place(last.samples, last.from, last.room.width, last.room.height).children
                         .contains { last.targets[$0.key] != $0.target })
                 change = LayoutProgramChange(number: change.number &+ 1, described: described, places: places)
@@ -57,7 +60,7 @@ struct LayoutProgramRequest: Equatable {
         }
         let answer = place(samples, from, room.width, room.height)
         last = Asked(
-            revision: program.revision, samples: samples, from: from, room: room,
+            slot: program.slot, revision: program.revision, samples: samples, from: from, room: room,
             targets: Dictionary(answer.children.map { ($0.key, $0.target) }, uniquingKeysWith: { first, _ in first }))
         return answer
     }

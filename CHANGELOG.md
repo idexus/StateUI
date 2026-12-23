@@ -1269,7 +1269,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A custom layout placed by no parameters.** `Layout(items) { … } placements: { context in … }` is a
   layout worked out of its room and its views alone, with `.measure { context in … }` for a size of its own: no
   state is lent, none is made, and the host carries no channel for it. It is placed again when its room changes,
-  a view measures otherwise or a state named in `.following(_:)` is written. A layout whose parameter never moved
+  a view measures otherwise or a state named in `.following(_:)` is written; where another description puts a view
+  elsewhere, the view travels there as in any `Layout`. A layout whose parameter never moved
   - `parameters: $still` - is written so. Its parameters' type is `NoLayoutParameters`; `LayoutParameters` now refines
   `LayoutAxes`, what any layout is placed by, and an application's own parameters change no line. What needs real
   parameters does not compile on such a layout: `.samples(\.parameters)`, `.axis(…)`, `.onSettled`.

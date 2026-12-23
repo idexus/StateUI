@@ -54,6 +54,8 @@ struct DeskHeader: View {
             .measure { context in
                 Self.plan(parts, context, narrow: narrow).size
             }
+            // Each part stands where the header has room for it at once.
+            .layoutBodies(.none)
             .mirrorsRightToLeft(true)
         }
         .clipsContent(true)

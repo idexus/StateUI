@@ -38,11 +38,6 @@ struct LayoutProgramPresentation {
     /// The room the last answer was taken in; nil before one said its room.
     private var lastRoom: Size?
 
-    /// Which description gave the answer last taken, and whether it was another than the one before and put a child
-    /// elsewhere - how a layout of no parameters, asked at none, says another description moved it.
-    private var revision: UInt64 = 0
-    private(set) var describedElsewhere = false
-
     /// Whether a child is still on its way to its place.
     var moves: Bool { !bodies.isEmpty }
 
@@ -52,16 +47,13 @@ struct LayoutProgramPresentation {
     /// or the hand's; a child following its place is carried by its place's move; less motion, and a child of no
     /// body, stand at their places.
     mutating func take(
-        _ answer: HostLayoutAnswer, revision: UInt64 = 0, change: LayoutProgramChange = LayoutProgramChange(),
+        _ answer: HostLayoutAnswer, change: LayoutProgramChange = LayoutProgramChange(),
         layoutBodies: LayoutBody = .onChange(), locals: [HandOffsetSprings] = [], room: Size? = nil, at now: Double,
         reducesMotion: Bool
     ) -> [HostPlacement] {
         // The first answer shows the layout as it stands: nothing was shown for a change to set out from.
         let sets = applied != nil && applied != change.number
         applied = change.number
-        describedElsewhere = revision != self.revision
-            && answer.children.contains { view in stood[view.key].map { $0.target != view.target } ?? false }
-        self.revision = revision
         self.layoutBodies = layoutBodies
         self.reducesMotion = reducesMotion
         // The room moved by itself since the last answer: a child put further than it moved jumps, and sets out from
