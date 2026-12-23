@@ -550,6 +550,46 @@ final class TravelingReadingCycleTests: XCTestCase {
         XCTAssertTrue(answered,
                       "the retired host discarded an awaited act")
     }
+
+    /// WHAT CROSSED WHILE A CONTROL'S LOOK COVERED ITS PROPERTY IS KEPT, and is the change's still as the property shows it: a button
+    /// let out of its disabled look a frame after a handler sent its scale goes on to where the state was sent.
+    func testANumberSentUnderACoveredPropertyIsShownAsTheLookLeaves() throws {
+        let (locked, stage, scale) = (State(wrappedValue: true), State(wrappedValue: 0), State(wrappedValue: 1.0))
+        let panel = Control<Stack>()
+        var made: PresentationChange?
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                Button("Go").scale(scale.projectedValue)
+                    .isEnabled(!locked.wrappedValue)
+                    .controlState(.disabled) { $0.scale(0.5) }
+            }
+            .control(panel)
+            .onChanged(stage.wrappedValue) { made = try panel.presentationChange { scale.wrappedValue = 3 } }
+            .motionLaw(.eased(.milliseconds(640), curve: .linear), for: scale.projectedValue)
+        })
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        func frames(_ count: Int) {
+            for _ in 0..<count {
+                runtime.pump.turn()
+                clock.time += 16
+                runtime.displayCycle.frame(now: clock.time)
+            }
+        }
+        frames(2)
+        stage.wrappedValue = 1
+        frames(1)
+        locked.wrappedValue = false
+        frames(6)
+        let change = try XCTUnwrap(made)
+        XCTAssertEqual(scale.wrappedValue, 3)
+        XCTAssertEqual(runtime.stateChannels.isActive, true)
+        XCTAssertNil(change.answered.settled, "the button is on its way to where the change sent it")
+
+        frames(60)
+        XCTAssertEqual(change.answered.settled, .settled)
+    }
 }
 
 /// The runtime the native halves follow through.

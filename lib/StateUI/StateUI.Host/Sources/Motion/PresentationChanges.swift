@@ -67,10 +67,12 @@
         let sentOn: [HostSentState]
 
         /// Those of `lanes` of `state` the group waits for a run to take that come by the crossing numbered `crossing`: a number
-        /// may cross more than once, sent by a command before the change and by the change.
-        func arriving(_ lanes: Lanes, of state: Int32, by crossing: Int?) -> Lanes {
+        /// may cross more than once, sent by a command before the change and by the change. A run of no crossing is a channel's
+        /// that opens on the way: what crossed while nothing carried the state sets out with it.
+        func arriving(_ lanes: Lanes, of state: Int32, by crossing: Int?, opens: Bool = false) -> Lanes {
             let own = (states[state] ?? []).intersection(lanes)
-            guard !own.isEmpty, let sent = change.states.first(where: { $0.state == state }) else { return own }
+            guard !own.isEmpty, !opens || crossing != nil, let sent = change.states.first(where: { $0.state == state })
+            else { return own }
             return sent.crossings.reduce(own) { $1.number == crossing ? $0 : $0.subtracting(Lanes(rawValue: $1.lanes)) }
         }
 
@@ -242,7 +244,7 @@
         case .born:
             recent[state, default: [:]][number] = lanes
             for group in groups {
-                let own = group.arriving(lanes, of: state, by: crossing)
+                let own = group.arriving(lanes, of: state, by: crossing, opens: true)
                 guard !own.isEmpty else { continue }
 
                 group.runs[run] = own
