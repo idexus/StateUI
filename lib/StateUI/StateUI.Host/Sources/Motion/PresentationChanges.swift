@@ -199,9 +199,9 @@
         }
     }
 
-    /// Another description of the layout `element` was asked, sending its children `keys` elsewhere off the ways `left`
-    /// numbers: the changes whose patch said it wait for each until it comes to its place, and one that waited for the way
-    /// before is interrupted, as by any movement sent elsewhere.
+    /// Another description of the layout `element` was asked, sending its children `keys` elsewhere; `left` numbers the ways
+    /// it sent a child off, or took one away on. The changes whose patch said it wait for each child sent until it comes to
+    /// its place, and one that waited for a way left is interrupted, as by any movement sent elsewhere - but for its own.
     /// Design: docs/design/host/motion.md#a-change-and-what-it-started
     func described(_ element: MountedElement, sending keys: [Int], offWays left: [Int]) {
         let groups = opened + waiting

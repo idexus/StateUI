@@ -253,6 +253,23 @@ final class ChildrenOfAChangeTests: XCTestCase {
         }
     }
 
+    /// A CHANGE THAT TAKES A CHILD AWAY AS IT MOVES THE OTHERS IS INTERRUPTED BY NOBODY: the child it took away is not one it
+    /// waits for - as a card is taken off a deck that turns to the next.
+    func testAChangeIsNotInterruptedByWhatItTookAwayItself() throws {
+        let scene = RowScene()
+        let (panel, bench) = try watched(scene, .followsLayout(response: .milliseconds(300)))
+
+        let change = try panel.presentationChange {
+            scene.items.wrappedValue = [1, 2]
+            scene.phase.wrappedValue = 1
+        }
+        bench.frames(4)
+        XCTAssertTrue(bench.runtime.tree.layoutBodiesMove)
+        XCTAssertNil(change.answered.settled)
+        bench.frames(120)
+        XCTAssertEqual(change.answered.settled, .settled)
+    }
+
     /// A NUMBER SENT ON INTERRUPTS THE CHANGE WHOSE CHILDREN STILL FOLLOW IT THERE, as it would its run.
     func testANumberSentOnInterruptsTheChildrenFollowingIt() throws {
         let scene = RowScene()

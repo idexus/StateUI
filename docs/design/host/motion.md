@@ -259,7 +259,8 @@ nor for its parameters, which somebody else may keep moving:
   waited for, looked at once as the arrival is shown (`childrenFollow`). The same number
   sent on meanwhile, and putting such a view elsewhere, interrupts the change as it would
   its run; a view it leaves where it was going goes there;
-- a view gone before it came to its place never comes: interrupted. A layout in a room of
+- a view gone before it came to its place never comes: interrupted, but where the change's
+  own description took it away. A layout in a room of
   nothing keeps its ways, which end in their own time.
 
 A way ends as the part of its view's movement that was its own does, though the view's

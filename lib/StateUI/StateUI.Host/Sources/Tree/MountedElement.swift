@@ -345,7 +345,9 @@
             child.participation(answer.children.indices.contains(index) && answer.children[index].target.measuringOnly)
         }
         let asked = programRequest.takeAsked()
-        let left = asked.described.map { programPresentation.dropWays(of: $0) } ?? []
+        let left = asked.described.map {
+            programPresentation.dropWays(of: $0, leftOutOf: answer, holdsChildren: !children.isEmpty)
+        } ?? []
         let placed = programPresentation.take(
             answer, change: programRequest.change, moves: asked.moves, layoutBodies: bodies, locals: children.map(\.placedLocal),
             room: laidOutRoom.map { Size(width: $0.width, height: $0.height) }, at: now, reducesMotion: reducesMotion)

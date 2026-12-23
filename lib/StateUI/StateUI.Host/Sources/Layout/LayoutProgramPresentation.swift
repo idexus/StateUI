@@ -44,6 +44,9 @@ struct LayoutProgramPresentation {
     /// Whether a child is still on its way to its place.
     var moves: Bool { !bodies.isEmpty }
 
+    /// How many ways somebody waits for.
+    var waysWaitedFor: Int { bodies.ways.count }
+
     /// Whether a child follows its place: what moved each is told apart then.
     var follows: Bool { layoutBodies.host?.follows == true || answer.children.contains { $0.body?.host?.follows == true } }
 
@@ -59,8 +62,14 @@ struct LayoutProgramPresentation {
         }
     }
 
-    /// Lets go of the ways of the children `keys`, sent elsewhere, and answers their numbers.
-    mutating func dropWays(of keys: [Int]) -> [Int] { bodies.dropWays { keys.contains($0.view) } }
+    /// Lets go of the ways of the children another description sends off them - `keys`, which it puts elsewhere, and those it
+    /// leaves out of its `answer` - and answers their numbers.
+    mutating func dropWays(of keys: [Int], leftOutOf answer: HostLayoutAnswer, holdsChildren: Bool) -> [Int] {
+        guard !bodies.ways.isEmpty else { return [] }
+
+        let standing = answer.children.isEmpty && holdsChildren ? nil : Set(answer.children.map(\.key))
+        return bodies.dropWays { keys.contains($0.view) || standing?.contains($0.view) == false }
+    }
 
     /// Takes the ways that ended since the last take.
     mutating func takeEndedWays() -> [(way: Int, arrived: Bool)] {
