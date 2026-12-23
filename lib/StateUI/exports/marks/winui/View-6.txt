@@ -1,4 +1,4 @@
-# revision 71.3
+# revision 72.3
 Button.heldChanged: ✓ pressDown on Button: the relay's report of the press handed to the host, no pointer sent
 Button.panTouchCount: ✓ pan on Button: the relay's report of the press dragged handed to the host, no pointer sent
 Button.panUpdated: ✓ pan on Button: the relay's report of the press dragged handed to the host, no pointer sent

@@ -1,4 +1,4 @@
-# revision 71.3
+# revision 72.3
 Button.droppedFileTypes: ✓ dropFiles on Button: the relay's drop report told the driver's files, no drag WinUI began
 Button.filesDropped: ✓ dropFiles on Button: the relay's drop report told the driver's files, no drag WinUI began
 Button.longPressDuration: – WinUI's long press comes after the system's own time: a view keeps no time of its own.
