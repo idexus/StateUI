@@ -51,9 +51,14 @@ collection's content inset only moves its content, so a list under a rail
 would lay its rows as wide as itself and run out past its other edge. At its
 ends it is the collection's inset. The trap is the layout's own guess: a compositional
 layout insets its sections by the safe area unless told otherwise
-(`contentInsetsReference`), so a row under the bars counted them twice. A layout made
-again stands the collection by the sizes it has yet to measure, so its offset
-is written back.
+(`contentInsetsReference`), so a row under the bars counted them twice.
+
+A layout made again guesses every size it had measured, so the offset the list
+stood at is another item's: a list scrolled to its thirtieth row stood at its
+forty-sixth as a phone lay down. So the list is told where it stands by what it
+shows (`Place`): at its end, which the room's own rule keeps, or its first item in
+sight and how far past what is kept clear it begins, stood there again as
+the items on the way are measured.
 
 ## An item's actions
 

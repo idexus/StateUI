@@ -88,23 +88,72 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     /// Design: docs/design/host/layout.md#a-scrollers-end
     func applyClearance(_ clearance: Clearance) {
         guard clearance != holders.viewportInsets else { return }
-        let sides = sides(of: layout)
+        let (sides, place) = (sides(of: layout), place)
         holders.viewportInsets = clearance
         // A new inset ends a glide under way, and UIKit tells that as the glide's end: the glide takes the inset alone,
         // is owed still, and sets out again to its item in the room the inset leaves.
         let glides = gliding || glideOwed
         keeping = true
-        if self.sides(of: layout) != sides {
-            // A layout made anew stands the list by the items it last measured: it stays where it stood.
-            let offset = collection.contentOffset
-            collection.setCollectionViewLayout(madeLayout(layout), animated: false)
-            collection.contentOffset = offset
-        }
+        let turned = self.sides(of: layout) != sides
+        if turned { collection.setCollectionViewLayout(madeLayout(layout), animated: false) }
         let ends = layout.parts(of: clearance).ends
         if glides { kept.inset(ends, on: collection) } else { kept.keep(ends, on: collection) { $0() } }
         keeping = false
         if glides { (gliding, glideOwed) = (false, true) }
+        if turned, !glides, let place, takes(place) { return }
         roomChanged()
+    }
+
+    /// Where the list stands, by what it shows and by no number: at its end, or its first item in sight and how far past
+    /// what the list keeps clear it begins. A layout made anew guesses each item's height again, so the same offset is
+    /// another item's.
+    /// Design: docs/design/platforms/uikit/items.md#the-layout
+    private enum Place {
+        case end
+        case item(IndexPath, past: Double)
+    }
+
+    private var place: Place? {
+        let (standing, reach) = kept.stands(collection)
+        let along = { (point: Point) in self.layout.isAcross ? point.x : point.y }
+        if along(reach) > 0, along(reach) - along(standing) <= 1 { return .end }
+        let top = start
+        return collection.indexPathsForVisibleItems.sorted().lazy.compactMap { path -> Place? in
+            guard let frame = self.collection.layoutAttributesForItem(at: path)?.frame else { return nil }
+            let (begins, ends) = self.layout.isAcross ? (frame.minX, frame.maxX) : (frame.minY, frame.maxY)
+            return ends > top ? .item(path, past: begins - top) : nil
+        }.first
+    }
+
+    /// Where along the content the list's first sight past what it keeps clear is.
+    private var start: Double {
+        layout.isAcross ? collection.contentOffset.x + collection.contentInset.left
+            : collection.contentOffset.y + collection.contentInset.top
+    }
+
+    /// Stands the list at `place` in its layout made anew, the items it brings in sight measured on the way. Whether it stands
+    /// for good: at its end the room's own rule holds it.
+    private func takes(_ place: Place) -> Bool {
+        switch place {
+        case .end:
+            guard holders.keepsItsEnd() else {
+                collection.setContentOffset(kept.native(of: kept.stands(collection).reach), animated: false)
+                return true
+            }
+            settle()
+            return true
+        case .item(let path, let past):
+            for _ in 0..<10 {
+                collection.layoutIfNeeded()
+                guard let frame = collection.layoutAttributesForItem(at: path)?.frame else { return false }
+                let away = (layout.isAcross ? frame.minX : frame.minY) - past - start
+                guard abs(away) > 0.5 else { return false }
+                var offset = collection.contentOffset
+                if layout.isAcross { offset.x += away } else { offset.y += away }
+                collection.contentOffset = offset
+            }
+            return false
+        }
     }
 
     /// What the list keeps clear at the sides of its way, between which its layout lays the items.

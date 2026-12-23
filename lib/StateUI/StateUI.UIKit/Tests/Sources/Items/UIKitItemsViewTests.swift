@@ -91,6 +91,33 @@ final class UIKitItemsViewTests: XCTestCase {
         }
     }
 
+    /// A list the user scrolled keeps its rows as its sides turn, their measured heights gone with the layout; one at its
+    /// end stays with its last row, its foot turning with its sides as a phone lies down.
+    func testAListTheUserScrolledKeepsItsRowsAsItsSidesTurn() throws {
+        for atItsEnd in [false, true] {
+            let host = UIKitRuntime.running(reducesMotion: true) {
+                ItemsView(Array(0..<60)) { Text("Row \($0)").height(80) }
+            }
+            defer { host.finish() }
+            let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
+            let list = items.collection
+            for step in 1...(atItsEnd ? 80 : 30) {
+                let end = max(0, list.contentSize.height - list.bounds.height)
+                list.contentOffset.y = min(end, Double(step) * 80)
+                list.layoutIfNeeded()
+            }
+            let shown = { (y: Double) in
+                list.indexPathForItem(at: CGPoint(x: list.bounds.midX, y: list.contentOffset.y + y))?.item
+            }
+            let foot = list.bounds.height - 1
+            let before = try XCTUnwrap(atItsEnd ? shown(foot) : shown(1))
+            items.applyClearance(Clearance(top: 0, left: 90, bottom: atItsEnd ? 30 : 0, right: 0))
+            list.layoutIfNeeded()
+            host.settle { shown(atItsEnd ? foot - 30 : 1) == before }
+            XCTAssertEqual(shown(atItsEnd ? foot - 30 : 1), before, atItsEnd ? "at its end" : "in its middle")
+        }
+    }
+
     /// A list with entries that UIKit lays out with no room says so once the host rests: one in a column with no height of its own, one whose column was given none. A list given its
     /// height says nothing.
     func testAListLaidOutWithNoRoomIsSaidOnce() throws {
