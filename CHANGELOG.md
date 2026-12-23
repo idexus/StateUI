@@ -257,7 +257,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `MenuToggle(…)` or `ToolbarToggle(…)`: those are the entry and the item a toggle becomes, made by the hosts, and
   their initializers and the builders' overloads taking them are a host's (`@_spi(Host)`).
 - **A setting's icon is its picture while on.** `.icon(on:off:)` gives a bar's or a menu's toggle a picture for each
-  state - `ToolbarToggle("Inspector", isOn: $shows).icon(on: "sidebar_filled.png", off: "sidebar.png")`, where it
+  state - `Toggle("Inspector", isOn: $shows).icon(on: "sidebar_filled.png", off: "sidebar.png")`, where it
   was `.icon("sidebar.png", on: "sidebar_filled.png")` - and `.icon(_:)` alone stands both ways. A `MenuToggle` takes
   the same pair and shows its `off:` picture while unchecked, where the platform's menus draw pictures, and so does a
   `Toggle` written in a menu or on a bar: `Toggle("Favorite", isOn: $favorite).icon(on: "star_on.png", off:
@@ -308,7 +308,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 - **A page leaves in two phases.** `.onNavigatingFrom` is gone: it ran in the turn `.onDisappearing` does, and held no
   move back. Write `.onDisappearing` for a page going out of sight, whatever hides it, and `.onNavigatedFrom` for one
-  a navigation move left. A page asked before its window closes answers `.onWindowCloseRequested`.
+  a navigation move left. A page asked before its window closes answers `.onWindowCloseRequested`. In the contracts
+  `PageContract.navigatingFrom` goes with it.
   [What a view says of its page](docs/interface/application-and-sessions.md#what-a-view-says-of-its-page)
 
 - **A shared gate is a policy.** Every event modifier's `gate:` form is its `policy:` form:
@@ -537,6 +538,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `.samples(\.layoutFrame[in: .global]) { … }` for `in: .global`, and `\.layoutFrame.width` where one number is needed.
   For a handler that awaits, read the frame into a state and write `.onChanged(state, policy:)` on it. In the
   contracts `ViewContract.frameChanged` is gone, and `ViewContract.layoutFrame` holds the report's eight numbers.
+- **A geometry reader is handed `ViewGeometry`.** Its content took a `Rect`: `rect.width` is `geometry.size.width`, and
+  `rect.x` is `geometry.frame.x`. `GeometryReader(in: .global) { rect in … }` is
+  `GeometryReader { geometry in … }` reading `geometry.frame(in: .global)` where it needs it. The content is built again
+  only for what it reads.
+- **A list takes its layout as a layout.** `ItemsView(…).itemsLayout(layout)` is `ItemsView(…).layout(layout)`.
 - **A reading reads what a view shows, by its key.** `.samples($fade, into: $shown, cadence)` becomes
   `.samples(\.opacity, into: $shown, cadence)` on the view that shows `fade`, or `.samples(\.opacity) { ... }`. It
   is taken once the frame showing it is shown, so its pace is counted in the time the host animates by, and the
