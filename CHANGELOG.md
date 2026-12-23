@@ -1116,7 +1116,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   an `ItemsView` take `.ignoresSafeArea` themselves, so their rows pass under a bar or an inset, the first and the last
   stopping clear, and the edge there shows as `.scrollEdge(_:at:)` says. Written from a state, `.scrollEdge($edge)`
   builds nothing again, so a field in an inset keeps the keyboard. Written on a stack, tabs or a sidebar view, an
-  inset is the arrangement's own: it stands around the pages and stays through a push or another tab.
+  inset is the arrangement's own: it stands around the pages and stays through a push or another tab. In the contracts
+  `LayoutContract.ignoresSafeArea` is `SafeAreaElementContract.ignoresSafeArea`, worn by a scroller too.
   [Insets and scroll edges](docs/interface/layout.md#insets-and-scroll-edges)
 - **A tab view hears the user's selection.** `TabView.onSelectionChanged { }`, and its `policy:` form,
   runs once after the tab the user chose is written - with `.selection(_:)` or without, written before it or after;
