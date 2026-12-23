@@ -234,6 +234,9 @@ final class CompleteContractTests: XCTestCase {
         "BarItemElement.swift": ["ToolbarButton", "ToolbarToggle", "ToolbarGroup"],
         // A view's words, carried onto what a menu or a bar makes of it.
         "Projection.swift": ["TextElement"],
+        // What a label says, written on the control taking it.
+        "Label+Contexts.swift": ["Button", "Toggle"],
+        "Styling+Pictures.swift": ["Button", "Toggle"],
         // A menu on a page is the button opening it.
         "Menu.swift": ["Button"],
     ]

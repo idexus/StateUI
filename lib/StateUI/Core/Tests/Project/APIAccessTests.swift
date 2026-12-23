@@ -110,24 +110,118 @@ final class APIAccessTests: XCTestCase {
         }
     }
 
-    /// A picker's value says exactly one view, its words with a picture or without: a value left without one, two of them and
-    /// another control do not compile.
-    func testAPickersValueSaysOneLabelOrText() throws {
+    /// A LABEL SAYS ITS PICTURE OR SAYS IT HAS NONE: a platform's icon, a file's name, a model's optional one and `nil` alike;
+    /// left unsaid, it does not compile.
+    func testALabelAlwaysSaysItsPicture() throws {
         try clients { check in
-            func picker(_ said: String) -> String {
-                Self.onActor("""
-                    let one = State(wrappedValue: 1)
-                    _ = Picker([1, 2], selection: one.projectedValue) { item in
-                    \(said)
-                    }
-                    """)
+            let head = "let title = State(wrappedValue: \"Home\").projectedValue; let held: ImageSource? = nil; _ = (title, held)\n"
+            XCTAssertNil(try check(Self.onActor(head + """
+                _ = [Label("Home", icon: .home), Label("Inbox", icon: "inbox.png"), Label("Other", icon: nil),
+                     Label("Model", icon: held), Label(title, icon: .home), Label(title, icon: nil)]
+                let made: @MainActor (String, ImageSource?) -> Label = Label.init(_:icon:)
+                _ = made("Home", .home)
+                """)))
+            for refused in [#"Label("Home")"#, "Label(title)"] {
+                let said = try check(Self.onActor(head + "_ = \(refused)"))
+                XCTAssertTrue(said?.contains("missing argument for parameter 'icon'") == true, said ?? "\(refused) compiles")
             }
-            XCTAssertNil(try check(picker(#"if item == 1 { Label("One", icon: .home) } else { Text("Two") }"#)))
+        }
+    }
+
+    /// A BUTTON, A TOGGLE AND A LINK TAKE ONE LABEL, with content and without, their words said straight as before: each form
+    /// compiles with a closure trailing, a function by its name, an action that awaits, an `if` and a `switch` in its label.
+    func testAControlTakesOneLabel() throws {
+        try clients { check in
+            let head = """
+                enum Look { case light, dark }
+                func save() {}
+                func load() async throws {}
+                let (title, address, on, busy) = (State(wrappedValue: "Go").projectedValue, State(wrappedValue: "a:b").projectedValue,
+                                                  State(wrappedValue: true).projectedValue, true)
+                let look = Look.dark
+                _ = (title, address, on, busy, look)
+
+                """
+            XCTAssertNil(try check(Self.onActor(head)), "what every form below stands on")
+            for forms in [[
+                #"Button("Save") { save() }"#, #"Button("Save", action: save)"#, "Button(title, action: save)",
+                #"Button("Load", policy: .ignoreWhileRunning) { try await load() }"#, #"Button("Card", action: save) { Text("Card") }"#,
+                #"Button { save() } label: { Label("Save", icon: .save) }"#, #"Button {} label: { Label("Save", icon: .save) }"#,
+                #"Button(action: save) { Label("Save", icon: .save).iconSide(.top).iconSize(32).iconSpacing(8) }.shows(.iconOnly)"#,
+                #"Button(policy: .ignoreWhileRunning) { try await load() } label: { Label("Load", icon: .download) }"#,
+                #"Button(policy: .ignoreWhileRunning, action: load) { Label(title, icon: nil) }"#,
+                #"Button { save() } label: { Label("Card", icon: .person) } content: { HStack { Text("a"); Text("b") } }"#,
+                #"Button(action: save) { Label("Card", icon: .person) } content: { Text("a"); Text("b") }"#,
+                #"Button(policy: .ignoreWhileRunning, action: load) { Label("Card", icon: .person) } content: { Text("a") }"#,
+                #"Button(action: save) { if busy { Label("Done", icon: .checkmark) } else { Label("Edit", icon: .edit) } }"#,
+            ], [
+                "Toggle(on)", "Toggle(true)", #"Toggle("Wi-Fi", isOn: on)"#, #"Toggle(title, isOn: true) { Text("Card") }"#,
+                #"Toggle(isOn: on) { Label("Lock", icon: .lock) }.kind(.button).offIcon(.unlock).shows(.iconOnly)"#,
+                #"Toggle(isOn: true) { Label("Lock", icon: .lock) }"#,
+                #"Toggle(isOn: on) { Label("Mail", icon: .mail) } content: { Text("Card") }"#,
+                #"Toggle(isOn: false) { Label("Mail", icon: .mail) } content: { Text("a"); Text("b") }"#,
+                #"Link("Docs", address: "a:b")"#, "Link(title, address: address)", #"Link("Docs", address: address) { Text("Card") }"#,
+                #"Link(address: "a:b") { Label("Docs", icon: .link) }"#, #"Link(address: address) { Label(title, icon: .link).iconSide(.end) }"#,
+                #"Link(address: "a:b") { Label("Docs", icon: .link) } content: { Text("Card") }"#,
+                #"Link(address: address) { switch look { case .light: Label("a", icon: nil); case .dark: Label("b", icon: .link) } }"#,
+                #"Link(address: address) { Label("Docs", icon: .link) } content: { HStack { Text("a") } }"#,
+            ]] {
+                XCTAssertNil(try check(Self.onActor(head + forms.map { "_ = \($0)" }.joined(separator: "\n"))))
+            }
             for refused in [
-                #"if item == 1 { Text("One") }"#, #"Text("One"); Text("Two")"#, #"Button("One") {}"#,
+                "Button(action: save) { Image(.save) }", #"Button(action: save) { HStack { Image(.save); Text("Save") } }"#,
+                #"Button(action: save) { Text("Save") }"#, #"Button(action: save) { "Save" }"#,
+                #"Button(action: save) { Label("a", icon: .add); Label("b", icon: .add) }"#,
+                #"Button(action: save) { if busy { Label("a", icon: .add) } }"#,
+                #"Button(action: save, content: { Text("Card") })"#, #"Button(action: save) { Text("Card") } content: { Text("a") }"#,
+                #"Toggle(isOn: on) { Text("Lock") }"#, #"Toggle(isOn: on, content: { Text("Card") })"#,
+                #"Link(address: "a:b") { Image(.link) }"#, #"Link(address: "a:b", content: { Text("Card") })"#,
+                #"Button("Save", action: save).icon(.save)"#, #"Button("Save", action: save).iconSide(.top)"#,
+                #"Toggle("Lock", isOn: on).icon(.lock)"#, #"Link("Docs", address: "a:b").iconSize(20)"#,
             ] {
-                XCTAssertNotNil(try check(picker(refused)), "\(refused) compiles")
+                XCTAssertNotNil(try check(Self.onActor(head + "_ = \(refused)")), "\(refused) compiles")
             }
+        }
+    }
+
+    /// A PICKER'S VALUE SAYS A STRING OR A LABEL, one of the two for the whole list, for a selection that may be none and one
+    /// that may not; an optional among the values is a value offered. A text, both kinds, none and another view do not compile.
+    func testAPickersValueSaysAStringOrALabel() throws {
+        try clients { check in
+            let head = """
+                enum Look { case light, dark }
+                func words(_ item: Int) -> String { "\\(item)" }
+                func face(_ item: Int) -> Label { Label("\\(item)", icon: .home) }
+                let one = State(wrappedValue: 1).projectedValue
+                let maybe = State<Int?>(wrappedValue: nil).projectedValue
+                let look = State<Look?>(wrappedValue: nil).projectedValue
+                let title = State(wrappedValue: "One").projectedValue
+                _ = (one, maybe, look, title)
+
+                """
+            XCTAssertNil(try check(Self.onActor(head)), "what every form below stands on")
+            var forms: [String] = []
+            for selection in ["one", "maybe"] {
+                let list = "[1, 2], selection: \(selection)"
+                forms += [
+                    "Picker(\(list))", "Picker(\(list)) { \"\\($0)\" }", "Picker(\(list), label: words)", "Picker(\(list), label: face)",
+                    "Picker(\(list)) { Label(\"\\($0)\", icon: $0 == 1 ? .home : nil) }", "Picker(\(list)) { _ in Label(title, icon: nil) }",
+                    "Picker(\(list)) { item in if item == 1 { \"One\" } else { \"Two\" } }",
+                    "Picker(\(list)) { item in switch item { case 1: Label(title, icon: .home); default: Label(\"b\", icon: nil) } }",
+                ]
+            }
+            forms += ["Picker([nil, .light, .dark], selection: look)",
+                      #"Picker([nil, .light, .dark], selection: look) { $0.map { "\($0)" } ?? "As the system" }"#,
+                      #"Picker([nil, .light, .dark], selection: look) { look in Label("\(look as Any)", icon: nil) }"#]
+            XCTAssertNil(try check(Self.onActor(head + forms.map { "_ = \($0)" }.joined(separator: "\n"))))
+            for refused in [
+                #"_ in Text("One")"#, #"item in if item == 1 { Label("a", icon: .home) } else { "b" }"#, "_ in",
+                #"item in if item == 1 { Label("a", icon: .home) }"#, "_ -> Label? in nil", "_ in Image(.home)",
+                #"item in item == 1 ? "a" : nil"#, #"_ in Button("One") {}"#,
+            ] {
+                XCTAssertNotNil(try check(Self.onActor(head + "_ = Picker([1, 2], selection: one) { \(refused) }")), "\(refused) compiles")
+            }
+            XCTAssertNotNil(try check(Self.onActor(head + "_ = Picker([1, 2], selection: one, caption: words)")))
         }
     }
 

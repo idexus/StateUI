@@ -22,8 +22,7 @@ struct TooltipSample: SampleContent, ExampleContent {
             HStack {
                 // A button that is only a picture says what it does
                 // to the eye under the pointer.
-                Button("Media") {}
-                    .icon("nav_media.png")
+                Button {} label: { Label("Media", icon: "nav_media.png") }
                     .shows(.iconOnly)
                     .style(.iconButton)
                     .contentMode(.fit)
@@ -32,8 +31,7 @@ struct TooltipSample: SampleContent, ExampleContent {
                     .padding(10)
                     .tooltip(detailed ? "Opens the pictures, films and sounds" : "Media")
 
-                Button("Layout") {}
-                    .icon("nav_layout.png")
+                Button {} label: { Label("Layout", icon: "nav_layout.png") }
                     .shows(.iconOnly)
                     .style(.iconButton)
                     .contentMode(.fit)

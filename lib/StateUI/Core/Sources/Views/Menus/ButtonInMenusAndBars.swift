@@ -25,7 +25,7 @@ extension Button {
         if onABar { made.made.barStanding = BarStanding(author: ButtonContract.nodeType) }
         // A menu's entry is its words; a bar's action may be its picture alone.
         let spoken = made.carry(TextElementContract.text.token, of: button) == .carried
-        made.wordless = !spoken && !(onABar && made.made.properties[IconElementContract.icon.token] != nil)
+        made.wordless = !spoken && !(onABar && made.made.properties[IconElementContract.icon.token] ?? .nothing != .nothing)
 
         // A role by its case, never its number: an action is destructive or not; a window's role is no menu's or bar's,
         // and the command stays without it.

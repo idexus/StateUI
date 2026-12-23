@@ -38,8 +38,7 @@ struct LinkSample: SampleContent, ExampleContent {
                 .placeholder("Page")
 
             // A link in a box, a picture beside its words: its look is a keyed style, and it opens its address still.
-            Link("Swift on GitHub", address: "https://github.com/swiftlang/swift")
-                .icon(.link)
+            Link(address: "https://github.com/swiftlang/swift") { Label("Swift on GitHub", icon: .link) }
                 .style(.boxed)
                 .isEnabled(enabled)
                 .onClicked { opened += 1 }

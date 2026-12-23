@@ -8,10 +8,10 @@
 /// picture's bytes.
 ///
 ///     Image("tab_list.png")
-///     Button("Media") { media() }.icon("tab_list.png")
+///     Label("Media", icon: "tab_list.png")
 ///     Image("photo_\(number).png")
 ///     Image(.share)
-///     Button("Delete") { delete() }.icon(.delete)
+///     Button { delete() } label: { Label("Delete", icon: .delete) }
 ///     Image(.bytes(downloaded))
 ///
 /// A file is in the application's `Resources/Images`, by name. An SVG is asked

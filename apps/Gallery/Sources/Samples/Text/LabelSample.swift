@@ -59,6 +59,7 @@ struct LabelStates: ExampleContent {
 struct LabelSides: ExampleContent {
     // listing: LabelSides
     @State private var side = IconSide.automatic
+    @State private var pictured = true
 
     var body: some View {
         VStack {
@@ -71,8 +72,9 @@ struct LabelSides: ExampleContent {
             .spacing(24)
 
             // The side from a state: the picture and the words change
-            // places, and neither is made again.
-            Label("Photos", icon: "nav_media.png")
+            // places, and neither is made again. With no picture the words
+            // stand alone, no room kept for one.
+            Label("Photos", icon: pictured ? "nav_media.png" : nil)
                 .iconSide($side)
                 .iconSize(32)
                 .font(.size(17))
@@ -82,6 +84,8 @@ struct LabelSides: ExampleContent {
             Picker(IconSide.allCases, selection: $side) { "\($0)".titled }
                 .accessibilityLabel("Picture's side")
                 .accessibilityIdentifier("label.side")
+
+            SwitchRow("With its picture", $pictured)
         }
         .spacing(20)
     }

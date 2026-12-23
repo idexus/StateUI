@@ -7,11 +7,9 @@ Where an element's picture stands beside its words, and how large: the side, the
 ```swift
 @State var surprised = false
 
-Button("Surprise me") { surprised = true }
-    .icon("nav_surprise.png")
-    .iconSide(.top)
-    .iconSpacing(6)
-    .iconSize(24)
+Button { surprised = true } label: {
+    Label("Surprise me", icon: "nav_surprise.png").iconSide(.top).iconSpacing(6).iconSize(24)
+}
 ```
 
 Worn by: [Button](../Button.md) · [Toggle](../Toggle.md)

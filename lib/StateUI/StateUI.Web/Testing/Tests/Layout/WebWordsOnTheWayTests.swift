@@ -292,7 +292,7 @@ final class WebWordsOnTheWayTests: XCTestCase {
         let long = State(wrappedValue: false)
         let host = WebRuntime.running(clock: clock) {
             VStack {
-                Button(long.wrappedValue ? "Information" : "Info") {}.icon(.info).alignment(horizontal: .center).id("button")
+                Button {} label: { Label(long.wrappedValue ? "Information" : "Info", icon: .info) }.alignment(horizontal: .center).id("button")
             }
             .motionLaw(.eased(.milliseconds(200), curve: .linear))
             .width(300)

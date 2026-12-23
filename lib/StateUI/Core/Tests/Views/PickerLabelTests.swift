@@ -5,7 +5,7 @@ import XCTest
 @_spi(Host) @testable import StateUI
 
 /// A picker's values shown by labels: each value's words and picture cross in one order, and go wherever the picker does - into
-/// a menu, onto a bar - with everything a picker of captions promises.
+/// a menu, onto a bar - with everything a picker of words alone promises.
 @MainActor
 final class PickerLabelTests: XCTestCase {
     /// A value saying itself how it shows.
@@ -30,7 +30,7 @@ final class PickerLabelTests: XCTestCase {
     /// The same as a host is told them, each in the theme in force.
     private let shown = MemberValue.values([ImageSource.home.memberValue, ImageSource.search.memberValue, .string("heart.png")])
 
-    /// Each value crosses as its label's words and picture, its place found as a picker of captions finds it.
+    /// Each value crosses as its label's words and picture, its place found as a picker of words finds it.
     func testAValueShowsByItsLabelsWordsAndPicture() {
         let section = State(wrappedValue: Section.search)
         let written = Picker(Section.allCases, selection: section.projectedValue) { item in
@@ -47,8 +47,8 @@ final class PickerLabelTests: XCTestCase {
             XCTAssertEqual(node.properties[selected], .number(1))
             XCTAssertEqual(node.properties[PickerContract.kind.token], PickerKind.tabBar.memberValue)
         }
-        let captions = Picker(Section.allCases, selection: section.projectedValue) { "\($0)" }
-        XCTAssertNil(captions.node.built.properties[icons], "captions are words alone")
+        let words = Picker(Section.allCases, selection: section.projectedValue) { "\($0)" }
+        XCTAssertNil(words.node.built.properties[icons], "words alone")
     }
 
     /// Nothing selected is nothing selected, and a choice comes back as its value.
@@ -97,22 +97,26 @@ final class PickerLabelTests: XCTestCase {
         XCTAssertTrue(hasComplained("fontSize"))
     }
 
-    /// A value with no picture says a Text, among labels: nothing stands in its picture's place, and its words follow a state
-    /// as a label's do.
-    func testAValueWithNoPictureSaysAText() {
+    /// A value with no picture says none, among labels: nothing stands in its picture's place, a side it says means nothing,
+    /// and its words follow a state as another's do.
+    func testAValueWithNoPictureSaysNone() {
         let (section, name) = (State(wrappedValue: Section.home), State(wrappedValue: "Anywhere"))
         let picker = Picker(Section.allCases, selection: section.projectedValue) { item in
             switch item {
-            case .home: Text(name.projectedValue)
+            case .home: Label(name.projectedValue, icon: nil).iconSide(.top).iconSize(20).iconSpacing(2)
             case .search: Label("Search", icon: .search)
-            case .favorites: Text("Favorites")
+            case .favorites: Label("Favorites", icon: nil)
             }
         }
         let patch = Renders().render(picker.node)
         XCTAssertEqual(patch.properties[options], .strings(["Anywhere", "Search", "Favorites"]))
         XCTAssertEqual(patch.properties[icons], .values([.nothing, ImageSource.search.memberValue, .nothing]))
+        XCTAssertNil(patch.properties[PickerContract.iconSides.token], "a side of no picture")
+        XCTAssertFalse(hasComplained("A Picker's option is its words and its picture"), "nothing was asked that is not given")
 
-        let plain = Picker(Section.allCases, selection: section.projectedValue) { Text("\($0)").textColor(.red) }.node.built
+        let plain = Picker(Section.allCases, selection: section.projectedValue) {
+            Label("\($0)", icon: nil).textColor(.red)
+        }.node.built
         XCTAssertEqual(plain.properties[options], .strings(["home", "search", "favorites"]))
         XCTAssertNil(plain.properties[icons], "none has a picture, so none is said")
         XCTAssertTrue(hasComplained("textColor"))
@@ -140,12 +144,31 @@ final class PickerLabelTests: XCTestCase {
         XCTAssertEqual(built.count, 1, "the body writing it is no reader")
     }
 
-    /// Runs are no words an option can be named by.
-    func testAnOptionOfRunsIsSaidToHaveNoWords() {
-        let section = State(wrappedValue: Section.home)
-        let node = Picker([Section.home], selection: section.projectedValue) { _ in Text { TextSpan("Ho"); TextSpan("me") } }.node.built
-        XCTAssertEqual(node.properties[options], .strings([""]))
-        XCTAssertTrue(hasComplained("A Picker's option with no words of its own"))
+    /// Pictures that come and go cross with their values as they stand: moved with them, none sent once the last is gone, and the
+    /// value held stays the value selected.
+    func testPicturesComeAndGoWithTheirValues() {
+        let (section, bare, order) = (
+            State(wrappedValue: Section.search), State(wrappedValue: false), State(wrappedValue: Section.allCases))
+        let renders = Renders()
+        func patch() -> HostPatch {
+            renders.render(Picker(order.wrappedValue, selection: section.projectedValue) { item in
+                Label("\(item)", icon: bare.wrappedValue || item == .search ? nil : .star)
+            }.node)
+        }
+        let star = ImageSource.star.memberValue
+        XCTAssertEqual(patch().properties[icons], .values([star, .nothing, star]))
+
+        order.wrappedValue = [.search, .favorites]
+        let fewer = patch()
+        XCTAssertEqual(fewer.properties[icons], .values([.nothing, star]))
+        XCTAssertEqual(fewer.properties[selected], .number(0))
+
+        bare.wrappedValue = true
+        let none = patch()
+        XCTAssertNil(none.properties[icons])
+        XCTAssertTrue(none.clearedProperties.contains(icons), "the last one gone is told")
+        XCTAssertNil(none.properties[options], "the words stand")
+        XCTAssertEqual(section.wrappedValue, .search)
     }
 
     /// In a menu its rows have their pictures; on a bar its button has the selected value's, following the selection.
@@ -170,6 +193,26 @@ final class PickerLabelTests: XCTestCase {
         let moved = renders.revisit(changed: Renderer.shared.pendingChanges).subtree.first { $0.id == .named("section") }
         XCTAssertEqual(moved?.properties[.text], .string("Favorites"))
         XCTAssertEqual(moved?.properties[.icon], .string("heart.png"))
+    }
+
+    /// On a bar a value with no picture, and nothing selected, leave the button with none: the picture before goes.
+    func testABarsButtonLetsAPictureGo() throws {
+        let section = State<Section?>(wrappedValue: .search)
+        let renders = Renders()
+        renders.render(VStack { Text("Page").toolbar {
+            Picker(Section.allCases, selection: section.projectedValue) {
+                Label("\($0)", icon: $0 == .search ? .search : nil)
+            }
+            .placeholder("Section").id("section")
+        } }.node)
+        for (value, words) in [(Section.home, "home"), (.search, "search"), (nil, "Section")] as [(Section?, String)] {
+            Renderer.shared.clearInvalidation()
+            section.wrappedValue = value
+            let button = try XCTUnwrap(renders.revisit(changed: Renderer.shared.pendingChanges).subtree.first { $0.id == .named("section") })
+            XCTAssertEqual(button.properties[.text], .string(words))
+            XCTAssertEqual(button.properties[.icon], value == .search ? ImageSource.search.memberValue : nil)
+            XCTAssertEqual(button.clearedProperties.contains(.icon), value != .search, words)
+        }
     }
 
     /// Which of the two shows is the picker's to say, as a button's is.

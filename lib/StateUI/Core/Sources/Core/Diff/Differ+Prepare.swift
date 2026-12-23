@@ -126,6 +126,13 @@ extension Differ {
             }
         }
         work.covered = Set(work.covered).union(covered).sorted()
+
+        // A label saying no picture kept its styles from giving one: to the host it is a control that says none.
+        // Design: docs/design/views/styles.md#a-picture-said-as-none
+        if node.properties[.icon] == .nothing {
+            node.properties[.icon] = nil
+            if work.placeholder == nil { work.placeholder = work.authored }
+        }
         prepareContent(work, &node, rendered: rendered)
 
         // Themed values are picked here, which makes this element the theme's reader.

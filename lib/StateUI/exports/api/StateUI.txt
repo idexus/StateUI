@@ -670,7 +670,6 @@ swift.conformance PickerKind: Swift.Equatable
 swift.conformance PickerKind: Swift.Hashable
 swift.conformance PickerKind: Swift.RawRepresentable
 swift.conformance PickerKind: Swift.Sendable
-swift.conformance PickerLabelBuilder: Swift.Sendable
 swift.conformance PinchUpdate: Swift.Equatable
 swift.conformance PinchUpdate: Swift.Sendable
 swift.conformance Placed: StateUI.ToolbarItem
@@ -1301,7 +1300,6 @@ swift.enum PageElementContract: enum PageElementContract
 swift.enum PathContract: enum PathContract
 swift.enum PickerContract: enum PickerContract
 swift.enum PickerKind: enum PickerKind
-swift.enum PickerLabelBuilder: @MainActor @resultBuilder enum PickerLabelBuilder
 swift.enum PlaceholderElementContract: enum PlaceholderElementContract
 swift.enum PointsShapeContract: enum PointsShapeContract
 swift.enum PolygonContract: enum PolygonContract
@@ -1761,6 +1759,10 @@ swift.init Button.init(_:policy:action:): @MainActor init(_ text: Binding<String
 swift.init Button.init(_:policy:action:): @MainActor init(_ text: String, policy: GatePolicy, action: @escaping EventHandler)
 swift.init Button.init(_:policy:action:content:): @MainActor init<Content>(_ text: Binding<String>, policy: GatePolicy, action: @escaping EventHandler, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init Button.init(_:policy:action:content:): @MainActor init<Content>(_ text: String, policy: GatePolicy, action: @escaping EventHandler, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Button.init(action:label:): @MainActor init(action: @escaping @MainActor @Sendable () throws -> Void, label: () -> Label)
+swift.init Button.init(action:label:content:): @MainActor init<Content>(action: @escaping @MainActor @Sendable () throws -> Void, label: () -> Label, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Button.init(policy:action:label:): @MainActor init(policy: GatePolicy, action: @escaping EventHandler, label: () -> Label)
+swift.init Button.init(policy:action:label:content:): @MainActor init<Content>(policy: GatePolicy, action: @escaping EventHandler, label: () -> Label, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init CalendarDate.init(_:): init?(_ text: String)
 swift.init CalendarDate.init(year:month:day:): init(year: Int, month: Int, day: Int)
 swift.init Canvas.init(drawing:): @MainActor init(@DrawingBuilder drawing: () -> [DrawCommand])
@@ -1814,8 +1816,8 @@ swift.init ItemsView.init(sections:): @MainActor init(sections: [ItemsSection<ID
 swift.init Key.init(_:): init(_ character: Character)
 swift.init Key.init(extendedGraphemeClusterLiteral:): init(extendedGraphemeClusterLiteral value: Character)
 swift.init KeyPress.init(_:modifiers:): init(_ key: Key, modifiers: KeyModifiers = [])
-swift.init Label.init(_:icon:): @MainActor init(_ text: Binding<String>, icon: ImageSource)
-swift.init Label.init(_:icon:): @MainActor init(_ text: String, icon: ImageSource)
+swift.init Label.init(_:icon:): @MainActor init(_ text: Binding<String>, icon: ImageSource?)
+swift.init Label.init(_:icon:): @MainActor init(_ text: String, icon: ImageSource?)
 swift.init LanguageTag.init(_:): init(_ text: String)
 swift.init LanguageTag.init(stringLiteral:): init(stringLiteral value: String)
 swift.init Layout.init(_:content:placements:): @MainActor init<Content>(_ items: Items, @ViewBuilder content: @escaping (Items.Element) -> Content, placements: @escaping @MainActor @Sendable (LayoutPlacementContext<ID>) -> [Placement]) where ID == Items.Element, Parameters == NoLayoutParameters, Content : View
@@ -1836,6 +1838,10 @@ swift.init Link.init(_:address:content:): @MainActor init<Content>(_ text: Bindi
 swift.init Link.init(_:address:content:): @MainActor init<Content>(_ text: Binding<String>, address: String, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init Link.init(_:address:content:): @MainActor init<Content>(_ text: String, address: Binding<String>, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init Link.init(_:address:content:): @MainActor init<Content>(_ text: String, address: String, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Link.init(address:label:): @MainActor init(address: Binding<String>, label: () -> Label)
+swift.init Link.init(address:label:): @MainActor init(address: String, label: () -> Label)
+swift.init Link.init(address:label:content:): @MainActor init<Content>(address: Binding<String>, label: () -> Label, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Link.init(address:label:content:): @MainActor init<Content>(address: String, label: () -> Label, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init LocalDrag.init(): @MainActor init()
 swift.init Localization.init(_:language:formatLocale:timeZone:): @MainActor init(_ catalog: Catalog.Type, language: Catalog.CatalogLanguage? = nil, formatLocale: LanguageTag? = nil, timeZone: TimeZoneName? = nil)
 swift.init Map.init(): @MainActor init()
@@ -1852,10 +1858,10 @@ swift.init NavigationStack.init(_:root:destination:): @MainActor init<Route, Roo
 swift.init NoLayoutParameters.init(): init()
 swift.init Path.init(_:): @MainActor init(_ data: String)
 swift.init PersistentKey.init(_:): init(_ name: String)
-swift.init Picker.init(_:selection:caption:): @MainActor init<Item>(_ items: [Item], selection: Binding<Item>, caption: (Item) -> String = { "\($0)" }) where Item : Equatable
-swift.init Picker.init(_:selection:caption:): @MainActor init<Item>(_ items: [Item], selection: Binding<Item?>, caption: (Item) -> String = { "\($0)" }) where Item : Equatable
-swift.init Picker.init(_:selection:label:): @MainActor init<Item>(_ items: [Item], selection: Binding<Item>, @PickerLabelBuilder label: (Item) -> Label) where Item : Equatable
-swift.init Picker.init(_:selection:label:): @MainActor init<Item>(_ items: [Item], selection: Binding<Item?>, @PickerLabelBuilder label: (Item) -> Label) where Item : Equatable
+swift.init Picker.init(_:selection:label:): @MainActor init<Item>(_ items: [Item], selection: Binding<Item>, label: (Item) -> Label) where Item : Equatable
+swift.init Picker.init(_:selection:label:): @MainActor init<Item>(_ items: [Item], selection: Binding<Item>, label: (Item) -> String = { "\($0)" }) where Item : Equatable
+swift.init Picker.init(_:selection:label:): @MainActor init<Item>(_ items: [Item], selection: Binding<Item?>, label: (Item) -> Label) where Item : Equatable
+swift.init Picker.init(_:selection:label:): @MainActor init<Item>(_ items: [Item], selection: Binding<Item?>, label: (Item) -> String = { "\($0)" }) where Item : Equatable
 swift.init Placement.init(_:transform:opacity:shade:zIndex:): init(_ bounds: Rect, transform: ViewTransform = .identity, opacity: Double = 1, shade: Double = 0, zIndex: Int = 0)
 swift.init Point.init(x:y:): init(x: Double, y: Double)
 swift.init Polygon.init(_:): @MainActor init(_ points: [Point])
@@ -1939,6 +1945,10 @@ swift.init Toggle.init(_:isOn:content:): @MainActor init<Content>(_ text: Bindin
 swift.init Toggle.init(_:isOn:content:): @MainActor init<Content>(_ text: Binding<String>, isOn: Bool, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init Toggle.init(_:isOn:content:): @MainActor init<Content>(_ text: String, isOn: Binding<Bool>, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init Toggle.init(_:isOn:content:): @MainActor init<Content>(_ text: String, isOn: Bool, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Toggle.init(isOn:label:): @MainActor init(isOn: Binding<Bool>, label: () -> Label)
+swift.init Toggle.init(isOn:label:): @MainActor init(isOn: Bool, label: () -> Label)
+swift.init Toggle.init(isOn:label:content:): @MainActor init<Content>(isOn: Binding<Bool>, label: () -> Label, @ViewBuilder content: @escaping () -> Content) where Content : Views
+swift.init Toggle.init(isOn:label:content:): @MainActor init<Content>(isOn: Bool, label: () -> Label, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init Toolbar.init(_:): @MainActor init(@ToolbarBuilder _ content: () -> ToolbarContent)
 swift.init ToolbarGroup.init(items:): @MainActor init(@ToolbarGroupBuilder items: () -> ToolbarGroupContent)
 swift.init Transition.init(enter:exit:): init(enter: TransitionEffect, exit: TransitionEffect)
@@ -1994,7 +2004,6 @@ swift.method BorderElement.stroke(_:): @MainActor func stroke(_ value: Color) ->
 swift.method Button.role(_:): @MainActor func role(_ role: ButtonRole) -> Button.Modified
 swift.method ButtonMenuElement.menu(_:): @MainActor func menu(@MenuBuilder _ entries: () -> MenuEntries) -> Self.Modified in extension where Self : Element, Self == Self.Modified
 swift.method ButtonMenuElement.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Self.Modified
-swift.method ButtonProperties.icon(_:): @MainActor func icon(_ value: ImageSource) -> Self.Modified
 swift.method CarouselView.emptyView(_:): @MainActor func emptyView<Content>(@ViewBuilder _ content: () -> Content) -> CarouselView<Items, ID> where Content : View
 swift.method CarouselView.fade(_:): @MainActor func fade(_ amount: Double) -> CarouselView<Items, ID>
 swift.method CarouselView.isSwipeEnabled(_:): @MainActor func isSwipeEnabled(_ value: Bool) -> CarouselView<Items, ID>
@@ -2090,12 +2099,6 @@ swift.method GridProperties.rowSpacing(_:): @MainActor func rowSpacing(_ value: 
 swift.method GridProperties.rows(_:): @MainActor func rows(_ runs: GridTracks...) -> Self.Modified
 swift.method GridProperties.rows(_:): @MainActor func rows(_ runs: some Collection<GridTracks>) -> Self.Modified
 swift.method HTTPResponse.header(_:): func header(_ name: String) -> String?
-swift.method IconPlacementElement.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> Self.Modified in extension where Self : VisualElement
-swift.method IconPlacementElement.iconSide(_:): @MainActor func iconSide(_ value: IconSide) -> Self.Modified
-swift.method IconPlacementElement.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
-swift.method IconPlacementElement.iconSize(_:): @MainActor func iconSize(_ value: Double) -> Self.Modified
-swift.method IconPlacementElement.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
-swift.method IconPlacementElement.iconSpacing(_:): @MainActor func iconSpacing(_ value: Double) -> Self.Modified
 swift.method Image.isAnimating(_:): @MainActor func isAnimating(_ state: Binding<Bool>) -> Image.Modified
 swift.method ImageProperties.isAnimating(_:): @MainActor func isAnimating(_ value: Bool) -> Self.Modified
 swift.method Interaction.dismissal(directions:threshold:motionLaw:): @MainActor func dismissal(directions: ScreenDirections, threshold: Double, motionLaw law: MotionLaw = .spring()) -> Interaction
@@ -2255,7 +2258,6 @@ swift.method Placed.controlState(_:): @MainActor func controlState(_ state: Cont
 swift.method Placed.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Item>, _ setters: (Styling<Item, StyleScope.InControlState>) -> Styling<Item, StyleScope.InControlState>) -> Placed<Item> in extension where Item : StyleTarget, Item == Item.Modified
 swift.method Placed.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> Placed<Item>
 swift.method Placed.icon(_:): @MainActor func icon(_ value: ImageSource) -> Placed<Item> in extension where Item == Menu
-swift.method Placed.icon(_:): @MainActor func icon(_ value: ImageSource) -> Placed<Item> in extension where Item == Toggle
 swift.method Placed.id(_:): @MainActor func id(_ value: some Hashable) -> Placed<Item> in extension where Item : View, Item == Item.Modified
 swift.method Placed.id(_:): @MainActor func id(_ value: some Hashable) -> Placed<Item> in extension where Item == Menu
 swift.method Placed.joins(_:): @MainActor func joins(_ menu: StandardMenu) -> Placed<Item> in extension where Item == Menu
@@ -2384,6 +2386,10 @@ swift.method Styling.basedOn(_:): @MainActor func basedOn(_ key: StyleKey<Target
 swift.method Styling.controlState(_:): @MainActor func controlState(_ state: ControlState<Target>) -> Styling<Target, Scope>.Modified in extension where Scope == StyleScope.Whole
 swift.method Styling.controlState(_:_:): @MainActor func controlState(_ state: ControlState<Target>, _ setters: (Styling<Target, StyleScope.InControlState>) -> Styling<Target, StyleScope.InControlState>) -> Styling<Target, Scope> in extension where Scope == StyleScope.Whole
 swift.method Styling.controlState(_:of:_:): @MainActor func controlState<Owner>(_ state: ControlState<Owner>, of owner: Owner.Type, _ setters: (Styling<Target, StyleScope.InControlState>) -> Styling<Target, StyleScope.InControlState>) -> Styling<Target, Scope> where Owner : ControlContentElement in extension where Scope == StyleScope.Whole
+swift.method Styling.icon(_:): @MainActor func icon(_ value: ImageSource) -> Styling<Target, Scope>.Modified in extension where Target : ButtonProperties
+swift.method Styling.iconSide(_:): @MainActor func iconSide(_ value: IconSide) -> Styling<Target, Scope>.Modified in extension where Target : IconPlacementElement
+swift.method Styling.iconSize(_:): @MainActor func iconSize(_ value: Double) -> Styling<Target, Scope>.Modified in extension where Target : IconPlacementElement
+swift.method Styling.iconSpacing(_:): @MainActor func iconSpacing(_ value: Double) -> Styling<Target, Scope>.Modified in extension where Target : IconPlacementElement
 swift.method SubmitElement.onSubmitted(_:): @MainActor func onSubmitted(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> Self.Modified in extension where Self : ModifiableElement
 swift.method SubmitElement.onSubmitted(policy:_:): @MainActor func onSubmitted(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self : ModifiableElement
 swift.method SubmitElement.submitLabel(_:): @MainActor func submitLabel(_ state: Binding<SubmitLabel>) -> Self.Modified in extension where Self : ModifiableElement
@@ -2445,9 +2451,8 @@ swift.method TimePicker.onTimeChanged(policy:_:): @MainActor func onTimeChanged(
 swift.method TimePickerProperties.format(_:): @MainActor func format(_ format: TimeFormat) -> Self.Modified
 swift.method TintElement.tint(_:): @MainActor func tint(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method TintElement.tint(_:): @MainActor func tint(_ value: Color) -> Self.Modified
-swift.method Toggle.icon(_:): @MainActor func icon(_ value: ImageSource) -> Toggle.Modified
 swift.method Toggle.kind(_:): @MainActor func kind(_ value: ToggleKind) -> Toggle.Modified
-swift.method ToggleElement.icon(on:off:): @MainActor func icon(on: ImageSource, off: ImageSource) -> Self.Modified in extension where Self == Self.Modified
+swift.method ToggleElement.offIcon(_:): @MainActor func offIcon(_ value: ImageSource) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToggleElement.onToggled(_:): @MainActor func onToggled(_ handler: @escaping @MainActor @Sendable (Bool) throws -> Void) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToggleElement.onToggled(policy:_:): @MainActor func onToggled(policy: GatePolicy, _ handler: @escaping ValueEventHandler<Bool>) -> Self.Modified in extension where Self == Self.Modified
 swift.method ToolbarGroup.hidesWithSidebar(_:): @MainActor func hidesWithSidebar(_ value: Bool) -> ToolbarGroup
@@ -3335,11 +3340,6 @@ swift.type.method MenuBuilder.buildOptional(_:): @MainActor static func buildOpt
 swift.type.method MotionLaw.eased(_:curve:): static func eased(_ length: Duration, curve: Easing = .cubicOut) -> MotionLaw
 swift.type.method MotionLaw.glide(longest:): static func glide(longest: Duration) -> MotionLaw
 swift.type.method MotionLaw.spring(response:damping:): static func spring(response: Duration = .milliseconds(300), damping: Double = 1) -> MotionLaw
-swift.type.method PickerLabelBuilder.buildBlock(_:): @MainActor static func buildBlock(_ component: Label) -> Label
-swift.type.method PickerLabelBuilder.buildEither(first:): @MainActor static func buildEither(first component: Label) -> Label
-swift.type.method PickerLabelBuilder.buildEither(second:): @MainActor static func buildEither(second component: Label) -> Label
-swift.type.method PickerLabelBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Label) -> Label
-swift.type.method PickerLabelBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Text) -> Label
 swift.type.method SceneBuilder.buildEither(first:): @MainActor static func buildEither(first: SceneBuilder.Declared) -> SceneBuilder.Declared
 swift.type.method SceneBuilder.buildEither(second:): @MainActor static func buildEither(second: SceneBuilder.Declared) -> SceneBuilder.Declared
 swift.type.method SceneBuilder.buildExpression(_:): @MainActor static func buildExpression(_ group: WindowGroup) -> SceneBuilder.Declared

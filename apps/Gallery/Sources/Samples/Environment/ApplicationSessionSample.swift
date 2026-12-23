@@ -39,7 +39,7 @@ struct ApplicationSessionSample: SampleContent, ExampleContent {
 
             // One write for the whole application: every value without a
             // motion of its own takes it.
-            Picker(Self.laws, selection: application.$motionLaw, caption: Self.name)
+            Picker(Self.laws, selection: application.$motionLaw, label: Self.name)
                 .alignment(horizontal: .center)
 
             // No `.motionLaw` here: the panel takes the application's.

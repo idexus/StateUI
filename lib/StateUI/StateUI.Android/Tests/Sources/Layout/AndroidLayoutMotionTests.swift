@@ -195,9 +195,9 @@ final class AndroidLayoutMotionTests: XCTestCase {
             let long = State(wrappedValue: false)
             let host = AndroidRuntime.running(clock: clock) {
                 VStack {
-                    Button(long.wrappedValue ? "Log out now" : "Log out").icon("test_wide.png").alignment(horizontal: .start)
+                    Button(label: { Label(long.wrappedValue ? "Log out now" : "Log out", icon: "test_wide.png") }).alignment(horizontal: .start)
                         .id("traveled")
-                    Button("Log out now").icon("test_wide.png").alignment(horizontal: .start).id("twin")
+                    Button(label: { Label("Log out now", icon: "test_wide.png") }).alignment(horizontal: .start).id("twin")
                 }
                 .motionLaw(.eased(.milliseconds(200), curve: .linear))
                 .width(300)
@@ -231,7 +231,7 @@ final class AndroidLayoutMotionTests: XCTestCase {
             let large = State(wrappedValue: true)
             let host = AndroidRuntime.running(clock: clock) {
                 VStack {
-                    Button("Info").icon(.info).shows(.iconOnly).iconSize(large.wrappedValue ? 40 : 15)
+                    Button(label: { Label("Info", icon: .info).iconSize(large.wrappedValue ? 40 : 15) }).shows(.iconOnly)
                         .alignment(horizontal: .start).id("info")
                 }
                 .motionLaw(.eased(.milliseconds(200), curve: .linear))

@@ -37,7 +37,7 @@ final class WinUIImageViewTests: XCTestCase {
                 VStack {
                     Image("test_wide.svg").width(80).height(40)
                     Image("test_halves.svg").contentMode(.stretch).width(60).height(60)
-                    Button("Go").icon("test_wide.svg")
+                    Button(label: { Label("Go", icon: "test_wide.svg") })
                 }
             }
             let content = try XCTUnwrap(host.window?.content)

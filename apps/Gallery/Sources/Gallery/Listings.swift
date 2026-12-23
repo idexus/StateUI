@@ -646,7 +646,7 @@ enum Listings {
                 .shape(.roundedRectangle(32))
                 .alignment(horizontal: .center)
 
-                Picker(Self.curves, selection: $curve, caption: Self.name)
+                Picker(Self.curves, selection: $curve, label: Self.name)
                     .accessibilityIdentifier("animation.curve")
                     .accessibilityLabel("Easing curve")
                     .placeholder("Easing")
@@ -1144,9 +1144,9 @@ enum Listings {
                 // writes words in - the color a panel's tools wear.
                 SectionTitle("The words color")
                 HStack {
-                    Button("In the accent") {}.icon(.info).textColor(.accent)
+                    Button {} label: { Label("In the accent", icon: .info) }.textColor(.accent)
                         .background(.transparent).lineWidth(0)
-                    Button("In the words color") {}.icon(.info).textColor(.text)
+                    Button {} label: { Label("In the words color", icon: .info) }.textColor(.text)
                         .background(.transparent).lineWidth(0)
                 }
                 .spacing(8)
@@ -1312,7 +1312,7 @@ enum Listings {
 
                 // One write for the whole application: every value without a
                 // motion of its own takes it.
-                Picker(Self.laws, selection: application.$motionLaw, caption: Self.name)
+                Picker(Self.laws, selection: application.$motionLaw, label: Self.name)
                     .alignment(horizontal: .center)
 
                 // No `.motionLaw` here: the panel takes the application's.
@@ -3477,8 +3477,7 @@ enum Listings {
                             .padding(horizontal: 14, vertical: 10)
                             .background(Palette.raised)
                             .contextMenu {
-                                Button("Duplicate") { duplicate(at: index) }
-                                    .icon("menu_duplicate.png")
+                                Button { duplicate(at: index) } label: { Label("Duplicate", icon: "menu_duplicate.png") }
 
                                 Menu("Move") {
                                     Button("To the top") { moveToTop(at: index) }
@@ -3497,8 +3496,7 @@ enum Listings {
                                     .isVisible($offersRemove)
 
                                 // Enabled as the first switch below says.
-                                Button("Remove") { remove(at: index) }
-                                    .icon("menu_remove.png")
+                                Button { remove(at: index) } label: { Label("Remove", icon: "menu_remove.png") }
                                     .role(.destructive)
                                     .isEnabled($removable)
                                     .isVisible($offersRemove)
@@ -3644,6 +3642,93 @@ enum Listings {
 
         private func sortNext() {
             sorting = sorting == "Sorted by name" ? "Sorted by date" : "Sorted by name"
+        }
+        """#,
+        "ControlLabelSample": #"""
+        // Sources/Samples/BasicInput/ControlLabelSample.swift
+        @State private var title = "Save"
+        @State private var picture = Picture.star
+        @State private var side = IconSide.automatic
+        @State private var enabled = true
+        @State private var locked = false
+        @State private var saves = 0
+
+        /// The pictures the button's label may take, one of them none.
+        enum Picture: CaseIterable {
+            case star, save, none
+
+            var icon: ImageSource? {
+                switch self {
+                case .star: .star
+                case .save: .save
+                case .none: nil
+                }
+            }
+        }
+
+        /// The button as every place takes it: the page stands its picture
+        /// where the label says, a bar and a menu where they do.
+        private var save: Button {
+            Button { saves += 1 } label: {
+                Label($title, icon: picture.icon).iconSide($side)
+            }
+            .isEnabled(enabled)
+        }
+
+        /// One picture while on, another while off.
+        private var lock: Toggle {
+            Toggle(isOn: $locked) { Label("Lock", icon: .lock) }
+                .offIcon(.unlock)
+        }
+
+        private var docs: Link {
+            Link(address: "https://github.com/swiftlang/swift") {
+                Label("Swift on GitHub", icon: .link)
+            }
+        }
+
+        var body: some View {
+            VStack {
+                HStack {
+                    save.accessibilityIdentifier("control-label.save")
+                    lock.kind(.button).accessibilityIdentifier("control-label.lock")
+                }
+                .spacing(12)
+
+                docs
+
+                Text("Saved \(saves) times, \(locked ? "locked" : "unlocked")")
+                    .font(.size(14))
+                    .accessibilityIdentifier("control-label.said")
+
+                Text("Open this line's menu")
+                    .padding(horizontal: 14, vertical: 10)
+                    .background(Palette.raised)
+                    .contextMenu {
+                        save
+                        lock
+                        docs
+                    }
+
+                TextField($title)
+                    .placeholder("Words")
+                    .accessibilityIdentifier("control-label.words")
+
+                Picker(Picture.allCases, selection: $picture) { Label("\($0)".titled, icon: $0.icon) }
+                    .accessibilityLabel("Picture")
+                    .accessibilityIdentifier("control-label.picture")
+
+                Picker(IconSide.allCases, selection: $side) { "\($0)".titled }
+                    .accessibilityLabel("Picture's side")
+
+                SwitchRow("Enabled", $enabled)
+            }
+            .spacing(16)
+            .toolbar {
+                save
+                lock
+                docs.placement(at: .overflow)
+            }
         }
         """#,
         "ControlStateSample": #"""
@@ -7020,8 +7105,7 @@ enum Listings {
 
                 HStack {
                     // Its words name it to a screen reader; the picture stands alone.
-                    Button("Media") { taps += 1 }
-                        .icon("nav_media.png")
+                    Button { taps += 1 } label: { Label("Media", icon: "nav_media.png") }
                         .shows(.iconOnly)
                         .style(.iconButton)
                         .contentMode(.fit)
@@ -7034,8 +7118,7 @@ enum Listings {
                         .onPressed { pressed = true }
                         .onReleased { pressed = false }
 
-                    Button("Layout") { taps += 1 }
-                        .icon("nav_layout.png")
+                    Button { taps += 1 } label: { Label("Layout", icon: "nav_layout.png") }
                         .shows(.iconOnly)
                         .style(.iconButton)
                         .contentMode(.fit)
@@ -7055,12 +7138,9 @@ enum Listings {
                 // Words and a picture: the picture on the side chosen, the gap
                 // between them as the slider says - together, however wide; a
                 // capsule however tall its picture makes it.
-                Button("Media") { taps += 1 }
+                Button { taps += 1 } label: { Label("Media", icon: "nav_media.png").iconSide(side).iconSpacing(gap) }
                     .shape(.capsule)
-                    .icon("nav_media.png")
                     .shows($shown)
-                    .iconSide(side)
-                    .iconSpacing(gap)
                     .alignment(horizontal: wide ? .fill : .center)
 
                 Picker(Self.sides, selection: $side) { "\($0)".titled }
@@ -7079,9 +7159,9 @@ enum Listings {
 
                 // Tools of the platform's glyphs, each in the square the slider says, on every platform alike.
                 HStack {
-                    Button("Save") { taps += 1 }.icon(.download).shows(.iconOnly).iconSize(toolSize)
-                    Button("Add") { taps += 1 }.icon(.add).shows(.iconOnly).iconSize(toolSize)
-                    Button("Info") { taps += 1 }.icon(.info).shows(.iconOnly).iconSize(toolSize)
+                    Button { taps += 1 } label: { Label("Save", icon: .download).iconSize(toolSize) }.shows(.iconOnly)
+                    Button { taps += 1 } label: { Label("Add", icon: .add).iconSize(toolSize) }.shows(.iconOnly)
+                    Button { taps += 1 } label: { Label("Info", icon: .info).iconSize(toolSize) }.shows(.iconOnly)
                 }
                 .spacing(8)
                 .alignment(horizontal: .center)
@@ -7133,15 +7213,12 @@ enum Listings {
                 SectionTitle("In the button's color")
 
                 HStack {
-                    Button("Share") {}
-                        .icon(.share)
+                    Button {} label: { Label("Share", icon: .share) }
 
-                    Button("Delete") {}
-                        .icon(.delete)
+                    Button {} label: { Label("Delete", icon: .delete) }
                         .role(.destructive)
 
-                    Button("Settings") {}
-                        .icon(.settings)
+                    Button {} label: { Label("Settings", icon: .settings) }
                         .shows(.iconOnly)
                 }
                 .spacing(12)
@@ -7573,6 +7650,7 @@ enum Listings {
         "LabelSides": #"""
         // Sources/Samples/Text/LabelSample.swift
         @State private var side = IconSide.automatic
+        @State private var pictured = true
 
         var body: some View {
             VStack {
@@ -7585,8 +7663,9 @@ enum Listings {
                 .spacing(24)
 
                 // The side from a state: the picture and the words change
-                // places, and neither is made again.
-                Label("Photos", icon: "nav_media.png")
+                // places, and neither is made again. With no picture the words
+                // stand alone, no room kept for one.
+                Label("Photos", icon: pictured ? "nav_media.png" : nil)
                     .iconSide($side)
                     .iconSize(32)
                     .font(.size(17))
@@ -7596,6 +7675,8 @@ enum Listings {
                 Picker(IconSide.allCases, selection: $side) { "\($0)".titled }
                     .accessibilityLabel("Picture's side")
                     .accessibilityIdentifier("label.side")
+
+                SwitchRow("With its picture", $pictured)
             }
             .spacing(20)
         }
@@ -9038,8 +9119,7 @@ enum Listings {
                     .placeholder("Page")
 
                 // A link in a box, a picture beside its words: its look is a keyed style, and it opens its address still.
-                Link("Swift on GitHub", address: "https://github.com/swiftlang/swift")
-                    .icon(.link)
+                Link(address: "https://github.com/swiftlang/swift") { Label("Swift on GitHub", icon: .link) }
                     .style(.boxed)
                     .isEnabled(enabled)
                     .onClicked { opened += 1 }
@@ -9670,8 +9750,7 @@ enum Listings {
         // for accessibility and for bars that show words.
         .toolbar {
             ToolbarGroup {
-                Button("Inspector") { window.toggleDebugInspector() }
-                    .icon(.info)
+                Button { window.toggleDebugInspector() } label: { Label("Inspector", icon: .info) }
                     .id("stateui.inspector")
                     .accessibilityIdentifier("stateui.inspector")
 
@@ -9683,8 +9762,9 @@ enum Listings {
             // The menu's own: over the sidebar, and at the detail's start
             // while the sidebar is hidden.
             if bar.showsSurprise {
-                Button("Surprise me") { nav.surprise(from: catalog, on: device) }
-                    .icon("nav_surprise.png")
+                Button { nav.surprise(from: catalog, on: device) } label: {
+                    Label("Surprise me", icon: "nav_surprise.png")
+                }
                     .placement(.sidebar)
             }
         }
@@ -12020,18 +12100,21 @@ enum Listings {
         """#,
         "PickerBar": #"""
         // Sources/Samples/BasicInput/PickerLabelSample.swift
-        /// The shelves of a library, each saying how it shows: with a picture, or by a `Text` where it has none.
-        enum Shelf: CaseIterable {
-            case all, favorites, people, shared
+        /// The shelves of a library, each with its picture where it has one.
+        enum Shelf: String, CaseIterable {
+            case all = "All", favorites = "Favorites", people = "People"
+            case shared = "Shared"
 
-            @PickerLabelBuilder @MainActor var label: Label {
+            var icon: ImageSource? {
                 switch self {
-                case .all: Text("All")
-                case .favorites: Label("Favorites", icon: .star)
-                case .people: Label("People", icon: .person)
-                case .shared: Label("Shared", icon: .share)
+                case .all: nil
+                case .favorites: .star
+                case .people: .person
+                case .shared: .share
                 }
             }
+
+            @MainActor var label: Label { Label(rawValue, icon: icon) }
         }
 
         @State private var presented = false
@@ -12079,18 +12162,21 @@ enum Listings {
         """#,
         "PickerForms": #"""
         // Sources/Samples/BasicInput/PickerLabelSample.swift
-        /// The shelves of a library, each saying how it shows: with a picture, or by a `Text` where it has none.
-        enum Shelf: CaseIterable {
-            case all, favorites, people, shared
+        /// The shelves of a library, each with its picture where it has one.
+        enum Shelf: String, CaseIterable {
+            case all = "All", favorites = "Favorites", people = "People"
+            case shared = "Shared"
 
-            @PickerLabelBuilder @MainActor var label: Label {
+            var icon: ImageSource? {
                 switch self {
-                case .all: Text("All")
-                case .favorites: Label("Favorites", icon: .star)
-                case .people: Label("People", icon: .person)
-                case .shared: Label("Shared", icon: .share)
+                case .all: nil
+                case .favorites: .star
+                case .people: .person
+                case .shared: .share
                 }
             }
+
+            @MainActor var label: Label { Label(rawValue, icon: icon) }
         }
 
         @State private var shelf = Shelf.favorites
@@ -12217,6 +12303,57 @@ enum Listings {
                     .textAlignment(horizontal: .center)
             }
             .spacing(12)
+        }
+        """#,
+        "PickerWords": #"""
+        // Sources/Samples/BasicInput/PickerLabelSample.swift
+        /// The shelves of a library, each with its picture where it has one.
+        enum Shelf: String, CaseIterable {
+            case all = "All", favorites = "Favorites", people = "People"
+            case shared = "Shared"
+
+            var icon: ImageSource? {
+                switch self {
+                case .all: nil
+                case .favorites: .star
+                case .people: .person
+                case .shared: .share
+                }
+            }
+
+            @MainActor var label: Label { Label(rawValue, icon: icon) }
+        }
+
+        @State private var size = "Medium"
+        @State private var shelf = Shelf.all
+        @State private var chosen: Shelf?
+        @State private var everything = "All"
+
+        var body: some View {
+            VStack {
+                // Nothing said: each value's description.
+                Picker(["Small", "Medium", "Large"], selection: $size)
+                    .accessibilityLabel("Size")
+
+                // Words made of the value.
+                Picker(Shelf.allCases, selection: $shelf) { "\($0.rawValue) books" }
+                    .accessibilityLabel("Shelf by its words")
+
+                // A label each. The first one's words come from a state, with no
+                // picture; nothing is selected until the reader chooses.
+                Picker(Shelf.allCases, selection: $chosen) {
+                    $0 == .all ? Label($everything, icon: nil) : $0.label
+                }
+                .placeholder("Choose a shelf")
+                .accessibilityLabel("Shelf by its label")
+                .accessibilityIdentifier("picker-labels.optional")
+
+                TextField($everything)
+                    .placeholder("What the first shelf is called")
+
+                Button("Choose none") { chosen = nil }
+            }
+            .spacing(16)
         }
         """#,
         "PinchSample": #"""
@@ -13894,8 +14031,7 @@ enum Listings {
                     VStack {
                         // A picture standing for its words: they are not shown,
                         // and still name it to anybody not looking at it.
-                        Button("Media") { taps += 1 }
-                            .icon("nav_media.png")
+                        Button { taps += 1 } label: { Label("Media", icon: "nav_media.png") }
                             .shows(.iconOnly)
                             .style(.iconButton)
                             .accessibilityIdentifier("semantics.picture")
@@ -14088,8 +14224,7 @@ enum Listings {
         /// makes a modifier written under a condition cost the property and not
         /// the control.
         private var describedButton: some View {
-            let button = Button("Layout") { taps += 1 }
-                .icon("nav_layout.png")
+            let button = Button { taps += 1 } label: { Label("Layout", icon: "nav_layout.png") }
                 .shows(.iconOnly)
                 .style(.iconButton)
                 .accessibilityIdentifier("semantics.described")
@@ -15013,16 +15148,13 @@ enum Listings {
                                         .id("sheet.saveCopy")
                                 }
 
-                            Button("Add") { said = "Added." }
+                            Button { said = "Added." } label: { Label("Add", icon: "menu_duplicate.png") }
                                 .id("sheet.add")
-                                .icon("menu_duplicate.png")
                         }
 
-                        Toggle("Pin", isOn: $pinned)
+                        Toggle(isOn: $pinned) { Label("Pin", icon: "menu_star_on.png") }
+                            .offIcon("menu_star.png")
                             .id("sheet.pin")
-                            .icon(
-                                on: "menu_star_on.png",
-                                off: "menu_star.png")
 
                         Button("Delete") { said = "Deleted." }
                             .id("sheet.delete")
@@ -15815,9 +15947,10 @@ enum Listings {
                             page("Drafts", path: $drafts)
                                 .toolbar {
                                     ToolbarGroup {
-                                        Button("New") { said = "Started a draft." }
+                                        Button { said = "Started a draft." } label: {
+                                            Label("New", icon: "menu_duplicate.png")
+                                        }
                                             .id("tabs.new")
-                                            .icon("menu_duplicate.png")
                                         Button("Send all") { said = "Sent every draft." }
                                             .id("tabs.send")
                                     }
@@ -16561,15 +16694,14 @@ enum Listings {
 
                 HStack {
                     // A button shows its picture; a switch or a box leaves it out.
-                    Toggle("Lock", isOn: $locked)
+                    Toggle(isOn: $locked) { Label("Lock", icon: .lock) }
                         .kind(.button)
-                        .icon(.lock)
                         .shows(showsWords ? .automatic : .iconOnly)
                         .accessibilityIdentifier("toggle.lock")
                     // One picture while on, another while off: the words name it.
-                    Toggle("Play", isOn: $playing)
+                    Toggle(isOn: $playing) { Label("Play", icon: .pause) }
+                        .offIcon(.play)
                         .kind(.button)
-                        .icon(on: .pause, off: .play)
                         .shows(.iconOnly)
                         .accessibilityIdentifier("toggle.play")
                 }
@@ -16581,11 +16713,10 @@ enum Listings {
                     // The box it is given is its face on and off: the padlock
                     // shows its state, and a fill only where its look says so
                     // while on.
-                    Toggle("Pin", isOn: $pinned)
+                    Toggle(isOn: $pinned) { Label("Pin", icon: .lock).iconSize(18) }
+                        .offIcon(.unlock)
                         .kind(.button)
-                        .icon(on: .lock, off: .unlock)
                         .shows(.iconOnly)
-                        .iconSize(18)
                         .background(.transparent)
                         .shape(.roundedRectangle(6))
                         .controlState(.on) { $0.background(fillsWhileOn ? Palette.accent.opacity(0.2) : .transparent) }
@@ -16832,9 +16963,8 @@ enum Listings {
                         }
 
                         // A picture alone, unless it asks for its words beside it.
-                        Button("Add", action: add)
+                        Button(action: add) { Label("Add", icon: "menu_duplicate.png") }
                             .id("add")
-                        .icon("menu_duplicate.png")
                         .shows(addWords ? .textAndIcon : .automatic)
                     }
                     .placement(overSidebar ? .sidebar : nil, at: atStart ? .start : .end, order: afterGallery ? 1 : 0)
@@ -16848,11 +16978,9 @@ enum Listings {
                     }
 
                     // A setting: on and off, its filled star while on.
-                    Toggle("Favorite", isOn: $favorite)
+                    Toggle(isOn: $favorite) { Label("Favorite", icon: "menu_star_on.png") }
+                        .offIcon("menu_star.png")
                         .id("favorite")
-                        .icon(
-                            on: "menu_star_on.png",
-                            off: "menu_star.png")
 
                     // A choice: the bar's button says the size chosen, its menu
                     // the sizes, the chosen one checked.
@@ -16915,11 +17043,9 @@ enum Listings {
                         Separator()
 
                         // The bar's setting again, checked as the state is.
-                        Toggle("Favorite", isOn: $favorite)
+                        Toggle(isOn: $favorite) { Label("Favorite", icon: "menu_star_on.png") }
+                            .offIcon("menu_star.png")
                             .id("favorite")
-                            .icon(
-                                on: "menu_star_on.png",
-                                off: "menu_star.png")
 
                         Menu("Recent") {
                             recent.map { file in
@@ -17125,8 +17251,7 @@ enum Listings {
                 HStack {
                     // A button that is only a picture says what it does
                     // to the eye under the pointer.
-                    Button("Media") {}
-                        .icon("nav_media.png")
+                    Button {} label: { Label("Media", icon: "nav_media.png") }
                         .shows(.iconOnly)
                         .style(.iconButton)
                         .contentMode(.fit)
@@ -17135,8 +17260,7 @@ enum Listings {
                         .padding(10)
                         .tooltip(detailed ? "Opens the pictures, films and sounds" : "Media")
 
-                    Button("Layout") {}
-                        .icon("nav_layout.png")
+                    Button {} label: { Label("Layout", icon: "nav_layout.png") }
                         .shows(.iconOnly)
                         .style(.iconButton)
                         .contentMode(.fit)

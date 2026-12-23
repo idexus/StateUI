@@ -8,8 +8,7 @@ What an element showing words and a picture has - a button, a bar's item: which 
 @State var shown = TextAndIconShown.iconOnly
 @State var deleted = false
 
-Button("Delete") { deleted = true }
-    .icon("trash.png")
+Button { deleted = true } label: { Label("Delete", icon: "trash.png") }
     .shows($shown)
 ```
 

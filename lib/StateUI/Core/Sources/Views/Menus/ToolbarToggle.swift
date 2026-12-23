@@ -5,12 +5,12 @@
 /// view, on the part of its bar it names: what a `Toggle` written on a bar is.
 ///
 ///     .toolbar {
-///         Toggle("Inspector", isOn: $showsInspector)
-///             .icon(on: "sidebar_filled.png", off: "sidebar.png")
+///         Toggle(isOn: $showsInspector) { Label("Inspector", icon: "sidebar_filled.png") }
+///             .offIcon("sidebar.png")
 ///     }
 ///
 /// Choosing it turns its state over; the bar shows it on or off as the
-/// platform shows a two-state button, and its `off:` picture while it is off.
+/// platform shows a two-state button, and its `.offIcon` while it is off.
 /// Its words are always its name - to assistive technology, in its tip and
 /// in the overflow, where it stands checked or not. An item that acts is a
 /// `Button` written there.

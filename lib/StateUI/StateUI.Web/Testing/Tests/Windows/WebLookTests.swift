@@ -1951,11 +1951,7 @@ final class WebLookTests: XCTestCase {
                 VStack {
                     Picker(["All", "Favorites", "People", "Shared"],
                            selection: selected.projectedValue) { item in
-                        if item == "All" {
-                            Text(item)
-                        } else {
-                            Label(item, icon: .star)
-                        }
+                        Label(item, icon: item == "All" ? nil : .star)
                     }
                     .kind(kind).font(.size(17)).width(288)
                 }

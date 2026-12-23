@@ -9,8 +9,7 @@ An action in the page's native navigation or toolbar surface.
 
 Text("\(count) items")
     .toolbar {
-        Button("Add") { count += 1 }
-            .icon("add.png")
+        Button { count += 1 } label: { Label("Add", icon: "add.png") }
             .shows(.textAndIcon)
         Button("Clear") { count = 0 }
             .placement(at: .overflow)

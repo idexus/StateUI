@@ -207,10 +207,10 @@ final class AppKitButtonViewTests: XCTestCase {
     func testAButtonsIconSideComesThroughTheHost() throws {
         let host = AppKitRuntime.running {
             VStack {
-                Button("Leading").icon("save.png").iconSide(.start)
-                Button("Top").icon("save.png").iconSide(.top)
-                Button("Trailing").icon("save.png").iconSide(.end)
-                Button("Bottom").icon("save.png").iconSide(.bottom)
+                Button(label: { Label("Leading", icon: "save.png").iconSide(.start) })
+                Button(label: { Label("Top", icon: "save.png").iconSide(.top) })
+                Button(label: { Label("Trailing", icon: "save.png").iconSide(.end) })
+                Button(label: { Label("Bottom", icon: "save.png").iconSide(.bottom) })
             }
         }
         defer { host.finish() }
@@ -227,7 +227,7 @@ final class AppKitButtonViewTests: XCTestCase {
     func testAButtonsPaddingKeepsItsPictureClearOfItsEdges() throws {
         Renderer.shared.setApplication(OneWindowApplication(page: {
             VStack {
-                Button().icon("test_wide.svg").contentMode(.fit).width(64).height(64).padding(12)
+                Button().setValue(IconElementContract.icon, "test_wide.svg").contentMode(.fit).width(64).height(64).padding(12)
                     .background(Color(hex: 0xFFFFFF)).shape(.roundedRectangle(12))
             }
             .alignment(horizontal: .start, vertical: .top)
@@ -260,7 +260,7 @@ final class AppKitButtonViewTests: XCTestCase {
     func testAnIconInASquareIsAsLargeInAButtonAsInAnImage() throws {
         let host = AppKitRuntime.running {
             VStack {
-                Button("Info").icon(.info).shows(.iconOnly).iconSize(14).textColor(Color(hex: 0xFF0000))
+                Button(label: { Label("Info", icon: .info).iconSize(14) }).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
                 Image(.info).width(14).height(14)
             }
             .alignment(horizontal: .start, vertical: .top)
@@ -294,7 +294,7 @@ final class AppKitButtonViewTests: XCTestCase {
     func testATallButtonsBezelIsAsTallAsTheButton() throws {
         let host = AppKitRuntime.running {
             VStack {
-                Button().icon("save.png").width(48).height(48).padding(10)
+                Button().setValue(IconElementContract.icon, "save.png").width(48).height(48).padding(10)
                 Button("Save")
             }
             .alignment(horizontal: .start, vertical: .top)
@@ -661,7 +661,7 @@ final class AppKitButtonViewTests: XCTestCase {
     @MainActor
     func testAnIconAloneIsNeverDrawnLarger() throws {
         let host = AppKitRuntime.running {
-            HStack { Button().icon(.settings).accessibilityLabel("Settings") }
+            HStack { Button().setValue(IconElementContract.icon, .settings).accessibilityLabel("Settings") }
         }
         defer { host.finish() }
         let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)
@@ -677,9 +677,9 @@ final class AppKitButtonViewTests: XCTestCase {
     func testAButtonsIconIsDrawnInItsWordsColor() throws {
         let host = AppKitRuntime.running {
             VStack {
-                Button("Share").icon(.share)
-                Button("Delete").icon(.delete).role(.destructive)
-                Button("Mail").icon(.mail).textColor(.blue)
+                Button(label: { Label("Share", icon: .share) })
+                Button(label: { Label("Delete", icon: .delete) }).role(.destructive)
+                Button(label: { Label("Mail", icon: .mail) }).textColor(.blue)
             }
             .alignment(horizontal: .start, vertical: .top)
         }
@@ -701,7 +701,7 @@ final class AppKitButtonViewTests: XCTestCase {
     @MainActor
     func testAnIconBesideWordsIsNeverDrawnLarger() throws {
         let host = AppKitRuntime.running {
-            HStack { Button("Share").icon(.share) }
+            HStack { Button(label: { Label("Share", icon: .share) }) }
         }
         defer { host.finish() }
         let button = try XCTUnwrap(host.nativeViews(AppKitButtonView.self).first)

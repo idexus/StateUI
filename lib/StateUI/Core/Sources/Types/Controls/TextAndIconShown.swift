@@ -7,8 +7,7 @@
 /// Which of an element's words and picture show - a button's, a bar's item's. Words out of sight still name it to
 /// assistive technology; an element with no picture shows its words whatever this says.
 ///
-///     Button("Delete") { delete() }
-///         .icon("trash.png")
+///     Button { delete() } label: { Label("Delete", icon: "trash.png") }
 ///         .shows(.iconOnly)
 public enum TextAndIconShown: Int32, Sendable, CaseIterable {
     /// As the place it stands shows them: a button among views its words beside its picture, a bar's item its

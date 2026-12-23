@@ -3,7 +3,7 @@
 
 /// How what an element draws fills its room - an `Image`'s and a `Button`'s
 /// picture, a shape's drawing. A picture itself goes in the initializer, or in
-/// a button's `.icon(_:)`.
+/// a button's `Label`.
 public protocol ContentModeElement: PropertyContainer {}
 
 extension ContentModeElement {

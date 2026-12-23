@@ -87,6 +87,10 @@ final class AndroidButtonView: AndroidTextualView {
             let flags = Java.callInt(reference, JavaAPI.getPaintFlags)
             Java.call(reference, JavaAPI.setPaintFlags, .int(flags | Self.underline))
             Java.call(reference, JavaAPI.setFocusable, .bool(true))
+            // In the middle of a taller row, where Android draws the picture beside them; a text view stands words at its top.
+            Java.call(
+                reference, JavaAPI.setGravity,
+                .int(AndroidViewConstants.gravity(across: .start) | AndroidViewConstants.gravity(down: .center)))
         }
         Java.call(reference, JavaAPI.setAllCaps, .bool(false))
         setLeastSize(width: 0, height: 0)

@@ -17,10 +17,9 @@ private struct BarredPage: View {
         Text("one")
             .toolbar {
                 ToolbarGroup {
-                    Button("Save") {}
+                    Button {} label: { Label("Save", icon: "nav_media.png") }
                         .id("save")
                         .text("Save")
-                        .icon("nav_media.png")
                         .shows(.textAndIcon)
                         .isEnabled(true)
 
@@ -40,17 +39,16 @@ private struct BarredPage: View {
 
                 ToolbarToggle("Ruler", isOn: true)
                     .id("ruler")
-                    .icon(on: "ruler_on.png", off: "ruler.png")
+                    .icon("ruler_on.png").offIcon("ruler.png")
                     .shows(.textAndIcon)
                     .placement(at: .start)
                     .onToggled { _ in }
             }
             .menuBar(order: 1) {
                 Menu("File") {
-                    Button("New") {}
+                    Button {} label: { Label("New", icon: "nav_media.png") }
                         .id("new")
                         .text("New")
-                        .icon("nav_media.png")
                         .role(.normal)
                         .isEnabled(true)
                     MenuToggle("Ruler", isOn: false)
@@ -201,11 +199,11 @@ final class PageBarTests: XCTestCase {
     /// written there, its own placement left out, and said once.
     func testAPlacedTogglesPlacementInAGroupIsLeftOut() {
         let placed = ToolbarGroup {
-            Toggle("Ruler", isOn: true).placement(at: .start).hidesWithSidebar(true).icon("ruler.png")
+            Toggle(isOn: true) { Label("Ruler", icon: "ruler.png") }.placement(at: .start).hidesWithSidebar(true)
             Toggle("Grid", isOn: false)
         }
         let plain = ToolbarGroup {
-            Toggle("Ruler", isOn: true).icon("ruler.png")
+            Toggle(isOn: true) { Label("Ruler", icon: "ruler.png") }
             Toggle("Grid", isOn: false)
         }
 

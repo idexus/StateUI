@@ -64,10 +64,10 @@ final class UIKitToolbarViewTests: XCTestCase {
             ZStack {
                 ZStack {
                     Toolbar {
-                        Button("Save") {}.icon(.save)
+                        Button {} label: { Label("Save", icon: .save) }
                         if several.wrappedValue {
-                            Button("Open preview") {}.icon(.preview)
-                            Button("Open alongside") {}.icon(.splitRight)
+                            Button {} label: { Label("Open preview", icon: .preview) }
+                            Button {} label: { Label("Open alongside", icon: .splitRight) }
                         }
                     }.id("bar")
                 }.id("wrapper")
@@ -102,9 +102,9 @@ final class UIKitToolbarViewTests: XCTestCase {
                     Layout([0]) { _ in
                         ZStack {
                             Toolbar {
-                                Button("Save") {}.icon(.save)
-                                Button("Preview") {}.icon(.preview)
-                                Button("Open alongside") {}.icon(.splitRight)
+                                Button {} label: { Label("Save", icon: .save) }
+                                Button {} label: { Label("Preview", icon: .preview) }
+                                Button {} label: { Label("Open alongside", icon: .splitRight) }
                             }.id("toolbar")
                         }
                     } placements: { context in

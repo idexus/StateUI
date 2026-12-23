@@ -17,9 +17,8 @@ extension AppKitDriver {
         case let menu as AppKitPickerView:
             let button = menu.presentedControl as! NSPopUpButton
             let side = side(button.imagePosition)
-            return button.itemArray.map {
-                (button.imagePosition == .imageOnly ? "" : $0.title, button.imagePosition == .noImage ? nil : $0.image, side)
-            }
+            // The field shows the option selected; its list, every one's picture.
+            return button.itemArray.map { (button.imagePosition == .imageOnly ? "" : $0.title, $0.image, side) }
         case let segments as AppKitSegmentedPickerView:
             return (0..<segments.segmentCount).map {
                 (segments.label(forSegment: $0) ?? "", segments.image(forSegment: $0), .automatic)

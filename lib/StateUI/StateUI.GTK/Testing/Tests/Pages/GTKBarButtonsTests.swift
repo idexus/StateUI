@@ -46,7 +46,7 @@ private struct SplitsOnBars: View {
     }
 
     private func picture(_ title: String) -> Button {
-        Button(title).icon("test_wide.png")
+        Button(label: { Label(title, icon: "test_wide.png") })
     }
 }
 

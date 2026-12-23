@@ -32,9 +32,8 @@ private struct EveryPropertyPage: View {
             // say - a page is the only place a toolbar item is covered, there
             // being no control case for one.
             .toolbar {
-                Button("Save") {}
+                Button {} label: { Label("Save", icon: "mark.png") }
                     .accessibilityIdentifier("bar.save")
-                    .icon("mark.png")
                     .shows(.textAndIcon)
                     .role(.destructive)
                     .isEnabled(false)
@@ -44,8 +43,7 @@ private struct EveryPropertyPage: View {
             // Its menus, every entry saying all it can.
             .menuBar {
                 Menu("File") {
-                    Button("Open") {}
-                        .icon("mark.png")
+                    Button {} label: { Label("Open", icon: "mark.png") }
                         .role(.destructive)
                         .isEnabled(false)
                         .keyboardShortcut("o")
@@ -752,7 +750,7 @@ final class PageTests: XCTestCase {
     /// A button standing for its page names its own picture and the page's apart: `.icon` is the button's,
     /// `.pageIcon` the page's, as on every view.
     func testAButtonsIconAndItsPagesStandApart() {
-        let page = Renders().render(Node.page(Button("plain").icon("own.png").pageIcon("page.png")))
+        let page = Renders().render(Node.page(Button(label: { Label("plain", icon: "own.png") }).pageIcon("page.png")))
 
         XCTAssertEqual(page.properties[.icon], .string("page.png"), "the page's own")
         XCTAssertEqual(page.children.first?.properties[.icon], .string("own.png"), "the button's own")

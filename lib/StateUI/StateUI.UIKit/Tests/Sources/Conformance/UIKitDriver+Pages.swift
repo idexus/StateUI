@@ -83,7 +83,7 @@ extension UIKitDriver {
             case .isOn where element.type == .toolbarToggle:
                 return (barButton(answering: action)?.isSelected ?? (action.state == .on)).memberValue
             case .text: return action.title.memberValue
-            case .icon: return action.image?.accessibilityIdentifier.map { .string($0) }
+            case .icon: return action.image?.accessibilityIdentifier.map { .string($0) } ?? .nothing
             case .isEnabled: return (!action.attributes.contains(.disabled)).memberValue
             case ActionElementContract.role.token: return (action.attributes.contains(.destructive) ? ActionRole.destructive : .normal).memberValue
             case .isOn: return (action.state == .on).memberValue
@@ -101,9 +101,10 @@ extension UIKitDriver {
             default: break
             }
         }
-        // A bar's button opening a menu - a picker's - says its words as its item: it holds no action of its own.
-        if element.type == .toolbarButton, property == .text, menuAction(of: element) == nil,
+        // A bar's button opening a menu - a picker's - says its words and its picture as its item: it holds no action of its own.
+        if element.type == .toolbarButton, [.text, .icon].contains(property), menuAction(of: element) == nil,
            let menu = (element.native as? UIKitElement)?.menuIdentifier, let item = barButton(holding: menu) {
+            if property == .icon { return item.image?.accessibilityIdentifier.map { .string($0) } ?? .nothing }
             return (item.title ?? "").memberValue
         }
         if [.barBackground, .barForegroundColor].contains(property) {

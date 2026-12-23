@@ -25,6 +25,24 @@ A press cancelled by hiding its target no longer clicks on release. Check the re
 A tap on a view that hears none reaches the view around it that hears taps, where it reached nothing before.
 The test window answers a control’s `focus()` and `unfocus()` requests. Read the result with `hasFocus()`.
 
+- **A control takes a `Label`: its words, its picture and where that stands, said together.** `Button`, `Toggle` and `Link`
+  take a `label:` closure returning one, after what they are for, and `content:` beside it; their words alone are said as
+  before. `.icon(_:)` and the modifiers placing it leave the controls, placed on a bar too; a style and a state's setters
+  say them for every control of a kind, `Style<Button>().iconSize(20)`.
+
+  ```swift
+  Button("Save") { save() }.icon("save.png").iconPosition(.top)                      // before
+  Button(action: save) { Label("Save", icon: "save.png").iconSide(.top) }            // now
+  ```
+
+  A menu, a bar and what stands behind its overflow show the label and never make the content. A `Menu`'s `.icon(_:)` and
+  a page's `.pageIcon(_:)` stand as they stood. [Words with a picture](docs/interface/controls-and-input.md#words-with-a-picture)
+- **A picker's words are its `label:`.** `Picker(items, selection: $x, caption: name)` is
+  `Picker(items, selection: $x, label: name)`; a closure written after it, and none, stand as they stood. The closure
+  answers a `String` or a `Label`, one of the two for the whole list.
+- **A `Label` always says its picture, or that it has none.** `Label(item.title, icon: item.icon)` takes an optional
+  picture as a model holds it, and `icon: nil` is the words alone, with no room, gap or alignment of a picture. A label
+  written `icon: nil` keeps a style from giving its button or link one. Words that never have a picture are a `Text`.
 - **A key belongs to the field the user types into.** `.onKeyPressed` stands on `TextField`, `SearchField` and
   `TextEditor` alone and hears a key while the field holds the keyboard; a stack, a grid, a `Layout`, a list, a button
   and the other controls take none, and a key pressed while no field holds the keyboard reaches no view - it is a
@@ -228,8 +246,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   a card saying its own `.layoutBody(_:)` keeps it, and `.layoutBody(_:)` on the gallery stays the gallery's own.
   Write `.layoutBodies(.followsLayout(…))` where `.itemBody(…)` stood.
 - **Where a picture stands beside words is a tier of its own.** `ButtonContract.iconSide`, `.iconSpacing` and
-  `.iconSize` are `IconPlacementElementContract`'s, the tier `IconPlacementElement` a button wears; `.iconSide(_:)`,
-  `.iconSpacing(_:)` and `.iconSize(_:)` are written as before. Code reading the members by their contract names
+  `.iconSize` are `IconPlacementElementContract`'s, the tier `IconPlacementElement` a button wears. Code reading the members by their contract names
   them by the tier's.
 - **A choice's list and selection are a tier's.** `options`, `selectedIndex` and `selectedIndexChanged` belong to
   `ChoiceElementContract`, which `PickerContract` wears, where they were `PickerContract`'s own: an extension reading
@@ -256,12 +273,11 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   checked entry and written on a bar its two-state item - its picture, keys and look carried there - where it was
   `MenuToggle(…)` or `ToolbarToggle(…)`: those are the entry and the item a toggle becomes, made by the hosts, and
   their initializers and the builders' overloads taking them are a host's (`@_spi(Host)`).
-- **A setting's icon is its picture while on.** `.icon(on:off:)` gives a bar's or a menu's toggle a picture for each
-  state - `Toggle("Inspector", isOn: $shows).icon(on: "sidebar_filled.png", off: "sidebar.png")`, where it
-  was `.icon("sidebar.png", on: "sidebar_filled.png")` - and `.icon(_:)` alone stands both ways. A `MenuToggle` takes
-  the same pair and shows its `off:` picture while unchecked, where the platform's menus draw pictures, and so does a
-  `Toggle` written in a menu or on a bar: `Toggle("Favorite", isOn: $favorite).icon(on: "star_on.png", off:
-  "star.png")`; among views a switch or a check box shows its words alone. The member is
+- **A setting's icon is its picture while on.** A toggle's label says its picture, and `.offIcon(_:)` another for off:
+  `Toggle(isOn: $shows) { Label("Inspector", icon: "sidebar_filled.png") }.offIcon("sidebar.png")`, where a bar's was
+  `.icon("sidebar.png", on: "sidebar_filled.png")`; without it the one picture stands both ways. A toggle's button, a
+  bar's item and a menu's entry show the pair, where the platform's menus draw pictures; a switch or a check box among
+  views shows its words alone. The member is
   `ToggleElementContract.offIcon`, worn by every toggle, where it was `ToolbarToggleContract.onIcon`: a host reads
   `icon` as the picture shown while on, and `MountedElement.itemPicture` answers the one to show.
 - **Which of a button's words and picture show is one choice, `shows`.** `.shows(.iconOnly)` replaces
@@ -711,7 +727,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   node type `"Spacer"`.
 - **Labels and members name what they hold.** `ItemsView`'s handle scrolls by `scroll(to:alignment:)`, where it was
   `anchor:`; a scroller's ways are `.orientations(_:)`, where they were `.axes(_:)`; a button's icon stands at
-  `.iconSide(_:)`, where it was `.iconPosition(_:)`; how a bar's buttons stand is a `BarButtonStyle`, where it was a
+  its label's `.iconSide(_:)`, where it was `.iconPosition(_:)`; how a bar's buttons stand is a `BarButtonStyle`, where it was a
   `ToolbarStyle`; a battery's energy saver is `battery.energySaver`, and `Battery(energySaver:)`, where they were
   `energySaverStatus` and `Battery(energySaverStatus:)`; how a button's menu opens is its member
   `ButtonMenuElementContract.menuOpening`, where it was `menuKind`; a gallery's shape and a collection's layout are
@@ -847,7 +863,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **For a host: the Web relay's clock reads the date and the time.** The WebAssembly import `local_time` is
   `local_date_time`, `stateui_web_local_date_time` in C, since it answers the day and the time of day together.
 - **A platform's own icon as a picture is `.platform(_:)`.** `ImageSource.icon(_:)` is `ImageSource.platform(_:)`,
-  so a button's icon no longer says the word twice: `.icon(.icon(.share))` is `.icon(.platform(.share))`, and
+  so a picture no longer says the word twice:
   `Image(.icon(.star))` is `Image(.platform(.star))`.
 - **A grid's run of rows or columns is made by its factories alone.** `GridTracks(_:count:)` is gone:
   `GridTracks(.fixed(90), count: 3)` is `.fixed(90, count: 3)`, as `.automatic(count:)`, `.fill(count:)` and
@@ -940,16 +956,16 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `ImageSource.platformIcons` lists the icons, and a picture says its name.
 
   ```swift
-  .icon(ImageSource(light: "edit.png", dark: "edit_dark.png"))       // before
-  .icon("edit.png")                                                  // now, edit_dark.png beside it
+  Image(ImageSource(light: "edit.png", dark: "edit_dark.png"))       // before
+  Image("edit.png")                                                  // now, edit_dark.png beside it
   Image(ImageSource(card.art))                                       // before, art a String
   Image(card.art)                                                    // now, art an ImageSource
   Image(ImageSource("photo_" + String(number) + ".png"))             // before
   Image("photo_\(number).png")                                       // now
   Image(ImageSource(bytes: avatar))                                  // before
   Image(.bytes(avatar))                                              // now
-  Button("Share") { share() }.icon(.platform(.share))                // before
-  Button("Share") { share() }.icon(.share)                           // now
+  Image(.icon(.share))                                               // before
+  Image(.share)                                                      // now
   ```
 - **A font is one value.** `.font(_:)` takes a `Font` - its step of the platform's type ramp, its family, its
   size, its weight, its slant and digits, each said or not - where `.textRole(_:)`, `.fontFamily(_:)`,
@@ -982,7 +998,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   Style<Text>().font(.size(15))                                      // now
   ```
 - **A link is a button holding an address.** `Link("…", address: …)` is written as before, and stands as before; its
-  node is a button's, in a link's form. So a link takes what a button's words and box take - `font`, `.icon`,
+  node is a button's, in a link's form. So a link takes what a button's words and box take - `font`, a picture,
   `padding`, a `shape` and a `stroke`, a `keyboardShortcut`, its look while it is pressed - and a part of its
   content follows its press, `.controlState(.pressed, of: Link.self)`, where no host reported one. A button's menu
   and its role in a window do not compile on a link. `Style<Link>()` is a link's look as before, its picture
@@ -1095,7 +1111,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A button's own content.** `Button("My account", action: open) { … }` stands views of your own in place of the
   button's words and picture - passive ones: words, pictures, shapes and their layouts - while the button stays one
   control, pressed through its content and named by its words; in a menu and on a bar it shows its words and its
-  `.icon`. Content is written in the initializer, after the action - `Button("…") { action } content: { … }` where
+  picture. Content is written in the initializer, after the action - `Button("…") { action } content: { … }` where
   the action is written in place; a button's first closure is always its action, and a view written there is an
   action whose result the compiler warns is unused. `.controlState(_:of:)`, on a view or in its style, says how a
   part looks while the button holding it is in a state, with no content made again. A host makes the control anew
@@ -1132,25 +1148,24 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   [A place in a sequence](docs/interface/controls-and-input.md#a-place-in-a-sequence)
 - **Nine platform icons for a panel's acts.** `PlatformIcon.maximize` and `.restore` - two arrows apart and together,
   corner to corner - `.splitRight` and `.splitDown`, `.newWindow`, `.move`, `.preview`, `.save` and `.unlock`, a
-  padlock standing open beside `.lock` - `.icon(on: .platform(.lock), off: .platform(.unlock))` - each drawn by its
+  padlock standing open beside `.lock` - `Label("Lock", icon: .lock)` with `.offIcon(.unlock)` - each drawn by its
   platform: an SF Symbol, a Segoe Fluent glyph, the GNOME theme's symbolic icon (the host's own where Adwaita has
   none), a Material Symbol on Android, and StateUI's own on the Web. [Images and media providers](docs/interface/controls-and-input.md#images-and-media-providers)
 - **A toggle as a button.** `Toggle(...).kind(.button)` is a button that stays pressed while it is on - AppKit's
   on/off button, UIKit's selecting button, Android's and WinUI's `ToggleButton`, GNOME's toggle button, the Web's
   pressed button. In a `Toolbar` a toggle saying no form takes it, as a bar draws a setting.
-  The button shows its picture as a button does - `.icon(.platform(.lock))`, or `.icon(on:off:)` the picture of the
-  state it stands in - and `.shows(.iconOnly)` stands the picture alone, its words naming it; a switch and a check box
+  The button shows its label's picture as a button does, or the one `.offIcon(_:)` says while it is off - and `.shows(.iconOnly)` stands the picture alone, its words naming it; a switch and a check box
   still leave a picture out, which is said. [Controls](docs/interface/controls-and-input.md)
 - **A toggle's button stands in a box and places its picture as a button does.** `Toggle` wears `BorderElement`,
   `PaddingElement` and `IconPlacementElement`: `.background`, `.stroke`, `.lineWidth` and `.shape` draw its button's
   box, `.padding` keeps room inside it, and
-  `.iconSide`, `.iconSpacing` and `.iconSize` place its picture. A box the tree paints is the button's face on and
+  its label places its picture. A box the tree paints is the button's face on and
   off - the platform's on look, filled in the tint, stands only where nothing is painted; a style's `.controlState(.on)`
   gives one of its own. A switch and a check box draw their own control and leave these out, which is said. In a
-  `Toolbar` a toggle saying no form or style is as plain as the tools beside it: it shows its state by the picture of each state, `.icon(on:off:)`, or by a fill its
+  `Toolbar` a toggle saying no form or style is as plain as the tools beside it: it shows its state by the picture of each state, `.offIcon(_:)`, or by a fill its
   style gives while on. [Controls](docs/interface/controls-and-input.md)
 - **A picker's values show by pictures.** `Picker(values, selection: $x) { … }` takes a `Label` for a value, its words
-  with their picture, or a `Text` for one with no picture, both in one list; `.shows(_:)` asks for the words or the
+  with their picture, `icon: nil` for one with none; `.shows(_:)` asks for the words or the
   picture alone, words out of sight still naming the value to a screen reader. A picker in a menu or on a bar shows
   them too, but in Android's and GNOME's menus, which hold words alone. An iPhone's segment draws one of the two alone, and a browser's list words alone.
   [Choices and ranges](docs/interface/controls-and-input.md#choices-and-ranges)
@@ -1247,8 +1262,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   too; where none is said the icon stands in the color of the words around it, as before, and a picture of the
   application's keeps its own colors. A `Label`'s `textColor` colors its icon as its words, as a button's does.
   [Images and media providers](docs/interface/controls-and-input.md#images-and-media-providers)
-- **`Label` is words with a picture before them that nobody chooses.** `Label("Home", icon: .platform(.home))`, its
-  words from a state too, `Label($status, icon: …)`: among views StateUI composes it the same on every platform, its
+- **`Label` is words and their picture.** `Label("Home", icon: .home)`, its
+  words from a state too, `Label($status, icon: .refresh)`: a control's description, and a view of its own; among views StateUI composes it the same on every platform, its
   picture before its words in a row, the words naming it to a screen reader; on a page's bar it is the bar's own
   words with their picture. A glyph stands at the platform's size and a file at its pixels unless `.iconSize(_:)`
   writes the square; the two stand in the row's middle, 6 points apart unless `.iconSpacing(_:)` says otherwise - both left out on a bar,
@@ -1503,6 +1518,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A scroll to a far item is answered on Android** where what the list keeps clear turns before it arrives: the list
   stayed at its old place, and the line after `try await list.scroll(to:)` never ran.
 - **A tab picker given a color still shows what is selected on Android.** With `.textColor` alone every tab looked alike.
+- **A link's words stand beside its picture on Android** in a row taller than they are: they stood at its top.
 - **A picker's segments and tabs scroll on a narrow page on the Web.** The last ones stood out of reach.
 - **A named picker keeps its role for a screen reader on the Web,** and so does a `Toolbar`.
 - **A picker on a bar lives one life.** Its `.onCreated`, `.onChanged` and `.onDestroying` ran twice.

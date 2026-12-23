@@ -20,7 +20,7 @@ final class AppKitBarToggleTests: XCTestCase {
                 Text("Root").pageTitle("Files")
                     .toolbar {
                         ToolbarToggle("Ruler", isOn: one.projectedValue).icon("test_dot.png")
-                        ToolbarToggle("Grid", isOn: two.projectedValue).icon(on: "test_wide.png", off: "test_dot.png")
+                        ToolbarToggle("Grid", isOn: two.projectedValue).icon("test_wide.png").offIcon("test_dot.png")
                     }
             } destination: { _ in Text("Pushed") }
         }

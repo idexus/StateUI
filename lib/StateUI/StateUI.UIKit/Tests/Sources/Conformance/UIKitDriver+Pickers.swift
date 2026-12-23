@@ -17,7 +17,7 @@ extension UIKitDriver {
             let rows = button.menu?.children.compactMap { $0 as? UIAction } ?? []
             // The button shows the option selected; its list, every one's picture.
             let side = side(button.configuration?.imagePlacement)
-            return rows.map { (button.configuration?.title ?? "", button.configuration?.image == nil ? nil : $0.image, side) }
+            return rows.map { (button.configuration?.title ?? "", $0.image, side) }
         case let segments as UIKitSegmentedPickerView:
             return (0..<segments.numberOfSegments).map {
                 (segments.titleForSegment(at: $0) ?? "", segments.imageForSegment(at: $0), .automatic)

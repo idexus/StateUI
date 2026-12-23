@@ -43,9 +43,9 @@ final class AppKitToggleWordsTests: XCTestCase {
             VStack {
                 Toggle(true).kind(.button).accessibilityLabel("Italic").id("bare")
                 Toggle("Underline", isOn: true).kind(.button).accessibilityLabel("Underlined").id("worded")
-                Toggle("Lock", isOn: false).kind(.button).icon("save.png").shows(.iconOnly)
+                Toggle(isOn: false) { Label("Lock", icon: "save.png") }.kind(.button).shows(.iconOnly)
                     .accessibilityLabel("Locked").id("pictured")
-                Toggle("Strike", isOn: false).kind(.button).icon("save.png").shows(.iconOnly).id("unlabelled")
+                Toggle(isOn: false) { Label("Strike", icon: "save.png") }.kind(.button).shows(.iconOnly).id("unlabelled")
                 Toggle("Bold", isOn: false).kind(.checkbox).accessibilityLabel("Heavy").id("box")
                 Button("Save") {}.accessibilityLabel("Store").id("button")
             }

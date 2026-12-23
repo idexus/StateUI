@@ -55,6 +55,31 @@
                 try s.settle { try s.held(TextElementContract.text, on: button) == "L" }
                 s.expect(try s.held(TextElementContract.text, on: button), "L", "the button says it")
             },
+            // Its picture is the selected value's: a value with none, and none selected, leave the button without one.
+            ConformanceCase("aPickersButtonOnABarShowsTheSelectedValuesPicture", proves: [
+                VerdictSubject(TextElementContract.text, on: ToolbarButtonContract.self),
+            ], needs: [VerdictSubject(IconElementContract.icon, on: ToolbarButtonContract.self)]) { s in
+                let place = State<String?>(wrappedValue: "Home")
+                s.start {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Page").toolbar {
+                            Picker(["Home", "Other"], selection: place.projectedValue) {
+                                Label($0, icon: $0 == "Home" ? "test_dot.png" : nil)
+                            }
+                            .placeholder("Place").id("place")
+                        }
+                    } destination: { _ in Text("Pushed") }
+                }
+                let button = try s.element("place")
+                let shown = { (try s.held(TextElementContract.text, on: button), try s.held(IconElementContract.icon, on: button)) }
+                for (value, words) in [("Home", "Home"), ("Other", "Other"), ("Home", "Home"), (nil, "Place")] as [(String?, String)] {
+                    place.wrappedValue = value
+                    let picture: ImageSource? = value == "Home" ? "test_dot.png" : nil
+                    try s.settle { try shown() == (words, picture) }
+                    s.expect(try shown().0, words, "the value's words")
+                    s.expect(try shown().1, picture, "\(words)'s picture")
+                }
+            },
             ConformanceCase("anItemAfterRoomIsChosenAsItself", proves: [
                 VerdictSubject(ToolbarButtonContract.self),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: "ToolbarButton")]) { s in

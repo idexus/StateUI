@@ -42,8 +42,8 @@ final class PlacedShapesTests: XCTestCase {
                     .id("sort").style(key).hidesWithSidebar(true))
             }),
             ("a toggle, every kept member after its place", bar {
-                ToolbarBuilder.buildExpression(Toggle("Ruler", isOn: true).placement(.sidebar, at: .end, order: 2)
-                    .id("ruler").icon(on: "ruler_on.png", off: "ruler.png").keyboardShortcut("r")
+                ToolbarBuilder.buildExpression(Toggle(isOn: true) { Label("Ruler", icon: "ruler_on.png") }.offIcon("ruler.png").placement(.sidebar, at: .end, order: 2)
+                    .id("ruler").keyboardShortcut("r")
                     .style(StyleKey<Toggle>("barSetting")).hidesWithSidebar(true).onToggled { _ in })
             }),
             ("a toggle hiding with its sidebar first", bar {
@@ -99,7 +99,6 @@ final class PlacedShapesTests: XCTestCase {
         let buttons: [(String, (Button) -> Button, (Placed<Button>) -> Placed<Button>)] = [
             ("isEnabled", { $0.isEnabled(false) }, { $0.isEnabled(false) }),
             ("isEnabled from a state", { $0.isEnabled(enabled.projectedValue) }, { $0.isEnabled(enabled.projectedValue) }),
-            ("icon", { $0.icon(.delete) }, { $0.icon(.delete) }),
             ("shows", { $0.shows(.iconOnly) }, { $0.shows(.iconOnly) }),
             ("keyboardShortcut", { $0.keyboardShortcut("s") }, { $0.keyboardShortcut("s") }),
             ("accessibilityLabel", { $0.accessibilityLabel("Clear all") }, { $0.accessibilityLabel("Clear all") }),

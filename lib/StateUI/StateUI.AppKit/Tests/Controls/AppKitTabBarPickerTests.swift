@@ -18,7 +18,7 @@ final class AppKitTabBarPickerTests: XCTestCase {
             switch item {
             case "Home": Label(item, icon: .home)
             case "Search": Label(item, icon: .search)
-            default: Text(item)
+            default: Label(item, icon: nil)
             }
         }
         .kind(kind).shows(shows)

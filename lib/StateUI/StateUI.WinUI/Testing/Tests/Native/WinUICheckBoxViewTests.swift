@@ -28,7 +28,7 @@ final class WinUICheckBoxViewTests: XCTestCase {
         try onUIThread {
             let shows = State(wrappedValue: TextAndIconShown.automatic)
             let host = WinUIRuntime.running {
-                VStack { Toggle("Lock", isOn: false).kind(.button).icon(.lock).shows(shows.wrappedValue) }
+                VStack { Toggle(isOn: false) { Label("Lock", icon: .lock) }.kind(.button).shows(shows.wrappedValue) }
             }
             let button = try XCTUnwrap(host.views(WinUIToggleButtonView.self).first)
             host.settle { button.automationWords.name == "Lock" }

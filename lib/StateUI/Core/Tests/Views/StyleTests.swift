@@ -563,15 +563,14 @@ final class StyleTests: XCTestCase {
         XCTAssertEqual(Set(ImageSource.platformIcons).count, PlatformIcon.allCases.count, "each once")
         XCTAssertEqual(ImageSource.share.description, "share")
         XCTAssertEqual(("logo.png" as ImageSource).description, "logo.png")
-        XCTAssertEqual(Button("Share").icon(.share).node.properties["icon"], .enumeration(PlatformIcon.share.rawValue))
+        XCTAssertEqual(Button(label: { Label("Share", icon: .share) }).node.properties["icon"], .enumeration(PlatformIcon.share.rawValue))
     }
 
     /// The pictures that hang off a PAGE take one too, and a pair stays a
     /// pair on the node - written into a page's session from a handler, it is
     /// still the differ that picks which one is shown.
     func testAPagesPictureIsWrittenAsBothAndShownAsOne() {
-        let item = Button("Save")
-            .icon("tab_list.png")
+        let item = Button(label: { Label("Save", icon: "tab_list.png") })
 
         XCTAssertEqual(
             item.node.properties["icon"],
@@ -892,7 +891,6 @@ final class StyleTests: XCTestCase {
         let named: [String: String] = [
             "Picker.kind": "a form, another native control", "Toggle.kind": "a form, another native control",
             "Button.role": "what the button stands for in its window",
-            "Toggle.icon": "a toggle's picture from a style is a road closed by decision (ContractRoadsTests)",
             "ItemsView.layout": "structure", "ItemsView.isRefreshEnabled": "behavior",
             "ItemsView.preservesScrollPosition": "behavior",
             "Layout.axis": "structure", "Layout.interaction": "behavior",

@@ -45,15 +45,12 @@ struct IconSample: SampleContent, ExampleContent {
             SectionTitle("In the button's color")
 
             HStack {
-                Button("Share") {}
-                    .icon(.share)
+                Button {} label: { Label("Share", icon: .share) }
 
-                Button("Delete") {}
-                    .icon(.delete)
+                Button {} label: { Label("Delete", icon: .delete) }
                     .role(.destructive)
 
-                Button("Settings") {}
-                    .icon(.settings)
+                Button {} label: { Label("Settings", icon: .settings) }
                     .shows(.iconOnly)
             }
             .spacing(12)

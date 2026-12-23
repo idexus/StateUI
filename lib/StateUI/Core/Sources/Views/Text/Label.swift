@@ -1,14 +1,19 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// Words with a picture before them that nobody chooses - what a row holds, a section, a status: the face a button
-/// shows, standing on its own.
+/// Words and their picture: what a row holds, a section, a status, and what a button, a toggle, a link and a picker's value
+/// show.
 ///
 ///     Label("Home", icon: .home)
+///     Label(item.title, icon: item.icon)
 ///
-/// Among views StateUI composes it, its picture before its words in a row unless `.iconSide` stands it elsewhere; a
-/// screen reader meets its words alone. In a `Picker` it says how a value shows. On
-/// a page's bar it is the bar's own words with their picture, standing where `.placement` puts them, as an action
+/// Its picture is always said, `nil` for none: words that never have one are a `Text`. Among views StateUI composes it, its
+/// picture before its words in a row unless `.iconSide` stands it elsewhere, and its words alone, with no room kept, where it
+/// has none; a screen reader meets its words. A control given a label shows its words and its picture as the platform's own:
+///
+///     Button(action: save) { Label("Save", icon: .save) }
+///
+/// On a page's bar it is the bar's own words with their picture, standing where `.placement` puts them, as an action
 /// does:
 ///
 ///     VStack { Text("Inbox") }
@@ -20,19 +25,19 @@ public struct Label: View {
     private enum Part: Hashable { case words, picture }
 
     /// Its words, with their look.
-    private var words: Text
+    var words: Text
 
-    /// Its picture; nil for a `Text` standing where a label is asked for (`PickerLabelBuilder`).
-    private let icon: ImageSource?
+    /// Its picture; nil for words alone.
+    let icon: ImageSource?
 
     /// The side of the square its picture stands in; nil for the platform's own size.
-    private var iconSize: Given<Double>?
+    private(set) var iconSize: Given<Double>?
 
     /// The gap between its picture and its words; nil for `spacing`.
-    private var iconSpacing: Given<Double>?
+    private(set) var iconSpacing: Given<Double>?
 
     /// Which side of its words its picture stands on; nil where nothing says.
-    private var iconSide: Given<IconSide>?
+    private(set) var iconSide: Given<IconSide>?
 
     /// The color its words are written in, which an icon of the platform's before them is drawn in too; nil for
     /// the words' own.
@@ -43,29 +48,30 @@ public struct Label: View {
     static let spacing = 6.0
 
     /// What every view's modifiers wrote on it.
-    private var written = WrittenOnView()
+    private(set) var written = WrittenOnView()
 
-    /// Words with a picture before them.
-    public init(_ text: String, icon: ImageSource) {
+    /// The words `text` and their picture; `icon` nil for words alone, which take no room for one.
+    ///
+    ///     Label("Home", icon: .home)
+    ///     Label(section.title, icon: section.icon)
+    public init(_ text: String, icon: ImageSource?) {
         words = Text(text)
         self.icon = icon
     }
 
-    /// Words carried from a state, `$x`, with a picture before them: the host writes each new text, and no view is
-    /// built again.
-    public init(_ text: Binding<String>, icon: ImageSource) {
+    /// Words carried from a state, `$x`, and their picture, nil for none: the host writes each new text, and no view is built
+    /// again.
+    ///
+    ///     Label($status, icon: nil)
+    public init(_ text: Binding<String>, icon: ImageSource?) {
         words = Text(text)
         self.icon = icon
-    }
-
-    /// `text` where a label is asked for: words with no picture.
-    init(wordsAlone text: Text) {
-        words = text
-        icon = nil
     }
 
     /// Its picture and its words, in a row or one under another as its side says, each in the middle of the other: before
-    /// the words where nothing says. One over the other they stand in the middle of its width, as a tile's do.
+    /// the words where nothing says. One over the other they stand in the middle of its width, as a tile's do. With no picture
+    /// its words stand as they do beside one, whatever is said of the picture.
+    /// Design: docs/design/views/builders.md#a-label-with-no-picture
     public var body: some View {
         // Built in page content alone: a bar makes its own of the words and never asks for it.
         if written.value(StyledElementContract.style.token) != nil {
@@ -74,12 +80,13 @@ public struct Label: View {
         }
         // The two keep who they are as the side turns: they change places, and neither is made again.
         let words = words.alignment(vertical: .center).id(Part.words)
-        let picture = icon.map { picture($0).id(Part.picture) }
+        guard let icon else { return HStack { words } }
+        let picture = picture(icon).id(Part.picture)
         let both: Stack = switch iconSide?.current ?? .automatic {
         case .automatic, .start: HStack { picture; words }
         case .end: HStack { words; picture }
-        case .top: VStack { picture?.alignment(horizontal: .center); words.alignment(horizontal: .center) }
-        case .bottom: VStack { words.alignment(horizontal: .center); picture?.alignment(horizontal: .center) }
+        case .top: VStack { picture.alignment(horizontal: .center); words.alignment(horizontal: .center) }
+        case .bottom: VStack { words.alignment(horizontal: .center); picture.alignment(horizontal: .center) }
         }
         switch iconSpacing {
         case nil: return both.spacing(Self.spacing)
@@ -139,30 +146,6 @@ extension Label {
         copy.words = change(words)
         return copy
     }
-
-    /// Its words as a bar shows them: everything written on the label is written on its words, so each has the fate
-    /// it has on a `Text` there - the bar's label's, left out by name, or refusing the item.
-    /// Design: docs/design/views/builders.md#a-label-on-a-bar
-    var barLabel: ToolbarLabel {
-        var text = words
-        text.node = written.landed(on: words.node)
-        // A bar stands an item's picture where its platform does.
-        let sided = if case .value(.automatic)? = iconSide { false } else { iconSide != nil }
-        let label = ToolbarLabel(text, author: Label.nodeType, leaving: squared + (sided ? ["iconSide"] : []))
-        return icon.map(label.picture) ?? label
-    }
-
-    /// What it is as an option of a picker: its words, its picture and the side it stands on, which the picker shows its own
-    /// way - whatever else is written on it left out, by name.
-    /// Design: docs/design/views/controls.md#a-pickers-options
-    var option: PickerOptionWritten {
-        PickerOptionWritten(words, written: written.landed(on: words.node), icon: icon, side: iconSide, leaving: squared)
-    }
-
-    /// The square and the gap written for its picture, which only page content shows.
-    private var squared: [String] {
-        (iconSize == nil ? [] : ["iconSize"]) + (iconSpacing == nil ? [] : ["iconSpacing"])
-    }
 }
 
 extension Label: PaddingElement, BorderElement {}
@@ -181,7 +164,10 @@ extension Label {
     /// is fitted in it; the platform's own size for a glyph and a picture's own for a file unless set.
     ///
     ///     Label("Inbox", icon: "inbox.png").iconSize(20)
-    public func iconSize(_ value: Double) -> Self { with { $0.iconSize = .value(value) } }
+    public func iconSize(_ value: Double) -> Self {
+        precondition(value > 0 && value.isFinite, "an icon's size is a finite number of points above nought")
+        return with { $0.iconSize = .value(value) }
+    }
 
     /// The same from a state, `$x`: the host sets each new value as it stands, and no view is built again.
     public func iconSize(_ state: Binding<Double>) -> Self { with { $0.iconSize = .state(state) } }

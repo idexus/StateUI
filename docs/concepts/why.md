@@ -111,10 +111,10 @@ like.
 An element's initializer holds what the element cannot be without: its purpose
 value - a switch's state, a slider's value, a field's words, a picker's
 selection - given as a value or as a state, a button's action, and its words,
-the face its user and a screen reader know it by. A picture stands there only
-where the element is a picture with words, a `Label`; a button's and a menu's
-picture is a modifier, `.icon(x)`, and a switch's `.icon(x)` for both of its
-states or `.icon(on:off:)` for each. Everything
+the face its user and a screen reader know it by. A control with a picture says
+the two together, by the `Label` its `label:` closure returns; a menu's picture is
+a modifier, `.icon(x)`, and so is the one a toggle shows while off,
+`.offIcon(x)`. Everything
 else - its look, which of its parts show (`.shows`), its options, what it
 observes and where it stands - is a modifier. A `kind` is a control's form: a
 switch, a check box or a button that stays pressed, a different native control
@@ -129,7 +129,7 @@ struct Settings: View {
         VStack {
             Toggle("Wi-Fi", isOn: $wifi).kind(.switch)
             Slider($volume)
-            Button("Save", action: save).icon(.download)
+            Button(action: save) { Label("Save", icon: .download) }
             Label("Home", icon: .home)
         }
     }

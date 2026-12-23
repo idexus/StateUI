@@ -80,16 +80,13 @@ private struct DraftSheet: View {
                                 .id("sheet.saveCopy")
                         }
 
-                    Button("Add") { said = "Added." }
+                    Button { said = "Added." } label: { Label("Add", icon: "menu_duplicate.png") }
                         .id("sheet.add")
-                        .icon("menu_duplicate.png")
                 }
 
-                Toggle("Pin", isOn: $pinned)
+                Toggle(isOn: $pinned) { Label("Pin", icon: "menu_star_on.png") }
+                    .offIcon("menu_star.png")
                     .id("sheet.pin")
-                    .icon(
-                        on: "menu_star_on.png",
-                        off: "menu_star.png")
 
                 Button("Delete") { said = "Deleted." }
                     .id("sheet.delete")
@@ -198,9 +195,10 @@ private struct MailSheet: View {
                     page("Drafts", path: $drafts)
                         .toolbar {
                             ToolbarGroup {
-                                Button("New") { said = "Started a draft." }
+                                Button { said = "Started a draft." } label: {
+                                    Label("New", icon: "menu_duplicate.png")
+                                }
                                     .id("tabs.new")
-                                    .icon("menu_duplicate.png")
                                 Button("Send all") { said = "Sent every draft." }
                                     .id("tabs.send")
                             }

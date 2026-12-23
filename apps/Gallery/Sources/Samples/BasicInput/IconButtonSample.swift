@@ -28,8 +28,7 @@ struct IconButtonSample: SampleContent, ExampleContent {
 
             HStack {
                 // Its words name it to a screen reader; the picture stands alone.
-                Button("Media") { taps += 1 }
-                    .icon("nav_media.png")
+                Button { taps += 1 } label: { Label("Media", icon: "nav_media.png") }
                     .shows(.iconOnly)
                     .style(.iconButton)
                     .contentMode(.fit)
@@ -42,8 +41,7 @@ struct IconButtonSample: SampleContent, ExampleContent {
                     .onPressed { pressed = true }
                     .onReleased { pressed = false }
 
-                Button("Layout") { taps += 1 }
-                    .icon("nav_layout.png")
+                Button { taps += 1 } label: { Label("Layout", icon: "nav_layout.png") }
                     .shows(.iconOnly)
                     .style(.iconButton)
                     .contentMode(.fit)
@@ -63,12 +61,9 @@ struct IconButtonSample: SampleContent, ExampleContent {
             // Words and a picture: the picture on the side chosen, the gap
             // between them as the slider says - together, however wide; a
             // capsule however tall its picture makes it.
-            Button("Media") { taps += 1 }
+            Button { taps += 1 } label: { Label("Media", icon: "nav_media.png").iconSide(side).iconSpacing(gap) }
                 .shape(.capsule)
-                .icon("nav_media.png")
                 .shows($shown)
-                .iconSide(side)
-                .iconSpacing(gap)
                 .alignment(horizontal: wide ? .fill : .center)
 
             Picker(Self.sides, selection: $side) { "\($0)".titled }
@@ -87,9 +82,9 @@ struct IconButtonSample: SampleContent, ExampleContent {
 
             // Tools of the platform's glyphs, each in the square the slider says, on every platform alike.
             HStack {
-                Button("Save") { taps += 1 }.icon(.download).shows(.iconOnly).iconSize(toolSize)
-                Button("Add") { taps += 1 }.icon(.add).shows(.iconOnly).iconSize(toolSize)
-                Button("Info") { taps += 1 }.icon(.info).shows(.iconOnly).iconSize(toolSize)
+                Button { taps += 1 } label: { Label("Save", icon: .download).iconSize(toolSize) }.shows(.iconOnly)
+                Button { taps += 1 } label: { Label("Add", icon: .add).iconSize(toolSize) }.shows(.iconOnly)
+                Button { taps += 1 } label: { Label("Info", icon: .info).iconSize(toolSize) }.shows(.iconOnly)
             }
             .spacing(8)
             .alignment(horizontal: .center)

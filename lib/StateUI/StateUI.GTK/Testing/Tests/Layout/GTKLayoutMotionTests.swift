@@ -66,7 +66,7 @@ private struct LengtheningButtonPage: View {
         VStack {
             switch form {
             case "picture":
-                Button(long.wrappedValue ? "Information" : "Info") {}.icon(.info).alignment(horizontal: .center)
+                Button {} label: { Label(long.wrappedValue ? "Information" : "Info", icon: .info) }.alignment(horizontal: .center)
             case "split":
                 Button(long.wrappedValue ? "Export the file" : "Export") {}.menu { Button("As PDF") {} }
                     .alignment(horizontal: .center)

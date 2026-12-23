@@ -20,7 +20,7 @@ private struct WritingControls: View {
             SearchField($words)
             Stepper($count)
             TextEditor($words)
-            Button("Next").icon("test_dot.png")
+            Button(label: { Label("Next", icon: "test_dot.png") })
         }
         .layoutDirection(direction)
     }

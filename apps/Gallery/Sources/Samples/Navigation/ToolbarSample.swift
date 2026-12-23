@@ -144,9 +144,8 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     }
 
                     // A picture alone, unless it asks for its words beside it.
-                    Button("Add", action: add)
+                    Button(action: add) { Label("Add", icon: "menu_duplicate.png") }
                         .id("add")
-                    .icon("menu_duplicate.png")
                     .shows(addWords ? .textAndIcon : .automatic)
                 }
                 .placement(overSidebar ? .sidebar : nil, at: atStart ? .start : .end, order: afterGallery ? 1 : 0)
@@ -160,11 +159,9 @@ struct ToolbarSample: SampleContent, ExampleContent {
                 }
 
                 // A setting: on and off, its filled star while on.
-                Toggle("Favorite", isOn: $favorite)
+                Toggle(isOn: $favorite) { Label("Favorite", icon: "menu_star_on.png") }
+                    .offIcon("menu_star.png")
                     .id("favorite")
-                    .icon(
-                        on: "menu_star_on.png",
-                        off: "menu_star.png")
 
                 // A choice: the bar's button says the size chosen, its menu
                 // the sizes, the chosen one checked.
@@ -227,11 +224,9 @@ struct ToolbarSample: SampleContent, ExampleContent {
                     Separator()
 
                     // The bar's setting again, checked as the state is.
-                    Toggle("Favorite", isOn: $favorite)
+                    Toggle(isOn: $favorite) { Label("Favorite", icon: "menu_star_on.png") }
+                        .offIcon("menu_star.png")
                         .id("favorite")
-                        .icon(
-                            on: "menu_star_on.png",
-                            off: "menu_star.png")
 
                     Menu("Recent") {
                         recent.map { file in

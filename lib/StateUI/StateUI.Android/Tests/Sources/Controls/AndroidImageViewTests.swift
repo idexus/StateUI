@@ -344,7 +344,7 @@ final class AndroidImageViewTests: XCTestCase {
             // A size taken away travels back to the picture's own; with motion reduced it stands there at once.
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
-                    Button("Info").icon(.info).shows(.iconOnly).iconSize(14).textColor(Color(hex: 0xFF0000))
+                    Button(label: { Label("Info", icon: .info).iconSize(14) }).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
                         .alignment(horizontal: .start)
                     Image(.info).width(14).height(14).alignment(horizontal: .start)
                     Image(.info).width(14).alignment(horizontal: .start)

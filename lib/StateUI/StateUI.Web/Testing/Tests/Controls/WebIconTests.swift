@@ -19,9 +19,9 @@ final class WebIconTests: XCTestCase {
     func testALonePictureInAStretchedButtonKeepsItsOwnHeight() throws {
         let host = WebRuntime.running {
             VStack {
-                Button("Save").icon("test_dot.png").shows(.iconOnly)
+                Button(label: { Label("Save", icon: "test_dot.png") }).shows(.iconOnly)
                 Button("Change")
-                Button("Save").icon("test_dot.png").shows(.iconOnly).alignment(horizontal: .start)
+                Button(label: { Label("Save", icon: "test_dot.png") }).shows(.iconOnly).alignment(horizontal: .start)
             }
         }
         for _ in 0..<5 { host.step() }
@@ -62,9 +62,9 @@ final class WebIconTests: XCTestCase {
     func testASizedIconsLiveAreaFillsItsSquare() throws {
         let host = WebRuntime.running {
             VStack {
-                Button("Info").icon(.info).shows(.iconOnly).iconSize(48).textColor(Color(hex: 0xFF0000))
+                Button(label: { Label("Info", icon: .info).iconSize(48) }).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
                     .alignment(horizontal: .start)
-                Button("Info").icon(.info).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
+                Button(label: { Label("Info", icon: .info) }).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
                     .alignment(horizontal: .start)
             }
             .alignment(horizontal: .start, vertical: .top)

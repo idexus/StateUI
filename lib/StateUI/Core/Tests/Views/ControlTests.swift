@@ -131,14 +131,11 @@ final class ControlTests: XCTestCase {
                     .style(StyleKey<Button>("panelMenu"))),
 
             ControlCase("Button", source: "Button.swift",
-                Button("Increment") {}
+                Button {} label: { Label("Increment", icon: "tab_list.png").iconSide(.start).iconSpacing(8) }
                     .stroke(.gray)
                     .lineWidth(1)
                     .shape(.roundedRectangle(8))
                     .lineBreak(.noWrap)
-                    .icon("tab_list.png")
-                    .iconSide(.start)
-                    .iconSpacing(8)
                     .keyboardShortcut("i", modifiers: [.primary, .shift])
                     .role(.primary)
                     .onPressed {}
@@ -150,11 +147,9 @@ final class ControlTests: XCTestCase {
                     .showsMenuArrow(false)),
 
             ControlCase("IconButton", source: "Button.swift",
-                Button("List") {}
-                    .icon("tab_list.png")
+                Button {} label: { Label("List", icon: "tab_list.png").iconSize(14) }
                     .shows(.iconOnly)
-                    .contentMode(.fit)
-                    .iconSize(14)),
+                    .contentMode(.fit)),
 
             ControlCase("TextField", source: "TextField.swift",
                 TextField("Ada")
@@ -211,13 +206,11 @@ final class ControlTests: XCTestCase {
 
 
             ControlCase("Toggle", source: "Toggle.swift",
-                Toggle(true)
+                Toggle(isOn: true) { Label("Agree", icon: "ruler.png") }
                     .kind(.checkbox)
-                    .isOn(true)
-                    .text("Agree")
                     .textCase(.uppercase)
                     .tint(.firebrick)
-                    .icon("ruler.png")
+                    .offIcon("ruler_off.png")
                     .onToggled { _ in }),
 
 
@@ -863,7 +856,7 @@ final class ControlTests: XCTestCase {
             // Named rather than valued.
             "style", "source", "userAgent", "data", "content",
             // A value the host cannot be handed whole - a gradient among them.
-            "icon", "pageIcon", "dash", "points", "options", "columns", "rows",
+            "icon", "offIcon", "pageIcon", "dash", "points", "options", "columns", "rows",
             "shape", "geometryTransform", "transform", "motionLaw", "release", "interaction", "layoutBody",
             "layoutBodies", "transition",
             "id", "assign", "area",
@@ -920,6 +913,8 @@ final class ControlTests: XCTestCase {
             "Views/Mixins/ItemElement.swift", "Views/Mixins/BarItemElement.swift", "Views/Menus/ToolbarButton.swift",
             "Views/Menus/ToolbarGroup.swift", "Views/Menus/ToolbarLabel.swift", "Views/Menus/ToolbarToggle.swift",
             "Views/Menus/SearchFieldOnBars.swift",
+            // A style's own: a control says its picture's place by its label, whose modifiers take a state each.
+            "Views/Styles/Styling+Pictures.swift",
             "Views/Menus/Menu.swift", "Views/Structure/Window.swift", "Views/Structure/WindowGroup.swift",
         ]
         // A map's markers are rebuilt with the map, a text's runs with the text; a composed view's configuration

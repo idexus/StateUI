@@ -733,7 +733,6 @@ swift.conformance Placed: StateUI.Element where Item : ModifiableElement, Item :
 swift.conformance Placed: StateUI.Element where Item : PressElement, Item : ToolbarItem
 swift.conformance Placed: StateUI.Element where Item : ToolbarItem, Item : VisualElement
 swift.conformance Placed: StateUI.FontElement where Item : FontElement, Item : ToolbarItem
-swift.conformance Placed: StateUI.IconPlacementElement where Item : IconPlacementElement, Item : ToolbarItem
 swift.conformance Placed: StateUI.ItemElement where Item : ItemElement, Item : ToolbarItem
 swift.conformance Placed: StateUI.LetterSpacingElement where Item : LetterSpacingElement, Item : ToolbarItem
 swift.conformance Placed: StateUI.LineBreakElement where Item : LineBreakElement, Item : ToolbarItem
@@ -754,7 +753,6 @@ swift.conformance Placed: StateUI.PropertyContainer where Item : ButtonPropertie
 swift.conformance Placed: StateUI.PropertyContainer where Item : ClickElement, Item : ToolbarItem
 swift.conformance Placed: StateUI.PropertyContainer where Item : ContentModeElement, Item : ToolbarItem
 swift.conformance Placed: StateUI.PropertyContainer where Item : FontElement, Item : ToolbarItem
-swift.conformance Placed: StateUI.PropertyContainer where Item : IconPlacementElement, Item : ToolbarItem
 swift.conformance Placed: StateUI.PropertyContainer where Item : ItemElement, Item : ToolbarItem
 swift.conformance Placed: StateUI.PropertyContainer where Item : LetterSpacingElement, Item : ToolbarItem
 swift.conformance Placed: StateUI.PropertyContainer where Item : LineBreakElement, Item : ToolbarItem
@@ -1144,7 +1142,6 @@ swift.conformance Styling: StateUI.DividedElement where Target : DividedElement,
 swift.conformance Styling: StateUI.FilledShapeProperties where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.FontElement where Target : FontElement, Target : StyleTarget
 swift.conformance Styling: StateUI.GridProperties where Target == Grid
-swift.conformance Styling: StateUI.IconPlacementElement where Target : IconPlacementElement, Target : StyleTarget
 swift.conformance Styling: StateUI.ImageProperties where Target == Image
 swift.conformance Styling: StateUI.LayoutProperties where Target : LayoutElement, Target : StyleTarget
 swift.conformance Styling: StateUI.LayoutProperties where Target : StackElement, Target : StyleTarget
@@ -1164,7 +1161,6 @@ swift.conformance Styling: StateUI.PropertyContainer where Target : CorneredShap
 swift.conformance Styling: StateUI.PropertyContainer where Target : DividedElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : FilledShape, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : FontElement, Target : StyleTarget
-swift.conformance Styling: StateUI.PropertyContainer where Target : IconPlacementElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : LayoutElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : LetterSpacingElement, Target : StyleTarget
 swift.conformance Styling: StateUI.PropertyContainer where Target : LineBreakElement, Target : StyleTarget

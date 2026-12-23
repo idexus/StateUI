@@ -7,8 +7,7 @@ How what an element draws fills the room it was given: a picture, a shape.
 ```swift
 @State var deleted = false
 
-Button("Delete") { deleted = true }
-    .icon("trash.png")
+Button { deleted = true } label: { Label("Delete", icon: "trash.png") }
     .shows(.iconOnly)
     .contentMode(.fit)
 ```

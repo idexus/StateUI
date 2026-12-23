@@ -33,7 +33,9 @@ final class StyleIconTests: XCTestCase {
     /// A LINK'S OWN PICTURE STANDS OVER ITS STYLE'S, as every value a control says does.
     func testALinksOwnPictureStandsOverItsStyles() throws {
         let sheet = StyleSheet { Style<Link>().icon(.link) }
-        let link = try shown(wearing: sheet, VStack { Link("Docs", address: "https://stateui.dev").icon(.info) })
+        let link = try shown(wearing: sheet, VStack { Link(address: "https://stateui.dev") {
+            Label("Docs", icon: .info)
+        } })
         XCTAssertEqual(link.properties[Self.icon], ImageSource.info.memberValue)
     }
 

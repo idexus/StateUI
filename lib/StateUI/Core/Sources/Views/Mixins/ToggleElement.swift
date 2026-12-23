@@ -22,14 +22,21 @@ extension ToggleElement where Modified == Self {
 }
 
 extension ToggleElement where Modified == Self {
-    /// Its picture while on, and `off` while off - each resolved from the application's image resources; `.icon(_:)`
-    /// alone stands both ways. A menu's entry, a bar's item and a toggle's button show it; a switch or a box among
-    /// views shows its words alone.
+    /// Its picture while off, in the place its label's picture stands in while on; without it that one stands both ways. A
+    /// menu's entry, a bar's item and a toggle's button show it; a switch or a box among views shows its words alone.
     ///
-    ///     Toggle("Ruler", isOn: $ruler)
+    ///     Toggle(isOn: $playing) { Label("Playback", icon: .pause) }
     ///         .kind(.button)
-    ///         .icon(on: "ruler_on.png", off: "ruler.png")
-    public func icon(on: ImageSource, off: ImageSource) -> Modified {
-        setValue(IconElementContract.icon, on).setValue(ToggleElementContract.offIcon, off)
+    ///         .offIcon(.play)
+    public func offIcon(_ value: ImageSource) -> Modified {
+        let icon = node.properties[IconElementContract.icon.token] ?? .nothing
+        if icon == .nothing { complain(ToggleElementContract.offIconAlone, code: .unsupportedContext) }
+        return setValue(ToggleElementContract.offIcon, value)
     }
+}
+
+extension ToggleElementContract {
+    /// What is said of a toggle given a picture for off and none for on.
+    static let offIconAlone = "A Toggle's .offIcon stands for its Label's picture while it is off, and its Label says none: "
+        + "write one, Label(\"Lock\", icon: .lock)"
 }

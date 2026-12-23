@@ -42,8 +42,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 VStack {
                     // A picture standing for its words: they are not shown,
                     // and still name it to anybody not looking at it.
-                    Button("Media") { taps += 1 }
-                        .icon("nav_media.png")
+                    Button { taps += 1 } label: { Label("Media", icon: "nav_media.png") }
                         .shows(.iconOnly)
                         .style(.iconButton)
                         .accessibilityIdentifier("semantics.picture")
@@ -236,8 +235,7 @@ struct SemanticsSample: SampleContent, ExampleContent {
     /// makes a modifier written under a condition cost the property and not
     /// the control.
     private var describedButton: some View {
-        let button = Button("Layout") { taps += 1 }
-            .icon("nav_layout.png")
+        let button = Button { taps += 1 } label: { Label("Layout", icon: "nav_layout.png") }
             .shows(.iconOnly)
             .style(.iconButton)
             .accessibilityIdentifier("semantics.described")

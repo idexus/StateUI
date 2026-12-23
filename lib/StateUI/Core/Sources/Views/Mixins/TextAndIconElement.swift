@@ -3,8 +3,7 @@
 
 /// What a button, a toggle and a bar's item share: which of their words and picture show.
 ///
-///     Button("Delete") { delete() }
-///         .icon("trash.png")
+///     Button { delete() } label: { Label("Delete", icon: "trash.png") }
 ///         .shows(.iconOnly)
 ///     Toggle("Wi-Fi", isOn: $wifi)
 ///         .shows(.iconOnly)

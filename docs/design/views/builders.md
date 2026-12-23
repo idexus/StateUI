@@ -316,6 +316,42 @@ their color and font - is the label's own modifiers, written on its words; a
 padding, a border and a background are written on the whole label, which on a
 bar is the bar's item.
 
+## A label read by what shows it
+
+A label says one thing wherever it stands: words with their font and color, a
+picture or none, and the picture's side, square and gap. What shows it reads that
+and never a tree of views (`Label+Contexts.swift`):
+
+- among views its body composes it;
+- a button, a toggle and a link take it as their own members
+  (`Label.describing`), each value written and each state carried as the control's
+  modifiers would, so the host meets the control it always met and makes nothing
+  for the label;
+- a picker takes the words, the picture and the side of each value
+  (`Label.option`);
+- a bar takes the words, their look and the picture (`Label.barLabel`).
+
+A closure handed to a control, `label:`, returns one `Label` and is run once, as
+the control is made. It is no builder: `if/else` and `switch` answer one label, and
+another view, two labels or none do not compile. What is written on the label as
+a whole view - its room, its ground, a gesture, who it is, its life - belongs to
+nobody where the label is no view, and is left out by name
+(`Label.writtenOnTheWhole`).
+
+The members a label says go on the control as it is made, so a modifier written on
+the control afterwards stands over them, as any later modifier does. A label
+leaves unsaid what its author did: the 6 points it keeps between the two among
+views are its composition's, and a control or its style keeps its own.
+
+## A label with no picture
+
+`icon:` has no default: a label says its picture or says it has none, so
+`Label(item.title, icon: item.icon)` takes a model's optional picture as it is, and
+words that never have one are a `Text`. A label of no picture is a row of its
+words alone, whatever is said of the picture's side, square and gap - `.top` would
+otherwise center the words in a column of one - and reads no state said for them.
+Its words keep who they are as a picture comes and goes.
+
 ## A label among views
 
 Among views a `Label` is StateUI's composition, the same on every platform: a

@@ -77,14 +77,14 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
         XCTAssertEqual(
             shape(try menu { MenuBuilder.buildExpression(two) }),
             shape(try menu {
-                MenuBuilder.buildExpression(MenuToggle("Ruler", isOn: true).icon(on: "ruler_on.png", off: "ruler.png"))
+                MenuBuilder.buildExpression(MenuToggle("Ruler", isOn: true).icon("ruler_on.png").offIcon("ruler.png"))
             }))
         XCTAssertEqual(bar { ToolbarBuilder.buildExpression(one) }.map(shape),
                        bar { ToolbarBuilder.buildExpression(ToolbarToggle("Ruler", isOn: true).icon("ruler.png")) }.map(shape))
         XCTAssertEqual(
             bar { ToolbarBuilder.buildExpression(two) }.map(shape),
             bar {
-                ToolbarBuilder.buildExpression(ToolbarToggle("Ruler", isOn: true).icon(on: "ruler_on.png", off: "ruler.png"))
+                ToolbarBuilder.buildExpression(ToolbarToggle("Ruler", isOn: true).icon("ruler_on.png").offIcon("ruler.png"))
             }.map(shape))
         for target in [MenuToggleContract.self, ToolbarToggleContract.self] as [any ElementContract.Type] {
             let made = two.entry(on: Node(contract: target))
@@ -93,8 +93,8 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
         }
 
         let spelled = [
-            (Toggle("Ruler", isOn: true).icon("ruler.png"), one),
-            (Toggle("Ruler", isOn: true).icon(on: "ruler_on.png", off: "ruler.png"), two),
+            (Toggle(isOn: true) { Label("Ruler", icon: "ruler.png") }, one),
+            (Toggle(isOn: true) { Label("Ruler", icon: "ruler_on.png") }.offIcon("ruler.png"), two),
         ]
         for (toggle, written) in spelled {
             XCTAssertEqual(shape(try menu { MenuBuilder.buildExpression(toggle) }),
@@ -123,7 +123,7 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
     /// Which of a toggle's words and picture show reaches its bar's item as it reaches a `ToolbarToggle`; a menu's
     /// entry, which always shows its words, leaves it out by name.
     func testAToggleCarriesWhatItShowsOntoABarAndLeavesItOutOfAMenu() throws {
-        let toggle = Toggle("Ruler", isOn: true).icon("ruler.png").shows(.iconOnly)
+        let toggle = Toggle(isOn: true) { Label("Ruler", icon: "ruler.png") }.shows(.iconOnly)
         XCTAssertEqual(
             bar { ToolbarBuilder.buildExpression(toggle) }.map(shape),
             bar { ToolbarBuilder.buildExpression(ToolbarToggle("Ruler", isOn: true).icon("ruler.png").shows(.iconOnly)) }
@@ -136,10 +136,10 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
     /// What a toggle shows, from a state, takes on a bar the fate it takes on a button: one rule for both.
     func testWhatAToggleShowsFromAStateFaresOnABarAsAButtons() throws {
         let shown = State(wrappedValue: TextAndIconShown.iconOnly)
-        let toggle = Toggle("Ruler", isOn: true).icon("ruler.png").shows(shown.projectedValue)
+        let toggle = Toggle(isOn: true) { Label("Ruler", icon: "ruler.png") }.shows(shown.projectedValue)
             .entry(on: Node(contract: ToolbarToggleContract.self))
         let button = Button.entry(
-            of: Button("Ruler") {}.icon("ruler.png").shows(shown.projectedValue).node,
+            of: Button {} label: { Label("Ruler", icon: "ruler.png") }.shows(shown.projectedValue).node,
             on: Node(contract: ToolbarButtonContract.self))
         XCTAssertEqual(toggle.leftOut, button.leftOut)
         XCTAssertEqual(toggle.refused, button.refused)
@@ -278,8 +278,8 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
             Toggle("Ruler", isOn: ruler.projectedValue).onToggled { _ in }.id("ruler"),
             Toggle("Ruler", isOn: true).isEnabled(false).accessibilityIdentifier("ruler"),
             Toggle("Ruler", isOn: true).isEnabled(ruler.projectedValue),
-            Toggle("Ruler", isOn: true).icon("ruler.png"),
-            Toggle("Ruler", isOn: ruler.projectedValue).icon(on: "ruler_on.png", off: "ruler.png"),
+            Toggle(isOn: true) { Label("Ruler", icon: "ruler.png") },
+            Toggle(isOn: ruler.projectedValue) { Label("Ruler", icon: "ruler_on.png") }.offIcon("ruler.png"),
         ]
         for target in [MenuToggleContract.self, ToolbarToggleContract.self] as [any ElementContract.Type] {
             for toggle in spellings {

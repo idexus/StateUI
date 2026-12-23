@@ -139,9 +139,9 @@ final class UIKitImageViewTests: XCTestCase {
     func testAButtonsIconTakesItsWordsColor() throws {
         let host = UIKitRuntime.running {
             VStack {
-                Button("Share").icon(.share).textColor(Color(hex: 0xFF0000))
-                Button().icon(.settings).textColor(Color(hex: 0xFF0000))
-                Button("Plain").icon(.add)
+                Button(label: { Label("Share", icon: .share) }).textColor(Color(hex: 0xFF0000))
+                Button().setValue(IconElementContract.icon, .settings).textColor(Color(hex: 0xFF0000))
+                Button(label: { Label("Plain", icon: .add) })
             }
         }
         defer { host.finish() }

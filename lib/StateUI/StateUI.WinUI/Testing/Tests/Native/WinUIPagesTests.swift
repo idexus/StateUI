@@ -16,8 +16,8 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 Text("Actions").pageTitle("Actions").toolbar {
-                    Button("Save") {}.icon("test_dot.png").shows(.textOnly)
-                    Button("Share") {}.icon("test_dot.png").shows(.textOnly).placement(at: .overflow)
+                    Button {} label: { Label("Save", icon: "test_dot.png") }.shows(.textOnly)
+                    Button {} label: { Label("Share", icon: "test_dot.png") }.shows(.textOnly).placement(at: .overflow)
                 }
             }
             let titleBar = try XCTUnwrap(host.window?.titleBar)
@@ -1072,8 +1072,8 @@ final class WinUIPagesTests: XCTestCase {
         try onUIThread {
             let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
-                    Button("Add").icon("test_wide.png")
-                    Button("Scan").icon("test_wide.png").shows(.textAndIcon)
+                    Button(label: { Label("Add", icon: "test_wide.png") })
+                    Button(label: { Label("Scan", icon: "test_wide.png") }).shows(.textAndIcon)
                 }
             }
             let bar = try XCTUnwrap(host.window).titleBar
@@ -1290,14 +1290,14 @@ final class WinUIPagesTests: XCTestCase {
             let host = WinUIRuntime.running {
                 Text("Notes").pageTitle("Notes").toolbar {
                     ToolbarGroup {
-                        Button("Save").icon("test_wide.png")
-                        Button("Add").icon("test_wide.png")
+                        Button(label: { Label("Save", icon: "test_wide.png") })
+                        Button(label: { Label("Add", icon: "test_wide.png") })
                     }
                     ToolbarGroup {
-                        Button("Share").icon("test_wide.png")
+                        Button(label: { Label("Share", icon: "test_wide.png") })
                     }
-                    Button("Sort").icon("test_wide.png")
-                    Button("Scan").icon("test_wide.png").shows(.textAndIcon)
+                    Button(label: { Label("Sort", icon: "test_wide.png") })
+                    Button(label: { Label("Scan", icon: "test_wide.png") }).shows(.textAndIcon)
                 }
             }
             let bar = try XCTUnwrap(host.window).titleBar

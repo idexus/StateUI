@@ -11,6 +11,7 @@ import XCTest
 final class AndroidButtonViewTests: XCTestCase {
     static var allTests: [(String, (AndroidButtonViewTests) -> () throws -> Void)] {
         [
+            ("testALinksWordsStandBesideItsPictureInATallerRow", testALinksWordsStandBesideItsPictureInATallerRow),
             ("testAButtonIsAsBigAsItsWordsAndItsRoom", testAButtonIsAsBigAsItsWordsAndItsRoom),
             ("testAButtonNoLongerARoleWearsThePlainWords", testAButtonNoLongerARoleWearsThePlainWords),
             ("testAWideButtonWhosePaddingGoesStandsAsItsTwin", testAWideButtonWhosePaddingGoesStandsAsItsTwin),
@@ -39,6 +40,21 @@ final class AndroidButtonViewTests: XCTestCase {
         ]
     }
 
+    /// A link taller than its words - a row's other control making it so - stands them in its middle, where Android draws the
+    /// picture beside them: a text view stands words at its top.
+    func testALinksWordsStandBesideItsPictureInATallerRow() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running {
+                VStack { Link(address: "https://www.swift.org") { Label("Swift", icon: .link) }.height(80) }
+                    .alignment(horizontal: .start)
+            }
+            host.layOut()
+            let link = try XCTUnwrap(host.views(AndroidButtonView.self).first)
+            // Gravity's vertical bits: center 16, top 48.
+            XCTAssertEqual(Java.callInt(link.reference, JavaAPI.getGravity) & 0x70, 0x10)
+        }
+    }
+
     /// A button is its words and its padding: the least size is the author's, never the platform theme's.
     func testAButtonIsAsBigAsItsWordsAndItsRoom() throws {
         try onMainActor {
@@ -64,7 +80,7 @@ final class AndroidButtonViewTests: XCTestCase {
     func testAnIconAloneFitsTheRoomInsideThePadding() throws {
         try onMainActor {
             let host = AndroidRuntime.running {
-                Button().icon("test_wide.png").width(40).height(40).padding(8).alignment(horizontal: .start)
+                Button().setValue(IconElementContract.icon, "test_wide.png").width(40).height(40).padding(8).alignment(horizontal: .start)
             }
             host.layOut()
             let button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
@@ -79,8 +95,8 @@ final class AndroidButtonViewTests: XCTestCase {
         onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    Button("Go").icon("test_wide.png")
-                    Button("Go").icon("test_wide.png").iconSide(.top)
+                    Button(label: { Label("Go", icon: "test_wide.png") })
+                    Button(label: { Label("Go", icon: "test_wide.png").iconSide(.top) })
                 }
             }
             host.layOut()
@@ -99,8 +115,8 @@ final class AndroidButtonViewTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    Button("Log out").icon("test_wide.png").width(300).alignment(horizontal: .start)
-                    Button("Log out").icon("test_wide.png").alignment(horizontal: .start)
+                    Button(label: { Label("Log out", icon: "test_wide.png") }).width(300).alignment(horizontal: .start)
+                    Button(label: { Label("Log out", icon: "test_wide.png") }).alignment(horizontal: .start)
                 }
             }
             host.layOut()
@@ -142,13 +158,11 @@ final class AndroidButtonViewTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running(reducesMotion: true) {
                 VStack {
-                    Button("Lock").background(.firebrick).icon(.lock).shows(.iconOnly).iconSize(24)
-                    Toggle("Lock", isOn: true).kind(.button).background(.firebrick)
-                        .icon(.lock).shows(.iconOnly).iconSize(24)
-                    Toggle("Lock", isOn: false).kind(.button).background(.firebrick)
-                        .icon(.lock).shows(.iconOnly).iconSize(24)
-                    Toggle("Lock", isOn: true).kind(.button).icon(.lock).shows(.iconOnly)
-                    Toggle("Lock", isOn: false).kind(.button).icon(.lock).shows(.iconOnly)
+                    Button(label: { Label("Lock", icon: .lock).iconSize(24) }).background(.firebrick).shows(.iconOnly)
+                    Toggle(isOn: true) { Label("Lock", icon: .lock).iconSize(24) }.kind(.button).background(.firebrick).shows(.iconOnly)
+                    Toggle(isOn: false) { Label("Lock", icon: .lock).iconSize(24) }.kind(.button).background(.firebrick).shows(.iconOnly)
+                    Toggle(isOn: true) { Label("Lock", icon: .lock) }.kind(.button).shows(.iconOnly)
+                    Toggle(isOn: false) { Label("Lock", icon: .lock) }.kind(.button).shows(.iconOnly)
                 }
                 .alignment(horizontal: .start)
             }
@@ -167,7 +181,7 @@ final class AndroidButtonViewTests: XCTestCase {
     func testAToggleButtonsPictureStandsInItsWordsColor() throws {
         try onMainActor {
             let host = AndroidRuntime.running {
-                Toggle("Settings", isOn: false).kind(.button).icon(.settings).shows(.iconOnly)
+                Toggle(isOn: false) { Label("Settings", icon: .settings) }.kind(.button).shows(.iconOnly)
                     .textColor(Color(hex: 0xFF0000)).background(.transparent)
                     .alignment(horizontal: .start, vertical: .top)
             }
@@ -374,8 +388,8 @@ final class AndroidButtonViewTests: XCTestCase {
         onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    Button("Add") {}.icon(.add).shows(.textAndIcon)
-                    Button("Add") {}.icon(.add).shows(.textOnly)
+                    Button {} label: { Label("Add", icon: .add) }.shows(.textAndIcon)
+                    Button {} label: { Label("Add", icon: .add) }.shows(.textOnly)
                 }
             }
             host.layOut()
@@ -551,7 +565,7 @@ final class AndroidButtonViewTests: XCTestCase {
     func testAnIconIsDrawnInItsWordsColor() throws {
         try onMainActor {
             let host = AndroidRuntime.running {
-                Button("Add").icon(.add).textColor(Color(hex: 0xFF0000))
+                Button(label: { Label("Add", icon: .add) }).textColor(Color(hex: 0xFF0000))
             }
             host.layOut()
 
@@ -569,7 +583,7 @@ final class AndroidButtonViewTests: XCTestCase {
     func testAnIconAloneIsDrawnInTheWordsColor() throws {
         try onMainActor {
             let host = AndroidRuntime.running {
-                Button().icon(.settings).textColor(Color(hex: 0xFF0000))
+                Button().setValue(IconElementContract.icon, .settings).textColor(Color(hex: 0xFF0000))
                     .alignment(horizontal: .start, vertical: .top)
             }
             host.layOut()
@@ -654,12 +668,12 @@ final class AndroidButtonViewTests: XCTestCase {
             let host = AndroidRuntime.running(clock: clock) {
                 VStack {
                     if padded.wrappedValue {
-                        Button("Log out").icon("test_wide.png").width(300).alignment(horizontal: .start).padding(4)
+                        Button(label: { Label("Log out", icon: "test_wide.png") }).width(300).alignment(horizontal: .start).padding(4)
                             .id("changing")
                     } else {
-                        Button("Log out").icon("test_wide.png").width(300).alignment(horizontal: .start).id("changing")
+                        Button(label: { Label("Log out", icon: "test_wide.png") }).width(300).alignment(horizontal: .start).id("changing")
                     }
-                    Button("Log out").icon("test_wide.png").width(300).alignment(horizontal: .start).id("twin")
+                    Button(label: { Label("Log out", icon: "test_wide.png") }).width(300).alignment(horizontal: .start).id("twin")
                 }
             }
             host.layOut()
@@ -686,9 +700,9 @@ final class AndroidButtonViewTests: XCTestCase {
         try onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    Button("Info").icon(.info).shows(.iconOnly).iconSize(15).textColor(Color(hex: 0xFF0000))
-                    Button("Add").icon(.add).shows(.iconOnly).iconSize(15).textColor(Color(hex: 0xFF0000))
-                    Button("Info").icon(.info).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
+                    Button(label: { Label("Info", icon: .info).iconSize(15) }).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
+                    Button(label: { Label("Add", icon: .add).iconSize(15) }).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
+                    Button(label: { Label("Info", icon: .info) }).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
                 }
                 .alignment(horizontal: .start, vertical: .top)
             }
@@ -715,10 +729,9 @@ final class AndroidButtonViewTests: XCTestCase {
             let host = AndroidRuntime.running {
                 VStack {
                     if sized.wrappedValue {
-                        Button("Info").icon(.info).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
-                            .iconSize(15).id("changing")
+                        Button(label: { Label("Info", icon: .info).iconSize(15) }).shows(.iconOnly).textColor(Color(hex: 0xFF0000)).id("changing")
                     } else {
-                        Button("Info").icon(.info).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
+                        Button(label: { Label("Info", icon: .info) }).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
                             .id("changing")
                     }
                 }

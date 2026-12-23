@@ -76,9 +76,9 @@
             s.start {
                 VStack {
                     if element == "Button" {
-                        Button("Save").icon("no_such_picture.png").shows(.iconOnly).id("save")
+                        Button(label: { Label("Save", icon: "no_such_picture.png") }).shows(.iconOnly).id("save")
                     } else {
-                        Toggle("Save", isOn: false).kind(.button).icon("no_such_picture.png").shows(.iconOnly).id("save")
+                        Toggle(isOn: false) { Label("Save", icon: "no_such_picture.png") }.kind(.button).shows(.iconOnly).id("save")
                     }
                 }
             }
@@ -166,10 +166,10 @@
         case "ToolbarToggle":
             return page({ [] }, { [ToolbarToggle("Save", isOn: false).icon("test_dot.png").shows(shows).id("save")] })
         case Specimens.name(ToggleContract.kind, ToggleKind.button):
-            let toggle = Toggle("Save", isOn: false).kind(.button).icon("test_dot.png").shows(shows).id("save")
+            let toggle = Toggle(isOn: false) { Label("Save", icon: "test_dot.png") }.kind(.button).shows(shows).id("save")
             return AnyView(VStack { Beside([toggle] + beside) })
         default:
-            return AnyView(VStack { Beside([Button("Save").icon("test_dot.png").shows(shows).id("save")] + beside) })
+            return AnyView(VStack { Beside([Button(label: { Label("Save", icon: "test_dot.png") }).shows(shows).id("save")] + beside) })
         }
     }
 }

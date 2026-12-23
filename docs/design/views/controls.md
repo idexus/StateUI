@@ -81,11 +81,11 @@ description unless the picker is given a caption.
 ## A picker's options
 
 An option is the words and the picture its label says. `Picker(items,
-selection: $value) { … }` takes a closure of words, or one of the label's
-builder (`PickerLabelBuilder`), whose expression is a `Label` or a `Text` and
-nothing else, exactly one for a value - so a value with no answer, or with two,
-does not compile. A `Text` becomes a label with no picture, so both go one road,
-and a list mixes them.
+selection: $value) { … }` takes a plain closure handed a value, `label:`, that
+answers a `String` or a `Label`, one of the two for the whole list - so a value
+with no answer, or another view, does not compile. A value with no picture among
+others that have one says `icon: nil`. Either answer becomes one written option,
+so the two go one road (`PickerOptionWritten`).
 
 The words cross as `options` and the pictures as `icons`, in one order, nothing
 for an option with none and no member at all where none has one. A picker reads

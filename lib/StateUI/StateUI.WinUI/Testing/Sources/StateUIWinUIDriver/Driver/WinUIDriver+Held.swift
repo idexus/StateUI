@@ -727,9 +727,8 @@ extension WinUIDriver {
         case "icon":
             // Its icon, or a setting's off picture.
             let shown = try action("icon")
-            let off = element.value(.offIcon)?.string ?? ""
-            return PictureArithmetic.files(for: off).contains(shown) ? .string(off)
-                : Self.picture(shown, named: element)
+            if let off = element.value(.offIcon)?.string, PictureArithmetic.files(for: off).contains(shown) { return .string(off) }
+            return Self.picture(shown, named: element)
         case "isOn": return (try action("checked") == "1").memberValue
         case "role": return (try action("destructive") == "1" ? ActionRole.destructive : .normal).memberValue
         case "shows":
@@ -864,6 +863,7 @@ extension WinUIDriver {
     /// The picture a file shown stands for: the one the tree named - `element`'s icon - where it is one of the files
     /// that name stands for.
     static func picture(_ shown: String, named element: MountedElement) -> MemberValue {
+        guard !shown.isEmpty else { return .nothing }
         let named = element.value(.icon)?.string ?? ""
         return .string(PictureArithmetic.files(for: named).contains(shown) ? named : shown)
     }

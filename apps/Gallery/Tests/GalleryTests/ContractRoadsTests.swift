@@ -342,7 +342,7 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a button with no words",
             closed: #"_ = Button().icon(.add)"#,
-            open: #"_ = Button("Add") {}.icon(.add).shows(.iconOnly)"#),
+            open: #"_ = Button {} label: { Label("Add", icon: .add) }.shows(.iconOnly)"#),
         Road(
             name: "a menu given a menu of its own",
             closed: #"_ = Menu("Sort") { Button("By name") {} }.menu { Button("By date") {} }"#,
@@ -640,11 +640,11 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a toggle's picture from a style",
             closed: #"_ = Style<Toggle>().icon("ruler.png")"#,
-            open: #"_ = Toggle("Ruler", isOn: true).icon("ruler.png")"#),
+            open: #"_ = Toggle(isOn: true) { Label("Ruler", icon: "ruler.png") }"#),
         Road(
             name: "a toggle's picture while on from a control state",
             closed: #"_ = Style<Toggle>().controlState(.on) { $0.icon("ruler_on.png") }"#,
-            open: #"_ = Toggle("Ruler", isOn: true).icon(on: "ruler_on.png", off: "ruler.png")"#),
+            open: #"_ = Toggle(isOn: true) { Label("Ruler", icon: "ruler_on.png") }.offIcon("ruler.png")"#),
         Road(
             name: "an outline around a slider",
             closed: #"_ = Slider(0.5).stroke(.gray)"#,

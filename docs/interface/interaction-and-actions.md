@@ -1426,8 +1426,7 @@ takes keys stands in the page.
 rests on it:
 
 ```swift
-Button("Delete") {}
-    .icon("trash.png")
+Button {} label: { Label("Delete", icon: "trash.png") }
     .shows(.iconOnly)
     .tooltip("Moves the file to the bin")
 ```

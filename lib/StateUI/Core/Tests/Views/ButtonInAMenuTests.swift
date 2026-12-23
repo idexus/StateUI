@@ -34,7 +34,7 @@ final class ButtonInAMenuTests: XCTestCase {
             (MenuItem("Delete").role(.destructive), Button("Delete").role(.destructive)),
             (MenuItem("Save").keyboardShortcut("s"), Button("Save").keyboardShortcut("s")),
             (MenuItem("Save").icon("save.png").accessibilityIdentifier("save"),
-             Button("Save").icon("save.png").accessibilityIdentifier("save")),
+             Button(label: { Label("Save", icon: "save.png") }).accessibilityIdentifier("save")),
         ]
     }
 
@@ -232,8 +232,8 @@ final class ButtonInAMenuTests: XCTestCase {
 
     /// A command with no words - none written, or words from a state a menu cannot read - stands in no menu.
     func testACommandWithNoWordsStandsInNoMenu() throws {
-        XCTAssertTrue(Button.entry(of: Button().icon("save.png").node, on: Node(contract: MenuItemContract.self)).wordless)
-        XCTAssertEqual(try menu { MenuBuilder.buildExpression(Button().icon("save.png")) }.children.count, 0)
+        XCTAssertTrue(Button.entry(of: Button().setValue(IconElementContract.icon, "save.png").node, on: Node(contract: MenuItemContract.self)).wordless)
+        XCTAssertEqual(try menu { MenuBuilder.buildExpression(Button().setValue(IconElementContract.icon, "save.png")) }.children.count, 0)
 
         var unread = Button(State(wrappedValue: "Save").projectedValue).node
         unread.driven[TextElementContract.text.token]?.current = nil

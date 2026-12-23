@@ -1,20 +1,8 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
-/// `Button`'s own properties, shared by the control and its `Style<Button>`.
+/// What a `Button` and a `Link` share: a style may give either its picture, which its own `Label` stands over.
 public protocol ButtonProperties: PropertyContainer {}
-
-extension ButtonProperties {
-    /// The picture beside the caption - a file among the application's image
-    /// resources, by name; see `Image`. A button standing for its picture
-    /// alone keeps its words, which name it to assistive technology:
-    ///
-    ///     Button("Surprise me") { surprise() }.icon("nav_surprise.png")
-    ///     Button("Delete") { delete() }.icon("trash.png").shows(.iconOnly)
-    public func icon(_ value: ImageSource) -> Modified {
-        setValue(IconElementContract.icon, value)
-    }
-}
 
 /// A button: its words, and its action - what choosing it does, the one thing a button is for.
 ///
@@ -26,8 +14,12 @@ extension ButtonProperties {
 ///
 /// An action runs on the main actor. One that awaits passes through a gate, which says what a click does while it
 /// runs - `Button("Load", policy: .ignoreWhileRunning) { items = try await load() }` - and the interface goes on
-/// updating while it is suspended. A button that only opens a menu is a `Menu`; a picture standing for the words is
-/// `.icon(…)` with `.shows(.iconOnly)`, the words still naming it to assistive technology.
+/// updating while it is suspended. A button with a picture says it by a `Label` in place of its words:
+///
+///     Button(action: save) { Label("Save", icon: .save) }
+///
+/// `.shows(.iconOnly)` shows the picture alone, the words still naming it to assistive technology. A button that only
+/// opens a menu is a `Menu`.
 public struct Button: ElementView, TextualElement, LetterSpacingElement, FontElement, PaddingElement, BorderElement,
     ControlContentElement,
     ContentModeElement, ButtonProperties, IconPlacementElement, ButtonMenuElement, TextAndIconElement, FocusElement, PressElement,
@@ -68,6 +60,55 @@ public struct Button: ElementView, TextualElement, LetterSpacingElement, FontEle
     public init(_ text: Binding<String>, policy: GatePolicy, action: @escaping EventHandler) {
         self.init(text)
         node.addHandler(ClickElementContract.clicked.token, policy: policy, action)
+    }
+
+    /// A button running `action` when it is chosen and saying what `label` does: its words, their picture and where it
+    /// stands.
+    ///
+    ///     Button(action: save) {
+    ///         Label("Save", icon: .save).iconSide(.top)
+    ///     }
+    ///
+    /// A menu and a bar show the words and the picture, and stand them their own way.
+    public init(action: @escaping @MainActor () throws -> Void, label: () -> Label) {
+        self = label().describing(Button(), called: "Button")
+        node.addHandler(ClickElementContract.clicked.token, action)
+    }
+
+    /// The same, with an action that awaits: `policy` says what a click does while a run is under way.
+    ///
+    ///     Button(policy: .ignoreWhileRunning) {
+    ///         items = try await load()
+    ///     } label: {
+    ///         Label("Load", icon: .download)
+    ///     }
+    public init(policy: GatePolicy, action: @escaping EventHandler, label: () -> Label) {
+        self = label().describing(Button(), called: "Button")
+        node.addHandler(ClickElementContract.clicked.token, policy: policy, action)
+    }
+
+    /// A button running `action` when it is chosen and showing `content` in place of what `label` says, whose words name it
+    /// still; a menu and a bar show the label and never make the content.
+    ///
+    ///     Button(action: openAccount) {
+    ///         Label("My account", icon: .person)
+    ///     } content: {
+    ///         AccountCard()
+    ///     }
+    public init<Content: Views>(
+        action: @escaping @MainActor () throws -> Void, label: () -> Label, @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(action: action, label: label)
+        node.stand(content: content)
+    }
+
+    /// The same, with an action that awaits: `policy` says what a click does while a run is under way.
+    public init<Content: Views>(
+        policy: GatePolicy, action: @escaping EventHandler, label: () -> Label,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(policy: policy, action: action, label: label)
+        node.stand(content: content)
     }
 
     /// A button running `action` when it is chosen and showing `content` in place of its words, which name it still.
@@ -127,6 +168,11 @@ public struct Button: ElementView, TextualElement, LetterSpacingElement, FontEle
     /// A button whose words are carried from a state, and no action: a specimen, and a `Menu`'s button.
     @_spi(Host) public init(_ state: Binding<String>) {
         self = Button().text(state)
+    }
+
+    /// A button saying what `label` does, and no action: a specimen a host's tests are handed.
+    @_spi(Host) public init(label: () -> Label) {
+        self = label().describing(Button(), called: "Button")
     }
 
     /// A button with no words and no action: a specimen of what no author writes.

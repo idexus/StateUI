@@ -8,8 +8,7 @@ extension VisualElementProperties {
     /// Words the platform shows beside this view while the pointer rests on
     /// it, saying what the view does.
     ///
-    ///     Button("Delete") { delete() }
-    ///         .icon("bin.png")
+    ///     Button { delete() } label: { Label("Delete", icon: "bin.png") }
     ///         .shows(.iconOnly)
     ///         .tooltip("Moves the file to the bin")
     ///

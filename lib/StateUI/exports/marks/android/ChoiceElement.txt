@@ -1,4 +1,4 @@
-# revision 7.1
+# revision 8.1
 MenuPicker.icons: – Android's menus - a view's context menu, a bar's overflow and its submenus - draw their entries' words alone.
 MenuPicker.options: ✅
 MenuPicker.selectedIndex: ✅

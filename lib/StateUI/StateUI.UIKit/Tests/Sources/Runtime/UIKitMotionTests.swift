@@ -101,7 +101,7 @@ final class UIKitMotionTests: XCTestCase {
     @MainActor
     func testAButtonsFramedWordsHaveTheRoomTheyWereLaidOutFor() throws {
         let host = UIKitRuntime.running {
-            VStack { Button("Media") {}.icon(.home).id("button") }.alignment(vertical: .top)
+            VStack { Button {} label: { Label("Media", icon: .home) }.id("button") }.alignment(vertical: .top)
         }
         defer { host.finish() }
         let button = try XCTUnwrap(Self.view(of: "button", in: host) as? UIKitButtonView)

@@ -19,7 +19,7 @@ SidebarView 10
 android TextAlignmentElement 2
 appkit TextInput 5
 android TextInput 2
-ToolbarButton 10
+ToolbarButton 11
 ToolbarToggle 5
 ToolbarGroup 17
 ToolbarSearchField 3
@@ -46,12 +46,12 @@ FontElement 9
 winui PageElement 2
 DatePicker 6
 TimePicker 6
-Picker 15
-ChoiceElement 7
+Picker 16
+ChoiceElement 8
 Image 10
 Page 12
 PageElement 8
-IconElement 9
+IconElement 10
 BackgroundElement 16
 View 72
 RefreshElement 2

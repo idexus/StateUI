@@ -329,7 +329,7 @@ final class AndroidPagesTests: XCTestCase {
             let tree = driver.start(clock: nil, reducesMotion: false) {
                 NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                     Text("Page").pageTitle("Page").toolbar {
-                        Button("Save") {}.icon("test_dot.png").shows(.textOnly).id("save")
+                        Button {} label: { Label("Save", icon: "test_dot.png") }.shows(.textOnly).id("save")
                     }
                 } destination: { _ in Text("Pushed") }
             }

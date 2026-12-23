@@ -65,6 +65,38 @@ public struct Toggle: ElementView, TextualElement, FontElement, TintElement, Foc
         self = Toggle(isOn).text(text)
     }
 
+    /// A toggle saying what `label` does - its words, their picture and where it stands - on or off. One-way: the flip goes
+    /// nowhere without `.onToggled`.
+    public init(isOn: Bool, label: () -> Label) {
+        self = label().describing(Toggle(isOn), called: "Toggle")
+    }
+
+    /// A toggle saying what `label` does, two-way: shows what the binding holds, and writes back what is flipped.
+    ///
+    ///     Toggle(isOn: $favorite) { Label("Favorite", icon: .star) }
+    ///         .kind(.button)
+    ///
+    /// Its picture shows on a toggle's button, in a menu and on a bar, on and off alike unless `.offIcon(_:)` says one for
+    /// off; a switch or a box among views shows its words alone, the picture left out, said.
+    public init(isOn: Binding<Bool>, label: () -> Label) {
+        self = label().describing(Toggle(isOn), called: "Toggle")
+    }
+
+    /// A toggle showing `content` in place of what `label` says, whose words name it still, its switch or its box beside it;
+    /// on or off. A menu and a bar show the label and never make the content.
+    public init<Content: Views>(isOn: Bool, label: () -> Label, @ViewBuilder content: @escaping () -> Content) {
+        self.init(isOn: isOn, label: label)
+        node.stand(content: content)
+    }
+
+    /// The same, two-way: shows what the binding holds, and writes back what is flipped.
+    public init<Content: Views>(
+        isOn: Binding<Bool>, label: () -> Label, @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(isOn: isOn, label: label)
+        node.stand(content: content)
+    }
+
     /// A toggle showing `content` where its words stand - which name it still - its switch or its box beside them;
     /// on or off. One-way: the flip goes nowhere without `.onToggled`.
     public init<Content: Views>(_ text: String, isOn: Bool, @ViewBuilder content: @escaping () -> Content) {
@@ -114,18 +146,6 @@ public struct Toggle: ElementView, TextualElement, FontElement, TintElement, Foc
     ///         .kind(.switch)
     public func kind(_ value: ToggleKind) -> Modified {
         setValue(ToggleContract.kind, value)
-    }
-
-    /// Its picture, both ways - resolved from the application's image resources - shown on a toggle's button, in a
-    /// menu and on a bar; a switch or a box among views shows its words alone, the picture left out, said.
-    /// `.icon(on:off:)` gives it one for each state.
-    ///
-    ///     Toggle("Lock", isOn: $locked)
-    ///         .kind(.button)
-    ///         .icon(.lock)
-    ///         .shows(.iconOnly)
-    public func icon(_ value: ImageSource) -> Modified {
-        setValue(IconElementContract.icon, value)
     }
 
     /// Whether it is on.

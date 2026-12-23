@@ -49,7 +49,7 @@ struct AnimationSample: SampleContent, ExampleContent {
             .shape(.roundedRectangle(32))
             .alignment(horizontal: .center)
 
-            Picker(Self.curves, selection: $curve, caption: Self.name)
+            Picker(Self.curves, selection: $curve, label: Self.name)
                 .accessibilityIdentifier("animation.curve")
                 .accessibilityLabel("Easing curve")
                 .placeholder("Easing")

@@ -42,6 +42,46 @@ final class LabelTests: XCTestCase {
         }
     }
 
+    /// A label with no picture is its words alone: none is made for it and no gap kept, whatever side, square or gap is said
+    /// of the picture it has not, each by value or from a state; the words keep their look and the row what is written on it.
+    func testALabelWithNoPictureIsItsWordsAlone() throws {
+        let (side, size, gap) = (State(wrappedValue: IconSide.top), State(wrappedValue: 20.0), State(wrappedValue: 9.0))
+        let plain = row(Label("Home", icon: nil).textColor(.red).padding(4))
+        XCTAssertEqual(plain.children.map(\.type), [.text])
+        XCTAssertEqual(plain.properties[StackContract.orientation.token], Orientation.horizontal.memberValue)
+        XCTAssertEqual(plain.children[0].properties[TextColorElementContract.textColor.token], Color.red.memberValue)
+        XCTAssertNotNil(plain.properties[PaddingElementContract.padding.token])
+
+        for said in IconSide.allCases {
+            let label = row(Label("Home", icon: nil).iconSide(said).iconSize(20).iconSpacing(9).textColor(.red).padding(4))
+            XCTAssertEqual(label.properties, plain.properties, "\(said)")
+            XCTAssertEqual(label.children.map(\.type), [.text], "\(said)")
+            XCTAssertEqual(label.children[0].properties, plain.children[0].properties, "\(said)")
+        }
+        let stated = row(Label("Home", icon: nil)
+            .iconSide(side.projectedValue).iconSize(size.projectedValue).iconSpacing(gap.projectedValue))
+        XCTAssertTrue(stated.driven.isEmpty)
+        XCTAssertEqual(stated.children.map(\.type), [.text])
+    }
+
+    /// A picture that goes and comes again leaves the words who they are, and stands where it is said to once it is back.
+    func testAPictureGoesAndComesBackWhereItIsSaid() {
+        let (icon, renders) = (State<ImageSource?>(wrappedValue: .home), Renders())
+        func parts() -> [NodeType] {
+            renders.render(VStack { Label("Home", icon: icon.wrappedValue).iconSide(.end) }.node)
+            return renders.elements.filter { [.image, .text].contains($0.type) }.map(\.type)
+        }
+        func words() -> ElementID? { renders.elements.first { $0.type == .text }?.id }
+        XCTAssertEqual(parts(), [.text, .image])
+        let first = words()
+        icon.wrappedValue = nil
+        XCTAssertEqual(parts(), [.text])
+        XCTAssertEqual(words(), first)
+        icon.wrappedValue = .star
+        XCTAssertEqual(parts(), [.text, .image])
+        XCTAssertEqual(words(), first)
+    }
+
     /// Its picture stands on the side written - over its words or under them the two stand one under another, each in the
     /// other's middle - and `.automatic` is before them, as where nothing is written.
     func testItsPictureStandsOnTheSideWritten() throws {

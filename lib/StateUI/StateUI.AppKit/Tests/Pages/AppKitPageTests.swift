@@ -1170,8 +1170,8 @@ final class AppKitPageTests: XCTestCase {
         let host = AppKitRuntime.running {
             NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
                 Text("Root").pageTitle("Files").toolbar {
-                    Button("Save") {}.icon(.download).shows(.textOnly)
-                    Button("Share") {}.icon(.add).shows(.textOnly).placement(at: .overflow)
+                    Button {} label: { Label("Save", icon: .download) }.shows(.textOnly)
+                    Button {} label: { Label("Share", icon: .add) }.shows(.textOnly).placement(at: .overflow)
                 }
             } destination: { _ in Text("Pushed") }
         }

@@ -11,17 +11,17 @@
 ///
 /// The selection is one of the values, not a place in the list: the list
 /// may change its order and the selection stays. A selection is always a
-/// state, which the picker reads as it is described. Each value shows by its caption -
-/// its description unless the picker is given one - or by a `Label`, its picture
-/// beside its words wherever the picker's `.kind` can show one, a value with no
-/// picture by a `Text`:
+/// state, which the picker reads as it is described. Each value shows by the words its
+/// `label:` gives it - its description unless given - or by a `Label`, its picture
+/// beside its words wherever the picker's `.kind` can show one, `icon: nil` for a
+/// value with none:
 ///
 ///     Picker(Section.allCases, selection: $section) { Label($0.title, icon: $0.icon) }
 ///         .kind(.tabBar)
 ///
 /// The picker takes
 /// `.textColor` but has no `.text`: the field shows the selected value's
-/// caption, or the placeholder while nothing is selected. Written in a menu,
+/// words, or the placeholder while nothing is selected. Written in a menu,
 /// its options stand there as a group of their own, the selected one checked.
 public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentElement, TintElement,
     FocusElement, PopupElement, PlaceholderElement, TextAndIconElement {
@@ -38,70 +38,76 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
     var captions: @MainActor () -> [String] = { [] }
     var icons: [ImageSource?] = []
 
-    /// A picker offering `items`, each by its `caption`, with the one
-    /// `selection` holds selected; the value the user selects is written into
-    /// it.
+    /// A picker offering `items`, each by the words its `label` gives it, with
+    /// the one `selection` holds selected; the value the user selects is
+    /// written into it.
+    ///
+    ///     Picker(Span.allCases, selection: $span) { "\($0)" }
     ///
     /// - Parameters:
     ///   - items: the values to choose from, in the order they are offered.
     ///   - selection: the state holding the selected value, shown and written back into.
-    ///   - caption: the words each value shows by; its description unless given.
+    ///   - label: the words each value shows by; its description unless given.
     public init<Item: Equatable>(
-        _ items: [Item], selection: Binding<Item>, caption: (Item) -> String = { "\($0)" }
+        _ items: [Item], selection: Binding<Item>, label: (Item) -> String = { "\($0)" }
     ) {
-        let write: @MainActor (Item?) -> Void = { if let value = $0 { selection.wrappedValue = value } }
-        self.init(items, read: { selection.wrappedValue }, write: write, options: items.map { PickerOptionWritten(caption($0)) })
+        self.init(items, selection: selection, options: items.map { PickerOptionWritten(label($0)) })
     }
 
-    /// A picker offering `items`, each by its `label` - its words with its
-    /// picture beside them, or the one `.shows(_:)` asks for - with the one
+    /// A picker offering `items`, each by the `Label` its `label` gives it - its
+    /// words with their picture, or the one `.shows(_:)` asks for - with the one
     /// `selection` holds selected; the value the user selects is written into
-    /// it. A value with no picture says a `Text`, among labels too. The picker
-    /// shows either its own way: the words, the picture and the side of the
+    /// it. A value with no picture says `icon: nil`. The picker
+    /// shows them its own way: the words, the picture and the side of the
     /// words it is asked to stand on (`Label.iconSide`) are all it takes.
     ///
-    ///     Picker(Section.allCases, selection: $section) { section in
-    ///         switch section {
-    ///         case .home: Label("Home", icon: .home)
-    ///         case .search: Label("Search", icon: .search)
-    ///         }
-    ///     }
-    ///     .kind(.segmented)
+    ///     Picker(Section.allCases, selection: $section) { Label($0.title, icon: $0.icon) }
+    ///         .kind(.segmented)
     ///
     /// - Parameters:
     ///   - items: the values to choose from, in the order they are offered.
     ///   - selection: the state holding the selected value, shown and written back into.
     ///   - label: the words and the picture each value shows by.
-    public init<Item: Equatable>(_ items: [Item], selection: Binding<Item>, @PickerLabelBuilder label: (Item) -> Label) {
-        let write: @MainActor (Item?) -> Void = { if let value = $0 { selection.wrappedValue = value } }
-        self.init(items, read: { selection.wrappedValue }, write: write, options: items.map { label($0).option })
+    public init<Item: Equatable>(_ items: [Item], selection: Binding<Item>, label: (Item) -> Label) {
+        self.init(items, selection: selection, options: items.map { label($0).option })
     }
 
-    /// The same, with nothing selected while `selection` holds nil - the
-    /// placeholder shows then - and the value the user selects written into it.
+    /// A picker offering `items`, each by the words its `label` gives it, with
+    /// nothing selected while `selection` holds nil - the placeholder shows then -
+    /// and the value the user selects written into it.
+    ///
+    /// - Parameters:
+    ///   - items: the values to choose from, in the order they are offered.
+    ///   - selection: the state holding the selected value, or nil, shown and written back into.
+    ///   - label: the words each value shows by; its description unless given.
+    public init<Item: Equatable>(
+        _ items: [Item], selection: Binding<Item?>, label: (Item) -> String = { "\($0)" }
+    ) {
+        self.init(items, selection: selection, options: items.map { PickerOptionWritten(label($0)) })
+    }
+
+    /// The same, each value by the `Label` its `label` gives it, with nothing
+    /// selected while `selection` holds nil.
+    ///
+    ///     Picker(Section.allCases, selection: $section) { Label($0.title, icon: $0.icon) }
+    ///         .placeholder("Choose a section")
     ///
     /// - Parameters:
     ///   - items: the values to choose from, in the order they are offered.
     ///   - selection: the state holding the selected value, or nil, shown and written back into.
     ///   - label: the words and the picture each value shows by.
-    public init<Item: Equatable>(_ items: [Item], selection: Binding<Item?>, @PickerLabelBuilder label: (Item) -> Label) {
-        let write: @MainActor (Item?) -> Void = { if let value = $0 { selection.wrappedValue = value } }
-        self.init(items, read: { selection.wrappedValue }, write: write, options: items.map { label($0).option })
+    public init<Item: Equatable>(_ items: [Item], selection: Binding<Item?>, label: (Item) -> Label) {
+        self.init(items, selection: selection, options: items.map { label($0).option })
     }
 
-    /// A picker offering `items`, each by its `caption`, with nothing selected
-    /// while `selection` holds nil - the placeholder shows then - and the value
-    /// the user selects written into it.
-    ///
-    /// - Parameters:
-    ///   - items: the values to choose from, in the order they are offered.
-    ///   - selection: the state holding the selected value, or nil, shown and written back into.
-    ///   - caption: the words each value shows by; its description unless given.
-    public init<Item: Equatable>(
-        _ items: [Item], selection: Binding<Item?>, caption: (Item) -> String = { "\($0)" }
-    ) {
+    private init<Item: Equatable>(_ items: [Item], selection: Binding<Item>, options: [PickerOptionWritten]) {
         let write: @MainActor (Item?) -> Void = { if let value = $0 { selection.wrappedValue = value } }
-        self.init(items, read: { selection.wrappedValue }, write: write, options: items.map { PickerOptionWritten(caption($0)) })
+        self.init(items, read: { selection.wrappedValue }, write: write, options: options)
+    }
+
+    private init<Item: Equatable>(_ items: [Item], selection: Binding<Item?>, options: [PickerOptionWritten]) {
+        let write: @MainActor (Item?) -> Void = { if let value = $0 { selection.wrappedValue = value } }
+        self.init(items, read: { selection.wrappedValue }, write: write, options: options)
     }
 
     /// The selection crosses as the selected value's place in the list, worked

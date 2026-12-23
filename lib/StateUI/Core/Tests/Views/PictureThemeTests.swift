@@ -10,25 +10,25 @@ private struct PicturesPage: View {
     var body: some View {
         VStack {
             Image("photo.png")
-            Button("Save") {}.icon("save.png")
-            Toggle("Lock", isOn: true).kind(.button).icon(on: "locked.png", off: "unlocked.png")
+            Button {} label: { Label("Save", icon: "save.png") }
+            Toggle(isOn: true) { Label("Lock", icon: "locked.png") }.offIcon("unlocked.png").kind(.button)
             Menu("Sort") {
-                Button("Up") {}.icon("up.png")
-                Toggle("Pinned", isOn: false).icon("pin.png")
+                Button {} label: { Label("Up", icon: "up.png") }
+                Toggle(isOn: false) { Label("Pinned", icon: "pin.png") }
                 Menu("More") { Button("Down") {} }.icon("more.png")
             }
             .icon("sort.png")
             Label("Home", icon: "home.png")
-            Text("Row").contextMenu { Button("Copy") {}.icon("copy.png") }
+            Text("Row").contextMenu { Button {} label: { Label("Copy", icon: "copy.png") } }
         }
         .pageIcon("page.png")
         .toolbar {
-            Button("Add") {}.icon("add.png")
-            Toggle("Grid", isOn: false).icon(on: "grid_on.png", off: "grid_off.png")
-            Menu("File") { Button("Open") {}.icon("open.png") }.icon("file.png")
+            Button {} label: { Label("Add", icon: "add.png") }
+            Toggle(isOn: false) { Label("Grid", icon: "grid_on.png") }.offIcon("grid_off.png")
+            Menu("File") { Button {} label: { Label("Open", icon: "open.png") } }.icon("file.png")
             Label("Saved", icon: "saved.png")
         }
-        .menuBar { Menu("Edit") { Button("Undo") {}.icon("undo.png") } }
+        .menuBar { Menu("Edit") { Button {} label: { Label("Undo", icon: "undo.png") } } }
     }
 }
 

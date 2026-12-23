@@ -79,15 +79,14 @@ struct ToggleSample: SampleContent, ExampleContent {
 
             HStack {
                 // A button shows its picture; a switch or a box leaves it out.
-                Toggle("Lock", isOn: $locked)
+                Toggle(isOn: $locked) { Label("Lock", icon: .lock) }
                     .kind(.button)
-                    .icon(.lock)
                     .shows(showsWords ? .automatic : .iconOnly)
                     .accessibilityIdentifier("toggle.lock")
                 // One picture while on, another while off: the words name it.
-                Toggle("Play", isOn: $playing)
+                Toggle(isOn: $playing) { Label("Play", icon: .pause) }
+                    .offIcon(.play)
                     .kind(.button)
-                    .icon(on: .pause, off: .play)
                     .shows(.iconOnly)
                     .accessibilityIdentifier("toggle.play")
             }
@@ -99,11 +98,10 @@ struct ToggleSample: SampleContent, ExampleContent {
                 // The box it is given is its face on and off: the padlock
                 // shows its state, and a fill only where its look says so
                 // while on.
-                Toggle("Pin", isOn: $pinned)
+                Toggle(isOn: $pinned) { Label("Pin", icon: .lock).iconSize(18) }
+                    .offIcon(.unlock)
                     .kind(.button)
-                    .icon(on: .lock, off: .unlock)
                     .shows(.iconOnly)
-                    .iconSize(18)
                     .background(.transparent)
                     .shape(.roundedRectangle(6))
                     .controlState(.on) { $0.background(fillsWhileOn ? Palette.accent.opacity(0.2) : .transparent) }

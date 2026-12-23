@@ -22,8 +22,8 @@ private struct ButtonStrip: View {
     let name: String
     var body: some View {
         HStack {
-            Button("Zadania") { }.icon(.checkmark).textColor(.green).id(name + "1")
-            Button("Powiadomienia") { }.icon(.warning).textColor(.red).id(name + "2")
+            Button { } label: { Label("Zadania", icon: .checkmark) }.textColor(.green).id(name + "1")
+            Button { } label: { Label("Powiadomienia", icon: .warning) }.textColor(.red).id(name + "2")
         }
         .spacing(2)
     }

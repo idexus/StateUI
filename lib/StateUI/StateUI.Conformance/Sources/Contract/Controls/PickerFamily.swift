@@ -95,17 +95,14 @@
         return ConformanceCase("\(kind)ShowsThePicturesOfItsValues", proves: [
             VerdictSubject(ChoiceElementContract.icons, on: form),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-            let turned = State(wrappedValue: false)
+            let (turned, bare) = (State(wrappedValue: false), State(wrappedValue: ""))
             let place = State(wrappedValue: "Home")
             let files: [ImageSource] = ["test_dot.png", "test_wide.png"]
             s.start {
                 VStack {
                     Picker(["Home", "Search", "Anywhere"], selection: place.projectedValue) { item in
-                        if item == "Anywhere" {
-                            Text(item)
-                        } else {
-                            Label(item, icon: files[(item == "Home") == turned.wrappedValue ? 1 : 0])
-                        }
+                        let picture = files[(item == "Home") == turned.wrappedValue ? 1 : 0]
+                        return Label(item, icon: item == "Anywhere" || item == bare.wrappedValue ? nil : picture)
                     }
                     .kind(kind)
                     // Every form draws a picture by itself; not every one beside its words.
@@ -117,7 +114,7 @@
             let picker = try s.element("picker")
             let held = { try s.held(ChoiceElementContract.icons, on: picker) }
             try s.settle { try held() == [files[0], files[1], nil] }
-            s.expect(try held(), [files[0], files[1], nil], "each value's picture, and none for a Text")
+            s.expect(try held(), [files[0], files[1], nil], "each value's picture, and none for one that says none")
             s.expect(
                 try s.held(ChoiceElementContract.options, on: picker), ["Home", "Search", "Anywhere"],
                 "its words known all the same")
@@ -125,6 +122,13 @@
             try s.perform(.activate, on: s.element("turn"))
             try s.settle { try held() == [files[1], files[0], nil] }
             s.expect(try held(), [files[1], files[0], nil], "the pictures the tree changed them to")
+
+            for (gone, shown) in [("Home", [nil, files[0], nil]), ("", [files[1], files[0], nil])] as [(String, [ImageSource?])] {
+                bare.wrappedValue = gone
+                try s.settle { try held() == shown }
+                s.expect(try held(), shown, gone.isEmpty ? "its picture back" : "one value's picture gone")
+                s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), 0, "selected still")
+            }
 
             try s.perform(.choose(1), on: picker)
             s.settle { place.wrappedValue == "Search" }

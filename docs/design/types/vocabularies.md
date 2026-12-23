@@ -37,7 +37,7 @@ The platform's own icons are a closed vocabulary a host reads, `PlatformIcon`
 - each case numbered, appended, mapped by every host to its toolkit's icon.
 An application writes none of its cases: an icon is a picture, so each is a
 member of `ImageSource` by the same name (`.share`), given wherever a
-picture is - `Image(.share)`, `.icon(.share)`, `Label("Home", icon: .home)`.
+picture is - `Image(.share)`, `Label("Home", icon: .home)`, a menu's `.icon(.more)`.
 A file is written in quotes and an icon after a dot, and nothing else names
 a picture's kind. The members and the cases are two lists of one
 vocabulary, held together by the compiler: `ImageSource.platform(_:)`

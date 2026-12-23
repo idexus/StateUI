@@ -51,8 +51,10 @@ private struct ContentRow: View {
         ]) { s in
             s.start {
                 VStack {
-                    Button("Account") {} content: { Text("My account").id("words") }.icon("test_dot.png").id("row")
-                    Button("Plain") {}.icon("test_dot.png").id("plain")
+                    Button {} label: {
+                        Label("Account", icon: "test_dot.png")
+                    } content: { Text("My account").id("words") }.id("row")
+                    Button {} label: { Label("Plain", icon: "test_dot.png") }.id("plain")
                 }
                 .alignment(horizontal: .start)
             }
@@ -75,8 +77,8 @@ private struct ContentRow: View {
         ]) { s in
             s.start {
                 VStack {
-                    Toggle("Lock", isOn: true) { Text("Locked").id("words") }.kind(.button).icon("test_dot.png").id("row")
-                    Toggle("Plain", isOn: true).kind(.button).icon("test_dot.png").id("plain")
+                    Toggle(isOn: true) { Label("Lock", icon: "test_dot.png") } content: { Text("Locked").id("words") }.kind(.button).id("row")
+                    Toggle(isOn: true) { Label("Plain", icon: "test_dot.png") }.kind(.button).id("plain")
                 }
                 .alignment(horizontal: .start)
             }

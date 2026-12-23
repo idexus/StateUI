@@ -9,8 +9,8 @@ A setting on the page's bar, standing on or off - a two-state button.
 
 Text("Draft")
     .toolbar {
-        Toggle("Inspector", isOn: $showsInspector)
-            .icon(on: "sidebar_filled.png", off: "sidebar.png")
+        Toggle(isOn: $showsInspector) { Label("Inspector", icon: "sidebar_filled.png") }
+            .offIcon("sidebar.png")
     }
 ```
 

@@ -40,13 +40,13 @@ extension ControlDictionary {
 
             ## What each value shows
 
-            The closure after the selection says how a value shows. It answers one of three:
+            The closure after the selection, `label:`, is handed a value and says how it shows. It answers one of two, the same
+            for the whole list:
 
             | It answers | The value shows | Write it for |
             | --- | --- | --- |
             | a `String` | those words | a list of words; left out, each value's description |
-            | a `Label` | its picture beside its words | a value with a picture |
-            | a `Text` | its words | a value with no picture among others that have one |
+            | a `Label` | its picture beside its words, or its words alone for `icon: nil` | values with pictures, or words from a state |
 
             ```swift
             enum Place: CaseIterable { case home, search, anywhere }
@@ -57,34 +57,34 @@ extension ControlDictionary {
                 switch place {
                 case .home: Label("Home", icon: .home)
                 case .search: Label("Search", icon: "magnifier.png")
-                case .anywhere: Text("Anywhere")
+                case .anywhere: Label("Anywhere", icon: nil)
                 }
             }
             ```
 
-            The closure is a `PickerLabelBuilder`: a `switch` or an `if/else` answering exactly one `Label` or `Text` for each
-            value. A value left without one, two of them, or another control does not compile. A value that knows how it shows
-            can say so itself:
+            A `switch`, an `if/else` and a function by its name work alike. A value left without an answer, a `String` among
+            labels, and another view do not compile. A model whose picture is optional gives it as it is:
 
             ```swift
             enum Shelf: CaseIterable {
                 case books, films
 
-                @PickerLabelBuilder @MainActor var label: Label {
+                var icon: ImageSource? {
                     switch self {
-                    case .books: Label("Books", icon: .star)
-                    case .films: Label("Films", icon: .play)
+                    case .books: .star
+                    case .films: nil
                     }
                 }
             }
 
             @State var shelf = Shelf.books
 
-            Picker(Shelf.allCases, selection: $shelf) { $0.label }
+            Picker(Shelf.allCases, selection: $shelf) { Label("\($0)", icon: $0.icon) }
             ```
 
             The picker takes the words and the picture and shows them its own way: a font, a color or a size written on the
-            label is left out, and the log says so. Words from a state, `Label($name, icon: .person)`, follow it.
+            label is left out, and the log says so. Words from a state, `Label($name, icon: .person)` or
+            `Label($name, icon: nil)`, follow it.
 
             The picture stands where the platform's control puts one in that form: over a tab's words on a phone, before the
             words everywhere else. `.iconSide(_:)` on the label asks for another side, held wherever the control lets an

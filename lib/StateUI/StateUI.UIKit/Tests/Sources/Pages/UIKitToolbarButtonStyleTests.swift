@@ -15,7 +15,7 @@ final class UIKitToolbarButtonStyleTests: XCTestCase {
         let host = UIKitRuntime.running(reducesMotion: true) {
             VStack {
                 Toolbar {
-                    Button("Save") {}.icon(.save)
+                    Button {} label: { Label("Save", icon: .save) }
                     Toggle("Lock", isOn: locked.projectedValue)
                     Button("Other") {}.placement(at: .overflow)
                 }

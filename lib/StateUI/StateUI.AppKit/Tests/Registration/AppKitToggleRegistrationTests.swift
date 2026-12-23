@@ -89,9 +89,9 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     func testAToggleButtonIsAsLargeAsAButtonOfTheSameFace() throws {
         let host = AppKitRuntime.running {
             VStack {
-                Button("Lock").icon(.lock).shows(.iconOnly).iconSize(15).background(.transparent)
+                Button(label: { Label("Lock", icon: .lock).iconSize(15) }).shows(.iconOnly).background(.transparent)
                     .lineWidth(0).shape(.roundedRectangle(5))
-                Toggle("Lock", isOn: false).kind(.button).icon(.lock).shows(.iconOnly).iconSize(15)
+                Toggle(isOn: false) { Label("Lock", icon: .lock).iconSize(15) }.kind(.button).shows(.iconOnly)
                     .background(.transparent).lineWidth(0).shape(.roundedRectangle(5))
             }
         }
@@ -107,8 +107,7 @@ final class AppKitToggleRegistrationTests: XCTestCase {
     func testAToggleButtonGivenABackgroundStandsInItAloneWhileOn() throws {
         let host = AppKitRuntime.running {
             VStack {
-                Toggle("Lock", isOn: true).kind(.button).tint(Color(hex: 0x0000FF)).background(Color(hex: 0xFF0000))
-                    .icon(.lock).shows(.iconOnly).iconSize(24)
+                Toggle(isOn: true) { Label("Lock", icon: .lock).iconSize(24) }.kind(.button).tint(Color(hex: 0x0000FF)).background(Color(hex: 0xFF0000)).shows(.iconOnly)
             }
         }
         defer { host.finish() }
@@ -127,8 +126,8 @@ final class AppKitToggleRegistrationTests: XCTestCase {
         let on = State(wrappedValue: false)
         let host = AppKitRuntime.running {
             VStack {
-                Toggle("Play", isOn: on.projectedValue).kind(.button)
-                    .icon(on: .pause, off: .play).shows(.iconOnly)
+                Toggle(isOn: on.projectedValue) { Label("Play", icon: .pause) }
+                    .offIcon(.play).kind(.button).shows(.iconOnly)
             }
         }
         defer { host.finish() }

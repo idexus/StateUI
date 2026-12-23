@@ -347,9 +347,10 @@ another value makes the text anew rather than changing it in place.
 
 ### Words with a picture
 
-A `Label` is words with a picture beside them that nobody chooses - what a
-row holds, a section, a status. The picture is what makes it a label, so it
-stands in the initializer beside the words, which may come from a state:
+A `Label` is words and their picture: what a row holds, a section, a status, and
+what a button, a toggle, a link and a picker's value show. Both stand in its
+initializer, the picture always said - `icon: nil` for none, as a model's
+optional picture gives it - and the words may come from a state:
 
 ```swift
 @State var status = "Synced"
@@ -359,6 +360,7 @@ VStack {
     Label($status, icon: .refresh)
     Label("Inbox", icon: "inbox.png").iconSize(20).iconSpacing(12)
     Label("Photos", icon: "photos.png").iconSide(.top)
+    Label("Other", icon: nil)
 }
 ```
 
@@ -369,7 +371,9 @@ from a state. `.automatic`, the default, leaves the side to the place showing th
 label: before the words among views, and in a `Picker` where the platform's
 control puts one. A label wider than what it shows keeps a picture beside its
 words at its start, and one over or under them in its middle, as a tile does;
-`.alignment(horizontal:)` stands the label as wide as the two alone. A platform's glyph stands
+`.alignment(horizontal:)` stands the label as wide as the two alone. With no
+picture a label is its words: no room is kept for one, and whatever is said of
+its side, its square and its gap changes nothing. A platform's glyph stands
 at the platform's own size and a file at its own pixels, unless `iconSize`
 writes the square the picture is fitted in - a row of pictures from files
 wants one; the two stand in each other's middle, 6 points apart unless
@@ -377,9 +381,44 @@ wants one; the two stand in each other's middle, 6 points apart unless
 Its words take a text's look - `textColor`, `font` - and a
 padding, a border or a background stand around the whole label. On a page's
 bar it is the bar's own words with their picture
-([toolbars](navigation-and-presentation.md#toolbars)). A `Text` has no picture,
-and a button's or a menu's picture is a look of theirs, `.icon(x)`: they are
-what they are without one.
+([toolbars](navigation-and-presentation.md#toolbars)). Words that never have a
+picture are a `Text`.
+
+A control takes a label after what it is for, and shows its words and its picture
+as the platform's own - one description for the page, a menu and a bar:
+
+```swift
+struct Actions: View {
+    @State private var favorite = false
+    @State private var saves = 0
+
+    private var save: Button {
+        Button { saves += 1 } label: {
+            Label("Save", icon: .save).iconSpacing(8)
+        }
+    }
+
+    var body: some View {
+        VStack {
+            save
+            Toggle(isOn: $favorite) { Label("Favorite", icon: .star) }
+                .kind(.button)
+            Link(address: "https://stateui.dev/docs") {
+                Label("Documentation", icon: .link).iconSide(.end)
+            }
+        }
+        .toolbar { save }
+        .contextMenu { save }
+    }
+}
+```
+
+The words, their font and color, the picture and where it stands become the
+control's own, each from a state where the label takes one from a state, and what
+is written on the control after its label stands over them. What is written on the
+label as a view - a padding, a background, a gesture - is the control's to say and
+is left out, by name. A menu and a bar take the words and the picture and place
+them their own way.
 
 ## Text entry, caret, and selection
 
@@ -626,10 +665,12 @@ A toggle says the words it stands for in its initializer -
 `Toggle("Wi-Fi", isOn: $wifi)`, or `Toggle($label, isOn: $wifi)` where the
 words come from a state - and the words belong to the control: a tap on them
 turns it, and assistive technology calls the control by them. A control's
-caption, a button's too, is said there and nowhere else. A check box's words
+words, a button's too, are said there and nowhere else. A check box's words
 stand after its box; a switch's stand at its start and the switch at its end,
 mirrored right to left. They take a text's look in every form - `textColor`,
-`font` - and stand in the platform's own font where the toggle says none. A toggle's picture, `.icon(_:)` or `.icon(on:off:)`,
+`font` - and stand in the platform's own font where the toggle says none. A toggle's picture is its label's,
+`Toggle(isOn: $locked) { Label("Lock", icon: .lock) }`, on and off alike unless
+`.offIcon(_:)` says another for off: it
 stands on its button, in a menu's entry and on a bar's item: the button shows
 the picture of the state it stands in, beside its words or, said
 `.shows(.iconOnly)`, alone. A switch and a check box show their words alone,
@@ -645,18 +686,18 @@ struct Player: View {
     @State private var playing = false
 
     var body: some View {
-        Toggle("Play", isOn: $playing)
+        Toggle(isOn: $playing) { Label("Play", icon: .pause) }
+            .offIcon(.play)
             .kind(.button)
-            .icon(on: .pause, off: .play)
             .shows(.iconOnly)
     }
 }
 ```
 
 A toggle's button stands in a box as a button does - `.background`,
-`.stroke`, `.lineWidth`, `.shape` and the room inside it, `.padding` - and
-places its picture as one does,
-`.iconSide`, `.iconSpacing` and `.iconSize`. A box the tree paints is the
+`.stroke`, `.lineWidth`, `.shape` and the room inside it, `.padding` - and its
+label places its picture as a button's does,
+by `.iconSide`, `.iconSpacing` and `.iconSize`. A box the tree paints is the
 button's face on and off: the platform's on look, filled in the toggle's tint,
 stands only where nothing is painted, so a painted toggle shows its state by
 the picture of each state, or by the look its style gives it while on. A
@@ -670,11 +711,10 @@ struct Lock: View {
     @State private var locked = false
 
     var body: some View {
-        Toggle("Lock", isOn: $locked)
+        Toggle(isOn: $locked) { Label("Lock", icon: .lock).iconSize(15) }
+            .offIcon(.unlock)
             .kind(.button)
-            .icon(on: .lock, off: .unlock)
             .shows(.iconOnly)
-            .iconSize(15)
             .background(.transparent)
             .shape(.roundedRectangle(5))
             .controlState(.on) { $0.background(.accent.opacity(0.2)) }
@@ -683,8 +723,8 @@ struct Lock: View {
 ```
 
 A picker selects a value, not a place in its list: the state holds one of
-the values - an application's own enum, a model - and each shows by its
-caption, its description unless the picker is given one. The list can change
+the values - an application's own enum, a model - and each shows by the words
+its `label:` closure gives it, its description unless one is given. The list can change
 its order and the selection stays the value it was; a state that may hold
 nothing is optional, and the placeholder shows while it is nil. A picker
 offers its values as the platform's menu unless it says otherwise -
@@ -707,8 +747,8 @@ VStack {
 }
 ```
 
-A value shows by a `Label` where it has a picture and by a `Text` where it has
-none, one list holding both. The picker takes the words and the picture and
+Values with pictures show by a `Label` each, `icon: nil` for one with none. The
+picker takes the words and the picture and
 shows them its own way; `.shows(_:)` asks for one of the two, words out of
 sight still naming the value to assistive technology:
 
@@ -722,7 +762,7 @@ VStack {
         switch place {
         case .home: Label("Home", icon: .home)
         case .search: Label("Search", icon: .search)
-        case .anywhere: Text("Anywhere")
+        case .anywhere: Label("Anywhere", icon: nil)
         }
     }
 
@@ -732,9 +772,10 @@ VStack {
 }
 ```
 
-The closure is a `PickerLabelBuilder`: a `switch` or an `if/else` saying exactly
-one `Label` or `Text` for each value, or a function returning a `Label`; a value
-left without one does not compile. Whatever else is written on that label is
+The closure is a plain one, handed a value and answering a `String` or a `Label`,
+one of the two for the whole list: a `switch`, an `if/else` or a function by its
+name; a value left without an answer does not compile. Words from a state are a
+label's too, `Label($title, icon: nil)`. Whatever else is written on that label is
 left out, which is said. Where a
 platform draws one of the two alone - a segment on an iPhone holds words or a
 picture - `.shows(.iconOnly)` asks for the picture. A browser's own list holds
@@ -916,8 +957,7 @@ Image(.star)
     .height(24)
     .tint(.orange)
 
-Button("Share") {}
-    .icon(.share)
+Button {} label: { Label("Share", icon: .share) }
 
 Image(.bytes(downloaded))
 ```
@@ -939,23 +979,22 @@ struct Turning: View {
 }
 ```
 
-A button's picture is its `icon`, beside its words, placed by `iconSide` and
+A button's picture is its label's, beside its words, placed by `iconSide` and
 set apart by `iconSpacing` - with `iconSize` the members of
-`IconPlacementElement` (`IconPlacementElementContract`), where any element
-standing a picture beside its words says where it stands and how large. A
+`IconPlacementElementContract`, where any element
+standing a picture beside its words has where it stands and how large. A style
+says them for every button, `Style<Button>().iconSize(20)`, and the picture too,
+`Style<Link>().icon(.link)`: a button of words alone wears it, and one whose
+label says a picture, or none by `icon: nil`, keeps to that. A
 button standing for its picture alone keeps its
 words and leaves them out of sight with `shows(.iconOnly)` - they still name it
 to a screen reader:
 
 ```swift
-Button("Delete") {}
-    .icon("trash.png")
+Button {} label: { Label("Delete", icon: "trash.png") }
     .shows(.iconOnly)
 
-Button("Surprise me") {}
-    .icon("nav_surprise.png")
-    .iconSide(.start)
-    .iconSpacing(8)
+Button {} label: { Label("Surprise me", icon: "nav_surprise.png").iconSide(.start).iconSpacing(8) }
 ```
 
 `.start`, the default, is the side a line of text starts from, so the icon
@@ -982,10 +1021,8 @@ some, stands at its own size on others - so a row of tools wanting one size
 on every platform writes it:
 
 ```swift
-Button("Save") {}
-    .icon(.download)
+Button {} label: { Label("Save", icon: .download).iconSize(14) }
     .shows(.iconOnly)
-    .iconSize(14)
 ```
 
 ## A place in a sequence
@@ -1095,8 +1132,7 @@ struct Account: View {
         VStack {
             Link("Open on GitHub", address: "https://github.com")
                 .style(.boxed)
-            Link("Documentation", address: "https://www.swift.org/documentation")
-                .icon(.link)
+            Link(address: "https://www.swift.org/documentation") { Label("Documentation", icon: .link) }
                 .font(.weight(.semibold))
             Button("Forgot password?") { resets += 1 }
                 .style(.wordsAlone)

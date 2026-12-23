@@ -753,8 +753,7 @@ func add() {}
 
 VStack { … }
     .toolbar {
-        Button("Add") { add() }
-            .icon("add.png")
+        Button { add() } label: { Label("Add", icon: "add.png") }
             .shows(.textAndIcon)
     }
 ```
@@ -763,8 +762,8 @@ A setting on the bar is a `Toggle` written there: on or off as its `isOn`
 says, and given a binding, choosing it turns the state over. It stands as the
 platform's two-state button -
 selected on iOS, an `AppBarToggleButton` on Windows, a toggle button in
-GNOME's header bar, a pressed button on the Web - and `.icon(on:off:)` gives it
-a picture for each state, `.icon(_:)` one for both; behind the overflow it
+GNOME's header bar, a pressed button on the Web - and shows its label's picture,
+`.offIcon(_:)` giving it another for off; behind the overflow it
 stands checked or not, as it does in a menu. A Mac's toolbar item holds no
 state of its own: it shows the picture of its state, and one with a single
 picture stands out while on; Android's bar shows the state by the picture
@@ -775,8 +774,8 @@ alone.
 
 VStack { … }
     .toolbar {
-        Toggle("Inspector", isOn: $showsInspector)
-            .icon(on: "sidebar_filled.png", off: "sidebar.png")
+        Toggle(isOn: $showsInspector) { Label("Inspector", icon: "sidebar_filled.png") }
+            .offIcon("sidebar.png")
     }
 ```
 
@@ -1426,8 +1425,8 @@ struct Page: View {
 
 `.onToggled` hears each turn with the way it turned to. A form or a tint
 written on the toggle is the page's and is left out of a menu, said by name;
-a handle or a gesture keeps it out of the menu, said so too. Its pictures,
-`.icon(_:)` or `.icon(on:off:)`, stand beside its words where the platform's
+a handle or a gesture keeps it out of the menu, said so too. Its label's picture,
+and the one `.offIcon(_:)` says for off, stand beside its words where the platform's
 menus draw pictures, and its `.keyboardShortcut` beside them too.
 A `Button` acts: it shows no check, and choosing it runs its action.
 

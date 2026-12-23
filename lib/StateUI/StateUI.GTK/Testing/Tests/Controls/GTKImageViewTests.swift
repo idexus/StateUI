@@ -260,8 +260,8 @@ final class GTKImageViewTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Button("Share").icon(.share).textColor(Color(hex: 0xFF0000))
-                    Button().icon(.settings).textColor(Color(hex: 0xFF0000))
+                    Button(label: { Label("Share", icon: .share) }).textColor(Color(hex: 0xFF0000))
+                    Button().setValue(IconElementContract.icon, .settings).textColor(Color(hex: 0xFF0000))
                 }
                 .alignment(horizontal: .start, vertical: .top)
             }

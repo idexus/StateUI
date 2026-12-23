@@ -27,7 +27,7 @@
                 s.start {
                     VStack {
                         Text("Row").contextMenu {
-                            MenuToggle("Ruler", isOn: on.wrappedValue).icon(on: "test_wide.png", off: "test_dot.png")
+                            MenuToggle("Ruler", isOn: on.wrappedValue).icon("test_wide.png").offIcon("test_dot.png")
                                 .id("ruler")
                         }.id("row")
                         Button("Change") { on.wrappedValue.toggle() }.id("change")
@@ -48,7 +48,7 @@
                 s.start {
                     ToolbarToggleFamily.page(beside: [Button("Change") { on.wrappedValue.toggle() }.id("change")],
                               key: "\(on.wrappedValue)") {
-                        [ToolbarToggle("Ruler", isOn: on.wrappedValue).icon(on: "test_wide.png", off: "test_dot.png").id("ruler")]
+                        [ToolbarToggle("Ruler", isOn: on.wrappedValue).icon("test_wide.png").offIcon("test_dot.png").id("ruler")]
                     }
                 }
                 try s.settle { try s.held(IconElementContract.icon, on: s.element("ruler")) == "test_dot.png" }
@@ -130,7 +130,7 @@
             let on = State(wrappedValue: false)
             s.start {
                 VStack {
-                    Toggle("Ruler", isOn: on.projectedValue).kind(.button).icon(on: "test_wide.png", off: "test_dot.png")
+                    Toggle(isOn: on.projectedValue) { Label("Ruler", icon: "test_wide.png") }.offIcon("test_dot.png").kind(.button)
                         .shows(.iconOnly).id("ruler")
                 }
             }

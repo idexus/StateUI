@@ -43,7 +43,7 @@ final class GTKButtonViewTests: XCTestCase {
         onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Toggle("Settings", isOn: false).kind(.button).icon(.settings).shows(.iconOnly)
+                    Toggle(isOn: false) { Label("Settings", icon: .settings) }.kind(.button).shows(.iconOnly)
                         .textColor(Color(hex: 0xFF0000)).background(.transparent)
                 }
                 .alignment(horizontal: .start, vertical: .top)
@@ -335,7 +335,7 @@ final class GTKButtonViewTests: XCTestCase {
     func testAWideButtonsPictureStandsBesideItsWordsInItsMiddle() throws {
         try onUIThread {
             let host = GTKRuntime.running {
-                VStack { Button("Media").icon("test_dot.png").alignment(horizontal: .fill) }
+                VStack { Button(label: { Label("Media", icon: "test_dot.png") }).alignment(horizontal: .fill) }
             }
             let button = try XCTUnwrap(host.views(GTKButtonView.self).first)
             let picture = try XCTUnwrap(button.picture?.widget)
@@ -357,8 +357,8 @@ final class GTKButtonViewTests: XCTestCase {
         onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Button("Media").icon("test_dot.png").shows(.iconOnly)
-                    Button("Layout").icon("test_dot.png")
+                    Button(label: { Label("Media", icon: "test_dot.png") }).shows(.iconOnly)
+                    Button(label: { Label("Layout", icon: "test_dot.png") })
                 }
             }
             let buttons = host.views(GTKButtonView.self)
@@ -421,7 +421,7 @@ final class GTKButtonViewTests: XCTestCase {
         try onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Button("Info").icon(.info).shows(.iconOnly).iconSize(14).textColor(Color(hex: 0xFF0000))
+                    Button(label: { Label("Info", icon: .info).iconSize(14) }).shows(.iconOnly).textColor(Color(hex: 0xFF0000))
                         .alignment(horizontal: .start)
                     Image(.info).width(14).height(14).alignment(horizontal: .start)
                 }

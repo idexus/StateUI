@@ -21,7 +21,7 @@ final class ShowsShapesTests: XCTestCase {
 
     /// Each place a button stands, made of the button as `written` makes it.
     private func places(_ written: @escaping (Button) -> Button) -> [(String, String)] {
-        let save = { written(Button("Save") {}.icon("save.png")) }
+        let save = { written(Button {} label: { Label("Save", icon: "save.png") }) }
         return [
             ("content", shape(Renders().render(VStack { save() }.node))),
             ("bar", shape(Renders().render(VStack { Text("Page").toolbar { save() } }.node))),

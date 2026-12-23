@@ -167,8 +167,7 @@ struct DeskHeader: View {
 
 extension DeskSession {
     func tabButton(_ item: DeskItem, action: @escaping @MainActor () -> Void) -> Button {
-        let button = Button(title(item), action: action).background(.transparent).lineWidth(0)
-        if case .tool(let tool) = item { return button.icon(tool.icon) }
-        return button
+        let icon: ImageSource? = if case .tool(let tool) = item { tool.icon } else { nil }
+        return Button(action: action) { Label(title(item), icon: icon) }.background(.transparent).lineWidth(0)
     }
 }

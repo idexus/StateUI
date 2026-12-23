@@ -90,8 +90,7 @@ struct MainPage: View {
         // for accessibility and for bars that show words.
         .toolbar {
             ToolbarGroup {
-                Button("Inspector") { window.toggleDebugInspector() }
-                    .icon(.info)
+                Button { window.toggleDebugInspector() } label: { Label("Inspector", icon: .info) }
                     .id("stateui.inspector")
                     .accessibilityIdentifier("stateui.inspector")
 
@@ -103,8 +102,9 @@ struct MainPage: View {
             // The menu's own: over the sidebar, and at the detail's start
             // while the sidebar is hidden.
             if bar.showsSurprise {
-                Button("Surprise me") { nav.surprise(from: catalog, on: device) }
-                    .icon("nav_surprise.png")
+                Button { nav.surprise(from: catalog, on: device) } label: {
+                    Label("Surprise me", icon: "nav_surprise.png")
+                }
                     .placement(.sidebar)
             }
         }

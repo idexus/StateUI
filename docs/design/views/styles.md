@@ -86,6 +86,18 @@ wins over the variant, as it wins over the implicit style, and `.platform`
 wears neither. The sheet's sameness reads the variant, or two sheets styling
 two roles alike would be one.
 
+## A picture said as none
+
+A style may say the picture and its placement for every button, toggle or link
+(`Styling+Pictures.swift`); a control says its own by its `Label` alone, so an
+instance has no modifier for them. Words alone say nothing of a picture, and the
+style's stands. A label's `icon: nil` says there is none, and stands over the
+style's as any value of the control does: the control's node holds the icon as
+`.nothing`, which the style finds taken, and once the style and the control's
+states are laid the member goes (`Differ.prepare`), so the host is told of a
+control with no picture and never of an absence. A state's setters lie over the
+control's own values, `icon: nil` among them.
+
 ## A link's look
 
 A `Link` is a button's node in a link's form, and a style is found by the

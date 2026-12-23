@@ -13,6 +13,10 @@
 /// will not open, opens nothing. It stands at its words' size at the start of its slot unless an alignment says
 /// otherwise; a link in a box is painted - its `background`, `shape` and `padding`. On a bar or in a menu it opens the same address.
 ///
+/// A link with a picture says it by a `Label` in place of its words:
+///
+///     Link(address: "https://stateui.dev/docs") { Label("Documentation", icon: .link) }
+///
 /// It is the button's node holding an address, so it takes what a button's words and box take - a font, a picture
 /// beside its words, room inside, an outline, a shortcut - and nothing of a button's menu or its role in a window.
 public struct Link: ElementView, TextualElement, LetterSpacingElement, FontElement, PaddingElement, BorderElement,
@@ -66,6 +70,38 @@ public struct Link: ElementView, TextualElement, LetterSpacingElement, FontEleme
     public init(_ text: Binding<String>, address: Binding<String>) {
         self.init()
         self = words(ButtonContract.address, by: address).setValue(TextElementContract.text, on: text, as: .oneWay)
+    }
+
+    /// A link opening `address` and saying what `label` does: its words, their picture and where it stands.
+    ///
+    ///     Link(address: "https://stateui.dev/docs") {
+    ///         Label("Documentation", icon: .link).iconSide(.end)
+    ///     }
+    public init(address: String, label: () -> Label) {
+        self = label().describing(Link(), called: "Link")
+        node.write(ButtonContract.address, address)
+    }
+
+    /// The same, opening the address a state holds, written by the host as it changes, at no render.
+    public init(address: Binding<String>, label: () -> Label) {
+        self = label().describing(Link(), called: "Link").words(ButtonContract.address, by: address)
+    }
+
+    /// A link opening `address` and showing `content` in place of what `label` says, whose words name it still; a menu and a
+    /// bar show the label and never make the content.
+    public init<Content: Views>(
+        address: String, label: () -> Label, @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(address: address, label: label)
+        node.stand(content: content)
+    }
+
+    /// The same, opening the address a state holds.
+    public init<Content: Views>(
+        address: Binding<String>, label: () -> Label, @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.init(address: address, label: label)
+        node.stand(content: content)
     }
 
     /// A link opening `address` and showing `content` in place of its words, which name it still.

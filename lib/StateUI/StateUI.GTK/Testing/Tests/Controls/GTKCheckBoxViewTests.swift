@@ -145,9 +145,9 @@ final class GTKCheckBoxViewTests: XCTestCase {
         onUIThread {
             let host = GTKRuntime.running {
                 VStack {
-                    Toggle("Play", isOn: false).kind(.button)
-                        .icon(on: "test_wide.png", off: "test_dot.png").shows(.iconOnly)
-                    Toggle("Lock", isOn: false).kind(.button).icon("test_dot.png")
+                    Toggle(isOn: false) { Label("Play", icon: "test_wide.png") }
+                        .offIcon("test_dot.png").kind(.button).shows(.iconOnly)
+                    Toggle(isOn: false) { Label("Lock", icon: "test_dot.png") }.kind(.button)
                 }
             }
             let buttons = host.views(GTKToggleButtonView.self)

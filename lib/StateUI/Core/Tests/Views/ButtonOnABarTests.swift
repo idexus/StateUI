@@ -40,8 +40,8 @@ final class ButtonOnABarTests: XCTestCase {
             (ToolbarButton("Delete").role(.destructive), Button("Delete").role(.destructive)),
             (ToolbarButton("Save").keyboardShortcut("s"), Button("Save").keyboardShortcut("s")),
             (ToolbarButton("Save").icon("save.png").shows(.iconOnly).accessibilityIdentifier("save"),
-             Button("Save").icon("save.png").shows(.iconOnly).accessibilityIdentifier("save")),
-            (ToolbarButton().icon("save.png"), Button().icon("save.png")),
+             Button(label: { Label("Save", icon: "save.png") }).shows(.iconOnly).accessibilityIdentifier("save")),
+            (ToolbarButton().icon("save.png"), Button().setValue(IconElementContract.icon, "save.png")),
             (ToolbarButton("Sort").menu { Button("By name") }, Button("Sort").menu { Button("By name") }),
             (ToolbarButton("Save").onClicked {}.menu { Button("Save as") }.showsMenuArrow(false),
              Button("Save") {}.menu { Button("Save as") }.showsMenuArrow(false)),
@@ -240,7 +240,7 @@ final class ButtonOnABarTests: XCTestCase {
     /// An action stands on its words or its picture: with neither - or words from a state a bar cannot read - it
     /// stands on no bar.
     func testWordsOrAPictureStandOnABar() {
-        XCTAssertFalse(made(Button().icon("save.png")).refused, "its picture")
+        XCTAssertFalse(made(Button().setValue(IconElementContract.icon, "save.png")).refused, "its picture")
         XCTAssertTrue(made(Button()).wordless)
         XCTAssertTrue(bar { ToolbarBuilder.buildExpression(Button()) }.isEmpty)
 

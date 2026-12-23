@@ -60,7 +60,7 @@ private struct PastCountsPage: View {
             Text("Spaced").letterSpacing(1e300).font(.size(1e300))
             Text("Padded").padding(Insets(1e300))
             Text("Lines").maximumLines(3_000_000_000)
-            Button("Share").icon(.share).iconSpacing(1e300)
+            Button(label: { Label("Share", icon: .share).iconSpacing(1e300) })
             Image(.add).width(1e300).height(1e300)
         }
         .onCreated {

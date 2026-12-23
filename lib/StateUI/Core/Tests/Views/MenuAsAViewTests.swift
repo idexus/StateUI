@@ -45,7 +45,7 @@ final class MenuAsAViewTests: XCTestCase {
             (Menu("Sort") { Button("By name") }, Self.opening(Button("Sort")) { Button("By name") }),
             (Menu("More") { Button("Mail") }.icon("more.png").shows(.iconOnly).style(key).showsMenuArrow(false)
                 .accessibilityLabel("Panel menu").id("more"),
-             Self.opening(Button("More").icon("more.png").shows(.iconOnly).style(key).showsMenuArrow(false)
+             Self.opening(Button(label: { Label("More", icon: "more.png") }).shows(.iconOnly).style(key).showsMenuArrow(false)
                 .accessibilityLabel("Panel menu").id("more")) { Button("Mail") }),
             (Menu("Tab") { Button("Close") }.onPanUpdated { _ in }.isEnabled(false),
              Self.opening(Button("Tab").onPanUpdated { _ in }.isEnabled(false)) { Button("Close") }),
