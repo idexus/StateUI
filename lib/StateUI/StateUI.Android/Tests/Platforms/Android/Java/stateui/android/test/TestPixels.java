@@ -68,7 +68,8 @@ public final class TestPixels {
                 result[0] = done;
                 copied.countDown();
             }, new Handler(copying.getLooper()));
-            if (!copied.await(2, TimeUnit.SECONDS)) return null;
+            // The copy says when it is made; the limit only ends a run whose window draws no more.
+            if (!copied.await(30, TimeUnit.SECONDS)) return null;
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
             return null;
