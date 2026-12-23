@@ -9,8 +9,7 @@ struct ButtonSample: SampleContent, ExampleContent {
 
     static let id = "button"
     static let title = "Button"
-    static let summary = "A tappable button wired to a click, with an outlined "
-        + "one, a disabled one and one whose words wrap."
+    static let summary = "A button and its click: with a picture, outlined, disabled and with words that wrap."
 
     // listing: ButtonSample
     var body: some View {
@@ -23,6 +22,10 @@ struct ButtonSample: SampleContent, ExampleContent {
 
             Text("Clicked \(counter) time(s)")
                 .textAlignment(horizontal: .center)
+
+            // Words with a picture: the button's label.
+            Button { counter += 1 } label: { Label("Add one", icon: .add) }
+                .alignment(horizontal: .center)
 
             Button("Outlined") { counter += 1 }
                 .background(.transparent)

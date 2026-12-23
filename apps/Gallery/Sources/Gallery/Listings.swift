@@ -880,6 +880,14 @@ enum Listings {
             .controlState(.pressed) { $0.background(Palette.dangerWashLit) }
             #endif
 
+        // A picture, its size and its room, for every button asking for
+        // this style by its key; a disabled one shows another.
+        Style<Button>(.picturedSave)
+            .icon(.save)
+            .iconSize(20)
+            .iconSpacing(6)
+            .controlState(.disabled) { $0.icon(.lock) }
+
         // A picker's presentation chooses a style as a button's role
         // does: the selected segment in the gallery's violet.
         Style<Picker>(kind: .segmented)
@@ -1880,7 +1888,8 @@ enum Listings {
                     Menu("Share") {
                         Button("Send") { last = "Sent" }
                             .menu {
-                                Button("Mail") { last = "Share by mail" }
+                                // A menu's entry shows its label's picture where the platform's menus have pictures.
+                                Button { last = "Share by mail" } label: { Label("Mail", icon: .mail) }
                                 Button("Message") { last = "Share by message" }
                             }
                             .contextMenu {
@@ -2045,6 +2054,10 @@ enum Listings {
 
                 Text("Clicked \(counter) time(s)")
                     .textAlignment(horizontal: .center)
+
+                // Words with a picture: the button's label.
+                Button { counter += 1 } label: { Label("Add one", icon: .add) }
+                    .alignment(horizontal: .center)
 
                 Button("Outlined") { counter += 1 }
                     .background(.transparent)
@@ -3555,8 +3568,11 @@ enum Listings {
                 Text("Press the row and hold: its arrow dims while the press stands.")
                     .font(.size(14))
 
-                // One control: its words name it to a screen reader, and a press on its content is its own.
-                Button("My account", action: open) {
+                // One control: its label names it to a screen reader and is what a menu or a bar would show of it, and a
+                // press on its content is its own.
+                Button(action: open) {
+                    Label("My account", icon: .person)
+                } content: {
                     HStack {
                         VStack {
                             Text("My account")
@@ -3651,6 +3667,7 @@ enum Listings {
         @State private var side = IconSide.automatic
         @State private var enabled = true
         @State private var locked = false
+        @State private var lockWaits = false
         @State private var saves = 0
 
         /// The pictures the button's label may take, one of them none.
@@ -3722,11 +3739,12 @@ enum Listings {
                     .accessibilityLabel("Picture's side")
 
                 SwitchRow("Enabled", $enabled)
+                SwitchRow("Lock behind More", $lockWaits)
             }
             .spacing(16)
             .toolbar {
                 save
-                lock
+                lock.placement(at: lockWaits ? .overflow : nil)
                 docs.placement(at: .overflow)
             }
         }
@@ -10277,7 +10295,7 @@ enum Listings {
             .menuBar {
                 Menu("File") {
                     if pageSaves {
-                        Button("Save") { saved += 1 }
+                        Button { saved += 1 } label: { Label("Save", icon: .save) }
                             .id("save")
                     }
 
@@ -15768,6 +15786,18 @@ enum Listings {
                     Button("Delete") {}.style(look).role(.destructive)
                 }
                 .spacing(12)
+                .alignment(horizontal: .center)
+
+                SectionTitle("A style with a picture")
+
+                // The style's picture stands beside the words, a lock while the
+                // button is disabled. A label that says it has none has none.
+                HStack {
+                    Button("Save") {}.style(.picturedSave)
+                    Button {} label: { Label("No picture", icon: nil) }.style(.picturedSave)
+                }
+                .spacing(12)
+                .isEnabled(enabled)
                 .alignment(horizontal: .center)
 
                 SectionTitle("A style for a kind of picker")

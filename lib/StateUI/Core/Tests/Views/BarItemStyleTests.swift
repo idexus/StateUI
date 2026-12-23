@@ -64,6 +64,33 @@ final class BarItemStyleTests: XCTestCase {
         }, words)
     }
 
+    /// A PICKER OF LABELS SAYS ITS VALUE HAS NO PICTURE, and a style of the bar's buttons gives it none: with the value turned,
+    /// with none selected, and with the last picture gone from the list.
+    func testAPickersValueWithNoPictureStandsOverTheBarsStyle() throws {
+        let chosen = State<String?>(wrappedValue: "Home")
+        let sheet = StyleSheet { Style<Button>(.toolbarButton).icon(.star) }
+        let icon = IconElementContract.icon.token
+        let renders = Renders()
+        func show(_ pictures: Bool) -> [HostPatch] {
+            bar(renders, styles: sheet) {
+                Picker(["Home", "Other"], selection: chosen.projectedValue) {
+                    Label($0, icon: pictures && $0 == "Home" ? .home : nil)
+                }
+                .placeholder("Choose").id("choice")
+            }
+        }
+        XCTAssertEqual(try item("Home", in: show(true)).properties[icon], ImageSource.home.memberValue)
+        chosen.wrappedValue = "Other"
+        let other = try item("Other", in: show(true))
+        XCTAssertNil(other.properties[icon])
+        XCTAssertTrue(other.clearedProperties.contains(icon), "the bar's style supplied a picture for a value with none")
+        chosen.wrappedValue = nil
+        XCTAssertNil(try item("Choose", in: show(false)).properties[icon])
+        let plain = State(wrappedValue: "Home")
+        let words = bar(styles: sheet) { Picker(["Home"], selection: plain.projectedValue) }
+        XCTAssertEqual(try item("Home", in: words).properties[icon], ImageSource.star.memberValue, "words alone say nothing of one")
+    }
+
     /// Runs the handler the element answers `event` with, then walks what it wrote: the element again.
     private func fire(_ renders: Renders, _ patch: HostPatch, _ event: EventKey) -> HostPatch? {
         Renderer.shared.clearInvalidation()

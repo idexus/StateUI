@@ -10,6 +10,16 @@ import CStateUIAndroid
 class AndroidTextualView: AndroidView {
     private var made: (size: Float, colors: JavaObject)?
 
+    /// The platform's gap between a picture and the words, read before the first is written over it.
+    private var platformGap: Int32?
+
+    /// The gap between a picture and the words, in pixels: `written`, in points, else the platform's own again.
+    func iconGap(_ written: Double?) -> Int32 {
+        let own = platformGap ?? Java.callInt(reference, JavaAPI.getCompoundDrawablePadding)
+        platformGap = own
+        return written.map(pixels) ?? own
+    }
+
     /// The slant, as last set.
     private(set) var fontAttributes: FontAttributes?
 

@@ -62,7 +62,7 @@ struct MenuBarSample: SampleContent, ExampleContent {
         .menuBar {
             Menu("File") {
                 if pageSaves {
-                    Button("Save") { saved += 1 }
+                    Button { saved += 1 } label: { Label("Save", icon: .save) }
                         .id("save")
                 }
 

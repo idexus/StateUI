@@ -136,4 +136,26 @@ final class WebToggleTests: XCTestCase {
             e.getBoundingClientRect(), e.querySelector('\(part)').getBoundingClientRect())
             """, on: view.node) ?? -1
     }
+
+    /// A toggle's own name for a screen reader is the author's: turning it, which shows its other picture, names it no other.
+    func testTurningKeepsTheNameItsAuthorGave() throws {
+        let on = State(wrappedValue: false)
+        let host = WebRuntime.running {
+            VStack {
+                Toggle(isOn: on.projectedValue) { Label("Lock", icon: .lock) }
+                    .kind(.button).offIcon(.unlock).shows(.iconOnly).accessibilityLabel("Lock this document")
+                Toggle(isOn: true) { Label("Mute", icon: .heart) }.kind(.button).shows(.iconOnly)
+                Toggle(isOn: true) { Label("Bold", icon: nil) }.kind(.button)
+            }
+        }
+        defer { host.finish() }
+        let buttons = host.views(WebToggleButtonView.self)
+        let names = { try buttons.map { try WebBrowser.evaluate("e.getAttribute('aria-label')", on: $0.node) } }
+        let named = try names()
+        XCTAssertEqual(Array(named.prefix(2)), ["Lock this document", "Mute"])
+        try WebBrowser.run("e.click()", on: buttons[0].node)
+        host.settle { on.wrappedValue }
+        XCTAssertTrue(on.wrappedValue)
+        XCTAssertEqual(try names(), named, "turned")
+    }
 }

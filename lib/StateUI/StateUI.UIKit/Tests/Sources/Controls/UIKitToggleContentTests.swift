@@ -145,4 +145,48 @@ final class UIKitToggleContentTests: XCTestCase {
         let words = try XCTUnwrap(host.views(UIKitTextView.self).first)
         XCTAssertTrue(button.hitTest(middle(of: words, in: button), with: nil) === button, "the hand on it is the button's")
     }
+
+    /// A toggle's own name for a screen reader is the author's: turning it, which shows its other picture, names it no other.
+    func testTurningKeepsTheNameItsAuthorGave() throws {
+        let host = UIKitRuntime.running {
+            VStack {
+                Toggle(isOn: false) { Label("Lock", icon: .lock) }
+                    .kind(.button).offIcon(.unlock).shows(.iconOnly).accessibilityLabel("Lock this document")
+                Toggle(isOn: false) { Label("Mute", icon: .heart) }.kind(.button).shows(.iconOnly)
+            }
+        }
+        defer { host.finish() }
+        let buttons = host.views(UIKitToggleButtonView.self)
+        XCTAssertEqual(buttons.map(\.accessibilityLabel), ["Lock this document", "Mute"])
+        for button in buttons { button.turnAsTheUser() }
+        host.runtime.pump.turn()
+        XCTAssertEqual(buttons.map(\.accessibilityLabel), ["Lock this document", "Mute"], "turned")
+    }
+
+    /// Words with no picture stand where they stood, in the same room, whatever is said of the picture's place meanwhile -
+    /// read either way.
+    func testALabelWithNoPictureKeepsItsWordsWhereTheyStand() throws {
+        for direction in [LayoutDirection.leftToRight, .rightToLeft] {
+            let (side, square, gap) = (
+                State(wrappedValue: IconSide.start), State(wrappedValue: 20.0), State(wrappedValue: 4.0))
+            let host = UIKitRuntime.running(reducesMotion: true) {
+                VStack {
+                    Label("Other", icon: nil).iconSide(side.projectedValue).iconSize(square.projectedValue)
+                        .iconSpacing(gap.projectedValue).width(240)
+                }.layoutDirection(direction)
+            }
+            defer { host.finish() }
+            host.layOut()
+            let words = try XCTUnwrap(host.views(UIKitTextView.self).first)
+            let stood = words.convert(words.bounds, to: nil)
+            for value in IconSide.allCases {
+                side.wrappedValue = value
+                square.wrappedValue += 12
+                gap.wrappedValue += 6
+                host.runtime.pump.turn()
+                host.layOut()
+                XCTAssertEqual(words.convert(words.bounds, to: nil), stood, "\(direction) \(value)")
+            }
+        }
+    }
 }

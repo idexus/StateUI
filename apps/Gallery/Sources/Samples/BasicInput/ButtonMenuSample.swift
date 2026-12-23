@@ -32,7 +32,8 @@ struct ButtonMenuSample: SampleContent, ExampleContent {
                 Menu("Share") {
                     Button("Send") { last = "Sent" }
                         .menu {
-                            Button("Mail") { last = "Share by mail" }
+                            // A menu's entry shows its label's picture where the platform's menus have pictures.
+                            Button { last = "Share by mail" } label: { Label("Mail", icon: .mail) }
                             Button("Message") { last = "Share by message" }
                         }
                         .contextMenu {

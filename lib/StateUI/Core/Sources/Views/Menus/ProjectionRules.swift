@@ -25,6 +25,13 @@ struct ProjectionRules {
     /// as a page's does - each with the setters of what the made node wears.
     var carriedControlStates: Set<InternedName> = []
 
+    /// Where a picture stands and how large on a page: passed by in silence.
+    /// Design: docs/design/views/builders.md#a-label-read-by-what-shows-it
+    static let pageLook: Set<PropertyKey> = [
+        IconPlacementElementContract.iconSide.token, IconPlacementElementContract.iconSize.token,
+        IconPlacementElementContract.iconSpacing.token, PickerContract.iconSides.token,
+    ]
+
     /// Whether the made node takes the keyed style the view asks for, as a bar's action does.
     var carriesStyle = false
 

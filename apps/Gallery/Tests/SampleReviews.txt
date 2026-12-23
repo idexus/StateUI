@@ -9,7 +9,7 @@ AnimatedPropertySample.swift 19e185d936e24ff7
 AnimationSample.swift 0377101594bc9752
 AppSwitcherSample.swift de6224d64f0004ef
 AppThemeSample.swift a3127198d3d72264
-AppearanceSample.swift 40dc25bfccf0258b
+AppearanceSample.swift 10fec11b88801315
 ApplicationSessionSample.swift abd2f3639b0b4a88
 BarSearchSample.swift 0998364ee643c9f1
 BatterySample.swift 817b8b9499ded9f9
@@ -17,9 +17,9 @@ BindingReaderSample.swift 3c74292c7e27ac74
 BoundPropertiesSample.swift e7cefa37abc1475f
 BrushSample.swift a3847b8363310914
 BuilderSample.swift 74d61d8436549e3c
-ButtonMenuSample.swift 26081d293b73c400
+ButtonMenuSample.swift 3b132d12f3cfdb78
 ButtonRoleSample.swift 447f0c24f4220697
-ButtonSample.swift 9d3b33687bd7d079
+ButtonSample.swift 51814206352e1f56
 CanvasSample.swift 39fd245c4028d72c
 CarouselViewSample.swift 93f7712621ec21f1
 ChangingDeckSample.swift caeef48773319a09
@@ -31,8 +31,8 @@ ConcurrentAnimationSample.swift 0c00200304b5bd75
 ConcurrentStateSample.swift 506d7dbba3ee3ac3
 ConnectivitySample.swift 9d42cc1b555611b7
 ContextMenuSample.swift 981f0ff2776c662f
-ControlContentSample.swift 61526ce0a7f29f23
-ControlLabelSample.swift 9dc9cbb515f4e198
+ControlContentSample.swift d0d8a1ba86635697
+ControlLabelSample.swift 32f5637f44a1fc5c
 ControlSample.swift 681de7c74502ce9a
 ControlStateSample.swift b50695dd351b22a1
 ConverterSample.swift fee756f66cbe7c61
@@ -79,7 +79,7 @@ LayoutSample.swift 5808cc7820973557
 LifecycleSample.swift 9a34ecd86f9bb518
 LifetimeSample.swift 6d8540a7bcca209e
 LightTableSample.swift 86b926bfb77d1d70
-LinkSample.swift 646ce46c271b3e08
+LinkSample.swift 97bb8d2632af475e
 LinksSample.swift e89b2ca334fce4b9
 LivingLayoutSample.swift 5240087b48f57794
 LoadingItemsSample.swift b735637be76bd019
@@ -90,7 +90,7 @@ LongPressSample.swift 9b5a84f308735640
 MainQueueSample.swift 0f67d3d302cc68a6
 MapSample.swift f8b32a66b3403ef6
 MaterialsSample.swift 2aec8df4a5b50075
-MenuBarSample.swift a357549bfcc2bfae
+MenuBarSample.swift d4eafb3e1ed12868
 ModalSample.swift 18fec2c6c71e2e2b
 MomentPickersSample.swift 9db58d8d60b08c79
 MotionLawSample.swift 9e3636d858b586d5
@@ -143,7 +143,7 @@ StackLayoutSample.swift cfa5532f646c33fd
 StateClassSample.swift 4f455bb94363cab4
 StateSample.swift 92d45755f72700dc
 StepperSample.swift e3dfd4cdd0783ce0
-StyleSample.swift 94b3ba30658e1881
+StyleSample.swift baff676ddfdaa589
 SurfaceSample.swift 88796592135da653
 SwipeSample.swift 960e3a75ac68ba10
 TabsSample.swift f3bcda85da917d09

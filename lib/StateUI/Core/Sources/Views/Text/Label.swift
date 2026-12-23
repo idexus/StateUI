@@ -164,10 +164,7 @@ extension Label {
     /// is fitted in it; the platform's own size for a glyph and a picture's own for a file unless set.
     ///
     ///     Label("Inbox", icon: "inbox.png").iconSize(20)
-    public func iconSize(_ value: Double) -> Self {
-        precondition(value > 0 && value.isFinite, "an icon's size is a finite number of points above nought")
-        return with { $0.iconSize = .value(value) }
-    }
+    public func iconSize(_ value: Double) -> Self { with { $0.iconSize = .value(value) } }
 
     /// The same from a state, `$x`: the host sets each new value as it stands, and no view is built again.
     public func iconSize(_ state: Binding<Double>) -> Self { with { $0.iconSize = .state(state) } }

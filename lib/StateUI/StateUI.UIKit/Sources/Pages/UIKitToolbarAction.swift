@@ -181,7 +181,9 @@ struct UIKitToolbarAction {
     /// Its entry behind the bar's overflow: its action, or, offering a menu there, a submenu under its words - known
     /// by the identifier its menu on the bar takes, as it stands in one place at a time.
     var overflowEntry: UIMenuElement {
-        menu?.inOverflow.map { UIKitMenus.menu($0, title: title, identifier: element?.menuIdentifier) } ?? menuAction
+        menu?.inOverflow.map {
+            UIKitMenus.menu($0, title: title, image: image, identifier: element?.menuIdentifier, inReach: isEnabled)
+        } ?? menuAction
     }
 
     /// The menu behind a bar's overflow: each group a section of it, a line between two.

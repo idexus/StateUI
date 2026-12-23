@@ -20,8 +20,11 @@ struct ControlContentSample: SampleContent, ExampleContent {
             Text("Press the row and hold: its arrow dims while the press stands.")
                 .font(.size(14))
 
-            // One control: its words name it to a screen reader, and a press on its content is its own.
-            Button("My account", action: open) {
+            // One control: its label names it to a screen reader and is what a menu or a bar would show of it, and a
+            // press on its content is its own.
+            Button(action: open) {
+                Label("My account", icon: .person)
+            } content: {
                 HStack {
                     VStack {
                         Text("My account")

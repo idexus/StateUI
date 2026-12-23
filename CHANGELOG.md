@@ -1542,7 +1542,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **Radio buttons keep their choice on Windows.** A `Picker` of the kind `.radio` whose options changed their words or
   their pictures showed nothing selected, and one whose `.onSelectionChanged` put another value back went on showing
   the user's. Both show the value the state holds.
-
+- **A setting disabled while its menu is open stays as it is.** Choosing it in the menu opened before turned it.
+- **A picture come back stands at the gap said now on Android.** A button or a toggle whose gap changed while it had no
+  picture showed the picture at the gap before.
+- **A toggle standing as a button keeps its accessibility name** on iOS and the Web: a change of its picture put its
+  words back in its place.
+- **A menu button behind the bar's More keeps its picture and its being enabled on iOS.**
 - **A list at its end stays there as its columns turn.** A grid a rail or a narrower window left fewer columns moved its
   last items out of sight.
 - **A grid's items stand in their columns on Windows,** wherever it is scrolled as its width turns. A scrolled grid began

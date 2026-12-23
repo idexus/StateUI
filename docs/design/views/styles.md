@@ -88,9 +88,11 @@ two roles alike would be one.
 
 ## A picture said as none
 
-A style may say the picture and its placement for every button, toggle or link
-(`Styling+Pictures.swift`); a control says its own by its `Label` alone, so an
-instance has no modifier for them. Words alone say nothing of a picture, and the
+A style says where the picture of every button, toggle or link stands, how large
+and how far from the words; a button's and a link's style may say the picture too
+(`Styling+Pictures.swift`). A toggle's picture tells its two states apart, so it is
+the toggle's own, its label's and `.offIcon(_:)`'s. A control says its own by its
+`Label` alone, so an instance has no modifier for them. Words alone say nothing of a picture, and the
 style's stands. A label's `icon: nil` says there is none, and stands over the
 style's as any value of the control does: the control's node holds the icon as
 `.nothing`, which the style finds taken, and once the style and the control's

@@ -465,7 +465,7 @@ final class AndroidButtonView: AndroidTextualView {
         withExtendedLifetime(icon.picture) {
             Java.callStatic(
                 JavaAPI.views, JavaAPI.setIcon, .object(reference), .object(icon.picture?.reference),
-                .int(position), .int(icon.spacing.map(pixels) ?? -1), .int(alone.width), .int(alone.height),
+                .int(position), .int(iconGap(icon.spacing)), .int(alone.width), .int(alone.height),
                 .int(outset), .int(rightRoom), .object(arrow), .bool(splits), .int(pixels(Self.arrowSide)),
                 .int(arrowRight),
                 .int(pixels(Self.arrowWidth)), .int(pixels(Self.lineHeight)))

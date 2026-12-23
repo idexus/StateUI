@@ -61,6 +61,8 @@ extension StyleKey where Target == Button {
     /// A button that is only its icon.
     static let iconButton = StyleKey("IconButton")
 
+    /// A button showing the picture of saving, a lock while it is disabled.
+    static let picturedSave = StyleKey("PicturedSave")
 }
 
 extension StyleKey where Target == RatingBar {
@@ -178,6 +180,14 @@ enum AppStyles {
                 #if UIKIT || ANDROID
                 .controlState(.pressed) { $0.background(Palette.dangerWashLit) }
                 #endif
+
+            // A picture, its size and its room, for every button asking for
+            // this style by its key; a disabled one shows another.
+            Style<Button>(.picturedSave)
+                .icon(.save)
+                .iconSize(20)
+                .iconSpacing(6)
+                .controlState(.disabled) { $0.icon(.lock) }
 
             // A picker's presentation chooses a style as a button's role
             // does: the selected segment in the gallery's violet.

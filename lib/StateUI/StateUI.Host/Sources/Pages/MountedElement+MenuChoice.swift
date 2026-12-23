@@ -59,9 +59,10 @@
     }
 
     /// The user chose this entry: a setting's turns the other way - onto its state, then its `toggled` - and one that
-    /// acts is clicked.
+    /// acts is clicked. An open menu shows what it was opened with, so an entry put out of reach since does nothing.
+    /// Design: docs/design/host/pages.md#the-menus-of-a-path
     public func chosen(in runtime: HostRuntime) {
-        guard standsInAShownMenu else { return }
+        guard standsInAShownMenu, isEffectivelyEnabled else { return }
         // One choice of the user's: what it moves renders together.
         runtime.performUserTransaction {
             if let turned = turnsWhenChosen {

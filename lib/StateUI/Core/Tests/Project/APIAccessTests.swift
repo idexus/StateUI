@@ -117,9 +117,11 @@ final class APIAccessTests: XCTestCase {
             let head = "let title = State(wrappedValue: \"Home\").projectedValue; let held: ImageSource? = nil; _ = (title, held)\n"
             XCTAssertNil(try check(Self.onActor(head + """
                 _ = [Label("Home", icon: .home), Label("Inbox", icon: "inbox.png"), Label("Other", icon: nil),
-                     Label("Model", icon: held), Label(title, icon: .home), Label(title, icon: nil)]
+                     Label("Model", icon: held), Label(title, icon: .home), Label(title, icon: nil),
+                     Label(title, icon: "inbox.png"), Label(title, icon: held)]
                 let made: @MainActor (String, ImageSource?) -> Label = Label.init(_:icon:)
-                _ = made("Home", .home)
+                let bound: @MainActor (Binding<String>, ImageSource?) -> Label = Label.init(_:icon:)
+                _ = (made("Home", .home), bound(title, held))
                 """)))
             for refused in [#"Label("Home")"#, "Label(title)"] {
                 let said = try check(Self.onActor(head + "_ = \(refused)"))
@@ -259,6 +261,27 @@ final class APIAccessTests: XCTestCase {
 
     private static func onActor(_ source: String) -> String {
         "@MainActor func client() {\n\(source)\n}"
+    }
+
+    /// A style, a state's setters and a control placed on a bar are what places a picture, for an extension generic over it; an
+    /// instance has no modifier for it.
+    func testWhatPlacesAPictureIsKnownByItsTier() throws {
+        try clients { check in
+            XCTAssertNil(try check(Self.onActor("""
+                func accepts<T: IconPlacementElement>(_ value: T) {}
+                accepts(Style<Button>())
+                accepts(Style<Link>())
+                accepts(Style<Toggle>())
+                accepts(Button("Save") {}.placement(at: .end))
+                _ = Style<Link>().controlState(.pressed) { setters in
+                    accepts(setters)
+                    return setters.iconSize(22)
+                }
+                """)))
+            for instance in ["Button(\"Save\") {}", "Link(\"Docs\", address: \"a:b\")", "Button(\"Save\") {}.placement(at: .end)"] {
+                XCTAssertNotNil(try check(Self.onActor("_ = \(instance).iconSize(20)")), instance)
+            }
+        }
     }
 
     /// `import StateUI` alone shows the model's four types, by their own names and through the module's, their members too

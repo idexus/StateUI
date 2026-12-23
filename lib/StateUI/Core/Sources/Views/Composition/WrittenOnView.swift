@@ -7,6 +7,9 @@
 struct WrittenOnView {
     private var written = Node(type: .composed)
 
+    /// The writing itself, on nobody's node.
+    var writing: Node { written.type == .anchor ? written.children.first ?? written : written }
+
     /// Whether any modifier wrote on the view.
     private(set) var isWritten = false
 

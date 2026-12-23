@@ -108,9 +108,9 @@ final class PickerInAMenuTests: XCTestCase {
         XCTAssertNil(chosen.wrappedValue)
     }
 
-    /// A menu stands its options' pictures itself: the side a label says, by value or from a state, is left out there, by
-    /// name, as on a bar.
-    func testAMenuAndABarLeaveThePicturesSideOutByName() throws {
+    /// A menu and a bar stand a picture their own way: the side a label says, by value or from a state, is a page's, and one
+    /// picker written for all three is told nothing of it.
+    func testAMenuAndABarStandThePictureTheirOwnWay() throws {
         let (size, side) = (State(wrappedValue: "M"), State(wrappedValue: IconSide.top))
         func picker(_ label: @escaping (Label) -> Label) -> Picker {
             Picker(["S", "M"], selection: size.projectedValue) { label(Label($0, icon: .star)) }
@@ -119,11 +119,11 @@ final class PickerInAMenuTests: XCTestCase {
             let menu = try group(Renders().render(Text("Row").contextMenu { picker }.node))
             XCTAssertNil(menu.properties[PickerContract.iconSides.token])
             XCTAssertEqual(menu.properties[ChoiceElementContract.options.token], .strings(["S", "M"]))
-            XCTAssertTrue(hasComplained(Picker.leftOutOfAMenu(["iconSides"])))
+            XCTAssertFalse(hasComplained(Picker.leftOutOfAMenu(["iconSides"])))
 
             let bar = try group(Renders().render(VStack { Text("Page") }.toolbar { picker }.node))
             XCTAssertNil(bar.properties[PickerContract.iconSides.token])
-            XCTAssertTrue(hasComplained(Picker.leftOutOfABar(["iconSides"])))
+            XCTAssertFalse(hasComplained(Picker.leftOutOfABar(["iconSides"])))
         }
     }
 }

@@ -38,6 +38,9 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
     var captions: @MainActor () -> [String] = { [] }
     var icons: [ImageSource?] = []
 
+    /// Whether each value is described by a label, which says a picture or that it has none.
+    private(set) var saysPictures = false
+
     /// A picker offering `items`, each by the words its `label` gives it, with
     /// the one `selection` holds selected; the value the user selects is
     /// written into it.
@@ -70,6 +73,7 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
     ///   - label: the words and the picture each value shows by.
     public init<Item: Equatable>(_ items: [Item], selection: Binding<Item>, label: (Item) -> Label) {
         self.init(items, selection: selection, options: items.map { label($0).option })
+        saysPictures = true
     }
 
     /// A picker offering `items`, each by the words its `label` gives it, with
@@ -98,6 +102,7 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
     ///   - label: the words and the picture each value shows by.
     public init<Item: Equatable>(_ items: [Item], selection: Binding<Item?>, label: (Item) -> Label) {
         self.init(items, selection: selection, options: items.map { label($0).option })
+        saysPictures = true
     }
 
     private init<Item: Equatable>(_ items: [Item], selection: Binding<Item>, options: [PickerOptionWritten]) {

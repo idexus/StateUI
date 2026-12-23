@@ -82,6 +82,25 @@ final class PickerLabelTests: XCTestCase {
         XCTAssertEqual(built.count, 1, "the body writing it is no reader")
     }
 
+    /// The same for a value with no picture among pictured ones: its words follow their state, and nothing else is told.
+    func testWordsOfAValueWithNoPictureFollowTheirState() throws {
+        let (name, selected, built) = (State(wrappedValue: "Other"), State(wrappedValue: 1), Built())
+        let renders = Renders()
+        renders.render(VStack {
+            built.count += 1
+            return Picker([0, 1], selection: selected.projectedValue) {
+                $0 == 0 ? Label("Home", icon: .home) : Label(name.projectedValue, icon: nil)
+            }.id("p")
+        }.node)
+        Renderer.shared.clearInvalidation()
+        name.wrappedValue = "Elsewhere"
+        let picker = try XCTUnwrap(renders.revisit(changed: Renderer.shared.pendingChanges).subtree.first { $0.id == .named("p") })
+        XCTAssertEqual(picker.properties[options], .strings(["Home", "Elsewhere"]))
+        XCTAssertNil(picker.properties[icons])
+        XCTAssertEqual(selected.wrappedValue, 1)
+        XCTAssertEqual(built.count, 1, "the body writing it is no reader")
+    }
+
     private final class Built { var count = 0 }
 
     /// A picker takes a label's words and picture: what else is written on one is left out by name.

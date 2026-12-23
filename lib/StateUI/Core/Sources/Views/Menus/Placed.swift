@@ -124,6 +124,7 @@ extension Placed: ButtonProperties where Item: ButtonProperties {}
 extension Placed: ClickElement where Item: ClickElement {}
 extension Placed: ContentModeElement where Item: ContentModeElement {}
 extension Placed: FontElement where Item: FontElement {}
+extension Placed: IconPlacementElement where Item: IconPlacementElement {}
 extension Placed: ItemElement where Item: ItemElement {}
 extension Placed: LetterSpacingElement where Item: LetterSpacingElement {}
 extension Placed: LineBreakElement where Item: LineBreakElement {}

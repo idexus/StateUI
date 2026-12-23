@@ -207,8 +207,108 @@ final class LabelOnAControlTests: XCTestCase {
         }
         XCTAssertEqual(lock(.lock).placement(at: .end).offIcon(.unlock).node.properties[offIcon], ImageSource.unlock.memberValue)
 
-        _ = lock(nil).offIcon(.unlock)
+        // A file with no name is no picture either, as every host draws none.
+        _ = lock("").offIcon(.unlock)
         XCTAssertTrue(hasComplained(ToggleElementContract.offIconAlone))
+    }
+
+    /// The picture for off changes and goes in place: the toggle stands, and the host is told of each.
+    func testTheOffPictureChangesAndGoesInPlace() throws {
+        let renders = Renders()
+        func show(_ picture: ImageSource?) throws -> HostPatch {
+            let base = Toggle(isOn: false) { Label("Lock", icon: .lock) }.kind(.button).id("lock")
+            let toggle = picture.map { base.offIcon($0) } ?? base
+            return try XCTUnwrap(renders.render(VStack { toggle }.node).subtree.first { $0.id == .named("lock") })
+        }
+        let first = try show(.unlock)
+        let changed = try show(.play)
+        XCTAssertEqual(changed.id, first.id)
+        XCTAssertFalse(changed.replace)
+        XCTAssertEqual(changed.properties[offIcon], ImageSource.play.memberValue)
+        let removed = try show(nil)
+        XCTAssertFalse(removed.replace)
+        XCTAssertEqual(removed.clearedProperties, [offIcon], "the old picture for off, and nothing else")
+    }
+
+    /// Each control takes every side as it is said, square and gap with it, whichever way the page is read: the side is the
+    /// reading's, and the host turns it.
+    func testEachControlTakesEverySideWhicheverWayItIsRead() {
+        for direction in [LayoutDirection.leftToRight, .rightToLeft] {
+            for value in IconSide.allCases {
+                let label = Label("Save", icon: .save).iconSide(value).iconSize(24).iconSpacing(7)
+                let nodes = [
+                    Button(action: {}) { label }.layoutDirection(direction).node,
+                    Toggle(isOn: true) { label }.kind(.button).layoutDirection(direction).node,
+                    Link(address: "a:b") { label }.layoutDirection(direction).node,
+                ]
+                for node in nodes {
+                    XCTAssertEqual(node.properties[side], value.memberValue, "\(node.type.name) \(value)")
+                    XCTAssertEqual(node.properties[size], .number(24))
+                    XCTAssertEqual(node.properties[gap], .number(7))
+                }
+            }
+        }
+    }
+
+    /// A style gives each kind its geometry, and a button and a link their picture; a state's picture stands over a label's
+    /// none while the state lasts, and goes with it.
+    func testStylesAndStatesGiveAPictureAndItsPlace() throws {
+        let sheet = StyleSheet {
+            Style<Button>().icon(.star).iconSize(20).iconSpacing(6)
+                .controlState(.disabled) { $0.icon(.info).iconSize(32) }
+            Style<Link>().icon(.link).iconSize(16).iconSpacing(4)
+            Style<Toggle>().iconSize(18).iconSpacing(3)
+        }
+        let renders = Renders()
+        func show(_ enabled: Bool) -> [HostPatch] {
+            renders.settled(VStack {
+                Button(action: {}) { Label("Save", icon: nil) }.isEnabled(enabled).id("b")
+                Link("Docs", address: "a:b").id("l")
+                Toggle(isOn: false) { Label("Lock", icon: .lock) }.kind(.button).id("t")
+            }.node, styles: sheet).subtree
+        }
+        let first = show(true)
+        for (id, square, space) in [("b", 20.0, 6.0), ("l", 16, 4), ("t", 18, 3)] {
+            let item = try XCTUnwrap(first.first { $0.id == .named(id) }, id)
+            XCTAssertEqual(item.properties[size], .number(square), id)
+            XCTAssertEqual(item.properties[gap], .number(space), id)
+        }
+        XCTAssertNil(first.first { $0.id == .named("b") }?.properties[icon])
+        XCTAssertEqual(first.first { $0.id == .named("l") }?.properties[icon], ImageSource.link.memberValue)
+        let disabled = try XCTUnwrap(show(false).first { $0.id == .named("b") })
+        XCTAssertEqual(disabled.properties[icon], ImageSource.info.memberValue)
+        XCTAssertEqual(disabled.properties[size], .number(32))
+        let restored = try XCTUnwrap(show(true).first { $0.id == .named("b") })
+        XCTAssertTrue(restored.clearedProperties.contains(icon), "the state's picture goes, and no style's comes")
+        XCTAssertEqual(restored.properties[size], .number(20))
+    }
+
+    /// Whatever is written on a label that is no view of its own is named, a handle, an environment and being shown too.
+    func testEverythingWrittenOnTheWholeLabelIsNamed() {
+        final class Model {}
+        let label = Label("Save", icon: .save).control(Control<Label>()).environment(Model()).isVisible(true)
+        XCTAssertEqual(label.writtenOnTheWhole, ["control", "environment", "isVisible"])
+        _ = Button(action: {}) { label }
+        XCTAssertTrue(hasComplained(Label.leftOutOfAControl(["control", "environment", "isVisible"], of: "Button")))
+        XCTAssertEqual(Label("Save", icon: .save).font(.size(20)).iconSide(.top).writtenOnTheWhole, [], "its look is the control's")
+    }
+
+    /// ONE CONTROL WRITTEN ONCE STANDS IN ALL THREE PLACES with nothing said: where its picture stands and how large is a page's
+    /// look, and a menu and a bar stand a picture their own way.
+    func testAPicturesPlaceIsNoWordOfAMenuOrABar() {
+        let (at, square) = (State(wrappedValue: IconSide.top), State(wrappedValue: 24.0))
+        let before = SaidOnce.shared.everySaid.count
+        for label in [Label("Keep it", icon: .save).iconSide(.top).iconSize(24).iconSpacing(9),
+                      Label("Keep it", icon: .save).iconSide(at.projectedValue).iconSize(square.projectedValue)] {
+            let button = Button(action: {}) { label }
+            let toggle = Toggle(isOn: true) { label }
+            let link = Link(address: "a:b") { label }
+            _ = Renders().render(VStack {
+                button; toggle; link
+                Text("Page").toolbar { button; toggle; link }.contextMenu { button; toggle; link }
+            }.node)
+        }
+        XCTAssertEqual(SaidOnce.shared.everySaid.count, before)
     }
 
     /// Words, a label and content in turn are one button: who it is stands, and what each leaves unsaid is let go.

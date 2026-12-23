@@ -21,7 +21,10 @@ extension Label {
         }
         switch iconSize {
         case nil: break
-        case .value(let size)?: said = said.setValue(IconPlacementElementContract.iconSize, size)
+        case .value(let size)?:
+            // A label with no picture has no square to say wrong.
+            precondition(icon == nil || size > 0 && size.isFinite, "an icon's size is a finite number of points above nought")
+            if size > 0, size.isFinite { said = said.setValue(IconPlacementElementContract.iconSize, size) }
         case .state(let size)?: said = said.twin(IconPlacementElementContract.iconSize, by: size)
         }
         switch iconSpacing {
@@ -44,11 +47,13 @@ extension Label {
     /// where the label is no view.
     var writtenOnTheWhole: [String] {
         guard written.isWritten else { return [] }
-        let node = written.landed(on: Node(contract: TextContract.self))
+        // Read off the writing itself: landed on a view of another kind, a handle or an environment is gone already.
+        let node = written.writing
         let left = node.projected(onto: Node(contract: MenuItemContract.self), by: ProjectionRules(carried: []))
         var names = Set(left.leftOut + left.refusing)
         for (name, isWritten) in [
-            ("id", node.identity != nil), ("isVisible", left.hidden || !left.made.driven.isEmpty),
+            ("id", node.identity != nil),
+            ("isVisible", node.setMembers.contains(VisualElementContract.isVisible.token)),
             ("onCreated", !node.created.isEmpty), ("onChanged", !node.watches.isEmpty), ("onDestroying", !node.destroying.isEmpty),
         ] where isWritten { names.insert(name) }
         return names.sorted()

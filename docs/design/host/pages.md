@@ -869,7 +869,10 @@ two options of the same words swapped build the rows again. Choosing a row is
 one rule on every host (`MountedElement.chosen(_:in:)`): its option is
 told - onto the state, then `selectedIndexChanged` - and nothing happens
 where the row was shown from options that have since moved or the picker
-cannot be chosen from. What selects nothing new - the value it holds, at its
+cannot be chosen from. A setting is asked the same: a choice made in a menu that was
+open as the setting, or a view around it, was disabled turns nothing. An open menu
+stays as it was opened with on every host, its marks and words read again the next
+time it opens; the element answers for the choice, never the row. What selects nothing new - the value it holds, at its
 row or an equal one's, or a place no option stands at - the picker refuses
 itself, in the core, as it does on a page ([an event that changes
 nothing](../core/runs.md#an-event-that-changes-nothing)). A host whose toolkit checks the chosen row itself shows the mark the

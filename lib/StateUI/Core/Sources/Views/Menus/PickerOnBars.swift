@@ -60,10 +60,12 @@ extension Picker {
             if words.isEmpty { complain(Self.namelessOnABar) }
             button.properties[TextElementContract.text.token] = .string(words)
         }
-        if !icons.isEmpty {
+        // Described by labels, it says a value's picture or that it has none, so no style of a bar's buttons gives it one.
+        if saysPictures {
             made.made.readsWhenDescribed(writing: IconElementContract.icon.token) { button in
                 let at = place()
-                button.properties[IconElementContract.icon.token] = icons.indices.contains(at) ? icons[at]?.memberValue : nil
+                let picture: ImageSource? = icons.indices.contains(at) ? icons[at] : nil
+                button.properties[IconElementContract.icon.token] = picture.memberValue
             }
         }
         return made

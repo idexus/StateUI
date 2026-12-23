@@ -338,6 +338,15 @@ a whole view - its room, its ground, a gesture, who it is, its life - belongs to
 nobody where the label is no view, and is left out by name
 (`Label.writtenOnTheWhole`).
 
+Where a picture stands and how large - its side, its square and its gap - is the
+label's word to a page alone. One button, toggle, link or picker written once
+stands on a page, on a bar and in a menu, and the last two stand a picture their
+own way, so there the three are passed by in silence (`ProjectionRules.pageLook`):
+a complaint would ask the author to write the control twice. Every other look the
+context cannot show is left out by name. A picker's options pictured nowhere say
+`.nothing`, as a picker of no labels does (`Picker.saysPictures`), so a style's
+word on pictures stands over neither.
+
 The members a label says go on the control as it is made, so a modifier written on
 the control afterwards stands over them, as any later modifier does. A label
 leaves unsaid what its author did: the 6 points it keeps between the two among

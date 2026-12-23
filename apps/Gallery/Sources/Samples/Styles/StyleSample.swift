@@ -58,6 +58,18 @@ struct StyleSample: SampleContent, ExampleContent {
             .spacing(12)
             .alignment(horizontal: .center)
 
+            SectionTitle("A style with a picture")
+
+            // The style's picture stands beside the words, a lock while the
+            // button is disabled. A label that says it has none has none.
+            HStack {
+                Button("Save") {}.style(.picturedSave)
+                Button {} label: { Label("No picture", icon: nil) }.style(.picturedSave)
+            }
+            .spacing(12)
+            .isEnabled(enabled)
+            .alignment(horizontal: .center)
+
             SectionTitle("A style for a kind of picker")
 
             // The segments wear the style their kind chooses, over the one

@@ -13,6 +13,7 @@ struct ControlLabelSample: SampleContent, ExampleContent {
     @State private var side = IconSide.automatic
     @State private var enabled = true
     @State private var locked = false
+    @State private var lockWaits = false
     @State private var saves = 0
 
     /// The pictures the button's label may take, one of them none.
@@ -84,11 +85,12 @@ struct ControlLabelSample: SampleContent, ExampleContent {
                 .accessibilityLabel("Picture's side")
 
             SwitchRow("Enabled", $enabled)
+            SwitchRow("Lock behind More", $lockWaits)
         }
         .spacing(16)
         .toolbar {
             save
-            lock
+            lock.placement(at: lockWaits ? .overflow : nil)
             docs.placement(at: .overflow)
         }
     }

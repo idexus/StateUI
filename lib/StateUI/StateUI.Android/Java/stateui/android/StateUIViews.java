@@ -359,7 +359,7 @@ final class StateUIViews {
 
     /**
      * Puts `picture` beside the view's words - 0 before them, 1 after, 2 above, 3 below - `gap` pixels
-     * away, or the platform's gap for -1, at its own size; with no words, alone in the middle of the view
+     * away, at its own size; with no words, alone in the middle of the view
      * at `width` by `height` pixels, `room` pixels kept on its right; drawn `outset` pixels past that box on
      * each side, the box holding what the picture keeps its drawing to. A null picture takes it away. A button
      * holding a menu shows the drawable `arrow` names `side` pixels square, `arrowRight` pixels from its right
@@ -375,7 +375,7 @@ final class StateUIViews {
         boolean alone = view.getText().length() == 0;
         Drawable beside = alone ? null : icon;
 
-        if (gap >= 0) view.setCompoundDrawablePadding(gap);
+        view.setCompoundDrawablePadding(gap);
         if (beside != null && width > 0 && height > 0) {
             // A size the tree writes: the picture beside the words in that box.
             beside.setBounds(0, 0, width, height);

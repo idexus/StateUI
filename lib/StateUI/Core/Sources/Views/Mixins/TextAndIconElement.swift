@@ -12,8 +12,9 @@ public protocol TextAndIconElement: PropertyContainer {}
 extension TextAndIconElement {
     /// Which of its words and picture show. `.automatic`, as unsaid, shows a button's words beside its picture and a
     /// bar's item's picture alone. Words out of sight still name it to assistive technology - a bar's item's stand
-    /// in its tip too; one with no picture always shows its words. A toggle among views shows no picture: its control
-    /// stands where one would, so `.iconOnly` leaves the control alone.
+    /// in its tip too; one with no picture always shows its words. A toggle standing as a button shows the two as a
+    /// button does; a switch or a check box shows no picture, its control standing where one would, so `.iconOnly`
+    /// leaves the control alone.
     public func shows(_ value: TextAndIconShown) -> Modified {
         guard value == .automatic else { return setValue(TextAndIconElementContract.shows, value) }
         // `.automatic` is what an element says by saying nothing: a state given before it, given up.

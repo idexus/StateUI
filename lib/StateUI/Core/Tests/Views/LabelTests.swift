@@ -42,6 +42,34 @@ final class LabelTests: XCTestCase {
         }
     }
 
+    /// A square a model says for a picture it has not is nobody's: nought, or no number, builds the same words.
+    func testNoPictureHasNoSquareToSayWrong() {
+        let plain = row(Label("Other", icon: nil))
+        for square in [0, -3, Double.nan, .infinity] {
+            let label = row(Label("Other", icon: nil).iconSize(square).iconSide(.top).iconSpacing(40))
+            XCTAssertEqual(label.properties, plain.properties, "\(square)")
+            XCTAssertEqual(label.children.map(\.type), [.text], "\(square)")
+            let button = Button(action: {}) { Label("Other", icon: nil).iconSize(square) }.node
+            XCTAssertNil(button.properties[IconPlacementElementContract.iconSize.token], "\(square)")
+        }
+    }
+
+    /// Geometry from states, of a picture that is not there, is read by nobody: turning it asks for no render.
+    func testGeometryOfNoPictureHasNoReader() {
+        let (side, size, gap) = (State(wrappedValue: IconSide.start), State(wrappedValue: 20.0), State(wrappedValue: 4.0))
+        let renders = Renders()
+        renders.render(VStack {
+            Label("Home", icon: nil).iconSide(side.projectedValue).iconSize(size.projectedValue).iconSpacing(gap.projectedValue)
+        }.node)
+        Renderer.shared.clearInvalidation()
+        for value in IconSide.allCases where value != .start {
+            side.wrappedValue = value
+            size.wrappedValue += 10
+            gap.wrappedValue += 4
+            XCTAssertFalse(Renderer.shared.needsRender, "\(value): geometry of no picture became a reader")
+        }
+    }
+
     /// A label with no picture is its words alone: none is made for it and no gap kept, whatever side, square or gap is said
     /// of the picture it has not, each by value or from a state; the words keep their look and the row what is written on it.
     func testALabelWithNoPictureIsItsWordsAlone() throws {

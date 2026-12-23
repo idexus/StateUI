@@ -41,11 +41,13 @@
             ConformanceCase("aPickersRowsShowTheirPictures", proves: [
                 VerdictSubject(ChoiceElementContract.icons, on: MenuPickerContract.self),
             ]) { s in
+                let pictures = State<[String: ImageSource]>(wrappedValue: ["Home": "test_dot.png", "Search": "test_wide.png"])
+                let place = State(wrappedValue: "Home")
                 s.start {
                     VStack {
                         Text("Draft").contextMenu {
-                            Picker(["Home", "Search"], selection: State(wrappedValue: "Home").projectedValue) {
-                                Label($0, icon: $0 == "Home" ? "test_dot.png" : "test_wide.png")
+                            Picker(["Home", "Search"], selection: place.projectedValue) {
+                                Label($0, icon: pictures.wrappedValue[$0])
                             }
                             .id("place")
                         }
@@ -53,8 +55,24 @@
                     }
                 }
                 let picker = try s.element("place")
-                s.expect(try s.menu(of: s.element("draft")), "Home;Search", "its options, rows of the menu")
                 s.expect(try s.held(ChoiceElementContract.icons, on: picker), ["test_dot.png", "test_wide.png"], "each with its picture")
+
+                // One row's picture goes, then every row's, and one comes back: the words, the names of the rows, stay.
+                let turns: [(said: String, pictures: [String: ImageSource], shown: [ImageSource?])] = [
+                    ("one gone", ["Search": "test_wide.png"], [nil, "test_wide.png"]), ("all gone", [:], [nil, nil]),
+                    ("one back", ["Home": "test_dot.png"], ["test_dot.png", nil]),
+                ]
+                for turn in turns {
+                    pictures.wrappedValue = turn.pictures
+                    let shown = { () throws -> [ImageSource?] in
+                        let held = try s.held(ChoiceElementContract.icons, on: picker) ?? []
+                        return held.isEmpty ? [nil, nil] : held
+                    }
+                    try s.settle { try shown() == turn.shown }
+                    s.expect(try shown(), turn.shown, "\(turn.said): the pictures of the rows")
+                    s.expect(try s.menu(of: s.element("draft")), "Home;Search", "\(turn.said): the rows' words")
+                    s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), 0, "\(turn.said): the row checked")
+                }
             },
             ConformanceCase("aPickerSelectingNoneChecksNoRow", proves: [
                 VerdictSubject(ChoiceElementContract.selectedIndex, on: MenuPickerContract.self),

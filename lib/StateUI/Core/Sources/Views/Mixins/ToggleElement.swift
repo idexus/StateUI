@@ -29,8 +29,9 @@ extension ToggleElement where Modified == Self {
     ///         .kind(.button)
     ///         .offIcon(.play)
     public func offIcon(_ value: ImageSource) -> Modified {
-        let icon = node.properties[IconElementContract.icon.token] ?? .nothing
-        if icon == .nothing { complain(ToggleElementContract.offIconAlone, code: .unsupportedContext) }
+        // A file with no name and a picture of no bytes are none.
+        let base = node.properties[IconElementContract.icon.token].flatMap(ImageSource.init(memberValue:))
+        if base?.isEmpty != false { complain(ToggleElementContract.offIconAlone, code: .unsupportedContext) }
         return setValue(ToggleElementContract.offIcon, value)
     }
 }

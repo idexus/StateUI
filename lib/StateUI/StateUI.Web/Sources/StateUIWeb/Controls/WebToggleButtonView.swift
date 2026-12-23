@@ -82,18 +82,17 @@ final class WebToggleButtonView: WebDOMView {
         attribute("disabled", enabled ? nil : "")
     }
 
-    /// Its words where they show, naming it either way, and the picture of the state it stands in - alone where
-    /// the words show not.
+    /// Its words where they show, and the picture of the state it stands in - alone where the words show not. Its name
+    /// for a screen reader is the element's to say, whatever shows.
     private func showFace() {
         var face = self.face
         face.hasText = !words.isEmpty
         if let icon = face.icon, notFound.contains(icon) { face.icon = nil }
         if let off = face.offIcon, notFound.contains(off) { face.offIcon = nil }
         let shown = face.shown(isOn: isOn)
-        // Holding content it shows that in place of its words and picture, which name it still.
+        // Holding content it shows that in place of its words and picture.
         let wordsShown = shown.text && contentLayout == nil
         caption.attribute("hidden", wordsShown ? nil : "")
-        attribute("aria-label", wordsShown || words.isEmpty ? nil : words)
         if let source = shown.picture {
             let image = picture ?? WebImageView()
             if picture == nil { WebRelay.insert(image.node, into: node, at: 0) }

@@ -51,7 +51,6 @@ final class ToggleContentTests: XCTestCase {
     /// a reader's way, made on a page alone - a menu and a bar show its words, say `content` is left out and never run
     /// the builder.
     func testAToggleHoldsContentOnAPageAlone() throws {
-        let before = SaidOnce.shared.everySaid.count
         let (page, bar, menu) = (Count(), Count(), Count())
         func toggle(_ count: Count) -> Toggle {
             Toggle("Notifications", isOn: true) { count.built += 1; return Text("Notifications") }
@@ -69,7 +68,7 @@ final class ToggleContentTests: XCTestCase {
         _ = Renders().render(VStack { Text("Page").toolbar { toggle(bar) } }.node)
         _ = Renders().render(VStack { Text("Page").contextMenu { toggle(menu) } }.node)
         XCTAssertEqual([bar.built, menu.built], [0, 0], "a bar and a menu never make it")
-        XCTAssertFalse(said(since: before, "content").isEmpty, "left out by name")
+        XCTAssertTrue(hasComplained(Toggle.leftOutOfAMenuOrABar(["content"])), "left out by name")
     }
 
     /// A PART FOLLOWS ITS TOGGLE ON AND OFF as the state bound to it turns, the content not made again.

@@ -203,4 +203,23 @@ final class WebButtonContentTests: XCTestCase {
         XCTAssertLessThanOrEqual(try box(layout, "right"), try box(arrow, "left") + 0.5, "the content clear of the arrow")
         XCTAssertEqual(try box(arrow, "right"), try box(button, "right"), accuracy: 1, "the arrow at the far edge")
     }
+
+    /// A button showing content holds the keyboard as its label changes: its picture going is no new button.
+    func testALabelChangedLeavesTheKeyboardOnTheButton() throws {
+        let picture = State<ImageSource?>(wrappedValue: .person)
+        let host = WebRuntime.running {
+            VStack {
+                Button(action: {}) { Label("Account", icon: picture.wrappedValue) } content: { Text("Account card") }
+            }
+        }
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.views(WebButtonView.self).first)
+        try WebBrowser.run("e.focus()", on: button.node)
+        XCTAssertTrue(try WebBrowser.truth("document.activeElement === e", on: button.node))
+        for next in [nil, ImageSource.star] {
+            picture.wrappedValue = next
+            host.runtime.pump.turn()
+            XCTAssertTrue(try WebBrowser.truth("document.activeElement === e", on: button.node))
+        }
+    }
 }

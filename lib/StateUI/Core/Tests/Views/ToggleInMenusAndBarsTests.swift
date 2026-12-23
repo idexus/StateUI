@@ -191,7 +191,8 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
     }
 
     /// Every member a `Toggle` can write is the entry's, left out or keeping it off - one of the three - in a menu
-    /// and on a bar alike; its words and value are its own, and being shown as a value is honored.
+    /// and on a bar alike; its words and value are its own, being shown as a value is honored, and where its picture
+    /// stands on a page is passed by in silence.
     func testEveryMemberAToggleWritesHasOneFate() {
         let own: Set<PropertyKey> = [TextElementContract.text.token, ToggleElementContract.isOn.token]
         for target in [MenuToggleContract.self, ToolbarToggleContract.self] as [any ElementContract.Type] {
@@ -206,7 +207,8 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
                         made.refusing.contains(member.name),
                     ].filter { $0 }.count
                     let honored = key == VisualElementContract.isVisible.token || own.contains(key)
-                    XCTAssertEqual(fates, honored ? 0 : 1, "\(target.name): \(key.name)")
+                    let silent = ProjectionRules.pageLook.contains(key)
+                    XCTAssertEqual(fates, honored || silent ? 0 : 1, "\(target.name): \(key.name)")
                 }
             }
         }

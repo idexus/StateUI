@@ -35,7 +35,8 @@ extension Node {
         made.made.identity = node.identity
 
         let shown = VisualElementContract.isVisible.token
-        for (key, value) in node.properties where !rules.own.contains(key) {
+        let own = rules.own.union(ProjectionRules.pageLook)
+        for (key, value) in node.properties where !own.contains(key) {
             if key == shown {
                 // A state written later than the value took it over.
                 made.hidden = node.driven[shown] == nil && value == .bool(false)
@@ -49,7 +50,7 @@ extension Node {
         }
         // A member from a state - carried, or read as the view is described - is read as the made node is
         // described where the context takes it, else refuses what refuses, else is left out.
-        for key in node.driven.keys where !rules.own.contains(key) {
+        for key in node.driven.keys where !own.contains(key) {
             if key == shown, node.driven[key]?.current != nil {
                 // Being shown from a state goes with the made node, which its holder reads as it is described.
                 made.made.driven[key] = node.driven[key]
@@ -62,7 +63,7 @@ extension Node {
             }
         }
         for read in node.describedReads {
-            guard let key = read.property, !rules.own.contains(key) else { continue }
+            guard let key = read.property, !own.contains(key) else { continue }
             if rules.readStates.contains(key) {
                 made.made.describedReads.append(read)
             } else if Self.refusesFromAState(key, rules) {

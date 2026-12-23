@@ -12,6 +12,7 @@ final class AndroidButtonViewTests: XCTestCase {
     static var allTests: [(String, (AndroidButtonViewTests) -> () throws -> Void)] {
         [
             ("testALinksWordsStandBesideItsPictureInATallerRow", testALinksWordsStandBesideItsPictureInATallerRow),
+            ("testAPictureComeBackStandsAtTheGapSaidNow", testAPictureComeBackStandsAtTheGapSaidNow),
             ("testAButtonIsAsBigAsItsWordsAndItsRoom", testAButtonIsAsBigAsItsWordsAndItsRoom),
             ("testAButtonNoLongerARoleWearsThePlainWords", testAButtonNoLongerARoleWearsThePlainWords),
             ("testAWideButtonWhosePaddingGoesStandsAsItsTwin", testAWideButtonWhosePaddingGoesStandsAsItsTwin),
@@ -52,6 +53,40 @@ final class AndroidButtonViewTests: XCTestCase {
             let link = try XCTUnwrap(host.views(AndroidButtonView.self).first)
             // Gravity's vertical bits: center 16, top 48.
             XCTAssertEqual(Java.callInt(link.reference, JavaAPI.getGravity) & 0x70, 0x10)
+        }
+    }
+
+    /// A gap said for one picture goes with it: the next, saying none, stands at the platform's own.
+    func testAPictureComeBackStandsAtTheGapSaidNow() throws {
+        try onMainActor {
+            let phase = State(wrappedValue: 0)
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                VStack {
+                    Button(action: {}) {
+                        let label = Label("Go", icon: phase.wrappedValue == 2 ? nil : .info)
+                        return phase.wrappedValue == 1 ? label.iconSpacing(31) : label
+                    }
+                    Toggle(isOn: true) {
+                        let label = Label("Go", icon: phase.wrappedValue == 2 ? nil : .info)
+                        return phase.wrappedValue == 1 ? label.iconSpacing(31) : label
+                    }
+                    .kind(.button)
+                }
+            }
+            host.layOut()
+            let button = try XCTUnwrap(host.views(AndroidButtonView.self).first)
+            let toggle = try XCTUnwrap(host.views(AndroidToggleButtonView.self).first)
+            let gaps = { [button.reference, toggle.reference].map { Java.callInt($0, JavaAPI.getCompoundDrawablePadding) } }
+            let own = gaps()
+            var said: [[Int32]] = []
+            for next in [1, 2, 3] {
+                phase.wrappedValue = next
+                host.runtime.pump.turn()
+                host.layOut()
+                said.append(gaps())
+            }
+            XCTAssertNotEqual(said[0], own, "a gap said is taken")
+            XCTAssertEqual(said[2], own, "a gap gone with its picture came back with the next")
         }
     }
 

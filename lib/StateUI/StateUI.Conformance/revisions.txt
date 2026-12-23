@@ -249,6 +249,6 @@ winui ToolbarSearchField 2
 gtk ToolbarSearchField 2
 gtk ToolbarGroup 2
 web Stepper 2
-MenuPicker 3
+MenuPicker 4
 gtk PageElement 2
 gtk IconElement 2

@@ -223,4 +223,15 @@ final class UIKitToolbarViewTests: XCTestCase {
         try XCTUnwrap(control, "a touch at its right end reaches a control").sendActions(for: .primaryActionTriggered)
         XCTAssertEqual(heard.values, ["bold"], "the leading action at the right")
     }
+
+    /// A button with a menu keeps its picture behind the bar's overflow, where it is a submenu.
+    func testASubmenuBehindTheOverflowKeepsItsButtonsPicture() throws {
+        var action = UIKitToolbarAction(
+            title: "Save", icon: .icon(.star), isEnabled: true, isDestructive: false, identifier: nil, perform: {}, element: nil)
+        XCTAssertNotNil(action.menuAction.image)
+        action.menu = UIKitToolbarMenu(opening: .click, entries: [.separator], inOverflow: [.separator])
+        let submenu = try XCTUnwrap(action.overflowEntry as? UIMenu)
+        XCTAssertEqual(submenu.title, "Save")
+        XCTAssertNotNil(submenu.image)
+    }
 }

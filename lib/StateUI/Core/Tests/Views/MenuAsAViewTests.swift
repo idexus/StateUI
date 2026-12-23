@@ -113,7 +113,8 @@ final class MenuAsAViewTests: XCTestCase {
     }
 
     /// Every member a menu writes is the submenu's, left out or keeping it out - one of the three; its words are its
-    /// own, its opening a submenu's by being one, and being shown as a value is honored.
+    /// own, its opening a submenu's by being one, being shown as a value is honored, and where its picture stands on a
+    /// page is passed by in silence.
     func testEveryMemberAMenuWritesHasOneFateInAMenu() {
         let own: Set<PropertyKey> = [TextElementContract.text.token, ButtonMenuElementContract.menuOpening.token]
         for contract in ButtonContract.worn {
@@ -125,7 +126,7 @@ final class MenuAsAViewTests: XCTestCase {
                 let made = Menu.entry(of: menu.node)
                 let fates = [made.made.properties[key] != nil, made.leftOut.contains(member.name),
                              made.refusing.contains(member.name)].filter { $0 }.count
-                XCTAssertEqual(fates, 1, "\(contract.name).\(member.name)")
+                XCTAssertEqual(fates, ProjectionRules.pageLook.contains(key) ? 0 : 1, "\(contract.name).\(member.name)")
             }
         }
     }

@@ -488,6 +488,24 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(runtime.tree.root?.first(type: .text)?.value(.text), .string("turns 1, bold true"))
     }
 
+    /// An open menu shows what it was opened with: a setting put out of reach since is not turned by the choice still coming.
+    func testASettingPutOutOfReachRefusesAChoiceStillComing() throws {
+        CheckedApplication.register()
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let entry = try XCTUnwrap(runtime.tree.root?.first(type: .menuToggle))
+        var disabled = HostPatch(id: entry.id, type: entry.type)
+        disabled.properties = [.isEnabled: .bool(false)]
+        entry.apply(disabled)
+        XCTAssertFalse(entry.isEffectivelyEnabled)
+
+        entry.chosen(in: runtime)
+        runtime.pump.turn()
+
+        XCTAssertEqual(runtime.tree.root?.first(type: .text)?.value(.text), .string("turns 0, bold false"))
+    }
+
     /// The back button's words, where the page below says none, are the library's own in the system's language.
     func testTheBackButtonSpeaksTheSystemsLanguage() throws {
         let runtime = runtime(node("window", .window, children: [

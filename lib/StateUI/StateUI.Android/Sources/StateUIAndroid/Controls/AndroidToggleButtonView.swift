@@ -91,7 +91,7 @@ final class AndroidToggleButtonView: AndroidToggleView {
         withExtendedLifetime(held) {
             Java.callStatic(
                 JavaAPI.views, JavaAPI.setIcon, .object(reference), .object(held?.bitmap.reference),
-                .int(AndroidButtonView.position(of: placement.side)), .int(placement.spacing.map(pixels) ?? -1),
+                .int(AndroidButtonView.position(of: placement.side)), .int(iconGap(placement.spacing)),
                 .int(size.width), .int(size.height), .int(outset), .int(0), .object(nil), .bool(false), .int(0), .int(0),
                 .int(0), .int(0))
         }

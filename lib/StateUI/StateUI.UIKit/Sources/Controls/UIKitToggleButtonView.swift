@@ -83,15 +83,15 @@ final class UIKitToggleButtonView: UIButton {
         showFace()
     }
 
-    /// Its words, its title where they stand in sight, naming it either way; the picture of the state it stands in.
+    /// Its words, its title where they stand in sight; the picture of the state it stands in. Its name for VoiceOver is the
+    /// element's to say (`applyAccessibility`), whatever shows.
     private func showFace() {
         let shown = face.shown(isOn: isSelected)
-        // Holding content it shows that in place of its words, which name it still; the host layer hands it no picture.
+        // Holding content it shows that in place of its words; the host layer hands it no picture.
         configuration?.title = words.isEmpty || !shown.text || contentLayout != nil ? nil : words
         configuration?.image = shown.picture
         configuration?.imagePlacement = UIKitButtonView.placement(of: side)
         configuration?.imagePadding = spacing ?? 8
-        accessibilityLabel = words.isEmpty ? nil : words
     }
 
     /// Stands `item` as its content, laid out in `direction`; nil stands none.
