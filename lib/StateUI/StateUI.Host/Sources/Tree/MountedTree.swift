@@ -737,7 +737,7 @@
         frameCollectors.remove(element.mount)
         presents(element, [], before: states)
         left(element.mount)
-        changes.left(element.mount)
+        if element.layoutProgram != nil { changes.left(element.mount) }
         travelingLayouts.remove(mount: element.mount)
         if !kept { released(element) }
     }

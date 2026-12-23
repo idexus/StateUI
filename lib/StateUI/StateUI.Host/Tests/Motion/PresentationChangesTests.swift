@@ -627,6 +627,46 @@ final class PresentationChangesTests: XCTestCase {
                        "stopped at its unfinished destination")
     }
 
+    /// A RUN OF TWO NUMBERS CUT SHORT ENDS THE CHANGE OF THE NUMBER TAKEN OUT OF IT, and goes on for the change of the other:
+    /// two plain writes of one turn travel together, whoever made each.
+    func testARunCutShortEndsTheChangeOfTheNumberTakenAlone() throws {
+        for own in [false, true] {
+            let table = State(wrappedValue: Table())
+            let panel = Control<Stack>()
+            let clock = WoundClock()
+            Renderer.shared.setApplication(OneWindowApplication {
+                VStack {
+                    Text("panel").translationX(table.projectedValue.turn).scaleX(table.projectedValue.zoom)
+                }
+                .control(panel)
+                .motionLaw(.eased(.milliseconds(200), curve: .linear), for: table.projectedValue)
+            })
+            let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+            runtime.connectWindow()
+            runtime.pump.turn()
+            func frame(_ time: Double) {
+                runtime.pump.turn()
+                clock.time = time
+                runtime.displayCycle.frame(now: time)
+            }
+
+            frame(0)
+            table.wrappedValue.turn = 100
+            let change = try panel.presentationChange { table.wrappedValue.zoom = 2 }
+            frame(16)
+            frame(32)
+            XCTAssertNil(change.answered.settled)
+
+            if own { table.wrappedValue.zoom = 3 } else { table.wrappedValue.turn = 200 }
+            frame(48)
+            frame(64)
+            XCTAssertEqual(change.answered.settled, own ? .interrupted : nil, "own: \(own)")
+            frame(400)
+            frame(416)
+            XCTAssertEqual(change.answered.settled, own ? .interrupted : .settled, "own: \(own)")
+        }
+    }
+
     /// A CHANGE WAITS FOR A STATE CONVERTED FROM THE ONE IT SENT, shown under its view in its place.
     func testAChangeWaitsForAStateConvertedFromTheOneItSent() throws {
         let part = State(wrappedValue: 0.0)

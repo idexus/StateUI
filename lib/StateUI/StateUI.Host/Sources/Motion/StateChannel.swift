@@ -61,7 +61,8 @@ final class StateChannel {
     /// Whether any run of this channel is under way.
     var isActive: Bool { !runs.isEmpty }
 
-    /// Told what becomes of a run, or of a write a hand holds back, by its number and the lanes traveling in it.
+    /// Told what becomes of a run, or of a write a hand holds back, by its number, and of which of its lanes: a run cut
+    /// short ends for those taken out of it, and goes on with the rest.
     let watch: (Int, [Int], StateRunNews) -> Void
 
     init(
@@ -384,7 +385,7 @@ final class StateChannel {
             if let completion = run.completion {
                 emit(self, nil, answer(completion, as: result), .animation)
             }
-            watch(number, run.lanes, .ended(result))
+            watch(number, run.lanes.filter(lanes.contains), .ended(result))
 
             let target = AnimationTarget.state(attachment.state, run: number)
             guard !kept.isEmpty, let animation = animator.animation(for: target) else {

@@ -9,6 +9,9 @@
 struct LayoutProgramChange: Equatable {
     var number: UInt64 = 0
     var places: [Int: HostPlacement] = [:]
+
+    /// The views among them no description moved: where the motion set out did, so the parameters sent them.
+    var carried: Set<Int> = []
 }
 
 /// What an element running a layout program keeps to ask it in its own frame: where its motion set out, and what
@@ -65,7 +68,9 @@ struct LayoutProgramRequest: Equatable {
             if !places.isEmpty {
                 // Built again to say the same, only the other place the motion set out from moved a view.
                 if another { described = (last.from == from ? places : moved(settingOut: last.from)).keys.sorted() }
-                change = LayoutProgramChange(number: change.number &+ 1, places: places)
+                change = LayoutProgramChange(
+                    number: change.number &+ 1, places: places,
+                    carried: Set(places.keys).subtracting(another ? described ?? [] : []))
             }
         }
         let answer = place(samples, from, room.width, room.height)

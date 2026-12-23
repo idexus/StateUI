@@ -232,8 +232,10 @@ view under the handle's is no part of the change, whoever wrote it.
 
 A state's change says which numbers of it the writes sent (`HostSentState.lanes`), and a
 run says which travel in it, so a group takes the runs of those numbers alone: another
-number of the same state goes its own way beside them, whoever sent it. A value the
-state had already sends nothing. The states converted from one a change writes are sent
+number of the same state goes its own way beside them, whoever sent it - in the same run
+too, where two plain writes of one turn crossed together: a run cut short ends for the
+numbers taken out of it, and goes on for the others. A value the state had already sends
+nothing. The states converted from one a change writes are sent
 with it.
 
 A layout's program moves views no run tells of: each goes to its place on its own way
@@ -250,8 +252,8 @@ nor for its parameters, which somebody else may keep moving:
   again, its motion having set out from another place, is no other, and neither is a room
   that moves beside it: a description is measured in the room the last frame stood in;
 - numbers the change sent arrived - their run at its end, at once, by an engine, or as a
-  hand let go: the views they carry along in each layout they run (`carriedChildren`) come
-  on behind, and are waited for, looked at once as the arrival is shown
+  hand let go: the views they carry along in each layout they run, or send off by where
+  their motion set out (`carriedChildren`), come on behind, and are waited for, looked at once as the arrival is shown
   (`childrenFollow`). The numbers sent on meanwhile send those views past where the change
   sent them, and interrupt it as they would its run;
 - a view gone before it came to its place never comes: interrupted. A layout in a room of

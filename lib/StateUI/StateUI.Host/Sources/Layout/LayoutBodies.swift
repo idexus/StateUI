@@ -10,7 +10,8 @@
 /// Design: docs/design/host/layout.md#bodies
 struct LayoutBodies: Equatable, Sendable {
     /// One body: its shift's lanes, how fast each goes, per second, the spring that pulls it onto its place, how long
-    /// it has moved since it was last set or carried, in milliseconds, and whether its place carried it since it was set.
+    /// it has moved since it was last set or carried, in milliseconds, and whether its layout's parameters, or its place's
+    /// moves, are what it is on its way by.
     struct Body: Equatable, Sendable {
         var lanes: [Double]
         var velocity: [Double]
@@ -50,10 +51,12 @@ struct LayoutBodies: Equatable, Sendable {
     subscript(identity: Int) -> Body? { bodies[identity] }
 
     /// Puts the view `identity` in the world at `lanes` from its place, going `velocity`, on `spring`, at `now` - the
-    /// world's clock starting there where it held no body.
-    mutating func set(_ identity: Int, lanes: [Double], velocity: [Double], spring: HostLayoutBody, at now: Double) {
+    /// world's clock starting there where it held no body; `carried` where its layout's parameters sent it.
+    mutating func set(
+        _ identity: Int, lanes: [Double], velocity: [Double], spring: HostLayoutBody, at now: Double, carried: Bool = false
+    ) {
         if isEmpty { (stepped, owed) = (now, 0) }
-        bodies[identity] = Body(lanes: lanes, velocity: velocity, spring: spring)
+        bodies[identity] = Body(lanes: lanes, velocity: velocity, spring: spring, carried: carried)
     }
 
     /// Carries the view `identity` by `moved` - its place having moved the other way under it - a body on `spring`

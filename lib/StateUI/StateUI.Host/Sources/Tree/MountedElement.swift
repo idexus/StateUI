@@ -371,7 +371,7 @@
         }
     }
 
-    /// The children on their way because their places carried them, by their keys.
+    /// The children on their way by the layout's parameters, by their keys.
     var carriedChildren: [Int] { programPresentation.carried }
 
     /// Takes the way the child `key` is on for a change to wait for; nil where it stands at its place.

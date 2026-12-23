@@ -44,7 +44,8 @@ struct LayoutProgramPresentation {
     /// Whether a child is still on its way to its place.
     var moves: Bool { !bodies.isEmpty }
 
-    /// The children on their way because their places carried them, by key, in order.
+    /// The children on their way by the layout's parameters - carried along by their places, or sent off by where the motion
+    /// set out - by key, in order.
     var carried: [Int] { bodies.bodies.keys.sorted().filter { bodies[$0]?.carried == true } }
 
     /// Takes the way the child `key` is on, by its number, for whoever waits for it; nil where it stands at its place.
@@ -92,14 +93,17 @@ struct LayoutProgramPresentation {
                 let going = bodies[view.key]
                 if shift != .none || going != nil {
                     let velocity = going?.velocity ?? LayoutShift.none.lanes
-                    bodies.set(view.key, lanes: shift.lanes, velocity: velocity, spring: body, at: now)
+                    bodies.set(
+                        view.key, lanes: shift.lanes, velocity: velocity, spring: body, at: now,
+                        carried: change.carried.contains(view.key))
                 }
                 last = discrete
             } else if let roomMoved, let standing = stood[view.key],
                       PlaceJump.jumps(from: standing.target.bounds, to: view.target.bounds, as: roomMoved) {
                 let going = bodies[view.key]
                 bodies.set(view.key, lanes: LayoutShift(from: standing.shown, to: view.target).lanes,
-                           velocity: going?.velocity ?? LayoutShift.none.lanes, spring: body, at: now)
+                           velocity: going?.velocity ?? LayoutShift.none.lanes, spring: body, at: now,
+                           carried: going?.carried ?? false)
                 last = view.target
             }
             if body.follows, let last, last != view.target {

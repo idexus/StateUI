@@ -303,6 +303,31 @@ final class ChildrenOfAChangeTests: XCTestCase {
         }
     }
 
+    /// CHILDREN SENT OFF BY WHERE A NUMBER'S MOTION SET OUT ARE THE CHANGE'S THAT SENT THE NUMBER, though nothing carries them.
+    func testAChangeWaitsForChildrenItsMotionsStartSendsOff() throws {
+        let phase = State(wrappedValue: 0.0)
+        let panel = Control<Stack>()
+        let bench = try RowBench(reducesMotion: false) {
+            VStack {
+                Layout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at, start in
+                    (0..<2).map { Placement(Rect(x: (Double($0) - at) * 100, y: start * 50, width: 10, height: 10)) }
+                }
+                .layoutBodies(.onChange(response: .milliseconds(900)))
+                .motionLaw(.none, for: phase.projectedValue)
+            }
+            .control(panel)
+        }
+
+        let change = try panel.presentationChange { phase.wrappedValue = 1 }
+        bench.frames(4)
+        XCTAssertTrue(bench.runtime.tree.layoutBodiesMove, "on their way down")
+        XCTAssertNil(change.answered.settled, "its own number sent them off")
+
+        bench.frames(240)
+        XCTAssertFalse(bench.runtime.tree.layoutBodiesMove)
+        XCTAssertEqual(change.answered.settled, .settled)
+    }
+
     /// A LAYOUT WHOSE ROOM GOES KEEPS NO CHANGE WAITING: its children are shown nowhere, and their ways end in their own time.
     func testALayoutWithNoRoomEndsItsChildrensWays() throws {
         let scene = RowScene()

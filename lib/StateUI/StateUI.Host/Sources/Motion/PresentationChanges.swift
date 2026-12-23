@@ -50,8 +50,9 @@
         /// is the change's.
         var descriptions: Set<UInt64> = []
 
-        /// The states the change's writes sent somewhere that are shown under the view and have no channel yet, until a
-        /// run of each is taken.
+        /// The numbers the change's writes sent somewhere, of each state shown under the view; and those of them that have no
+        /// channel yet, until a run of each is taken.
+        var sent: [Int32: Lanes] = [:]
         var states: Set<Int32> = []
 
         /// The states of those an engine of the application's animates, each by the destination it was handed: no run
@@ -144,6 +145,7 @@
             for each in change.states where tree.shows(each.state, under: element.mount) {
                 let state = each.state
                 var landed = Lanes(rawValue: each.lanes)
+                group.sent[state] = landed
                 if let movement = core.engineMovement(of: state) {
                     if movement.ended == nil { group.engines[state] = movement.sent } else { group.arrived[state] = landed }
                     continue
@@ -164,7 +166,7 @@
         }
     }
 
-    /// What became of the run `number` of `state`, or of its write a hand holds back, `lanes` traveling in it.
+    /// What became of `lanes` of the run `number` of `state`, or of its write a hand holds back.
     func heard(_ news: StateRunNews, of number: Int, lanes: [Int], of state: Int32) {
         let run = Member.run(state: state, number: number)
         switch news {
@@ -177,14 +179,18 @@
                 group.members.insert(.run(state: state, number: next))
             }
         case .ended(let result):
-            recent[state]?[number] = nil
+            // The lanes left in a run cut short go on under its number.
+            let left = recent[state]?[number]?.subtracting(Lanes(lanes)) ?? []
+            recent[state]?[number] = left.isEmpty ? nil : left
             if recent[state]?.isEmpty == true { recent[state] = nil }
-            if result == .reached {
-                for group in opened + waiting where group.members.contains(run) {
-                    group.arrived[state, default: []].formUnion(Lanes(lanes))
-                }
+            for group in opened + waiting where group.members.contains(run) {
+                let own = Lanes(lanes).intersection(group.sent[state] ?? [])
+                guard !own.isEmpty else { continue }
+
+                group.members.remove(run)
+                if result == .reached { group.arrived[state, default: []].formUnion(own) } else { group.interrupted = true }
             }
-            ended(run, as: result == .reached ? .rested : .interrupted)
+            settle()
         }
     }
 
