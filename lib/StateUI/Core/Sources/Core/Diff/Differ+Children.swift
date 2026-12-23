@@ -64,7 +64,7 @@ extension Differ {
     private func childWork(_ children: [Node], at index: Int, matching: ChildMatching,
                            under parent: ElementID, placer: NodeType?, atPageRoot: Bool) -> ElementWork? {
         let written = children[index]
-        if let scope = identityScopes.last, let key = written.identity, scope.reserves(key) {
+        if !matching.isABarsGroup, let scope = identityScopes.last, let key = written.identity, scope.reserves(key) {
             guard scope.claim(key) else { return nil }
             let old = scope.previous[key]
             let id = old?.rendered.id ?? .numbered(allocateElementId())
@@ -224,6 +224,10 @@ final class ChildMatching {
     /// Nodes put in by hand with no identity of their own, matched by position among themselves.
     let unkeyed: [RenderedNode]
 
+    /// Whether they are a bar's items, held in the bar's own native views: no identity scope carries one to another bar.
+    /// Design: docs/design/core/identity-and-diffing.md#identity-across-branches
+    let isABarsGroup: Bool
+
     var claimed: Set<ElementID> = []
     var used: Set<ElementID> = []
     var unkeyedSoFar = 0
@@ -231,6 +235,7 @@ final class ChildMatching {
 
     init(_ rendered: [RenderedNode], under parent: NodeType) {
         self.rendered = rendered
+        isABarsGroup = parent == .toolbarGroup
         unkeyed = rendered.filter {
             $0.key == nil && $0.identity == nil && (parent != .splitView || $0.type != .splitDivider)
         }

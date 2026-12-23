@@ -247,7 +247,7 @@ final class UIKitBarSearchTests: XCTestCase {
                 if collapse == .automatic {
                     let page = try XCTUnwrap(controller(in: host))
                     XCTAssertEqual(field()?.searchTextField.becomeFirstResponder(), true)
-                    for _ in 0..<3 { host.settle { false } }
+                    host.settle { !atTheFoot() }
                     XCTAssertTrue(atTheFoot(), "typed into where it stands: \(String(describing: field()?.superview))")
                     XCTAssertEqual(page.navigationController?.isNavigationBarHidden, false, "the page's own bar in sight")
                     XCTAssertNil(field()?.searchTextField.backgroundColor, "the field's own look")

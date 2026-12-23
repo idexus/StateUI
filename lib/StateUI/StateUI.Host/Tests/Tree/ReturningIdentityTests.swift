@@ -35,6 +35,40 @@ final class ReturningIdentityTests: XCTestCase {
         XCTAssertTrue(fields.original.places.isEmpty)
     }
 
+    /// AN IDENTITY SCOPE CARRIES NO ITEM FROM ONE BAR TO ANOTHER, though it names it: a bar holds its items in native views of
+    /// its own - as the item's edge changes, from one toolbar of the page's to another, and between a toolbar in content and the
+    /// page's own.
+    func testAScopedItemIsAnotherOnAnotherBar() throws {
+        let query = State(wrappedValue: "")
+        let field = { SearchField(query.projectedValue).id("search") }
+        let pages: [(road: String, page: (Bool) -> any View)] = [
+            ("the edge changes", { away in Text("Page").toolbar(away ? .bottom : .top) { field() } }),
+            ("another toolbar of the page's", { away in
+                Text("Page").toolbar { if !away { field() } }.toolbar(.bottom) { if away { field() } }
+            }),
+            ("a toolbar in content", { away in
+                VStack { if away { Toolbar { field() } } }.toolbar { if !away { field() } }
+            }),
+        ]
+        for (road, page) in pages {
+            let away = State(wrappedValue: false)
+            Renderer.shared.setApplication(OneWindowApplication {
+                VStack { AnyView(page(away.wrappedValue)) }.identityScope(keeping: ["search"])
+            })
+            let runtime = HostRuntime(clock: WoundClock(), reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+            runtime.connectWindow()
+            runtime.pump.turn()
+            var standing = try XCTUnwrap(runtime.tree.root?.first(type: .toolbarSearchField), road)
+            for moved in [true, false] {
+                away.wrappedValue = moved
+                runtime.pump.turn()
+                let field = try XCTUnwrap(runtime.tree.root?.first(type: .toolbarSearchField), road)
+                XCTAssertFalse(field === standing, "\(road), away: \(moved)")
+                standing = field
+            }
+        }
+    }
+
     /// A removed field's late edit changes neither the binding it shared nor what its replacement heard.
     func testALateEditOfARemovedFieldReachesNothing() throws {
         let fields = Fields()
