@@ -926,6 +926,44 @@ final class PresentationChangesTests: XCTestCase {
         runtime.tree.changes.heard(.ended(.stopped), of: 77, lanes: [0], of: state)
     }
 
+
+    /// A CHANNEL THAT OPENS WITH THE CHANGE'S OWN PATCH LANDS NOTHING THE RENDER IS STILL TO SEND: a button let out of its disabled
+    /// look goes on to where the change's new scale puts it, and the change waits for it.
+    func testAChannelOpeningWithThePatchLeavesTheRunToComeToTheChange() throws {
+        let (locked, scale, panel) = (State(wrappedValue: true), State(wrappedValue: 1.0), Control<Stack>())
+        let part = State(wrappedValue: 1.0)
+        let clock = WoundClock()
+        Renderer.shared.setApplication(OneWindowApplication {
+            let across = scale.wrappedValue
+            let shown = part.projectedValue.convert { $0 * across }
+            VStack {
+                Button("Go").scale(shown)
+                    .isEnabled(!locked.wrappedValue)
+                    .controlState(.disabled) { $0.scale(0.5) }
+            }
+            .control(panel)
+            .motionLaw(.eased(.milliseconds(4_000), curve: .linear), for: shown)
+        })
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        func frame(_ time: Double) {
+            runtime.pump.turn()
+            clock.time = time
+            runtime.displayCycle.frame(now: time)
+        }
+
+        frame(0)
+        let change = try panel.presentationChange {
+            locked.wrappedValue = false
+            scale.wrappedValue = 3
+        }
+        for time in [16.0, 32, 48, 64, 2_000] { frame(time) }
+        XCTAssertTrue(runtime.animator.isMoving)
+        XCTAssertNil(change.answered.settled, "the button is on its way to where the new scale puts it")
+        for time in [5_000.0, 5_016, 5_032] { frame(time) }
+        XCTAssertEqual(change.answered.settled, .settled)
+    }
+
 }
 
 /// A state of two numbers: one places a layout, one scales a line beside it.

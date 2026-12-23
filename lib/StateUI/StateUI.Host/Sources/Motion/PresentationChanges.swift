@@ -187,7 +187,8 @@
                 group.arrived.take(own, of: state)
             }
         case .landed:
-            for group in groups {
+            // A channel opening as a patch is applied stands where its state stood: what the render sent is still to cross.
+            for group in waiting {
                 let own = (group.states[state] ?? []).intersection(lanes)
                 guard !own.isEmpty else { continue }
 
