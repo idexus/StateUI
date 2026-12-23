@@ -21,19 +21,24 @@ extension MountedElement {
     /// Design: docs/design/host/motion.md#layout-motion
     func carryLayouts(_ changed: Set<PropertyKey>) {
         typealias Bounds = VisualElementContract
-        guard let placed = tree?.travelingLayouts.placed(mount)?.place else { return }
-        var distance = Size(
-            width: moved([Bounds.width.token, SpacerContract.preferredWidth.token], among: changed, from: placed.width,
+        let widths: Set<PropertyKey> = [Bounds.width.token, SpacerContract.preferredWidth.token]
+        let heights: Set<PropertyKey> = [Bounds.height.token, SpacerContract.preferredHeight.token]
+        var sides: MotionLanes = []
+        if !changed.isDisjoint(with: widths) { sides.insert(.width) }
+        if !changed.isDisjoint(with: heights) { sides.insert(.height) }
+        guard !sides.isEmpty, let placed = tree?.travelingLayouts.placed(mount)?.place else { return }
+
+        let distance = Size(
+            width: moved(widths, among: changed, from: placed.width,
                          within: (Bounds.minimumWidth.token, Bounds.maximumWidth.token)),
-            height: moved([Bounds.height.token, SpacerContract.preferredHeight.token], among: changed, from: placed.height,
+            height: moved(heights, among: changed, from: placed.height,
                           within: (Bounds.minimumHeight.token, Bounds.maximumHeight.token)))
-        guard distance != .zero else { return }
         let window = enclosing(type: .window)?.mount ?? 0
         var each = parent
-        while let holder = each, distance != .zero, holder.type != .itemsView {
-            holder.native.travelingPlaces?.carry(distance, by: mount, in: window)
-            if holder.value(Bounds.width.token) != nil { distance.width = 0 }
-            if holder.value(Bounds.height.token) != nil { distance.height = 0 }
+        while let holder = each, !sides.isEmpty, holder.type != .itemsView {
+            holder.native.travelingPlaces?.carry(distance, along: sides, by: mount, in: window)
+            if holder.value(Bounds.width.token) != nil { sides.remove(.width) }
+            if holder.value(Bounds.height.token) != nil { sides.remove(.height) }
             each = holder.parent
         }
     }

@@ -311,8 +311,10 @@ child stands on the way. Why an arrangement happens decides everything:
   came too, as a body reading that size has one beside every move of it: a child
   whose place moved along that side no further than the size did goes with it at
   once; what moved further, or stands elsewhere among the others - and what stands
-  after one that does - the patch sent, and it travels, as does all of the other side. Reading a state never changes how the size bound to it moves a layout. The
-  element tells every layout around it how far it moved
+  after one that does - the patch sent, and it travels, as does all of the other side.
+  Reading a state never changes how the size bound to it moves a layout. The
+  element tells every layout around it how far each side stands from where it was
+  placed, nought where it came back
   (`MountedElement.carryLayouts`, `TravelingPlaces.carry`), up to one stating that
   side itself, for the next layout pass alone: WinUI and the Web leave out a layout
   whose children stand as they did, and say when a window's pass is over (`passEnded`).

@@ -479,7 +479,7 @@ final class TravelingLayoutsTests: XCTestCase {
         arrange(100, patched: true)
         for (time, width) in [(20.0, 110.0), (40, 120), (60, 130), (80, 140)] {
             layout.frame(at: time)
-            if patched { layout.places.carry(Size(width: 10, height: 10), by: 9, in: 1) }
+            if patched { layout.places.carry(Size(width: 10, height: 0), by: 9, in: 1) }
             arrange(width, patched: patched)
         }
         layout.frame(at: 100)
@@ -525,6 +525,7 @@ final class TravelingLayoutsTests: XCTestCase {
         XCTAssertNotNil(caption.wordsFrame, "turning, framed")
 
         layout.places.layoutMotion = HostLayoutMotion(law: .none, lanes: .all)
+        layout.places.carry(Size(width: 40, height: 0), by: 9, in: 1)
         layout.arrange(
             [(caption, 1, Rect(x: 0, y: 0, width: 140, height: 21))], measured: [1], words: words, anchors: [1: .middle])
 
@@ -841,6 +842,17 @@ final class TravelingLayoutsTests: XCTestCase {
     /// The place of a 100 x 40 row: the `index`th down a stack unless `y` says where.
     private static func row(_ index: Int, x: Double = 0, y: Double? = nil, height: Double = 40) -> Rect {
         Rect(x: x, y: y ?? Double(index) * 40, width: 100, height: height)
+    }
+
+    /// A window that goes takes the count of its passes with it.
+    func testAWindowTakesItsLayoutPassWithIt() {
+        let layouts = TravelingLayouts(
+            animator: Animator(), now: { 0 }, reducesMotion: { false })
+        for mount in UInt64(1)...100 {
+            layouts.passEnded(in: mount)
+            layouts.remove(mount: mount)
+        }
+        XCTAssertTrue(layouts.passes.isEmpty, "the windows are gone")
     }
 }
 

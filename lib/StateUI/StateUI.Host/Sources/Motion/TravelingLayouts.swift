@@ -100,8 +100,8 @@ extension PlacedView {
     private var transfers: [UInt64: ScopedLayoutMove] = [:]
     private var seats: [UInt64: Seat] = [:]
 
-    /// How many views have a seat.
-    var entries: Int { seats.count + inFront.count }
+    /// How many entries the tables hold: a seat a view, and a count a window.
+    var entries: Int { seats.count + inFront.count + passes.count }
 
     /// The children a shared entry draws in front of their siblings, by mount, each with how many entries do.
     private var inFront: [UInt64: Int] = [:]
@@ -289,6 +289,16 @@ extension PlacedView {
         return lanes
     }
 
+    /// The lanes along which `target` stands elsewhere than `from`.
+    private static func lanes(from: Rect, to target: Rect) -> MotionLanes {
+        var lanes: MotionLanes = []
+        if from.x != target.x { lanes.insert(.x) }
+        if from.y != target.y { lanes.insert(.y) }
+        if from.width != target.width { lanes.insert(.width) }
+        if from.height != target.height { lanes.insert(.height) }
+        return lanes
+    }
+
     /// Stands `view` at `target`, or on its way there; `stated` are the sides it sizes itself, and a view laying out
     /// `words` in the frame it is given is measured by `natural` at the width it is bound for as its place sets out,
     /// standing them by `anchor`.
@@ -368,9 +378,11 @@ extension PlacedView {
         let lanes = arrangement.lanes.subtracting(stated)
         let anchorMoves = framesWords && formerAnchor != anchor && arrangement.law.animates
 
-        // A room moving by itself takes the box at once; words still turning to their anchor go on there.
-        if lanes.isEmpty, !arrangement.joins, framesWords, let running, Self.turns(running, toward: anchor, at: now()),
-           Self.isReal(target) {
+        // A room or a size moving by itself takes the box at once; words still turning to their anchor go on there, but
+        // where the patch says to move nothing.
+        let travels = !lanes.isDisjoint(with: Self.lanes(from: from, to: target))
+        if !travels, arrangement.law.animates || !arrangement.joins, framesWords, let running,
+           Self.turns(running, toward: anchor, at: now()), Self.isReal(target) {
             return goOnTurning(view, mount: mount, at: target, toward: anchor, running: running, natural: natural)
         }
         guard !lanes.isEmpty || anchorMoves, Self.isReal(from), Self.isReal(target) else {
@@ -533,6 +545,7 @@ extension PlacedView {
 
     /// Forgets the place of an element that leaves the tree.
     public func remove(mount: UInt64) {
+        passes[mount] = nil
         transfers[mount] = nil
         arrivals.remove(mount)
         if let view = seats[mount]?.view { Self.stand(view, wordsIn: nil) }

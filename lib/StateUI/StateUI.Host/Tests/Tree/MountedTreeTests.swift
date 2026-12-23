@@ -996,6 +996,15 @@ final class MountedTreeTests: XCTestCase {
         tree.present(states: [722: .lanes([0.5])], properties: [:])
         XCTAssertEqual(carried(), [:], "what moves no place carries none")
 
+        // Presented twice before a pass, each side stands as far as it is now from where it was placed.
+        tree.present(states: [720: .lanes([120])], properties: [:])
+        tree.present(states: [721: .lanes([40])], properties: [:])
+        let both = Size(width: 20, height: 10)
+        XCTAssertEqual(carried(), ["bare": both, "inner": both, "stated": both, "outer": down], "both sides")
+        tree.present(states: [720: .lanes([120])], properties: [:])
+        tree.present(states: [720: .lanes([100])], properties: [:])
+        XCTAssertEqual(carried(), [:], "a size that came back carries nothing")
+
         // A size its most holds moves nothing further than it stands.
         var held100 = HostPatch(id: .named("panel"), type: .text)
         held100.properties = [VisualElementContract.maximumWidth.token: .number(100)]

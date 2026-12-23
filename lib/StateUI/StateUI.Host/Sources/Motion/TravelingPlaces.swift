@@ -28,7 +28,9 @@
     /// How far the sizes in the layout moved by themselves, together.
     var carried: Size {
         guard movedIn.pass == travelingLayouts?.passes[movedIn.window] ?? 0 else { return .zero }
-        return moved.values.reduce(.zero) { Size(width: $0.width + $1.width, height: $0.height + $1.height) }
+        // In the elements' order: the same sizes are one sum, whatever order the dictionary keeps them in.
+        return moved.keys.sorted().compactMap { moved[$0] }
+            .reduce(.zero) { Size(width: $0.width + $1.width, height: $0.height + $1.height) }
     }
 
     /// The children as the last arrangement placed them, in order; as this one has so far, and whether it stands others
@@ -58,13 +60,16 @@
         patched = true
     }
 
-    /// Notes that the size of the element `mount`, in the layout or in one it holds, moved by itself by `distance` since
-    /// it was placed, in `window`: a child the next arrangement places no further than such sizes moved goes with them at
-    /// once, though a patch came too.
-    func carry(_ distance: Size, by mount: UInt64, in window: UInt64) {
+    /// Notes that the size of the element `mount`, in the layout or in one it holds, stands `distance` from where it was
+    /// placed, moved there by itself in `window` - along `sides`, the others as they were noted: a child the next
+    /// arrangement places no further than such sizes moved goes with them at once, though a patch came too.
+    func carry(_ distance: Size, along sides: MotionLanes = [.width, .height], by mount: UInt64, in window: UInt64) {
         let pass = travelingLayouts?.passes[window] ?? 0
         if movedIn != (window, pass) { moved = [:] }
-        moved[mount] = distance
+        var now = moved[mount] ?? .zero
+        if sides.contains(.width) { now.width = distance.width }
+        if sides.contains(.height) { now.height = distance.height }
+        moved[mount] = now == .zero ? nil : now
         movedIn = (window, pass)
     }
 
@@ -117,10 +122,7 @@
         }
         placing.append(mount)
         if carrying != .zero, !reordered, values.body?.host?.follows != true {
-            let lanes = travelingLayouts.lanes(of: mount, to: place, within: carrying)
-            arrangement.lanes.subtract(lanes)
-            // Nothing of it travels: words turning to their anchor go on, as in a room moving by itself.
-            if !lanes.isEmpty, arrangement.lanes.isEmpty { arrangement.joins = false }
+            arrangement.lanes.subtract(travelingLayouts.lanes(of: mount, to: place, within: carrying))
         }
         travelingLayouts.place(
             view, mount: mount, at: place, stated: stated, words: values.words, anchor: values.wordsAnchor,

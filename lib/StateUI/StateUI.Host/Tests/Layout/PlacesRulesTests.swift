@@ -352,6 +352,22 @@ final class PlacesRulesTests: XCTestCase {
         XCTAssertEqual(MountedElement.arrangedProperties.intersection(MountedElement.unmeasuredProperties), [])
         XCTAssertTrue(MountedElement.unmeasuredProperties.isSuperset(of: MountedElement.transformProperties))
     }
+
+    /// HOW FAR SEVERAL SIZES MOVED IS ONE SUM, in their elements' order: what a child is held to turns on no dictionary's.
+    func testCarryingDistancesAreSummedInMountOrder() {
+        var sums = Set<Double>()
+        for offset in UInt64(0)..<128 {
+            let places = TravelingPlaces()
+            let layouts = TravelingLayouts(
+                animator: Animator(), now: { 0 }, reducesMotion: { false })
+            places.travelingLayouts = layouts
+            places.carry(Size(width: 1.1, height: 0), by: offset + 1, in: 1)
+            places.carry(Size(width: 2.2, height: 0), by: offset + 2, in: 1)
+            places.carry(Size(width: 3.3, height: 0), by: offset + 3, in: 1)
+            sums.insert(places.carried.width)
+        }
+        XCTAssertEqual(sums, [6.6], "one sum however the dictionary is laid out")
+    }
 }
 
 /// A view that stands where it is placed.
