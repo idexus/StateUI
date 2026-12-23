@@ -346,14 +346,13 @@
             child.participation(answer.children.indices.contains(index) && answer.children[index].target.measuringOnly)
         }
         let placed = programPresentation.take(
-            answer, change: programRequest.change, layoutBodies: bodies, locals: children.map(\.placedLocal),
-            room: laidOutRoom.map { Size(width: $0.width, height: $0.height) }, at: now, reducesMotion: reducesMotion)
-        if programRequest.change.number != before, programRequest.change.described {
-            tree?.changes.describedAnew(self, moves: programBodiesMove)
-        } else if programSamples == nil, programBodiesMove {
-            // A layout of no parameters is asked nothing: its children following it are the patch's that reached it.
-            tree?.changes.born(.children(of: mount), on: self, inLayoutPass: true)
-        }
+            answer, revision: program.revision, change: programRequest.change, layoutBodies: bodies,
+            locals: children.map(\.placedLocal), room: laidOutRoom.map { Size(width: $0.width, height: $0.height) },
+            at: now, reducesMotion: reducesMotion)
+        let described = programSamples == nil
+            ? programPresentation.describedElsewhere
+            : programRequest.change.number != before && programRequest.change.described
+        if described { tree?.changes.describedAnew(self, moves: programBodiesMove) }
         return presents(placed)
     }
 

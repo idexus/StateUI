@@ -346,12 +346,53 @@ final class ProgramBodiesTests: XCTestCase {
         bench.frames(2)
 
         let change = try panel.presentationChange { items.wrappedValue = [2, 1, 0] }
-        bench.frames(4)
+        bench.frames(6)
         XCTAssertTrue(bench.runtime.tree.layoutBodiesMove, "on their way")
         XCTAssertNil(change.answered.settled, "they do not stand yet")
+
+        let back = try panel.presentationChange { items.wrappedValue = [0, 1, 2] }
+        bench.frames(6)
+        XCTAssertEqual(change.answered.settled, .interrupted, "sent elsewhere")
+        XCTAssertNil(back.answered.settled, "on their way back")
         bench.frames(240)
         XCTAssertFalse(bench.runtime.tree.layoutBodiesMove)
-        XCTAssertEqual(change.answered.settled, .settled)
+        XCTAssertEqual(back.answered.settled, .settled)
+    }
+
+    /// ANOTHER DESCRIPTION OF A LAYOUT OF NO PARAMETERS INTERRUPTS THE CHANGE BEFORE, whoever wrote it: a plain write sends
+    /// its children elsewhere too, and a room that moves them sends them nowhere else.
+    func testOnlyAnotherDescriptionSendsTheChildrenOfNoParametersElsewhere() throws {
+        for redescribed in [true, false] {
+            let items = State(wrappedValue: [0, 1, 2])
+            let panel = Control<Stack>()
+            let bench = try Bench(reducesMotion: false) {
+                VStack {
+                    Layout(items.wrappedValue) { Text("\($0)") } placements: { context in
+                        context.subviews.indices.map {
+                            Placement(Rect(x: Double($0) * context.bounds.width / 3, y: 0, width: 10, height: 10))
+                        }
+                    }
+                    .layoutBodies(.followsLayout(response: .milliseconds(900)))
+                }
+                .control(panel)
+            }
+            bench.frames(2)
+
+            let change = try panel.presentationChange { items.wrappedValue = [2, 1, 0] }
+            bench.frames(6)
+            XCTAssertNil(change.answered.settled, "on their way")
+            let places = bench.placements.map(\.bounds.x)
+            if redescribed {
+                items.wrappedValue = [0, 1, 2]
+            } else {
+                bench.layout.reportFrame([0, 0, 330, 200, 0, 0, 0, 0], in: bench.runtime)
+            }
+            bench.frames(6)
+            XCTAssertNotEqual(bench.placements.map(\.bounds.x), places)
+            XCTAssertEqual(change.answered.settled, redescribed ? .interrupted : nil, "redescribed: \(redescribed)")
+            bench.frames(240)
+            XCTAssertEqual(change.answered.settled, redescribed ? .interrupted : .settled, "redescribed: \(redescribed)")
+        }
     }
 
     /// CHILDREN SENT ELSEWHERE AGAIN END THE CHANGE THAT WAITED FOR THEIR FIRST WAY, interrupted as by any movement sent
