@@ -249,7 +249,7 @@ final class PresentationChangeTests: XCTestCase {
         _ = try panel.presentationChange { place.wrappedValue = Point(x: 10, y: 40) }
         place.wrappedValue.y = 40
         XCTAssertEqual(Renderer.shared.changes.first?.states, [HostSentState(state: place.number, lanes: 0b11)])
-        XCTAssertEqual(Renderer.shared.changes.first?.isInterrupted, false)
+        XCTAssertEqual(Renderer.shared.changes.first?.sentOn, [])
 
         place.wrappedValue.y = 80
         _ = try panel.presentationChange { place.wrappedValue.y = 90 }
@@ -257,7 +257,7 @@ final class PresentationChangeTests: XCTestCase {
         XCTAssertEqual(carried.map(\.states), [
             [HostSentState(state: place.number, lanes: 0b01)], [HostSentState(state: place.number, lanes: 0b10)],
         ])
-        XCTAssertEqual(carried.map(\.isInterrupted), [true, false])
+        XCTAssertEqual(carried.map(\.sentOn), [[HostSentState(state: place.number, lanes: 0b10)], []])
         _ = renders
     }
 }

@@ -50,7 +50,8 @@
         /// is the change's.
         var descriptions: Set<UInt64> = []
 
-        /// The numbers the change's writes sent of the states that have no channel yet, until a run takes each.
+        /// The numbers sent whose run is yet to come - their state has no channel, or the render itself sent them - until
+        /// one takes each.
         var states: [Int32: Lanes] = [:]
 
         /// The numbers it sent of the states an engine of the application's animates, each state by the destination the
@@ -72,7 +73,6 @@
         init(_ change: HostPresentationChange, root: UInt64) {
             self.change = change
             self.root = root
-            interrupted = change.isInterrupted
         }
     }
 
@@ -135,6 +135,10 @@
                 continue
             }
             let group = Group(change, root: element.mount)
+            group.interrupted = change.sentOn.contains { lost in
+                tree.stateChannels.standing(lost.state) != nil
+                    && !tree.shownLanes(of: lost.state, under: element.mount).isDisjoint(with: Lanes(rawValue: lost.lanes))
+            }
             for each in change.states {
                 let state = each.state
                 var landed = Lanes(rawValue: each.lanes).intersection(tree.shownLanes(of: state, under: element.mount))
@@ -148,6 +152,10 @@
                     }
                     continue
                 }
+                // What the render itself sent goes by a run yet to come, whatever carries it now.
+                let coming = landed.intersection(Lanes(rawValue: each.lanesToCome))
+                if !coming.isEmpty { group.states[state] = coming }
+                landed.subtract(coming)
                 for (number, lanes) in recent[state] ?? [:] where !lanes.isDisjoint(with: landed) {
                     group.runs[Run(state: state, number: number)] = lanes.intersection(landed)
                     landed.subtract(lanes)
@@ -158,7 +166,7 @@
 
                 // They stand where they were sent, or the channel comes with this very patch: only its runs are to come.
                 group.arrived[state] = landed
-                if standing == nil { group.states[state] = landed }
+                if standing == nil { group.states[state, default: []].formUnion(landed) }
             }
             opened.append(group)
         }
@@ -193,7 +201,12 @@
                 guard !own.isEmpty else { continue }
 
                 group.runs.take(own, of: run)
-                if result == .reached { group.arrived[state, default: []].formUnion(own) } else { group.interrupted = true }
+                if result == .reached {
+                    group.arrived[state, default: []].formUnion(own)
+                } else if result != .detached || !opened.contains(where: { $0 === group }) {
+                    // What the change's own patch took away nobody interrupted.
+                    group.interrupted = true
+                }
             }
             settle()
         }
@@ -372,8 +385,12 @@
     func answer() {
         for group in waiting {
             engineFrame(of: group)
+            if group.framesLeft == 0 {
+                // No run came for them: they stand where they were sent.
+                for (state, lanes) in group.states { group.arrived[state, default: []].formUnion(lanes) }
+                group.states.removeAll()
+            }
             childrenFollow(in: group)
-            if group.framesLeft == 0 { group.states.removeAll() }
         }
         settle()
         if !framesAreRead() { deliver(over) }

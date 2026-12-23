@@ -237,6 +237,7 @@ still traveling (`Group.runs`): another number of the same state goes its own wa
 them, whoever sent it - in the same run too, where two plain writes of one turn crossed
 together. A run cut short ends for the numbers taken out of it, which interrupts the
 change that sent them, and goes on for the others, which that change goes on waiting for.
+A run that ends because the change's own patch took its last view away interrupts nothing.
 A value the state had already sends nothing. The states converted from one a change writes
 are sent with it.
 

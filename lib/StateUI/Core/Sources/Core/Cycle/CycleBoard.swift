@@ -173,7 +173,7 @@ final class CycleBoard {
             let sent = image.engineAnimates ? ~0 : image.valueLanes(in: change.lanes | forced)
             if sent != 0 {
                 recording?[number, default: 0] |= sent
-                Renderer.shared.changesLose(sent, of: number)
+                Renderer.shared.changesHear(sent, of: number)
             }
         }
 

@@ -463,8 +463,12 @@ which is handed it anew. The states converted from those written are worked out 
 record is closed, so they are sent with them, and what was written before is worked out
 before it is opened; a conversion's own arithmetic makes no change, as it sends no act. A
 number sent on before that render - by a later write, a command, another change - is the
-change's no more (`Renderer.changesLose`): the movement the host will start is another's,
-and the change ends interrupted. A
+change's no more (`Renderer.changesHear`): the movement the host will start is another's,
+and the change says so (`sentOn`), interrupted where its view shows that number. But a
+conversion the render itself builds anew - its arithmetic holds a value a body read - sends
+its state where the new arithmetic puts it, and that is every change's the render carries,
+as a property it moves is: the lanes are named (`lanesToCome`), for the host to take the run
+that is to come. A
 write refused on the way back through a conversion is taken off the record with what it
 tried (`stager`).
 

@@ -796,6 +796,69 @@ final class PresentationChangesTests: XCTestCase {
             XCTAssertEqual(change.answered.settled, .interrupted, "commanded: \(commanded)")
         }
     }
+
+    /// A CHANGE THAT TAKES AWAY THE VIEW ITS OWN NUMBER MOVES IS INTERRUPTED BY NOBODY: a panel's content closed, its offset
+    /// put back in the same change.
+    func testAChangeThatTakesAwayWhatItMovedIsNotInterruptedByItself() throws {
+        let (open, offset, panel) = (State(wrappedValue: true), State(wrappedValue: 80.0), Control<Stack>())
+        let clock = WoundClock()
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                if open.wrappedValue { Text("content").translationX(offset.projectedValue) }
+                Text("panel")
+            }
+            .control(panel)
+            .motionLaw(.eased(.milliseconds(200), curve: .linear), for: offset.projectedValue)
+        })
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        func frame(_ time: Double) {
+            runtime.pump.turn()
+            clock.time = time
+            runtime.displayCycle.frame(now: time)
+        }
+
+        frame(0)
+        let closing = try panel.presentationChange {
+            open.wrappedValue = false
+            offset.wrappedValue = 0
+        }
+        for time in [16.0, 32, 48, 300, 316] { frame(time) }
+        XCTAssertEqual(closing.answered.settled, .settled)
+    }
+
+    /// A CONVERSION A CHANGE'S WRITES HAVE BUILT ANEW SENDS THE CONVERTED STATE FOR THE CHANGE, whether it writes the source too or
+    /// the value its arithmetic holds alone: what is waited for is where it goes then.
+    func testAConversionBuiltAnewByTheChangeIsItsOwn() throws {
+        for both in [true, false] {
+            let (part, scale, panel) = (State(wrappedValue: both ? 0.0 : 1.0), State(wrappedValue: 100.0), Control<Stack>())
+            let clock = WoundClock()
+            Renderer.shared.setApplication(OneWindowApplication {
+                let across = scale.wrappedValue
+                VStack { Text("panel").translationX(part.projectedValue.convert { $0 * across }) }
+                    .control(panel)
+                    .motionLaw(.eased(.milliseconds(200), curve: .linear), for: part.projectedValue)
+            })
+            let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+            runtime.connectWindow()
+            func frame(_ time: Double) {
+                runtime.pump.turn()
+                clock.time = time
+                runtime.displayCycle.frame(now: time)
+            }
+
+            frame(0)
+            let change = try panel.presentationChange {
+                if both { part.wrappedValue = 1 }
+                scale.wrappedValue = 300
+            }
+            for time in [16.0, 32, 48, 64] { frame(time) }
+            XCTAssertTrue(runtime.animator.isMoving)
+            XCTAssertNil(change.answered.settled, "on its way to where the new scale puts it, both: \(both)")
+            for time in [400.0, 416, 432, 1_000, 1_016] { frame(time) }
+            XCTAssertEqual(change.answered.settled, .settled)
+        }
+    }
 }
 
 /// A state of two numbers: one places a layout, one scales a line beside it.

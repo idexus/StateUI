@@ -374,6 +374,27 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
                        "only the sibling shows the moving number")
         bench.frames(40)
     }
+
+    /// A NUMBER SENT ON IN THE TURN OF THE CHANGE INTERRUPTS IT ONLY WHERE ITS VIEW SHOWS THAT NUMBER.
+    func testANumberSentOnOutsideItsPanelInterruptsNoChange() throws {
+        let table = State(wrappedValue: Table())
+        let panel = Control<Stack>()
+        bench.mounted {
+            VStack {
+                VStack { Text("Inside").translationX(table.projectedValue.x) }.control(panel)
+                Text("Outside").translationY(table.projectedValue.y)
+            }
+            .motionLaw(self.linear(320), for: table.projectedValue)
+            .node
+        }
+
+        let change = try panel.presentationChange { table.wrappedValue = Table(x: 3, y: 2) }
+        table.wrappedValue.y = 4
+        bench.frames(4)
+        XCTAssertNil(change.answered.settled, "its own number is on its way")
+        bench.frames(40)
+        XCTAssertEqual(change.answered.settled, .settled, "the number sent on is shown beside its view alone")
+    }
 }
 
 extension CommandsInOneTurnCycleTests {

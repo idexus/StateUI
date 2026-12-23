@@ -120,6 +120,9 @@ public final class Renderer {
     var changes: [HostPresentationChange] = []
     var changeWaiters: Set<Int> = []
 
+    /// Whether what is sent now is sent by the render that carries the changes: a conversion it built anew.
+    var renderSends = false
+
     var nextCompletionId = -1
 
     /// How many handlers were told their act is over and have not run a line since;

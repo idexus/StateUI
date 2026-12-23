@@ -839,7 +839,7 @@ host took them and answers whether anything shows the handle's view;
 
 What interrupts a change: a later write that sends a view elsewhere, or brings
 back a view that was leaving; a stop of a state it sent somewhere; a view it
-moved that left first; an exit that is not drawn where the view stood, so the
+moved that something else took away first; an exit that is not drawn where the view stood, so the
 view went at once; and an exit cut short - too many views leaving at once, or
 one leaving for longer than two seconds.
 

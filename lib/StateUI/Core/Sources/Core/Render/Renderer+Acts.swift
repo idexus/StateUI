@@ -34,21 +34,34 @@ extension Renderer {
         return change
     }
 
-    /// The lanes `lanes` of the state `number` were sent somewhere: a change booked before, which its host has yet to hear
-    /// of, loses those it sent - the movement that comes is another's.
+    /// The lanes `lanes` of the state `number` were sent somewhere, the changes booked before yet to reach their host. Sent
+    /// by the render that carries them, as a property it moves is, they are every change's, by a run to come; sent by
+    /// anything else, a change loses those it sent - the movement that comes is another's.
     /// Design: docs/design/core/channels.md#a-change-and-what-it-started
-    func changesLose(_ lanes: UInt64, of number: Int32) {
+    func changesHear(_ lanes: UInt64, of number: Int32) {
         for each in changes.indices {
-            guard let at = changes[each].states.firstIndex(where: { $0.state == number && $0.lanes & lanes != 0 }) else { continue }
-
-            changes[each].states[at].lanes &= ~lanes
-            if changes[each].states[at].lanes == 0 { changes[each].states.remove(at: at) }
-            changes[each].isInterrupted = true
+            let at = changes[each].states.firstIndex { $0.state >= number } ?? changes[each].states.endIndex
+            let known = changes[each].states.indices.contains(at) && changes[each].states[at].state == number
+            if renderSends {
+                if !known { changes[each].states.insert(HostSentState(state: number, lanes: 0), at: at) }
+                changes[each].states[at].lanes |= lanes
+                changes[each].states[at].lanesToCome |= lanes
+            } else if known, changes[each].states[at].lanes & lanes != 0 {
+                changes[each].sentOn.append(HostSentState(state: number, lanes: changes[each].states[at].lanes & lanes))
+                changes[each].states[at].lanes &= ~lanes
+                if changes[each].states[at].lanes == 0 { changes[each].states.remove(at: at) }
+            }
         }
     }
 
     /// Takes the changes booked since the last take, for the render that carries them.
     func takeChanges() -> [HostPresentationChange] {
+        guard !changes.isEmpty else { return [] }
+
+        // A conversion the render built anew sends its state where its new arithmetic puts it.
+        renderSends = true
+        board.conversions.settle()
+        renderSends = false
         defer { changes.removeAll() }
         return changes
     }

@@ -12,8 +12,9 @@
     /// the lanes sent, shown under its view, is the change's to wait for.
     public internal(set) var states: [HostSentState]
 
-    /// Whether something it sent was sent on before this render: a movement of it ended before it set out.
-    public internal(set) var isInterrupted = false
+    /// What it sent that something else sent on before this render: where the change's view shows it, a movement of the
+    /// change ended before it set out.
+    public internal(set) var sentOn: [HostSentState] = []
 
     /// The waiter of `PresentationChange.applied()`.
     public let applied: Int
@@ -30,4 +31,7 @@
 
     /// The lanes sent, the first the lowest bit; every bit where the core tells them not apart.
     public internal(set) var lanes: UInt64
+
+    /// Those of them this very render sent, as it built their conversion anew: the run that takes them there is yet to come.
+    public internal(set) var lanesToCome: UInt64 = 0
 }
