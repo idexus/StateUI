@@ -30,6 +30,8 @@ final class ProgramFrameReadersTests: XCTestCase {
             .motionLaw(.eased(.milliseconds(400)), for: phase.projectedValue)
             .node
         }
+        // The pass after a frame says where the views stand, as the test does.
+        bench.toolkit.laysOutAfterFrame = true
         bench.laid(tree)
         let runtime = try XCTUnwrap(bench.runtime)
         let reader = Reader()

@@ -12,8 +12,8 @@ import XCTest
 @MainActor
 final class ChangesMadeAnywhereTests: XCTestCase {
     /// Where the change is made: by an event of the user's, by a handler a render runs, by one of the panel that render brings,
-    /// or of a panel put in place of another by the same name.
-    private enum Place: CaseIterable { case event, handler, created, replaced }
+    /// of a panel put in place of another by the same name, or of one an identity scope carries to another parent.
+    private enum Place: CaseIterable { case event, handler, created, replaced, carried }
 
     /// What the same handler sent the number by before the change.
     private enum Earlier: CaseIterable { case nothing, put, sent, putAndSent }
@@ -27,6 +27,9 @@ final class ChangesMadeAnywhereTests: XCTestCase {
         let frame: Int
         var description: String { "\(result.map { "\($0)" } ?? "nothing") at \(frame)" }
     }
+
+    /// The runtime knows it weakly.
+    private let toolkit = QuietToolkit()
 
     private func answer(
         _ place: Place, _ earlier: Earlier, _ later: Later, beside: Bool, travels: Bool, held: Bool, after frames: Int
@@ -51,16 +54,22 @@ final class ChangesMadeAnywhereTests: XCTestCase {
                     }
                     if place == .replaced, stage.wrappedValue == 0 {
                         ZStack { content }.id("panel")
+                    } else if place == .carried {
+                        let panel = content.control(panel).id("panel")
+                        HStack { if stage.wrappedValue == 0 { panel } }
+                        HStack { if stage.wrappedValue > 0 { panel } }
                     } else {
                         content.control(panel).id("panel").onCreated { if place == .created || place == .replaced { make() } }
                     }
                 }
                 if beside || held { Text("beside").translationX(shift.projectedValue) }
             }
-            .onChanged(stage.wrappedValue) { if place == .handler { make() } }
+            .identityScope(keeping: ["panel"])
+            .onChanged(stage.wrappedValue) { if place == .handler || place == .carried { make() } }
             .motionLaw(travels ? .eased(.milliseconds(160), curve: .linear) : .none, for: shift.projectedValue)
         })
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.toolkit = toolkit
         runtime.connectWindow()
         func frame() {
             runtime.pump.turn()

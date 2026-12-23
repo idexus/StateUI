@@ -13,6 +13,9 @@ final class LayoutBench {
     let clock = WoundClock()
     private(set) var runtime: HostRuntime?
 
+    /// A runtime presents its frames to a toolkit: with none, a state read by a frame reaches no element.
+    let toolkit = QuietToolkit()
+
     /// Mounts the layout `tree` describes, tells it `room` - none for a layout its toolkit has not laid out yet -
     /// and runs the frames that lay it out; where it puts its views.
     @discardableResult
@@ -40,6 +43,7 @@ final class LayoutBench {
         Renderer.shared.setApplication(BenchApplication())
         let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
         self.runtime = runtime
+        runtime.toolkit = toolkit
         runtime.connectWindow()
         runtime.pump.turn()
         cycle()
@@ -172,4 +176,18 @@ private struct BenchPage: View {
 
 private struct BenchApplication: Application {
     var body: some Scene { WindowGroup { BenchPage() } }
+}
+
+/// A toolkit that draws nothing and performs nothing: what a runtime presents reaches its tree.
+final class QuietToolkit: RuntimeToolkit {
+    /// Whether it lays its views out in a pass after the frame that placed them, which says where they stand.
+    var laysOutAfterFrame = false
+
+    func layOutWindows() {}
+    func presentRendered(touchedChrome: Bool) {}
+    func presentFrame(movedChrome: Bool) {}
+    func perform(_ call: HostActCall) {}
+    func open(link address: String) {}
+    func turn(_ toggle: MountedElement) {}
+    func focus(_ element: MountedElement) {}
 }

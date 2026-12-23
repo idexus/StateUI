@@ -39,6 +39,7 @@ final class ChangesInAnyOrderTests: XCTestCase {
         let faded = State(wrappedValue: 1.0)
         let panel = Control<Stack>()
         let clock = WoundClock()
+        let toolkit = QuietToolkit()
         private(set) var runtime: HostRuntime!
         var less = false
         var room = 400.0
@@ -77,6 +78,7 @@ final class ChangesInAnyOrderTests: XCTestCase {
             })
             runtime = HostRuntime(
                 clock: clock, reducesMotion: { [unowned self] in less }, makeNative: { _ in NoView() }, log: { _ in })
+            runtime.toolkit = toolkit
             runtime.connectWindow()
             runtime.pump.turn()
             frames(2)
@@ -215,6 +217,7 @@ final class ChangesInAnyOrderTests: XCTestCase {
         let driven = State(wrappedValue: 0.0)
         let panel = Control<Stack>()
         let clock = WoundClock()
+        let toolkit = QuietToolkit()
         private(set) var runtime: HostRuntime!
 
         init(seed: UInt64) {
@@ -256,6 +259,7 @@ final class ChangesInAnyOrderTests: XCTestCase {
                 view.keepsExits = true
                 return view
             }, log: { _ in })
+            runtime.toolkit = toolkit
             runtime.connectWindow()
             runtime.pump.turn()
             frames(2)
