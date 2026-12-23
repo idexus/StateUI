@@ -495,9 +495,12 @@ final class UIKitPagesTests: XCTestCase {
             XCTAssertEqual(top.words.textColor, wanted)
             XCTAssertEqual(Self.drawnColor(of: top.picture), Self.components(wanted), "the picture at the top")
             let foot = try XCTUnwrap(labels().last)
-            XCTAssertEqual(
-                Self.drawnColor(of: foot.picture), Self.components(foot.words.textColor.resolvedColor(with: foot.traitCollection)),
-                "the picture at the foot")
+            // The words' own gray there is translucent: drawn, it is a shade off, by the system's own.
+            let drawn = Self.drawnColor(of: foot.picture)
+            let own = Self.components(foot.words.textColor.resolvedColor(with: foot.traitCollection))
+            XCTAssertTrue(
+                drawn.count == own.count && zip(drawn, own).allSatisfy { abs($0 - $1) <= 8 },
+                "the picture at the foot: \(drawn) for \(own)")
         }
     }
 
@@ -990,6 +993,40 @@ final class UIKitPagesTests: XCTestCase {
             host.settle { stack()?.parent?.view.backgroundColor == wanted }
             XCTAssertEqual(stack()?.parent?.view.backgroundColor, wanted)
         }
+    }
+
+    /// THE GROUND UNDER A SHEET'S INSET FOLLOWS THE STACK PRESENTING IT, as the sheet's pages do.
+    @MainActor
+    func testASheetsInsetFollowsItsPresentingStacksGround() throws {
+        let color = State(wrappedValue: Color(hex: 0x204060))
+        let visible = State(wrappedValue: true)
+        let outer = State(wrappedValue: [Int]())
+        let inner = State(wrappedValue: [Int]())
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(outer.projectedValue) {
+                Text("Behind")
+            } destination: { _ in Text("Next") }
+            .background(color.wrappedValue)
+            .sheet(isPresented: visible.projectedValue) {
+                NavigationStack(inner.projectedValue) {
+                    Text("Inside")
+                } destination: { _ in Text("Next") }
+                .safeAreaInset(edge: .bottom) {
+                    Text("Player").height(40).id("player")
+                }
+            }
+        }
+        defer { host.finish() }
+        let player = try XCTUnwrap(host.runtime.tree.root?.first(id: .named("player")))
+        let stack = try XCTUnwrap(player.enclosing(type: .navigationStack))
+        let controller = try XCTUnwrap((stack.native as? UIKitElement)?.controller)
+        host.settle { controller.parent?.view.window != nil }
+        let frame = try XCTUnwrap(controller.parent?.view)
+
+        color.wrappedValue = Color(hex: 0x602040)
+        let wanted = try XCTUnwrap(UIColor(stateUI: color.wrappedValue.memberValue))
+        host.settle { frame.backgroundColor == wanted }
+        XCTAssertEqual(frame.backgroundColor, wanted, "the sheet's band follows its pages")
     }
 }
 
