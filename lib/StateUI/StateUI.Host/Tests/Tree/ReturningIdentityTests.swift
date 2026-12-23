@@ -41,6 +41,7 @@ final class ReturningIdentityTests: XCTestCase {
     func testAScopedItemIsAnotherOnAnotherBar() throws {
         let query = State(wrappedValue: "")
         let field = { SearchField(query.projectedValue).id("search") }
+        let tools = { ToolbarGroup { Button("Add") {} }.id("tools") }
         let pages: [(road: String, page: (Bool) -> any View)] = [
             ("the edge changes", { away in Text("Page").toolbar(away ? .bottom : .top) { field() } }),
             ("another toolbar of the page's", { away in
@@ -49,22 +50,26 @@ final class ReturningIdentityTests: XCTestCase {
             ("a toolbar in content", { away in
                 VStack { if away { Toolbar { field() } } }.toolbar { if !away { field() } }
             }),
+            ("a group, the edge the same", { away in
+                VStack { if away { Toolbar { tools() } } }.toolbar(.bottom) { if !away { tools() } }
+            }),
         ]
         for (road, page) in pages {
             let away = State(wrappedValue: false)
             Renderer.shared.setApplication(OneWindowApplication {
-                VStack { AnyView(page(away.wrappedValue)) }.identityScope(keeping: ["search"])
+                VStack { AnyView(page(away.wrappedValue)) }.identityScope(keeping: ["search", "tools"])
             })
             let runtime = HostRuntime(clock: WoundClock(), reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
             runtime.connectWindow()
             runtime.pump.turn()
-            var standing = try XCTUnwrap(runtime.tree.root?.first(type: .toolbarSearchField), road)
+            let shown = { runtime.tree.root?.first(type: .toolbarSearchField) ?? runtime.tree.root?.first(type: .toolbarGroup) }
+            var standing = try XCTUnwrap(shown(), road)
             for moved in [true, false] {
                 away.wrappedValue = moved
                 runtime.pump.turn()
-                let field = try XCTUnwrap(runtime.tree.root?.first(type: .toolbarSearchField), road)
-                XCTAssertFalse(field === standing, "\(road), away: \(moved)")
-                standing = field
+                let item = try XCTUnwrap(shown(), road)
+                XCTAssertFalse(item === standing, "\(road), away: \(moved)")
+                standing = item
             }
         }
     }

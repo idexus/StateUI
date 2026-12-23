@@ -551,9 +551,9 @@ struct MovingCounter: View {
 Keep the view type and ID stable. Show the ID in at most one place at a
 time. A second visible occurrence in the same scope reports a diagnostic.
 The nearest scope controls lookup. Giving the stack and the grid separate
-scopes would give each its own counter, even with the same ID. A toolbar's
-items stay with their bar: on another bar each is made anew, its value kept
-by the state it is given.
+scopes would give each its own counter, even with the same ID. A scope keeps
+no toolbar item: declared by another view, or for another bar, it is made
+anew, its value kept by the state it is given.
 
 ### Moving an editor between panels
 

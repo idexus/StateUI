@@ -804,7 +804,7 @@ removes its declaration and its reservation. The normal removal path then
 revokes its handlers and releases its mount. A duplicate visible declaration
 for a reserved key reports a diagnostic and the first occurrence stands.
 
-A bar's items are none of a scope's (`ChildMatching.isABarsGroup`), whatever
-keys they wear: a bar holds its items in native views of its own, so an item
-on another bar is another element
+A bar's groups and their items are none of a scope's (`Differ.childWork`),
+whatever keys they wear: a bar holds its items in native views of its own, so
+an item on another bar is another element
 ([a page's actions](../host/pages.md#a-pages-actions)).
