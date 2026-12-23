@@ -120,6 +120,10 @@ public final class Renderer {
     var changes: [HostPresentationChange] = []
     var changeWaiters: Set<Int> = []
 
+    /// The element each of them was made at, by its second waiter: another a later walk of the render puts at its place is none
+    /// of its.
+    var changesMadeAt: [Int: ElementRuns] = [:]
+
     /// Whether what is sent now is sent by the render that carries the changes: a conversion it built anew.
     var renderSends = false
 

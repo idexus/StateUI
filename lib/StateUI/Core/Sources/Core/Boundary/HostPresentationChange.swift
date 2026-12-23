@@ -5,8 +5,8 @@
 /// answers - once its writes are applied, and once every movement they started under that view has ended.
 /// Design: docs/design/core/channels.md#a-change-and-what-it-started
 @_spi(Host) public struct HostPresentationChange: Equatable, Sendable {
-    /// Where its view stands: the keys from the root down.
-    public let place: [ElementID]
+    /// Where its view stands: the keys from the root down; none for a view that very render made and took away again.
+    public internal(set) var place: [ElementID]
 
     /// Whether the render that carries it describes that view whole - a handler of the render made the change at a view it
     /// brings: the host finds it as the view is made.

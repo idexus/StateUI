@@ -10,7 +10,7 @@ final class ControlAddress {
     /// One element the handle is pinned on.
     struct Pin {
         /// The element, by the runs it keeps for as long as it is the same one.
-        let owner: ObjectIdentifier
+        let runs: ElementRuns
 
         /// Where it stands: the keys from the root down to it.
         var place: [ElementID]
@@ -30,20 +30,18 @@ final class ControlAddress {
     /// Pins it on the `type` element owning `runs`, standing at `place`; an element already wearing it stays one
     /// pin. A list described anew says its `items` anew; one left standing keeps what it said.
     func pin(on runs: ElementRuns, at place: [ElementID], type: NodeType, items: ((Any) -> [String])?) {
-        let owner = ObjectIdentifier(runs)
-        if let index = pins.firstIndex(where: { $0.owner == owner }) {
+        if let index = pins.firstIndex(where: { $0.runs === runs }) {
             pins[index].place = place
             pins[index].type = type
             if let items { pins[index].items = items }
         } else {
-            pins.append(Pin(owner: owner, place: place, type: type, items: items))
+            pins.append(Pin(runs: runs, place: place, type: type, items: items))
         }
     }
 
     /// Takes it off the element owning `runs`: it wears the handle no more, or left.
     func unpin(from runs: ElementRuns) {
-        let owner = ObjectIdentifier(runs)
-        pins.removeAll { $0.owner == owner }
+        pins.removeAll { $0.runs === runs }
     }
 
     /// The one element it is pinned on, or why it is on none.

@@ -89,7 +89,7 @@ extension Control where Target: ViewProperties {
     /// - Throws: `StateUIError.controlOnNoView` or `.controlOnSeveralViews`; `.notPerformed` from a conversion's arithmetic,
     ///   and as the application's host is closing. `update` is not run then.
     public func presentationChange(_ update: () -> Void) throws -> PresentationChange {
-        let place = try address.pinned.place
+        let pinned = try address.pinned
         guard !ConversionScope.running else {
             throw StateUIError.notPerformed(act: "presentationChange", reason: "a conversion's arithmetic makes no change")
         }
@@ -106,6 +106,6 @@ extension Control where Target: ViewProperties {
         board.conversions.settle()
         let written = board.recording ?? [:]
         board.recording = outer?.merging(written) { $0 | $1 }
-        return Renderer.shared.change(at: place, writing: written)
+        return Renderer.shared.change(at: pinned.place, of: pinned.runs, writing: written)
     }
 }

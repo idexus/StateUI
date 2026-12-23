@@ -21,15 +21,17 @@ extension Renderer {
     }
 
     /// Books a presentation change at the view standing at `place`: its two waiters, and the record the
-    /// next render carries. It asks for that render - a write no view reads, or one a host carries, asks for none.
+    /// next render carries, `runs` the element's it is made at. It asks for that render - a write no view reads, or one a host
+    /// carries, asks for none.
     /// Design: docs/design/core/channels.md#a-change-and-what-it-started
-    func change(at place: [ElementID], writing states: [Int32: UInt64] = [:]) -> PresentationChange {
+    func change(at place: [ElementID], of runs: ElementRuns? = nil, writing states: [Int32: UInt64] = [:]) -> PresentationChange {
         let change = PresentationChange()
         let applied = book { change.land(applied: $0) }
         let settled = book { change.land(settled: $0) }
         changeWaiters.formUnion([applied, settled])
         let sent = states.sorted { $0.key < $1.key }.map { HostSentState(state: $0.key, lanes: $0.value) }
         changes.append(HostPresentationChange(place: place, states: sent, applied: applied, settled: settled))
+        changesMadeAt[settled] = runs
         setNeedsTurn()
         return change
     }
@@ -65,10 +67,24 @@ extension Renderer {
         }
     }
 
+    /// The element rendered at `place`, the keys from the root down; nil where none stands so.
+    private func element(at place: [ElementID]) -> RenderedNode? {
+        place.dropFirst().reduce(rendered?.id == place.first ? rendered : nil) { above, key in
+            above?.children.first { $0.id == key }
+        }
+    }
+
     /// Takes the changes booked since the last take, for the render that carries them.
     func takeChanges() -> [HostPresentationChange] {
         sendWhatTheBuildConverts()
-        defer { changes.removeAll() }
+        defer {
+            changes.removeAll()
+            changesMadeAt.removeAll()
+        }
+        // One made at a view this render describes stands at that view, not at another a later walk of it put in its place.
+        for each in changes.indices where changes[each].comesWithItsView {
+            if element(at: changes[each].place)?.runs !== changesMadeAt[changes[each].settled] { changes[each].place = [] }
+        }
         // What the host has yet to read crosses in the cycle after this render: sent by its build, or by a handler it ran.
         for each in changes.indices {
             for at in changes[each].states.indices {
@@ -93,6 +109,7 @@ extension Renderer {
     /// Design: docs/design/core/channels.md#a-change-and-what-it-started
     func endChanges() {
         changes.removeAll()
+        changesMadeAt.removeAll()
         for waiter in changeWaiters.sorted(by: >) {
             HostBoundary.fail(waiter, reason: "the application's host is closing")
         }

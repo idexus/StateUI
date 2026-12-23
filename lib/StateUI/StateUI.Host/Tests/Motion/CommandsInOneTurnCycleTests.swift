@@ -613,6 +613,42 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
             XCTAssertEqual(change.answered.settled, .settled)
         }
     }
+
+    /// A CHANGE MADE AT A VIEW THE SAME RENDER REPLACES IS NOT ITS REPLACEMENT'S: the view never reached the host.
+    func testAChangeOnAnUnmountedPanelDoesNotFindItsReplacement() throws {
+        let stage = State(wrappedValue: 0)
+        let panel = Control<Stack>()
+        var made: PresentationChange?
+
+        bench.mounted {
+            VStack {
+                Text("Page")
+                if stage.wrappedValue == 1 {
+                    VStack { Text("Starting") }
+                        .control(panel)
+                        .id("slot")
+                        .onCreated {
+                            made = try panel.presentationChange {
+                                stage.wrappedValue = 2
+                            }
+                        }
+                } else if stage.wrappedValue == 2 {
+                    ZStack { Text("Ready") }.id("slot")
+                }
+            }.node
+        }
+
+        stage.wrappedValue = 1
+        bench.frames(5)
+        let change = try XCTUnwrap(made)
+        let slot = try XCTUnwrap(
+            bench.runtime?.tree.root?.first(id: .named("slot")))
+
+        XCTAssertEqual(slot.type, .zStack)
+        XCTAssertEqual(change.answered.applied, false,
+                       "the panel never reached the host")
+        XCTAssertEqual(change.answered.settled, .notPresented)
+    }
 }
 
 extension CommandsInOneTurnCycleTests {

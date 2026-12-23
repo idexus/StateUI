@@ -449,7 +449,10 @@ the view the caller saw as it made the change. A view that same patch makes
 at the place is another view, and the change is not its. A handler the render
 runs saw the tree the render makes: a change it makes at a view the render
 describes whole - a panel's own `.onCreated` - says so
-(`HostPresentationChange.comesWithItsView`), and opens as that view is made. So the rule an act
+(`HostPresentationChange.comesWithItsView`), and opens as that view is made. A view a
+later walk of the same render puts at its place is another: the change keeps the element
+it was made at (`Renderer.changesMadeAt`) and, where that one left before the host heard of
+it, names no place, so it ends `.notPresented`. So the rule an act
 is held to ([an act is for the view its caller saw](acts.md#an-act-is-for-the-view-its-caller-saw))
 holds here by when each opens, with no generation carried.
 
