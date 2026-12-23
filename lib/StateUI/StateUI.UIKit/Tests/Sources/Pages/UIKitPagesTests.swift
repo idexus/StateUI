@@ -1032,22 +1032,22 @@ final class UIKitPagesTests: XCTestCase {
     /// A PAGE OPENED FROM THE MORE LIST SHOWS ITS OWN BAR: its tabs stand on none, and UIKit's list stands it on a stack.
     @MainActor
     func testAPageOpenedFromTheMoreListShowsItsBar() throws {
-      let host = UIKitRuntime.running(reducesMotion: true) {
-          TabView(0..<7) { number in
-              Text("Tab \(number)").pageTitle("Tab \(number)").toolbar { Button("Share") {} }
-          }
-      }
-      defer { host.finish() }
-      let element = host.runtime.tree.root.flatMap { Self.first(.tabView, in: $0) }
-      let tabs = try XCTUnwrap((element?.native as? UIKitElement)?.controller as? UIKitTabBarController)
-      guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
-      let seventh = try XCTUnwrap(tabs.viewControllers?.last)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            TabView(0..<7) { number in
+                Text("Tab \(number)").pageTitle("Tab \(number)").toolbar { Button("Share") {} }
+            }
+        }
+        defer { host.finish() }
+        let element = host.runtime.tree.root.flatMap { Self.first(.tabView, in: $0) }
+        let tabs = try XCTUnwrap((element?.native as? UIKitElement)?.controller as? UIKitTabBarController)
+        guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+        let seventh = try XCTUnwrap(tabs.viewControllers?.last)
 
-      tabs.selectedViewController = tabs.moreNavigationController
-      tabs.moreNavigationController.pushViewController(seventh, animated: false)
-      host.settle { seventh.navigationItem.title == "Tab 6" }
-      XCTAssertEqual(seventh.navigationItem.title, "Tab 6", "its title on the More list's bar")
-      XCTAssertFalse(seventh.navigationItem.trailingItemGroups.isEmpty, "and its action")
+        tabs.selectedViewController = tabs.moreNavigationController
+        tabs.moreNavigationController.pushViewController(seventh, animated: false)
+        host.settle { seventh.navigationItem.title == "Tab 6" }
+        XCTAssertEqual(seventh.navigationItem.title, "Tab 6", "its title on the More list's bar")
+        XCTAssertFalse(seventh.navigationItem.trailingItemGroups.isEmpty, "and its action")
     }
 }
 

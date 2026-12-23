@@ -255,23 +255,23 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
     /// ANOTHER NUMBER'S MOVEMENT CUT SHORT INTERRUPTS NO CHANGE IT IS NO PART OF: the number the change sent goes on, and the
     /// change is settled once its layout rests.
     func testAnotherNumbersMovementInterruptsNoChange() throws {
-      let (table, panel) = (State(wrappedValue: Table()), Control<Stack>())
-      bench.laid { VStack { self.layout(table) }.control(panel).node }
-      let x = try XCTUnwrap(table.projectedValue.x.motionChannel)
-      let first = try x.move(to: 3, linear(640))
-      bench.frames(2)
-      bench.render()
+        let (table, panel) = (State(wrappedValue: Table()), Control<Stack>())
+        bench.laid { VStack { self.layout(table) }.control(panel).node }
+        let x = try XCTUnwrap(table.projectedValue.x.motionChannel)
+        let first = try x.move(to: 3, linear(640))
+        bench.frames(2)
+        bench.render()
 
-      let change = try panel.presentationChange { table.wrappedValue.y = 2 }
-      bench.frames(2)
-      try x.move(to: 1, linear(96))
-      bench.frames(2)
-      XCTAssertEqual(first.resultSoFar, .superseded)
-      XCTAssertNil(change.answered.settled, "its own number is on its way")
+        let change = try panel.presentationChange { table.wrappedValue.y = 2 }
+        bench.frames(2)
+        try x.move(to: 1, linear(96))
+        bench.frames(2)
+        XCTAssertEqual(first.resultSoFar, .superseded)
+        XCTAssertNil(change.answered.settled, "its own number is on its way")
 
-      bench.frames(60)
-      XCTAssertEqual(try XCTUnwrap(bench.standing).value, [1, 2])
-      XCTAssertEqual(change.answered.settled, .settled, "nothing of the change's was cut short")
+        bench.frames(60)
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value, [1, 2])
+        XCTAssertEqual(change.answered.settled, .settled, "nothing of the change's was cut short")
     }
 }
 
