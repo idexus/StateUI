@@ -394,13 +394,14 @@ final class UIKitBarSearchTests: XCTestCase {
         XCTAssertTrue(items.first?.customView === search(in: host)?.holder)
     }
 
-    /// A TOOLBAR COMPOSED ANEW TAKES THE KEYBOARD FROM NO OTHER FIELD, though the user typed in its search before.
-    func testAToolbarComposedAnewLeavesAnotherFieldItsKeyboard() throws {
+    /// A BUTTON COMING BESIDE A TOOLBAR'S SEARCH LEAVES IT IN ITS ONE ITEM, the keyboard with it - and the toolbar composed
+    /// anew takes the keyboard from no other field.
+    func testAToolbarComposedAnewKeepsItsSearchsItem() throws {
         let query = query
         let host = UIKitRuntime.running(reducesMotion: true) {
             VStack {
                 Toolbar {
-                    Button("Clear") {}.isEnabled(!query.wrappedValue.isEmpty)
+                    if !query.wrappedValue.isEmpty { Button("Clear") {} }
                     SearchField(query.projectedValue).id("search")
                 }
                 .width(340)
@@ -409,19 +410,30 @@ final class UIKitBarSearchTests: XCTestCase {
         defer { host.finish() }
         host.settle { self.search(in: host)?.window != nil }
         let bar = try XCTUnwrap(search(in: host))
-        let window = try XCTUnwrap(bar.window)
+        let holder = try XCTUnwrap(bar.holder)
+        let toolbar = try XCTUnwrap(
+            (host.runtime.tree.root?.first(type: .toolbar)?.native as? UIKitElement)?.view as? UIToolbar)
+        let searchItem = { toolbar.items?.first { $0.customView === holder } }
+        let clears = { toolbar.items?.contains { $0.primaryAction?.title == "Clear" || $0.title == "Clear" } == true }
+        let before = try XCTUnwrap(searchItem())
         let next = UITextField(frame: CGRect(x: 20, y: 150, width: 240, height: 44))
-        window.addSubview(next)
+        try XCTUnwrap(bar.window).addSubview(next)
         defer { next.removeFromSuperview() }
 
         XCTAssertTrue(bar.searchTextField.becomeFirstResponder())
         bar.searchTextField.insertText("A")
+        host.settle { clears() }
+        XCTAssertTrue(clears(), "a button came beside it")
+        XCTAssertTrue(searchItem() === before, "the search in the item it stood in")
+        XCTAssertTrue(bar.searchTextField.isFirstResponder, "the keyboard its own")
+
         XCTAssertTrue(next.becomeFirstResponder())
-        host.settle { query.wrappedValue == "A" }
         query.wrappedValue = ""
+        host.settle { !clears() }
         host.settle { !next.isFirstResponder }
+        XCTAssertFalse(clears())
         XCTAssertTrue(next.isFirstResponder, "the later field owns the keyboard")
-        XCTAssertNotNil(bar.window, "the search on its toolbar still")
+        XCTAssertTrue(searchItem() === before)
     }
 }
 
