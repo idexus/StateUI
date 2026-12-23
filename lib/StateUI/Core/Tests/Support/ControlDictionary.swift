@@ -280,7 +280,7 @@ struct ControlDictionary {
             Self.rendered, "",
             "# \(name)", "",
             doc(of: element), "",
-        ] + Self.exampleBlock(of: element) + Self.registrationBlock(of: element) + [
+        ] + Self.exampleBlock(of: element) + Self.registrationBlock(of: element) + Self.guideBlock(of: element) + [
             "Layer: `\(element.layer)`. " + meaning(of: element.layer), "",
             worn.isEmpty
                 ? "Inherits nothing: every member below is its own."

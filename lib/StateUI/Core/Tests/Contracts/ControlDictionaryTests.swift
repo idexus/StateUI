@@ -68,7 +68,8 @@ final class ControlDictionaryTests: XCTestCase {
     }
 
     /// Every element and every tier has one example to open its page, and an example belongs to a contract that
-    /// has a page: a contract with none or two, or an example with no page, fails here.
+    /// has a page: a contract with none or two, or an example with no page, fails here - as does a guide with none, or
+    /// two of one element.
     func testEveryContractHasOneExample() {
         let library = LibraryContracts.all.map(ObjectIdentifier.init)
         let examples = ControlDictionary.examples.map { ObjectIdentifier($0.contract) }
@@ -79,6 +80,11 @@ final class ControlDictionaryTests: XCTestCase {
         }
         for (contract, _) in ControlDictionary.examples where !library.contains(ObjectIdentifier(contract)) {
             XCTFail("\(contract.name) has an example in ControlDictionary+Examples.swift, and no page")
+        }
+        let guides = ControlDictionary.guides.map { ObjectIdentifier($0.contract) }
+        XCTAssertEqual(Set(guides).count, guides.count, "an element with two guides")
+        for (contract, _) in ControlDictionary.guides where !library.contains(ObjectIdentifier(contract)) {
+            XCTFail("\(contract.name) has a guide in ControlDictionary+Guides.swift, and no page")
         }
     }
 

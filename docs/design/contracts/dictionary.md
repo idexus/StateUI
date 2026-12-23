@@ -11,6 +11,7 @@ the hosts' test runs write, so the handbook cannot drift from the code.
   an element contract
       first paragraph of its doc  ------------->  the opening of its page
       its example  ---------------------------->  a Swift block under that paragraph
+      its guide, where it has one  ------------>  the sections under the example
       layer  ---------------------------------->  the "Layer:" line; the meaning comes
                                                   from ElementLayer's case docs
       tiers, as worn  ------------------------->  "Inherits:", and a table per tier
@@ -79,6 +80,20 @@ example what an application registers with such a host
 (`ControlDictionary.registrations`): a sentence pointing to the hosts' pages,
 where the Gallery's registration is cut from its heads - code written against a
 host's facade, which that host's build compiles.
+
+## Guides
+
+An element that is used in more ways than one example shows has a guide on
+its page: how an application gives it its values, what its forms are for, what
+it is heard by, where else it stands and where the platforms differ, each step
+with an example. It stands under the page's example and above the hosts, in the
+order an application meets the steps, and says what the tables only list. The
+guides are written once too, in `ControlDictionary+Guides.swift`, and rendered
+with the page, so the page has one source and `stateui repo docs check` refuses a
+line changed in the page alone. Their Swift blocks are compiled as the examples
+are. The handbook's chapter teaches a control among its neighbors and links here
+for the whole of it; a guide says nothing of a member's marks, which the tables
+below it carry.
 
 ## Marks
 
