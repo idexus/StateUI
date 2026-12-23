@@ -564,12 +564,12 @@ Every control, and every part an application, its windows and its pages are made
 | [ToolbarButton](controls/ToolbarButton.md) | 27 | 5 ✅ · 1 ☑️ · 2 ✓ · 17 – | 6 ✅ · 1 ☑️ · 1 ✓ · 18 – | 6 ✅ · 2 ☑️ · 19 – | 8 ✅ · 2 ✓ · 17 – | 8 ✅ · 1 ✓ · 18 – | 27 ✅ |
 | [ToolbarGroup](controls/ToolbarGroup.md) | 16 | 6 ✅ · 10 – | 6 ✅ · 10 – | 5 ✅ · 1 ☑️ · 10 – | 7 ✅ · 9 – | 7 ✅ · 9 – | 15 ✅ · 1 – |
 | [ToolbarLabel](controls/ToolbarLabel.md) | 16 | 2 ✅ · 13 – | 3 ✅ · 13 – | 2 ✅ · 14 – | 3 ✅ · 13 – | 2 ✅ · 14 – | 16 ✅ |
-| [ToolbarSearchField](controls/ToolbarSearchField.md) | 7 | 6 ✅ · 1 – | 7 ✅ | 7 ✅ | 6 ✅ · 1 – | 5 ✅ · 2 – | 7 ✅ |
+| [ToolbarSearchField](controls/ToolbarSearchField.md) | 7 | 6 ✅ · 1 – | 7 ✅ | 7 ✅ | 5 ✅ · 1 ✓ · 1 – | 5 ✅ · 2 – | 7 ✅ |
 | [ToolbarSpacer](controls/ToolbarSpacer.md) | 1 | 1 ☑️ | 1 ☑️ | 1 – | 1 – | 1 – | 1 ☑️ |
 | [ToolbarToggle](controls/ToolbarToggle.md) | 26 | 7 ✅ · 1 ☑️ · 17 – | 8 ✅ · 1 ☑️ · 17 – | 6 ✅ · 2 ☑️ · 18 – | 7 ✅ · 2 ✓ · 17 – | 8 ✅ · 18 – | 26 ✅ |
 | [Window](controls/Window.md) | 24 | 15 ✅ · 2 ☑️ · 5 ✓ · 1 – | 4 ✅ · 1 ☑️ · 4 ✓ · 9 – | 3 ✅ · 2 ☑️ · 5 ✓ · 12 – | 17 ✅ · 1 ☑️ · 5 ✓ · 1 – | 9 ✅ · 3 ☑️ · 4 ✓ · 8 – | 4 ✅ · 1 ☑️ · 4 ✓ · 15 – |
-| ✅ |  | 134 | 136 | 112 | 152 | 124 | 208 |
-| ✓ |  | 28 | 29 | 27 | 21 | 20 | 14 |
+| ✅ |  | 134 | 136 | 112 | 151 | 124 | 208 |
+| ✓ |  | 28 | 29 | 27 | 22 | 20 | 14 |
 | – |  | 69 | 74 | 91 | 70 | 92 | 18 |
 | **Met** | 255 | **231** | **239** | **230** | **243** | **236** | **240** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
@@ -688,7 +688,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [TimePicker](controls/TimePicker.md) | `format`, `time`, `onTimeChanged` (`timeChanged`) | 3 | 1 ✅ · 1 ✓ · 1 – | 2 ✅ | 2 ✅ · 1 ✓ | 2 ✅ | 1 ✅ · 1 ✓ | 2 ✅ |
 | [Toggle](controls/Toggle.md) | `kind` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [ToolbarGroup](controls/ToolbarGroup.md) | `barEdge`, `hidesWithSidebar`, `order`, `pane`, `position`, `spacing`, `standsAlone` | 7 | 5 ✅ · 2 – | 5 ✅ · 2 – | 4 ✅ · 1 ☑️ · 2 – | 6 ✅ · 1 – | 6 ✅ · 1 – | 6 ✅ · 1 – |
-| [ToolbarSearchField](controls/ToolbarSearchField.md) | `collapses` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
+| [ToolbarSearchField](controls/ToolbarSearchField.md) | `collapses` | 1 | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✓ | 1 ✅ | 1 ✅ |
 | [ToolbarSpacer](controls/ToolbarSpacer.md) | `width` | 1 | 1 ☑️ | 1 ☑️ | 1 – | 1 – | 1 – | 1 ☑️ |
 | [WebView](controls/WebView.md) | `canGoBackChanged`, `canGoForwardChanged`, `onNavigated` (`navigated`), `onNavigating` (`navigating`), `onProcessTerminated` (`processTerminated`), `source`, `userAgent` | 7 | 6 ✅ · 1 ✓ | 6 ✅ · 1 ✓ | 7 ✅ | 7 ✅ | 7 ✅ | 5 ✅ |
 | [Window](controls/Window.md) | `closeRequested`, `created`, `destroying`, `floatsOnTop`, `height`, `hidesWhenInactive`, `isMaximizable`, `isMinimizable`, `keyboardVisibilityChanged`, `maximumHeight`, `maximumWidth`, `minimumHeight`, `minimumWidth`, `title`, `width`, `windowKind`, `windowValue`, `x`, `y` | 19 | 15 ✅ · 2 ✓ · 1 – | 3 ✅ · 1 ✓ · 9 – | 3 ✅ · 2 ✓ · 12 – | 16 ✅ · 2 ✓ · 1 – | 9 ✅ · 2 ✓ · 8 – | 3 ✅ · 1 ✓ · 15 – |
