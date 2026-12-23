@@ -592,6 +592,40 @@ final class PresentationChangesTests: XCTestCase {
         display(atMost: 60)
         XCTAssertEqual(change.answered.settled, .interrupted, "stopped where it stood")
     }
+
+    /// AN ENGINE STOPPED AT ITS DESTINATION, NEVER FINISHED, INTERRUPTS THE CHANGE that waits for it: put there and
+    /// waiting, it ends by the stop alone.
+    func testAChangeHearsAnEngineStoppedAtItsUnfinishedDestination() throws {
+        let bench = LayoutBench()
+        let x = State(wrappedValue: 0.0)
+        let panel = Control<Stack>()
+        bench.mounted {
+            VStack {
+                Text("Moving").translationX(x.projectedValue)
+            }
+            .engine(animating: x.projectedValue) { _, motion in
+                motion.update(value: motion.destination, velocity: 0)
+                return .wait
+            }
+            .control(panel)
+            .node
+        }
+
+        let runtime = try XCTUnwrap(bench.runtime)
+        let change = try panel.presentationChange { x.wrappedValue = 50 }
+        runtime.pump.turn()
+        bench.displayed(atMost: 10)
+
+        XCTAssertEqual(change.answered.applied, true)
+        XCTAssertNil(change.answered.settled, "the engine never finished")
+        let channel = try XCTUnwrap(x.projectedValue.motionChannel)
+        try channel.stop()
+        runtime.pump.turn()
+        bench.displayed(atMost: 10)
+
+        XCTAssertEqual(change.answered.settled, .interrupted,
+                       "stopped at its unfinished destination")
+    }
 }
 
 /// A state of two numbers: one places a layout, one scales a line beside it.

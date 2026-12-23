@@ -305,12 +305,14 @@ extension State.Storage where Value: ChannelValue {
     }
 
     /// Stops what the engine left open with the whole state at rest: whoever waits hears `.stopped`, nothing is
-    /// written, and the engine idles until the state is written again.
+    /// written, and the engine idles until the state is written again. A write it never finished is left open though
+    /// nobody waits for it by name: a presentation change does, and hears of it in the turn asked for.
     func stopTheEngineAtRest() {
-        guard let animating = animatingEngine, animating.holdsRuns else { return }
+        guard let animating = animatingEngine, animating.holdsRuns || animating.ended == nil else { return }
 
         animating.end(.stopped, afterPresentation: false)
         (animating.putAt, animating.ended) = (stamp, .stopped)
+        Renderer.shared.setNeedsTurn()
     }
 
     /// Stops the engine's movement where it stands, still: whoever waits hears `.stopped`, the state is put where
