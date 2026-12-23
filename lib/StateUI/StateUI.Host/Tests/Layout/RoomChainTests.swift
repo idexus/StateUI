@@ -408,6 +408,28 @@ final class RoomChainTests: XCTestCase {
             XCTAssertEqual(recording.applied.last?.top, kept, "beside a detail: \(stands)")
         }
     }
+
+    /// A PLAIN PAGE'S CHILD KEEPS CLEAR FROM WHERE IT STANDS, not from the page's own edge.
+    func testAPlainRoomPlacesItsImmediateScrollerBeforeCountingBars() throws {
+        let bench = LayoutBench()
+        bench.mounted {
+            ScrollView { Text("Rows") }
+                .ignoresSafeArea(.top)
+                .height(200).alignment(vertical: .top)
+                .margin(start: 0, top: 45, end: 0, bottom: 0)
+                .node
+        }
+        let page = try XCTUnwrap(bench.element(.page))
+        let scroll = try XCTUnwrap(page.pageScroller)
+        let recording = RoomScroller()
+        (scroll.native as? NoView)?.scroller = recording
+
+        page.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        page.keepsScrollerClear(measure: measure)
+
+        XCTAssertEqual(recording.applied.last?.top, 15,
+                       "only the last 15 points of the bar cover the scroller")
+    }
 }
 
 /// A scroller recording each clearance it applies.

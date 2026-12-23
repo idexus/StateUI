@@ -103,8 +103,7 @@ final class WebScrollView: WebLayoutView, FramedScroller {
 
     // MARK: - What it keeps clear
 
-    /// The author's padding, what the scroller keeps clear of a view standing over it (`keepClear`) and its page's
-    /// depths it runs under.
+    /// The author's padding, and what the scroller keeps clear of what stands over it (`keepClear`).
     private var padded = WebScrollerPadding()
 
     override func setPadding(_ padding: Insets?) {
@@ -127,18 +126,8 @@ final class WebScrollView: WebLayoutView, FramedScroller {
         padDocument()
     }
 
-    func roomKeepsItsPart(_ keeps: Bool) {
-        padded.showsDepths = keeps
-    }
-
-    func runUnder(_ depths: WebPageDepths) {
-        padded.depths = depths
-        padDocument()
-    }
-
     /// Stands the document among what `padded` says, where anything is otherwise than it was - `always` as its
-    /// direction turns: what the scroller keeps clear and its page's depths in one write, never one beside the other
-    /// on the way. The document is at least its content and at least the view along the ways it scrolls: a track grows
+    /// direction turns. The document is at least its content and at least the view along the ways it scrolls: a track grows
     /// to its maximum only into room left over. Several children stand one below another.
     private func padDocument(always: Bool = false) {
         let rows = [scrolls.down ? "minmax(max-content, 1fr)" : "minmax(0, 1fr)"] + Array(repeating: "auto", count: max(0, children.count - 1))

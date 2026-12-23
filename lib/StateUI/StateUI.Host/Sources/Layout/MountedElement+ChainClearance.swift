@@ -89,7 +89,6 @@ extension MountedElement {
         guard lifecycle == .active else { return scrollEdgesTurned() }
         if let room = roomKeepingIt {
             let keeps = chain == nil || room.roomChainHead == nil
-            native.roomKeepsItsPart(keeps)
             native.keepClear(room: keeps ? room.ownClearance : .none, chain: chain)
         } else {
             native.keepClear(room: native.scrollClearances.room, chain: chain)

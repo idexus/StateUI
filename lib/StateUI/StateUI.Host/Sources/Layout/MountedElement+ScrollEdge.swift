@@ -41,16 +41,8 @@ extension MountedElement {
         return surfaces.mapValues(ScrollEdgeSurfaces.outermostFirst)
     }
 
-    /// How deep this scroller's rows rest on each side: what it keeps clear, its room's own part among it where its host
-    /// pads it itself; none for a view that scrolls not at all.
-    private var restingClearance: Clearance {
-        guard let parts = native.insetScroller?.scrollClearances else { return .none }
-        let kept = parts.combined
-        guard let room = roomKeepingIt, !room.chainKeepsClearance, room.padsItsScrollerItself else { return kept }
-        let own = room.clearanceByItsSpace
-        return Clearance(top: kept.top + own.top, left: kept.left + own.left, bottom: kept.bottom + own.bottom,
-                         right: kept.right + own.right)
-    }
+    /// How deep this scroller's rows rest on each side: what it keeps clear; none for a view that scrolls not at all.
+    private var restingClearance: Clearance { native.insetScroller?.scrollClearances.combined ?? .none }
 
     /// What each edge under `surfaces` shows, as this view's rows stand against them - one that scrolls not at all
     /// stands under every surface reaching over it.
@@ -138,7 +130,7 @@ extension MountedElement {
         turnScrollEdgesHeld()
         // The bars of the page around them show the word too.
         enclosingRoom?.barEdgesTurned()
-        if let head = insetChainHead, head !== self, head.stillSurfaces != nil { head.stillEdgesTurned() }
+        if let head = insetChainReaching, head !== self, head.stillSurfaces != nil { head.stillEdgesTurned() }
     }
 
     /// What this page, arrangement or window stands on turned, the hue its insets' grounds take: they show again.

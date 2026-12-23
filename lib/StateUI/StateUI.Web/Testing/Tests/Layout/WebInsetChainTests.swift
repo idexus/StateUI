@@ -771,4 +771,55 @@ final class WebInsetChainTests: XCTestCase {
             XCTAssertEqual(offset.wrappedValue.y, 100, accuracy: 0.5, "its state under \(height)")
         }
     }
+
+    /// A PLAIN PAGE'S SCROLLER LEFT AT ITS END STAYS THERE AS THE KEYBOARD RISES, as one under an inset does.
+    func testAPlainScrollerKeepsItsEndAsTheKeyboardRises() throws {
+        let host = WebRuntime.running(reducesMotion: true) {
+            ScrollView { Rectangle().fill(.red).height(3000) }
+                .ignoresSafeArea(.bottom)
+        }
+        let scroll = try XCTUnwrap(
+            (host.runtime.tree.root?.first(type: .scrollView)?.native
+                as? WebElement)?.view?.node)
+        let reach = {
+            try XCTUnwrap(WebBrowser.number(
+                "e.scrollHeight - e.clientHeight", on: scroll))
+        }
+        let offset = {
+            try XCTUnwrap(WebBrowser.number("e.scrollTop", on: scroll))
+        }
+
+        try WebBrowser.run("e.scrollTop = e.scrollHeight", on: scroll)
+        host.step()
+        let before = try reach()
+        XCTAssertGreaterThan(before, 0)
+        XCTAssertEqual(try offset(), before, accuracy: 1)
+
+        defer { host.viewportMoved(layout: 800, top: 0, visible: 800, scale: 1) }
+        host.viewportMoved(layout: 800, top: 0, visible: 600, scale: 1)
+        host.settle { ((try? reach()) ?? 0) >= before + 199 }
+        for _ in 0..<3 { host.step() }
+
+        XCTAssertEqual(try reach(), before + 200, accuracy: 1)
+        XCTAssertEqual(try offset(), try reach(), accuracy: 1,
+                       "the last message stayed above the keyboard")
+    }
+
+    /// A PLAIN PAGE'S LIST COUNTS NO ROW BEHIND THE KEYBOARD AS SEEN.
+    func testAPlainListsVisibleRoomExcludesTheKeyboard() throws {
+        let host = WebRuntime.running(reducesMotion: true) {
+            ItemsView(0..<100) { Text("Row \($0)").height(40) }
+                .ignoresSafeArea(.bottom)
+        }
+        let list = try XCTUnwrap(
+            (host.runtime.tree.root?.first(type: .itemsView)?.native
+                as? WebElement)?.view as? WebItemsView)
+        defer { host.viewportMoved(layout: 800, top: 0, visible: 800, scale: 1) }
+
+        host.viewportMoved(layout: 800, top: 0, visible: 600, scale: 1)
+        host.settle { list.holders.viewportInsets.bottom == 200 }
+
+        XCTAssertEqual(list.holders.viewportInsets.bottom, 200,
+                       "covered rows are outside the visible viewport")
+    }
 }

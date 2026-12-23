@@ -247,7 +247,7 @@ final class WebItemsView: WebDOMView {
         super.release()
     }
 
-    /// What the list keeps clear of a view standing over it (`keepClear`) and its page's depths it runs under.
+    /// The author's padding, and what the list keeps clear of what stands over it (`keepClear`).
     private var padded = WebScrollerPadding()
 
     var scrollClearances = ScrollClearances()
@@ -261,15 +261,6 @@ final class WebItemsView: WebDOMView {
     func applyClearance(_ clearance: Clearance) {
         holders.viewportInsets = clearance
         padded.clearance = clearance
-        pad()
-    }
-
-    func roomKeepsItsPart(_ keeps: Bool) {
-        padded.showsDepths = keeps
-    }
-
-    func runUnder(_ depths: WebPageDepths) {
-        padded.depths = depths
         pad()
     }
 

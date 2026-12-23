@@ -144,7 +144,7 @@ extension WebElement {
 
     /// `element`'s size as the browser lays its view out in a proposal of `width` and `height` - a rail measured in the
     /// height a band leaves it, a heading in the width; a layout its program sizes, as its program says.
-    fileprivate static func measuring(_ element: MountedElement, _ width: Double?, _ height: Double?) -> Size {
+    static func measuring(_ element: MountedElement, _ width: Double?, _ height: Double?) -> Size {
         guard let web = element.native as? WebElement else { return .zero }
         guard element.layoutProgram == nil, let placed = web.placedElement?.view else {
             return web.measured(width: width, height: height).size

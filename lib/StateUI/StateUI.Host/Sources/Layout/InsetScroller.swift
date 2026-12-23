@@ -12,15 +12,9 @@
     var scrollClearances: ScrollClearances { get set }
     /// Applies what it keeps clear to the platform's content and scroll indicators.
     func applyClearance(_ value: Clearance)
-    /// Says whether the room keeps its own part on this scroller - none while a chain at its content keeps the whole
-    /// clearance - for a scroller whose room's part stands apart from its numbers, to apply with the next sum.
-    func roomKeepsItsPart(_ keeps: Bool)
 }
 
 extension InsetScroller {
-    /// A scroller whose room's part is in its numbers has nothing more to do.
-    public func roomKeepsItsPart(_ keeps: Bool) {}
-
     /// Keeps `clearance` clear for its room, whatever chains keep on it.
     public func keepClear(_ clearance: Clearance) {
         keepClear(room: clearance, chain: scrollClearances.chain)

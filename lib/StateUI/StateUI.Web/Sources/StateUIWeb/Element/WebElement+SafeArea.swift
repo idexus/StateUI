@@ -38,11 +38,6 @@ extension WebElement {
         WebScrollerPadding.keepingTheEnd(of: scroller) {
             for (edge, runsUnder) in edges { view.style("padding-\(edge)", runsUnder ? nil : depth(edge)) }
             if let depthBoxes { sizeDepthBoxes(depthBoxes) }
-            // The scroller pads itself, its author's padding beside the depths, which it shows while no chain's part
-            // stands on it (`roomKeepsItsPart`); an item scrolled into view stands clear too.
-            (scroller as? any WebPageScroller)?.runUnder(WebPageDepths(
-                top: under.top ? depth("top") : nil, left: under.left ? depth("left") : nil,
-                bottom: under.bottom ? depth("bottom") : nil, right: under.right ? depth("right") : nil))
         }
         // What stands in the page has nothing over it on an edge the page stands its content clear of.
         let pads = edges.filter { !$0.1 }.map(\.0).joined(separator: " ")
@@ -76,6 +71,8 @@ extension WebElement {
                 return box
             }
             view.style("position", "relative")
+            // As the page's own size turns, a keyboard's or a bar's depth standing as it stood.
+            view.followSize { [weak self] in self?.sayRoomSpace() }
             let boxes = (lead: box(("top", "left")), trail: box(("bottom", "right")))
             sizeDepthBoxes(boxes)
             depthBoxes = boxes
@@ -89,6 +86,8 @@ extension WebElement {
             width: max(0, page.width - lead.width - trail.width), height: max(0, page.height - lead.height - trail.height))
         element.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
         followTheSidesItsContentRunsUnder()
+        // Its scroller keeps clear in numbers, as on every host, one at its end staying there as they turn.
+        element.keepsScrollerClear(measure: Self.measuring)
     }
 
     /// Pads the page again where its content runs under other sides than it last padded by: an edge a binding turned is

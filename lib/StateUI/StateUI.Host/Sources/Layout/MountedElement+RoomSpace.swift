@@ -58,12 +58,8 @@ extension MountedElement {
     /// Design: docs/design/host/layout.md#a-rooms-chain
     public func standsContent(in space: LayoutSpace) {
         guard isRoom else { return }
-        // Its scroller, kept clear next, says its bars' edges; content standing still says them now, and a scroller its
-        // host pads itself.
-        defer {
-            if padsItsScrollerItself { pageScroller?.scrollEdgesTurned() }
-            if pageScroller == nil { barEdgesTurned() }
-        }
+        // Its scroller, kept clear next, says its bars' edges; content standing still says them now.
+        defer { if pageScroller == nil { barEdgesTurned() } }
         let turned = space != roomSpace
         roomSpace = space
         contentStands()
@@ -97,7 +93,6 @@ extension MountedElement {
     /// This scroller is its room's no more: what the room had it keep goes, what the chains reaching it take stays.
     private func letGoOfItsRoom() {
         guard lifecycle == .active, let native = native.insetScroller else { return }
-        native.roomKeepsItsPart(false)
         native.keepClear(room: .none, chain: native.scrollClearances.chain)
         scrollEdgesTurned()
     }
@@ -130,16 +125,11 @@ extension MountedElement {
 
     /// What this room keeps clear of its own on its scroller, by the space its host last said and its content's edges
     /// as they stand: what covers the scroller where it stands in the room its content stands in - the room's
-    /// measure placing it - nothing where it shows nothing; none before any space, and none in numbers for a room
-    /// whose host keeps its part otherwise (`roomKeepsItsPart`), never having said it keeps it by them.
+    /// measure placing it - nothing where it shows nothing; none before any space, or before the room's host measures by it.
     /// Design: docs/design/host/layout.md#a-rooms-chain
     var ownClearance: Clearance {
-        padsItsScrollerItself ? .none : clearanceByItsSpace
+        roomMeasure == nil ? .none : clearanceByItsSpace
     }
-
-    /// Whether this room's host keeps its own part on its scroller otherwise than in numbers (`roomKeepsItsPart`): it
-    /// said its space, never keeping it by its measure.
-    var padsItsScrollerItself: Bool { roomMeasure == nil }
 
     /// What covers this room's scroller of the room's own, whichever way its host keeps it clear: how deep its rows rest.
     var clearanceByItsSpace: Clearance {
@@ -161,8 +151,11 @@ extension MountedElement {
     private var ownWindow: (window: Rect, space: LayoutSpace)? {
         guard let space = roomSpace, let room = contentRoom else { return nil }
         guard let measure = roomMeasure, let content = arrangedChildren.first else { return (room, space) }
-        let shown = Self.viewport(from: content, at: room, within: space.whole, measure: measure)
-        return (shown, space)
+        guard content.bool(.isVisible) != false else { return nil }
+        // Where the page's child stands in the room, by its margin, its size and its alignment.
+        let child = MeasuredChild(values: content.layoutValues, isShown: true) { measure(content, $0, $1) }
+        let frame = SingleChildArithmetic.place(of: child, in: room, direction: layoutDirection)
+        return (Self.viewport(from: content, at: frame, within: space.whole, measure: measure), space)
     }
 
     /// Whether a chain at this room's content keeps the whole clearance its scroller keeps, by the space the room's

@@ -1210,11 +1210,13 @@ space its host last said and its content's edges as they stand
 (`ownClearance`) - a chain leaving as the content stops ignoring the bars
 leaves nothing kept clear at once - and covers the scroller where it stands in
 that room, as a chain's does: a plain page standing its scroller in an area 40
-down under bars 60 deep keeps 20. A host keeping the room's part apart from its
-numbers - the Web's page, by its CSS depths - never says it keeps the room
-clear by them, so the room's own part in numbers is none there, and the
-scroller hears in the same update whether the room keeps its part
-(`InsetScroller.roomKeepsItsPart`). A room keeps what it last stood its content
+down under bars 60 deep keeps 20, and one the page holds at once with 45 of
+margin over it keeps 15: the page's child stands in the room by its margin, its
+size and its alignment, as its host places it. Every host says its space and
+keeps this part in numbers, the Web's read off boxes the browser lays out
+([a chain at a page's content](../platforms/web/pages.md#a-chain-at-a-pages-content)),
+so what a scroller keeps clear is one sum, its end kept as it turns, and a row
+behind a bar is behind it on every host. A room keeps what it last stood its content
 by (`ContentStanding`): its scroller, and the room its content's edges leave
 it. Where either turns with no property of a view that stays - rows come in
 place of words, a scope showing content that ignores other edges, a direction

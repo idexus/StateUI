@@ -7,10 +7,7 @@
 /// A view content scrolls by - a ScrollView's, an ItemsView's - kept clear of a panel's header over it.
 /// Design: docs/design/host/layout.md#the-safe-area
 @MainActor
-protocol WebPageScroller: InsetScroller {
-    /// Pads its document by `depths`, what stands over its page on each edge it runs under.
-    func runUnder(_ depths: WebPageDepths)
-}
+protocol WebPageScroller: InsetScroller {}
 
 extension WebPageScroller where Self: WebDOMView {
     /// Where it stands and the farthest it stands, left to right: the browser counts a right-to-left scroller back from

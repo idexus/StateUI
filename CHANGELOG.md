@@ -2016,6 +2016,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A list lays its items beside what covers its side.** On an iPhone and an iPad a list running under the screen's
   sides laid its rows as wide as itself, past its other edge, and a row under the bars counted them twice; on Android
   and Linux a grid counted columns in the room its side was covered in, each narrower than its items' least.
+- **A list left at its end on the Web stays there as the keyboard rises** on a page whose content runs under the
+  screen's bottom edge, and rows behind a page's bars are not counted as visible.
 - **On Android a page that hides its content keeps its bars.** While its content was hidden - a list not loaded yet -
   a page laid out neither its top bar nor the one at its foot. [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
 - **On Android an activity left by Back is let go.** Its window's views stayed in memory until the next activity

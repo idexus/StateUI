@@ -4,35 +4,12 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// The depth of what stands over a page, in CSS, on each edge its scroller runs under; nil on an edge it stands clear of.
-struct WebPageDepths: Equatable {
-    var top: String?
-    var left: String?
-    var bottom: String?
-    var right: String?
-
-    /// The depth on the logical side `side` - CSS's `inline-start`, `block-start`, `inline-end` or `block-end` - the
-    /// start and the end `direction`'s.
-    func depth(on side: String, _ direction: LayoutDirection) -> String? {
-        let (start, end) = direction == .rightToLeft ? (right, left) : (left, right)
-        switch side {
-        case "inline-start": return start
-        case "block-start": return top
-        case "inline-end": return end
-        default: return bottom
-        }
-    }
-}
-
 /// What stands around a scroller's document, written by one owner so no part overwrites another: the author's padding,
-/// what it keeps clear of a view over it (`keepClear`), and the depth of its page's bars where it runs under them.
+/// and what it keeps clear of what stands over it (`keepClear`) - its page's bars, a keyboard, an inset.
 /// Design: docs/design/platforms/web/pages.md#the-safe-area
 struct WebScrollerPadding: Equatable {
     var authored: Insets?
     var clearance = Clearance.none
-    var depths = WebPageDepths()
-    /// Whether the page's depths stand here: none while a chain at its content keeps the whole clearance in numbers.
-    var showsDepths = true
 
     /// Pads `view`, a list, by all of it, and scrolls an item into view clear of what stands over it.
     @MainActor
@@ -40,9 +17,7 @@ struct WebScrollerPadding: Equatable {
         let direction: LayoutDirection = view.isRightToLeft ? .rightToLeft : .leftToRight
         let whole = clearance == .none ? authored
             : SafeAreaArithmetic.padding(authored ?? Insets(0), keeping: clearance, direction: direction)
-        for (side, length) in WebCSS.sides(whole) {
-            view.style("padding-\(side)", Self.sum(length, depth(side, direction)))
-        }
+        for (side, length) in WebCSS.sides(whole) { view.style("padding-\(side)", length) }
         for (side, length) in kept(direction) { view.style("scroll-padding-\(side)", length) }
     }
 
@@ -59,14 +34,10 @@ struct WebScrollerPadding: Equatable {
         view.style("grid-template-columns", "\(track("inline-start")) \(columns) \(track("inline-end"))")
     }
 
-    /// How deep it keeps clear on each logical side, the page's depth there added; nil where nothing stands over it.
+    /// How deep it keeps clear on each logical side; nil where nothing stands over it.
     private func kept(_ direction: LayoutDirection) -> [(String, String?)] {
         let clear = clearance == .none ? nil : SafeAreaArithmetic.padding(Insets(0), keeping: clearance, direction: direction)
-        return WebCSS.sides(clear).map { ($0, Self.sum($1, depth($0, direction))) }
-    }
-
-    private func depth(_ side: String, _ direction: LayoutDirection) -> String? {
-        showsDepths ? depths.depth(on: side, direction) : nil
+        return WebCSS.sides(clear)
     }
 
     /// Runs `write`, which pads `view` anew: a scroller standing at its end stands at its new end - what it keeps clear
@@ -101,11 +72,5 @@ struct WebScrollerPadding: Equatable {
         guard let end = room.turned(to: size, standing: standing, within: 1)?.end else { return }
         WebRelay.setNumber(view.node, "scrollLeft", end.x * across)
         WebRelay.setNumber(view.node, "scrollTop", end.y)
-    }
-
-    private static func sum(_ length: String?, _ depth: String?) -> String? {
-        guard let depth else { return length }
-        guard let length, length != "0px" else { return depth }
-        return "calc(\(length) + \(depth))"
     }
 }

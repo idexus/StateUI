@@ -509,23 +509,6 @@ final class ScrollEdgesTests: XCTestCase {
         }
     }
 
-    /// A ROOM WHOSE HOST PADS ITS SCROLLER ITSELF SHOWS ITS BARS' EDGES TOO: a page only its space is said of - the Web's,
-    /// whose stylesheet keeps the rows clear, no number told - bare while they rest below the bars, and following them.
-    func testARoomWhoseHostPadsItsScrollerItselfShowsItsBarsEdges() throws {
-        let bench = LayoutBench()
-        benches.append(bench)
-        bench.mounted { Grid { ScrollView { Text("Rows") } }.ignoresSafeArea(.top).node }
-        let room = try XCTUnwrap(bench.element(.page))
-        let recording = EdgeScroller()
-        (try XCTUnwrap(room.pageScroller).native as? NoView)?.scroller = recording
-        room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
-        for (stands, shown) in [(0.0, false), (10, true), (0, false)] {
-            recording.standing = (Point(x: 0, y: stands), Point(x: 0, y: 400))
-            recording.scrollEdgesChanged()
-            XCTAssertEqual(room.barEdges[.top] != nil, shown, "\(stands) on")
-        }
-    }
-
     /// CONTENT STANDING STILL UNDER A BAR SHOWS ITS EDGE AT ONCE, and none clear of it.
     func testStillContentUnderABarShowsItsEdge() throws {
         for (under, shown) in [(SafeAreaEdges.top, true), ([], false)] {
@@ -796,6 +779,36 @@ final class ScrollEdgesTests: XCTestCase {
         runtime.tree.apply(stack(shows: false), complete: true)
         XCTAssertFalse(page.standsPastAnArrangementsInset(at: .top))
         XCTAssertEqual(native.shownBarEdges.count, told + 1, "its window's bar reads its edges again")
+    }
+
+    /// A WORD THAT CHANGES ON STILL CONTENT REACHES THE INSET OVER IT, as it reaches the bar.
+    func testStillContentsBoundWordTurnsTheInsetAlreadyOverIt() throws {
+        let word = State(wrappedValue: ScrollEdgeTreatment.hard)
+        let bench = LayoutBench()
+        bench.mounted {
+            ZStack { Text("Picture") }
+                .ignoresSafeArea(.top)
+                .scrollEdge(word.projectedValue, at: .top)
+                .safeAreaInset(edge: .top) { Text("Thirty") }
+                .node
+        }
+
+        let room = try XCTUnwrap(bench.element(.page))
+        room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        let head = try XCTUnwrap(room.roomChainHead)
+        head.placesChildren(by: try XCTUnwrap(
+            head.insetChainToPlaceChildren(in: whole, measure: measure)))
+        let heading = try XCTUnwrap(head.insetLayer)
+
+        XCTAssertEqual(heading.shownGround?.treatment, .hard)
+        XCTAssertEqual(room.barEdges[.top]?.treatment, .hard)
+
+        word.wrappedValue = .none
+        bench.frames(2)
+
+        XCTAssertNil(room.barEdges[.top])
+        XCTAssertNil(heading.shownGround,
+                     "the heading heard the same new word as the bar")
     }
 }
 

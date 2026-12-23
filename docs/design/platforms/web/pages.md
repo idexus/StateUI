@@ -210,9 +210,13 @@ edge where the content lets itself under (`SafeAreaArithmetic.under`), where
 the content's scroller takes that padding instead, its rows scrolling under
 the bar's material, the first and the last clear of it. The scroller writes
 what stands around its document itself (`WebScrollerPadding`): the author's
-padding, and what it keeps clear of a header over it with the page's depths on
-its logical sides, each side one sum, so none of them overwrites another
-([its own size](layout.md#a-scrollers-own-size)). The page stands so
+padding, and what it keeps clear of the page's bars and of a header over it, on
+its logical sides, each side one sum, so neither overwrites the other
+([its own size](layout.md#a-scrollers-own-size)). What it keeps clear comes in
+numbers, as on every host ([below](#a-chain-at-a-pages-content)), never as the
+page's CSS depths: a variable turns the document's reach before anything says
+so, and a list at its end would be read as standing short of the end it was at -
+a conversation's last message left behind the keyboard. The page stands so
 again as it changes, and as a view it seeks its scroller through changes - its
 content, or a view a layout on the way holds alone (`roomSeekingScroller`):
 another view may be its scroller then. The overlays stand clear of all of
@@ -238,13 +242,10 @@ the application's changing. The page pads itself again wherever its content
 runs under other physical sides than it last padded by (`paddedSides`) - its
 first space said, an edge a binding turned, a chain at its content or none -
 and as its direction turns: the
-start its content ignores may stand on the other side then. Its scroller is the one writer of its
-padding: it shows the page's depths while no chain's part stands on it, and
-none once one does - told in the very update that stands or lets go of the
-part (`roomKeepsItsPart`), so the depths and the chain's numbers are written
-together, never their sum nor nothing on the way, whichever of the chain's
-holders places first. The room's own part is the depths alone: none of it in
-numbers.
+start its content ignores may stand on the other side then. With each space it
+says, it keeps its scroller clear by the numbers the host layer works out
+(`keepsScrollerClear(measure:)`) - the room's own part, or a chain's - and as its
+own size turns with no depth turned.
 
 ## An arrangement's insets
 
