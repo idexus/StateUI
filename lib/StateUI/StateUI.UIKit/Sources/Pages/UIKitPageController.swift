@@ -33,7 +33,6 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
-        page?.searchesLeave()
         leftScreen?()
     }
 

@@ -107,16 +107,13 @@ struct UIKitToolbarAction {
     /// A button of the bar, in `tint` - a painted bar's words, nil for the bar's own - or red where it destroys
     /// something.
     func barItem(tint: UIColor?) -> UIBarButtonItem {
-        if let search, let holder = searchHolder {
+        if let holder = searchHolder, let item = holder.item {
             // On a toolbar the system stands no search in: a view of the toolbar's own.
-            holder.collapses = search.collapses
-            holder.take()
-            let item = UIBarButtonItem(customView: holder)
             item.hidesSharedBackground = holder.standing != .folded
             return item
         }
         if isRoom {
-            let room: UIBarButtonItem = roomWidth.map { .fixedSpace(CGFloat($0)) } ?? .freeSpace()
+            let room: UIBarButtonItem = roomWidth.map { .fixedSpace(CGFloat($0)) } ?? .flexibleSpace()
             room.identifier = Self.roomIdentifier
             return room
         }

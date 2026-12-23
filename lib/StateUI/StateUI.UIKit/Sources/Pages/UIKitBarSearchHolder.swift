@@ -19,6 +19,12 @@ final class UIKitBarSearchHolder: UIView {
     private let button = UIButton(configuration: .plain())
     private var fold = BarSearchFold()
 
+    /// The toolbar's item it stands in, one for as long as it is a search: UIKit leaves the view of an item it already
+    /// holds where it is as the items beside it come and go, and the keyboard with it. Its element keeps the item, which
+    /// keeps this.
+    /// Design: docs/design/platforms/uikit/pages.md#the-bars-search
+    weak var item: UIBarButtonItem?
+
     /// Whether it always stands as its magnifier until it is opened.
     var collapses = false {
         didSet { if collapses != oldValue { stand() } }
@@ -132,40 +138,6 @@ final class UIKitBarSearchHolder: UIView {
         // The toolbar stands it anew, alone: the keyboard goes to it where it then stands.
         toolbar?.layoutIfNeeded()
         bar.searchTextField.becomeFirstResponder()
-    }
-
-    /// Whether the user types in it now, or did as its toolbar's items were set and is given the keyboard again.
-    var isTypedIn: Bool { typesOn || bar.searchTextField.isFirstResponder }
-
-    /// Gives its field the keyboard again, standing on its toolbar anew: now, and each time UIKit, which takes a page's
-    /// foot apart in passes of its own, stands it back in the window - until it stands there with no more to come.
-    func typeOn() {
-        toolbar?.layoutIfNeeded()
-        typesOn = true
-        takeKeyboard()
-    }
-    private var typesOn = false
-
-    /// Its page left the screen: the keyboard waits for it no more.
-    func leavesItsPage() {
-        typesOn = false
-    }
-
-    private func takeKeyboard() {
-        guard typesOn, bar.window != nil else { return }
-        // Another field took the keyboard meanwhile: it is that one's.
-        if let other = UIKitFocus.find(), other !== bar.searchTextField { return typesOn = false }
-        bar.searchTextField.becomeFirstResponder()
-        Task { @MainActor [weak self] in
-            guard let self, bar.window != nil else { return }
-            bar.searchTextField.becomeFirstResponder()
-            typesOn = false
-        }
-    }
-
-    override func didMoveToWindow() {
-        super.didMoveToWindow()
-        takeKeyboard()
     }
 
     /// The field let the keyboard go: it folds again where it holds no words.

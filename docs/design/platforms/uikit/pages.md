@@ -146,10 +146,14 @@ would never be let go. A page that stops declaring the search lets the
 controller go. A search moved from the foot to the top bar is another field there:
 the core makes a group anew whose edge it stops saying. UIKit takes a second
 controller in place of the one on a page in sight and shows it on neither bar, so a
-pass lays the stack out with none between the two. While the user types, a toolbar's
-items are turned in place beside the search (`UIKitBottomToolbar.turn`): set anew they
-take the field out of the window for a moment, and the keyboard with it. Where the run
-itself changes the field is given the keyboard again as it stands in the window. An
+pass lays the stack out with none between the two. A toolbar's search stands in one
+bar button item for as long as it is a search (`UIKitBarSearchHolder.item`): UIKit
+leaves the view of an item it already holds where it is as the items beside it are set
+anew, and the field keeps the keyboard. In a new item each time the field left the window
+for some passes, its keyboard with it, and nothing told when it stood there for good. The
+search folds as its bar tells it before the bar's items are chosen
+(`UIKitBottomToolbar.readySearch`): a search that opens as its bar composes it would have
+the bar composed again from inside. An
 iPad's foot is shown by a view of UIKit's own, its toolbar in no window, so the search
 there is measured in the stack's. The page shows its own
 results, so the controller covers nothing. What the user types reaches the bar's delegate and

@@ -288,29 +288,6 @@ final class UIKitBarSearchTests: XCTestCase {
         }
     }
 
-    /// A SEARCH WHOSE PAGE LEFT THE SCREEN TAKES NO KEYBOARD AS IT COMES BACK: one given the keyboard again as its
-    /// toolbar's items were set waits for it only while its page stands, in the page's content as on its bars.
-    func testASearchWhosePageLeftWaitsForNoKeyboard() throws {
-        let query = query
-        let host = UIKitRuntime.running(reducesMotion: true) {
-            VStack { Toolbar { SearchField(query.projectedValue).id("search") }.width(340) }
-        }
-        defer { host.finish() }
-        let page = try XCTUnwrap(controller(in: host) as? UIKitPageController)
-        host.settle { self.search(in: host)?.holder != nil }
-        let bar = try XCTUnwrap(search(in: host))
-        let holder = try XCTUnwrap(bar.holder)
-        holder.removeFromSuperview()
-        holder.typeOn()
-        XCTAssertTrue(holder.isTypedIn, "off its window, it waits")
-
-        page.viewDidDisappear(false)
-        XCTAssertFalse(holder.isTypedIn, "its page left")
-        try XCTUnwrap(page.view.window).addSubview(holder)
-        XCTAssertFalse(bar.searchTextField.isFirstResponder, "back, it takes no keyboard")
-        holder.removeFromSuperview()
-    }
-
     /// WORDS BESIDE A TOOLBAR'S SEARCH THAT TURN INTO A BUTTON ARE A BUTTON, and words again: an item turned in place
     /// shows what it stands for now, never what it showed before.
     func testWordsBesideASearchTurnIntoAButton() throws {
@@ -372,6 +349,79 @@ final class UIKitBarSearchTests: XCTestCase {
             host.settle { !widths().contains(20) }
             XCTAssertFalse(widths().contains(20), "free again: \(widths())")
         }
+    }
+
+    /// A SEARCH OPENED ACROSS ITS TOOLBAR TAKES A NEW POLICY AT ONCE: folding always no more, it stands a field again and the
+    /// other items beside it.
+    func testAnOpenedSearchTakesItsNewCollapsePolicy() throws {
+        let query = State(wrappedValue: "")
+        let always = State(wrappedValue: true)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    Button("Add") {}
+                    SearchField(query.projectedValue)
+                        .collapses(always.wrappedValue ? .always : .automatic)
+                        .id("search")
+                }
+                .width(500)
+            }
+        }
+        defer { host.finish() }
+        host.settle { self.search(in: host)?.holder?.standing == .folded }
+        let holder = try XCTUnwrap(search(in: host)?.holder)
+        let button = try XCTUnwrap(holder.subviews.compactMap { $0 as? UIButton }.first)
+        button.sendActions(for: .primaryActionTriggered)
+        host.settle { holder.standing == .opened }
+        XCTAssertEqual(holder.standing, .opened)
+
+        always.wrappedValue = false
+        host.settle { holder.standing == .field }
+        XCTAssertFalse(holder.collapses, "the open field took its new policy")
+        XCTAssertEqual(holder.standing, .field, "the other items have their room again")
+    }
+
+    /// A FOOT'S SEARCH THAT ALWAYS FOLDS, HOLDING WORDS AS IT IS MADE, STANDS OPENED from the first, alone on its bar: it is
+    /// composed once, never from inside its own composing.
+    func testAFootSearchCanStartOpenedWithWords() throws {
+        try XCTSkipIf(isPhone, "the phone uses its system search")
+        query.wrappedValue = "rain"
+        let host = page(.bottom, .always)
+        defer { host.finish() }
+        host.settle { self.search(in: host)?.holder?.standing == .opened }
+        let items = try XCTUnwrap(controller(in: host)?.toolbarItems)
+        XCTAssertEqual(items.count, 1, "the opened field alone")
+        XCTAssertTrue(items.first?.customView === search(in: host)?.holder)
+    }
+
+    /// A TOOLBAR COMPOSED ANEW TAKES THE KEYBOARD FROM NO OTHER FIELD, though the user typed in its search before.
+    func testAToolbarComposedAnewLeavesAnotherFieldItsKeyboard() throws {
+        let query = query
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    Button("Clear") {}.isEnabled(!query.wrappedValue.isEmpty)
+                    SearchField(query.projectedValue).id("search")
+                }
+                .width(340)
+            }
+        }
+        defer { host.finish() }
+        host.settle { self.search(in: host)?.window != nil }
+        let bar = try XCTUnwrap(search(in: host))
+        let window = try XCTUnwrap(bar.window)
+        let next = UITextField(frame: CGRect(x: 20, y: 150, width: 240, height: 44))
+        window.addSubview(next)
+        defer { next.removeFromSuperview() }
+
+        XCTAssertTrue(bar.searchTextField.becomeFirstResponder())
+        bar.searchTextField.insertText("A")
+        XCTAssertTrue(next.becomeFirstResponder())
+        host.settle { query.wrappedValue == "A" }
+        query.wrappedValue = ""
+        host.settle { !next.isFirstResponder }
+        XCTAssertTrue(next.isFirstResponder, "the later field owns the keyboard")
+        XCTAssertNotNil(bar.window, "the search on its toolbar still")
     }
 }
 

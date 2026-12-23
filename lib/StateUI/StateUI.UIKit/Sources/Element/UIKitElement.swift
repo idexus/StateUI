@@ -34,18 +34,12 @@ final class UIKitElement: NativeElement {
     /// Design: docs/design/platforms/uikit/pages.md#the-bars-search
     func holder(of bar: UIKitBarSearchView) -> UIKitBarSearchHolder {
         if let searchHolder { return searchHolder }
-        let made = UIKitBarSearchHolder(bar)
-        (searchHolder, bar.holder) = (made, made)
+        let made = UIKitBarSearchHolder(bar), item = UIBarButtonItem(customView: made)
+        (searchHolder, searchItem, bar.holder, made.item) = (made, item, made, item)
         return made
     }
     private var searchHolder: UIKitBarSearchHolder?
-
-    /// The page this element is, or stands on, left the screen: no search on its toolbars waits for the keyboard. A sheet
-    /// it presents stands on a page of its own.
-    func searchesLeave() {
-        searchHolder?.leavesItsPage()
-        for child in element.children + element.slots where child.type != .sheet { child.uiKit.searchesLeave() }
-    }
+    private var searchItem: UIBarButtonItem?
 
     /// The search controller standing `bar`, this search's, on a page's bar: made as one first asks for it and kept here,
     /// as UIKit's controller keeps the bar.

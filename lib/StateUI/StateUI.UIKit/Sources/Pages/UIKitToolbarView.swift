@@ -33,14 +33,15 @@ final class UIKitToolbarView: UIToolbar {
 
     /// Shows `bar`'s items, made by the builder the foot's bar is made by.
     func show(_ bar: UIKitBottomToolbar) {
+        bar.readySearch()
         guard bar.itemsSaid != said else { return }
         said = bar.itemsSaid
         measuringItems = bar.items(measuring: true)
         naturalWidth = nil
-        UIKitBottomToolbar.turn(items ?? [], into: styled(bar.items())) { setItems($0, animated: false) }
+        setItems(styled(bar.items()), animated: false)
         styled(measuringItems)
         invalidateIntrinsicContentSize()
-        // The room its search is given is the other items' to leave: worked out again as they turned in place.
+        // The room its search is given is the other items' to leave.
         setNeedsLayout()
     }
 

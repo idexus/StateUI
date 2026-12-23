@@ -167,7 +167,7 @@ extension UIKitElement {
             on: controller.navigationItem, in: controller.navigationController?.navigationBar,
             barSize: UIKitNavigationController.barBackground(of: controller),
             buttons: &barButtonsSaid)
-        toolbar.show(on: controller, items: &toolbarItemsSaid)
+        toolbar.show(on: controller, for: self)
     }
 
     // MARK: - The arrangement

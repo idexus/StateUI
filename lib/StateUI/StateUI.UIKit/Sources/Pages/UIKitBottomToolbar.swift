@@ -41,32 +41,24 @@ struct UIKitBottomToolbar {
         return leadingActions.map { $0.map(said) } + [[]] + actions.map { $0.map(said) } + [[]] + overflow.map { $0.map(said) }
     }
 
-    /// Puts it on `controller`'s toolbar items, made again only where they say something else than `standing` says;
-    /// `standing` then says what they say.
-    func show(on controller: UIViewController, items standing: inout [[UIKitToolbarAction.Said]]?) {
-        guard itemsSaid != standing else { return }
-        standing = itemsSaid
-        Self.turn(controller.toolbarItems ?? [], into: items(on: controller.navigationItem)) {
-            controller.setToolbarItems($0, animated: false)
-        }
+    /// Puts it on `controller`'s toolbar items, made again only where they say something else than `owner` had them say.
+    /// A search opening as it is given its room has the bar shown again from inside: what is said is noted first.
+    func show(on controller: UIViewController, for owner: UIKitElement) {
+        readySearch()
+        guard itemsSaid != owner.toolbarItemsSaid else { return }
+        owner.toolbarItemsSaid = itemsSaid
+        controller.setToolbarItems(items(on: controller.navigationItem), animated: false)
         (controller.navigationController as? UIKitNavigationController)?.showTopsBar()
     }
 
-    /// Turns a bar's `standing` items into `wanted`, which `sets` stands anew. A search the user types in is a view of the
-    /// bar's that leaves the window as its items are set, its keyboard with it: beside one the same run of items is turned
-    /// in place, and another run gives the search the keyboard again.
-    /// Design: docs/design/platforms/uikit/pages.md#the-bars-search
-    static func turn(_ standing: [UIBarButtonItem], into wanted: [UIBarButtonItem], sets: ([UIBarButtonItem]) -> Void) {
-        let held = { (items: [UIBarButtonItem]) in items.map { $0.customView as? UIKitBarSearchHolder } }
-        let (before, after) = (held(standing), held(wanted))
-        guard let search = after.lazy.compactMap({ $0 }).first else { return sets(wanted) }
-        if before.elementsEqual(after, by: ===), zip(standing, wanted).allSatisfy({ $0.room == $1.room }) {
-            for (item, now) in zip(standing, wanted) where !(item.customView is UIKitBarSearchHolder) { item.take(now) }
-            return
-        }
-        let typed = search.isTypedIn
-        sets(wanted)
-        if typed { search.typeOn() }
+    /// Has the bar's own search take its bar in and fold as it is told to, before the bar's items are chosen by how it
+    /// stands: told so by the bar that composes them, it has nothing shown again.
+    func readySearch() {
+        guard !systemStandsItsSearch, let search, let holder = searchAction?.searchHolder else { return }
+        holder.onOpened = nil
+        holder.collapses = search.collapses
+        holder.take()
+        holder.onOpened = showsAgain
     }
 
     /// The bar's items as UIKit holds them, for a page's foot and for a toolbar standing in content alike: none
@@ -74,10 +66,9 @@ struct UIKitBottomToolbar {
     /// The search a phone's bar holds is the one its page's `navigationItem` holds.
     func items(measuring: Bool = false, on navigationItem: UINavigationItem? = nil) -> [UIBarButtonItem] {
         if !systemStandsItsSearch, !measuring, let holder = searchAction?.searchHolder {
-            holder.onOpened = showsAgain
             holder.measuring = items(measuring: true)
             // Opened, it stands across the bar alone.
-            if holder.isOpened { return [UIBarButtonItem(customView: holder)] }
+            if holder.isOpened { return [holder.item].compactMap { $0 } }
         }
         let more = UIBarButtonItem(
             title: CoreLink().chromeWords.more, image: UIImage(systemName: "ellipsis.circle"), primaryAction: nil,
@@ -106,40 +97,9 @@ struct UIKitBottomToolbar {
         // The free room stands between the edges unless an edge's room takes it; the edges stay told apart either way.
         // A search the system stands as a field takes that room itself.
         let taken = systemStandsItsSearch && search?.collapses == false
-        let between = !measuring && freeRoom.betweenEdges && !taken ? UIBarButtonItem.freeSpace() : UIBarButtonItem.fixedSpace(0)
+        let between = !measuring && freeRoom.betweenEdges && !taken ? UIBarButtonItem.flexibleSpace() : UIBarButtonItem.fixedSpace(0)
         between.identifier = Self.betweenIdentifier
         return leading.isEmpty && trailing.isEmpty ? [] : leading + [between] + trailing
-    }
-}
-
-extension UIBarButtonItem {
-    /// The kind of room it is among a bar's items: a space of a width or one as wide as is free, which nothing turns
-    /// into the other; nil for an item holding something.
-    fileprivate var room: UIBarButtonItem.SystemItem? {
-        guard customView == nil, image == nil, (title ?? "").isEmpty, primaryAction == nil, menu == nil else { return nil }
-        return tag == Self.freeRoom ? .flexibleSpace : .fixedSpace
-    }
-
-    private static let freeRoom = 1
-
-    /// A space as wide as the bar leaves free, told apart from one of a width.
-    static func freeSpace() -> UIBarButtonItem {
-        let space = UIBarButtonItem.flexibleSpace()
-        space.tag = freeRoom
-        return space
-    }
-
-    /// Shows what `other` shows, standing where it stands.
-    fileprivate func take(_ other: UIBarButtonItem) {
-        primaryAction = other.primaryAction
-        (title, image, landscapeImagePhone) = (other.title, other.image, other.landscapeImagePhone)
-        (menu, preferredMenuElementOrder) = (other.menu, other.preferredMenuElementOrder)
-        (changesSelectionAsPrimaryAction, isSelected) = (other.changesSelectionAsPrimaryAction, other.isSelected)
-        // A view shows in place of all these: words that became a button take theirs away.
-        if customView !== other.customView { customView = other.customView }
-        (isEnabled, tintColor, width) = (other.isEnabled, other.tintColor, other.width)
-        (accessibilityIdentifier, identifier) = (other.accessibilityIdentifier, other.identifier)
-        hidesSharedBackground = other.hidesSharedBackground
     }
 }
 #endif
