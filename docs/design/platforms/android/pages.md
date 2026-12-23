@@ -242,7 +242,8 @@ no longer makes the window smaller, its height counted at the bottom where it
 is taller. Each arrangement passes that down ([the safe
 area](../../host/layout.md#the-safe-area)): a stack's bar reaches under the
 top, its words clear of it and of the sides (`Clearance.underABarAtTheTop`),
-a row of tabs under the bottom (`overABarAtTheBottom`), a sidebar view's sidebar
+a row of tabs under the bottom (`overABarAtTheBottom`), a page's bar at its foot
+across the page's whole width with its actions clear of the sides, a sidebar view's sidebar
 and detail under the whole; each leaves its page the rest. A page stands its
 content clear of what is left, or under it where the content says so, and a
 scroller let under keeps it as Android's own padding with its content drawn

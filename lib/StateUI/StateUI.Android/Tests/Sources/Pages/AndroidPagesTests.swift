@@ -11,6 +11,8 @@ import XCTest
 final class AndroidPagesTests: XCTestCase {
     static var allTests: [(String, (AndroidPagesTests) -> () throws -> Void)] {
         [
+            ("testAFootBarsActionsStandClearOfTheSystemsSides", testAFootBarsActionsStandClearOfTheSystemsSides),
+            ("testAScrollerKeepsClearAcrossItsStationaryAxis", testAScrollerKeepsClearAcrossItsStationaryAxis),
             ("testAPageWhoseContentIsHiddenStandsItsBars", testAPageWhoseContentIsHiddenStandsItsBars),
             ("testAProgramTakingASearchOffTheBarKeepsItsWords", testAProgramTakingASearchOffTheBarKeepsItsWords),
             ("testASearchThatGoesTakesItsMagnifierWithIt", testASearchThatGoesTakesItsMagnifierWithIt),
@@ -1199,6 +1201,64 @@ final class AndroidPagesTests: XCTestCase {
             let foot = try XCTUnwrap(page.toolbar)
             XCTAssertGreaterThan(foot.frame.height, 0, "it stands")
             XCTAssertEqual(foot.frame.y + foot.frame.height, page.frame.height, "along the page's foot")
+        }
+    }
+
+    /// A SCROLLER KEEPS CLEAR ON EVERY SIDE of what stands over its page, across the way it scrolls too.
+    func testAScrollerKeepsClearAcrossItsStationaryAxis() throws {
+        try onMainActor {
+            for axes in [Orientations.vertical, .horizontal, .all] {
+                let host = AndroidRuntime.running(reducesMotion: true) {
+                    ScrollView {
+                        Rectangle().fill(.red).width(2000).height(2000)
+                    }
+                    .orientations(axes)
+                    .ignoresSafeArea(.all)
+                }
+                defer { host.finish() }
+
+                host.insetsChanged(
+                    left: 48, top: 72, right: 96, bottom: 120, keyboard: 0)
+                host.layOut()
+
+                let view = try XCTUnwrap(host.views(AndroidScrollView.self).first)
+                let sides = [
+                    JavaAPI.getPaddingLeft, JavaAPI.getPaddingTop,
+                    JavaAPI.getPaddingRight, JavaAPI.getPaddingBottom,
+                ]
+                let actual = view.scrollers.map { scroll in
+                    sides.map { Java.callInt(scroll.reference, $0) }
+                }
+                let expected: [[Int32]] = axes == .all
+                    ? [[0, 72, 0, 120], [48, 0, 96, 0]]
+                    : [[48, 72, 96, 120]]
+
+                XCTAssertEqual(actual, expected,
+                               "clear on every side, orientations \(axes.rawValue)")
+            }
+        }
+    }
+
+    /// A BAR AT A PAGE'S FOOT STANDS ITS ACTIONS CLEAR OF THE SYSTEM'S SIDES: a cutout, the navigation buttons of a phone on its side.
+    func testAFootBarsActionsStandClearOfTheSystemsSides() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                ZStack {}
+                    .toolbar(.bottom) { Button("Save") {} }
+            }
+            host.insetsChanged(
+                left: 48, top: 0, right: 96, bottom: 0, keyboard: 0)
+            host.layOut(width: 1920, height: 1080)
+
+            let page = try XCTUnwrap(host.views(AndroidPageView.self).first)
+            let foot = try XCTUnwrap(page.toolbar)
+            let first = foot.frame.x
+                + Java.callInt(foot.reference, JavaAPI.getPaddingLeft)
+            let last = foot.frame.x + foot.frame.width
+                - Java.callInt(foot.reference, JavaAPI.getPaddingRight)
+
+            XCTAssertGreaterThanOrEqual(first, 48, "clear of the cutout")
+            XCTAssertLessThanOrEqual(last, 1824, "clear of the navigation buttons")
         }
     }
 }

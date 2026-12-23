@@ -76,6 +76,8 @@ final class AndroidPageView: AndroidSingleChildView {
             x: pageBounds.x + pageInsets.left, y: pageBounds.y + pageInsets.top,
             width: max(0, pageBounds.width - pageInsets.left - pageInsets.right),
             height: max(0, pageBounds.height - pageInsets.top - pageInsets.bottom))
+        // Its ground runs the page's whole width, as the bar at the top's does, its actions clear of the sides.
+        toolbar?.pad(Clearance(top: 0, left: pageInsets.left, bottom: 0, right: pageInsets.right))
         let place = toolbar.map { FootBarPlace(height: $0.height(width: bounds.width), safe: safe, whole: pageBounds) }
         // The bar stands beside the content, as the bar at the top does: the content's room ends above it.
         let (whole, clear) = place.map { ($0.above, $0.safe) } ?? (pageBounds, safe)

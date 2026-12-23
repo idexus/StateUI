@@ -179,12 +179,13 @@ final class AndroidScrollView: AndroidLayoutView, AndroidRefreshing, InsetScroll
         let clearance = kept
         for scroller in scrollers {
             Java.call(scroller.reference, JavaAPI.setClipToPadding, .bool(false))
-            let down = scroller === vertical
-            let across = scroller === horizontal
+            // Two scrollers, one in the other, each pad the way they move; one alone pads every side.
+            let down = scrollers.count == 1 || scroller === vertical
+            let across = scrollers.count == 1 || scroller === horizontal
             Java.call(
                 scroller.reference, JavaAPI.setPadding,
-                .int(across || !down ? pixels(clearance.left) : 0), .int(down ? pixels(clearance.top) : 0),
-                .int(across || !down ? pixels(clearance.right) : 0), .int(down ? pixels(clearance.bottom) : 0))
+                .int(across ? pixels(clearance.left) : 0), .int(down ? pixels(clearance.top) : 0),
+                .int(across ? pixels(clearance.right) : 0), .int(down ? pixels(clearance.bottom) : 0))
         }
     }
 
