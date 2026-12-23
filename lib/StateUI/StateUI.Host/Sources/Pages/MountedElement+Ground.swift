@@ -68,6 +68,13 @@ extension MountedElement {
         type != .page && NodeType.pageTypes.contains(type)
     }
 
+    /// The arrangement holding this element nearest: a page's stack, tabs or sidebar view; nil for a page in none.
+    @MainActor public var holdingArrangement: MountedElement? {
+        var each = parent
+        while let holder = each, !holder.isArrangement { each = holder.type == .sheet ? nil : holder.parent }
+        return each
+    }
+
     /// The sidebar views in this element's tree, its sheets' among them: what a host grounds again as its window's
     /// background changes, as their sidebars over the detail stand on it.
     /// Design: docs/design/host/pages.md#a-sidebars-material

@@ -39,7 +39,9 @@ extension UIKitElement {
     /// Design: docs/design/platforms/uikit/pages.md#the-bar
     var chrome: UIKitPageChrome {
         if type == .tabView {
-            var chrome = element.selectedTab?.visiblePage?.uiKit.chrome ?? UIKitPageChrome()
+            // Of a tab holding a stack the stack's own bar shows all but the tabs' title.
+            let page = element.visibleNavigationStack == nil ? element.selectedTab?.visiblePage : nil
+            var chrome = page?.uiKit.chrome ?? UIKitPageChrome()
             chrome.title = element.titledPage?.value(PageElementContract.title.token)?.string ?? ""
             chrome.showsTitle = element.titledPage?.value(.showsTitle)?.bool != false
             chrome.titlePosition = element.titledPage?.titlePosition ?? .automatic
@@ -70,10 +72,17 @@ extension UIKitElement {
     }
 
     /// What the bar at a page's foot shows: its actions as the host layer orders them (`chromeBottomActions`). A tabbed
-    /// view's: its selected tab's page's.
+    /// view's: its selected tab's page's, nothing where that page stands in a stack of its own, whose bar shows them.
     /// Design: docs/design/platforms/uikit/pages.md#the-bar-at-the-foot
     var toolbar: UIKitBottomToolbar {
-        if type == .tabView { return element.selectedTab?.visiblePage?.uiKit.toolbar ?? UIKitBottomToolbar() }
+        if type == .tabView {
+            guard element.visibleNavigationStack == nil, let page = element.selectedTab?.visiblePage else {
+                return UIKitBottomToolbar()
+            }
+            var toolbar = page.uiKit.toolbar
+            toolbar.showsAgain = { [weak self] in self?.composeChrome() }
+            return toolbar
+        }
         var toolbar = Self.toolbar(element.chromeBottomActions)
         toolbar.systemStandsItsSearch = Self.systemStandsTheFootsSearch
         toolbar.showsAgain = { [weak self] in self?.composeChrome() }
@@ -159,9 +168,10 @@ extension UIKitElement {
         }
     }
 
-    /// Shows this page's bars, its top one and the one at its foot.
+    /// Shows this page's bars, its top one and the one at its foot; a tab's page in no stack has none of its own, its tabs
+    /// showing them on the bars they stand under.
     private func showBars() {
-        guard let controller = standingController else { return }
+        guard let controller = standingController, type != .page || element.holdingArrangement?.type != .tabView else { return }
         let chrome = chrome
         chrome.show(
             on: controller.navigationItem, in: controller.navigationController?.navigationBar,

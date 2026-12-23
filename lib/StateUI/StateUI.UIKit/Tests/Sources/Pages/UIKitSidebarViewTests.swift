@@ -543,6 +543,44 @@ final class UIKitSidebarViewTests: XCTestCase {
         host.settle { tabs.navigationController?.isToolbarHidden == true }
         XCTAssertEqual(tabs.navigationController?.isToolbarHidden, true, "and gone with its items")
     }
+
+    /// TABS IN A COLUMN SHOW ONE BAR AT THE FOOT, whichever tab shows: a stack's own over the tab holding one, the
+    /// controller's around the tabs over a page in none, each empty while the other shows.
+    func testTabsOfStacksInAColumnShowOneFootBar() throws {
+        let (path, tab) = (State(wrappedValue: [Int]()), State(wrappedValue: 0))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            SidebarView { Text("Menu") } detail: {
+                TabView([0, 1]) { which in
+                    if which == 0 {
+                        NavigationStack(path.projectedValue) {
+                            Text("Notes").toolbar(.bottom) { Button("Share") {} }
+                        } destination: { _ in Text("Next") }
+                    } else {
+                        Text("Plain").toolbar(.bottom) { Button("Pin") {} }
+                    }
+                }
+                .selection(tab.projectedValue)
+            }
+            .showsSidebar(State(wrappedValue: false).projectedValue)
+        }
+        defer { host.finish() }
+        let tabs = try XCTUnwrap(Self.controller(of: .tabView, in: host))
+        let inner = try XCTUnwrap(Self.controller(of: .navigationStack, in: host) as? UINavigationController)
+        let outer = try XCTUnwrap(tabs.navigationController)
+        XCTAssertFalse(outer === inner)
+        let words = { (items: [UIBarButtonItem]?) in (items ?? []).compactMap { $0.primaryAction?.title ?? $0.title }.filter { !$0.isEmpty } }
+        for _ in 0..<2 {
+            tab.wrappedValue = 0
+            host.settle { inner.view.window != nil && !inner.isToolbarHidden && outer.isToolbarHidden }
+            XCTAssertFalse(inner.isToolbarHidden)
+            XCTAssertTrue(outer.isToolbarHidden, "the shown stack owns the bar at the foot")
+            XCTAssertEqual(words(outer.topViewController?.toolbarItems), [], "no second copy of it")
+            tab.wrappedValue = 1
+            host.settle { !outer.isToolbarHidden }
+            XCTAssertFalse(outer.isToolbarHidden, "the page in no stack shows its own")
+            XCTAssertEqual(words(outer.topViewController?.toolbarItems), ["Pin"])
+        }
+    }
 }
 
 /// A stack with a page pushed, and an inset around it at each of `insets`' edges.
