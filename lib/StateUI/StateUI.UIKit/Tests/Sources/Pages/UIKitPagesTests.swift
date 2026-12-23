@@ -969,6 +969,28 @@ final class UIKitPagesTests: XCTestCase {
             XCTAssertEqual(beside.backgroundColor, wanted, "its own \(String(describing: own))")
         }
     }
+
+    /// THE GROUND UNDER A STACK'S INSET FOLLOWS THE TABS HOLDING IT: their background turned, the room beside the stack's
+    /// pages turns with the pages.
+    @MainActor
+    func testTheGroundUnderAnInsetFollowsTheTabsAround() throws {
+        let ground = State(wrappedValue: Color(hex: 0x204060))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            TabView([0]) { _ in
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) { Text("Stop") } destination: { _ in Text("Next") }
+                    .safeAreaInset(edge: .bottom) { Text("Around").id("around") }
+            }
+            .background(ground.wrappedValue)
+        }
+        defer { host.finish() }
+        let stack = { (host.runtime.tree.root?.first(type: .navigationStack)?.native as? UIKitElement)?.controller }
+        for color in [Color(hex: 0x204060), Color(hex: 0x602040)] {
+            ground.wrappedValue = color
+            let wanted = try XCTUnwrap(UIColor(stateUI: color.memberValue))
+            host.settle { stack()?.parent?.view.backgroundColor == wanted }
+            XCTAssertEqual(stack()?.parent?.view.backgroundColor, wanted)
+        }
+    }
 }
 
 /// A page that names itself.

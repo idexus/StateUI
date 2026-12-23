@@ -202,6 +202,8 @@ changes stands every page in it (`MountedElement.pages`) on the new one.
 What shows beside an arrangement's pages, under the insets around it, is their ground
 too: what a page of it stands on where it says nothing (`insetsGround`), in a sheet as
 in a window. In a sidebar it is the sidebar's material, and nothing is drawn over it.
+UIKit draws it so; on the other hosts the insets stand on their window's or their
+sheet's own ground, which is the same where the arrangement declares none.
 
 A surface laid over the page - a sheet, a sidebar sliding over the detail -
 stands on the window's background where the application says nothing of it

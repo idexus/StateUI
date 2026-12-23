@@ -43,7 +43,7 @@ extension UIKitElement {
         for page in element.pagesGroundedAnew(by: changed) {
             (page.native as? UIKitElement)?.applyProperties(changed: [.background])
         }
-        if changed.contains(.background), container?.isViewLoaded == true { container?.showGround() }
+        if element.isArrangement, changed.contains(.background) { groundInsets() }
         guard let view else {
             if !changed.isDisjoint(with: MountedElement.arrangedProperties) { parent?.invalidateMeasurements() }
             return
@@ -91,6 +91,13 @@ extension UIKitElement {
         if !changed.subtracting(element.ownPlacementProperties).isSubset(of: MountedElement.unmeasuredProperties) {
             invalidateMeasurements()
         }
+    }
+
+    /// Stands the insets around this arrangement and around each it holds on their pages' ground again.
+    /// Design: docs/design/host/pages.md#a-pages-ground
+    private func groundInsets() {
+        if container?.isViewLoaded == true { container?.showGround() }
+        arranged.forEach { $0.groundInsets() }
     }
 
     /// Forgets what this element's layout and every one around it measured, and lays them out again - up to an
