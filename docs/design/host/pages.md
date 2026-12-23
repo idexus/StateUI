@@ -305,6 +305,9 @@ stood: nothing is restored, because nothing was overwritten.
 
 ## A page's actions
 
+A list that is a page's content declares as any view does: what is written on
+it stands on the page's bars, and what its items hold belongs to no page.
+
 A page's bar holds the groups its own tree declares (`declarations`) - a page
 pushed onto a stack carries none of the page under it - and those the stacks
 and tabs around it declare for every page they show (`arrangementsGroups`),

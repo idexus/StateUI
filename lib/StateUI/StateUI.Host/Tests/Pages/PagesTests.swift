@@ -723,6 +723,27 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(said(page.chromeBottomActions), "[clear]|[count] [refresh]|", "the foot's, by the same rules")
     }
 
+    /// What is written on a list that is a page's content stands on the page's bars, coming later too; what its rows hold
+    /// belongs to no page.
+    func testWhatIsWrittenOnAListStandsOnItsPagesBars() throws {
+        let window = { (barred: Bool) in
+            self.node("window", .window, children: [self.node("detail", .page, children: [
+                self.node("rows", .itemsView, children: [
+                    self.node("row", .stack, children: [self.toolbarGroup("in a row", [self.toolbarAction("lost")])]),
+                ] + (barred ? [
+                    self.toolbarGroup("own", [self.toolbarAction("add")]),
+                    self.toolbarGroup("foot", [self.toolbarAction("clear")], bar: .bottom),
+                ] : [])),
+            ])])
+        }
+        let runtime = runtime(window(false)) { _ in }
+        let page = try XCTUnwrap(runtime.tree.root?.first(id: .named("detail")))
+        XCTAssertEqual(bar("detail", in: runtime), "||")
+        runtime.tree.apply(window(true), complete: true)
+        XCTAssertEqual(bar("detail", in: runtime), "|[add]|")
+        XCTAssertEqual(said(page.chromeBottomActions), "|[clear]|")
+    }
+
     /// Words stand on a bar among its actions, by the same rules; behind the overflow they are an entry nobody
     /// chooses.
     func testABarsWordsStandAmongItsActions() throws {

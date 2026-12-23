@@ -2040,6 +2040,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   whichever came first. [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
 - **On an iPhone and an iPad a toolbar's own views go with it.** Words and fields a bar held stayed in memory after the
   bar had gone.
+- **A toolbar written on a list stands on its page's bar.** `ItemsView(…).toolbar { … }` with the list as the page's
+  content showed nothing on any platform, at the top or at the foot, and nothing said so.
+  [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
 - **A page's bar follows its sidebar.** The user hiding or showing a sidebar with no state bound to it left its bar's
   items where they stood. [Sidebar view](docs/interface/navigation-and-presentation.md#sidebar-view)
 

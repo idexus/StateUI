@@ -58,8 +58,11 @@ extension MountedElement {
         guard type != .toolbar else { return [] }
         return children.flatMap { child -> [(element: MountedElement, depth: Int)] in
             if child.type == sought { return [(child, depth)] }
-            if child.keepsWhatItHolds || !standsOnItsPath(child) { return [] }
-            return child.declarations(sought, depth: wrapsContent || type == .anchor ? depth : depth + 1)
+            guard standsOnItsPath(child) else { return [] }
+            let deeper = wrapsContent || type == .anchor ? depth : depth + 1
+            // What is written on a collection is the page's as on any view; its items are its own.
+            if child.type == .itemsView { return child.children.filter { $0.type == sought }.map { ($0, deeper) } }
+            return child.keepsWhatItHolds ? [] : child.declarations(sought, depth: deeper)
         }
     }
 }

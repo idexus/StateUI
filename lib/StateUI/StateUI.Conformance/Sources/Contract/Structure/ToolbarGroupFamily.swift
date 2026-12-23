@@ -185,6 +185,25 @@
                 try s.settle { try items() == "share home" }
                 s.expect(try items(), "share home", "a pushed page's own, and its stack's still")
             },
+            ConformanceCase("whatIsWrittenOnAListStandsOnItsPagesBars", proves: [
+                VerdictSubject(ToolbarGroupContract.self), VerdictSubject(ToolbarGroupContract.barEdge),
+            ], needs: [VerdictSubject(ItemsViewContract.self)]) { s in
+                let chosen = State(wrappedValue: false)
+                s.start(reducesMotion: true) {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        ItemsView(0..<60) { Text("Row \($0)").padding(12) }
+                            .toolbar { ToolbarButton("Add").id("add") }
+                            .toolbar(.bottom) { if chosen.wrappedValue { ToolbarButton("Clear").id("clear") } }
+                    } destination: { _ in Text("Pushed") }
+                }
+                let read = { (edge: ToolbarEdge) in reading(try s.bar(of: try shownPage(s), at: edge)) }
+                try s.settle { try read(.top) == "[add]|" }
+                s.expect(try read(.top), "[add]|", "on the bar at its top")
+
+                chosen.wrappedValue = true
+                try s.settle { try read(.bottom) == "[clear]|" }
+                s.expect(try read(.bottom), "[clear]|", "and at its foot, as it comes")
+            },
             ConformanceCase("aBottomToolbarsItemsStandAtThePagesFoot", proves: [
                 VerdictSubject(ToolbarGroupContract.barEdge),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: "ToolbarButton")]) { s in

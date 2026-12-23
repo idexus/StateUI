@@ -84,6 +84,7 @@ extension MountedElement {
     /// into no other slot, into no collection's items and into no toolbar standing in content.
     var holdsDeclarations: Bool {
         if Self.shownInChrome.contains(type) { return !standsInAToolbar }
+        if type == .itemsView { return held.contains { Self.shownInChrome.contains($0.type) } }
         if keepsWhatItHolds { return false }
         return held.contains { standsOnItsPath($0) && $0.holdsDeclarations }
     }
