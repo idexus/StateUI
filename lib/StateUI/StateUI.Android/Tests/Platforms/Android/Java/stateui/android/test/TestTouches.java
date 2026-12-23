@@ -188,4 +188,21 @@ public final class TestTouches {
             event.recycle();
         }
     }
+
+    /** One step of a touch by `tool` - a finger, a pen - at (`x`, `y`) pixels of the view. */
+    public static void touch(View view, int action, float x, float y, int tool) {
+        MotionEvent.PointerProperties pointer = new MotionEvent.PointerProperties();
+        // Unnumbered, a pointer is -1, by which Android's velocity tracker shifts: the process aborts.
+        pointer.id = 0;
+        pointer.toolType = tool;
+        MotionEvent.PointerCoords at = new MotionEvent.PointerCoords();
+        at.x = x;
+        at.y = y;
+        at.pressure = 1;
+        MotionEvent event = MotionEvent.obtain(
+            0, 0, action, 1, new MotionEvent.PointerProperties[] {pointer}, new MotionEvent.PointerCoords[] {at}, 0, 0, 1,
+            1, 0, 0, tool == MotionEvent.TOOL_TYPE_STYLUS ? InputDevice.SOURCE_STYLUS : InputDevice.SOURCE_TOUCHSCREEN, 0);
+        view.dispatchTouchEvent(event);
+        event.recycle();
+    }
 }

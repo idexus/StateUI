@@ -53,7 +53,7 @@ Page 12
 PageElement 8
 IconElement 9
 BackgroundElement 16
-View 71
+View 72
 RefreshElement 2
 EnabledElement 20
 VisualElement 51
@@ -137,7 +137,7 @@ ToolbarLabel 3
 ContentModeElement 3
 winui ContentModeElement 2
 RangeElement 10
-HoverElement 13
+HoverElement 14
 PresentedElement 2
 Anchor 2
 CorneredShape 2

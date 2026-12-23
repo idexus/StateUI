@@ -781,8 +781,8 @@ being no button's gesture.
 
 ## A finger hovers over nothing
 
-A mouse or a pen comes over a view, moves over it and leaves it; a finger
-presses and lets go. The platforms made for the finger tell it so - UIKit's
+A mouse or a pen comes over a view, moves over it - hovering, and held down until
+it lets go - and leaves it; a finger presses and lets go. The platforms made for the finger tell it so - UIKit's
 hover and Android's hover events come from a pointer that hovers alone - and
 `.hovered` promises it: a pointer hovering - a mouse, a trackpad's, a pen
 held above the screen - and never a touch alone. A browser and WinUI
@@ -790,7 +790,9 @@ tell a finger's touch as a pointer coming over the view, and a finger that
 slides off a view and lifts elsewhere may leave it entered for good. So the
 host layer drops a finger's entering, moving over and leaving
 (`HeardInput.pointer(_:_:byFinger:)`); its press and its letting go stay. A
-host whose toolkit tells a finger's pointer apart says so.
+host tells every step of a press, its moves among them, and says whether a finger
+makes it: UIKit by its touch's type, Android by the event's tool, WinUI and the Web
+by the pointer's kind.
 
 A move to where the pointer last moved to over a view is no move. GTK tells
 one after each layout under a still pointer, and a body its own move lays out

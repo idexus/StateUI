@@ -112,6 +112,11 @@ extension UIKitDriver {
         pan.point = CGPoint(x: point.x, y: point.y)
         pan.driven = dragging ? .changed : .began
         press = (pan, true)
+        if let listening, listening.hearing.contains(.pointer) {
+            let moved = DrivenPress(on: pan.on)
+            (moved.point, moved.driven) = (pan.point, .changed)
+            listening.pressed(moved)
+        }
         guard let listening, listening.hearing.contains(.drags) else { return }
         listening.dragged(pan)
     }

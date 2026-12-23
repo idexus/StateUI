@@ -12168,7 +12168,7 @@ enum Listings {
         """#,
         "PointerSample": #"""
         // Sources/Samples/Gestures/PointerSample.swift
-        @State private var pointer = Point(x: 0, y: 0)
+        @State private var pointer: Point?
         @State private var hovering = false
         @State private var pressing = false
         @State private var last = "nothing yet"
@@ -12180,9 +12180,8 @@ enum Listings {
                     // closure - which is what a get on a per-report value costs.
                     DebugInfoLabel()
 
-                    Text(hovering
-                        ? "at \(Int(pointer.x)), \(Int(pointer.y))"
-                        : "move a pointer over this box")
+                    Text(pointer.map { "at \(Int($0.x)), \(Int($0.y))" }
+                        ?? "move a pointer over this box")
                         .font(.size(15))
                         .textAlignment(horizontal: .center)
 
@@ -12212,15 +12211,18 @@ enum Listings {
             }
             .onPointerPressed { point in
                 pressing = true
+                pointer = point
                 last = "pressed at \(Int(point.x)), \(Int(point.y))"
             }
             .onPointerReleased { point in
                 pressing = false
+                // A finger and a pen touching the screen leave no pointer behind.
+                if !hovering { pointer = nil }
                 last = "released at \(Int(point.x)), \(Int(point.y))"
             }
             // A button held down and taken out of the box can send exited with no
             // release after it, so the fill comes down here too.
-            .onPointerExited { hovering = false; pressing = false; last = "exited" }
+            .onPointerExited { hovering = false; pressing = false; pointer = nil; last = "exited" }
         }
         """#,
         "PollSample": #"""

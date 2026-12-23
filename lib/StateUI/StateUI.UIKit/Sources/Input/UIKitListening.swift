@@ -180,6 +180,7 @@ final class UIKitListening: NSObject, UIGestureRecognizerDelegate {
     @objc func pressed(_ recognizer: UILongPressGestureRecognizer) {
         switch recognizer.state {
         case .began: tell(.pointer(.pointerPressed, location(of: recognizer), byFinger: pointerPressByFinger))
+        case .changed: tell(.pointer(.pointerMoved, location(of: recognizer), byFinger: pointerPressByFinger))
         case .ended, .cancelled: tell(.pointer(.pointerReleased, location(of: recognizer), byFinger: pointerPressByFinger))
         default: break
         }

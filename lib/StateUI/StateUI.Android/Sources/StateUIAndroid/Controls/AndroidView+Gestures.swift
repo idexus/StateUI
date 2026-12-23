@@ -42,7 +42,7 @@ extension AndroidView {
 
     /// What the listener says the view heard, by the kind `StateUIGestures` numbers: a tap where it landed on the
     /// screen and when, in `phase`'s milliseconds - its place in its run counted by the host layer (`TapRun`) - a
-    /// pinch's step and where it is centered in points, the pointer.
+    /// pinch's step and where it is centered in points, the pointer and whether a finger is it.
     func heard(kind: Int32, phase: Int32, x: Double, y: Double, z: Double) {
         let point = Point(x: x, y: y)
         let input: HeardInput? = switch AndroidGestureKind(rawValue: kind) {
@@ -58,9 +58,9 @@ extension AndroidView {
         }
         case .entered: .pointer(.pointerEntered, point)
         case .exited: .pointer(.pointerExited, point)
-        case .moved: .pointer(.pointerMoved, point)
-        case .pressed: .pointer(.pointerPressed, point)
-        case .released: .pointer(.pointerReleased, point)
+        case .moved: .pointer(.pointerMoved, point, byFinger: z != 0)
+        case .pressed: .pointer(.pointerPressed, point, byFinger: z != 0)
+        case .released: .pointer(.pointerReleased, point, byFinger: z != 0)
         case nil: nil
         }
         if let input { _ = onHeard?(input) }

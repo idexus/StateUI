@@ -1467,7 +1467,8 @@
         }
     }
 
-    /// The pointer coming over a view, moving, pressing, letting go and leaving is heard, where it is.
+    /// The pointer coming over a view, moving, pressing, moving while it is held down, letting go and leaving is heard,
+    /// where it is.
     @MainActor
     static func pointed(_ element: String) -> ConformanceCase {
         ConformanceCase("\(element).thePointerIsHeardComingMovingPressingAndGoing", proves: [
@@ -1478,7 +1479,7 @@
         ], pointing(element))
     }
 
-    /// The pointer coming over the view, pressing, letting go and leaving: what `pointed` and the hover's case on a
+    /// The pointer coming over the view, pressing, moving pressed, letting go and leaving: what `pointed` and the hover's case on a
     /// view both run.
     @MainActor
     static func pointing(_ element: String) -> @MainActor (CaseHarness) throws -> Void {
@@ -1501,11 +1502,12 @@
 
             try s.perform(.hover(at: Point(x: 10, y: 12)), on: view)
             try s.perform(.pressDown(at: Point(x: 10, y: 12)), on: view)
-            try s.perform(.lift(at: Point(x: 10, y: 12)), on: view)
+            try s.perform(.drag(to: Point(x: 30, y: 40)), on: view)
+            try s.perform(.lift(at: Point(x: 30, y: 40)), on: view)
             try s.perform(.leave, on: view)
             s.settle { heard.values.last == "exited" }
-            let at = Self.at(Point(x: 10, y: 12))
-            s.expect(heard.values, ["entered", "moved \(at)", "pressed \(at)", "released \(at)", "exited"])
+            let (at, on) = (Self.at(Point(x: 10, y: 12)), Self.at(Point(x: 30, y: 40)))
+            s.expect(heard.values, ["entered", "moved \(at)", "pressed \(at)", "moved \(on)", "released \(on)", "exited"])
         }
     }
 

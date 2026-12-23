@@ -151,6 +151,13 @@ extension AndroidDriver {
             view.partDragged(.ended, x: point.x - view.partFrom.x, y: point.y - view.partFrom.y, from: view.partFrom)
         case (.cancelPress, let view?) where view.carriesPart:
             view.partDragged(.cancelled, x: 0, y: 0, from: view.partFrom)
+        // What a view hearing the pointer is pressed by is a pen: a finger moves over nothing.
+        case (.pressDown(let point), let view?) where element.hearing.contains(.pointer):
+            TestTouches.touch(view, Self.down, x: Self.pixels(point.x), y: Self.pixels(point.y), by: .pen)
+        case (.drag(let point), let view?) where element.hearing.contains(.pointer):
+            TestTouches.touch(view, Self.move, x: Self.pixels(point.x), y: Self.pixels(point.y), by: .pen)
+        case (.lift(let point), let view?) where element.hearing.contains(.pointer):
+            TestTouches.touch(view, Self.up, x: Self.pixels(point.x), y: Self.pixels(point.y), by: .pen)
         case (.pressDown(let point), let view?): view.touch(Self.down, x: Self.pixels(point.x), y: Self.pixels(point.y))
         case (.drag(let point), let view?): view.touch(Self.move, x: Self.pixels(point.x), y: Self.pixels(point.y))
         case (.lift(let point), let view?): view.touch(Self.up, x: Self.pixels(point.x), y: Self.pixels(point.y))

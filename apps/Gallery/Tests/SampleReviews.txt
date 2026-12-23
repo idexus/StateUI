@@ -105,7 +105,7 @@ PersistentStateSample.swift 59ff836e4d9457bb
 PickerSample.swift 03fb23dacf758769
 PinchSample.swift 4ae7d4e3d60fc980
 PlatformSupportSample.swift bb86f919e5a8d199
-PointerSample.swift fb3938385d6cef18
+PointerSample.swift 3d03b4a43388a062
 PollSample.swift ff6405ed1271e6db
 PopoverSample.swift 198398ebff072465
 PositionDotsSample.swift 98f433a8d4060e82

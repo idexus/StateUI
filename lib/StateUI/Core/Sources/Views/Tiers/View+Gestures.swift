@@ -281,9 +281,10 @@ extension View {
         onEvent(HoverElementContract.pointerExited, policy: policy, handler)
     }
 
-    /// Runs as the pointer moves over the view, with where it is in the view's
-    /// own coordinates; a move the platform gives no position for does not run
-    /// it.
+    /// Runs as the pointer moves over the view - a mouse or a pen, hovering or
+    /// held down; a finger only presses and lets go - with where it is in the
+    /// view's own coordinates. A move the platform gives no position for does
+    /// not run it.
     public func onPointerMoved(_ handler: @escaping @MainActor (Point) throws -> Void) -> Modified {
         onEvent(ViewContract.pointerMoved) { point in
             if let point {

@@ -136,7 +136,7 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
                 downX = event.getRawX();
                 downY = event.getRawY();
                 moved = false;
-                if (pointer) report(PRESSED, 0, event.getX() / density, event.getY() / density, 0);
+                if (pointer) pointed(PRESSED, event);
                 ViewParent parent = host.getParent();
                 if (parent != null && (drags || pinch)) parent.requestDisallowInterceptTouchEvent(true);
                 if (drags) {
@@ -147,7 +147,7 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
                 break;
             case MotionEvent.ACTION_MOVE:
                 if (Math.hypot(event.getRawX() - downX, event.getRawY() - downY) > slop) moved = true;
-                if (pointer) report(MOVED, 0, event.getX() / density, event.getY() / density, 0);
+                if (pointer) pointed(MOVED, event);
                 if (pressing && !pinching && event.getPointerCount() == 1 && press(MOVE, event) && !dragging) {
                     dragging = true;
                     cancelOwn(event);
@@ -155,7 +155,7 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
                 if (hand) handReport(event);
                 break;
             case MotionEvent.ACTION_UP:
-                if (pointer) report(RELEASED, 0, event.getX() / density, event.getY() / density, 0);
+                if (pointer) pointed(RELEASED, event);
                 if (pressing) press(LET_GO, event);
                 if (hand) handReport(event);
                 if (!moved && !pinched && !longPressed && countsTaps) tap(event);
@@ -205,6 +205,17 @@ final class StateUIGestures implements ScaleGestureDetector.OnScaleGestureListen
         if (phase != ENDED || !pressIsClick) return false;
         cancelOwn(event);
         return true;
+    }
+
+    /**
+     * The pointer pressed to the view, moved over it or let go, at its point of the view in points, and whether a finger
+     * is it - no mouse, no pen: the host layer hears a finger hover over nothing.
+     */
+    private void pointed(int kind, MotionEvent event) {
+        int tool = event.getToolType(0);
+        boolean finger = tool != MotionEvent.TOOL_TYPE_MOUSE && tool != MotionEvent.TOOL_TYPE_STYLUS
+            && tool != MotionEvent.TOOL_TYPE_ERASER;
+        report(kind, 0, event.getX() / density, event.getY() / density, finger ? 1 : 0);
     }
 
     /** The view took a long press in the touch under way. */

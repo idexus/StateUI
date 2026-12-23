@@ -138,7 +138,8 @@ final class AndroidGestureTests: XCTestCase {
         }
     }
 
-    /// The pointer pressing, moving and releasing, where it is in points; and a mouse entering, moving, leaving.
+    /// A PEN PRESSED TO THE SCREEN SAYS WHERE IT IS AS IT MOVES, until it lets go, in points; a finger hovers over nothing,
+    /// so it presses and lets go alone; and a mouse enters, moves and leaves.
     func testThePointerPressesMovesReleasesAndHovers() throws {
         try onMainActor {
             let heard = Received<String>()
@@ -149,16 +150,22 @@ final class AndroidGestureTests: XCTestCase {
                     .onPointerEntered { heard.values.append("entered") }
                     .onPointerExited { heard.values.append("exited") }
             }
+            @MainActor func stroke(by tool: TestTouches.Tool) -> [String] {
+                heard.values = []
+                for (action, x) in [(Int32(0), Float(20)), (2, 30), (1, 30)] {
+                    TestTouches.touch(box, action, x: x, y: 40, by: tool)
+                }
+                host.runtime.pump.turn()
+                return heard.values
+            }
 
-            box.touch(0, x: 20, y: 40, at: 0)
-            box.touch(2, x: 30, y: 40, at: 10)
-            box.touch(1, x: 30, y: 40, at: 20)
+            XCTAssertEqual(stroke(by: .pen), ["pressed 10 20", "moved 15 20", "released 15 20"], "a pen")
+            XCTAssertEqual(stroke(by: .finger), ["pressed 10 20", "released 15 20"], "a finger")
+
+            heard.values = []
             TestTouches.hover(box, x: 20, y: 40)
             host.runtime.pump.turn()
-
-            XCTAssertEqual(heard.values, [
-                "pressed 10 20", "moved 15 20", "released 15 20", "entered", "moved 15 20", "exited",
-            ])
+            XCTAssertEqual(heard.values, ["entered", "moved 15 20", "exited"], "a mouse")
         }
     }
 
@@ -426,6 +433,15 @@ enum TestTouches {
     private static let rotating = Java.staticMethod(owner, "rotate", "(Landroid/view/View;FFF)V")
     private static let pinchingHolding = Java.staticMethod(owner, "pinchHolding", "(Landroid/view/View;FFFF)V")
     private static let pinchingCancelled = Java.staticMethod(owner, "pinchCancelled", "(Landroid/view/View;FFFF)V")
+
+    /// What touches: Android's TOOL_TYPE_FINGER and TOOL_TYPE_STYLUS.
+    enum Tool: Int32 { case finger = 1, pen = 2 }
+    private static let touching = Java.staticMethod(owner, "touch", "(Landroid/view/View;IFFI)V")
+
+    /// One step of a touch by `tool` at (`x`, `y`) pixels of the view.
+    static func touch(_ view: AndroidView, _ action: Int32, x: Float, y: Float, by tool: Tool) {
+        Java.callStatic(owner, touching, .object(view.reference), .int(action), .float(x), .float(y), .int(tool.rawValue))
+    }
 
     /// A pinch whose first finger stands still at (`x`, `y`) pixels and lifts last, the second moving away.
     static func pinchHolding(_ view: AndroidView, x: Float, y: Float, from: Float, to: Float) {
