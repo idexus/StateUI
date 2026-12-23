@@ -199,4 +199,118 @@ final class ChangesInAnyOrderTests: XCTestCase {
             }
         }
     }
+
+    /// A page of what moves with no layout: a view that comes and goes by a transition, a property its body reads, a state
+    /// shown converted from another, one an engine of the application's animates.
+    @MainActor
+    private final class Page {
+        var draw: Draw
+        let shown = State(wrappedValue: true)
+        let dimmed = State(wrappedValue: false)
+        let part = State(wrappedValue: 0.0)
+        let driven = State(wrappedValue: 0.0)
+        let panel = Control<Stack>()
+        let clock = WoundClock()
+        private(set) var runtime: HostRuntime!
+
+        init(seed: UInt64) {
+            draw = Draw(state: seed)
+            let (shown, dimmed, part, driven, panel) = (shown, dimmed, part, driven, panel)
+            Renderer.shared.setApplication(OneWindowApplication {
+                VStack {
+                    if shown.wrappedValue {
+                        Text("comes and goes")
+                            .transition(Transition(enter: .opacity, exit: .opacity))
+                            .motionLaw(.eased(.milliseconds(120), curve: .linear))
+                            .id("comes")
+                    }
+                    Text("dims")
+                        .opacity(dimmed.wrappedValue ? 0.2 : 1)
+                        .motionLaw(.eased(.milliseconds(200), curve: .linear))
+                    Text("converted").translationX(part.projectedValue.convert({ $0 * 100 }, back: { $0 / 100 }))
+                    Text("driven").translationY(driven.projectedValue)
+                }
+                .engine(animating: driven.projectedValue) { _, motion in
+                    let left = motion.destination - motion.value
+                    guard abs(left) > 10 else {
+                        motion.finish()
+                        return .wait
+                    }
+                    motion.update(value: motion.value + (left > 0 ? 10 : -10), velocity: 600)
+                    return .again
+                }
+                .motionLaw(.eased(.milliseconds(160), curve: .linear), for: part.projectedValue)
+                .control(panel)
+            })
+            runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in
+                let view = NoView()
+                view.animatesProperties = true
+                view.keepsExits = true
+                return view
+            }, log: { _ in })
+            runtime.connectWindow()
+            runtime.pump.turn()
+            frames(2)
+        }
+
+        func frames(_ count: Int) {
+            for _ in 0..<count {
+                runtime.pump.turn()
+                clock.time += 16
+                runtime.displayCycle.frame(now: clock.time)
+            }
+        }
+
+        /// Whether nothing moves: nothing the animator advances, no view on its way out, no engine short of its destination.
+        var rests: Bool {
+            !runtime.animator.isMoving && !runtime.stateChannels.isActive
+                && runtime.tree.root?.first(type: .stack)?.retainedExits.isEmpty != false
+                && Renderer.shared.storage(of: driven.number)?.engineMovement?()?.ended != nil
+        }
+
+        func write() {
+            switch draw.next(4) {
+            case 0: shown.wrappedValue.toggle()
+            case 1: dimmed.wrappedValue.toggle()
+            case 2: part.wrappedValue = Double(draw.next(4)) / 4
+            default: driven.wrappedValue = Double(draw.next(4)) * 60
+            }
+        }
+
+        func change() throws -> PresentationChange {
+            try panel.presentationChange { for _ in 0...draw.next(2) { write() } }
+        }
+    }
+
+    /// WHAT MOVES WITH NO LAYOUT IS WAITED FOR ALIKE: an entry, an exit, a property, a converted state, an engine's - each to
+    /// its end and no further, by a change alone; and answered, whatever else is written meanwhile.
+    func testAChangeOfWhatMovesWithNoLayoutEndsWithIt() throws {
+        for seed in 1...40 {
+            let page = Page(seed: UInt64(seed))
+            for step in 1...12 {
+                let change = try page.change()
+                var (rested, answered): (Int?, Int?)
+                for frame in 1...300 where answered == nil {
+                    page.frames(1)
+                    if page.rests { rested = rested ?? frame } else { rested = nil }
+                    if change.answered.settled != nil { answered = frame }
+                }
+                let said = "seed \(seed), change \(step)"
+                let (rest, answer) = (try XCTUnwrap(rested, "answered while something moved: \(said)"), try XCTUnwrap(answered, said))
+                XCTAssertLessThanOrEqual(answer - rest, 2, said)
+                XCTAssertEqual(change.answered.settled, .settled, "nobody else did anything: \(said)")
+                page.frames(3)
+            }
+
+            var changes: [PresentationChange] = []
+            for _ in 0..<40 {
+                if page.draw.next(3) == 0 { page.write() } else { changes.append(try page.change()) }
+                page.frames(page.draw.next(4))
+            }
+            page.frames(300)
+            XCTAssertEqual(changes.filter { $0.answered.settled == nil }.count, 0, "seed \(seed)")
+            XCTAssertEqual(page.runtime.tree.changes.entries, 0, "seed \(seed)")
+            XCTAssertFalse(page.clock.held, "seed \(seed)")
+        }
+    }
 }
