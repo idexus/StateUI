@@ -340,7 +340,8 @@
         childrenMovedLocally = false
         programPlacedChildren = children.map(\.mount)
         programPlacedRoom = laidOutRoom.map { Size(width: $0.width, height: $0.height) }
-        let answer = askProgram(program) ?? program.answered()
+        let answer = askProgram(program) { bodies.host?.follows == true || programPresentation.childFollows }
+            ?? program.answered()
         for (index, child) in children.enumerated() {
             child.participation(answer.children.indices.contains(index) && answer.children[index].target.measuringOnly)
         }

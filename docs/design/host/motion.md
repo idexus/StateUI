@@ -180,11 +180,11 @@ host layer keeps one group for each (`PresentationChanges`, the tree's
   before the patch    each change finds its view by its place, as it stands now
                       none, or one that left: `applied` answered false, `settled` `.notPresented`
                       else a group opens on that view's mount
-                      and takes the runs born since the render before, of the numbers its writes
-                      sent, of states shown under the view
   the patch applied   a property set moving on that mount or under it joins every open group
                       each element under it the patch says something of is remembered
-  after the patch     `applied` is answered; a group whose patch reached nothing settles at once
+  after the patch     the group takes the runs born since the render before, of the numbers its
+                      writes sent and its view shows now
+                      `applied` is answered; a group whose patch reached nothing settles at once
   the layout pass     a place that sets out, or the entry of a view given its first place, joins
                       the groups whose patch reached that element or the one holding it
   a frame ends        what arranged since the last is remembered no more
@@ -225,9 +225,9 @@ is over, and holds the frame clock until then.
 A state's write reaches its channel in the core's cycle, and a turn runs
 the cycle before it renders: the run is born before the render that carries
 the change. So the channels tell every run's birth and end
-(`StateChannels.watching`), a group opening takes the runs of its states
-born since the render before, and one born later - a channel the render
-itself attached - is taken within the group's window. A state shown by no
+(`StateChannels.watching`), a group takes the runs of its numbers born since
+the render before once its patch is applied, and one born later - of a channel
+the render itself attached, or of what it sent - within the group's window. A state shown by no
 view under the handle's is no part of the change, whoever wrote it.
 
 A change says which numbers of a state its writes sent (`HostSentState.lanes`), the tree

@@ -20,7 +20,8 @@ final class TravelingReadingCycleTests: XCTestCase {
             onLayout()
         }
         func presentRendered(touchedChrome: Bool) {}
-        func presentFrame(movedChrome: Bool) {}
+        var onFrame: () -> Void = {}
+        func presentFrame(movedChrome: Bool) { onFrame() }
         func perform(_ call: HostActCall) {}
         func open(link address: String) {}
         func turn(_ toggle: MountedElement) {}
@@ -450,6 +451,30 @@ final class TravelingReadingCycleTests: XCTestCase {
         runtime.displayFrame(now: clock.time)
         XCTAssertEqual(change.answered.settled, .settled, "with the frame after")
         XCTAssertFalse(runtime.tree.changes.wantsFrames, "no frame is asked for once it is answered")
+    }
+
+    /// AN ACT THAT WAITED FOR THE NEXT FRAME OF A PRESENTATION THAT ENDS IS PERFORMED on what still stands, so whoever awaits it
+    /// hears of it.
+    func testAnActWaitingForAFrameIsPerformedAsThePresentationEnds() throws {
+        let shift = State(wrappedValue: 0.0)
+        Renderer.shared.setApplication(OneWindowApplication { Text("words").translationX(shift.projectedValue) })
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        runtime.pump.turn()
+        _ = try XCTUnwrap(shift.projectedValue.motionChannel).move(to: 100, .eased(.seconds(1), curve: .linear))
+        runtime.pump.turn()
+
+        // Sent as a frame is being shown, as by the handler of a movement that frame ends.
+        var performed = 0
+        toolkit.onFrame = { runtime.displayCycle.whenPresented { performed += 1 } }
+        clock.time = 16
+        runtime.displayCycle.frame(now: 16)
+        toolkit.onFrame = {}
+        XCTAssertEqual(performed, 0, "it waits for the frame after")
+
+        runtime.endPresentation()
+        XCTAssertEqual(performed, 1)
     }
 }
 

@@ -377,6 +377,14 @@ extension FramePresenter {
         action()
     }
 
+    /// The runtime presents no more: the acts that waited for its next frame are performed on what stands, so whoever awaits
+    /// one hears of it.
+    func performWhatWaits() {
+        let actions = pending.actions
+        pending.actions = []
+        for action in actions { action() }
+    }
+
     /// Shows what a drain worked out at once between frames; inside a frame it waits for the frame's walk.
     private func showIfBetweenFrames() {
         guard phase == nil else {

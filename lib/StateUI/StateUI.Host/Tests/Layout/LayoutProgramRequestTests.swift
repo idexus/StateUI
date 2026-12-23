@@ -219,14 +219,14 @@ final class LayoutProgramRequestTests: XCTestCase {
 
     /// What the board says as its numbers go from nought to `samples`, for the changes `watches`; and how often it is asked.
     private func moves(
-        _ samples: [Double], in other: Size? = nil, for watches: LayoutProgramWatch...
+        _ samples: [Double], in other: Size? = nil, follows: Bool = true, for watches: LayoutProgramWatch...
     ) -> (asks: Int, moves: LayoutProgramMoves) {
         let (asked, nought) = (Asked(), samples.map { _ in 0.0 })
         var request = LayoutProgramRequest()
         _ = request.ask(board(asked: asked), at: nought, from: nought, in: room, for: watches)
         _ = request.takeAsked()
         asked.at = []
-        _ = request.ask(board(asked: asked), at: samples, from: nought, in: other ?? room, for: watches)
+        _ = request.ask(board(asked: asked), at: samples, from: nought, in: other ?? room, for: watches, follows: { follows })
         return (asked.at.count, request.takeAsked().moves)
     }
 
@@ -248,6 +248,9 @@ final class LayoutProgramRequestTests: XCTestCase {
         XCTAssertEqual(resized.moves.sent, [7: .these([1, 3])], "the second by the room alone")
         XCTAssertEqual(moves([0, 0], in: Size(width: 500, height: 200), for: LayoutProgramWatch(change: 7, coming: x)).asks, 1)
 
+        let alongside = moves([5, 6], follows: false, for: LayoutProgramWatch(change: 7, coming: x))
+        XCTAssertEqual(alongside.asks, 1, "no view comes on behind its place: there is nothing to wait for")
+
         let sentOn = moves([5, 6], for: LayoutProgramWatch(change: 7, coming: x, come: y))
         XCTAssertEqual(sentOn.moves.sent, [7: .these([1])])
         XCTAssertEqual(sentOn.moves.sentOn, [7: .these([2, 3])])
@@ -261,5 +264,10 @@ final class LayoutProgramRequestTests: XCTestCase {
 
         let each = moves([5, 5, 9], for: LayoutProgramWatch(change: 7, coming: Lanes([0])), LayoutProgramWatch(change: 8, coming: Lanes([1])))
         XCTAssertEqual(each.moves.sent, [7: .these([1, 3]), 8: .these([2, 3])])
+
+        let three = moves(
+            [5, 5, 9], for: LayoutProgramWatch(change: 7, coming: Lanes([0])), LayoutProgramWatch(change: 8, coming: Lanes([1])),
+            LayoutProgramWatch(change: 9, coming: Lanes([2])))
+        XCTAssertEqual(three.moves.sent, [7: .these([1, 3]), 8: .these([2, 3]), 9: .these([])])
     }
 }

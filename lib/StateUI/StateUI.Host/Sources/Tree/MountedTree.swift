@@ -480,6 +480,7 @@
         stateChannels.watching = { [weak self] state, run, lanes, news in
             self?.changes.heard(news, of: run, lanes: lanes, of: state)
         }
+        changes.tree = self
         changes.shown = { [weak self] state, root in self?.shownLanes(of: state, under: root) ?? [] }
         changes.standing = { [weak self] state in self?.stateChannels.standing(state) }
         changes.layouts = { [weak self] state, lanes, root in self?.layouts(runBy: state, lanes: lanes, under: root) ?? [] }

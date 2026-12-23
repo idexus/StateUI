@@ -101,6 +101,9 @@
     /// The groups whose render is being applied: what is born now joins them.
     private var opened: [Group] = []
 
+    /// The changes a tree's first render carries: the views they are made at come with it.
+    private var first: [HostPresentationChange] = []
+
     /// The groups waiting for their members to end, in the order made.
     private var waiting: [Group] = []
 
@@ -117,6 +120,9 @@
     /// The runs born since the render before and still under way, by state and number, each with its lanes, a write waiting
     /// for a hand among them: a write's run is born in the core's cycle, before the render that carries its change.
     private var recent: [Int32: [Int: Lanes]] = [:]
+
+    /// The tree whose renders carry the changes, once it has mounted something.
+    weak var tree: MountedTree?
 
     /// Changes answered through `core`.
     public init(core: CoreLink) {
@@ -136,8 +142,10 @@
     private var waitsForLayout: Bool { waiting.contains { $0.framesLeft > 0 } }
 
     /// A render brings `changes`, before its patch is applied to `tree`: each opens on the view it is made at, and
-    /// one nothing shows is answered at once.
+    /// one nothing shows is answered at once. A tree with nothing mounted yet has its views once the patch is applied.
     public func begin(_ changes: [HostPresentationChange], in tree: MountedTree) {
+        guard tree.root != nil else { return first = changes }
+
         for change in changes {
             guard let element = tree.root?.element(at: change.place), element.lifecycle == .active else {
                 core.answer(change.applied, applied: false)
@@ -189,12 +197,13 @@
     /// whose render is still to come too - and the ones whose children are waited for already.
     /// Design: docs/design/host/layout.md#a-way-waited-for
     func watches(of state: Int32) -> [LayoutProgramWatch] {
-        var watches = core.changesToCome.compactMap { change in
+        // One whose patch is being applied takes its numbers as it closes: until then it is known by what it sent.
+        var watches = (core.changesToCome + opened.map(\.change)).compactMap { change in
             change.states.first { $0.state == state }.map {
                 LayoutProgramWatch(change: change.settled, coming: Lanes(rawValue: $0.lanes))
             }
         }
-        for group in opened + waiting {
+        for group in waiting {
             var watch = LayoutProgramWatch(change: group.change.settled, come: group.come[state] ?? [])
             watch.coming = (group.arrived[state] ?? []).union(group.states[state] ?? []).union(group.engines[state]?.lanes ?? [])
             for (run, lanes) in group.runs where run.state == state { watch.coming.formUnion(lanes) }
@@ -352,6 +361,11 @@
     /// The render's patch is applied: the changes it opened are answered so, and wait for their members and for
     /// the layout pass - one whose patch reached nothing under its view is settled at once.
     public func close() {
+        if !first.isEmpty, let tree {
+            let brought = first
+            first = []
+            begin(brought, in: tree)
+        }
         for group in opened {
             takeNumbers(for: group)
             core.answer(group.change.applied, applied: true)
@@ -389,6 +403,11 @@
         waiting.removeAll()
         recent.removeAll()
         deliver(over)
+        for change in first {
+            core.answer(change.applied, applied: false)
+            core.answer(change.settled, settled: .notPresented)
+        }
+        first.removeAll()
         for group in left {
             core.answer(group.change.applied, applied: true)
             core.answer(group.change.settled, settled: .interrupted)

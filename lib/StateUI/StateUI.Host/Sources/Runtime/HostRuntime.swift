@@ -291,6 +291,7 @@
     /// carried is answered, its tree leaves, and it asks for no more frames.
     /// Design: docs/design/host/runtime.md#a-presentation-that-ends
     public func endPresentation() {
+        displayCycle.performWhatWaits()
         tree.changes.endPresentation()
         stateChannels.endPresentation(for: core)
         tree.root?.leave()

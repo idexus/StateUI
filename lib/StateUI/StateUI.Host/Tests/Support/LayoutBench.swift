@@ -122,7 +122,7 @@ final class LayoutBench {
     /// What the layout's program answers its element now, asked as the element asks it in its frame.
     var answer: HostLayoutAnswer {
         guard let layout, let program = layout.layoutProgram else { return HostLayoutAnswer() }
-        return layout.askProgram(program) ?? program.answered()
+        return layout.askProgram(program) { true } ?? program.answered()
     }
 
     /// The last change of the layout's description its element measured.

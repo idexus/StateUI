@@ -1009,6 +1009,54 @@ final class PresentationChangesTests: XCTestCase {
                        "a handle outlived its application")
         XCTAssertEqual(panelShift.wrappedValue, 100)
     }
+
+    /// A LAYOUT ASKED AT ANY MOMENT IS TOLD OF THE CHANGE THAT SENT ITS NUMBER: made, its patch being applied, and waiting.
+    func testALayoutAskedAsThePatchIsAppliedKnowsTheChange() {
+        let bench = Bench()
+        let state = Int32(1_000_001)
+        var patch = HostPatch(id: .named("panel"), type: .stack)
+        patch.driven = .replace([
+            .translationY: HostStateAttachment(state: state, direction: .out, door: .animated, laneKind: .number, lane: 1),
+        ])
+        bench.panel.apply(patch)
+        _ = Renderer.shared.change(at: [.named("root"), .named("panel")], writing: [state: 0b10])
+        let changes = bench.tree.changes
+
+        XCTAssertEqual(changes.watches(of: state).map(\.coming), [Lanes([1])], "made")
+        changes.begin(Renderer.shared.takeChanges(), in: bench.tree)
+        XCTAssertEqual(changes.watches(of: state).map(\.coming), [Lanes([1])], "as its patch is applied")
+        changes.close()
+        XCTAssertEqual(changes.watches(of: state).map(\.coming), [Lanes([1])], "and waiting")
+    }
+
+    /// A CHANGE A NEW PRESENTATION'S FIRST RENDER CARRIES IS MADE AT A VIEW THAT COMES WITH IT: an activity made again as a handler
+    /// goes on shows the change, and answers it.
+    func testAChangeInAFirstRenderFindsItsView() throws {
+        let (shift, panel, clock) = (State(wrappedValue: 0.0), Control<Stack>(), WoundClock())
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack { Text("panel").translationX(shift.projectedValue) }
+                .control(panel)
+                .motionLaw(.eased(.milliseconds(200), curve: .linear), for: shift.projectedValue)
+        })
+        func runtime() -> HostRuntime {
+            let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+            runtime.connectWindow()
+            return runtime
+        }
+        let before = runtime()
+        before.pump.turn()
+        before.endPresentation()
+
+        let change = try panel.presentationChange { shift.wrappedValue = 100 }
+        let after = runtime()
+        for time in [16.0, 32, 48, 400, 416, 432] {
+            clock.time = time
+            after.pump.turn()
+            after.displayCycle.frame(now: time)
+        }
+        XCTAssertEqual(change.answered.applied, true)
+        XCTAssertEqual(change.answered.settled, .settled)
+    }
 }
 
 /// A state of two numbers: one places a layout, one scales a line beside it.

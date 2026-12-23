@@ -811,11 +811,14 @@ among them), and the request finds which views each moved (`LayoutProgramMoves`)
 
 ```text
   nobody waits                            nothing is asked
+  no view follows its place, and the      nothing comes on behind: nothing is asked
+  motion set out from where it did
   only the change's own numbers moved     what moved, it moved
   something else moved too                asked again without what the change sent: what stands
                                           elsewhere then, the change moved
   several changes' numbers moved          and once without all of theirs: a view only that keeps
                                           back, any of them was enough for, and it is each one's
+                                          that brings it there alone
 ```
 
 The question is whose change, not which number: held back one by one, two numbers either of

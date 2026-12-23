@@ -108,7 +108,7 @@ extension MountedElement {
     /// none, whose change of description is measured as any other's. Nil where the program is asked at none of the
     /// host's, the parameters stand nowhere yet, or no room was laid out.
     /// Design: docs/design/host/layout.md#asked-in-the-hosts-frame
-    func askProgram(_ program: HostLayoutProgram) -> HostLayoutAnswer? {
+    func askProgram(_ program: HostLayoutProgram, follows: () -> Bool) -> HostLayoutAnswer? {
         guard program.place != nil, let samples = driven[.parameters] == nil ? [] : programSamples, let room = laidOutRoom,
               room.width > 0, room.height > 0
         else { return nil }
@@ -116,7 +116,7 @@ extension MountedElement {
         let from = programSetOut(at: samples, axes: program.axes)
         return programRequest.ask(
             program, at: samples, from: from, in: Size(width: room.width, height: room.height),
-            for: programWatches)
+            for: programWatches, follows: follows)
     }
 
     /// The changes that wait for numbers of the layout's parameters, each number by its place among the axes: parameters

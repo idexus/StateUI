@@ -47,6 +47,9 @@ struct LayoutProgramPresentation {
     /// How many ways somebody waits for.
     var waysWaitedFor: Int { bodies.ways.count }
 
+    /// Whether a child says itself that it follows its place.
+    var childFollows: Bool { answer.children.contains { $0.body?.host?.follows == true } }
+
     /// Takes the way the child `key` is on, by its number, for whoever waits for it; nil where it stands at its place.
     mutating func way(of key: Int) -> Int? { bodies.way(of: key) }
 
