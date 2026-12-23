@@ -67,7 +67,7 @@ extension AppKitRuntime {
     }
 
     func displayFrameForTesting() {
-        runtime.displayCycle.frame(now: frameClock.now())
+        runtime.displayFrame(now: frameClock.now())
     }
 
     var frameClockRunningForTesting: Bool { frameClock.isRunning }

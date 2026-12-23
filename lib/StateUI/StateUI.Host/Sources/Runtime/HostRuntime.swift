@@ -122,7 +122,7 @@
         tree.interactionChanged = { [weak self] element, before in
             self?.holds.programChanged(on: element, from: before)
         }
-        clock.onFrame = { [weak self] now in self?.displayCycle.frame(now: now) }
+        clock.onFrame = { [weak self] now in self?.displayFrame(now: now) }
         // A way begun moves nothing yet, and puts what it carries elsewhere for whoever reads a frame.
         // Design: docs/design/host/runtime.md#two-rectangles
         travelingLayouts.onStart = { [weak self] in
@@ -134,6 +134,23 @@
         displayCycle.runtime = self
         tree.onAnimation = { [weak self] in self?.displayCycle.hold() }
         tree.spaceTurned = { [weak self] in self?.frames.laidOut() }
+    }
+
+    /// One frame of the display. Where a view's frame is read and the toolkit has no pass of its own after it, what the
+    /// frame moved is laid out in it, what reads it says where it stands, and what that changes is laid out before it is
+    /// drawn; a move come since the last frame is laid out first, so no reading of it meets the next.
+    /// Design: docs/design/host/runtime.md#where-a-view-stands
+    public func displayFrame(now: Double) {
+        _ = laysOutForReaders()
+        displayCycle.frame(now: now)
+        if laysOutForReaders(), frames.reportLaidOut() { toolkit?.layOutWindows() }
+    }
+
+    /// Lays the windows out where anything reads a frame and no pass of the toolkit's does; whether it did.
+    private func laysOutForReaders() -> Bool {
+        guard let toolkit, !toolkit.laysOutAfterFrame, frames.followsViews else { return false }
+        toolkit.layOutWindows()
+        return true
     }
 
     /// Starts the runtime in the one order every host keeps: what it realizes, the environment it reports, the

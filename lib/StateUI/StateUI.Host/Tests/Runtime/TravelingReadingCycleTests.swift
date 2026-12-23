@@ -12,6 +12,9 @@ import XCTest
 final class TravelingReadingCycleTests: XCTestCase {
     private final class Presenting: RuntimeToolkit {
         var laysOutAfterFrame = false
+        /// How many times its windows were laid out.
+        var laidOut = 0
+        func layOutWindows() { laidOut += 1 }
         func presentRendered(touchedChrome: Bool) {}
         func presentFrame(movedChrome: Bool) {}
         func perform(_ call: HostActCall) {}
@@ -136,6 +139,40 @@ final class TravelingReadingCycleTests: XCTestCase {
             XCTAssertLessThanOrEqual(read.drawn.count - before, 1, "read once: \(read.drawn.suffix(4).map(\.y))")
         }
         XCTAssertLessThan(view.placedFrame.y, 180, "on its way still")
+    }
+
+    /// A FRAME LAYS OUT FOR ITS READERS ALONE: before the cycle and after it while a view's frame is read, once more where
+    /// what is read said something - and never on a toolkit whose own pass follows, or where nothing reads.
+    func testAFrameLaysOutForItsReadersAlone() throws {
+        for (reads, after) in [(true, false), (true, true), (false, false)] {
+            Renderer.shared.clearInvalidation()
+            Renderer.shared.clearStates()
+            reading = Read()
+            Renderer.shared.setApplication(CarriedApplication())
+            let home = Home()
+            let runtime = HostRuntime(
+                clock: clock, reducesMotion: { false }, makeNative: { PlacedHalf($0, in: home) }, log: { _ in })
+            if reads { home.runtime = runtime }
+            toolkit.laysOutAfterFrame = after
+            runtime.toolkit = toolkit
+            runtime.connectWindow()
+            runtime.pump.turn()
+            func frame() -> Int {
+                toolkit.laidOut = 0
+                clock.time += 16
+                runtime.displayFrame(now: clock.time)
+                return toolkit.laidOut
+            }
+            _ = frame()
+            let lays = reads && !after
+            XCTAssertEqual(runtime.frames.followsViews, reads)
+            XCTAssertEqual(frame(), lays ? 2 : 0, "at rest, read \(reads), its own pass \(after)")
+            runtime.frames.laidOut()
+            toolkit.laidOut = 0
+            runtime.displayCycle.frame(now: clock.time)
+            runtime.frames.laidOut()
+            XCTAssertEqual(frame(), lays ? 2 : 0, "said at the frame's start")
+        }
     }
 }
 

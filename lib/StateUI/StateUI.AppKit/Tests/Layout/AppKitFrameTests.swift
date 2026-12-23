@@ -309,6 +309,46 @@ final class AppKitFrameTests: XCTestCase {
         XCTAssertGreaterThan(read.values.count - rested, 10, "read frame after frame")
         XCTAssertLessThan(behind, 0.5, "read where the frame before drew it")
     }
+
+    /// A PANEL SIZED BY A HAND STAYS WHERE ITS STACK PUTS IT, though what reads its size writes its words anew.
+    @MainActor
+    func testAPanelSizedByAHandStaysInTheMiddle() throws {
+        var now = 0.0
+        let width = State(wrappedValue: 220.0)
+        let host = AppKitRuntime.running(clock: { now }) {
+            ScrollView {
+                VStack {
+                    VStack {
+                        GeometryReader { geometry in Text("\(Int(geometry.size.width))").id("words") }
+                            .width(width.projectedValue).height(120).alignment(horizontal: .center).id("panel")
+                    }
+                    .id("parent")
+                    Slider(width.projectedValue).minimum(140).maximum(340).id("slider")
+                }
+                .motionLaw(.eased(.milliseconds(500)), for: width.projectedValue)
+            }
+        }
+        defer { host.finish() }
+        let content = try XCTUnwrap(host.windowsForTesting.first?.window?.contentView)
+        func frame() {
+            now += 16
+            host.displayFrameForTesting()
+            content.layoutSubtreeIfNeeded()
+        }
+        for _ in 0..<10 { frame() }
+        let slider = try XCTUnwrap(host.nativeViews(AppKitSliderView.self).first)
+        let panel = try XCTUnwrap(host.viewForTesting(id: .named("panel")))
+        let parent = try XCTUnwrap(host.viewForTesting(id: .named("parent")))
+        slider.beginDrag()
+        for step in 1...12 {
+            slider.doubleValue = Double(220 + step * 8)
+            slider.sendAction(slider.action, to: slider.target)
+            frame()
+            XCTAssertEqual(panel.frame.width, CGFloat(220 + step * 8), accuracy: 0.5)
+            XCTAssertEqual(panel.frame.midX, parent.bounds.midX, accuracy: 0.5, "in the middle, step \(step)")
+        }
+        slider.endDrag()
+    }
 }
 
 @MainActor

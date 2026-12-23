@@ -63,7 +63,7 @@ extension UIKitRuntime {
 
     /// One display frame at the clock's time, as the display link gives one.
     func frame() {
-        displayFrame(now: frameClock.now())
+        runtime.displayFrame(now: frameClock.now())
     }
 
     /// Turns the main run loop until `done` holds: a handler resumed on the main queue runs there. Each turn drains

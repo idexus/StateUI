@@ -35,6 +35,11 @@
     /// Design: docs/design/host/runtime.md#two-rectangles
     var laysOutAfterFrame: Bool { get }
 
+    /// Lays out what waits in every window now, its sheets among them: asked where the toolkit has no pass of its own in
+    /// which what reads a frame says it (`HostRuntime.displayFrame`).
+    /// Design: docs/design/host/runtime.md#where-a-view-stands
+    func layOutWindows()
+
     /// Reads again what the platform tells no change of - the time zone, the languages - as the application comes
     /// back to the front: what the user changed meanwhile stands in the environment before they look.
     /// Design: docs/design/host/runtime.md#facts-read-again-at-the-front
@@ -44,6 +49,9 @@
 extension RuntimeToolkit {
     /// Each view stands where it is set at once.
     public var laysOutAfterFrame: Bool { false }
+
+    /// Nothing: its own pass follows the frame.
+    public func layOutWindows() {}
 
     /// Nothing: a platform that tells every change of its facts reports each as it comes.
     public func readEnvironmentAgain() {}

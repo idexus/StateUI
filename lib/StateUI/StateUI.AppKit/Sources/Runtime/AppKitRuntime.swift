@@ -268,6 +268,14 @@ extension AppKitRuntime: RuntimeToolkit {
         for popover in runtime.tree.takeWaitingPopovers() { popover.appKit.configurePopover() }
     }
 
+    /// Lays out what waits in every window now, and in the sheets over each.
+    func layOutWindows() {
+        for controller in windowControllers {
+            controller.window?.contentView?.layoutSubtreeIfNeeded()
+            for modal in controller.modals { modal.window?.contentView?.layoutSubtreeIfNeeded() }
+        }
+    }
+
     func presentFrame(movedChrome: Bool) {
         guard movedChrome else { return }
         for controller in windowControllers { controller.followFrame(in: runtime) }
