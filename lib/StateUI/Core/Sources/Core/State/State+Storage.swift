@@ -352,11 +352,14 @@ extension State {
         }
 
         /// Takes the state as it stands and answers what puts it back so - the value, what the host carries of it
-        /// whole and what waited to be published, every count - silently: nobody is asked, nothing is kept.
+        /// whole and what waited to be published, every count, and what a change being made noted of it - silently: nobody
+        /// is asked, nothing is kept.
         /// Design: docs/design/core/channels.md#the-way-back
         func stager() -> () -> Void {
             let (standing, themedStanding, writtenStanding, carried) = (value, themed, written, hostHeld?())
+            let (board, recording) = (Renderer.shared.board, Renderer.shared.board.recording)
             return { [weak self] in
+                board.recording = recording
                 guard let self else { return }
                 if let carried {
                     carried()

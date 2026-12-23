@@ -461,7 +461,9 @@ inside another's writes noting for both - and the record names them
 view shows. A value a state had already sends nothing, but to an engine that animates it,
 which is handed it anew. The states converted from those written are worked out before the
 record is closed, so they are sent with them, and what was written before is worked out
-before it is opened.
+before it is opened; a conversion's own arithmetic makes no change, as it sends no act. A
+write refused on the way back through a conversion is taken off the record with what it
+tried (`stager`).
 
 ```text
   applied()   true                a host took the writes
@@ -473,7 +475,8 @@ before it is opened.
 
 The two answers are `Reply`s to booked waiters, as a movement's end is
 (`HostBoundary.answer(_:applied:)`, `answer(_:settled:)`); a host that went
-answers neither, and they end `false` and `.notPresented`. A waiting task that is
+answers neither, so an application that ends ends every change it made
+(`Renderer.endChanges`), and they end `false` and `.notPresented`. A waiting task that is
 cancelled hears its own cancellation; the change, and what it watches, go
 on (`AwaitedEnd`, which a `MotionRun` waits by too).
 

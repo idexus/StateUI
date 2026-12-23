@@ -180,4 +180,54 @@ final class PresentationChangeTests: XCTestCase {
         try await other.value
         XCTAssertEqual(otherEnded, .settled)
     }
+
+    /// A CONVERSION'S ARITHMETIC MAKES NO CHANGE, as it writes no state and sends no act: it would be worked out again for ever.
+    func testAConversionCannotStartAPresentationChange() throws {
+        let source = State(wrappedValue: 0.0)
+        let panel = pinned(VStack {}, at: .named("panel"))
+        var calls = 0
+        var entered = false
+
+        let shown = source.projectedValue.convert { value -> Double in
+            if value == 1 {
+                calls += 1
+                if calls == 1 {
+                    _ = try? panel.presentationChange { entered = true }
+                }
+            }
+            return value * 100
+        }
+
+        let renders = Renders()
+        renders.render(Rectangle().translationX(shown).node)
+        _ = Renderer.shared.takeChanges()
+
+        _ = try panel.presentationChange { source.wrappedValue = 1 }
+
+        XCTAssertEqual(calls, 1, "the conversion re-entered itself")
+        XCTAssertFalse(entered, "a conversion started a change")
+        XCTAssertEqual(Renderer.shared.takeChanges().count, 1)
+        _ = renders
+    }
+
+    /// A WRITE ITS CONVERSION REFUSES SENDS NOTHING: what was tried on the way back is taken off the change's record too.
+    func testARefusedConversionWriteSendsNoState() throws {
+        let steps = State(wrappedValue: 2.0)
+        let shown = steps.projectedValue.convert(
+            { $0 * 10 },
+            back: { ($0 / 10).rounded() })
+        let renders = Renders()
+        renders.render(Rectangle().translationX(shown).node)
+        let panel = pinned(VStack {}, at: .named("panel"))
+        _ = Renderer.shared.takeChanges()
+
+        _ = try panel.presentationChange { shown.wrappedValue = 47 }
+
+        XCTAssertEqual(steps.wrappedValue, 2)
+        XCTAssertEqual(shown.wrappedValue, 20)
+        let record = try XCTUnwrap(Renderer.shared.takeChanges().first)
+        XCTAssertTrue(record.states.isEmpty,
+                      "the rejected proposal sent no destination")
+        _ = renders
+    }
 }

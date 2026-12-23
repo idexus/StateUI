@@ -86,9 +86,16 @@ extension Control where Target: ViewProperties {
     ///
     /// - Parameter update: the writes, run at once, before this returns.
     /// - Returns: the change, to await its application and its end.
-    /// - Throws: `StateUIError.controlOnNoView` or `.controlOnSeveralViews`; `update` is not run then.
+    /// - Throws: `StateUIError.controlOnNoView` or `.controlOnSeveralViews`; `.notPerformed` from a conversion's arithmetic,
+    ///   and as the application's host is closing. `update` is not run then.
     public func presentationChange(_ update: () -> Void) throws -> PresentationChange {
         let place = try address.pinned.place
+        guard !ConversionScope.running else {
+            throw StateUIError.notPerformed(act: "presentationChange", reason: "a conversion's arithmetic makes no change")
+        }
+        guard HostTeardown.current == nil else {
+            throw StateUIError.notPerformed(act: "presentationChange", reason: "the application's host is closing")
+        }
         // A change made inside another's writes is that one's too.
         let board = Renderer.shared.board
         // The states converted from those it writes are sent with them; what was written before is no part of it.

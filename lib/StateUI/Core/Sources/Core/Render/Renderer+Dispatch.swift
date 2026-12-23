@@ -10,6 +10,7 @@ extension Renderer {
         if handlerId < 0 {
             // Removed before it runs: what it resumes may book or answer another.
             let taken = completions.removeValue(forKey: handlerId)
+            changeWaiters.remove(handlerId)
 
             guard let completion = taken else { return false }
             completion(ReplyBuffer.current)

@@ -743,6 +743,37 @@ final class PresentationChangesTests: XCTestCase {
         frame(300)
         XCTAssertEqual(second.answered.settled, .settled)
     }
+
+    /// AN APPLICATION THAT ENDS ANSWERS EVERY CHANGE IT MADE, applied or not, and none crosses into the next one: nobody is left
+    /// to show or to rest anything.
+    func testEndingAnApplicationAnswersItsOutstandingChanges() throws {
+        let (runtime, frame) = sliding()
+        let renderer = Renderer.shared
+
+        let applied = try slidingPanel.presentationChange {
+            panelShift.wrappedValue = 100
+        }
+        frame(0)
+        XCTAssertEqual(applied.answered.applied, true)
+        XCTAssertNil(applied.answered.settled)
+
+        let queued = try slidingPanel.presentationChange {
+            panelShift.wrappedValue = 200
+        }
+        XCTAssertNil(queued.answered.applied)
+
+        // The order of TestWindow.beginClose and ToolkitlessDriver.close.
+        _ = renderer.clearApplication(expected: renderer.applicationRegistration)
+        runtime.tree.root?.leave()
+
+        XCTAssertEqual(applied.answered.applied, true)
+        XCTAssertEqual(applied.answered.settled, .notPresented,
+                       "the host went before the movement ended")
+        XCTAssertEqual(queued.answered.applied, false)
+        XCTAssertEqual(queued.answered.settled, .notPresented)
+        XCTAssertTrue(renderer.takeChanges().isEmpty,
+                      "no change crosses into the next application")
+    }
 }
 
 /// A state of two numbers: one places a layout, one scales a line beside it.

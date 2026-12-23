@@ -833,6 +833,7 @@ host took them and answers whether anything shows the handle's view;
 | --- | --- |
 | `applied()` is `true` | the host took the writes |
 | `applied()` is `false`, `settled()` is `.notPresented` | nothing shows the handle's view; the writes stand |
+| `settled()` is `.notPresented` after `applied()` was `true` | the application ended before the movements did |
 | `settled()` is `.settled` | every movement came to rest where the change sent it, or it started none |
 | `settled()` is `.interrupted` | at least one movement ended otherwise |
 

@@ -27,6 +27,7 @@ extension Renderer {
         let change = PresentationChange()
         let applied = book { change.land(applied: $0) }
         let settled = book { change.land(settled: $0) }
+        changeWaiters.formUnion([applied, settled])
         let sent = states.sorted { $0.key < $1.key }.map { HostSentState(state: $0.key, lanes: $0.value) }
         changes.append(HostPresentationChange(place: place, states: sent, applied: applied, settled: settled))
         setNeedsTurn()
@@ -37,6 +38,15 @@ extension Renderer {
     func takeChanges() -> [HostPresentationChange] {
         defer { changes.removeAll() }
         return changes
+    }
+
+    /// The application ends: no host shows its changes, nor answers them. Each waiter hears so, the earliest first.
+    /// Design: docs/design/core/channels.md#a-change-and-what-it-started
+    func endChanges() {
+        changes.removeAll()
+        for waiter in changeWaiters.sorted(by: >) {
+            HostBoundary.fail(waiter, reason: "the application's host is closing")
+        }
     }
 
     /// The completions nobody has answered yet - what a test playing the host answers.

@@ -116,8 +116,9 @@ public final class Renderer {
     /// Design: docs/design/core/acts.md#completion-ids
     var completions: [Int: (Reply) -> Void] = [:]
 
-    /// The presentation changes booked since the last render.
+    /// The presentation changes booked since the last render, and the waiters of every change its host has yet to answer.
     var changes: [HostPresentationChange] = []
+    var changeWaiters: Set<Int> = []
 
     var nextCompletionId = -1
 
@@ -168,6 +169,7 @@ public final class Renderer {
         let ending = HostTeardown()
         applicationEnd = ending
         ending.collect {
+            endChanges()
             StandardEnvironment.application.forget()
             releaseTree()
             application = nil
