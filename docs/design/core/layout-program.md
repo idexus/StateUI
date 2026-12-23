@@ -123,9 +123,9 @@ needs no turn of the core.
 
 `answered` is the same asked where the parameters stand, the motion
 setting out there, in the room the host said last
-(`Run.placed(at:from:in:)` under both): what a host reads before the
-parameters have a channel, and what a program placing by no numbers
-answers at all.
+(`Run.placed(at:from:in:)` under both): what a host reads before it knows
+where the parameters stand or was told a room. A layout placed by no
+parameters is asked through `place` as any other, at no numbers.
 
 Where the motion set out is the host's to keep. The program says by what:
 each axis that has segments is a `HostLayoutAxis` - its place among the

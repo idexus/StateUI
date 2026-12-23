@@ -30,7 +30,7 @@
 
     /// Where the layout puts every child at `parameters` - its numbers, in its axes' order - its motion having set
     /// out from `from`, in a room `width` by `height` points: worked out now, with nothing written, so a host
-    /// asks it in its own frame. Nil for a layout whose places no numbers move.
+    /// asks it in its own frame, at no numbers for a layout placed by none. Nil for a program made of its places alone.
     /// Design: docs/design/core/layout-program.md#the-places-at-any-parameters
     public let place: (@MainActor (
         _ parameters: [Double], _ from: [Double], _ width: Double, _ height: Double
