@@ -995,6 +995,19 @@ final class MountedTreeTests: XCTestCase {
         XCTAssertEqual(carried(), ["bare": down, "inner": down, "stated": down, "outer": down], "a height, to the top")
         tree.present(states: [722: .lanes([0.5])], properties: [:])
         XCTAssertEqual(carried(), [:], "what moves no place carries none")
+
+        // A size its most holds moves nothing further than it stands.
+        var held100 = HostPatch(id: .named("panel"), type: .text)
+        held100.properties = [VisualElementContract.maximumWidth.token: .number(100)]
+        var path = held100
+        for name in ["bare", "inner", "stated", "outer"] {
+            var around = HostPatch(id: .named(name), type: .zStack)
+            around.children = .arranged([path])
+            path = around
+        }
+        tree.apply(path, complete: false)
+        tree.present(states: [720: .lanes([500])], properties: [:])
+        XCTAssertEqual(carried(), [:], "held by its most")
     }
 
     /// Each element's `created` handler is taken once, in tree order; a window raises its own.

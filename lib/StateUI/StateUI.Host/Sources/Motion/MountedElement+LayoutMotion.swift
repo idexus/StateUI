@@ -15,25 +15,36 @@ extension MountedElement {
         places.patchArrived()
     }
 
-    private static let widths: Set<PropertyKey> = [VisualElementContract.width.token, SpacerContract.preferredWidth.token]
-    private static let heights: Set<PropertyKey> = [VisualElementContract.height.token, SpacerContract.preferredHeight.token]
-
     /// Tells every layout around the element how far the sizes among `changed` moved by themselves on a frame - under a
     /// hand, on their own way - since the element was last placed: what stands around goes with them, a patch or none, up
     /// to a layout stating that side itself.
     /// Design: docs/design/host/motion.md#layout-motion
     func carryLayouts(_ changed: Set<PropertyKey>) {
+        typealias Bounds = VisualElementContract
         guard let placed = tree?.travelingLayouts.placed(mount)?.place else { return }
-        func moved(_ sides: Set<PropertyKey>, from placed: Double) -> Double {
-            changed.intersection(sides).compactMap(number).map { abs($0 - placed) }.max() ?? 0
-        }
-        var moved = Size(width: moved(Self.widths, from: placed.width), height: moved(Self.heights, from: placed.height))
+        var distance = Size(
+            width: moved([Bounds.width.token, SpacerContract.preferredWidth.token], among: changed, from: placed.width,
+                         within: (Bounds.minimumWidth.token, Bounds.maximumWidth.token)),
+            height: moved([Bounds.height.token, SpacerContract.preferredHeight.token], among: changed, from: placed.height,
+                          within: (Bounds.minimumHeight.token, Bounds.maximumHeight.token)))
+        guard distance != .zero else { return }
+        let window = enclosing(type: .window)?.mount ?? 0
         var each = parent
-        while let holder = each, moved != .zero, holder.type != .itemsView {
-            holder.native.travelingPlaces?.carry(moved, by: mount)
-            if holder.value(VisualElementContract.width.token) != nil { moved.width = 0 }
-            if holder.value(VisualElementContract.height.token) != nil { moved.height = 0 }
+        while let holder = each, distance != .zero, holder.type != .itemsView {
+            holder.native.travelingPlaces?.carry(distance, by: mount, in: window)
+            if holder.value(Bounds.width.token) != nil { distance.width = 0 }
+            if holder.value(Bounds.height.token) != nil { distance.height = 0 }
             each = holder.parent
         }
+    }
+
+    /// How far one of `sizes` among `changed` now stands from the side `placed`, held to its least and its most.
+    private func moved(
+        _ sizes: Set<PropertyKey>, among changed: Set<PropertyKey>, from placed: Double,
+        within bounds: (least: PropertyKey, most: PropertyKey)
+    ) -> Double {
+        changed.intersection(sizes).compactMap(number).map { size in
+            abs(max(number(bounds.least) ?? 0, min(size, number(bounds.most) ?? .infinity)) - placed)
+        }.max() ?? 0
     }
 }

@@ -251,12 +251,12 @@ extension PlacedView {
         return ArrangementMotion(law: law, lanes: .all, joins: arrangement.joins)
     }
 
-    /// The layout pass places are given in, where a toolkit's pass may leave out a layout a size moved in: how far one
-    /// moved in a pass that is over carries nothing in the next.
-    private(set) var pass = 0
+    /// The layout passes that are over, by their window's mount, where a toolkit's pass may leave out a layout a size
+    /// moved in: how far one moved before a pass ended carries nothing after it.
+    private(set) var passes: [UInt64: Int] = [:]
 
-    /// A pass is over: every layout it did not reach stands as it did.
-    public func passEnded() { pass += 1 }
+    /// A pass of `window` is over: every layout in it the pass did not reach stands as it did.
+    public func passEnded(in window: UInt64) { passes[window, default: 0] += 1 }
 
     /// Told as a place is given, as one sets out on its way, and as that way ends: what watches the movements a
     /// change started.
@@ -368,11 +368,12 @@ extension PlacedView {
         let lanes = arrangement.lanes.subtracting(stated)
         let anchorMoves = framesWords && formerAnchor != anchor && arrangement.law.animates
 
+        // A room moving by itself takes the box at once; words still turning to their anchor go on there.
+        if lanes.isEmpty, !arrangement.joins, framesWords, let running, Self.turns(running, toward: anchor, at: now()),
+           Self.isReal(target) {
+            return goOnTurning(view, mount: mount, at: target, toward: anchor, running: running, natural: natural)
+        }
         guard !lanes.isEmpty || anchorMoves, Self.isReal(from), Self.isReal(target) else {
-            // A room moving by itself takes the box at once; words still turning to their anchor go on there.
-            if !arrangement.joins, framesWords, let running, Self.turns(running, toward: anchor, at: now()), Self.isReal(target) {
-                return goOnTurning(view, mount: mount, at: target, toward: anchor, running: running, natural: natural)
-            }
             arrive(view, at: target, mount: mount)
             return
         }

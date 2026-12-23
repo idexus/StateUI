@@ -20,16 +20,22 @@
     /// Whether a patch reached the layout since its last arrangement.
     private(set) var patched = false
 
-    /// How far each size in the layout moved by itself since its last arrangement, by its element's mount, and the pass
-    /// they moved in.
+    /// How far each size in the layout moved by itself since its last arrangement, by its element's mount; and the pass
+    /// of their window they moved in.
     private var moved: [UInt64: Size] = [:]
-    private var movedIn = 0
+    private var movedIn: (window: UInt64, pass: Int) = (0, 0)
 
     /// How far the sizes in the layout moved by themselves, together.
     var carried: Size {
-        guard movedIn == travelingLayouts?.pass ?? 0 else { return .zero }
+        guard movedIn.pass == travelingLayouts?.passes[movedIn.window] ?? 0 else { return .zero }
         return moved.values.reduce(.zero) { Size(width: $0.width + $1.width, height: $0.height + $1.height) }
     }
+
+    /// The children as the last arrangement placed them, in order; as this one has so far, and whether it stands others
+    /// or in another order: a patch put them there.
+    private var order: [UInt64] = []
+    private var placing: [UInt64] = []
+    private var reordered = false
 
     /// The width of the last arrangement; nil before the first.
     private var arrangedWidth: Double?
@@ -53,13 +59,13 @@
     }
 
     /// Notes that the size of the element `mount`, in the layout or in one it holds, moved by itself by `distance` since
-    /// it was placed: a child the next arrangement places no further than such sizes moved goes with them at once, though
-    /// a patch came too.
-    func carry(_ distance: Size, by mount: UInt64) {
-        let pass = travelingLayouts?.pass ?? 0
-        if movedIn != pass { moved = [:] }
+    /// it was placed, in `window`: a child the next arrangement places no further than such sizes moved goes with them at
+    /// once, though a patch came too.
+    func carry(_ distance: Size, by mount: UInt64, in window: UInt64) {
+        let pass = travelingLayouts?.passes[window] ?? 0
+        if movedIn != (window, pass) { moved = [:] }
         moved[mount] = distance
-        movedIn = pass
+        movedIn = (window, pass)
     }
 
     /// The room the arrangement under way lays out in.
@@ -76,6 +82,9 @@
         arrangedWidth = width
         carrying = carried
         moved = [:]
+        swap(&order, &placing)
+        placing.removeAll(keepingCapacity: true)
+        reordered = false
 
         arrangement = underHand ? ArrangementMotion() : travelingLayouts?.arrangement(
             said: said, resized: resized, layoutMotion: layoutMotion) ?? ArrangementMotion()
@@ -100,9 +109,15 @@
         var arrangement = underHand ? arrangement : values.body.map {
             travelingLayouts.arrangement(of: $0, said: said, resized: resized, among: arrangement)
         } ?? arrangement
-        // What a size moving by itself pushes goes with it, but for a body following its layout wherever it goes.
-        if carrying != .zero, values.body?.host?.follows != true {
-            arrangement.lanes.subtract(travelingLayouts.lanes(of: mount, to: place, within: carrying))
+        // What a size moving by itself pushes goes with it, but for a child the patch put elsewhere among the others, and a
+        // body following its layout wherever it goes.
+        if !order.indices.contains(placing.count) || order[placing.count] != mount { reordered = true }
+        placing.append(mount)
+        if carrying != .zero, !reordered, values.body?.host?.follows != true {
+            let lanes = travelingLayouts.lanes(of: mount, to: place, within: carrying)
+            arrangement.lanes.subtract(lanes)
+            // Nothing of it travels: words turning to their anchor go on, as in a room moving by itself.
+            if !lanes.isEmpty, arrangement.lanes.isEmpty { arrangement.joins = false }
         }
         travelingLayouts.place(
             view, mount: mount, at: place, stated: stated, words: values.words, anchor: values.wordsAnchor,

@@ -277,7 +277,7 @@ final class PlacesRulesTests: XCTestCase {
         let first = Rect(x: 160, y: 0, width: 80, height: 20)
         XCTAssertEqual(arrange(first), [first, first, first])
 
-        places.carry(Size(width: 10, height: 0), by: 9)
+        places.carry(Size(width: 10, height: 0), by: 9, in: 1)
         let carried = Rect(x: 170, y: 0, width: 70, height: 20)
         XCTAssertEqual(arrange(Rect(x: 170, y: 30, width: 70, height: 20)), [carried, carried, first],
                        "across with the size, down on its way; a body following its layout on its spring")
@@ -285,14 +285,46 @@ final class PlacesRulesTests: XCTestCase {
         XCTAssertEqual(arrange(Rect(x: 200, y: 30, width: 70, height: 20))[0].x, 170, "the size stands: on its way")
 
         // Moved again before the pass, it moved as far as it now stands from its last place, no further.
-        places.carry(Size(width: 45, height: 0), by: 9)
-        places.carry(Size(width: 50, height: 0), by: 9)
+        places.carry(Size(width: 45, height: 0), by: 9, in: 1)
+        places.carry(Size(width: 50, height: 0), by: 9, in: 1)
         XCTAssertEqual(places.carried, Size(width: 50, height: 0))
         XCTAssertEqual(arrange(Rect(x: 260, y: 30, width: 70, height: 20))[0].x, 170, "sent further than the size moved")
 
-        places.carry(Size(width: 10, height: 0), by: 9)
-        layouts.passEnded()
+        places.carry(Size(width: 10, height: 0), by: 9, in: 1)
+        layouts.passEnded(in: 2)
+        XCTAssertEqual(places.carried, Size(width: 10, height: 0), "another window's pass")
+        layouts.passEnded(in: 1)
         XCTAssertEqual(arrange(Rect(x: 265, y: 30, width: 70, height: 20))[0].x, 170, "the pass it moved in is over")
+    }
+
+    /// WHAT A PATCH PUT ELSEWHERE AMONG THE OTHERS TRAVELS, THOUGH A SIZE UNDER IT JUMPED FURTHER: two rows changing places
+    /// above a panel the program grew are sent by the patch, not pushed by the panel.
+    func testWhatAPatchReorderedTravelsBesideASizeSetOutright() {
+        let places = TravelingPlaces()
+        let layouts = TravelingLayouts(animator: Animator(), now: { 0 }, reducesMotion: { false })
+        places.travelingLayouts = layouts
+        places.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+        let (first, second, panel) = (Placed(), Placed(), Placed())
+        func arrange(_ children: [(Placed, UInt64, Rect)]) {
+            places.patchArrived()
+            places.begin(width: 400, height: 600)
+            for (view, mount, place) in children {
+                places.place(view, mount: mount, at: place, values: LayoutValues(), natural: { _ in .zero }, enter: nil)
+            }
+        }
+        let (top, under) = (Rect(x: 0, y: 0, width: 400, height: 44), Rect(x: 0, y: 44, width: 400, height: 44))
+        arrange([(first, 1, top), (second, 2, under), (panel, 3, Rect(x: 0, y: 88, width: 400, height: 100))])
+
+        places.carry(Size(width: 0, height: 200), by: 3, in: 1)
+        arrange([(second, 2, top), (first, 1, under), (panel, 3, Rect(x: 0, y: 88, width: 400, height: 300))])
+        XCTAssertEqual(first.placedFrame, top, "sent by the patch: it sets out from where it stood")
+        XCTAssertEqual(second.placedFrame, under)
+
+        // In their places again, a size moves what stands beside it as before.
+        places.carry(Size(width: 0, height: 44), by: 3, in: 1)
+        arrange([(second, 2, under), (first, 1, Rect(x: 0, y: 88, width: 400, height: 44)),
+                 (panel, 3, Rect(x: 0, y: 132, width: 400, height: 300))])
+        XCTAssertEqual(first.placedFrame.y, 88, "carried")
     }
 
     /// A property is either read into a child's place or only drawn, never both.

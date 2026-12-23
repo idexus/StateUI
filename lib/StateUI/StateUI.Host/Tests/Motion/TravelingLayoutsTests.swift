@@ -458,6 +458,15 @@ final class TravelingLayoutsTests: XCTestCase {
     /// on its own - go on turning at their own pace while the box follows the room at once: placed again frame by
     /// frame with no law, the box takes each place, the words keep their frame, measured for each new box.
     func testWordsTurningGoOnAsTheRoomMovesByItself() {
+        wordsTurnOn(patched: false)
+    }
+
+    /// And so they do beside a size moving by itself both ways, though a patch comes with each of its moves.
+    func testWordsTurningGoOnBesideASizeMovingByItself() {
+        wordsTurnOn(patched: true)
+    }
+
+    private func wordsTurnOn(patched: Bool) {
         let layout = HandWoundLayout()
         let caption = Placed(takingWordsFrame: true)
         let words: [UInt64: Size] = [1: Size(width: 60, height: 21)]
@@ -470,7 +479,8 @@ final class TravelingLayoutsTests: XCTestCase {
         arrange(100, patched: true)
         for (time, width) in [(20.0, 110.0), (40, 120), (60, 130), (80, 140)] {
             layout.frame(at: time)
-            arrange(width, patched: false)
+            if patched { layout.places.carry(Size(width: 10, height: 10), by: 9, in: 1) }
+            arrange(width, patched: patched)
         }
         layout.frame(at: 100)
 

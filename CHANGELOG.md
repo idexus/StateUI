@@ -1934,6 +1934,15 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **WinUI's and GTK's screen is the first window's.** The display's facts are read again as another window becomes
   the first - the first one closed - and on WinUI as a window first moves onto another screen.
 
+- **What a size under a hand pushes goes with it.** A view whose width or height follows a slider or a drag, read by the
+  body that shows it - `Text("\(Int(width))").width($width)` - or by a `GeometryReader` in it, glided behind the hand
+  beside its neighbors: a panel in the middle of its stack left the middle and jumped back as the hand stopped. What
+  the size pushes now stands where it puts it in every frame; what the same change adds or moves still travels.
+
+- **A pen pressed to the screen says where it is.** `.onPointerMoved` runs for a pen and a mouse from their press to
+  their letting go on an iPad and on Android as on the other platforms. A finger presses and lets go alone: Android
+  told its moves as a pointer's.
+
 - **A pointer standing still moves nothing.** A move to where the pointer last moved to over a view is no move: GTK
   tells one after each layout under a still pointer, and a view whose own move lays it out again - a count of its
   builds beside where the pointer is - was built a hundred times a second, a core burned, with the mouse at rest.

@@ -164,6 +164,17 @@ final class WinUIRuntime {
         return runtime.userAsksToClose(element)
     }
 
+    /// A layout pass of the window numbered `number` is over, before its frame is drawn: what reads a frame says where it
+    /// stands; whether anything was laid out to say.
+    func windowLaidOut(number: Int64) -> Bool {
+        // The pass leaves out a layout whose children measure as they did: it stands as it did.
+        // Design: docs/design/host/motion.md#layout-motion
+        if let window = windows.first(where: { $0.window.number == number })?.element {
+            runtime.travelingLayouts.passEnded(in: window.mount)
+        }
+        return runtime.frames.reportLaidOut()
+    }
+
     /// The window numbered `number` closed: one the tree closed tells nothing; one the user closed is heard by it
     /// and its scene.
     /// Design: docs/design/host/runtime.md#a-window-the-user-closes

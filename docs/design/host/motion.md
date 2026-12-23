@@ -301,12 +301,12 @@ child stands on the way. Why an arrangement happens decides everything:
 - A size moved by itself on a frame - under a hand, on its own way - and a patch
   came too, as a body reading that size has one beside every move of it: a child
   whose place moved along that side no further than the size did goes with it at
-  once; what moved further the patch sent, and it travels, as does all of the other
-  side. Reading a state never changes how the size bound to it moves a layout. The
+  once; what moved further, or stands elsewhere among the others, the patch sent, and
+  it travels, as does all of the other side. Reading a state never changes how the size bound to it moves a layout. The
   element tells every layout around it how far it moved
   (`MountedElement.carryLayouts`, `TravelingPlaces.carry`), up to one stating that
   side itself, for the next layout pass alone: WinUI and the Web leave out a layout
-  whose children stand as they did, and say when the pass is over (`passEnded`).
+  whose children stand as they did, and say when a window's pass is over (`passEnded`).
   Asking such a layout to arrange instead is no road: WinUI ended the pass of a
   layout measuring its children as a layout cycle.
 - The first arrangement arrives: the first thing anyone sees is the thing itself.
