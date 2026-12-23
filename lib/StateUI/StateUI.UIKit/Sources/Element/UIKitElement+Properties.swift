@@ -40,9 +40,11 @@ extension UIKitElement {
 
     func applyProperties(changed: Set<PropertyKey>) {
         // An arrangement's background is its pages': each that says none stands on it.
-        let grounded = element.pagesGroundedAnew(by: changed)
+        let grounded = element.pagesGroundedAnew(by: changed) { arrangement in
+            // The insets around it stand on their pages' ground. Design: docs/design/host/pages.md#a-pages-ground
+            if let frame = arrangement.uiKit.container, frame.isViewLoaded { frame.showGround() }
+        }
         for page in grounded { (page.native as? UIKitElement)?.applyProperties(changed: [.background]) }
-        if element.isArrangement, changed.contains(.background) { groundInsets(around: grounded) }
         guard let view else {
             if !changed.isDisjoint(with: MountedElement.arrangedProperties) { parent?.invalidateMeasurements() }
             return
@@ -90,21 +92,6 @@ extension UIKitElement {
         if !changed.subtracting(element.ownPlacementProperties).isSubset(of: MountedElement.unmeasuredProperties) {
             invalidateMeasurements()
         }
-    }
-
-    /// Stands the insets around this arrangement, and around each between it and the `pages` standing on it anew - a
-    /// sheet's among them - on their pages' ground again.
-    /// Design: docs/design/host/pages.md#a-pages-ground
-    private func groundInsets(around pages: [MountedElement]) {
-        var (met, holders) = (Set([element.mount]), [element])
-        for page in pages {
-            var each = page.parent
-            while let holder = each, met.insert(holder.mount).inserted {
-                if holder.isArrangement { holders.append(holder) }
-                each = holder.parent
-            }
-        }
-        for frame in holders.compactMap(\.uiKit.container) where frame.isViewLoaded { frame.showGround() }
     }
 
     /// Forgets what this element's layout and every one around it measured, and lays them out again - up to an

@@ -59,8 +59,13 @@ extension MountedElement {
     /// The pages a host draws the background of again as `changed` moves on this element: an arrangement's, whose
     /// background those that say none stand on; none for any other element.
     /// Design: docs/design/host/pages.md#a-pages-ground
-    @MainActor public func pagesGroundedAnew(by changed: Set<PropertyKey>) -> [MountedElement] {
-        isArrangement && changed.contains(.background) ? pages : []
+    ///
+    /// `arrangement` is told of each arrangement on the way, itself among them: the insets around it stand on that ground
+    /// too, whether or not it holds a page.
+    @MainActor public func pagesGroundedAnew(
+        by changed: Set<PropertyKey>, passing arrangement: (MountedElement) -> Void = { _ in }
+    ) -> [MountedElement] {
+        isArrangement && changed.contains(.background) ? pages(passing: arrangement) : []
     }
 
     /// Whether this element arranges pages: a stack, tabs, a sidebar view.

@@ -1049,6 +1049,37 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertEqual(seventh.navigationItem.title, "Tab 6", "its title on the More list's bar")
         XCTAssertFalse(seventh.navigationItem.trailingItemGroups.isEmpty, "and its action")
     }
+
+    /// THE GROUND UNDER AN INSET FOLLOWS THE STACK AROUND IT WITH NO PAGE BETWEEN: tabs that hold none yet.
+    @MainActor
+    func testAnEmptyTabsInsetFollowsItsStacksGround() throws {
+        let color = State(wrappedValue: Color(hex: 0x204060))
+        let path = State(wrappedValue: [Int]())
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            NavigationStack(path.projectedValue) {
+                TabView([Int]()) { number in
+                    Text("Tab \(number)")
+                }
+                .safeAreaInset(edge: .bottom) {
+                    Text("Status").height(40).id("status")
+                }
+            } destination: { _ in Text("Next") }
+            .background(color.wrappedValue)
+        }
+        defer { host.finish() }
+
+        let tabs = try XCTUnwrap(
+            host.runtime.tree.root?.first(type: .tabView)?.native as? UIKitElement)
+        let frame = try XCTUnwrap(tabs.container?.view)
+        host.settle { frame.window != nil }
+        XCTAssertNotNil(frame.window)
+
+        color.wrappedValue = Color(hex: 0x602040)
+        let wanted = try XCTUnwrap(UIColor(stateUI: color.wrappedValue.memberValue))
+        host.settle { frame.backgroundColor == wanted }
+        XCTAssertEqual(frame.backgroundColor, wanted,
+                       "an inset needs no tab to follow its ground")
+    }
 }
 
 /// A page that names itself.

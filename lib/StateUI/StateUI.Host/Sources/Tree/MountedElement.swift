@@ -1110,8 +1110,12 @@
     }
 
     /// The pages in this subtree, in the tree's order, this one first.
-    public var pages: [MountedElement] {
-        (type == .page ? [self] : []) + held.flatMap(\.pages)
+    public var pages: [MountedElement] { pages(passing: { _ in }) }
+
+    /// The same, `arrangement` told of each arrangement of pages on the way, in the tree's order.
+    func pages(passing arrangement: (MountedElement) -> Void) -> [MountedElement] {
+        if isArrangement { arrangement(self) }
+        return (type == .page ? [self] : []) + held.flatMap { $0.pages(passing: arrangement) }
     }
 
     /// The first element with key `sought` in this subtree, this one first.
