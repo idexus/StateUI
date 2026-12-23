@@ -200,4 +200,30 @@ final class WebItemsViewTests: XCTestCase {
         XCTAssertNil(list.holders.scrollTarget, "let go as it was asked")
         host.finish()
     }
+
+    /// An item the program scrolled to stands clear of a bar come up at the page's foot, in the very frame the bar comes.
+    func testAnItemTheProgramStoodStandsClearOfAFootBarComeUp() throws {
+        WebRuntime.shared?.finish()
+        let barred = State(wrappedValue: false)
+        let host = WebRuntime.running(reducesMotion: true) {
+            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                ItemsView(0..<60) { Text("Row \($0)").height(80) }
+                    .ignoresSafeArea(.bottom)
+                    .toolbar(.bottom) { if barred.wrappedValue { Button("Done") {} } }
+                    .pageTitle("Rows")
+            } destination: { _ in Text("") }
+        }
+        defer { host.finish() }
+        let list = try XCTUnwrap(host.views(WebItemsView.self).first)
+        let row = try XCTUnwrap(list.holders.entries.sections.first?.items[30])
+        list.scroll(to: row, alignment: .end, answering: nil)
+        host.settle { list.holders.holder(of: row)?.shown != nil && list.holders.scrollTarget == nil }
+
+        barred.wrappedValue = true
+        let top = "document.querySelector('.stateui-foot-bar:not([hidden])')?.getBoundingClientRect().top ?? 0"
+        host.settle { ((try? WebBrowser.number(top, on: 0)) ?? nil).map { $0 > 0 } ?? false }
+        let cell = try XCTUnwrap(list.holders.holder(of: row) as? WebItemCell)
+        let foot = try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().bottom", on: cell.node))
+        XCTAssertLessThanOrEqual(foot, try XCTUnwrap(WebBrowser.number(top, on: 0)) + 1, "clear of the bar")
+    }
 }
