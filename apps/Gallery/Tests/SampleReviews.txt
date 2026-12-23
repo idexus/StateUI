@@ -154,7 +154,7 @@ TimePickerSample.swift bc3ed3922ab22139
 ToggleSample.swift 60e76e17a0746fb7
 ToolbarLayersSample.swift 4d352a9d8e1a951e
 ToolbarSample.swift 90c93f669961008b
-ToolbarViewSample.swift 8f9c69fe36986564
+ToolbarViewSample.swift 6cdddf6ab15bf8e5
 TooltipSample.swift 7983736bc8309925
 TouchThroughSample.swift 5afc62227eb5c62f
 TransformSample.swift 6d33ddba095560eb

@@ -24,12 +24,15 @@ struct ToolbarViewSample: SampleContent, ExampleContent {
     // listing: ToolbarViewSample
     var body: some View {
         VStack {
-            Text("Choose the buttons' look. Add bread, lock the list, clear it from More, turn the tools off.")
+            Text("Add bread, lock the list, clear it from More, turn the tools off.")
                 .font(.size(14))
 
-            Picker(looks, selection: $look) { Self.name(of: $0) }
-                .kind(.segmented)
-                .accessibilityIdentifier("toolbarView.look")
+            // The buttons' look, where the platform gives a bar more than its own.
+            if looks.count > 1 {
+                Picker(looks, selection: $look) { Self.name(of: $0) }
+                    .kind(.segmented)
+                    .accessibilityIdentifier("toolbarView.look")
+            }
 
             Toggle("Tools", isOn: $tools).kind(.switch)
                 .accessibilityIdentifier("toolbarView.tools")
