@@ -6,7 +6,7 @@
 /// Design: docs/design/host/conformance.md#a-case
 @_spi(Host) public struct ConformanceCase: Sendable {
     /// How the name of a case that reads a member back from the host ends.
-    static let readsBack = "holdsWhatTheTreeGivesAndChanges"
+    public static let readsBack = "holdsWhatTheTreeGivesAndChanges"
 
     /// The case's name, as a test's: what holds.
     public let name: String

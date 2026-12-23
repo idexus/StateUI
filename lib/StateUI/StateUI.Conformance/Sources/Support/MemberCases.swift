@@ -16,7 +16,7 @@
         _ member: ElementProperty<Owner, Value>, on element: String, _ first: Value, then second: Value,
         with worn: [any Worn] = [],
         page: @escaping @MainActor (String, [any Worn], [any View]) -> AnyView = Specimens.page(_:_:beside:),
-        late: Bool = false, aspect: String = "holdsWhatTheTreeGivesAndChanges"
+        late: Bool = false, aspect: String = ConformanceCase.readsBack
     ) -> ConformanceCase {
         ConformanceCase("\(element).\(member.name).\(aspect)", proves: [
             VerdictSubject(member, on: element),
@@ -43,7 +43,7 @@
         _ member: ElementProperty<Owner, Double>, on element: String, _ first: Double, then second: Double,
         with worn: [any Worn] = []
     ) -> ConformanceCase {
-        ConformanceCase("\(element).\(member.name).holdsWhatTheTreeGivesAndChanges", proves: [
+        ConformanceCase("\(element).\(member.name).\(ConformanceCase.readsBack)", proves: [
             VerdictSubject(member, on: element),
         ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             let value = State(wrappedValue: first)

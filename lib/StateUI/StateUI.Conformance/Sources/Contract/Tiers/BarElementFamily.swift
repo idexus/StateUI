@@ -78,7 +78,7 @@
     static func holds<Value: HostRepresentable & Sendable & Equatable>(
         _ member: ElementProperty<BarElementContract, Value>, on element: String,
         _ first: Value, then second: Value,
-        over others: [any Worn] = [], aspect: String = "holdsWhatTheTreeGivesAndChanges"
+        over others: [any Worn] = [], aspect: String = ConformanceCase.readsBack
     ) -> ConformanceCase {
         MemberCases.holds(
             member, on: element, first, then: second, with: others, page: declaring(_:_:beside:), late: true,
