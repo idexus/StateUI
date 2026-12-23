@@ -343,9 +343,7 @@ extension WebDriver {
         let trailing = try Self.groups(":scope > .stateui-bar-actions:not([data-edge])", on: toolbar.node, buttons: buttons)
         var overflow: [String] = []
         if try WebBrowser.truth("!e.hidden", on: toolbar.more.node) {
-            try click(toolbar.more)
-            defer { press("Escape") }
-            overflow = try openMenu()
+            overflow = try openMenu { try click(toolbar.more) }
         }
         return BarTranscript.said(leading: leading, trailing: trailing, overflow: overflow)
     }
@@ -374,15 +372,22 @@ extension WebDriver {
     private func overflow(of page: MountedElement, behind more: String) throws -> [String] {
         let bar = try self.bar(over: page)
         guard try WebBrowser.truth("!e.querySelector('\(more)').hidden", on: bar) else { return [] }
-        try click(bar, part: more)
-        defer { press("Escape") }
-        return try openMenu()
+        return try openMenu { try click(bar, part: more) }
     }
 
-    /// The actions the menu open now shows, its sections run together, each said by its element: the page's menus
-    /// after them, no bar's items, left out.
-    private func openMenu() throws -> [String] {
-        let open = "[...document.querySelectorAll('.stateui-menu')].find((m) => m.matches(':popover-open'))"
+    /// The actions the menu `click` opens shows, its sections run together, each said by its element: the page's menus
+    /// after them, no bar's items, left out. One still closing from the last reading is closed first - a click on its
+    /// button would only close it - and one asked for is waited for.
+    private func openMenu(by click: () throws -> Void) throws -> [String] {
+        let menus = "[...document.querySelectorAll('.stateui-menu')].filter((m) => m.matches(':popover-open'))"
+        try WebBrowser.run("\(menus).forEach((m) => m.hidePopover())", on: 0)
+        try click()
+        defer { press("Escape") }
+        for _ in 0..<150 {
+            guard try WebBrowser.evaluate("\(menus).length ? 'open' : ''", on: 0) != "open" else { break }
+            WebBrowser.pause()
+        }
+        let open = "\(menus)[0]"
         let script = "((m) => { const out = []; for (const c of m ? m.children : []) {"
             + " if (c.getAttribute('role') === 'separator' || c.classList.contains('stateui-menu')) continue;"
             + " out.push((c.disabled ? '!' : '') + ([...c.querySelectorAll('span')].pop()?.textContent ?? '')); }"
