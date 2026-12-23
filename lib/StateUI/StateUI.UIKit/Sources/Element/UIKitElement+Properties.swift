@@ -72,8 +72,8 @@ extension UIKitElement {
                 }
             }
             if !own.isDisjoint(with: MountedElement.transformProperties) { drawing?.own = element.drawingTransform }
-            if let picture = view as? UIKitImageView, picture.onSized == nil {
-                picture.onSized = { [weak self] in self?.invalidateMeasurements() }
+            if let sized = view as? any UIKitSizedByItself, sized.onSized == nil {
+                sized.onSized = { [weak self] in self?.invalidateMeasurements() }
             }
             if let layers = view as? UIKitZStackView {
                 if element.type == .zStack || element.type == .safeAreaInset { layers.chainElement = element }

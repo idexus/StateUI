@@ -59,6 +59,25 @@ So the host reads UIKit's size only for a view no layout of StateUI's holds
 sizes. A view a layout of StateUI's holds says where it stands once that
 layout placed it, and never by its size.
 
+## A compact picker sized by its value
+
+UIKit's compact date picker is as wide as the day or the time it shows, and
+tells it late: a value written changes its words only as the picker is next laid
+out, and until then `sizeThatFits` answers for the words before. A row measures
+first and lays out after, so each value would stand in the width of the one
+before it: too narrow, the picker writes its day short - `10/11/2027` for
+`10 Nov 2027` - and too wide for the row measured, the time beside it wraps
+under the day, over what follows.
+
+So the picker writes at once (`UIKitCompactPickerView.writeValue`): what it holds
+is laid out as its value is set, by the program or by the user, and the size it
+then answers is the value's own. Its insides alone are laid out - the picker's own
+`layoutIfNeeded` would lay out every view waiting around it, in the middle of a
+patch. A picker just come into a window, or whose text size changed, writes only
+once that layout is over, and asked inside it answers as before, so it waits a
+turn. Whenever the size is another, the picker says so and the layouts around it
+measure it again (`UIKitSizedByItself`, the road a picture come takes too).
+
 ## Scrolling
 
 A ScrollView is a layout holding UIKit's own scroll view over the whole of

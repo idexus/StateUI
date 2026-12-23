@@ -1533,7 +1533,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 ### Fixed
 
 - **A `DatePicker` and a `TimePicker` stand in a row on iOS.** Beside anything in an `HStack` each asked for an endless
-  width and stood past the screen; each asks for its own.
+  width and stood past the screen; each asks for its own, and for another as its value changes: a day no longer turns
+  into `10/11/2027`, nor the time beside it into a second line.
 - **A picker on Linux follows the calendar's arrows.** A month or a year turned took the calendar's own day with it, and
   a click on that day there told nobody: 15 January could not be picked after 15 July.
 - **A value a state refuses is no event.** A control's handler heard a value its state had refused and the control had

@@ -9,7 +9,7 @@ import UIKit
 /// A DatePicker: UIKit's own, compact, a day held within its range by the host layer's rule (`CalendarArithmetic`).
 /// The user's pick is reported; the program's is only shown.
 @MainActor
-final class UIKitDatePickerView: UIDatePicker {
+final class UIKitDatePickerView: UIKitCompactPickerView {
     /// What the picker does as the user picks a day.
     var onSelectionChanged: ((LocalDate) -> Void)?
 
@@ -17,20 +17,12 @@ final class UIKitDatePickerView: UIDatePicker {
     private(set) var range: (earliest: LocalDate?, latest: LocalDate?) = (nil, nil)
 
     init() {
-        super.init(frame: .zero)
-        dressCivil(.date)
+        super.init(.date)
         addAction(UIAction { [weak self] _ in
             guard let self else { return }
             onSelectionChanged?(day)
         }, for: .valueChanged)
     }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("UIKitDatePickerView is made in code")
-    }
-
-    override func sizeThatFits(_ size: CGSize) -> CGSize { Self.size(super.sizeThatFits(.zero), in: size) }
 
     /// The day the picker shows.
     var day: LocalDate { Self.day(of: date) }

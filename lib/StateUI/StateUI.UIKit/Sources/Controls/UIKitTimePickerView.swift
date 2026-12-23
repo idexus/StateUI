@@ -9,25 +9,17 @@ import UIKit
 /// A TimePicker: UIKit's own, compact, a time added up from midnight around the day by the host layer's rule
 /// (`CalendarArithmetic`). The user's pick is reported; the program's is only shown.
 @MainActor
-final class UIKitTimePickerView: UIDatePicker {
+final class UIKitTimePickerView: UIKitCompactPickerView {
     /// What the picker does as the user picks a time.
     var onSelectionChanged: ((LocalTime) -> Void)?
 
     init() {
-        super.init(frame: .zero)
-        dressCivil(.time)
+        super.init(.time)
         addAction(UIAction { [weak self] _ in
             guard let self else { return }
             onSelectionChanged?(time)
         }, for: .valueChanged)
     }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("UIKitTimePickerView is made in code")
-    }
-
-    override func sizeThatFits(_ size: CGSize) -> CGSize { Self.size(super.sizeThatFits(.zero), in: size) }
 
     /// The time the picker shows.
     var time: LocalTime { Self.time(of: date) }

@@ -9,7 +9,7 @@ import UIKit
 /// An Image: a `UIImageView` showing one of the application's pictures - its dark one where the user's appearance is
 /// dark - an icon, or bytes, filling its room as its aspect says.
 @MainActor
-final class UIKitImageView: UIImageView, UIKitSteppable {
+final class UIKitImageView: UIImageView, UIKitSteppable, UIKitSizedByItself {
     /// What a reader's step performs, while the element says it is adjustable.
     var stepAction: ((AccessibilityAdjustment) -> Void)?
 

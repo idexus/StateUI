@@ -23,12 +23,6 @@ extension UIDatePicker {
         timeZone = Self.civil.timeZone
     }
 
-    /// The size the compact picker asks for in `size`: `own`, what UIKit answers offered nothing, no wider than it is
-    /// offered - its own answer to a width is that width, endless in a row.
-    static func size(_ own: CGSize, in size: CGSize) -> CGSize {
-        CGSize(width: size.width > 0 ? min(own.width, size.width) : own.width, height: own.height)
-    }
-
     /// The instant `day` stands at; nil where the calendar holds no such day.
     static func instant(of day: LocalDate) -> Date? {
         guard let instant = civil.date(from: DateComponents(year: day.year, month: day.month, day: day.day)) else {
