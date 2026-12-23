@@ -16,6 +16,12 @@
     /// Whether its words show.
     public let showsWords: Bool
 
+    /// The side of its words its picture is asked to stand on.
+    private let side: IconSide
+
+    /// The side its picture stands on: the one asked for, or `natural`, where the platform's control puts one.
+    public func side(natural: IconSide = .start) -> IconSide { .standing(side, natural: natural) }
+
     /// The words it shows; empty while they are out of sight.
     public var shownWords: String { showsWords ? words : "" }
 
@@ -24,10 +30,13 @@
 
     /// A choice of `words` and `picture`, showing what `shows` asks for of the two (`TextAndIconArithmetic.shown`). A control
     /// that draws one of them alone (`oneOfTwo`) shows the words where both are asked for.
-    public init(_ words: String, picture: HostPicture?, shows: TextAndIconShown? = nil, oneOfTwo: Bool = false) {
+    public init(
+        _ words: String, picture: HostPicture?, side: IconSide = .automatic, shows: TextAndIconShown? = nil,
+        oneOfTwo: Bool = false
+    ) {
         var shown = TextAndIconArithmetic.shown(shows, hasText: !words.isEmpty, hasPicture: picture != nil, onABar: false)
         if oneOfTwo, shown.text, shown.icon { shown.icon = false }
-        (self.words, self.picture, showsWords) = (words, shown.icon ? picture : nil, shown.text)
+        (self.words, self.picture, showsWords, self.side) = (words, shown.icon ? picture : nil, shown.text, side)
     }
 }
 

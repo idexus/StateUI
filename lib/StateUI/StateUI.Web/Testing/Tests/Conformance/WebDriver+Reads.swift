@@ -103,9 +103,17 @@ extension WebDriver {
         case (.icons, is WebChoiceGroupView):
             let count = Int(try WebBrowser.number("e.children.length", on: e) ?? 0)
             return .values(try (0..<count).map { try picture("e.children[\($0)].querySelector('img')", on: e) ?? .nothing })
+        case (.iconSides, is WebChoiceGroupView):
+            // Where the browser stands each picture of its words.
+            let sides = """
+                [...e.children].map((c) => { const i = c.querySelector('img')?.getBoundingClientRect(),
+                w = c.querySelector('.stateui-choice > span')?.getBoundingClientRect(); if (!i || !w) return '';
+                return i.right <= w.left ? 'start' : w.right <= i.left ? 'end' : i.bottom <= w.top ? 'top' : 'bottom'; })
+                """
+            return try words(sides, on: e).map { said in IconSide.allCases.first { "\($0)" == said } ?? .automatic }.memberValue
         case (.shows, is WebChoiceGroupView):
             return TextAndIconReading.said(
-                text: try WebBrowser.truth("[...e.querySelectorAll('span')].some((s) => !s.hidden)", on: e),
+                text: try WebBrowser.truth("[...e.querySelectorAll('.stateui-choice > span')].some((s) => !s.hidden)", on: e),
                 icon: try WebBrowser.truth("!!e.querySelector('img')", on: e))
         case (.selectedIndex, is WebChoiceGroupView):
             let checked = "[...e.children].findIndex((c) => c.getAttribute('aria-checked') === 'true' || !!c.querySelector('input:checked'))"

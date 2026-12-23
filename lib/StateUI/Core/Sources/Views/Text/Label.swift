@@ -6,7 +6,8 @@
 ///
 ///     Label("Home", icon: .home)
 ///
-/// Among views StateUI composes it, its picture before its words in a row; a screen reader meets its words alone. On
+/// Among views StateUI composes it, its picture before its words in a row unless `.iconSide` stands it elsewhere; a
+/// screen reader meets its words alone. In a `Picker` it says how a value shows. On
 /// a page's bar it is the bar's own words with their picture, standing where `.placement` puts them, as an action
 /// does:
 ///
@@ -26,6 +27,9 @@ public struct Label: View {
 
     /// The gap between its picture and its words; nil for `spacing`.
     private var iconSpacing: Given<Double>?
+
+    /// Which side of its words its picture stands on; nil where nothing says.
+    private var iconSide: Given<IconSide>?
 
     /// The color its words are written in, which an icon of the platform's before them is drawn in too; nil for
     /// the words' own.
@@ -57,21 +61,27 @@ public struct Label: View {
         icon = nil
     }
 
-    /// Its picture before its words, in a row, both in its middle.
+    /// Its picture and its words, in a row or one under another as its side says, each in the middle of the other: before
+    /// the words where nothing says.
     public var body: some View {
         // Built in page content alone: a bar makes its own of the words and never asks for it.
         if written.value(StyledElementContract.style.token) != nil {
             complain("A Label style applies on a bar. Set the font and color directly in page content.",
                      code: .unsupportedContext)
         }
-        let row = HStack {
-            if let icon { picture(icon) }
-            words.alignment(vertical: .center)
+        // The two keep who they are as the side turns: they change places, and neither is made again.
+        let words = words.alignment(vertical: .center).id("words")
+        let picture = icon.map { picture($0).id("picture") }
+        let both: Stack = switch iconSide?.current ?? .automatic {
+        case .automatic, .start: HStack { picture; words }
+        case .end: HStack { words; picture }
+        case .top: VStack { picture?.alignment(horizontal: .center); words.alignment(horizontal: .center) }
+        case .bottom: VStack { words.alignment(horizontal: .center); picture?.alignment(horizontal: .center) }
         }
         switch iconSpacing {
-        case nil: return row.spacing(Self.spacing)
-        case .value(let gap)?: return row.spacing(gap)
-        case .state(let gap)?: return row.spacing(gap)
+        case nil: return both.spacing(Self.spacing)
+        case .value(let gap)?: return both.spacing(gap)
+        case .state(let gap)?: return both.spacing(gap)
         }
     }
 
@@ -133,19 +143,21 @@ extension Label {
     var barLabel: ToolbarLabel {
         var text = words
         text.node = written.landed(on: words.node)
-        let label = ToolbarLabel(text, author: Label.nodeType, leaving: unshown)
+        // A bar stands an item's picture where its platform does.
+        let sided = if case .value(.automatic)? = iconSide { false } else { iconSide != nil }
+        let label = ToolbarLabel(text, author: Label.nodeType, leaving: squared + (sided ? ["iconSide"] : []))
         return icon.map(label.picture) ?? label
     }
 
-    /// What it is as an option of a picker: its words and its picture, which the picker shows its own way - whatever else is
-    /// written on it left out, by name.
+    /// What it is as an option of a picker: its words, its picture and the side it stands on, which the picker shows its own
+    /// way - whatever else is written on it left out, by name.
     /// Design: docs/design/views/controls.md#a-pickers-options
     var option: PickerOptionWritten {
-        PickerOptionWritten(words, written: written.landed(on: words.node), icon: icon, leaving: unshown)
+        PickerOptionWritten(words, written: written.landed(on: words.node), icon: icon, side: iconSide, leaving: squared)
     }
 
-    /// Its own members written on it, which only page content shows.
-    private var unshown: [String] {
+    /// The square and the gap written for its picture, which only page content shows.
+    private var squared: [String] {
         (iconSize == nil ? [] : ["iconSize"]) + (iconSpacing == nil ? [] : ["iconSpacing"])
     }
 }
@@ -153,6 +165,15 @@ extension Label {
 extension Label: PaddingElement, BorderElement {}
 
 extension Label {
+    /// Which side of its words its picture stands on: `.automatic`, the default, before them - and in a `Picker` where the
+    /// platform's control puts one.
+    ///
+    ///     Label("Photos", icon: "photos.png").iconSide(.top)
+    public func iconSide(_ value: IconSide) -> Self { with { $0.iconSide = .value(value) } }
+
+    /// The same from a state, `$x`: the label is described again with each new side, and the body writing it is not.
+    public func iconSide(_ state: Binding<IconSide>) -> Self { with { $0.iconSide = .state(state) } }
+
     /// The side of the square its picture stands in, in points: a platform's glyph is drawn to fit it and a picture
     /// is fitted in it; the platform's own size for a glyph and a picture's own for a file unless set.
     ///

@@ -19,7 +19,7 @@ final class AndroidTabsView: AndroidView {
 
     /// Shows `row`'s tabs, `selected` in its own color.
     func show(_ row: AndroidTabView.Row, selected: Int) {
-        write(row.tabs, selected: selected, writesSelection: true)
+        write(row.tabs, natural: .top, selected: selected, writesSelection: true)
         Java.call(
             reference, JavaAPI.setTabColors, .int(row.background.flatMap(Self.argb) ?? 0),
             .int(row.color.flatMap(Self.argb) ?? 0), .int(row.selectedColor.flatMap(Self.argb) ?? 0))

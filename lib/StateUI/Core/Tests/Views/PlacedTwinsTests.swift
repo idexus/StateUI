@@ -42,7 +42,7 @@ final class PlacedTwinsTests: XCTestCase {
     /// What no bar shows, which an element takes before its place and its bar leaves out by name: a list's opening in
     /// content, the room words and a picture take there.
     private let noBars: Set<String> = [
-        "iconSize(_:)", "iconSpacing(_:)", "isOpen(_:)", "maximumLines(_:)", "onClosed(_:)",
+        "iconSide(_:)", "iconSize(_:)", "iconSpacing(_:)", "isOpen(_:)", "maximumLines(_:)", "onClosed(_:)",
         "onClosed(policy:_:)", "onOpened(_:)", "onOpened(policy:_:)",
         "textAlignment(horizontal:vertical:)", "textAlignment(vertical:)",
     ]

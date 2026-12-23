@@ -366,13 +366,13 @@ final class GTKButtonView: GTKView {
             return writeWords()
         }
 
-        let across = side == .start || side == .end
+        let across = side.isBeside
         let gap = spacing.flatMap { GeometryArithmetic.pixels($0) } ?? 6
         let box = gtk_box_new(across ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL, gap)!
         gtk_widget_set_direction(box, gtk_widget_get_direction(widget))
         gtk_widget_set_halign(box, GTK_ALIGN_CENTER)
         let label = captionView(showing: words).widget
-        let first = side == .start || side == .top
+        let first = side.isFirst
         for part in first ? [picture.widget, label] : [label, picture.widget] {
             gtk_box_append(box.of(GtkBox.self), part)
         }

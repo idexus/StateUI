@@ -550,6 +550,7 @@ final class GTKDriver: HostDriver {
         case (.options, let picker as any GTKChoosing): return picker.options.memberValue
         case (.icons, let picker as any GTKChoosing):
             return ShownPictures.named(Self.faces(of: picker).map(\.picture), as: element.value(property))
+        case (.iconSides, let picker as any GTKChoosing): return Self.faces(of: picker).map(\.side).memberValue
         case (.shows, let picker as any GTKChoosing):
             let faces = Self.faces(of: picker)
             return TextAndIconReading.said(

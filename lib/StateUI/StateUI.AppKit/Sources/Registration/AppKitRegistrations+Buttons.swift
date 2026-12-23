@@ -55,7 +55,7 @@ extension AppKitRegistrations {
                     onABar: false)
                 let alone = caption.isEmpty || !shown.text
                 let position: NSControl.ImagePosition = alone ? .imageOnly
-                    : shown.icon ? Self.imagePosition(values[IconPlacementElementContract.iconSide] ?? .start) : .noImage
+                    : shown.icon ? Self.imagePosition(.standing(values[IconPlacementElementContract.iconSide])) : .noImage
                 // Beside words a picture stands at its own size, smaller where the button is; so does an icon alone.
                 let scaling: NSImageScaling = if alone, case .icon? = source {
                     .scaleProportionallyDown
@@ -129,7 +129,7 @@ extension AppKitRegistrations {
         case .top: .imageAbove
         case .end: .imageTrailing
         case .bottom: .imageBelow
-        case .start: .imageLeading
+        case .automatic, .start: .imageLeading
         }
     }
 

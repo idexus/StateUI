@@ -471,7 +471,7 @@ final class AndroidButtonView: AndroidTextualView {
     /// Where a button's picture stands of its words, as the host's Java places it.
     static func position(of side: IconSide) -> Int32 {
         switch side {
-        case .start: 0
+        case .automatic, .start: 0
         case .end: 1
         case .top: 2
         case .bottom: 3

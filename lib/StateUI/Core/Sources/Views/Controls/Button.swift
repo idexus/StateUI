@@ -147,9 +147,13 @@ public struct Button: ElementView, TextualElement, LetterSpacingElement, FontEle
     }
 }
 
-/// Which side of a button's caption its picture is on.
-public enum IconSide: Int32, Sendable, HostRepresentable {
-    /// Before the words, on the side a line starts from - the default.
+/// Which side of the words a picture stands on.
+public enum IconSide: Int32, Sendable, CaseIterable, HostRepresentable {
+    /// Where the place showing it puts one, the default: before the words on a button and on a label among views, and as
+    /// the platform does in a picker's form - over them on a phone's bar of tabs.
+    case automatic = 4
+
+    /// Before the words, on the side a line starts from.
     case start = 0
 
     /// Above them.

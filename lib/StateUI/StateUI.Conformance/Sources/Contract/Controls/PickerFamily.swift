@@ -81,7 +81,9 @@
             offersItsValues(as: .tabBar),
             takesTheUsersChoice(as: .tabBar),
         ] + PickerKind.allCases.map(showsItsPictures(as:)) + PickerKind.allCases.map(showsWhatItSays(as:))
-            + PickerKind.allCases.map(showsItsWordsWhereNoPictureIsFound(as:)) + PickerKind.allCases.map(keepsItsValue(as:)) + PickerKind.allCases.map(saysNothingOfNothingNew(as:))
+            + PickerKind.allCases.map(keepsItsChoice(as:))
+            + PickerKind.allCases.map(showsItsWordsWhereNoPictureIsFound(as:))
+            + PickerKind.allCases.flatMap { [standsItsPictures(.beside, as: $0), standsItsPictures(.overAndUnder, as: $0)] } + PickerKind.allCases.map(keepsItsValue(as:)) + PickerKind.allCases.map(saysNothingOfNothingNew(as:))
             + PickerKind.allCases.map(showsTheFinalSelection(as:))
     }
 
@@ -146,6 +148,37 @@
             let held = { try s.held(TextAndIconElementContract.shows, on: s.element("picker")) }
             try s.settle { try held() == .textOnly }
             s.expect(try held(), .textOnly, "its words, no picture found to stand in their place")
+        }
+    }
+
+    /// The sides of its words a value's picture is asked to stand on, in turn: a control one line tall holds two of them.
+    enum PictureSides: String {
+        case beside = "BesideTheirWords", overAndUnder = "OverTheirWordsAndUnder"
+
+        var sides: [IconSide] { self == .beside ? [.end, .start] : [.top, .bottom] }
+    }
+
+    /// A picker of `kind` stands each value's picture on the side of its words its label says, and on another as it changes.
+    @MainActor static func standsItsPictures(_ place: PictureSides, as kind: PickerKind) -> ConformanceCase {
+        let form = Specimens.name(PickerContract.kind, kind)
+        return ConformanceCase("\(kind)StandsItsPictures\(place.rawValue)", proves: [
+            VerdictSubject(PickerContract.iconSides, on: form),
+        ]) { s in
+            let side = State(wrappedValue: place.sides[0])
+            s.start {
+                VStack {
+                    Picker(["Home", "Search"], selection: State(wrappedValue: "Home").projectedValue) {
+                        Label($0, icon: $0 == "Home" ? "test_dot.png" : "test_wide.png").iconSide(side.projectedValue)
+                    }
+                    .kind(kind).id("picker")
+                }
+            }
+            let held = { try s.held(PickerContract.iconSides, on: s.element("picker")) }
+            for next in place.sides + place.sides.prefix(1) {
+                side.wrappedValue = next
+                try s.settle { try held() == [next, next] }
+                s.expect(try held(), [next, next], "\(next) of its words")
+            }
         }
     }
 
@@ -276,6 +309,40 @@
             s.expect(size.wrappedValue, "S", "the state holds it still")
             s.turn()
             s.expect(heard.values, [], "and nobody heard a choice")
+        }
+    }
+
+    /// A picker of `kind` whose options say other words, each value at its place, shows the value it holds selected still,
+    /// and tells nobody.
+    @MainActor static func keepsItsChoice(as kind: PickerKind) -> ConformanceCase {
+        ConformanceCase("\(kind)KeepsItsChoiceAsItsOptionsSayOtherWords", proves: [
+            VerdictSubject(PickerContract.kind), VerdictSubject(ChoiceElementContract.options, on: PickerContract.self),
+            VerdictSubject(ChoiceElementContract.selectedIndex, on: PickerContract.self),
+        ]) { s in
+            let (size, times) = (State(wrappedValue: "M"), State(wrappedValue: 1))
+            let heard = Received<String>()
+            s.start {
+                VStack {
+                    Picker(["S", "M", "L"], selection: size.projectedValue) {
+                        Label("\($0) \(times.wrappedValue)", icon: "test_dot.png")
+                    }
+                        .onSelectionChanged { heard.values.append(size.wrappedValue) }
+                        .kind(kind).id("picker")
+                }
+            }
+            let picker = try s.element("picker")
+            try s.settle { try s.held(ChoiceElementContract.selectedIndex, on: picker) == 1 }
+            for time in 2...3 {
+                times.wrappedValue = time
+                try s.settle {
+                    try s.held(ChoiceElementContract.options, on: picker) == ["S \(time)", "M \(time)", "L \(time)"]
+                        && s.held(ChoiceElementContract.selectedIndex, on: picker) == 1
+                }
+                s.turn()
+                s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), 1, "selected still, time \(time)")
+            }
+            s.expect(size.wrappedValue, "M")
+            s.expect(heard.values, [], "nobody chose")
         }
     }
 

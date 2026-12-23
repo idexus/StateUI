@@ -1163,7 +1163,8 @@ input[type="search"][data-clears="none"]::-webkit-search-cancel-button { -webkit
 }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-segment:disabled { opacity: 0.45; cursor: default; }
 /* A choice's picture beside its words: a segment's, a radio button's, a tab's. */
-:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) :is(.stateui-segment, .stateui-radio, .stateui-tab) > img { width: 18px; height: 18px; contain: none; }
+.stateui-choice { display: inline-flex; align-items: center; }
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-choice > img { width: 18px; height: 18px; contain: none; }
 /* A picker's bar of tabs stands by itself, over what scrolls under it: the window bar's material, round at its ends, its
    tabs sharing its width, the selected one in the accent. */
 .stateui-tab-bar {

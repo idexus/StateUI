@@ -393,6 +393,7 @@ swift.conformance IconElementContract: Swift.Sendable
 swift.conformance IconPlacementElementContract: StateUI.Tier
 swift.conformance IconPlacementElementContract: StateUI.WornContract
 swift.conformance IconPlacementElementContract: Swift.Sendable
+swift.conformance IconSide: Swift.CaseIterable
 swift.conformance IconSide: Swift.Equatable
 swift.conformance IconSide: Swift.Hashable
 swift.conformance IconSide: Swift.RawRepresentable
@@ -1543,6 +1544,7 @@ swift.enum.case HorizontalAlignment.center: case center
 swift.enum.case HorizontalAlignment.end: case end
 swift.enum.case HorizontalAlignment.fill: case fill
 swift.enum.case HorizontalAlignment.start: case start
+swift.enum.case IconSide.automatic: case automatic
 swift.enum.case IconSide.bottom: case bottom
 swift.enum.case IconSide.end: case end
 swift.enum.case IconSide.start: case start
@@ -2134,6 +2136,8 @@ swift.method Label.font(attributes:): @MainActor func font(attributes state: Bin
 swift.method Label.font(role:): @MainActor func font(role state: Binding<TextRole>) -> Label
 swift.method Label.font(size:): @MainActor func font(size state: Binding<Double>) -> Label
 swift.method Label.font(weight:): @MainActor func font(weight state: Binding<FontWeight>) -> Label
+swift.method Label.iconSide(_:): @MainActor func iconSide(_ state: Binding<IconSide>) -> Label
+swift.method Label.iconSide(_:): @MainActor func iconSide(_ value: IconSide) -> Label
 swift.method Label.iconSize(_:): @MainActor func iconSize(_ state: Binding<Double>) -> Label
 swift.method Label.iconSize(_:): @MainActor func iconSize(_ value: Double) -> Label
 swift.method Label.iconSpacing(_:): @MainActor func iconSpacing(_ state: Binding<Double>) -> Label
@@ -3726,6 +3730,7 @@ swift.type.property PageContract.titlePosition: static let titlePosition: Elemen
 swift.type.property PageElementContract.name: static let name: String
 swift.type.property PageElementContract.title: static let title: ElementProperty<PageElementContract, String>
 swift.type.property PathContract.data: static let data: ElementProperty<PathContract, String>
+swift.type.property PickerContract.iconSides: static let iconSides: ElementProperty<PickerContract, [IconSide]>
 swift.type.property PickerContract.kind: static let kind: ElementProperty<PickerContract, PickerKind>
 swift.type.property PlaceholderElementContract.name: static let name: String
 swift.type.property PlaceholderElementContract.placeholder: static let placeholder: ElementProperty<PlaceholderElementContract, String>

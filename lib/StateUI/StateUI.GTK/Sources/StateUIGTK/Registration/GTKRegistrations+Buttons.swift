@@ -39,7 +39,7 @@ extension GTKRegistrations {
                 let shown = TextAndIconArithmetic.shown(
                     values[TextAndIconElementContract.shows], hasText: true, hasPicture: picture != nil, onABar: false)
                 view.setPicture(
-                    shown.icon ? picture : nil, side: values[IconPlacementElementContract.iconSide] ?? .start,
+                    shown.icon ? picture : nil, side: .standing(values[IconPlacementElementContract.iconSide]),
                     spacing: values[IconPlacementElementContract.iconSpacing], size: values[IconPlacementElementContract.iconSize],
                     aspect: values[ContentModeElementContract.contentMode] ?? .fit, showsWords: shown.text)
             }

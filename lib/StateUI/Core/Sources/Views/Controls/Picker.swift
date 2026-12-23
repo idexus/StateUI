@@ -50,7 +50,7 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
         _ items: [Item], selection: Binding<Item>, caption: (Item) -> String = { "\($0)" }
     ) {
         let write: @MainActor (Item?) -> Void = { if let value = $0 { selection.wrappedValue = value } }
-        self.init(items, read: { selection.wrappedValue }, write: write, captions: items.map(caption).map { words in { words } })
+        self.init(items, read: { selection.wrappedValue }, write: write, options: items.map { PickerOptionWritten(caption($0)) })
     }
 
     /// A picker offering `items`, each by its `label` - its words with its
@@ -73,7 +73,7 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
     ///   - label: the words and the picture each value shows by.
     public init<Item: Equatable>(_ items: [Item], selection: Binding<Item>, @PickerLabelBuilder label: (Item) -> Label) {
         let write: @MainActor (Item?) -> Void = { if let value = $0 { selection.wrappedValue = value } }
-        self.init(items, read: { selection.wrappedValue }, write: write, labels: items.map(label))
+        self.init(items, read: { selection.wrappedValue }, write: write, options: items.map { label($0).option })
     }
 
     /// The same, with nothing selected while `selection` holds nil - the
@@ -85,7 +85,7 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
     ///   - label: the words and the picture each value shows by.
     public init<Item: Equatable>(_ items: [Item], selection: Binding<Item?>, @PickerLabelBuilder label: (Item) -> Label) {
         let write: @MainActor (Item?) -> Void = { if let value = $0 { selection.wrappedValue = value } }
-        self.init(items, read: { selection.wrappedValue }, write: write, labels: items.map(label))
+        self.init(items, read: { selection.wrappedValue }, write: write, options: items.map { label($0).option })
     }
 
     /// A picker offering `items`, each by its `caption`, with nothing selected
@@ -100,24 +100,7 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
         _ items: [Item], selection: Binding<Item?>, caption: (Item) -> String = { "\($0)" }
     ) {
         let write: @MainActor (Item?) -> Void = { if let value = $0 { selection.wrappedValue = value } }
-        self.init(items, read: { selection.wrappedValue }, write: write, captions: items.map(caption).map { words in { words } })
-    }
-
-    /// Each value by its label's words and picture.
-    private init<Item: Equatable>(
-        _ items: [Item], read: @escaping @MainActor () -> Item?, write: @escaping @MainActor (Item?) -> Void,
-        labels: [Label]
-    ) {
-        let options = labels.map(\.option)
-        self.init(
-            items, read: read, write: write, captions: options.map(\.words),
-            readsStates: options.contains(where: \.isFromState),
-            icons: options.contains { $0.icon != nil } ? options.map(\.icon) : [])
-        let leftOut = Set(options.flatMap(\.leftOut)).sorted()
-        if !leftOut.isEmpty {
-            complain("A Picker's option is its words and its picture: \(leftOut.joined(separator: ", ")) written on its label "
-                + "\(leftOut.count == 1 ? "was" : "were") left out", code: .unsupportedContext)
-        }
+        self.init(items, read: { selection.wrappedValue }, write: write, options: items.map { PickerOptionWritten(caption($0)) })
     }
 
     /// The selection crosses as the selected value's place in the list, worked
@@ -125,20 +108,19 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
     /// Design: docs/design/views/bindings.md#two-way-controls
     private init<Item: Equatable>(
         _ items: [Item], read: @escaping @MainActor () -> Item?, write: @escaping @MainActor (Item?) -> Void,
-        captions: [@MainActor () -> String], readsStates: Bool = false, icons: [ImageSource?] = []
+        options: [PickerOptionWritten]
     ) {
         node = Node(contract: PickerContract.self)
-        let words: @MainActor () -> [String] = { captions.map { $0() } }
-        // Words from a state are read as the picker is described, which is their reader; the body writing it is none.
-        if readsStates {
-            node.readsWhenDescribed(writing: ChoiceElementContract.options.token) {
-                $0.properties[ChoiceElementContract.options.token] = words().memberValue
-            }
-        } else {
-            node.write(ChoiceElementContract.options, words())
-        }
+        // What a state says is read as the picker is described, which is its reader; the body writing it is none.
+        let words: @MainActor () -> [String] = { options.map { $0.words() } }
+        describe(ChoiceElementContract.options, words, fromState: options.contains(where: \.wordsFromState))
+        icons = options.contains { $0.icon != nil } ? options.map(\.icon) : []
         if !icons.isEmpty { node.write(ChoiceElementContract.icons, icons) }
-        (self.captions, self.icons) = (words, icons)
+        let (sides, moving) = ({ @MainActor in options.map { $0.side() } }, options.contains(where: \.sideFromState))
+        if moving || sides().contains(where: { $0 != .automatic }) {
+            describe(PickerContract.iconSides, sides, fromState: moving)
+        }
+        captions = words
         optionsValues = RaisedNumber(MenuPickerContract.optionsVersion.token, by: items)
         selectedPlace = { read().flatMap { items.firstIndex(of: $0) } ?? -1 }
         self = described(
@@ -152,6 +134,19 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
             guard let place = payload?.first?.int else { return true }
             return items.indices.contains(place) && read() != items[place]
         }
+        let leftOut = Set(options.flatMap(\.leftOut)).sorted()
+        if !leftOut.isEmpty {
+            complain("A Picker's option is its words and its picture: \(leftOut.joined(separator: ", ")) written on its label "
+                + "\(leftOut.count == 1 ? "was" : "were") left out", code: .unsupportedContext)
+        }
+    }
+
+    /// `value` on `property`: written, or, `fromState`, read as the picker is described.
+    private mutating func describe<Owner: WornContract, Value: HostRepresentable>(
+        _ property: ElementProperty<Owner, Value>, _ value: @escaping @MainActor () -> Value, fromState: Bool
+    ) {
+        guard fromState else { return node.write(property, value()) }
+        node.readsWhenDescribed(writing: property.token) { $0.properties[property.token] = value().memberValue }
     }
 
     // MARK: Events

@@ -127,6 +127,7 @@ Picker
   fontSize
   fontWeight
   horizontalTextAlignment
+  iconSides
   icons
   isFontAutoScalingEnabled
   isOpen

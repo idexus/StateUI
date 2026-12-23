@@ -4,6 +4,7 @@
 #if os(macOS)
 import AppKit
 @_spi(Host) @testable import StateUI
+@_spi(Host) import StateUIApple
 @_spi(Host) @testable import StateUIHost
 @testable import StateUIAppKit
 import StateUIConformance
@@ -56,6 +57,35 @@ final class AppKitPickerViewTests: XCTestCase {
         XCTAssertEqual(picker.itemTitles, ["One", "Two"])
         XCTAssertEqual(picker.indexOfSelectedItem, -1)
         XCTAssertEqual(picker.title, "Choose")
+    }
+
+    /// A field is one line tall: a picture asked over its words, or under them, stands before them and inside it, and one
+    /// asked after them there.
+    func testAFieldsPictureStaysInItsLine() {
+        let picker = AppKitPickerView()
+        picker.picture = { _ in NSImage(size: NSSize(width: 16, height: 16)) }
+        let positions: [(IconSide, NSControl.ImagePosition)] = [
+            (.automatic, .imageLeading), (.start, .imageLeading), (.end, .imageTrailing),
+            (.top, .imageLeading), (.bottom, .imageLeading),
+        ]
+        for (side, position) in positions {
+            picker.apply(
+                items: [ShownChoice("Home", picture: HostPicture(ImageSource.home, dark: false), side: side)], selectedIndex: 0, writeSelection: true, title: "",
+                font: .systemFont(ofSize: 13), textColor: .labelColor, tint: nil, alignment: .start, enabled: true,
+                open: false, writeOpen: false)
+            XCTAssertEqual((picker.presentedControl as? NSPopUpButton)?.imagePosition, position, "\(side)")
+            XCTAssertEqual((picker.presentedControl as? NSPopUpButton)?.imageHugsTitle, true, "beside its words, not across the field")
+        }
+    }
+
+    /// Over a radio button's words, or under them, its picture stands in their middle.
+    func testARadioButtonsPictureStandsInTheMiddleOfItsWords() {
+        let glyph = NSAttributedString(attachment: NSTextAttachment())
+        for side in IconSide.allCases {
+            let face = ShownChoice("Home", picture: HostPicture(ImageSource.home, dark: false), side: side).face(glyph)
+            let style = face.attribute(.paragraphStyle, at: 0, effectiveRange: nil) as? NSParagraphStyle
+            XCTAssertEqual(style?.alignment == .center, side == .top || side == .bottom, "\(side)")
+        }
     }
 
     @MainActor

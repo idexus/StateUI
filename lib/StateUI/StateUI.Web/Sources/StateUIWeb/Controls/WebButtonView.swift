@@ -251,7 +251,7 @@ final class WebButtonView: WebDOMView, WebWordsView {
     /// Stands a button's picture on `side` of its words in `control`, `spacing` apart - 8 where nil.
     static func stand(in control: WebDOMView, side: IconSide, spacing: Double?) {
         let direction: String? = switch side {
-        case .start: nil
+        case .automatic, .start: nil
         case .end: "row-reverse"
         case .top: "column"
         case .bottom: "column-reverse"

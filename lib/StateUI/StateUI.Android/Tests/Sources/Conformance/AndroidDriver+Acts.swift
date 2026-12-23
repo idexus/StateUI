@@ -290,6 +290,8 @@ extension AndroidDriver {
     static let choiceNames = Java.staticMethod(testPicker, "names", "(Landroid/view/ViewGroup;)[Ljava/lang/String;")
     static let choiceShows = Java.staticMethod(
         testPicker, "shows", "(Landroid/view/ViewGroup;ILandroid/graphics/Bitmap;)Z")
+    static let choiceSide = Java.staticMethod(testPicker, "side", "(Landroid/view/ViewGroup;I)I")
+    static let spare = Java.staticMethod(testPicker, "spare", "(Landroid/view/ViewGroup;I)I")
     static let chosenPlace = Java.staticMethod(testPicker, "chosen", "(Landroid/view/ViewGroup;)I")
     static let tapChoice = Java.staticMethod(testPicker, "tap", "(Landroid/view/ViewGroup;I)V")
     static let getSelectedItemPosition = Java.method(

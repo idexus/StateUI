@@ -391,6 +391,12 @@ final class AppKitDriver: HostDriver {
         case (.options, let picker as any AppKitChoosing): return picker.itemTitles.memberValue
         case (.icons, let picker as any AppKitChoosing):
             return pictures(Self.faces(of: picker).map(\.picture))
+        case (.iconSides, let picker as any AppKitChoosing):
+            let asked = element.value(.iconSides).flatMap([IconSide].init(memberValue:)) ?? []
+            if picker is AppKitPickerView, asked.contains(where: { !IconSide.standing($0).isBeside }) {
+                throw DriverCannot("stand a picture over or under a field's words", because: "a pop-up button is one line tall")
+            }
+            return Self.faces(of: picker).map(\.side).memberValue
         case (.shows, let picker as any AppKitChoosing):
             let faces = Self.faces(of: picker)
             return TextAndIconReading.said(

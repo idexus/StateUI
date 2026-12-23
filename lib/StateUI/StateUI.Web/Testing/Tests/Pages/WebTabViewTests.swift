@@ -23,7 +23,7 @@ final class WebTabViewTests: XCTestCase {
 
         let strip = WebPage.children(of: tabs.node)[0]
         let names = WebPage.children(of: strip)
-        XCTAssertEqual(names.map { WebPage.text(of: WebPage.children(of: $0)[0]) }, ["Example", "In Code"])
+        XCTAssertEqual(names.map { WebPage.text(of: WebPage.children(of: WebPage.children(of: $0)[0])[0]) }, ["Example", "In Code"])
         WebPage.tap(names[1])
 
         XCTAssertEqual(told.map(\.0), [0])

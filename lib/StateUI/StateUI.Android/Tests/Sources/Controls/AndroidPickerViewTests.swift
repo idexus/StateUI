@@ -17,6 +17,7 @@ final class AndroidPickerViewTests: XCTestCase {
             ("testSegmentsThatDoNotFitARowStandOneAboveAnother", testSegmentsThatDoNotFitARowStandOneAboveAnother),
             ("testATabsIconIsDrawnInTheThemesColorUnlessItIsGivenOne", testATabsIconIsDrawnInTheThemesColorUnlessItIsGivenOne),
             ("testABarAtItsNaturalWidthCutsNoTabsWords", testABarAtItsNaturalWidthCutsNoTabsWords),
+            ("testAPictureStandsWithItsWordsInWiderRoom", testAPictureStandsWithItsWordsInWiderRoom),
         ]
     }
 
@@ -208,6 +209,32 @@ final class AndroidPickerViewTests: XCTestCase {
             }
             XCTAssertEqual(lines, 1)
             XCTAssertGreaterThanOrEqual(given, asked, "as wide as its words")
+        }
+    }
+
+    /// A picture stands with its words in room wider than the two: in the closed field on every side of them, and before or
+    /// after a tab's, in the tab's middle.
+    func testAPictureStandsWithItsWordsInWiderRoom() throws {
+        try onMainActor {
+            for (kind, sides) in [(PickerKind.menu, IconSide.allCases), (.tabBar, [.start, .end])] {
+                let side = State(wrappedValue: sides[0])
+                let host = AndroidRuntime.running {
+                    VStack {
+                        Picker(["A", "B"], selection: State(wrappedValue: "A").projectedValue) {
+                            Label($0, icon: .home).iconSide(side.projectedValue)
+                        }
+                        .kind(kind).width(300)
+                    }
+                }
+                for next in sides {
+                    side.wrappedValue = next
+                    host.layOut()
+                    let picker = try XCTUnwrap(host.views(AndroidPickerView.self).first)
+                    let spare = Java.callStaticInt(
+                        AndroidDriver.testPicker, AndroidDriver.spare, .object(picker.reference), .int(0))
+                    XCTAssertLessThanOrEqual(abs(spare), 2, "\(kind), \(next)")
+                }
+            }
         }
     }
 

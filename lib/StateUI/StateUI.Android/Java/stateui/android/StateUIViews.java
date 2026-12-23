@@ -258,15 +258,16 @@ final class StateUIViews {
 
     /**
      * Shows a choice on `view`: the words of it that show, named by all of them where they are out of sight, and its
-     * picture, null for none, `over` them or before them.
+     * picture, null for none, on `side` of them: 0 before them, 1 after, 2 over, 3 under.
      */
-    static void show(TextView view, String words, String shown, Bitmap picture, boolean over) {
+    static void show(TextView view, String words, String shown, Bitmap picture, int side) {
         view.setText(shown);
         view.setContentDescription(shown.isEmpty() ? words : null);
         Drawable glyph = picture == null ? null : glyph(view.getContext(), picture);
         float density = view.getResources().getDisplayMetrics().density;
-        view.setCompoundDrawablePadding(shown.isEmpty() ? 0 : Math.round((over ? 2 : 8) * density));
-        view.setCompoundDrawablesRelativeWithIntrinsicBounds(over ? null : glyph, over ? glyph : null, null, null);
+        view.setCompoundDrawablePadding(shown.isEmpty() ? 0 : Math.round((side < 2 ? 8 : 2) * density));
+        view.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                side == 0 ? glyph : null, side == 2 ? glyph : null, side == 1 ? glyph : null, side == 3 ? glyph : null);
     }
 
     /** A picture standing alone: an icon - a mask, `isMask` - in the theme's primary words color, as a label's. */
@@ -280,14 +281,17 @@ final class StateUIViews {
     }
 
     /**
-     * Draws `glyph` in `color`; 0 for an icon in the theme's color for a control's, any other picture as it is. The
-     * view holding it is given no tint: one taken away again would leave an icon with no color at all.
+     * Draws the picture beside the words of `view` in `color`; 0 for an icon in the theme's color for a control's, any
+     * other picture as it is. The view is given no tint of its own: one taken away again would leave an icon with no
+     * color at all.
      */
-    static void tint(Context context, Drawable glyph, int color) {
-        if (!(glyph instanceof BitmapDrawable)) return;
-        boolean icon = isMask(((BitmapDrawable) glyph).getBitmap());
-        glyph.mutate().setTintList(color != 0 ? ColorStateList.valueOf(color)
-                : icon ? themeColors(context, android.R.attr.colorControlNormal) : null);
+    static void tint(TextView view, int color) {
+        for (Drawable glyph : view.getCompoundDrawablesRelative()) {
+            if (!(glyph instanceof BitmapDrawable)) continue;
+            boolean icon = isMask(((BitmapDrawable) glyph).getBitmap());
+            glyph.mutate().setTintList(color != 0 ? ColorStateList.valueOf(color)
+                    : icon ? themeColors(view.getContext(), android.R.attr.colorControlNormal) : null);
+        }
     }
 
     /** A picture to draw: an icon in the theme's color `attribute` names, any other as it is. */

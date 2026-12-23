@@ -105,6 +105,7 @@ final class UIKitPickerView: UIButton {
         let picture = selected?.image(height: Self.pictureHeight, onABar: false)
         configuration?.title = selected?.words(beside: picture != nil) ?? title ?? ""
         configuration?.image = picture
+        configuration?.imagePlacement = UIKitButtonView.placement(of: selected?.side() ?? .start)
         configuration?.imagePadding = 6
     }
 

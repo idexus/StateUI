@@ -124,6 +124,7 @@ Picker
   fontSize
   fontWeight
   horizontalTextAlignment
+  iconSides
   icons
   isOpen
   options

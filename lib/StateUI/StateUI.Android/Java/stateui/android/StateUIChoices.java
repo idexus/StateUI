@@ -46,7 +46,8 @@ final class StateUIChoices extends RadioGroup implements StateUIChoosing, RadioG
 
     @Override
     public void setOptions(
-            String[] options, String[] shown, Bitmap[] pictures, String title, int selectedIndex, boolean writesSelection) {
+            String[] options, String[] shown, Bitmap[] pictures, int[] sides, String title, int selectedIndex,
+            boolean writesSelection) {
         if (options != null) {
             removeAllViews();
             ids = new int[options.length];
@@ -56,7 +57,7 @@ final class StateUIChoices extends RadioGroup implements StateUIChoosing, RadioG
                 button.setId(ids[index]);
                 // StateUI holds the selection: Android restores none of its own.
                 button.setSaveEnabled(false);
-                StateUIViews.show(button, options[index], shown[index], pictures[index], false);
+                StateUIViews.show(button, options[index], shown[index], pictures[index], sides[index]);
                 button.setEnabled(isEnabled());
                 style(button);
                 addView(button);

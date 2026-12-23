@@ -1,3 +1,4 @@
-# revision 12.1
+# revision 14.1
 Picker: ✅
+Picker.iconSides: ☑️ WinUI's `SelectorBar` stands an item's icon before its words.
 Picker.kind: ✅

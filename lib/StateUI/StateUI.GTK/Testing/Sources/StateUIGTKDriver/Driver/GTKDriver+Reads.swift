@@ -386,7 +386,7 @@ extension GTKDriver {
     }
 
     /// What a tabbed view's bar shows of the page `element`, its words and its picture's file; nil where no tab shows it.
-    private func tabFace(of element: MountedElement) -> (words: String, picture: String?)? {
+    private func tabFace(of element: MountedElement) -> (words: String, picture: String?, side: IconSide)? {
         guard let parent = element.parent, parent.type == .tabView, let tabs = (parent.native as? GTKElement)?.view as? GTKTabView,
               let place = parent.arrangedChildren.firstIndex(where: { $0 === element })
         else { return nil }

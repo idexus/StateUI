@@ -55,7 +55,8 @@ final class AndroidPickerView: AndroidView {
     /// user's selection is never argued with - and the title shown while nothing is selected.
     func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool, title: String) {
         let asked = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
-        write(asked.options, title: title, selected: asked.selectedIndex, writesSelection: asked.writesSelection)
+        write(
+            asked.options, natural: kind == .tabBar ? .top : .start, title: title, selected: asked.selectedIndex, writesSelection: asked.writesSelection)
     }
 
     /// How the words look (`TextMembers.look`) - each the theme's where it says nothing - and where they stand across

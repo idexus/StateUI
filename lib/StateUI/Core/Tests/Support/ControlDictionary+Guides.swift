@@ -86,6 +86,20 @@ extension ControlDictionary {
             The picker takes the words and the picture and shows them its own way: a font, a color or a size written on the
             label is left out, and the log says so. Words from a state, `Label($name, icon: .person)`, follow it.
 
+            The picture stands where the platform's control puts one in that form: over a tab's words, before the others'.
+            `.iconSide(_:)` on the label asks for another side, held wherever the control lets an application choose it:
+
+            ```swift
+            enum Step: CaseIterable { case back, forward }
+
+            @State var step = Step.back
+
+            Picker(Step.allCases, selection: $step) { step in
+                Label("\(step)", icon: step == .back ? .back : .forward).iconSide(.end)
+            }
+            .kind(.radio)
+            ```
+
             `.shows(_:)` asks for one of the two. Words out of sight still name the value to a screen reader, and a value with no
             picture shows its words whatever is asked for:
 
@@ -283,6 +297,8 @@ extension ControlDictionary {
 
             - An iPhone's and an iPad's segment holds words or a picture, never both: asked for both, it shows the words. They
               have no radio button, so `.radio` is a column of marked rows, and an application cannot open the list.
+            - The control places the picture itself, whatever side the label asks for, in a segment and a tab of Apple's and of
+              Windows'. A Mac's field is one line tall, so a picture asked over its words or under them stands before them.
             - Android has no segmented control: `.segmented` is a row of radio buttons, one under another where the row does not
               fit. An application can open the list there and only the user closes it. A menu there shows words alone.
             - GNOME's menus show words alone too. GTK's field has no words for nothing selected, takes no tint, and says nothing of its list opening and closing.

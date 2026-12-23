@@ -1157,6 +1157,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A picker as a bar of tabs.** `.kind(.tabBar)` is the platform's bar of tabs standing by itself: floating glass at a
   page's foot on an iPhone and a Mac. It selects a value and shows no pages. A `switch` over `PickerKind` of your own
   takes the new case. [Choices and ranges](docs/interface/controls-and-input.md#choices-and-ranges)
+- **A label's picture on any side of its words.** `Label("Photos", icon: "photos.png").iconSide(.top)`, or from a state;
+  `.automatic`, the default, is before the words on a page, and in a `Picker` where the platform's control puts a
+  value's picture. `IconSide` gains the case, `.automatic`, which a button reads as `.start`, and `allCases`; a `switch`
+  over `IconSide` of your own takes the new case. [Words with a picture](docs/interface/controls-and-input.md#words-with-a-picture)
 - **On Linux a tabbed view's tabs show their pictures** beside their titles.
 - **A picker on a bar.** `Picker(values, selection: $x)` written in `.toolbar { }`, in a bar's group or in a
   `Toolbar` is a button saying the value it holds - its placeholder while it holds none - whose menu offers the
@@ -1489,6 +1493,10 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   `StateChannels.receive` has nothing to write.
 
 ### Fixed
+
+- **Radio buttons keep their choice on Windows.** A `Picker` of the kind `.radio` whose options changed their words or
+  their pictures showed nothing selected, and one whose `.onSelectionChanged` put another value back went on showing
+  the user's. Both show the value the state holds.
 
 - A list preserving its scroll position waits for held cells to finish
   layout before accepting the leading item's offset after a prepend.

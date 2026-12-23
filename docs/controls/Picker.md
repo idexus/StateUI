@@ -89,6 +89,20 @@ Picker(Shelf.allCases, selection: $shelf) { $0.label }
 The picker takes the words and the picture and shows them its own way: a font, a color or a size written on the
 label is left out, and the log says so. Words from a state, `Label($name, icon: .person)`, follow it.
 
+The picture stands where the platform's control puts one in that form: over a tab's words, before the others'.
+`.iconSide(_:)` on the label asks for another side, held wherever the control lets an application choose it:
+
+```swift
+enum Step: CaseIterable { case back, forward }
+
+@State var step = Step.back
+
+Picker(Step.allCases, selection: $step) { step in
+    Label("\(step)", icon: step == .back ? .back : .forward).iconSide(.end)
+}
+.kind(.radio)
+```
+
 `.shows(_:)` asks for one of the two. Words out of sight still name the value to a screen reader, and a value with no
 picture shows its words whatever is asked for:
 
@@ -286,6 +300,8 @@ HStack {
 
 - An iPhone's and an iPad's segment holds words or a picture, never both: asked for both, it shows the words. They
   have no radio button, so `.radio` is a column of marked rows, and an application cannot open the list.
+- The control places the picture itself, whatever side the label asks for, in a segment and a tab of Apple's and of
+  Windows'. A Mac's field is one line tall, so a picture asked over its words or under them stands before them.
 - Android has no segmented control: `.segmented` is a row of radio buttons, one under another where the row does not
   fit. An application can open the list there and only the user closes it. A menu there shows words alone.
 - GNOME's menus show words alone too. GTK's field has no words for nothing selected, takes no tint, and says nothing of its list opening and closing.
@@ -316,13 +332,13 @@ Inherits: [AutomationElement](tiers/AutomationElement.md) · [VisualElement](tie
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (105)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>55 ✅ · 3 ☑️ · 41 ✓ · 3 –</td><td><code>NSPopUpButton</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>48 ✅ · 5 ☑️ · 43 ✓ · 6 –</td><td>pop-up <code>UIButton</code> menu</td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>77 ✅ · 6 ☑️ · 11 ✓ · 6 –</td><td><code>android.widget.Spinner</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>66 ✅ · 3 ☑️ · 30 ✓ · 6 –</td><td><code>ComboBox</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>66 ✅ · 3 ☑️ · 23 ✓ · 13 –</td><td><code>GtkDropDown</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>55 ✅ · 3 ☑️ · 21 ✓ · 16 –</td><td><code>&lt;select&gt;</code></td></tr></tbody>
+<thead><tr><th>Host</th><th>Created</th><th>Members (106)</th><th>Realization</th></tr></thead>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>55 ✅ · 4 ☑️ · 41 ✓ · 3 –</td><td><code>NSPopUpButton</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>48 ✅ · 6 ☑️ · 43 ✓ · 6 –</td><td>pop-up <code>UIButton</code> menu</td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>78 ✅ · 6 ☑️ · 11 ✓ · 6 –</td><td><code>android.widget.Spinner</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>66 ✅ · 4 ☑️ · 30 ✓ · 6 –</td><td><code>ComboBox</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>67 ✅ · 3 ☑️ · 23 ✓ · 13 –</td><td><code>GtkDropDown</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>55 ✅ · 4 ☑️ · 21 ✓ · 16 –</td><td><code>&lt;select&gt;</code></td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/PickerContract.swift`.
@@ -331,6 +347,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/PickerContract
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
+<tbody><tr></tr><tr><td rowspan="2"><code>iconSides</code></td><td>property</td><td><code>[IconSide]</code></td><td>adaptive</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td><td align="center">☑️</td></tr>
+<tr><td colspan="9">AppKit: Over a field's words and under them: AppKit's pop-up button is one line tall. AppKit's segmented control stands a segment's picture before its words.<br>UIKit: UIKit's segment draws words or a picture, never both. UIKit's tab bar places a tab's picture itself: over its words, and before them where the bar is wide.<br>WinUI 3: WinUI's <code>SelectorBar</code> stands an item's icon before its words.<br>Web: The browser's <code>&lt;select&gt;</code> holds words alone, in its field and in its list.</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>kind</code></td><td>property</td><td><code>PickerKind</code></td><td>native</td><td align="center">✅</td><td align="center">☑️</td><td align="center">☑️</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">UIKit: UIKit has no radio buttons: <code>.radio</code> is a column of its buttons, each marked by a filled or an empty circle.<br>Android Views: Android has no segmented control: <code>.segmented</code> is a radio group in a row, one above another where the row does not fit.</td></tr></tbody>
 </table>

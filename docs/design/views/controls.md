@@ -94,6 +94,13 @@ font, a size for its picture, an opacity - no form of a picker could show alike,
 so it is left out by name (`PickerOptionWritten`). Words from a state are read as
 the picker is described, as its selection is.
 
+The side a label says its picture stands on crosses as `iconSides`, in the same
+order, and not at all while every label leaves it to the platform. `.automatic`
+is what the platform's control does in that form - over a tab's words, before
+any other's - and a host asks for it with the side its control has
+(`ShownChoice.side(natural:)`). A control that places its picture itself - a
+segment, a tab bar's item - keeps its own side, and the matrix says so.
+
 `shows` is the member a button wears. An option whose picture shows alone keeps
 its words for assistive technology, and one with no picture shows its words
 whatever is asked for. A control that draws one of the two alone - UIKit's

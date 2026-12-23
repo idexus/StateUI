@@ -1,3 +1,4 @@
-# revision 12.1
+# revision 14.1
 Picker: ✅
+Picker.iconSides: ✅
 Picker.kind: ☑️ Android has no segmented control: `.segmented` is a radio group in a row, one above another where the row does not fit.

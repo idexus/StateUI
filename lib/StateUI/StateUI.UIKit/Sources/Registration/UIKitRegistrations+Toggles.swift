@@ -48,7 +48,7 @@ extension UIKitRegistrations {
                     said: values[TextAndIconElementContract.shows], form: control.form, hasText: true,
                     icon: resolve(values[IconElementContract.icon]), offIcon: resolve(values[ToggleElementContract.offIcon])))
                 (view as? UIKitToggleButtonView)?.setPlacement(
-                    side: values[IconPlacementElementContract.iconSide] ?? .start,
+                    side: .standing(values[IconPlacementElementContract.iconSide]),
                     spacing: values[IconPlacementElementContract.iconSpacing])
             }
             toggle.property(PaddingElementContract.padding) { view, padding in

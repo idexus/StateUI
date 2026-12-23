@@ -45,7 +45,7 @@ extension WinUIRegistrations {
                 let shown = TextAndIconArithmetic.shown(
                     values[TextAndIconElementContract.shows], hasText: true, hasPicture: picture != nil, onABar: false)
                 view.setIcon(
-                    shown.icon ? WinUIPictures.lines(picture) : [], side: values[IconPlacementElementContract.iconSide] ?? .start,
+                    shown.icon ? WinUIPictures.lines(picture) : [], side: .standing(values[IconPlacementElementContract.iconSide]),
                     spacing: values[IconPlacementElementContract.iconSpacing], size: values[IconPlacementElementContract.iconSize],
                     aspect: values[ContentModeElementContract.contentMode] ?? .fit, showsWords: shown.text)
             }

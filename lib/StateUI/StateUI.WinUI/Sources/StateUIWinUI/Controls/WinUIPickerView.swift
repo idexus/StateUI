@@ -38,7 +38,10 @@ final class WinUIPickerView: WinUIView {
     func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool, title: String) {
         let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
         if let options = write.options {
-            WinUIStrings.withChoices(options) { stateui_winui_picker_set_options(handle, $0, $1, $2, $3) }
+            let sides = options.map { $0.side().rawValue }
+            WinUIStrings.withChoices(options) { words, says, icons, count in
+                stateui_winui_picker_set_options(handle, words, says, icons, sides, count)
+            }
         }
         if write.writesSelection { standing = write.selectedIndex ?? -1 }
         stateui_winui_picker_set(handle, Int32(clamping: write.selectedIndex ?? -1), write.writesSelection, title)

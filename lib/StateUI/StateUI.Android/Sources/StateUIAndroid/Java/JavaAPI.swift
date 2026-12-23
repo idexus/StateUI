@@ -307,7 +307,7 @@ enum JavaAPI {
     static let choosing = Java.findClass("stateui/android/StateUIChoosing")
     static let setOptions = Java.method(
         choosing, "setOptions",
-        "([Ljava/lang/String;[Ljava/lang/String;[Landroid/graphics/Bitmap;Ljava/lang/String;IZ)V")
+        "([Ljava/lang/String;[Ljava/lang/String;[Landroid/graphics/Bitmap;[ILjava/lang/String;IZ)V")
     static let setPickerLook = Java.method(
         choosing, "setLook", "(FIILandroid/graphics/Typeface;Ljava/lang/String;I)V")
     static let openList = Java.method(picker, "openList", "()V")

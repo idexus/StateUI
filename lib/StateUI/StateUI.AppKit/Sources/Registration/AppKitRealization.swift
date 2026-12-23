@@ -34,6 +34,9 @@ enum AppKitRealization {
         + "menu item, a toolbar button, ⌘R."
 
 
+    /// Where a segment's picture stands, a bar's tab a segment too.
+    private static let segmentsPicture = "AppKit's segmented control stands a segment's picture before its words."
+
     /// What the language of a branch reaches on AppKit.
     private static let wordsAlone = "A text's words carry it for VoiceOver; AppKit gives no other view a language of its own."
 
@@ -63,6 +66,10 @@ enum AppKitRealization {
         .complete(ClickElementContract.clicked, on: ActionElementContract.self),
         .complete(IconElementContract.icon, on: MenuItemContract.self),
         .complete(ChoiceElementContract.icons, on: MenuPickerContract.self),
+        .partial(PickerContract.iconSides,
+                 missing: "Over a field's words and under them: AppKit's pop-up button is one line tall."),
+        .notPlanned(PickerContract.iconSides, where: PickerContract.kind, is: .segmented, reason: Self.segmentsPicture),
+        .notPlanned(PickerContract.iconSides, where: PickerContract.kind, is: .tabBar, reason: Self.segmentsPicture),
         .complete(IconElementContract.icon, on: MenuToggleContract.self),
         .complete(ToggleElementContract.offIcon, on: MenuToggleContract.self),
         .complete(IconElementContract.icon, on: ToolbarButtonContract.self),

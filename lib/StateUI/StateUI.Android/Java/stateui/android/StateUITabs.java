@@ -7,7 +7,9 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Typeface;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.text.Layout;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -53,15 +55,15 @@ final class StateUITabs extends LinearLayout implements StateUIChoosing, View.On
 
     @Override
     public void setOptions(
-            String[] options, String[] shown, Bitmap[] pictures, String title, int selectedIndex, boolean writesSelection) {
+            String[] options, String[] shown, Bitmap[] pictures, int[] sides, String title, int selectedIndex,
+            boolean writesSelection) {
         if (options != null) {
             removeAllViews();
             int room = Math.round(8 * getResources().getDisplayMetrics().density);
             for (int place = 0; place < options.length; place++) {
-                TextView tab = new TextView(getContext());
-                StateUIViews.show(tab, options[place], shown[place], pictures[place], true);
+                TextView tab = new Tab(getContext(), room);
+                StateUIViews.show(tab, options[place], shown[place], pictures[place], sides[place]);
                 tab.setGravity(Gravity.CENTER);
-                tab.setPadding(0, room, 0, room);
                 tab.setTag(place);
                 tab.setEnabled(isEnabled());
                 tab.setOnClickListener(this);
@@ -94,6 +96,41 @@ final class StateUITabs extends LinearLayout implements StateUIChoosing, View.On
         style();
     }
 
+    /** A tab: a picture before its words or after them stands with them in its middle, where TextView stands one at its edge. */
+    private static final class Tab extends TextView {
+        private final int room;
+        private boolean settling;
+
+        Tab(Context context, int room) {
+            super(context);
+            this.room = room;
+            setPadding(0, room, 0, room);
+        }
+
+        @Override
+        protected void onMeasure(int width, int height) {
+            Drawable[] sides = getCompoundDrawablesRelative();
+            int spare = 0;
+            if (MeasureSpec.getMode(width) == MeasureSpec.EXACTLY && (sides[0] != null || sides[2] != null)) {
+                int content = (int) Math.ceil(Layout.getDesiredWidth(getText(), getPaint()))
+                        + getCompoundPaddingLeft() - getPaddingLeft() + getCompoundPaddingRight() - getPaddingRight();
+                spare = Math.max(0, (MeasureSpec.getSize(width) - content) / 2);
+            }
+            if (getPaddingLeft() != spare) {
+                settling = true;
+                setPadding(spare, room, spare, room);
+                settling = false;
+            }
+            super.onMeasure(width, height);
+        }
+
+        /** The padding a measure gives is the measure's own, and asks for no other. */
+        @Override
+        public void requestLayout() {
+            if (!settling) super.requestLayout();
+        }
+    }
+
     /** Gives each tab its look, and marks the selected one. */
     private void style() {
         for (int place = 0; place < getChildCount(); place++) {
@@ -106,7 +143,7 @@ final class StateUITabs extends LinearLayout implements StateUIChoosing, View.On
             tab.setTextColor(tint != 0
                     ? ColorStateList.valueOf(tint)
                     : StateUIViews.themeColors(getContext(), android.R.attr.textColorPrimary));
-            StateUIViews.tint(getContext(), tab.getCompoundDrawablesRelative()[1], tint);
+            StateUIViews.tint(tab, tint);
             tab.setAlpha(!isEnabled() ? 0.38f : marked || color != 0 ? 1f : 0.6f);
             tab.setSelected(marked);
         }

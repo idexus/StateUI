@@ -180,7 +180,7 @@ final class ControlTests: XCTestCase {
 
             ControlCase("Picker", source: "Picker.swift",
                 Picker(["Small", "Medium", "Large"], selection: State(wrappedValue: "Medium").projectedValue) {
-                    Label($0, icon: .home)
+                    Label($0, icon: .home).iconSide(.end)
                 }
                     .placeholder("Size")
                     .kind(.segmented)

@@ -1010,13 +1010,14 @@ int32_t stateui_winui_menu_shown(char *utf8, int32_t capacity);
 int32_t stateui_winui_menus_items(StateUIObjectRef element, char const *what, char *utf8, int32_t capacity);
 
 /// A picker as its `StateUIPickerKind` says: WinUI's ComboBox, a SelectorBar of segments, RadioButtons or a SelectorBar
-/// floating on the theme's acrylic - its choices, each its words, whether they show and the files its picture may stand
-/// in, each ended by a line feed, empty for none; the one selected (-1 for none, written only where `writeSelected`) told through `chosen`; a ComboBox's
+/// floating on the theme's acrylic - its choices, each its words, whether they show, the files its picture may stand
+/// in, each ended by a line feed, empty for none, and the side of the words that stands on (StateUI's IconSide, which a
+/// SelectorBar decides itself); the one selected (-1 for none, written only where `writeSelected`) told through `chosen`; a ComboBox's
 /// placeholder while none is, its choices across it (a `StateUITextAlignment`), and its list opening and closing told through
 /// `presented`.
 StateUIObjectRef stateui_winui_picker_make(int64_t view, int32_t kind);
 void stateui_winui_picker_set_options(StateUIObjectRef picker, char const *const *options, bool const *saysWords,
-                                      char const *const *icons, int32_t count);
+                                      char const *const *icons, int32_t const *sides, int32_t count);
 void stateui_winui_picker_set(StateUIObjectRef picker, int32_t selected, bool writeSelected, char const *title);
 
 /// Takes every item off a row of segments or tabs - a SelectorBar - as its element leaves: assistive technology still
@@ -1031,7 +1032,8 @@ int32_t stateui_winui_picker_selected(StateUIObjectRef picker);
 int32_t stateui_winui_picker_option_count(StateUIObjectRef picker);
 
 /// What the option at `index` holds of `what` - "name" what assistive technology reads it by, "words" those it shows,
-/// "icon" the file its picture shows - written as UTF-8 as far as `capacity` goes, whole, an empty one or one with a
+/// "icon" the file its picture shows, "side" the side of the words that stands on, empty where the control decides it -
+/// written as UTF-8 as far as `capacity` goes, whole, an empty one or one with a
 /// line feed alike; the length it needs.
 int32_t stateui_winui_picker_option_at(
     StateUIObjectRef picker, int32_t index, char const *what, char *utf8, int32_t capacity);

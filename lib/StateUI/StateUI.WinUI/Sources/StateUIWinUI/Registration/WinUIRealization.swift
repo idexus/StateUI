@@ -12,6 +12,9 @@ enum WinUIRealization {
     /// Design: docs/design/views/controls.md#a-toggles-form
     static let platformToggle = ToggleForm.switch
 
+    /// Where a SelectorBar's item stands its icon, a segment's and a tab's alike.
+    static let selectorsPicture = "WinUI's `SelectorBar` stands an item's icon before its words."
+
     /// Why a switch or a check box among views shows no picture.
     static let formsPicture = "WinUI's toggle switch and check box in a view show their words alone: a toggle's "
         + "picture stands on its button, in a menu and on a bar."
@@ -235,6 +238,8 @@ enum WinUIRealization {
         .complete(BackgroundElementContract.background, on: TextSpanContract.self),
         .complete(LetterSpacingElementContract.letterSpacing, on: TextSpanContract.self),
         .complete(PickerContract.kind),
+        .notPlanned(PickerContract.iconSides, where: PickerContract.kind, is: .segmented, reason: Self.selectorsPicture),
+        .notPlanned(PickerContract.iconSides, where: PickerContract.kind, is: .tabBar, reason: Self.selectorsPicture),
         .complete(ToggleContract.kind),
         .complete(ShortcutElementContract.keyboardShortcut, on: ToggleContract.self),
         .complete(TextAndIconElementContract.shows, on: ToggleContract.self),

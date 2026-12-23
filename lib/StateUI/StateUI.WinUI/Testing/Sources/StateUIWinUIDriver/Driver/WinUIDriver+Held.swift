@@ -491,10 +491,12 @@ extension WinUIDriver {
         case ("isAnimating", let spinner as WinUISpinnerView): return spinner.isAnimating.memberValue
         case ("isAnimating", let image as WinUIImageView): return image.playing.memberValue
         case ("tint", _): return try Self.color(read(view, "tint")).map { $0.memberValue }
-        case ("selectedIndex", let picker as WinUIPickerView): return picker.selectedIndex < 0 ? nil : picker.selectedIndex.memberValue
+        case ("selectedIndex", let picker as WinUIPickerView): return picker.selectedIndex.memberValue
         case ("options", let picker as WinUIPickerView): return picker.options.memberValue
         case ("icons", let picker as WinUIPickerView):
             return ShownPictures.named(picker.eachOption("icon"), as: element.value(.icons))
+        case ("iconSides", let picker as WinUIPickerView):
+            return picker.eachOption("side").map { Int32($0).flatMap(IconSide.init(rawValue:)) ?? .automatic }.memberValue
         case ("shows", let picker as WinUIPickerView):
             return TextAndIconReading.said(
                 text: picker.eachOption("words").contains { !$0.isEmpty },

@@ -4,6 +4,7 @@
 #if os(iOS)
 import UIKit
 @_spi(Host) import StateUI
+@_spi(Host) import StateUIApple
 @_spi(Host) import StateUIHost
 
 /// A picker offering its values as radio buttons. UIKit has none: a column of its buttons, each marked by a filled
@@ -112,18 +113,12 @@ final class UIKitRadioPickerView: UIStackView, UIKitChoosing {
 
     /// What a button says beside its circle: its option's picture, standing among its words, then the words that show.
     private func face(of option: ShownChoice) -> NSAttributedString {
-        let face = NSMutableAttributedString()
-        let picture = option.image(height: UIKitPickerView.pictureHeight, onABar: false)
-        let words = option.words(beside: picture != nil)
-        if let picture {
+        option.face(option.image(height: UIKitPickerView.pictureHeight, onABar: false).map { picture in
             let drawn = NSTextAttachment(image: picture)
             // A symbol stands on the words' line by itself; a picture is stood on it.
             if !picture.isSymbolImage { drawn.bounds = CGRect(origin: CGPoint(x: 0, y: -4), size: picture.size) }
-            face.append(NSAttributedString(attachment: drawn))
-            if !words.isEmpty { face.append(NSAttributedString(string: "  ")) }
-        }
-        face.append(NSAttributedString(string: words))
-        return face
+            return NSAttributedString(attachment: drawn)
+        })
     }
 }
 #endif

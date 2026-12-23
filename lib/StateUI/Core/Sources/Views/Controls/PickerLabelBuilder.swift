@@ -42,28 +42,40 @@ public enum PickerLabelBuilder {
     }
 }
 
-/// One value of a picker as its label says it: its words as they stand now, whether a state says them, its picture, and
-/// what is written on the label that no option shows, by name.
+/// One value of a picker as its label says it: its words, its picture and the side it stands on as they are now, whether a
+/// state says them, and what is written on the label that no option shows, by name.
 /// Design: docs/design/views/controls.md#a-pickers-options
 struct PickerOptionWritten {
     let words: @MainActor () -> String
-    let isFromState: Bool
+    let wordsFromState: Bool
     let icon: ImageSource?
+    let side: @MainActor () -> IconSide
+    let sideFromState: Bool
     let leftOut: [String]
+
+    /// The option of the words `caption` alone.
+    init(_ caption: String) {
+        words = { caption }
+        icon = nil
+        side = { .automatic }
+        (wordsFromState, sideFromState, leftOut) = (false, false, [])
+    }
 
     /// The option `text` says, `written` - all that is written on the view it is - left out but for its words.
     @MainActor
-    init(_ text: Text, written: Node, icon: ImageSource?, leaving own: [String]) {
+    init(_ text: Text, written: Node, icon: ImageSource?, side said: Given<IconSide>?, leaving own: [String]) {
         let key = TextElementContract.text.token
         if let state = text.node.driven[key], let current = state.current {
             words = { current().memberValue(as: state.laneKind)?.string ?? "" }
-            isFromState = true
+            wordsFromState = true
         } else {
             let said = text.node.properties[key]?.string
             if said == nil { complain(Self.wordless, code: .unsupportedContext) }
             words = { said ?? "" }
-            isFromState = false
+            wordsFromState = false
         }
+        side = { said?.current ?? .automatic }
+        sideFromState = if case .state? = said { true } else { false }
         let left = written.projected(
             onto: Node(contract: MenuPickerContract.self), by: ProjectionRules(own: [key], carried: []))
         self.icon = icon

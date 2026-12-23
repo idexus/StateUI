@@ -36,7 +36,7 @@ extension AndroidRegistrations {
                     view.form == .button ? HostPicture(source, dark: false).flatMap(AndroidPictures.found) : nil
                 }
                 (view as? AndroidToggleButtonView)?.setPlacement(
-                    side: values[IconPlacementElementContract.iconSide] ?? .start,
+                    side: .standing(values[IconPlacementElementContract.iconSide]),
                     spacing: values[IconPlacementElementContract.iconSpacing],
                     size: values[IconPlacementElementContract.iconSize])
                 view.setFace(ToggleFace(

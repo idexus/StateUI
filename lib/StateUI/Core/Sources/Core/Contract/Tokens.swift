@@ -141,6 +141,7 @@ extension NodeType {
     static let columnSpacing = GridContract.columnSpacing.token
     static let rowSpacing = GridContract.rowSpacing.token
     static let iconSide = IconPlacementElementContract.iconSide.token
+    static let iconSides = PickerContract.iconSides.token
     static let iconSpacing = IconPlacementElementContract.iconSpacing.token
     static let iconSize = IconPlacementElementContract.iconSize.token
     static let cornerRadius = RectangleContract.cornerRadius.token

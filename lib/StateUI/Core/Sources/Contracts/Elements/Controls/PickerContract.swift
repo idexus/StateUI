@@ -22,6 +22,10 @@ public enum PickerContract: ElementContract {
     public static let kind = ElementProperty<Self, PickerKind>(
         "kind", layer: .native, remakes: true)
 
+    /// The side of its words each option's picture stands on, in the options' order; none where the platform puts every
+    /// one where its control does.
+    public static let iconSides = ElementProperty<Self, [IconSide]>("iconSides", layer: .adaptive)
+
     /// The element's own members.
-    public static let members: [any ContractMember] = [kind]
+    public static let members: [any ContractMember] = [iconSides, kind]
 }

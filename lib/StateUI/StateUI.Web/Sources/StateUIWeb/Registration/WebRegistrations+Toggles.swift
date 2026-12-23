@@ -33,7 +33,7 @@ extension WebRegistrations {
                 // Only a button shows a picture: a switch's or a box's is never made.
                 let picture = { (source: ImageSource?) in control.form == .button ? HostPicture(source, dark: false) : nil }
                 (view as? WebToggleButtonView)?.setPlacement(
-                    side: values[IconPlacementElementContract.iconSide] ?? .start,
+                    side: .standing(values[IconPlacementElementContract.iconSide]),
                     spacing: values[IconPlacementElementContract.iconSpacing],
                     size: values[IconPlacementElementContract.iconSize])
                 control.setFace(ToggleFace(

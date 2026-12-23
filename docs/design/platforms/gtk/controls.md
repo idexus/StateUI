@@ -346,7 +346,9 @@ check in its words' color marks the selected one, so a picker takes no tint.
 
 A choice with a picture shows an icon beside its words (`GTKChoiceFace`), sized
 as GNOME sizes one: on a toggle button, a check button drawn as a radio button,
-and a tab. A drop-down draws strings alone by GTK's own rows, so where an option
+and a tab. The two are one box, across or down as the side the option's label says
+asks; in a drop-down's button it stands where GTK's own words start, and not in the
+middle of the button. A drop-down draws strings alone by GTK's own rows, so where an option
 has a picture the host's factories make the button's face and the list's
 rows - each row its picture, its words and the check GTK's own row has, shown
 for the selected one - and GTK's rows stand wherever none has one.

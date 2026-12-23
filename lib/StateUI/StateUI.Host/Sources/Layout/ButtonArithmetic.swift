@@ -13,7 +13,7 @@
     public static func sideRoom(
         _ room: Double, picture: Double, gap: Double, words: Double, side: IconSide
     ) -> Double {
-        guard side == .start || side == .end else { return 0 }
+        guard side.isBeside else { return 0 }
         return max(0, (room - picture - gap - words) / 2)
     }
 }

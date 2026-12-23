@@ -70,7 +70,7 @@ extension AppKitRegistrations {
                     outline: (lineWidth > 0 ? AppKitBrush(stroke).lineColor : nil).map { ($0, CGFloat(lineWidth)) },
                     shape: BoxArithmetic.outline(values[BorderElementContract.shape]?.memberValue),
                     face: ButtonFace(background: background, stroke: stroke),
-                    side: AppKitRegistrations.imagePosition(values[IconPlacementElementContract.iconSide] ?? .start))
+                    side: AppKitRegistrations.imagePosition(.standing(values[IconPlacementElementContract.iconSide])))
             }
             toggle.declares(ToggleElementContract.toggled)
         })

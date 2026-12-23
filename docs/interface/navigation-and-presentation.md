@@ -847,8 +847,8 @@ VStack { … }
     }
 ```
 
-A label's `iconSize` and `iconSpacing` are its row's among views; on a bar the
-bar sizes its items, so they are left out there, by name.
+A label's `iconSide`, `iconSize` and `iconSpacing` are its own among views; on a
+bar the bar places and sizes its items, so they are left out there, by name.
 
 On AppKit a page's furniture is its window's toolbar: the top page's title
 names the window, the way back is the system's back item, the actions are

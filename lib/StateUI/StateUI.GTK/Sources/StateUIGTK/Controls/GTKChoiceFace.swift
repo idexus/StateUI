@@ -1,18 +1,19 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+@_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 import CStateUIGTK
 
-/// What a button, a tab or a row shows of a choice: its words, its picture as an icon before them, or the one of them that
-/// shows - a picture alone named by the words out of sight.
+/// What a button, a tab or a row shows of a choice: its words, its picture as an icon on its side of them, or the one of
+/// them that shows - a picture alone named by the words out of sight.
 /// Design: docs/design/platforms/gtk/controls.md#a-choices-picture
 @MainActor
 enum GTKChoiceFace {
     /// An icon beside words, as GNOME draws one.
     static let iconSize: Int32 = 16
 
-    /// The widget showing `choice`; `asRead`, its words whatever shows of it: a list's row is read.
+    /// The widget showing `choice`; `asRead`, its words after its picture, whatever shows of it: a list's row is read.
     static func make(_ choice: ShownChoice, asRead: Bool = false) -> GTKWidget {
         let icon = choice.picture.flatMap { GTKPictures.icon($0, size: iconSize) }
         let words = asRead ? choice.words : choice.words(beside: icon != nil)
@@ -22,9 +23,10 @@ enum GTKChoiceFace {
             name(icon, choice.words)
             return icon
         }
-        let face = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6)!
-        gtk_box_append(face.of(GtkBox.self), icon)
-        gtk_box_append(face.of(GtkBox.self), gtk_label_new(words))
+        let side = asRead ? IconSide.start : choice.side()
+        let label = gtk_label_new(words)!
+        let face = gtk_box_new(side.isBeside ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL, side.isBeside ? 6 : 2)!
+        for part in side.isFirst ? [icon, label] : [label, icon] { gtk_box_append(face.of(GtkBox.self), part) }
         return face
     }
 

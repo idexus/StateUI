@@ -374,9 +374,15 @@ last given, the options that come after included, and take the size and
 colors a bare radio button has where the tree gives none. Offered as a bar of
 tabs it is the row a tabbed view has (`StateUITabs`), standing by itself on the
 theme's ground of what floats, round at its ends. An option's picture stands
-before its words, over them on a tab; words out of sight are the view's content
-description, which TalkBack reads it by, and the open list's rows say their words
-whatever the field shows (`StateUIViews.show`).
+before its words, over them on a tab, or on the side its label says; words out of
+sight are the view's content description, which TalkBack reads it by, and the
+open list's rows say their words whatever the field shows (`StateUIViews.show`).
+
+A `TextView` draws the picture beside its words at its own edge, however wide it
+is, so in wider room the two would part. The closed field is therefore as wide
+as what it shows, and the spinner stands it across the field as the words are
+aligned; a tab, whose width is its share of the bar, pads itself on both sides by
+half of what the two leave (`Tab.onMeasure`).
 
 The bar shares its width equally among its tabs, so at the width it asks it asks
 for as many of its widest as it has. A tab's icon takes its color by its own

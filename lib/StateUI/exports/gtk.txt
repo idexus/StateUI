@@ -125,6 +125,7 @@ Picker
   fontFamily
   fontSize
   fontWeight
+  iconSides
   icons
   isFontAutoScalingEnabled
   options

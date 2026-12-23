@@ -42,6 +42,51 @@ final class LabelTests: XCTestCase {
         }
     }
 
+    /// Its picture stands on the side written - over its words or under them the two stand one under another, each in the
+    /// other's middle - and `.automatic` is before them, as where nothing is written.
+    func testItsPictureStandsOnTheSideWritten() throws {
+        let sides: [(IconSide, Orientation, [NodeType])] = [
+            (.automatic, .horizontal, [.image, .text]), (.start, .horizontal, [.image, .text]),
+            (.end, .horizontal, [.text, .image]), (.top, .vertical, [.image, .text]), (.bottom, .vertical, [.text, .image]),
+        ]
+        XCTAssertEqual(Set(sides.map(\.0)), Set(IconSide.allCases))
+        for (side, orientation, order) in sides {
+            let both = row(Label("Home", icon: .home).iconSide(side).iconSpacing(4))
+            XCTAssertEqual(both.properties[StackContract.orientation.token], orientation.memberValue, "\(side)")
+            XCTAssertEqual(both.children.map(\.type), order, "\(side)")
+            XCTAssertEqual(both.properties[StackElementContract.spacing.token], .number(4), "\(side)")
+            let alignment = orientation == .vertical
+                ? (ViewContract.horizontalAlignment.token, HorizontalAlignment.center.memberValue)
+                : (ViewContract.verticalAlignment.token, VerticalAlignment.center.memberValue)
+            for child in both.children { XCTAssertEqual(child.properties[alignment.0], alignment.1, "\(side): \(child.type)") }
+        }
+    }
+
+    /// A side from a state turns with it: the label is described again, the body writing it is not, and neither its picture
+    /// nor its words is made again.
+    func testASideFromAStateTurnsWithIt() throws {
+        final class Built { var times = 0 }
+        let (side, built, renders) = (State(wrappedValue: IconSide.start), Built(), Renders())
+        renders.render(VStack {
+            built.times += 1
+            return Label("Home", icon: .home).iconSide(side.projectedValue)
+        }.node)
+        let parts = { renders.elements.filter { [.image, .text].contains($0.type) } }
+        let made = parts().map(\.id)
+        XCTAssertEqual(parts().map(\.type), [.image, .text])
+
+        Renderer.shared.clearInvalidation()
+        side.wrappedValue = .bottom
+        let patch = renders.revisit(changed: Renderer.shared.pendingChanges).subtree
+        XCTAssertEqual(patch.compactMap { $0.properties[StackContract.orientation.token] }, [Orientation.vertical.memberValue])
+        XCTAssertEqual(built.times, 1, "the body hands the side on and reads it not")
+        XCTAssertEqual(parts().map(\.type), [.text, .image])
+        XCTAssertEqual(parts().map(\.id), made.reversed(), "the picture and the words stay themselves")
+        XCTAssertTrue(patch.allSatisfy {
+            !$0.replace && $0.properties[ImageContract.source.token] == nil && $0.properties[TextElementContract.text.token] == nil
+        }, "neither is written again")
+    }
+
     func testItsPictureStandsInTheSquareWrittenAsFarFromItsWordsAsWritten() throws {
         let row = row(Label("Inbox", icon: "inbox.png").iconSize(20).iconSpacing(12))
         let picture = row.children[0]
@@ -134,6 +179,18 @@ final class LabelTests: XCTestCase {
         let carried = row(Label("Home", icon: .home).textColor(color.projectedValue))
         XCTAssertNotNil(carried.children[0].driven[TintElementContract.tint.token], "the picture's tint carried")
         XCTAssertNotNil(carried.children[1].driven[TextColorElementContract.textColor.token], "the words' color carried")
+    }
+
+    /// A bar stands its items' pictures itself: a side is left out there, by name, and `.automatic` asks for nothing.
+    func testABarLeavesItsSideOutByName() throws {
+        func label(_ side: IconSide) throws -> Node {
+            let page = VStack { Text("Page") }.toolbar { Label("Saved", icon: "saved.png").iconSide(side) }
+            return try XCTUnwrap(page.node.children.first { $0.type == ToolbarGroupContract.nodeType }?.children.first)
+        }
+        for side in [IconSide.automatic, .top] {
+            XCTAssertEqual(Set(try label(side).properties.keys.map(\.name)), ["IconElement.icon", "TextElement.text"], "\(side)")
+            XCTAssertEqual(hasComplained(Text.leftOutOfABar(["iconSide"], of: "Label")), side == .top, "\(side)")
+        }
     }
 
     /// On a bar the bar sizes its item: a size and a gap written on the label are left out there, by name.

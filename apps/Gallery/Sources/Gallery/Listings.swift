@@ -7570,7 +7570,36 @@ enum Listings {
             .spacing(12)
         }
         """#,
-        "LabelSample": #"""
+        "LabelSides": #"""
+        // Sources/Samples/Text/LabelSample.swift
+        @State private var side = IconSide.automatic
+
+        var body: some View {
+            VStack {
+                HStack {
+                    Label("Start", icon: .star).iconSide(.start)
+                    Label("End", icon: .star).iconSide(.end)
+                    Label("Top", icon: .star).iconSide(.top)
+                    Label("Bottom", icon: .star).iconSide(.bottom)
+                }
+                .spacing(24)
+
+                // The side from a state: the picture and the words change
+                // places, and neither is made again.
+                Label("Photos", icon: "nav_media.png")
+                    .iconSide($side)
+                    .iconSize(32)
+                    .font(.size(17))
+                    .accessibilityIdentifier("label.sided")
+
+                Picker(IconSide.allCases, selection: $side) { "\($0)".titled }
+                    .accessibilityLabel("Picture's side")
+                    .accessibilityIdentifier("label.side")
+            }
+            .spacing(20)
+        }
+        """#,
+        "LabelStates": #"""
         // Sources/Samples/Text/LabelSample.swift
         /// What the status line says, and whether the rows' pictures stand larger.
         @State private var status = "Synced"
@@ -12065,6 +12094,7 @@ enum Listings {
 
         @State private var shelf = Shelf.favorites
         @State private var shows = TextAndIconShown.automatic
+        @State private var side = IconSide.automatic
 
         var body: some View {
             VStack {
@@ -12079,25 +12109,30 @@ enum Listings {
                 .accessibilityLabel("Shows")
                 .accessibilityIdentifier("picker-labels.shows")
 
-                Picker(Shelf.allCases, selection: $shelf) { $0.label }
+                Picker(IconSide.allCases, selection: $side) { "\($0)".titled }
+                    .accessibilityLabel("Picture's side")
+                    .accessibilityIdentifier("picker-labels.side")
+
+                // Each value's label says the side its picture stands on.
+                Picker(Shelf.allCases, selection: $shelf) { $0.label.iconSide(side) }
                     .shows(shows)
                     .accessibilityLabel("Shelf")
                     .accessibilityIdentifier("picker-labels.menu")
 
-                Picker(Shelf.allCases, selection: $shelf) { $0.label }
+                Picker(Shelf.allCases, selection: $shelf) { $0.label.iconSide(side) }
                     .kind(.segmented)
                     .shows(shows)
                     .accessibilityLabel("Shelf as segments")
                     .accessibilityIdentifier("picker-labels.segments")
 
-                Picker(Shelf.allCases, selection: $shelf) { $0.label }
+                Picker(Shelf.allCases, selection: $shelf) { $0.label.iconSide(side) }
                     .kind(.radio)
                     .shows(shows)
                     .accessibilityLabel("Shelf as radio buttons")
                     .accessibilityIdentifier("picker-labels.radio")
 
                 // The bar of tabs stands in a stack as any other form.
-                Picker(Shelf.allCases, selection: $shelf) { $0.label }
+                Picker(Shelf.allCases, selection: $shelf) { $0.label.iconSide(side) }
                     .kind(.tabBar)
                     .shows(shows)
                     .accessibilityLabel("Shelf as a bar of tabs")

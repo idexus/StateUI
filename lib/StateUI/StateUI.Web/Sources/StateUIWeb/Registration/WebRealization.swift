@@ -138,6 +138,7 @@ enum WebRealization {
         .complete(PickerContract.kind),
         .notPlanned(ChoiceElementContract.icons, where: PickerContract.kind, is: .menu, reason: Self.selectsPicture),
         .notPlanned(TextAndIconElementContract.shows, where: PickerContract.kind, is: .menu, reason: Self.selectsPicture),
+        .notPlanned(PickerContract.iconSides, where: PickerContract.kind, is: .menu, reason: Self.selectsPicture),
         .complete(ToggleContract.kind),
         .complete(ShortcutElementContract.keyboardShortcut, on: ToggleContract.self),
         .complete(TextAndIconElementContract.shows, on: ToggleContract.self),

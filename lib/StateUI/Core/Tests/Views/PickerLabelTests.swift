@@ -118,6 +118,28 @@ final class PickerLabelTests: XCTestCase {
         XCTAssertTrue(hasComplained("textColor"))
     }
 
+    /// The side a label says its picture stands on crosses with it, in the values' order; none does while every label leaves it
+    /// to the platform, and one from a state describes the picker again and not the body.
+    func testTheSideALabelSaysItsPictureStandsOnCrosses() {
+        let (section, side, built) = (State(wrappedValue: Section.home), State(wrappedValue: IconSide.automatic), Built())
+        let sides = PickerContract.iconSides.token
+        let plain = Picker(Section.allCases, selection: section.projectedValue) { $0.label.iconSide(.automatic) }.node.built
+        XCTAssertNil(plain.properties[sides])
+        let one = Picker(Section.allCases, selection: section.projectedValue) { $0 == .search ? $0.label.iconSide(.top) : $0.label }
+        XCTAssertEqual(one.node.built.properties[sides], [IconSide.automatic, .top, .automatic].memberValue)
+
+        let renders = Renders()
+        _ = renders.render(VStack {
+            built.count += 1
+            return Picker(Section.allCases, selection: section.projectedValue) { $0.label.iconSide(side.projectedValue) }.id("picker")
+        }.node)
+        Renderer.shared.clearInvalidation()
+        side.wrappedValue = .end
+        let again = renders.revisit(changed: Renderer.shared.pendingChanges).subtree.first { $0.id == .named("picker") }
+        XCTAssertEqual(again?.properties[sides], [IconSide.end, .end, .end].memberValue)
+        XCTAssertEqual(built.count, 1, "the body writing it is no reader")
+    }
+
     /// Runs are no words an option can be named by.
     func testAnOptionOfRunsIsSaidToHaveNoWords() {
         let section = State(wrappedValue: Section.home)

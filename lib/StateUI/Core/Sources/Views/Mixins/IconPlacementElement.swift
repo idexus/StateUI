@@ -11,8 +11,8 @@
 public protocol IconPlacementElement: PropertyContainer {}
 
 extension IconPlacementElement {
-    /// Which side of the words the picture stands on. `.start`, the default, is the side a line of text starts from,
-    /// so it follows the layout direction.
+    /// Which side of the words the picture stands on: `.automatic`, the default, before them, on the side a line of text
+    /// starts from, as `.start` says it - both follow the layout direction.
     public func iconSide(_ value: IconSide) -> Modified {
         setValue(IconPlacementElementContract.iconSide, value)
     }

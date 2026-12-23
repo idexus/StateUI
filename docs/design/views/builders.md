@@ -306,8 +306,7 @@ from the entries before, and a heading over nothing stands as nothing.
 
 ## A label on a bar
 
-A `Label` is a composition among views - its picture before its words in a
-row - and on a bar the same bar's words a `Text` is, with its picture
+A `Label` is a composition among views - its picture beside its words - and on a bar the same bar's words a `Text` is, with its picture
 (`Label.barLabel`). What is written on a label lands on its words as its body
 takes it among views (`WrittenOnView.landed`), and that text goes through the
 text's projection: the bar's label carries what a text's would, leaves out and
@@ -320,7 +319,11 @@ bar is the bar's item.
 ## A label among views
 
 Among views a `Label` is StateUI's composition, the same on every platform: a
-row of its picture and its words. The picture is left to the words for a
+row of its picture and its words, or one over the other where `iconSide` asks
+for it. The two carry ids of their own, so a side that turns moves them and
+makes neither again. `.automatic` is before the words here: a side nobody
+wrote belongs to the place showing the label, which in a picker is the
+platform's control ([a picker's options](controls.md#a-pickers-options)). The picture is left to the words for a
 screen reader - the words name the label - and stands at the platform's own
 size for a glyph, at its own pixels for a file, as an `Image` does, unless
 `iconSize` writes the square it is fitted in. Both stand in the row's middle,
@@ -329,8 +332,8 @@ neighbor does not stretch them, which would draw them at its top. The gap
 between the two is 6 points unless `iconSpacing` writes another
 (`Label.spacing`): a composition
 cannot read the gap a platform's button keeps, which differs from host to host,
-so the core says one. A label on a bar is the bar's item, sized by the bar:
-`iconSize` and `iconSpacing` are left out there, by name.
+so the core says one. A label on a bar is the bar's item, laid out by the bar:
+`iconSide`, `iconSize` and `iconSpacing` are left out there, by name.
 
 ## A button's action
 

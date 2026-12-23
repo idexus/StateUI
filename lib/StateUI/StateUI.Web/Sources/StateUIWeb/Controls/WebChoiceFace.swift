@@ -11,17 +11,19 @@
 final class WebChoiceFace {
     /// What a screen reader reads the choice by: the button, a radio button's input.
     private let named: WebDOMView
-    private let holder: WebDOMView
+
+    /// The two of them, in a line or one under the other.
+    private let box = WebDOMView(tag: "span")
     private let words = WebDOMView(tag: "span")
     private var picture: WebImageView?
 
     /// The face of a choice on `holder`, standing after its first `first` children.
     init(on holder: WebDOMView, naming named: WebDOMView? = nil, after first: Int = 0) {
-        (self.holder, self.named, at) = (holder, named ?? holder, first)
-        WebRelay.insert(words.node, into: holder.node, at: first)
+        self.named = named ?? holder
+        box.attribute("class", "stateui-choice")
+        WebRelay.insert(words.node, into: box.node, at: 0)
+        WebRelay.insert(box.node, into: holder.node, at: first)
     }
-
-    private let at: Int
 
     /// The picture found under none of its names; nil for none.
     private var notFound: HostPicture?
@@ -32,6 +34,7 @@ final class WebChoiceFace {
         let wordsShow = shown == nil || choice.showsWords
         WebRelay.setText(words.node, choice.words)
         words.setShown(wordsShow)
+        WebButtonView.stand(in: box, side: choice.side(), spacing: choice.side().isBeside ? 6 : 2)
         named.attribute("aria-label", wordsShow ? nil : choice.words)
         named.attribute("title", wordsShow ? nil : choice.words)
         guard let shown else {
@@ -39,7 +42,7 @@ final class WebChoiceFace {
             return picture = nil
         }
         let image = picture ?? WebImageView()
-        if picture == nil { WebRelay.insert(image.node, into: holder.node, at: at) }
+        if picture == nil { WebRelay.insert(image.node, into: box.node, at: 0) }
         picture = image
         image.onNotFound = { [weak self] in
             self?.notFound = shown
@@ -51,5 +54,6 @@ final class WebChoiceFace {
     func release() {
         picture?.release()
         words.release()
+        box.release()
     }
 }

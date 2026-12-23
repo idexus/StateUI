@@ -4,6 +4,7 @@
 #if os(macOS)
 import AppKit
 @_spi(Host) import StateUI
+@_spi(Host) import StateUIApple
 @_spi(Host) import StateUIHost
 
 /// A picker offering its values as radio buttons: a column of AppKit's radio buttons sharing one action, which
@@ -72,17 +73,13 @@ final class AppKitRadioPickerView: NSStackView, AppKitHidingContents, AppKitChoo
 
     /// What a button says beside its circle - the button's own picture - its option's picture standing among its words.
     private func face(of option: ShownChoice, font: NSFont, color: NSColor) -> NSAttributedString {
-        let face = NSMutableAttributedString()
-        let glyph = option.glyph(picture, tinted: false)
-        if let glyph {
+        let face = option.face(option.glyph(picture, tinted: false).map { glyph in
             let drawn = NSTextAttachment()
             drawn.image = glyph
             // Its middle in the middle of the words' capitals.
             drawn.bounds = NSRect(origin: NSPoint(x: 0, y: (font.capHeight - glyph.size.height) / 2), size: glyph.size)
-            face.append(NSAttributedString(attachment: drawn))
-        }
-        let words = option.words(beside: glyph != nil)
-        face.append(NSAttributedString(string: glyph != nil && !words.isEmpty ? "  \(words)" : words))
+            return NSAttributedString(attachment: drawn)
+        })
         face.addAttributes([.font: font, .foregroundColor: color], range: NSRange(location: 0, length: face.length))
         return face
     }

@@ -666,7 +666,14 @@ kind) and tells its selection through the same callback as a `ComboBox`'s; the
 program's selection is written as every program write is, so it is never told
 back - and `RadioButtons` applies it a turn after the write, once its buttons
 stand, and tells it as a change, so a change to the selection standing is no
-user's. Only a `ComboBox` has a list to open, a placeholder and choices across
+user's. A selection written while the group tells one - the application putting
+another value back as it hears the user's - changes the group's number alone, and
+the button the user pressed stays checked: once told, the group is told the shown
+one and the written again, which it takes as a change (`showSelection`). A button
+taken away takes the selection with it as the group is next laid out, after the
+write that follows it, so options that change are said by the buttons standing.
+A test reads the button that shows itself checked, and not the group's number
+(`checkedButton`). Only a `ComboBox` has a list to open, a placeholder and choices across
 it.
 
 Offered as a bar of tabs it is a `SelectorBar` too, made from XAML so that its
@@ -675,8 +682,8 @@ ground - the theme's acrylic, a flyout's edge and corners - follows the theme
 function (`showChoices`), the picture as tall as the theme's icon on a tab.
 
 A `ComboBox` and `RadioButtons` take words as they are, and an option with a
-picture as an item whose content is the picture and the words in a row
-(`picturedItem`). A closed `ComboBox` takes the selected item's content onto
+picture as an item whose content is the picture and the words in a row, or one
+over the other (`showPictured`). A closed `ComboBox` takes the selected item's content onto
 itself, so the item keeps it in its tag, where a reader and the list's opening
 find it: while the list is open every row says its words, and once it closes
 each says what the field shows. Options of words alone stay WinUI's own items, which

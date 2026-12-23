@@ -43,7 +43,7 @@ extension UIKitRegistrations {
                 let shown = TextAndIconArithmetic.shown(
                     values[TextAndIconElementContract.shows], hasText: true, hasPicture: icon != nil, onABar: false)
                 view.setIcon(
-                    shown.icon ? icon : nil, side: values[IconPlacementElementContract.iconSide] ?? .start,
+                    shown.icon ? icon : nil, side: .standing(values[IconPlacementElementContract.iconSide]),
                     spacing: values[IconPlacementElementContract.iconSpacing], showsWords: shown.text)
             }
             // The box, and the role's look where the tree draws nothing of its own: the main action filled in the

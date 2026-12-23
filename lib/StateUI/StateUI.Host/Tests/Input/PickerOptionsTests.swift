@@ -39,6 +39,21 @@ final class PickerOptionsTests: XCTestCase {
         XCTAssertEqual(PickerOptions.offered(["Home"], icons: [.home], shows: .iconOnly).map(\.words), ["Home"], "known all the same")
     }
 
+    /// An option's picture stands on the side its label asks for, and where its control puts one unless it does: over a tab's
+    /// words, before any other's. Another side is another option written.
+    func testAnOptionsPictureStandsWhereItsLabelAsksOrItsControlDoes() {
+        let asked: [IconSide] = [.automatic, .start, .top, .end, .bottom]
+        let options = PickerOptions.offered(asked.map { "\($0)" }, icons: asked.map { _ in .home }, sides: asked, shows: nil)
+        XCTAssertEqual(options.map { $0.side() }, [.start, .start, .top, .end, .bottom])
+        XCTAssertEqual(options.map { $0.side(natural: .top) }, [.top, .start, .top, .end, .bottom])
+        XCTAssertEqual(PickerOptions.offered(["a", "b"], icons: [.home, .home], sides: [.end], shows: nil).map { $0.side() },
+                       [.end, .start], "a value whose label says none")
+
+        let one = { (side: IconSide) in PickerOptions.offered(["a"], icons: [.home], sides: [side], shows: nil) }
+        XCTAssertNotEqual(one(.start), one(.end))
+        XCTAssertEqual(one(.end), one(.end))
+    }
+
     /// Another picture, or another way of showing it, is another option written; the same is none.
     func testAnOptionsPictureIsWrittenAsItsWordsAre() {
         var written = PickerOptions()

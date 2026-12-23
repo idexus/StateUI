@@ -209,6 +209,11 @@ extension AndroidDriver {
                     AndroidPictures.bitmap(.file(name)).map { Self.shows($0, at: place, of: picker) } ?? false
                 }.map(MemberValue.string) ?? .nothing
             })
+        case (.iconSides, let picker as AndroidPickerView):
+            return Self.words(Self.shownWords, of: picker).indices.map { place in
+                let side = Java.callStaticInt(Self.testPicker, Self.choiceSide, .object(picker.reference), .int(Int32(place)))
+                return IconSide(rawValue: side) ?? .automatic
+            }.memberValue
         case (.shows, let picker as AndroidPickerView):
             let words = Self.words(Self.shownWords, of: picker)
             return TextAndIconReading.said(

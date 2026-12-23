@@ -225,7 +225,7 @@ final class ContractTests: XCTestCase {
             ScrollIndicatorVisibility(rawValue: 1)!,
             LineCap(rawValue: 1)!, LineJoin(rawValue: 1)!,
             FillRule(rawValue: 1)!, DotShape(rawValue: 1)!, ToolbarPosition.overflow, SearchCollapse.always, SidebarViewPane.sidebar,
-            SafeAreaEdges.top, SafeAreaEdge.end, IconSide(rawValue: 1)!, TextAndIconShown.textOnly, ButtonRole.cancel, ActionRole.destructive,
+            SafeAreaEdges.top, SafeAreaEdge.end, IconSide(rawValue: 1)!, [IconSide.automatic, .top], TextAndIconShown.textOnly, ButtonRole.cancel, ActionRole.destructive,
             DateFormat.medium, TitlePosition.start,
             TimeFormat.medium,
             [Key.escape, "a"], MapImagery(rawValue: 1)!,

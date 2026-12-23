@@ -172,7 +172,7 @@ final class UIKitButtonView: UIButton {
     /// Where a button's picture stands of its words, on `side` of them.
     static func placement(of side: IconSide) -> NSDirectionalRectEdge {
         switch side {
-        case .start: .leading
+        case .automatic, .start: .leading
         case .top: .top
         case .end: .trailing
         case .bottom: .bottom

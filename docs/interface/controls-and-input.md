@@ -347,7 +347,7 @@ another value makes the text anew rather than changing it in place.
 
 ### Words with a picture
 
-A `Label` is words with a picture before them that nobody chooses - what a
+A `Label` is words with a picture beside them that nobody chooses - what a
 row holds, a section, a status. The picture is what makes it a label, so it
 stands in the initializer beside the words, which may come from a state:
 
@@ -358,14 +358,19 @@ VStack {
     Label("Home", icon: .home)
     Label($status, icon: .refresh)
     Label("Inbox", icon: "inbox.png").iconSize(20).iconSpacing(12)
+    Label("Photos", icon: "photos.png").iconSide(.top)
 }
 ```
 
 StateUI composes it, the same on every platform: its picture before its words
-in a row, the words naming it to a screen reader. A platform's glyph stands
+in a row, the words naming it to a screen reader. `iconSide` stands the picture
+elsewhere - `.start`, `.end`, `.top` or `.bottom` of the words - and may come
+from a state. `.automatic`, the default, leaves the side to the place showing the
+label: before the words among views, and in a `Picker` where the platform's
+control puts one. A platform's glyph stands
 at the platform's own size and a file at its own pixels, unless `iconSize`
 writes the square the picture is fitted in - a row of pictures from files
-wants one; the two stand in the row's middle, 6 points apart unless
+wants one; the two stand in each other's middle, 6 points apart unless
 `iconSpacing` says otherwise.
 Its words take a text's look - `textColor`, `font` - and a
 padding, a border or a background stand around the whole label. On a page's

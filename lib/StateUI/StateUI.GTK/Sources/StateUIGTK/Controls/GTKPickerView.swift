@@ -89,7 +89,10 @@ final class GTKPickerView: GTKView {
     /// The option `item` shows, as the button says it.
     private func bindField(_ item: UnsafeMutableRawPointer?) {
         guard let item, let option = option(of: item) else { return }
-        gtk_list_item_set_child(OpaquePointer(item), GTKChoiceFace.make(option.shown))
+        let face = GTKChoiceFace.make(option.shown)
+        // Where GTK's own words start: the button gives its child the whole of its width.
+        gtk_widget_set_halign(face, GTK_ALIGN_START)
+        gtk_list_item_set_child(OpaquePointer(item), face)
     }
 
     /// The option `item` shows as a row of the open list: read, and checked where it is selected, as GTK's own is.

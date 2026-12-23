@@ -778,6 +778,7 @@ final class UIKitDriver: HostDriver {
         case (.options, let picker as any UIKitChoosing): return picker.options.map(\.words).memberValue
         case (.icons, let picker as any UIKitChoosing):
             return Self.pictures(Self.faces(of: picker).map(\.picture))
+        case (.iconSides, let picker as any UIKitChoosing): return Self.faces(of: picker).map(\.side).memberValue
         case (.shows, let picker as any UIKitChoosing):
             let faces = Self.faces(of: picker)
             return TextAndIconReading.said(

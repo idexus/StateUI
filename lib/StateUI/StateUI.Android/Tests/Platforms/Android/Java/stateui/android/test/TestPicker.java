@@ -71,6 +71,30 @@ public final class TestPicker {
         return false;
     }
 
+    /** The side of its words the picture of the option at `place` stands on, as StateUI's IconSide numbers it; -1 for none. */
+    public static int side(ViewGroup picker, int place) {
+        TextView face = face(picker, place);
+        Drawable[] sides = face.getCompoundDrawablesRelative();
+        for (int side = 0; side < sides.length; side++) {
+            if (sides[side] instanceof BitmapDrawable && face.length() > 0) return side;
+        }
+        return -1;
+    }
+
+    /**
+     * How many pixels wider the option at `place` stands than its picture beside its words, or the wider of the two over one
+     * another: none where the two stand together. The closed field's is the option it shows.
+     */
+    public static int spare(ViewGroup picker, int place) {
+        TextView face = (TextView) (picker instanceof Spinner ? ((Spinner) picker).getSelectedView() : picker.getChildAt(place));
+        Drawable[] sides = face.getCompoundDrawablesRelative();
+        int words = (int) Math.ceil(android.text.Layout.getDesiredWidth(face.getText(), face.getPaint()));
+        for (Drawable over : new Drawable[] {sides[1], sides[3]}) {
+            if (over != null) words = Math.max(words, over.getIntrinsicWidth());
+        }
+        return face.getWidth() - face.getCompoundPaddingLeft() - face.getCompoundPaddingRight() - words;
+    }
+
     /** The place of the radio button checked or the tab selected; -1 for none. */
     public static int chosen(ViewGroup group) {
         for (int place = 0; place < group.getChildCount(); place++) {

@@ -33,6 +33,7 @@ struct PickerForms: ExampleContent {
     // listing: PickerForms
     @State private var shelf = Shelf.favorites
     @State private var shows = TextAndIconShown.automatic
+    @State private var side = IconSide.automatic
 
     var body: some View {
         VStack {
@@ -47,25 +48,30 @@ struct PickerForms: ExampleContent {
             .accessibilityLabel("Shows")
             .accessibilityIdentifier("picker-labels.shows")
 
-            Picker(Shelf.allCases, selection: $shelf) { $0.label }
+            Picker(IconSide.allCases, selection: $side) { "\($0)".titled }
+                .accessibilityLabel("Picture's side")
+                .accessibilityIdentifier("picker-labels.side")
+
+            // Each value's label says the side its picture stands on.
+            Picker(Shelf.allCases, selection: $shelf) { $0.label.iconSide(side) }
                 .shows(shows)
                 .accessibilityLabel("Shelf")
                 .accessibilityIdentifier("picker-labels.menu")
 
-            Picker(Shelf.allCases, selection: $shelf) { $0.label }
+            Picker(Shelf.allCases, selection: $shelf) { $0.label.iconSide(side) }
                 .kind(.segmented)
                 .shows(shows)
                 .accessibilityLabel("Shelf as segments")
                 .accessibilityIdentifier("picker-labels.segments")
 
-            Picker(Shelf.allCases, selection: $shelf) { $0.label }
+            Picker(Shelf.allCases, selection: $shelf) { $0.label.iconSide(side) }
                 .kind(.radio)
                 .shows(shows)
                 .accessibilityLabel("Shelf as radio buttons")
                 .accessibilityIdentifier("picker-labels.radio")
 
             // The bar of tabs stands in a stack as any other form.
-            Picker(Shelf.allCases, selection: $shelf) { $0.label }
+            Picker(Shelf.allCases, selection: $shelf) { $0.label.iconSide(side) }
                 .kind(.tabBar)
                 .shows(shows)
                 .accessibilityLabel("Shelf as a bar of tabs")
@@ -79,8 +85,10 @@ struct PickerForms: ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Choose what shows, then a shelf in any of the four forms. A value with no picture is a `Text`, and shows its "
-            + "words whatever is asked for; words out of sight still name each value to a screen reader.")
+        Text("Choose what shows and on which side of the words the pictures stand, then a shelf in any of the four forms. "
+            + "`Automatic` is each form's own side, and a form whose control places its pictures itself keeps it. A value with "
+            + "no picture is a `Text`, and shows its words whatever is asked for; words out of sight still name each value to "
+            + "a screen reader.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }

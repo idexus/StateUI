@@ -51,7 +51,7 @@ extension WebRegistrations {
                     values[TextAndIconElementContract.shows], hasText: true,
                     hasPicture: HostPicture(values[IconElementContract.icon], dark: false) != nil, onABar: false)
                 view.setIcon(
-                    shown.icon ? values[IconElementContract.icon] : nil, side: values[IconPlacementElementContract.iconSide] ?? .start,
+                    shown.icon ? values[IconElementContract.icon] : nil, side: .standing(values[IconPlacementElementContract.iconSide]),
                     spacing: values[IconPlacementElementContract.iconSpacing], size: values[IconPlacementElementContract.iconSize],
                     aspect: values[ContentModeElementContract.contentMode] ?? .fit, showsWords: shown.text)
             }

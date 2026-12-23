@@ -38,6 +38,7 @@ final class AppKitPickerView: NSView, AppKitHidingContents, NSMenuDelegate {
         button.target = self
         button.action = #selector(changed(_:))
         button.menu?.delegate = self
+        button.imageHugsTitle = true
 
         placeholder.translatesAutoresizingMaskIntoConstraints = false
         placeholder.lineBreakMode = .byTruncatingTail
@@ -158,7 +159,10 @@ final class AppKitPickerView: NSView, AppKitHidingContents, NSMenuDelegate {
         let selected = button.indexOfSelectedItem
         placeholder.isHidden = selected >= 0
         guard written.options.indices.contains(selected), button.selectedItem?.image != nil else { return button.imagePosition = .noImage }
-        button.imagePosition = written.options[selected].showsWords ? .imageLeading : .imageOnly
+        let option = written.options[selected]
+        // The field is one line tall: a picture over its words, or under them, would stand out of it.
+        let side = option.side().isBeside ? option.side() : .start
+        button.imagePosition = option.showsWords ? AppKitRegistrations.imagePosition(side) : .imageOnly
     }
 
     private func setOpen(_ open: Bool) {

@@ -27,7 +27,7 @@ extension AndroidRegistrations {
                 let shown = TextAndIconArithmetic.shown(
                     values[TextAndIconElementContract.shows], hasText: true, hasPicture: icon != nil, onABar: false)
                 view.setIcon(
-                    shown.icon ? icon : nil, side: values[IconPlacementElementContract.iconSide] ?? .start,
+                    shown.icon ? icon : nil, side: .standing(values[IconPlacementElementContract.iconSide]),
                     spacing: values[IconPlacementElementContract.iconSpacing], size: values[IconPlacementElementContract.iconSize],
                     aspect: values[ContentModeElementContract.contentMode] ?? .fit, showsWords: shown.text)
             }
