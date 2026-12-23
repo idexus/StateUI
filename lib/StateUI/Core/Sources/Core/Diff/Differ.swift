@@ -140,10 +140,7 @@ final class Differ {
         }
 
         let walked = element(id: id, rendered: previous, node: tree)
-        settleChannels()
-        settleControls()
-        Renderer.shared.motionDeclarations.settle()
-        Renderer.shared.transitionNumbers.prune()
+        endWalk()
         return walked
     }
 
@@ -162,10 +159,18 @@ final class Differ {
         seedScope()
 
         let walked = revisit(rendered)
+        endWalk()
+        return walked
+    }
+
+    /// Every walk ends here, and the last tree going: what the walk noted of states, handles and declarations is settled
+    /// once it is done, and let go of.
+    /// Design: docs/design/core/render.md#ending-a-walk
+    private func endWalk() {
         settleChannels()
+        settleControls()
         Renderer.shared.motionDeclarations.settle()
         Renderer.shared.transitionNumbers.prune()
-        return walked
     }
 
     /// A state this element shows: a consumer more, settled once the walk is done.
@@ -182,12 +187,11 @@ final class Differ {
         touched.append(state)
     }
 
-    /// The last tree goes with no walk after it: its states' channels and what its views declared of their motion settle here.
+    /// The last tree goes, no walk after it.
     /// Design: docs/design/core/render.md#ending-an-application
     func release(_ root: RenderedNode) {
         forget(root)
-        settleChannels()
-        Renderer.shared.motionDeclarations.settle()
+        endWalk()
     }
 
     /// Settles the channels of the states whose consumers the walk changed, once it is done - never while one

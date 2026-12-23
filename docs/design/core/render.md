@@ -167,6 +167,18 @@ Until an application registers, the tree is an application with one scene,
 one window and a page holding a text, in the shape a real one produces, so a
 host has one thing to read.
 
+## Ending a walk
+
+A walk notes what it may settle only once it is done: the states whose
+consumers it changed, the handles it moved, the motion laws its views
+declared, the shared presentations it named. Every walk ends in one place
+(`Differ.endWalk`) - the whole one, the clean one, and the last tree going with
+no walk after it - which settles each and lets go of what was noted.
+
+The trap is a second ending written beside the first. What one of them forgets
+is wrong on that road alone, and grows there: a view whose body runs again
+under the clean walk pins its handle at every render.
+
 ## Ending an application
 
 Each application registration has a number. `clearApplication(expected:)`

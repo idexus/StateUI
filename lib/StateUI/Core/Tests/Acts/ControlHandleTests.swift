@@ -469,6 +469,33 @@ final class ControlHandleTests: XCTestCase {
             XCTAssertEqual(error as? StateUIError, expected, line: line)
         }
     }
+
+    /// EVERY WALK ENDS ALIKE: the handles a clean walk pinned are let go of, and those the last tree wore.
+    func testACleanWalkFinishesItsPins() {
+        let differ = Differ()
+        let tag = State(wrappedValue: 0)
+        let seen = Handles()
+        let page = Owning(tag: tag.projectedValue, seen: seen)
+
+        var root = differ.reconcile(
+            nil, with: stack([page.node], id: "page")).node
+        XCTAssertTrue(differ.repinned.isEmpty)
+
+        for value in 1...64 {
+            Renderer.shared.clearInvalidation()
+            tag.wrappedValue = value
+            root = differ.revisit(
+                root, changed: Renderer.shared.pendingChanges).node
+        }
+
+        XCTAssertEqual(seen.editors.count, 65)
+        XCTAssertEqual(differ.repinned.count, 0,
+                       "the clean walks kept their control addresses")
+
+        differ.release(root)
+        XCTAssertTrue(differ.repinned.isEmpty,
+                      "the last tree left its pins on the differ")
+    }
 }
 
 /// The handles a view's body read, in the order it ran.
