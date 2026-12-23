@@ -7,7 +7,10 @@
 /// A view content scrolls by - a ScrollView's, an ItemsView's - kept clear of a panel's header over it.
 /// Design: docs/design/host/layout.md#the-safe-area
 @MainActor
-protocol WebPageScroller: InsetScroller {}
+protocol WebPageScroller: InsetScroller {
+    /// The room its content scrolls in, as the browser last laid it out.
+    var room: ScrollerRoom { get set }
+}
 
 extension WebPageScroller where Self: WebDOMView {
     /// Where it stands and the farthest it stands, left to right: the browser counts a right-to-left scroller back from

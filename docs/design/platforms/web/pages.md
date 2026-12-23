@@ -216,7 +216,12 @@ its logical sides, each side one sum, so neither overwrites the other
 numbers, as on every host ([below](#a-chain-at-a-pages-content)), never as the
 page's CSS depths: a variable turns the document's reach before anything says
 so, and a list at its end would be read as standing short of the end it was at -
-a conversation's last message left behind the keyboard. The page stands so
+a conversation's last message left behind the keyboard. The page's own padding and
+what its scroller keeps clear trade as an edge turns, in one step that keeps
+where the scroller stands (`WebScrollerPadding.keepingTheEnd`): between the two it
+reaches less far, and one a little short of its end would be read as standing at
+it - there, and again as its size is told, so its room is told it stands so
+already (`ScrollerRoom.stands`). The page stands so
 again as it changes, and as a view it seeks its scroller through changes - its
 content, or a view a layout on the way holds alone (`roomSeekingScroller`):
 another view may be its scroller then. The overlays stand clear of all of

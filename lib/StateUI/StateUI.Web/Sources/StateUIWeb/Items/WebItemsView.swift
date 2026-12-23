@@ -253,7 +253,7 @@ final class WebItemsView: WebDOMView {
     var scrollClearances = ScrollClearances()
 
     /// The room its items stand in.
-    private var room = ScrollerRoom()
+    var room = ScrollerRoom()
 
     /// What it padded itself by last.
     private var written = WebScrollerPadding()

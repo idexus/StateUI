@@ -35,14 +35,16 @@ extension WebElement {
         paddedSides = [under.top, under.left, under.bottom, under.right]
         let scroller = element.pageScroller?.web.view
         let edges = [("top", under.top), ("left", under.left), ("bottom", under.bottom), ("right", under.right)]
+        // The page's padding and what its scroller keeps clear trade in one step: between the two the scroller reaches less
+        // far, and one a little short of its end would be read as standing at it.
         WebScrollerPadding.keepingTheEnd(of: scroller) {
             for (edge, runsUnder) in edges { view.style("padding-\(edge)", runsUnder ? nil : depth(edge)) }
             if let depthBoxes { sizeDepthBoxes(depthBoxes) }
+            // What stands in the page has nothing over it on an edge the page stands its content clear of.
+            let pads = edges.filter { !$0.1 }.map(\.0).joined(separator: " ")
+            view.attribute("data-pads", pads.isEmpty ? nil : pads)
+            sayRoomSpace()
         }
-        // What stands in the page has nothing over it on an edge the page stands its content clear of.
-        let pads = edges.filter { !$0.1 }.map(\.0).joined(separator: " ")
-        view.attribute("data-pads", pads.isEmpty ? nil : pads)
-        sayRoomSpace()
     }
 
     /// How deep what stands over the page reaches on `edge`, as CSS writes it: its bar's height over its foot.

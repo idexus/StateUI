@@ -48,14 +48,30 @@ struct WebScrollerPadding: Equatable {
     @MainActor
     static func keepingTheEnd(of view: WebDOMView?, _ write: () -> Void) {
         guard let view else { return write() }
+        // A room that turned with no word of it yet is kept first; what the write turns is kept here, and nobody is told
+        // of it again: what the scroller keeps clear turns with its size, which the size alone would read as its end.
+        let scroller = view as? any WebPageScroller
+        if let scroller { keepTheEnd(of: view, in: &scroller.room) }
+        defer { if WebRelay.isLaidOut(view.node) { scroller?.room.stands(in: size(of: view)) } }
         let across: Double = view.isRightToLeft ? -1 : 1
         let (at, before) = (WebElement.standing(view), WebElement.reach(view))
         let snapped = { (offset: Double, end: Double) in end - offset <= 1 ? end : offset }
         let standing = Point(x: snapped(at.x * across, before.x), y: snapped(at.y, before.y))
         write()
-        guard let end = ScrollArithmetic.keptAtEnd(standing, reach: before, now: WebElement.reach(view)) else { return }
+        guard let end = ScrollArithmetic.keptAtEnd(standing, reach: before, now: WebElement.reach(view)) else {
+            // The browser took it back where it reached less far on the way.
+            let now = WebElement.standing(view)
+            if now.x != at.x { WebRelay.setNumber(view.node, "scrollLeft", at.x) }
+            if now.y != at.y { WebRelay.setNumber(view.node, "scrollTop", at.y) }
+            return
+        }
         WebRelay.setNumber(view.node, "scrollLeft", end.x * across)
         WebRelay.setNumber(view.node, "scrollTop", end.y)
+    }
+
+    @MainActor
+    private static func size(of view: WebDOMView) -> Size {
+        Size(width: WebRelay.number(of: view.node, "clientWidth"), height: WebRelay.number(of: view.node, "clientHeight"))
     }
 
     /// The browser laid `view` out: at its end in the room it had, it stands at its end in the one it has now, which
@@ -66,8 +82,7 @@ struct WebScrollerPadding: Equatable {
         guard WebRelay.isLaidOut(view.node) else { return }
         let across: Double = view.isRightToLeft ? -1 : 1
         let at = WebElement.standing(view)
-        let size = Size(
-            width: WebRelay.number(of: view.node, "clientWidth"), height: WebRelay.number(of: view.node, "clientHeight"))
+        let size = size(of: view)
         let standing = (offset: Point(x: at.x * across, y: at.y), reach: WebElement.reach(view))
         guard let end = room.turned(to: size, standing: standing, within: 1)?.end else { return }
         WebRelay.setNumber(view.node, "scrollLeft", end.x * across)

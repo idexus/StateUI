@@ -24,7 +24,7 @@ final class WebScrollView: WebLayoutView, FramedScroller {
     private var scrollerOffset = ScrollerOffset()
 
     /// The room its content scrolls in.
-    private var room = ScrollerRoom()
+    var room = ScrollerRoom()
 
     /// Where the scroller stands, within its reach.
     var offset: Point { scrollerOffset.standing }

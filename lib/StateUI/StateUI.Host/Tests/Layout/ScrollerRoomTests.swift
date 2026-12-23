@@ -68,4 +68,16 @@ final class ScrollerRoomTests: XCTestCase {
         }
     }
 
+    /// A room its host turned and kept already is told so: its size read again moves nothing, though the scroller stands past
+    /// what it reached before - what it keeps clear went with the size, which no size says.
+    func testARoomItsHostKeptAlreadyMovesNothingAsItsSizeIsRead() {
+        var room = ScrollerRoom()
+        let (tall, short) = (Size(width: 300, height: 800), Size(width: 300, height: 600))
+        let standing = (offset: Point(x: 0, y: 2426), reach: Point(x: 0, y: 2456))
+        _ = room.turned(to: tall, standing: standing, within: 1)
+        var told = room
+        told.stands(in: short)
+        XCTAssertNil(told.turned(to: short, standing: standing, within: 1))
+        XCTAssertNotNil(room.turned(to: short, standing: standing, within: 1)?.end, "read as standing at its end")
+    }
 }

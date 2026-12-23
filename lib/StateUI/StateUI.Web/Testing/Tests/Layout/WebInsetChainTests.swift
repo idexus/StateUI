@@ -772,6 +772,31 @@ final class WebInsetChainTests: XCTestCase {
         }
     }
 
+    /// A plain page's scroller standing a little short of its end stands there still as its content is let under the keyboard and
+    /// back out: only one at its end is kept at it.
+    func testAPlainScrollerShortOfItsEndStaysWhereItStoodAsAnEdgeTurns() throws {
+        let edges = State(wrappedValue: SafeAreaEdges())
+        let host = WebRuntime.running(reducesMotion: true) {
+            ScrollView { Rectangle().fill(.red).height(3000) }.ignoresSafeArea(edges.projectedValue)
+        }
+        let scroll = try XCTUnwrap(
+            (host.runtime.tree.root?.first(type: .scrollView)?.native as? WebElement)?.view?.node)
+        let number = { (script: String) in try XCTUnwrap(WebBrowser.number(script, on: scroll)) }
+        defer { host.viewportMoved(layout: 800, top: 0, visible: 800, scale: 1) }
+        host.viewportMoved(layout: 800, top: 0, visible: 600, scale: 1)
+        for _ in 0..<3 { host.step() }
+
+        try WebBrowser.run("e.scrollTop = e.scrollHeight - e.clientHeight - 30", on: scroll)
+        host.step()
+        let stood = try number("e.scrollTop")
+        for ignored in [SafeAreaEdges.bottom, []] {
+            edges.wrappedValue = ignored
+            host.settle { (try? WebBrowser.clear(.bottom, of: scroll)) == (ignored.isEmpty ? 0 : 200) }
+            for _ in 0..<3 { host.step() }
+            XCTAssertEqual(try number("e.scrollTop"), stood, accuracy: 1, "ignoring \(ignored.rawValue)")
+        }
+    }
+
     /// A PLAIN PAGE'S SCROLLER LEFT AT ITS END STAYS THERE AS THE KEYBOARD RISES, as one under an inset does.
     func testAPlainScrollerKeepsItsEndAsTheKeyboardRises() throws {
         let host = WebRuntime.running(reducesMotion: true) {

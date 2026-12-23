@@ -50,6 +50,11 @@
         return laidOut(in: size, from: (Point(x: at(standing.offset.x, reach.x), y: at(standing.offset.y, reach.y)), reach))
     }
 
+    /// The scroller stands in `size` where its host stood it, its room turned and its end kept already.
+    public mutating func stands(in size: Size) {
+        (room, before) = (size, nil)
+    }
+
     /// The scroller was laid out in `size`, having stood at `standing` before: how its room turned, its reach grown by
     /// what the room lost - content come meanwhile moves nothing; nil where the room stands as it stood.
     public mutating func laidOut(in size: Size, from standing: Standing) -> Turn? {
