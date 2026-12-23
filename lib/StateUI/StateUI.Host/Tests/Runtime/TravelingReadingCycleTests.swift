@@ -436,11 +436,20 @@ final class TravelingReadingCycleTests: XCTestCase {
         XCTAssertNil(change.answered.settled,
                      "the final width has not been laid out")
 
+        // The toolkit tells of a pass before it laid this view out.
+        runtime.frames.laidOut()
+        runtime.frames.reportLaidOut()
+        XCTAssertNotEqual(read.drawn.last?.width, 200)
+        XCTAssertNil(change.answered.settled, "a pass that reads the width before answers nothing")
+
         try pass()
         XCTAssertEqual(read.drawn.last?.width, 200)
+        XCTAssertNil(change.answered.settled, "the frame that answers has yet to come")
+        XCTAssertTrue(clock.held, "and is held for")
         clock.time = 192
         runtime.displayFrame(now: clock.time)
         XCTAssertEqual(change.answered.settled, .settled, "with the frame after")
+        XCTAssertFalse(runtime.tree.changes.wantsFrames, "no frame is asked for once it is answered")
     }
 }
 
