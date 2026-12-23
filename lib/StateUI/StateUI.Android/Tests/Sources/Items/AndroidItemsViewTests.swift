@@ -133,7 +133,8 @@ final class AndroidItemsViewTests: XCTestCase {
         try onMainActor {
             let shown = State(wrappedValue: true)
             let driver = AndroidDriver()
-            _ = driver.start(clock: nil, reducesMotion: false) {
+            // The fade stands on the test's clock, however long the glide's frames take.
+            _ = driver.start(clock: DriverClock(), reducesMotion: false) {
                 VStack {
                     Text("Above")
                     if shown.wrappedValue {
