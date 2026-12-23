@@ -201,7 +201,7 @@ final class LayoutProgramRequestTests: XCTestCase {
         XCTAssertEqual(request.change.carried, [1])
     }
 
-    /// WHAT MOVED EACH VIEW COSTS NOTHING WHERE ONE NUMBER MOVES, and an ask a number where several things move at once - only
+    /// WHAT MOVED EACH VIEW COSTS NOTHING WHERE ONE NUMBER MOVES, and an ask a number, and one of them all, where several things move at once - only
     /// where a view follows its place, which is who asks.
     func testWhatMovedEachViewIsAskedOnlyWhereSeveralThingsMoveAtOnce() {
         func asks(_ samples: [Double], in room: Size, follows: Bool) -> (count: Int, moves: LayoutProgramMoves) {
@@ -229,7 +229,7 @@ final class LayoutProgramRequestTests: XCTestCase {
         XCTAssertEqual(one.moves.of(1), Lanes([0]))
 
         let two = asks([5, 5], in: room, follows: true)
-        XCTAssertEqual(two.count, 3)
+        XCTAssertEqual(two.count, 4)
         XCTAssertEqual([two.moves.of(1), two.moves.of(2)], [Lanes([0]), Lanes([1])])
         XCTAssertEqual(asks([5, 5], in: room, follows: false).count, 1, "nobody asks")
 

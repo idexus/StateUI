@@ -93,7 +93,7 @@ struct LayoutProgramRequest {
                     carried: Set(places.keys).subtracting(asked.described ?? []))
             }
         }
-        let held = numbersHeldBack(samples, from, in: room, another: another, follows: follows, place: place)
+        let (held, together) = numbersHeldBack(samples, from, in: room, another: another, follows: follows, place: place)
         let answer = place(samples, from, room.width, room.height)
         if !held.isEmpty {
             let targets = Dictionary(answer.children.map { ($0.key, $0.target) }) { $1 }
@@ -102,6 +102,10 @@ struct LayoutProgramRequest {
                 for view in before.children where targets[view.key] != view.target {
                     told[view.key, default: []].formUnion(Lanes([lane]))
                 }
+            }
+            // One no number alone keeps back, though all of them do, is every one's: either was enough.
+            for view in together?.children ?? [] where told[view.key] == nil && targets[view.key] != view.target {
+                told[view.key] = asked.moves.standing.union(asked.moves.setOut)
             }
             asked.moves.told = told
         }
@@ -112,24 +116,26 @@ struct LayoutProgramRequest {
     }
 
     /// Notes which numbers moved since the last ask; and, where something else moved with one, asks where the views stand
-    /// with each number held back where it stood: what moves then is what that number moves.
+    /// with each number held back where it stood, and with all of them: what moves then is what those numbers move.
     private mutating func numbersHeldBack(
         _ samples: [Double], _ from: [Double], in room: Size, another: Bool, follows: () -> Bool,
         place: ([Double], [Double], Double, Double) -> HostLayoutAnswer
-    ) -> [(lane: Int, answer: HostLayoutAnswer)] {
+    ) -> (each: [(lane: Int, answer: HostLayoutAnswer)], together: HostLayoutAnswer?) {
         guard let last, last.samples.count == samples.count, last.from.count == samples.count, from.count == samples.count
-        else { return [] }
+        else { return ([], nil) }
 
         let standing = samples.indices.filter { last.samples[$0] != samples[$0] }
         let setOut = from.indices.filter { last.from[$0] != from[$0] }
         asked.moves = LayoutProgramMoves(standing: Lanes(standing), setOut: Lanes(setOut))
         let moved = Set(standing + setOut).sorted()
-        guard moved.count > 1 || !moved.isEmpty && (another || last.room != room), !setOut.isEmpty || follows() else { return [] }
+        guard moved.count > 1 || !moved.isEmpty && (another || last.room != room), !setOut.isEmpty || follows()
+        else { return ([], nil) }
 
-        return moved.map { lane in
+        let each = moved.map { lane in
             var (at, start) = (samples, from)
             (at[lane], start[lane]) = (last.samples[lane], last.from[lane])
-            return (lane, place(at, start, room.width, room.height))
+            return (lane: lane, answer: place(at, start, room.width, room.height))
         }
+        return (each, moved.count > 1 ? place(last.samples, last.from, room.width, room.height) : nil)
     }
 }

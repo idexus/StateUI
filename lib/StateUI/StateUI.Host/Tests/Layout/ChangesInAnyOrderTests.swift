@@ -61,8 +61,9 @@ final class ChangesInAnyOrderTests: XCTestCase {
                             if item == 0 { Text("\(item)").layoutBody(own) } else { Text("\(item)") }
                         } placements: { context, at, start in
                             context.subviews.indices.map {
+                                // The first by one number, the second by the other, the third by whichever is more.
                                 Placement(Rect(
-                                    x: Double($0) * context.bounds.width / 4 + ($0 == 1 ? 0 : at.x),
+                                    x: Double($0) * context.bounds.width / 4 + ($0 == 1 ? 0 : $0 == 2 ? max(at.x, at.y) : at.x),
                                     y: ($0 == 0 ? 0 : at.y) + start.x * 5, width: 10, height: 10))
                             }
                         }
@@ -200,14 +201,17 @@ final class ChangesInAnyOrderTests: XCTestCase {
         }
     }
 
-    /// A page of what moves with no layout: a view that comes and goes by a transition, a property its body reads, a state
-    /// shown converted from another, one an engine of the application's animates.
+    /// A page of what moves with no layout: a view that comes and goes by a transition, moved by a state nothing else shows, a
+    /// property its body reads, a state shown converted from another by a scale the body reads, one an engine of the
+    /// application's animates.
     @MainActor
     private final class Page {
         var draw: Draw
         let shown = State(wrappedValue: true)
         let dimmed = State(wrappedValue: false)
         let part = State(wrappedValue: 0.0)
+        let scale = State(wrappedValue: 100.0)
+        let offset = State(wrappedValue: 0.0)
         let driven = State(wrappedValue: 0.0)
         let panel = Control<Stack>()
         let clock = WoundClock()
@@ -215,11 +219,14 @@ final class ChangesInAnyOrderTests: XCTestCase {
 
         init(seed: UInt64) {
             draw = Draw(state: seed)
-            let (shown, dimmed, part, driven, panel) = (shown, dimmed, part, driven, panel)
+            let (shown, dimmed, part, scale, offset) = (shown, dimmed, part, scale, offset)
+            let (driven, panel) = (driven, panel)
             Renderer.shared.setApplication(OneWindowApplication {
+                let across = scale.wrappedValue
                 VStack {
                     if shown.wrappedValue {
                         Text("comes and goes")
+                            .translationX(offset.projectedValue)
                             .transition(Transition(enter: .opacity, exit: .opacity))
                             .motionLaw(.eased(.milliseconds(120), curve: .linear))
                             .id("comes")
@@ -227,7 +234,7 @@ final class ChangesInAnyOrderTests: XCTestCase {
                     Text("dims")
                         .opacity(dimmed.wrappedValue ? 0.2 : 1)
                         .motionLaw(.eased(.milliseconds(200), curve: .linear))
-                    Text("converted").translationX(part.projectedValue.convert({ $0 * 100 }, back: { $0 / 100 }))
+                    Text("converted").translationX(part.projectedValue.convert { $0 * across })
                     Text("driven").translationY(driven.projectedValue)
                 }
                 .engine(animating: driven.projectedValue) { _, motion in
@@ -240,6 +247,7 @@ final class ChangesInAnyOrderTests: XCTestCase {
                     return .again
                 }
                 .motionLaw(.eased(.milliseconds(160), curve: .linear), for: part.projectedValue)
+                .motionLaw(.eased(.milliseconds(240), curve: .linear), for: offset.projectedValue)
                 .control(panel)
             })
             runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in
@@ -269,7 +277,9 @@ final class ChangesInAnyOrderTests: XCTestCase {
         }
 
         func write() {
-            switch draw.next(4) {
+            switch draw.next(6) {
+            case 4: scale.wrappedValue = Double(1 + draw.next(3)) * 100
+            case 5: offset.wrappedValue = Double(draw.next(3)) * 40
             case 0: shown.wrappedValue.toggle()
             case 1: dimmed.wrappedValue.toggle()
             case 2: part.wrappedValue = Double(draw.next(4)) / 4

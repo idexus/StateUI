@@ -541,6 +541,29 @@ final class ChildrenOfAChangeTests: XCTestCase {
                        "no child moves and nobody waits for a way")
         XCTAssertFalse(bench.clock.held)
     }
+
+    /// A CHILD TWO NUMBERS MOVE, EITHER OF THEM ENOUGH, IS THE CHANGE'S THAT SENT BOTH.
+    func testAChildEitherOfTwoNumbersMovesIsWaitedFor() throws {
+        let at = State(wrappedValue: Corner())
+        let panel = Control<Stack>()
+        let bench = try RowBench(reducesMotion: false) {
+            VStack {
+                Layout([0], parameters: at.projectedValue) { Text("\($0)") } placements: { _, at in
+                    [Placement(Rect(x: max(at.x, at.y), y: 0, width: 10, height: 10))]
+                }
+                .layoutBodies(.followsLayout(response: .milliseconds(900)))
+                .motionLaw(.none, for: at.projectedValue)
+            }
+            .control(panel)
+        }
+
+        let change = try panel.presentationChange { at.wrappedValue = Corner(x: 100, y: 100) }
+        bench.frames(4)
+        XCTAssertTrue(bench.runtime.tree.layoutBodiesMove, "on its way")
+        XCTAssertNil(change.answered.settled, "the two numbers it sent moved the child")
+        bench.frames(240)
+        XCTAssertEqual(change.answered.settled, .settled)
+    }
 }
 
 /// Where a board of two numbers stands.

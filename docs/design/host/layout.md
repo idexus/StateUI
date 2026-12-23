@@ -658,7 +658,7 @@ which the presentation sets out once ([bodies](#bodies)). Then the frame's
 own places are asked, so the arithmetic is asked last where the parameters
 stand. The parameters moving and a new room are asked once and are no
 change: the layout follows both at once - unless a view follows its place and more than one
-thing moved: then it is asked once more for each number that did
+thing moved: then it is asked once more for each number that did, and once for them all
 ([a way waited for](#a-way-waited-for)).
 
 The trap is measuring a change against where the children are shown. A
@@ -812,7 +812,8 @@ where a press, a hand or the room did. The request says which moved each view
 ```text
   one number moved, and nothing else        what moved, it moved
   several, or the room or the description   asked again with each number held back where it stood:
-    too, and a view follows its place       what stands elsewhere then, that number moves
+    too, and a view follows its place       what stands elsewhere then, that number moves; and with
+                                          all of them: what only that moves, any of them was enough for
 ```
 
 The trap is asking which numbers a view's place depends on at two moments apart - where a
