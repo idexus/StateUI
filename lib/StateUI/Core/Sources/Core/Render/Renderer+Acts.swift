@@ -56,14 +56,18 @@ extension Renderer {
 
     /// Takes the changes booked since the last take, for the render that carries them.
     func takeChanges() -> [HostPresentationChange] {
-        guard !changes.isEmpty else { return [] }
+        sendWhatTheBuildConverts()
+        defer { changes.removeAll() }
+        return changes
+    }
 
-        // A conversion the render built anew sends its state where its new arithmetic puts it.
+    /// A conversion a render that carries changes built anew sends its state where its new arithmetic puts it.
+    func sendWhatTheBuildConverts() {
+        guard !changes.isEmpty else { return }
+
         renderSends = true
         board.conversions.settle()
         renderSends = false
-        defer { changes.removeAll() }
-        return changes
     }
 
     /// The application ends: no host shows its changes, nor answers them. Each waiter hears so, the earliest first.

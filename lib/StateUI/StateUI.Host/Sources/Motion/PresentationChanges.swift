@@ -51,7 +51,7 @@
         var descriptions: Set<UInt64> = []
 
         /// The numbers sent whose run is yet to come - their state has no channel, or the render itself sent them - until
-        /// one takes each.
+        /// one takes each, or it lands at once.
         var states: [Int32: Lanes] = [:]
 
         /// The numbers it sent of the states an engine of the application's animates, each state by the destination the
@@ -185,6 +185,14 @@
                 group.runs[run] = own
                 group.states.take(own, of: state)
                 group.arrived.take(own, of: state)
+            }
+        case .landed:
+            for group in groups {
+                let own = (group.states[state] ?? []).intersection(lanes)
+                guard !own.isEmpty else { continue }
+
+                group.states.take(own, of: state)
+                group.arrived[state, default: []].formUnion(own)
             }
         case .goesOn(let next):
             recent[state]?[number] = nil

@@ -468,7 +468,8 @@ and the change says so (`sentOn`), interrupted where its view shows that number.
 conversion the render itself builds anew - its arithmetic holds a value a body read - sends
 its state where the new arithmetic puts it, and that is every change's the render carries,
 as a property it moves is: the lanes are named (`lanesToCome`), for the host to take the run
-that is to come. A
+that is to come, or to hear that they landed at once. What a handler found by the render's
+walk sends on is that handler's, converted or not. A
 write refused on the way back through a conversion is taken off the record with what it
 tried (`stager`).
 

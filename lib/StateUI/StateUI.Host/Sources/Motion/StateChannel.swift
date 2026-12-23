@@ -8,6 +8,9 @@ enum StateRunNews {
     /// A run sets out, or a write waits for the hand holding its lane.
     case born
 
+    /// The lanes were put where they were sent at once, by no run.
+    case landed
+
     /// The hand let go: what waited sets out as the run numbered so.
     case goesOn(as: Int)
 
@@ -362,6 +365,7 @@ final class StateChannel {
                 velocity[lane] = 0
             }
             let answered = completion.map { answer($0, as: .reached) } ?? []
+            watch(0, lanes, .landed)
             emit(self, .position, answered, origin)
             return
         }

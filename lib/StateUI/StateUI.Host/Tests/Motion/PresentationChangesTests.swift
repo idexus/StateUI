@@ -859,6 +859,73 @@ final class PresentationChangesTests: XCTestCase {
             XCTAssertEqual(change.answered.settled, .settled)
         }
     }
+
+    /// WHAT A HANDLER THE RENDER FOUND SENDS ON IS SENT ON, whether the view shows the number or one converted from it: the change
+    /// that sent it first is interrupted alike.
+    func testAHandlerOfTheRenderSendsANumberOnConvertedOrNot() throws {
+        for converted in [false, true] {
+            let (shift, open, panel) = (State(wrappedValue: 0.0), State(wrappedValue: true), Control<Stack>())
+            let clock = WoundClock()
+            Renderer.shared.setApplication(OneWindowApplication {
+                VStack {
+                    Text("panel").translationX(converted ? shift.projectedValue.convert { $0 } : shift.projectedValue)
+                }
+                .control(panel)
+                .onChanged(open.wrappedValue) { shift.wrappedValue = 500 }
+                .motionLaw(.eased(.milliseconds(200), curve: .linear), for: shift.projectedValue)
+            })
+            let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+            runtime.connectWindow()
+            func frame(_ time: Double) {
+                runtime.pump.turn()
+                clock.time = time
+                runtime.displayCycle.frame(now: time)
+            }
+
+            frame(0)
+            let change = try panel.presentationChange {
+                shift.wrappedValue = 100
+                open.wrappedValue = false
+            }
+            for time in [16.0, 32, 48, 400, 416, 432, 900, 916] { frame(time) }
+            XCTAssertEqual(change.answered.settled, .interrupted, "converted: \(converted)")
+        }
+    }
+
+    /// A NUMBER PUT IN PLACE AT ONCE IS WAITED FOR NO MORE, though its run was yet to come: a movement somebody else starts right
+    /// after is theirs.
+    func testANumberThatLandsAtOnceTakesNoLaterRun() throws {
+        let (scale, panel) = (State(wrappedValue: 100.0), Control<Stack>())
+        let part = State(wrappedValue: 1.0)
+        let clock = WoundClock()
+        Renderer.shared.setApplication(OneWindowApplication {
+            let across = scale.wrappedValue
+            let shown = part.projectedValue.convert { $0 * across }
+            VStack { Text("panel").translationX(shown) }
+                .control(panel)
+                .motionLaw(.none, for: shown)
+        })
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        runtime.displayCycle.frame(now: 0)
+
+        let change = try panel.presentationChange { scale.wrappedValue = 300 }
+        // The render sends it, and the cycle after takes it there.
+        runtime.pump.turn()
+        clock.time = 16
+        runtime.displayCycle.frame(now: 16)
+        let state = try XCTUnwrap(runtime.tree.root?.first(type: .text)?.driven[.translationX]?.state)
+        XCTAssertEqual(runtime.stateChannels.standing(state)?.value, [300], "there at once")
+        runtime.tree.changes.heard(.born, of: 77, lanes: [0], of: state)
+        for time in [32.0, 48, 64] {
+            clock.time = time
+            runtime.displayCycle.frame(now: time)
+        }
+        XCTAssertEqual(change.answered.settled, .settled)
+        runtime.tree.changes.heard(.ended(.stopped), of: 77, lanes: [0], of: state)
+    }
+
 }
 
 /// A state of two numbers: one places a layout, one scales a line beside it.

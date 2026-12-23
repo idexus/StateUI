@@ -433,9 +433,12 @@ public final class Renderer {
                 break
             }
 
+            // What the build sent is the render's; what the handlers send on is theirs, converted or not.
+            sendWhatTheBuildConverts()
             for handler in handlers {
                 run(handler)
             }
+            if !changes.isEmpty { board.conversions.settle() }
 
             let (wroteNow, wroteUntracked, wroteEveryView) = takeWritten()
 
