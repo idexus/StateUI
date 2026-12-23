@@ -378,6 +378,11 @@ before its words, over them on a tab; words out of sight are the view's content
 description, which TalkBack reads it by, and the open list's rows say their words
 whatever the field shows (`StateUIViews.show`).
 
+The bar shares its width equally among its tabs, so at the width it asks it asks
+for as many of its widest as it has. A tab's icon takes its color by its own
+drawing, never by the text view's tint: a tint taken off the view again leaves
+an icon with no color at all, which draws black (`StateUIViews.tint`).
+
 The list opens on the user's tap or on `isOpen`; the spinner tells every
 opening and closing, and the host layer's rule (`PickerOpening`) hears only
 the user's. It takes the window's focus while it shows, and the focus coming

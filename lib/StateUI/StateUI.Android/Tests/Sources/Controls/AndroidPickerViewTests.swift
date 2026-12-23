@@ -15,6 +15,8 @@ final class AndroidPickerViewTests: XCTestCase {
             ("testARadioGroupOffersTheValuesAndTellsTheUsersCheck", testARadioGroupOffersTheValuesAndTellsTheUsersCheck),
             ("testAChoicesLookComesGoesAndReachesNewOptions", testAChoicesLookComesGoesAndReachesNewOptions),
             ("testSegmentsThatDoNotFitARowStandOneAboveAnother", testSegmentsThatDoNotFitARowStandOneAboveAnother),
+            ("testATabsIconIsDrawnInTheThemesColorUnlessItIsGivenOne", testATabsIconIsDrawnInTheThemesColorUnlessItIsGivenOne),
+            ("testABarAtItsNaturalWidthCutsNoTabsWords", testABarAtItsNaturalWidthCutsNoTabsWords),
         ]
     }
 
@@ -151,6 +153,61 @@ final class AndroidPickerViewTests: XCTestCase {
                 picker.setOptions(["S", "M", "L"].map { ShownChoice($0, picture: nil) }, selectedIndex: 0, writeSelection: true, title: "")
                 XCTAssertEqual(looks(), [given[0], given[0], given[0]], "\(kind): new options take the look")
             }
+        }
+    }
+
+    /// A tab's icon - on a picker's bar and on a tabbed view's row - is drawn as a radio button's is, in the theme's color for a
+    /// control's icon, in the color the words are given, and in the theme's again once they are given none.
+    func testATabsIconIsDrawnInTheThemesColorUnlessItIsGivenOne() throws {
+        try onMainActor {
+            let pictures = ["S", "M"].map { ShownChoice($0, picture: .icon(.home)) }
+            let ink = { (view: AndroidView) in
+                (0..<2).map { UInt32(bitPattern: Java.callStaticInt(TestJava.testPictures, TestJava.choiceInk, .object(view.reference), .int(Int32($0)))) }
+            }
+            let radio = AndroidPickerView(kind: .radio)
+            radio.setOptions(pictures, selectedIndex: 0, writeSelection: true, title: "")
+            let theme = ink(radio)
+            XCTAssertEqual(theme.count { $0 & 0xFFFFFF != 0 }, 2, "\(theme.map { String($0, radix: 16) })")
+
+            let row = AndroidTabsView()
+            var tabs = AndroidTabView.Row()
+            tabs.tabs = pictures
+            row.show(tabs, selected: 0)
+            XCTAssertEqual(ink(row), theme, "a tabbed view's")
+
+            let bar = AndroidPickerView(kind: .tabBar)
+            bar.setOptions(pictures, selectedIndex: 0, writeSelection: true, title: "")
+            XCTAssertEqual(ink(bar), theme, "a picker's")
+            var red = TextLook()
+            red.color = .color(red: 255, green: 0, blue: 0, alpha: 255)
+            bar.setLook(red, alignment: .start)
+            XCTAssertEqual(ink(bar), [0xFFFF0000, 0xFFFF0000], "in the words' color")
+            bar.setLook(TextLook(), alignment: .start)
+            XCTAssertEqual(ink(bar), theme, "the theme's again")
+        }
+    }
+
+    /// A bar standing at the width it asks shares it equally among its tabs, so it asks for as many of the widest as it has:
+    /// no tab's words break or are cut.
+    func testABarAtItsNaturalWidthCutsNoTabsWords() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running {
+                HStack {
+                    Picker(["A", "A much longer name"], selection: State(wrappedValue: "A").projectedValue).kind(.tabBar)
+                }
+                .alignment(horizontal: .start, vertical: .top)
+            }
+            host.layOut()
+            let bar = try XCTUnwrap(host.views(AndroidPickerView.self).first)
+            let (lines, asked, given) = Java.frame {
+                let tab = Java.callObject(bar.reference, TestJava.getChildAt, .int(1))!
+                let given = Java.callInt(tab, TestJava.getWidth)
+                let lines = Java.callInt(tab, TestJava.getLineCount)
+                Java.call(tab, JavaAPI.measure, .int(0), .int(0))
+                return (lines, Java.callInt(tab, TestJava.getMeasuredWidth), given)
+            }
+            XCTAssertEqual(lines, 1)
+            XCTAssertGreaterThanOrEqual(given, asked, "as wide as its words")
         }
     }
 

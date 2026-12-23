@@ -279,6 +279,17 @@ final class StateUIViews {
         return by > 0 ? new InsetDrawable(drawable, -by) : drawable;
     }
 
+    /**
+     * Draws `glyph` in `color`; 0 for an icon in the theme's color for a control's, any other picture as it is. The
+     * view holding it is given no tint: one taken away again would leave an icon with no color at all.
+     */
+    static void tint(Context context, Drawable glyph, int color) {
+        if (!(glyph instanceof BitmapDrawable)) return;
+        boolean icon = isMask(((BitmapDrawable) glyph).getBitmap());
+        glyph.mutate().setTintList(color != 0 ? ColorStateList.valueOf(color)
+                : icon ? themeColors(context, android.R.attr.colorControlNormal) : null);
+    }
+
     /** A picture to draw: an icon in the theme's color `attribute` names, any other as it is. */
     private static BitmapDrawable drawn(Context context, Bitmap picture, int attribute) {
         BitmapDrawable drawable = new BitmapDrawable(context.getResources(), picture);

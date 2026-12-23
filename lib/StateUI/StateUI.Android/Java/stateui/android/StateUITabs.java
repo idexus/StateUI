@@ -40,6 +40,8 @@ final class StateUITabs extends LinearLayout implements StateUIChoosing, View.On
         super(context);
         this.view = view;
         setOrientation(HORIZONTAL);
+        // Standing at the width it asks, it asks for as many of its widest tab as it has: they share it equally.
+        setMeasureWithLargestChildEnabled(true);
         if (!floats) return;
         float density = getResources().getDisplayMetrics().density;
         GradientDrawable ground = new GradientDrawable();
@@ -104,8 +106,7 @@ final class StateUITabs extends LinearLayout implements StateUIChoosing, View.On
             tab.setTextColor(tint != 0
                     ? ColorStateList.valueOf(tint)
                     : StateUIViews.themeColors(getContext(), android.R.attr.textColorPrimary));
-            tab.setCompoundDrawableTintList(
-                    tint != 0 && tab.getCompoundDrawables()[1] != null ? ColorStateList.valueOf(tint) : null);
+            StateUIViews.tint(getContext(), tab.getCompoundDrawablesRelative()[1], tint);
             tab.setAlpha(!isEnabled() ? 0.38f : marked || color != 0 ? 1f : 0.6f);
             tab.setSelected(marked);
         }

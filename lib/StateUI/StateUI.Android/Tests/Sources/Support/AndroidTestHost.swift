@@ -147,6 +147,7 @@ enum TestJava {
     static let getLeft = Java.method(JavaAPI.view, "getLeft", "()I")
     static let getTop = Java.method(JavaAPI.view, "getTop", "()I")
     static let getWidth = Java.method(JavaAPI.view, "getWidth", "()I")
+    static let getMeasuredWidth = Java.method(JavaAPI.view, "getMeasuredWidth", "()I")
     static let getHeight = Java.method(JavaAPI.view, "getHeight", "()I")
     static let getPaddingTop = Java.method(JavaAPI.view, "getPaddingTop", "()I")
     static let getPaddingBottom = Java.method(JavaAPI.view, "getPaddingBottom", "()I")

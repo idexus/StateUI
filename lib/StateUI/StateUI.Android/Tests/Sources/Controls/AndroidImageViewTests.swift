@@ -422,6 +422,7 @@ extension TestJava {
     static let isMask = Java.staticMethod(JavaAPI.views, "isMask", "(Landroid/graphics/Bitmap;)Z")
     static let testPictures = Java.findClass("stateui/android/test/TestPictures")
     static let imageInk = Java.staticMethod(testPictures, "imageInk", "(Landroid/widget/ImageView;)I")
+    static let choiceInk = Java.staticMethod(testPictures, "choiceInk", "(Landroid/view/ViewGroup;I)I")
     static let iconInk = Java.staticMethod(testPictures, "iconInk", "(Landroid/widget/TextView;)I")
     static let aloneInk = Java.staticMethod(testPictures, "aloneInk", "(Landroid/widget/TextView;)I")
     static let square = Java.staticMethod(testPictures, "square", "(I)[B")
