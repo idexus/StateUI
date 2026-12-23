@@ -104,19 +104,19 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         roomChanged()
     }
 
-    /// Where the list stands, by what it shows and by no number: at its end, or its first item in sight and how far past
-    /// what the list keeps clear it begins. A layout made anew guesses each item's height again, so the same offset is
-    /// another item's.
+    /// Where the list stands, by what it shows and by no number: at its start, at its end, or its first item in sight and how far
+    /// past what the list keeps clear it begins. A layout made anew guesses each item's height again, so the same offset
+    /// is another item's.
     /// Design: docs/design/platforms/uikit/items.md#the-layout
     private enum Place {
-        case end
+        case start, end
         case item(IndexPath, past: Double)
     }
 
     private var place: Place? {
         let (standing, reach) = kept.stands(collection)
-        let along = { (point: Point) in self.layout.isAcross ? point.x : point.y }
-        if along(reach) > 0, along(reach) - along(standing) <= 1 { return .end }
+        if along(standing) <= 1 { return .start }
+        if along(reach) - along(standing) <= 1 { return .end }
         let top = start
         return collection.indexPathsForVisibleItems.sorted().lazy.compactMap { path -> Place? in
             guard let frame = self.collection.layoutAttributesForItem(at: path)?.frame else { return nil }
@@ -125,35 +125,42 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         }.first
     }
 
+    private func along(_ point: Point) -> Double { layout.isAcross ? point.x : point.y }
+
     /// Where along the content the list's first sight past what it keeps clear is.
     private var start: Double {
         layout.isAcross ? collection.contentOffset.x + collection.contentInset.left
             : collection.contentOffset.y + collection.contentInset.top
     }
 
-    /// Stands the list at `place` in its layout made anew, the items it brings in sight measured on the way. Whether it stands
-    /// for good: at its end the room's own rule holds it.
+    /// Stands the list at `place` in its layout made anew, within its reach, the items it brings in sight measured on the way.
+    /// Whether it stands for good: at its end the room's own rule holds it.
     private func takes(_ place: Place) -> Bool {
-        switch place {
-        case .end:
-            guard holders.keepsItsEnd() else {
-                collection.setContentOffset(kept.native(of: kept.stands(collection).reach), animated: false)
-                return true
-            }
+        let atEnd = if case .end = place { true } else { false }
+        if atEnd, holders.keepsItsEnd() {
             settle()
             return true
-        case .item(let path, let past):
-            for _ in 0..<10 {
-                collection.layoutIfNeeded()
-                guard let frame = collection.layoutAttributesForItem(at: path)?.frame else { return false }
-                let away = (layout.isAcross ? frame.minX : frame.minY) - past - start
-                guard abs(away) > 0.5 else { return false }
-                var offset = collection.contentOffset
-                if layout.isAcross { offset.x += away } else { offset.y += away }
-                collection.contentOffset = offset
-            }
-            return false
         }
+        for _ in 0..<10 {
+            collection.layoutIfNeeded()
+            let (standing, reach) = kept.stands(collection)
+            let wanted: Double
+            switch place {
+            // One pulled past its start, a refresh under way, stays pulled.
+            case .start: wanted = min(0, along(standing))
+            case .end: wanted = along(reach)
+            case .item(let path, let past):
+                guard let frame = collection.layoutAttributesForItem(at: path)?.frame else { return false }
+                let begins = layout.isAcross ? frame.minX : frame.minY
+                wanted = RangeArithmetic.clamped(along(standing) + begins - past - start, lower: 0, upper: along(reach))
+            }
+            let away = wanted - along(standing)
+            guard abs(away) > 0.5 else { break }
+            var offset = collection.contentOffset
+            if layout.isAcross { offset.x += away } else { offset.y += away }
+            collection.contentOffset = offset
+        }
+        return atEnd
     }
 
     /// What the list keeps clear at the sides of its way, between which its layout lays the items.

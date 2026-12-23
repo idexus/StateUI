@@ -118,6 +118,98 @@ final class UIKitItemsViewTests: XCTestCase {
         }
     }
 
+    /// A list at its start stays at its start as its sides turn, its header taller or shorter in the room left.
+    func testAListAtItsStartStaysThereAsItsHeaderTurns() throws {
+        let words = Array(repeating: "A header long enough to break", count: 8).joined(separator: " ")
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            ItemsView(Array(0..<60)) { Text("Row \($0)").height(80) }.header { Text(words) }
+        }
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
+        let list = items.collection
+        items.applyClearance(Clearance(top: 0, left: 0, bottom: 0, right: 0))
+        host.settle { !list.visibleCells.isEmpty }
+        for left in [150.0, 0] {
+            items.applyClearance(Clearance(top: 0, left: left, bottom: 0, right: 0))
+            list.layoutIfNeeded()
+            XCTAssertEqual(list.contentOffset.y, 0, accuracy: 0.5, "beside \(left)")
+        }
+    }
+
+    /// `count` rows of 80, a footer after them where `footed`.
+    private static func rows(_ count: Int, footed: Bool) -> ItemsView<Int> {
+        let rows = ItemsView(Array(0..<count)) { Text("Row \($0)").height(80) }
+        return footed ? rows.footer { Text("Loading more") } : rows
+    }
+
+    /// A list at its end stays there though a footer ends it, and one near its end stands no further than it reaches.
+    func testAListStandsWithinItsReachAsItsSidesTurn() throws {
+        for footed in [true, false] {
+            let host = UIKitRuntime.running(reducesMotion: true) {
+                footed ? Self.rows(60, footed: true) : Self.rows(60, footed: false).layout(.grid(minimumItemWidth: 120, spacing: 0))
+            }
+            defer { host.finish() }
+            let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
+            let list = items.collection
+            let end = { max(0, list.contentSize.height - list.bounds.height) }
+            items.applyClearance(Clearance(top: 0, left: footed ? 0 : 90, bottom: 0, right: 0))
+            for step in 1...80 {
+                list.contentOffset.y = min(max(0, end() - (footed ? 0 : 100)), Double(step) * 80)
+                list.layoutIfNeeded()
+            }
+            items.applyClearance(Clearance(top: 0, left: footed ? 90 : 0, bottom: 0, right: 0))
+            list.layoutIfNeeded()
+            XCTAssertLessThanOrEqual(list.contentOffset.y, end() + 1, "past its end, footed \(footed)")
+            if footed { XCTAssertEqual(list.contentOffset.y, end(), accuracy: 1, "at its end") }
+        }
+    }
+
+    /// A list the user scrolled keeps its rows as it gains a footer and loses it, its layout made anew each time - and so does
+    /// one whose entries come in the same change.
+    func testAListTheUserScrolledKeepsItsRowsAsAFooterComesAndGoes() throws {
+        let (loading, count) = (State(wrappedValue: false), State(wrappedValue: 60))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            Self.rows(count.wrappedValue, footed: loading.wrappedValue)
+        }
+        defer { host.finish() }
+        let list = try XCTUnwrap(host.views(UIKitItemsView.self).first).collection
+        host.settle { !list.visibleCells.isEmpty }
+        for step in 1...30 {
+            list.contentOffset.y = Double(step) * 80
+            list.layoutIfNeeded()
+        }
+        let top = { list.indexPathForItem(at: CGPoint(x: list.bounds.midX, y: list.contentOffset.y + 1))?.item }
+        let before = try XCTUnwrap(top())
+        for (footed, rows) in [(true, 60), (false, 80)] {
+            (loading.wrappedValue, count.wrappedValue) = (footed, rows)
+            host.runtime.pump.turn()
+            for _ in 0..<3 { host.frame() }
+            list.layoutIfNeeded()
+            XCTAssertEqual(top(), before, "footed \(footed), \(rows) rows")
+        }
+    }
+
+    /// The end is not reached by a layout guessing at it: a list well short of its end tells none as its sides turn.
+    func testNoEndIsReachedAsAListsSidesTurn() throws {
+        let reached = State(wrappedValue: 0)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            Self.rows(60, footed: false).onEndReached { reached.wrappedValue += 1 }
+        }
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
+        let list = items.collection
+        items.applyClearance(Clearance(top: 0, left: 0, bottom: 0, right: 0))
+        for step in 1...40 {
+            list.contentOffset.y = Double(step) * 80
+            list.layoutIfNeeded()
+        }
+        for _ in 0..<3 { host.frame() }
+        XCTAssertEqual(reached.wrappedValue, 0, "short of its end")
+        items.applyClearance(Clearance(top: 0, left: 90, bottom: 0, right: 0))
+        for _ in 0..<5 { host.frame() }
+        XCTAssertEqual(reached.wrappedValue, 0, "its end only guessed at")
+    }
+
     /// A list with entries that UIKit lays out with no room says so once the host rests: one in a column with no height of its own, one whose column was given none. A list given its
     /// height says nothing.
     func testAListLaidOutWithNoRoomIsSaidOnce() throws {

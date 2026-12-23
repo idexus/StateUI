@@ -55,10 +55,13 @@ layout insets its sections by the safe area unless told otherwise
 
 A layout made again guesses every size it had measured, so the offset the list
 stood at is another item's: a list scrolled to its thirtieth row stood at its
-forty-sixth as a phone lay down. So the list is told where it stands by what it
-shows (`Place`): at its end, which the room's own rule keeps, or its first item in
-sight and how far past what is kept clear it begins, stood there again as
-the items on the way are measured.
+forty-sixth as a phone lay down. So as its sides turn the list is told where it
+stands by what it shows (`Place`): at its start, whatever its header's height
+is now; at its end, which the room's own rule keeps; or its first item in
+sight and how far past what is kept clear it begins, stood there again, no
+further than the list reaches, as the items on the way are measured. A header
+or a footer come makes the layout again at the same width, and UIKit keeps what
+it measured.
 
 ## An item's actions
 
