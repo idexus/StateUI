@@ -116,7 +116,7 @@ struct UIKitToolbarAction {
             return item
         }
         if isRoom {
-            let room: UIBarButtonItem = roomWidth.map { .fixedSpace(CGFloat($0)) } ?? .flexibleSpace()
+            let room: UIBarButtonItem = roomWidth.map { .fixedSpace(CGFloat($0)) } ?? .freeSpace()
             room.identifier = Self.roomIdentifier
             return room
         }

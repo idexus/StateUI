@@ -60,7 +60,7 @@ struct UIKitBottomToolbar {
         let held = { (items: [UIBarButtonItem]) in items.map { $0.customView as? UIKitBarSearchHolder } }
         let (before, after) = (held(standing), held(wanted))
         guard let search = after.lazy.compactMap({ $0 }).first else { return sets(wanted) }
-        if before.elementsEqual(after, by: ===), zip(standing, wanted).allSatisfy({ $0.isRoom == $1.isRoom }) {
+        if before.elementsEqual(after, by: ===), zip(standing, wanted).allSatisfy({ $0.room == $1.room }) {
             for (item, now) in zip(standing, wanted) where !(item.customView is UIKitBarSearchHolder) { item.take(now) }
             return
         }
@@ -106,28 +106,37 @@ struct UIKitBottomToolbar {
         // The free room stands between the edges unless an edge's room takes it; the edges stay told apart either way.
         // A search the system stands as a field takes that room itself.
         let taken = systemStandsItsSearch && search?.collapses == false
-        let between = !measuring && freeRoom.betweenEdges && !taken ? UIBarButtonItem.flexibleSpace() : UIBarButtonItem.fixedSpace(0)
+        let between = !measuring && freeRoom.betweenEdges && !taken ? UIBarButtonItem.freeSpace() : UIBarButtonItem.fixedSpace(0)
         between.identifier = Self.betweenIdentifier
         return leading.isEmpty && trailing.isEmpty ? [] : leading + [between] + trailing
     }
 }
 
 extension UIBarButtonItem {
-    /// Whether it is room among a bar's items: a space, holding nothing.
-    fileprivate var isRoom: Bool {
-        customView == nil && image == nil && (title ?? "").isEmpty && primaryAction == nil && menu == nil
+    /// The kind of room it is among a bar's items: a space of a width or one as wide as is free, which nothing turns
+    /// into the other; nil for an item holding something.
+    fileprivate var room: UIBarButtonItem.SystemItem? {
+        guard customView == nil, image == nil, (title ?? "").isEmpty, primaryAction == nil, menu == nil else { return nil }
+        return tag == Self.freeRoom ? .flexibleSpace : .fixedSpace
+    }
+
+    private static let freeRoom = 1
+
+    /// A space as wide as the bar leaves free, told apart from one of a width.
+    static func freeSpace() -> UIBarButtonItem {
+        let space = UIBarButtonItem.flexibleSpace()
+        space.tag = freeRoom
+        return space
     }
 
     /// Shows what `other` shows, standing where it stands.
     fileprivate func take(_ other: UIBarButtonItem) {
-        if let view = other.customView {
-            customView = view
-        } else {
-            primaryAction = other.primaryAction
-            (title, image, landscapeImagePhone) = (other.title, other.image, other.landscapeImagePhone)
-            (menu, preferredMenuElementOrder) = (other.menu, other.preferredMenuElementOrder)
-            (changesSelectionAsPrimaryAction, isSelected) = (other.changesSelectionAsPrimaryAction, other.isSelected)
-        }
+        primaryAction = other.primaryAction
+        (title, image, landscapeImagePhone) = (other.title, other.image, other.landscapeImagePhone)
+        (menu, preferredMenuElementOrder) = (other.menu, other.preferredMenuElementOrder)
+        (changesSelectionAsPrimaryAction, isSelected) = (other.changesSelectionAsPrimaryAction, other.isSelected)
+        // A view shows in place of all these: words that became a button take theirs away.
+        if customView !== other.customView { customView = other.customView }
         (isEnabled, tintColor, width) = (other.isEnabled, other.tintColor, other.width)
         (accessibilityIdentifier, identifier) = (other.accessibilityIdentifier, other.identifier)
         hidesSharedBackground = other.hidesSharedBackground

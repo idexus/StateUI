@@ -287,6 +287,89 @@ final class UIKitBarSearchTests: XCTestCase {
             XCTAssertEqual(bars(split), 1, "on one bar")
         }
     }
+
+    /// A SEARCH WHOSE PAGE LEFT THE SCREEN TAKES NO KEYBOARD AS IT COMES BACK: one given the keyboard again as its
+    /// toolbar's items were set waits for it only while its page stands.
+    func testASearchWhosePageLeftWaitsForNoKeyboard() throws {
+        let host = page(.top)
+        defer { host.finish() }
+        let page = try XCTUnwrap(controller(in: host) as? UIKitPageController)
+        let bar = UIKitBarSearchView(frame: .zero)
+        let holder = UIKitBarSearchHolder(bar)
+        holder.take()
+        page.toolbarItems = [UIBarButtonItem(customView: holder)]
+        holder.typeOn()
+        XCTAssertTrue(holder.isTypedIn, "off its window, it waits")
+
+        page.viewDidDisappear(false)
+        XCTAssertFalse(holder.isTypedIn, "its page left")
+        try XCTUnwrap(page.view.window).addSubview(holder)
+        XCTAssertFalse(bar.searchTextField.isFirstResponder, "back, it takes no keyboard")
+        holder.removeFromSuperview()
+    }
+
+    /// WORDS BESIDE A TOOLBAR'S SEARCH THAT TURN INTO A BUTTON ARE A BUTTON, and words again: an item turned in place
+    /// shows what it stands for now, never what it showed before.
+    func testWordsBesideASearchTurnIntoAButton() throws {
+        let (query, saved) = (query, State(wrappedValue: true))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    if saved.wrappedValue { Text("Saved") } else { Button("Save") {} }
+                    SearchField(query.projectedValue).id("search")
+                }
+                .width(340)
+            }
+        }
+        defer { host.finish() }
+        let items = {
+            ((host.runtime.tree.root?.first(type: .toolbar)?.native as? UIKitElement)?.view as? UIToolbar)?.items ?? []
+        }
+        let words = { items().lazy.compactMap { $0.customView as? UIKitBarLabel }.first }
+        let button = { items().first { $0.title == "Save" || $0.primaryAction?.title == "Save" } }
+        host.settle { words() != nil }
+        XCTAssertNotNil(words(), "the words")
+        for _ in 0..<2 {
+            saved.wrappedValue = false
+            host.settle { button() != nil }
+            XCTAssertNotNil(button(), "the button")
+            XCTAssertNil(words(), "the button alone, not the words before it")
+            saved.wrappedValue = true
+            host.settle { words() != nil && button() == nil }
+            XCTAssertNotNil(words(), "the words again")
+            XCTAssertNil(button(), "and no button under them")
+        }
+    }
+
+    /// ROOM BESIDE A TOOLBAR'S SEARCH THAT TURNS FROM FREE INTO FIXED IS FIXED, and free again.
+    func testRoomBesideASearchTurnsItsKind() throws {
+        let (query, fixed) = (query, State(wrappedValue: false))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                Toolbar {
+                    Button("Add") {}
+                    if fixed.wrappedValue { Spacer().width(20) } else { Spacer() }
+                    SearchField(query.projectedValue).id("search")
+                }
+                .width(340)
+            }
+        }
+        defer { host.finish() }
+        let widths = {
+            (((host.runtime.tree.root?.first(type: .toolbar)?.native as? UIKitElement)?.view as? UIToolbar)?.items ?? [])
+                .filter { $0.customView == nil && ($0.title ?? "").isEmpty && $0.primaryAction == nil }.map(\.width)
+        }
+        host.settle { !widths().isEmpty }
+        XCTAssertFalse(widths().contains(20), "free: \(widths())")
+        for _ in 0..<2 {
+            fixed.wrappedValue = true
+            host.settle { widths().contains(20) }
+            XCTAssertTrue(widths().contains(20), "fixed: \(widths())")
+            fixed.wrappedValue = false
+            host.settle { !widths().contains(20) }
+            XCTAssertFalse(widths().contains(20), "free again: \(widths())")
+        }
+    }
 }
 
 /// A page whose search stands on a toolbar beside a button for the words it holds: enabled by them, or come with them.

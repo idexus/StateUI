@@ -146,6 +146,11 @@ final class UIKitBarSearchHolder: UIView {
     }
     private var typesOn = false
 
+    /// Its page left the screen: the keyboard waits for it no more.
+    func leavesItsPage() {
+        typesOn = false
+    }
+
     private func takeKeyboard() {
         guard typesOn, bar.window != nil else { return }
         // Another field took the keyboard meanwhile: it is that one's.

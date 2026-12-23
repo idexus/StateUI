@@ -40,6 +40,8 @@ final class UIKitToolbarView: UIToolbar {
         UIKitBottomToolbar.turn(items ?? [], into: styled(bar.items())) { setItems($0, animated: false) }
         styled(measuringItems)
         invalidateIntrinsicContentSize()
+        // The room its search is given is the other items' to leave: worked out again as they turned in place.
+        setNeedsLayout()
     }
 
     /// UIKit keeps a button holding a view of its own once its bar is gone, unless the bar laid out without it: each lets
