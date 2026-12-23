@@ -289,7 +289,7 @@ final class UIKitBarSearchTests: XCTestCase {
     }
 
     /// A SEARCH WHOSE PAGE LEFT THE SCREEN TAKES NO KEYBOARD AS IT COMES BACK: one given the keyboard again as its
-    /// toolbar's items were set waits for it only while its page stands - on a bar of the page's and in its content alike.
+    /// toolbar's items were set waits for it only while its page stands, in the page's content as on its bars.
     func testASearchWhosePageLeftWaitsForNoKeyboard() throws {
         let query = query
         let host = UIKitRuntime.running(reducesMotion: true) {

@@ -40,10 +40,11 @@ final class UIKitElement: NativeElement {
     }
     private var searchHolder: UIKitBarSearchHolder?
 
-    /// The page this element is, or stands on, left the screen: no search on its toolbars waits for the keyboard.
+    /// The page this element is, or stands on, left the screen: no search on its toolbars waits for the keyboard. A sheet
+    /// it presents stands on a page of its own.
     func searchesLeave() {
         searchHolder?.leavesItsPage()
-        for child in element.children + element.slots { child.uiKit.searchesLeave() }
+        for child in element.children + element.slots where child.type != .sheet { child.uiKit.searchesLeave() }
     }
 
     /// The search controller standing `bar`, this search's, on a page's bar: made as one first asks for it and kept here,
