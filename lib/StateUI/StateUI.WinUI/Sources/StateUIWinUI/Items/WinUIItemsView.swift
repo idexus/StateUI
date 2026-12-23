@@ -131,6 +131,8 @@ final class WinUIItemsView: WinUILayoutView, InsetScroller {
         room.keepClear(clearance, from: standing)
         self.clearance = clearance
         padList()
+        // WinUI arranges no view whose own place stands: the list's rows alone turned.
+        invalidateArrange()
     }
 
     /// The list's padding keeping its clearance clear: WinUI mirrors its sides right to left, so they are the start's

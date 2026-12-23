@@ -745,18 +745,9 @@ final class ItemHoldersTests: XCTestCase {
         XCTAssertEqual(holders.roomChanged(), stood)
     }
 
-    /// THE END A LIST SHOWED STANDS WHILE NO ENTRY COMES AFTER IT: one come past it is the user's to scroll to, and a list
-    /// showing another part of itself has no end to keep.
-    func testTheEndAListShowedStandsUntilAnEntryComesAfterIt() {
-        XCTAssertFalse(holders.endStands, "nothing told yet")
-        holders.showing([token(98, in: holders), token(99, in: holders)])
-        XCTAssertTrue(holders.endStands)
-        holders.showing([token(50, in: holders)])
-        XCTAssertFalse(holders.endStands)
-    }
-
-    /// Entries that come after the end shown move it from under the list, though the list has told nothing since.
-    func testAnEntryComeAfterTheEndShownLetsItGo() throws {
+    /// THE END A LIST HAD STANDS WHILE NO ENTRY COMES AFTER IT: one come past it is the user's to scroll to, though the list has
+    /// told nothing since; and it stands though the scroll that reached it is told only later.
+    func testTheEndAListHadStandsUntilAnEntryComesAfterIt() throws {
         Shrinking.count = 10
         ShrinkingApplication.register()
         let runtime = HostRuntime.still()
@@ -764,14 +755,17 @@ final class ItemHoldersTests: XCTestCase {
         runtime.pump.turn()
         let holders = ItemHolders(try XCTUnwrap(runtime.tree.root?.first(type: .itemsView)), in: runtime)
         holders.takeEntries()
-        holders.showing([token(9, in: holders)])
-        XCTAssertTrue(holders.endStands)
+        XCTAssertFalse(holders.endStands, "nothing told yet")
+        holders.showing([token(0, in: holders)])
+        XCTAssertTrue(holders.endStands, "scrolled there since, or not")
 
         Shrinking.count = 12
         Renderer.shared.setNeedsRender()
         runtime.pump.turn()
         holders.takeEntries()
-        XCTAssertFalse(holders.endStands)
+        XCTAssertFalse(holders.endStands, "two come after it")
+        holders.showing([token(11, in: holders)])
+        XCTAssertTrue(holders.endStands, "told with them")
     }
 }
 

@@ -623,4 +623,27 @@ final class UIKitItemsViewTests: XCTestCase {
         host.settle { drawn()[ids[0]] == stood[ids[1]] }
         XCTAssertEqual(drawn()[ids[0]], stood[ids[1]], "row 0 ends where row 1 stood")
     }
+
+    /// A grid the user left at its end stays there as it grows narrower alone: its items stand in more rows, its height the same.
+    func testAGridLeftAtItsEndStaysThereAsItGrowsNarrower() throws {
+        let width = State(wrappedValue: 300.0)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                ItemsView(Array(0..<60)) { Text("Item \($0)").height(44) }
+                    .layout(.grid(minimumItemWidth: 90, spacing: 0))
+                    .width(width.wrappedValue).height(220)
+            }
+        }
+        defer { host.finish() }
+        let list = try XCTUnwrap(host.views(UIKitItemsView.self).first).collection
+        host.settle { !list.visibleCells.isEmpty }
+        let end = { max(0, list.contentSize.height - list.bounds.height) }
+        for _ in 0..<5 {
+            list.contentOffset.y = end()
+            list.layoutIfNeeded()
+        }
+        width.wrappedValue = 200
+        host.settle { list.bounds.width == 200 && list.contentSize.height > 1200 }
+        XCTAssertEqual(list.contentOffset.y, end(), accuracy: 1, "its last row left as it grew narrower")
+    }
 }

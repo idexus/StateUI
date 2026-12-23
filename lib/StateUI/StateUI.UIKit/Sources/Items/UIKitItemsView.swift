@@ -59,9 +59,13 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         // At its end it stays there, before its cells are laid out in the room: the last would end showing and come back.
         // The item the program scrolled to stands again.
         let size = Size(width: bounds.width, height: bounds.height)
-        if let end = room.turned(to: size, standing: kept.stands(collection), within: 1)?.end, !gliding, !glideOwed {
-            guard holders.keepsItsEnd() else { return collection.setContentOffset(kept.native(of: end), animated: false) }
-            return settle()
+        let turn = room.turned(to: size, standing: kept.stands(collection), within: 1)
+        if let turn, turn.end != nil || turn.wasAtEnd && holders.endStands, !gliding, !glideOwed {
+            if holders.keepsItsEnd() { return settle() }
+            // Its entries stand in other rows in the new width: its end is known once they do.
+            if turn.end == nil { collection.layoutIfNeeded() }
+            let end = turn.end ?? kept.stands(collection).reach
+            return collection.setContentOffset(kept.native(of: end), animated: false)
         }
         roomChanged()
     }

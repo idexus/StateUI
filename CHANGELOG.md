@@ -1514,7 +1514,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   the user's. Both show the value the state holds.
 
 - **A list at its end stays there as its columns turn.** A grid a rail or a narrower window left fewer columns moved its
-  last items out of sight on Android, macOS, Windows and the Web.
+  last items out of sight.
+- **A grid's items stand in their columns on Windows,** wherever it is scrolled as its width turns. A scrolled grid began
+  a row with the item it held on to, and every row in view stood a column or two off until the grid was scrolled to its
+  start.
+- **A toggle on a bar with a picture for off alone shows it,** and stands out as on where it has none: it showed its words
+  alone both ways.
 - **A scroll to a far item is answered on Android** where what the list keeps clear turns before it arrives: the list
   stayed at its old place, and the line after `try await list.scroll(to:)` never ran.
 - **A tab picker given a color still shows what is selected on Android.** With `.textColor` alone every tab looked alike.

@@ -332,7 +332,9 @@ final class UIKitDriver: HostDriver {
             else { throw DriverCannot(act, on: element) }
             items.tapForTesting(identity)
         case (.choose(let place), let items as UIKitItemsView): items.chooseForTesting(place)
-        case (.scroll(let target), let items as UIKitItemsView): items.scrollForTesting(to: target)
+        case (.scroll(let target), let items as UIKitItemsView):
+            items.scrollViewWillBeginDragging(items.collection)
+            items.scrollForTesting(to: target)
         // UIKit lets a touch reach no control that is not enabled.
         case (.activate, let button as UIKitButtonView): if button.isEnabled { button.sendActions(for: .primaryActionTriggered) }
         // A selection made as a finger makes it: the range set, which UIKit tells the view's delegate.

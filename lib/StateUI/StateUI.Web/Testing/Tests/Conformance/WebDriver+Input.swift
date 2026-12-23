@@ -117,6 +117,7 @@ extension WebDriver {
             }
             try click(Int32(node))
         case (.scroll(let offset), is WebItemsView):
+            try WebBrowser.run("e.dispatchEvent(new WheelEvent('wheel', {bubbles: true}))", on: e)
             try WebBrowser.run("e.scrollTo(\(offset.x), \(offset.y))", on: e)
             WebBrowser.pause()
         case (.scroll(let offset), is WebScrollView):

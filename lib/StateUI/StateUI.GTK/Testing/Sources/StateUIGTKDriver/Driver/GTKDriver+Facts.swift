@@ -67,6 +67,11 @@ extension GTKDriver {
         }
         guard let root = gtk_widget_get_root(view.widget) else { throw NotPlaced(element) }
         runtime?.layOut()
+        // A cell a list keeps past what it shows holds the place it last had, and stands nowhere.
+        if gtk_widget_get_mapped(view.widget) == 0,
+           let list = (element.enclosing(type: .itemsView)?.native as? GTKElement)?.view, gtk_widget_get_mapped(list.widget) != 0 {
+            throw NotPlaced(element)
+        }
         var bounds = graphene_rect_t()
         let window = UnsafeMutableRawPointer(root).assumingMemoryBound(to: GtkWidget.self)
         guard gtk_widget_compute_bounds(view.widget, window, &bounds) != 0 else {

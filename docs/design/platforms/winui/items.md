@@ -19,10 +19,10 @@ selected, so a header or a footer can be: such a selection is not the user's,
 and the list shows the tree's selection again; opening one is heard by nobody.
 
 A list is a vertical `StackLayout`, a row a horizontal one, `spacing` apart,
-and a grid a `UniformGridLayout` of items at least the narrowest width,
-`spacing` apart both ways, stretched to share the width. WinUI's lists know
-no sections: a header or a footer stands among the items, in a grid in a cell
-of its own, and a uniform grid gives every item the first one's height.
+and a grid the relay's own `VirtualizingLayout` ([a grid's
+rows](#a-grids-rows)). WinUI's lists know no sections: a header or a footer
+stands among the items, in a grid in a cell of its own, and a grid gives every
+item the first one's height.
 
 The selection is WinUI's own - none, one or many - told back in the list's
 order; what the host selects is told nobody. A click opens an item, and
@@ -107,7 +107,36 @@ changes, so a bar beside the page shows its line while items go on
 past it ([a bar at the foot](../../host/layout.md#a-bar-at-the-foot)). Where
 it stood at its end as its room turns, its view moves on to its end,
 unanimated ([a scroller's
-end](../../host/layout.md#a-scrollers-end)).
+end](../../host/layout.md#a-scrollers-end)). A rail beside it turns only the
+list's padding, and WinUI arranges no view whose own place stands, so the host
+asks for the arrangement itself.
+
+## A grid's rows
+
+A grid is a layout of the relay's (`ItemsGrid`), WinUI's own way to give an
+`ItemsView` one: as many columns as the host layer counts in the width
+(`ItemsGridArithmetic`), sharing it, and rows as tall as the first item. An item
+stands by its place among the items alone - its row and its column worked out
+from its index - so the items realized are those of the rows in view, and the
+list's extent is exact however far it has scrolled.
+
+WinUI's `UniformGridLayout` lays its rows out from an anchor instead: the item
+the scroller holds on to, the one brought into view, or the last of all where
+the room grew past the rows it reaches. As the columns turn it begins a row with
+that item, though its place is another column's, and every row above follows it -
+until the first item is realized again and the grid jumps. Turning the
+scroller's anchoring off does not help: `ItemsView` turns it on again as it
+brings an item.
+
+An item brought into view from out of it is realized where it stands
+(`RecommendedAnchorIndex`), beside the rows in view, for the scroller to move
+there.
+
+The rows in view are those WinUI asks for and those the scroller shows, read
+from it. WinUI's repeater hears of no other view while a scroll it saw starting
+is under way, and never asks again: a grid whose columns turn meanwhile, as a
+window's edge is dragged, would stand empty at its end. A view moved to a row
+that is not laid out asks for the layout.
 
 ## A cell
 

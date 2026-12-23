@@ -340,7 +340,12 @@ final class GTKItemsView: GTKLayoutView, InsetScroller {
             if let across = gtk_scrolled_window_get_hadjustment(scrolled) { gtk_adjustment_set_value(across, end.x) }
             if let down = gtk_scrolled_window_get_vadjustment(scrolled) { gtk_adjustment_set_value(down, end.y) }
         }
-        if let target = holders.roomChanged() { _ = stand(target.identity, alignment: target.alignment) }
+        // Its last entry stands at its end again, whatever row it stands in now; an item the program stood stays the program's.
+        if turn.wasAtEnd, holders.endStands {
+            if holders.keepsItsEnd() { bring(glides: false) } else { scroll(to: holders.identities.count - 1) }
+        } else if let target = holders.roomChanged() {
+            _ = stand(target.identity, alignment: target.alignment)
+        }
     }
 
     /// The room its items stand in.
@@ -578,19 +583,25 @@ final class GTKItemsView: GTKLayoutView, InsetScroller {
 
     /// Brings the item the host layer holds scrolled to into view, gliding there where it is laid out and `glides`.
     private func bring(glides: Bool) {
-        guard let list, let target = holders.scrollTarget,
+        guard list != nil, let target = holders.scrollTarget,
               let place = holders.identities.firstIndex(of: target.identity)
         else { return }
         if glides, let standing = standing(of: target.identity, alignment: target.alignment), let to = standing.to {
             glide(standing.adjustment, to: to)
             return
         }
+        scroll(to: place)
+        settle()
+    }
+
+    /// Has GTK bring the entry at `place` into view, laying it out where it is not.
+    private func scroll(to place: Int) {
+        guard let list, place >= 0 else { return }
         if case .grid = shape {
             gtk_grid_view_scroll_to(list.opaque, guint(place), GTK_LIST_SCROLL_NONE, nil)
         } else {
             gtk_list_view_scroll_to(list.opaque, guint(place), GTK_LIST_SCROLL_NONE, nil)
         }
-        settle()
     }
 
     /// Glides the scrolled window from where it stands to `target`, libadwaita's timed animation of its adjustment;

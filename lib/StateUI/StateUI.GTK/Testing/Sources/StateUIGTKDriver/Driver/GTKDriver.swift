@@ -385,7 +385,9 @@ final class GTKDriver: HostDriver {
         case (.choose(let place), let tabs as GTKTabView): try tabs.choose(place, on: element)
         case (.toggle, let split as GTKSidebarView): split.toggleAsUser()
         case (.choose(let place), let picker as any GTKChoosing): picker.choose(place)
-        case (.scroll(let offset), let items as GTKItemsView): try scroll(items, to: offset, on: element, act)
+        case (.scroll(let offset), let items as GTKItemsView):
+            items.holders.userScrolled()
+            try scroll(items, to: offset, on: element, act)
         case (.scroll(let offset), let scrollView as GTKScrollView): try scroll(scrollView, to: offset, on: element, act)
         case (.choose(let place), let items as GTKItemsView): try choose(place, in: items, on: element)
         default: throw DriverCannot(act, on: element)

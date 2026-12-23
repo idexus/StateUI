@@ -333,13 +333,14 @@
         return true
     }
 
-    /// The last entry, where it was in view as the host last told the entries in view; nil where it was not.
-    private var endInView: String?
+    /// The entry the list ended by as the host last told the entries in view; nil before it told any.
+    private var endTold: String?
 
-    /// Whether the entry the list last showed at its end ends it still, none come after it: a list at its end as its room
-    /// turns stays by that entry, and follows nothing that comes.
+    /// Whether the list ends by the entry it ended by as its host last told what shows, none come after it: a list at its end
+    /// as its room turns stays by that entry, and follows nothing that comes. Where it stands is its host's to say, and that
+    /// may be told a frame later.
     /// Design: docs/design/host/layout.md#a-scrollers-end
-    public var endStands: Bool { endInView != nil && endInView == identities.last }
+    public var endStands: Bool { endTold != nil && endTold == identities.last }
 
     /// The user moved the list: where it stands is theirs.
     public func userScrolled() {
@@ -532,8 +533,8 @@
     public func viewportMoved() { runtime?.frames.laidOut() }
 
     /// The entries reported by the native viewport for end detection.
-    public func showing(_ inView: some Collection<String>) {
-        endInView = identities.last.flatMap { inView.contains($0) ? $0 : nil }
+    public func showing(_ inView: some Sequence<String>) {
+        endTold = identities.last
         guard let element, let runtime else { return }
         runtime.frames.laidOut()
         guard element.handler(.endReached) != nil else { return }

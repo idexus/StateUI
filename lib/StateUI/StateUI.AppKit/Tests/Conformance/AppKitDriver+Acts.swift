@@ -43,7 +43,9 @@ extension AppKitDriver {
             let row = try shownRow(place, of: element)
             guard let menu = row.menu else { throw DriverCannot(act, on: element) }
             menu.performActionForItem(at: menu.index(of: row))
-        case (.scroll(let target), let items as AppKitItemsView): items.scrollForTesting(to: target)
+        case (.scroll(let target), let items as AppKitItemsView):
+            items.holders.userScrolled()
+            items.scrollForTesting(to: target)
         case (.activate, _): try activate(element, view)
         case (.pressKeys(let shortcut), _): try pressKeys(shortcut, on: element, view)
         case (.toggle, let toggle as AppKitSwitchView): _ = toggle.control.accessibilityPerformPress()

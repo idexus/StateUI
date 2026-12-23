@@ -284,6 +284,11 @@ enum WinUICallbacks {
             itemsShowing: { view, first, last in
                 MainActor.assumeIsolated { WinUIItemsListView.owner(of: view)?.showing(Int(first)...Int(last)) }
             },
+            itemsColumns: { width, minimum, spacing, columns, column in
+                let count = ItemsGridArithmetic.columns(width: width, minimumItemWidth: minimum, spacing: spacing)
+                columns?.pointee = Int32(count)
+                column?.pointee = ItemsGridArithmetic.columnWidth(width: width, columns: count, spacing: spacing)
+            },
             keyTaken: { view, key, modifiers in
                 MainActor.assumeIsolated {
                     (WinUIView.find(view) as? WinUITitleBarView)?.takesKey(key: key, modifiers: modifiers) == true

@@ -37,7 +37,9 @@ extension AndroidDriver {
                 throw DriverCannot(act, on: element)
             }
             _ = Java.callBool(cell.reference, JavaAPI.performClick)
-        case (.scroll(let target), let items as AndroidItemsView): items.scrollForTesting(to: target)
+        case (.scroll(let target), let items as AndroidItemsView):
+            items.holders.userScrolled()
+            items.scrollForTesting(to: target)
         case (.endContent, let web as AndroidWebView): try Self.endContent(of: web)
         case (.activate, _) where [.menuItem, .menuToggle, .toolbarButton, .toolbarToggle].contains(element.type): try choose(element)
         case (.choose(let place), _) where element.type == .menuPicker: try heldRow(place, of: element).choose()

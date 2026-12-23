@@ -548,6 +548,7 @@ final class WinUIDriver: HostDriver {
     private func scroll(_ items: WinUIItemsView, to target: Point) {
         let reach = items.standing.reach
         let landing = Point(x: min(max(target.x, 0), reach.x), y: min(max(target.y, 0), reach.y))
+        items.holders.userScrolled()
         items.scrollForTesting(to: target)
         runtime?.settle {
             let offset = items.standing.offset

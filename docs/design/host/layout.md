@@ -1307,8 +1307,8 @@ A room narrower alone, or a rail beside it, takes nothing of a list's way and st
 moves its end: a grid stands its items in fewer columns and more rows, words wrap
 onto more lines. The turn therefore says whether the scroller stood at its end
 (`ScrollerRoom.Turn.wasAtEnd`), and a list brings its last entry there again
-wherever it stands now - as long as no entry came after the one it last showed
-there (`ItemHolders.endStands`): a list still follows nothing it loaded. The browser
+wherever it stands now - as long as no entry came after the one it ended by when
+its host last told what shows (`ItemHolders.endStands`): a list still follows nothing it loaded. The browser
 has laid the entries out anew by the time it tells the size, so its list remembers
 the entry it last stood at its end by.
 

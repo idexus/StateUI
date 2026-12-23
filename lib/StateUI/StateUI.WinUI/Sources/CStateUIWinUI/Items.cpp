@@ -7,6 +7,7 @@
 // while the list lays its cells out.
 // Design: docs/design/platforms/winui/items.md
 
+#include "ItemsGrid.h"
 #include "Relay.h"
 
 #include <winrt/Windows.System.h>
@@ -366,7 +367,10 @@ extern "C" StateUIObjectRef stateui_winui_items_make(int64_t view) {
                 }));
                 scroller.ViewChanged(guarded("handling ViewChanged",
                     [weak, view](controls::ScrollView const &, IInspectable const &) {
-                    if (auto list = weak.get()) tellShowing(list, view);
+                    auto list = weak.get();
+                    if (!list) return;
+                    if (cellsOf(list)->layoutKind == StateUIItemsLayoutKindGrid) itemsGridViewed(list);
+                    tellShowing(list, view);
                 }));
                 // Entries changed stand in view once laid out, where the view may not move at all.
                 scroller.ExtentChanged(guarded("handling ExtentChanged",
@@ -440,12 +444,7 @@ extern "C" void stateui_winui_items_set_layout(
             if (!list) return;
             cells->layoutKind = layoutKind;
             if (layoutKind == StateUIItemsLayoutKindGrid) {
-                controls::UniformGridLayout grid;
-                grid.MinItemWidth(minimumItemWidth);
-                grid.MinColumnSpacing(spacing);
-                grid.MinRowSpacing(spacing);
-                grid.ItemsStretch(controls::UniformGridLayoutItemsStretch::Fill);
-                list.Layout(grid);
+                list.Layout(itemsGrid(list, minimumItemWidth, spacing));
             } else {
                 controls::StackLayout stack;
                 stack.Orientation(layoutKind == StateUIItemsLayoutKindRow ? controls::Orientation::Horizontal : controls::Orientation::Vertical);
