@@ -52,8 +52,10 @@ final class StateChannel {
     var deferred: [Int: Deferred] = [:]
 
     /// One lane's write that waits for the hand, numbered among the channel's runs: what waits for it waits by its number.
+    /// The lanes of one write - known by the first of their numbers, `write` - go on as one run.
     struct Deferred {
         let number: Int
+        let write: Int
         var destination: Double
         var law: MotionLaw
         var completion: Int?
@@ -133,6 +135,7 @@ final class StateChannel {
         // a stop of it lets what waited go.
         if !held.isEmpty {
             var ended: [StateChannelCompletion] = []
+            let write = numbered + 1
             for lane in Set(values + destinations).sorted() where held[lane] != nil {
                 let former = deferred[lane]
                 let before = former?.completion
@@ -141,7 +144,7 @@ final class StateChannel {
                 } else {
                     numbered += 1
                     deferred[lane] = Deferred(
-                        number: numbered, destination: incoming.destination[lane], law: incoming.law,
+                        number: numbered, write: write, destination: incoming.destination[lane], law: incoming.law,
                         completion: changedCompletion ? incoming.completion : nil)
                     destination[lane] = incoming.destination[lane]
                     watch(numbered, .waits)

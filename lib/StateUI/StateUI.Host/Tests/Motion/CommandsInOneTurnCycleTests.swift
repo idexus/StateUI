@@ -273,6 +273,39 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(bench.standing).value, [1, 2])
         XCTAssertEqual(change.answered.settled, .settled, "nothing of the change's was cut short")
     }
+
+    /// TWO WRITES A HAND HOLDS BACK GO ON AS TWO: one cut short later ends its own change alone.
+    func testSeparatelyAppliedHeldWritesStaySeparateOnRelease() throws {
+        let table = State(wrappedValue: Table())
+        let panel = Control<Stack>()
+        bench.laid { VStack { self.layout(table) }.control(panel).node }
+        let x = try XCTUnwrap(table.projectedValue.x.motionChannel)
+
+        bench.hand(.began)
+        bench.hand(.changed, moved: Point(x: 30, y: 30))
+
+        let horizontal = try panel.presentationChange {
+            table.wrappedValue.x = 3
+        }
+        bench.frames(4)
+        XCTAssertEqual(horizontal.answered.applied, true)
+
+        let vertical = try panel.presentationChange {
+            table.wrappedValue.y = 2
+        }
+        bench.frames(4)
+        XCTAssertEqual(vertical.answered.applied, true)
+
+        bench.hand(.ended)
+        bench.frames(2)
+        try x.move(to: 1, linear(96))
+        bench.frames(40)
+
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value, [1, 2])
+        XCTAssertEqual(horizontal.answered.settled, .interrupted)
+        XCTAssertEqual(vertical.answered.settled, .settled,
+                       "the other write reached its destination")
+    }
 }
 
 extension CommandsInOneTurnCycleTests {

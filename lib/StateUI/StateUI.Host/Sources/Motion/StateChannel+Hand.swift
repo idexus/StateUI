@@ -80,17 +80,17 @@ extension StateChannel {
         halt(lanes.map(\.lane), as: .superseded, emit: emit)
 
         var thrown: [ReleasedLane] = []
-        var waiting: [(law: MotionLaw, completion: Int?, lanes: [Int], numbers: [Int])] = []
+        var waiting: [(write: Int, law: MotionLaw, completion: Int?, lanes: [Int], numbers: [Int])] = []
         for each in lanes where value.indices.contains(each.lane) {
             held[each.lane] = nil
             value[each.lane] = each.from
             if let sent = deferred.removeValue(forKey: each.lane) {
                 destination[each.lane] = sent.destination
-                if let group = waiting.firstIndex(where: { $0.completion == sent.completion && $0.law == sent.law }) {
+                if let group = waiting.firstIndex(where: { $0.write == sent.write }) {
                     waiting[group].lanes.append(each.lane)
                     waiting[group].numbers.append(sent.number)
                 } else {
-                    waiting.append((sent.law, sent.completion, [each.lane], [sent.number]))
+                    waiting.append((sent.write, sent.law, sent.completion, [each.lane], [sent.number]))
                 }
             } else {
                 destination[each.lane] = each.destination
