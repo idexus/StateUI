@@ -59,8 +59,12 @@
         var engines: [Int32: (sent: Int, lanes: Lanes)] = [:]
 
         /// The numbers the change sent that arrived, by state, until the layouts they run are looked at: a layout's children
-        /// may follow them on their own way.
+        /// may follow them on their own way; and those looked at since.
         var arrived: [Int32: Lanes] = [:]
+        var come: [Int32: Lanes] = [:]
+
+        /// What it sent that was sent on before its render, of the states that had a channel then.
+        let sentOn: [HostSentState]
 
         /// Whether nothing is left for the group's window to wait for.
         var awaitsNothing: Bool { touched.isEmpty && states.isEmpty && descriptions.isEmpty }
@@ -70,9 +74,10 @@
             members.isEmpty && runs.isEmpty && framesLeft == 0 && states.isEmpty && engines.isEmpty && arrived.isEmpty
         }
 
-        init(_ change: HostPresentationChange, root: UInt64) {
+        init(_ change: HostPresentationChange, root: UInt64, sentOn: [HostSentState]) {
             self.change = change
             self.root = root
+            self.sentOn = sentOn
         }
     }
 
@@ -84,6 +89,11 @@
 
     /// The layouts under the element `root` whose program one of the state's `lanes` runs, by mount: the tree's to say.
     var layouts: (_ state: Int32, _ lanes: Lanes, _ root: UInt64) -> [MountedElement] = { _, _, _ in [] }
+
+    /// The lanes of a state shown by the element `root` or under it, and where its channel stands, nil for a state of none:
+    /// the tree's to say.
+    var shown: (_ state: Int32, _ root: UInt64) -> Lanes = { _, _ in [] }
+    var standing: (_ state: Int32) -> HostChannelLanes? = { _ in nil }
 
     /// Whether anything reads where a view stands: the runtime's to say.
     var framesAreRead: () -> Bool = { false }
@@ -134,42 +144,63 @@
                 core.answer(change.settled, settled: .notPresented)
                 continue
             }
-            let group = Group(change, root: element.mount)
-            group.interrupted = change.sentOn.contains { lost in
-                tree.stateChannels.standing(lost.state) != nil
-                    && !tree.shownLanes(of: lost.state, under: element.mount).isDisjoint(with: Lanes(rawValue: lost.lanes))
-            }
-            for each in change.states {
-                let state = each.state
-                var landed = Lanes(rawValue: each.lanes).intersection(tree.shownLanes(of: state, under: element.mount))
-                guard !landed.isEmpty else { continue }
-
-                if let movement = core.engineMovement(of: state) {
-                    if movement.ended == nil {
-                        group.engines[state] = (movement.sent, landed)
-                    } else {
-                        group.arrived[state] = landed
-                    }
-                    continue
-                }
-                // What the render itself sent goes by a run yet to come, whatever carries it now.
-                let coming = landed.intersection(Lanes(rawValue: each.lanesToCome))
-                if !coming.isEmpty { group.states[state] = coming }
-                landed.subtract(coming)
-                for (number, lanes) in recent[state] ?? [:] where !lanes.isDisjoint(with: landed) {
-                    group.runs[Run(state: state, number: number)] = lanes.intersection(landed)
-                    landed.subtract(lanes)
-                }
-                let standing = tree.stateChannels.standing(state)
-                if let standing { landed.formIntersection(Lanes(Array(standing.destination.indices))) }
-                guard !landed.isEmpty else { continue }
-
-                // They stand where they were sent, or the channel comes with this very patch: only its runs are to come.
-                group.arrived[state] = landed
-                if standing == nil { group.states[state, default: []].formUnion(landed) }
-            }
-            opened.append(group)
+            opened.append(Group(change, root: element.mount, sentOn: change.sentOn.filter { standing($0.state) != nil }))
         }
+    }
+
+    /// Takes the movements of the numbers `group`'s writes sent, of the states its view shows now that its patch is applied:
+    /// those of a view the change brought, and none of one it took away.
+    private func takeNumbers(for group: Group) {
+        group.interrupted = group.interrupted || group.sentOn.contains {
+            !shown($0.state, group.root).isDisjoint(with: Lanes(rawValue: $0.lanes))
+        }
+        for each in group.change.states {
+            let state = each.state
+            var landed = Lanes(rawValue: each.lanes).intersection(shown(state, group.root))
+            guard !landed.isEmpty else { continue }
+
+            if let movement = core.engineMovement(of: state) {
+                if movement.ended == nil {
+                    group.engines[state] = (movement.sent, landed)
+                } else {
+                    group.arrived[state] = landed
+                }
+                continue
+            }
+            // What has yet to cross goes by a run yet to come, whatever carries it now.
+            let coming = landed.intersection(Lanes(rawValue: each.lanesToCome))
+            if !coming.isEmpty { group.states[state] = coming }
+            landed.subtract(coming)
+            for (number, lanes) in recent[state] ?? [:] where !lanes.isDisjoint(with: landed) {
+                group.runs[Run(state: state, number: number)] = lanes.intersection(landed)
+                landed.subtract(lanes)
+            }
+            let standing = standing(state)
+            if let standing { landed.formIntersection(Lanes(Array(standing.destination.indices))) }
+            guard !landed.isEmpty else { continue }
+
+            // They stand where they were sent.
+            group.arrived[state] = landed
+            if standing == nil { group.states[state, default: []].formUnion(landed) }
+        }
+    }
+
+    /// The changes that wait for numbers of `state`, for a layout those run: the ones on their way or just come - of a change
+    /// whose render is still to come too - and the ones whose children are waited for already.
+    /// Design: docs/design/host/layout.md#a-way-waited-for
+    func watches(of state: Int32) -> [LayoutProgramWatch] {
+        var watches = core.changesToCome.compactMap { change in
+            change.states.first { $0.state == state }.map {
+                LayoutProgramWatch(change: change.settled, coming: Lanes(rawValue: $0.lanes))
+            }
+        }
+        for group in opened + waiting {
+            var watch = LayoutProgramWatch(change: group.change.settled, come: group.come[state] ?? [])
+            watch.coming = (group.arrived[state] ?? []).union(group.states[state] ?? []).union(group.engines[state]?.lanes ?? [])
+            for (run, lanes) in group.runs where run.state == state { watch.coming.formUnion(lanes) }
+            if !watch.coming.isEmpty || !watch.come.isEmpty { watches.append(watch) }
+        }
+        return watches
     }
 
     /// What became of `lanes` of the run `number` of `state`, or of its write a hand holds back.
@@ -210,12 +241,7 @@
                 guard !own.isEmpty else { continue }
 
                 group.runs.take(own, of: run)
-                if result == .reached {
-                    group.arrived[state, default: []].formUnion(own)
-                } else if result != .detached || !opened.contains(where: { $0 === group }) {
-                    // What the change's own patch took away nobody interrupted.
-                    group.interrupted = true
-                }
+                if result == .reached { group.arrived[state, default: []].formUnion(own) } else { group.interrupted = true }
             }
             settle()
         }
@@ -327,6 +353,7 @@
     /// the layout pass - one whose patch reached nothing under its view is settled at once.
     public func close() {
         for group in opened {
+            takeNumbers(for: group)
             core.answer(group.change.applied, applied: true)
             group.framesLeft = group.awaitsNothing ? 0 : Self.layoutWindow
         }
@@ -397,7 +424,10 @@
     /// Design: docs/design/host/motion.md#a-change-and-what-it-started
     private func childrenFollow(in group: Group) {
         for (state, lanes) in group.arrived {
-            for layout in layouts(state, lanes, group.root) { group.members.formUnion(layout.ways(sentBy: lanes)) }
+            for layout in layouts(state, lanes, group.root) {
+                group.members.formUnion(layout.ways(sentBy: group.change.settled))
+            }
+            group.come[state, default: []].formUnion(lanes)
         }
         group.arrived.removeAll()
     }

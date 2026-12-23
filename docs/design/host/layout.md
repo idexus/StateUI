@@ -657,9 +657,8 @@ A change that moved a child has a number of its own (`LayoutProgramChange`),
 which the presentation sets out once ([bodies](#bodies)). Then the frame's
 own places are asked, so the arithmetic is asked last where the parameters
 stand. The parameters moving and a new room are asked once and are no
-change: the layout follows both at once - unless a view follows its place and more than one
-thing moved: then it is asked once more for each number that did, and once for them all
-([a way waited for](#a-way-waited-for)).
+change: the layout follows both at once. Only while a presentation change waits for its
+numbers is it asked once more, for what that change moved ([a way waited for](#a-way-waited-for)).
 
 The trap is measuring a change against where the children are shown. A
 child on its way is shown between two places, so every frame would be a
@@ -803,22 +802,26 @@ with no body, or - its view gone from the answer - otherwise; one whose view a d
 sends elsewhere is let go of by that description (`dropWays`). Nobody waiting, no way is
 kept.
 
-A way keeps the numbers of the parameters it was taken for (`Way.lanes`), and ends otherwise
-as one of them, standing elsewhere, puts its view elsewhere: the view was sent on. So each
-body notes which numbers sent it on its way or carried it along (`Body.carried`), and none
-where a press, a hand or the room did. The request says which moved each view
-(`LayoutProgramMoves`):
+A body notes the changes whose numbers sent it on its way or carried it along
+(`Body.senders`), and none where a press, a hand or the room did; a way keeps the change it
+was taken for, and ends otherwise as that change's numbers, sent on by something else, put
+its view elsewhere. So as the program is asked, the changes that wait for its parameters'
+numbers are named (`PresentationChanges.watches(of:)`, those whose render is still to come
+among them), and the request finds which views each moved (`LayoutProgramMoves`):
 
 ```text
-  one number moved, and nothing else        what moved, it moved
-  several, or the room or the description   asked again with each number held back where it stood:
-    too, and a view follows its place       what stands elsewhere then, that number moves; and with
-                                          all of them: what only that moves, any of them was enough for
+  nobody waits                            nothing is asked
+  only the change's own numbers moved     what moved, it moved
+  something else moved too                asked again without what the change sent: what stands
+                                          elsewhere then, the change moved
+  several changes' numbers moved          and once without all of theirs: a view only that keeps
+                                          back, any of them was enough for, and it is each one's
 ```
 
-The trap is asking which numbers a view's place depends on at two moments apart - where a
-number set out and where it arrived. A ring turned once around stands where it stood, and
-every view followed it all the way.
+The question is whose change, not which number: held back one by one, two numbers either of
+which is enough both look idle, and a third that moves beside them looks as guilty as they.
+The trap is asking it at two moments apart - where a number set out and where it arrived. A
+ring turned once around stands where it stood, and every view followed it all the way.
 
 ## At rest
 

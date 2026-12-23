@@ -99,7 +99,7 @@ final class PresentationChangeTests: XCTestCase {
             return try XCTUnwrap(Renderer.shared.takeChanges().first).states
         }
 
-        XCTAssertEqual(try sent { place.wrappedValue.y = 40 }, [HostSentState(state: place.number, lanes: 0b10)])
+        XCTAssertEqual(try sent { place.wrappedValue.y = 40 }, [HostSentState(state: place.number, lanes: 0b10, lanesToCome: 0b10)])
         XCTAssertEqual(try sent { place.wrappedValue = Point(x: 0, y: 40) }, [], "where it is going already")
 
         earlier.wrappedValue = 1
@@ -233,7 +233,8 @@ final class PresentationChangeTests: XCTestCase {
         let made = Renderer.shared.changes
         XCTAssertEqual(made.first?.states.count, 1, "the state shown, converted from the one written")
         shown.wrappedValue = 47
-        XCTAssertEqual(Renderer.shared.takeChanges(), made, "nor takes anything from the change before it")
+        XCTAssertEqual(Renderer.shared.changes, made, "nor takes anything from the change before it")
+        _ = Renderer.shared.takeChanges()
         _ = renders
     }
 
@@ -255,7 +256,8 @@ final class PresentationChangeTests: XCTestCase {
         _ = try panel.presentationChange { place.wrappedValue.y = 90 }
         let carried = Renderer.shared.takeChanges()
         XCTAssertEqual(carried.map(\.states), [
-            [HostSentState(state: place.number, lanes: 0b01)], [HostSentState(state: place.number, lanes: 0b10)],
+            [HostSentState(state: place.number, lanes: 0b01, lanesToCome: 0b01)],
+            [HostSentState(state: place.number, lanes: 0b10, lanesToCome: 0b10)],
         ])
         XCTAssertEqual(carried.map(\.sentOn), [[HostSentState(state: place.number, lanes: 0b10)], []])
         _ = renders

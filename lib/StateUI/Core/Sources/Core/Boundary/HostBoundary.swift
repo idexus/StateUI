@@ -259,6 +259,10 @@
         Renderer.shared.storage(of: number)?.engineAnimates ?? false
     }
 
+    /// The presentation changes made whose render is still to come, in the order made.
+    /// Design: docs/design/core/channels.md#a-change-and-what-it-started
+    public static var changesToCome: [HostPresentationChange] { Renderer.shared.changes }
+
     /// The movement an engine of the application's makes of the state `number`: how many destinations it was handed, and
     /// how the last one's ended, nil while it is under way; nil where no engine animates the state.
     /// Design: docs/design/core/channels.md#a-change-and-what-it-started

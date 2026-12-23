@@ -964,6 +964,51 @@ final class PresentationChangesTests: XCTestCase {
         XCTAssertEqual(change.answered.settled, .settled)
     }
 
+
+    /// A PRESENTATION THAT ENDS WHILE ITS APPLICATION GOES ON - an activity Android makes again - ANSWERS WHAT IT CARRIED: its
+    /// changes interrupted, its movements detached, nobody left waiting on a runtime that runs no more.
+    func testAPresentationThatEndsAnswersWhatItCarried() throws {
+        let (runtime, frame) = sliding()
+        frame(0)
+        let movement = try XCTUnwrap(besideShift.projectedValue.motionChannel).move(to: 50, .eased(.seconds(4), curve: .linear))
+        let change = try slidingPanel.presentationChange { panelShift.wrappedValue = 100 }
+        frame(16)
+        XCTAssertEqual(change.answered.applied, true)
+        XCTAssertNil(change.answered.settled)
+        XCTAssertNil(movement.resultSoFar)
+
+        let registration = Renderer.shared.applicationRegistration
+        runtime.endPresentation()
+
+        XCTAssertEqual(Renderer.shared.applicationRegistration, registration, "the application goes on")
+        XCTAssertEqual(change.answered.settled, .interrupted, "what presented the change is gone")
+        XCTAssertEqual(movement.resultSoFar, .detached, "and the channel its movement ran on")
+    }
+
+    /// AN APPLICATION THAT ENDS CLOSES THE CHANNELS OF ITS STATES: a movement under way is answered, and a handle kept past it
+    /// commands nothing.
+    func testEndingAnApplicationClosesItsMotionChannels() throws {
+        let (runtime, frame) = sliding()
+        frame(0)
+        let channel = try XCTUnwrap(panelShift.projectedValue.motionChannel)
+        let movement = try channel.move(
+            to: 100, .eased(.seconds(4), curve: .linear))
+        frame(16)
+        XCTAssertNil(movement.resultSoFar)
+
+        let renderer = Renderer.shared
+        _ = renderer.clearApplication(expected: renderer.applicationRegistration)
+        runtime.tree.root?.leave()
+
+        XCTAssertEqual(movement.resultSoFar, .detached,
+                       "the application ended with a movement unanswered")
+        XCTAssertNil(panelShift.projectedValue.motionChannel,
+                     "the last consumer left")
+        XCTAssertEqual(try channel.move(to: 200).resultSoFar,
+                       .notStarted(.noConsumer),
+                       "a handle outlived its application")
+        XCTAssertEqual(panelShift.wrappedValue, 100)
+    }
 }
 
 /// A state of two numbers: one places a layout, one scales a line beside it.

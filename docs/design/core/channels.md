@@ -467,8 +467,9 @@ change's no more (`Renderer.changesHear`): the movement the host will start is a
 and the change says so (`sentOn`), interrupted where its view shows that number. But a
 conversion the render itself builds anew - its arithmetic holds a value a body read - sends
 its state where the new arithmetic puts it, and that is every change's the render carries,
-as a property it moves is: the lanes are named (`lanesToCome`), for the host to take the run
-that is to come, or to hear that they landed at once. What a handler found by the render's
+as a property it moves is. As the record leaves, it names the lanes the host has yet to read
+(`lanesToCome`) - sent so, or by a change a handler of the render made - for the host to take
+the run that is to come, or to hear that they landed at once. What a handler found by the render's
 walk sends on is that handler's, converted or not. A
 write refused on the way back through a conversion is taken off the record with what it
 tried (`stager`).

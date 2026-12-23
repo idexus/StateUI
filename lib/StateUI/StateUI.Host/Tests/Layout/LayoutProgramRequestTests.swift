@@ -201,40 +201,65 @@ final class LayoutProgramRequestTests: XCTestCase {
         XCTAssertEqual(request.change.carried, [1])
     }
 
-    /// WHAT MOVED EACH VIEW COSTS NOTHING WHERE ONE NUMBER MOVES, and an ask a number, and one of them all, where several things move at once - only
-    /// where a view follows its place, which is who asks.
-    func testWhatMovedEachViewIsAskedOnlyWhereSeveralThingsMoveAtOnce() {
-        func asks(_ samples: [Double], in room: Size, follows: Bool) -> (count: Int, moves: LayoutProgramMoves) {
-            let asked = Asked()
-            let board = HostLayoutProgram(
-                slot: 1, revision: 1, layOut: { _, _ in }, answered: { HostLayoutAnswer() }, frontItemUnit: nil,
-                place: { lanes, _, width, _ in
-                    asked.at.append((lanes[0], width))
-                    return HostLayoutAnswer(children: [
-                        HostLayoutChild(key: 1, target: Self.place(lanes[0])),
-                        HostLayoutChild(key: 2, target: Self.place(lanes[1] + width)),
-                    ])
-                },
-                axes: [], measuredBy: { _ in }, measure: nil, run: nil)
-            var request = LayoutProgramRequest()
-            _ = request.ask(board, at: [0, 0], from: [0, 0], in: self.room, follows: { follows })
-            _ = request.takeAsked()
-            asked.at = []
-            _ = request.ask(board, at: samples, from: [0, 0], in: room, follows: { follows })
-            return (asked.at.count, request.takeAsked().moves)
-        }
+    /// A board of three views: the first by the first number, the second by the second and the room, the third by whichever of
+    /// the first two is more.
+    private func board(asked: Asked) -> HostLayoutProgram {
+        HostLayoutProgram(
+            slot: 1, revision: 1, layOut: { _, _ in }, answered: { HostLayoutAnswer() }, frontItemUnit: nil,
+            place: { lanes, _, width, _ in
+                asked.at.append((lanes[0], width))
+                return HostLayoutAnswer(children: [
+                    HostLayoutChild(key: 1, target: Self.place(lanes[0])),
+                    HostLayoutChild(key: 2, target: Self.place(lanes[1] + width)),
+                    HostLayoutChild(key: 3, target: Self.place(max(lanes[0], lanes[1]))),
+                ])
+            },
+            axes: [], measuredBy: { _ in }, measure: nil, run: nil)
+    }
 
-        let one = asks([5, 0], in: room, follows: true)
-        XCTAssertEqual(one.count, 1)
-        XCTAssertEqual(one.moves.of(1), Lanes([0]))
+    /// What the board says as its numbers go from nought to `samples`, for the changes `watches`; and how often it is asked.
+    private func moves(
+        _ samples: [Double], in other: Size? = nil, for watches: LayoutProgramWatch...
+    ) -> (asks: Int, moves: LayoutProgramMoves) {
+        let (asked, nought) = (Asked(), samples.map { _ in 0.0 })
+        var request = LayoutProgramRequest()
+        _ = request.ask(board(asked: asked), at: nought, from: nought, in: room, for: watches)
+        _ = request.takeAsked()
+        asked.at = []
+        _ = request.ask(board(asked: asked), at: samples, from: nought, in: other ?? room, for: watches)
+        return (asked.at.count, request.takeAsked().moves)
+    }
 
-        let two = asks([5, 5], in: room, follows: true)
-        XCTAssertEqual(two.count, 4)
-        XCTAssertEqual([two.moves.of(1), two.moves.of(2)], [Lanes([0]), Lanes([1])])
-        XCTAssertEqual(asks([5, 5], in: room, follows: false).count, 1, "nobody asks")
+    /// WHOSE NUMBERS MOVED A VIEW IS ASKED ONCE A CHANGE THAT WAITS, and only where something else moved too: nobody waiting, or
+    /// nothing else moving, the board is asked where its numbers stand alone.
+    func testWhoMovedAViewIsAskedForTheChangesThatWait() {
+        let (x, y) = (Lanes([0]), Lanes([1]))
+        XCTAssertEqual(moves([5, 5]).asks, 1, "nobody waits")
 
-        let resized = asks([5, 0], in: Size(width: 500, height: 200), follows: true)
-        XCTAssertEqual([resized.moves.of(1), resized.moves.of(2)], [Lanes([0]), []], "the second by the room alone")
-        XCTAssertEqual(asks([0, 0], in: Size(width: 500, height: 200), follows: true).count, 1, "no number moved")
+        let one = moves([5, 0], for: LayoutProgramWatch(change: 7, coming: x))
+        XCTAssertEqual(one.asks, 1)
+        XCTAssertEqual(one.moves.sent, [7: .all])
+
+        let beside = moves([5, 6], for: LayoutProgramWatch(change: 7, coming: x))
+        XCTAssertEqual(beside.asks, 2)
+        XCTAssertEqual(beside.moves.sent, [7: .these([1])], "the third goes where the second number sends it")
+
+        let resized = moves([5, 0], in: Size(width: 500, height: 200), for: LayoutProgramWatch(change: 7, coming: x))
+        XCTAssertEqual(resized.moves.sent, [7: .these([1, 3])], "the second by the room alone")
+        XCTAssertEqual(moves([0, 0], in: Size(width: 500, height: 200), for: LayoutProgramWatch(change: 7, coming: x)).asks, 1)
+
+        let sentOn = moves([5, 6], for: LayoutProgramWatch(change: 7, coming: x, come: y))
+        XCTAssertEqual(sentOn.moves.sent, [7: .these([1])])
+        XCTAssertEqual(sentOn.moves.sentOn, [7: .these([2, 3])])
+    }
+
+    /// A VIEW TWO NUMBERS MOVE, EITHER OF THEM ENOUGH, IS THE CHANGE'S THAT SENT BOTH, and each one's where two changes sent one
+    /// each; a third number it never reads moves it for nobody.
+    func testAViewEitherOfTwoNumbersMovesIsEachSenders() {
+        let both = moves([5, 5, 9], for: LayoutProgramWatch(change: 7, coming: Lanes([0, 1])), LayoutProgramWatch(change: 8, coming: Lanes([2])))
+        XCTAssertEqual(both.moves.sent, [7: .these([1, 2, 3]), 8: .these([])])
+
+        let each = moves([5, 5, 9], for: LayoutProgramWatch(change: 7, coming: Lanes([0])), LayoutProgramWatch(change: 8, coming: Lanes([1])))
+        XCTAssertEqual(each.moves.sent, [7: .these([1, 3]), 8: .these([2, 3])])
     }
 }

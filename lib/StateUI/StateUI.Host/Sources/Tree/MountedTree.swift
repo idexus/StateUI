@@ -480,6 +480,8 @@
         stateChannels.watching = { [weak self] state, run, lanes, news in
             self?.changes.heard(news, of: run, lanes: lanes, of: state)
         }
+        changes.shown = { [weak self] state, root in self?.shownLanes(of: state, under: root) ?? [] }
+        changes.standing = { [weak self] state in self?.stateChannels.standing(state) }
         changes.layouts = { [weak self] state, lanes, root in self?.layouts(runBy: state, lanes: lanes, under: root) ?? [] }
         shared.refused = { [weak self] element in self?.changes.refused(element) }
         // The first take starts the recording, so the log holds every pass from here on.

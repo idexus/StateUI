@@ -32,6 +32,7 @@
     /// The lanes sent, the first the lowest bit; every bit where the core tells them not apart.
     public internal(set) var lanes: UInt64
 
-    /// Those of them this very render sent, as it built their conversion anew: the run that takes them there is yet to come.
+    /// Those of them the host has yet to read, sent by the render itself or by a handler it ran: the run that takes them
+    /// there is yet to come.
     public internal(set) var lanesToCome: UInt64 = 0
 }

@@ -564,6 +564,66 @@ final class ChildrenOfAChangeTests: XCTestCase {
         bench.frames(240)
         XCTAssertEqual(change.answered.settled, .settled)
     }
+
+    /// A NUMBER SENT ON THAT MOVES NO CHILD BRINGS ITS CHANGE NO CHILD: one still on its way by the number's movement before is that
+    /// movement's.
+    func testAClampedWriteDoesNotInheritAnEarlierWay() throws {
+        let phase = State(wrappedValue: 0.0)
+        let panel = Control<Stack>()
+        let bench = try RowBench(reducesMotion: false) {
+            VStack {
+                Layout([0], parameters: phase.projectedValue) {
+                    Text("\($0)")
+                } placements: { _, at in
+                    [Placement(Rect(x: min(at, 1) * 100, y: 0,
+                                    width: 10, height: 10))]
+                }
+                .layoutBodies(.followsLayout(response: .milliseconds(900)))
+                .motionLaw(.none, for: phase.projectedValue)
+            }
+            .control(panel)
+        }
+
+        let first = try panel.presentationChange { phase.wrappedValue = 1 }
+        bench.frames(5)
+        let second = try panel.presentationChange { phase.wrappedValue = 2 }
+        bench.frames(5)
+
+        XCTAssertTrue(bench.runtime.tree.layoutBodiesMove)
+        XCTAssertNil(first.answered.settled)
+        XCTAssertEqual(second.answered.settled, .settled,
+                       "the second write changed no child's destination")
+        bench.frames(240)
+        XCTAssertEqual(first.answered.settled, .settled)
+    }
+
+    /// WHAT MOVED EACH VIEW IS ASKED ONLY WHILE A CHANGE WAITS TO KNOW: a movement nobody watches asks its layout once a frame, where
+    /// its numbers stand.
+    func testAnUnwatchedMovementAsksOnlyWhereItsNumbersStand() throws {
+        let at = State(wrappedValue: Corner())
+        var mixed = 0
+        let bench = try RowBench(reducesMotion: false) {
+            Layout([0], parameters: at.projectedValue) {
+                Text("\($0)")
+            } placements: { _, at in
+                if at.x != at.y { mixed += 1 }
+                return [Placement(Rect(x: at.x, y: at.y,
+                                       width: 10, height: 10))]
+            }
+            .layoutBodies(.followsLayout())
+            .motionLaw(.eased(.milliseconds(320), curve: .linear),
+                       for: at.projectedValue)
+        }
+
+        mixed = 0
+        at.wrappedValue = Corner(x: 100, y: 100)
+        bench.frames(6)
+
+        XCTAssertTrue(bench.runtime.stateChannels.isActive)
+        XCTAssertEqual(bench.runtime.tree.changes.waitingCount, 0)
+        XCTAssertEqual(mixed, 0,
+                       "unwatched motion evaluated fabricated mixed samples")
+    }
 }
 
 /// Where a board of two numbers stands.

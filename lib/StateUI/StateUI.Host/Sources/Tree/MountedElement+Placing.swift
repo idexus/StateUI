@@ -116,6 +116,18 @@ extension MountedElement {
         let from = programSetOut(at: samples, axes: program.axes)
         return programRequest.ask(
             program, at: samples, from: from, in: Size(width: room.width, height: room.height),
-            follows: { self.programPresentation.follows })
+            for: programWatches)
+    }
+
+    /// The changes that wait for numbers of the layout's parameters, each number by its place among the axes: parameters
+    /// that are one number of a larger state are the one axis.
+    private var programWatches: [LayoutProgramWatch] {
+        guard let worn = driven[.parameters], let watches = tree?.changes.watches(of: worn.state), !watches.isEmpty
+        else { return [] }
+        guard let lane = worn.lane else { return watches }
+        return watches.map {
+            LayoutProgramWatch(
+                change: $0.change, coming: $0.coming.holds(lane) ? Lanes([0]) : [], come: $0.come.holds(lane) ? Lanes([0]) : [])
+        }
     }
 }

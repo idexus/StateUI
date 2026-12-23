@@ -10,21 +10,21 @@
 /// Design: docs/design/host/layout.md#bodies
 struct LayoutBodies: Equatable, Sendable {
     /// One body: its shift's lanes, how fast each goes, per second, the spring that pulls it onto its place, how long
-    /// it has moved since it was last set or carried, in milliseconds, and the numbers of its layout's parameters that sent
-    /// it on its way, or carried it along.
+    /// it has moved since it was last set or carried, in milliseconds, and the changes whose numbers sent it on its way, or
+    /// carried it along.
     struct Body: Equatable, Sendable {
         var lanes: [Double]
         var velocity: [Double]
         var spring: HostLayoutBody
         var moved = 0.0
-        var carried: Lanes = []
+        var senders: Set<Int> = []
     }
 
     /// The way of one view that somebody waits for: its body as it stood when the way was taken, which nobody carries on,
-    /// and the numbers it was sent by, none where a description sent it.
+    /// and the change whose numbers sent it, none where a description did.
     struct Way: Equatable, Sendable {
         let view: Int
-        let lanes: Lanes
+        let sender: Int?
         var body: Body
     }
 
@@ -53,17 +53,17 @@ struct LayoutBodies: Equatable, Sendable {
     subscript(identity: Int) -> Body? { bodies[identity] }
 
     /// Puts the view `identity` in the world at `lanes` from its place, going `velocity`, on `spring`, at `now` - the
-    /// world's clock starting there where it held no body; `carried` the numbers of its layout's parameters that sent it.
+    /// world's clock starting there where it held no body; `senders` the changes whose numbers sent it.
     mutating func set(
-        _ identity: Int, lanes: [Double], velocity: [Double], spring: HostLayoutBody, at now: Double, carried: Lanes = []
+        _ identity: Int, lanes: [Double], velocity: [Double], spring: HostLayoutBody, at now: Double, senders: Set<Int> = []
     ) {
         if isEmpty { (stepped, owed) = (now, 0) }
-        bodies[identity] = Body(lanes: lanes, velocity: velocity, spring: spring, carried: carried)
+        bodies[identity] = Body(lanes: lanes, velocity: velocity, spring: spring, senders: senders)
     }
 
     /// Carries the view `identity` by `moved` - its place having moved the other way under it - a body on `spring`
-    /// made for it where it had none; `numbers` are those of the layout's parameters that moved the place.
-    mutating func carry(_ identity: Int, by moved: [Double], spring: HostLayoutBody, at now: Double, numbers: Lanes = []) {
+    /// made for it where it had none; `senders` are the changes whose numbers moved the place.
+    mutating func carry(_ identity: Int, by moved: [Double], spring: HostLayoutBody, at now: Double, senders: Set<Int> = []) {
         guard moved.contains(where: { $0 != 0 }) else { return }
 
         if var body = bodies[identity] {
@@ -73,16 +73,16 @@ struct LayoutBodies: Equatable, Sendable {
         } else {
             set(identity, lanes: moved, velocity: Array(repeating: 0, count: moved.count), spring: spring, at: now)
         }
-        bodies[identity]?.carried.formUnion(numbers)
+        bodies[identity]?.senders.formUnion(senders)
     }
 
-    /// Takes the way the view `identity` is on, by a number of its own, sent by `lanes` of the layout's parameters, or by a
-    /// description; nil where it stands at its place.
-    mutating func way(of identity: Int, sentBy lanes: Lanes = []) -> Int? {
+    /// Takes the way the view `identity` is on, by a number of its own, sent by the numbers of the change `sender`, or
+    /// by a description; nil where it stands at its place.
+    mutating func way(of identity: Int, sentBy sender: Int? = nil) -> Int? {
         guard let body = bodies[identity] else { return nil }
 
         numbered += 1
-        ways[numbered] = Way(view: identity, lanes: lanes, body: body)
+        ways[numbered] = Way(view: identity, sender: sender, body: body)
         return numbered
     }
 

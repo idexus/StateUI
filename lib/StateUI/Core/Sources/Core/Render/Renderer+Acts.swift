@@ -45,7 +45,6 @@ extension Renderer {
             if renderSends {
                 if !known { changes[each].states.insert(HostSentState(state: number, lanes: 0), at: at) }
                 changes[each].states[at].lanes |= lanes
-                changes[each].states[at].lanesToCome |= lanes
             } else if known, changes[each].states[at].lanes & lanes != 0 {
                 changes[each].sentOn.append(HostSentState(state: number, lanes: changes[each].states[at].lanes & lanes))
                 changes[each].states[at].lanes &= ~lanes
@@ -58,6 +57,14 @@ extension Renderer {
     func takeChanges() -> [HostPresentationChange] {
         sendWhatTheBuildConverts()
         defer { changes.removeAll() }
+        // What the host has yet to read crosses in the cycle after this render: sent by its build, or by a handler it ran.
+        for each in changes.indices {
+            for at in changes[each].states.indices {
+                let state = changes[each].states[at]
+                guard let image = storage(of: state.state) else { continue }
+                changes[each].states[at].lanesToCome = state.lanes & image.valueLanes(in: image.unread)
+            }
+        }
         return changes
     }
 

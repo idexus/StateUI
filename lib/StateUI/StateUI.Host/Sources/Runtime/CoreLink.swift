@@ -98,6 +98,9 @@
         HostBoundary.engineAnimates(number)
     }
 
+    /// The presentation changes made whose render is still to come.
+    var changesToCome: [HostPresentationChange] { HostBoundary.changesToCome }
+
     /// The movement an engine of the application's makes of the state `number`; nil where none animates it.
     public func engineMovement(of number: Int32) -> (sent: Int, ended: HostMotionResult?)? {
         HostBoundary.engineMovement(of: number)

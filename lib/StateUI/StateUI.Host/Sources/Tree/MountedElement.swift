@@ -373,11 +373,9 @@
         }
     }
 
-    /// Takes the ways of the children `lanes` of the state its parameters stand on sent on their way.
-    func ways(sentBy lanes: Lanes) -> [PresentationChanges.Member] {
-        // Parameters that are one number of a larger state are the layout's one axis.
-        let axes = driven[.parameters]?.lane.map { lanes.holds($0) ? Lanes([0]) : [] } ?? lanes
-        return programPresentation.ways(sentBy: axes).map { .way(of: mount, $0) }
+    /// Takes the ways of the children the numbers of the change `sender` sent on their way.
+    func ways(sentBy sender: Int) -> [PresentationChanges.Member] {
+        programPresentation.ways(sentBy: sender).map { .way(of: mount, $0) }
     }
 
     /// Takes the way the child `key` is on for a change to wait for; nil where it stands at its place.

@@ -395,6 +395,92 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
         bench.frames(40)
         XCTAssertEqual(change.answered.settled, .settled, "the number sent on is shown beside its view alone")
     }
+
+    /// A CHANGE A HANDLER OF THE RENDER MAKES WAITS FOR ITS OWN MOVEMENT, though its writes cross only after the render that carries
+    /// it: a panel opened as a selection changes.
+    func testAChangeMadeByAHandlerOfTheRenderWaitsForItsRun() throws {
+        let selected = State(wrappedValue: false)
+        let shift = State(wrappedValue: 0.0)
+        let panel = Control<Stack>()
+        var made: PresentationChange?
+
+        bench.mounted {
+            VStack {
+                Text("panel").translationX(shift.projectedValue)
+            }
+            .control(panel)
+            .motionLaw(.eased(.milliseconds(640), curve: .linear),
+                       for: shift.projectedValue)
+            .onChanged(selected.wrappedValue) {
+                made = try panel.presentationChange {
+                    shift.wrappedValue = 100
+                }
+            }
+            .node
+        }
+
+        selected.wrappedValue = true
+        bench.frames(5)
+        let change = try XCTUnwrap(made)
+        XCTAssertEqual(change.answered.applied, true)
+        XCTAssertEqual(bench.runtime?.stateChannels.isActive, true)
+        XCTAssertNil(change.answered.settled,
+                     "the handler's own movement is still running")
+
+        bench.frames(60)
+        XCTAssertEqual(change.answered.settled, .settled)
+    }
+
+    /// A CHANGE WATCHES THE NUMBERS ITS VIEW SHOWS ONCE ITS PATCH IS APPLIED: those of a view it brings, and none of a view it takes
+    /// away, though another view beside shows them all along.
+    func testAChangeUsesTheConsumersItsPatchLeavesInThePanel() throws {
+        for opening in [true, false] {
+                let visible = State(wrappedValue: !opening)
+            let shift = State(wrappedValue: 0.0)
+            let panel = Control<Stack>()
+
+            bench.mounted {
+                VStack {
+                    VStack {
+                        Text("panel")
+                        if visible.wrappedValue {
+                            Text("follower")
+                                .translationX(shift.projectedValue)
+                                .id("follower")
+                        }
+                    }
+                    .control(panel)
+                    Text("beside").translationX(shift.projectedValue)
+                }
+                .motionLaw(.eased(.milliseconds(640), curve: .linear),
+                           for: shift.projectedValue)
+                .node
+            }
+
+            let change = try panel.presentationChange {
+                visible.wrappedValue = opening
+                shift.wrappedValue = 100
+            }
+            bench.frames(6)
+
+            XCTAssertEqual(bench.runtime?.stateChannels.isActive, true)
+            if opening {
+                let child = try XCTUnwrap(
+                    bench.runtime?.tree.root?.first(id: .named("follower")))
+                let x = try XCTUnwrap(child.number(.translationX))
+                XCTAssertGreaterThan(x, 0)
+                XCTAssertLessThan(x, 100)
+                XCTAssertNil(change.answered.settled,
+                             "the follower the change brought is traveling")
+            } else {
+                XCTAssertEqual(change.answered.settled, .settled,
+                               "only the sibling still shows the number")
+            }
+
+            bench.frames(60)
+            XCTAssertEqual(change.answered.settled, .settled)
+        }
+    }
 }
 
 extension CommandsInOneTurnCycleTests {

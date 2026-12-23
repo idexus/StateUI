@@ -349,7 +349,27 @@ final class LayoutProgramPresentationTests: XCTestCase {
                 answer([HostLayoutChild(key: 1, target: place(pressed ? 0 : 5))]), layoutBodies: following, locals: [hand],
                 room: Size(width: pressed ? 300 : 310, height: 100), at: 16, reducesMotion: false)
             XCTAssertTrue(shown.moves, "pressed: \(pressed)")
-            XCTAssertEqual(shown.ways(sentBy: .all), [], "pressed: \(pressed)")
+            XCTAssertEqual(shown.ways(sentBy: 1), [], "pressed: \(pressed)")
         }
+    }
+
+    /// A CHILD A NUMBER MOVES AS THE ROOM JUMPS IS SENT BY THAT NUMBER still, whoever waits for it.
+    func testAJumpDuringAResizeKeepsTheNumberThatMovedIt() {
+        var shown = LayoutProgramPresentation()
+        _ = shown.take(
+            answer([HostLayoutChild(key: 1, target: place(0))]),
+            layoutBodies: follower,
+            room: Size(width: 300, height: 100),
+            at: 0, reducesMotion: false)
+
+        _ = shown.take(
+            answer([HostLayoutChild(key: 1, target: place(100))]),
+            moves: LayoutProgramMoves(sent: [7: .these([1])]),
+            layoutBodies: follower,
+            room: Size(width: 302, height: 100),
+            at: 16, reducesMotion: false)
+
+        XCTAssertTrue(shown.moves)
+        XCTAssertEqual(shown.ways(sentBy: 7).count, 1, "the room changed too, but the change moved this child")
     }
 }
