@@ -144,6 +144,7 @@ class GTKLayoutView: GTKPanelView {
         for view in views {
             if let parent = gtk_widget_get_parent(view.widget), parent != widget { gtk_widget_unparent(view.widget) }
             gtk_widget_insert_after(view.widget, widget, previous)
+            view.wasInserted()
             previous = view.widget
         }
         held = views

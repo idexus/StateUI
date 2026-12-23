@@ -264,4 +264,21 @@ final class GTKZStackViewTests: XCTestCase {
             XCTAssertEqual(mapped("wide"), false, "drawn nowhere")
         }
     }
+
+    /// A VIEW ONLY MEASURED STAYS UNMAPPED IN ANOTHER PANEL: GTK maps again whatever leaves its parent.
+    func testAViewOnlyMeasuredStaysUnmappedAsItMoves() throws {
+        try onUIThread {
+            let host = GTKRuntime.running { VStack { Rectangle().id("moved") } }
+            defer { host.finish() }
+            let moved = try XCTUnwrap(host.view(id: .named("moved")))
+            let other = GTKZStackView()
+            moved.setMeasuredOnly(true)
+            XCTAssertEqual(gtk_widget_get_child_visible(moved.widget), 0)
+            other.setChildren([moved])
+            XCTAssertEqual(gtk_widget_get_child_visible(moved.widget), 0, "put in another panel")
+            moved.setMeasuredOnly(false)
+            XCTAssertNotEqual(gtk_widget_get_child_visible(moved.widget), 0, "shown again")
+            other.setChildren([])
+        }
+    }
 }

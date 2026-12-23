@@ -173,6 +173,11 @@ class GTKView {
         gtk_widget_set_child_visible(widget, only ? 0 : 1)
         Self.hideFromReaders(widget, only)
     }
+
+    /// The view was put in a panel, GTK mapping again whatever leaves its parent: one only measured stays unmapped.
+    func wasInserted() {
+        if isMeasuredOnly { gtk_widget_set_child_visible(widget, 0) }
+    }
     private var isMeasuredOnly = false
 
     /// Keeps `widget`, and what it holds, out of what assistive technology reads, or lets it be read again.

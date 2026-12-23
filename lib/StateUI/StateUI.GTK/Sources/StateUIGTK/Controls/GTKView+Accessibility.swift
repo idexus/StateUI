@@ -96,6 +96,7 @@ extension GTKView {
         gtk_widget_unparent(widget)
         between()
         gtk_widget_insert_after(widget, parent, before)
+        wasInserted()
         if let root, let focus { gtk_root_set_focus(root, focus) }
         return true
     }
