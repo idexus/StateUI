@@ -247,4 +247,5 @@ web SubmitElement 2
 web ToolbarSearchField 2
 winui ToolbarSearchField 2
 gtk ToolbarSearchField 2
+gtk ToolbarGroup 2
 web Stepper 2
