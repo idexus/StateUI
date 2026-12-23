@@ -66,7 +66,10 @@ enum TestWindow {
             else { return }
             Java.call(controller, hideInsets, .int(Java.callStaticInt(insetsType, keyboardType)))
         }
-        for _ in 0..<100 where showsKeyboard { run(for: 20) }
+        for _ in 0..<100 {
+            guard showsKeyboard else { break }
+            run(for: 20)
+        }
         // Its last frames draw after the window says it is gone.
         run(for: 300)
     }

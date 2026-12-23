@@ -101,7 +101,10 @@ final class LayoutBench {
 
     /// The frames a display gives, `count` at most: those the runtime holds the clock for, and none after it let go.
     func displayed(atMost count: Int) {
-        for _ in 0..<count where clock.held { cycle() }
+        for _ in 0..<count {
+            guard clock.held else { break }
+            cycle()
+        }
     }
 
     /// Lets the runs the frames started go on: the handlers a rest tells, each to its first wait.

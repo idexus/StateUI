@@ -574,7 +574,8 @@ final class PresentationChangesTests: XCTestCase {
         runtime.pump.turn()
         // The frames a display gives: those the runtime holds the clock for, and no other.
         func display(atMost count: Int) {
-            for _ in 0..<count where clock.held {
+            for _ in 0..<count {
+                guard clock.held else { break }
                 clock.time += 16
                 runtime.displayCycle.frame(now: clock.time)
             }
