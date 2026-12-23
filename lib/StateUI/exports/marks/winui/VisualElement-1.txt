@@ -1,4 +1,4 @@
-# revision 51.5
+# revision 51.6
 Button.accessibilityLabel: ✅
 Button.accessibilityPresence: ✅
 Button.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.

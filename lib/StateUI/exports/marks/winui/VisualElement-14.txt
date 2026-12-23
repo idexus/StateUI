@@ -1,4 +1,4 @@
-# revision 51.5
+# revision 51.6
 Button.accessibilityHeading: ✅
 Button.accessibilityLabel: ✅
 Button.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
@@ -35,7 +35,7 @@ Polyline.zIndex: ✅
 ProgressBar.accessibilityValue: – A WinUI control says its own value to assistive technology; a stack or a grid StateUI draws says another.
 Rectangle.accessibilityPresence: ✅
 Rectangle.isVisible: ✅
-SafeAreaInset.layoutDirection: ✅
+SafeAreaInset.layoutDirection: ✓ read layoutDirection of SafeAreaInset: the direction the host lays it out in: in WinUI it stands left to right, where a layout told right to left would mirror its places again and a drawing would be turned
 SafeAreaInset.opacity: ✅
 ScrollView.height: ✅
 ScrollView.pivotX: ✅

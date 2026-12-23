@@ -1,4 +1,4 @@
-# revision 51.5
+# revision 51.6
 Button.accessibilityActionPerformed: – UI Automation offers no action of an application's own words.
 Button.accessibilityActions: – UI Automation offers no action of an application's own words.
 Button.accessibilityPresence: ✅
