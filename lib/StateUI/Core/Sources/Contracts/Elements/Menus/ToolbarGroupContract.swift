@@ -36,9 +36,10 @@ public enum ToolbarGroupContract: ElementContract {
     /// The room between its items, where its host draws the bar itself.
     public static let spacing = ElementProperty<Self, Double>("spacing", layer: .adaptive, moves: .spacing)
 
-    /// The edge of the page whose bar it stands on: the top's, unsaid, or a bar at the page's foot.
+    /// The edge of the page whose bar it stands on: the top's, unsaid, or a bar at the page's foot. On the other bar it
+    /// is another group, its items made anew in what that bar holds them in.
     public static let barEdge = ElementProperty<Self, ToolbarEdge>(
-        "barEdge", layer: .adaptive, travels: false, cleared: false, unsaid: .top)
+        "barEdge", layer: .adaptive, travels: false, cleared: false, remakes: true, unsaid: .top)
 
     /// Where on the bar it stands: at an edge, or behind the overflow menu.
     public static let position = ElementProperty<Self, ToolbarPosition>(

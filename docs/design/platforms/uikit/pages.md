@@ -143,8 +143,11 @@ the bar with its controller, and a holder keeps the bar standing in it, so the
 bar knows both weakly and the element keeps them
 (`UIKitElement.searchController(of:)`, `holder(of:)`): the bar keeping either
 would never be let go. A page that stops declaring the search lets the
-controller go. A search moved from the foot to the top bar is another field there:
-the core makes a group anew whose edge it stops saying. UIKit takes a second
+controller go. A search moved to the page's other bar is another field there, whichever
+way it moves ([a page's actions](../../host/pages.md#a-pages-actions)). The trap is one field for
+both: a search controller stays the owner of a bar it once held, in whatever view the bar
+stands since. It keeps the field without its capsule, which its own bar would draw; and as
+the user types it hides the page's bar and takes the field into its own container. UIKit takes a second
 controller in place of the one on a page in sight and shows it on neither bar, so a
 pass lays the stack out with none between the two. A toolbar's search stands in one
 bar button item for as long as it is a search (`UIKitBarSearchHolder.item`): UIKit

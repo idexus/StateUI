@@ -235,6 +235,28 @@ final class SearchFieldOnABarTests: XCTestCase {
         XCTAssertEqual(try attachment(in: patch).direction, .inOut, "handed the state, as on the top bar")
     }
 
+    /// ITEMS MOVED TO THE PAGE'S OTHER BAR ARE OTHERS THERE, whichever way they move and with no id of their own: a host
+    /// makes the native view the bar they come to holds, and a field one bar's controller holds is never another's.
+    func testItemsMovedToTheOtherBarAreMadeAnew() throws {
+        let renders = Renders()
+        let query = State(wrappedValue: "")
+        let page = { (edge: ToolbarEdge, more: Bool) in
+            VStack {
+                Text("Page").toolbar(edge) {
+                    SearchField(query.projectedValue).placeholder(more ? "Find" : "Search")
+                    ToolbarGroup { Button("Add") {} }
+                }
+            }.node
+        }
+        let made = { (patch: HostPatch) in patch.subtree.filter { $0.type == ToolbarGroupContract.nodeType && $0.fresh }.count }
+        XCTAssertEqual(made(renders.render(page(.top, false))), 2)
+        XCTAssertEqual(made(renders.render(page(.top, true))), 0, "the same bar, the same items")
+        for edge in [ToolbarEdge.bottom, .top, .bottom] {
+            XCTAssertEqual(made(renders.render(page(edge, true))), 2, "moved to the \(edge)")
+            XCTAssertEqual(made(renders.render(page(edge, false))), 0, "and stay there")
+        }
+    }
+
     /// `.searchEdge` is the edge the host says its platform searches a page from: the top until one says the foot.
     func testTheSearchEdgeIsTheHosts() {
         let device = StandardEnvironment.device.info

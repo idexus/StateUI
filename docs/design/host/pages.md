@@ -327,7 +327,9 @@ trailing actions in reading order (`primary`).
 A group declared for the bar at the page's foot (`barEdge`, `.toolbar(.bottom)`)
 stands there by the same rules, and on no top bar: the host layer composes the
 top bar's actions (`chromeActions`) and the foot's (`chromeBottomActions`) from
-one walk, each taking the groups of its edge. A page that hides its top bar
+one walk, each taking the groups of its edge. A group written for the other edge is
+another group there, whichever way it moves (`barEdge` remakes it): each bar holds its
+items in native views of its own, and none is handed one the other still owns. A page that hides its top bar
 keeps its foot's. Words on a bar (`ToolbarLabel`) stand among its actions as
 an item does; behind the overflow they are an entry nobody can choose
 (`MenuEntry.isEnabled`).

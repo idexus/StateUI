@@ -1348,6 +1348,8 @@ Text("Results for \(query)")
 the application runs on, never by its window's width. Everything written in
 its block stands on that bar. To choose by a rule of your own, write the
 edge: `.toolbar(device.info.formFactor == .phone ? .bottom : .top) { … }`.
+Items whose edge changes while the page is shown are made anew on the other bar:
+what they show stays on their states, and a search gives up the keyboard.
 
 What the user types lands on the state, and the program's words stand in the
 field; neither describes the page again, so a page reading the query is

@@ -454,8 +454,8 @@ final class BarItemStyleTests: XCTestCase {
         XCTAssertTrue(hasComplained(BarRole.groupWithNoRole))
     }
 
-    /// A DECLARED GROUP MOVED TO ANOTHER EDGE STAYS ITSELF, ITS ACTION TOO, each dressed for the edge it reaches.
-    func testADeclaredGroupMovedToAnotherEdgeStaysItselfDressedAgain() throws {
+    /// A DECLARED GROUP MOVED TO ANOTHER EDGE IS DRESSED FOR THE EDGE IT REACHES, its action too, whichever way it moves.
+    func testADeclaredGroupMovedToAnotherEdgeIsDressedForIt() throws {
         let sheet = StyleSheet {
             Style<Button>(.toolbarButton).textColor(.gray)
             Style<Button>(.toolbarButton(.bottom)).textColor(.red)
@@ -469,15 +469,15 @@ final class BarItemStyleTests: XCTestCase {
         }
         _ = renders.render(tree(), styles: sheet)
 
-        Renderer.shared.clearInvalidation()
-        foot.wrappedValue = true
-        let moved = renders.settled(tree(), styles: sheet, changed: Renderer.shared.pendingChanges).subtree
-        let action = try XCTUnwrap(moved.first { $0.type == ToolbarButtonContract.nodeType })
-        let group = try XCTUnwrap(moved.first { $0.type == ToolbarGroupContract.nodeType })
-        XCTAssertEqual(action.properties["textColor"], red)
-        XCTAssertEqual(group.properties["background"], Material.color(Color(hex: 0xFF0000)).memberValue)
-        XCTAssertFalse(action.fresh, "the same action")
-        XCTAssertFalse(group.fresh, "the same group")
+        for (atTheFoot, words, background) in [(true, red, 0xFF0000), (false, gray, 0xFFFFFF)] {
+            Renderer.shared.clearInvalidation()
+            foot.wrappedValue = atTheFoot
+            let moved = renders.settled(tree(), styles: sheet, changed: Renderer.shared.pendingChanges).subtree
+            let action = try XCTUnwrap(moved.first { $0.type == ToolbarButtonContract.nodeType })
+            let group = try XCTUnwrap(moved.first { $0.type == ToolbarGroupContract.nodeType })
+            XCTAssertEqual(action.properties["textColor"], words)
+            XCTAssertEqual(group.properties["background"], Material.color(Color(hex: UInt32(background))).memberValue)
+        }
     }
 
     /// AN EXTENSION'S ACTION ON A BAR WEARS THE LOOK OF THE BAR'S ACTIONS at its edge, as an application's does.

@@ -243,6 +243,16 @@ final class UIKitBarSearchTests: XCTestCase {
                 edge.wrappedValue = .bottom
                 host.settle { atTheFoot() }
                 XCTAssertTrue(atTheFoot(), "moved to the foot, \(collapse)")
+                // The keyboard finds it there: the top bar's search controller, where it kept the field, took it away.
+                if collapse == .automatic {
+                    let page = try XCTUnwrap(controller(in: host))
+                    XCTAssertEqual(field()?.searchTextField.becomeFirstResponder(), true)
+                    for _ in 0..<3 { host.settle { false } }
+                    XCTAssertTrue(atTheFoot(), "typed into where it stands: \(String(describing: field()?.superview))")
+                    XCTAssertEqual(page.navigationController?.isNavigationBarHidden, false, "the page's own bar in sight")
+                    XCTAssertNil(field()?.searchTextField.backgroundColor, "the field's own look")
+                    field()?.searchTextField.resignFirstResponder()
+                }
                 edge.wrappedValue = .top
                 host.settle { onTop() }
                 XCTAssertTrue(onTop(), "and back, \(collapse)")

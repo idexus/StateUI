@@ -74,6 +74,8 @@ so a toolkit that shows the value in another control makes that control,
 and one that sets it in place sees it set from the start. Words the user can
 select (`TextContract.isSelectable`) remake their text: a text of one
 toolkit selects nothing, and its selectable words stand in a text view.
+The edge of a bar's group (`ToolbarGroupContract.barEdge`) remakes the group
+with its items: another bar holds them in views of its own.
 A remaking member takes no binding twin: a state the host carries past the
 tree never reaches the patch the element is made from, so it is written by
 value and read in the body (`testNoRemakingMemberHasABindingTwin`).
