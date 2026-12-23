@@ -799,8 +799,9 @@ A move to where the pointer last moved to over a view is no move. GTK tells
 one after each layout under a still pointer, and a body its own move lays out
 again - a count of its builds beside where the pointer is - heard it a
 hundred times a second, the pointer standing still. So the host layer drops
-a move to the point the last one reached (`pointerMovedTo`), until the
-pointer leaves or comes over the view again.
+a move to the point where the pointer last was over the view (`pointerMovedTo`) - moved,
+pressed or let go there - until it leaves or comes over the view again: a pen's next
+stroke, pressed elsewhere, is heard from its first move.
 
 ## A disabled branch
 

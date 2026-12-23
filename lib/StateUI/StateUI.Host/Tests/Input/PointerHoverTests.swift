@@ -92,6 +92,25 @@ final class PointerHoverTests: XCTestCase {
         runtime.pump.turn()
         return (runtime, try XCTUnwrap(runtime.tree.root?.first(id: .named("view"))))
     }
+
+    /// A NEW PEN STROKE IS HEARD FROM ITS FIRST MOVE, though it goes where the last one ended: the press began elsewhere.
+    func testANewPenStrokeMovesBackToTheLastStrokesEnd() throws {
+        let (runtime, view) = try running()
+        let start = Point(x: 10, y: 20)
+        let end = Point(x: 15, y: 20)
+
+        for _ in 0..<2 {
+            view.hear(.pointer(.pointerPressed, start), in: runtime)
+            view.hear(.pointer(.pointerMoved, end), in: runtime)
+            view.hear(.pointer(.pointerReleased, end), in: runtime)
+        }
+        for _ in 0..<5 { runtime.pump.turn() }
+
+        XCTAssertEqual(heard, [
+            "pressed", "moved", "released",
+            "pressed", "moved", "released",
+        ], "a press elsewhere began another stroke")
+    }
 }
 
 /// What the view heard of the pointer, in order.

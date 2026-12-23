@@ -140,7 +140,9 @@ extension MountedElement {
             if byFinger, [.pointerEntered, .pointerMoved, .pointerExited].contains(event) { return false }
             // A move to where the pointer stands is no move: a toolkit tells one after a layout under a still pointer.
             if event == .pointerMoved, point == pointerMovedTo { return true }
-            if event == .pointerMoved { pointerMovedTo = point }
+            // A press and a letting go say where the pointer is too, but for a finger's, which leaves a mouse where it was.
+            let places: [EventKey] = byFinger ? [] : [.pointerMoved, .pointerPressed, .pointerReleased]
+            if places.contains(event) { pointerMovedTo = point }
             if event == .pointerEntered || event == .pointerExited { pointerMovedTo = nil }
             let said: [MemberValue] = event == .pointerEntered || event == .pointerExited ? [] : [.numbers([point.x, point.y])]
             if event == .pointerEntered || event == .pointerExited { pointerIsOver = event == .pointerEntered }
