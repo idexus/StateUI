@@ -87,7 +87,7 @@ final class ToolkitlessDriver: HostDriver {
     func close() {
         for reply in pending.values { reply.cancel() }
         pending.removeAll()
-        runtime?.tree.root?.leave()
+        runtime?.endPresentation()
         runtime = nil
         clock.held = false
         clock.onFrame = nil

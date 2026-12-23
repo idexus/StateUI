@@ -206,6 +206,18 @@
         letGo.removeAll(keepingCapacity: true)
     }
 
+    /// What presents the channels ends, while the application goes on in another runtime, whose channels know nothing of the
+    /// runs of these: every movement waited for is over, its last receiver gone.
+    func endPresentation(for core: CoreLink) {
+        for each in takeCompletions() { _ = core.complete(each.id, as: each.result) }
+        var waiters: Set<Int> = []
+        for channel in channels.values {
+            waiters.formUnion(channel.runs.values.compactMap(\.completion))
+            waiters.formUnion(channel.deferred.values.compactMap(\.completion))
+        }
+        for id in waiters.sorted(by: >) { _ = core.complete(id, as: .detached) }
+    }
+
     /// The user takes the state at `value` on a two-way control; its animation stops there. A control that
     /// wears one lane takes that lane alone, and the others travel on.
     @discardableResult

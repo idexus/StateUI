@@ -171,7 +171,10 @@ host has one thing to read.
 
 Each application registration has a number. `clearApplication(expected:)`
 ends only that registration, so a host retained from an earlier test cannot
-remove the application standing now. It releases the rendered tree, root
+remove the application standing now. It answers the presentation changes no
+host will answer any more, releases the rendered tree - with it the last
+consumers of its states, whose channels close there and then, their movements
+`.detached` (`Differ.release`), as no walk follows - root
 reads, application and pending factory, resets the open scenes and session,
 and immediately starts the disappearing and destroying handlers through the
 renderer's ordinary dispatch. Registering the next application uses this

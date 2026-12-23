@@ -182,6 +182,14 @@ final class Differ {
         touched.append(state)
     }
 
+    /// The last tree goes with no walk after it: its states' channels and what its views declared of their motion settle here.
+    /// Design: docs/design/core/render.md#ending-an-application
+    func release(_ root: RenderedNode) {
+        forget(root)
+        settleChannels()
+        Renderer.shared.motionDeclarations.settle()
+    }
+
     /// Settles the channels of the states whose consumers the walk changed, once it is done - never while one
     /// element lets a state go and another takes it in the same walk. A first consumer opens a channel of a new
     /// generation; the last one gone closes it: the value stands at its destination, still, its sample goes, and

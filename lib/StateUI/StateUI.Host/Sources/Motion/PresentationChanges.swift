@@ -354,6 +354,20 @@
         deliver(ready)
     }
 
+    /// What presents the changes ends, while the application goes on in another runtime: nobody is left to rest them. One
+    /// already over is answered as it ended, every other interrupted.
+    func endPresentation() {
+        let left = opened + waiting
+        opened.removeAll()
+        waiting.removeAll()
+        recent.removeAll()
+        deliver(over)
+        for group in left {
+            core.answer(group.change.applied, applied: true)
+            core.answer(group.change.settled, settled: .interrupted)
+        }
+    }
+
     private func settle() {
         let done = waiting.filter(\.isOver)
         guard !done.isEmpty else { return }

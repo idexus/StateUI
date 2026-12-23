@@ -336,6 +336,22 @@ runs runs when it ends; the handlers a render created run and the turn goes
 round again; the handlers waiting in `HandlerDispatch` run, a phase rendered
 before what comes after it, and the turn goes round again; only then the acts.
 
+## A presentation that ends
+
+A runtime may end while its application goes on: Android makes an activity again and gives it
+a runtime of its own, and any host may be started once more. What the runtime before
+presented is over then (`HostRuntime.endPresentation`), and nothing of it will come to rest:
+
+- every presentation change it carried is answered - one already over as it ended, any other
+  interrupted ([a change and what it started](motion.md#a-change-and-what-it-started));
+- every movement of its state channels that somebody awaits ends `.detached`: the next runtime
+  opens channels of its own, which know nothing of these runs, and the core counts the same
+  consumers, so it would answer nobody;
+- its tree leaves, and it lets the frame clock go.
+
+The trap is leaving the tree alone: the last movement of a change then ends with nobody left
+to answer it, and a handler waits for ever in an application that runs on.
+
 ## Probes
 
 `STATEUI_PROBE=1` in a process's environment - on the Web, in the page's

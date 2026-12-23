@@ -118,7 +118,7 @@ final class AndroidRuntime {
     static func start(context: JavaObject, root: JavaObject, density: Double) -> AndroidRuntime {
         let previous = shared
         let sceneStands = previous?.runtime.tree.root?.children.contains { $0.type == .scene } == true
-        previous?.runtime.tree.root?.leave()
+        previous?.runtime.endPresentation()
         // What the runtime before laid in its root leaves with its tree: the same root, at a new density, holds the
         // new window alone.
         if let previous { Java.call(previous.root.reference, JavaAPI.removeAllViews) }
@@ -264,8 +264,7 @@ final class AndroidRuntime {
         guard Self.shared === self else { return }
         stopWatchingFocus()
         runtime.toolkit = nil
-        runtime.tree.root?.leave()
-        frameClock.held = false
+        runtime.endPresentation()
         Java.call(root.reference, JavaAPI.removeAllViews)
         Self.shared = nil
     }

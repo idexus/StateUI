@@ -188,7 +188,7 @@ public final class Renderer {
     /// Releases the tree that stands: what it attached, and what its root read.
     func releaseTree() {
         if let rendered {
-            differ.forget(rendered)
+            differ.release(rendered)
             self.rendered = nil
         }
         unreading(rootReads)

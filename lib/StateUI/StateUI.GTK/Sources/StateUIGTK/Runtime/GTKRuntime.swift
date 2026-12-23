@@ -140,7 +140,7 @@ final class GTKRuntime {
     /// Starts the host: the application rendered whole, then the doorbell for everything after.
     @discardableResult
     static func start(application: UnsafeMutablePointer<GtkApplication>) -> GTKRuntime {
-        shared?.runtime.tree.root?.leave()
+        shared?.runtime.endPresentation()
 
         let host = GTKRuntime(application: application)
         shared = host

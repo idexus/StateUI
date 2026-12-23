@@ -36,7 +36,9 @@ assuming a thread.
 The process outlives its activity. Android makes an activity again - for a
 new configuration - while the scene stands, and every connection makes
 another independent scene, so a later activity takes over the scene the one
-before showed, with its state: the previous tree leaves, letting go of the
+before showed, with its state: the previous presentation ends, whoever awaits a
+change or a movement of it answered
+([a presentation that ends](../../host/runtime.md#a-presentation-that-ends)), its tree letting go of the
 old activity's views, and a runtime of the new activity's own, whose intake
 holds no message yet, asks for the whole tree, and the scenes kept pass to
 it. An activity that handles a new density itself - the display's size,

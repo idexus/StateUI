@@ -103,7 +103,7 @@ final class WinUIRuntime {
     /// Starts the host: the application rendered whole, then the doorbell for everything after.
     @discardableResult
     static func start() -> WinUIRuntime {
-        shared?.runtime.tree.root?.leave()
+        shared?.runtime.endPresentation()
 
         let previous = shared
         let host = WinUIRuntime()

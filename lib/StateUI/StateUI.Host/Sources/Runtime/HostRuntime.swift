@@ -287,6 +287,16 @@
         pump.turn()
     }
 
+    /// What the runtime presents ends, its application going on in another or ending with it: every change and movement it
+    /// carried is answered, its tree leaves, and it asks for no more frames.
+    /// Design: docs/design/host/runtime.md#a-presentation-that-ends
+    public func endPresentation() {
+        tree.changes.endPresentation()
+        stateChannels.endPresentation(for: core)
+        tree.root?.leave()
+        clock.held = false
+    }
+
     /// The application is ending: every window hears it is going.
     public func ending() {
         tell(SessionPhases.ending(windows: tree.root?.windows ?? []))

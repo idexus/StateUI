@@ -81,6 +81,7 @@ final class AndroidRuntimeTests: XCTestCase {
             ("testAClickRendersWhatItsHandlerChanged", testAClickRendersWhatItsHandlerChanged),
             ("testAControlNoRegistrationAnswersShowsItsName", testAControlNoRegistrationAnswersShowsItsName),
             ("testAnActivityMadeAgainShowsTheSceneWithItsState", testAnActivityMadeAgainShowsTheSceneWithItsState),
+            ("testAnActivityMadeAgainEndsThePresentationItReplaced", testAnActivityMadeAgainEndsThePresentationItReplaced),
             ("testAnActivityMadeAgainLeavesItsWindowsPhaseAlone", testAnActivityMadeAgainLeavesItsWindowsPhaseAlone),
             ("testANewDensityMakesTheWindowAgainInIt", testANewDensityMakesTheWindowAgainInIt),
             ("testAHostStartedOnALaidOutRootStandsThereAlone", testAHostStartedOnALaidOutRootStandsThereAlone),
@@ -484,6 +485,61 @@ final class AndroidRuntimeTests: XCTestCase {
 
             XCTAssertNil(previous, "the process kept its finished activity")
             XCTAssertNil(button, "the activity kept its old controls")
+        }
+    }
+
+    /// An activity made again answers what the one before presented: a change it carried, interrupted, and each movement of a
+    /// state's channel somebody awaits, detached - the application and its handlers go on, and would wait for ever.
+    func testAnActivityMadeAgainEndsThePresentationItReplaced() throws {
+        struct Axes: LayoutParameters {
+            var x = 0.0
+            var y = 0.0
+            static var axes: [WritableKeyPath<Axes, Double>] {
+                [\.x, \.y]
+            }
+        }
+
+        try onMainActor {
+            let shift = State(wrappedValue: 0.0)
+            let at = State(wrappedValue: Axes())
+            let panel = Control<Stack>()
+            let first = AndroidRuntime.running(clock: DriverClock()) {
+                VStack {
+                    Text("panel").translationX(shift.projectedValue)
+                    Text("other")
+                        .translationX(at.projectedValue.x)
+                        .translationY(at.projectedValue.y)
+                }
+                .control(panel)
+                .motionLaw(.eased(.seconds(4), curve: .linear),
+                           for: shift.projectedValue)
+            }
+
+            let x = try XCTUnwrap(at.projectedValue.x.motionChannel)
+            let y = try XCTUnwrap(at.projectedValue.y.motionChannel)
+            let horizontal = try x.move(
+                to: 100, .eased(.seconds(4), curve: .linear))
+            _ = try y.move(to: 200, .eased(.seconds(4), curve: .linear))
+            let change = try panel.presentationChange {
+                shift.wrappedValue = 100
+            }
+            first.runtime.pump.turn()
+
+            XCTAssertEqual(change.answered.applied, true)
+            XCTAssertNil(change.answered.settled)
+            XCTAssertNil(horizontal.resultSoFar)
+
+            let registration = Renderer.shared.applicationRegistration
+            let second = AndroidRuntime.start(
+                context: TestContext.context,
+                root: TestJava.root(), density: 2)
+
+            XCTAssertEqual(Renderer.shared.applicationRegistration, registration)
+            XCTAssertEqual(change.answered.settled, .interrupted,
+                           "the activity that owned the change is gone")
+            XCTAssertEqual(horizontal.resultSoFar, .detached,
+                           "the old animator lost the first of two runs")
+            _ = second
         }
     }
 }
