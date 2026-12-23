@@ -307,6 +307,53 @@ final class ProgramBodiesTests: XCTestCase {
         XCTAssertEqual(settled.count, before + 1, "told once they stand")
     }
 
+    /// A CHANGE OF A LAYOUT'S VIEWS WAITS FOR THOSE VIEWS, not for parameters somebody else keeps moving.
+    func testAChangeOfTheViewsWaitsForNoOtherMovementOfTheParameters() throws {
+        let scene = Scene()
+        let panel = Control<Stack>()
+        let row = Row(
+            items: scene.items.projectedValue, gap: scene.gap.projectedValue, phase: scene.phase.projectedValue,
+            bodies: .onChange(response: quick))
+        let bench = try Bench(reducesMotion: false) { VStack { row }.control(panel) }
+        let phase = try XCTUnwrap(scene.phase.projectedValue.motionChannel)
+        let playing = try phase.move(to: 100, .eased(.seconds(60), curve: .linear))
+        bench.frames(4)
+
+        let change = try panel.presentationChange { scene.items.wrappedValue = [2, 1, 0] }
+        bench.frames(4)
+        XCTAssertNil(change.answered.settled, "its views are on their way")
+
+        bench.frames(100)
+        XCTAssertFalse(bench.runtime.tree.layoutBodiesMove, "its views stand at their places")
+        XCTAssertNil(playing.resultSoFar, "the parameters move on")
+        XCTAssertEqual(change.answered.settled, .settled, "the change waits for its views alone")
+    }
+
+    /// A LAYOUT OF NO PARAMETERS IS WAITED FOR AS WELL: its children following their places travel to where a change puts
+    /// them.
+    func testAChangeWaitsForTheChildrenOfALayoutWithNoParameters() throws {
+        let items = State(wrappedValue: [0, 1, 2])
+        let panel = Control<Stack>()
+        let bench = try Bench(reducesMotion: false) {
+            VStack {
+                Layout(items.wrappedValue) { Text("\($0)") } placements: { context in
+                    context.subviews.indices.map { Placement(Rect(x: Double($0) * 100, y: 0, width: 10, height: 10)) }
+                }
+                .layoutBodies(.followsLayout(response: .milliseconds(900)))
+            }
+            .control(panel)
+        }
+        bench.frames(2)
+
+        let change = try panel.presentationChange { items.wrappedValue = [2, 1, 0] }
+        bench.frames(4)
+        XCTAssertTrue(bench.runtime.tree.layoutBodiesMove, "on their way")
+        XCTAssertNil(change.answered.settled, "they do not stand yet")
+        bench.frames(240)
+        XCTAssertFalse(bench.runtime.tree.layoutBodiesMove)
+        XCTAssertEqual(change.answered.settled, .settled)
+    }
+
     /// CHILDREN SENT ELSEWHERE AGAIN END THE CHANGE THAT WAITED FOR THEIR FIRST WAY, interrupted as by any movement sent
     /// elsewhere; the change that sent them waits until they rest - with no parameters running at all.
     func testAnotherDescriptionInterruptsTheChangeOfTheOneBefore() throws {

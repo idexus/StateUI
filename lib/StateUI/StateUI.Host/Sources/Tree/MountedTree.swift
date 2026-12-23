@@ -347,8 +347,7 @@
         for mount in layouts.values.sorted() {
             guard let element = byMount[mount]?.object else { continue }
             let samples = element.cameToRest()
-            // A change may wait for a layout its state never moved, placed by another number of it: it rests already.
-            if element.programRested, !element.programBodiesMove { changes.rested(mount) }
+            if !element.programBodiesMove { changes.stand(childrenOf: mount) }
             if let samples, let handler = element.handler(.settled) { rested.append((handler, samples)) }
         }
         return rested

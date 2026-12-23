@@ -100,6 +100,21 @@ final class LayoutProgramRequestTests: XCTestCase {
         XCTAssertEqual(request.change, changed)
     }
 
+    /// THE SAME DESCRIPTION BUILT AGAIN DESCRIBES NOTHING ANEW, though the motion set out from another place meanwhile and its
+    /// views moved by that; another description does.
+    func testTheSameDescriptionBuiltAgainDescribesNothingAnew() {
+        var request = LayoutProgramRequest()
+        _ = request.ask(program(1, leap: 10), at: [0], from: [0], in: room)
+
+        _ = request.ask(program(2, leap: 10), at: [0.5], from: [1], in: room)
+        XCTAssertEqual(request.change.number, 1, "its views moved")
+        XCTAssertFalse(request.change.described, "by where the motion set out alone")
+
+        _ = request.ask(program(3, gap: 50, leap: 10), at: [0.5], from: [2], in: room)
+        XCTAssertEqual(request.change.number, 2)
+        XCTAssertTrue(request.change.described, "said otherwise")
+    }
+
     /// EACH CHANGE HAS A NUMBER OF ITS OWN: one changed again sets its views out anew.
     func testEachChangeHasItsOwnNumber() {
         var request = LayoutProgramRequest()

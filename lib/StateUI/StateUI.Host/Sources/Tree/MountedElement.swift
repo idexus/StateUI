@@ -350,6 +350,9 @@
             room: laidOutRoom.map { Size(width: $0.width, height: $0.height) }, at: now, reducesMotion: reducesMotion)
         if programRequest.change.number != before, programRequest.change.described {
             tree?.changes.describedAnew(self, moves: programBodiesMove)
+        } else if programSamples == nil, programBodiesMove {
+            // A layout of no parameters is asked nothing: its children following it are the patch's that reached it.
+            tree?.changes.born(.children(of: mount), on: self, inLayoutPass: true)
         }
         return presents(placed)
     }
@@ -695,7 +698,7 @@
             measuredAgainWhereItsSizeMoved()
         case .clear?:
             if let before = layoutProgram { tree.layoutLeft(before.slot) }
-            // It rests no more: a change that waits for it hears so.
+            // Its children come to no place of its own any more: a change that waits for them hears so.
             tree.changes.left(mount)
             layoutProgram = nil
             programPlaces = []

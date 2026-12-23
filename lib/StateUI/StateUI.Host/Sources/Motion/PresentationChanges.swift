@@ -16,13 +16,14 @@
         case interrupted
     }
 
-    /// A movement a change watches: a property on its way, an element's place, a run of a state's channel, or
-    /// the rest of a layout whose program that state runs.
+    /// A movement a change watches: a property on its way, an element's place, a run of a state's channel or its write a
+    /// hand holds back, or the way of a layout's children to the places its program puts them, whoever moves its
+    /// parameters.
     enum Member: Hashable {
         case described(DescribedMotionKey)
         case placed(UInt64)
         case run(state: Int32, number: Int)
-        case rest(UInt64)
+        case children(of: UInt64)
     }
 
     private final class Group {
@@ -56,9 +57,6 @@
         var isOver: Bool {
             members.isEmpty && framesLeft == 0 && states.isEmpty && engines.isEmpty && arrived.isEmpty
         }
-
-        /// The layouts whose rest the group waits for that a state sent, each with that state.
-        var rests: [UInt64: Int32] = [:]
 
         init(_ change: HostPresentationChange, root: UInt64) {
             self.change = change
@@ -96,9 +94,9 @@
     /// How the exit of an element being released ended, by its mount: what its movements end as.
     private var exits: [UInt64: End] = [:]
 
-    /// The runs born since the render before and still under way, by state, and whether each travels or is a write waiting
-    /// for a hand: a write's run is born in the core's cycle, before the render that carries its change.
-    private var recent: [Int32: [Int: Bool]] = [:]
+    /// The runs born since the render before and still under way, by state, a write waiting for a hand among them: a
+    /// write's run is born in the core's cycle, before the render that carries its change.
+    private var recent: [Int32: Set<Int>] = [:]
 
     /// Changes answered through `core`.
     public init(core: CoreLink) {
@@ -132,13 +130,13 @@
                     if movement.ended == nil { group.engines[state] = movement.sent } else { group.arrived.insert(state) }
                     continue
                 }
-                let runs = recent[state] ?? [:]
+                let runs = recent[state] ?? []
                 if runs.isEmpty {
                     // It stands where it was sent, or its channel comes with this very patch: only that one's run is to come.
                     group.arrived.insert(state)
                     if tree.stateChannels.standing(state) == nil { group.states.insert(state) }
                 }
-                for number in runs.keys.sorted() { take(number, of: state, into: group, travels: runs[number] == true) }
+                for number in runs { group.members.insert(.run(state: state, number: number)) }
             }
             opened.append(group)
         }
@@ -146,74 +144,42 @@
 
     /// What became of the run `number` of `state`, or of its write a hand holds back.
     func heard(_ news: StateRunNews, of number: Int, of state: Int32) {
+        let run = Member.run(state: state, number: number)
         switch news {
-        case .born, .waits:
-            var travels = false
-            if case .born = news { travels = true }
-            recent[state, default: [:]][number] = travels
-            for group in opened + waiting where group.states.remove(state) != nil {
-                take(number, of: state, into: group, travels: travels)
-            }
-        case .goesOn(let run):
-            recent[state]?[number] = nil
-            for group in opened + waiting where group.members.remove(.run(state: state, number: number)) != nil {
-                take(run, of: state, into: group, travels: true)
+        case .born:
+            recent[state, default: []].insert(number)
+            for group in opened + waiting where group.states.remove(state) != nil { group.members.insert(run) }
+        case .goesOn(let next):
+            recent[state]?.remove(number)
+            for group in opened + waiting where group.members.remove(run) != nil {
+                group.members.insert(.run(state: state, number: next))
             }
         case .ended(let result):
-            runEnded(state, number, as: result)
-        }
-    }
-
-    /// `group` waits for the run `number` of `state` - or for its write a hand holds back - and, where it `travels`, for
-    /// the rest of every layout under its view that the state runs: the views such a layout places may travel on after
-    /// the state arrived.
-    private func take(_ number: Int, of state: Int32, into group: Group, travels: Bool) {
-        group.members.insert(.run(state: state, number: number))
-        guard travels else { return }
-        for layout in layouts(state, group.root) {
-            group.members.insert(.rest(layout))
-            group.rests[layout] = state
+            recent[state]?.remove(number)
+            if recent[state]?.isEmpty == true { recent[state] = nil }
+            if result == .reached {
+                for group in opened + waiting where group.members.contains(run) { group.arrived.insert(state) }
+            }
+            ended(run, as: result == .reached ? .rested : .interrupted)
         }
     }
 
     /// Another description of the layout `element` put its children elsewhere, on their way there where one `moves`: the
-    /// changes whose patch said it wait until the layout rests, and one that waited for the way of an earlier description
-    /// is interrupted, as by any movement sent elsewhere.
+    /// changes whose patch said it wait until they stand, and one that waited for the way before is interrupted, as by any
+    /// movement sent elsewhere.
     func describedAnew(_ element: MountedElement, moves: Bool) {
-        let rest = Member.rest(element.mount)
-        for group in waiting where group.rests[element.mount] == nil && !group.touched.contains(element.mount) {
-            if group.members.remove(rest) != nil { group.interrupted = true }
+        let way = Member.children(of: element.mount)
+        for group in waiting where !group.touched.contains(element.mount) && group.members.remove(way) != nil {
+            group.interrupted = true
         }
-        if moves { born(rest, on: element, inLayoutPass: true) }
+        if moves { born(way, on: element, inLayoutPass: true) }
         settle()
     }
 
-    /// The layout `mount` rests: come to it, or never moved.
-    func rested(_ mount: UInt64) {
+    /// Every child of the layout `mount` stands at its place.
+    func stand(childrenOf mount: UInt64) {
         guard !waiting.isEmpty else { return }
-        ended(.rest(mount), as: .rested)
-    }
-
-    /// The run `number` of `state` ended as `result`.
-    private func runEnded(_ state: Int32, _ number: Int, as result: HostMotionResult) {
-        recent[state]?[number] = nil
-        if recent[state]?.isEmpty == true { recent[state] = nil }
-        let end: End = result == .reached ? .rested : .interrupted
-        if end == .rested {
-            for group in opened + waiting where group.members.contains(.run(state: state, number: number)) {
-                group.arrived.insert(state)
-            }
-        }
-        // A run that did not arrive takes the rest it would have led to with it, from the changes it is a part of alone.
-        if end != .rested {
-            for group in opened + waiting where group.members.contains(.run(state: state, number: number)) {
-                for layout in group.rests.keys.sorted() where group.rests[layout] == state {
-                    group.rests[layout] = nil
-                    if group.members.remove(.rest(layout)) != nil { group.members.insert(.run(state: state, number: number)) }
-                }
-            }
-        }
-        ended(.run(state: state, number: number), as: end)
+        ended(.children(of: mount), as: .rested)
     }
 
     /// The patch being applied says something of `element`: every open change it stands under remembers it, for
@@ -271,11 +237,11 @@
         exits[mount] = nil
     }
 
-    /// The element `mount` is the tree's no more: a layout's rest that was waited for will not come.
+    /// The element `mount` is the tree's no more, or no layout: its children come nowhere that was waited for.
     func left(_ mount: UInt64) {
-        guard (opened + waiting).contains(where: { $0.members.contains(.rest(mount)) }) else { return }
+        guard (opened + waiting).contains(where: { $0.members.contains(.children(of: mount)) }) else { return }
 
-        ended(.rest(mount), as: .interrupted)
+        ended(.children(of: mount), as: .interrupted)
     }
 
     /// A movement of `element` a patch asked for is not drawn: every change whose patch is being applied over it, or
@@ -337,15 +303,12 @@
         }
     }
 
-    /// The layouts run by a state of `group` that has arrived rest later where a child follows it on its own way: the group
-    /// waits for each of those. Looked at once, as what the state's arrival moved is shown.
+    /// The children of a layout run by a state of `group` may go on past the state's arrival, each on its own way: the group
+    /// waits until they stand. Looked at once, as what the arrival moved is shown.
     /// Design: docs/design/host/motion.md#a-change-and-what-it-started
-    private func restsToCome(for group: Group) {
-        for state in group.arrived.sorted() {
-            for layout in layouts(state, group.root) where bodiesMove(layout) {
-                group.members.insert(.rest(layout))
-                group.rests[layout] = state
-            }
+    private func childrenStillMove(in group: Group) {
+        for state in group.arrived {
+            for layout in layouts(state, group.root) where bodiesMove(layout) { group.members.insert(.children(of: layout)) }
         }
         group.arrived.removeAll()
     }
@@ -356,7 +319,7 @@
     func answer() {
         for group in waiting {
             engineFrame(of: group)
-            restsToCome(for: group)
+            childrenStillMove(in: group)
             if group.framesLeft == 0 { group.states.removeAll() }
         }
         settle()

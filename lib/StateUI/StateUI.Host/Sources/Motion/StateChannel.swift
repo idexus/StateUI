@@ -5,11 +5,8 @@
 
 /// What becomes of a run of a state's channel, or of a write a hand holds back, each by its number.
 enum StateRunNews {
-    /// A run sets out.
+    /// A run sets out, or a write waits for the hand holding its lane.
     case born
-
-    /// A write waits for the hand holding its lane.
-    case waits
 
     /// The hand let go: what waited sets out as the run numbered so.
     case goesOn(as: Int)
@@ -147,7 +144,7 @@ final class StateChannel {
                         number: numbered, write: write, destination: incoming.destination[lane], law: incoming.law,
                         completion: changedCompletion ? incoming.completion : nil)
                     destination[lane] = incoming.destination[lane]
-                    watch(numbered, .waits)
+                    watch(numbered, .born)
                 }
                 if let former { watch(former.number, .ended(stopsNamed ? .stopped : .superseded)) }
                 // A write a later one takes a lane from is answered at once, as a run cut short is; a waiter

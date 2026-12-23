@@ -48,8 +48,11 @@ struct LayoutProgramRequest: Equatable {
             var places: [Int: HostPlacement] = [:]
             for view in before.children where last.targets[view.key] != view.target { places[view.key] = view.target }
             if !places.isEmpty {
-                change = LayoutProgramChange(
-                    number: change.number &+ 1, described: last.revision != program.revision, places: places)
+                // Built again to say the same, only the other place the motion set out from moved a view.
+                let described = last.revision != program.revision && (last.from == from
+                    || place(last.samples, last.from, last.room.width, last.room.height).children
+                        .contains { last.targets[$0.key] != $0.target })
+                change = LayoutProgramChange(number: change.number &+ 1, described: described, places: places)
             }
         }
         let answer = place(samples, from, room.width, room.height)

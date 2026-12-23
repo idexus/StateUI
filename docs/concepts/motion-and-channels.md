@@ -848,8 +848,8 @@ view the writes bring and the exit of one they drop - on the handle's view and
 every view in it - and the states its writes send somewhere, where the
 handle's view or a view in it shows them - one an engine animates until the engine
 finishes it, one a hand holds back until it arrives after the hand let go. A custom
-layout such a state runs is
-waited for until it rests, its views at their places. It stops
+layout such a state runs, or the writes describe anew, is waited for until its views
+stand at their places, whoever else moves its parameters. It stops
 nothing and owns nothing: a movement started later is no part of it, so a
 new animation never prolongs an old wait, and a task cancelled while it
 waits stops waiting while the movements go on. A handle on no view, or on

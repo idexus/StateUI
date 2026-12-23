@@ -201,8 +201,8 @@ host layer keeps one group for each (`PresentationChanges`, the tree's
 
 A member is a described motion - a property the patch moved under the
 view's motion, an entry's numbers and a kept exit's among them - or a place
-on its way (`TravelingLayouts`), a run of a state's channel, or the rest of a
-layout whose program that state runs. Each tells its birth and its end
+on its way (`TravelingLayouts`), a run of a state's channel, or the way of a layout's
+children to the places its program puts them. Each tells its birth and its end
 (`born`, `ended`), which is all a group hears. A kept exit's numbers are born as the
 patch drops the view, so the view that left is waited for until its exit
 lands ([a view kept as it leaves](tree.md#a-view-kept-as-it-leaves)); how
@@ -229,21 +229,25 @@ born since the render before, and one born later - a channel the render
 itself attached - is taken within the group's window. A state shown by no
 view under the handle's is no part of the change, whoever wrote it.
 
-A state that runs a layout's program moves more than itself: the views the
-program places may travel on after the state arrived
-([bodies](layout.md#bodies)). So a group that takes a run of such a state
-takes the rest of every such layout under its view too, and that member ends
-with the first frame that shows the layout at rest ([at rest](layout.md#at-rest)) -
-at once for one placed by another number of the state, which never moved - or
-with the run, where the run did not arrive. The children may set out with no run at all,
-or go on past its end: put elsewhere by another description, or following parameters
-that landed at once, were written by an engine, or were put there as a hand let go. So a
-layout described anew says it as it is asked (`describedAnew`) - the changes whose patch
-described it wait for its rest, one that waited for the way before is interrupted - and
-as a state of a change arrives, each layout it runs whose children are still on their
-way is waited for (`PresentationChanges.restsToCome`). The layout's own `settled` event is
-told by the same rest and by nothing of a change: it is the layout's, heard
-whether or not anybody made a change, and once however many did.
+A layout's program moves views no run tells of: each goes to its place on its own way
+([bodies](layout.md#bodies)), and may set out with no parameter moving, or go on past
+their end. The group waits for those views, never for the parameters, which somebody else
+may keep moving:
+
+- another description puts them elsewhere: the layout says it as it is asked
+  (`describedAnew`, `LayoutProgramChange.described`) - the changes whose patch described
+  it wait until its children stand, and one that waited for their way before is
+  interrupted, as by any movement sent elsewhere; the same description built again, its
+  motion having set out from another place, is no other;
+- a state of the change arrived - its run at its end, at once, by an engine, or as a hand
+  let go: the children of each layout it runs that are still on their way are waited for,
+  looked at once as the arrival is shown (`childrenStillMove`).
+
+They stand with the first frame that shows them so (`stand(childrenOf:)`). A child that
+follows its place stands only once whatever moves that place does.
+The layout's own `settled` event is
+told by its rest ([at rest](layout.md#at-rest)) and by nothing of a change: it is the
+layout's, heard whether or not anybody made a change, and once however many did.
 
 Two movements of a state have no run while they last. One an engine of the
 application's makes crosses as a value each frame
