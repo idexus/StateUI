@@ -150,7 +150,7 @@ winui Page 2
 winui Scene 2
 winui SidebarView 2
 winui ToolbarButton 3
-winui ToolbarGroup 2
+winui ToolbarGroup 3
 winui ToolbarToggle 2
 winui Window 3
 winui ButtonMenuElement 2
@@ -245,4 +245,6 @@ web TextField 2
 web TextEditor 2
 web SubmitElement 2
 web ToolbarSearchField 2
+winui ToolbarSearchField 2
+gtk ToolbarSearchField 2
 web Stepper 2

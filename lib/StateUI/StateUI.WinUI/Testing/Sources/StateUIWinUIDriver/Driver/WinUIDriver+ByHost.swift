@@ -42,6 +42,12 @@ extension WinUIDriver {
             return "the relay's report of the window's state handed to the host, no window activated"
         default: break
         }
+        if ability == "read the bar a search stands on" {
+            return "the search the host's bar holds and the actions it drew, WinUI saying only that its box is loaded"
+        }
+        if ability == "read collapses of ToolbarSearchField" {
+            return "how the host's bar folded its search"
+        }
         if ability == "read role of Button" {
             return "the accent WinUI holds for the main action, and the host's own record of the roles it draws no look for"
         }

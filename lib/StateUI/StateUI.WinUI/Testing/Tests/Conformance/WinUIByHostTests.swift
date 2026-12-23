@@ -32,6 +32,15 @@ final class WinUIByHostTests: XCTestCase {
         XCTAssertEqual(unmarked, [], "an act the driver tells as the relay would, marked as WinUI's own")
     }
 
+    /// Where a bar's search stands, and whether it folded, is read from the host's own bar.
+    func testWhereASearchStandsIsReadFromTheHost() {
+        let unmarked = onUIThread {
+            let driver = WinUIDriver()
+            return ["read the bar a search stands on", "read collapses of ToolbarSearchField"].filter { driver.byHost($0) == nil }
+        }
+        XCTAssertEqual(unmarked, [], "read from the host, marked as WinUI's own")
+    }
+
     /// Every branch of the driver's `perform` that tells a report of the relay's - its callbacks, a bar's choice, a
     /// window's state, a view hearing input - is an act of the table.
     func testEveryActTheDriverTellsStandsInTheTable() throws {

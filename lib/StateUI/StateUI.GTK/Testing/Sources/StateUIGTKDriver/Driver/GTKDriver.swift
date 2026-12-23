@@ -392,12 +392,13 @@ final class GTKDriver: HostDriver {
         }
     }
 
-    /// Which bar shows the search `search`, read from what the toolkit holds: its field in a bar, or its magnifier.
+    /// Which bar shows the search `search`, read from what the toolkit holds: the very bar its field stands in - a toolbar
+    /// in content, a page's foot -, or its magnifier's.
     func bar(showing search: MountedElement) throws -> BarPlace? {
         guard let field = (search.native as? GTKElement)?.view?.widget else { return nil }
-        if gtk_widget_get_ancestor(field, gtk_action_bar_get_type()) != nil {
-            return search.enclosing(type: .toolbar) != nil ? .content : .foot
-        }
+        let stands = { (bar: GTKBottomToolbar) in gtk_widget_is_ancestor(field, bar.widget) != 0 }
+        if (runtime?.views(GTKToolbarView.self) ?? []).map(\.bar).contains(where: stands) { return .content }
+        if pageBars().compactMap(\.bottomToolbar).contains(where: stands) { return .foot }
         return gtk_widget_get_ancestor(field, gtk_search_bar_get_type()) != nil ? .top : nil
     }
 
