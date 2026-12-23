@@ -196,7 +196,8 @@ host layer keeps one group for each (`PresentationChanges`, the tree's
   a view is dropped   declaring an exit nothing draws there, or one the budget takes none of in:
                       the open groups are interrupted, the movement born and ended in one step
   the last one ends   `settled` is answered, `.settled` or `.interrupted`, once the frame that
-                      rests it is shown and its readings told, as a movement is
+                      rests it is shown and its readings told, as a movement is - with the next
+                      frame where anything reads a frame
 ```
 
 A member is a described motion - a property the patch moved under the
@@ -267,10 +268,12 @@ arrived as the hand let go, superseded by the next write, stopped, or its state 
 by nobody. So a group waits for each number of a state by itself, a free one arrived
 or not, and takes the run the held one goes on as.
 
-A place that lands in a frame its toolkit lays out after is read once the pass is
-over, and the change it belongs to is answered then, no sooner
-(`PresentationChanges.deliver`): what the handler that awaited it reads stands where
-the change left it.
+Where anything reads a frame, a change is answered with the frame after the one that
+rested it (`PresentationChanges.deliver`): the last place or size is laid out by the
+toolkit in a pass of its own, and the next frame finds it laid out and read on every host,
+so what the handler that awaited the change reads stands where the change left it. The
+pass itself is no sign to answer by: WinUI tells of one before it laid out what the frame
+moved, a page of UIKit's before the views deeper in it are laid out.
 
 What is born as a later patch is applied joins that patch's groups alone:
 the movement a later write starts in place of a member is that write's own,

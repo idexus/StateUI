@@ -359,9 +359,7 @@ extension FramePresenter {
     /// A layout pass inside a frame contributes its readings to the presentation that shows its geometry.
     func readLayoutWhenShown() {
         switch phase {
-        case nil, .hearing:
-            tellReadings()
-            runtime?.tree.changes.deliver()
+        case nil, .hearing: tellReadings()
         case .working: break
         case .shown: pending.needsReadings = true
         }

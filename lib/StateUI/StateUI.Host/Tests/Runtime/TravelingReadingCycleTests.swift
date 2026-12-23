@@ -233,7 +233,9 @@ final class TravelingReadingCycleTests: XCTestCase {
 
         runtime.frames.reportLaidOut()
         XCTAssertEqual(read.drawn.last?.y, 180)
-        XCTAssertEqual(change.answered.settled, .settled)
+        clock.time = 192
+        runtime.displayFrame(now: clock.time)
+        XCTAssertEqual(change.answered.settled, .settled, "with the frame after")
     }
 
     /// THE LAYOUTS OF ONE DISPLAY FRAME SHARE ITS INSTANT, however long each takes: two animations setting out in them set
@@ -265,6 +267,58 @@ final class TravelingReadingCycleTests: XCTestCase {
 
         XCTAssertGreaterThanOrEqual(times.count, 4)
         XCTAssertEqual(Set(times), [100.0], "one instant for the frame's layouts")
+    }
+
+    /// A LAYOUT PASS THAT MOVED NOTHING ASKS FOR NO OTHER: a width on its way stands in the frame's pass, though what reads
+    /// it there writes a state and takes a turn - else a toolkit laying out as long as it is told to never comes to an end.
+    func testAPassBesideAWidthOnItsWayEnds() throws {
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+        let (width, heard) = (State(wrappedValue: 100.0), State(wrappedValue: 0))
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                Rectangle()
+                    .width(width.projectedValue)
+                    .samples(\.presentationFrame) { _ in heard.wrappedValue += 1 }
+                Text("\(heard.wrappedValue)")
+            }
+            .motionLaw(.eased(.milliseconds(160), curve: .linear), for: width.projectedValue)
+        })
+        let home = Home()
+        let runtime = HostRuntime(
+            clock: clock, reducesMotion: { false }, makeNative: { PlacedHalf($0, in: home) }, log: { _ in })
+        home.runtime = runtime
+        toolkit.laysOutAfterFrame = true
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let card = try XCTUnwrap(runtime.tree.root?.first(type: .rectangle))
+        let view = try XCTUnwrap(card.native as? PlacedHalf)
+
+        /// The toolkit lays out, and again for as long as it is told that something was laid out to say.
+        func passes() throws -> Int {
+            for pass in 1...10 {
+                let width = try XCTUnwrap(card.number(VisualElementContract.width.token))
+                if view.placedFrame.width != width {
+                    view.placedFrame = Rect(x: 0, y: 0, width: width, height: 40)
+                    runtime.frames.laidOut()
+                }
+                guard runtime.frames.reportLaidOut() else { return pass }
+            }
+            return .max
+        }
+
+        _ = try passes()
+        width.wrappedValue = 200
+        runtime.pump.turn()
+        for t in [16.0, 80, 144, 176] {
+            clock.time = t
+            runtime.displayFrame(now: t)
+            let said = heard.wrappedValue
+            XCTAssertLessThanOrEqual(try passes(), 2, "one that says the width, one that says nothing, at \(t)")
+            XCTAssertGreaterThan(heard.wrappedValue, said, "read in the frame's pass, at \(t)")
+        }
+        XCTAssertEqual(view.placedFrame.width, 200)
     }
 
     /// A CHANGE IS ANSWERED ONCE THE LAST SIZE IT MOVED IS READ: a width lands on the frame and is laid out by the toolkit's
@@ -326,7 +380,9 @@ final class TravelingReadingCycleTests: XCTestCase {
 
         try pass()
         XCTAssertEqual(read.drawn.last?.width, 200)
-        XCTAssertEqual(change.answered.settled, .settled)
+        clock.time = 192
+        runtime.displayFrame(now: clock.time)
+        XCTAssertEqual(change.answered.settled, .settled, "with the frame after")
     }
 }
 

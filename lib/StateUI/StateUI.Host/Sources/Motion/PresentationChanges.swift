@@ -76,8 +76,8 @@
     /// Whether a child of the layout `mount` is on its way to its place: the tree's to say.
     var bodiesMove: (UInt64) -> Bool = { _ in false }
 
-    /// Whether a place still waits for the toolkit's pass to say where it stands: the runtime's to say.
-    var readingsOwed: () -> Bool = { false }
+    /// Whether anything reads where a view stands: the runtime's to say.
+    var framesAreRead: () -> Bool = { false }
 
     /// The groups whose render is being applied: what is born now joins them.
     private var opened: [Group] = []
@@ -85,8 +85,9 @@
     /// The groups waiting for their members to end, in the order made.
     private var waiting: [Group] = []
 
-    /// The changes that are over, in the order made: answered once the frame showing them at rest is read.
-    private var over: [(completion: Int, result: PresentationResult)] = []
+    /// The changes that are over, in the order made, and whether the frame that rested each has ended: answered once
+    /// what that frame shows is read.
+    private var over: [(completion: Int, result: PresentationResult, shown: Bool)] = []
 
     /// The elements whose children were given places since the last frame ended.
     private var arranged: Set<UInt64> = []
@@ -277,6 +278,7 @@
         }
         arranged.removeAll(keepingCapacity: true)
         answer()
+        for index in over.indices { over[index].shown = true }
     }
 
     private func settle() {
@@ -284,7 +286,7 @@
         guard !done.isEmpty else { return }
 
         waiting.removeAll(where: \.isOver)
-        for group in done { over.append((group.change.settled, group.interrupted ? .interrupted : .settled)) }
+        for group in done { over.append((group.change.settled, group.interrupted ? .interrupted : .settled, false)) }
     }
 
     /// What `group` waits for of the engines' movements, which tell no run: each until its engine finishes it, and
@@ -326,12 +328,15 @@
         deliver()
     }
 
-    /// Answers every change that is over, once the last place it moved is read too: where the toolkit says it in a pass
-    /// after the frame, the answer waits for that pass.
-    func deliver() {
-        guard !over.isEmpty, !readingsOwed() else { return }
-        let ready = over
-        over = []
+    /// Answers every change that is over - with the frame that rested it, but where anything reads a frame with the next: a
+    /// toolkit lays the last place or size out in a pass of its own, in that frame or after it, and only the next frame
+    /// finds it laid out and read on every host.
+    /// Design: docs/design/host/motion.md#a-change-and-what-it-started
+    private func deliver() {
+        let waits = framesAreRead()
+        let ready = over.filter { !waits || $0.shown }
+        guard !ready.isEmpty else { return }
+        over.removeAll { !waits || $0.shown }
         for each in ready { core.answer(each.completion, settled: each.result) }
     }
 
