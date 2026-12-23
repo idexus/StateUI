@@ -2020,6 +2020,9 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   actions of a bar at a page's foot, stood under the navigation buttons of a phone on its side.
 - **A list left at its end on the Web stays there as the keyboard rises** on a page whose content runs under the
   screen's bottom edge, and rows behind a page's bars are not counted as visible.
+- **An action of the other column's stack stands on its part of the bar.** One a `NavigationStack` or a `TabView`
+  declared for the other part of a sidebar view's bar, or whose part moved there with the sidebar hidden, was nowhere.
+  [Sidebar view](docs/interface/navigation-and-presentation.md#sidebar-view)
 - **On Android a page that hides its content keeps its bars.** While its content was hidden - a list not loaded yet -
   a page laid out neither its top bar nor the one at its foot. [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
 - **On Android an activity left by Back is let go.** Its window's views stayed in memory until the next activity

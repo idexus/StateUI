@@ -290,7 +290,8 @@ pushed onto a stack carries none of the page under it - and those the stacks
 and tabs around it declare for every page they show (`arrangementsGroups`),
 further out than its own, the outermost at the edge. Under a sidebar view the page stands under one part of the sidebar view's one
 bar (`splitBarPane`), which holds the sidebar view's groups naming that pane, the
-page's own and those the other column's shown page names for it; a group's part
+page's own, its stacks' and tabs', and those the other column's shown page and
+the stacks and tabs around it name for it; a group's part
 unsaid is its declarer's - a sidebar page's the sidebar's, a detail page's and
 the sidebar view's the detail's. While the sidebar is not shown, its part's
 groups stand at the start of the detail's - behind its overflow those that

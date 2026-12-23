@@ -1579,6 +1579,36 @@ final class PagesTests: XCTestCase {
 
         XCTAssertEqual(presented.chrome, [true])
     }
+
+    /// WHAT A STACK DECLARES FOR THE OTHER COLUMN STANDS THERE, and what it declares for its own moves with it as the sidebar goes.
+    func testAStacksGroupsFollowTheirPaneAcrossColumns() throws {
+        let shown = runtime(pageWindow(stacked: [
+            toolbarGroup("pinned", [toolbarAction("pin")], pane: .sidebar),
+        ])) { _ in }
+
+        XCTAssertEqual(bar("menu", in: shown), "|[pin]|",
+                       "the detail stack named the sidebar")
+        XCTAssertEqual(bar("detail", in: shown), "||")
+
+        let hidden = runtime(node("window", .window, children: [
+            node("split", .sidebarView, [.showsSidebar: .bool(false)], children: [
+                node("folders", .navigationStack, children: [
+                    node("menu", .page),
+                    toolbarGroup("add.group", [toolbarAction("add")]),
+                    toolbarGroup("find.group", [
+                        node("find", .toolbarSearchField),
+                    ], bar: .bottom),
+                ]),
+                node("detail", .page),
+            ]),
+        ])) { _ in }
+
+        let detail = try XCTUnwrap(hidden.tree.root?.first(id: .named("detail")))
+        XCTAssertEqual(bar("detail", in: hidden), "[add]||",
+                       "the sidebar stack's actions moved with its pane")
+        XCTAssertEqual(detail.chromeBottomActions.search?.id, .named("find"),
+                       "the sidebar stack's search moved too")
+    }
 }
 
 /// A native half that says, as each tabbed view is applied, whether its tabs stand in the window.

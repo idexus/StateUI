@@ -50,11 +50,15 @@ extension MountedElement {
         }
         let other = (pane == .sidebar ? split.arrangedChildren.dropFirst().first : split.arrangedChildren.first)?
             .visiblePage
-        let stacks = arrangementsGroups(as: pane)
+        // The other column's page, and the stacks and tabs around it, declare for this part of the bar too - by name, or as
+        // the sidebar's part moves here with it.
+        let otherPane: SidebarViewPane = pane == .sidebar ? .detail : .sidebar
+        let (stacks, across) = (arrangementsGroups(as: pane), other?.arrangementsGroups(as: otherPane) ?? [])
+        let outermost = ((stacks + across).map(\.depth).min() ?? 0) - 1
         let around = split.slots.filter { $0.type == .toolbarGroup }.map {
-            ChromeActions.Declared($0, depth: -1 - stacks.count, declarersPane: .detail)
+            ChromeActions.Declared($0, depth: outermost, declarersPane: .detail)
         }
-        let others = other?.ownGroups(as: pane == .sidebar ? .detail : .sidebar) ?? []
+        let others = across + (other?.ownGroups(as: otherPane) ?? [])
         return ChromeActions(
             onEdge(shared(around + stacks) + ownGroups(as: pane) + shared(others)), pane: pane, sidebarShown: split.sidebarIsVisible,
             holdsSearch: edge == .bottom)
