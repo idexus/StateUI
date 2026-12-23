@@ -228,6 +228,36 @@ final class ScrollEdgesTests: XCTestCase {
         XCTAssertEqual(heading.shownGrounds.last??.hue, page.pageHue, "the page's as it turned")
     }
 
+    /// A POPOVER'S GROUND TAKES NO PAGE'S HUE: it stands on its platform's own surface, whatever page it opens over.
+    func testAPopoversGroundTakesNoPagesHue() throws {
+        let shown = State(wrappedValue: true)
+        let bench = LayoutBench()
+        benches.append(bench)
+        bench.mounted {
+            Text("Anchor")
+                .popover(isPresented: shown.projectedValue) {
+                    VStack { ScrollView { Text("Rows") } }.ignoresSafeArea(.top)
+                        .safeAreaInset(edge: .top) { Text("Thirty") }
+                }
+                .pageBackground(.red)
+                .node
+        }
+        XCTAssertNotNil(try XCTUnwrap(bench.element(.page)).pageHue, "the page under it says its background")
+        let room = try XCTUnwrap(bench.element(.popover))
+        room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        let recording = EdgeScroller()
+        (try XCTUnwrap(room.pageScroller).native as? NoView)?.scroller = recording
+        room.keepsScrollerClear(measure: measure)
+        let head = try XCTUnwrap(room.roomChainHead)
+        head.placesChildren(by: try XCTUnwrap(head.insetChainToPlaceChildren(in: whole, measure: measure)))
+        recording.standing = (Point(x: 0, y: 10), Point(x: 0, y: 400))
+        recording.scrollEdgesChanged()
+
+        let ground = try XCTUnwrap(try XCTUnwrap(layer(saying: "Thirty", under: room)).shownGrounds.last, "a ground told")
+        XCTAssertNotNil(ground, "over the rows under it")
+        XCTAssertNil(ground?.hue, "in no page's hue")
+    }
+
     /// A SCROLLER THAT LEAVES TAKES THE GROUND ITS ROWS HAD WITH IT: rows scrolled under a heading replaced by others at
     /// rest leave the heading bare.
     func testAScrollerThatLeavesTakesItsGroundWithIt() throws {
