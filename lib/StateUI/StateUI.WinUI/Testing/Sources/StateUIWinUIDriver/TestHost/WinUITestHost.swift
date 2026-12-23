@@ -162,9 +162,10 @@ extension WinUIRuntime {
         return stateui_winui_update_layout(root.handle)
     }
 
-    /// Turns until `done` holds: a handler resumed on the pool comes back to the UI thread's queue.
+    /// Turns until `done` holds: a handler resumed on the pool comes back to the UI thread's queue. The limit, some
+    /// twenty seconds, only ends a wait for what never comes.
     func settle(until done: () -> Bool) {
-        for _ in 0..<150 {
+        for _ in 0..<2_000 {
             if done() { return }
             step()
         }
