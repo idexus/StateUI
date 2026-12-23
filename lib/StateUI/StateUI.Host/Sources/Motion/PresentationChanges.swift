@@ -278,7 +278,9 @@
         }
         arranged.removeAll(keepingCapacity: true)
         answer()
+        let ready = over.filter(\.shown)
         for index in over.indices { over[index].shown = true }
+        deliver(ready)
     }
 
     private func settle() {
@@ -325,18 +327,17 @@
             if group.framesLeft == 0 { group.states.removeAll() }
         }
         settle()
-        deliver()
+        if !framesAreRead() { deliver(over) }
     }
 
-    /// Answers every change that is over - with the frame that rested it, but where anything reads a frame with the next: a
-    /// toolkit lays the last place or size out in a pass of its own, in that frame or after it, and only the next frame
-    /// finds it laid out and read on every host.
+    /// Answers `ready`, changes that are over - as what rested them is shown, but where anything reads a frame as the next
+    /// one ends: a toolkit lays the last place or size out in a pass of its own, in that frame or after it, a turn may come
+    /// before the pass, and only the next frame finds it laid out and read on every host.
     /// Design: docs/design/host/motion.md#a-change-and-what-it-started
-    private func deliver() {
-        let waits = framesAreRead()
-        let ready = over.filter { !waits || $0.shown }
+    private func deliver(_ ready: [(completion: Int, result: PresentationResult, shown: Bool)]) {
         guard !ready.isEmpty else { return }
-        over.removeAll { !waits || $0.shown }
+        let answered = Set(ready.map(\.completion))
+        over.removeAll { answered.contains($0.completion) }
         for each in ready { core.answer(each.completion, settled: each.result) }
     }
 

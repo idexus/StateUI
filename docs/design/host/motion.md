@@ -271,7 +271,8 @@ or not, and takes the run the held one goes on as.
 Where anything reads a frame, a change is answered with the frame after the one that
 rested it (`PresentationChanges.deliver`): the last place or size is laid out by the
 toolkit in a pass of its own, and the next frame finds it laid out and read on every host,
-so what the handler that awaited the change reads stands where the change left it. The
+so what the handler that awaited the change reads stands where the change left it. A
+frame alone answers there: a turn between the two may come before the toolkit's pass. The
 pass itself is no sign to answer by: WinUI tells of one before it laid out what the frame
 moved, a page of UIKit's before the views deeper in it are laid out.
 
