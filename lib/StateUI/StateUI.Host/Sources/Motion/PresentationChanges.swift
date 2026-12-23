@@ -172,7 +172,11 @@
         switch news {
         case .born:
             recent[state, default: [:]][number] = Lanes(lanes)
-            for group in opened + waiting where group.states.remove(state) != nil { group.members.insert(run) }
+            for group in opened + waiting
+            where group.states.contains(state) && !Lanes(lanes).isDisjoint(with: group.sent[state] ?? []) {
+                group.states.remove(state)
+                group.members.insert(run)
+            }
         case .goesOn(let next):
             recent[state]?[number] = nil
             for group in opened + waiting where group.members.remove(run) != nil {

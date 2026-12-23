@@ -328,6 +328,24 @@ final class ChildrenOfAChangeTests: XCTestCase {
         XCTAssertEqual(change.answered.settled, .settled)
     }
 
+    /// A LAYOUT THAT LEAVES INTERRUPTS THE CHANGE WHOSE CHILDREN WERE ON THEIR WAY IN IT.
+    func testALayoutThatLeavesInterruptsTheChangeOfItsChildren() throws {
+        let (scene, shown, panel) = (RowScene(), State(wrappedValue: true), Control<Stack>())
+        let row = RowLayout(
+            items: scene.items.projectedValue, gap: scene.gap.projectedValue, phase: scene.phase.projectedValue,
+            bodies: .onChange(response: .milliseconds(900)))
+        let bench = try RowBench(reducesMotion: false) {
+            VStack { if shown.wrappedValue { row } }.control(panel)
+        }
+
+        let change = try panel.presentationChange { scene.items.wrappedValue = [2, 1, 0] }
+        bench.frames(6)
+        XCTAssertNil(change.answered.settled, "on their way")
+        shown.wrappedValue = false
+        bench.frames(6)
+        XCTAssertEqual(change.answered.settled, .interrupted, "their layout left first")
+    }
+
     /// A LAYOUT WHOSE ROOM GOES KEEPS NO CHANGE WAITING: its children are shown nowhere, and their ways end in their own time.
     func testALayoutWithNoRoomEndsItsChildrensWays() throws {
         let scene = RowScene()

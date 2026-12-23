@@ -627,6 +627,29 @@ final class PresentationChangesTests: XCTestCase {
                        "stopped at its unfinished destination")
     }
 
+    /// A CHANGE WHOSE STATE HAS NO CHANNEL YET TAKES THE FIRST RUN OF A NUMBER IT SENT, and none of another number, whose end is
+    /// nothing to it: it would wait for that one for ever.
+    func testAChangeTakesTheLaterRunOfItsOwnNumberAlone() {
+        for own in [false, true] {
+            let bench = Bench()
+            let state = Int32(1_000_001)
+            bench.tree.presents(bench.panel, [state], before: [])
+            let change = Renderer.shared.change(at: [.named("root"), .named("panel")], writing: [state: 0b10])
+            let lanes = [own ? 1 : 0]
+
+            bench.tree.changes.begin(Renderer.shared.takeChanges(), in: bench.tree)
+            bench.tree.changes.heard(.born, of: 1, lanes: lanes, of: state)
+            bench.tree.changes.close()
+            for time in [16.0, 32, 48] { bench.frame(at: time) }
+            XCTAssertEqual(change.answered.settled, own ? nil : .settled, "own: \(own)")
+
+            bench.tree.changes.heard(.ended(.reached), of: 1, lanes: lanes, of: state)
+            for time in [64.0, 80] { bench.frame(at: time) }
+            XCTAssertEqual(change.answered.settled, .settled, "own: \(own)")
+            XCTAssertEqual(bench.tree.changes.waitingCount, 0)
+        }
+    }
+
     /// A RUN OF TWO NUMBERS CUT SHORT ENDS THE CHANGE OF THE NUMBER TAKEN OUT OF IT, and goes on for the change of the other:
     /// two plain writes of one turn travel together, whoever made each.
     func testARunCutShortEndsTheChangeOfTheNumberTakenAlone() throws {
