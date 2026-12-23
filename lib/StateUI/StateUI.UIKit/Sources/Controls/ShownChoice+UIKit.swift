@@ -32,11 +32,13 @@ extension UITabBarItem {
     /// they differ.
     /// Design: docs/design/host/pages.md#one-bar-of-tabs
     func show(_ choice: ShownChoice) {
-        if title != choice.shownWords { title = choice.shownWords }
+        if image?.accessibilityIdentifier != choice.picture?.identity {
+            image = choice.image(height: Self.glyphHeight, onABar: true)
+            landscapeImagePhone = choice.image(height: Self.lowGlyphHeight, onABar: true)
+        }
+        let words = choice.words(beside: image != nil)
+        if title != words { title = words }
         if accessibilityLabel != choice.words { accessibilityLabel = choice.words }
-        guard image?.accessibilityIdentifier != choice.picture?.identity else { return }
-        image = choice.image(height: Self.glyphHeight, onABar: true)
-        landscapeImagePhone = choice.image(height: Self.lowGlyphHeight, onABar: true)
     }
 }
 #endif

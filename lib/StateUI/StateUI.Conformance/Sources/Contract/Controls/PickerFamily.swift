@@ -80,7 +80,8 @@
             takesTheUsersChoice(as: .radio),
             offersItsValues(as: .tabBar),
             takesTheUsersChoice(as: .tabBar),
-        ] + PickerKind.allCases.map(showsItsPictures(as:)) + PickerKind.allCases.map(showsWhatItSays(as:)) + PickerKind.allCases.map(keepsItsValue(as:)) + PickerKind.allCases.map(saysNothingOfNothingNew(as:))
+        ] + PickerKind.allCases.map(showsItsPictures(as:)) + PickerKind.allCases.map(showsWhatItSays(as:))
+            + PickerKind.allCases.map(showsItsWordsWhereNoPictureIsFound(as:)) + PickerKind.allCases.map(keepsItsValue(as:)) + PickerKind.allCases.map(saysNothingOfNothingNew(as:))
             + PickerKind.allCases.map(showsTheFinalSelection(as:))
     }
 
@@ -125,6 +126,26 @@
             try s.perform(.choose(1), on: picker)
             s.settle { place.wrappedValue == "Search" }
             s.expect(place.wrappedValue, "Search", "chosen by its picture")
+        }
+    }
+
+    /// A picker of `kind` asked for its pictures alone shows its words where none is found: no choice stands blank.
+    @MainActor static func showsItsWordsWhereNoPictureIsFound(as kind: PickerKind) -> ConformanceCase {
+        let form = Specimens.name(PickerContract.kind, kind)
+        return ConformanceCase("\(kind)ShowsItsWordsWhereNoPictureIsFound", proves: [
+            VerdictSubject(TextAndIconElementContract.shows, on: form),
+        ]) { s in
+            s.start {
+                VStack {
+                    Picker(["Home", "Search"], selection: State(wrappedValue: "Home").projectedValue) {
+                        Label($0, icon: "no_such_picture.png")
+                    }
+                    .kind(kind).shows(.iconOnly).id("picker")
+                }
+            }
+            let held = { try s.held(TextAndIconElementContract.shows, on: s.element("picker")) }
+            try s.settle { try held() == .textOnly }
+            s.expect(try held(), .textOnly, "its words, no picture found to stand in their place")
         }
     }
 

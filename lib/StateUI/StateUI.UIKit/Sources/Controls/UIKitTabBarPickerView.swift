@@ -48,6 +48,7 @@ final class UIKitTabBarPickerView: UITabBar, UITabBarDelegate, UIKitChoosing {
                 return item
             }
             if next != standing { setItems(next, animated: false) }
+            dress()
         }
         if write.writesSelection { selectedItem = write.selectedIndex.flatMap { items?[$0] } }
         self.title = title
@@ -64,11 +65,19 @@ final class UIKitTabBarPickerView: UITabBar, UITabBarDelegate, UIKitChoosing {
         onSelectionChanged?(place)
     }
 
+    /// The words' look as last given, which a tab that comes later wears too.
+    private var look = TextLook()
+
     /// The words' look on every tab, the bar's own where nothing is said.
     func setLook(_ look: TextLook, alignment: TextAlignment) {
-        let attributes = look.attributes(color: .label, in: traitCollection)
-        for item in items ?? [] { item.setTitleTextAttributes(look == TextLook() ? nil : attributes, for: .normal) }
+        self.look = look
+        dress()
         unselectedItemTintColor = look.color.flatMap(UIColor.init(stateUI:))
+    }
+
+    private func dress() {
+        let attributes = look == TextLook() ? nil : look.attributes(color: .label, in: traitCollection)
+        for item in items ?? [] { item.setTitleTextAttributes(attributes, for: .normal) }
     }
 
     /// The selected tab's color.

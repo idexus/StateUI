@@ -69,4 +69,25 @@ final class UIKitTabBarPickerTests: XCTestCase {
         let radios = try XCTUnwrap(host.views(UIKitRadioPickerView.self).first)
         XCTAssertEqual(radios.arrangedSubviews.map { $0.accessibilityLabel ?? "" }, places)
     }
+
+    /// A tab that comes later wears the look given, as those that stood do.
+    func testATabThatComesLaterWearsTheLookGiven() throws {
+        let (place, more) = (State(wrappedValue: "Home"), State(wrappedValue: false))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                Picker(more.wrappedValue ? self.places : Array(self.places.prefix(2)), selection: place.projectedValue) {
+                    self.label($0)
+                }
+                .kind(.tabBar).font(.size(20))
+            }
+        }
+        defer { host.finish() }
+        let bar = try XCTUnwrap(host.views(UIKitTabBarPickerView.self).first)
+        host.settle { bar.items?.count == 2 }
+        more.wrappedValue = true
+        host.settle { bar.items?.count == 3 }
+        let sizes = (bar.items ?? []).map { ($0.titleTextAttributes(for: .normal)?[.font] as? UIFont)?.pointSize }
+        let first = try XCTUnwrap(sizes.first ?? nil)
+        XCTAssertEqual(sizes, [first, first, first])
+    }
 }

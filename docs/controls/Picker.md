@@ -226,7 +226,7 @@ Segments, radio buttons and tabs have no list: `.isOpen` asks nothing of them.
 
 The same `Picker` stands in a menu, where its values are a group of entries with the selected one checked, and on a
 bar, where it is a button showing the selected value and opening the list. Its form and its look are the menu's and
-the bar's there:
+the bar's there, and Android's and GNOME's menus show words alone:
 
 ```swift
 enum Order: String, CaseIterable { case name = "Name", date = "Date" }
@@ -287,8 +287,8 @@ HStack {
 - An iPhone's and an iPad's segment holds words or a picture, never both: asked for both, it shows the words. They
   have no radio button, so `.radio` is a column of marked rows, and an application cannot open the list.
 - Android has no segmented control: `.segmented` is a row of radio buttons, one under another where the row does not
-  fit. An application can open the list there and only the user closes it.
-- GTK's field has no words for nothing selected, takes no tint, and says nothing of its list opening and closing.
+  fit. An application can open the list there and only the user closes it. A menu there shows words alone.
+- GNOME's menus show words alone too. GTK's field has no words for nothing selected, takes no tint, and says nothing of its list opening and closing.
 - A browser's list holds words alone, opens at the user's press alone, and says nothing of either.
 
 The tables below say it member by member.

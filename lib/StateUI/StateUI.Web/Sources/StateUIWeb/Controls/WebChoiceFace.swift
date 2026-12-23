@@ -23,19 +23,28 @@ final class WebChoiceFace {
 
     private let at: Int
 
-    /// Shows `choice`, written only where it differs.
+    /// The picture found under none of its names; nil for none.
+    private var notFound: HostPicture?
+
+    /// Shows `choice`: its words where no picture is found for it, as every host does.
     func show(_ choice: ShownChoice) {
+        let shown = choice.picture == notFound ? nil : choice.picture
+        let wordsShow = shown == nil || choice.showsWords
         WebRelay.setText(words.node, choice.words)
-        words.setShown(choice.showsWords)
-        named.attribute("aria-label", choice.showsWords ? nil : choice.words)
-        named.attribute("title", choice.showsWords ? nil : choice.words)
-        guard let shown = choice.picture else {
+        words.setShown(wordsShow)
+        named.attribute("aria-label", wordsShow ? nil : choice.words)
+        named.attribute("title", wordsShow ? nil : choice.words)
+        guard let shown else {
             picture?.release()
             return picture = nil
         }
         let image = picture ?? WebImageView()
         if picture == nil { WebRelay.insert(image.node, into: holder.node, at: at) }
         picture = image
+        image.onNotFound = { [weak self] in
+            self?.notFound = shown
+            self?.show(choice)
+        }
         image.apply(picture: shown, aspect: .fit)
     }
 

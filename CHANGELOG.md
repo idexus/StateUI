@@ -1152,7 +1152,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A picker's values show by pictures.** `Picker(values, selection: $x) { … }` takes a `Label` for a value, its words
   with their picture, or a `Text` for one with no picture, both in one list; `.shows(_:)` asks for the words or the
   picture alone, words out of sight still naming the value to a screen reader. A picker in a menu or on a bar shows
-  them too. An iPhone's segment draws one of the two alone, and a browser's list words alone.
+  them too, but in Android's and GNOME's menus, which hold words alone. An iPhone's segment draws one of the two alone, and a browser's list words alone.
   [Choices and ranges](docs/interface/controls-and-input.md#choices-and-ranges)
 - **A picker as a bar of tabs.** `.kind(.tabBar)` is the platform's bar of tabs standing by itself: floating glass at a
   page's foot on an iPhone and a Mac. It selects a value and shows no pages. A `switch` over `PickerKind` of your own

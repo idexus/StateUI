@@ -102,8 +102,9 @@ final class UIKitPickerView: UIButton {
 
     private func showCaption() {
         let selected = selectedIndex.map { written.options[$0] }
-        configuration?.title = selected?.shownWords ?? title ?? ""
-        configuration?.image = selected?.image(height: Self.pictureHeight, onABar: false)
+        let picture = selected?.image(height: Self.pictureHeight, onABar: false)
+        configuration?.title = selected?.words(beside: picture != nil) ?? title ?? ""
+        configuration?.image = picture
         configuration?.imagePadding = 6
     }
 
