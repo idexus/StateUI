@@ -259,6 +259,35 @@ final class DocumentationTests: XCTestCase {
         XCTAssertEqual(needless, [], "import StateUIFoundation for the C library; Foundation only for its types")
     }
 
+    /// Each closure of a view written with two or more stands on lines of its own - `Button {`, the action, `} label: {`,
+    /// the label, `}` - in every example, sample and application: two in one line hide each other. An empty first one stays
+    /// where it is, and so do a sketch eliding its closures, a view named in a sentence, and `convert { … } back: { … }`, an argument and no view.
+    func testEachClosureOfAViewStandsOnLinesOfItsOwn() throws {
+        let named = /\} (?:label|content|destination|detail|placements): \{/
+        let alone = /(?:.*\{\}|\}) (?:label|content|destination|detail|placements): \{(?: .* in)?/
+        var crowded: [String] = []
+        var read = 0
+        let enters = { (each: String) in
+            SourceTree.entersSources(each) && !each.hasSuffix("Tests") && !each.hasSuffix("Testing") && !each.hasSuffix("Conformance")
+        }
+        for root in ["lib", "apps", "docs", "README.md", "CHANGELOG.md"].map({ SourceTree.repository.appendingPathComponent($0) }) {
+            let names = root.pathExtension == "md" ? [""] : try SourceTree.files(under: root, entering: enters)
+                .filter { $0.hasSuffix(".swift") || $0.hasSuffix(".md") }
+            for name in names {
+                let file = name.isEmpty ? root : root.appendingPathComponent(name)
+                for (place, line) in try String(contentsOf: file, encoding: .utf8).split(separator: "\n", omittingEmptySubsequences: false).enumerated()
+                where line.firstMatch(of: named) != nil && !line.contains("…") && !line.contains("`") {
+                    read += 1
+                    let code = line.trimmingCharacters(in: ["/", " "])
+                    if code.wholeMatch(of: alone) == nil { crowded.append("\(file.lastPathComponent):\(place + 1): \(code)") }
+                }
+            }
+        }
+
+        XCTAssertGreaterThan(read, 100, "the scan read the views written with several closures")
+        XCTAssertEqual(crowded, [], "each closure of a view stands on lines of its own")
+    }
+
     /// AN AWAITED MOVEMENT AWAITS ITS RESULT. `move(to:)` starts the movement and answers at once, so an example
     /// awaiting the call alone waits for nothing; its `.result()` is what waits. Code hears that as a warning, so
     /// what is read here is what no compiler reads: comments in every source and the handbook's text.

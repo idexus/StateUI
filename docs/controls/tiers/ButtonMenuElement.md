@@ -9,7 +9,9 @@ What a button that holds a menu has - a button's, a toolbar button's: how its me
 
 Text(sorted)
     .toolbar {
-        Button { sorted = sorted == "By name" ? "By date" : "By name" } label: {
+        Button {
+            sorted = sorted == "By name" ? "By date" : "By name"
+        } label: {
             Label("Sort", icon: "sort.png")
         }
             .menu {

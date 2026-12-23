@@ -279,7 +279,11 @@ struct MailPage: View {
 SidebarView(sidebar: {
     MenuPage(showsSidebar: $menuOpen)
 }, detail: {
-    NavigationStack($path) { InboxPage() } destination: { MailPage($0) }
+    NavigationStack($path) {
+        InboxPage()
+    } destination: {
+        MailPage($0)
+    }
 })
 .showsSidebar($menuOpen)
 .showsSidebarToggle(path.isEmpty)
@@ -753,8 +757,12 @@ func add() {}
 
 VStack { … }
     .toolbar {
-        Button { add() } label: { Label("Add", icon: "add.png") }
-            .shows(.textAndIcon)
+        Button {
+            add()
+        } label: {
+            Label("Add", icon: "add.png")
+        }
+        .shows(.textAndIcon)
     }
 ```
 

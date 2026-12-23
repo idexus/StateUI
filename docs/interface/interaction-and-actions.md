@@ -1426,9 +1426,11 @@ takes keys stands in the page.
 rests on it:
 
 ```swift
-Button {} label: { Label("Delete", icon: "trash.png") }
-    .shows(.iconOnly)
-    .tooltip("Moves the file to the bin")
+Button {} label: {
+    Label("Delete", icon: "trash.png")
+}
+.shows(.iconOnly)
+.tooltip("Moves the file to the bin")
 ```
 
 The Mac, Windows, Linux and the Web show it after their own delay, and Android

@@ -113,7 +113,9 @@ public struct Button: ElementView, TextualElement, LetterSpacingElement, FontEle
 
     /// A button running `action` when it is chosen and showing `content` in place of its words, which name it still.
     ///
-    ///     Button("My account") { openAccount() } content: {
+    ///     Button("My account") {
+    ///         openAccount()
+    ///     } content: {
     ///         HStack {
     ///             Text("My account")
     ///             Spacer()

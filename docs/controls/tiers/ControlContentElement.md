@@ -7,7 +7,9 @@ What a control standing an author's views in place of its words and picture has 
 ```swift
 @State var opened = 0
 
-Button("My account") { opened += 1 } content: {
+Button("My account") {
+    opened += 1
+} content: {
     HStack {
         Text("My account")
         Image(.forward)

@@ -7,7 +7,9 @@ The views a control stands in place of its words and picture.
 ```swift
 @State var opened = 0
 
-Button("My account") { opened += 1 } content: {
+Button("My account") {
+    opened += 1
+} content: {
     HStack {
         Text("My account")
         Spacer()

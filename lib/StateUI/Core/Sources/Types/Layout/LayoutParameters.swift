@@ -43,7 +43,9 @@ public protocol LayoutAxes: Equatable, Sendable {
 /// nothing the hand or the program moves - what `Layout(items) { … }
 /// placements: { context in … }` is placed by.
 ///
-///     Layout(fields) { field in TextField(field.text) } placements: { context in
+///     Layout(fields) { field in
+///         TextField(field.text)
+///     } placements: { context in
 ///         plan(context).placements
 ///     }
 ///

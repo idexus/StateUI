@@ -274,7 +274,9 @@ public struct Layout<Items: RandomAccessCollection, ID: Hashable, Parameters: La
     /// stood at when the hand, a throw or a movement took it away, then each snap the run passes on an axis the hand
     /// moves.
     ///
-    ///     Layout(cards, id: \.name, parameters: $turn) { card in Face(card) } placements: { context, turn, segmentStart in
+    ///     Layout(cards, id: \.name, parameters: $turn) { card in
+    ///         Face(card)
+    ///     } placements: { context, turn, segmentStart in
     ///         // The card that stood in front leaves the way the run goes - `turn` above `segmentStart` or below.
     ///     }
     ///
@@ -845,7 +847,9 @@ extension Layout {
     /// A layout worked out of its room and its views alone: no parameters, no state of its own, nothing the hand
     /// or the program moves.
     ///
-    ///     Layout(fields, id: \.name) { field in TextField(field.text) } placements: { context in
+    ///     Layout(fields, id: \.name) { field in
+    ///         TextField(field.text)
+    ///     } placements: { context in
     ///         plan(context).placements
     ///     }
     ///

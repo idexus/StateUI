@@ -42,16 +42,20 @@ struct SemanticsSample: SampleContent, ExampleContent {
                 VStack {
                     // A picture standing for its words: they are not shown,
                     // and still name it to anybody not looking at it.
-                    Button { taps += 1 } label: { Label("Media", icon: "nav_media.png") }
-                        .shows(.iconOnly)
-                        .style(.iconButton)
-                        .accessibilityIdentifier("semantics.picture")
-                        .contentMode(.fit)
-                        .width(64)
-                        .height(64)
-                        .stroke(Palette.outline)
-                        .lineWidth(1)
-                        .shape(.roundedRectangle(12))
+                    Button {
+                        taps += 1
+                    } label: {
+                        Label("Media", icon: "nav_media.png")
+                    }
+                    .shows(.iconOnly)
+                    .style(.iconButton)
+                    .accessibilityIdentifier("semantics.picture")
+                    .contentMode(.fit)
+                    .width(64)
+                    .height(64)
+                    .stroke(Palette.outline)
+                    .lineWidth(1)
+                    .shape(.roundedRectangle(12))
 
                     Text("A user hears")
                         .font(.size(11))
@@ -235,16 +239,20 @@ struct SemanticsSample: SampleContent, ExampleContent {
     /// makes a modifier written under a condition cost the property and not
     /// the control.
     private var describedButton: some View {
-        let button = Button { taps += 1 } label: { Label("Layout", icon: "nav_layout.png") }
-            .shows(.iconOnly)
-            .style(.iconButton)
-            .accessibilityIdentifier("semantics.described")
-            .contentMode(.fit)
-            .width(64)
-            .height(64)
-            .stroke(Palette.outline)
-            .lineWidth(1)
-            .shape(.roundedRectangle(12))
+        let button = Button {
+            taps += 1
+        } label: {
+            Label("Layout", icon: "nav_layout.png")
+        }
+        .shows(.iconOnly)
+        .style(.iconButton)
+        .accessibilityIdentifier("semantics.described")
+        .contentMode(.fit)
+        .width(64)
+        .height(64)
+        .stroke(Palette.outline)
+        .lineWidth(1)
+        .shape(.roundedRectangle(12))
 
         return described
             ? button.accessibilityLabel(Self.says).accessibilityHint(Self.hint)

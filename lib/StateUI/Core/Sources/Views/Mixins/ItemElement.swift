@@ -6,8 +6,12 @@
 ///
 /// Written on the item, in any order, before or after its own modifiers:
 ///
-///     Button { delete() } label: { Label("Delete", icon: "trash.png") }
-///         .keyboardShortcut(.delete)
+///     Button {
+///         delete()
+///     } label: {
+///         Label("Delete", icon: "trash.png")
+///     }
+///     .keyboardShortcut(.delete)
 public protocol ItemElement: AutomationElement, ShortcutElement {}
 
 extension ItemElement {

@@ -29,7 +29,11 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                         .padding(horizontal: 14, vertical: 10)
                         .background(Palette.raised)
                         .contextMenu {
-                            Button { duplicate(at: index) } label: { Label("Duplicate", icon: "menu_duplicate.png") }
+                            Button {
+                                duplicate(at: index)
+                            } label: {
+                                Label("Duplicate", icon: "menu_duplicate.png")
+                            }
 
                             Menu("Move") {
                                 Button("To the top") { moveToTop(at: index) }
@@ -48,10 +52,14 @@ struct ContextMenuSample: SampleContent, ExampleContent {
                                 .isVisible($offersRemove)
 
                             // Enabled as the first switch below says.
-                            Button { remove(at: index) } label: { Label("Remove", icon: "menu_remove.png") }
-                                .role(.destructive)
-                                .isEnabled($removable)
-                                .isVisible($offersRemove)
+                            Button {
+                                remove(at: index)
+                            } label: {
+                                Label("Remove", icon: "menu_remove.png")
+                            }
+                            .role(.destructive)
+                            .isEnabled($removable)
+                            .isVisible($offersRemove)
                         }
                 }
             }

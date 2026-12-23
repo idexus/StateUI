@@ -28,28 +28,36 @@ struct IconButtonSample: SampleContent, ExampleContent {
 
             HStack {
                 // Its words name it to a screen reader; the picture stands alone.
-                Button { taps += 1 } label: { Label("Media", icon: "nav_media.png") }
-                    .shows(.iconOnly)
-                    .style(.iconButton)
-                    .contentMode(.fit)
-                    .width(64)
-                    .height(64)
-                    .padding(12)
-                    .stroke(Palette.outline)
-                    .lineWidth(1)
-                    .shape(.roundedRectangle(12))
-                    .onPressed { pressed = true }
-                    .onReleased { pressed = false }
+                Button {
+                    taps += 1
+                } label: {
+                    Label("Media", icon: "nav_media.png")
+                }
+                .shows(.iconOnly)
+                .style(.iconButton)
+                .contentMode(.fit)
+                .width(64)
+                .height(64)
+                .padding(12)
+                .stroke(Palette.outline)
+                .lineWidth(1)
+                .shape(.roundedRectangle(12))
+                .onPressed { pressed = true }
+                .onReleased { pressed = false }
 
-                Button { taps += 1 } label: { Label("Layout", icon: "nav_layout.png") }
-                    .shows(.iconOnly)
-                    .style(.iconButton)
-                    .contentMode(.fit)
-                    .width(64)
-                    .height(64)
-                    .padding(12)
-                    .background(Palette.accent)
-                    .shape(.roundedRectangle(32))
+                Button {
+                    taps += 1
+                } label: {
+                    Label("Layout", icon: "nav_layout.png")
+                }
+                .shows(.iconOnly)
+                .style(.iconButton)
+                .contentMode(.fit)
+                .width(64)
+                .height(64)
+                .padding(12)
+                .background(Palette.accent)
+                .shape(.roundedRectangle(32))
             }
             .spacing(12)
             .alignment(horizontal: .center)
@@ -61,10 +69,14 @@ struct IconButtonSample: SampleContent, ExampleContent {
             // Words and a picture: the picture on the side chosen, the gap
             // between them as the slider says - together, however wide; a
             // capsule however tall its picture makes it.
-            Button { taps += 1 } label: { Label("Media", icon: "nav_media.png").iconSide(side).iconSpacing(gap) }
-                .shape(.capsule)
-                .shows($shown)
-                .alignment(horizontal: wide ? .fill : .center)
+            Button {
+                taps += 1
+            } label: {
+                Label("Media", icon: "nav_media.png").iconSide(side).iconSpacing(gap)
+            }
+            .shape(.capsule)
+            .shows($shown)
+            .alignment(horizontal: wide ? .fill : .center)
 
             Picker(Self.sides, selection: $side) { "\($0)".titled }
                 .placeholder("Picture")
@@ -82,9 +94,24 @@ struct IconButtonSample: SampleContent, ExampleContent {
 
             // Tools of the platform's glyphs, each in the square the slider says, on every platform alike.
             HStack {
-                Button { taps += 1 } label: { Label("Save", icon: .download).iconSize(toolSize) }.shows(.iconOnly)
-                Button { taps += 1 } label: { Label("Add", icon: .add).iconSize(toolSize) }.shows(.iconOnly)
-                Button { taps += 1 } label: { Label("Info", icon: .info).iconSize(toolSize) }.shows(.iconOnly)
+                Button {
+                    taps += 1
+                } label: {
+                    Label("Save", icon: .download).iconSize(toolSize)
+                }
+                .shows(.iconOnly)
+                Button {
+                    taps += 1
+                } label: {
+                    Label("Add", icon: .add).iconSize(toolSize)
+                }
+                .shows(.iconOnly)
+                Button {
+                    taps += 1
+                } label: {
+                    Label("Info", icon: .info).iconSize(toolSize)
+                }
+                .shows(.iconOnly)
             }
             .spacing(8)
             .alignment(horizontal: .center)

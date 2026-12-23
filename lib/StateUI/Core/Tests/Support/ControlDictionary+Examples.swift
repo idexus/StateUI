@@ -258,7 +258,9 @@ extension ControlDictionary {
 
             Text("Report.pdf")
                 .contextMenu {
-                    Button { archived.toggle() } label: {
+                    Button {
+                        archived.toggle()
+                    } label: {
                         Label(archived ? "Unarchive" : "Archive", icon: "archive.png")
                     }
                 }
@@ -615,7 +617,9 @@ extension ControlDictionary {
         (ControlContentContract.self, #"""
             @State var opened = 0
 
-            Button("My account") { opened += 1 } content: {
+            Button("My account") {
+                opened += 1
+            } content: {
                 HStack {
                     Text("My account")
                     Spacer()
@@ -641,8 +645,12 @@ extension ControlDictionary {
 
             Text("\(count) items")
                 .toolbar {
-                    Button { count += 1 } label: { Label("Add", icon: "add.png") }
-                        .shows(.textAndIcon)
+                    Button {
+                        count += 1
+                    } label: {
+                        Label("Add", icon: "add.png")
+                    }
+                    .shows(.textAndIcon)
                     Button("Clear") { count = 0 }
                         .placement(at: .overflow)
                         .role(.destructive)
@@ -885,9 +893,13 @@ extension ControlDictionary {
         (ContentModeElementContract.self, #"""
             @State var deleted = false
 
-            Button { deleted = true } label: { Label("Delete", icon: "trash.png") }
-                .shows(.iconOnly)
-                .contentMode(.fit)
+            Button {
+                deleted = true
+            } label: {
+                Label("Delete", icon: "trash.png")
+            }
+            .shows(.iconOnly)
+            .contentMode(.fit)
             """#),
 
         (LanguageElementContract.self, #"""
@@ -1047,7 +1059,11 @@ extension ControlDictionary {
         (IconElementContract.self, #"""
             @State var shared = false
 
-            Button { shared = true } label: { Label("Share", icon: .share) }
+            Button {
+                shared = true
+            } label: {
+                Label("Share", icon: .share)
+            }
             """#),
 
         (FocusElementContract.self, #"""
@@ -1134,7 +1150,9 @@ extension ControlDictionary {
         (ControlContentElementContract.self, #"""
             @State var opened = 0
 
-            Button("My account") { opened += 1 } content: {
+            Button("My account") {
+                opened += 1
+            } content: {
                 HStack {
                     Text("My account")
                     Image(.forward)
@@ -1148,7 +1166,9 @@ extension ControlDictionary {
 
             Text(sorted)
                 .toolbar {
-                    Button { sorted = sorted == "By name" ? "By date" : "By name" } label: {
+                    Button {
+                        sorted = sorted == "By name" ? "By date" : "By name"
+                    } label: {
                         Label("Sort", icon: "sort.png")
                     }
                         .menu {
@@ -1162,14 +1182,20 @@ extension ControlDictionary {
             @State var shown = TextAndIconShown.iconOnly
             @State var deleted = false
 
-            Button { deleted = true } label: { Label("Delete", icon: "trash.png") }
-                .shows($shown)
+            Button {
+                deleted = true
+            } label: {
+                Label("Delete", icon: "trash.png")
+            }
+            .shows($shown)
             """#),
 
         (IconPlacementElementContract.self, #"""
             @State var surprised = false
 
-            Button { surprised = true } label: {
+            Button {
+                surprised = true
+            } label: {
                 Label("Surprise me", icon: "nav_surprise.png").iconSide(.top).iconSpacing(6).iconSize(24)
             }
             """#),

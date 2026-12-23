@@ -24,9 +24,22 @@ struct StudioDesk: View {
             .rows(.fill)
             .pageTitle("Studio")
             .toolbar {
-                Button { session.keep() } label: { Label(session.word(.keep), icon: .save) }
-                Button { session.restore() } label: { Label(session.word(.restoreLayout), icon: .restore) }.isEnabled(session.kept != nil)
-                Button { session.edit { $0.resetSizes() } } label: { Label(session.word(.reset), icon: .refresh) }
+                Button {
+                    session.keep()
+                } label: {
+                    Label(session.word(.keep), icon: .save)
+                }
+                Button {
+                    session.restore()
+                } label: {
+                    Label(session.word(.restoreLayout), icon: .restore)
+                }
+                .isEnabled(session.kept != nil)
+                Button {
+                    session.edit { $0.resetSizes() }
+                } label: {
+                    Label(session.word(.reset), icon: .refresh)
+                }
             }
             .toolbar(.bottom) {
                 Label(session.statusItem, icon: .edit)

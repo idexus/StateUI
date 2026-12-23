@@ -393,7 +393,9 @@ struct Actions: View {
     @State private var saves = 0
 
     private var save: Button {
-        Button { saves += 1 } label: {
+        Button {
+            saves += 1
+        } label: {
             Label("Save", icon: .save).iconSpacing(8)
         }
     }
@@ -1036,7 +1038,9 @@ Image(.star)
     .height(24)
     .tint(.orange)
 
-Button {} label: { Label("Share", icon: .share) }
+Button {} label: {
+    Label("Share", icon: .share)
+}
 
 Image(.bytes(downloaded))
 ```
@@ -1070,10 +1074,14 @@ words and leaves them out of sight with `shows(.iconOnly)` - they still name it
 to a screen reader:
 
 ```swift
-Button {} label: { Label("Delete", icon: "trash.png") }
-    .shows(.iconOnly)
+Button {} label: {
+    Label("Delete", icon: "trash.png")
+}
+.shows(.iconOnly)
 
-Button {} label: { Label("Surprise me", icon: "nav_surprise.png").iconSide(.start).iconSpacing(8) }
+Button {} label: {
+    Label("Surprise me", icon: "nav_surprise.png").iconSide(.start).iconSpacing(8)
+}
 ```
 
 `.automatic`, the default, reads as `.start` on a page: the side a line of text
@@ -1100,8 +1108,10 @@ some, stands at its own size on others - so a row of tools wanting one size
 on every platform writes it:
 
 ```swift
-Button {} label: { Label("Save", icon: .download).iconSize(14) }
-    .shows(.iconOnly)
+Button {} label: {
+    Label("Save", icon: .download).iconSize(14)
+}
+.shows(.iconOnly)
 ```
 
 ## A place in a sequence

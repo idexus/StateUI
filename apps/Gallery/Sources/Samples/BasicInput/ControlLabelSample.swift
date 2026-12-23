@@ -32,7 +32,9 @@ struct ControlLabelSample: SampleContent, ExampleContent {
     /// The button as every place takes it: the page stands its picture
     /// where the label says, a bar and a menu where they do.
     private var save: Button {
-        Button { saves += 1 } label: {
+        Button {
+            saves += 1
+        } label: {
             Label($title, icon: picture.icon).iconSide($side)
         }
         .isEnabled(enabled)

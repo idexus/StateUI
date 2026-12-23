@@ -33,7 +33,13 @@ struct DeskTools: View {
     }
     // The bar's Save takes ⌘S: the panel holding the keyboard saves its own note.
     private func save(_ file: NoteFile) -> Button {
-        Button { session.documents[file].save() } label: { Label(session.word(.save), icon: .save) }.keyboardShortcut("s").menu {
+        Button {
+            session.documents[file].save()
+        } label: {
+            Label(session.word(.save), icon: .save)
+        }
+        .keyboardShortcut("s")
+        .menu {
             fileActions(file)
         }
     }
@@ -43,22 +49,30 @@ struct DeskTools: View {
     }
 
     private func beside(_ file: NoteFile) -> Button {
-        Button { session.edit { $0.open(.source(file), at: .edge(panel.id, .end)) } } label: {
+        Button {
+            session.edit { $0.open(.source(file), at: .edge(panel.id, .end)) }
+        } label: {
             Label(session.word(.beside), icon: .splitRight)
         }
     }
     private func preview(_ file: NoteFile) -> Button {
-        Button { session.edit { $0.open(.preview(file), at: .edge(panel.id, .end)) } } label: {
+        Button {
+            session.edit { $0.open(.preview(file), at: .edge(panel.id, .end)) }
+        } label: {
             Label(session.word(.preview), icon: .preview)
         }
     }
     private func source(_ file: NoteFile) -> Button {
         Button {
             if let address = StudioAddress([.source(file)], selected: 0) { session.edit { address.show(in: &$0) } }
-        } label: { Label(session.word(.source), icon: .edit) }
+        } label: {
+            Label(session.word(.source), icon: .edit)
+        }
     }
     private var addTasks: Button {
-        Button { session.edit { $0.open(.tool(.tasks), at: .panel(panel.id)) } } label: {
+        Button {
+            session.edit { $0.open(.tool(.tasks), at: .panel(panel.id)) }
+        } label: {
             Label(session.word(.addTasks), icon: .add)
         }
     }
@@ -67,7 +81,9 @@ struct DeskTools: View {
     /// states its key (`byKey`).
     private func maximize(byKey: Bool) -> Button {
         let on = session.layout.current.maximized.values.contains(panel.id)
-        let button = Button { session.edit { $0.maximize(panel.id) } } label: {
+        let button = Button {
+            session.edit { $0.maximize(panel.id) }
+        } label: {
             Label(on ? session.word(.restore) : session.word(.maximize), icon: on ? .restore : .maximize)
         }
         return on && byKey ? button.keyboardShortcut(.escape, modifiers: []) : button
@@ -116,10 +132,14 @@ struct DeskTools: View {
 
     private var splits: [Button] {
         [
-            Button { session.edit { $0.split(panel.id, toward: .end) } } label: {
+            Button {
+                session.edit { $0.split(panel.id, toward: .end) }
+            } label: {
                 Label(session.word(.right), icon: .splitRight)
             },
-            Button { session.edit { $0.split(panel.id, toward: .bottom) } } label: {
+            Button {
+                session.edit { $0.split(panel.id, toward: .bottom) }
+            } label: {
                 Label(session.word(.down), icon: .splitDown)
             },
         ]
@@ -163,12 +183,16 @@ struct DeskTools: View {
         }.icon(.move)
     }
     private func close(_ title: String, _ source: DeskSource) -> Button {
-        Button(policy: .ignoreWhileRunning) { await session.askToClose(source, window: window) } label: {
+        Button(policy: .ignoreWhileRunning) {
+            await session.askToClose(source, window: window)
+        } label: {
             Label(title, icon: .close)
         }
     }
     private func separately(_ title: String, address: StudioAddress) -> Button {
-        Button(policy: .ignoreWhileRunning) { try await session.open(address, with: application) } label: {
+        Button(policy: .ignoreWhileRunning) {
+            try await session.open(address, with: application)
+        } label: {
             Label(title, icon: .newWindow)
         }
     }

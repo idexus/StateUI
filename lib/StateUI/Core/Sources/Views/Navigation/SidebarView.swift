@@ -80,8 +80,12 @@ public struct SidebarView: ElementView, BuiltInArrangement, BarElement, Automati
     /// ways in and out - the platform's sidebar button, a swipe, a tap outside - land on it. Without it the
     /// platform shows and hides the sidebar itself.
     ///
-    ///     SidebarView { MenuPage() } detail: { NotesPage() }
-    ///         .showsSidebar($showsMenu)
+    ///     SidebarView {
+    ///         MenuPage()
+    ///     } detail: {
+    ///         NotesPage()
+    ///     }
+    ///     .showsSidebar($showsMenu)
     public func showsSidebar(_ state: Binding<Bool>) -> Modified {
         modified { node in
             node.readsWhenDescribed(writing: SidebarViewContract.showsSidebar.token) { $0.write(SidebarViewContract.showsSidebar, state.wrappedValue) }
@@ -113,8 +117,14 @@ extension SidebarView {
     /// the sidebar - offered unless this says not. A value from a state keeps
     /// it to some pages, as to the root of the detail's stack:
     ///
-    ///     SidebarView { MenuPage() } detail: {
-    ///         NavigationStack($path) { InboxPage() } destination: { MailPage(id: $0) }
+    ///     SidebarView {
+    ///         MenuPage()
+    ///     } detail: {
+    ///         NavigationStack($path) {
+    ///             InboxPage()
+    ///         } destination: {
+    ///             MailPage(id: $0)
+    ///         }
     ///     }
     ///     .showsSidebar($menu)
     ///     .showsSidebarToggle(path.isEmpty)
@@ -133,10 +143,14 @@ extension SidebarView {
 
     /// What the sidebar stands on while it stands beside the detail.
     ///
-    ///     SidebarView { MenuPage() } detail: { NotesPage() }
-    ///         .showsSidebar($showsMenu)
-    ///         .sidebarBackground(.blur(.thin))
-    ///         .sidebarOverlayBackground(.blur(.thick))
+    ///     SidebarView {
+    ///         MenuPage()
+    ///     } detail: {
+    ///         NotesPage()
+    ///     }
+    ///     .showsSidebar($showsMenu)
+    ///     .sidebarBackground(.blur(.thin))
+    ///     .sidebarOverlayBackground(.blur(.thick))
     ///
     /// Leave it unwritten for the platform's own: on the desktop the window
     /// shows through a sidebar.
@@ -181,9 +195,13 @@ extension SidebarView {
     ///     @State private var menu = false
     ///     @State private var menuOverlays = false
     ///
-    ///     SidebarView { MenuPage(menu: $menu, overlays: $menuOverlays) } detail: { NotesPage() }
-    ///         .showsSidebar($menu)
-    ///         .sidebarOverlays(into: $menuOverlays)
+    ///     SidebarView {
+    ///         MenuPage(menu: $menu, overlays: $menuOverlays)
+    ///     } detail: {
+    ///         NotesPage()
+    ///     }
+    ///     .showsSidebar($menu)
+    ///     .sidebarOverlays(into: $menuOverlays)
     ///
     ///     // in a sidebar row's handler
     ///     section = which

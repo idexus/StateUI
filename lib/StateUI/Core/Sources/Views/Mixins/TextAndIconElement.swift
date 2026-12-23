@@ -3,8 +3,12 @@
 
 /// What a button, a toggle and a bar's item share: which of their words and picture show.
 ///
-///     Button { delete() } label: { Label("Delete", icon: "trash.png") }
-///         .shows(.iconOnly)
+///     Button {
+///         delete()
+///     } label: {
+///         Label("Delete", icon: "trash.png")
+///     }
+///     .shows(.iconOnly)
 ///     Toggle("Wi-Fi", isOn: $wifi)
 ///         .shows(.iconOnly)
 public protocol TextAndIconElement: PropertyContainer {}

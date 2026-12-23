@@ -14,9 +14,13 @@ extension Arrangement {
     /// area the outer ones leave, `spacing` apart as a view's inset is. What it returns is the arrangement, taking its
     /// own modifiers after it.
     ///
-    ///     NavigationStack($path) { Home() } destination: { Detail(item: $0) }
-    ///         .safeAreaInset(edge: .top) { Announcement() }
-    ///         .barBackground(.indigo)
+    ///     NavigationStack($path) {
+    ///         Home()
+    ///     } destination: {
+    ///         Detail(item: $0)
+    ///     }
+    ///     .safeAreaInset(edge: .top) { Announcement() }
+    ///     .barBackground(.indigo)
     public func safeAreaInset<Content: View>(
         edge: SafeAreaEdge, spacing: Double = 0, @ViewBuilder _ content: () -> Content
     ) -> Modified {

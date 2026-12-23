@@ -64,7 +64,10 @@ struct StyleSample: SampleContent, ExampleContent {
             // button is disabled. A label that says it has none has none.
             HStack {
                 Button("Save") {}.style(.picturedSave)
-                Button {} label: { Label("No picture", icon: nil) }.style(.picturedSave)
+                Button {} label: {
+                    Label("No picture", icon: nil)
+                }
+                .style(.picturedSave)
             }
             .spacing(12)
             .isEnabled(enabled)

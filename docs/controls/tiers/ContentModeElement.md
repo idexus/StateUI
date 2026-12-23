@@ -7,9 +7,13 @@ How what an element draws fills the room it was given: a picture, a shape.
 ```swift
 @State var deleted = false
 
-Button { deleted = true } label: { Label("Delete", icon: "trash.png") }
-    .shows(.iconOnly)
-    .contentMode(.fit)
+Button {
+    deleted = true
+} label: {
+    Label("Delete", icon: "trash.png")
+}
+.shows(.iconOnly)
+.contentMode(.fit)
 ```
 
 Worn by: [Button](../Button.md) · [Capsule](../Capsule.md) · [Ellipse](../Ellipse.md) · [Image](../Image.md) · [Line](../Line.md) · [Path](../Path.md) · [Polygon](../Polygon.md) · [Polyline](../Polyline.md) · [Rectangle](../Rectangle.md)

@@ -1089,7 +1089,9 @@ NavigationStack($path) {
     ScrollView { messages }
         .ignoresSafeArea(.all)
         .safeAreaInset(edge: .bottom) { Text("12 unread") }
-} destination: { _ in Text("") }
+} destination: { _ in
+    Text("")
+}
 .scrollEdge(.hard, at: .top)
 ```
 

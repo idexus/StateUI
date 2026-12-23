@@ -9,7 +9,9 @@ One entry in a menu.
 
 Text("Report.pdf")
     .contextMenu {
-        Button { archived.toggle() } label: {
+        Button {
+            archived.toggle()
+        } label: {
             Label(archived ? "Unarchive" : "Archive", icon: "archive.png")
         }
     }

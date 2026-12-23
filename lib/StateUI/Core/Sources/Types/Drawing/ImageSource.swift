@@ -11,7 +11,11 @@
 ///     Label("Media", icon: "tab_list.png")
 ///     Image("photo_\(number).png")
 ///     Image(.share)
-///     Button { delete() } label: { Label("Delete", icon: .delete) }
+///     Button {
+///         delete()
+///     } label: {
+///         Label("Delete", icon: .delete)
+///     }
 ///     Image(.bytes(downloaded))
 ///
 /// A file is in the application's `Resources/Images`, by name. An SVG is asked

@@ -1152,10 +1152,16 @@ enum Listings {
                 // writes words in - the color a panel's tools wear.
                 SectionTitle("The words color")
                 HStack {
-                    Button {} label: { Label("In the accent", icon: .info) }.textColor(.accent)
-                        .background(.transparent).lineWidth(0)
-                    Button {} label: { Label("In the words color", icon: .info) }.textColor(.text)
-                        .background(.transparent).lineWidth(0)
+                    Button {} label: {
+                        Label("In the accent", icon: .info)
+                    }
+                    .textColor(.accent)
+                    .background(.transparent).lineWidth(0)
+                    Button {} label: {
+                        Label("In the words color", icon: .info)
+                    }
+                    .textColor(.text)
+                    .background(.transparent).lineWidth(0)
                 }
                 .spacing(8)
                 .wraps(true)
@@ -1889,7 +1895,11 @@ enum Listings {
                         Button("Send") { last = "Sent" }
                             .menu {
                                 // A menu's entry shows its label's picture where the platform's menus have pictures.
-                                Button { last = "Share by mail" } label: { Label("Mail", icon: .mail) }
+                                Button {
+                                    last = "Share by mail"
+                                } label: {
+                                    Label("Mail", icon: .mail)
+                                }
                                 Button("Message") { last = "Share by message" }
                             }
                             .contextMenu {
@@ -2056,8 +2066,12 @@ enum Listings {
                     .textAlignment(horizontal: .center)
 
                 // Words with a picture: the button's label.
-                Button { counter += 1 } label: { Label("Add one", icon: .add) }
-                    .alignment(horizontal: .center)
+                Button {
+                    counter += 1
+                } label: {
+                    Label("Add one", icon: .add)
+                }
+                .alignment(horizontal: .center)
 
                 Button("Outlined") { counter += 1 }
                     .background(.transparent)
@@ -3490,7 +3504,11 @@ enum Listings {
                             .padding(horizontal: 14, vertical: 10)
                             .background(Palette.raised)
                             .contextMenu {
-                                Button { duplicate(at: index) } label: { Label("Duplicate", icon: "menu_duplicate.png") }
+                                Button {
+                                    duplicate(at: index)
+                                } label: {
+                                    Label("Duplicate", icon: "menu_duplicate.png")
+                                }
 
                                 Menu("Move") {
                                     Button("To the top") { moveToTop(at: index) }
@@ -3509,10 +3527,14 @@ enum Listings {
                                     .isVisible($offersRemove)
 
                                 // Enabled as the first switch below says.
-                                Button { remove(at: index) } label: { Label("Remove", icon: "menu_remove.png") }
-                                    .role(.destructive)
-                                    .isEnabled($removable)
-                                    .isVisible($offersRemove)
+                                Button {
+                                    remove(at: index)
+                                } label: {
+                                    Label("Remove", icon: "menu_remove.png")
+                                }
+                                .role(.destructive)
+                                .isEnabled($removable)
+                                .isVisible($offersRemove)
                             }
                     }
                 }
@@ -3686,7 +3708,9 @@ enum Listings {
         /// The button as every place takes it: the page stands its picture
         /// where the label says, a bar and a menu where they do.
         private var save: Button {
-            Button { saves += 1 } label: {
+            Button {
+                saves += 1
+            } label: {
                 Label($title, icon: picture.icon).iconSide($side)
             }
             .isEnabled(enabled)
@@ -7123,28 +7147,36 @@ enum Listings {
 
                 HStack {
                     // Its words name it to a screen reader; the picture stands alone.
-                    Button { taps += 1 } label: { Label("Media", icon: "nav_media.png") }
-                        .shows(.iconOnly)
-                        .style(.iconButton)
-                        .contentMode(.fit)
-                        .width(64)
-                        .height(64)
-                        .padding(12)
-                        .stroke(Palette.outline)
-                        .lineWidth(1)
-                        .shape(.roundedRectangle(12))
-                        .onPressed { pressed = true }
-                        .onReleased { pressed = false }
+                    Button {
+                        taps += 1
+                    } label: {
+                        Label("Media", icon: "nav_media.png")
+                    }
+                    .shows(.iconOnly)
+                    .style(.iconButton)
+                    .contentMode(.fit)
+                    .width(64)
+                    .height(64)
+                    .padding(12)
+                    .stroke(Palette.outline)
+                    .lineWidth(1)
+                    .shape(.roundedRectangle(12))
+                    .onPressed { pressed = true }
+                    .onReleased { pressed = false }
 
-                    Button { taps += 1 } label: { Label("Layout", icon: "nav_layout.png") }
-                        .shows(.iconOnly)
-                        .style(.iconButton)
-                        .contentMode(.fit)
-                        .width(64)
-                        .height(64)
-                        .padding(12)
-                        .background(Palette.accent)
-                        .shape(.roundedRectangle(32))
+                    Button {
+                        taps += 1
+                    } label: {
+                        Label("Layout", icon: "nav_layout.png")
+                    }
+                    .shows(.iconOnly)
+                    .style(.iconButton)
+                    .contentMode(.fit)
+                    .width(64)
+                    .height(64)
+                    .padding(12)
+                    .background(Palette.accent)
+                    .shape(.roundedRectangle(32))
                 }
                 .spacing(12)
                 .alignment(horizontal: .center)
@@ -7156,10 +7188,14 @@ enum Listings {
                 // Words and a picture: the picture on the side chosen, the gap
                 // between them as the slider says - together, however wide; a
                 // capsule however tall its picture makes it.
-                Button { taps += 1 } label: { Label("Media", icon: "nav_media.png").iconSide(side).iconSpacing(gap) }
-                    .shape(.capsule)
-                    .shows($shown)
-                    .alignment(horizontal: wide ? .fill : .center)
+                Button {
+                    taps += 1
+                } label: {
+                    Label("Media", icon: "nav_media.png").iconSide(side).iconSpacing(gap)
+                }
+                .shape(.capsule)
+                .shows($shown)
+                .alignment(horizontal: wide ? .fill : .center)
 
                 Picker(Self.sides, selection: $side) { "\($0)".titled }
                     .placeholder("Picture")
@@ -7177,9 +7213,24 @@ enum Listings {
 
                 // Tools of the platform's glyphs, each in the square the slider says, on every platform alike.
                 HStack {
-                    Button { taps += 1 } label: { Label("Save", icon: .download).iconSize(toolSize) }.shows(.iconOnly)
-                    Button { taps += 1 } label: { Label("Add", icon: .add).iconSize(toolSize) }.shows(.iconOnly)
-                    Button { taps += 1 } label: { Label("Info", icon: .info).iconSize(toolSize) }.shows(.iconOnly)
+                    Button {
+                        taps += 1
+                    } label: {
+                        Label("Save", icon: .download).iconSize(toolSize)
+                    }
+                    .shows(.iconOnly)
+                    Button {
+                        taps += 1
+                    } label: {
+                        Label("Add", icon: .add).iconSize(toolSize)
+                    }
+                    .shows(.iconOnly)
+                    Button {
+                        taps += 1
+                    } label: {
+                        Label("Info", icon: .info).iconSize(toolSize)
+                    }
+                    .shows(.iconOnly)
                 }
                 .spacing(8)
                 .alignment(horizontal: .center)
@@ -7231,13 +7282,19 @@ enum Listings {
                 SectionTitle("In the button's color")
 
                 HStack {
-                    Button {} label: { Label("Share", icon: .share) }
+                    Button {} label: {
+                        Label("Share", icon: .share)
+                    }
 
-                    Button {} label: { Label("Delete", icon: .delete) }
-                        .role(.destructive)
+                    Button {} label: {
+                        Label("Delete", icon: .delete)
+                    }
+                    .role(.destructive)
 
-                    Button {} label: { Label("Settings", icon: .settings) }
-                        .shows(.iconOnly)
+                    Button {} label: {
+                        Label("Settings", icon: .settings)
+                    }
+                    .shows(.iconOnly)
                 }
                 .spacing(12)
                 .wraps(true)
@@ -9815,9 +9872,13 @@ enum Listings {
         // for accessibility and for bars that show words.
         .toolbar {
             ToolbarGroup {
-                Button { window.toggleDebugInspector() } label: { Label("Inspector", icon: .info) }
-                    .id("stateui.inspector")
-                    .accessibilityIdentifier("stateui.inspector")
+                Button {
+                    window.toggleDebugInspector()
+                } label: {
+                    Label("Inspector", icon: .info)
+                }
+                .id("stateui.inspector")
+                .accessibilityIdentifier("stateui.inspector")
 
                 if !nav.showing(.home) {
                     Button.home(nav)
@@ -9827,7 +9888,9 @@ enum Listings {
             // The menu's own: over the sidebar, and at the detail's start
             // while the sidebar is hidden.
             if bar.showsSurprise {
-                Button { nav.surprise(from: catalog, on: device) } label: {
+                Button {
+                    nav.surprise(from: catalog, on: device)
+                } label: {
                     Label("Surprise me", icon: "nav_surprise.png")
                 }
                     .placement(.sidebar)
@@ -10295,8 +10358,12 @@ enum Listings {
             .menuBar {
                 Menu("File") {
                     if pageSaves {
-                        Button { saved += 1 } label: { Label("Save", icon: .save) }
-                            .id("save")
+                        Button {
+                            saved += 1
+                        } label: {
+                            Label("Save", icon: .save)
+                        }
+                        .id("save")
                     }
 
                     Button("Export…") { exported += 1 }
@@ -14160,16 +14227,20 @@ enum Listings {
                     VStack {
                         // A picture standing for its words: they are not shown,
                         // and still name it to anybody not looking at it.
-                        Button { taps += 1 } label: { Label("Media", icon: "nav_media.png") }
-                            .shows(.iconOnly)
-                            .style(.iconButton)
-                            .accessibilityIdentifier("semantics.picture")
-                            .contentMode(.fit)
-                            .width(64)
-                            .height(64)
-                            .stroke(Palette.outline)
-                            .lineWidth(1)
-                            .shape(.roundedRectangle(12))
+                        Button {
+                            taps += 1
+                        } label: {
+                            Label("Media", icon: "nav_media.png")
+                        }
+                        .shows(.iconOnly)
+                        .style(.iconButton)
+                        .accessibilityIdentifier("semantics.picture")
+                        .contentMode(.fit)
+                        .width(64)
+                        .height(64)
+                        .stroke(Palette.outline)
+                        .lineWidth(1)
+                        .shape(.roundedRectangle(12))
 
                         Text("A user hears")
                             .font(.size(11))
@@ -14353,16 +14424,20 @@ enum Listings {
         /// makes a modifier written under a condition cost the property and not
         /// the control.
         private var describedButton: some View {
-            let button = Button { taps += 1 } label: { Label("Layout", icon: "nav_layout.png") }
-                .shows(.iconOnly)
-                .style(.iconButton)
-                .accessibilityIdentifier("semantics.described")
-                .contentMode(.fit)
-                .width(64)
-                .height(64)
-                .stroke(Palette.outline)
-                .lineWidth(1)
-                .shape(.roundedRectangle(12))
+            let button = Button {
+                taps += 1
+            } label: {
+                Label("Layout", icon: "nav_layout.png")
+            }
+            .shows(.iconOnly)
+            .style(.iconButton)
+            .accessibilityIdentifier("semantics.described")
+            .contentMode(.fit)
+            .width(64)
+            .height(64)
+            .stroke(Palette.outline)
+            .lineWidth(1)
+            .shape(.roundedRectangle(12))
 
             return described
                 ? button.accessibilityLabel(Self.says).accessibilityHint(Self.hint)
@@ -15277,8 +15352,12 @@ enum Listings {
                                         .id("sheet.saveCopy")
                                 }
 
-                            Button { said = "Added." } label: { Label("Add", icon: "menu_duplicate.png") }
-                                .id("sheet.add")
+                            Button {
+                                said = "Added."
+                            } label: {
+                                Label("Add", icon: "menu_duplicate.png")
+                            }
+                            .id("sheet.add")
                         }
 
                         Toggle(isOn: $pinned) { Label("Pin", icon: "menu_star_on.png") }
@@ -15794,7 +15873,10 @@ enum Listings {
                 // button is disabled. A label that says it has none has none.
                 HStack {
                     Button("Save") {}.style(.picturedSave)
-                    Button {} label: { Label("No picture", icon: nil) }.style(.picturedSave)
+                    Button {} label: {
+                        Label("No picture", icon: nil)
+                    }
+                    .style(.picturedSave)
                 }
                 .spacing(12)
                 .isEnabled(enabled)
@@ -16088,7 +16170,9 @@ enum Listings {
                             page("Drafts", path: $drafts)
                                 .toolbar {
                                     ToolbarGroup {
-                                        Button { said = "Started a draft." } label: {
+                                        Button {
+                                            said = "Started a draft."
+                                        } label: {
                                             Label("New", icon: "menu_duplicate.png")
                                         }
                                             .id("tabs.new")
@@ -17392,23 +17476,27 @@ enum Listings {
                 HStack {
                     // A button that is only a picture says what it does
                     // to the eye under the pointer.
-                    Button {} label: { Label("Media", icon: "nav_media.png") }
-                        .shows(.iconOnly)
-                        .style(.iconButton)
-                        .contentMode(.fit)
-                        .width(48)
-                        .height(48)
-                        .padding(10)
-                        .tooltip(detailed ? "Opens the pictures, films and sounds" : "Media")
+                    Button {} label: {
+                        Label("Media", icon: "nav_media.png")
+                    }
+                    .shows(.iconOnly)
+                    .style(.iconButton)
+                    .contentMode(.fit)
+                    .width(48)
+                    .height(48)
+                    .padding(10)
+                    .tooltip(detailed ? "Opens the pictures, films and sounds" : "Media")
 
-                    Button {} label: { Label("Layout", icon: "nav_layout.png") }
-                        .shows(.iconOnly)
-                        .style(.iconButton)
-                        .contentMode(.fit)
-                        .width(48)
-                        .height(48)
-                        .padding(10)
-                        .tooltip(detailed ? "Opens the stacks, grids and placement" : "Layout")
+                    Button {} label: {
+                        Label("Layout", icon: "nav_layout.png")
+                    }
+                    .shows(.iconOnly)
+                    .style(.iconButton)
+                    .contentMode(.fit)
+                    .width(48)
+                    .height(48)
+                    .padding(10)
+                    .tooltip(detailed ? "Opens the stacks, grids and placement" : "Layout")
 
                     // Any view takes one, not only a control.
                     Rectangle()

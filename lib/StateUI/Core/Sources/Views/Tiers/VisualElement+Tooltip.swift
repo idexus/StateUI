@@ -8,9 +8,13 @@ extension VisualElementProperties {
     /// Words the platform shows beside this view while the pointer rests on
     /// it, saying what the view does.
     ///
-    ///     Button { delete() } label: { Label("Delete", icon: "bin.png") }
-    ///         .shows(.iconOnly)
-    ///         .tooltip("Moves the file to the bin")
+    ///     Button {
+    ///         delete()
+    ///     } label: {
+    ///         Label("Delete", icon: "bin.png")
+    ///     }
+    ///     .shows(.iconOnly)
+    ///     .tooltip("Moves the file to the bin")
     ///
     /// Each platform shows them its own way - while the pointer rests, or
     /// after a long press where the platform offers that; an iPhone and an

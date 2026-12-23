@@ -22,23 +22,27 @@ struct TooltipSample: SampleContent, ExampleContent {
             HStack {
                 // A button that is only a picture says what it does
                 // to the eye under the pointer.
-                Button {} label: { Label("Media", icon: "nav_media.png") }
-                    .shows(.iconOnly)
-                    .style(.iconButton)
-                    .contentMode(.fit)
-                    .width(48)
-                    .height(48)
-                    .padding(10)
-                    .tooltip(detailed ? "Opens the pictures, films and sounds" : "Media")
+                Button {} label: {
+                    Label("Media", icon: "nav_media.png")
+                }
+                .shows(.iconOnly)
+                .style(.iconButton)
+                .contentMode(.fit)
+                .width(48)
+                .height(48)
+                .padding(10)
+                .tooltip(detailed ? "Opens the pictures, films and sounds" : "Media")
 
-                Button {} label: { Label("Layout", icon: "nav_layout.png") }
-                    .shows(.iconOnly)
-                    .style(.iconButton)
-                    .contentMode(.fit)
-                    .width(48)
-                    .height(48)
-                    .padding(10)
-                    .tooltip(detailed ? "Opens the stacks, grids and placement" : "Layout")
+                Button {} label: {
+                    Label("Layout", icon: "nav_layout.png")
+                }
+                .shows(.iconOnly)
+                .style(.iconButton)
+                .contentMode(.fit)
+                .width(48)
+                .height(48)
+                .padding(10)
+                .tooltip(detailed ? "Opens the stacks, grids and placement" : "Layout")
 
                 // Any view takes one, not only a control.
                 Rectangle()

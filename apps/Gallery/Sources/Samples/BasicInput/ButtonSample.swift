@@ -24,8 +24,12 @@ struct ButtonSample: SampleContent, ExampleContent {
                 .textAlignment(horizontal: .center)
 
             // Words with a picture: the button's label.
-            Button { counter += 1 } label: { Label("Add one", icon: .add) }
-                .alignment(horizontal: .center)
+            Button {
+                counter += 1
+            } label: {
+                Label("Add one", icon: .add)
+            }
+            .alignment(horizontal: .center)
 
             Button("Outlined") { counter += 1 }
                 .background(.transparent)

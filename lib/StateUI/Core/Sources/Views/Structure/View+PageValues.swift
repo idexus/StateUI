@@ -153,8 +153,12 @@ extension View {
     /// address. Said of the page, as its title is: on a view the page shows, or on an arrangement where a page
     /// stands.
     ///
-    ///     NavigationStack($path) { NotesPage() } destination: { NotePage($0) }
-    ///         .onLinkOpened { address in path = Route.path(for: address) }
+    ///     NavigationStack($path) {
+    ///         NotesPage()
+    ///     } destination: {
+    ///         NotePage($0)
+    ///     }
+    ///     .onLinkOpened { address in path = Route.path(for: address) }
     ///
     /// The handler writes the view's own state, and its scene's through a binding. Every page and arrangement of
     /// the window that hears links hears the same one, the outermost first.

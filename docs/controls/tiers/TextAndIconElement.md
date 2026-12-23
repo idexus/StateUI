@@ -8,8 +8,12 @@ What an element showing words and a picture has - a button, a bar's item: which 
 @State var shown = TextAndIconShown.iconOnly
 @State var deleted = false
 
-Button { deleted = true } label: { Label("Delete", icon: "trash.png") }
-    .shows($shown)
+Button {
+    deleted = true
+} label: {
+    Label("Delete", icon: "trash.png")
+}
+.shows($shown)
 ```
 
 Worn by: [Button](../Button.md) · [Picker](../Picker.md) · [Toggle](../Toggle.md) · [ToolbarButton](../ToolbarButton.md) · [ToolbarToggle](../ToolbarToggle.md)

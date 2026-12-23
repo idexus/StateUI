@@ -24,14 +24,18 @@ extension Button {
     /// and there is no other stack anywhere to go stale - the page the user
     /// was looking at does not linger under the group it came from.
     static func home(_ nav: Navigation) -> Button {
-        Button { nav.home() } label: { Label("Home", icon: .home) }
-            .id("home")
-            // THE ONE CONTROL ON EVERY PAGE, and the only way back from a
-            // sample that does not go through the sidebar - so it is the handle
-            // a script reaches for most. `.id` is the item's identity - the
-            // differ's, and what an item declared further in takes this place
-            // by; this is the platform's own.
-            .accessibilityIdentifier("chrome.home")
+        Button {
+            nav.home()
+        } label: {
+            Label("Home", icon: .home)
+        }
+        .id("home")
+        // THE ONE CONTROL ON EVERY PAGE, and the only way back from a
+        // sample that does not go through the sidebar - so it is the handle
+        // a script reaches for most. `.id` is the item's identity - the
+        // differ's, and what an item declared further in takes this place
+        // by; this is the platform's own.
+        .accessibilityIdentifier("chrome.home")
     }
 
 }
