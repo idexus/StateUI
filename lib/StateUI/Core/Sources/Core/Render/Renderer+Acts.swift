@@ -53,6 +53,18 @@ extension Renderer {
         }
     }
 
+    /// The changes booked `from` there on, by the handlers of a render: whether `patch`, the render's, describes each one's view
+    /// whole, a view the host may not have before it.
+    func changesFindTheirViews(from first: Int, in patch: HostPatch) {
+        for each in changes.indices.dropFirst(first) {
+            let place = changes[each].place
+            let view = place.dropFirst().reduce(place.first == patch.id ? patch : nil) { above, key in
+                above?.children.first { $0.id == key }
+            }
+            changes[each].comesWithItsView = view?.fresh == true
+        }
+    }
+
     /// Takes the changes booked since the last take, for the render that carries them.
     func takeChanges() -> [HostPresentationChange] {
         sendWhatTheBuildConverts()
@@ -62,7 +74,7 @@ extension Renderer {
             for at in changes[each].states.indices {
                 let state = changes[each].states[at]
                 guard let image = storage(of: state.state) else { continue }
-                changes[each].states[at].lanesToCome = state.lanes & image.valueLanes(in: image.unread)
+                changes[each].states[at].crossings = image.crossings(of: state.lanes)
             }
         }
         return changes

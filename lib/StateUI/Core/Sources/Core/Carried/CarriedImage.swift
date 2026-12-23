@@ -22,9 +22,11 @@ final class CarriedImage: AuthorNamed {
     /// Which lanes were written since they were last read; bit 63 is every lane from 63 on.
     var dirty: UInt64 = 0
 
-    /// The crossings commands closed since the host last read the state: each its bytes and the lanes it named.
+    /// The crossings commands closed since the host last read the state: each its number, its bytes and the lanes it named;
+    /// and the number of the crossing that what is written now goes by, closed by a command or as the host reads it.
     /// Design: docs/design/core/cycle.md#a-commands-own-crossing
-    var sealed: [(bytes: [UInt8], mask: UInt64)] = []
+    var sealed: [(number: Int, bytes: [UInt8], mask: UInt64)] = []
+    var nextCrossing = 1
 
     /// The lanes written that the host has yet to read, in whatever crossing they wait.
     var unread: UInt64 { sealed.reduce(dirty | pendingMask) { $0 | $1.mask } }
@@ -136,6 +138,22 @@ final class CarriedImage: AuthorNamed {
         return sent >> UInt64(width)
     }
 
+    /// By which crossing each of the value's `lanes` goes that the host has yet to read: the last it waits in, which carries
+    /// what was written last.
+    /// Design: docs/design/core/channels.md#a-change-and-what-it-started
+    func crossings(of lanes: UInt64) -> [HostSentCrossing] {
+        var (left, found): (UInt64, [HostSentCrossing]) = (lanes, [])
+        func take(_ number: Int, _ mask: UInt64) {
+            let own = left & valueLanes(in: mask)
+            guard own != 0 else { return }
+            found.append(HostSentCrossing(number: number, lanes: own))
+            left &= ~own
+        }
+        take(nextCrossing, dirty | pendingMask)
+        for closed in sealed.reversed() { take(closed.number, closed.mask) }
+        return found.reversed()
+    }
+
     /// Takes the host's report of where the value stands; the same report again is no change.
     func took(_ sample: ChannelSample) {
         guard hasChannel, self.sample != sample else { return }
@@ -181,7 +199,11 @@ final class CarriedImage: AuthorNamed {
             lanes[width * 2 + lane] = 0
         }
         lanes[law + LawLanes.lanes] = 0
-        board.write(ImageBytes.bytes(of: .lanes(lanes)), to: self, stamping: false)
+        // What commands had yet to send ends with the channel: whoever reads the state next reads where it stands, still.
+        let unsent = !sealed.isEmpty
+        sealed = []
+        let whole = unsent ? (0..<(width * 3)).reduce(UInt64(0)) { $0 | Self.bit(of: $1) } : 0
+        board.write(ImageBytes.bytes(of: .lanes(lanes)), to: self, forcing: whole, stamping: false)
         if let id = Int(exactly: completion), id != 0 { HostBoundary.complete(id, as: .detached) }
         for id in waiters { HostBoundary.complete(id, as: .detached) }
         waiters = []

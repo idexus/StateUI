@@ -99,7 +99,9 @@ final class PresentationChangeTests: XCTestCase {
             return try XCTUnwrap(Renderer.shared.takeChanges().first).states
         }
 
-        XCTAssertEqual(try sent { place.wrappedValue.y = 40 }, [HostSentState(state: place.number, lanes: 0b10, lanesToCome: 0b10)])
+        XCTAssertEqual(try sent { place.wrappedValue.y = 40 }, [
+            HostSentState(state: place.number, lanes: 0b10, crossings: [HostSentCrossing(number: 1, lanes: 0b10)]),
+        ])
         XCTAssertEqual(try sent { place.wrappedValue = Point(x: 0, y: 40) }, [], "where it is going already")
 
         earlier.wrappedValue = 1
@@ -256,10 +258,35 @@ final class PresentationChangeTests: XCTestCase {
         _ = try panel.presentationChange { place.wrappedValue.y = 90 }
         let carried = Renderer.shared.takeChanges()
         XCTAssertEqual(carried.map(\.states), [
-            [HostSentState(state: place.number, lanes: 0b01, lanesToCome: 0b01)],
-            [HostSentState(state: place.number, lanes: 0b10, lanesToCome: 0b10)],
+            [HostSentState(state: place.number, lanes: 0b01, crossings: [HostSentCrossing(number: 1, lanes: 0b01)])],
+            [HostSentState(state: place.number, lanes: 0b10, crossings: [HostSentCrossing(number: 1, lanes: 0b10)])],
         ])
         XCTAssertEqual(carried.map(\.sentOn), [[HostSentState(state: place.number, lanes: 0b10)], []])
+        _ = renders
+    }
+
+    /// EACH NUMBER A CHANGE SENT SAYS BY WHICH CROSSING IT COMES - a command's own before it, and after it, are others' - and the
+    /// host is told each crossing's number as it reads it.
+    func testANumberSentSaysByWhichCrossingItComes() throws {
+        let place = State(wrappedValue: Point(x: 0, y: 0))
+        let renders = Renders()
+        renders.render(ScrollView { Text("words") }.scrollOffset(place.projectedValue).node)
+        _ = HostBoundary.cycle(now: 0, reducesMotion: false)
+        let panel = pinned(VStack {}, at: .named("panel"))
+        let channel = try XCTUnwrap(place.projectedValue.motionChannel)
+
+        _ = try channel.move(to: Point(x: -10, y: -10), .none)
+        _ = try panel.presentationChange {
+            place.wrappedValue.y = 40
+            _ = try? channel.move(to: Point(x: 5, y: 40))
+        }
+        let sent = try XCTUnwrap(Renderer.shared.takeChanges().first?.states.first).crossings
+        let read = HostBoundary.cycle(now: 16, reducesMotion: false).changes.compactMap(\.crossing)
+        XCTAssertEqual(read.count, 3)
+        XCTAssertEqual(sent, [HostSentCrossing(number: read[1], lanes: 0b10), HostSentCrossing(number: read[2], lanes: 0b01)])
+
+        place.wrappedValue.x = 7
+        XCTAssertEqual(HostBoundary.cycle(now: 32, reducesMotion: false).changes.compactMap(\.crossing), [read[2] + 1])
         _ = renders
     }
 }

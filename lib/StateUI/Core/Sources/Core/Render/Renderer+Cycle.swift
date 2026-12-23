@@ -163,7 +163,7 @@ extension Renderer {
                 value: ImageBytes.carried(
                     of: entry.bytes,
                     lanes: kind == .text ? 0 : LaneCount.own),
-                renewed: renewed)
+                renewed: renewed, crossing: entry.crossing)
         }
 
         let (finished, stirred) = (board.finished, board.stirred)

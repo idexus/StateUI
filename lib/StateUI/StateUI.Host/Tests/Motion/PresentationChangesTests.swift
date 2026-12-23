@@ -1057,6 +1057,38 @@ final class PresentationChangesTests: XCTestCase {
         XCTAssertEqual(change.answered.applied, true)
         XCTAssertEqual(change.answered.settled, .settled)
     }
+
+    /// A CHANNEL THAT CLOSED CARRIES NOTHING TO THE NEXT: the commands it had yet to cross ended with it.
+    func testAnotherRegistrationReplaysNoDetachedCommand() throws {
+        let (first, frame) = sliding()
+        frame(0)
+        let channel = try XCTUnwrap(
+            panelShift.projectedValue.motionChannel)
+
+        let out = try channel.move(to: 100, .none)
+        let back = try channel.move(
+            to: 0, .eased(.seconds(4), curve: .linear))
+
+        let renderer = Renderer.shared
+        _ = renderer.clearApplication(
+            expected: renderer.applicationRegistration)
+        first.endPresentation()
+
+        XCTAssertEqual(out.resultSoFar, .detached)
+        XCTAssertEqual(back.resultSoFar, .detached)
+        XCTAssertEqual(panelShift.wrappedValue, 0)
+
+        SlidingApplication.register()
+        let second = HostRuntime.still()
+        second.connectWindow()
+        second.pump.turn()
+
+        XCTAssertFalse(second.stateChannels.isActive,
+                       "the new channel replayed the old commands")
+        XCTAssertEqual(
+            second.stateChannels.standing(panelShift.number)?.value,
+            [0])
+    }
 }
 
 /// A state of two numbers: one places a layout, one scales a line beside it.

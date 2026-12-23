@@ -435,9 +435,11 @@ public final class Renderer {
 
             // What the build sent is the render's; what the handlers send on is theirs, converted or not.
             sendWhatTheBuildConverts()
+            let before = changes.count
             for handler in handlers {
                 run(handler)
             }
+            changesFindTheirViews(from: before, in: patch)
             if !changes.isEmpty { board.conversions.settle() }
 
             let (wroteNow, wroteUntracked, wroteEveryView) = takeWritten()

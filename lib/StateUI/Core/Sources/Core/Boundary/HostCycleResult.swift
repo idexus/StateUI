@@ -43,11 +43,15 @@
     /// holding it lets go, whatever the hand's own policy says of a program's write.
     public let renewed: Bool
 
+    /// The number of the crossing that brought it, by which a presentation change knows what it sent; nil where nobody asks.
+    public let crossing: Int?
+
     /// One sparse state change published at the end of a host cycle.
-    public init(state: Int32, changed: UInt64, value: CarriedForm, renewed: Bool = false) {
+    public init(state: Int32, changed: UInt64, value: CarriedForm, renewed: Bool = false, crossing: Int? = nil) {
         self.state = state
         self.changed = changed
         self.value = value
         self.renewed = renewed
+        self.crossing = crossing
     }
 }

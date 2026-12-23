@@ -570,6 +570,7 @@
     public func apply(_ patch: HostPatch) {
         guard let tree else { return }
 
+        tree.changes.applying(self)
         let applying = received(patch, tree: tree)
         if case .unchanged = patch.children {} else { willShowAnew() }
         childrenApplied(patch.children, tree: tree)
@@ -1178,6 +1179,16 @@
             element = next
         }
         return element
+    }
+
+    /// Whether it stands at `place`, the keys from the root down.
+    func stands(at place: [ElementID]) -> Bool {
+        var each: MountedElement? = self
+        for key in place.reversed() {
+            guard let here = each, here.id == key else { return false }
+            each = here.parent
+        }
+        return each == nil
     }
 
     /// The element numbered `sought` in this subtree, this one first; nil where none is.

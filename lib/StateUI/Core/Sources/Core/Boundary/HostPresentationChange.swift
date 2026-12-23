@@ -8,6 +8,10 @@
     /// Where its view stands: the keys from the root down.
     public let place: [ElementID]
 
+    /// Whether the render that carries it describes that view whole - a handler of the render made the change at a view it
+    /// brings: the host finds it as the view is made.
+    public internal(set) var comesWithItsView = false
+
     /// The states a host carries that the change's writes sent somewhere, in ascending order of their numbers: a movement of
     /// the lanes sent, shown under its view, is the change's to wait for.
     public internal(set) var states: [HostSentState]
@@ -32,7 +36,19 @@
     /// The lanes sent, the first the lowest bit; every bit where the core tells them not apart.
     public internal(set) var lanes: UInt64
 
-    /// Those of them the host has yet to read, sent by the render itself or by a handler it ran: the run that takes them
-    /// there is yet to come.
-    public internal(set) var lanesToCome: UInt64 = 0
+    /// By which crossing each of them comes that the host has yet to read, sent by the render itself or by a handler it ran:
+    /// the run that takes them there is yet to come.
+    public internal(set) var crossings: [HostSentCrossing] = []
+
+    /// Those of them the host has yet to read.
+    public var lanesToCome: UInt64 { crossings.reduce(0) { $0 | $1.lanes } }
+}
+
+/// The crossing of a state that brings lanes a presentation change sent: its number, and which lanes of the state's value.
+@_spi(Host) public struct HostSentCrossing: Equatable, Sendable {
+    /// The crossing's number, among its state's.
+    public let number: Int
+
+    /// The lanes it brings, the first the lowest bit.
+    public let lanes: UInt64
 }

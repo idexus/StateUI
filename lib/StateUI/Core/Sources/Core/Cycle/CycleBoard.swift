@@ -199,14 +199,14 @@ final class CycleBoard {
         if cycling {
             guard image.dirty != 0 else { return }
 
-            image.sealed.append((image.working, image.dirty))
-            image.dirty = 0
+            image.sealed.append((image.nextCrossing, image.working, image.dirty))
+            (image.dirty, image.nextCrossing) = (0, image.nextCrossing + 1)
             return
         }
         guard image.pendingMask != 0, let pending = image.pending else { return }
 
-        image.sealed.append((pending, image.pendingMask))
-        image.pendingMask = 0
+        image.sealed.append((image.nextCrossing, pending, image.pendingMask))
+        (image.pendingMask, image.nextCrossing) = (0, image.nextCrossing + 1)
     }
 
     /// Marks `lanes` of a value as written though no byte of them moved: the host reads it at the next cycle.
@@ -262,10 +262,10 @@ final class CycleBoard {
     }
 
     /// Every state with lanes waiting, in ascending order, with what each holds - the
-    /// per-frame read. The bits answered are cleared.
+    /// per-frame read, each crossing with its number. The bits answered are cleared.
     /// Design: docs/design/core/cycle.md#the-per-frame-read
-    func dirty() -> [(number: Int32, mask: UInt64, bytes: [UInt8])] {
-        var answered: [(number: Int32, mask: UInt64, bytes: [UInt8])] = []
+    func dirty() -> [(number: Int32, mask: UInt64, bytes: [UInt8], crossing: Int)] {
+        var answered: [(number: Int32, mask: UInt64, bytes: [UInt8], crossing: Int)] = []
 
         for held in images {
             guard let image = held.image, image.dirty != 0 || !image.sealed.isEmpty else { continue }
@@ -274,16 +274,16 @@ final class CycleBoard {
             // closed come first, in the order they were closed, then what is left.
             if let number = image.number {
                 for crossing in image.sealed {
-                    answered.append((number, crossing.mask, image.crossing(of: crossing.bytes)))
+                    answered.append((number, crossing.mask, image.crossing(of: crossing.bytes), crossing.number))
                 }
                 if image.dirty != 0 {
                     image.settleLaw()
-                    answered.append((number, image.dirty, image.crossing()))
+                    answered.append((number, image.dirty, image.crossing(), image.nextCrossing))
                 }
             }
 
             image.sealed = []
-            image.dirty = 0
+            if image.dirty != 0 { (image.dirty, image.nextCrossing) = (0, image.nextCrossing + 1) }
         }
 
         // By number, a state's crossings in the order they were closed.

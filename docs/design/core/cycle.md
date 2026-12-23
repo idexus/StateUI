@@ -170,6 +170,12 @@ crossings first, in the order they were closed, then what is left - each with
 its motion resolved on its own bytes (`crossing(of:)`) - and the host takes
 them one after another, each as it takes any change.
 
+A state's crossings are numbered as they close (`CarriedImage.nextCrossing`),
+and the host is told each one's number with it (`HostStateChange.crossing`):
+one number of a state may cross more than once in a turn, and whoever waits
+for what it sent knows which of them brings it
+([a change and what it started](channels.md#a-change-and-what-it-started)).
+
 A report from the host leaves standing every lane written and not yet read,
 in whatever crossing it waits (`CarriedImage.unread`).
 

@@ -90,7 +90,8 @@ The count changes element by element as a tree is walked, and is settled once
 the walk is done (`Differ.settleChannels`): a consumer that leaves one element
 for another in the same walk never closes the channel. As a channel closes the
 image is laid at its destination, still, so the next channel starts there and
-replays nothing it did not see.
+replays nothing it did not see: what commands had yet to send ends with the
+channel too, its crossings dropped (`CarriedImage.detachRun`).
 
 An element's driven properties tie it to their states; the channels its
 engines and readings follow with no property are told to the host apart, in
@@ -445,9 +446,12 @@ view the handle is pinned on is what it watches.
 The record names a place, and the host opens the change on the view standing
 there *before* it applies the render's patch (`PresentationChanges.begin`):
 the view the caller saw as it made the change. A view that same patch makes
-at the place is another view, and the change is not its; so the rule an act
+at the place is another view, and the change is not its. A handler the render
+runs saw the tree the render makes: a change it makes at a view the render
+describes whole - a panel's own `.onCreated` - says so
+(`HostPresentationChange.comesWithItsView`), and opens as that view is made. So the rule an act
 is held to ([an act is for the view its caller saw](acts.md#an-act-is-for-the-view-its-caller-saw))
-holds here by the order of the two steps, with no generation carried.
+holds here by when each opens, with no generation carried.
 
 The change asks for its render itself (`Renderer.setNeedsTurn`): a write no
 view reads asks for none, and one a host carries crosses as lanes and not
@@ -467,9 +471,11 @@ change's no more (`Renderer.changesHear`): the movement the host will start is a
 and the change says so (`sentOn`), interrupted where its view shows that number. But a
 conversion the render itself builds anew - its arithmetic holds a value a body read - sends
 its state where the new arithmetic puts it, and that is every change's the render carries,
-as a property it moves is. As the record leaves, it names the lanes the host has yet to read
-(`lanesToCome`) - sent so, or by a change a handler of the render made - for the host to take
-the run that is to come, or to hear that they landed at once. What a handler found by the render's
+as a property it moves is. As the record leaves, it names the lanes the host has yet to read,
+each by the crossing that carries what was written last (`HostSentState.crossings`) - sent so, or by a
+change a handler of the render made - for the host to take the run that crossing brings, or to
+hear that they landed at once: an earlier command of the same handler crosses before it, and
+is another's. What a handler found by the render's
 walk sends on is that handler's, converted or not. A
 write refused on the way back through a conversion is taken off the record with what it
 tried (`stager`).

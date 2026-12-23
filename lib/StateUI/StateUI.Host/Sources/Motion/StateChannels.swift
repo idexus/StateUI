@@ -71,9 +71,10 @@
     /// How many entries the channels' tables hold.
     var entries: Int { channels.count + consumers.count + letGo.count + outputs.count + completions.count }
 
-    /// Told what becomes of a state's run, or of a write a hand holds back, and which lanes travel in it: what watches the
-    /// movements a change started.
-    var watching: ((_ state: Int32, _ run: Int, _ lanes: [Int], _ news: StateRunNews) -> Void)?
+    /// Told what becomes of a state's run, or of a write a hand holds back, which lanes travel in it, and by which crossing of
+    /// the state it came, where one is being taken: what watches the movements a change started.
+    var watching: ((_ state: Int32, _ run: Int, _ lanes: [Int], _ crossing: Int?, _ news: StateRunNews) -> Void)?
+    private var crossing: Int?
 
     /// The value a bound property draws, opening the state's channel for its first consumer.
     public func standingValue(
@@ -103,7 +104,10 @@
                 animator: animator,
                 now: now,
                 reducesMotion: reducesMotion,
-                watch: { [weak self] run, lanes, news in self?.watching?(state, run, lanes, news) },
+                watch: { [weak self] run, lanes, news in
+                    guard let self else { return }
+                    watching?(state, run, lanes, crossing, news)
+                },
                 emit: emit)
             channels[attachment.state] = channel
         }
@@ -139,6 +143,8 @@
               let incoming = HostBoundary.channelLanes(from: change.value)
         else { return }
 
+        crossing = change.crossing
+        defer { crossing = nil }
         // A program's write of a lane a hand holds takes it from the hand first, unless the hand waits for it; a
         // value that is another model's now, or an engine of the application's taking the state over as its law
         // crosses, takes every lane, from a hand that waits too - and what the host animates of it ends where it

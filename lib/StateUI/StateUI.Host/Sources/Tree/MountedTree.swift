@@ -477,10 +477,9 @@
             changes.born(.placed(mount), on: element, inLayoutPass: patchTime == nil)
         }
         travelingLayouts.ended = { [weak self] mount, end in self?.changes.ended(.placed(mount), as: end) }
-        stateChannels.watching = { [weak self] state, run, lanes, news in
-            self?.changes.heard(news, of: run, lanes: lanes, of: state)
+        stateChannels.watching = { [weak self] state, run, lanes, crossing, news in
+            self?.changes.heard(news, of: run, lanes: lanes, of: state, by: crossing)
         }
-        changes.tree = self
         changes.shown = { [weak self] state, root in self?.shownLanes(of: state, under: root) ?? [] }
         changes.standing = { [weak self] state in self?.stateChannels.standing(state) }
         changes.layouts = { [weak self] state, lanes, root in self?.layouts(runBy: state, lanes: lanes, under: root) ?? [] }

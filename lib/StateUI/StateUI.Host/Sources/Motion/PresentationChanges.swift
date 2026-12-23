@@ -66,6 +66,14 @@
         /// What it sent that was sent on before its render, of the states that had a channel then.
         let sentOn: [HostSentState]
 
+        /// Those of `lanes` of `state` the group waits for a run to take that come by the crossing numbered `crossing`: a number
+        /// may cross more than once, sent by a command before the change and by the change.
+        func arriving(_ lanes: Lanes, of state: Int32, by crossing: Int?) -> Lanes {
+            let own = (states[state] ?? []).intersection(lanes)
+            guard !own.isEmpty, let sent = change.states.first(where: { $0.state == state }) else { return own }
+            return sent.crossings.reduce(own) { $1.number == crossing ? $0 : $0.subtracting(Lanes(rawValue: $1.lanes)) }
+        }
+
         /// Whether nothing is left for the group's window to wait for.
         var awaitsNothing: Bool { touched.isEmpty && states.isEmpty && descriptions.isEmpty }
 
@@ -101,8 +109,9 @@
     /// The groups whose render is being applied: what is born now joins them.
     private var opened: [Group] = []
 
-    /// The changes a tree's first render carries: the views they are made at come with it.
-    private var first: [HostPresentationChange] = []
+    /// The changes whose view the render being applied brings, until it is made, each with what it sent that was sent on
+    /// before.
+    private var coming: [(change: HostPresentationChange, sentOn: [HostSentState])] = []
 
     /// The groups waiting for their members to end, in the order made.
     private var waiting: [Group] = []
@@ -121,9 +130,6 @@
     /// for a hand among them: a write's run is born in the core's cycle, before the render that carries its change.
     private var recent: [Int32: [Int: Lanes]] = [:]
 
-    /// The tree whose renders carry the changes, once it has mounted something.
-    weak var tree: MountedTree?
-
     /// Changes answered through `core`.
     public init(core: CoreLink) {
         self.core = core
@@ -133,7 +139,7 @@
     public var waitingCount: Int { waiting.count }
 
     /// How many entries the changes' tables hold.
-    var entries: Int { opened.count + waiting.count + over.count + arranged.count + exits.count + recent.count }
+    var entries: Int { coming.count + opened.count + waiting.count + over.count + arranged.count + exits.count + recent.count }
 
     /// Whether a change waits for a layout pass, or for the frame that answers it: the frames go on for it.
     public var wantsFrames: Bool { !over.isEmpty || waitsForLayout || waiting.contains { !$0.arrived.isEmpty } }
@@ -141,19 +147,35 @@
     /// Whether a change's window for a layout pass is open.
     private var waitsForLayout: Bool { waiting.contains { $0.framesLeft > 0 } }
 
-    /// A render brings `changes`, before its patch is applied to `tree`: each opens on the view it is made at, and
-    /// one nothing shows is answered at once. A tree with nothing mounted yet has its views once the patch is applied.
+    /// A render brings `changes`, before its patch is applied to `tree`: each opens on the view it is made at - on one the
+    /// render brings, or in a tree with nothing mounted yet, as that view is made - and one nothing shows is answered.
     public func begin(_ changes: [HostPresentationChange], in tree: MountedTree) {
-        guard tree.root != nil else { return first += changes }
-
         for change in changes {
-            guard let element = tree.root?.element(at: change.place), element.lifecycle == .active else {
-                core.answer(change.applied, applied: false)
-                core.answer(change.settled, settled: .notPresented)
-                continue
+            let sentOn = change.sentOn.filter { standing($0.state) != nil }
+            if change.comesWithItsView || tree.root == nil {
+                coming.append((change, sentOn))
+            } else if let element = tree.root?.element(at: change.place), element.lifecycle == .active {
+                opened.append(Group(change, root: element.mount, sentOn: sentOn))
+            } else {
+                answerNotPresented(change)
             }
-            opened.append(Group(change, root: element.mount, sentOn: change.sentOn.filter { standing($0.state) != nil }))
         }
+    }
+
+    /// The patch being applied comes to `element`: a change made at a view it brings opens there, before anything under it moves.
+    func applying(_ element: MountedElement) {
+        guard !coming.isEmpty else { return }
+
+        for each in coming where element.stands(at: each.change.place) {
+            opened.append(Group(each.change, root: element.mount, sentOn: each.sentOn))
+        }
+        coming.removeAll { element.stands(at: $0.change.place) }
+    }
+
+    /// No view of the tree's shows `change`.
+    private func answerNotPresented(_ change: HostPresentationChange) {
+        core.answer(change.applied, applied: false)
+        core.answer(change.settled, settled: .notPresented)
     }
 
     /// Takes the movements of the numbers `group`'s writes sent, of the states its view shows now that its patch is applied:
@@ -198,7 +220,7 @@
     /// Design: docs/design/host/layout.md#a-way-waited-for
     func watches(of state: Int32) -> [LayoutProgramWatch] {
         // One whose patch is being applied takes its numbers as it closes: until then it is known by what it sent.
-        var watches = (core.changesToCome + opened.map(\.change)).compactMap { change in
+        var watches = (core.changesToCome + coming.map(\.change) + opened.map(\.change)).compactMap { change in
             change.states.first { $0.state == state }.map {
                 LayoutProgramWatch(change: change.settled, coming: Lanes(rawValue: $0.lanes))
             }
@@ -212,14 +234,15 @@
         return watches
     }
 
-    /// What became of `lanes` of the run `number` of `state`, or of its write a hand holds back.
-    func heard(_ news: StateRunNews, of number: Int, lanes: [Int], of state: Int32) {
+    /// What became of `lanes` of the run `number` of `state`, or of its write a hand holds back; `crossing` the state's that
+    /// brought it, where one did.
+    func heard(_ news: StateRunNews, of number: Int, lanes: [Int], of state: Int32, by crossing: Int? = nil) {
         let (run, lanes, groups) = (Run(state: state, number: number), Lanes(lanes), opened + waiting)
         switch news {
         case .born:
             recent[state, default: [:]][number] = lanes
             for group in groups {
-                let own = (group.states[state] ?? []).intersection(lanes)
+                let own = group.arriving(lanes, of: state, by: crossing)
                 guard !own.isEmpty else { continue }
 
                 group.runs[run] = own
@@ -229,7 +252,7 @@
         case .landed:
             // A channel opening as a patch is applied stands where its state stood: what the render sent is still to cross.
             for group in waiting {
-                let own = (group.states[state] ?? []).intersection(lanes)
+                let own = group.arriving(lanes, of: state, by: crossing)
                 guard !own.isEmpty else { continue }
 
                 group.states.take(own, of: state)
@@ -361,11 +384,11 @@
     /// The render's patch is applied: the changes it opened are answered so, and wait for their members and for
     /// the layout pass - one whose patch reached nothing under its view is settled at once.
     public func close() {
-        if !first.isEmpty, let tree {
-            let brought = first
-            first = []
-            begin(brought, in: tree)
-        }
+        coming.map(\.change).forEach(answerNotPresented)
+        coming.removeAll()
+        for group in waiting { letGoOfWhatLeft(group) }
+        // In the order made, whichever view the patch came to first.
+        opened.sort { $0.change.settled > $1.change.settled }
         for group in opened {
             takeNumbers(for: group)
             core.answer(group.change.applied, applied: true)
@@ -375,6 +398,22 @@
         opened.removeAll()
         recent.removeAll(keepingCapacity: true)
         settle()
+    }
+
+    /// A patch took from under `group`'s view, or away with it, what showed a number of the group's on its way: the movement is
+    /// nobody's there, whoever shows the state on, and the change is interrupted.
+    private func letGoOfWhatLeft(_ group: Group) {
+        func left(_ lanes: Lanes, of state: Int32) -> Lanes {
+            let gone = lanes.subtracting(shown(state, group.root))
+            if !gone.isEmpty { group.interrupted = true }
+            return gone
+        }
+        for (run, lanes) in group.runs { group.runs.take(left(lanes, of: run.state), of: run) }
+        for (state, lanes) in group.states { group.states.take(left(lanes, of: state), of: state) }
+        for (state, engine) in group.engines {
+            let lanes = engine.lanes.subtracting(left(engine.lanes, of: state))
+            group.engines[state] = lanes.isEmpty ? nil : (engine.sent, lanes)
+        }
     }
 
     /// A display frame ended: what arranged since the last is no change's to wait for any more, and a window
@@ -403,11 +442,8 @@
         waiting.removeAll()
         recent.removeAll()
         deliver(over)
-        for change in first {
-            core.answer(change.applied, applied: false)
-            core.answer(change.settled, settled: .notPresented)
-        }
-        first.removeAll()
+        coming.map(\.change).forEach(answerNotPresented)
+        coming.removeAll()
         for group in left {
             core.answer(group.change.applied, applied: true)
             core.answer(group.change.settled, settled: .interrupted)

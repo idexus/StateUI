@@ -481,6 +481,138 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
             XCTAssertEqual(change.answered.settled, .settled)
         }
     }
+
+    /// A CHANGE MADE AS ITS PANEL IS CREATED FINDS THE PANEL its render brings, and waits for what it sent under it.
+    func testAChangeMadeAsItsPanelIsCreatedFindsThePanel() throws {
+        let shown = State(wrappedValue: false)
+        let shift = State(wrappedValue: 0.0)
+        let panel = Control<Stack>()
+        var made: PresentationChange?
+
+        bench.mounted {
+            VStack {
+                Text("Page")
+                if shown.wrappedValue {
+                    VStack {
+                        Text("Panel").translationX(shift.projectedValue)
+                    }
+                    .control(panel)
+                    .id("new-panel")
+                    .onCreated {
+                        made = try panel.presentationChange {
+                            shift.wrappedValue = 100
+                        }
+                    }
+                }
+            }
+            .motionLaw(.eased(.milliseconds(640), curve: .linear),
+                       for: shift.projectedValue)
+            .node
+        }
+
+        shown.wrappedValue = true
+        bench.frames(5)
+        let change = try XCTUnwrap(made)
+
+        XCTAssertNotNil(bench.runtime?.tree.root?.first(
+            id: .named("new-panel")))
+        XCTAssertEqual(bench.runtime?.stateChannels.isActive, true)
+        XCTAssertEqual(change.answered.applied, true,
+                       "the handler saw the panel this render brought")
+        XCTAssertNil(change.answered.settled,
+                     "the panel it brought is moving")
+
+        bench.frames(60)
+        XCTAssertEqual(change.answered.settled, .settled)
+    }
+
+    /// WHAT A LATER PATCH TAKES AWAY BEFORE ITS MOVEMENT ENDS INTERRUPTS THE CHANGE, though a view beside the panel shows the same
+    /// state on.
+    func testALaterRemovalEndsThePanelsSharedMovement() throws {
+        let visible = State(wrappedValue: true)
+        let shift = State(wrappedValue: 0.0)
+        let panel = Control<Stack>()
+
+        bench.mounted {
+            VStack {
+                VStack {
+                    Text("Panel")
+                    if visible.wrappedValue {
+                        Text("Follower")
+                            .translationX(shift.projectedValue)
+                            .id("follower")
+                    }
+                }
+                .control(panel)
+                Text("Beside").translationX(shift.projectedValue)
+            }
+            .motionLaw(.eased(.milliseconds(640), curve: .linear),
+                       for: shift.projectedValue)
+            .node
+        }
+
+        let change = try panel.presentationChange {
+            shift.wrappedValue = 100
+        }
+        bench.frames(5)
+        XCTAssertNil(change.answered.settled)
+
+        visible.wrappedValue = false
+        bench.frames(5)
+
+        XCTAssertNil(bench.runtime?.tree.root?.first(
+            id: .named("follower")))
+        XCTAssertEqual(bench.runtime?.stateChannels.isActive, true)
+        XCTAssertEqual(change.answered.settled, .interrupted,
+                       "the panel lost its last moving view")
+
+        bench.frames(60)
+        XCTAssertEqual(change.answered.settled, .interrupted)
+    }
+
+    /// A CHANGE WAITS FOR THE CROSSING THAT CARRIES WHAT IT SENT, not for an earlier command of the same handler that sent the same
+    /// number: put at a starting point first, or on its way elsewhere.
+    func testAHandlerStartsItsChangeAfterAnEarlierCommand() throws {
+        for snap in [true, false] {
+            let bench = LayoutBench()
+            let selected = State(wrappedValue: false)
+            let shift = State(wrappedValue: 0.0)
+            let panel = Control<Stack>()
+            var made: PresentationChange?
+
+            bench.mounted {
+                VStack {
+                    Text("Panel").translationX(shift.projectedValue)
+                }
+                .control(panel)
+                .motionLaw(.eased(.milliseconds(640), curve: .linear),
+                           for: shift.projectedValue)
+                .onChanged(selected.wrappedValue) {
+                    let channel = try XCTUnwrap(
+                        shift.projectedValue.motionChannel)
+                    try channel.move(
+                        to: -100,
+                        snap ? MotionLaw.none
+                             : .eased(.milliseconds(320), curve: .linear))
+                    made = try panel.presentationChange {
+                        shift.wrappedValue = 100
+                    }
+                }
+                .node
+            }
+
+            selected.wrappedValue = true
+            bench.frames(5)
+            let change = try XCTUnwrap(made)
+
+            XCTAssertEqual(bench.runtime?.stateChannels.isActive, true)
+            XCTAssertNil(change.answered.settled,
+                         "the later crossing owns the change, snap: \(snap)")
+
+            bench.frames(60)
+            XCTAssertEqual(change.answered.settled, .settled)
+        }
+    }
 }
 
 extension CommandsInOneTurnCycleTests {

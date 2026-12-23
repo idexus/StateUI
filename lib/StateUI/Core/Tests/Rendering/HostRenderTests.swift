@@ -194,7 +194,7 @@ final class HostRenderTests: XCTestCase {
 
         XCTAssertEqual(
             cycle.changes,
-            [HostStateChange(state: binding.state, changed: ~0, value: .string("Ready"))])
+            [HostStateChange(state: binding.state, changed: ~0, value: .string("Ready"), crossing: 1)])
         XCTAssertFalse(cycle.continues)
         XCTAssertFalse(HostBoundary.cyclesPending)
     }
