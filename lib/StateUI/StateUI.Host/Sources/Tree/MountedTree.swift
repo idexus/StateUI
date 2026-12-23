@@ -481,7 +481,6 @@
             self?.changes.heard(news, of: run, lanes: lanes, of: state)
         }
         changes.layouts = { [weak self] state, lanes, root in self?.layouts(runBy: state, lanes: lanes, under: root) ?? [] }
-        changes.destination = { [weak self] state in self?.stateChannels.standing(state)?.destination ?? [] }
         shared.refused = { [weak self] element in self?.changes.refused(element) }
         // The first take starts the recording, so the log holds every pass from here on.
         if diagnostics.inspects { _ = core.takeInspectionLog() }
@@ -694,25 +693,21 @@
             guard element.layoutProgram?.place != nil, let worn = element.driven[.parameters], worn.state == state,
                   worn.lane.map(lanes.holds) ?? true
             else { return false }
-            var each: MountedElement? = element
-            while let next = each {
-                if next.mount == root { return true }
-                each = next.parent
-            }
-            return false
+            return element.stands(under: root)
         }
     }
 
-    /// Whether an element standing at `mount` or under it shows `state`.
-    func shows(_ state: Int32, under mount: UInt64) -> Bool {
+    /// The lanes of `state` shown by an element standing at `mount` or under it.
+    func shownLanes(of state: Int32, under mount: UInt64) -> Lanes {
+        var shown: Lanes = []
         for presenter in (presenters[state] ?? []).sorted() {
-            var each = byMount[presenter]?.object
-            while let element = each {
-                if element.mount == mount { return true }
-                each = element.parent
+            guard let view = byMount[presenter]?.object, view.stands(under: mount) else { continue }
+            for worn in view.driven.values where worn.state == state && worn.direction != .in {
+                guard let lane = worn.lane else { return .all }
+                shown.formUnion(Lanes([lane]))
             }
         }
-        return false
+        return shown
     }
 
     func presents(_ element: MountedElement, _ states: [Int32], before: [Int32]) {

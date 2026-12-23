@@ -85,7 +85,7 @@ final class LayoutProgramRequestTests: XCTestCase {
 
         _ = request.ask(program(1, slot: 2, gap: 50), at: [0], from: [0], in: room)
 
-        XCTAssertEqual(request.takeDescribed(), [2, 3])
+        XCTAssertEqual(request.takeAsked().described, [2, 3])
         XCTAssertEqual(request.change.places.mapValues(\.bounds.x), [2: 50, 3: 100])
     }
 
@@ -116,18 +116,18 @@ final class LayoutProgramRequestTests: XCTestCase {
     func testTheSameDescriptionBuiltAgainDescribesNothingAnew() {
         var request = LayoutProgramRequest()
         _ = request.ask(program(1, leap: 10), at: [0], from: [0], in: room)
-        XCTAssertEqual(request.takeDescribed(), [], "the first sends nothing anywhere")
+        XCTAssertEqual(request.takeAsked().described, [], "the first sends nothing anywhere")
 
         _ = request.ask(program(2, leap: 10), at: [0.5], from: [1], in: room)
         XCTAssertEqual(request.change.number, 1, "its views moved")
-        XCTAssertEqual(request.takeDescribed(), [], "by where the motion set out alone")
+        XCTAssertEqual(request.takeAsked().described, [], "by where the motion set out alone")
 
         _ = request.ask(program(3, gap: 50, leap: 10), at: [0.5], from: [2], in: room)
         XCTAssertEqual(request.change.number, 2)
-        XCTAssertEqual(request.takeDescribed(), [1, 2, 3], "said otherwise")
+        XCTAssertEqual(request.takeAsked().described, [1, 2, 3], "said otherwise")
 
         _ = request.ask(program(3, gap: 50, leap: 10), at: [0.5], from: [3], in: room)
-        XCTAssertNil(request.takeDescribed(), "no other description was asked")
+        XCTAssertNil(request.takeAsked().described, "no other description was asked")
     }
 
     /// EACH CHANGE HAS A NUMBER OF ITS OWN: one changed again sets its views out anew.
@@ -179,5 +179,62 @@ final class LayoutProgramRequestTests: XCTestCase {
         _ = blind.ask(program(1), at: [1.25], from: [0], in: room)
         _ = blind.ask(program(1), at: [1.5], from: [1], in: room)
         XCTAssertEqual(blind.change, LayoutProgramChange())
+    }
+
+    /// A CHILD THAT STANDS WHERE IT STOOD IS SENT NOWHERE, though its description and the place the motion set out from each moved
+    /// it by itself.
+    func testAStartingPointCanCancelADescriptionsMove() {
+        var request = LayoutProgramRequest()
+        _ = request.ask(
+            program(1, gap: 100, leap: 50),
+            at: [0], from: [0], in: room)
+        _ = request.takeAsked().described
+
+        _ = request.ask(
+            program(2, gap: 50, leap: 50),
+            at: [0], from: [1], in: room)
+
+        XCTAssertEqual(request.change.places.mapValues(\.bounds.x),
+                       [1: 50, 3: 150])
+        XCTAssertEqual(request.takeAsked().described, [3],
+                       "the middle child is still going to 100")
+        XCTAssertEqual(request.change.carried, [1])
+    }
+
+    /// WHAT MOVED EACH VIEW COSTS NOTHING WHERE ONE NUMBER MOVES, and an ask a number where several things move at once - only
+    /// where a view follows its place, which is who asks.
+    func testWhatMovedEachViewIsAskedOnlyWhereSeveralThingsMoveAtOnce() {
+        func asks(_ samples: [Double], in room: Size, follows: Bool) -> (count: Int, moves: LayoutProgramMoves) {
+            let asked = Asked()
+            let board = HostLayoutProgram(
+                slot: 1, revision: 1, layOut: { _, _ in }, answered: { HostLayoutAnswer() }, frontItemUnit: nil,
+                place: { lanes, _, width, _ in
+                    asked.at.append((lanes[0], width))
+                    return HostLayoutAnswer(children: [
+                        HostLayoutChild(key: 1, target: Self.place(lanes[0])),
+                        HostLayoutChild(key: 2, target: Self.place(lanes[1] + width)),
+                    ])
+                },
+                axes: [], measuredBy: { _ in }, measure: nil, run: nil)
+            var request = LayoutProgramRequest()
+            _ = request.ask(board, at: [0, 0], from: [0, 0], in: self.room, follows: { follows })
+            _ = request.takeAsked()
+            asked.at = []
+            _ = request.ask(board, at: samples, from: [0, 0], in: room, follows: { follows })
+            return (asked.at.count, request.takeAsked().moves)
+        }
+
+        let one = asks([5, 0], in: room, follows: true)
+        XCTAssertEqual(one.count, 1)
+        XCTAssertEqual(one.moves.of(1), Lanes([0]))
+
+        let two = asks([5, 5], in: room, follows: true)
+        XCTAssertEqual(two.count, 3)
+        XCTAssertEqual([two.moves.of(1), two.moves.of(2)], [Lanes([0]), Lanes([1])])
+        XCTAssertEqual(asks([5, 5], in: room, follows: false).count, 1, "nobody asks")
+
+        let resized = asks([5, 0], in: Size(width: 500, height: 200), follows: true)
+        XCTAssertEqual([resized.moves.of(1), resized.moves.of(2)], [Lanes([0]), []], "the second by the room alone")
+        XCTAssertEqual(asks([0, 0], in: Size(width: 500, height: 200), follows: true).count, 1, "no number moved")
     }
 }

@@ -633,7 +633,11 @@ final class PresentationChangesTests: XCTestCase {
         for own in [false, true] {
             let bench = Bench()
             let state = Int32(1_000_001)
-            bench.tree.presents(bench.panel, [state], before: [])
+            var patch = HostPatch(id: .named("panel"), type: .stack)
+            patch.driven = .replace([
+                .translationY: HostStateAttachment(state: state, direction: .out, door: .animated, laneKind: .number, lane: 1),
+            ])
+            bench.panel.apply(patch)
             let change = Renderer.shared.change(at: [.named("root"), .named("panel")], writing: [state: 0b10])
             let lanes = [own ? 1 : 0]
 

@@ -396,6 +396,134 @@ final class ChildrenOfAChangeTests: XCTestCase {
             XCTAssertEqual(change.answered.settled, .settled, "equal: \(equal)")
         }
     }
+
+    /// A NUMBER THAT ARRIVES IS FOLLOWED BY THE CHILDREN IT MOVED ALONE: one another number of the same state still carries is
+    /// none of the change's, and what sends its own number on finds it at rest.
+    func testAnArrivalTakesOnlyChildrenCarriedByItsNumber() throws {
+        let at = State(wrappedValue: Corner())
+        let panel = Control<Stack>()
+        let bench = try RowBench(reducesMotion: false) {
+            VStack {
+                Layout([0, 1], parameters: at.projectedValue) { item in
+                    Text("\(item)").layoutBody(
+                        item == 0
+                            ? .followsLayout(response: .milliseconds(900))
+                            : LayoutBody.none)
+                } placements: { _, at in
+                    [
+                        Placement(Rect(x: at.x, y: 0, width: 10, height: 10)),
+                        Placement(Rect(x: 200, y: at.y, width: 10, height: 10)),
+                    ]
+                }
+                .motionLaw(.none, for: at.projectedValue)
+            }
+            .control(panel)
+        }
+
+        at.wrappedValue.x = 100
+        bench.frames(4)
+        let first = try XCTUnwrap(bench.layout.children.first)
+        XCTAssertNotNil(bench.layout.programTravel(of: first))
+
+        let vertical = try panel.presentationChange {
+            at.wrappedValue.y = 80
+        }
+        bench.frames(4)
+
+        XCTAssertEqual(bench.placements[1].bounds.y, 80)
+        XCTAssertNotNil(bench.layout.programTravel(of: first))
+        XCTAssertEqual(vertical.answered.settled, .settled,
+                       "only the horizontal child is still moving")
+
+        at.wrappedValue.y = 120
+        bench.frames(4)
+        XCTAssertEqual(vertical.answered.settled, .settled,
+                       "the vertical child had already arrived")
+    }
+
+    /// CHILDREN OF TWO NUMBERS THAT MOVE IN THE SAME FRAMES ARE TOLD APART, each by the number its place follows.
+    func testChildrenOfTwoNumbersMovingAtOnceAreToldApart() throws {
+        let at = State(wrappedValue: Corner())
+        let panel = Control<Stack>()
+        let bench = try RowBench(reducesMotion: false) {
+            VStack {
+                Layout([0, 1], parameters: at.projectedValue) { item in
+                    Text("\(item)").layoutBody(.followsLayout(response: .milliseconds(item == 0 ? 2_000 : 100)))
+                } placements: { _, at in
+                    [
+                        Placement(Rect(x: at.x, y: 0, width: 10, height: 10)),
+                        Placement(Rect(x: 0, y: at.y, width: 10, height: 10)),
+                    ]
+                }
+                .motionLaw(.eased(.milliseconds(160), curve: .linear), for: at.projectedValue)
+            }
+            .control(panel)
+        }
+
+        _ = try XCTUnwrap(at.projectedValue.x.motionChannel).move(to: 1_000, .eased(.milliseconds(400), curve: .linear))
+        let vertical = try panel.presentationChange { at.wrappedValue.y = 100 }
+        bench.frames(12)
+        let children = bench.layout.children
+        XCTAssertNotNil(bench.layout.programTravel(of: children[1]), "the vertical child comes on behind")
+        XCTAssertNil(vertical.answered.settled)
+
+        bench.frames(36)
+        XCTAssertNil(bench.layout.programTravel(of: children[1]))
+        XCTAssertNotNil(bench.layout.programTravel(of: children[0]), "the horizontal one, much slower, is on its way")
+        XCTAssertEqual(vertical.answered.settled, .settled)
+    }
+
+    /// A NUMBER SENT ON INTERRUPTS THE CHILDREN IT SENDS ELSEWHERE, and none it leaves where they were going.
+    func testANumberSentOnThatMovesNoChildInterruptsNothing() throws {
+        let phase = State(wrappedValue: 0.0)
+        let panel = Control<Stack>()
+        let bench = try RowBench(reducesMotion: false) {
+            VStack {
+                Layout([0, 1], parameters: phase.projectedValue) { Text("\($0)") } placements: { _, at in
+                    (0..<2).map { Placement(Rect(x: Double($0) * 100 + min(at, 1) * 50, y: 0, width: 10, height: 10)) }
+                }
+                .layoutBodies(.followsLayout(response: .milliseconds(900)))
+                .motionLaw(.none, for: phase.projectedValue)
+            }
+            .control(panel)
+        }
+
+        let change = try panel.presentationChange { phase.wrappedValue = 1 }
+        bench.frames(6)
+        XCTAssertNil(change.answered.settled)
+        phase.wrappedValue = 2
+        bench.frames(6)
+        XCTAssertNil(change.answered.settled, "the children go where the change sent them")
+        bench.frames(240)
+        XCTAssertEqual(change.answered.settled, .settled)
+    }
+
+    /// A WAY INTERRUPTED IS NOBODY'S: it asks for no frame of its own.
+    func testAnInterruptedWayAloneKeepsNoClock() throws {
+        let scene = RowScene()
+        let (panel, bench) = try watched(
+            scene, .followsLayout(response: .milliseconds(900)))
+
+        let change = try panel.presentationChange {
+            scene.phase.wrappedValue = 1
+        }
+        bench.runtime.pump.turn()
+        XCTAssertNil(change.answered.settled)
+
+        // A second turn at the same instant, before a spring step.
+        scene.phase.wrappedValue = 0
+        bench.runtime.pump.turn()
+        bench.frames(4)
+
+        XCTAssertEqual(change.answered.settled, .interrupted)
+        XCTAssertEqual(bench.shown, [0, 100, 200])
+        for child in bench.layout.children {
+            XCTAssertNil(bench.layout.programTravel(of: child))
+        }
+        XCTAssertFalse(bench.runtime.tree.layoutBodiesMove,
+                       "no child moves and nobody waits for a way")
+        XCTAssertFalse(bench.clock.held)
+    }
 }
 
 /// Where a board of two numbers stands.

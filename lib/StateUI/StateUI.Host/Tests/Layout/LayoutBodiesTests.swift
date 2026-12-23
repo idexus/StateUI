@@ -135,6 +135,6 @@ final class LayoutBodiesTests: XCTestCase {
         var world = world(critical)
         XCTAssertNil(world.way(of: 2), "a view at its place is on no way")
         XCTAssertEqual([world.way(of: 1), world.way(of: 1)], [1, 2], "each way its own")
-        XCTAssertEqual(world.dropWays { $0 == 1 }, [1, 2])
+        XCTAssertEqual(world.dropWays { $0.view == 1 }, [1, 2])
     }
 }

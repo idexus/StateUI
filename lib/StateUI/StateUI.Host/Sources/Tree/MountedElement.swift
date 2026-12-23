@@ -221,7 +221,7 @@
     }
 
     /// What the element shows of its program's answers: the children's bodies on their way.
-    private var programPresentation = LayoutProgramPresentation()
+    private(set) var programPresentation = LayoutProgramPresentation()
 
     /// What the element keeps to ask its layout program in its own frame, and whether the layout stood at rest
     /// when it was last asked.
@@ -344,12 +344,12 @@
         for (index, child) in children.enumerated() {
             child.participation(answer.children.indices.contains(index) && answer.children[index].target.measuringOnly)
         }
-        let sent = programRequest.takeDescribed()
-        let left = sent.map { programPresentation.dropWays(of: $0) } ?? []
+        let asked = programRequest.takeAsked()
+        let left = asked.described.map { programPresentation.dropWays(of: $0) } ?? []
         let placed = programPresentation.take(
-            answer, change: programRequest.change, layoutBodies: bodies, locals: children.map(\.placedLocal),
+            answer, change: programRequest.change, moves: asked.moves, layoutBodies: bodies, locals: children.map(\.placedLocal),
             room: laidOutRoom.map { Size(width: $0.width, height: $0.height) }, at: now, reducesMotion: reducesMotion)
-        if let sent { tree?.changes.described(self, sending: sent, offWays: left) }
+        if let sent = asked.described { tree?.changes.described(self, sending: sent, offWays: left) }
         tellEndedWays()
         return presents(placed)
     }
@@ -371,8 +371,12 @@
         }
     }
 
-    /// The children on their way by the layout's parameters, by their keys.
-    var carriedChildren: [Int] { programPresentation.carried }
+    /// Takes the ways of the children `lanes` of the state its parameters stand on sent on their way.
+    func ways(sentBy lanes: Lanes) -> [PresentationChanges.Member] {
+        // Parameters that are one number of a larger state are the layout's one axis.
+        let axes = driven[.parameters]?.lane.map { lanes.holds($0) ? Lanes([0]) : [] } ?? lanes
+        return programPresentation.ways(sentBy: axes).map { .way(of: mount, $0) }
+    }
 
     /// Takes the way the child `key` is on for a change to wait for; nil where it stands at its place.
     func way(of key: Int) -> PresentationChanges.Member? {
@@ -1108,6 +1112,16 @@
         native.deactivate()
         for child in held { child.detach(kept: false) }
         for exit in retainedExits { exit.absorbed() }
+    }
+
+    /// Whether the element is the one at `mount`, or stands in it.
+    func stands(under mount: UInt64) -> Bool {
+        var each: MountedElement? = self
+        while let element = each {
+            if element.mount == mount { return true }
+            each = element.parent
+        }
+        return false
     }
 
     /// The first element of `type` in this subtree, this one first.

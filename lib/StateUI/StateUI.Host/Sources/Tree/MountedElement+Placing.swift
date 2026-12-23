@@ -115,6 +115,7 @@ extension MountedElement {
 
         let from = programSetOut(at: samples, axes: program.axes)
         return programRequest.ask(
-            program, at: samples, from: from, in: Size(width: room.width, height: room.height))
+            program, at: samples, from: from, in: Size(width: room.width, height: room.height),
+            follows: { self.programPresentation.follows })
     }
 }

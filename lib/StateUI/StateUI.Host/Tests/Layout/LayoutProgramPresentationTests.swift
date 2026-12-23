@@ -311,4 +311,45 @@ final class LayoutProgramPresentationTests: XCTestCase {
 
         XCTAssertEqual(back[0].opacity, 0, accuracy: 0.001)
     }
+
+    /// A CHILD LEAVING TAKES THE OFFSET OF ITS PRESS: a layout keeps nothing of a view gone from it.
+    func testAChildLeavingTakesItsPressOffset() throws {
+        var shown = LayoutProgramPresentation()
+        var hand = HandOffsetSprings()
+        hand.pressed = PresentationOffset(scaleX: 0.9, scaleY: 0.9)
+
+        for key in 1...64 {
+            _ = shown.take(
+                answer([HostLayoutChild(key: key, target: place(0))]),
+                locals: [hand], at: Double(key * 32),
+                reducesMotion: false)
+            _ = shown.take(
+                answer([]), at: Double(key * 32 + 16),
+                reducesMotion: false)
+        }
+
+        let offsets = try XCTUnwrap(
+            Mirror(reflecting: shown).descendant("offsets")
+                as? [Int: PresentationOffset])
+        XCTAssertEqual(offsets.count, 0,
+                       "no child remains to keep a press offset")
+    }
+
+    /// A PRESS OR A ROOM THAT CARRIES A CHILD ALONG SENDS IT BY NO NUMBER: whoever waits for a number's children takes none.
+    func testAPressAndARoomSendAChildByNoNumber() {
+        let following = LayoutBody.followsLayout(response: .milliseconds(300))
+        for pressed in [true, false] {
+            var shown = LayoutProgramPresentation()
+            var hand = HandOffsetSprings()
+            _ = shown.take(
+                answer([HostLayoutChild(key: 1, target: place(0))]), layoutBodies: following, locals: [hand],
+                room: Size(width: 300, height: 100), at: 0, reducesMotion: false)
+            if pressed { hand.pressed = PresentationOffset(scaleX: 0.9, scaleY: 0.9) }
+            _ = shown.take(
+                answer([HostLayoutChild(key: 1, target: place(pressed ? 0 : 5))]), layoutBodies: following, locals: [hand],
+                room: Size(width: pressed ? 300 : 310, height: 100), at: 16, reducesMotion: false)
+            XCTAssertTrue(shown.moves, "pressed: \(pressed)")
+            XCTAssertEqual(shown.ways(sentBy: .all), [], "pressed: \(pressed)")
+        }
+    }
 }

@@ -230,13 +230,15 @@ born since the render before, and one born later - a channel the render
 itself attached - is taken within the group's window. A state shown by no
 view under the handle's is no part of the change, whoever wrote it.
 
-A state's change says which numbers of it the writes sent (`HostSentState.lanes`), and a
-run says which travel in it, so a group takes the runs of those numbers alone: another
-number of the same state goes its own way beside them, whoever sent it - in the same run
-too, where two plain writes of one turn crossed together: a run cut short ends for the
-numbers taken out of it, and goes on for the others. A value the state had already sends
-nothing. The states converted from one a change writes are sent
-with it.
+A change says which numbers of a state its writes sent (`HostSentState.lanes`), the tree
+which of them the view shows (`MountedTree.shownLanes(of:under:)`), and a run which travel
+in it, so a group takes the runs of its own numbers alone, and in each keeps those of them
+still traveling (`Group.runs`): another number of the same state goes its own way beside
+them, whoever sent it - in the same run too, where two plain writes of one turn crossed
+together. A run cut short ends for the numbers taken out of it, which interrupts the
+change that sent them, and goes on for the others, which that change goes on waiting for.
+A value the state had already sends nothing. The states converted from one a change writes
+are sent with it.
 
 A layout's program moves views no run tells of: each goes to its place on its own way
 ([bodies](layout.md#bodies)), and may set out with no parameter moving, or go on past
@@ -252,10 +254,11 @@ nor for its parameters, which somebody else may keep moving:
   again, its motion having set out from another place, is no other, and neither is a room
   that moves beside it: a description is measured in the room the last frame stood in;
 - numbers the change sent arrived - their run at its end, at once, by an engine, or as a
-  hand let go: the views they carry along in each layout they run, or send off by where
-  their motion set out (`carriedChildren`), come on behind, and are waited for, looked at once as the arrival is shown
-  (`childrenFollow`). The numbers sent on meanwhile send those views past where the change
-  sent them, and interrupt it as they would its run;
+  hand let go: the views those numbers carried along in each layout they run, or sent off
+  by where their motion set out (`MountedElement.ways(sentBy:)`), come on behind, and are
+  waited for, looked at once as the arrival is shown (`childrenFollow`). The same number
+  sent on meanwhile, and putting such a view elsewhere, interrupts the change as it would
+  its run; a view it leaves where it was going goes there;
 - a view gone before it came to its place never comes: interrupted. A layout in a room of
   nothing keeps its ways, which end in their own time.
 

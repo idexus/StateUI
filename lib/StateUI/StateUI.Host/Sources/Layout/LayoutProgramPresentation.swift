@@ -44,15 +44,23 @@ struct LayoutProgramPresentation {
     /// Whether a child is still on its way to its place.
     var moves: Bool { !bodies.isEmpty }
 
-    /// The children on their way by the layout's parameters - carried along by their places, or sent off by where the motion
-    /// set out - by key, in order.
-    var carried: [Int] { bodies.bodies.keys.sorted().filter { bodies[$0]?.carried == true } }
+    /// Whether a child follows its place: what moved each is told apart then.
+    var follows: Bool { layoutBodies.host?.follows == true || answer.children.contains { $0.body?.host?.follows == true } }
 
     /// Takes the way the child `key` is on, by its number, for whoever waits for it; nil where it stands at its place.
     mutating func way(of key: Int) -> Int? { bodies.way(of: key) }
 
+    /// Takes the ways of the children `lanes` of the parameters sent on their way - carried along by their places, or set
+    /// off by where the motion set out.
+    mutating func ways(sentBy lanes: Lanes) -> [Int] {
+        bodies.bodies.keys.sorted().compactMap { key in
+            let own = lanes.intersection(bodies[key]?.carried ?? [])
+            return own.isEmpty ? nil : bodies.way(of: key, sentBy: own)
+        }
+    }
+
     /// Lets go of the ways of the children `keys`, sent elsewhere, and answers their numbers.
-    mutating func dropWays(of keys: [Int]) -> [Int] { bodies.dropWays { keys.contains($0) } }
+    mutating func dropWays(of keys: [Int]) -> [Int] { bodies.dropWays { keys.contains($0.view) } }
 
     /// Takes the ways that ended since the last take.
     mutating func takeEndedWays() -> [(way: Int, arrived: Bool)] {
@@ -67,9 +75,10 @@ struct LayoutProgramPresentation {
     /// body, stand at their places.
     mutating func take(
         _ answer: HostLayoutAnswer, change: LayoutProgramChange = LayoutProgramChange(),
-        layoutBodies: LayoutBody = .onChange(), locals: [HandOffsetSprings] = [], room: Size? = nil, at now: Double,
-        reducesMotion: Bool
+        moves: LayoutProgramMoves = LayoutProgramMoves(), layoutBodies: LayoutBody = .onChange(),
+        locals: [HandOffsetSprings] = [], room: Size? = nil, at now: Double, reducesMotion: Bool
     ) -> [HostPlacement] {
+        endWays(sentOnBy: moves, to: answer)
         // The first answer shows the layout as it stands: nothing was shown for a change to set out from.
         let sets = applied != nil && applied != change.number
         applied = change.number
@@ -95,7 +104,8 @@ struct LayoutProgramPresentation {
                     let velocity = going?.velocity ?? LayoutShift.none.lanes
                     bodies.set(
                         view.key, lanes: shift.lanes, velocity: velocity, spring: body, at: now,
-                        carried: change.carried.contains(view.key))
+                        carried: change.carried.contains(view.key)
+                            ? moves.of(view.key).intersection(moves.setOut).union(going?.carried ?? []) : [])
                 }
                 last = discrete
             } else if let roomMoved, let standing = stood[view.key],
@@ -103,11 +113,13 @@ struct LayoutProgramPresentation {
                 let going = bodies[view.key]
                 bodies.set(view.key, lanes: LayoutShift(from: standing.shown, to: view.target).lanes,
                            velocity: going?.velocity ?? LayoutShift.none.lanes, spring: body, at: now,
-                           carried: going?.carried ?? false)
+                           carried: going?.carried ?? [])
                 last = view.target
             }
             if body.follows, let last, last != view.target {
-                bodies.carry(view.key, by: LayoutShift(from: last, to: view.target).lanes, spring: body, at: now)
+                bodies.carry(
+                    view.key, by: LayoutShift(from: last, to: view.target).lanes, spring: body, at: now,
+                    numbers: moves.of(view.key))
             }
         }
         bodies.keep(only: bodied)
@@ -122,8 +134,18 @@ struct LayoutProgramPresentation {
         guard !bodies.ways.isEmpty, !answer.children.isEmpty || !holdsChildren else { return }
 
         let standing = Set(answer.children.map(\.key))
-        endedWays += bodies.dropWays { !standing.contains($0) }.map { ($0, false) }
-        endedWays += bodies.dropWays { !bodied.contains($0) }.map { ($0, true) }
+        endedWays += bodies.dropWays { !standing.contains($0.view) }.map { ($0, false) }
+        endedWays += bodies.dropWays { !bodied.contains($0.view) }.map { ($0, true) }
+    }
+
+    /// Ends the ways a number sent whose child the same number, sent on, now puts elsewhere.
+    private mutating func endWays(sentOnBy moves: LayoutProgramMoves, to answer: HostLayoutAnswer) {
+        guard !moves.standing.isEmpty, bodies.ways.values.contains(where: { !$0.lanes.isEmpty }) else { return }
+
+        let moved = Set(answer.children.filter { view in stood[view.key].map { $0.target != view.target } ?? false }.map(\.key))
+        endedWays += bodies.dropWays { way in
+            moved.contains(way.view) && !moves.of(way.view).intersection(moves.standing).isDisjoint(with: way.lanes)
+        }.map { ($0, false) }
     }
 
     /// Where the child at `index` of the answer is shown and where its layout puts it, while the two differ.
@@ -185,6 +207,7 @@ struct LayoutProgramPresentation {
             return placement
         }
         taken = taken.filter { standing[$0.key] != nil }
+        if !offsets.isEmpty { offsets = offsets.filter { standing[$0.key] != nil } }
         Self.raise(held, in: &shown)
         stood = standing
         return shown

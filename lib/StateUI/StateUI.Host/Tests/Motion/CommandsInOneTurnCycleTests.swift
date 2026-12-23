@@ -306,6 +306,74 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
         XCTAssertEqual(vertical.answered.settled, .settled,
                        "the other write reached its destination")
     }
+
+    /// A RUN CUT SHORT GOES ON FOR THE OTHER NUMBER THE CHANGE SENT: interrupted, and answered only once that one has come.
+    func testACutRunKeepsTheOtherNumberOfTheSameChange() throws {
+        let table = State(wrappedValue: Table())
+        let panel = Control<Stack>()
+        bench.laid {
+            VStack {
+                Layout([0], parameters: table.projectedValue) {
+                    Text("\($0)")
+                } placements: { _, at in
+                    [Placement(Rect(x: at.x * 100, y: at.y * 100,
+                                    width: 10, height: 10))]
+                }
+                .layoutBodies(.none)
+            }
+            .motionLaw(self.linear(320), for: table.projectedValue)
+            .control(panel)
+            .node
+        }
+
+        let change = try panel.presentationChange {
+            table.wrappedValue = Table(x: 3, y: 2)
+        }
+        bench.frames(4)
+        XCTAssertNil(change.answered.settled)
+
+        let x = try XCTUnwrap(table.projectedValue.x.motionChannel)
+        try x.stop()
+        bench.frames(4)
+
+        let y = try XCTUnwrap(bench.standing).value[1]
+        XCTAssertGreaterThan(y, 0)
+        XCTAssertLessThan(y, 2)
+        XCTAssertNil(change.answered.settled,
+                     "the vertical movement the change sent is still running")
+
+        bench.frames(40)
+        XCTAssertEqual(try XCTUnwrap(bench.standing).value[1], 2)
+        XCTAssertEqual(change.answered.settled, .interrupted)
+    }
+
+    /// A CHANGE WAITS FOR THE NUMBERS SHOWN UNDER ITS VIEW: another number of the state, shown beside it alone, is none of its.
+    func testAChangeWaitsOnlyForNumbersShownUnderItsPanel() throws {
+        let table = State(wrappedValue: Table())
+        let panel = Control<Stack>()
+        bench.mounted {
+            VStack {
+                VStack {
+                    Text("Inside").translationX(table.projectedValue.x)
+                }
+                .control(panel)
+
+                Text("Outside").translationY(table.projectedValue.y)
+            }
+            .motionLaw(self.linear(320), for: table.projectedValue)
+            .node
+        }
+
+        let change = try panel.presentationChange {
+            table.wrappedValue.y = 2
+        }
+        bench.frames(4)
+
+        XCTAssertEqual(bench.runtime?.stateChannels.isActive, true)
+        XCTAssertEqual(change.answered.settled, .settled,
+                       "only the sibling shows the moving number")
+        bench.frames(40)
+    }
 }
 
 extension CommandsInOneTurnCycleTests {

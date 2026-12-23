@@ -849,7 +849,7 @@ view the writes bring and the exit of one they drop - on the handle's view and
 every view in it - and the states its writes send somewhere, where the
 handle's view or a view in it shows them - one an engine animates until the engine
 finishes it, one a hand holds back until it arrives after the hand let go. Of a state of
-several numbers it watches those the writes changed. In a custom layout it watches each
+several numbers it watches those the writes changed and the view shows. In a custom layout it watches each
 view the writes send to another place, and each following a number they changed, until
 that view has come there, whoever else moves the layout meanwhile. It stops
 nothing and owns nothing: a movement started later is no part of it, so a

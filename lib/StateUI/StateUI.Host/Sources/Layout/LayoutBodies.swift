@@ -10,19 +10,21 @@
 /// Design: docs/design/host/layout.md#bodies
 struct LayoutBodies: Equatable, Sendable {
     /// One body: its shift's lanes, how fast each goes, per second, the spring that pulls it onto its place, how long
-    /// it has moved since it was last set or carried, in milliseconds, and whether its layout's parameters, or its place's
-    /// moves, are what it is on its way by.
+    /// it has moved since it was last set or carried, in milliseconds, and the numbers of its layout's parameters that sent
+    /// it on its way, or carried it along.
     struct Body: Equatable, Sendable {
         var lanes: [Double]
         var velocity: [Double]
         var spring: HostLayoutBody
         var moved = 0.0
-        var carried = false
+        var carried: Lanes = []
     }
 
-    /// The way of one view that somebody waits for: its body as it stood when the way was taken, which nobody carries on.
+    /// The way of one view that somebody waits for: its body as it stood when the way was taken, which nobody carries on,
+    /// and the numbers it was sent by, none where a description sent it.
     struct Way: Equatable, Sendable {
         let view: Int
+        let lanes: Lanes
         var body: Body
     }
 
@@ -51,17 +53,17 @@ struct LayoutBodies: Equatable, Sendable {
     subscript(identity: Int) -> Body? { bodies[identity] }
 
     /// Puts the view `identity` in the world at `lanes` from its place, going `velocity`, on `spring`, at `now` - the
-    /// world's clock starting there where it held no body; `carried` where its layout's parameters sent it.
+    /// world's clock starting there where it held no body; `carried` the numbers of its layout's parameters that sent it.
     mutating func set(
-        _ identity: Int, lanes: [Double], velocity: [Double], spring: HostLayoutBody, at now: Double, carried: Bool = false
+        _ identity: Int, lanes: [Double], velocity: [Double], spring: HostLayoutBody, at now: Double, carried: Lanes = []
     ) {
         if isEmpty { (stepped, owed) = (now, 0) }
         bodies[identity] = Body(lanes: lanes, velocity: velocity, spring: spring, carried: carried)
     }
 
     /// Carries the view `identity` by `moved` - its place having moved the other way under it - a body on `spring`
-    /// made for it where it had none.
-    mutating func carry(_ identity: Int, by moved: [Double], spring: HostLayoutBody, at now: Double) {
+    /// made for it where it had none; `numbers` are those of the layout's parameters that moved the place.
+    mutating func carry(_ identity: Int, by moved: [Double], spring: HostLayoutBody, at now: Double, numbers: Lanes = []) {
         guard moved.contains(where: { $0 != 0 }) else { return }
 
         if var body = bodies[identity] {
@@ -71,21 +73,22 @@ struct LayoutBodies: Equatable, Sendable {
         } else {
             set(identity, lanes: moved, velocity: Array(repeating: 0, count: moved.count), spring: spring, at: now)
         }
-        bodies[identity]?.carried = true
+        bodies[identity]?.carried.formUnion(numbers)
     }
 
-    /// Takes the way the view `identity` is on, by a number of its own; nil where it stands at its place.
-    mutating func way(of identity: Int) -> Int? {
+    /// Takes the way the view `identity` is on, by a number of its own, sent by `lanes` of the layout's parameters, or by a
+    /// description; nil where it stands at its place.
+    mutating func way(of identity: Int, sentBy lanes: Lanes = []) -> Int? {
         guard let body = bodies[identity] else { return nil }
 
         numbered += 1
-        ways[numbered] = Way(view: identity, body: body)
+        ways[numbered] = Way(view: identity, lanes: lanes, body: body)
         return numbered
     }
 
-    /// Lets go of every way whose view `ends` says, and answers their numbers, in order.
-    mutating func dropWays(where ends: (_ view: Int) -> Bool) -> [Int] {
-        let gone = ways.keys.sorted().filter { ways[$0].map { ends($0.view) } == true }
+    /// Lets go of every way `ends` says, and answers their numbers, in order.
+    mutating func dropWays(where ends: (Way) -> Bool) -> [Int] {
+        let gone = ways.keys.sorted().filter { ways[$0].map(ends) == true }
         for number in gone { ways[number] = nil }
         return gone
     }
