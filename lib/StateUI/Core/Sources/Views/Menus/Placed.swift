@@ -54,15 +54,8 @@ public struct Placed<Item: ToolbarItem>: ToolbarItem {
         self.item = item
     }
 
-    /// The item's node, which every modifier writes on as it would before its place; an item writing none keeps its own.
-    public var node: Node {
-        get { item.node }
-        set {
-            guard var written = item as? any PropertyContainer else { return }
-            written.node = newValue
-            if let written = written as? Item { item = written }
-        }
-    }
+    /// The item's node.
+    public var node: Node { item.node }
 
     /// Where it stands, each part only where said: the pane of its sidebar view, the edge of the bar or its overflow,
     /// and its order among the others there, lower earlier.
@@ -102,10 +95,17 @@ extension Placed: BarWritten {
 // What the item wears it wears placed: a tier a line.
 
 extension Placed: PropertyContainer where Item: PropertyContainer {
+    /// The item's node, which every modifier writes on as it would before its place.
+    public var node: Node {
+        get { item.node }
+        set { item.node = newValue }
+    }
+
     /// A copy with one thing changed on the item: what every modifier is built from.
     public func modified(_ change: (inout Node) -> Void) -> Placed {
-        // The item's own road, which knows what it keeps beside its node; one answering another type is written on its node.
-        if let written = item.modified(change) as? Item { return with(written) }
+        // The item's own road, which knows what it keeps beside its node; one answering another type is written on its
+        // node, the change made once.
+        if Item.Modified.self == Item.self, let written = item.modified(change) as? Item { return with(written) }
         var copy = self
         change(&copy.node)
         return copy

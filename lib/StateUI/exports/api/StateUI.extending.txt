@@ -1928,7 +1928,8 @@ swift.property Path.node: @MainActor var node: Node
 swift.property PersistentValue.persistentValue: var persistentValue: MemberValue { get }
 swift.property PersistentValue.persistentValue: var persistentValue: MemberValue { get } in extension where Self : RawRepresentable, Self.RawValue : PersistentValue
 swift.property Picker.node: @MainActor var node: Node
-swift.property Placed.node: @MainActor var node: Node { get set }
+swift.property Placed.node: @MainActor var node: Node { get set } in extension where Item : PropertyContainer
+swift.property Placed.node: @MainActor var node: Node { get }
 swift.property Point.carried: var carried: CarriedForm { get }
 swift.property Point.memberValue: var memberValue: MemberValue { get }
 swift.property Polygon.node: @MainActor var node: Node

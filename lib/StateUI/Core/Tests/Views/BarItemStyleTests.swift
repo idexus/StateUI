@@ -568,6 +568,28 @@ final class BarItemStyleTests: XCTestCase {
         XCTAssertEqual(said.complaints.map(\.message), [])
         XCTAssertEqual(try item("Synced", in: patches).properties[.textColor], red)
     }
+
+    /// A MODIFIER OF AN EXTENSION'S PLACED ITEM RUNS ONCE, whatever type its item's modifiers answer.
+    func testAPlacedExtensionsModifierRunsOnce() {
+        struct Action: ToolbarItem, PropertyContainer {
+            var node = Node(contract: ToolbarButtonContract.self)
+
+            func modified(_ change: (inout Node) -> Void) -> Node {
+                var copy = node
+                change(&copy)
+                return copy
+            }
+        }
+
+        var calls = 0
+        let placed = Action().placement(at: .end).modified {
+            calls += 1
+            $0.write(TextElementContract.text, "\(calls)")
+        }
+        XCTAssertEqual(calls, 1, "one modifier, one application")
+        XCTAssertEqual(placed.node.properties[TextElementContract.text.token],
+                       .string("1"))
+    }
 }
 
 /// An action an extension writes on a bar itself: a bar's action node of its own making, its words written.
