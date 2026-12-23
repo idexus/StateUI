@@ -111,4 +111,25 @@ final class WebLayoutViewTests: XCTestCase {
         layout.setItems([(light, { LayoutValues() })])
         XCTAssertEqual(WebPage.style(of: light.node, "opacity"), "0", "its own opacity, placed again")
     }
+
+    /// A DOCUMENT THAT OUTLIVES ITS SCROLLER IS FOLLOWED BY IT NO MORE: a view moved from scroller to scroller is followed by
+    /// the one it stands in alone, however many went.
+    func testAScrollerLeavingStopsFollowingItsMovedDocument() {
+        let child = WebDOMView(tag: "div")
+        let next = WebLayoutView(arrangement: .single)
+        defer {
+            next.release()
+            child.release()
+        }
+        let before = child.sizeFollowerCount
+        for _ in 0..<8 {
+            let scroller = WebScrollView()
+            scroller.setItems([(child, { LayoutValues() })])
+            XCTAssertEqual(child.sizeFollowerCount, before + 1)
+            next.setItems([(child, { LayoutValues() })])
+            scroller.release()
+            XCTAssertEqual(child.sizeFollowerCount, before, "a former scroller follows the document still")
+            next.setItems([])
+        }
+    }
 }

@@ -166,6 +166,13 @@ final class WebScrollView: WebLayoutView, FramedScroller {
     /// Design: docs/design/host/layout.md#a-scrolling-boundary
     private var followed: [(view: WebDOMView, follower: Int)] = []
 
+    /// A document moved into another holder outlives its scroller: it is followed no more.
+    override func release() {
+        for each in followed { each.view.stopFollowingSize(each.follower) }
+        followed = []
+        super.release()
+    }
+
     private func followTheDocument() {
         guard !followed.map(\.view).elementsEqual(children, by: ===) else { return }
         for gone in followed where !children.contains(where: { $0 === gone.view }) { gone.view.stopFollowingSize(gone.follower) }

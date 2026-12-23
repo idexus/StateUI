@@ -200,6 +200,9 @@ class WebDOMView {
         return followedSizes
     }
 
+    /// How many follow the element's size.
+    var sizeFollowerCount: Int { sizeFollowers.count }
+
     /// Stops running what `followSize` answered `number` for.
     func stopFollowingSize(_ number: Int) {
         sizeFollowers.removeAll { $0.number == number }
