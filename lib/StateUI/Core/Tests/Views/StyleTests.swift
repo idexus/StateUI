@@ -884,7 +884,7 @@ final class StyleTests: XCTestCase {
 
     /// A SETTER WRITTEN ON A STYLED CONTROL ITSELF IS NAMED, with its reason: a value a style may give stands on the
     /// control's property surface, so `Style<Target>` takes it; one written in the control's own file on the control
-    /// itself is out of every style - its form, what it is for, its structure or behavior, a road closed by decision.
+    /// itself is out of every style - its form, what it is for, its structure or behavior.
     /// A new one is red until it is decided where it stands. A state's twin, a builder and a handler are no values a
     /// style holds, and the element's own (`id`, `placement`, `isEnabled`) stand on every view.
     func testASetterOnAStyledControlItselfIsNamedOutOfItsStyle() throws {

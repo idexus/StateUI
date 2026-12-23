@@ -111,4 +111,23 @@ final class MenuChoiceTests: XCTestCase {
         _ = tree([:])
         XCTAssertNotEqual(tree([:], id: "keep"), plain, "the same words answering another element")
     }
+
+    /// A setting with an off picture and none to stand for shows the picture where it has one, and stands out as on where it
+    /// has none: nothing else says it is on.
+    func testASettingWithAnOffPictureAloneStillShowsItsState() throws {
+        let runtime = HostRuntime.still()
+        var group = HostPatch(id: .named("holder"), type: .toolbarGroup)
+        group.children = .arranged([true, false].map { on in
+            var toggle = HostPatch(id: .named("\(on)"), type: .toolbarToggle)
+            toggle.properties = [.text: .string("Lock"), .isOn: .bool(on), .offIcon: .string("off.png")]
+            return toggle
+        })
+        var page = HostPatch(id: .named("root"), type: .page)
+        page.children = .arranged([group])
+        runtime.tree.apply(page, complete: true)
+        let items = try XCTUnwrap(runtime.tree.root?.first(id: .named("holder"))).children
+        XCTAssertEqual(items.map(\.standsOutAsOn), [true, false], "marked where no picture says it is on")
+        XCTAssertEqual(items.map(\.showsActionPicture), [false, true])
+        XCTAssertEqual(items.map(\.showsActionWords), [true, false])
+    }
 }

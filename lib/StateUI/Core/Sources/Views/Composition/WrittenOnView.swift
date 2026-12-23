@@ -7,6 +7,9 @@
 struct WrittenOnView {
     private var written = Node(type: .composed)
 
+    /// Whether any modifier wrote on the view.
+    private(set) var isWritten = false
+
     /// The placeholder `view`'s body is built under, with everything written on it.
     func node<Shown: View>(of view: Shown) -> Node {
         let made = Node.composed(view, type: typeKey(of: Shown.self), shown: Shown.self) { view.body.node }.composed
@@ -27,6 +30,7 @@ struct WrittenOnView {
 
     /// Writes one modifier's change, as a `ModifiedContent` does.
     mutating func write<Shown: View>(_ change: (inout Node) -> Void, on shown: Shown.Type) {
+        isWritten = true
         written = written.writing(change, flips: Node.flips(shown))
     }
 }

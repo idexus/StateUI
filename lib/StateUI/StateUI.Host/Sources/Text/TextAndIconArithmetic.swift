@@ -46,6 +46,6 @@ extension MountedElement {
     public func textAndIconShown(onABar: Bool) -> (text: Bool, icon: Bool) {
         TextAndIconArithmetic.shown(
             value(.shows).flatMap(TextAndIconShown.init(memberValue:)), hasText: !(string(.text) ?? "").isEmpty,
-            hasPicture: HostPicture(value(.icon)) != nil, onABar: onABar)
+            hasPicture: itemPicture != nil, onABar: onABar)
     }
 }

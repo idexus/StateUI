@@ -935,7 +935,7 @@ colors, say.
 resources, written as its name - a file named `name_dark.png` beside it is
 drawn in its place while the dark theme is in force; one of the platform's
 own icons, written as a member (`.share`); or a picture's
-encoded bytes. `Image` and a button's `icon` consume it without exposing a
+encoded bytes. An `Image` and a `Label` consume it without exposing a
 platform image type.
 
 An icon is chosen by its meaning from a closed set - the members of
@@ -997,8 +997,8 @@ Button {} label: { Label("Delete", icon: "trash.png") }
 Button {} label: { Label("Surprise me", icon: "nav_surprise.png").iconSide(.start).iconSpacing(8) }
 ```
 
-`.start`, the default, is the side a line of text starts from, so the icon
-follows the layout direction. A button showing its picture alone is the same
+`.automatic`, the default, reads as `.start` on a page: the side a line of text
+starts from, so the icon follows the layout direction. A button showing its picture alone is the same
 control as one with words beside it - the same outline, shape and pressed
 state - with `contentMode` for how its picture fills it. `shows` says which
 of its words and picture show: `.automatic`, as unsaid - its words beside its
@@ -1087,7 +1087,7 @@ every platform's own link is - where another view fills it; it fills or
 centers as any view does when told, `.alignment(horizontal: .center)`.
 
 A link is a button holding an address, so it takes what a button's words and
-box take - `font`, a picture beside its words with `.icon`, `padding`, a
+box take - `font`, a picture beside its words by its `Label`, `padding`, a
 `shape` and a `stroke`, a `keyboardShortcut`, its look while it is pressed -
 and nothing of a button's menu or its role in a window, which do not compile
 on it. A link is always the platform's link and a button its button: a link

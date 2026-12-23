@@ -43,6 +43,7 @@ extension Label {
     /// The names of what is written on the label as a view - its room, its ground, a gesture, who it is - which is nobody's
     /// where the label is no view.
     var writtenOnTheWhole: [String] {
+        guard written.isWritten else { return [] }
         let node = written.landed(on: Node(contract: TextContract.self))
         let left = node.projected(onto: Node(contract: MenuItemContract.self), by: ProjectionRules(carried: []))
         var names = Set(left.leftOut + left.refusing)

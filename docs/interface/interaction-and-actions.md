@@ -1281,7 +1281,7 @@ struct Settings: View {
 - `.controlState(_:of:)` says how a part looks while the button holding it is
   in a state, on the view or in its style, with no content made again; the
   part's own states stand over it.
-- In a menu and on a bar the button shows its words and its `.icon`: its
+- In a menu and on a bar the button shows its label's words and picture: its
   content is not made there.
 - The button's look is its style's as before: a flat row writes
   `.background(.transparent).lineWidth(0)`.

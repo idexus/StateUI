@@ -19,10 +19,10 @@
         HostPicture(MenuEntry.picture(of: self))
     }
 
-    /// Whether this is a setting standing on with one picture both ways, so its host marks it on itself; two pictures
-    /// say it by the picture.
+    /// Whether this is a setting standing on with one picture both ways, or with none while it is on, so its host marks it
+    /// on itself; two pictures say it by the picture.
     public var standsOutAsOn: Bool {
-        turnsWhenChosen == false && value(.offIcon) == nil
+        turnsWhenChosen == false && (value(.offIcon) == nil || HostPicture(value(.icon)) == nil)
     }
 
     /// Whether this entry stands in a menu its window shows: one of a menu bar's while a page the window shows - its

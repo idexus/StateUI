@@ -632,8 +632,8 @@ VStack { … }
     }
 ```
 
-A bar's item and a menu's entry say their words, their `.icon`, `.isEnabled`
-and `.keyboardShortcut` the same way. An extension's own item takes them from
+A bar's item and a menu's entry say their words, their picture - a control's
+by its `Label` -, `.isEnabled` and `.keyboardShortcut` the same way. An extension's own item takes them from
 `ItemElement`, and `.role` from `ActionElement`.
 
 A `Spacer` on a bar is the bar's room, standing in a group of its own:
