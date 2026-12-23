@@ -10,7 +10,10 @@
 
     /// The states a host carries that the change's writes sent somewhere, in ascending order of their numbers: a movement of
     /// the lanes sent, shown under its view, is the change's to wait for.
-    public let states: [HostSentState]
+    public internal(set) var states: [HostSentState]
+
+    /// Whether something it sent was sent on before this render: a movement of it ended before it set out.
+    public internal(set) var isInterrupted = false
 
     /// The waiter of `PresentationChange.applied()`.
     public let applied: Int
@@ -26,5 +29,5 @@
     public let state: Int32
 
     /// The lanes sent, the first the lowest bit; every bit where the core tells them not apart.
-    public let lanes: UInt64
+    public internal(set) var lanes: UInt64
 }

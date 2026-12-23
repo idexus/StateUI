@@ -778,6 +778,24 @@ final class PresentationChangesTests: XCTestCase {
         XCTAssertTrue(renderer.takeChanges().isEmpty,
                       "no change crosses into the next application")
     }
+
+    /// A MOVEMENT STARTED AFTER A CHANGE, IN ITS OWN TURN, IS NO PART OF IT: a write or a command that sends its number on
+    /// before the host heard of either interrupts the change, which waits for nobody else's movement.
+    func testAMovementOfTheSameTurnStartedLaterIsNoPartOfAChange() throws {
+        for commanded in [true, false] {
+            let (runtime, frame) = sliding()
+            frame(0)
+            let change = try slidingPanel.presentationChange { panelShift.wrappedValue = 100 }
+            if commanded {
+                _ = try XCTUnwrap(panelShift.projectedValue.motionChannel).move(to: 500, .eased(.seconds(600), curve: .linear))
+            } else {
+                panelShift.wrappedValue = 500
+            }
+            for time in [16.0, 32, 48, 64] { frame(time) }
+            XCTAssertTrue(runtime.animator.isMoving)
+            XCTAssertEqual(change.answered.settled, .interrupted, "commanded: \(commanded)")
+        }
+    }
 }
 
 /// A state of two numbers: one places a layout, one scales a line beside it.

@@ -462,6 +462,9 @@ view shows. A value a state had already sends nothing, but to an engine that ani
 which is handed it anew. The states converted from those written are worked out before the
 record is closed, so they are sent with them, and what was written before is worked out
 before it is opened; a conversion's own arithmetic makes no change, as it sends no act. A
+number sent on before that render - by a later write, a command, another change - is the
+change's no more (`Renderer.changesLose`): the movement the host will start is another's,
+and the change ends interrupted. A
 write refused on the way back through a conversion is taken off the record with what it
 tried (`stager`).
 

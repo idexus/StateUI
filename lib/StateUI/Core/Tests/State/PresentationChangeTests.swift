@@ -228,6 +228,36 @@ final class PresentationChangeTests: XCTestCase {
         let record = try XCTUnwrap(Renderer.shared.takeChanges().first)
         XCTAssertTrue(record.states.isEmpty,
                       "the rejected proposal sent no destination")
+
+        _ = try panel.presentationChange { steps.wrappedValue = 3 }
+        let made = Renderer.shared.changes
+        XCTAssertEqual(made.first?.states.count, 1, "the state shown, converted from the one written")
+        shown.wrappedValue = 47
+        XCTAssertEqual(Renderer.shared.takeChanges(), made, "nor takes anything from the change before it")
+        _ = renders
+    }
+
+    /// A NUMBER SENT ON BEFORE THE CHANGE'S RENDER IS THE CHANGE'S NO MORE, and the change says it was interrupted; sending on
+    /// another number, or writing where the change sent it, takes nothing from it.
+    func testANumberSentOnBeforeItsRenderIsTheChangesNoMore() throws {
+        let place = State(wrappedValue: Point(x: 0, y: 0))
+        let renders = Renders()
+        renders.render(ScrollView { Text("words") }.scrollOffset(place.projectedValue).node)
+        _ = Renderer.shared.takeChanges()
+        let panel = pinned(VStack {}, at: .named("panel"))
+
+        _ = try panel.presentationChange { place.wrappedValue = Point(x: 10, y: 40) }
+        place.wrappedValue.y = 40
+        XCTAssertEqual(Renderer.shared.changes.first?.states, [HostSentState(state: place.number, lanes: 0b11)])
+        XCTAssertEqual(Renderer.shared.changes.first?.isInterrupted, false)
+
+        place.wrappedValue.y = 80
+        _ = try panel.presentationChange { place.wrappedValue.y = 90 }
+        let carried = Renderer.shared.takeChanges()
+        XCTAssertEqual(carried.map(\.states), [
+            [HostSentState(state: place.number, lanes: 0b01)], [HostSentState(state: place.number, lanes: 0b10)],
+        ])
+        XCTAssertEqual(carried.map(\.isInterrupted), [true, false])
         _ = renders
     }
 }

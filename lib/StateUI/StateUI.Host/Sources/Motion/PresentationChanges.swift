@@ -72,6 +72,7 @@
         init(_ change: HostPresentationChange, root: UInt64) {
             self.change = change
             self.root = root
+            interrupted = change.isInterrupted
         }
     }
 

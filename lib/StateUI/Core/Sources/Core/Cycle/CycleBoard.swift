@@ -167,10 +167,14 @@ final class CycleBoard {
             image.pending = slot
         }
         if change.lanes & image.targetMask != 0 { image.targetRevision &+= 1 }
-        // A presentation change being made notes what its writes send somewhere: an equal value sends nothing.
-        if recording != nil, stamping, let number = image.number {
+        // A presentation change being made notes what its writes send somewhere - an equal value sends nothing - and one
+        // made before, its render still to come, has lost it.
+        if stamping, recording != nil || !Renderer.shared.changes.isEmpty, let number = image.number {
             let sent = image.engineAnimates ? ~0 : image.valueLanes(in: change.lanes | forced)
-            if sent != 0 { recording?[number, default: 0] |= sent }
+            if sent != 0 {
+                recording?[number, default: 0] |= sent
+                Renderer.shared.changesLose(sent, of: number)
+            }
         }
 
         if change.axes != 0 {

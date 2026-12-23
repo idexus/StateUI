@@ -34,6 +34,19 @@ extension Renderer {
         return change
     }
 
+    /// The lanes `lanes` of the state `number` were sent somewhere: a change booked before, which its host has yet to hear
+    /// of, loses those it sent - the movement that comes is another's.
+    /// Design: docs/design/core/channels.md#a-change-and-what-it-started
+    func changesLose(_ lanes: UInt64, of number: Int32) {
+        for each in changes.indices {
+            guard let at = changes[each].states.firstIndex(where: { $0.state == number && $0.lanes & lanes != 0 }) else { continue }
+
+            changes[each].states[at].lanes &= ~lanes
+            if changes[each].states[at].lanes == 0 { changes[each].states.remove(at: at) }
+            changes[each].isInterrupted = true
+        }
+    }
+
     /// Takes the changes booked since the last take, for the render that carries them.
     func takeChanges() -> [HostPresentationChange] {
         defer { changes.removeAll() }
