@@ -80,7 +80,7 @@ extension StateChannel {
         halt(lanes.map(\.lane), as: .superseded, emit: emit)
 
         var thrown: [ReleasedLane] = []
-        var waiting: [(law: MotionLaw, completion: Int?, lanes: [Int])] = []
+        var waiting: [(law: MotionLaw, completion: Int?, lanes: [Int], numbers: [Int])] = []
         for each in lanes where value.indices.contains(each.lane) {
             held[each.lane] = nil
             value[each.lane] = each.from
@@ -88,8 +88,9 @@ extension StateChannel {
                 destination[each.lane] = sent.destination
                 if let group = waiting.firstIndex(where: { $0.completion == sent.completion && $0.law == sent.law }) {
                     waiting[group].lanes.append(each.lane)
+                    waiting[group].numbers.append(sent.number)
                 } else {
-                    waiting.append((sent.law, sent.completion, [each.lane]))
+                    waiting.append((sent.law, sent.completion, [each.lane], [sent.number]))
                 }
             } else {
                 destination[each.lane] = each.destination
@@ -108,17 +109,21 @@ extension StateChannel {
                 now: now, reducesMotion: reducesMotion, emit: index == runs.count - 1 ? emit : { _, _, _, _ in })
         }
         for write in waiting {
+            let before = numbered
             send(
                 write.lanes, at: write.lanes.map { _ in 0 }, under: write.law, completion: write.completion,
                 by: .animation, now: now, reducesMotion: reducesMotion, emit: emit)
+            // Put there at once, it is over as the hand lets go.
+            for number in write.numbers { watch(number, numbered == before ? .ended(.reached) : .goesOn(as: numbered)) }
         }
     }
 
-    /// The hand loses `lanes` with nothing moved: a program's write of them lands as on any lane.
-    func drop(_ lanes: [Int]) {
+    /// The hand loses `lanes` with nothing moved: a program's write of them lands as on any lane, and one that waited is
+    /// over as `result`.
+    func drop(_ lanes: [Int], as result: HostMotionResult = .superseded) {
         for lane in lanes {
             held[lane] = nil
-            deferred[lane] = nil
+            if let sent = deferred.removeValue(forKey: lane) { watch(sent.number, .ended(result)) }
         }
     }
 

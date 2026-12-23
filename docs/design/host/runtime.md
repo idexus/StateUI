@@ -592,7 +592,8 @@ set each frame - would otherwise place a layout's views for the last frame's
 room, a frame behind its width. That pass ends before the views deeper in the page
 are laid out, and AppKit's runs only where something asked the room itself, so on
 these two the display's frame does it once more: it lays the windows out, lets what
-reads a frame say, and lays out again what that changed (`HostRuntime.displayFrame`). A reading left to the next frame would meet the next
+reads a frame say, and lays out again what that changed (`HostRuntime.displayFrame`), all at the
+frame's one instant, however long a layout takes. A reading left to the next frame would meet the next
 move of the hand, and an arrangement a patch and a new size reach together sends its
 children gliding after the finger. GTK lets it say in its frame clock's layout
 phase, after the window's own layout, and the clock lays out again what that

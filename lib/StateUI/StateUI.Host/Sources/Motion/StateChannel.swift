@@ -3,6 +3,21 @@
 
 @_spi(Host) import StateUI
 
+/// What becomes of a run of a state's channel, or of a write a hand holds back, each by its number.
+enum StateRunNews {
+    /// A run sets out.
+    case born
+
+    /// A write waits for the hand holding its lane.
+    case waits
+
+    /// The hand let go: what waited sets out as the run numbered so.
+    case goesOn(as: Int)
+
+    /// It is over, as its waiter would be answered.
+    case ended(HostMotionResult)
+}
+
 /// What a channel says after a change: itself, what the core hears, the waiters answered, and who moved it.
 typealias StateChannelEmit = (StateChannel, HostChannelLaneGroups?, [StateChannelCompletion], WriteOrigin) -> Void
 
@@ -36,8 +51,9 @@ final class StateChannel {
     var held: [Int: Bool] = [:]
     var deferred: [Int: Deferred] = [:]
 
-    /// One lane's write that waits for the hand.
+    /// One lane's write that waits for the hand, numbered among the channel's runs: what waits for it waits by its number.
     struct Deferred {
+        let number: Int
         var destination: Double
         var law: MotionLaw
         var completion: Int?
@@ -46,8 +62,8 @@ final class StateChannel {
     /// Whether any run of this channel is under way.
     var isActive: Bool { !runs.isEmpty }
 
-    /// Told a run's number as it is born, and with how it ended as its waiter would be answered.
-    private let watch: (Int, HostMotionResult?) -> Void
+    /// Told what becomes of a run, or of a write a hand holds back, by its number.
+    let watch: (Int, StateRunNews) -> Void
 
     init(
         attachment: HostStateAttachment,
@@ -55,7 +71,7 @@ final class StateChannel {
         animator: Animator,
         now: Double,
         reducesMotion: Bool,
-        watch: @escaping (Int, HostMotionResult?) -> Void,
+        watch: @escaping (Int, StateRunNews) -> Void,
         emit: StateChannelEmit
     ) {
         self.attachment = attachment
@@ -118,15 +134,19 @@ final class StateChannel {
         if !held.isEmpty {
             var ended: [StateChannelCompletion] = []
             for lane in Set(values + destinations).sorted() where held[lane] != nil {
-                let before = deferred[lane]?.completion
+                let former = deferred[lane]
+                let before = former?.completion
                 if stopsNamed {
                     deferred[lane] = nil
                 } else {
+                    numbered += 1
                     deferred[lane] = Deferred(
-                        destination: incoming.destination[lane], law: incoming.law,
+                        number: numbered, destination: incoming.destination[lane], law: incoming.law,
                         completion: changedCompletion ? incoming.completion : nil)
                     destination[lane] = incoming.destination[lane]
+                    watch(numbered, .waits)
                 }
+                if let former { watch(former.number, .ended(stopsNamed ? .stopped : .superseded)) }
                 // A write a later one takes a lane from is answered at once, as a run cut short is; a waiter
                 // answered hears nothing more, so the lanes that write keeps wait on as they are.
                 if let before, before != deferred[lane]?.completion {
@@ -218,11 +238,12 @@ final class StateChannel {
         }
     }
 
-    /// Ends the channel as its last consumer leaves: every run stops, unanswered.
+    /// Ends the channel as its last consumer leaves: every run stops, unanswered, and no write waits for a hand.
     func end() {
+        drop(heldLanes, as: .detached)
         for number in runs.keys.sorted() {
             animator.halt(.state(attachment.state, run: number))
-            watch(number, .detached)
+            watch(number, .ended(.detached))
         }
         runs.removeAll()
     }
@@ -244,7 +265,7 @@ final class StateChannel {
                 }
                 landed = true
                 if let completion = run.completion { answered += answer(completion, as: .reached) }
-                watch(number, .reached)
+                watch(number, .ended(.reached))
                 continue
             }
 
@@ -347,7 +368,7 @@ final class StateChannel {
         numbered += 1
         runs[numbered] = Run(lanes: lanes, completion: completion)
         animator.start(animation, for: .state(attachment.state, run: numbered))
-        watch(numbered, nil)
+        watch(numbered, .born)
         emit(self, .position, [], origin)
     }
 
@@ -363,7 +384,7 @@ final class StateChannel {
             if let completion = run.completion {
                 emit(self, nil, answer(completion, as: result), .animation)
             }
-            watch(number, result)
+            watch(number, .ended(result))
 
             let target = AnimationTarget.state(attachment.state, run: number)
             guard !kept.isEmpty, let animation = animator.animation(for: target) else {

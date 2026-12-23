@@ -263,6 +263,14 @@ extension FramePresenter {
         body()
     }
 
+    /// Runs `body`, a whole display frame with the layouts around its cycle, at the instant `now`: what sets out in any of
+    /// them sets out together.
+    /// Design: docs/design/host/runtime.md#where-a-view-stands
+    func atDisplayTime(_ now: Double, _ body: () -> Void) {
+        _ = onward(now)
+        inLayoutPass(body)
+    }
+
     /// The time that readings and layout bodies share with the animations they present.
     func presentationTime() -> Double { onward(clock.now()) }
 
@@ -351,7 +359,9 @@ extension FramePresenter {
     /// A layout pass inside a frame contributes its readings to the presentation that shows its geometry.
     func readLayoutWhenShown() {
         switch phase {
-        case nil, .hearing: tellReadings()
+        case nil, .hearing:
+            tellReadings()
+            runtime?.tree.changes.deliver()
         case .working: break
         case .shown: pending.needsReadings = true
         }

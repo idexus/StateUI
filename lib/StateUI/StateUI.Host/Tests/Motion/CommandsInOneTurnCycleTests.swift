@@ -183,6 +183,74 @@ final class CommandsInOneTurnCycleTests: XCTestCase {
         XCTAssertEqual(slow.resultSoFar, .reached)
         XCTAssertEqual(try XCTUnwrap(bench.standing).value, [2, 3])
     }
+
+    /// A CHANGE OF TWO NUMBERS WAITS FOR EACH A HAND HOLDS BACK: for the way of one though the other, free, arrived first;
+    /// for the second hand though the first let go; and for a write that took a held one's place no longer.
+    func testAChangeWaitsForEveryNumberAHandHoldsBack() throws {
+        for held in [[0], [0, 1]] {
+            let bench = LayoutBench()
+            let (table, panel) = (State(wrappedValue: Table()), Control<Stack>())
+            bench.mounted {
+                VStack {
+                    Text("Moving")
+                        .translationX(table.projectedValue.x).translationY(table.projectedValue.y).id("moving")
+                }
+                .motionLaw(self.linear(320), for: table.projectedValue)
+                .control(panel)
+                .node
+            }
+            let runtime = try XCTUnwrap(bench.runtime)
+            let moving = try XCTUnwrap(runtime.tree.root?.first(id: .named("moving")))
+            let state = try XCTUnwrap(moving.driven[VisualElementContract.translationX.token]?.state)
+            let channels = runtime.stateChannels
+            func letGo(_ lane: Int) -> Bool {
+                channels.release(
+                    state, [ReleasedLane(lane: lane, from: 0, destination: 0, velocity: 0)], now: bench.clock.time,
+                    reducesMotion: false)
+            }
+            for lane in held {
+                XCTAssertTrue(channels.hold(state, [HeldLane(lane: lane, value: 0, destination: 0)], defers: true))
+            }
+
+            let change = try panel.presentationChange { table.wrappedValue = Table(x: 3, y: 2) }
+            bench.frames(40)
+            XCTAssertNil(change.answered.settled, "\(held): a number still waits for its hand")
+            if held == [0, 1] {
+                XCTAssertTrue(letGo(1))
+                bench.frames(40)
+                XCTAssertNil(change.answered.settled, "the other hand holds on")
+            }
+
+            XCTAssertTrue(letGo(0))
+            bench.frames(4)
+            XCTAssertNil(change.answered.settled, "\(held): on its way")
+            bench.frames(40)
+            XCTAssertEqual(change.answered.settled, .settled, "\(held)")
+        }
+    }
+
+    /// A WRITE THAT TAKES THE PLACE OF ONE A HAND HOLDS BACK INTERRUPTS THE CHANGE THAT WAITED FOR IT, as one cutting a run
+    /// short does: the later movement is not the change's.
+    func testAChangeWhoseHeldNumberIsSentElsewhereIsInterrupted() throws {
+        let (table, panel) = (State(wrappedValue: Table()), Control<Stack>())
+        bench.mounted {
+            VStack { Text("Moving").translationX(table.projectedValue.x).id("moving") }
+                .motionLaw(self.linear(320), for: table.projectedValue)
+                .control(panel)
+                .node
+        }
+        let runtime = try XCTUnwrap(bench.runtime)
+        let moving = try XCTUnwrap(runtime.tree.root?.first(id: .named("moving")))
+        let state = try XCTUnwrap(moving.driven[VisualElementContract.translationX.token]?.state)
+        XCTAssertTrue(runtime.stateChannels.hold(state, [HeldLane(lane: 0, value: 0, destination: 0)], defers: true))
+
+        let change = try panel.presentationChange { table.wrappedValue.x = 3 }
+        bench.frames(10)
+        XCTAssertNil(change.answered.settled, "it waits for the hand")
+        table.wrappedValue.x = 1
+        bench.frames(10)
+        XCTAssertEqual(change.answered.settled, .interrupted, "sent elsewhere under the hand")
+    }
 }
 
 extension CommandsInOneTurnCycleTests {

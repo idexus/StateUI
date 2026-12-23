@@ -132,6 +132,7 @@
         sidebarSlides.onStart = { [weak self] in self?.displayCycle.hold() }
         framedHands.onOpen = { [weak self] in self?.displayCycle.hold() }
         displayCycle.runtime = self
+        tree.changes.readingsOwed = { [weak self] in self?.frames.placesOwed == true }
         tree.onAnimation = { [weak self] in self?.displayCycle.hold() }
         tree.spaceTurned = { [weak self] in self?.frames.laidOut() }
     }
@@ -141,9 +142,11 @@
     /// drawn; a move come since the last frame is laid out first, so no reading of it meets the next.
     /// Design: docs/design/host/runtime.md#where-a-view-stands
     public func displayFrame(now: Double) {
-        _ = laysOutForReaders()
-        displayCycle.frame(now: now)
-        if laysOutForReaders(), frames.reportLaidOut() { toolkit?.layOutWindows() }
+        displayCycle.atDisplayTime(now) {
+            _ = laysOutForReaders()
+            displayCycle.frame(now: now)
+            if laysOutForReaders(), frames.reportLaidOut() { toolkit?.layOutWindows() }
+        }
     }
 
     /// Lays the windows out where anything reads a frame and no pass of the toolkit's does; whether it did.

@@ -71,8 +71,8 @@
     /// How many entries the channels' tables hold.
     var entries: Int { channels.count + consumers.count + letGo.count + outputs.count + completions.count }
 
-    /// Told a state's run as it is born - no result - and as it ends: what watches the movements a change started.
-    var watching: ((Int32, Int, HostMotionResult?) -> Void)?
+    /// Told what becomes of a state's run, or of a write a hand holds back: what watches the movements a change started.
+    var watching: ((Int32, Int, StateRunNews) -> Void)?
 
     /// The value a bound property draws, opening the state's channel for its first consumer.
     public func standingValue(
@@ -102,7 +102,7 @@
                 animator: animator,
                 now: now,
                 reducesMotion: reducesMotion,
-                watch: { [weak self] run, ended in self?.watching?(state, run, ended) },
+                watch: { [weak self] run, news in self?.watching?(state, run, news) },
                 emit: emit)
             channels[attachment.state] = channel
         }
@@ -258,9 +258,6 @@
     public func held(_ state: Int32) -> [Int] {
         channels[state]?.held.keys.sorted() ?? []
     }
-
-    /// Whether a program's write of `state` waits for the hand holding it.
-    func holdsBack(_ state: Int32) -> Bool { channels[state]?.deferred.isEmpty == false }
 
     /// Takes values emitted since the previous take.
     public func takeFrames() -> [StateChannelOutput] {

@@ -69,8 +69,8 @@
     /// The layouts under the element `mount` whose program the state runs, by mount: the tree's to say.
     var layouts: (Int32, UInt64) -> [UInt64] = { _, _ in [] }
 
-    /// Whether a write of the state waits for the hand holding it: the channels' to say.
-    var holdsBack: (Int32) -> Bool = { _ in false }
+    /// Whether a place still waits for the toolkit's pass to say where it stands: the runtime's to say.
+    var readingsOwed: () -> Bool = { false }
 
     /// The groups whose render is being applied: what is born now joins them.
     private var opened: [Group] = []
@@ -87,9 +87,9 @@
     /// How the exit of an element being released ended, by its mount: what its movements end as.
     private var exits: [UInt64: End] = [:]
 
-    /// The runs born since the render before and still under way, by state: a write's run is born in the core's
-    /// cycle, before the render that carries its change.
-    private var recent: [Int32: Set<Int>] = [:]
+    /// The runs born since the render before and still under way, by state, and whether each travels or is a write waiting
+    /// for a hand: a write's run is born in the core's cycle, before the render that carries its change.
+    private var recent: [Int32: [Int: Bool]] = [:]
 
     /// Changes answered through `core`.
     public init(core: CoreLink) {
@@ -123,24 +123,40 @@
                     if movement.ended == nil { group.engines[state] = movement.sent }
                     continue
                 }
-                let runs = recent[state] ?? []
+                let runs = recent[state] ?? [:]
                 if runs.isEmpty { group.states.insert(state) }
-                for number in runs { take(number, of: state, into: group) }
+                for number in runs.keys.sorted() { take(number, of: state, into: group, travels: runs[number] == true) }
             }
             opened.append(group)
         }
     }
 
-    /// A run of `state` was born: a change that waits for one takes it.
-    func runBorn(_ state: Int32, _ number: Int) {
-        recent[state, default: []].insert(number)
-        for group in opened + waiting where group.states.remove(state) != nil { take(number, of: state, into: group) }
+    /// What became of the run `number` of `state`, or of its write a hand holds back.
+    func heard(_ news: StateRunNews, of number: Int, of state: Int32) {
+        switch news {
+        case .born, .waits:
+            var travels = false
+            if case .born = news { travels = true }
+            recent[state, default: [:]][number] = travels
+            for group in opened + waiting where group.states.remove(state) != nil {
+                take(number, of: state, into: group, travels: travels)
+            }
+        case .goesOn(let run):
+            recent[state]?[number] = nil
+            for group in opened + waiting where group.members.remove(.run(state: state, number: number)) != nil {
+                take(run, of: state, into: group, travels: true)
+            }
+        case .ended(let result):
+            runEnded(state, number, as: result)
+        }
     }
 
-    /// `group` waits for the run `number` of `state`, and for the rest of every layout under its view that the
-    /// state runs: the views such a layout places may travel on after the state arrived.
-    private func take(_ number: Int, of state: Int32, into group: Group) {
+    /// `group` waits for the run `number` of `state` - or for its write a hand holds back - and, where it `travels`, for
+    /// the rest of every layout under its view that the state runs: the views such a layout places may travel on after
+    /// the state arrived.
+    private func take(_ number: Int, of state: Int32, into group: Group, travels: Bool) {
         group.members.insert(.run(state: state, number: number))
+        guard travels else { return }
         for layout in layouts(state, group.root) {
             group.members.insert(.rest(layout))
             group.rests[layout] = state
@@ -154,8 +170,8 @@
     }
 
     /// The run `number` of `state` ended as `result`.
-    func runEnded(_ state: Int32, _ number: Int, as result: HostMotionResult) {
-        recent[state]?.remove(number)
+    private func runEnded(_ state: Int32, _ number: Int, as result: HostMotionResult) {
+        recent[state]?[number] = nil
         if recent[state]?.isEmpty == true { recent[state] = nil }
         let end: End = result == .reached ? .rested : .interrupted
         // A run that did not arrive takes the rest it would have led to with it.
@@ -287,17 +303,22 @@
         }
     }
 
-    /// What is shown is shown and read: every change that is over is answered, as a movement is. What tells no run is
-    /// looked at here - after a frame, a render and a turn's drain alike: an engine stopped or gone, or a write a hand held
-    /// back landed at once, may leave no frame to come.
+    /// What is shown is shown: every change that is over is answered, as a movement is. What tells no run is looked at
+    /// here - after a frame, a render and a turn's drain alike: an engine stopped or gone may leave no frame to come.
     /// Design: docs/design/host/motion.md#a-change-and-what-it-started
     func answer() {
         for group in waiting {
             engineFrame(of: group)
-            // A write a hand holds back sets out as the hand lets go: its run is taken then.
-            if group.framesLeft == 0 { group.states = group.states.filter(holdsBack) }
+            if group.framesLeft == 0 { group.states.removeAll() }
         }
         settle()
+        deliver()
+    }
+
+    /// Answers every change that is over, once the last place it moved is read too: where the toolkit says it in a pass
+    /// after the frame, the answer waits for that pass.
+    func deliver() {
+        guard !over.isEmpty, !readingsOwed() else { return }
         let ready = over
         over = []
         for each in ready { core.answer(each.completion, settled: each.result) }

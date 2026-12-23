@@ -14,7 +14,11 @@ final class TravelingReadingCycleTests: XCTestCase {
         var laysOutAfterFrame = false
         /// How many times its windows were laid out.
         var laidOut = 0
-        func layOutWindows() { laidOut += 1 }
+        var onLayout: () -> Void = {}
+        func layOutWindows() {
+            laidOut += 1
+            onLayout()
+        }
         func presentRendered(touchedChrome: Bool) {}
         func presentFrame(movedChrome: Bool) {}
         func perform(_ call: HostActCall) {}
@@ -173,6 +177,94 @@ final class TravelingReadingCycleTests: XCTestCase {
             runtime.frames.laidOut()
             XCTAssertEqual(frame(), lays ? 2 : 0, "said at the frame's start")
         }
+    }
+
+    /// A CHANGE IS ANSWERED ONCE ITS LAST PLACE IS READ: where the toolkit lays out after the frame, the last rectangle comes
+    /// with its pass, and so does the answer.
+    func testAChangeWaitsForThePassThatReadsItsLastPlace() throws {
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+        let read = Read()
+        reading = read
+        Renderer.shared.setApplication(CarriedApplication())
+        let home = Home()
+        let runtime = HostRuntime(
+            clock: clock, reducesMotion: { false },
+            makeNative: { PlacedHalf($0, in: home) }, log: { _ in })
+        home.runtime = runtime
+        toolkit.laysOutAfterFrame = true
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        runtime.pump.turn()
+
+        let root = try XCTUnwrap(runtime.tree.root)
+        let card = try XCTUnwrap(root.first(type: .rectangle))
+        let view = try XCTUnwrap(card.native as? PlacedHalf)
+        func place(_ y: Double) {
+            runtime.travelingLayouts.place(
+                view, mount: card.mount,
+                at: Rect(x: 10, y: y, width: 100, height: 60),
+                stated: [], words: .none, natural: { _ in .zero }, enter: nil,
+                in: ArrangementMotion(
+                    law: .eased(.milliseconds(160), curve: .linear),
+                    lanes: .all, joins: true), room: nil)
+        }
+
+        place(20)
+        runtime.frames.laidOut()
+        runtime.frames.reportLaidOut()
+        let change = Renderer.shared.change(at: [root.id])
+        let changes = runtime.tree.changes
+        changes.begin(Renderer.shared.takeChanges(), in: runtime.tree)
+        changes.reached(card)
+        changes.close()
+        place(180)
+
+        for t in stride(from: 16.0, through: 144, by: 16) {
+            clock.time = t
+            runtime.displayFrame(now: t)
+            runtime.frames.reportLaidOut()
+        }
+        clock.time = 176
+        runtime.displayFrame(now: clock.time)
+        XCTAssertTrue(runtime.frames.placesOwed)
+        XCTAssertNotEqual(read.drawn.last?.y, 180)
+        XCTAssertNil(change.answered.settled, "the last place is still owed")
+
+        runtime.frames.reportLaidOut()
+        XCTAssertEqual(read.drawn.last?.y, 180)
+        XCTAssertEqual(change.answered.settled, .settled)
+    }
+
+    /// THE LAYOUTS OF ONE DISPLAY FRAME SHARE ITS INSTANT, however long each takes: two animations setting out in them set
+    /// out together.
+    func testTheLayoutsOfADisplayFrameShareItsInstant() throws {
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+        reading = Read()
+        Renderer.shared.setApplication(CarriedApplication())
+        let home = Home()
+        let runtime = HostRuntime(
+            clock: clock, reducesMotion: { false },
+            makeNative: { PlacedHalf($0, in: home) }, log: { _ in })
+        home.runtime = runtime
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        runtime.pump.turn()
+        runtime.displayFrame(now: 16)
+
+        var times: [Double] = []
+        toolkit.onLayout = {
+            times.append(runtime.displayCycle.presentationTime())
+            times.append(runtime.displayCycle.presentationTime())
+        }
+        defer { toolkit.onLayout = {} }
+        clock.time = 100
+        clock.creep = 3
+        runtime.displayFrame(now: 100)
+
+        XCTAssertGreaterThanOrEqual(times.count, 4)
+        XCTAssertEqual(Set(times), [100.0], "one instant for the frame's layouts")
     }
 }
 

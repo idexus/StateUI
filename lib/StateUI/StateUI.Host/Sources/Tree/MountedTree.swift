@@ -480,11 +480,8 @@
             changes.born(.placed(mount), on: element, inLayoutPass: patchTime == nil)
         }
         travelingLayouts.ended = { [weak self] mount, end in self?.changes.ended(.placed(mount), as: end) }
-        stateChannels.watching = { [weak self] state, run, ended in
-            if let ended { self?.changes.runEnded(state, run, as: ended) } else { self?.changes.runBorn(state, run) }
-        }
+        stateChannels.watching = { [weak self] state, run, news in self?.changes.heard(news, of: run, of: state) }
         changes.layouts = { [weak self] state, root in self?.layouts(runBy: state, under: root) ?? [] }
-        changes.holdsBack = { [stateChannels] in stateChannels.holdsBack($0) }
         shared.refused = { [weak self] element in self?.changes.refused(element) }
         // The first take starts the recording, so the log holds every pass from here on.
         if diagnostics.inspects { _ = core.takeInspectionLog() }

@@ -245,13 +245,22 @@ application's makes crosses as a value each frame
 notes the destination the engine was handed (`CoreLink.engineMovement(of:)`) and
 waits until the engine finishes it - `finish()` says so, never a value that happens
 to stand there - interrupted where it is sent elsewhere or stopped, or its engine
-goes. One a hand holds back sets out as the hand lets go: the state stays noted past
-the window while the write waits (`holdsBack`), and its run is taken as it is born.
-Neither has an end the group is told of, and an engine stopped between frames, or a
-write landed at once as the hand lets go, may leave no frame to come: so both are
-looked at whenever what is shown was read - after a frame, a render and a turn's
-drain alike (`PresentationChanges.answer`) - and a change waits for no frame that
-nothing holds the clock for.
+goes. It has no end the group is told of, and an engine stopped between frames may
+leave no frame to come: so it is looked at whenever what is shown was read - after a
+frame, a render and a turn's drain alike (`PresentationChanges.answer`) - and a change
+waits for no frame that nothing holds the clock for.
+
+The other a hand holds back: a program's write of a number it holds waits until the
+hand lets go. The channel numbers each such write among its runs and tells what
+becomes of it (`StateRunNews`): it waits, it goes on as a run, or it is over -
+arrived as the hand let go, superseded by the next write, stopped, or its state shown
+by nobody. So a group waits for each number of a state by itself, a free one arrived
+or not, and takes the run the held one goes on as.
+
+A place that lands in a frame its toolkit lays out after is read once the pass is
+over, and the change it belongs to is answered then, no sooner
+(`PresentationChanges.deliver`): what the handler that awaited it reads stands where
+the change left it.
 
 What is born as a later patch is applied joins that patch's groups alone:
 the movement a later write starts in place of a member is that write's own,
