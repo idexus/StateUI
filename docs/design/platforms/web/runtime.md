@@ -374,6 +374,12 @@ past its budget fails the run: what grew it is found, or the budget is raised
 in the same change, with the reason. One a twentieth or more under its budget
 says so, and the budget comes down with it, so a gain stays won.
 
+`Date` in the pickers of a moment is some 36 KB of it, compressed, in every
+application: `FoundationEssentials` is linked for the type alone, and nothing
+of the library calls its calendar, its formats or its coders, which would be
+megabytes. What an application's own `import Foundation` brings is its own
+([what it weighs on the Web](../../../concepts/environment.md#what-it-weighs-on-the-web)).
+
 A generic function is compiled once for each type it is called with. One
 the library calls with every member's or every contract's type - a hundred
 of them - keeps its body non-generic behind a generic call that only names

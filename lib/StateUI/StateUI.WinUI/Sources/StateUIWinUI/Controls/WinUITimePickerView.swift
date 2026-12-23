@@ -12,28 +12,28 @@ final class WinUITimePickerView: WinUIView {
     override var takesDirection: Bool { true }
 
     /// What the picker does as the user picks a time.
-    var onSelectionChanged: ((ClockTime) -> Void)?
+    var onSelectionChanged: ((LocalTime) -> Void)?
 
     init() {
         super.init { number in stateui_winui_time_make(number) }
     }
 
     /// The time shown, added up from midnight around the day (`CalendarArithmetic`); nil for none.
-    func setTime(_ time: ClockTime?) {
+    func setTime(_ time: LocalTime?) {
         let clock = time.map(CalendarArithmetic.clock)
         stateui_winui_time_set(
             handle, clock != nil, Int32(clamping: clock?.hour ?? 0), Int32(clamping: clock?.minute ?? 0))
     }
 
     /// The time WinUI shows; nil for none.
-    var time: ClockTime? {
+    var time: LocalTime? {
         var parts: [Int32] = [0, 0]
         guard stateui_winui_time(handle, &parts) else { return nil }
-        return ClockTime(hour: Int(parts[0]), minute: Int(parts[1]))
+        return LocalTime(hour: Int(parts[0]), minute: Int(parts[1]))
     }
 
     override func picked(_ first: Int32, _ second: Int32, _ third: Int32) {
-        onSelectionChanged?(ClockTime(hour: Int(first), minute: Int(second)))
+        onSelectionChanged?(LocalTime(hour: Int(first), minute: Int(second)))
     }
 
     override func detach() {

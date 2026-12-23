@@ -83,7 +83,7 @@ extension WebDriver {
         case (DatePickerContract.maximum.token, is WebDatePickerView): return .some(try day("e.max", on: e)?.memberValue)
         case (.time, is WebTimePickerView):
             let parts = (try WebBrowser.evaluate("e.value", on: e) ?? "").split(separator: ":").compactMap { Int($0) }
-            return .some(parts.count >= 2 ? ClockTime(hour: parts[0], minute: parts[1], second: parts.count > 2 ? parts[2] : 0).memberValue : nil)
+            return .some(parts.count >= 2 ? LocalTime(hour: parts[0], minute: parts[1], second: parts.count > 2 ? parts[2] : 0).memberValue : nil)
         case (.tint, _):
             let painted = "((s) => s.getPropertyValue('--stateui-on').trim() || null)(getComputedStyle(e))"
             return .some(try WebBrowser.evaluate(painted, on: e) == nil ? nil : try color(painted, on: e)?.memberValue)
@@ -665,9 +665,9 @@ extension WebDriver {
     }
 
     /// The day `script` writes on `e` - the browser's "YYYY-MM-DD" - nil for none.
-    private func day(_ script: String, on e: Int32) throws -> CalendarDate? {
+    private func day(_ script: String, on e: Int32) throws -> LocalDate? {
         let parts = (try WebBrowser.evaluate(script, on: e) ?? "").split(separator: "-").compactMap { Int($0) }
-        return parts.count == 3 ? CalendarDate(year: parts[0], month: parts[1], day: parts[2]) : nil
+        return parts.count == 3 ? LocalDate(year: parts[0], month: parts[1], day: parts[2]) : nil
     }
 
     /// Whether the scroller's bars stand along the way `overflow` names: always, never, or where it scrolls.

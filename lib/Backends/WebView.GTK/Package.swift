@@ -31,6 +31,7 @@ let package = Package(
                 "CWebKitGTK",
                 .product(name: "StateUIHost", package: "StateUIHost"),
                 .product(name: "StateUIGTK", package: "StateUIGTK"),
+                .product(name: "StateUIFoundation", package: "StateUIRoot"),
                 .product(name: "StateUI", package: "StateUIRoot"),
             ],
             path: "Sources/StateUIWebViewGTK", swiftSettings: settings),

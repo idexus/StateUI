@@ -11,10 +11,10 @@ import AppKit
 @MainActor
 final class AppKitDatePickerView: NSDatePicker {
     /// What the picker does as the user picks a day.
-    var onChosen: ((CalendarDate) -> Void)?
+    var onChosen: ((LocalDate) -> Void)?
 
     /// The earliest and the latest day the picker holds, in order; nil for none.
-    private(set) var range: (earliest: CalendarDate?, latest: CalendarDate?) = (nil, nil)
+    private(set) var range: (earliest: LocalDate?, latest: LocalDate?) = (nil, nil)
 
     init() {
         super.init(frame: .zero)
@@ -29,10 +29,10 @@ final class AppKitDatePickerView: NSDatePicker {
     }
 
     /// The day the picker shows.
-    var date: CalendarDate { day(of: dateValue) }
+    var date: LocalDate { day(of: dateValue) }
 
     /// The day shown, held within the range; one not in the calendar, or none, leaves the day shown.
-    func setDate(_ date: CalendarDate?) {
+    func setDate(_ date: LocalDate?) {
         guard let date, let held = CalendarArithmetic.held(date, earliest: range.earliest, latest: range.latest),
               let instant = instant(of: held)
         else { return }
@@ -40,7 +40,7 @@ final class AppKitDatePickerView: NSDatePicker {
     }
 
     /// The earliest and the latest day the picker holds; the day shown moves within them.
-    func setRange(earliest: CalendarDate?, latest: CalendarDate?) {
+    func setRange(earliest: LocalDate?, latest: LocalDate?) {
         range = CalendarArithmetic.range(earliest, latest)
         ProgramWrite.perform {
             minDate = range.earliest.flatMap(instant(of:))
@@ -55,11 +55,11 @@ final class AppKitDatePickerView: NSDatePicker {
     }
 
     /// The earliest and the latest day AppKit's field offers.
-    var earliestForTesting: CalendarDate? { minDate.map(day(of:)) }
-    var latestForTesting: CalendarDate? { maxDate.map(day(of:)) }
+    var earliestForTesting: LocalDate? { minDate.map(day(of:)) }
+    var latestForTesting: LocalDate? { maxDate.map(day(of:)) }
 
     /// Picks `day` as the user does, held within the range.
-    func chooseForTesting(_ day: CalendarDate) {
+    func chooseForTesting(_ day: LocalDate) {
         guard let held = CalendarArithmetic.held(day, earliest: range.earliest, latest: range.latest),
               let instant = instant(of: held)
         else { return }

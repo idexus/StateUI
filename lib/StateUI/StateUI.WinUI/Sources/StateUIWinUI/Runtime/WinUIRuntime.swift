@@ -239,6 +239,13 @@ final class WinUIRuntime {
 }
 
 extension WinUIRuntime: RuntimeToolkit {
+    var localClock: HostLocalClock {
+        HostLocalClock { second in
+            var offset: Int32 = 0
+            return stateui_winui_utc_offset_at(second, &offset) ? Int(offset) : nil
+        }
+    }
+
     /// WinUI lays the window out after the frame's rendering call.
     /// Design: docs/design/host/runtime.md#two-rectangles
     var laysOutAfterFrame: Bool { true }

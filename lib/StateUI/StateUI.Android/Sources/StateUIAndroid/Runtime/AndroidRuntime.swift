@@ -570,6 +570,12 @@ final class AndroidRuntime {
 }
 
 extension AndroidRuntime: RuntimeToolkit {
+    var localClock: HostLocalClock {
+        HostLocalClock { second in
+            Int(Java.callStaticInt(JavaAPI.environment, JavaAPI.utcOffsetAt, .long(second)))
+        }
+    }
+
     /// Android lays the window out before it draws the frame.
     /// Design: docs/design/host/runtime.md#two-rectangles
     var laysOutAfterFrame: Bool { true }

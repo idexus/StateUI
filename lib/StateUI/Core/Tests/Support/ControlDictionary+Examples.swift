@@ -103,11 +103,11 @@ extension ControlDictionary {
             """#),
 
         (DatePickerContract.self, #"""
-            @State var birthday = CalendarDate(year: 1990, month: 6, day: 1)
+            @State var birthday = LocalDate(year: 1990, month: 6, day: 1)
 
             DatePicker($birthday)
-                .minimum(CalendarDate(year: 1900, month: 1, day: 1))
-                .maximum(CalendarDate(year: 2026, month: 12, day: 31))
+                .minimum(LocalDate(year: 1900, month: 1, day: 1))
+                .maximum(LocalDate(year: 2026, month: 12, day: 31))
             """#),
 
         (EllipseContract.self, #"""
@@ -590,7 +590,7 @@ extension ControlDictionary {
             """#),
 
         (TimePickerContract.self, #"""
-            @State var alarm = ClockTime(hour: 7, minute: 0)
+            @State var alarm = LocalTime(hour: 7, minute: 0)
 
             TimePicker($alarm)
                 .format(.short)
@@ -932,7 +932,7 @@ extension ControlDictionary {
             """#),
 
         (PopupElementContract.self, #"""
-            @State var due = CalendarDate(year: 2026, month: 11, day: 7)
+            @State var due = LocalDate(year: 2026, month: 11, day: 7)
             @State var choosing = false
 
             DatePicker($due)

@@ -13,15 +13,15 @@ final class WinUIDatePickerView: WinUIView {
     override var takesDirection: Bool { true }
 
     /// What the picker does as the user picks a day, opens the calendar and closes it.
-    var onSelectionChanged: ((CalendarDate) -> Void)?
+    var onSelectionChanged: ((LocalDate) -> Void)?
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
     private var showing = PickerOpening()
 
     /// The day the tree gave, and the range the calendar offers, as the host layer reads them.
-    private var asked: CalendarDate?
-    private var range: (earliest: CalendarDate?, latest: CalendarDate?) = (nil, nil)
+    private var asked: LocalDate?
+    private var range: (earliest: LocalDate?, latest: LocalDate?) = (nil, nil)
 
     init() {
         super.init { number in stateui_winui_date_make(number) }
@@ -29,7 +29,7 @@ final class WinUIDatePickerView: WinUIView {
 
     /// The day shown, within the range (`CalendarArithmetic`); nil for none. A day not in the calendar leaves the
     /// day shown.
-    func setDate(_ date: CalendarDate?) {
+    func setDate(_ date: LocalDate?) {
         asked = date
         guard let date else { return stateui_winui_date_set(handle, false, 0, 0, 0) }
         guard let held = CalendarArithmetic.held(date, earliest: range.earliest, latest: range.latest) else { return }
@@ -38,8 +38,8 @@ final class WinUIDatePickerView: WinUIView {
     }
 
     /// The earliest and the latest day the calendar offers; nil for WinUI's own.
-    func setRange(earliest: CalendarDate?, latest: CalendarDate?) {
-        func parts(_ date: CalendarDate?) -> [Int32]? {
+    func setRange(earliest: LocalDate?, latest: LocalDate?) {
+        func parts(_ date: LocalDate?) -> [Int32]? {
             date.map { [Int32(clamping: $0.year), Int32(clamping: $0.month), Int32(clamping: $0.day)] }
         }
         range = CalendarArithmetic.range(earliest, latest)
@@ -64,14 +64,14 @@ final class WinUIDatePickerView: WinUIView {
     var isOpen: Bool { stateui_winui_date_is_open(handle) }
 
     /// The day WinUI shows; nil for none.
-    var date: CalendarDate? {
+    var date: LocalDate? {
         var parts: [Int32] = [0, 0, 0]
         guard stateui_winui_date(handle, &parts) else { return nil }
-        return CalendarDate(year: Int(parts[0]), month: Int(parts[1]), day: Int(parts[2]))
+        return LocalDate(year: Int(parts[0]), month: Int(parts[1]), day: Int(parts[2]))
     }
 
     override func picked(_ first: Int32, _ second: Int32, _ third: Int32) {
-        onSelectionChanged?(CalendarDate(year: Int(first), month: Int(second), day: Int(third)))
+        onSelectionChanged?(LocalDate(year: Int(first), month: Int(second), day: Int(third)))
     }
 
     override func presented(_ open: Bool) {

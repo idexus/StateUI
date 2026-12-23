@@ -92,7 +92,7 @@ public struct MessageContext: Sendable {
     }
 
     /// A day: `September 30, 2026`, `30 września 2026`, `30.09.2026`.
-    public func date(_ day: CalendarDate, format: DateFormat = .short) -> String {
+    public func date(_ day: LocalDate, format: DateFormat = .short) -> String {
         let month = max(1, min(day.month, 12)) - 1
         switch format {
         case .long, .medium:
@@ -111,7 +111,7 @@ public struct MessageContext: Sendable {
 
     /// A time of day: `07:30` on a 24-hour clock, `7:30 AM` on a twelve-hour one; `.medium` adds the seconds,
     /// `07:30:05`.
-    public func time(_ time: ClockTime, format: TimeFormat = .short) -> String {
+    public func time(_ time: LocalTime, format: TimeFormat = .short) -> String {
         func twoDigits(_ value: Int) -> String { value < 10 ? "0\(value)" : "\(value)" }
         let minutes = twoDigits(time.minute) + (format == .medium ? ":" + twoDigits(time.second) : "")
         guard !uses24HourClock else { return twoDigits(time.hour) + ":" + minutes }

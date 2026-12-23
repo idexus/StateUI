@@ -43,11 +43,11 @@ final class AndroidActToolkit: ActToolkit {
         let clock = (Java.frame { Java.callStaticObject(JavaAPI.environment, JavaAPI.clock).map(Java.intsOf) } ?? [])
             .map(Int.init) + Array(repeating: 0, count: 7)
         return LocalDateTime(
-            year: clock[0], month: clock[1], day: clock[2],
-            hour: clock[3], minute: clock[4], second: clock[5], millisecond: clock[6])
+            date: LocalDate(year: clock[0], month: clock[1], day: clock[2]),
+            time: LocalTime(hour: clock[3], minute: clock[4], second: clock[5], millisecond: clock[6]))
     }
 
-    func utcOffset(of zone: String?, on day: CalendarDate?) -> Int? {
+    func utcOffset(of zone: String?, on day: LocalDate?) -> Int? {
         let minutes = Java.frame {
             Java.callStaticInt(
                 JavaAPI.environment, JavaAPI.utcOffset, .object(zone.flatMap(Java.string)),

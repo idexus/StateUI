@@ -20,10 +20,10 @@ public enum TimePickerContract: ElementContract {
     public static let format = ElementProperty<Self, TimeFormat>("format", layer: .native)
 
     /// The time the field shows, on a 24-hour clock.
-    public static let time = ElementProperty<Self, ClockTime>("time", layer: .native)
+    public static let time = ElementProperty<Self, LocalTime>("time", layer: .native)
 
     /// A time was chosen.
-    public static let timeChanged = ElementEvent<Self, ClockTime>("timeChanged", layer: .native)
+    public static let timeChanged = ElementEvent<Self, LocalTime>("timeChanged", layer: .native)
 
     /// The element's own members.
     public static let members: [any ContractMember] = [format, time, timeChanged]

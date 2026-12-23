@@ -43,7 +43,9 @@ let package = Package(
     traits: Set(hosts.map { Trait(name: $0) }).union(ownTraits.map { Trait(name: $0) }),
     // The StateUI checkout: the library at its root, the host layer the tests walk the gallery over, and the testing
     // library they use its samples through.
+    // Its models are a package of their own, which knows no interface.
     dependencies: [
+        .package(name: "GalleryModels", path: "Models"),
         .package(name: "StateUIRoot", path: "../.."),
         .package(name: "StateUIHost", path: "../../lib/StateUI/StateUI.Host"),
         .package(name: "StateUITesting", path: "../../lib/StateUI/StateUI.Testing"),
@@ -54,6 +56,7 @@ let package = Package(
         .target(
             name: "GalleryUI",
             dependencies: [
+                .product(name: "GalleryModels", package: "GalleryModels"),
                 .product(name: "StateUI", package: "StateUIRoot", condition: .when(platforms: dynamicLinking)),
                 .product(name: "StateUIStatic", package: "StateUIRoot", condition: .when(platforms: [.wasi])),
             ],

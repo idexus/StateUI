@@ -5,7 +5,7 @@
 A time of day, chosen from the platform's own clock.
 
 ```swift
-@State var alarm = ClockTime(hour: 7, minute: 0)
+@State var alarm = LocalTime(hour: 7, minute: 0)
 
 TimePicker($alarm)
     .format(.short)
@@ -49,8 +49,8 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/TimePickerCont
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
 <tbody><tr></tr><tr><td rowspan="2"><code>format</code></td><td>property</td><td><code>TimeFormat</code></td><td>native</td><td align="center">–</td><td align="center"></td><td align="center">✓</td><td align="center">·</td><td align="center">·</td><td align="center"></td></tr>
 <tr><td colspan="9">AppKit: AppKit's date picker writes its day and time in the user's own way, whatever form is asked.<br>UIKit, Web: not realized<br>Android Views: only through the host's own: read format of TimePicker: the pattern the relay writes the field in<br>WinUI 3: cannot read format of TimePicker - WinUI's time picker holds no format: it writes hours and minutes in the user's own clock<br>GTK 4: cannot read format of TimePicker - GTK's clock holds no format: it writes hours and minutes in the user's own clock</td></tr></tbody>
-<tbody><tr></tr><tr><td><code>time</code></td><td>property</td><td><code>ClockTime</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>onTimeChanged</code> (<code>timeChanged</code>)</td><td>event</td><td><code>ClockTime</code></td><td>native</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td></tr>
+<tbody><tr></tr><tr><td><code>time</code></td><td>property</td><td><code>LocalTime</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>onTimeChanged</code> (<code>timeChanged</code>)</td><td>event</td><td><code>LocalTime</code></td><td>native</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: pickTime on TimePicker: the host's change handler called, not the picker's action<br>GTK 4: only through the host's own: pickTime on TimePicker: the clock set at once through the host's own, its minute's wheel telling it; a user moves each</td></tr></tbody>
 </table>
 

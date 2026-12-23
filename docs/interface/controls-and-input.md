@@ -885,11 +885,11 @@ itself.
 
 ## Dates and times
 
-Date and time controls use StateUI value types rather than Foundation types:
+A `DatePicker` edits a day and a `TimePicker` a time of day:
 
 ```swift
-@State var date = CalendarDate(year: 2026, month: 9, day: 13)
-@State var time = ClockTime(hour: 9, minute: 30)
+@State var date = LocalDate(year: 2026, month: 9, day: 13)
+@State var time = LocalTime(hour: 9, minute: 30)
 
 VStack {
     DatePicker($date)
@@ -897,9 +897,88 @@ VStack {
 }
 ```
 
-`CalendarDate` is a calendar day and `ClockTime` is a wall-clock time. Neither
-pretends to be an instant. Conversion to Foundation or another date library
-belongs in the application boundary; see [Environment](../concepts/environment.md).
+`LocalDate` is a calendar day and `LocalTime` a time of day, neither of them
+in any time zone: the value picked is the value kept, wherever the device goes.
+Which type to keep, and which module to import for it, is one table in
+[Foundation boundary](../concepts/environment.md#foundation-boundary).
+
+A `LocalDateTime` is both at once. Each picker edits its own half and leaves
+the other as it stands:
+
+```swift
+import StateUIFoundation
+
+struct Visit: Codable, Equatable, Sendable {
+    var startsAt: LocalDateTime
+    var timeZone: TimeZoneName
+}
+
+struct VisitEditor: View {
+    @Binding var visit: Visit
+
+    var body: some View {
+        VStack {
+            DatePicker($visit.startsAt.date)
+            TimePicker($visit.startsAt.time)
+        }
+    }
+}
+```
+
+### One moment in two pickers
+
+A meeting is one moment for everybody who joins it, and its type is
+Foundation's `Date`. Hand the same `Date` to both pickers. The model needs no
+field for the day and none for the hour, and knows nothing of StateUI:
+
+```swift
+import Foundation
+
+struct Appointment: Codable, Sendable {
+    var startsAt: Date
+}
+
+struct AppointmentEditor: View {
+    @State private var appointment = Appointment(startsAt: Date())
+
+    var body: some View {
+        VStack {
+            DatePicker($appointment.startsAt)
+            TimePicker($appointment.startsAt)
+        }
+    }
+}
+```
+
+The two show the day and the time of day the moment falls at in the device's
+time zone. Each writes the one `Date`:
+
+- **A day picked keeps the time of day,** to the fraction of a second, and a
+  time picked keeps the day. A field that sets hours and minutes keeps the
+  seconds too; the Web's shows the seconds where the moment has some, and sets
+  them.
+- **Two picks in a row both land.** The second goes into the moment the first
+  made, whether or not anything was drawn between.
+- **Each picker's event is its own user's choice.** `.onDateChanged` hands on a
+  `LocalDate` and `.onTimeChanged` a `LocalTime`, after the moment is written.
+  The other picker follows and says nothing, and so do both when the program
+  writes the moment.
+- **The device's zone changed moves the pickers, not the moment.** They show it
+  in the new zone, and no event is called.
+
+Where clocks are turned, a time of day may not exist, or may come twice:
+
+| Picked | What happens |
+|---|---|
+| A time the clock skips that day - 02:30 in Warsaw on 29 March 2026 | Refused: the moment stands, the picker goes back to what it showed, no event is called, and the log says why |
+| A time it shows twice - 02:30 there on 25 October 2026 | The one at the same distance from UTC as the moment had; where neither is, the earlier |
+| The day or the time it already shows | Nothing moves, in a repeated hour either |
+
+An application that wants to say more than the picker's going back asks before
+it lets the user leave the page: the moment it holds is always a real one.
+`.minimum` and `.maximum` take a `LocalDate`, on a picker of a `Date` too.
+`DatePicker(appointment.startsAt)`, with no `$`, shows a moment and writes
+nothing.
 
 ## Colors
 

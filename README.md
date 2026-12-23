@@ -108,6 +108,8 @@ that is usable now.
   state, layout, controls, interaction, concurrency, and native hosts.
 - [Architecture](docs/concepts/architecture.md) — state, reactivity, the channel, motion,
   and application sessions.
+- [Which import and which type](docs/concepts/environment.md#foundation-boundary) — a day, a time,
+  a moment, the clock, arithmetic, and a package of models with no interface.
 - [Why StateUI is shaped this way](docs/concepts/why.md) — the decisions every API
   follows, and the shapes deliberately rejected. Read it before contributing.
 - [Host contract](docs/internals/host-contract.md) — `HostPatch`, ownership, identity,

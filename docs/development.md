@@ -6,7 +6,7 @@
 Package.swift                      StateUI's core package, its sources in lib/StateUI/Core
 lib/StateUI/Core/Sources/          platform-neutral StateUI
 lib/StateUI/Core/Tests/            core tests and shared test support
-lib/StateUI/Foundation/            StateUIFoundation: the platform's C library and its basics, and their tests
+lib/StateUI/Foundation/            StateUIFoundation: the platform's C library, the model's days, times and zones, and their tests
 lib/StateUI/StateUI.Host/          the host layer every host stands on, and its tests
 lib/StateUI/StateUI.Conformance/   the conformance suite every host's tests run
 lib/StateUI/StateUI.Testing/       StateUITesting, what an application's tests show and use its pages through
@@ -37,6 +37,7 @@ apps/HelloWorld/Platforms/AppKit/  HelloWorld AppKit head
 apps/HelloWorld/Platforms/UIKit/   HelloWorld UIKit head
 apps/HelloWorld/Platforms/Android/ HelloWorld Android head
 apps/HelloWorld/Platforms/WinUI/   HelloWorld WinUI head
+apps/Gallery/Models/               the Gallery's models, a package with no interface
 apps/HelloWorld/Platforms/GTK/     HelloWorld GTK head
 apps/HelloWorld/Platforms/Web/     HelloWorld Web head
 apps/Studio/Sources/               Studio's split document workspace
@@ -45,9 +46,16 @@ apps/Studio/Platforms/             Studio's six host heads
 editors/VSCode/                    the VS Code extension: new application, build, run, debug and test for every head
 ```
 
-The core and the host layer never import Foundation or a platform UI
+The core takes one type of Foundation, `Date`, in the three sources of the
+pickers of a moment, and neither it nor the host layer imports a platform UI
 framework. Application code may import Foundation. Platform frameworks remain inside host packages and
 platform entry points.
+
+The root package has three products. An application depends on `StateUI`, a
+dynamic library, or on `StateUIStatic` in the one module the Web links; both
+hold the module `StateUIFoundation`. A package of models with no interface
+depends on `StateUIFoundation` alone
+([which product, which import](concepts/environment.md#foundation-boundary)).
 
 Swift written for one host alone stands under the condition named for it:
 `#if APPKIT`, `#if UIKIT`, `#if ANDROID`, `#if WINUI`, `#if GTK` and
@@ -592,7 +600,7 @@ The core's suite also guards the project itself, in
 - `DocumentationTests` - every public declaration of the library has its
   `///`;
 - `FoundationSurfaceTests` - `StateUIFoundation` offers the platform's C
-  library and nothing of its own;
+  library and the model's four types, and nothing else;
 - `HeldByNumberTests` - every number a host hands out is the process's one
   count's, and what a host holds by number stands in the shared tables;
 - `DesignNotesTests` - every `Design:` reference in the Swift sources of the

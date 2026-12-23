@@ -37,12 +37,14 @@
     /// The answer to `currentTime`: the local day - its year, month and day - and the hour, the minute, the second
     /// and the millisecond of the local time.
     public static func currentTime(_ now: LocalDateTime) -> [MemberValue] {
-        [[now.year, now.month, now.day, now.hour, now.minute, now.second, now.millisecond].map(Double.init).memberValue]
+        let (date, time) = (now.date, now.time)
+        return [[date.year, date.month, date.day, time.hour, time.minute, time.second, time.millisecond]
+            .map(Double.init).memberValue]
     }
 
     /// What `utcOffset` asks of: a zone by its name - nil for the local one - on a day - nil for now.
-    public static func utcOffsetQuestion(_ call: HostActCall) -> (zone: String?, day: CalendarDate?) {
-        (call.arguments.value(0)?.string, call.arguments.value(1).flatMap { CalendarDate(memberValue: $0) })
+    public static func utcOffsetQuestion(_ call: HostActCall) -> (zone: String?, day: LocalDate?) {
+        (call.arguments.value(0)?.string, call.arguments.value(1).flatMap { LocalDate(memberValue: $0) })
     }
 
     /// The answer to `utcOffset`: how far the zone is from UTC, in minutes.
@@ -51,7 +53,7 @@
     }
 
     /// Why `utcOffset` fails for a day no calendar a toolkit holds has (`CalendarArithmetic.exists`).
-    public static func noDay(_ day: CalendarDate) -> ActFailure {
+    public static func noDay(_ day: LocalDate) -> ActFailure {
         ActFailure("no day \(day.year)-\(day.month)-\(day.day) stands in the calendar")
     }
 

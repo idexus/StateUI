@@ -41,6 +41,14 @@ enum GTKEnvironment {
             isScreenReaderOn: isScreenReaderOn, textScale: textScale))
     }
 
+    /// The device's clock: how many seconds its zone stands from UTC at a second since 1970, by GLib's database.
+    static let clock = HostLocalClock { second in
+        let zone = localZone()
+        defer { g_time_zone_unref(zone) }
+        let interval = g_time_zone_find_interval(zone, G_TIME_TYPE_UNIVERSAL, gint64(second))
+        return interval < 0 ? nil : Int(g_time_zone_get_offset(zone, interval))
+    }
+
     /// Calls `changed` whenever the desktop's style turns dark or light or its contrast changes, its accent changes
     /// where libadwaita offers one to choose, the power or the network change, or an accessibility setting does.
     static func watch(_ changed: @escaping @MainActor () -> Void) {

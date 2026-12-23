@@ -101,7 +101,7 @@ struct ReferenceRecorder: Sendable {
             target = String(target[..<os.upperBound]) + "\(system.majorVersion).\(system.minorVersion)"
         }
         #endif
-        for module in ["StateUI", "StateUITesting"] {
+        for module in ["StateUI", "StateUIFoundation", "StateUITesting"] {
             var args = ["-module-name", module, "-I", data.module, "-target", target, "-minimum-access-level", "public",
                         "-skip-synthesized-members", "-output-dir", scratch.path]
             if !data.sdk.isEmpty { args += ["-sdk", data.sdk] }

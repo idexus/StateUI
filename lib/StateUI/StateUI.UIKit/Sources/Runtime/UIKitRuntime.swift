@@ -517,6 +517,8 @@ final class UIKitRuntime {
 }
 
 extension UIKitRuntime: RuntimeToolkit {
+    var localClock: HostLocalClock { SystemFacts.clock }
+
     func presentRendered(touchedChrome: Bool) {
         if touchedChrome { synchronizeWindows() } else { tellStandingPhases() }
         for popover in runtime.tree.takeWaitingPopovers() { popover.uiKit.configurePopover() }

@@ -372,7 +372,10 @@ as GNOME's calendars do. Its day is written on the button in the user's own
 way - `%x` - and `"D"` writes the long form, the weekday and the month by
 name; another pattern writes the short form. GTK's calendar offers every
 day: the range lives in the host, and a day the user picks past it is moved
-to that end, as a day the program writes is.
+to that end, as a day the program writes is. An arrow of the month or the year
+takes the calendar's own day with it and tells no day selected, and a click on
+that day there tells nothing either: the host hears the arrows too, so the day
+the calendar shows selected is the picker's.
 
 GTK has no time picker. A TimePicker's face is the clock GNOME's own
 applications set a time with: the hour and the minute, each an upright

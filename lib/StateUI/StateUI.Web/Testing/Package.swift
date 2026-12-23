@@ -22,7 +22,7 @@ let package = Package(
             name: "StateUIWebTests",
             dependencies: [
                 "CWebTesting", .product(name: "StateUIWeb", package: "StateUIWeb"),
-                .product(name: "StateUIHostStatic", package: "StateUIHost"), .product(name: "StateUIStatic", package: "StateUIRoot"),
+                .product(name: "StateUIHostStatic", package: "StateUIHost"), .product(name: "StateUIFoundation", package: "StateUIRoot"), .product(name: "StateUIStatic", package: "StateUIRoot"),
                 .product(name: "StateUIConformance", package: "StateUIConformance"),
                 .product(name: "StateUITesting", package: "StateUITesting"),
             ],

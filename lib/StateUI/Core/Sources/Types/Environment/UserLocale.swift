@@ -32,6 +32,9 @@ public final class UserLocale {
 
     @State private var _timeZone: TimeZoneName?
 
+    /// The zone as a state, for a moment worked out in it.
+    var zone: Binding<TimeZoneName?> { $_timeZone }
+
     /// Whether the locale writes times as 14:30 rather than 2:30 PM.
     public internal(set) var uses24HourClock: Bool {
         get { _uses24HourClock }

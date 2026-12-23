@@ -123,6 +123,23 @@ extern "C" bool stateui_winui_utc_offset(char const *zone, int32_t year, int32_t
     }
 }
 
+extern "C" bool stateui_winui_utc_offset_at(int64_t second, int32_t *seconds) {
+    try {
+        UErrorCode status = U_ZERO_ERROR;
+        auto calendar = ucal_open(nullptr, 0, nullptr, UCAL_GREGORIAN, &status);
+        if (U_FAILURE(status)) return false;
+        ucal_setMillis(calendar, static_cast<UDate>(second) * 1000, &status);
+        auto offset = ucal_get(calendar, UCAL_ZONE_OFFSET, &status) + ucal_get(calendar, UCAL_DST_OFFSET, &status);
+        ucal_close(calendar);
+        if (U_FAILURE(status)) return false;
+        *seconds = offset / 1000;
+        return true;
+    } catch (...) {
+        report("reading the device's distance from UTC");
+        return false;
+    }
+}
+
 extern "C" void stateui_winui_announce(StateUIObjectRef handle, char const *utf8) {
     try {
         auto element = as<xaml::UIElement>(handle);

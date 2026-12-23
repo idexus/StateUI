@@ -542,6 +542,7 @@ enum JavaAPI {
     static let environment = Java.findClass("stateui/android/StateUIEnvironment")
     static let clock = Java.staticMethod(environment, "clock", "()[I")
     static let utcOffset = Java.staticMethod(environment, "utcOffset", "(Ljava/lang/String;III)I")
+    static let utcOffsetAt = Java.staticMethod(environment, "utcOffsetAt", "(J)I")
     static let hideKeyboard = Java.staticMethod(environment, "hideKeyboard", "(Landroid/view/View;)Z")
     static let useNightMode = Java.staticMethod(environment, "useNightMode", "(Landroid/content/Context;I)V")
     static let accent = Java.staticMethod(environment, "accent", "(Landroid/content/Context;)I")

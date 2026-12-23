@@ -37,6 +37,10 @@ let package = Package(
         // dynamically, so a dependency names StateUIStatic for `.wasi` alone.
         .library(name: "StateUI", type: .dynamic, targets: ["StateUI", "StateUIFoundation"]),
         .library(name: "StateUIStatic", type: .static, targets: ["StateUI", "StateUIFoundation"]),
+        // The model's days, times and zone names, and the platform's C library, for a package with no interface.
+        // An application with one has them through StateUI, the same types.
+        // Design: docs/design/foundation/c-library.md#one-copy-in-a-process
+        .library(name: "StateUIFoundation", targets: ["StateUIFoundation"]),
     ],
     // NO DEPENDENCIES, and it is worth a sentence: everything here is this
     // library's own code - state, the differ, the typed boundary, the views. A class's

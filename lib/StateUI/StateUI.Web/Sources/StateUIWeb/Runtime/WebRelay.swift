@@ -607,13 +607,20 @@ enum WebRelay {
     static var localDateTime: LocalDateTime {
         let read = numbers(7) { stateui_web_local_date_time($0) }.map { Int($0) }
         return LocalDateTime(
-            year: read[0], month: read[1], day: read[2], hour: read[3], minute: read[4], second: read[5],
-            millisecond: read[6])
+            date: LocalDate(year: read[0], month: read[1], day: read[2]),
+            time: LocalTime(hour: read[3], minute: read[4], second: read[5], millisecond: read[6]))
+    }
+
+    /// The device's clock: how many seconds its zone stands from UTC at a second since 1970. The browser's time field
+    /// sets the second where its time has one.
+    static let clock = HostLocalClock(setsSeconds: true) { second in
+        let offset = stateui_web_utc_offset_at(Double(second))
+        return offset.isFinite ? Int(offset) : nil
     }
 
     /// How far `zone` - the local one where nil - is from UTC at noon on `day` - now where nil - in minutes; nil
     /// for a zone the browser does not know.
-    static func utcOffset(of zone: String?, on day: CalendarDate?) -> Int? {
+    static func utcOffset(of zone: String?, on day: LocalDate?) -> Int? {
         let minutes = utf8(zone ?? "") {
             stateui_web_utc_offset($0, $1, Int32(day?.year ?? 0), Int32(day?.month ?? 0), Int32(day?.day ?? 0))
         }

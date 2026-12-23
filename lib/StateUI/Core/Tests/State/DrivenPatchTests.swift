@@ -271,8 +271,8 @@ final class DrivenPatchTests: XCTestCase {
 
     /// A day and a time the user picks: three lanes each, plain, both ways.
     func testAPickedDayAndTimeRegisterPlainBothWays() throws {
-        let due = State(wrappedValue: CalendarDate(year: 2026, month: 8, day: 2))
-        let alarm = State(wrappedValue: ClockTime(hour: 9, minute: 30, second: 5))
+        let due = State(wrappedValue: LocalDate(year: 2026, month: 8, day: 2))
+        let alarm = State(wrappedValue: LocalTime(hour: 9, minute: 30, second: 5))
 
         let page = try page(VStack {
             DatePicker(due.projectedValue).onDateChanged { _ in }
@@ -507,8 +507,8 @@ final class DrivenPatchTests: XCTestCase {
         let number = State(wrappedValue: 0.5)
         let flag = State(wrappedValue: true)
         let text = State(wrappedValue: "a")
-        let due = State(wrappedValue: CalendarDate(year: 2026, month: 8, day: 2))
-        let alarm = State(wrappedValue: ClockTime(hour: 9, minute: 30))
+        let due = State(wrappedValue: LocalDate(year: 2026, month: 8, day: 2))
+        let alarm = State(wrappedValue: LocalTime(hour: 9, minute: 30))
         let changed: [(Node, PropertyKey, String)] = [
             (Slider(number.projectedValue).node, RangeElementContract.value.token, "Slider"),
             (Stepper(number.projectedValue).node, RangeElementContract.value.token, "Stepper"),
@@ -569,7 +569,7 @@ final class DrivenPatchTests: XCTestCase {
         let flag = State(wrappedValue: true)
         let number = State(wrappedValue: 8.0)
         let color = State(wrappedValue: Color.red)
-        let day = State(wrappedValue: CalendarDate(year: 2026, month: 1, day: 1))
+        let day = State(wrappedValue: LocalDate(year: 2026, month: 1, day: 1))
         let look = State(wrappedValue: BarButtonStyle.plain)
         let edge = State(wrappedValue: ScrollEdgeTreatment.hard)
         let split = SidebarView { Text("x") } detail: { Text("y") }

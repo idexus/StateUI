@@ -596,6 +596,7 @@ extension State.Storage where Value: ChannelValue {
                     // kept state keeps where it is going. One the state refuses is put back where
                     // it stood, standing still, which the host hears as any write.
                     guard self?.admits(now.destination) ?? true else {
+                        Renderer.shared.refusedReports += 1
                         self?.hostSnap?(known.destination)
                         return
                     }
@@ -617,7 +618,10 @@ extension State.Storage where Value: ChannelValue {
                 beside.told = { [weak self, unowned beside] _, origin in
                     let value = Self.lifted(from: beside)
                     guard !known.stands(at: value) else { return }
-                    guard self?.admits(value) ?? true else { return known.followed?(known.destination) ?? () }
+                    guard self?.admits(value) ?? true else {
+                        Renderer.shared.refusedReports += 1
+                        return known.followed?(known.destination) ?? ()
+                    }
 
                     self?.hostSnap?(value)
                     self?.themed = nil
@@ -792,7 +796,9 @@ extension State.Storage where Value: CarriedValue {
         if origin == .user {
             switch conversion.writeBack(value, origin: .user) {
             case .landed: keep?(value)
-            case .refused(let why): complain(why)
+            case .refused(let why):
+                Renderer.shared.refusedReports += 1
+                complain(why)
             case .readOnly: break
             }
         }
@@ -848,6 +854,7 @@ extension State.Storage where Value: CarriedValue {
 
                 guard now != known.bytes else { return }
                 guard self?.admits(value) ?? true else {
+                    Renderer.shared.refusedReports += 1
                     return Renderer.shared.board.write(known.bytes, to: made)
                 }
 

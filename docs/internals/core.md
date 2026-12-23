@@ -3,8 +3,8 @@
 The core is the `StateUI` library, in `lib/StateUI/Core/Sources`: one
 library, the same on every platform, which every application and every host
 links - dynamically on a native platform, so a process holds one copy of
-StateUI's types, and into one WebAssembly module on the Web. It imports no
-Foundation and no platform framework, depends on no package and exports no C
+StateUI's types, and into one WebAssembly module on the Web. It takes `Date`
+alone of Foundation and imports no platform framework, depends on no package and exports no C
 function. It owns the UI tree, state, identity and diffing, the state side of
 the display cycle, the timing laws of motion, acts, scenes and sessions, and
 the element contracts every node type is declared by. It has two faces: the
@@ -208,7 +208,7 @@ author's open vocabulary as a `Name`, and absence as `.nothing`.
 | `Color/` | `Color`, `GradientStop`, `Brush`, `Material`, `Blur`, `Glass` | [color and theme](../design/types/color-and-theme.md), [brushes](../design/types/brushes.md); [styles and drawing](../interface/styles-and-drawing.md) |
 | `Drawing/` | `ImageSource`, `BoxShape`, `ContentMode`, the strokes, `Draw`, `DrawCommand`, `DrawingBuilder` | [drawing on a canvas](../design/types/drawing.md) |
 | `Text/` | `Name`, `FontAttributes`, `LineBreak`, `TextAlignment`, `TextCase`, `TextDecorations`, `InputPurpose`, `SubmitLabel`, `AccessibilityHeadingLevel` | [text and names](../design/types/values.md#text-and-names), [closed vocabularies](../design/types/vocabularies.md) |
-| `Time/` | `CalendarDate`, `ClockTime`, `WallClock`, `Weekday` | [dates and time](../design/types/dates-and-time.md) |
+| `Time/` | `LocalDate`, `LocalTime`, `SystemClock`, `Weekday` | [dates and time](../design/types/dates-and-time.md) |
 | `Motion/` | `MotionLaw`, `Easing`, `MotionValues`, `MotionLanes`; a view's `MotionPlan`, internal | [motion](../design/types/motion.md); [motion and channels](../concepts/motion-and-channels.md) |
 | `Gestures/` | `GesturePhase`, `PanUpdate`, `PinchUpdate`, `RotationUpdate`, `ScreenDirection`, `ScreenDirections` | [gestures](../design/types/gestures.md) |
 | `Environment/` | what the host knows - `Device` (`DeviceInfo`, `DeviceDisplay`, `Battery`, `Connectivity`), `UserLocale`, `ApplicationInfo` - their vocabularies and `Theme`; `StandardEnvironment`, internal | [the standard environment](../design/types/environment.md); [environment](../concepts/environment.md) |
@@ -679,7 +679,7 @@ never against a stored copy
   `APISurfaceTests` holds the public API to its two records, what an
   application writes and what an extension writes;
   `FoundationSurfaceTests` keeps `StateUIFoundation` the platform's C library
-  and nothing of its own;
+  and the model's four types;
   `DocumentLinksTests` follows every document's links; `WebPageTests` holds
   the page a Web head lays out; `LicenseTests` holds the SPDX lines;
   `NativeProjectTests` keeps each host a sibling package named only under its
@@ -730,7 +730,7 @@ A change to what StateUI promises is one vertical change, in one order:
 7. Give it a Gallery example and a handbook section, and render the
    dictionary again after each host's run.
 
-A removal takes the same road. The core never gains Foundation, a platform
+A removal takes the same road. The core never gains more of Foundation, a platform
 framework, a thread of its own, or output whose order a hash decides
 ([changing the public contract](../development.md#changing-the-public-contract),
 [contributing](../../CONTRIBUTING.md)).

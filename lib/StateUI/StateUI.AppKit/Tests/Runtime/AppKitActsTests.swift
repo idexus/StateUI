@@ -34,7 +34,7 @@ final class AppKitActsTests: XCTestCase {
         gregorian.timeZone = .current
         let read = host.actToolkit.localDateTime()
         let now = gregorian.dateComponents([.year, .month, .day], from: Date())
-        XCTAssertEqual([read.year, read.month, read.day], [now.year, now.month, now.day])
+        XCTAssertEqual([read.date.year, read.date.month, read.date.day], [now.year, now.month, now.day])
     }
 
     /// The civil clock at an instant is the Gregorian day and time in the zone asked.
@@ -43,8 +43,9 @@ final class AppKitActsTests: XCTestCase {
         let tokyo = try XCTUnwrap(TimeZone(identifier: "Asia/Tokyo"))
         XCTAssertEqual(
             SystemFacts.localDateTime(at: instant, in: tokyo),
-            LocalDateTime(year: 2026, month: 11, day: 9, hour: 21, minute: 30, second: 15, millisecond: 0))
-        XCTAssertEqual(SystemFacts.utcOffset(of: "Asia/Tokyo", on: CalendarDate(year: 2026, month: 11, day: 9)), 540)
+            LocalDateTime(
+                date: LocalDate(year: 2026, month: 11, day: 9), time: LocalTime(hour: 21, minute: 30, second: 15)))
+        XCTAssertEqual(SystemFacts.utcOffset(of: "Asia/Tokyo", on: LocalDate(year: 2026, month: 11, day: 9)), 540)
     }
 
     /// `focus` puts the keyboard on the handle's field and answers that it took

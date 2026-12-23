@@ -11,7 +11,7 @@ import UIKit
 @MainActor
 final class UIKitTimePickerView: UIDatePicker {
     /// What the picker does as the user picks a time.
-    var onSelectionChanged: ((ClockTime) -> Void)?
+    var onSelectionChanged: ((LocalTime) -> Void)?
 
     init() {
         super.init(frame: .zero)
@@ -27,11 +27,13 @@ final class UIKitTimePickerView: UIDatePicker {
         fatalError("UIKitTimePickerView is made in code")
     }
 
+    override func sizeThatFits(_ size: CGSize) -> CGSize { Self.size(super.sizeThatFits(.zero), in: size) }
+
     /// The time the picker shows.
-    var time: ClockTime { Self.time(of: date) }
+    var time: LocalTime { Self.time(of: date) }
 
     /// The time shown, added up from midnight around the day; none leaves the time shown.
-    func setTime(_ time: ClockTime?) {
+    func setTime(_ time: LocalTime?) {
         guard let time, let instant = Self.instant(of: CalendarArithmetic.clock(time)) else { return }
         date = instant
     }

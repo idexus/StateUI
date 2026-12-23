@@ -43,6 +43,17 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **A `Label` always says its picture, or that it has none.** `Label(item.title, icon: item.icon)` takes an optional
   picture as a model holds it, and `icon: nil` is the words alone, with no room, gap or alignment of a picture. A label
   written `icon: nil` keeps a style from giving its button or link one. Words that never have a picture are a `Text`.
+- **A day and a time say they are in no zone.** Three types are renamed, with no alias left; the compiler names every
+  place:
+
+  | Before | Now |
+  |---|---|
+  | `CalendarDate` | `LocalDate` |
+  | `ClockTime` | `LocalTime` |
+  | `WallClock`, the type of `application.clock` | `SystemClock` |
+
+  Their initializers, their texts and what a picker does with them stand as they stood. `TimeZoneName` keeps its name.
+  [Portable calendar values](docs/concepts/environment.md#portable-calendar-values)
 - **A key belongs to the field the user types into.** `.onKeyPressed` stands on `TextField`, `SearchField` and
   `TextEditor` alone and hears a key while the field holds the keyboard; a stack, a grid, a `Layout`, a list, a button
   and the other controls take none, and a key pressed while no field holds the keyboard reaches no view - it is a
@@ -1013,6 +1024,18 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### New
 
+- **A `DatePicker` and a `TimePicker` edit one `Date`.** `DatePicker($appointment.startsAt)` and
+  `TimePicker($appointment.startsAt)` show the day and the time of day a moment falls at in the device's zone, and each
+  writes the moment, keeping what it does not show down to the fraction of a second. The model needs no second field and
+  knows nothing of StateUI. A time the device's clock skips that day is refused, one it shows twice keeps its distance
+  from UTC, and a change of the device's zone moves the pickers and not the moment.
+  [One moment in two pickers](docs/interface/controls-and-input.md#one-moment-in-two-pickers)
+- **Models without an interface.** The package offers `StateUIFoundation` as a product of its own: `LocalDate`,
+  `LocalTime`, `LocalDateTime` - a day and a time in one value - and `TimeZoneName`, with the platform's C library, for a
+  package that links no renderer. `import StateUI` shows the four by itself.
+  [Which import and which type](docs/concepts/environment.md#foundation-boundary)
+- **The four are `Codable`, each as one string:** `"2026-12-24T14:30:15.237"`, milliseconds kept, whatever language the
+  device speaks.
 - **A test window's list rows stand at their measure.** A row of an `ItemsView` in a `TestWindow` stands at its own
   height, or at the measure a `TestLayout` gives its identifier, and the rows after it fill the room that is left; its
   cells are reused after a scroll, as a platform's are. A list's spacing stands between its rows and a grid's columns
@@ -1509,6 +1532,12 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 
 ### Fixed
 
+- **A `DatePicker` and a `TimePicker` stand in a row on iOS.** Beside anything in an `HStack` each asked for an endless
+  width and stood past the screen; each asks for its own.
+- **A picker on Linux follows the calendar's arrows.** A month or a year turned took the calendar's own day with it, and
+  a click on that day there told nobody: 15 January could not be picked after 15 July.
+- **A value a state refuses is no event.** A control's handler heard a value its state had refused and the control had
+  gone back from.
 - **Radio buttons keep their choice on Windows.** A `Picker` of the kind `.radio` whose options changed their words or
   their pictures showed nothing selected, and one whose `.onSelectionChanged` put another value back went on showing
   the user's. Both show the value the state holds.

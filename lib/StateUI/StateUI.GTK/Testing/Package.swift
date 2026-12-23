@@ -26,6 +26,7 @@ let package = Package(
             name: "StateUIGTKDriver",
             dependencies: [
                 "CGTKTesting", .product(name: "StateUIGTK", package: "StateUIGTK"),
+                .product(name: "StateUIFoundation", package: "StateUIRoot"),
                 .product(name: "StateUI", package: "StateUIRoot"),
                 .product(name: "StateUIHost", package: "StateUIHost"),
                 .product(name: "StateUIConformance", package: "StateUIConformance"),
@@ -38,6 +39,7 @@ let package = Package(
             dependencies: [
                 "StateUIGTKDriver", .product(name: "StateUIGTK", package: "StateUIGTK"),
                 .product(name: "StateUIWebViewGTK", package: "StateUIWebViewGTK"),
+                .product(name: "StateUIFoundation", package: "StateUIRoot"),
                 .product(name: "StateUI", package: "StateUIRoot"),
                 .product(name: "StateUIHost", package: "StateUIHost"),
                 .product(name: "StateUIConformance", package: "StateUIConformance"),

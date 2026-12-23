@@ -376,11 +376,12 @@ ticks.
 
 ## Foundation boundary
 
-The cross-platform StateUI module does not import Foundation. Application code
-may use Foundation for networking, serialization, and domain models. At the UI
+Application code may use Foundation for networking, serialization and domain
+models; which import a job needs is one table in
+[Environment](../concepts/environment.md#foundation-boundary). At the UI
 boundary use StateUI's portable values and execution primitives:
 
-- `CalendarDate` and `ClockTime` for picker state;
+- `LocalDate`, `LocalTime` or a `Date` for picker state;
 - `UserLocale` for host-normalized locale and zone facts, and `application.clock`
   for the time;
 - `Task.sleep` and `Ticker` for timing;

@@ -508,6 +508,8 @@ final class Catalog {
             samples: [
                 Sample(DatePickerSample()),
                 Sample(TimePickerSample()),
+                Sample(LocalDateTimeSample()),
+                Sample(MomentPickersSample()),
                 Sample(HostTimeSample()),
                 Sample(TickerSample()),
                 Sample(PollSample()),

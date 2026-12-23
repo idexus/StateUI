@@ -23,7 +23,7 @@ final class WebActToolkit: ActToolkit {
         WebRelay.localDateTime
     }
 
-    func utcOffset(of zone: String?, on day: CalendarDate?) -> Int? {
+    func utcOffset(of zone: String?, on day: LocalDate?) -> Int? {
         WebRelay.utcOffset(of: zone, on: day)
     }
 

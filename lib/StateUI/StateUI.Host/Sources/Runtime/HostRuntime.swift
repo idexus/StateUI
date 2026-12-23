@@ -59,7 +59,9 @@
     public let sessionPhases = SessionPhases()
 
     /// What the runtime shows and performs through: the toolkit's windows and its acts.
-    public weak var toolkit: (any RuntimeToolkit)?
+    public weak var toolkit: (any RuntimeToolkit)? {
+        didSet { if let toolkit { core.setLocalClock(toolkit.localClock) } }
+    }
 
     /// Work that waits for the layout pass under way to end.
     public let afterLayout = AfterLayout()

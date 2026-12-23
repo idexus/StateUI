@@ -109,6 +109,8 @@ final class Bench {
 
 /// No windows around the tree, and no acts performed: what a bench counts is the tree's.
 extension Bench: RuntimeToolkit {
+    var localClock: HostLocalClock { HostLocalClock { _ in 0 } }
+
     func presentRendered(touchedChrome: Bool) {}
     func presentFrame(movedChrome: Bool) {}
     func perform(_ call: HostActCall) {}

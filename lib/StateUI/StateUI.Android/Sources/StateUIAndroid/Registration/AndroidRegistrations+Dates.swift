@@ -12,7 +12,7 @@ extension AndroidRegistrations {
             let field = AndroidDateFieldView(.date)
             field.onSelectionChanged = { year, month, day in
                 reports.report(
-                    DatePickerContract.date, CalendarDate(year: year, month: month, day: day),
+                    DatePickerContract.date, LocalDate(year: year, month: month, day: day),
                     as: DatePickerContract.dateChanged)
             }
             field.onOpened = { reports.raise(PopupElementContract.opened) }
@@ -36,7 +36,7 @@ extension AndroidRegistrations {
             let field = AndroidDateFieldView(.time)
             field.onSelectionChanged = { hour, minute, _ in
                 reports.report(
-                    TimePickerContract.time, ClockTime(hour: hour, minute: minute), as: TimePickerContract.timeChanged)
+                    TimePickerContract.time, LocalTime(hour: hour, minute: minute), as: TimePickerContract.timeChanged)
             }
             field.onOpened = { reports.raise(PopupElementContract.opened) }
             field.onClosed = { reports.raise(PopupElementContract.closed) }

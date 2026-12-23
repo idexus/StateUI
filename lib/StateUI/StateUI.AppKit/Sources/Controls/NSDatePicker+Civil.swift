@@ -21,7 +21,7 @@ extension NSDatePicker {
     }
 
     /// The instant `day` stands at; nil where the calendar holds no such day.
-    func instant(of day: CalendarDate) -> Date? {
+    func instant(of day: LocalDate) -> Date? {
         guard let civil = calendar,
               let instant = civil.date(from: DateComponents(year: day.year, month: day.month, day: day.day, hour: 12))
         else { return nil }
@@ -29,20 +29,20 @@ extension NSDatePicker {
     }
 
     /// The instant `time` stands at, its hour and minute; the field shows no seconds.
-    func instant(of time: ClockTime) -> Date? {
+    func instant(of time: LocalTime) -> Date? {
         calendar?.date(from: DateComponents(year: 2001, month: 1, day: 1, hour: time.hour, minute: time.minute))
     }
 
     /// The day `instant` falls on.
-    func day(of instant: Date) -> CalendarDate {
+    func day(of instant: Date) -> LocalDate {
         let parts = (calendar ?? .current).dateComponents([.year, .month, .day], from: instant)
-        return CalendarDate(year: parts.year ?? 0, month: parts.month ?? 0, day: parts.day ?? 0)
+        return LocalDate(year: parts.year ?? 0, month: parts.month ?? 0, day: parts.day ?? 0)
     }
 
     /// The hour and minute `instant` shows.
-    func time(of instant: Date) -> ClockTime {
+    func time(of instant: Date) -> LocalTime {
         let parts = (calendar ?? .current).dateComponents([.hour, .minute], from: instant)
-        return ClockTime(hour: parts.hour ?? 0, minute: parts.minute ?? 0)
+        return LocalTime(hour: parts.hour ?? 0, minute: parts.minute ?? 0)
     }
 }
 

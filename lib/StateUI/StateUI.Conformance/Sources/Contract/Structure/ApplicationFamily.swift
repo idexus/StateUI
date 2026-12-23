@@ -645,7 +645,7 @@
             ConformanceCase("theHostTellsTheDayAndTheTimeOfDay", proves: [
                 VerdictSubject(ApplicationContract.currentTime),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
-                let said = Received<(CalendarDate, ClockTime)>()
+                let said = Received<(LocalDate, LocalTime)>()
                 s.start {
                     WithSessions { _, application in
                         VStack {
@@ -691,9 +691,9 @@
                             Button("Offsets", policy: .ignoreWhileRunning) {
                                 let tokyo = try await application.clock.utcOffset(of: "Asia/Tokyo")
                                 let winter = try await application.clock.utcOffset(
-                                    of: "Europe/Warsaw", on: CalendarDate(year: 2026, month: 1, day: 15))
+                                    of: "Europe/Warsaw", on: LocalDate(year: 2026, month: 1, day: 15))
                                 let summer = try await application.clock.utcOffset(
-                                    of: "Europe/Warsaw", on: CalendarDate(year: 2026, month: 7, day: 15))
+                                    of: "Europe/Warsaw", on: LocalDate(year: 2026, month: 7, day: 15))
                                 said.values.append([tokyo, winter, summer].map { $0.components.seconds / 60 })
                             }.id("ask")
                         }

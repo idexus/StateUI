@@ -4133,7 +4133,7 @@ enum Listings {
         """#,
         "DatePickerSample": #"""
         // Sources/Samples/DateTime/DatePickerSample.swift
-        @State private var due = CalendarDate(year: 2026, month: 8, day: 2)
+        @State private var due = LocalDate(year: 2026, month: 8, day: 2)
         @State private var chosen = ""
         @State private var picks = 0
 
@@ -4146,8 +4146,8 @@ enum Listings {
                 DatePicker($due)
                     .accessibilityIdentifier("datePicker.due")
                     .accessibilityLabel("Due date")
-                    .minimum(CalendarDate(year: 2020, month: 1, day: 1))
-                    .maximum(CalendarDate(year: 2030, month: 12, day: 31))
+                    .minimum(LocalDate(year: 2020, month: 1, day: 1))
+                    .maximum(LocalDate(year: 2030, month: 12, day: 31))
                     .format(.long)
                     .onDateChanged { date in
                         chosen = date.text
@@ -4166,7 +4166,7 @@ enum Listings {
 
                 // A day written from the TREE is not a pick: the field moves and
                 // the count stays where it is.
-                Button("Push it to New Year") { due = CalendarDate(year: 2027, month: 1, day: 1) }
+                Button("Push it to New Year") { due = LocalDate(year: 2027, month: 1, day: 1) }
                     .alignment(horizontal: .center)
             }
             .spacing(12)
@@ -7045,12 +7045,12 @@ enum Listings {
             let now = try await clock.now()
             let here = try await clock.utcOffset()
             let winter = try await clock.utcOffset(
-                on: CalendarDate(year: 2026, month: 1, day: 15))
+                on: LocalDate(year: 2026, month: 1, day: 15))
 
             // A day long before the zones: Warsaw's own mean time, as the zone
             // database keeps it for any year - the year 50 is the year 50.
             let ancient = try await clock.utcOffset(
-                of: "Europe/Warsaw", on: CalendarDate(year: 50, month: 7, day: 1))
+                of: "Europe/Warsaw", on: LocalDate(year: 50, month: 7, day: 1))
 
             season = "Offset now \(offsetText(here)), on 15 January \(offsetText(winter)), "
                 + "in Warsaw on 1 July 50 \(offsetText(ancient))"
@@ -7066,12 +7066,12 @@ enum Listings {
 
         /// The same time of day, seen from another zone: seconds since midnight plus
         /// the difference between the two offsets, wrapped into the day.
-        private func shifted(_ time: ClockTime, by difference: Duration) -> ClockTime {
+        private func shifted(_ time: LocalTime, by difference: Duration) -> LocalTime {
             let midnight = time.hour * 3600 + time.minute * 60 + time.second
             let moved = midnight + Int(difference.components.seconds)
             let day = (moved % 86400 + 86400) % 86400
 
-            return ClockTime(hour: day / 3600, minute: (day % 3600) / 60, second: day % 60)
+            return LocalTime(hour: day / 3600, minute: (day % 3600) / 60, second: day % 60)
         }
 
         /// `UTC+05:30`, written by hand - a formatter is Foundation, and this sample is
@@ -9349,6 +9349,53 @@ enum Listings {
             count = 30
         }
         """#,
+        "LocalDateTimeSample": #"""
+        // Sources/Samples/DateTime/LocalDateTimeSample.swift
+        // `Visit` is a package's that has never heard of an interface: `var startsAt: LocalDateTime`, `var timeZone: TimeZoneName`.
+        import GalleryModels
+        import StateUI
+
+        extension SceneKey where Value == Visit {
+            static let visit = SceneKey("gallery.visit")
+        }
+
+        @State(sceneKey: .visit) private var visit = Self.christmasEve
+
+        /// Half past two in the afternoon, 15 seconds and 237 milliseconds.
+        private static let christmasEve = Visit(
+            startsAt: LocalDateTime(
+                date: LocalDate(year: 2026, month: 12, day: 24),
+                time: LocalTime(hour: 14, minute: 30, second: 15, millisecond: 237)),
+            timeZone: "Europe/Warsaw")
+
+        var body: some View {
+            VStack {
+                DebugInfoLabel()
+
+                HStack {
+                    DatePicker($visit.startsAt.date)
+                        .accessibilityIdentifier("visit.day")
+                        .accessibilityLabel("Day of the visit")
+
+                    TimePicker($visit.startsAt.time)
+                        .accessibilityIdentifier("visit.time")
+                        .accessibilityLabel("Time of the visit")
+                }
+                .spacing(12)
+                .wraps(true)
+                .alignment(horizontal: .center)
+
+                Text("\(visit.startsAt.date.text) at \(visit.startsAt.time.text), "
+                    + "\(visit.startsAt.time.millisecond) ms, \(visit.timeZone)")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
+
+                Button("Christmas Eve") { visit = Self.christmasEve }
+                    .alignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+        """#,
         "LocalDropSample": #"""
         // Sources/Samples/Gestures/LocalDropSample.swift
         enum LabelName: String, CaseIterable { case red = "Red", green = "Green", blue = "Blue" }
@@ -9406,11 +9453,11 @@ enum Listings {
         @State private var localization = Localization(
             ReportCatalog.self, language: .polish, formatLocale: "pl-PL")
         @State private var count = 22.0
-        private let prepared = CalendarDate(year: 2026, month: 10, day: 11)
+        private let prepared = LocalDate(year: 2026, month: 10, day: 11)
         private let recent = [
-            FileItem(name: "Plan.pdf", modified: CalendarDate(year: 2026, month: 9, day: 30)),
-            FileItem(name: "Budżet.xlsx", modified: CalendarDate(year: 2026, month: 10, day: 2)),
-            FileItem(name: "Notes.txt", modified: CalendarDate(year: 2026, month: 10, day: 9)),
+            FileItem(name: "Plan.pdf", modified: LocalDate(year: 2026, month: 9, day: 30)),
+            FileItem(name: "Budżet.xlsx", modified: LocalDate(year: 2026, month: 10, day: 2)),
+            FileItem(name: "Notes.txt", modified: LocalDate(year: 2026, month: 10, day: 9)),
         ]
 
         var body: some View {
@@ -9513,7 +9560,7 @@ enum Listings {
             typealias Catalog = ReportCatalog
 
             let heading: String
-            let prepared: Message<CalendarDate>
+            let prepared: Message<LocalDate>
             let fileCount: Message<Int>
             let recent: String
             let footer: String
@@ -9531,7 +9578,7 @@ enum Listings {
         /// A file the folder holds: data, so it reads the same in every language.
         struct FileItem: Hashable {
             let name: String
-            let modified: CalendarDate
+            let modified: LocalDate
         }
 
         /// The document: every word, plural form and date in it follows the nearest localization.
@@ -9540,7 +9587,7 @@ enum Listings {
             @Environment private var localization: Localization<ReportCatalog>
             let fileCount: Int
             let recent: [FileItem]
-            let prepared: CalendarDate
+            let prepared: LocalDate
 
             var body: some View {
                 VStack {
@@ -10514,6 +10561,70 @@ enum Listings {
                     .textColor(Palette.accent)
             }
             .spacing(12)
+        }
+        """#,
+        "MomentPickersSample": #"""
+        // Sources/Samples/DateTime/MomentPickersSample.swift
+        // `Date`'s own module, without the calendars and languages a Web module would carry with it.
+        #if canImport(FoundationEssentials)
+        import FoundationEssentials
+        #else
+        import Foundation
+        #endif
+        // `Appointment` is a package's that has never heard of an interface: `var startsAt: Date`.
+        import GalleryModels
+        import StateUI
+
+        @Environment(\.locale) private var locale
+        // 1 June 2026, 07:15:42.237 in UTC.
+        @State private var appointment = Appointment(startsAt: Date(timeIntervalSince1970: 1_780_298_142.237))
+        @State private var said = "Nothing picked yet"
+
+        var body: some View {
+            VStack {
+                DebugInfoLabel()
+
+                HStack {
+                    DatePicker($appointment.startsAt)
+                        .format(.long)
+                        .accessibilityIdentifier("moment.day")
+                        .accessibilityLabel("Day")
+                        .onDateChanged { said = "Day picked: \($0.text)" }
+
+                    TimePicker($appointment.startsAt)
+                        .accessibilityIdentifier("moment.time")
+                        .accessibilityLabel("Time")
+                        .onTimeChanged { said = "Time picked: \($0.text)" }
+                }
+                .spacing(12)
+                .wraps(true)
+                .alignment(horizontal: .center)
+
+                Text("\(seconds) seconds since 1970")
+                    .font(.size(17))
+                    .textAlignment(horizontal: .center)
+
+                Text("\(said), in \(locale.timeZone?.identifier ?? "the device's zone")")
+                    .font(.size(13))
+                    .textAlignment(horizontal: .center)
+
+                HStack {
+                    Button("An hour later") { appointment.startsAt.addTimeInterval(3_600) }
+
+                    Button("A week later") { appointment.startsAt.addTimeInterval(7 * 86_400) }
+                }
+                .spacing(10)
+                .wraps(true)
+                .alignment(horizontal: .center)
+            }
+            .spacing(12)
+        }
+
+        /// The moment itself, to the millisecond: what no picker shows stands as it stood.
+        private var seconds: String {
+            let milliseconds = Int64((appointment.startsAt.timeIntervalSince1970 * 1_000).rounded())
+            let part = String(1_000 + milliseconds % 1_000).dropFirst()
+            return "\(milliseconds / 1_000).\(part)"
         }
         """#,
         "MotionLawSample": #"""
@@ -16573,7 +16684,7 @@ enum Listings {
         """#,
         "TimePickerSample": #"""
         // Sources/Samples/DateTime/TimePickerSample.swift
-        @State private var alarm = ClockTime(hour: 7, minute: 30)
+        @State private var alarm = LocalTime(hour: 7, minute: 30)
         @State private var picks = 0
 
         var body: some View {
@@ -16592,11 +16703,11 @@ enum Listings {
                     .textAlignment(horizontal: .center)
 
                 HStack {
-                    Button("Morning") { alarm = ClockTime(hour: 7, minute: 30) }
+                    Button("Morning") { alarm = LocalTime(hour: 7, minute: 30) }
 
-                    Button("Lunch") { alarm = ClockTime(hour: 12, minute: 0) }
+                    Button("Lunch") { alarm = LocalTime(hour: 12, minute: 0) }
 
-                    Button("Evening") { alarm = ClockTime(hour: 21, minute: 5) }
+                    Button("Evening") { alarm = LocalTime(hour: 21, minute: 5) }
                 }
                 .spacing(10)
                 .wraps(true)

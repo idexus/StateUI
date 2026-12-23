@@ -300,14 +300,14 @@ final class HostActCallShapeTests: XCTestCase {
         HostBoundary.reply(answered, with: [.numbers([2026, 11, 9, 13.9999999, 30, 15, 250])])
         await settle()
         let time = try await read.value
-        XCTAssertEqual(time, ClockTime(hour: 14, minute: 30, second: 15, millisecond: 250))
+        XCTAssertEqual(time, LocalTime(hour: 14, minute: 30, second: 15, millisecond: 250))
     }
 
     func testAskingForAnOffsetCrossesWithItsArgumentsInPlace() async throws {
         try await check("utcOffset", [.string("Europe/Warsaw"), .numbers([2026, 1, 15])]) {
             _ = try? await StandardEnvironment.application.clock.utcOffset(
                 of: "Europe/Warsaw",
-                on: CalendarDate(year: 2026, month: 1, day: 15))
+                on: LocalDate(year: 2026, month: 1, day: 15))
         }
     }
 

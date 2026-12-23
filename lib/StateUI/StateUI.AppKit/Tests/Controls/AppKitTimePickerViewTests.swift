@@ -16,9 +16,9 @@ final class AppKitTimePickerViewTests: XCTestCase {
     func testATimeIsAnHourAndAMinute() {
         let picker = AppKitTimePickerView()
 
-        picker.setTime(ClockTime(hour: 21, minute: 5, second: 30))
+        picker.setTime(LocalTime(hour: 21, minute: 5, second: 30))
 
-        XCTAssertEqual(picker.time, ClockTime(hour: 21, minute: 5))
+        XCTAssertEqual(picker.time, LocalTime(hour: 21, minute: 5))
         XCTAssertEqual(picker.datePickerElements, .hourMinute)
     }
 
@@ -27,25 +27,25 @@ final class AppKitTimePickerViewTests: XCTestCase {
     func testATimePastTheDayStandsInTheNext() {
         let picker = AppKitTimePickerView()
 
-        picker.setTime(ClockTime(hour: 25, minute: 99))
+        picker.setTime(LocalTime(hour: 25, minute: 99))
 
-        XCTAssertEqual(picker.time, ClockTime(hour: 2, minute: 39))
+        XCTAssertEqual(picker.time, LocalTime(hour: 2, minute: 39))
     }
 
     /// The time a user picks reaches the page's `onTimeChanged`.
     @MainActor
     func testATimeTheUserPicksReachesTheTimeHandler() throws {
-        let times = Received<ClockTime>()
+        let times = Received<LocalTime>()
         let host = AppKitRuntime.running {
-            TimePicker(ClockTime(hour: 7, minute: 30))
+            TimePicker(LocalTime(hour: 7, minute: 30))
                 .onTimeChanged { times.values.append($0) }
         }
         defer { host.finish() }
         let picker = try XCTUnwrap(host.nativeViews(AppKitTimePickerView.self).first)
 
-        picker.chooseForTesting(ClockTime(hour: 21, minute: 5))
+        picker.chooseForTesting(LocalTime(hour: 21, minute: 5))
 
-        XCTAssertEqual(times.values, [ClockTime(hour: 21, minute: 5)])
+        XCTAssertEqual(times.values, [LocalTime(hour: 21, minute: 5)])
     }
 }
 

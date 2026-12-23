@@ -130,6 +130,9 @@
         update(locale, \.languages, reported.languages)
     }
 
+    /// Takes the device's clock, which a picker of a `Date` asks as it is built and as the user picks.
+    public static func setLocalClock(_ clock: HostLocalClock) { DeviceMoment.clock = clock }
+
     /// The way the user's language is written, as the host last reported it.
     public static var languageDirection: LayoutDirection {
         StandardEnvironment.locale.writingDirection == .rightToLeft ? .rightToLeft : .leftToRight
@@ -302,6 +305,9 @@
     ) -> Bool {
         Renderer.shared.hostReported(value, through: attachment, origin: origin)
     }
+
+    /// How many of the user's values a state refused so far: a report that moved it is no event.
+    public static var refusedReports: Int { Renderer.shared.refusedReports }
 
     /// Reports the host-owned position of a moving property state.
     ///

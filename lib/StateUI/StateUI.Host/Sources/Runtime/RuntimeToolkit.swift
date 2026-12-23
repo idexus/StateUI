@@ -16,6 +16,9 @@
     /// bar's color, a window's frame.
     func presentFrame(movedChrome: Bool)
 
+    /// The device's clock: how far its zone is from UTC at a moment, which a picker of a `Date` asks at once.
+    var localClock: HostLocalClock { get }
+
     /// Performs an act the application called, on the interface its handler changed.
     func perform(_ call: HostActCall)
 

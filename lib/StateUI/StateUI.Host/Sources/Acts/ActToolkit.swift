@@ -15,7 +15,7 @@
 
     /// How far `zone` - the local one where nil - is from UTC at `day`'s noon - now where nil - in minutes; nil for a
     /// zone the platform does not know.
-    func utcOffset(of zone: String?, on day: CalendarDate?) -> Int?
+    func utcOffset(of zone: String?, on day: LocalDate?) -> Int?
 
     /// Shows `question` to the user over `window` - the window they are in where nil - and calls `answered` with
     /// what they gave when they answer, or why the toolkit could not ask: the window element it asks in, which

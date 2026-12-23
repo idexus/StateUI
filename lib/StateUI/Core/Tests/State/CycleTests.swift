@@ -320,8 +320,8 @@ final class CycleTests: XCTestCase {
         trip(Color(hex: 0x40C0FF, opacity: 0.5))
         trip("a caption, ż and 漢")
         trip("")
-        trip(CalendarDate(year: 2026, month: 8, day: 2))
-        trip(ClockTime(hour: 9, minute: 30, second: 5))
+        trip(LocalDate(year: 2026, month: 8, day: 2))
+        trip(LocalTime(hour: 9, minute: 30, second: 5))
     }
 
     /// A TEXT TOLD WHOLE REPLACES THE IMAGE: what the user typed is as long

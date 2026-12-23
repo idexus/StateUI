@@ -98,7 +98,7 @@ struct TextStyleSpec {
 /// A file the folder holds: data, so it reads the same in every language.
 struct FileItem: Hashable {
     let name: String
-    let modified: CalendarDate
+    let modified: LocalDate
 }
 
 // Files/FilesResources.swift
@@ -180,9 +180,9 @@ struct FilesPage: View {
     @State private var query = ""
     @State private var showsReport = false
     private let files = [
-        FileItem(name: "Plan.pdf", modified: CalendarDate(year: 2026, month: 9, day: 30)),
-        FileItem(name: "Budżet.xlsx", modified: CalendarDate(year: 2026, month: 10, day: 2)),
-        FileItem(name: "Notes.txt", modified: CalendarDate(year: 2026, month: 10, day: 9)),
+        FileItem(name: "Plan.pdf", modified: LocalDate(year: 2026, month: 9, day: 30)),
+        FileItem(name: "Budżet.xlsx", modified: LocalDate(year: 2026, month: 10, day: 2)),
+        FileItem(name: "Notes.txt", modified: LocalDate(year: 2026, month: 10, day: 9)),
     ]
 
     var body: some View {
@@ -267,7 +267,7 @@ struct ReportResources: LocalizedResources {
     typealias Catalog = AppCatalog
 
     let heading: String
-    let prepared: Message<CalendarDate>
+    let prepared: Message<LocalDate>
     let fileCount: Message<Int>
     let modifiedColumn: String
     let footer: String
@@ -340,13 +340,13 @@ struct ReportPage: View {
                 }
             }
 
-            ReportView(files: files, prepared: CalendarDate(year: 2026, month: 10, day: 11))
+            ReportView(files: files, prepared: LocalDate(year: 2026, month: 10, day: 11))
                 .environment(report)
 
             Grid {
-                ReportView(files: files, prepared: CalendarDate(year: 2026, month: 10, day: 11))
+                ReportView(files: files, prepared: LocalDate(year: 2026, month: 10, day: 11))
                     .environment(report.speaking(.english))
-                ReportView(files: files, prepared: CalendarDate(year: 2026, month: 10, day: 11))
+                ReportView(files: files, prepared: LocalDate(year: 2026, month: 10, day: 11))
                     .environment(report.speaking(.polish))
                     .gridColumn(1)
             }
@@ -362,7 +362,7 @@ struct ReportView: View {
     @Environment private var res: ReportResources
     @Environment private var localization: Localization<AppCatalog>
     let files: [FileItem]
-    let prepared: CalendarDate
+    let prepared: LocalDate
 
     var body: some View {
         VStack {
@@ -521,15 +521,15 @@ enum ShopCatalog: LanguageCatalog {
 @MainActor
 func written() -> [String] {
     let localization = Localization(ShopCatalog.self, language: .english, formatLocale: "pl-PL")
-    let day = CalendarDate(year: 2026, month: 9, day: 30)
+    let day = LocalDate(year: 2026, month: 9, day: 30)
 
     return [
         localization.number(12_345.5),                      // 12 345,5
         localization.percent(0.25),                         // 25%
         localization.date(day, format: .long),               // 30 September 2026
         localization.date(day, format: .short),              // 30.09.2026
-        localization.time(ClockTime(hour: 7, minute: 30)),  // 07:30
-        localization.time(ClockTime(hour: 7, minute: 30, second: 5), format: .medium),  // 07:30:05
+        localization.time(LocalTime(hour: 7, minute: 30)),  // 07:30
+        localization.time(LocalTime(hour: 7, minute: 30, second: 5), format: .medium),  // 07:30:05
         localization.list(["Ania", "Basia", "Celina"]),     // Ania, Basia, and Celina
     ]
 }

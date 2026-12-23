@@ -17,7 +17,7 @@ let package = Package(
     targets: [
         .target(
             name: "StateUIApple",
-            dependencies: [.product(name: "StateUI", package: "StateUIRoot"),
+            dependencies: [.product(name: "StateUIFoundation", package: "StateUIRoot"), .product(name: "StateUI", package: "StateUIRoot"),
                 .product(name: "StateUIHost", package: "StateUIHost")],
             path: "Sources",
             swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")],

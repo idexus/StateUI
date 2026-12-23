@@ -1,0 +1,62 @@
+swift.conformance LocalDate: Swift.Comparable
+swift.conformance LocalDate: Swift.Decodable
+swift.conformance LocalDate: Swift.Encodable
+swift.conformance LocalDate: Swift.Equatable
+swift.conformance LocalDate: Swift.Hashable
+swift.conformance LocalDate: Swift.Sendable
+swift.conformance LocalDateTime: Swift.Comparable
+swift.conformance LocalDateTime: Swift.Decodable
+swift.conformance LocalDateTime: Swift.Encodable
+swift.conformance LocalDateTime: Swift.Equatable
+swift.conformance LocalDateTime: Swift.Hashable
+swift.conformance LocalDateTime: Swift.Sendable
+swift.conformance LocalTime: Swift.Comparable
+swift.conformance LocalTime: Swift.Decodable
+swift.conformance LocalTime: Swift.Encodable
+swift.conformance LocalTime: Swift.Equatable
+swift.conformance LocalTime: Swift.Hashable
+swift.conformance LocalTime: Swift.Sendable
+swift.conformance TimeZoneName: Swift.CustomStringConvertible
+swift.conformance TimeZoneName: Swift.Decodable
+swift.conformance TimeZoneName: Swift.Encodable
+swift.conformance TimeZoneName: Swift.Equatable
+swift.conformance TimeZoneName: Swift.ExpressibleByExtendedGraphemeClusterLiteral
+swift.conformance TimeZoneName: Swift.ExpressibleByStringLiteral
+swift.conformance TimeZoneName: Swift.ExpressibleByUnicodeScalarLiteral
+swift.conformance TimeZoneName: Swift.Hashable
+swift.conformance TimeZoneName: Swift.Sendable
+swift.func.op LocalDate.<(_:_:): static func < (left: LocalDate, right: LocalDate) -> Bool
+swift.func.op LocalDateTime.<(_:_:): static func < (left: LocalDateTime, right: LocalDateTime) -> Bool
+swift.func.op LocalTime.<(_:_:): static func < (left: LocalTime, right: LocalTime) -> Bool
+swift.init LocalDate.init(_:): init?(_ text: String)
+swift.init LocalDate.init(from:): init(from decoder: any Decoder) throws
+swift.init LocalDate.init(year:month:day:): init(year: Int, month: Int, day: Int)
+swift.init LocalDateTime.init(date:time:): init(date: LocalDate, time: LocalTime)
+swift.init LocalDateTime.init(from:): init(from decoder: any Decoder) throws
+swift.init LocalTime.init(_:): init?(_ text: String)
+swift.init LocalTime.init(from:): init(from decoder: any Decoder) throws
+swift.init LocalTime.init(hour:minute:second:millisecond:): init(hour: Int, minute: Int, second: Int = 0, millisecond: Int = 0)
+swift.init TimeZoneName.init(_:): init(_ identifier: String)
+swift.init TimeZoneName.init(from:): init(from decoder: any Decoder) throws
+swift.init TimeZoneName.init(stringLiteral:): init(stringLiteral value: String)
+swift.method LocalDate.encode(to:): func encode(to encoder: any Encoder) throws
+swift.method LocalDateTime.encode(to:): func encode(to encoder: any Encoder) throws
+swift.method LocalTime.encode(to:): func encode(to encoder: any Encoder) throws
+swift.method TimeZoneName.encode(to:): func encode(to encoder: any Encoder) throws
+swift.property LocalDate.day: var day: Int
+swift.property LocalDate.month: var month: Int
+swift.property LocalDate.text: var text: String { get }
+swift.property LocalDate.year: var year: Int
+swift.property LocalDateTime.date: var date: LocalDate
+swift.property LocalDateTime.time: var time: LocalTime
+swift.property LocalTime.hour: var hour: Int
+swift.property LocalTime.millisecond: var millisecond: Int
+swift.property LocalTime.minute: var minute: Int
+swift.property LocalTime.second: var second: Int
+swift.property LocalTime.text: var text: String { get }
+swift.property TimeZoneName.description: var description: String { get }
+swift.property TimeZoneName.identifier: let identifier: String
+swift.struct LocalDate: struct LocalDate
+swift.struct LocalDateTime: struct LocalDateTime
+swift.struct LocalTime: struct LocalTime
+swift.struct TimeZoneName: struct TimeZoneName

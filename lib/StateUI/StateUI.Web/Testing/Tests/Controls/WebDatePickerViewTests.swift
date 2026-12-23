@@ -8,13 +8,13 @@ import XCTest
 /// A date field holds its day within the range, and writes itself only as the user leaves it.
 @MainActor
 final class WebDatePickerViewTests: XCTestCase {
-    private let due = CalendarDate(year: 2026, month: 8, day: 2)
-    private let last = CalendarDate(year: 2030, month: 12, day: 31)
+    private let due = LocalDate(year: 2026, month: 8, day: 2)
+    private let last = LocalDate(year: 2030, month: 12, day: 31)
 
-    private func picker(telling told: @escaping (CalendarDate) -> Void) -> WebDatePickerView {
+    private func picker(telling told: @escaping (LocalDate) -> Void) -> WebDatePickerView {
         let picker = WebDatePickerView()
         picker.onSelectionChanged = told
-        picker.setRange(earliest: CalendarDate(year: 2020, month: 1, day: 1), latest: last)
+        picker.setRange(earliest: LocalDate(year: 2020, month: 1, day: 1), latest: last)
         picker.setDate(due)
         return picker
     }
@@ -22,7 +22,7 @@ final class WebDatePickerViewTests: XCTestCase {
     /// A day typed past the range is told at its end, and the field shows that day once the user leaves it - not
     /// before, so a year typed digit by digit is not taken from under the user's keys.
     func testADayTypedPastTheRangeStandsAtItsEndOnceTheUserLeaves() {
-        var told: [CalendarDate] = []
+        var told: [LocalDate] = []
         let picker = picker { told.append($0) }
         defer { picker.release() }
 
@@ -36,7 +36,7 @@ final class WebDatePickerViewTests: XCTestCase {
 
     /// A field the user empties tells nothing and shows the day the picker holds once left.
     func testAFieldLeftEmptyShowsTheDayHeld() {
-        var told: [CalendarDate] = []
+        var told: [LocalDate] = []
         let picker = picker { told.append($0) }
         defer { picker.release() }
 
@@ -49,7 +49,7 @@ final class WebDatePickerViewTests: XCTestCase {
 
     /// The day the tree writes back after the user's pick is the one shown already: the field is left alone.
     func testTheDayToldIsNotWrittenBack() {
-        var told: [CalendarDate] = []
+        var told: [LocalDate] = []
         let picker = picker { told.append($0) }
         defer { picker.release() }
 

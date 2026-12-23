@@ -81,7 +81,8 @@ requirement.
 ## Keep the core platform-neutral
 
 Code under `lib/StateUI/Core/Sources` and `lib/StateUI/StateUI.Host/Sources` does not
-import Foundation or a platform UI framework. Each host is a sibling package of
+import a platform UI framework, nor Foundation but for `Date` in the three sources of
+the pickers of a moment. Each host is a sibling package of
 its own - `lib/StateUI/StateUI.AppKit`, `lib/StateUI/StateUI.UIKit`, `lib/StateUI/StateUI.Android`,
 `lib/StateUI/StateUI.WinUI`, `lib/StateUI/StateUI.GTK`, `lib/StateUI/StateUI.Web` - standing on the
 host layer, built by the `stateui` tool. Swift written for one host alone stands under

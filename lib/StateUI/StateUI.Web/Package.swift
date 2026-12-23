@@ -19,7 +19,7 @@ let package = Package(
         .systemLibrary(name: "CStateUIWeb", path: "Sources/CStateUIWeb"),
         .target(
             name: "StateUIWeb",
-            dependencies: ["CStateUIWeb", .product(name: "StateUIStatic", package: "StateUIRoot"),
+            dependencies: ["CStateUIWeb", .product(name: "StateUIFoundation", package: "StateUIRoot"), .product(name: "StateUIStatic", package: "StateUIRoot"),
                 .product(name: "StateUIHostStatic", package: "StateUIHost")],
             path: "Sources/StateUIWeb",
             swiftSettings: [.enableUpcomingFeature("NonisolatedNonsendingByDefault")]

@@ -162,8 +162,8 @@ final class ToolkitlessDriver: HostDriver {
             try step(up: up, on: element, in: runtime)
         case .pickDate(let day) where element.type == .datePicker:
             let range = (element.value(DatePickerContract.minimum.token), element.value(DatePickerContract.maximum.token))
-            guard CalendarArithmetic.held(day, earliest: range.0.flatMap(CalendarDate.init(memberValue:)),
-                                          latest: range.1.flatMap(CalendarDate.init(memberValue:))) == day else {
+            guard CalendarArithmetic.held(day, earliest: range.0.flatMap(LocalDate.init(memberValue:)),
+                                          latest: range.1.flatMap(LocalDate.init(memberValue:))) == day else {
                 throw DriverCannot("\(act) on \(element.type.name)", because: "its calendar offers no such day")
             }
             element.reportUserChange(DatePickerContract.date.token, .dateChanged, day.memberValue, in: runtime)
@@ -275,6 +275,9 @@ final class ToolkitlessDriver: HostDriver {
 /// No windows around the tree: the one window's page hears it is shown as a host's window shows it, what a test
 /// reads is the tree's, and an act - a question, a file - is answered as a host answers one it cannot perform.
 extension ToolkitlessDriver: RuntimeToolkit {
+    /// A test's device stands in UTC, wherever it runs.
+    var localClock: HostLocalClock { HostLocalClock { _ in 0 } }
+
     func presentRendered(touchedChrome: Bool) {
         guard let runtime else { return }
         let windows = runtime.tree.root?.windows ?? []

@@ -61,7 +61,7 @@ host does the formatting, where the calendar and the user's locale are, so
 month names and a 12- or 24-hour clock come out in the user's own terms. A
 picker has no `today` of its own: a page whose limit is the current day asks
 the host's clock for it - `try await application.clock.today()`, a
-`CalendarDate` - and holds that day in state.
+`LocalDate` - and holds that day in state.
 
 ## A picker selects a value
 

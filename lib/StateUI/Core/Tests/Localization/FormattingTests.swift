@@ -7,7 +7,7 @@ import XCTest
 /// Numbers, days, times and lists as each language and region writes them: the exact text, the same on every host.
 @MainActor
 final class FormattingTests: XCTestCase {
-    private let day = CalendarDate(year: 2026, month: 9, day: 30)
+    private let day = LocalDate(year: 2026, month: 9, day: 30)
 
     private func localization(_ language: TestLanguage, _ formats: LanguageTag) -> Localization<TestCatalog> {
         Localization(TestCatalog.self, language: language, formatLocale: formats)
@@ -106,15 +106,15 @@ final class FormattingTests: XCTestCase {
 
     func testTimesOfDay() {
         let english = localization(.english, "en-US"), polish = localization(.polish, "pl-PL")
-        let morning = ClockTime(hour: 7, minute: 30), evening = ClockTime(hour: 19, minute: 5)
+        let morning = LocalTime(hour: 7, minute: 30), evening = LocalTime(hour: 19, minute: 5)
 
         XCTAssertEqual(english.time(morning), "7:30\u{202F}AM")
         XCTAssertEqual(english.time(evening), "7:05\u{202F}PM")
-        XCTAssertEqual(english.time(ClockTime(hour: 0, minute: 15)), "12:15\u{202F}AM")
+        XCTAssertEqual(english.time(LocalTime(hour: 0, minute: 15)), "12:15\u{202F}AM")
         XCTAssertEqual(polish.time(morning), "07:30")
         XCTAssertEqual(polish.time(evening), "19:05")
-        XCTAssertEqual(english.time(ClockTime(hour: 19, minute: 5, second: 7), format: .medium), "7:05:07\u{202F}PM")
-        XCTAssertEqual(polish.time(ClockTime(hour: 7, minute: 30, second: 0), format: .medium), "07:30:00")
+        XCTAssertEqual(english.time(LocalTime(hour: 19, minute: 5, second: 7), format: .medium), "7:05:07\u{202F}PM")
+        XCTAssertEqual(polish.time(LocalTime(hour: 7, minute: 30, second: 0), format: .medium), "07:30:00")
     }
 
     func testLists() {
@@ -137,6 +137,6 @@ final class FormattingTests: XCTestCase {
                 isMetric: true, writingDirection: .leftToRight))
         }
 
-        XCTAssertEqual(Localization(TestCatalog.self).time(ClockTime(hour: 7, minute: 30)), "07:30")
+        XCTAssertEqual(Localization(TestCatalog.self).time(LocalTime(hour: 7, minute: 30)), "07:30")
     }
 }

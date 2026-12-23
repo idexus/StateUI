@@ -6,7 +6,8 @@ import XCTest
 
 /// The public API is recorded: every public declaration of `StateUI`, a line each, in two records -
 /// `lib/StateUI/exports/api/StateUI.txt`, what an application writes, and `StateUI.extending.txt`, what an author
-/// adding an element, a value or an application's acts writes - which `STATEUI_UPDATE_EXPORTS=1` writes.
+/// adding an element, a value or an application's acts writes - and of `StateUIFoundation`, the model's types, in its
+/// own, which `STATEUI_UPDATE_EXPORTS=1` writes.
 /// Design: docs/design/architecture.md#the-public-surface
 final class APISurfaceTests: XCTestCase {
     /// The record of what an application writes.
@@ -16,9 +17,13 @@ final class APISurfaceTests: XCTestCase {
     private static let extendingRecord = SourceTree.repository.appendingPathComponent(
         "lib/StateUI/exports/api/StateUI.extending.txt")
 
-    /// Both records' lines.
+    /// The record of the model's types, which a package with no interface writes with.
+    private static let foundationRecord = SourceTree.repository.appendingPathComponent(
+        "lib/StateUI/exports/api/StateUIFoundation.txt")
+
+    /// The lines of all that `import StateUI` shows an author.
     static func recorded() throws -> String {
-        try String(contentsOf: record, encoding: .utf8) + String(contentsOf: extendingRecord, encoding: .utf8)
+        try [record, extendingRecord, foundationRecord].map { try String(contentsOf: $0, encoding: .utf8) }.joined()
     }
 
     /// Every record's lines: StateUI's two, and each module a host's script records - its facade, a backend, the
@@ -180,7 +185,7 @@ final class APISurfaceTests: XCTestCase {
             line.contains("MemberValue") || line.replacing(/any (Reference)?WritableKeyPath/, with: "").contains(" any ")
         }
 
-        XCTAssertGreaterThan(application.count, 4_000, "the record holds almost nothing")
+        XCTAssertGreaterThan(application.count, 3_900, "the record holds almost nothing")
         XCTAssertEqual(offenders.map(String.init), [], "an application's surface names a host's value")
     }
 
@@ -311,7 +316,7 @@ final class APISurfaceTests: XCTestCase {
             if !isWritten && !isNamed { unmet.append(type.path) }
         }
 
-        XCTAssertGreaterThan(fields.count, 4_000, "the record holds almost nothing")
+        XCTAssertGreaterThan(fields.count, 3_900, "the record holds almost nothing")
         XCTAssertEqual(unmet.sorted(), [], "the application surface holds a type no application meets")
     }
 
@@ -361,6 +366,17 @@ final class APISurfaceTests: XCTestCase {
         for (record, lines) in [(Self.record, application), (Self.extendingRecord, extending)] {
             try Self.hold(lines, to: record)
         }
+    }
+
+    /// The module of the model's types opens those four and nothing else, as its record says; the C library it passes on is
+    /// no declaration of its.
+    func testTheModelsModuleOpensItsFourTypes() throws {
+        let surface = try Self.surface(module: "StateUIFoundation")
+        XCTAssertEqual(
+            surface.filter { $0.hasPrefix("swift.struct ") }.map { $0.dropFirst("swift.struct ".count).prefix { $0 != ":" } },
+            ["LocalDate", "LocalDateTime", "LocalTime", "TimeZoneName"])
+        XCTAssertEqual(surface.filter { $0.hasPrefix("swift.func ") || $0.hasPrefix("swift.protocol ") }, [])
+        try Self.hold(surface, to: Self.foundationRecord)
     }
 
     /// The module a host's script names - its facade, a backend, the testing module - says what its record says,

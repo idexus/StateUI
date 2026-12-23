@@ -20,7 +20,7 @@ the packages, what crosses between them, and where each part of the work runs.
         |
         |  depends on
         v
-  StateUI  (lib/StateUI/Core; no Foundation; every platform)
+  StateUI  (lib/StateUI/Core; `Date` alone of Foundation; every platform)
     Sources/Views, Types, Contracts       what an application writes with
     Sources/Core                          state, keys, diffing, cycles, the typed boundary
         |

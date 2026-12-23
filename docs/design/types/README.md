@@ -53,7 +53,7 @@ the member its contract declares, and the differ carries it to the host.
 
 ```text
   an application's value              Color(hex: 0x512BD4)   Insets(24)
-                                      .tailTruncation    CalendarDate(year: 2026, month: 8, day: 2)
+                                      .tailTruncation    LocalDate(year: 2026, month: 8, day: 2)
        |
        |  value.memberValue           the type says what it is
        v
@@ -86,11 +86,11 @@ declares their types, and the payload is read as exactly those or refused.
        v
   payload   [MemberValue]             [.numbers([2026, 8, 2])]
        |
-       |  MemberValues.decode as ElementEvent<DatePickerContract, CalendarDate>
+       |  MemberValues.decode as ElementEvent<DatePickerContract, LocalDate>
        |  one value of another shape refuses the whole payload,
        |  and the handler does not run
        v
-  CalendarDate(memberValue:)  ->  the handler's parameter
+  LocalDate(memberValue:)  ->  the handler's parameter
 ```
 
 An act's answer takes the same road: `application.clock.now()` reads its
@@ -105,7 +105,7 @@ numbers back as the types `ApplicationContract.currentTime` declares.
 | `.enumeration` | a member's number, or a flag set's bits | every closed vocabulary, `FontAttributes`, `ScreenDirections`, `SafeAreaEdges` |
 | `.number` | one number | `Double`, `Int`, a uniform `CornerRadius` |
 | `.bool` | true or false | `Bool` |
-| `.numbers` | a run of numbers in a stated order | `Insets`, `Rect`, `Point`, a list of points, `CalendarDate`, `ClockTime` |
+| `.numbers` | a run of numbers in a stated order | `Insets`, `Rect`, `Point`, a list of points, `LocalDate`, `LocalTime` |
 | `.strings` | a list of text | a `Picker`'s options |
 | `.color` | four channels | `Color` |
 | `.values` | parts of different kinds | `Brush`, `GridLength`, `BoxShape`, `ViewTransform`, a drawing |
@@ -123,14 +123,14 @@ text, and the host's state channel moves it. A value of numbers is a
 ([what a host reads lanes as](../core/state.md#what-a-host-reads-lanes-as)).
 
 ```text
-  @State var day = CalendarDate(year: 2026, month: 8, day: 2)
+  @State var day = LocalDate(year: 2026, month: 8, day: 2)
   DatePicker($day)
        |
        |  day.carried                 .lanes([2026, 8, 2])
        v
   the state image  <------------------------->  the host's state channel
        ^                                          |  sets the native control;
-       |  CalendarDate(carried:)                  |  the user's change comes
+       |  LocalDate(carried:)                  |  the user's change comes
        +------------------------------------------+  back as a report
 ```
 

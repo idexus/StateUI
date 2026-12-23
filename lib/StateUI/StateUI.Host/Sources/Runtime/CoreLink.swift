@@ -117,6 +117,9 @@
         HostBoundary.report(value, through: attachment, origin: origin)
     }
 
+    /// How many of the user's values a state refused so far: a report that moved it is no event.
+    public var refusedReports: Int { HostBoundary.refusedReports }
+
     /// Reports where a host-animated channel stands on the frame at `time`, and who moved it.
     @discardableResult
     public func report(
@@ -297,6 +300,9 @@
 
     /// Reports the user's locale.
     public func setUserLocale(_ reported: HostUserLocale) { HostBoundary.setUserLocale(reported) }
+
+    /// Takes the device's clock, which a picker of a `Date` asks.
+    public func setLocalClock(_ clock: HostLocalClock) { HostBoundary.setLocalClock(clock) }
 
     /// What a window's chrome says of its own controls, in the system's language.
     public var chromeWords: ChromeWords { HostBoundary.chromeWords }

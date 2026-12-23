@@ -360,6 +360,9 @@ STATEUI_WEB(local_date_time) void stateui_web_local_date_time(double *into);
 STATEUI_WEB(utc_offset) double stateui_web_utc_offset(
     const char *zone, int32_t length, int32_t year, int32_t month, int32_t day);
 
+/// How many seconds the device's zone stands from UTC at `second` since 1970; not a number where the browser cannot say.
+STATEUI_WEB(utc_offset_at) double stateui_web_utc_offset_at(double second);
+
 /// Tells a screen reader the words, through the page's polite live region.
 STATEUI_WEB(announce) void stateui_web_announce(const char *words, int32_t length);
 

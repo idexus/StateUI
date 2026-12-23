@@ -13,19 +13,19 @@ final class WinUIDatePickerViewTests: XCTestCase {
     /// stands at its end.
     func testADayNotInTheCalendarIsRefusedAndOnePastTheRangeStandsAtItsEnd() throws {
         try onUIThread {
-            let due = State(wrappedValue: CalendarDate(year: 2026, month: 2, day: 10))
+            let due = State(wrappedValue: LocalDate(year: 2026, month: 2, day: 10))
             let host = WinUIRuntime.running {
-                VStack { DatePicker(due.projectedValue).maximum(CalendarDate(year: 2026, month: 6, day: 30)) }
+                VStack { DatePicker(due.projectedValue).maximum(LocalDate(year: 2026, month: 6, day: 30)) }
             }
             let picker = try XCTUnwrap(host.views(WinUIDatePickerView.self).first)
 
-            due.wrappedValue = CalendarDate(year: 2026, month: 2, day: 31)
+            due.wrappedValue = LocalDate(year: 2026, month: 2, day: 31)
             for _ in 0..<10 { host.step() }
-            XCTAssertEqual(picker.date, CalendarDate(year: 2026, month: 2, day: 10), "February 31st refused")
+            XCTAssertEqual(picker.date, LocalDate(year: 2026, month: 2, day: 10), "February 31st refused")
 
-            due.wrappedValue = CalendarDate(year: 2026, month: 12, day: 24)
-            host.settle { picker.date != CalendarDate(year: 2026, month: 2, day: 10) }
-            XCTAssertEqual(picker.date, CalendarDate(year: 2026, month: 6, day: 30), "held at the latest day")
+            due.wrappedValue = LocalDate(year: 2026, month: 12, day: 24)
+            host.settle { picker.date != LocalDate(year: 2026, month: 2, day: 10) }
+            XCTAssertEqual(picker.date, LocalDate(year: 2026, month: 6, day: 30), "held at the latest day")
         }
     }
 
@@ -33,7 +33,7 @@ final class WinUIDatePickerViewTests: XCTestCase {
     /// the tree's, not the theme's.
     func testAColoredPickerKeepsItsGroundInEveryState() throws {
         try onUIThread {
-            let due = State(wrappedValue: CalendarDate(year: 2026, month: 2, day: 10))
+            let due = State(wrappedValue: LocalDate(year: 2026, month: 2, day: 10))
             let host = WinUIRuntime.running {
                 VStack {
                     DatePicker(due.projectedValue)
@@ -58,13 +58,13 @@ final class WinUIDatePickerViewTests: XCTestCase {
     /// The time a picker shows is added up from midnight around the day, as the host layer adds it.
     func testATimePastTheDayStandsInTheNext() throws {
         try onUIThread {
-            let at = State(wrappedValue: ClockTime(hour: 9, minute: 0))
+            let at = State(wrappedValue: LocalTime(hour: 9, minute: 0))
             let host = WinUIRuntime.running { VStack { TimePicker(at.projectedValue) } }
             let picker = try XCTUnwrap(host.views(WinUITimePickerView.self).first)
 
-            at.wrappedValue = ClockTime(hour: 25, minute: 30)
-            host.settle { picker.time != ClockTime(hour: 9, minute: 0) }
-            XCTAssertEqual(picker.time, ClockTime(hour: 1, minute: 30))
+            at.wrappedValue = LocalTime(hour: 25, minute: 30)
+            host.settle { picker.time != LocalTime(hour: 9, minute: 0) }
+            XCTAssertEqual(picker.time, LocalTime(hour: 1, minute: 30))
         }
     }
 }

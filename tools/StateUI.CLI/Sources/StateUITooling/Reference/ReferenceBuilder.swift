@@ -34,7 +34,7 @@ struct ReferenceBuilder {
                     guard let place = name.range(of: "/lib/StateUI/") else { return nil }
                     return String(name[name.index(after: place.lowerBound)...])
                 }
-                let module = file.hasPrefix("StateUITesting.") ? "StateUITesting" : "StateUI"
+                let module = ["StateUIFoundation", "StateUITesting"].first { file.hasPrefix($0 + ".") } ?? "StateUI"
                 index[module + "." + path.joined(separator: "."), default: []].append(
                     Comment(declaration: declaration, text: text, path: relative, line: line))
             }
@@ -46,7 +46,7 @@ struct ReferenceBuilder {
         let index = try comments(in: graphs)
         guard !index.isEmpty else { throw ReferenceIndex.issue("NO_GRAPH", "The compiler produced no symbols.") }
         var result: [ReferenceIndex.Symbol] = []
-        for module in ["StateUI", "StateUI.extending", "StateUITesting"] {
+        for module in ["StateUI", "StateUI.extending", "StateUIFoundation", "StateUITesting"] {
             let file = root.appendingPathComponent("lib/StateUI/exports/api/\(module).txt")
             let api = try String(contentsOf: file, encoding: .utf8)
             for raw in api.split(separator: "\n") {
@@ -56,7 +56,7 @@ struct ReferenceBuilder {
                 let kind = String(raw[..<split])
                 let name = String(raw[raw.index(after: split)..<end.lowerBound])
                 let signature = String(raw[end.upperBound...])
-                let owner = module == "StateUITesting" ? module : "StateUI"
+                let owner = module == "StateUI.extending" ? "StateUI" : module
                 let options = kind == "swift.conformance" ? [] : index[owner + "." + name] ?? []
                 let matches = options.filter { signature == $0.declaration || signature.hasPrefix($0.declaration + " in extension where ") }
                 let match = matches.count == 1 ? matches.first : (options.count == 1 ? options.first : nil)

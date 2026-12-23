@@ -22,6 +22,7 @@ let package = Package(
         .executableTarget(
             name: "StateUIUIKitTests",
             dependencies: [
+                .product(name: "StateUIFoundation", package: "StateUIRoot"),
                 .product(name: "StateUI", package: "StateUIRoot"),
                 .product(name: "StateUIUIKit", package: "StateUIUIKit"),
                 .product(name: "StateUIHost", package: "StateUIHost"),

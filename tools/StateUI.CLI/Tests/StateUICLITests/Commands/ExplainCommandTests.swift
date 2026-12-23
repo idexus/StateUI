@@ -35,7 +35,7 @@ final class ExplainCommandTests: XCTestCase {
         try files.createDirectory(at: api, withIntermediateDirectories: true)
         defer { try? files.removeItem(at: root) }
         let swift = try checkingTools(in: root)
-        for module in ["StateUI", "StateUI.extending", "StateUITesting"] {
+        for module in ["StateUI", "StateUI.extending", "StateUIFoundation", "StateUITesting"] {
             let text = module == "StateUI" ? "swift.struct Field: struct Field" : ""
             try Data(text.utf8).write(to: api.appendingPathComponent(module + ".txt"))
         }

@@ -10,7 +10,7 @@ import XCTest
 final class PickerRulesTests: XCTestCase {
     /// A day that is not in the calendar is refused; one past the range stands at its end; the ends stand in order.
     func testADayStandsInTheCalendarAndInItsRange() {
-        let day = { (year: Int, month: Int, day: Int) in CalendarDate(year: year, month: month, day: day) }
+        let day = { (year: Int, month: Int, day: Int) in LocalDate(year: year, month: month, day: day) }
         XCTAssertNil(CalendarArithmetic.held(day(2026, 2, 31), earliest: nil, latest: nil), "February 31st")
         XCTAssertNil(CalendarArithmetic.held(day(2026, 13, 1), earliest: nil, latest: nil), "a thirteenth month")
         XCTAssertNil(CalendarArithmetic.held(day(2026, 2, 29), earliest: nil, latest: nil), "no leap year")
@@ -30,21 +30,21 @@ final class PickerRulesTests: XCTestCase {
     /// A time is added up from midnight and stands within the day: past it from the next one, before it from the
     /// last.
     func testATimeStandsWithinTheDay() {
-        XCTAssertEqual(CalendarArithmetic.clock(ClockTime(hour: 7, minute: 30)), ClockTime(hour: 7, minute: 30))
-        XCTAssertEqual(CalendarArithmetic.clock(ClockTime(hour: 25, minute: 99)), ClockTime(hour: 2, minute: 39))
+        XCTAssertEqual(CalendarArithmetic.clock(LocalTime(hour: 7, minute: 30)), LocalTime(hour: 7, minute: 30))
+        XCTAssertEqual(CalendarArithmetic.clock(LocalTime(hour: 25, minute: 99)), LocalTime(hour: 2, minute: 39))
         XCTAssertEqual(
-            CalendarArithmetic.clock(ClockTime(hour: 0, minute: 0, second: -1)), ClockTime(hour: 23, minute: 59, second: 59))
-        XCTAssertEqual(CalendarArithmetic.clock(ClockTime(hour: 24, minute: 0, millisecond: 500)), ClockTime(hour: 0, minute: 0))
+            CalendarArithmetic.clock(LocalTime(hour: 0, minute: 0, second: -1)), LocalTime(hour: 23, minute: 59, second: 59))
+        XCTAssertEqual(CalendarArithmetic.clock(LocalTime(hour: 24, minute: 0, millisecond: 500)), LocalTime(hour: 0, minute: 0))
     }
 
     /// A time of any size stands within the day: its parts add up without overflowing.
     func testATimeOfAnySizeStandsWithinTheDay() {
         XCTAssertEqual(
-            CalendarArithmetic.clock(ClockTime(hour: .max, minute: .max, second: .max)),
-            ClockTime(hour: 16, minute: 37, second: 7))
+            CalendarArithmetic.clock(LocalTime(hour: .max, minute: .max, second: .max)),
+            LocalTime(hour: 16, minute: 37, second: 7))
         XCTAssertEqual(
-            CalendarArithmetic.clock(ClockTime(hour: .min, minute: .min, second: .min)),
-            ClockTime(hour: 6, minute: 21, second: 52))
+            CalendarArithmetic.clock(LocalTime(hour: .min, minute: .min, second: .min)),
+            LocalTime(hour: 6, minute: 21, second: 52))
     }
 
     /// What the program opens or closes is heard by nobody; what the user does is, the closing of what the program

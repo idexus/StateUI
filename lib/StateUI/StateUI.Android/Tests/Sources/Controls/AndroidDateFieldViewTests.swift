@@ -20,11 +20,11 @@ final class AndroidDateFieldViewTests: XCTestCase {
         onMainActor {
             let host = AndroidRuntime.running {
                 VStack {
-                    DatePicker(CalendarDate(year: 2026, month: 9, day: 24)).format(.short)
-                    TimePicker(ClockTime(hour: 7, minute: 5)).format(.short)
-                    DatePicker(CalendarDate(year: 2026, month: 9, day: 24)).format(.long)
-                    DatePicker(CalendarDate(year: 2026, month: 9, day: 24)).format(.medium)
-                    TimePicker(ClockTime(hour: 7, minute: 5)).format(.medium)
+                    DatePicker(LocalDate(year: 2026, month: 9, day: 24)).format(.short)
+                    TimePicker(LocalTime(hour: 7, minute: 5)).format(.short)
+                    DatePicker(LocalDate(year: 2026, month: 9, day: 24)).format(.long)
+                    DatePicker(LocalDate(year: 2026, month: 9, day: 24)).format(.medium)
+                    TimePicker(LocalTime(hour: 7, minute: 5)).format(.medium)
                 }
             }
             let fields = host.views(AndroidDateFieldView.self)
@@ -40,7 +40,7 @@ final class AndroidDateFieldViewTests: XCTestCase {
     /// The calendar's choice - its month counted from nought, as Android counts it - lands as the day it is.
     func testTheUsersDayReachesTheStateAndTheHandler() throws {
         try onMainActor {
-            let due = State(wrappedValue: CalendarDate(year: 2026, month: 9, day: 24))
+            let due = State(wrappedValue: LocalDate(year: 2026, month: 9, day: 24))
             let heard = Received<String>()
             let host = AndroidRuntime.running {
                 DatePicker(due.projectedValue).format(.long).onDateChanged { heard.values.append($0.text) }
@@ -49,7 +49,7 @@ final class AndroidDateFieldViewTests: XCTestCase {
 
             Java.call(field.reference, TestJava.onDateSet, .object(nil), .int(2027), .int(0), .int(15))
 
-            XCTAssertEqual(due.wrappedValue, CalendarDate(year: 2027, month: 1, day: 15))
+            XCTAssertEqual(due.wrappedValue, LocalDate(year: 2027, month: 1, day: 15))
             XCTAssertEqual(heard.values, ["2027-01-15"])
             XCTAssertTrue(field.text.contains("2027"), field.text)
         }
@@ -57,7 +57,7 @@ final class AndroidDateFieldViewTests: XCTestCase {
 
     func testTheUsersTimeReachesTheStateAndTheHandler() throws {
         try onMainActor {
-            let alarm = State(wrappedValue: ClockTime(hour: 7, minute: 0))
+            let alarm = State(wrappedValue: LocalTime(hour: 7, minute: 0))
             let heard = Received<Int>()
             let host = AndroidRuntime.running {
                 TimePicker(alarm.projectedValue).onTimeChanged { heard.values.append($0.hour * 60 + $0.minute) }
@@ -66,7 +66,7 @@ final class AndroidDateFieldViewTests: XCTestCase {
 
             Java.call(field.reference, TestJava.onTimeSet, .object(nil), .int(9), .int(30))
 
-            XCTAssertEqual(alarm.wrappedValue, ClockTime(hour: 9, minute: 30))
+            XCTAssertEqual(alarm.wrappedValue, LocalTime(hour: 9, minute: 30))
             XCTAssertEqual(heard.values, [570])
         }
     }

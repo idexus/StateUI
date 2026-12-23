@@ -1,21 +1,32 @@
 # Dates and time
 
-`CalendarDate` is a day, `ClockTime` a time of day, and `TimeZoneName` names
-a zone; the application's `clock` asks the host for the time and a zone's
-offset. None of them uses Foundation.
+`LocalDate` is a day, `LocalTime` a time of day, `LocalDateTime` the two
+together, and `TimeZoneName` names a zone: the model's values, declared in
+`StateUIFoundation` and seen through StateUI. The application's `clock` asks
+the host for the time and a zone's offset, and a picker of a `Date` asks it at
+once.
 
-## Without Foundation
+## Values without a zone
 
-StateUI's days and times are values of its own rather than Foundation's
-`Date`. Turning a Foundation date into text needs a date formatter, a date
-formatter needs ICU, and ICU is what the library cannot have: on Windows it
-ships as separate libraries, and a mismatched one takes the process down with
-nothing to diagnose. Three integers need none of that. Zero-padding a number
-is done by hand for the same reason.
+A day a person wrote down is no moment: turned into one it needs a zone, and a
+birthday then moves when the phone does. So the three `Local` types hold their
+numbers and nothing else - no zone, no offset, no hidden `Date` - and compare,
+hash and encode by those numbers. A model that needs the zone keeps its
+`TimeZoneName` beside the value. A moment is Foundation's `Date`, which
+everybody's models hold already.
+
+They stand in `StateUIFoundation`, which imports the C library and nothing
+else, so a package of models builds them with no renderer. What makes them a
+control's values - `HostRepresentable`, `LaneValue` - is StateUI's to say, in
+extensions beside its own protocols.
+
+Turning a date into text for the user needs a formatter, a formatter needs ICU,
+and that is the host's: it writes a picker's day in the user's language. The
+types write one fixed shape by hand.
 
 ## Three integers each way
 
-`CalendarDate` is a year, a month and a day; `ClockTime` an hour, a minute,
+`LocalDate` is a year, a month and a day; `LocalTime` an hour, a minute,
 a second and a millisecond. Each crosses as its integers - year, month, day,
 or hour, minute, second - which is also how a picker reports them back, so
 the two directions say the same thing and nothing has to agree about which
@@ -24,13 +35,38 @@ and refuses any other shape, so a report that does not read leaves the
 handler alone. On a carried state each lies as three lanes in the same
 order.
 
+## A day and a time in one
+
+`LocalDateTime` is a `LocalDate` and a `LocalTime`, two fields and no third:
+`$visit.startsAt.date` is a binding a `DatePicker` takes and `.time` one a
+`TimePicker` does, so neither needs an initializer of its own for the pair. It
+is also what a host's clock answers (`ActToolkit.localDateTime`), one sample of
+the day and the time together. Its order is the date's, then the time's, as
+written; it says nothing of which moment came first.
+
+## One string where it is kept
+
+Each of the four is encoded as one string in a single-value container, by code
+of its own: the synthesized form would write the fields' Swift names into the
+data. Reading takes what the text initializer takes, so `09:30` and
+`2026-8-2` read; writing gives the full shape, the milliseconds where there are
+some. `text` leaves the milliseconds out, so the encoder never writes it alone.
+
+A value is written only where its string reads back as that value
+(`WrittenAsText.write`): a negative hour or a thousand milliseconds fails the
+encoding, rather than coming back as another time. A day that does not exist is
+written, since nothing here holds a calendar: `2026-02-31` is a text of the
+right shape. A failed reading names the coding path and what the text should
+look like. `TimeZoneName` writes and reads any name: whether a zone is known is
+the reader's device's to say.
+
 ## Nothing checks the values
 
 Neither type checks that its numbers make a real day or time. February 31st
 crosses, and the host reads it as no day at all, which leaves the property
 unset: a `DatePicker` goes on showing the date it had. A host reads a time
 as a length of time since midnight, adding the three numbers up round the
-day (`CalendarArithmetic.clock`), so `ClockTime(hour: 25, minute: 99)`
+day (`CalendarArithmetic.clock`), so `LocalTime(hour: 25, minute: 99)`
 reaches a picker as 02:39 rather than being refused.
 
 ## Whole seconds
@@ -38,7 +74,56 @@ reaches a picker as 02:39 rather than being refused.
 A `TimePicker` picks hours and minutes on every platform and keeps nothing
 finer than a second, so a host is handed whole seconds: a time that crosses,
 or rides a carried state, comes back with a millisecond of 0. The
-millisecond is there for `application.clock.now()`.
+millisecond is there for `application.clock.now()`, and for the model that
+keeps it.
+
+## One moment in two pickers
+
+A picker of a `Date` is the picker of its day or its time: the same node and
+the same members, handed a state derived from the moment
+(`Binding.edited`, `DeviceMoment`). The derived state is a conversion with two
+sources, the moment and the locale's zone, so either changing works both
+pickers out again, no body is built and no event raised. It is kept on the
+moment's own storage under the part's name: every picker of one moment shares
+it.
+
+Its way back reads the moment as it stands then, never one caught at a render,
+lays the picked part in and hands the source one new moment, through the
+transaction every conversion's way back is ([the way
+back](../core/channels.md#the-way-back)). That is why a day and an hour picked
+between two frames both land, and why a field beside the moment in its record
+stands.
+
+`ZonedClock` is the arithmetic, in the core and once: the day and the second of
+the day a zone's clock shows at a whole second since 1970, and the moments at
+which it shows a given one. It asks the platform one thing, how far the zone is
+from UTC at a second, and decides the rest itself:
+
+- **The moments of a local time** are found by trying the distances in force a
+  day before and a day after it. One that reads back as the time asked is a
+  moment: none in an hour the clock skips, two in one it repeats. No day is
+  86,400 seconds long by assumption.
+- **A skipped time is refused.** Moving it an hour on would write a time nobody
+  picked. The way back proposes nothing (`BackCandidate.impossible`), the
+  picker stands at what the moment makes of it, and a report a state refused is
+  no event (`refusedReports`), so no handler hears a choice that was not made.
+- **A repeated time** keeps the distance the moment had, so an edit of the
+  minutes never jumps an hour; where neither moment has it, the earlier.
+- **The same part picked again** gives back the very same moment.
+
+The new moment is the old one and a whole number of seconds: its fraction is
+never rebuilt from milliseconds. The seconds a field does not set are kept, and
+the host says which fields do (`HostLocalClock.setsSeconds`, the Web's), since
+a reported zero alone cannot be told from no seconds at all.
+
+Seconds since 1970 are `Int64`: an `Int` on the Web has 32 bits.
+
+The question is asked at once rather than as an act: a picker is described with
+a day in hand, and each platform answers in a few instructions - `TimeZone` on
+Apple, `java.util.TimeZone`, ICU's calendar on Windows, GLib's zone, the
+browser's `getTimezoneOffset`. `RuntimeToolkit.localClock` requires it of every
+host. A moment outside the years 1 to 9999, or one the platform has no answer
+for, moves no picker and is said on the log.
 
 ## Text is not a display format
 
@@ -62,9 +147,11 @@ becoming a silent midnight.
 
 Reading a clock is the platform's business, and the core has none of its
 own: Foundation's calendar machinery arrives with ICU. The application's
-`clock` asks the host: one act answers the local day and time of day as seven
-numbers - year, month, day, hour, minute, second, millisecond - with nothing
-formatted or parsed, and `now()` and `today()` each read their part of it. The
+`clock`, a `SystemClock`, asks the host: one act answers the local day and time
+of day as seven numbers - year, month, day, hour, minute, second, millisecond -
+with nothing formatted or parsed, read into one `LocalDateTime`, of which
+`now()` and `today()` each hand on their part. Nothing is kept between two
+calls. The
 millisecond lets a clock sleep to the next whole second instead of drifting
 past it. The clock is a part of the application's session, as the clipboard
 is: an act belongs to a session, never to a type's static namespace.
@@ -89,8 +176,8 @@ ahead of any detection.
 
 ## An offset on a day
 
-`utcOffset` answers a `Duration` rather than a `ClockTime`: an offset can be
-negative, a `ClockTime` is a time of day, and `Duration` is the standard
+`utcOffset` answers a `Duration` rather than a `LocalTime`: an offset can be
+negative, a `LocalTime` is a time of day, and `Duration` is the standard
 library's own, needing no Foundation. The day decides the answer wherever
 summer time does, so the host reads the day at noon, the one hour no zone
 has ever moved. With no day the answer is the offset in effect now - what a

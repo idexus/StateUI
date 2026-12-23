@@ -22,9 +22,9 @@ private struct AskingPage: View {
                 let today = try await application.clock.today()
                 let tokyo = try await application.clock.utcOffset(of: "Asia/Tokyo")
                 let winter = try await application.clock.utcOffset(
-                    of: "Europe/Warsaw", on: CalendarDate(year: 2026, month: 1, day: 15))
+                    of: "Europe/Warsaw", on: LocalDate(year: 2026, month: 1, day: 15))
                 let summer = try await application.clock.utcOffset(
-                    of: "Europe/Warsaw", on: CalendarDate(year: 2026, month: 7, day: 15))
+                    of: "Europe/Warsaw", on: LocalDate(year: 2026, month: 7, day: 15))
                 said = "\((0..<24).contains(time.hour)) \(today.year >= 2026) \(tokyo.components.seconds / 60) "
                     + "\(winter.components.seconds / 60) \(summer.components.seconds / 60)"
             }

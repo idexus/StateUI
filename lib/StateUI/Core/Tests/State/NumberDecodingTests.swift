@@ -57,9 +57,9 @@ final class NumberDecodingTests: XCTestCase {
     }
 
     func testATimeOrADayWithNoWholeLaneComesBackAsNothing() {
-        XCTAssertNil(ClockTime(carried: .lanes([.nan, 0, 0])))
-        XCTAssertNil(CalendarDate(carried: .lanes([2026, .infinity, 1])))
-        XCTAssertEqual(CalendarDate(carried: .lanes([2026, 10, 9])), CalendarDate(year: 2026, month: 10, day: 9))
+        XCTAssertNil(LocalTime(carried: .lanes([.nan, 0, 0])))
+        XCTAssertNil(LocalDate(carried: .lanes([2026, .infinity, 1])))
+        XCTAssertEqual(LocalDate(carried: .lanes([2026, 10, 9])), LocalDate(year: 2026, month: 10, day: 9))
     }
 
     func testAColorChannelThatIsNoNumberIsNought() {

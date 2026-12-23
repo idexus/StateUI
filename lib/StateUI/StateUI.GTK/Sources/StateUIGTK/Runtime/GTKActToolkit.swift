@@ -26,14 +26,16 @@ final class GTKActToolkit: ActToolkit {
         let now = g_date_time_new_now(zone)!
         defer { g_date_time_unref(now) }
         return LocalDateTime(
-            year: Int(g_date_time_get_year(now)), month: Int(g_date_time_get_month(now)),
-            day: Int(g_date_time_get_day_of_month(now)), hour: Int(g_date_time_get_hour(now)),
-            minute: Int(g_date_time_get_minute(now)), second: Int(g_date_time_get_second(now)),
-            millisecond: Int(g_date_time_get_microsecond(now) / 1000))
+            date: LocalDate(
+                year: Int(g_date_time_get_year(now)), month: Int(g_date_time_get_month(now)),
+                day: Int(g_date_time_get_day_of_month(now))),
+            time: LocalTime(
+                hour: Int(g_date_time_get_hour(now)), minute: Int(g_date_time_get_minute(now)),
+                second: Int(g_date_time_get_second(now)), millisecond: Int(g_date_time_get_microsecond(now) / 1000)))
     }
 
     /// Taken at the day's noon, or now where no day is given; nil for a zone GLib does not know, or no such day.
-    func utcOffset(of name: String?, on day: CalendarDate?) -> Int? {
+    func utcOffset(of name: String?, on day: LocalDate?) -> Int? {
         guard let zone = name.map({ g_time_zone_new_identifier($0) }) ?? GTKEnvironment.localZone() else { return nil }
         defer { g_time_zone_unref(zone) }
 

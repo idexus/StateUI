@@ -1,6 +1,12 @@
 swift.associatedtype ChannelValue.Velocity: associatedtype Velocity : Equatable, Sendable = [Double]
 swift.associatedtype ContractMember.Owner: associatedtype Owner : Contract
 swift.class HostEventSubscription: @MainActor final class HostEventSubscription
+swift.conformance @StateUIFoundationLocalDate: StateUI.CarriedValue
+swift.conformance @StateUIFoundationLocalDate: StateUI.HostRepresentable
+swift.conformance @StateUIFoundationLocalDate: StateUI.LaneValue
+swift.conformance @StateUIFoundationLocalTime: StateUI.CarriedValue
+swift.conformance @StateUIFoundationLocalTime: StateUI.HostRepresentable
+swift.conformance @StateUIFoundationLocalTime: StateUI.LaneValue
 swift.conformance @SwiftArray: StateUI.HostRepresentable where Element : HostRepresentable
 swift.conformance @SwiftBool: StateUI.CarriedValue
 swift.conformance @SwiftBool: StateUI.HostRepresentable
@@ -122,9 +128,6 @@ swift.conformance ButtonMenuElement: StateUI.PropertyContainer
 swift.conformance ButtonMenuElementContract: StateUI.Contract
 swift.conformance ButtonProperties: StateUI.PropertyContainer
 swift.conformance ButtonRole: StateUI.HostRepresentable
-swift.conformance CalendarDate: StateUI.CarriedValue
-swift.conformance CalendarDate: StateUI.HostRepresentable
-swift.conformance CalendarDate: StateUI.LaneValue
 swift.conformance Canvas: StateUI.AutomationElement
 swift.conformance Canvas: StateUI.Element
 swift.conformance Canvas: StateUI.ElementView
@@ -169,9 +172,6 @@ swift.conformance ChoiceElementContract: StateUI.Contract
 swift.conformance ChosenFile: StateUI.HostRepresentable
 swift.conformance ClickElement: StateUI.PropertyContainer
 swift.conformance ClickElementContract: StateUI.Contract
-swift.conformance ClockTime: StateUI.CarriedValue
-swift.conformance ClockTime: StateUI.HostRepresentable
-swift.conformance ClockTime: StateUI.LaneValue
 swift.conformance Color: StateUI.CarriedValue
 swift.conformance Color: StateUI.ChannelValue
 swift.conformance Color: StateUI.HostRepresentable
@@ -1614,6 +1614,10 @@ swift.enum.case WebViewSource.address(_:): case address(String)
 swift.enum.case WebViewSource.html(_:baseAddress:): case html(String, baseAddress: String?)
 swift.func.op ControlChild.==(_:_:): static func == (lhs: ControlChild<Child>, rhs: ControlChild<Child>) -> Bool
 swift.func.op NodeType.<(_:_:): static func < (lhs: NodeType, rhs: NodeType) -> Bool
+swift.init @StateUIFoundationLocalDate.init(carried:): init?(carried: CarriedForm)
+swift.init @StateUIFoundationLocalDate.init(memberValue:): init?(memberValue: MemberValue)
+swift.init @StateUIFoundationLocalTime.init(carried:): init?(carried: CarriedForm)
+swift.init @StateUIFoundationLocalTime.init(memberValue:): init?(memberValue: MemberValue)
 swift.init @SwiftArray.init(memberValue:): init?(memberValue: MemberValue) in extension where Element : HostRepresentable
 swift.init @SwiftBool.init(carried:): init?(carried: CarriedForm)
 swift.init @SwiftBool.init(memberValue:): init?(memberValue: MemberValue)
@@ -1643,12 +1647,8 @@ swift.init BoxShape.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Brush.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ButtonKind.init(rawValue:): init?(rawValue: Int32)
 swift.init ButtonRole.init(rawValue:): init?(rawValue: Int32)
-swift.init CalendarDate.init(carried:): init?(carried: CarriedForm)
-swift.init CalendarDate.init(memberValue:): init?(memberValue: MemberValue)
 swift.init CarriedValue.init(carried:): init?(carried: CarriedForm)
 swift.init ChosenFile.init(memberValue:): init?(memberValue: MemberValue)
-swift.init ClockTime.init(carried:): init?(carried: CarriedForm)
-swift.init ClockTime.init(memberValue:): init?(memberValue: MemberValue)
 swift.init Color.init(carried:): init?(carried: CarriedForm)
 swift.init Color.init(memberValue:): init?(memberValue: MemberValue)
 swift.init ContentMode.init(rawValue:): init?(rawValue: Int32)
@@ -1805,6 +1805,10 @@ swift.method PropertyContainer.setValue(_:_:): @MainActor func setValue<Owner, V
 swift.method SplitViewLayout.encode(to:): func encode(to encoder: any Encoder) throws
 swift.method ToolbarGroup.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ToolbarGroup
 swift.method View.modified(_:): @MainActor func modified(_ change: (inout Node) -> Void) -> ModifiedContent<Self> in extension where Self.Modified == ModifiedContent<Self>
+swift.property @StateUIFoundationLocalDate.carried: var carried: CarriedForm { get }
+swift.property @StateUIFoundationLocalDate.memberValue: var memberValue: MemberValue { get }
+swift.property @StateUIFoundationLocalTime.carried: var carried: CarriedForm { get }
+swift.property @StateUIFoundationLocalTime.memberValue: var memberValue: MemberValue { get }
 swift.property @SwiftArray.memberValue: var memberValue: MemberValue { get } in extension where Element : HostRepresentable
 swift.property @SwiftBool.carried: var carried: CarriedForm { get }
 swift.property @SwiftBool.memberValue: var memberValue: MemberValue { get }
@@ -1827,15 +1831,11 @@ swift.property Area.memberValue: var memberValue: MemberValue { get }
 swift.property BoxShape.memberValue: var memberValue: MemberValue { get }
 swift.property Brush.memberValue: var memberValue: MemberValue { get }
 swift.property Button.node: @MainActor var node: Node
-swift.property CalendarDate.carried: var carried: CarriedForm { get }
-swift.property CalendarDate.memberValue: var memberValue: MemberValue { get }
 swift.property Canvas.node: @MainActor var node: Node
 swift.property Capsule.node: @MainActor var node: Node
 swift.property CarouselView.node: @MainActor var node: Node { get set }
 swift.property CarriedValue.carried: var carried: CarriedForm { get }
 swift.property ChosenFile.memberValue: var memberValue: MemberValue { get }
-swift.property ClockTime.carried: var carried: CarriedForm { get }
-swift.property ClockTime.memberValue: var memberValue: MemberValue { get }
 swift.property Color.carried: var carried: CarriedForm { get }
 swift.property Color.memberValue: var memberValue: MemberValue { get }
 swift.property ColorPicker.node: @MainActor var node: Node
@@ -2094,6 +2094,8 @@ swift.type.method Point.velocity(lanes:): static func velocity(lanes: [Double]) 
 swift.type.method Point.velocityLanes(_:): static func velocityLanes(_ velocity: Point) -> [Double]
 swift.type.method Rect.velocity(lanes:): static func velocity(lanes: [Double]) -> Rect
 swift.type.method Rect.velocityLanes(_:): static func velocityLanes(_ velocity: Rect) -> [Double]
+swift.type.property @StateUIFoundationLocalDate.lanes: static var lanes: Int { get }
+swift.type.property @StateUIFoundationLocalTime.lanes: static var lanes: Int { get }
 swift.type.property @SwiftBool.laneKind: static var laneKind: LaneKind { get }
 swift.type.property @SwiftBool.lanes: static var lanes: Int { get }
 swift.type.property @SwiftBool.persistentKind: static var persistentKind: PersistentKind { get }
@@ -2124,7 +2126,6 @@ swift.type.property ButtonMenuContract.layer: static let layer: ElementLayer
 swift.type.property ButtonMenuContract.members: static let members: [any ContractMember]
 swift.type.property ButtonMenuContract.nodeType: static let nodeType: NodeType
 swift.type.property ButtonMenuElementContract.members: static let members: [any ContractMember]
-swift.type.property CalendarDate.lanes: static var lanes: Int { get }
 swift.type.property Canvas.nodeType: @MainActor static var nodeType: NodeType { get }
 swift.type.property CanvasContract.layer: static let layer: ElementLayer
 swift.type.property CanvasContract.members: static let members: [any ContractMember]
@@ -2139,7 +2140,6 @@ swift.type.property CarriedValue.lanes: static var lanes: Int { get }
 swift.type.property CarriedValue.moving: static var moving: MotionValues { get }
 swift.type.property ChoiceElementContract.members: static let members: [any ContractMember]
 swift.type.property ClickElementContract.members: static let members: [any ContractMember]
-swift.type.property ClockTime.lanes: static var lanes: Int { get }
 swift.type.property Color.laneKind: static var laneKind: LaneKind { get }
 swift.type.property Color.lanes: static var lanes: Int { get }
 swift.type.property Color.moving: static var moving: MotionValues { get }

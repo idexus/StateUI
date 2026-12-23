@@ -16,7 +16,7 @@ final class UIKitAccessibilityTests: XCTestCase {
     func testAHiddenControlHidesItsOwnParts() throws {
         let host = UIKitRuntime.running {
             VStack {
-                DatePicker(State(wrappedValue: CalendarDate(year: 2026, month: 9, day: 28)).projectedValue)
+                DatePicker(State(wrappedValue: LocalDate(year: 2026, month: 9, day: 28)).projectedValue)
                     .accessibilityPresence(.hidden)
                 Spinner(true).accessibilityPresence(.hidden)
                 VStack { Text("Met") }.accessibilityPresence(.hidden)

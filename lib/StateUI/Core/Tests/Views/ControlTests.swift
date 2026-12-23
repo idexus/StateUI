@@ -185,10 +185,10 @@ final class ControlTests: XCTestCase {
                     .onClosed {}),
 
             ControlCase("DatePicker", source: "DatePicker.swift",
-                DatePicker(CalendarDate(year: 2026, month: 8, day: 2))
-                    .date(CalendarDate(year: 2026, month: 8, day: 9))
-                    .minimum(CalendarDate(year: 2026, month: 1, day: 1))
-                    .maximum(CalendarDate(year: 2026, month: 12, day: 31))
+                DatePicker(LocalDate(year: 2026, month: 8, day: 2))
+                    .date(LocalDate(year: 2026, month: 8, day: 9))
+                    .minimum(LocalDate(year: 2026, month: 1, day: 1))
+                    .maximum(LocalDate(year: 2026, month: 12, day: 31))
                     .format(.long)
                     .isOpen(false)
                     .onDateChanged { _ in }
@@ -196,8 +196,8 @@ final class ControlTests: XCTestCase {
                     .onClosed {}),
 
             ControlCase("TimePicker", source: "TimePicker.swift",
-                TimePicker(ClockTime(hour: 9, minute: 30))
-                    .time(ClockTime(hour: 21, minute: 5, second: 30))
+                TimePicker(LocalTime(hour: 9, minute: 30))
+                    .time(LocalTime(hour: 21, minute: 5, second: 30))
                     .format(.short)
                     .isOpen(false)
                     .onTimeChanged { _ in }
@@ -682,7 +682,7 @@ final class ControlTests: XCTestCase {
     /// A picker opened by a state is closed by the user into that state: `isOpen($x)` goes both ways.
     func testAPickerClosedByTheUserWritesItsState() {
         let showing = State(wrappedValue: true)
-        let day = State(wrappedValue: CalendarDate(year: 2026, month: 10, day: 18))
+        let day = State(wrappedValue: LocalDate(year: 2026, month: 10, day: 18))
         let renders = Renders()
 
         let patch = renders.render(DatePicker(day.projectedValue).isOpen(showing.projectedValue).node)
@@ -1127,11 +1127,11 @@ final class ControlTests: XCTestCase {
         let text = State("")
         let toggled = State(false)
         let volume = State(0.0)
-        let due = State(CalendarDate(year: 2026, month: 1, day: 1))
+        let due = State(LocalDate(year: 2026, month: 1, day: 1))
         let ticked = State(false)
         let servings = State(0.0)
         let query = State("")
-        let alarm = State(ClockTime(hour: 0, minute: 0))
+        let alarm = State(LocalTime(hour: 0, minute: 0))
 
         let renders = Renders()
 
@@ -1170,29 +1170,29 @@ final class ControlTests: XCTestCase {
         XCTAssertEqual(text.wrappedValue, "Notes")
         XCTAssertTrue(toggled.wrappedValue)
         XCTAssertEqual(volume.wrappedValue, 12.5)
-        XCTAssertEqual(due.wrappedValue, CalendarDate(year: 2026, month: 8, day: 2))
+        XCTAssertEqual(due.wrappedValue, LocalDate(year: 2026, month: 8, day: 2))
         XCTAssertTrue(ticked.wrappedValue)
         XCTAssertEqual(servings.wrappedValue, 4)
         XCTAssertEqual(query.wrappedValue, "al")
-        XCTAssertEqual(alarm.wrappedValue, ClockTime(hour: 9, minute: 30))
+        XCTAssertEqual(alarm.wrappedValue, LocalTime(hour: 9, minute: 30))
     }
 
     /// A day READS AND WRITES its text form - year, month and day, hyphen-separated,
     /// the year at least four digits and a minus before one before the first -
     /// and what it writes it reads back.
     func testADayIsReadAndWrittenAsYearMonthDay() {
-        XCTAssertEqual(CalendarDate(year: 2026, month: 8, day: 2).text, "2026-08-02")
-        XCTAssertEqual(CalendarDate("2026-8-2"), CalendarDate(year: 2026, month: 8, day: 2), "leading zeros or not")
-        XCTAssertEqual(CalendarDate(year: 987, month: 1, day: 5).text, "0987-01-05")
-        XCTAssertEqual(CalendarDate(year: -5, month: 3, day: 1).text, "-0005-03-01", "a minus before the digits")
-        XCTAssertEqual(CalendarDate("-2026-08-02")?.year, -2026)
+        XCTAssertEqual(LocalDate(year: 2026, month: 8, day: 2).text, "2026-08-02")
+        XCTAssertEqual(LocalDate("2026-8-2"), LocalDate(year: 2026, month: 8, day: 2), "leading zeros or not")
+        XCTAssertEqual(LocalDate(year: 987, month: 1, day: 5).text, "0987-01-05")
+        XCTAssertEqual(LocalDate(year: -5, month: 3, day: 1).text, "-0005-03-01", "a minus before the digits")
+        XCTAssertEqual(LocalDate("-2026-08-02")?.year, -2026)
 
         for day in [
-            CalendarDate(year: -5, month: 3, day: 1), CalendarDate(year: 0, month: 12, day: 31),
-            CalendarDate(year: 2026, month: 8, day: 2), CalendarDate(year: 12345, month: 6, day: 7),
-            CalendarDate(year: Int.min, month: 3, day: 1), CalendarDate(year: Int.max, month: 2, day: 29),
+            LocalDate(year: -5, month: 3, day: 1), LocalDate(year: 0, month: 12, day: 31),
+            LocalDate(year: 2026, month: 8, day: 2), LocalDate(year: 12345, month: 6, day: 7),
+            LocalDate(year: Int.min, month: 3, day: 1), LocalDate(year: Int.max, month: 2, day: 29),
         ] {
-            XCTAssertEqual(CalendarDate(day.text), day, "\(day.text) reads back as the day it was written from")
+            XCTAssertEqual(LocalDate(day.text), day, "\(day.text) reads back as the day it was written from")
         }
     }
 
@@ -1203,7 +1203,7 @@ final class ControlTests: XCTestCase {
             "2026--08-02", "2026-08-02-", "+2026-08-02", "2026-+8-02", "--2026-08-02", "2026-08", "2026/08/02",
             "2026-08-0x", "", "-", " 2026-08-02",
         ] {
-            XCTAssertNil(CalendarDate(text), text)
+            XCTAssertNil(LocalDate(text), text)
         }
     }
 
@@ -1213,40 +1213,40 @@ final class ControlTests: XCTestCase {
     /// `testATwoWayInputWritesBackWhatArrives`, which lands a time as three
     /// numbers, and the TimePicker case.
     func testATimeOfDayReadsAndWritesItsTextForm() {
-        XCTAssertEqual(ClockTime(hour: 9, minute: 5).text, "09:05:00")
-        XCTAssertEqual(ClockTime(hour: 21, minute: 5, second: 30).text, "21:05:30")
+        XCTAssertEqual(LocalTime(hour: 9, minute: 5).text, "09:05:00")
+        XCTAssertEqual(LocalTime(hour: 21, minute: 5, second: 30).text, "21:05:30")
 
         // Read back in the full form, and in the shorter one a hand would
         // write.
-        XCTAssertEqual(ClockTime("21:05:30"), ClockTime(hour: 21, minute: 5, second: 30))
-        XCTAssertEqual(ClockTime("09:30"), ClockTime(hour: 9, minute: 30))
+        XCTAssertEqual(LocalTime("21:05:30"), LocalTime(hour: 21, minute: 5, second: 30))
+        XCTAssertEqual(LocalTime("09:30"), LocalTime(hour: 9, minute: 30))
 
         // Nil rather than midnight, so a value that did not survive the trip is
         // visible.
-        XCTAssertNil(ClockTime("half past nine"))
-        XCTAssertNil(ClockTime("9"))
+        XCTAssertNil(LocalTime("half past nine"))
+        XCTAssertNil(LocalTime("9"))
 
-        XCTAssertLessThan(ClockTime(hour: 9, minute: 30), ClockTime(hour: 9, minute: 31))
+        XCTAssertLessThan(LocalTime(hour: 9, minute: 30), LocalTime(hour: 9, minute: 31))
 
         // Exactly three digits of millisecond, for text an author hands in.
         // now() answers as four numbers, not as this, and the text form drops
         // the milliseconds again on the way out.
         XCTAssertEqual(
-            ClockTime("21:05:30.125"),
-            ClockTime(hour: 21, minute: 5, second: 30, millisecond: 125))
-        XCTAssertEqual(ClockTime(hour: 9, minute: 5, second: 1, millisecond: 500).text, "09:05:01")
-        XCTAssertNil(ClockTime("21:05:30.12"), "two digits is a truncated value, not 120ms")
-        XCTAssertNil(ClockTime("21:05:30.abc"))
+            LocalTime("21:05:30.125"),
+            LocalTime(hour: 21, minute: 5, second: 30, millisecond: 125))
+        XCTAssertEqual(LocalTime(hour: 9, minute: 5, second: 1, millisecond: 500).text, "09:05:01")
+        XCTAssertNil(LocalTime("21:05:30.12"), "two digits is a truncated value, not 120ms")
+        XCTAssertNil(LocalTime("21:05:30.abc"))
 
         // Only digits, in every part, as a day reads: a sign, an empty part or
         // a separator at an end is no time.
         for text in ["+9:30", "09:-30", "09::30", "09:30:", ":09:30", "09:30:05.", "09:30:05.+12", "09:30:+5"] {
-            XCTAssertNil(ClockTime(text), text)
+            XCTAssertNil(LocalTime(text), text)
         }
 
         XCTAssertLessThan(
-            ClockTime(hour: 9, minute: 30, second: 1, millisecond: 100),
-            ClockTime(hour: 9, minute: 30, second: 1, millisecond: 200))
+            LocalTime(hour: 9, minute: 30, second: 1, millisecond: 100),
+            LocalTime(hour: 9, minute: 30, second: 1, millisecond: 200))
     }
 
     /// The rule that makes the two forms mix: a typed handler written after a

@@ -7,18 +7,18 @@ public protocol DatePickerProperties: PropertyContainer {}
 
 extension DatePickerProperties {
     /// The earliest day the calendar offers - everything before it is refused.
-    public func minimum(_ value: CalendarDate) -> Modified {
+    public func minimum(_ value: LocalDate) -> Modified {
         setValue(DatePickerContract.minimum, value)
     }
 
     /// The latest day the calendar offers - everything after it is refused.
     ///
     ///     DatePicker($birthday)
-    ///         .maximum(CalendarDate(year: 2026, month: 12, day: 31))
+    ///         .maximum(LocalDate(year: 2026, month: 12, day: 31))
     ///
     /// There is no `today` to hand: a page whose limit is the current day
     /// holds that day in state.
-    public func maximum(_ value: CalendarDate) -> Modified {
+    public func maximum(_ value: LocalDate) -> Modified {
         setValue(DatePickerContract.maximum, value)
     }
 
@@ -32,13 +32,13 @@ extension DatePickerProperties {
 
 /// A day, chosen from the platform's own calendar.
 ///
-///     @State private var birthday = CalendarDate(year: 1990, month: 6, day: 1)
+///     @State private var birthday = LocalDate(year: 1990, month: 6, day: 1)
 ///     …
 ///     DatePicker($birthday)
-///         .minimum(CalendarDate(year: 1900, month: 1, day: 1))
+///         .minimum(LocalDate(year: 1900, month: 1, day: 1))
 ///         .format(.long)
 ///
-/// The date is a `CalendarDate`: a year, a month and a day. The picker takes
+/// The date is a `LocalDate`: a year, a month and a day. The picker takes
 /// `.textColor` but has no `.text`, the field showing the formatted date.
 public struct DatePicker: ElementView, TextColorElement, FontElement, DatePickerProperties, FocusElement, PopupElement {
     /// The node this control describes.
@@ -51,23 +51,23 @@ public struct DatePicker: ElementView, TextColorElement, FontElement, DatePicker
 
     /// A picker showing `date`. One-way: what is chosen goes nowhere without
     /// `.onDateChanged`.
-    public init(_ date: CalendarDate) {
+    public init(_ date: LocalDate) {
         node = Node(contract: DatePickerContract.self)
         node.write(DatePickerContract.date, date)
     }
 
     /// Two-way: shows the date and writes back the one that is chosen.
-    public init(_ state: Binding<CalendarDate>) {
+    public init(_ state: Binding<LocalDate>) {
         self = DatePicker().date(state)
     }
 
     /// The day it shows.
-    func date(_ value: CalendarDate) -> Modified {
+    func date(_ value: LocalDate) -> Modified {
         setValue(DatePickerContract.date, value)
     }
 
     /// The day from a state carried both ways.
-    func date(_ state: Binding<CalendarDate>) -> Modified {
+    func date(_ state: Binding<LocalDate>) -> Modified {
         plain(.date, by: state, direction: .inOut)
     }
 
@@ -75,13 +75,13 @@ public struct DatePicker: ElementView, TextColorElement, FontElement, DatePicker
 
     /// Fires when a date is chosen. Runs after a binding's write, if there is
     /// one.
-    public func onDateChanged(_ handler: @escaping @MainActor (CalendarDate) throws -> Void) -> Modified {
+    public func onDateChanged(_ handler: @escaping @MainActor (LocalDate) throws -> Void) -> Modified {
         onEvent(DatePickerContract.dateChanged, handler)
     }
 
     /// The same, with a handler that awaits: its `policy` says what the event does when it comes
     /// again while a run is under way.
-    public func onDateChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<CalendarDate>) -> Modified {
+    public func onDateChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<LocalDate>) -> Modified {
         onEvent(DatePickerContract.dateChanged, policy: policy, handler)
     }
 
@@ -89,12 +89,12 @@ public struct DatePicker: ElementView, TextColorElement, FontElement, DatePicker
 
 extension DatePicker {
     /// `minimum` from a state, `$x`: the host sets each new earliest day as it stands.
-    public func minimum(_ state: Binding<CalendarDate>) -> Modified {
+    public func minimum(_ state: Binding<LocalDate>) -> Modified {
         twin(DatePickerContract.minimum, by: state)
     }
 
     /// `maximum` from a state, `$x`: the host sets each new latest day as it stands.
-    public func maximum(_ state: Binding<CalendarDate>) -> Modified {
+    public func maximum(_ state: Binding<LocalDate>) -> Modified {
         twin(DatePickerContract.maximum, by: state)
     }
 

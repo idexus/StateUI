@@ -35,13 +35,20 @@ public enum SystemFacts {
         let now = civil(in: zone).dateComponents(
             [.year, .month, .day, .hour, .minute, .second, .nanosecond], from: instant)
         return LocalDateTime(
-            year: now.year ?? 0, month: now.month ?? 0, day: now.day ?? 0, hour: now.hour ?? 0,
-            minute: now.minute ?? 0, second: now.second ?? 0, millisecond: (now.nanosecond ?? 0) / 1_000_000)
+            date: LocalDate(year: now.year ?? 0, month: now.month ?? 0, day: now.day ?? 0),
+            time: LocalTime(
+                hour: now.hour ?? 0, minute: now.minute ?? 0, second: now.second ?? 0,
+                millisecond: (now.nanosecond ?? 0) / 1_000_000))
+    }
+
+    /// The device's clock: how many seconds its zone stands from UTC at a second since 1970.
+    @MainActor public static let clock = HostLocalClock { second in
+        TimeZone.current.secondsFromGMT(for: Date(timeIntervalSince1970: Double(second)))
     }
 
     /// How many minutes the zone named `name` - the user's for nil - stands from UTC at noon on `day`, now for nil;
     /// nil for a name no zone has.
-    public static func utcOffset(of name: String?, on day: CalendarDate?) -> Int? {
+    public static func utcOffset(of name: String?, on day: LocalDate?) -> Int? {
         guard let zone = name.map(TimeZone.init(identifier:)) ?? TimeZone.current else { return nil }
         let date = day.flatMap {
             civil(in: zone).date(from: DateComponents(year: $0.year, month: $0.month, day: $0.day, hour: 12))

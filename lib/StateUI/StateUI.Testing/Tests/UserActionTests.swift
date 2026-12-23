@@ -12,7 +12,7 @@ final class UserActionTests: XCTestCase {
     private static let actions: [UserAction] = [
         .activate, .tap(count: 2), .toggle, .type("Ada"), .selectText(TextSelection(start: 1, count: 2)), .submit,
         .focus, .slide(to: 0.5), .step(up: true),
-        .choose("Week"), .pickDate(CalendarDate(year: 2026, month: 11, day: 9)), .pickTime(ClockTime(hour: 10, minute: 30)),
+        .choose("Week"), .pickDate(LocalDate(year: 2026, month: 11, day: 9)), .pickTime(LocalTime(hour: 10, minute: 30)),
         .pickColor(.blue), .performAccessibilityAction("Archive"), .adjust(.increment),
         .pressDown(at: Point(x: 10, y: 10)), .drag(to: Point(x: 30, y: 10)), .cancelPress,
         .pressDown(at: Point(x: 10, y: 10)), .lift,
@@ -161,19 +161,19 @@ final class UserActionTests: XCTestCase {
         let day = try window.element("pick.day")
         let time = try window.element("pick.time")
 
-        XCTAssertThrowsError(try day.performNow(.pickDate(CalendarDate(year: 2026, month: 7, day: 1)))) { error in
+        XCTAssertThrowsError(try day.performNow(.pickDate(LocalDate(year: 2026, month: 7, day: 1)))) { error in
             XCTAssertTrue("\(error)".contains("no such day"), "\(error)")
         }
-        XCTAssertThrowsError(try time.performNow(.pickTime(ClockTime(hour: 25, minute: 0)))) { error in
+        XCTAssertThrowsError(try time.performNow(.pickTime(LocalTime(hour: 25, minute: 0)))) { error in
             XCTAssertTrue("\(error)".contains("no such time"), "\(error)")
         }
-        try await day.perform(.pickDate(CalendarDate(year: 2026, month: 6, day: 3)))
-        try await time.perform(.pickTime(ClockTime(hour: 7, minute: 15)))
+        try await day.perform(.pickDate(LocalDate(year: 2026, month: 6, day: 3)))
+        try await time.perform(.pickTime(LocalTime(hour: 7, minute: 15)))
         try await window.element("pick.seeThrough").perform(.pickColor(Color(hex: 0xB22222, opacity: 0.4)))
         try await window.element("pick.opaque").perform(.pickColor(Color(hex: 0xB22222, opacity: 0.4)))
 
-        XCTAssertEqual(try day.value(DatePickerContract.date), CalendarDate(year: 2026, month: 6, day: 3))
-        XCTAssertEqual(try time.value(TimePickerContract.time), ClockTime(hour: 7, minute: 15))
+        XCTAssertEqual(try day.value(DatePickerContract.date), LocalDate(year: 2026, month: 6, day: 3))
+        XCTAssertEqual(try time.value(TimePickerContract.time), LocalTime(hour: 7, minute: 15))
         XCTAssertEqual(try window.element("pick.seeThrough").value(ColorPickerContract.color), Color(hex: 0xB22222, opacity: 0.4))
         XCTAssertEqual(try window.element("pick.opaque").value(ColorPickerContract.color), Color(hex: 0xB22222))
     }
@@ -243,8 +243,8 @@ private struct EveryActPage: View {
     @State private var level = 0.0
     @State private var count = 1.0
     @State private var span = "Day"
-    @State private var day = CalendarDate(year: 2026, month: 11, day: 8)
-    @State private var time = ClockTime(hour: 9, minute: 0)
+    @State private var day = LocalDate(year: 2026, month: 11, day: 8)
+    @State private var time = LocalTime(hour: 9, minute: 0)
     @State private var tint = Color.black
 
     var body: some View {
@@ -337,14 +337,14 @@ private struct SpanPage: View {
 
 /// A day picker ending in June, a time picker, and a color picker taking opacity beside one that does not.
 private struct PickingPage: View {
-    @State private var day = CalendarDate(year: 2026, month: 2, day: 10)
-    @State private var time = ClockTime(hour: 9, minute: 0)
+    @State private var day = LocalDate(year: 2026, month: 2, day: 10)
+    @State private var time = LocalTime(hour: 9, minute: 0)
     @State private var seeThrough = Color(hex: 0x4682B4)
     @State private var opaque = Color(hex: 0x4682B4)
 
     var body: some View {
         VStack {
-            DatePicker($day).maximum(CalendarDate(year: 2026, month: 6, day: 30)).accessibilityIdentifier("pick.day")
+            DatePicker($day).maximum(LocalDate(year: 2026, month: 6, day: 30)).accessibilityIdentifier("pick.day")
             TimePicker($time).accessibilityIdentifier("pick.time")
             ColorPicker($seeThrough).choosesOpacity(true).accessibilityIdentifier("pick.seeThrough")
             ColorPicker($opaque).accessibilityIdentifier("pick.opaque")

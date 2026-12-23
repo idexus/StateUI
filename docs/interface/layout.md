@@ -1637,7 +1637,9 @@ it stood at when the hand, a throw or a movement took it away, then each
 snap the run passes. The parameters' side of it is the way the run goes, so a pile can
 send the card that stood in front out that way - left as the hand moves the
 run on, right as it takes it back - and under the others, while the next
-comes up from beneath:
+comes up from beneath. Its `sin` and `abs` are the platform's C library, by one
+import on every platform
+([which import](../concepts/environment.md#foundation-boundary)):
 
 ```swift
 import StateUIFoundation

@@ -12,7 +12,7 @@ struct ReportResources: LocalizedResources {
     typealias Catalog = ReportCatalog
 
     let heading: String
-    let prepared: Message<CalendarDate>
+    let prepared: Message<LocalDate>
     let fileCount: Message<Int>
     let recent: String
     let footer: String

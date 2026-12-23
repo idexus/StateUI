@@ -26,8 +26,8 @@ public struct UserAction: Equatable, Sendable, CustomStringConvertible {
         case slide(to: Double)
         case step(up: Bool)
         case choose(String)
-        case pickDate(CalendarDate)
-        case pickTime(ClockTime)
+        case pickDate(LocalDate)
+        case pickTime(LocalTime)
         case pickColor(Color)
         case performAccessibilityAction(String)
         case adjust(AccessibilityAdjustment)
@@ -74,10 +74,10 @@ public struct UserAction: Equatable, Sendable, CustomStringConvertible {
     public static func choose(_ words: String) -> UserAction { UserAction(kind: .choose(words)) }
 
     /// A day picked from a date picker's calendar.
-    public static func pickDate(_ day: CalendarDate) -> UserAction { UserAction(kind: .pickDate(day)) }
+    public static func pickDate(_ day: LocalDate) -> UserAction { UserAction(kind: .pickDate(day)) }
 
     /// A time of day picked from a time picker's clock.
-    public static func pickTime(_ time: ClockTime) -> UserAction { UserAction(kind: .pickTime(time)) }
+    public static func pickTime(_ time: LocalTime) -> UserAction { UserAction(kind: .pickTime(time)) }
 
     /// A color picked in a color picker's panel.
     public static func pickColor(_ color: Color) -> UserAction { UserAction(kind: .pickColor(color)) }

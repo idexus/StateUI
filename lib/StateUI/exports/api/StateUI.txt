@@ -136,10 +136,6 @@ swift.conformance ButtonRole: Swift.RawRepresentable
 swift.conformance ButtonRole: Swift.Sendable
 swift.conformance Cadence: Swift.Equatable
 swift.conformance Cadence: Swift.Sendable
-swift.conformance CalendarDate: Swift.Comparable
-swift.conformance CalendarDate: Swift.Equatable
-swift.conformance CalendarDate: Swift.Hashable
-swift.conformance CalendarDate: Swift.Sendable
 swift.conformance Canvas: StateUI.View
 swift.conformance Canvas: StateUI.Views
 swift.conformance Canvas: Swift.Sendable
@@ -168,10 +164,6 @@ swift.conformance ClickElementContract: StateUI.Tier
 swift.conformance ClickElementContract: StateUI.WornContract
 swift.conformance ClickElementContract: Swift.Sendable
 swift.conformance Clipboard: Swift.Sendable
-swift.conformance ClockTime: Swift.Comparable
-swift.conformance ClockTime: Swift.Equatable
-swift.conformance ClockTime: Swift.Hashable
-swift.conformance ClockTime: Swift.Sendable
 swift.conformance Color: Swift.Equatable
 swift.conformance Color: Swift.Hashable
 swift.conformance Color: Swift.Sendable
@@ -948,6 +940,7 @@ swift.conformance Surface: StateUI.Views
 swift.conformance Surface: Swift.Sendable
 swift.conformance SurfaceContract: StateUI.WornContract
 swift.conformance SurfaceContract: Swift.Sendable
+swift.conformance SystemClock: Swift.Sendable
 swift.conformance TabView: StateUI.Arrangement
 swift.conformance TabView: StateUI.View
 swift.conformance TabView: StateUI.Views
@@ -1046,13 +1039,6 @@ swift.conformance TimePicker: StateUI.Views
 swift.conformance TimePicker: Swift.Sendable
 swift.conformance TimePickerContract: StateUI.WornContract
 swift.conformance TimePickerContract: Swift.Sendable
-swift.conformance TimeZoneName: Swift.CustomStringConvertible
-swift.conformance TimeZoneName: Swift.Equatable
-swift.conformance TimeZoneName: Swift.ExpressibleByExtendedGraphemeClusterLiteral
-swift.conformance TimeZoneName: Swift.ExpressibleByStringLiteral
-swift.conformance TimeZoneName: Swift.ExpressibleByUnicodeScalarLiteral
-swift.conformance TimeZoneName: Swift.Hashable
-swift.conformance TimeZoneName: Swift.Sendable
 swift.conformance TintElementContract: StateUI.Tier
 swift.conformance TintElementContract: StateUI.WornContract
 swift.conformance TintElementContract: Swift.Sendable
@@ -1130,7 +1116,6 @@ swift.conformance ViewTransform: Swift.Sendable
 swift.conformance VisualElementContract: StateUI.Tier
 swift.conformance VisualElementContract: StateUI.WornContract
 swift.conformance VisualElementContract: Swift.Sendable
-swift.conformance WallClock: Swift.Sendable
 swift.conformance WebNavigation: Swift.Equatable
 swift.conformance WebNavigation: Swift.Sendable
 swift.conformance WebNavigationEnd: Swift.Equatable
@@ -1738,8 +1723,6 @@ swift.func HStack(): @MainActor func HStack() -> Stack
 swift.func HStack(content:): @MainActor func HStack<Content>(@ViewBuilder content: @escaping () -> Content) -> Stack where Content : Views
 swift.func VStack(): @MainActor func VStack() -> Stack
 swift.func VStack(content:): @MainActor func VStack<Content>(@ViewBuilder content: @escaping () -> Content) -> Stack where Content : Views
-swift.func.op CalendarDate.<(_:_:): static func < (left: CalendarDate, right: CalendarDate) -> Bool
-swift.func.op ClockTime.<(_:_:): static func < (left: ClockTime, right: ClockTime) -> Bool
 swift.func.op GatePolicy.==(_:_:): static func == (one: GatePolicy, other: GatePolicy) -> Bool
 swift.init @_ConcurrencyTask.init(gate:operation:): @discardableResult @MainActor init(gate: Gate, operation: @escaping EventHandler) in extension where Failure == Never, Success == ()
 swift.init AccessibilitySettings.init(reducesMotion:prefersHigherContrast:isScreenReaderOn:textScale:): @MainActor init(reducesMotion: Bool = false, prefersHigherContrast: Bool = false, isScreenReaderOn: Bool = false, textScale: Double = 1)
@@ -1763,14 +1746,10 @@ swift.init Button.init(action:label:): @MainActor init(action: @escaping @MainAc
 swift.init Button.init(action:label:content:): @MainActor init<Content>(action: @escaping @MainActor @Sendable () throws -> Void, label: () -> Label, @ViewBuilder content: @escaping () -> Content) where Content : Views
 swift.init Button.init(policy:action:label:): @MainActor init(policy: GatePolicy, action: @escaping EventHandler, label: () -> Label)
 swift.init Button.init(policy:action:label:content:): @MainActor init<Content>(policy: GatePolicy, action: @escaping EventHandler, label: () -> Label, @ViewBuilder content: @escaping () -> Content) where Content : Views
-swift.init CalendarDate.init(_:): init?(_ text: String)
-swift.init CalendarDate.init(year:month:day:): init(year: Int, month: Int, day: Int)
 swift.init Canvas.init(drawing:): @MainActor init(@DrawingBuilder drawing: () -> [DrawCommand])
 swift.init Capsule.init(): @MainActor init()
 swift.init CarouselView.init(_:content:): @MainActor init<Content>(_ items: Items, @ViewBuilder content: @escaping (Items.Element) -> Content) where ID == Items.Element, Content : View
 swift.init CarouselView.init(_:id:content:): @MainActor init<Content>(_ items: Items, id: KeyPath<Items.Element, ID>, @ViewBuilder content: @escaping (Items.Element) -> Content) where Content : View
-swift.init ClockTime.init(_:): init?(_ text: String)
-swift.init ClockTime.init(hour:minute:second:millisecond:): init(hour: Int, minute: Int, second: Int = 0, millisecond: Int = 0)
 swift.init Color.init(hex:opacity:): init(hex: UInt32, opacity: Double = 1)
 swift.init Color.init(light:dark:): init(light: Color, dark: Color)
 swift.init Color.init(parsing:): init?(parsing text: String)
@@ -1779,8 +1758,10 @@ swift.init ColorPicker.init(_:): @MainActor init(_ color: Color)
 swift.init ColorPicker.init(_:): @MainActor init(_ state: Binding<Color>)
 swift.init Connectivity.init(networkAccess:transports:): @MainActor init(networkAccess: NetworkAccess = .unknown, transports: [NetworkTransport] = [])
 swift.init Control.init(): nonisolated init()
-swift.init DatePicker.init(_:): @MainActor init(_ date: CalendarDate)
-swift.init DatePicker.init(_:): @MainActor init(_ state: Binding<CalendarDate>)
+swift.init DatePicker.init(_:): @MainActor init(_ date: LocalDate)
+swift.init DatePicker.init(_:): @MainActor init(_ moment: Date)
+swift.init DatePicker.init(_:): @MainActor init(_ state: Binding<Date>)
+swift.init DatePicker.init(_:): @MainActor init(_ state: Binding<LocalDate>)
 swift.init DebugInspector.init(): @MainActor init()
 swift.init Device.init(info:display:battery:connectivity:accessibility:): @MainActor init(info: DeviceInfo = DeviceInfo(), display: DeviceDisplay = DeviceDisplay(), battery: Battery = Battery(), connectivity: Connectivity = Connectivity(), accessibility: AccessibilitySettings = AccessibilitySettings())
 swift.init DeviceDisplay.init(width:height:density:orientation:rotation:refreshRate:): @MainActor init(width: Double? = nil, height: Double? = nil, density: Double? = nil, orientation: DisplayOrientation = .unknown, rotation: DisplayRotation = .unknown, refreshRate: Double? = nil)
@@ -1931,10 +1912,10 @@ swift.init TextSelection.init(start:count:): init(start: Int = 0, count: Int = 0
 swift.init TextSpan.init(_:): @MainActor init(_ state: Binding<String>)
 swift.init TextSpan.init(_:): @MainActor init(_ text: String)
 swift.init Ticker.init(every:limit:onTick:): @MainActor init(every interval: Duration, limit: Int? = nil, onTick: Ticker.Tick? = nil)
-swift.init TimePicker.init(_:): @MainActor init(_ state: Binding<ClockTime>)
-swift.init TimePicker.init(_:): @MainActor init(_ time: ClockTime)
-swift.init TimeZoneName.init(_:): init(_ identifier: String)
-swift.init TimeZoneName.init(stringLiteral:): init(stringLiteral value: String)
+swift.init TimePicker.init(_:): @MainActor init(_ moment: Date)
+swift.init TimePicker.init(_:): @MainActor init(_ state: Binding<Date>)
+swift.init TimePicker.init(_:): @MainActor init(_ state: Binding<LocalTime>)
+swift.init TimePicker.init(_:): @MainActor init(_ time: LocalTime)
 swift.init Toggle.init(_:): @MainActor init(_ isOn: Bool)
 swift.init Toggle.init(_:): @MainActor init(_ state: Binding<Bool>)
 swift.init Toggle.init(_:isOn:): @MainActor init(_ text: Binding<String>, isOn: Binding<Bool>)
@@ -2049,13 +2030,13 @@ swift.method CorneredShape.miterLimit(_:): @MainActor func miterLimit(_ state: B
 swift.method CorneredShapeProperties.lineJoin(_:): @MainActor func lineJoin(_ value: LineJoin) -> Self.Modified
 swift.method CorneredShapeProperties.miterLimit(_:): @MainActor func miterLimit(_ value: Double) -> Self.Modified
 swift.method DatePicker.format(_:): @MainActor func format(_ state: Binding<DateFormat>) -> DatePicker.Modified
-swift.method DatePicker.maximum(_:): @MainActor func maximum(_ state: Binding<CalendarDate>) -> DatePicker.Modified
-swift.method DatePicker.minimum(_:): @MainActor func minimum(_ state: Binding<CalendarDate>) -> DatePicker.Modified
-swift.method DatePicker.onDateChanged(_:): @MainActor func onDateChanged(_ handler: @escaping @MainActor @Sendable (CalendarDate) throws -> Void) -> DatePicker.Modified
-swift.method DatePicker.onDateChanged(policy:_:): @MainActor func onDateChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<CalendarDate>) -> DatePicker.Modified
+swift.method DatePicker.maximum(_:): @MainActor func maximum(_ state: Binding<LocalDate>) -> DatePicker.Modified
+swift.method DatePicker.minimum(_:): @MainActor func minimum(_ state: Binding<LocalDate>) -> DatePicker.Modified
+swift.method DatePicker.onDateChanged(_:): @MainActor func onDateChanged(_ handler: @escaping @MainActor @Sendable (LocalDate) throws -> Void) -> DatePicker.Modified
+swift.method DatePicker.onDateChanged(policy:_:): @MainActor func onDateChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<LocalDate>) -> DatePicker.Modified
 swift.method DatePickerProperties.format(_:): @MainActor func format(_ format: DateFormat) -> Self.Modified
-swift.method DatePickerProperties.maximum(_:): @MainActor func maximum(_ value: CalendarDate) -> Self.Modified
-swift.method DatePickerProperties.minimum(_:): @MainActor func minimum(_ value: CalendarDate) -> Self.Modified
+swift.method DatePickerProperties.maximum(_:): @MainActor func maximum(_ value: LocalDate) -> Self.Modified
+swift.method DatePickerProperties.minimum(_:): @MainActor func minimum(_ value: LocalDate) -> Self.Modified
 swift.method Device.honors(_:): @MainActor func honors<Owner, Arguments, Answer>(_ act: ElementAct<Owner, Arguments, Answer>) -> Bool where Owner : Contract
 swift.method Device.honors(_:): @MainActor func honors<Owner, Payload>(_ event: ElementEvent<Owner, Payload>) -> Bool where Owner : Contract
 swift.method Device.honors(_:): @MainActor func honors<Owner, Value>(_ member: ElementProperty<Owner, Value>) -> Bool where Owner : Contract, Value : HostRepresentable
@@ -2187,7 +2168,7 @@ swift.method LineBreakElement.lineBreak(_:): @MainActor func lineBreak(_ state: 
 swift.method LineBreakElement.lineBreak(_:): @MainActor func lineBreak(_ value: LineBreak) -> Self.Modified
 swift.method LineHeightElement.lineHeight(_:): @MainActor func lineHeight(_ state: Binding<Double>) -> Self.Modified in extension where Self : VisualElement
 swift.method LineHeightElement.lineHeight(_:): @MainActor func lineHeight(_ value: Double) -> Self.Modified
-swift.method Localization.date(_:format:): @MainActor func date(_ day: CalendarDate, format: DateFormat = .short) -> String
+swift.method Localization.date(_:format:): @MainActor func date(_ day: LocalDate, format: DateFormat = .short) -> String
 swift.method Localization.isolated(_:): @MainActor func isolated(_ text: String) -> String
 swift.method Localization.list(_:): @MainActor func list(_ items: [String]) -> String
 swift.method Localization.number(_:): @MainActor func number(_ value: Int) -> String
@@ -2196,7 +2177,7 @@ swift.method Localization.percent(_:fractionDigits:): @MainActor func percent(_ 
 swift.method Localization.plural(_:zero:one:two:few:many:other:): @MainActor func plural(_ count: Int, zero: String? = nil, one: String? = nil, two: String? = nil, few: String? = nil, many: String? = nil, other: String) -> String
 swift.method Localization.speaking(_:): @MainActor func speaking(_ language: Catalog.CatalogLanguage) -> Localization<Catalog>
 swift.method Localization.text(_:_:): @MainActor func text<Arguments>(_ message: Message<Arguments>, _ arguments: Arguments) -> String
-swift.method Localization.time(_:format:): @MainActor func time(_ time: ClockTime, format: TimeFormat = .short) -> String
+swift.method Localization.time(_:format:): @MainActor func time(_ time: LocalTime, format: TimeFormat = .short) -> String
 swift.method Map.imagery(_:): @MainActor func imagery(_ state: Binding<MapImagery>) -> Map.Modified
 swift.method Map.isScrollEnabled(_:): @MainActor func isScrollEnabled(_ state: Binding<Bool>) -> Map.Modified
 swift.method Map.isZoomEnabled(_:): @MainActor func isZoomEnabled(_ state: Binding<Bool>) -> Map.Modified
@@ -2222,14 +2203,14 @@ swift.method Menu.id(_:): @MainActor func id(_ value: some Hashable) -> Menu
 swift.method Menu.joins(_:): @MainActor func joins(_ menu: StandardMenu) -> Menu
 swift.method Menu.showsMenuArrow(_:): @MainActor func showsMenuArrow(_ value: Bool) -> Menu
 swift.method Menu.style(_:): @MainActor func style(_ key: StyleKey<Button>?) -> Menu
-swift.method MessageContext.date(_:format:): func date(_ day: CalendarDate, format: DateFormat = .short) -> String
+swift.method MessageContext.date(_:format:): func date(_ day: LocalDate, format: DateFormat = .short) -> String
 swift.method MessageContext.isolated(_:): func isolated(_ text: String) -> String
 swift.method MessageContext.list(_:): func list(_ items: [String]) -> String
 swift.method MessageContext.number(_:): func number(_ value: Int) -> String
 swift.method MessageContext.number(_:fractionDigits:): func number(_ value: Double, fractionDigits: Int? = nil) -> String
 swift.method MessageContext.percent(_:fractionDigits:): func percent(_ value: Double, fractionDigits: Int = 0) -> String
 swift.method MessageContext.plural(_:zero:one:two:few:many:other:): func plural(_ count: Int, zero: String? = nil, one: String? = nil, two: String? = nil, few: String? = nil, many: String? = nil, other: String) -> String
-swift.method MessageContext.time(_:format:): func time(_ time: ClockTime, format: TimeFormat = .short) -> String
+swift.method MessageContext.time(_:format:): func time(_ time: LocalTime, format: TimeFormat = .short) -> String
 swift.method ModifiableElement.engine(animating:priority:_:): @MainActor func engine<Value>(animating state: Binding<Value>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, EngineMotion<Value>) -> EngineAnswer) -> Self.Modified where Value : ChannelValue
 swift.method ModifiableElement.engine(following:_:priority:_:): @MainActor func engine<First, each More>(following first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle) -> Void) -> Self.Modified
 swift.method ModifiableElement.engine(sampling:_:priority:_:): @MainActor func engine<First, each More>(sampling first: Binding<First>, _ more: repeat Binding<each More>, priority: Double = 0, _ run: @escaping @MainActor @Sendable (EngineCycle, MotionSample<First>, repeat MotionSample<each More>) -> EngineAnswer) -> Self.Modified where First : ChannelValue, repeat each More : ChannelValue
@@ -2394,6 +2375,9 @@ swift.method SubmitElement.onSubmitted(_:): @MainActor func onSubmitted(_ handle
 swift.method SubmitElement.onSubmitted(policy:_:): @MainActor func onSubmitted(policy: GatePolicy, _ handler: @escaping EventHandler) -> Self.Modified in extension where Self : ModifiableElement
 swift.method SubmitElement.submitLabel(_:): @MainActor func submitLabel(_ state: Binding<SubmitLabel>) -> Self.Modified in extension where Self : ModifiableElement
 swift.method SubmitElement.submitLabel(_:): @MainActor func submitLabel(_ value: SubmitLabel) -> Self.Modified
+swift.method SystemClock.now(): @MainActor func now() async throws -> LocalTime
+swift.method SystemClock.today(): @MainActor func today() async throws -> LocalDate
+swift.method SystemClock.utcOffset(of:on:): @MainActor func utcOffset(of zone: TimeZoneName? = nil, on date: LocalDate? = nil) async throws -> Duration
 swift.method TabView.onSelectionChanged(_:): @MainActor func onSelectionChanged(_ handler: @escaping @MainActor @Sendable () throws -> Void) -> TabView<Tab>.Modified
 swift.method TabView.onSelectionChanged(policy:_:): @MainActor func onSelectionChanged(policy: GatePolicy, _ handler: @escaping EventHandler) -> TabView<Tab>.Modified
 swift.method TabView.selection(_:): @MainActor func selection(_ state: Binding<Tab>) -> TabView<Tab>.Modified
@@ -2446,8 +2430,8 @@ swift.method Ticker.reset(): @MainActor func reset()
 swift.method Ticker.start(): @MainActor func start()
 swift.method Ticker.stop(): @MainActor func stop()
 swift.method TimePicker.format(_:): @MainActor func format(_ state: Binding<TimeFormat>) -> TimePicker.Modified
-swift.method TimePicker.onTimeChanged(_:): @MainActor func onTimeChanged(_ handler: @escaping @MainActor @Sendable (ClockTime) throws -> Void) -> TimePicker.Modified
-swift.method TimePicker.onTimeChanged(policy:_:): @MainActor func onTimeChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ClockTime>) -> TimePicker.Modified
+swift.method TimePicker.onTimeChanged(_:): @MainActor func onTimeChanged(_ handler: @escaping @MainActor @Sendable (LocalTime) throws -> Void) -> TimePicker.Modified
+swift.method TimePicker.onTimeChanged(policy:_:): @MainActor func onTimeChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<LocalTime>) -> TimePicker.Modified
 swift.method TimePickerProperties.format(_:): @MainActor func format(_ format: TimeFormat) -> Self.Modified
 swift.method TintElement.tint(_:): @MainActor func tint(_ state: Binding<Color>) -> Self.Modified in extension where Self : VisualElement
 swift.method TintElement.tint(_:): @MainActor func tint(_ value: Color) -> Self.Modified
@@ -2664,9 +2648,6 @@ swift.method VisualElementProperties.translationX(_:): @MainActor func translati
 swift.method VisualElementProperties.translationY(_:): @MainActor func translationY(_ value: Double) -> Self.Modified
 swift.method VisualElementProperties.width(_:): @MainActor func width(_ value: Double) -> Self.Modified
 swift.method VisualElementProperties.zIndex(_:): @MainActor func zIndex(_ value: Int) -> Self.Modified
-swift.method WallClock.now(): @MainActor func now() async throws -> ClockTime
-swift.method WallClock.today(): @MainActor func today() async throws -> CalendarDate
-swift.method WallClock.utcOffset(of:on:): @MainActor func utcOffset(of zone: TimeZoneName? = nil, on date: CalendarDate? = nil) async throws -> Duration
 swift.method WebView.canGoBack(into:): @MainActor func canGoBack(into state: Binding<Bool>) -> WebView.Modified
 swift.method WebView.canGoForward(into:): @MainActor func canGoForward(into state: Binding<Bool>) -> WebView.Modified
 swift.method WebView.onNavigated(_:): @MainActor func onNavigated(_ handler: @escaping @MainActor @Sendable (WebNavigationEnd) throws -> Void) -> WebView.Modified
@@ -2716,7 +2697,7 @@ swift.property ApplicationSession.$styles: @MainActor var $styles: Binding<Style
 swift.property ApplicationSession.$theme: @MainActor var $theme: Binding<Theme?> { get }
 swift.property ApplicationSession.accentColor: @State @MainActor var accentColor: Color? { get set }
 swift.property ApplicationSession.clipboard: @MainActor var clipboard: Clipboard { get }
-swift.property ApplicationSession.clock: @MainActor var clock: WallClock { get }
+swift.property ApplicationSession.clock: @MainActor var clock: SystemClock { get }
 swift.property ApplicationSession.info: @MainActor let info: ApplicationInfo
 swift.property ApplicationSession.motionLaw: @State @MainActor var motionLaw: MotionLaw { get set }
 swift.property ApplicationSession.phase: @MainActor var phase: SessionPhase { get }
@@ -2732,17 +2713,8 @@ swift.property Binding.projectedValue: @MainActor var projectedValue: Binding<Va
 swift.property Binding.wrappedValue: @MainActor var wrappedValue: Value { get nonmutating set }
 swift.property Blur.thickness: let thickness: Blur.Thickness
 swift.property Blur.tint: let tint: Color?
-swift.property CalendarDate.day: var day: Int
-swift.property CalendarDate.month: var month: Int
-swift.property CalendarDate.text: var text: String { get }
-swift.property CalendarDate.year: var year: Int
 swift.property CarouselView.body: @MainActor var body: some View { get }
 swift.property ChosenFile.name: let name: String
-swift.property ClockTime.hour: var hour: Int
-swift.property ClockTime.millisecond: var millisecond: Int
-swift.property ClockTime.minute: var minute: Int
-swift.property ClockTime.second: var second: Int
-swift.property ClockTime.text: var text: String { get }
 swift.property Complaint.Code.description: var description: String { get }
 swift.property Complaint.code: let code: Complaint.Code?
 swift.property Complaint.description: var description: String { get }
@@ -2862,7 +2834,7 @@ swift.property LocalDropUpdate.phase: var phase: GesturePhase
 swift.property LocalDropUpdate.value: var value: Value
 swift.property Localization.$formatLocale: @MainActor var $formatLocale: Binding<LanguageTag?> { get }
 swift.property Localization.$language: @MainActor var $language: Binding<Catalog.CatalogLanguage?> { get }
-swift.property Localization.$timeZone: @MainActor var $timeZone: Binding<TimeZoneName?> { get }
+swift.property Localization.$timeZone: @MainActor var $timeZone: Binding<StateUIFoundation.TimeZoneName?> { get }
 swift.property Localization.formatLocale: @State @MainActor var formatLocale: LanguageTag? { get set }
 swift.property Localization.language: @State @MainActor var language: Catalog.CatalogLanguage? { get set }
 swift.property Localization.resolvedLanguage: @MainActor var resolvedLanguage: Catalog.CatalogLanguage { get }
@@ -2997,8 +2969,6 @@ swift.property Ticker.isRunning: @MainActor var isRunning: Bool { get }
 swift.property Ticker.limit: @State @MainActor var limit: Int? { get set }
 swift.property Ticker.onTick: @MainActor var onTick: Ticker.Tick? { get set }
 swift.property Ticker.ticks: @MainActor var ticks: Int { get }
-swift.property TimeZoneName.description: var description: String { get }
-swift.property TimeZoneName.identifier: let identifier: String
 swift.property Transition.enter: let enter: TransitionEffect
 swift.property Transition.exit: let exit: TransitionEffect
 swift.property UserLocale.firstDayOfWeek: @MainActor var firstDayOfWeek: Weekday { get }
@@ -3078,13 +3048,11 @@ swift.struct Binding: @MainActor @propertyWrapper @dynamicMemberLookup struct Bi
 swift.struct Blur: struct Blur
 swift.struct Brush: struct Brush
 swift.struct Button: @MainActor struct Button
-swift.struct CalendarDate: struct CalendarDate
 swift.struct Canvas: @MainActor struct Canvas
 swift.struct Capsule: @MainActor struct Capsule
 swift.struct CarouselView: @MainActor struct CarouselView<Items, ID> where Items : RandomAccessCollection, ID : Hashable
 swift.struct ChosenFile: struct ChosenFile
 swift.struct Clipboard: @MainActor struct Clipboard
-swift.struct ClockTime: struct ClockTime
 swift.struct Color: struct Color
 swift.struct ColorPicker: @MainActor struct ColorPicker
 swift.struct Complaint.Code: struct Code
@@ -3200,6 +3168,7 @@ swift.struct StyleKey: struct StyleKey<Target> where Target : StyleTarget
 swift.struct StyleSheet: struct StyleSheet
 swift.struct Styling: @MainActor struct Styling<Target, Scope> where Target : StyleTarget
 swift.struct Surface: @MainActor struct Surface
+swift.struct SystemClock: @MainActor struct SystemClock
 swift.struct TabView: @MainActor struct TabView<Tab> where Tab : Hashable
 swift.struct Text: @MainActor struct Text
 swift.struct TextDecorations: struct TextDecorations
@@ -3208,7 +3177,6 @@ swift.struct TextField: @MainActor struct TextField
 swift.struct TextSelection: struct TextSelection
 swift.struct TextSpan: @MainActor struct TextSpan
 swift.struct TimePicker: @MainActor struct TimePicker
-swift.struct TimeZoneName: struct TimeZoneName
 swift.struct Toggle: @MainActor struct Toggle
 swift.struct Toolbar: @MainActor struct Toolbar
 swift.struct ToolbarContent: struct ToolbarContent
@@ -3219,7 +3187,6 @@ swift.struct TransitionEffect: struct TransitionEffect
 swift.struct ViewGeometry: @MainActor struct ViewGeometry
 swift.struct ViewScope: @MainActor struct ViewScope<Content> where Content : View
 swift.struct ViewTransform: struct ViewTransform
-swift.struct WallClock: @MainActor struct WallClock
 swift.struct WebNavigation: struct WebNavigation
 swift.struct WebNavigationEnd: struct WebNavigationEnd
 swift.struct WebView: @MainActor struct WebView
@@ -3502,11 +3469,11 @@ swift.type.property ControlState.pressed: static var pressed: ControlState<Targe
 swift.type.property CorneredShapeContract.lineJoin: static let lineJoin: ElementProperty<CorneredShapeContract, LineJoin>
 swift.type.property CorneredShapeContract.miterLimit: static let miterLimit: ElementProperty<CorneredShapeContract, Double>
 swift.type.property CorneredShapeContract.name: static let name: String
-swift.type.property DatePickerContract.date: static let date: ElementProperty<DatePickerContract, CalendarDate>
-swift.type.property DatePickerContract.dateChanged: static let dateChanged: ElementEvent<DatePickerContract, CalendarDate>
+swift.type.property DatePickerContract.date: static let date: ElementProperty<DatePickerContract, LocalDate>
+swift.type.property DatePickerContract.dateChanged: static let dateChanged: ElementEvent<DatePickerContract, LocalDate>
 swift.type.property DatePickerContract.format: static let format: ElementProperty<DatePickerContract, DateFormat>
-swift.type.property DatePickerContract.maximum: static let maximum: ElementProperty<DatePickerContract, CalendarDate>
-swift.type.property DatePickerContract.minimum: static let minimum: ElementProperty<DatePickerContract, CalendarDate>
+swift.type.property DatePickerContract.maximum: static let maximum: ElementProperty<DatePickerContract, LocalDate>
+swift.type.property DatePickerContract.minimum: static let minimum: ElementProperty<DatePickerContract, LocalDate>
 swift.type.property DividedElementContract.dividerStyle: static let dividerStyle: ElementProperty<DividedElementContract, SplitDividerStyle>
 swift.type.property DividedElementContract.dividerThickness: static let dividerThickness: ElementProperty<DividedElementContract, Double>
 swift.type.property DividedElementContract.name: static let name: String
@@ -3872,8 +3839,8 @@ swift.type.property TextInputContract.textChanged: static let textChanged: Eleme
 swift.type.property TextualElementContract.name: static let name: String
 swift.type.property TextualElementContract.textCase: static let textCase: ElementProperty<TextualElementContract, TextCase>
 swift.type.property TimePickerContract.format: static let format: ElementProperty<TimePickerContract, TimeFormat>
-swift.type.property TimePickerContract.time: static let time: ElementProperty<TimePickerContract, ClockTime>
-swift.type.property TimePickerContract.timeChanged: static let timeChanged: ElementEvent<TimePickerContract, ClockTime>
+swift.type.property TimePickerContract.time: static let time: ElementProperty<TimePickerContract, LocalTime>
+swift.type.property TimePickerContract.timeChanged: static let timeChanged: ElementEvent<TimePickerContract, LocalTime>
 swift.type.property TintElementContract.name: static let name: String
 swift.type.property TintElementContract.tint: static let tint: ElementProperty<TintElementContract, Color>
 swift.type.property Toggle.contentOwner: @MainActor static var contentOwner: NodeType { get }

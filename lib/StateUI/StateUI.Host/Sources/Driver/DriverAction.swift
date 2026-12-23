@@ -30,9 +30,9 @@ import StateUI
     /// closed by the close button on the bar over its page.
     case close
     /// A day picked from a date's calendar.
-    case pickDate(CalendarDate)
+    case pickDate(LocalDate)
     /// A time of day picked from a time's clock.
-    case pickTime(ClockTime)
+    case pickTime(LocalTime)
     /// A color picked in a color picker's panel.
     case pickColor(Color)
     /// A pointer pressed down on the element, at a point of its own.

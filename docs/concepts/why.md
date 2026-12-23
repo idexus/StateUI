@@ -474,20 +474,23 @@ which no run's end refuses
 checks for it writes on; and refusing only the page's own state, which would
 let a page already left write through a shared model.
 
-## The library never imports Foundation
+## The library takes one type of Foundation
 
-The StateUI library never imports Foundation; an application may. Handlers run
-on `MainActor`, drained by the platform's own loop on Apple, and by the host
-through `HostBoundary.runJobs` elsewhere. The library's own ground is
-`StateUIFoundation`: the platform's C library behind one import - `exp`, `sin`
-and the rest - which an application may import too; what the library builds on
-it is the host's.
+The library's own ground is `StateUIFoundation`: the platform's C library behind
+one import - `exp`, `sin` and the rest - and the days, times and zone names a
+model keeps. An application may import it too, and a package of models may
+depend on it alone. Of Apple's Foundation the library takes `Date`, for the
+pickers of a moment, since that is the type everybody's models already hold.
+What a zone's clock shows it asks the host. Handlers run on `MainActor`, drained
+by the platform's own loop on Apple, and by the host through
+`HostBoundary.runJobs` elsewhere.
 
-**Deliberately rejected:** Foundation in the library, and its timers, run loops
-and main queue as the library's clock. The library runs on macOS, iOS, Android,
-Windows, Linux and the Web, and nothing drains Foundation's timers and run
-loops on Android or Windows
-([Foundation boundary](environment.md#foundation-boundary)).
+**Deliberately rejected:** a `Date` of StateUI's own, which every model would be
+converted into; Foundation for arithmetic, since one `import Foundation` for one
+`sin` can multiply a Web module; and Foundation's timers, run loops and main
+queue as the library's clock. The library runs on macOS, iOS, Android, Windows,
+Linux and the Web, and nothing drains Foundation's timers and run loops on
+Android or Windows ([Foundation boundary](environment.md#foundation-boundary)).
 
 ## The same session gives the same patch
 

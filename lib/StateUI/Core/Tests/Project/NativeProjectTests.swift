@@ -236,6 +236,31 @@ final class NativeProjectTests: XCTestCase {
             "declared by the relay's header or defined by its sources, and not both")
     }
 
+    /// EVERY PACKAGE OF THE LIBRARY'S TAKES THE MODEL'S MODULE BY ITS OWN PRODUCT: where an application's models take it too,
+    /// Swift Build makes one library of it for the process, and a package that had it through StateUI alone finds none of its
+    /// symbols. An application says nothing: its head brings it. On Windows it shares none, so StateUI's library is the one
+    /// carrying it, and a package taking the product beside it links two.
+    /// Design: docs/design/foundation/c-library.md#one-copy-in-a-process
+    func testEveryPackageOfTheLibraryTakesTheModelsModuleItself() throws {
+        let library = SourceTree.repository.appendingPathComponent("lib")
+        let product = ".product(name: \"StateUIFoundation\", package: \"StateUIRoot\""
+        var wrong: [String] = []
+        var read = 0
+        for file in try SourceTree.files(under: library, entering: SourceTree.entersSources) where file.hasSuffix("Package.swift") {
+            let manifest = try String(contentsOf: library.appendingPathComponent(file), encoding: .utf8)
+            guard manifest.contains("package: \"StateUIRoot\"") else { continue }
+            read += 1
+            let takes = manifest.contains(product)
+            // A package of WinUI's builds on Windows alone; one every platform builds leaves Windows out.
+            let builtOnWindows = file.contains("WinUI") || ["Host", "Testing", "Conformance"].contains { file.contains("StateUI.\($0)/Package.swift") }
+            let right = file.contains("WinUI") ? !takes
+                : takes && manifest.contains("condition: .when(platforms: sharingModules)") == builtOnWindows
+            if !right { wrong.append(file) }
+        }
+        XCTAssertGreaterThan(read, 12, "the walk read almost no package")
+        XCTAssertEqual(wrong, [], "a package takes the module of the model's types where a process would hold none, or two")
+    }
+
     /// No C++ exception leaves the WinUI relay: every function it gives Swift catches whatever its body throws -
     /// WinUI's, the standard library's, any other - and says it on the host's log, since an exception crossing the C
     /// boundary ends the process where nobody can say why.

@@ -150,8 +150,8 @@ swift.type.method UserAction.choose(_:): static func choose(_ words: String) -> 
 swift.type.method UserAction.drag(to:): static func drag(to point: Point) -> UserAction
 swift.type.method UserAction.performAccessibilityAction(_:): static func performAccessibilityAction(_ name: String) -> UserAction
 swift.type.method UserAction.pickColor(_:): static func pickColor(_ color: Color) -> UserAction
-swift.type.method UserAction.pickDate(_:): static func pickDate(_ day: CalendarDate) -> UserAction
-swift.type.method UserAction.pickTime(_:): static func pickTime(_ time: ClockTime) -> UserAction
+swift.type.method UserAction.pickDate(_:): static func pickDate(_ day: LocalDate) -> UserAction
+swift.type.method UserAction.pickTime(_:): static func pickTime(_ time: LocalTime) -> UserAction
 swift.type.method UserAction.pressDown(at:): static func pressDown(at point: Point) -> UserAction
 swift.type.method UserAction.selectText(_:): static func selectText(_ selection: TextSelection) -> UserAction
 swift.type.method UserAction.slide(to:): static func slide(to value: Double) -> UserAction

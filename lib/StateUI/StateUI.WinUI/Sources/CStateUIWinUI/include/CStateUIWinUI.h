@@ -1661,6 +1661,9 @@ void stateui_winui_clock(int32_t *time);
 /// for now. Answers false for a zone ICU does not know.
 bool stateui_winui_utc_offset(char const *zone, int32_t year, int32_t month, int32_t day, int32_t *minutes);
 
+/// How many seconds the device's zone stands from UTC at `second` since 1970; false where ICU cannot say.
+bool stateui_winui_utc_offset_at(int64_t second, int32_t *seconds);
+
 /// Offers the words and the address - null for one not given - in Windows' share sheet over `window`; `answered` is
 /// called once, on the UI thread, with `context`: 1 where the user shared, 0 where they cancelled, -1 where the sheet
 /// could not be offered.

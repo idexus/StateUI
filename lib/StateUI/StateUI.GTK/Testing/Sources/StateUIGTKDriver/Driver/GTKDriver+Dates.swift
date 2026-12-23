@@ -20,8 +20,11 @@ extension GTKDriver {
             guard let native = g_date_time_new_local(Int32(day.year), Int32(day.month), Int32(day.day), 12, 0, 0) else {
                 return false
             }
+            let dayStands = dates.date.day == day.day
             gtk_calendar_set_date(dates.calendar.opaque, native)
             g_date_time_unref(native)
+            // The same day of another month is reached by an arrow, whose signal the calendar's setter leaves out.
+            if dayStands { GTKTestHost.emit(dates.calendar.opaque, "next-month") }
         // The user moves the hour and the minute each; the clock is set at once, and its minute's wheel tells it.
         case (.pickTime(let time), let times as GTKTimePickerView):
             ProgramWrite.perform { times.setTime(time) }

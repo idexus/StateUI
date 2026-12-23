@@ -44,8 +44,8 @@ uikit Button 2
 winui Button 4
 FontElement 9
 winui PageElement 2
-DatePicker 6
-TimePicker 6
+DatePicker 7
+TimePicker 7
 Picker 16
 ChoiceElement 8
 Image 10
@@ -60,7 +60,7 @@ VisualElement 51
 Shape 6
 BorderElement 22
 TextInput 15
-Application 18
+Application 19
 TextSpan 6
 TextSpans 3
 Separator 4

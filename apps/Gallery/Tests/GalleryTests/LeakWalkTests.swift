@@ -77,6 +77,7 @@ private struct Alive: Equatable, CustomStringConvertible {
 /// layer's own presentation and its native halves counted.
 @MainActor
 private final class Walk: RuntimeToolkit {
+        var localClock: HostLocalClock { HostLocalClock { _ in 0 } }
     private(set) var runtime: HostRuntime!
     private let clock = WalkClock()
     private let roster = WindowRoster<ShownWindow>()

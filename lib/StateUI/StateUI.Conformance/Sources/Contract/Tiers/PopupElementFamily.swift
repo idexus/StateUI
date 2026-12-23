@@ -16,7 +16,7 @@
                 let heard = Received<String>()
                 s.start {
                     VStack {
-                        DatePicker(CalendarDate(year: 2026, month: 9, day: 25))
+                        DatePicker(LocalDate(year: 2026, month: 9, day: 25))
                             .onOpened { heard.values.append("opened") }
                             .onClosed { heard.values.append("closed") }
                             .id("picker")
@@ -40,7 +40,7 @@
                 let heard = Received<String>()
                 s.start {
                     VStack {
-                        DatePicker(CalendarDate(year: 2026, month: 9, day: 25))
+                        DatePicker(LocalDate(year: 2026, month: 9, day: 25))
                             .isOpen(showing.wrappedValue)
                             .onOpened { heard.values.append("opened") }
                             .onClosed {
@@ -123,7 +123,7 @@
                 let heard = Received<String>()
                 s.start {
                     VStack {
-                        TimePicker(ClockTime(hour: 7, minute: 30))
+                        TimePicker(LocalTime(hour: 7, minute: 30))
                             .onOpened { heard.values.append("opened") }
                             .onClosed { heard.values.append("closed") }
                             .id("picker")
@@ -147,7 +147,7 @@
                 let heard = Received<String>()
                 s.start {
                     VStack {
-                        TimePicker(ClockTime(hour: 7, minute: 30))
+                        TimePicker(LocalTime(hour: 7, minute: 30))
                             .isOpen(showing.wrappedValue)
                             .onOpened { heard.values.append("opened") }
                             .onClosed {

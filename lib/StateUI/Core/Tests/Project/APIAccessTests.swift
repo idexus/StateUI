@@ -261,6 +261,63 @@ final class APIAccessTests: XCTestCase {
         "@MainActor func client() {\n\(source)\n}"
     }
 
+    /// `import StateUI` alone shows the model's four types, by their own names and through the module's, their members too
+    /// where a client asks for its imports by member; it shows no C library. Both modules together are one set of types.
+    func testTheModelsTypesAreSeenThroughStateUIAlone() throws {
+        try clients { check in
+            XCTAssertNil(try check("""
+                let day = LocalDate(year: 2026, month: 6, day: 1)
+                let time: StateUI.LocalTime = LocalTime(hour: 9, minute: 30)
+                let both = LocalDateTime(date: day, time: time)
+                let zone: TimeZoneName = "Europe/Warsaw"
+                let words = both.date.text + zone.identifier
+                @MainActor func clock(_ application: ApplicationSession) -> SystemClock { application.clock }
+                """))
+            XCTAssertNil(try check("""
+                import StateUIFoundation
+                let day: StateUIFoundation.LocalDate = StateUI.LocalDate(year: 2026, month: 6, day: 1)
+                func displacement(time: Double, damping: Double, angle: Double) -> Double { exp(-damping * time) * cos(angle) }
+                let all = [atan2(1.0, 1), cos(1.0), exp(1.0), exp2(1.0), hypot(3.0, 4), log(1.0), log2(1.0), sin(1.0), sqrt(1.0),
+                           tan(1.0), pow(2.0, 3)]
+                """))
+            XCTAssertNotNil(try check("let wave = sin(1.0)"), "the C library is the other module's to show")
+        }
+    }
+
+    /// One `Date` in both pickers, from somebody else's model, and the halves of a `LocalDateTime` each in its own; the pair
+    /// has no picker of its own.
+    func testAPickerTakesAMomentOrItsOwnHalf() throws {
+        let model = """
+            import Foundation
+            struct Appointment { var startsAt: Date; var visit: LocalDateTime }
+            """
+        try clients { check in
+            XCTAssertNil(try check(model + """
+
+                struct Editor: View {
+                    @State private var appointment = Appointment(
+                        startsAt: Date(), visit: LocalDateTime(date: LocalDate("2026-12-24")!, time: LocalTime("14:30")!))
+                    var body: some View {
+                        VStack {
+                            DatePicker($appointment.startsAt).minimum(LocalDate("2026-01-01")!).onDateChanged { _ in }
+                            TimePicker($appointment.startsAt).onTimeChanged { _ in }
+                            DatePicker(appointment.startsAt)
+                            DatePicker($appointment.visit.date)
+                            TimePicker($appointment.visit.time)
+                        }
+                    }
+                }
+                """))
+            XCTAssertNotNil(try check(model + """
+
+                struct Editor: View {
+                    @State private var visit = LocalDateTime(date: LocalDate("2026-12-24")!, time: LocalTime("14:30")!)
+                    var body: some View { DatePicker($visit) }
+                }
+                """))
+        }
+    }
+
     private func clients(_ body: (_ check: (String) throws -> String?) throws -> Void) throws {
         let modules = try XCTUnwrap(APISurfaceTests.builtModules())
         let scratch = FileManager.default.temporaryDirectory.appendingPathComponent("stateui-api-clients-\(UUID().uuidString)")

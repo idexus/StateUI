@@ -10,10 +10,10 @@
 @MainActor
 final class WebTimePickerView: WebDOMView, WebWordsView {
     /// The user chose a time.
-    var onSelectionChanged: (ClockTime) -> Void = { _ in }
+    var onSelectionChanged: (LocalTime) -> Void = { _ in }
 
     /// The time the picker holds, as last written or chosen.
-    private var shown: ClockTime?
+    private var shown: LocalTime?
 
     init() {
         super.init(tag: "input")
@@ -28,7 +28,7 @@ final class WebTimePickerView: WebDOMView, WebWordsView {
     override var isControl: Bool { true }
 
     /// The time shown, within the day; none leaves the time shown.
-    func setTime(_ time: ClockTime?) {
+    func setTime(_ time: LocalTime?) {
         guard let time else { return }
         let clock = CalendarArithmetic.clock(time)
         guard clock != shown else { return }
@@ -43,7 +43,7 @@ final class WebTimePickerView: WebDOMView, WebWordsView {
 
     /// The time the field holds now, told.
     private func picked() {
-        guard let typed = ClockTime(WebRelay.value(of: node)).map(CalendarArithmetic.clock), typed != shown else {
+        guard let typed = LocalTime(WebRelay.value(of: node)).map(CalendarArithmetic.clock), typed != shown else {
             return
         }
         shown = typed
@@ -52,7 +52,7 @@ final class WebTimePickerView: WebDOMView, WebWordsView {
     }
 
     /// The field steps by seconds while its time has some, else by minutes.
-    private func steps(_ time: ClockTime) {
+    private func steps(_ time: LocalTime) {
         attribute("step", time.second == 0 ? nil : "1")
     }
 
@@ -62,7 +62,7 @@ final class WebTimePickerView: WebDOMView, WebWordsView {
     }
 
     /// The time as the field's value: hours and minutes, and the seconds where there are some.
-    private static func written(_ time: ClockTime) -> String {
+    private static func written(_ time: LocalTime) -> String {
         time.second == 0 ? String(time.text.prefix(5)) : time.text
     }
 }

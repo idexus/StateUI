@@ -47,7 +47,7 @@ public enum ApplicationContract: ElementContract, ApplicationTier {
     /// The host's local date and time of day, as seven numbers: year, month, day, hour, minute, second,
     /// millisecond.
     ///
-    /// See `WallClock.now()` and `WallClock.today()`.
+    /// See `SystemClock.now()` and `SystemClock.today()`.
     @_spi(Host) public static let currentTime = ElementAct<Self, Void, [Double]>("currentTime", layer: .native)
 
     /// A handler's escaped error, reported to the host.
@@ -150,8 +150,8 @@ public enum ApplicationContract: ElementContract, ApplicationTier {
     /// the local one where there is none, and the day, now where there is
     /// none.
     ///
-    /// See `WallClock.utcOffset(of:on:)`.
-    @_spi(Host) public static let utcOffset = ElementAct<Self, (String?, CalendarDate?), Int>("utcOffset", layer: .native)
+    /// See `SystemClock.utcOffset(of:on:)`.
+    @_spi(Host) public static let utcOffset = ElementAct<Self, (String?, LocalDate?), Int>("utcOffset", layer: .native)
 
     /// Puts words on the system's clipboard, in place of whatever it held.
     ///

@@ -20,7 +20,7 @@ let package = Package(
     targets: [
         .target(
             name: "StateUIAppKit",
-            dependencies: [.product(name: "StateUI", package: "StateUIRoot"),
+            dependencies: [.product(name: "StateUIFoundation", package: "StateUIRoot"), .product(name: "StateUI", package: "StateUIRoot"),
                 .product(name: "StateUIHost", package: "StateUIHost"),
                 .product(name: "StateUIApple", package: "StateUIApple")],
             path: "Sources",
@@ -31,6 +31,7 @@ let package = Package(
             name: "StateUIAppKitTests",
             dependencies: [
                 "StateUIAppKit",
+                .product(name: "StateUIFoundation", package: "StateUIRoot"),
                 .product(name: "StateUI", package: "StateUIRoot"),
                 .product(name: "StateUIHost", package: "StateUIHost"),
                 .product(name: "StateUIApple", package: "StateUIApple"),

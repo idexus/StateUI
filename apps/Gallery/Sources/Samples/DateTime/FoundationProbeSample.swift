@@ -11,8 +11,8 @@ import Android
 // listing: end
 
 // What Foundation answers on this platform, measured live rather than
-// remembered. The LIBRARY never imports Foundation - a date in it stays
-// three integers - but an APPLICATION may: on Apple the system's Foundation,
+// remembered. The library takes `Date` alone of it and asks the host for every
+// zone, but an APPLICATION may use the rest: on Apple the system's Foundation,
 // on Android the Swift-rewritten one, whose Internationalization half carries
 // its own, namespaced ICU, and on Windows FoundationEssentials alone, with no
 // zones. On Android the trap is the current zone, and the first two lines of
@@ -120,8 +120,7 @@ struct FoundationProbeSample: SampleContent, ExampleContent {
     var notes: (any View)? {
         VStack {
             Text("Each row is one question put to Foundation on this platform, beside "
-                + "two put to the host. The "
-                + "library crosses the boundary with three-integer dates; Foundation here "
+                + "two put to the host. Foundation here "
                 + "is the application's own import. On Apple it is the system's; on "
                 + "Android it is swift-foundation, whose zones come from an ICU it "
                 + "carries itself.")

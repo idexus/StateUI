@@ -36,11 +36,11 @@ final class WinUIActToolkit: ActToolkit {
         stateui_winui_clock(&time)
         let read = time.map(Int.init)
         return LocalDateTime(
-            year: read[0], month: read[1], day: read[2], hour: read[3], minute: read[4], second: read[5],
-            millisecond: read[6])
+            date: LocalDate(year: read[0], month: read[1], day: read[2]),
+            time: LocalTime(hour: read[3], minute: read[4], second: read[5], millisecond: read[6]))
     }
 
-    func utcOffset(of zone: String?, on day: CalendarDate?) -> Int? {
+    func utcOffset(of zone: String?, on day: LocalDate?) -> Int? {
         var minutes: Int32 = 0
         guard stateui_winui_utc_offset(
             zone, Int32(day?.year ?? 0), Int32(day?.month ?? 0), Int32(day?.day ?? 0), &minutes)

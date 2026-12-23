@@ -17,7 +17,7 @@ let package = Package(
     targets: [
         .target(
             name: "StateUIUIKit",
-            dependencies: [.product(name: "StateUI", package: "StateUIRoot"),
+            dependencies: [.product(name: "StateUIFoundation", package: "StateUIRoot"), .product(name: "StateUI", package: "StateUIRoot"),
                 .product(name: "StateUIHost", package: "StateUIHost"),
                 .product(name: "StateUIApple", package: "StateUIApple")],
             path: "Sources",

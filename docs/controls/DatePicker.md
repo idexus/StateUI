@@ -5,11 +5,11 @@
 A day, chosen from the platform's own calendar.
 
 ```swift
-@State var birthday = CalendarDate(year: 1990, month: 6, day: 1)
+@State var birthday = LocalDate(year: 1990, month: 6, day: 1)
 
 DatePicker($birthday)
-    .minimum(CalendarDate(year: 1900, month: 1, day: 1))
-    .maximum(CalendarDate(year: 2026, month: 12, day: 31))
+    .minimum(LocalDate(year: 1900, month: 1, day: 1))
+    .maximum(LocalDate(year: 2026, month: 12, day: 31))
 ```
 
 Layer: `native`. Every base host presents it with its native toolkit.
@@ -48,14 +48,14 @@ Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Controls/DatePickerCont
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
-<tbody><tr></tr><tr><td><code>date</code></td><td>property</td><td><code>CalendarDate</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>onDateChanged</code> (<code>dateChanged</code>)</td><td>event</td><td><code>CalendarDate</code></td><td>native</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
+<tbody><tr></tr><tr><td><code>date</code></td><td>property</td><td><code>LocalDate</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
+<tbody><tr></tr><tr><td rowspan="2"><code>onDateChanged</code> (<code>dateChanged</code>)</td><td>event</td><td><code>LocalDate</code></td><td>native</td><td align="center">✓</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr>
 <tr><td colspan="9">AppKit: only through the host's own: pickDate on DatePicker: the host's change handler called, not the picker's action</td></tr></tbody>
 <tbody><tr></tr><tr><td rowspan="2"><code>format</code></td><td>property</td><td><code>DateFormat</code></td><td>native</td><td align="center">–</td><td align="center"></td><td align="center">✓</td><td align="center">☑️</td><td align="center">☑️</td><td align="center"></td></tr>
 <tr><td colspan="9">AppKit: AppKit's date picker writes its day and time in the user's own way, whatever form is asked.<br>UIKit, Web: not realized<br>Android Views: only through the host's own: read format of DatePicker: the form the relay writes the field in<br>WinUI 3: WinUI writes the long and the short day in the user's own way, and the medium as the short.<br>GTK 4: GTK writes the long and the short day in the user's own way, and the medium as the short.</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>maximum</code></td><td>property</td><td><code>CalendarDate</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td></tr>
+<tbody><tr></tr><tr><td rowspan="2"><code>maximum</code></td><td>property</td><td><code>LocalDate</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td></tr>
 <tr><td colspan="9">Android Views: only through the host's own: read maximum of DatePicker: the bounds the relay hands its calendar as it opens<br>GTK 4: GtkCalendar offers every day: one the user picks past the range stands at its end.</td></tr></tbody>
-<tbody><tr></tr><tr><td rowspan="2"><code>minimum</code></td><td>property</td><td><code>CalendarDate</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td></tr>
+<tbody><tr></tr><tr><td rowspan="2"><code>minimum</code></td><td>property</td><td><code>LocalDate</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✓</td><td align="center">✅</td><td align="center">☑️</td><td align="center">✅</td></tr>
 <tr><td colspan="9">Android Views: only through the host's own: read minimum of DatePicker: the bounds the relay hands its calendar as it opens<br>GTK 4: GtkCalendar offers every day: one the user picks past the range stands at its end.</td></tr></tbody>
 </table>
 

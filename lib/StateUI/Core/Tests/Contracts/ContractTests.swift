@@ -204,7 +204,7 @@ final class ContractTests: XCTestCase {
             WebViewSource.html("<p/>", baseAddress: "https://example.com"),
             MapRegion(center: MapLocation(latitude: 52.25, longitude: 21.01), radiusMeters: 1500),
             MapLocation(latitude: 52.25, longitude: 21.01),
-            CalendarDate(year: 2026, month: 9, day: 15), ClockTime(hour: 9, minute: 30, second: 5),
+            LocalDate(year: 2026, month: 9, day: 15), LocalTime(hour: 9, minute: 30, second: 5),
             TextSelection(start: 2, count: 3),
             BoxShape.rectangle, BoxShape.roundedRectangle(12), BoxShape.ellipse,
             BoxShape.capsule,

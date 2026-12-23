@@ -263,6 +263,8 @@ extension AppKitTextView: AppKitWordsFraming {}
 extension AppKitButtonView: AppKitWordsFraming {}
 
 extension AppKitRuntime: RuntimeToolkit {
+    var localClock: HostLocalClock { SystemFacts.clock }
+
     func presentRendered(touchedChrome: Bool) {
         if touchedChrome { synchronizeWindows() }
         for popover in runtime.tree.takeWaitingPopovers() { popover.appKit.configurePopover() }

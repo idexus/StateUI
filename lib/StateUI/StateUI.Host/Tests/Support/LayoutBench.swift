@@ -179,6 +179,11 @@ private struct BenchApplication: Application {
 }
 
 /// A toolkit that draws nothing and performs nothing: what a runtime presents reaches its tree.
+/// A test's toolkit stands in UTC, unless it says otherwise.
+extension RuntimeToolkit {
+    var localClock: HostLocalClock { HostLocalClock { _ in 0 } }
+}
+
 final class QuietToolkit: RuntimeToolkit {
     /// Whether it lays its views out in a pass after the frame that placed them, which says where they stand.
     var laysOutAfterFrame = false

@@ -270,6 +270,8 @@ final class GTKRuntime {
 }
 
 extension GTKRuntime: RuntimeToolkit {
+    var localClock: HostLocalClock { GTKEnvironment.clock }
+
     /// GTK allocates the window in the frame clock's layout phase, after its update.
     /// Design: docs/design/host/runtime.md#two-rectangles
     var laysOutAfterFrame: Bool { true }

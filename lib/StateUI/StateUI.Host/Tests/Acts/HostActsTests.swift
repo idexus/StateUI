@@ -13,14 +13,15 @@ final class HostActsTests: XCTestCase {
     /// answered in minutes, and a zone nobody knows fails with its name.
     func testTheTimeIsAskedAndAnsweredAlike() {
         XCTAssertEqual(
-            HostActs.currentTime(LocalDateTime(year: 2026, month: 7, day: 1, hour: 9, minute: 5, second: 30,
-                millisecond: 250)),
+            HostActs.currentTime(LocalDateTime(
+                date: LocalDate(year: 2026, month: 7, day: 1),
+                time: LocalTime(hour: 9, minute: 5, second: 30, millisecond: 250))),
             [.numbers([2026, 7, 1, 9, 5, 30, 250])])
         let asked = HostActs.utcOffsetQuestion(HostActCall(
-            act: .utcOffset, arguments: [.string("Europe/Warsaw"), CalendarDate(year: 2026, month: 7, day: 1).memberValue],
+            act: .utcOffset, arguments: [.string("Europe/Warsaw"), LocalDate(year: 2026, month: 7, day: 1).memberValue],
             completion: 1))
         XCTAssertEqual(asked.zone, "Europe/Warsaw")
-        XCTAssertEqual(asked.day, CalendarDate(year: 2026, month: 7, day: 1))
+        XCTAssertEqual(asked.day, LocalDate(year: 2026, month: 7, day: 1))
         XCTAssertNil(HostActs.utcOffsetQuestion(HostActCall(act: .utcOffset, arguments: [], completion: 1)).zone)
         XCTAssertEqual(HostActs.utcOffset(minutes: 120), [.number(120)])
         XCTAssertEqual(HostActs.unknownZone("Mars/Base").reason, "no time zone 'Mars/Base' is known")

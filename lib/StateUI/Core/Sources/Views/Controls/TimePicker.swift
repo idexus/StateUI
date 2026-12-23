@@ -19,16 +19,16 @@ extension TimePickerProperties {
 
 /// A time of day, chosen from the platform's own clock.
 ///
-///     @State private var alarm = ClockTime(hour: 7, minute: 0)
+///     @State private var alarm = LocalTime(hour: 7, minute: 0)
 ///
 ///     TimePicker($alarm)
 ///         .format(.short)
 ///
 /// Given a binding it shows the time and writes back whatever is chosen; given
-/// a plain `ClockTime` it shows that, and `.onTimeChanged` is how the choice
+/// a plain `LocalTime` it shows that, and `.onTimeChanged` is how the choice
 /// gets anywhere.
 ///
-/// The time is a `ClockTime`: hours, minutes and seconds since midnight. The
+/// The time is a `LocalTime`: hours, minutes and seconds since midnight. The
 /// picker takes `.textColor` but has no `.text`, the field showing the
 /// formatted time.
 public struct TimePicker: ElementView, TextColorElement, FontElement, TimePickerProperties, FocusElement, PopupElement {
@@ -42,23 +42,23 @@ public struct TimePicker: ElementView, TextColorElement, FontElement, TimePicker
 
     /// A picker showing `time`. One-way: what is chosen goes nowhere without
     /// `.onTimeChanged`.
-    public init(_ time: ClockTime) {
+    public init(_ time: LocalTime) {
         node = Node(contract: TimePickerContract.self)
         node.write(TimePickerContract.time, time)
     }
 
     /// Two-way: shows the time and writes back the one that is chosen.
-    public init(_ state: Binding<ClockTime>) {
+    public init(_ state: Binding<LocalTime>) {
         self = TimePicker().time(state)
     }
 
     /// The time it shows.
-    func time(_ value: ClockTime) -> Modified {
+    func time(_ value: LocalTime) -> Modified {
         setValue(TimePickerContract.time, value)
     }
 
     /// The time from a state carried both ways.
-    func time(_ state: Binding<ClockTime>) -> Modified {
+    func time(_ state: Binding<LocalTime>) -> Modified {
         plain(.time, by: state, direction: .inOut)
     }
 
@@ -66,13 +66,13 @@ public struct TimePicker: ElementView, TextColorElement, FontElement, TimePicker
 
     /// Fires when a time is chosen, with the new one. Runs after a binding's
     /// write.
-    public func onTimeChanged(_ handler: @escaping @MainActor (ClockTime) throws -> Void) -> Modified {
+    public func onTimeChanged(_ handler: @escaping @MainActor (LocalTime) throws -> Void) -> Modified {
         onEvent(TimePickerContract.timeChanged, handler)
     }
 
     /// The same, with a handler that awaits: its `policy` says what the event does when it comes
     /// again while a run is under way.
-    public func onTimeChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<ClockTime>) -> Modified {
+    public func onTimeChanged(policy: GatePolicy, _ handler: @escaping ValueEventHandler<LocalTime>) -> Modified {
         onEvent(TimePickerContract.timeChanged, policy: policy, handler)
     }
 

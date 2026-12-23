@@ -612,7 +612,7 @@ final class ContractRoadsTests: XCTestCase {
         Road(
             name: "a picker opened by a style",
             closed: #"_ = Style<TimePicker>().isOpen(true)"#,
-            open: #"_ = TimePicker(ClockTime(hour: 7, minute: 30)).isOpen(true)"#),
+            open: #"_ = TimePicker(LocalTime(hour: 7, minute: 30)).isOpen(true)"#),
         Road(
             name: "a field's words aligned down its box",
             closed: #"_ = TextField("Name").textAlignment(vertical: .center)"#,

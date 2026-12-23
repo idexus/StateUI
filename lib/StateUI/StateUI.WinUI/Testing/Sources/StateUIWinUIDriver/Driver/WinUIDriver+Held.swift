@@ -894,9 +894,9 @@ extension WinUIDriver {
     }
 
     /// A day the reader writes as year-month-day.
-    static func day(_ words: String) -> CalendarDate? {
+    static func day(_ words: String) -> LocalDate? {
         let parts = words.split(separator: "-").compactMap { Int($0) }
-        return parts.count == 3 ? CalendarDate(year: parts[0], month: parts[1], day: parts[2]) : nil
+        return parts.count == 3 ? LocalDate(year: parts[0], month: parts[1], day: parts[2]) : nil
     }
 
     /// A scroll bar's showing, as WinUI's ScrollBarVisibility says it: 1 as WinUI decides, 3 always, else never.

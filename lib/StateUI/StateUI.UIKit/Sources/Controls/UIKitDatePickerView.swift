@@ -11,10 +11,10 @@ import UIKit
 @MainActor
 final class UIKitDatePickerView: UIDatePicker {
     /// What the picker does as the user picks a day.
-    var onSelectionChanged: ((CalendarDate) -> Void)?
+    var onSelectionChanged: ((LocalDate) -> Void)?
 
     /// The earliest and the latest day the picker holds, in order; nil for none.
-    private(set) var range: (earliest: CalendarDate?, latest: CalendarDate?) = (nil, nil)
+    private(set) var range: (earliest: LocalDate?, latest: LocalDate?) = (nil, nil)
 
     init() {
         super.init(frame: .zero)
@@ -30,11 +30,13 @@ final class UIKitDatePickerView: UIDatePicker {
         fatalError("UIKitDatePickerView is made in code")
     }
 
+    override func sizeThatFits(_ size: CGSize) -> CGSize { Self.size(super.sizeThatFits(.zero), in: size) }
+
     /// The day the picker shows.
-    var day: CalendarDate { Self.day(of: date) }
+    var day: LocalDate { Self.day(of: date) }
 
     /// The day shown, held within the range; one not in the calendar, or none, leaves the day shown.
-    func setDay(_ day: CalendarDate?) {
+    func setDay(_ day: LocalDate?) {
         guard let day, let held = CalendarArithmetic.held(day, earliest: range.earliest, latest: range.latest),
               let instant = Self.instant(of: held)
         else { return }
@@ -42,7 +44,7 @@ final class UIKitDatePickerView: UIDatePicker {
     }
 
     /// The earliest and the latest day the picker holds; the day shown moves within them.
-    func setRange(earliest: CalendarDate?, latest: CalendarDate?) {
+    func setRange(earliest: LocalDate?, latest: LocalDate?) {
         range = CalendarArithmetic.range(earliest, latest)
         minimumDate = range.earliest.flatMap(Self.instant(of:))
         maximumDate = range.latest.flatMap(Self.instant(of:))

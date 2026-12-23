@@ -16,10 +16,10 @@ extension AndroidDriver {
         switch property {
         case .date:
             guard let day = shown(field, Self.fieldDay) else { throw DriverCannot("read a day in a form of its own") }
-            return .some(CalendarDate(year: Int(day[0]), month: Int(day[1]), day: Int(day[2])).memberValue)
+            return .some(LocalDate(year: Int(day[0]), month: Int(day[1]), day: Int(day[2])).memberValue)
         case .time:
             guard let time = shown(field, Self.fieldTime) else { throw DriverCannot("read a time in a form of its own") }
-            return .some(ClockTime(hour: Int(time[0]), minute: Int(time[1])).memberValue)
+            return .some(LocalTime(hour: Int(time[0]), minute: Int(time[1])).memberValue)
         case DatePickerContract.minimum.token: return .some(bound(Self.earliest, of: field))
         case DatePickerContract.maximum.token: return .some(bound(Self.latest, of: field))
         case DatePickerContract.format.token where field.kind == .date:
@@ -85,7 +85,7 @@ extension AndroidDriver {
     /// A bound the relay hands the calendar as it opens.
     private static func bound(_ which: jfieldID, of field: AndroidDateFieldView) -> MemberValue? {
         let day = Java.frame { objectField(field, which).map(Java.intsOf) } ?? []
-        return day.count == 3 ? CalendarDate(year: Int(day[0]), month: Int(day[1]), day: Int(day[2])).memberValue : nil
+        return day.count == 3 ? LocalDate(year: Int(day[0]), month: Int(day[1]), day: Int(day[2])).memberValue : nil
     }
 
     static let testDateField = Java.findClass("stateui/android/test/TestDateField")

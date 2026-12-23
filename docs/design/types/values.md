@@ -42,8 +42,8 @@ A value made of numbers in a fixed order crosses as one `.numbers` run.
   CornerRadius        one .number, or top left, top right, bottom left, bottom right
   Point               x, y
   [Point]             x, y, x, y, ...   one flat run, a pair per point
-  CalendarDate        year, month, day
-  ClockTime           hour, minute, second
+  LocalDate        year, month, day
+  LocalTime           hour, minute, second
 ```
 
 A day and a time of day cross in the order a picker reports them in, so the

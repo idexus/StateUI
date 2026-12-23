@@ -502,7 +502,8 @@ final class UIThreadTests: XCTestCase {
     func testTheLibraryKeepsItsFourNonNegotiables() throws {
         let banned: [(needle: String, why: String)] = [
             ("import Foundation",
-             "the library never imports Foundation - a date in it is three integers"),
+             "Foundation costs an application its formatters and its zones - the library takes `Date` alone of it, for "
+                + "the pickers of a moment"),
             ("DispatchQueue.main",
              "nothing drains libdispatch's main queue on Android or Windows - work for "
                 + "the UI thread goes to MainActor"),
@@ -528,6 +529,12 @@ final class UIThreadTests: XCTestCase {
                     continue
                 }
 
+                // The pickers of a moment take `Date`, by the narrowest module holding it, and nothing else.
+                if rule.needle == "import Foundation", Self.momentSources.contains(where: source.path.hasSuffix) {
+                    XCTAssertEqual(Self.foundationImports(in: code), Self.narrowImport, "\(source.path) imports `Date`")
+                    continue
+                }
+
                 // The turn Apple's hosts take after each pass of Apple's own loop, compiled on Apple alone.
                 if rule.needle == "RunLoop", source.path.hasSuffix("/RunLoopTurns.swift") {
                     continue
@@ -545,6 +552,34 @@ final class UIThreadTests: XCTestCase {
             Each of these breaks one platform while the others go on working. \
             See CONTRIBUTING.md, "Keep the core platform-neutral".
             """)
+    }
+
+    /// The sources naming Foundation's `Date`.
+    private static let momentSources = ["/DeviceMoment.swift", "/DatePicker+Date.swift", "/TimePicker+Date.swift"]
+
+    /// `Date`'s own module where the platform has it apart from the formatters and the zones' names, else Foundation.
+    private static let narrowImport = [
+        "#if canImport(FoundationEssentials)", "import FoundationEssentials", "#else", "import Foundation", "#endif",
+    ]
+
+    /// The lines of `code` choosing its Foundation.
+    private static func foundationImports(in code: String) -> [String] {
+        code.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { $0.hasPrefix("#") || $0.contains("import Foundation") }
+            .map { $0.hasPrefix("public import") ? String($0.dropFirst("public ".count)) : $0 }
+    }
+
+    /// The model's module names no Foundation and no interface: a server's package builds it alone.
+    func testTheModelsModuleStandsAlone() throws {
+        let sources = try SourceTree.allSources().filter { $0.path.hasPrefix("StateUIFoundation/") }
+        XCTAssertGreaterThan(sources.count, 6, "the walk read almost no source of the module")
+        let allowed: Set = ["Darwin", "Android", "Glibc", "CRT", "WASILibc", "WinSDK"]
+        for source in sources {
+            for line in UIThreadTests.withoutComments(source.text).split(separator: "\n") where line.contains("import ") {
+                let module = line.split(separator: " ").last.map(String.init) ?? ""
+                XCTAssertTrue(allowed.contains(module), "\(source.path) imports \(module)")
+            }
+        }
     }
 
     /// No host or backend posts to libdispatch's main queue: work for the UI thread goes to MainActor, which the main

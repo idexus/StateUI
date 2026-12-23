@@ -251,6 +251,8 @@ final class WebRuntime {
 }
 
 extension WebRuntime: RuntimeToolkit {
+    var localClock: HostLocalClock { WebRelay.clock }
+
     /// The browser's places are read once the call into Swift ends.
     /// Design: docs/design/host/runtime.md#two-rectangles
     var laysOutAfterFrame: Bool { true }

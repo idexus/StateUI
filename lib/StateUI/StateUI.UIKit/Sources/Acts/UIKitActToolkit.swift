@@ -30,7 +30,7 @@ final class UIKitActToolkit: ActToolkit {
         SystemFacts.localDateTime()
     }
 
-    func utcOffset(of name: String?, on day: CalendarDate?) -> Int? {
+    func utcOffset(of name: String?, on day: LocalDate?) -> Int? {
         SystemFacts.utcOffset(of: name, on: day)
     }
 

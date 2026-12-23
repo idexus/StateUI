@@ -129,6 +129,9 @@ final class Conversion {
         }
         guard gather(self, requested) else { return .readOnly }
 
+        // A value its way back has no source's destination for.
+        if let why = candidates.lazy.compactMap(\.impossible).first { return .refused(why) }
+
         // A property of an object has no record to be laid in beforehand: asking would write the object.
         // Design: docs/design/core/channels.md#the-way-back
         guard !candidates.contains(where: { $0.part?.pastAnObject == true }) else {
@@ -296,9 +299,13 @@ struct BackCandidate {
 
     private let same: (Any) -> Bool
 
-    init<Value: CarriedValue>(_ storage: State<Value>.Storage, _ value: Value) {
+    /// Why no destination answers the value written back, `value` being the one that stands; nil where one is proposed.
+    let impossible: String?
+
+    init<Value: Equatable>(_ storage: State<Value>.Storage, _ value: Value, impossible: String? = nil) {
         self.storage = storage
         self.value = value
+        self.impossible = impossible
         same = { ($0 as? Value) == value }
         refusal = { storage.refuses?(value) }
         stage = { storage.value = value }
@@ -323,6 +330,7 @@ struct BackCandidate {
     init<Value>(record storage: State<Value>.Storage, _ value: Value, from parts: [BackCandidate]) {
         self.storage = storage
         self.value = value
+        impossible = nil
         same = { _ in false }
         refusal = { storage.refuses?(value) }
         stage = {

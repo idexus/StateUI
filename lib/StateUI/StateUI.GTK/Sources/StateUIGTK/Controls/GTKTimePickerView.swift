@@ -13,7 +13,7 @@ import Glibc
 @MainActor
 final class GTKTimePickerView: GTKPopoverPickerView {
     /// What the picker does as the user sets a time.
-    var onSelectionChanged: ((ClockTime) -> Void)?
+    var onSelectionChanged: ((LocalTime) -> Void)?
 
     /// The hour and the minute.
     let hours: GTKWidget
@@ -56,15 +56,15 @@ final class GTKTimePickerView: GTKPopoverPickerView {
     }
 
     /// The time the clock holds.
-    var time: ClockTime {
+    var time: LocalTime {
         let hour = Int(gtk_spin_button_get_value_as_int(hours.opaque))
         let minute = Int(gtk_spin_button_get_value_as_int(minutes.opaque))
-        guard half != nil else { return ClockTime(hour: hour, minute: minute) }
-        return ClockTime(hour: hour % 12 + (afternoon ? 12 : 0), minute: minute)
+        guard half != nil else { return LocalTime(hour: hour, minute: minute) }
+        return LocalTime(hour: hour % 12 + (afternoon ? 12 : 0), minute: minute)
     }
 
     /// The time shown, added up from midnight around the day (`CalendarArithmetic`); none leaves the time shown.
-    func setTime(_ time: ClockTime?) {
+    func setTime(_ time: LocalTime?) {
         guard let time else { return }
         let clock = CalendarArithmetic.clock(time)
         afternoon = clock.hour >= 12
