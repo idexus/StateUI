@@ -144,7 +144,9 @@ final class StateUITabs extends LinearLayout implements StateUIChoosing, View.On
                     ? ColorStateList.valueOf(tint)
                     : StateUIViews.themeColors(getContext(), android.R.attr.textColorPrimary));
             StateUIViews.tint(tab, tint);
-            tab.setAlpha(!isEnabled() ? 0.38f : marked || color != 0 ? 1f : 0.6f);
+            // The selected one stands out by its color, or, where the two are given one, by the others being fainter.
+            boolean told = marked || (color != 0 && selectedColor != 0 && selectedColor != color);
+            tab.setAlpha((told ? 1f : 0.6f) * (isEnabled() ? 1f : 0.38f));
             tab.setSelected(marked);
         }
     }

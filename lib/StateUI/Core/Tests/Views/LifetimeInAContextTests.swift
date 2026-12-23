@@ -59,4 +59,29 @@ final class LifetimeInAContextTests: XCTestCase {
         renders.render(page(2))
         XCTAssertEqual(heard, [2])
     }
+
+    func testAPickerOnABarHasOneLifetime() {
+        let size = State(wrappedValue: "M")
+        let renders = Renders()
+        var heard: [String] = []
+
+        func page(_ version: Int) -> Node {
+            Text("Page").toolbar {
+                Picker(["S", "M"], selection: size.projectedValue) {
+                    Label($0, icon: .star)
+                }
+                .onCreated { heard.append("created") }
+                .onChanged(version) { heard.append("changed") }
+                .onDestroying { heard.append("leaving") }
+                .id("size")
+            }.node
+        }
+
+        renders.render(page(1))
+        renders.render(page(2))
+        renders.render(Text("Page").node)
+
+        XCTAssertEqual(heard, ["created", "changed", "leaving"],
+                       "one picker has one lifetime")
+    }
 }

@@ -93,10 +93,15 @@ extension MountedElement {
         }
     }
 
-    /// Has each chain reading its scroller's window through this view lay out again, this view standing what it holds
-    /// otherwise - a layout program moving it, a clip turned - though nothing of its own size turned.
+    /// Has each chain reading its scroller's window through this view lay out again, and a room of none count what covers
+    /// it again, this view standing, or holding what it holds, otherwise - a layout program moving it, a clip turned, a
+    /// bound margin - though nothing of the chain's or the room's own size turned.
     /// Design: docs/design/host/layout.md#a-chains-places-turning
     func windowTurned() {
+        if let room = enclosingRoom, room.roomChainHead == nil, let measure = room.roomMeasure,
+           room.scrollerWalk.contains(where: { $0 === self }), room.pageScroller != nil {
+            room.keepsScrollerClear(measure: measure)
+        }
         var each = parent
         while let element = each {
             if element.type == .safeAreaInset, element.insetChainHead === element,

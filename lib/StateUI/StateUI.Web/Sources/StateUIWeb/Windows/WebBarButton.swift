@@ -11,6 +11,10 @@ final class WebBarButton: WebDOMView {
     private let picture = WebImageView()
     private let words = WebDOMView(tag: "span")
 
+    /// The picture the item asks for, and the one the page could not find; nil for none.
+    private var icon: HostPicture?
+    private var missing: HostPicture?
+
     /// The item the button stands for, which hears it chosen.
     private(set) weak var item: MountedElement?
 
@@ -70,10 +74,16 @@ final class WebBarButton: WebDOMView {
         self.item = item
         // Read as a menu's entry is (`MenuEntry`).
         let entry = MenuEntry.entry(of: item)
+        icon = entry.icon
+        if missing != icon { missing = nil }
+        picture.onNotFound = { [weak self] in
+            guard let self else { return }
+            missing = icon
+            showParts()
+        }
         picture.apply(picture: entry.icon, aspect: .fit)
-        picture.setShown(entry.icon != nil && item.showsActionPicture)
         WebRelay.setText(words.node, entry.title)
-        words.setShown(isLabel || item.showsActionWords)
+        showParts()
         showBarLook { item.value($0) }
         // The name automation finds it by: a bar's words have one as its buttons do.
         attribute("data-identifier", entry.identifier)
@@ -88,6 +98,15 @@ final class WebBarButton: WebDOMView {
         // A setting is a two-state button: pressed while on.
         attribute("aria-pressed", item.type == .toolbarToggle ? (entry.isOn == true ? "true" : "false") : nil)
         attribute("aria-keyshortcuts", entry.keyboardShortcut.map { WebShortcuts.spelled($0, onApple: WebRelay.onApple) })
+    }
+
+    /// The picture where the item asks for one and the page has it, and the words where it asks for them or shows no
+    /// picture: a button stands blank for none.
+    private func showParts() {
+        guard let item else { return }
+        let draws = item.showsActionPicture && icon != nil && icon != missing
+        picture.setShown(draws)
+        words.setShown(isLabel || item.showsActionWords || !draws)
     }
 
     override func release() {

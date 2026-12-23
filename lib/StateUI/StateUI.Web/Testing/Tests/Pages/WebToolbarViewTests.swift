@@ -342,4 +342,25 @@ final class WebToolbarViewTests: XCTestCase {
         host.settle { bar.search.standing == .folded }
         XCTAssertEqual(bar.search.standing, .folded, "empty and without the keyboard")
     }
+
+    func testABarPickerFallsBackToItsSelectedWords() throws {
+        let selected = State(wrappedValue: "Home")
+        let host = WebRuntime.running {
+            Toolbar {
+                Picker(["Home", "Search"], selection: selected.projectedValue) {
+                    Label($0, icon: "no_such_picture.png")
+                }
+            }.width(500)
+        }
+        defer { host.finish() }
+        let bar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        let button = try XCTUnwrap(bar.buttons.values.first)
+        let visible = """
+            [...e.querySelectorAll('span')].some(s =>
+                !s.hidden && s.textContent === 'Home')
+            """
+        host.settle { (try? WebBrowser.truth(visible, on: button.node)) == true }
+        XCTAssertTrue(try WebBrowser.truth(visible, on: button.node),
+                      "the missing picture hid the selected value")
+    }
 }

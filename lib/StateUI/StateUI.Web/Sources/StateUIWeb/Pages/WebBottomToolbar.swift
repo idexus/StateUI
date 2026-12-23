@@ -10,6 +10,8 @@
 /// Design: docs/design/platforms/web/pages.md#the-bar-at-the-foot
 @MainActor
 final class WebBottomToolbar: WebDOMView {
+    override var role: String? { "toolbar" }
+
     private let leading = WebDOMView(tag: "div")
     private let trailing = WebDOMView(tag: "div")
 
@@ -48,7 +50,7 @@ final class WebBottomToolbar: WebDOMView {
         self.standsInContent = standsInContent
         super.init(tag: "div")
         attribute("class", standsInContent ? "stateui-bottom-toolbar stateui-toolbar" : "stateui-bottom-toolbar")
-        attribute("role", "toolbar")
+        writeRole()
         for part in [leading, trailing] { part.attribute("class", "stateui-bar-actions") }
         leading.attribute("data-edge", "start")
         let said = CoreLink().chromeWords.more

@@ -16,6 +16,9 @@
 ///             Label("Synced", icon: .refresh).placement(at: .start)
 ///         }
 public struct Label: View {
+    /// Who its two parts are as the side turns: a type of the label's own, which no identity of the application's equals.
+    private enum Part: Hashable { case words, picture }
+
     /// Its words, with their look.
     private var words: Text
 
@@ -70,8 +73,8 @@ public struct Label: View {
                      code: .unsupportedContext)
         }
         // The two keep who they are as the side turns: they change places, and neither is made again.
-        let words = words.alignment(vertical: .center).id("words")
-        let picture = icon.map { picture($0).id("picture") }
+        let words = words.alignment(vertical: .center).id(Part.words)
+        let picture = icon.map { picture($0).id(Part.picture) }
         let both: Stack = switch iconSide?.current ?? .automatic {
         case .automatic, .start: HStack { picture; words }
         case .end: HStack { words; picture }

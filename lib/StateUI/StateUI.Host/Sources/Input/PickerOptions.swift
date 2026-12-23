@@ -10,9 +10,6 @@
     /// The options last written.
     public private(set) var options: [ShownChoice] = []
 
-    /// The words of the options last written, shown or not.
-    public var words: [String] { options.map(\.words) }
-
     /// A picker holding no options.
     public init() {}
 

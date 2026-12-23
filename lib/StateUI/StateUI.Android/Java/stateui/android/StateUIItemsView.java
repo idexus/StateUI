@@ -156,6 +156,22 @@ final class StateUIItemsView extends RecyclerView {
         });
     }
 
+    /**
+     * Stands the entry of `identity` where `alignment` says in a room that turned: an entry laid out no more there - a
+     * grid's in another row - is brought first, unless one is on its way already.
+     */
+    void standAgain(String identity, int alignment) {
+        change(() -> {
+            Integer position = positions.get(identity);
+            LayoutManager manager = getLayoutManager();
+            if (position == null || manager == null) return;
+            watching = true;
+            if (manager.findViewByPosition(position) != null) settle(position, alignment);
+            else if (settling == null && getScrollState() == SCROLL_STATE_IDLE) bring(identity, alignment, false);
+            rested();
+        });
+    }
+
     // What the Swift view says.
 
     /**
@@ -325,7 +341,8 @@ final class StateUIItemsView extends RecyclerView {
         LayoutManager manager = getLayoutManager();
         View first = getChildCount() == 0 ? null : getChildAt(0);
         int position = first == null ? NO_POSITION : getChildAdapterPosition(first);
-        if (!(manager instanceof LinearLayoutManager) || position == NO_POSITION) {
+        // An item on its way in stands by the padding it finds: another place asked for would take its own away.
+        if (settling != null || !(manager instanceof LinearLayoutManager) || position == NO_POSITION) {
             setPadding(left, top, right, bottom);
             return;
         }

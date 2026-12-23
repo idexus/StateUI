@@ -12,7 +12,7 @@
     public static let name = "ItemsView"
 
     public static var cases: [ConformanceCase] {
-        [
+        gridEnds + [
             MemberCases.standsAlone("ItemsView"),
             ConformanceCase("anItemFarOutsideReachIsNotBuilt", proves: [
                 VerdictSubject(ItemsViewContract.items), VerdictSubject(ItemsViewContract.itemsReachChanged),
@@ -581,7 +581,7 @@
     }
 
     @MainActor
-    private static func item(_ position: Int, in harness: CaseHarness) throws -> MountedElement {
+    static func item(_ position: Int, in harness: CaseHarness) throws -> MountedElement {
         try harness.item(identity(position, in: harness), of: harness.element("list"))
     }
 

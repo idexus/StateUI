@@ -170,11 +170,14 @@ final class WinUIItemsView: WinUILayoutView, InsetScroller {
         list.layout(bounds)
         guard let turn = room.laidOut(in: Size(width: bounds.width, height: bounds.height), from: before) else { return }
         if let end = turn.end { stateui_winui_items_move_to(list.handle, end.x, end.y) }
-        // The item the program scrolled to stands again, once WinUI's list has laid itself out in the room.
+        // Its last entry stands at its end again, whatever row it stands in now; an item the program stood stays the program's.
+        let ends = turn.wasAtEnd && holders.endStands && !holders.keepsItsEnd()
+        let last = ends ? holders.identities.last.map { ItemsScrollTarget(identity: $0, alignment: .end) } : nil
+        // It stands, or the item the program scrolled to does, once WinUI's list has laid itself out in the room.
         // Design: docs/design/host/items.md#scrolling-to-an-item
-        guard holders.roomChanged() != nil else { return }
+        guard last ?? holders.roomChanged() != nil else { return }
         WinUIRuntime.afterLayout { [weak self] in
-            guard let self, !released, let target = holders.roomChanged(),
+            guard let self, !released, let target = last ?? holders.roomChanged(),
                   let index = holders.identities.firstIndex(of: target.identity)
             else { return }
             stateui_winui_items_scroll_to(list.handle, Int32(index), target.alignment.rawValue, false)

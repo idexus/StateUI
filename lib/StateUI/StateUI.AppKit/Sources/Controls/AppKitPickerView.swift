@@ -129,7 +129,7 @@ final class AppKitPickerView: NSView, AppKitHidingContents, NSMenuDelegate {
     private func styleItems(font: NSFont, color: NSColor, alignment: NSTextAlignment) {
         for (index, item) in button.itemArray.enumerated() {
             item.attributedTitle = styled(
-                written.words[index],
+                written.options[index].words,
                 font: font,
                 color: color,
                 alignment: alignment)

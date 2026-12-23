@@ -25,10 +25,18 @@ extension ScrollArithmetic {
     /// half a point, where it reached anything; nil where it stays where it is.
     /// Design: docs/design/host/layout.md#a-scrollers-end
     public static func keptAtEnd(_ offset: Point, reach before: Point, now after: Point) -> Point? {
-        let atEnd = (x: before.x > 0 && offset.x >= before.x - 0.5, y: before.y > 0 && offset.y >= before.y - 0.5)
+        let atEnd = (x: ends(offset.x, before.x), y: ends(offset.y, before.y))
         let kept = Point(x: atEnd.x ? after.x : offset.x, y: atEnd.y ? after.y : offset.y)
         return differs(kept, offset) ? kept : nil
     }
+
+    /// Whether a scroller at `offset`, reaching `reach`, stands at its end on either axis, within half a point, where it
+    /// reaches anything.
+    public static func standsAtEnd(_ offset: Point, reach: Point) -> Bool {
+        ends(offset.x, reach.x) || ends(offset.y, reach.y)
+    }
+
+    private static func ends(_ offset: Double, _ reach: Double) -> Bool { reach > 0 && offset >= reach - 0.5 }
 
     /// Whether two offsets stand half a point or more apart on either axis.
     public static func differs(_ one: Point, _ other: Point) -> Bool {

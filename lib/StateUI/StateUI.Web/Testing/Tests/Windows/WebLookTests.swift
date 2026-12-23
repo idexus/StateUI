@@ -1943,6 +1943,37 @@ final class WebLookTests: XCTestCase {
         XCTAssertEqual(try left("next"), -1000)
         XCTAssertEqual(try left("heading"), -1000)
     }
+
+    func testEveryPicturedChoiceCanBeReachedInANarrowBar() throws {
+        for kind in [PickerKind.tabBar, .segmented] {
+            let selected = State(wrappedValue: "All")
+            let host = WebRuntime.running(reducesMotion: true) {
+                VStack {
+                    Picker(["All", "Favorites", "People", "Shared"],
+                           selection: selected.projectedValue) { item in
+                        if item == "All" {
+                            Text(item)
+                        } else {
+                            Label(item, icon: .star)
+                        }
+                    }
+                    .kind(kind).font(.size(17)).width(288)
+                }
+            }
+            defer { host.finish() }
+            let group = try XCTUnwrap(host.views(WebChoiceGroupView.self).first)
+            host.settle {
+                (try? WebBrowser.truth("e.clientWidth > 0", on: group.node)) == true
+            }
+
+            let reachable = """
+                e.scrollWidth <= e.clientWidth + 1 ||
+                ['auto', 'scroll'].includes(getComputedStyle(e).overflowX)
+                """
+            XCTAssertTrue(try WebBrowser.truth(reachable, on: group.node),
+                          "\(kind) lets the last choice escape without a way to reach it")
+        }
+    }
 }
 
 /// A page with an action behind More on its window's bar and on the bar at its foot, its application giving the

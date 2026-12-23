@@ -1343,7 +1343,8 @@
         // An edge the content or a view on its path ignores anew turns the chain its path reaches: its first inset
         // lays out again, and the views below it after it. Design: docs/design/host/layout.md#a-chains-places-turning
         if changed.contains(.ignoresSafeArea) { ignoredEdgeTurned() }
-        if changed.contains(.clipsContent) { windowTurned() }
+        if changed.contains(.clipsContent) || changed.contains(.padding)
+            || !changed.isDisjoint(with: Self.arrangedProperties) { windowTurned() }
         if changed.contains(.isVisible) { insetBandTurned() }
         if type == ScrollEdgeContract.nodeType { parent?.scrollEdgeWordsTurned() }
         if changed.contains(.background) { pageGroundTurned() }

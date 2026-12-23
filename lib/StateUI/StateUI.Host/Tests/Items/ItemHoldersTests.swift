@@ -744,6 +744,35 @@ final class ItemHoldersTests: XCTestCase {
         XCTAssertTrue(holders.keepsItsEnd())
         XCTAssertEqual(holders.roomChanged(), stood)
     }
+
+    /// THE END A LIST SHOWED STANDS WHILE NO ENTRY COMES AFTER IT: one come past it is the user's to scroll to, and a list
+    /// showing another part of itself has no end to keep.
+    func testTheEndAListShowedStandsUntilAnEntryComesAfterIt() {
+        XCTAssertFalse(holders.endStands, "nothing told yet")
+        holders.showing([token(98, in: holders), token(99, in: holders)])
+        XCTAssertTrue(holders.endStands)
+        holders.showing([token(50, in: holders)])
+        XCTAssertFalse(holders.endStands)
+    }
+
+    /// Entries that come after the end shown move it from under the list, though the list has told nothing since.
+    func testAnEntryComeAfterTheEndShownLetsItGo() throws {
+        Shrinking.count = 10
+        ShrinkingApplication.register()
+        let runtime = HostRuntime.still()
+        runtime.connectWindow()
+        runtime.pump.turn()
+        let holders = ItemHolders(try XCTUnwrap(runtime.tree.root?.first(type: .itemsView)), in: runtime)
+        holders.takeEntries()
+        holders.showing([token(9, in: holders)])
+        XCTAssertTrue(holders.endStands)
+
+        Shrinking.count = 12
+        Renderer.shared.setNeedsRender()
+        runtime.pump.turn()
+        holders.takeEntries()
+        XCTAssertFalse(holders.endStands)
+    }
 }
 
 private struct PlainListApplication: Application {

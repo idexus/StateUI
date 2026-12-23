@@ -30,11 +30,11 @@ final class WebChoiceGroupView: WebDOMView, WebChoosing {
         inARow = kind != .radio
         choiceClass = kind == .tabBar ? "stateui-tab" : kind == .segmented ? "stateui-segment" : "stateui-radio"
         super.init(tag: "div")
-        attribute("role", "radiogroup")
+        writeRole()
         attribute("class", kind == .tabBar ? "stateui-tab-bar" : kind == .segmented ? "stateui-segments" : "stateui-radios")
     }
 
-    override var role: String? { nil }
+    override var role: String? { "radiogroup" }
 
     override var isControl: Bool { true }
 

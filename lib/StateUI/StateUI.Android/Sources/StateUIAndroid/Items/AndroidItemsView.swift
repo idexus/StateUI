@@ -107,13 +107,25 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, InsetScroller {
         super.layout(place)
         // The recycler lays out from its first item. Design: docs/design/host/layout.md#a-scrollers-end
         guard let turn = room.laidOut(in: Size(width: place.width, height: place.height), from: before) else { return }
-        if let end = turn.end {
+        standsAgain(turn)
+        // One brought from out of sight is laid out in the pass under way, the same frame: asked for here, no other would come.
+        super.layout(place)
+    }
+
+    /// Stands the list where it stood in a room that turned: at its end, its last entry there again whatever row it stands in
+    /// now, or the item the program put somewhere, which stays the program's.
+    private func standsAgain(_ turn: ScrollerRoom.Turn) {
+        let ends = turn.wasAtEnd && holders.endStands
+        if ends, !holders.keepsItsEnd(), let last = holders.identities.last {
+            return stand(ItemsScrollTarget(identity: last, alignment: .end), by: JavaAPI.standItemAgain)
+        }
+        if !ends, let end = turn.end {
             let after = standing.offset
             let along = layout.isAcross ? end.x - after.x : end.y - after.y
             Java.call(reference, JavaAPI.scrollItemsAlong, .int(pixels(along)))
         }
         // The item the program scrolled to stands again. Design: docs/design/host/items.md#scrolling-to-an-item
-        if let target = holders.roomChanged() { stand(target) }
+        if let target = holders.roomChanged() { stand(target, by: JavaAPI.standItemAgain) }
     }
 
     /// The room its items stand in.
@@ -274,9 +286,9 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, InsetScroller {
     }
 
     /// Stands the item `target` names where its alignment says, at once.
-    private func stand(_ target: ItemsScrollTarget) {
+    private func stand(_ target: ItemsScrollTarget, by way: jmethodID = JavaAPI.standItem) {
         Java.frame {
-            Java.call(reference, JavaAPI.standItem, .object(Java.string(target.identity)), .int(target.alignment.rawValue))
+            Java.call(reference, way, .object(Java.string(target.identity)), .int(target.alignment.rawValue))
         }
     }
 

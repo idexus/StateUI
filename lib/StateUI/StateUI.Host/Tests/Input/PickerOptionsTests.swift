@@ -64,7 +64,7 @@ final class PickerOptionsTests: XCTestCase {
         XCTAssertNotNil(
             written.write(PickerOptions.offered(["Home"], icons: [.search], shows: .iconOnly), selectedIndex: 0, selectedIndexChanged: false)
                 .options)
-        XCTAssertEqual(written.words, ["Home"])
+        XCTAssertEqual(written.options.map(\.words), ["Home"])
     }
 
     /// A file's name crosses for the theme in force, the plain one in the light theme and its dark file's in the dark: each is

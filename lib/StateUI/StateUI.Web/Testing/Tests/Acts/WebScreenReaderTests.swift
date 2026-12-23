@@ -266,4 +266,36 @@ final class WebScreenReaderTests: XCTestCase {
     private func tell(_ count: Int) {
         WebRelay.announce(String(repeating: "Saved ", count: count) + "\(count)")
     }
+
+    func testNamingAChoiceGroupKeepsItsRole() throws {
+        let selected = State(wrappedValue: "Home")
+        let host = WebRuntime.running {
+            VStack {
+                ForEach([PickerKind.tabBar, .segmented, .radio]) { kind in
+                    Picker(["Home", "Search"], selection: selected.projectedValue) {
+                        Label($0, icon: .home)
+                    }
+                    .kind(kind)
+                    .shows(.iconOnly)
+                    .accessibilityLabel("Shelf")
+                }
+                Toolbar { Button("Save") {} }
+                    .accessibilityLabel("Editing")
+            }
+        }
+        defer { host.finish() }
+
+        let groups = host.views(WebChoiceGroupView.self)
+        XCTAssertEqual(groups.count, 3)
+        for group in groups {
+            XCTAssertEqual(try WebBrowser.evaluate(
+                "e.getAttribute('role')", on: group.node), "radiogroup",
+                "naming a picker removed its group")
+            XCTAssertEqual(try WebBrowser.evaluate(
+                "e.getAttribute('aria-label')", on: group.node), "Shelf")
+        }
+        let toolbar = try XCTUnwrap(host.views(WebBottomToolbar.self).first)
+        XCTAssertEqual(try WebBrowser.evaluate(
+            "e.getAttribute('role')", on: toolbar.node), "toolbar")
+    }
 }

@@ -8,7 +8,8 @@ import XCTest
 
 final class AndroidScrollSupersededTests: XCTestCase {
     static var allTests: [(String, (AndroidScrollSupersededTests) -> () throws -> Void)] {
-        [("testAVisibleTargetSupersedesAPendingFarJump", testAVisibleTargetSupersedesAPendingFarJump)]
+        [("testNewPaddingDoesNotCancelAPendingFarJump", testNewPaddingDoesNotCancelAPendingFarJump),
+            ("testAVisibleTargetSupersedesAPendingFarJump", testAVisibleTargetSupersedesAPendingFarJump)]
     }
 
     func testAVisibleTargetSupersedesAPendingFarJump() throws {
@@ -38,6 +39,54 @@ final class AndroidScrollSupersededTests: XCTestCase {
             XCTAssertNil(list.holders.scrollTarget, "The newer scroll must finish")
             XCTAssertEqual(list.standing.offset.y, 0, accuracy: 1, "The cancelled jump must not move the list")
             XCTAssertNotNil(list.cellForTesting(ids[0])?.shown)
+        }
+    }
+
+    func testNewPaddingDoesNotCancelAPendingFarJump() throws {
+        try onMainActor {
+            let handle = Control<ItemsView<Int>>()
+            let answer = State(wrappedValue: "waiting")
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    Text("Messages")
+                    ItemsView(0..<300) { Text("Row \($0)").height(48) }
+                        .control(handle).width(300).height(240)
+                }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            let list = try XCTUnwrap(host.views(AndroidItemsView.self).first)
+            let ids = try XCTUnwrap(list.holders.entries.sections.first?.items)
+            for _ in 0..<100 {
+                if list.cellForTesting(ids[0])?.shown != nil { break }
+                driver.step()
+            }
+            XCTAssertNotNil(list.cellForTesting(ids[0])?.shown)
+
+            let task = Task.immediate { @MainActor in
+                do {
+                    try await handle.scroll(to: 250, alignment: .start)
+                    answer.wrappedValue = "returned"
+                } catch {
+                    answer.wrappedValue = "threw \(error)"
+                }
+            }
+            defer { task.cancel() }
+            driver.turn()
+            XCTAssertEqual(list.holders.scrollTarget?.identity, ids[250])
+
+            list.applyClearance(
+                Clearance(top: 40, left: 0, bottom: 0, right: 0))
+            for _ in 0..<100 {
+                if answer.wrappedValue != "waiting" { break }
+                driver.step()
+            }
+
+            XCTAssertEqual(answer.wrappedValue, "returned",
+                           "the padding must not replace the pending jump")
+            XCTAssertNotNil(list.cellForTesting(ids[250])?.shown)
+            XCTAssertNil(list.holders.scrollTarget)
         }
     }
 }

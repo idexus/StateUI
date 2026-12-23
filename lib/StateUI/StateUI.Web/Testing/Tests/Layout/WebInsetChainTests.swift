@@ -847,4 +847,28 @@ final class WebInsetChainTests: XCTestCase {
         XCTAssertEqual(list.holders.viewportInsets.bottom, 200,
                        "covered rows are outside the visible viewport")
     }
+
+    func testABoundMarginChangesAPlainScrollersClearance() throws {
+        let margin = State(wrappedValue:
+            Insets(start: 0, top: 0, end: 0, bottom: 80))
+        let host = WebRuntime.running(reducesMotion: true) {
+            ScrollView { Rectangle().fill(.red).height(3000) }
+                .ignoresSafeArea(.bottom)
+                .margin(margin.projectedValue)
+        }
+        defer {
+            host.viewportMoved(layout: 800, top: 0, visible: 800, scale: 1)
+            host.finish()
+        }
+        let scroll = try XCTUnwrap(host.views(WebScrollView.self).first)
+        host.viewportMoved(layout: 800, top: 0, visible: 600, scale: 1)
+        let clear = { try WebBrowser.clear(.bottom, of: scroll.node) }
+        host.settle { (try? clear()) == 120 }
+        XCTAssertEqual(try clear(), 120)
+
+        margin.wrappedValue = Insets(0)
+        host.settle { (try? clear()) == 200 }
+        XCTAssertEqual(try clear(), 200,
+                       "the scroller moved under another 80 points of keyboard")
+    }
 }

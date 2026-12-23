@@ -36,7 +36,7 @@ final class GTKTabBarView: GTKView, GTKChoosing {
         return place == GTK_INVALID_LIST_POSITION ? nil : Int(place)
     }
 
-    var options: [String] { written.words }
+    var options: [String] { written.options.map(\.words) }
 
     func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool) {
         let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)

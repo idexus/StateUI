@@ -32,7 +32,7 @@ final class GTKChoiceGroupView: GTKView, GTKChoosing {
 
     var selectedIndex: Int? { buttons.firstIndex(where: isActive) }
 
-    var options: [String] { written.words }
+    var options: [String] { written.options.map(\.words) }
 
     func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool) {
         let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)

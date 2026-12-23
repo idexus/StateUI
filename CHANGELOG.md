@@ -1498,6 +1498,17 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   their pictures showed nothing selected, and one whose `.onSelectionChanged` put another value back went on showing
   the user's. Both show the value the state holds.
 
+- **A list at its end stays there as its columns turn.** A grid a rail or a narrower window left fewer columns moved its
+  last items out of sight on Android, macOS, Windows and the Web.
+- **A scroll to a far item is answered on Android** where what the list keeps clear turns before it arrives: the list
+  stayed at its old place, and the line after `try await list.scroll(to:)` never ran.
+- **A tab picker given a color still shows what is selected on Android.** With `.textColor` alone every tab looked alike.
+- **A picker's segments and tabs scroll on a narrow page on the Web.** The last ones stood out of reach.
+- **A named picker keeps its role for a screen reader on the Web,** and so does a `Toolbar`.
+- **A picker on a bar lives one life.** Its `.onCreated`, `.onChanged` and `.onDestroying` ran twice.
+- **A page's scroller moved by a layout or a bound margin counts its clearance anew** where no inset stands around it.
+- **A picker on a bar whose picture the page cannot find shows its words on the Web.**
+
 - A list preserving its scroll position waits for held cells to finish
   layout before accepting the leading item's offset after a prepend.
 

@@ -45,9 +45,10 @@ extension Picker {
         if !made.leftOut.isEmpty { complain(Self.leftOutOfABar(made.leftOut)) }
 
         made.made.write(ButtonMenuElementContract.menuOpening, .click)
-        // The button is who the picker is; its group in the menu is the button's own part.
+        // The button is who the picker is, and lives its life; its group in the menu is the button's own part.
         var part = group.made
         part.identity = nil
+        (part.created, part.destroying, part.watches) = ([], [], [])
         made.made.children = [Node(contract: ButtonMenuContract.self, children: [part])]
         let (captions, icons) = (captions, icons)
         let fallback = node.properties[PlaceholderElementContract.placeholder.token]?.string

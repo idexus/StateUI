@@ -33,6 +33,7 @@ final class WebItemsView: WebDOMView {
         super.init(tag: "div")
         attribute("class", "stateui-items")
         listen("scroll") { [weak self] in
+            self?.noteEnd()
             self?.holders.viewportMoved()
             self?.scrollEdgesChanged()
         }
@@ -43,10 +44,16 @@ final class WebItemsView: WebDOMView {
         content.attribute("class", "stateui-items-content")
         WebRelay.insert(content.node, into: node, at: 0)
         // Items coming and going move how far the list reaches, and its room how much of it shows: no scroll tells either.
-        content.followSize { [weak self] in self?.scrollEdgesChanged() }
+        content.followSize { [weak self] in
+            guard let self else { return }
+            if room.isStanding(in: WebScrollerPadding.size(of: self)) { noteEnd() }
+            scrollEdgesChanged()
+        }
         followSize { [weak self] in
             guard let self else { return }
             WebScrollerPadding.keepTheEnd(of: self, in: &room)
+            // The browser laid the entries out in other rows already: the end is told from where the list stood before.
+            if endStood != nil, endStood == holders.identities.last, !holders.keepsItsEnd() { standAtItsReach() }
             scrollEdgesChanged()
             // The item the program scrolled to stands again in a room that turned.
             // Design: docs/design/host/items.md#scrolling-to-an-item
@@ -59,6 +66,23 @@ final class WebItemsView: WebDOMView {
             listen(event) { [weak self] in self?.holders.userScrolled() }
         }
         nearness = held(WebRelay.listener { [weak self] in self?.nearnessChanged() })
+    }
+
+    /// The last entry, as the list last stood at its end; nil where it stood elsewhere, or its entries grew past it.
+    private var endStood: String?
+
+    private func noteEnd() {
+        guard WebRelay.isLaidOut(node) else { return }
+        let (at, reach) = (WebElement.standing(self), WebElement.reach(self))
+        // The browser rounds each number to a pixel its own way, and counts across below nought right to left.
+        let ends = shape.isAcross ? reach.x > 0 && abs(at.x) >= reach.x - 1 : reach.y > 0 && at.y >= reach.y - 1
+        endStood = ends ? holders.identities.last : nil
+    }
+
+    private func standAtItsReach() {
+        let reach = WebElement.reach(self)
+        if shape.isAcross { WebRelay.setNumber(node, "scrollLeft", isRightToLeft ? -reach.x : reach.x) }
+        else { WebRelay.setNumber(node, "scrollTop", reach.y) }
     }
 
     // MARK: - What the tree says

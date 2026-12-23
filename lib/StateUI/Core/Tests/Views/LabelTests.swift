@@ -201,4 +201,20 @@ final class LabelTests: XCTestCase {
         XCTAssertEqual(Set(label.properties.keys.map(\.name)), ["IconElement.icon", "TextElement.text"])
         XCTAssertTrue(hasComplained(Text.leftOutOfABar(["iconSize", "iconSpacing"], of: "Label")))
     }
+
+    func testALabelClaimsNoApplicationIdentity() {
+        let renders = Renders()
+        renders.render(VStack {
+            Label("Home", icon: .home).iconSide(.bottom)
+            Text("Draft").id("words")
+            Image(.star).id("picture")
+        }
+        .identityScope(keeping: ["words", "picture"])
+        .node)
+
+        XCTAssertEqual(renders.words(), ["Home", "Draft"],
+                       "the label claimed the application's words")
+        XCTAssertEqual(renders.elements.filter { $0.type == .image }.count, 2,
+                       "the label claimed the application's picture")
+    }
 }

@@ -14,6 +14,10 @@
     public struct Turn: Equatable, Sendable {
         /// Where the scroller moves to; nil where it stays where it stands.
         public let end: Point?
+
+        /// Whether the scroller stood at its end: a list whose entries stand in other rows for its new room - a grid's in
+        /// other columns - ends elsewhere, though the room lost nothing along its way.
+        public var wasAtEnd = false
     }
 
     private var clearance = Clearance.none
@@ -24,6 +28,9 @@
 
     /// A scroller not laid out yet.
     public init() {}
+
+    /// Whether the scroller was last laid out in `size`, its room not turned since.
+    public func isStanding(in size: Size) -> Bool { room == size }
 
     /// Whether the scroller was laid out in any room yet.
     public var isLaidOut: Bool { room != nil }
@@ -65,6 +72,8 @@
         let stood = before ?? standing
         let reach = Point(
             x: max(0, stood.reach.x + was.width - now.width), y: max(0, stood.reach.y + was.height - now.height))
-        return Turn(end: ScrollArithmetic.keptAtEnd(stood.offset, reach: stood.reach, now: reach))
+        return Turn(
+            end: ScrollArithmetic.keptAtEnd(stood.offset, reach: stood.reach, now: reach),
+            wasAtEnd: ScrollArithmetic.standsAtEnd(stood.offset, reach: stood.reach))
     }
 }

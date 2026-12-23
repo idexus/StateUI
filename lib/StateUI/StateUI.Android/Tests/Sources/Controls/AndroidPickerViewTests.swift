@@ -10,6 +10,7 @@ import XCTest
 final class AndroidPickerViewTests: XCTestCase {
     static var allTests: [(String, (AndroidPickerViewTests) -> () throws -> Void)] {
         [
+            ("testColoredTabsStillDistinguishTheSelection", testColoredTabsStillDistinguishTheSelection),
             ("testTheFieldShowsTheSelectionOrTheTitleWithoutOne", testTheFieldShowsTheSelectionOrTheTitleWithoutOne),
             ("testAUsersSelectionIsReportedAndTheProgramsIsNot", testAUsersSelectionIsReportedAndTheProgramsIsNot),
             ("testARadioGroupOffersTheValuesAndTellsTheUsersCheck", testARadioGroupOffersTheValuesAndTellsTheUsersCheck),
@@ -252,5 +253,36 @@ final class AndroidPickerViewTests: XCTestCase {
     private static func select(row: Int32, on picker: AndroidPickerView) {
         Java.call(
             picker.reference, TestJava.onItemSelected, .object(nil), .object(nil), .int(row), .long(Int64(row)))
+    }
+
+    func testColoredTabsStillDistinguishTheSelection() throws {
+        try onMainActor {
+            let selected = State(wrappedValue: "Home")
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                Picker(["Home", "Search"], selection: selected.projectedValue) {
+                    Label($0, icon: $0 == "Home" ? .home : .search)
+                }
+                .kind(.tabBar).textColor(.red)
+            }
+            defer { host.finish() }
+            host.layOut()
+            let bar = try XCTUnwrap(host.views(AndroidPickerView.self).first)
+
+            @MainActor func alpha(_ index: Int32) -> Float {
+                Java.frame {
+                    let tab = Java.callObject(
+                        bar.reference, TestJava.getChildAt, .int(index))!
+                    return Java.callFloat(tab, JavaAPI.getAlpha)
+                }
+            }
+
+            XCTAssertGreaterThan(alpha(0), alpha(1),
+                                 "a written color erased the selected tab")
+            selected.wrappedValue = "Search"
+            host.runtime.pump.turn()
+            host.layOut()
+            XCTAssertGreaterThan(alpha(1), alpha(0),
+                                 "the visible mark follows the selection")
+        }
     }
 }

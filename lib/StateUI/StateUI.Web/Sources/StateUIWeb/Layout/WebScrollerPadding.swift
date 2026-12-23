@@ -70,7 +70,7 @@ struct WebScrollerPadding: Equatable {
     }
 
     @MainActor
-    private static func size(of view: WebDOMView) -> Size {
+    static func size(of view: WebDOMView) -> Size {
         Size(width: WebRelay.number(of: view.node, "clientWidth"), height: WebRelay.number(of: view.node, "clientHeight"))
     }
 

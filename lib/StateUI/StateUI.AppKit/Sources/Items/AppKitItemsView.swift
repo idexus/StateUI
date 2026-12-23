@@ -115,8 +115,15 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
         // At its end it stays there; the item the program scrolled to stands again.
         let turn = room.laidOut(in: Size(width: bounds.width, height: bounds.height), from: stoodBefore ?? standing)
         stoodBefore = nil
-        if turn?.end != nil, !gliding, !holders.keepsItsEnd() { stand(at: standing.reach) }
+        if let turn, turn.end != nil || turn.wasAtEnd && holders.endStands { standAtTheEnd() }
         if resized || turn != nil { roomChanged() }
+    }
+
+    /// Its last entry stands at its end again, wherever that is now; a glide goes on.
+    private func standAtTheEnd() {
+        guard !gliding, !holders.keepsItsEnd() else { return }
+        layoutSubtreeIfNeeded()
+        stand(at: standing.reach)
     }
 
     /// The room its items stand in, and where the list stood as its size last turned: resized, AppKit's layout works the
@@ -145,12 +152,15 @@ final class AppKitItemsView: NSView, AppKitHidingContents, AppKitRoom, AppKitWid
         holders.viewportInsets = clearance
         guard clearance != self.clearance else { return }
         let before = standing
+        let reflows = layoutShape.parts(of: clearance).sides != layoutShape.parts(of: self.clearance).sides
         self.clearance = clearance
         scroller.automaticallyAdjustsContentInsets = false
         scroller.contentInsets = NSEdgeInsets(
             top: clearance.top, left: clearance.left, bottom: clearance.bottom, right: clearance.right)
         let end = ScrollArithmetic.keptAtEnd(before.offset, reach: before.reach, now: standing.reach)
         stand(at: end ?? before.offset)
+        // Its entries stand in other rows between other sides: it ends elsewhere, though it lost nothing along its way.
+        if reflows, holders.endStands, ScrollArithmetic.standsAtEnd(before.offset, reach: before.reach) { standAtTheEnd() }
         roomChanged()
     }
 

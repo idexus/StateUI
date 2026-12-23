@@ -1303,6 +1303,15 @@ moves as the items are measured. AppKit's works those heights out again as its s
 turns, so where it stood is read before, and UIKit's is moved before its cells are laid
 out - the last cell, out of the smaller room a moment, would end showing.
 
+A room narrower alone, or a rail beside it, takes nothing of a list's way and still
+moves its end: a grid stands its items in fewer columns and more rows, words wrap
+onto more lines. The turn therefore says whether the scroller stood at its end
+(`ScrollerRoom.Turn.wasAtEnd`), and a list brings its last entry there again
+wherever it stands now - as long as no entry came after the one it last showed
+there (`ItemHolders.endStands`): a list still follows nothing it loaded. The browser
+has laid the entries out anew by the time it tells the size, so its list remembers
+the entry it last stood at its end by.
+
 ## A bar at the top
 
 A page's bars - the window's or a sheet's at the top, its own at its foot -

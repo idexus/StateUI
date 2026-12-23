@@ -1135,7 +1135,14 @@ input[type="search"][data-clears="none"]::-webkit-search-cancel-button { -webkit
   display: inline-flex;
   border: 1px solid var(--stateui-line-strong);
   border-radius: var(--stateui-radius);
-  overflow: hidden;
+}
+/* Choices that do not fit the room scroll across it, as a tabbed view's strip does: none stands out of reach. */
+.stateui-segments, .stateui-tab-bar {
+  overflow-x: auto;
+  overflow-y: hidden;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-segment {
   appearance: none;

@@ -52,6 +52,21 @@ final class ScrollerRoomTests: XCTestCase {
             room.laidOut(in: size, from: (Point(x: 0, y: 100), Point(x: 0, y: 660))), ScrollerRoom.Turn(end: nil))
     }
 
+    /// A SCROLLER AT ITS END SAYS SO THOUGH ITS ROOM LOST NOTHING ALONG ITS WAY: narrower alone, its content may stand in more
+    /// rows, and it ends elsewhere. One short of its end, and one with nothing to reach, say nothing of the kind.
+    func testARoomNarrowerAloneSaysItsScrollerStoodAtItsEnd() {
+        for (offset, reach, ends) in [(600.0, 600.0, true), (599.6, 600, true), (500, 600, false), (0, 0, false)] {
+            var narrow = laidOut()
+            let stood: ScrollerRoom.Standing = (Point(x: 0, y: offset), Point(x: 0, y: reach))
+            XCTAssertEqual(
+                narrow.laidOut(in: Size(width: 200, height: 400), from: stood), ScrollerRoom.Turn(end: nil, wasAtEnd: ends))
+
+            var beside = laidOut()
+            beside.keepClear(Clearance(top: 0, left: 100, bottom: 0, right: 0), from: stood)
+            XCTAssertEqual(beside.laidOut(in: size, from: stood), ScrollerRoom.Turn(end: nil, wasAtEnd: ends), "a rail beside it")
+        }
+    }
+
     /// A TOOLKIT THAT MOVES NOTHING AS A ROOM TURNS IS TOLD WHERE THE END IS NOW: a scroller at its end in the room it had
     /// goes to its end in the one it has, one short of it stays, and one its toolkit rounded within a pixel of it counts.
     func testARoomThatTurnedAlreadyKeepsTheEnd() {

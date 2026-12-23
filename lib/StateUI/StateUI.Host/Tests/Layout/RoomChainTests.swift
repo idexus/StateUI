@@ -430,6 +430,35 @@ final class RoomChainTests: XCTestCase {
         XCTAssertEqual(recording.applied.last?.top, 15,
                        "only the last 15 points of the bar cover the scroller")
     }
+
+    func testAPlainRoomFollowsAProgramMovingItsScroller() throws {
+        let down = State(wrappedValue: 0.0)
+        let bench = LayoutBench()
+        bench.laid({
+            Layout([0], parameters: down.projectedValue) { _ in
+                ScrollView { Text("Rows") }
+            } placements: { _, y in
+                [Placement(Rect(x: 0, y: y, width: 300, height: 140))]
+            }
+            .ignoresSafeArea(.top)
+            .node
+        }, room: whole)
+
+        let room = try XCTUnwrap(bench.element(.page))
+        let scroll = try XCTUnwrap(room.pageScroller)
+        let recording = RoomScroller()
+        (scroll.native as? NoView)?.scroller = recording
+        room.standsContent(in: LayoutSpace(whole: whole, safe: safe, ground: whole))
+        room.keepsScrollerClear(measure: measure)
+        XCTAssertEqual(recording.applied.last?.top, 60)
+
+        down.wrappedValue = 45
+        bench.frames(120)
+
+        XCTAssertEqual(room.clearanceByItsSpace.top, 15, accuracy: 0.5)
+        XCTAssertEqual(recording.applied.last?.top ?? -1, 15, accuracy: 0.5,
+                       "the plain room did not update its moving scroller")
+    }
 }
 
 /// A scroller recording each clearance it applies.
