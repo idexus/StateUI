@@ -242,7 +242,7 @@ final class LayoutProgramRequestTests: XCTestCase {
         XCTAssertEqual(one.moves.sent, [7: .all])
 
         let beside = moves([5, 6], for: LayoutProgramWatch(change: 7, coming: x))
-        XCTAssertEqual(beside.asks, 2)
+        XCTAssertEqual(beside.asks, 3, "without its number, and with its number alone")
         XCTAssertEqual(beside.moves.sent, [7: .these([1])], "the third goes where the second number sends it")
 
         let resized = moves([5, 0], in: Size(width: 500, height: 200), for: LayoutProgramWatch(change: 7, coming: x))
@@ -276,5 +276,21 @@ final class LayoutProgramRequestTests: XCTestCase {
             [5, 5, 9], for: LayoutProgramWatch(change: 7, coming: Lanes([0])), LayoutProgramWatch(change: 8, coming: Lanes([1])),
             LayoutProgramWatch(change: 9, coming: Lanes([2])))
         XCTAssertEqual(three.moves.sent, [7: .these([1, 3]), 8: .these([2, 3]), 9: .these([])])
+    }
+
+    /// WHOSE CHILD IT IS DOES NOT TURN ON WHETHER ANOTHER WRITER AWAITS ANYTHING: a number enough to bring it there is its own.
+    func testAnUnwatchedWriterDoesNotChangeWhoseChildItIs() {
+        let x = LayoutProgramWatch(change: 7, coming: Lanes([0]))
+        let y = LayoutProgramWatch(change: 8, coming: Lanes([1]))
+
+        let watched = moves([5, 5], for: x, y).moves
+        let plain = moves([5, 5], for: x).moves
+
+        XCTAssertEqual(watched.sent[7], .these([1, 3]))
+        XCTAssertEqual(plain.sent[7], watched.sent[7],
+                       "the other writer asked for no receipt")
+
+        let farther = moves([5, 6], for: x).moves
+        XCTAssertEqual(farther.sent[7], .these([1]))
     }
 }

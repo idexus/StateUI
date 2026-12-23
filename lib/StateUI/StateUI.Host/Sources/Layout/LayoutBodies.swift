@@ -76,11 +76,18 @@ struct LayoutBodies: Equatable, Sendable {
         bodies[identity]?.senders.formUnion(senders)
     }
 
+    /// The view `identity`'s body remembers of its senders those `waiting` alone: a change that waits no more takes no way.
+    mutating func keep(senders waiting: Set<Int>, of identity: Int) {
+        guard bodies[identity]?.senders.isEmpty == false else { return }
+        bodies[identity]?.senders.formIntersection(waiting)
+    }
+
     /// Takes the way the view `identity` is on, by a number of its own, sent by the numbers of the change `sender`, or
     /// by a description; nil where it stands at its place.
     mutating func way(of identity: Int, sentBy sender: Int? = nil) -> Int? {
-        guard let body = bodies[identity] else { return nil }
+        guard var body = bodies[identity] else { return nil }
 
+        body.senders = []
         numbered += 1
         ways[numbered] = Way(view: identity, sender: sender, body: body)
         return numbered

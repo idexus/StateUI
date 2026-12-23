@@ -803,7 +803,8 @@ sends elsewhere is let go of by that description (`dropWays`). Nobody waiting, n
 kept.
 
 A body notes the changes whose numbers sent it on its way or carried it along
-(`Body.senders`), and none where a press, a hand or the room did; a way keeps the change it
+(`Body.senders`), as long as they wait for anything, and none where a press, a hand or the
+room did; a way keeps the change it
 was taken for, and ends otherwise as that change's numbers, sent on by something else, put
 its view elsewhere. So as the program is asked, the changes that wait for its parameters'
 numbers are named (`PresentationChanges.watches(of:)`, those whose render is still to come
@@ -817,9 +818,8 @@ among them), and the request finds which views each moved (`LayoutProgramMoves`)
   only the change's own numbers moved     what moved, it moved
   something else moved too                asked again without what the change sent: what stands
                                           elsewhere then, the change moved
-  several changes' numbers moved          and once without all of theirs: a view only that keeps
-                                          back, any of them was enough for, and it is each one's
-                                          that brings it there alone
+                                          and with what it sent alone: a view that needs no one
+                                          of them is each one's whose numbers bring it there
 ```
 
 The question is whose change, not which number: held back one by one, two numbers either of

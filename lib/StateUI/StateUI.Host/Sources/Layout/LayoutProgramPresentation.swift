@@ -103,6 +103,7 @@ struct LayoutProgramPresentation {
                   let body = (view.body ?? layoutBodies).host, !reducesMotion else { continue }
 
             bodied.insert(view.key)
+            bodies.keep(senders: moves.waiting, of: view.key)
             var last = stood[view.key]?.target
             if sets, let discrete = change.places[view.key] {
                 let shift = stood[view.key].map { LayoutShift(from: $0.shown, to: discrete) } ?? .joining(discrete)

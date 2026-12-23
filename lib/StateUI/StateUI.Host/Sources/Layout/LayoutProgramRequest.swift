@@ -44,6 +44,9 @@ struct LayoutProgramMoves: Equatable {
     var sent: [Int: Views] = [:]
     var sentOn: [Int: Views] = [:]
 
+    /// The changes that wait for the layout's numbers, whether or not those moved.
+    var waiting: Set<Int> = []
+
     /// The changes whose numbers moved the view `key`.
     func senders(of key: Int) -> Set<Int> { Set(sent.filter { $0.value.holds(key) }.keys) }
 }
@@ -95,7 +98,7 @@ struct LayoutProgramRequest {
 
         // Each layout numbers its builds from one: another build is another number, or another layout's.
         let another = last.map { $0.slot != program.slot || $0.revision != program.revision } ?? true
-        asked = (another ? [] : nil, LayoutProgramMoves())
+        asked = (another ? [] : nil, LayoutProgramMoves(waiting: Set(watches.map(\.change))))
         if let last, another || last.from != from {
             func moved(settingOut from: [Double]) -> [Int: HostPlacement] {
                 let views = place(last.samples, from, last.room.width, last.room.height).children
@@ -118,17 +121,15 @@ struct LayoutProgramRequest {
             for: watches, at: samples, from: from, in: room, another: another, follows: follows, place: place)
         let answer = place(samples, from, room.width, room.height)
         if !probes.isEmpty {
-            let targets = Dictionary(answer.children.map { ($0.key, $0.target) }) { $1 }
-            func moved(_ before: HostLayoutAnswer) -> Set<Int> {
-                Set(before.children.filter { targets[$0.key] != $0.target }.map(\.key))
-            }
+            let targets = Self.targets(of: answer)
+            func moved(_ before: [Int: HostPlacement]) -> Set<Int> { Set(before.filter { targets[$0.key] != $0.value }.keys) }
             for probe in probes {
                 switch probe.of {
-                case .sent(let change): asked.moves.sent[change] = .these(moved(probe.answer))
-                case .sentOn(let change): asked.moves.sentOn[change] = .these(moved(probe.answer))
+                case .sent(let change): asked.moves.sent[change] = .these(moved(probe.targets))
+                case .sentOn(let change): asked.moves.sentOn[change] = .these(moved(probe.targets))
                 case .together(let changes):
-                    // One no change alone keeps back, though all of them do, is each one's that is enough to bring it there.
-                    let left = moved(probe.answer).filter { asked.moves.senders(of: $0).isEmpty }
+                    // One no change alone keeps back is each one's that is enough to bring it there, whoever else sends it.
+                    let left = moved(probe.targets).filter { asked.moves.senders(of: $0).isEmpty }
                     for (change, alone) in changes {
                         guard case .these(let own)? = asked.moves.sent[change] else { continue }
                         asked.moves.sent[change] = .these(own.union(alone.map { left.subtracting(moved($0)) } ?? left))
@@ -138,15 +139,19 @@ struct LayoutProgramRequest {
         }
         last = Asked(
             slot: program.slot, revision: program.revision, samples: samples, from: from, room: room,
-            targets: Dictionary(answer.children.map { ($0.key, $0.target) }, uniquingKeysWith: { first, _ in first }))
+            targets: Self.targets(of: answer))
         return answer
     }
 
-    /// Where the views would stand without the numbers of a change that waits, of one's sent on since, or of all of them.
+    /// Where the views would stand without the numbers of a change that waits, of one's sent on since, or with none moved.
     private struct Probe {
-        enum Of { case sent(Int), sentOn(Int), together([(change: Int, alone: HostLayoutAnswer?)]) }
+        enum Of { case sent(Int), sentOn(Int), together([(change: Int, alone: [Int: HostPlacement]?)]) }
         let of: Of
-        let answer: HostLayoutAnswer
+        let targets: [Int: HostPlacement]
+    }
+
+    private static func targets(of answer: HostLayoutAnswer) -> [Int: HostPlacement] {
+        Dictionary(answer.children.map { ($0.key, $0.target) }) { first, _ in first }
     }
 
     /// Asks, for each change of `watches` a number of which moved since the last ask, where the views would stand had it not:
@@ -166,10 +171,10 @@ struct LayoutProgramRequest {
         guard !moved.isEmpty else { return [] }
 
         /// Where the views would stand with the numbers `lanes` where they stood, and the others where they are.
-        func without(_ lanes: Lanes) -> HostLayoutAnswer {
+        func without(_ lanes: Lanes) -> [Int: HostPlacement] {
             var (at, start) = (samples, from)
             for lane in samples.indices where lanes.holds(lane) { (at[lane], start[lane]) = (last.samples[lane], last.from[lane]) }
-            return place(at, start, room.width, room.height)
+            return Self.targets(of: place(at, start, room.width, room.height))
         }
         let alone = !another && last.room == room
         var probes: [Probe] = []
@@ -183,7 +188,7 @@ struct LayoutProgramRequest {
                 if alone, moved.isSubset(of: coming) {
                     asked.moves.sent[watch.change] = .all
                 } else {
-                    probes.append(Probe(of: .sent(watch.change), answer: without(coming)))
+                    probes.append(Probe(of: .sent(watch.change), targets: without(coming)))
                     senders.append((watch.change, coming))
                     all.formUnion(coming)
                 }
@@ -192,15 +197,17 @@ struct LayoutProgramRequest {
                 if alone, moved.isSubset(of: come) {
                     asked.moves.sentOn[watch.change] = .all
                 } else {
-                    probes.append(Probe(of: .sentOn(watch.change), answer: without(come)))
+                    probes.append(Probe(of: .sentOn(watch.change), targets: without(come)))
                 }
             }
         }
-        if senders.count > 1 {
-            // Of two, neither kept it back: each is enough. Of more, one may have nothing to do with it.
+        let others = !moved.isSubset(of: all)
+        if senders.count > 1 || (others && !senders.isEmpty) {
+            // Of two senders alone, neither kept it back: each is enough. Beside anyone else, one may have nothing to do with it.
+            let asksEach = senders.count > 2 || others
             probes.append(Probe(
-                of: .together(senders.map { ($0.change, senders.count > 2 ? without(moved.subtracting($0.lanes)) : nil) }),
-                answer: without(all)))
+                of: .together(senders.map { ($0.change, asksEach ? without(moved.subtracting($0.lanes)) : nil) }),
+                targets: alone ? last.targets : without(moved)))
         }
         return probes
     }

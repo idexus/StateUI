@@ -624,6 +624,35 @@ final class ChildrenOfAChangeTests: XCTestCase {
         XCTAssertEqual(mixed, 0,
                        "unwatched motion evaluated fabricated mixed samples")
     }
+
+    /// A BODY THAT KEEPS MOVING REMEMBERS ONLY THE CHANGES THAT WAIT: one answered can take no way of it.
+    func testAMovingBodyForgetsChangesAlreadyAnswered() throws {
+        let scene = RowScene()
+        let (panel, bench) = try watched(
+            scene, .followsLayout(response: .milliseconds(900)))
+
+        var changes: [PresentationChange] = []
+        var ids: [Int] = []
+        for step in 1...64 {
+            changes.append(try panel.presentationChange {
+                scene.phase.wrappedValue = Double(step)
+            })
+            ids.append(try XCTUnwrap(Renderer.shared.changes.last?.settled))
+            bench.frames(2)
+        }
+
+        XCTAssertTrue(bench.runtime.tree.layoutBodiesMove)
+        XCTAssertTrue(changes.dropLast().allSatisfy {
+            $0.answered.settled == .interrupted
+        })
+
+        var copy = bench.layout.programPresentation
+        let stale = ids.dropLast(2).filter {
+            !copy.ways(sentBy: $0).isEmpty
+        }
+        XCTAssertEqual(stale.count, 0,
+                       "the moving body kept answered changes")
+    }
 }
 
 /// Where a board of two numbers stands.
