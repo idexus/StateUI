@@ -327,6 +327,26 @@ final class PlacesRulesTests: XCTestCase {
         XCTAssertEqual(first.placedFrame.y, 88, "carried")
     }
 
+    /// A CHILD MADE ANEW IN ANOTHER'S PLACE PUTS NOTHING ELSEWHERE: what a size pushes after it goes with the size.
+    func testAChildMadeAnewInAnothersPlaceStopsNoCarrying() {
+        let places = TravelingPlaces()
+        let layouts = TravelingLayouts(animator: Animator(), now: { 0 }, reducesMotion: { false })
+        places.travelingLayouts = layouts
+        places.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+        let (words, anew, panel) = (Placed(), Placed(), Placed())
+        func arrange(_ first: Placed, _ mount: UInt64, _ place: Rect) {
+            places.patchArrived()
+            places.begin(width: 400, height: 100)
+            for (view, mount, place) in [(first, mount, Rect(x: 160, y: 0, width: 80, height: 20)), (panel, 2, place)] {
+                places.place(view, mount: mount, at: place, values: LayoutValues(), natural: { _ in .zero }, enter: nil)
+            }
+        }
+        arrange(words, 1, Rect(x: 150, y: 20, width: 100, height: 40))
+        places.carry(Size(width: 10, height: 0), by: 2, in: 1)
+        arrange(anew, 3, Rect(x: 145, y: 20, width: 110, height: 40))
+        XCTAssertEqual(panel.placedFrame.x, 145, "the words made anew in their place push nothing off")
+    }
+
     /// A property is either read into a child's place or only drawn, never both.
     func testAPropertyArrangesOrIsOnlyDrawn() {
         XCTAssertEqual(MountedElement.arrangedProperties.intersection(MountedElement.unmeasuredProperties), [])

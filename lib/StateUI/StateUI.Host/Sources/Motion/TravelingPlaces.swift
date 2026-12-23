@@ -111,7 +111,10 @@
         } ?? arrangement
         // What a size moving by itself pushes goes with it, but for a child the patch put elsewhere among the others, and a
         // body following its layout wherever it goes.
-        if !order.indices.contains(placing.count) || order[placing.count] != mount { reordered = true }
+        // One made anew marks nothing itself: inserted, it moves the next off its own place.
+        if travelingLayouts.placed(mount) != nil, !order.indices.contains(placing.count) || order[placing.count] != mount {
+            reordered = true
+        }
         placing.append(mount)
         if carrying != .zero, !reordered, values.body?.host?.follows != true {
             let lanes = travelingLayouts.lanes(of: mount, to: place, within: carrying)
