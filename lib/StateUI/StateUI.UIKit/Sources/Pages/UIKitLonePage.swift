@@ -6,19 +6,23 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// Where a window or a sidebar view's column stands a page that stands in no stack: on a navigation controller, which
-/// shows its top bar and its toolbar as a stack's does. The page keeps its controller as either bar comes or goes.
+/// Where a window or a sidebar view's column stands a page that stands in no stack, and a column its tabs: on a navigation
+/// controller, which shows their top bar and their toolbar as a stack's does. What it stands keeps its controller as
+/// either bar comes or goes.
 /// Design: docs/design/platforms/uikit/pages.md#the-bar
 @MainActor
 final class UIKitLonePage {
     private var navigation: UIKitNavigationController?
 
-    /// The controller standing `arrangement`: a page's navigation controller, its top bar shown while `showsBar` says so;
-    /// any other arrangement's own.
+    /// The controller standing `arrangement`: for one of `types`, a page always among them, a navigation controller, its
+    /// top bar shown while `showsBar` says so; any other arrangement's own.
     func standing(
-        _ arrangement: MountedElement?, showsBar: @escaping @MainActor (MountedElement) -> Bool
+        _ arrangement: MountedElement?, types: Set<NodeType> = [],
+        showsBar: @escaping @MainActor (MountedElement) -> Bool
     ) -> UIViewController? {
-        guard let page = arrangement, page.type == PageContract.nodeType, let controller = page.uiKit.controller else {
+        guard let page = arrangement, page.type == .page || types.contains(page.type),
+              let controller = page.uiKit.standingController
+        else {
             navigation = nil
             return arrangement?.uiKit.standingController
         }

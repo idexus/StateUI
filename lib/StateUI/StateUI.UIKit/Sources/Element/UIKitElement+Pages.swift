@@ -142,7 +142,6 @@ extension UIKitElement {
         case .tabView:
             showBars()
             let tabs = controller as? UIKitTabBarController
-            tabs?.showsTheStacksBar = element.showsTheStacksBar
             // A tab bar wears the colors of the bar on its path, which a theme or a state moves on an element above.
             // Design: docs/design/host/pages.md#the-bar-a-path-declares
             tabs?.showColors(material: element.barMaterial, foreground: element.barColors.foreground)
@@ -204,8 +203,8 @@ extension UIKitElement {
             guard let split = controller as? UIKitSidebarViewController else { return }
             let columns = element.arrangedChildren
             split.show(
-                sidebar: split.lonePages.sidebar.standing(columns.first) { $0.showsTheStacksBar },
-                detail: split.lonePages.detail.standing(columns.dropFirst().first) { $0.showsTheStacksBar })
+                sidebar: split.lonePages.sidebar.standing(columns.first, types: [.tabView]) { $0.showsTheStacksBar },
+                detail: split.lonePages.detail.standing(columns.dropFirst().first, types: [.tabView]) { $0.showsTheStacksBar })
             split.onPresentationChanged = { [weak self] presented in self?.sidebarChanged(to: presented) }
             if let host { split.slide(on: host.runtime.sidebarSlides, mount: element.mount) }
             if changed.contains(.showsSidebar) { split.present(value(.showsSidebar)?.bool == true) }

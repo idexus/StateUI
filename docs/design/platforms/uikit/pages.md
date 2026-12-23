@@ -76,8 +76,8 @@ and it keeps the keyboard. A field fading out keeps it until it lands hidden.
 
 ## The bar
 
-A page that stands in no stack - a window's, a sidebar view's column's - is hosted
-in a navigation controller of the host's (`UIKitLonePage`), which shows its bars as
+A page that stands in no stack - a window's, a sidebar view's column's - and a column's
+tabs are hosted in a navigation controller of the host's (`UIKitLonePage`), which shows its bars as
 a stack's: the one UIKit makes for a column itself never shows the toolbar at the
 page's foot. In a window the top bar appears for toolbar actions or search; in a
 column it stands as a stack's does, unless the page hides it. The bottom toolbar

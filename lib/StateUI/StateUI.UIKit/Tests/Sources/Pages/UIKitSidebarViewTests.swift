@@ -521,6 +521,28 @@ final class UIKitSidebarViewTests: XCTestCase {
         }
         return host.runtime.tree.root.flatMap(find).flatMap { ($0.native as? UIKitElement)?.controller }
     }
+
+    /// TABS IN A COLUMN SHOW THE BAR AT THEIR PAGE'S FOOT as a page alone there does, and hide it with a page that has none.
+    @MainActor
+    func testTabsInAColumnShowTheirPagesFootBar() throws {
+        let shows = State(wrappedValue: true)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            SidebarView { Text("Menu") } detail: {
+                TabView([0, 1]) { tab in
+                    Text("Tab \(tab)").pageTitle("Tab \(tab)")
+                        .toolbar(.bottom) { if shows.wrappedValue { Button("Share") {} } }
+                }
+            }
+            .showsSidebar(State(wrappedValue: false).projectedValue)
+        }
+        defer { host.finish() }
+        let tabs = try XCTUnwrap(Self.controller(of: .tabView, in: host))
+        host.settle { tabs.view.window != nil && tabs.navigationController?.isToolbarHidden == false }
+        XCTAssertEqual(tabs.navigationController?.isToolbarHidden, false, "the foot's bar shown")
+        shows.wrappedValue = false
+        host.settle { tabs.navigationController?.isToolbarHidden == true }
+        XCTAssertEqual(tabs.navigationController?.isToolbarHidden, true, "and gone with its items")
+    }
 }
 
 /// A stack with a page pushed, and an inset around it at each of `insets`' edges.
