@@ -733,6 +733,7 @@ final class PagesTests: XCTestCase {
                 ] + (barred ? [
                     self.toolbarGroup("own", [self.toolbarAction("add")]),
                     self.toolbarGroup("foot", [self.toolbarAction("clear")], bar: .bottom),
+                    self.menuBar("menus", [self.menu("file", "File", [self.menuItem("new", "New")])]),
                 ] : [])),
             ])])
         }
@@ -742,6 +743,7 @@ final class PagesTests: XCTestCase {
         runtime.tree.apply(window(true), complete: true)
         XCTAssertEqual(bar("detail", in: runtime), "|[add]|")
         XCTAssertEqual(said(page.chromeBottomActions), "|[clear]|")
+        XCTAssertEqual(said(page.chromeMenus.menus), "File[New]")
     }
 
     /// Words stand on a bar among its actions, by the same rules; behind the overflow they are an entry nobody

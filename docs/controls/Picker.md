@@ -89,8 +89,9 @@ Picker(Shelf.allCases, selection: $shelf) { $0.label }
 The picker takes the words and the picture and shows them its own way: a font, a color or a size written on the
 label is left out, and the log says so. Words from a state, `Label($name, icon: .person)`, follow it.
 
-The picture stands where the platform's control puts one in that form: over a tab's words, before the others'.
-`.iconSide(_:)` on the label asks for another side, held wherever the control lets an application choose it:
+The picture stands where the platform's control puts one in that form: over a tab's words on a phone, before the
+words everywhere else. `.iconSide(_:)` on the label asks for another side, held wherever the control lets an
+application choose it:
 
 ```swift
 enum Step: CaseIterable { case back, forward }

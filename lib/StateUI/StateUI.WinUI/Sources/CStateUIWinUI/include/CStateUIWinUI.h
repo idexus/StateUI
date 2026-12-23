@@ -1032,7 +1032,8 @@ int32_t stateui_winui_picker_selected(StateUIObjectRef picker);
 int32_t stateui_winui_picker_option_count(StateUIObjectRef picker);
 
 /// What the option at `index` holds of `what` - "name" what assistive technology reads it by, "words" those it shows,
-/// "icon" the file its picture shows, "side" the side of the words that stands on, empty where the control decides it -
+/// "icon" the file its picture shows, "side" the side of the words that stands on, empty where the control decides it,
+/// "edge" how far into the picker the two reach, in points, empty while they stand in no window -
 /// written as UTF-8 as far as `capacity` goes, whole, an empty one or one with a
 /// line feed alike; the length it needs.
 int32_t stateui_winui_picker_option_at(

@@ -57,7 +57,8 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
     /// picture beside them, or the one `.shows(_:)` asks for - with the one
     /// `selection` holds selected; the value the user selects is written into
     /// it. A value with no picture says a `Text`, among labels too. The picker
-    /// shows either its own way: the words and the picture are all it takes.
+    /// shows either its own way: the words, the picture and the side of the
+    /// words it is asked to stand on (`Label.iconSide`) are all it takes.
     ///
     ///     Picker(Section.allCases, selection: $section) { section in
     ///         switch section {

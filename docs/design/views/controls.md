@@ -96,8 +96,8 @@ the picker is described, as its selection is.
 
 The side a label says its picture stands on crosses as `iconSides`, in the same
 order, and not at all while every label leaves it to the platform. `.automatic`
-is what the platform's control does in that form - over a tab's words, before
-any other's - and a host asks for it with the side its control has
+is what the platform's control does in that form - over a tab's words on a phone,
+before the words everywhere else - and a host asks for it with the side its control has
 (`ShownChoice.side(natural:)`). A control that places its picture itself - a
 segment, a tab bar's item - keeps its own side, and the matrix says so.
 

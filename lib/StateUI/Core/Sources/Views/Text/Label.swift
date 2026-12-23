@@ -62,7 +62,7 @@ public struct Label: View {
     }
 
     /// Its picture and its words, in a row or one under another as its side says, each in the middle of the other: before
-    /// the words where nothing says.
+    /// the words where nothing says. One over the other they stand in the middle of its width, as a tile's do.
     public var body: some View {
         // Built in page content alone: a bar makes its own of the words and never asks for it.
         if written.value(StyledElementContract.style.token) != nil {

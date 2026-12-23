@@ -367,7 +367,9 @@ in a row, the words naming it to a screen reader. `iconSide` stands the picture
 elsewhere - `.start`, `.end`, `.top` or `.bottom` of the words - and may come
 from a state. `.automatic`, the default, leaves the side to the place showing the
 label: before the words among views, and in a `Picker` where the platform's
-control puts one. A platform's glyph stands
+control puts one. A label wider than what it shows keeps a picture beside its
+words at its start, and one over or under them in its middle, as a tile does;
+`.alignment(horizontal:)` stands the label as wide as the two alone. A platform's glyph stands
 at the platform's own size and a file at its own pixels, unless `iconSize`
 writes the square the picture is fitted in - a row of pictures from files
 wants one; the two stand in each other's middle, 6 points apart unless

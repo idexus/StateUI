@@ -7590,6 +7590,7 @@ enum Listings {
                     .iconSide($side)
                     .iconSize(32)
                     .font(.size(17))
+                    .alignment(horizontal: .center)
                     .accessibilityIdentifier("label.sided")
 
                 Picker(IconSide.allCases, selection: $side) { "\($0)".titled }

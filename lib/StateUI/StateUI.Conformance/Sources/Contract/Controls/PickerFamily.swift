@@ -82,6 +82,7 @@
             takesTheUsersChoice(as: .tabBar),
         ] + PickerKind.allCases.map(showsItsPictures(as:)) + PickerKind.allCases.map(showsWhatItSays(as:))
             + PickerKind.allCases.map(keepsItsChoice(as:))
+            + PickerKind.allCases.map(showsAValueThatComesWithItsOptions(as:))
             + PickerKind.allCases.map(showsItsWordsWhereNoPictureIsFound(as:))
             + PickerKind.allCases.flatMap { [standsItsPictures(.beside, as: $0), standsItsPictures(.overAndUnder, as: $0)] } + PickerKind.allCases.map(keepsItsValue(as:)) + PickerKind.allCases.map(saysNothingOfNothingNew(as:))
             + PickerKind.allCases.map(showsTheFinalSelection(as:))
@@ -342,6 +343,38 @@
                 s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), 1, "selected still, time \(time)")
             }
             s.expect(size.wrappedValue, "M")
+            s.expect(heard.values, [], "nobody chose")
+        }
+    }
+
+    /// A picker of `kind` whose options come after it stands shows the value it holds among them, one that comes and is
+    /// selected in one step, and another as its options shrink past the one selected.
+    @MainActor static func showsAValueThatComesWithItsOptions(as kind: PickerKind) -> ConformanceCase {
+        ConformanceCase("\(kind)ShowsAValueThatComesWithItsOptions", proves: [
+            VerdictSubject(PickerContract.kind), VerdictSubject(ChoiceElementContract.options, on: PickerContract.self),
+            VerdictSubject(ChoiceElementContract.selectedIndex, on: PickerContract.self),
+        ]) { s in
+            let (size, sizes) = (State(wrappedValue: "M"), State(wrappedValue: ["S"]))
+            let heard = Received<String>()
+            s.start {
+                VStack {
+                    Picker(sizes.wrappedValue, selection: size.projectedValue)
+                        .onSelectionChanged { heard.values.append(size.wrappedValue) }
+                        .kind(kind).id("picker")
+                }
+            }
+            let picker = try s.element("picker")
+            for (options, value, place) in [
+                (["S", "M", "L"], "M", 1), (["S", "M", "L", "XL"], "XL", 3), (["S", "M"], "S", 0),
+            ] {
+                (sizes.wrappedValue, size.wrappedValue) = (options, value)
+                try s.settle {
+                    try s.held(ChoiceElementContract.options, on: picker) == options
+                        && s.held(ChoiceElementContract.selectedIndex, on: picker) == place
+                }
+                s.turn()
+                s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), place, "\(value) among \(options)")
+            }
             s.expect(heard.values, [], "nobody chose")
         }
     }

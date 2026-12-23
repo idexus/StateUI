@@ -39,6 +39,31 @@ final class WinUIPickerViewTests: XCTestCase {
         }
     }
 
+    /// The field's picture and words stand together at its start, where WinUI's own words do, on whichever side of them the
+    /// picture is.
+    func testAFieldsPictureAndWordsStandAtItsStart() throws {
+        try onUIThread {
+            let side = State(wrappedValue: IconSide.automatic)
+            let host = WinUIRuntime.running {
+                VStack {
+                    Picker(["Home", "Search"], selection: State(wrappedValue: "Home").projectedValue) {
+                        Label($0, icon: .home).iconSide(side.projectedValue)
+                    }
+                    .width(400)
+                }
+            }
+            let picker = try XCTUnwrap(host.views(WinUIPickerView.self).first)
+            for next in IconSide.allCases {
+                side.wrappedValue = next
+                _ = host.runtime.core.runJobs()
+                let edge = { Double(picker.eachOption("edge")[0]) }
+                host.settle { edge() != nil && picker.eachOption("side")[0] == "\(IconSide.standing(next).rawValue)" }
+                WinUITestHost.pump(0.1)
+                XCTAssertLessThan(try XCTUnwrap(edge(), "\(next)"), 120, "\(next)")
+            }
+        }
+    }
+
     /// The options read back as the picker holds them, each whole: an empty caption first, and one with a line feed
     /// in it, in every kind.
     func testThePickersOptionsReadBackWhole() throws {

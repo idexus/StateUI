@@ -52,6 +52,7 @@ final class StateUIPicker extends Spinner implements StateUIChoosing, AdapterVie
     StateUIPicker(Context context, long view) {
         super(context, Spinner.MODE_DROPDOWN);
         this.view = view;
+        setGravity(gravity);
         setAdapter(rows);
         setOnItemSelectedListener(this);
     }

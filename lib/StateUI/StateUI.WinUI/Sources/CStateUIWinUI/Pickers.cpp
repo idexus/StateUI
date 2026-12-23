@@ -245,7 +245,15 @@ extern "C" void stateui_winui_picker_set(StateUIObjectRef handle, int32_t select
         }
         if (auto radios = object.try_as<controls::RadioButtons>()) {
             auto count = static_cast<int32_t>(radios.Items().Size());
-            if (writeSelected) radios.SelectedIndex(selected >= 0 && selected < count ? selected : -1);
+            if (!writeSelected) return;
+            auto place = selected >= 0 && selected < count ? selected : -1;
+            radios.SelectedIndex(place);
+            // The group checks the buttons it has laid out: one come in this step says itself whether it is the one selected.
+            if (!radios.IsLoaded()) return;
+            for (int32_t index = 0; index < count; ++index) {
+                if (radios.ContainerFromIndex(index)) continue;
+                radios.Items().GetAt(index).as<controls::RadioButton>().IsChecked(index == place);
+            }
             return;
         }
         auto box = object.as<controls::ComboBox>();
@@ -322,7 +330,7 @@ namespace {
     winrt::hstring optionAt(StateUIObjectRef handle, uint32_t index, std::string_view what) {
         auto object = choicesOf(handle);
         controls::IconElement icon{nullptr};
-        winrt::hstring words, name, side;
+        winrt::hstring words, name, side, edge;
         if (auto bar = object.try_as<controls::SelectorBar>()) {
             auto item = bar.Items().GetAt(index);
             icon = item.Icon();
@@ -340,12 +348,17 @@ namespace {
                 auto beside = content.Orientation() == controls::Orientation::Horizontal;
                 auto first = content.Children().GetAt(0).try_as<controls::IconElement>() != nullptr;
                 side = winrt::to_hstring(beside ? (first ? 0 : 2) : (first ? 1 : 3));
+                if (content.IsLoaded()) {
+                    auto corner = content.TransformToVisual(object.as<xaml::UIElement>()).TransformPoint({0, 0});
+                    edge = winrt::to_hstring(corner.X + static_cast<float>(content.ActualWidth()));
+                }
                 name = wordsOf(content).Text();
                 if (wordsOf(content).Visibility() == xaml::Visibility::Visible) words = name;
             }
         }
         if (what == "icon") return winrt::hstring(iconFile(icon));
         if (what == "side") return side;
+        if (what == "edge") return edge;
         return what == "name" && !name.empty() ? name : words;
     }
 }
