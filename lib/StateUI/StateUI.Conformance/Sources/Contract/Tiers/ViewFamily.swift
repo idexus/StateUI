@@ -746,8 +746,8 @@
         }
     }
 
-    /// A view its layout's motion carries to a new place: the layout's stage hears where it is going, alone and
-    /// before the view is there; the presentation's hears the way - and the change that sent it, made through
+    /// A view its layout's motion carries to a new place: the layout rectangle says where it is going, alone and
+    /// before the view is there; the presentation's says the way - and the change that sent it, made through
     /// the layout's handle, is settled once the presentation has said the whole way, not before.
     @MainActor
     static var carriedToItsPlace: ConformanceCase {
@@ -795,10 +795,10 @@
             s.expect(settled.values, [.settled], "the change is settled once the view stands")
             let places = Set(placed.values.dropFirst(heard).map(ViewFrameReport.place))
             let way = drawn.values.dropFirst(seen).map { $0.first ?? 0 }
-            s.expect(places, [[160, 0, 40, 40]], "the layout's stage hears its destination alone")
+            s.expect(places, [[160, 0, 40, 40]], "the layout rectangle says its destination alone")
             s.expect(
                 way.filter { $0 > 1 && $0 < 159 }.count >= 3, true,
-                "the presentation's hears the way: \(way.count) heard, \(way.prefix(6).map { ($0 * 10).rounded() / 10 })")
+                "the presentation's says the way: \(way.count) heard, \(way.prefix(6).map { ($0 * 10).rounded() / 10 })")
             s.expect(way == way.sorted(), true, "each place further than the last")
             s.expect(drawn.values.last.map(ViewFrameReport.place), [160, 0, 40, 40], "and where it came to")
         }

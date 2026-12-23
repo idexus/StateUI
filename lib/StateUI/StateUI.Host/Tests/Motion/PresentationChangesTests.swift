@@ -449,9 +449,9 @@ final class PresentationChangesTests: XCTestCase {
         XCTAssertEqual(nowhere.answered.settled, .notPresented)
     }
 
-    /// A LATER WRITE THAT SENDS THE VIEW ELSEWHERE ENDS THE CHANGE AS SUPERSEDED, and the movement that write
+    /// A LATER WRITE THAT SENDS THE VIEW ELSEWHERE INTERRUPTS THE CHANGE, and the movement that write
     /// started is the later change's alone: it prolongs no wait of the first.
-    func testALaterWriteSupersedesAndJoinsNothing() {
+    func testALaterWriteInterruptsAndJoinsNothing() {
         let bench = Bench()
         let first = bench.change { bench.show(panel: 0, over: 200, beside: nil) }
         bench.frame(at: 100)
@@ -465,8 +465,8 @@ final class PresentationChangesTests: XCTestCase {
         XCTAssertEqual(second.answered.settled, .settled)
     }
 
-    /// A VIEW THAT LEAVES WHILE ITS MOVEMENT IS UNDER WAY ENDS THE CHANGE AS DETACHED.
-    func testAViewThatLeavesEndsTheChangeAsDetached() {
+    /// A VIEW THAT LEAVES WHILE ITS MOVEMENT IS UNDER WAY INTERRUPTS THE CHANGE.
+    func testAViewThatLeavesInterruptsTheChange() {
         let bench = Bench()
         let change = bench.change { bench.show(panel: 0, over: 200, beside: nil) }
         bench.frame(at: 100)

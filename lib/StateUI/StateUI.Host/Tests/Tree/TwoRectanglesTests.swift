@@ -5,7 +5,7 @@
 @_spi(Host) @testable import StateUIHost
 import XCTest
 
-/// What a rectangle in a stack reads of where it stands, a stage each.
+/// What a rectangle in a stack reads of where it stands: its two rectangles.
 @MainActor
 private enum Staged {
     static var layout = State(wrappedValue: Rect.zero)
@@ -92,7 +92,7 @@ final class TwoRectanglesTests: XCTestCase {
     }
 
     /// A VIEW AT REST WITH NO TRANSFORM SAYS ONE RECTANGLE AT BOTH STAGES.
-    func testAViewAtRestSaysOneRectangleAtBothStages() throws {
+    func testAViewAtRestSaysOneRectangleInBoth() throws {
         let (runtime, view, _) = try staged()
 
         view.reportFrame(standing, in: runtime)
@@ -124,8 +124,8 @@ final class TwoRectanglesTests: XCTestCase {
     }
 
     /// A VIEW TRAVELING TO A NEW PLACE IS AT ITS DESTINATION FOR THE LAYOUT STAGE, said once, and where it stands
-    /// on the way for the presentation stage, said at each place.
-    func testATravelingViewIsAtItsDestinationForTheLayoutStage() throws {
+    /// on the way for the presentation rectangle, said at each place.
+    func testATravelingViewIsAtItsDestinationForTheLayoutRectangle() throws {
         let (runtime, view, _) = try staged()
         let (places, seat) = (TravelingPlaces(), Seated())
         places.travelingLayouts = runtime.travelingLayouts
@@ -155,9 +155,9 @@ final class TwoRectanglesTests: XCTestCase {
     }
 
     /// THE WAY IS THE PRESENTATION'S ALONE: wherever the toolkit holds a view on its way - at a third of a point,
-    /// its corner worked out with its arithmetic's last digits - the layout's stage has said its destination and
+    /// its corner worked out with its arithmetic's last digits - the layout rectangle has said its destination and
     /// says nothing more, and the presentation's says each place.
-    func testTheLayoutStageSaysNothingOfTheWay() throws {
+    func testTheLayoutRectangleSaysNothingOfTheWay() throws {
         let (runtime, view, _) = try staged()
         let (places, seat) = (TravelingPlaces(), Seated())
         places.travelingLayouts = runtime.travelingLayouts
@@ -191,7 +191,7 @@ final class TwoRectanglesTests: XCTestCase {
         runtime.travelingLayouts.remove(mount: view.mount)
         view.reportFrame([10, 60, 100, 60, 110, 160, 110, 120], in: runtime)
         settle(runtime)
-        XCTAssertEqual(Staged.heardLayout.count, said, "come to rest: nothing new for the layout's stage")
+        XCTAssertEqual(Staged.heardLayout.count, said, "come to rest: nothing new for the layout rectangle")
     }
 
     /// A WAY THAT ENDED BEFORE THE HOST SAYS WHERE THE VIEW STANDS leaves the layout's rectangle where it was going:
@@ -251,7 +251,7 @@ final class TwoRectanglesTests: XCTestCase {
     }
 
     /// THE LAST STEP OF A VALUE COMING TO REST IS SAID, however short: a width less than a billionth of a point
-    /// from where it rests is another width, at both stages.
+    /// from where it rests is another width, in both rectangles.
     func testTheLastStepOfAValueComingToRestIsSaid() throws {
         let (runtime, view, _) = try staged()
 
@@ -280,7 +280,7 @@ final class TwoRectanglesTests: XCTestCase {
     }
 
     /// A LAYOUT ON ITS WAY CARRIES ITS VIEWS' CORNERS: a view standing still in a stack that travels is, for the
-    /// layout stage, where it stands once the stack has come to its place.
+    /// layout rectangle, where it stands once the stack has come to its place.
     func testALayoutOnItsWayCarriesItsViewsCorners() throws {
         let (runtime, view, stack) = try staged()
         let (places, seat) = (TravelingPlaces(), Seated())
