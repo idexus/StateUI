@@ -165,9 +165,11 @@ delegate nothing of them.
 A page's actions for the bar at its foot (`.toolbar(.bottom)`) are its
 `toolbarItems`, and its navigation controller shows its toolbar while the
 page on top holds any - set as the move to a page starts, so the toolbar
-comes and goes with its page. Tabs show their page's on the controller they stand on,
-the page holding none of its own; a tab holding a stack leaves it to that stack, and
-the tabs' controller shows none. The groups stand apart by a fixed space of no
+comes and goes with its page. Tabs on a stack or in a column show their page's bars on the
+controller they stand on, the page composing none of its own; a tab holding a stack
+leaves them to that stack, and the tabs' controller shows none. Tabs in neither stand on
+no bar, and each of their pages composes its own: UIKit's More list, where a phone
+opens the tabs past the fifth, shows it. The groups stand apart by a fixed space of no
 width, which UIKit draws as separate shared backgrounds; a flexible space
 stands between the leading groups and the rest, and the overflow is a More
 button at the end. The flexible space and the More button carry the same

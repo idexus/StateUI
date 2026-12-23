@@ -168,10 +168,23 @@ extension UIKitElement {
         }
     }
 
-    /// Shows this page's bars, its top one and the one at its foot; a tab's page in no stack has none of its own, its tabs
-    /// showing them on the bars they stand under.
+    /// Whether this element's bars are its own to compose. Tabs on a stack or in a column show their page's there, the page
+    /// composing none; tabs in neither stand on no bar, and each page of theirs keeps its own, which UIKit's More list
+    /// shows as it opens the page.
+    /// Design: docs/design/platforms/uikit/pages.md#the-bar-at-the-foot
+    private var composesItsBars: Bool {
+        switch type {
+        case .tabView: return element.holdingArrangement != nil
+        case .page:
+            guard let tabs = element.holdingArrangement, tabs.type == .tabView else { return true }
+            return tabs.holdingArrangement == nil
+        default: return true
+        }
+    }
+
+    /// Shows this page's bars, its top one and the one at its foot, where they are its own to compose.
     private func showBars() {
-        guard let controller = standingController, type != .page || element.holdingArrangement?.type != .tabView else { return }
+        guard let controller = standingController, composesItsBars else { return }
         let chrome = chrome
         chrome.show(
             on: controller.navigationItem, in: controller.navigationController?.navigationBar,
