@@ -15,10 +15,10 @@ enum UIKitKeyboardPlace {
     private static weak var keyboardScreen: UIScreen?
 
     /// The views laid out again as the keyboard moves, and the windows told of it, each in the order it came to
-    /// follow: held weakly, the ones gone dropped as the keyboard next moves.
-    private struct Follower { weak var view: UIView? }
+    /// follow: held weakly, the ones gone dropped as another comes and as the keyboard next moves.
+    struct Follower { weak var view: UIView? }
     private struct Told { weak var window: UIWindow?; weak var element: MountedElement? }
-    private static var followers: [Follower] = []
+    private(set) static var followers: [Follower] = []
     private static var windows: [Told] = []
 
     /// What hears the keyboard move, made with the first follower.
@@ -26,13 +26,15 @@ enum UIKitKeyboardPlace {
 
     /// Has `view` laid out again each time the keyboard moves, within the keyboard's animation.
     static func follow(_ view: UIView) {
+        followers.removeAll { $0.view == nil }
         if !followers.contains(where: { $0.view === view }) { followers.append(Follower(view: view)) }
         observe()
     }
 
     static func follow(_ window: UIWindow, for element: MountedElement) {
-        windows.removeAll { $0.window == nil || $0.window === window }
-        windows.append(Told(window: window, element: element))
+        windows.removeAll { $0.window == nil }
+        let told = Told(window: window, element: element)
+        if let index = windows.firstIndex(where: { $0.window === window }) { windows[index] = told } else { windows.append(told) }
         observe()
         element.reportOnScreenKeyboard(height(over: window) > 0)
     }

@@ -22,4 +22,20 @@ final class UIKitKeyboardGeometryTests: XCTestCase {
             XCTAssertEqual(UIKitKeyboardPlace.height(over: content), height, accuracy: 1)
         }
     }
+
+    /// PAGES THAT WENT WAIT FOR NO KEYBOARD, though none ever showed: the next to follow finds none of them.
+    func testFollowingAnotherPageForgetsPagesAlreadyGone() {
+        let before = UIKitKeyboardPlace.followers.count
+        for _ in 0..<100 {
+            autoreleasepool {
+                let view = UIView()
+                UIKitKeyboardPlace.follow(view)
+            }
+        }
+        let live = UIView()
+        UIKitKeyboardPlace.follow(live)
+        XCTAssertLessThanOrEqual(UIKitKeyboardPlace.followers.count,
+                                 before + 1, "dead pages wait for no keyboard")
+        withExtendedLifetime(live) {}
+    }
 }
