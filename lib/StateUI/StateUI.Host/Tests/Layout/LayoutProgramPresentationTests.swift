@@ -353,23 +353,26 @@ final class LayoutProgramPresentationTests: XCTestCase {
         }
     }
 
-    /// A CHILD A NUMBER MOVES AS THE ROOM JUMPS IS SENT BY THAT NUMBER still, whoever waits for it.
+    /// A CHILD A NUMBER MOVES AS THE ROOM JUMPS IS SENT BY THAT NUMBER still, whoever waits for it - a child that would go
+    /// with its place too: it travels as one a change put elsewhere.
     func testAJumpDuringAResizeKeepsTheNumberThatMovedIt() {
-        var shown = LayoutProgramPresentation()
-        _ = shown.take(
-            answer([HostLayoutChild(key: 1, target: place(0))]),
-            layoutBodies: follower,
-            room: Size(width: 300, height: 100),
-            at: 0, reducesMotion: false)
+        for body in [follower, spring] {
+            var shown = LayoutProgramPresentation()
+            _ = shown.take(
+                answer([HostLayoutChild(key: 1, target: place(0))]),
+                layoutBodies: body,
+                room: Size(width: 300, height: 100),
+                at: 0, reducesMotion: false)
 
-        _ = shown.take(
-            answer([HostLayoutChild(key: 1, target: place(100))]),
-            moves: LayoutProgramMoves(sent: [7: .these([1])]),
-            layoutBodies: follower,
-            room: Size(width: 302, height: 100),
-            at: 16, reducesMotion: false)
+            _ = shown.take(
+                answer([HostLayoutChild(key: 1, target: place(100))]),
+                moves: LayoutProgramMoves(sent: [7: .these([1])]),
+                layoutBodies: body,
+                room: Size(width: 302, height: 100),
+                at: 16, reducesMotion: false)
 
-        XCTAssertTrue(shown.moves)
-        XCTAssertEqual(shown.ways(sentBy: 7).count, 1, "the room changed too, but the change moved this child")
+            XCTAssertTrue(shown.moves)
+            XCTAssertEqual(shown.ways(sentBy: 7).count, 1, "the room changed too, but the change moved this child: \(body)")
+        }
     }
 }

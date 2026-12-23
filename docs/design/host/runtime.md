@@ -342,6 +342,9 @@ A runtime may end while its application goes on: Android makes an activity again
 a runtime of its own, and any host may be started once more. What the runtime before
 presented is over then (`HostRuntime.endPresentation`), and nothing of it will come to rest:
 
+- what waited for its next frame is said and performed first, as that frame would: the
+  movements an author's animator finished answer `.reached`, which the core has already let go
+  of, then the acts run on what still stands;
 - every presentation change it carried is answered - one already over as it ended, any other
   interrupted ([a change and what it started](motion.md#a-change-and-what-it-started));
 - every movement of its state channels that somebody awaits ends `.detached`: the next runtime

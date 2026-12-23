@@ -203,9 +203,9 @@ final class LayoutProgramRequestTests: XCTestCase {
 
     /// A board of three views: the first by the first number, the second by the second and the room, the third by whichever of
     /// the first two is more.
-    private func board(asked: Asked) -> HostLayoutProgram {
+    private func board(asked: Asked, build: UInt64 = 1) -> HostLayoutProgram {
         HostLayoutProgram(
-            slot: 1, revision: 1, layOut: { _, _ in }, answered: { HostLayoutAnswer() }, frontItemUnit: nil,
+            slot: 1, revision: build, layOut: { _, _ in }, answered: { HostLayoutAnswer() }, frontItemUnit: nil,
             place: { lanes, _, width, _ in
                 asked.at.append((lanes[0], width))
                 return HostLayoutAnswer(children: [
@@ -219,14 +219,15 @@ final class LayoutProgramRequestTests: XCTestCase {
 
     /// What the board says as its numbers go from nought to `samples`, for the changes `watches`; and how often it is asked.
     private func moves(
-        _ samples: [Double], in other: Size? = nil, follows: Bool = true, for watches: LayoutProgramWatch...
+        _ samples: [Double], in other: Size? = nil, build: UInt64 = 1, follows: Bool = true, for watches: LayoutProgramWatch...
     ) -> (asks: Int, moves: LayoutProgramMoves) {
         let (asked, nought) = (Asked(), samples.map { _ in 0.0 })
         var request = LayoutProgramRequest()
         _ = request.ask(board(asked: asked), at: nought, from: nought, in: room, for: watches)
         _ = request.takeAsked()
         asked.at = []
-        _ = request.ask(board(asked: asked), at: samples, from: nought, in: other ?? room, for: watches, follows: { follows })
+        _ = request.ask(
+            board(asked: asked, build: build), at: samples, from: nought, in: other ?? room, for: watches, follows: { follows })
         return (asked.at.count, request.takeAsked().moves)
     }
 
@@ -250,6 +251,12 @@ final class LayoutProgramRequestTests: XCTestCase {
 
         let alongside = moves([5, 6], follows: false, for: LayoutProgramWatch(change: 7, coming: x))
         XCTAssertEqual(alongside.asks, 1, "no view comes on behind its place: there is nothing to wait for")
+
+        // But a view a jumping room sends off comes on behind, and one another description has follow its place from now on.
+        let jumping = moves([5, 0], in: Size(width: 500, height: 200), follows: false, for: LayoutProgramWatch(change: 7, coming: x))
+        XCTAssertEqual(jumping.moves.sent, [7: .these([1, 3])], "the room moved too")
+        let described = moves([5, 0], build: 2, follows: false, for: LayoutProgramWatch(change: 7, coming: x))
+        XCTAssertEqual(described.moves.sent, [7: .these([1, 3])], "described anew")
 
         let sentOn = moves([5, 6], for: LayoutProgramWatch(change: 7, coming: x, come: y))
         XCTAssertEqual(sentOn.moves.sent, [7: .these([1])])

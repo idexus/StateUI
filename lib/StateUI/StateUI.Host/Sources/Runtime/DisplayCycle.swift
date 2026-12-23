@@ -377,11 +377,12 @@ extension FramePresenter {
         action()
     }
 
-    /// The runtime presents no more: the acts that waited for its next frame are performed on what stands, so whoever awaits
-    /// one hears of it.
+    /// The runtime presents no more: what waited for its next frame is said and performed on what stands, as that frame
+    /// would - the movements finished, then the acts - so whoever awaits one hears of it.
     func performWhatWaits() {
-        let actions = pending.actions
-        pending.actions = []
+        let (finished, actions) = (pending.finished, pending.actions)
+        (pending.finished, pending.actions) = ([], [])
+        for motion in finished { _ = core.complete(motion.completion, as: motion.result) }
         for action in actions { action() }
     }
 

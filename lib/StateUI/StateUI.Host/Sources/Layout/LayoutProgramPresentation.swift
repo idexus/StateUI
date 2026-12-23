@@ -120,7 +120,7 @@ struct LayoutProgramPresentation {
                 let going = bodies[view.key]
                 bodies.set(view.key, lanes: LayoutShift(from: standing.shown, to: view.target).lanes,
                            velocity: going?.velocity ?? LayoutShift.none.lanes, spring: body, at: now,
-                           senders: (body.follows ? moves.senders(of: view.key) : []).union(going?.senders ?? []))
+                           senders: moves.senders(of: view.key).union(going?.senders ?? []))
                 last = view.target
             }
             if body.follows, let last, last != view.target {

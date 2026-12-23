@@ -174,8 +174,9 @@ struct LayoutProgramRequest {
         let alone = !another && last.room == room
         var probes: [Probe] = []
         var (senders, all): ([(change: Int, lanes: Lanes)], Lanes) = ([], [])
-        // A view that answers a change alone goes with its place: nothing of it comes on behind.
-        let comeOnBehind = !setOut.isEmpty || follows()
+        // A view that answers a change alone goes with its place, nothing of it behind: unless a jumping room sends it off,
+        // or it is described anew - it may follow its place from now on.
+        let comeOnBehind = another || last.room != room || !setOut.isEmpty || follows()
         for watch in watches {
             let (coming, come) = (watch.coming.intersection(moved), watch.come.intersection(standing))
             if !coming.isEmpty, comeOnBehind {

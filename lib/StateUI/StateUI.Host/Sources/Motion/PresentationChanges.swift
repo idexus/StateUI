@@ -144,7 +144,7 @@
     /// A render brings `changes`, before its patch is applied to `tree`: each opens on the view it is made at, and
     /// one nothing shows is answered at once. A tree with nothing mounted yet has its views once the patch is applied.
     public func begin(_ changes: [HostPresentationChange], in tree: MountedTree) {
-        guard tree.root != nil else { return first = changes }
+        guard tree.root != nil else { return first += changes }
 
         for change in changes {
             guard let element = tree.root?.element(at: change.place), element.lifecycle == .active else {

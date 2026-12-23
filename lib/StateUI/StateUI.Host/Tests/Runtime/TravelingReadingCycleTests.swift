@@ -476,6 +476,39 @@ final class TravelingReadingCycleTests: XCTestCase {
         runtime.endPresentation()
         XCTAssertEqual(performed, 1)
     }
+
+    /// A MOVEMENT AN AUTHOR'S ANIMATOR FINISHED AS A FRAME WAS BEING SHOWN IS ANSWERED as its presentation ends: the core let go
+    /// of it, and no frame comes to answer it.
+    func testAMovementFinishedForTheNextFrameIsAnsweredAsThePresentationEnds() throws {
+        let (shift, beside) = (State(wrappedValue: 0.0), State(wrappedValue: 0.0))
+        Renderer.shared.setApplication(OneWindowApplication {
+            Text("words").translationX(shift.projectedValue).translationY(beside.projectedValue)
+                .engine(animating: shift.projectedValue) { _, motion in
+                    motion.finish()
+                    return .wait
+                }
+        })
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        runtime.pump.turn()
+        _ = try XCTUnwrap(beside.projectedValue.motionChannel).move(to: 100, .eased(.seconds(1), curve: .linear))
+        runtime.pump.turn()
+
+        var movement: MotionRun?
+        toolkit.onFrame = {
+            movement = try? shift.projectedValue.motionChannel?.move(to: 100)
+            runtime.displayCycle.drain(now: 16)
+        }
+        clock.time = 16
+        runtime.displayCycle.frame(now: 16)
+        toolkit.onFrame = {}
+        let sent = try XCTUnwrap(movement)
+        XCTAssertNil(sent.resultSoFar, "it waits for the frame after")
+
+        runtime.endPresentation()
+        XCTAssertEqual(sent.resultSoFar, .reached)
+    }
 }
 
 /// The runtime the native halves follow through.

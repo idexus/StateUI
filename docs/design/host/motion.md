@@ -180,6 +180,8 @@ host layer keeps one group for each (`PresentationChanges`, the tree's
   before the patch    each change finds its view by its place, as it stands now
                       none, or one that left: `applied` answered false, `settled` `.notPresented`
                       else a group opens on that view's mount
+                      a tree with nothing mounted looks each view up after the patch: the render
+                      that brings the change makes the view too
   the patch applied   a property set moving on that mount or under it joins every open group
                       each element under it the patch says something of is remembered
   after the patch     the group takes the runs born since the render before, of the numbers its

@@ -811,8 +811,9 @@ among them), and the request finds which views each moved (`LayoutProgramMoves`)
 
 ```text
   nobody waits                            nothing is asked
-  no view follows its place, and the      nothing comes on behind: nothing is asked
-  motion set out from where it did
+  no view follows its place, the motion   nothing comes on behind: nothing is asked
+  set out from where it did, the room
+  stands, and nothing is described anew
   only the change's own numbers moved     what moved, it moved
   something else moved too                asked again without what the change sent: what stands
                                           elsewhere then, the change moved
