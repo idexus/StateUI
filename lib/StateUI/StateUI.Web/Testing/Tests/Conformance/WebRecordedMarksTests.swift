@@ -12,9 +12,11 @@ final class WebRecordedMarksTests: XCTestCase {
     /// more, moves its mark with no change to the cases.
     /// Design: docs/design/contracts/dictionary.md#a-mark-the-register-moves
     func testTheRecordedMarksAreWhatTheRegisterSaysToday() {
+        let driver = WebDriver()
         XCTAssertEqual(
             Conformance.outdated(
-                on: "web", by: WebDriver().register, revisions: WebExports.revisions, reading: WebExports.marks),
+                on: "web", by: driver.register, byHost: driver.byHost, revisions: WebExports.revisions,
+                reading: WebExports.marks),
             [], "run each family named again: stateui repo conformance run --host web --family <name> --record")
     }
 }

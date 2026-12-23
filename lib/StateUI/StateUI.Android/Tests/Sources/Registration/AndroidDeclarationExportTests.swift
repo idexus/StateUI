@@ -41,7 +41,9 @@ final class AndroidDeclarationExportTests: XCTestCase {
         try onMainActor {
             let revisions = try XCTUnwrap(TestFiles.read("recorded/revisions.txt"), "run through stateui, which lays the marks here")
             XCTAssertEqual(
-                Conformance.outdated(on: "android", by: AndroidRealization.register, revisions: revisions) {
+                Conformance.outdated(
+                    on: "android", by: AndroidRealization.register, byHost: AndroidDriver().byHost, revisions: revisions
+                ) {
                     TestFiles.read("recorded/android/\($0).txt")
                 }, [], "run each family named again: stateui repo conformance run --host android --family <name> --record")
         }

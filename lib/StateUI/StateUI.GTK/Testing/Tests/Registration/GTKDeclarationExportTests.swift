@@ -61,9 +61,11 @@ final class GTKDeclarationExportTests: XCTestCase {
     /// Design: docs/design/contracts/dictionary.md#a-mark-the-register-moves
     @MainActor
     func testTheRecordedMarksAreWhatTheRegisterSaysToday() {
+        let driver = GTKDriver()
         XCTAssertEqual(
             Conformance.outdated(
-                on: "gtk", by: GTKDriver().register, revisions: GTKExports.revisions, reading: GTKExports.marks),
+                on: "gtk", by: driver.register, byHost: driver.byHost, revisions: GTKExports.revisions,
+                reading: GTKExports.marks),
             [], "run each family named again: stateui repo conformance run --host gtk --family <name> --record")
     }
 

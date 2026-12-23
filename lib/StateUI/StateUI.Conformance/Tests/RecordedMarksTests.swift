@@ -75,10 +75,27 @@ final class RecordedMarksTests: XCTestCase {
             ["Toggle.text: ✅ - and no case of the family covers it", "Toggle.toggled: ✅ - and nothing is recorded"])
     }
 
+    /// WHAT THE DRIVER READS THE HOST'S OWN WAY IS NO PROOF WHOLE where one case alone reads it back, and what it once read so for
+    /// a reason it gives no more is no such proof either: each is named though the register says nothing of it.
+    func testAMarkTheDriverReadsItsOwnWayIsNamed() throws {
+        func outdated(_ recorded: String, beside: Bool = false, byHost: @escaping (String) -> String?) throws -> [String] {
+            Judged.cases = [ConformanceCase("Toggle.isOn.\(ConformanceCase.readsBack)", proves: [isOn]) { _ in }]
+                + (beside ? [ConformanceCase("turnsUnderTheHand", proves: [isOn]) { _ in }] : [])
+            return Conformance.outdated(try XCTUnwrap(HostVerdict.read(recorded)), of: Judged.self, byHost: byHost)
+        }
+        let own: (String) -> String? = { $0 == "read isOn of Toggle" ? "a copy" : nil }
+
+        XCTAssertEqual(try outdated("Toggle.isOn: ✅", byHost: own), ["Toggle.isOn: ✅ - and the driver says a copy"])
+        XCTAssertEqual(try outdated("Toggle.isOn: ✅", beside: true, byHost: own), [], "the other case proves it")
+        XCTAssertEqual(try outdated("Toggle.isOn: ✓ read isOn of Toggle: a copy", byHost: own), [])
+        XCTAssertEqual(try outdated("Toggle.isOn: ✓ read isOn of Toggle: a photograph", byHost: own).count, 1)
+        XCTAssertEqual(try outdated("Toggle.isOn: ✓ read isOn of Toggle: a copy", byHost: { _ in nil }).count, 1)
+    }
+
     /// EVERY FAMILY'S FILES ARE READ, a family's parts to the last; one at another revision says so itself.
     func testEveryFamilysFilesAreRead() {
         var asked: [String] = []
-        let named = Conformance.outdated(on: "nowhere", by: HostRegister(records: []), revisions: "") { name in
+        let named = Conformance.outdated(on: "nowhere", by: HostRegister(records: []), byHost: { _ in nil }, revisions: "") { name in
             asked.append(name)
             return ["Button-1", "Button-2"].contains(name) ? "# revision 7.7\nButton: ✅\n" : nil
         }

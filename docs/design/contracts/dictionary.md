@@ -271,6 +271,9 @@ member a case proved absent - where the case says it may (`mayProveAbsence`). A 
 beside any other case, a ✓ beside a member now realized in part, a ◐ that waited on
 a member and a case stopped by one never had are the register's. A line it names is a family to run
 again on that host with `--record`; no revision is raised, as no case changed.
+The driver's word moves a mark the same way (`HostDriver.byHost`): what it now reads by the
+host's own record is no ✅ of the one case that reads it back, though another case may prove
+the member by the toolkit; and a ✓ whose reason the driver gives no more is none.
 A file at another revision is left out: its marks show ⌛ already. An Android
 device reads no repository, so the tool lays the files beside the tests.
 

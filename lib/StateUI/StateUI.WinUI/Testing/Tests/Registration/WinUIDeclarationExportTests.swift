@@ -67,9 +67,11 @@ final class WinUIDeclarationExportTests: XCTestCase {
     /// Design: docs/design/contracts/dictionary.md#a-mark-the-register-moves
     @MainActor
     func testTheRecordedMarksAreWhatTheRegisterSaysToday() {
+        let driver = WinUIDriver()
         XCTAssertEqual(
             Conformance.outdated(
-                on: "winui", by: WinUIDriver().register, revisions: WinUIExports.revisions, reading: WinUIExports.marks),
+                on: "winui", by: driver.register, byHost: driver.byHost, revisions: WinUIExports.revisions,
+                reading: WinUIExports.marks),
             [], "run each family named again: stateui repo conformance run --host winui --family <name> --record")
     }
 

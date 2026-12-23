@@ -5,16 +5,18 @@
 @_spi(Host) import StateUIHost
 
 extension Conformance {
-    /// What the verdict files of `host` say otherwise than its `register` does today, a line each. A gap filled or
-    /// opened, a member now realized in part or never had, moves a mark with no change to its family's cases, so at
-    /// the same revision: the file then says what no run would. A file at another revision than `revisions` gives is
+    /// What the verdict files of `host` say otherwise than its `register`, or its driver, does today, a line each. A gap
+    /// filled or opened, a member now realized in part or never had, one the driver now reads the host's own way - `byHost`
+    /// says why, by the ability - moves a mark with no change to its family's cases, so at the same revision: the file
+    /// then says what no run would. A file at another revision than `revisions` gives is
     /// left out, as the dictionary shows its marks stale.
     ///
     /// `file` reads a verdict file by its name - `Button`, or `View-3` for a family run in parts - nil where there is
     /// none.
     /// Design: docs/design/contracts/dictionary.md#a-mark-the-register-moves
     public static func outdated(
-        on host: String, by register: HostRegister, revisions: String, reading file: (String) -> String?
+        on host: String, by register: HostRegister, byHost: (String) -> String?, revisions: String,
+        reading file: (String) -> String?
     ) -> [String] {
         Families.all.flatMap { family -> [String] in
             var texts: [(name: String, text: String)] = file(family.name).map { [(family.name, $0)] } ?? []
@@ -28,8 +30,8 @@ extension Conformance {
                 guard !HostVerdict.isStale(each.text, family: family.name, on: host, in: revisions) else { return [] }
                 guard let recorded = HostVerdict.read(each.text) else { return ["\(each.name): a line says no verdict"] }
 
-                return outdated(recorded, of: family, part: Part(index + 1, of: texts.count), by: register)
-                    .map { "\(each.name): \($0)" }
+                return (outdated(recorded, of: family, part: Part(index + 1, of: texts.count), by: register)
+                    + outdated(recorded, of: family, byHost: byHost)).map { "\(each.name): \($0)" }
             }
         }
     }
@@ -59,6 +61,30 @@ extension Conformance {
             guard mark != now, !(run.contains(subject) && mark.isARunsWord(beside: now, mayBeAbsent: absences.contains(subject)))
             else { return nil }
             return "\(mark) - and the register says \(now)"
+        }
+    }
+
+    /// What of `recorded` the driver says otherwise: a member proved whole by the one case that reads it back, where the driver
+    /// reads it the host's own way - another case may prove it by the toolkit - and one proved that way for a reason the
+    /// driver gives no more.
+    static func outdated(
+        _ recorded: [HostVerdict], of family: any ConformanceFamily.Type, byHost: (String) -> String?
+    ) -> [String] {
+        recorded.compactMap { verdict -> String? in
+            switch verdict.mark {
+            case .proven:
+                let named = verdict.subject.split(separator: ".", maxSplits: 1)
+                let cases = family.cases.filter { $0.proves.contains { $0.description == verdict.subject } }
+                guard named.count == 2, cases.count == 1, cases[0].name.hasSuffix(ConformanceCase.readsBack), let why = byHost("read \(named[1]) of \(named[0])") else { return nil }
+                return "\(verdict) - and the driver says \(why)"
+            case .byHost(let said):
+                guard let colon = said.firstIndex(of: ":") else { return nil }
+                let ability = String(said[..<colon])
+                guard byHost(ability).map({ "\(ability): \($0)" }) != said else { return nil }
+                return "\(verdict) - and the driver says no such thing"
+            default:
+                return nil
+            }
         }
     }
 }

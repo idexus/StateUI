@@ -55,9 +55,11 @@ final class UIKitDeclarationExportTests: XCTestCase {
     /// Design: docs/design/contracts/dictionary.md#a-mark-the-register-moves
     @MainActor
     func testTheRecordedMarksAreWhatTheRegisterSaysToday() {
+        let driver = UIKitDriver()
         XCTAssertEqual(
             Conformance.outdated(
-                on: "uikit", by: UIKitDriver().register, revisions: UIKitExports.revisions, reading: UIKitExports.marks),
+                on: "uikit", by: driver.register, byHost: driver.byHost, revisions: UIKitExports.revisions,
+                reading: UIKitExports.marks),
             [], "run each family named again: stateui repo conformance run --host uikit --family <name> --record")
     }
 
