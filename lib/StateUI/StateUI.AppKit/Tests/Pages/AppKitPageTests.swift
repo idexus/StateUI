@@ -705,8 +705,8 @@ final class AppKitPageTests: XCTestCase {
         let picture = NSImage(size: NSSize(width: 48, height: 48))
         let row = AppKitTabsView(frame: NSRect(x: 0, y: 0, width: 600, height: 40))
         row.apply(AppKitWindowTabs(
-            titles: ["Home", "Browse"],
-            images: [picture, nil],
+            tabs: [ShownChoice("Home", picture: .file("home.png")), ShownChoice("Browse", picture: nil)],
+            picture: { _ in picture },
             selected: 0,
             select: { _ in }))
 

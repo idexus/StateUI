@@ -3,7 +3,7 @@
 
 extension Picker {
     /// What the picker is in a menu: one group of its options standing there, made on a `MenuPickerContract` node -
-    /// its options, its selection read as the group is described, a choice landing on it before the picker's own
+    /// its options and their pictures, its selection read as the group is described, a choice landing on it before the picker's own
     /// handlers, who it is, what the made node wears and the version its values raise; its look, its placeholder and
     /// its form are left out by name, and what a menu cannot honor keeps it off.
     /// Design: docs/design/views/builders.md#a-picker-in-a-menu
@@ -18,10 +18,9 @@ extension Picker {
     static func menuGroup(of node: Node, version: RaisedNumber?, saying: Bool = true) -> Projection {
         let options = ChoiceElementContract.options.token
         var made = node.projected(onto: Node(contract: MenuPickerContract.self), by: ProjectionRules(
-            own: [options], carried: ProjectionRules.worn(by: MenuPickerContract.self),
-            readStates: [ChoiceElementContract.selectedIndex.token, EnabledElementContract.isEnabled.token],
+            carried: ProjectionRules.worn(by: MenuPickerContract.self),
+            readStates: [options, ChoiceElementContract.selectedIndex.token, EnabledElementContract.isEnabled.token],
             carriedEvents: [ChoiceElementContract.selectedIndexChanged.token]))
-        made.made.properties[options] = node.properties[options]
         made.made.raises = version.map { [$0] } ?? []
 
         made.leftOut = Array(Set(made.leftOut)).sorted()

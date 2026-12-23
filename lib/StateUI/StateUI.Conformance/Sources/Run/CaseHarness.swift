@@ -171,6 +171,7 @@
     /// A picture's file as its name stands in either theme: in the dark theme the tree asks for a file's dark file
     /// (`test_dot_dark.png`), and what a host holds of it is the picture a case wrote, `test_dot.png`.
     private func inAnyTheme(_ held: MemberValue) -> MemberValue {
+        if case .values(let each) = held { return .values(each.map(inAnyTheme)) }
         guard case .string(let name) = held, let plain = ImageSource.plain(ofTwin: name) else { return held }
         return .string(plain)
     }

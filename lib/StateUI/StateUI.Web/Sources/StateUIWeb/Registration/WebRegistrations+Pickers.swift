@@ -11,18 +11,18 @@ extension WebRegistrations {
         registry.add(PickerContract.self, create: { reports -> WebDOMView in
             let picker: any WebChoosing = switch PickerOptions.kind(made: reports.made) {
             case .menu: WebPickerView()
-            case .segmented: WebChoiceGroupView(segmented: true)
-            case .radio: WebChoiceGroupView(segmented: false)
+            case .segmented: WebChoiceGroupView(.segmented)
+            case .radio: WebChoiceGroupView(.radio)
+            case .tabBar: WebChoiceGroupView(.tabBar)
             }
             picker.onSelectionChanged = { index in
                 reports.report(ChoiceElementContract.selectedIndex, index, as: ChoiceElementContract.selectedIndexChanged)
             }
             return picker
         }, members: { (picker: Registration<PickerContract, WebDOMView>) in
-            picker.applies(
-                ChoiceElementContract.options, ChoiceElementContract.selectedIndex, PlaceholderElementContract.placeholder) { view, values in
+            picker.applies(PickerOptions.members, PlaceholderElementContract.placeholder) { view, values in
                 (view as! any WebChoosing).setOptions(
-                    values[ChoiceElementContract.options] ?? [], selectedIndex: values[ChoiceElementContract.selectedIndex] ?? -1,
+                    PickerOptions.offered(by: values), selectedIndex: values[ChoiceElementContract.selectedIndex] ?? -1,
                     writeSelection: values.changed(ChoiceElementContract.selectedIndex), title: values[PlaceholderElementContract.placeholder])
             }
             picker.applies(TextMembers.lookMembers) { view, values in

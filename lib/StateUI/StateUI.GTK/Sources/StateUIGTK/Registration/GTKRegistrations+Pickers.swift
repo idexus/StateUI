@@ -14,15 +14,16 @@ extension GTKRegistrations {
             case .menu: GTKPickerView()
             case .segmented: GTKChoiceGroupView(segmented: true)
             case .radio: GTKChoiceGroupView(segmented: false)
+            case .tabBar: GTKTabBarView(floats: true)
             }
             picker.onSelectionChanged = { index in
                 reports.report(ChoiceElementContract.selectedIndex, index, as: ChoiceElementContract.selectedIndexChanged)
             }
             return picker
         }, members: { (picker: Registration<PickerContract, GTKView>) in
-            picker.applies(ChoiceElementContract.options, ChoiceElementContract.selectedIndex) { view, values in
+            picker.applies(PickerOptions.members) { view, values in
                 (view as! any GTKChoosing).setOptions(
-                    values[ChoiceElementContract.options] ?? [], selectedIndex: values[ChoiceElementContract.selectedIndex] ?? -1,
+                    PickerOptions.offered(by: values), selectedIndex: values[ChoiceElementContract.selectedIndex] ?? -1,
                     writeSelection: values.changed(ChoiceElementContract.selectedIndex))
             }
             picker.applies(TextMembers.lookMembers) { view, values in

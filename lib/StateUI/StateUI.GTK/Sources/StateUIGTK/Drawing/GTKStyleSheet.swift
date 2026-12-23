@@ -81,6 +81,16 @@ enum GTKStyleSheet {
         return "stateui-toolbar"
     }
 
+    /// The class a bar of tabs standing by itself wears: the theme's ground of what floats, a popover's, under a shadow.
+    /// Design: docs/design/platforms/gtk/controls.md#a-choices-picture
+    static var floatingBar: String {
+        write("stateui-floating-bar", """
+            background-color: var(--popover-bg-color); color: var(--popover-fg-color); \
+            box-shadow: 0 0 0 1px rgb(0 0 6 / 7%), 0 2px 8px 2px rgb(0 0 6 / 13%);
+            """)
+        return "stateui-floating-bar"
+    }
+
     /// The class writing a flat button's words in the theme's color for destroying something.
     static var destructiveWords: String {
         write("stateui-destructive", "color: @destructive_color;")

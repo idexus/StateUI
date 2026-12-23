@@ -775,7 +775,13 @@ final class UIKitDriver: HostDriver {
         case (.tint, let picker as UIKitPickerView):
             return picker.configuration?.indicatorColorTransformer.map { Self.color($0(.label)).memberValue }
         case (.selectedIndex, let picker as any UIKitChoosing): return (picker.selectedIndex ?? -1).memberValue
-        case (.options, let picker as any UIKitChoosing): return picker.options.memberValue
+        case (.options, let picker as any UIKitChoosing): return picker.options.map(\.words).memberValue
+        case (.icons, let picker as any UIKitChoosing):
+            return Self.pictures(Self.faces(of: picker).map(\.picture))
+        case (.shows, let picker as any UIKitChoosing):
+            let faces = Self.faces(of: picker)
+            return TextAndIconReading.said(
+                text: faces.contains { !$0.words.isEmpty }, icon: faces.contains { $0.picture != nil })
         case (.placeholder, let picker as UIKitPickerView): return picker.title.memberValue
         case (.date, let picker as UIKitDatePickerView): return picker.day.memberValue
         case (.time, let picker as UIKitTimePickerView): return picker.time.memberValue

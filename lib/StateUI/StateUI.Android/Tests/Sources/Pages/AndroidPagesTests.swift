@@ -914,7 +914,7 @@ final class AndroidPagesTests: XCTestCase {
             let tabs = try XCTUnwrap(host.views(AndroidTabView.self).first)
             let pages = host.views(AndroidSingleChildView.self)
             var row = AndroidTabView.Row()
-            row.tabs = (0..<3).map { AndroidTabView.Tab(title: "Tab \($0)", picture: nil) }
+            row.tabs = (0..<3).map { ShownChoice("Tab \($0)", picture: nil) }
             let tabbed = try XCTUnwrap(host.runtime.tree.root?.first(type: .tabView))
 
             tabs.show(row, requested: 5, among: tabbed.arrangedChildren.map(\.id))

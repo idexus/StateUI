@@ -425,6 +425,23 @@ back to the platform; a link's leaves it bare (`AppKitButtonBox.bare`), so a
 link given a fill and then none is a link still. Its click is the button's;
 the host layer opens the address (`host/runtime.md#a-link-chosen`).
 
+## A bar of tabs
+
+A window's row of tabs and a picker of the kind `.tabBar` are one control: an
+`NSSegmentedControl` dressed as tabs (`dressAsTabs`) - one selected, a capsule
+among tabs that share the width - each its picture as a glyph beside its
+words. AppKit draws no bar of tabs over content: the control alone is as clear
+as the toolbar's glass it was made for, and rows scrolling under it read through
+its words. So a picker's stands on the system's glass (`NSGlassEffectView`),
+four points out from it (`AppKitControlHolder`), as tall as its large size and
+round at its ends.
+
+A radio button's own picture is its circle, so an option's stands among its
+words, an attachment in the middle of the capitals. A pop-up button draws the
+selected row; which of the two it draws is the button's image position, written
+again with each selection, for a value with no picture shows its words where the
+others show pictures alone.
+
 ## A color picker
 
 A color picker is AppKit's `NSColorWell` in its default style: a click opens

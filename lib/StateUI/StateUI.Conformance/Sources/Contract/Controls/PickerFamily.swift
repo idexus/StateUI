@@ -6,7 +6,8 @@
 
 /// `PickerContract` on a host: it offers its choices, those the tree changes too, and shows the one the tree made; the
 /// user's choice lands on the state once, the program's is shown and comes back from nobody; its list opened and
-/// closed by the user is heard, opened by the program heard only as the user closes it.
+/// closed by the user is heard, opened by the program heard only as the user closes it. Values shown by labels show their
+/// pictures in every form, words, picture or both as it says.
 @_spi(Host) public enum PickerFamily: ConformanceFamily {
     public static let name = "Picker"
 
@@ -77,8 +78,87 @@
             takesTheUsersChoice(as: .segmented),
             offersItsValues(as: .radio),
             takesTheUsersChoice(as: .radio),
-        ] + PickerKind.allCases.map(keepsItsValue(as:)) + PickerKind.allCases.map(saysNothingOfNothingNew(as:))
+            offersItsValues(as: .tabBar),
+            takesTheUsersChoice(as: .tabBar),
+        ] + PickerKind.allCases.map(showsItsPictures(as:)) + PickerKind.allCases.map(showsWhatItSays(as:)) + PickerKind.allCases.map(keepsItsValue(as:)) + PickerKind.allCases.map(saysNothingOfNothingNew(as:))
             + PickerKind.allCases.map(showsTheFinalSelection(as:))
+    }
+
+    /// A picker of `kind` whose values show by labels shows each one's picture, and those the tree changes them to; its words
+    /// stay its options, and the user's choice lands on the state.
+    @MainActor static func showsItsPictures(as kind: PickerKind) -> ConformanceCase {
+        let form = Specimens.name(PickerContract.kind, kind)
+        return ConformanceCase("\(kind)ShowsThePicturesOfItsValues", proves: [
+            VerdictSubject(ChoiceElementContract.icons, on: form),
+        ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+            let turned = State(wrappedValue: false)
+            let place = State(wrappedValue: "Home")
+            let files: [ImageSource] = ["test_dot.png", "test_wide.png"]
+            s.start {
+                VStack {
+                    Picker(["Home", "Search", "Anywhere"], selection: place.projectedValue) { item in
+                        if item == "Anywhere" {
+                            Text(item)
+                        } else {
+                            Label(item, icon: files[(item == "Home") == turned.wrappedValue ? 1 : 0])
+                        }
+                    }
+                    .kind(kind)
+                    // Every form draws a picture by itself; not every one beside its words.
+                    .shows(.iconOnly)
+                    .id("picker")
+                    Button("Turn") { turned.wrappedValue = true }.id("turn")
+                }
+            }
+            let picker = try s.element("picker")
+            let held = { try s.held(ChoiceElementContract.icons, on: picker) }
+            try s.settle { try held() == [files[0], files[1], nil] }
+            s.expect(try held(), [files[0], files[1], nil], "each value's picture, and none for a Text")
+            s.expect(
+                try s.held(ChoiceElementContract.options, on: picker), ["Home", "Search", "Anywhere"],
+                "its words known all the same")
+
+            try s.perform(.activate, on: s.element("turn"))
+            try s.settle { try held() == [files[1], files[0], nil] }
+            s.expect(try held(), [files[1], files[0], nil], "the pictures the tree changed them to")
+
+            try s.perform(.choose(1), on: picker)
+            s.settle { place.wrappedValue == "Search" }
+            s.expect(place.wrappedValue, "Search", "chosen by its picture")
+        }
+    }
+
+    /// A picker of `kind` shows its values' words, their pictures, or both, as it says; one whose form draws only one of the two
+    /// is asked for no more.
+    @MainActor static func showsWhatItSays(as kind: PickerKind) -> ConformanceCase {
+        let form = Specimens.name(PickerContract.kind, kind)
+        return ConformanceCase("\(kind)ShowsWordsOrPicturesAsItSays", proves: [
+            VerdictSubject(TextAndIconElementContract.shows, on: form),
+        ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
+            let shown = State(wrappedValue: TextAndIconShown.iconOnly)
+            s.start {
+                VStack {
+                    Picker(["Home", "Search"], selection: State(wrappedValue: "Home").projectedValue) {
+                        Label($0, icon: $0 == "Home" ? "test_dot.png" : "test_wide.png")
+                    }
+                    .kind(kind).shows(shown.wrappedValue).id("picker")
+                    Button("Words") { shown.wrappedValue = .textOnly }.id("words")
+                    Button("Both") { shown.wrappedValue = .textAndIcon }.id("both")
+                }
+            }
+            let held = { try s.held(TextAndIconElementContract.shows, on: s.element("picker")) }
+            try s.settle { try held() == .iconOnly }
+            s.expect(try held(), .iconOnly, "the pictures alone")
+
+            try s.perform(.activate, on: s.element("words"))
+            try s.settle { try held() == .textOnly }
+            s.expect(try held(), .textOnly, "the words alone")
+
+            guard kind != .segmented else { return }
+            try s.perform(.activate, on: s.element("both"))
+            try s.settle { try held() == .textAndIcon }
+            s.expect(try held(), .textAndIcon, "the words beside the pictures")
+        }
     }
 
     @MainActor static func showsTheFinalSelection(as kind: PickerKind) -> ConformanceCase {

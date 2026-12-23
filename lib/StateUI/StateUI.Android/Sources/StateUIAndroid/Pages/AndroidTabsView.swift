@@ -13,23 +13,20 @@ final class AndroidTabsView: AndroidView {
 
     init() {
         super.init { number in
-            Java.new(JavaAPI.tabs, JavaAPI.newTabs, .object(AndroidRuntime.context), .long(number))
+            Java.new(JavaAPI.tabs, JavaAPI.newTabs, .object(AndroidRuntime.context), .long(number), .bool(false))
         }
     }
 
     /// Shows `row`'s tabs, `selected` in its own color.
     func show(_ row: AndroidTabView.Row, selected: Int) {
-        Java.frame {
-            let titles = Java.strings(row.tabs.map(\.title))
-            let bitmaps = row.tabs.map { $0.picture.flatMap(AndroidPictures.bitmap) }
-            let pictures = Java.array(of: JavaAPI.bitmap, bitmaps.map { $0?.reference })
-            withExtendedLifetime(bitmaps) {
-                Java.call(
-                    reference, JavaAPI.setTabs, .object(titles), .object(pictures), .int(Int32(selected)),
-                    .int(row.background.flatMap(Self.argb) ?? 0), .int(row.color.flatMap(Self.argb) ?? 0),
-                    .int(row.selectedColor.flatMap(Self.argb) ?? 0))
-            }
-        }
+        write(row.tabs, selected: selected, writesSelection: true)
+        Java.call(
+            reference, JavaAPI.setTabColors, .int(row.background.flatMap(Self.argb) ?? 0),
+            .int(row.color.flatMap(Self.argb) ?? 0), .int(row.selectedColor.flatMap(Self.argb) ?? 0))
+    }
+
+    override func chose(_ place: Int) {
+        onSelectionChanged?(place)
     }
 
     override func detach() {

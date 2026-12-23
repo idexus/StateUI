@@ -18,10 +18,9 @@ extension WinUIRegistrations {
             picker.onClosed = { reports.raise(PopupElementContract.closed) }
             return picker
         }, members: { picker in
-            picker.applies(ChoiceElementContract.options, ChoiceElementContract.selectedIndex, PlaceholderElementContract.placeholder) {
-                view, values in
+            picker.applies(PickerOptions.members, PlaceholderElementContract.placeholder) { view, values in
                 view.setOptions(
-                    values[ChoiceElementContract.options] ?? [], selectedIndex: values[ChoiceElementContract.selectedIndex] ?? -1,
+                    PickerOptions.offered(by: values), selectedIndex: values[ChoiceElementContract.selectedIndex] ?? -1,
                     writeSelection: values.changed(ChoiceElementContract.selectedIndex), title: values[PlaceholderElementContract.placeholder] ?? "")
             }
             picker.property(PopupElementContract.isOpen) { view, open in view.setOpen(open ?? false) }

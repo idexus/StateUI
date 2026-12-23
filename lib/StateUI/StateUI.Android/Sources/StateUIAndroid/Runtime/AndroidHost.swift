@@ -192,11 +192,6 @@ enum AndroidCallbacks {
                 AndroidView.find(number)?.opensMenu(menu)
             }
         }
-        let tabSelected: @convention(c) (Environment, jclass?, jlong, jint) -> Void = { _, _, number, tab in
-            MainActor.assumeIsolated {
-                (AndroidView.find(number) as? AndroidTabsView)?.onSelectionChanged?(Int(tab))
-            }
-        }
         let toggled: @convention(c) (Environment, jclass?, jlong, jboolean) -> Void = { _, _, number, on in
             MainActor.assumeIsolated {
                 (AndroidView.find(number) as? AndroidToggleView)?.turned(on != 0)
@@ -466,7 +461,6 @@ enum AndroidCallbacks {
             ("linkOpened", "(Ljava/lang/String;)V", unsafeBitCast(linkOpened, to: UnsafeMutableRawPointer.self)),
             ("environmentChanged", "()V", unsafeBitCast(environmentChanged, to: UnsafeMutableRawPointer.self)),
             ("opensMenu", "(JLandroid/view/Menu;)V", unsafeBitCast(opensMenu, to: UnsafeMutableRawPointer.self)),
-            ("tabSelected", "(JI)V", unsafeBitCast(tabSelected, to: UnsafeMutableRawPointer.self)),
             ("toggled", "(JZ)V", unsafeBitCast(toggled, to: UnsafeMutableRawPointer.self)),
             ("moved", "(JI)V", unsafeBitCast(moved, to: UnsafeMutableRawPointer.self)),
             ("dragStarted", "(J)V", unsafeBitCast(dragStarted, to: UnsafeMutableRawPointer.self)),

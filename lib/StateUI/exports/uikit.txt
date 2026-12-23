@@ -136,10 +136,12 @@ Picker
   fontSize
   fontWeight
   horizontalTextAlignment
+  icons
   isFontAutoScalingEnabled
   options
   placeholder
   selectedIndex
+  shows
   textColor
   textRole
   tint

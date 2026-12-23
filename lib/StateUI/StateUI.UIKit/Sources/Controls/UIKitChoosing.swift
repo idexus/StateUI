@@ -16,14 +16,15 @@ protocol UIKitChoosing: UIView {
     var onOpened: (() -> Void)? { get set }
     var onClosed: (() -> Void)? { get set }
 
-    /// The options offered, the one selected - nil for none - and what the picker says while none is.
-    var options: [String] { get }
+    /// The options offered, each its words and its picture, the one selected - nil for none - and what the picker says while
+    /// none is.
+    var options: [ShownChoice] { get }
     var selectedIndex: Int? { get }
     var title: String? { get }
     var isEnabled: Bool { get set }
 
     /// The options, the tree's selection - written only where the tree changed it or the options - and the title.
-    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title: String?)
+    func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool, title: String?)
 
     /// The user selected the option at `place`.
     func userSelected(_ place: Int)

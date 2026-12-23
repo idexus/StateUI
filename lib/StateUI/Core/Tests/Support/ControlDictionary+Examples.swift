@@ -928,7 +928,7 @@ extension ControlDictionary {
         (ChoiceElementContract.self, #"""
             @State var size = "M"
 
-            Picker(["S", "M", "L"], selection: $size)
+            Picker(["S", "M", "L"], selection: $size) { Label($0, icon: .home) }
                 .onSelectionChanged { print("Size \(size)") }
             """#),
 

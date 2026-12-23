@@ -7,7 +7,7 @@ What one value chosen out of a list holds and reports: a picker's, and a picker'
 ```swift
 @State var size = "M"
 
-Picker(["S", "M", "L"], selection: $size)
+Picker(["S", "M", "L"], selection: $size) { Label($0, icon: .home) }
     .onSelectionChanged { print("Size \(size)") }
 ```
 
@@ -19,6 +19,7 @@ How each of them realizes these members is on its own page.
 
 | Member | Kind | Value | Layer |
 | --- | --- | --- | --- |
+| `icons` | property | `[ImageSource?]` | adaptive |
 | `options` | property | `[String]` | structure |
 | `selectedIndex` | property | `Int` | native |
 | `onSelectionChanged` (`selectedIndexChanged`) | event | `Int` | native |

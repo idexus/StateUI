@@ -105,7 +105,8 @@ struct WinUIMenu {
                 MenuEntry.headingsLeftOut(on: "WinUI")
             case .option(let option):
                 targets.append(entry.element?.mount)
-                append(entry.isOn == true ? .itemOn : .itemOff, entry.title, entry.isEnabled, nil)
+                append(entry.isOn == true ? .itemOn : .itemOff, entry.title, entry.isEnabled, nil,
+                       icon: WinUIPictures.lines(entry.icon))
                 rows.append(option)
                 actions.append { [weak element = entry.element] in element?.winUI.choose(option) }
             }

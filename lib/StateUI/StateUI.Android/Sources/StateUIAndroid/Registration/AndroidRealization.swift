@@ -137,6 +137,8 @@ enum AndroidRealization {
             reason: "An Android menu entry holds no identifier: automation finds it by its title."),
         .notPlanned(IconElementContract.icon, on: MenuItemContract.self,
             reason: "Android's menus - a view's context menu, a bar's overflow and its submenus - draw their entries' words alone."),
+        .notPlanned(ChoiceElementContract.icons, on: MenuPickerContract.self,
+            reason: "Android's menus - a view's context menu, a bar's overflow and its submenus - draw their entries' words alone."),
         .notPlanned(IconElementContract.icon, on: MenuToggleContract.self,
             reason: "Android's menus - a view's context menu, a bar's overflow and its submenus - draw their entries' words alone."),
         .notPlanned(ToggleElementContract.offIcon, on: MenuToggleContract.self,

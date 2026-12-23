@@ -68,11 +68,7 @@ extension AndroidElement {
         guard let tabs = view as? AndroidTabView else { return }
 
         var row = AndroidTabView.Row()
-        row.tabs = arranged.map { tab in
-            AndroidTabView.Tab(
-                title: tab.value(PageElementContract.title.token)?.string ?? "",
-                picture: HostPicture(tab.value(.icon)))
-        }
+        row.tabs = element.shownTabs
         let colors = element.barColors
         row.background = colors.background
         // Words on a written color: white on a dark one, the text's own on a light one (`BandTextColor`); the selected

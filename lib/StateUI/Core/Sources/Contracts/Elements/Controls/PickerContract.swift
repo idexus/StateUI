@@ -14,11 +14,11 @@ public enum PickerContract: ElementContract {
         ViewContract.self, TextColorElementContract.self, FontElementContract.self,
         TextAlignmentElementContract.self, TintElementContract.self, FocusElementContract.self,
         PopupElementContract.self,
-        PlaceholderElementContract.self, ChoiceElementContract.self,
+        PlaceholderElementContract.self, ChoiceElementContract.self, TextAndIconElementContract.self,
     ]
 
-    /// How the values are offered: a menu, segments or radio buttons. Another
-    /// value makes the picker anew - each is another control.
+    /// How the values are offered: a menu, segments, radio buttons or a bar of
+    /// tabs. Another value makes the picker anew - each is another control.
     public static let kind = ElementProperty<Self, PickerKind>(
         "kind", layer: .native, remakes: true)
 

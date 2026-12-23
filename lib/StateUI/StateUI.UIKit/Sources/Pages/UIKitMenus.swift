@@ -96,7 +96,9 @@ enum UIKitMenus {
     /// chosen.
     private static func row(_ entry: MenuEntry, _ option: MenuOption, inReach: Bool) -> UIAction {
         let element = entry.element?.uiKit
-        let action = UIAction(title: entry.title) { [weak element] _ in element?.choose(option) }
+        let action = UIAction(title: entry.title, image: entry.icon.flatMap(UIKitRuntime.image)) { [weak element] _ in
+            element?.choose(option)
+        }
         if !entry.isEnabled || !inReach { action.attributes.insert(.disabled) }
         action.state = entry.isOn == true ? .on : .off
         return action

@@ -12,6 +12,9 @@ enum WebRealization {
     /// Design: docs/design/views/controls.md#a-toggles-form
     static let platformToggle = ToggleForm.checkbox
 
+    /// Why a menu shows no picture: the browser's own list of choices.
+    static let selectsPicture = "The browser's `<select>` holds words alone, in its field and in its list."
+
     /// Why a switch or a check box among views shows no picture.
     static let formsPicture = "A check box and a switch in a page show their words alone: a toggle's picture stands "
         + "on its button, in a menu and on a bar."
@@ -66,6 +69,7 @@ enum WebRealization {
         .complete(EnabledElementContract.isEnabled, on: MenuItemContract.self),
         .complete(EnabledElementContract.isEnabled, on: MenuToggleContract.self),
         .complete(ChoiceElementContract.options, on: MenuPickerContract.self),
+        .complete(ChoiceElementContract.icons, on: MenuPickerContract.self),
         .complete(ChoiceElementContract.selectedIndex, on: MenuPickerContract.self),
         .complete(ChoiceElementContract.selectedIndexChanged, on: MenuPickerContract.self),
         .complete(EnabledElementContract.isEnabled, on: MenuPickerContract.self),
@@ -132,6 +136,8 @@ enum WebRealization {
         .complete(TabViewContract.tabShownInstead),
         .complete(BackgroundElementContract.background, on: TextSpanContract.self),
         .complete(PickerContract.kind),
+        .notPlanned(ChoiceElementContract.icons, where: PickerContract.kind, is: .menu, reason: Self.selectsPicture),
+        .notPlanned(TextAndIconElementContract.shows, where: PickerContract.kind, is: .menu, reason: Self.selectsPicture),
         .complete(ToggleContract.kind),
         .complete(ShortcutElementContract.keyboardShortcut, on: ToggleContract.self),
         .complete(TextAndIconElementContract.shows, on: ToggleContract.self),

@@ -114,6 +114,17 @@ namespace stateui {
     /// bytes, as an ImageIcon (`iconFile`); null for none.
     controls::IconElement pictureIcon(char const *names);
 
+    /// That icon as tall as the theme's icon on a tab, as wide as its shape makes it: a tab's, a picker's option's;
+    /// null for none.
+    controls::IconElement choiceIcon(char const *names);
+
+    /// Shows a choice on each item of `bar`, a tabbed view's tabs and a picker's options alike: its words - out of
+    /// sight where `saysWords` says so, naming it to assistive technology all the same - and its icon.
+    /// Design: docs/design/host/pages.md#one-bar-of-tabs
+    void showChoices(
+        controls::SelectorBar const &bar, char const *const *words, bool const *saysWords, char const *const *icons,
+        int32_t count);
+
     /// What shows that picture at its own size: a FontIcon for an icon, an image for a file - an SVG at the size
     /// it declares, which WinUI takes for thousands of pixels - or bytes (`shownName`); null for none.
     xaml::FrameworkElement pictureImage(char const *names);

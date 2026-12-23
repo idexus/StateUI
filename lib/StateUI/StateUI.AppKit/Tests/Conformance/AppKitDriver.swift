@@ -389,6 +389,12 @@ final class AppKitDriver: HostDriver {
         case (.selectedIndex, let picker as any AppKitChoosing):
             return picker.indexOfSelectedItem >= 0 ? picker.indexOfSelectedItem.memberValue : nil
         case (.options, let picker as any AppKitChoosing): return picker.itemTitles.memberValue
+        case (.icons, let picker as any AppKitChoosing):
+            return pictures(Self.faces(of: picker).map(\.picture))
+        case (.shows, let picker as any AppKitChoosing):
+            let faces = Self.faces(of: picker)
+            return TextAndIconReading.said(
+                text: faces.contains { !$0.words.isEmpty }, icon: faces.contains { $0.picture != nil })
         case (.placeholder, let picker as AppKitPickerView): return picker.title.memberValue
         case (.tint, let picker as AppKitPickerView): return picker.contentTintForTesting.map { Self.color($0).memberValue }
         case (.tint, let check as AppKitCheckBoxView): return check.contentTintColor.map { Self.color($0).memberValue }

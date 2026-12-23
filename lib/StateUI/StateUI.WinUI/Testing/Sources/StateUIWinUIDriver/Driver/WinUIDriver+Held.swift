@@ -119,7 +119,7 @@ extension WinUIDriver {
         if let held = try boxHolds(property.memberName, view) { return held }
         if let held = try shapeHolds(property.memberName, view) { return held }
         if let held = try fieldHolds(property.memberName, view) { return held }
-        if let held = try controlHolds(property.memberName, view) { return held }
+        if let held = try controlHolds(property.memberName, view, element) { return held }
         throw cannot
     }
 
@@ -462,7 +462,7 @@ extension WinUIDriver {
     }
 
     /// What each control holds of its own purpose.
-    private func controlHolds(_ name: String, _ view: WinUIView) throws -> MemberValue? {
+    private func controlHolds(_ name: String, _ view: WinUIView, _ element: MountedElement) throws -> MemberValue? {
         switch (name, view) {
         case ("selectedItems", let items as WinUIItemsView): return .strings(items.selectedForTesting)
         case ("selectionMode", let items as WinUIItemsView): return items.modeForTesting.memberValue
@@ -493,6 +493,12 @@ extension WinUIDriver {
         case ("tint", _): return try Self.color(read(view, "tint")).map { $0.memberValue }
         case ("selectedIndex", let picker as WinUIPickerView): return picker.selectedIndex < 0 ? nil : picker.selectedIndex.memberValue
         case ("options", let picker as WinUIPickerView): return picker.options.memberValue
+        case ("icons", let picker as WinUIPickerView):
+            return ShownPictures.named(picker.eachOption("icon"), as: element.value(.icons))
+        case ("shows", let picker as WinUIPickerView):
+            return TextAndIconReading.said(
+                text: picker.eachOption("words").contains { !$0.isEmpty },
+                icon: picker.eachOption("icon").contains { !$0.isEmpty })
         case ("placeholder", let picker as WinUIPickerView): return .string(try read(picker, "placeholder"))
         case ("isOpen", let picker as WinUIPickerView): return picker.isOpen.memberValue
         case ("isOpen", let picker as WinUIDatePickerView): return picker.isOpen.memberValue
@@ -690,6 +696,11 @@ extension WinUIDriver {
         let rows = Array(entries[places])
         switch name {
         case "options": return .strings(rows.map(\.caption))
+        case "icons":
+            let icons = WinUIStrings.read { stateui_winui_menus_items(owner.handle, "icon", $0, $1) }
+                .split(separator: ";", omittingEmptySubsequences: false).map(String.init)
+            return ShownPictures.named(
+                places.map { icons.indices.contains($0) ? icons[$0] : nil }, as: picker.value(.icons))
         case "isEnabled": return rows.allSatisfy(\.enabled).memberValue
         case "selectedIndex":
             let checked = WinUIStrings.read { stateui_winui_menus_items(owner.handle, "checked", $0, $1) }

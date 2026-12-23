@@ -1,5 +1,6 @@
-# revision 9.1
+# revision 11.1
 Button.shows: ✅
+Picker.shows: ☑️ UIKit's segment draws words or a picture, never both: asked for both, `.segmented` shows the words.
 Toggle.shows: ✅
 ToolbarButton.shows: ☑️ A UIKit bar button shows its picture or its words, never both.
 ToolbarToggle.shows: ☑️ A UIKit bar button shows its picture or its words, never both.

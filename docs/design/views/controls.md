@@ -78,14 +78,38 @@ while the state holds nil, or a value the list does not hold, and the
 placeholder shows. A value needs only to be `Equatable`; it shows by its
 description unless the picker is given a caption.
 
+## A picker's options
+
+An option is the words and the picture its label says. `Picker(items,
+selection: $value) { … }` takes a closure of words, or one of the label's
+builder (`PickerLabelBuilder`), whose expression is a `Label` or a `Text` and
+nothing else, exactly one for a value - so a value with no answer, or with two,
+does not compile. A `Text` becomes a label with no picture, so both go one road,
+and a list mixes them.
+
+The words cross as `options` and the pictures as `icons`, in one order, nothing
+for an option with none and no member at all where none has one. A picker reads
+what a label says and shows it its own way: whatever else is written on it - a
+font, a size for its picture, an opacity - no form of a picker could show alike,
+so it is left out by name (`PickerOptionWritten`). Words from a state are read as
+the picker is described, as its selection is.
+
+`shows` is the member a button wears. An option whose picture shows alone keeps
+its words for assistive technology, and one with no picture shows its words
+whatever is asked for. A control that draws one of the two alone - UIKit's
+segment - shows the words where both are asked for (`oneOfTwo`). A list opened
+from a field is read: its rows say their words beside their pictures whatever
+the closed field shows.
+
 ## A picker's kind
 
-`.kind(.menu/.segmented/.radio)` says how a picker offers its values:
-the platform's pop-up or drop-down field, a row of segments, or a radio button
-for each. Each is another control, so another kind makes the picker
+`.kind(.menu/.segmented/.radio/.tabBar)` says how a picker offers its values:
+the platform's pop-up or drop-down field, a row of segments, a radio button
+for each, or the platform's [bar of tabs](../host/pages.md#one-bar-of-tabs)
+standing by itself. Each is another control, so another kind makes the picker
 anew (`remakes`), and a host makes the one the picker is made with
 (`PickerOptions.kind(made:)`). A list opens only from a menu: on
-segments and radio buttons `isOpen` asks for nothing, and `onOpened` and
+segments, radio buttons and tabs `isOpen` asks for nothing, and `onOpened` and
 `onClosed` never come.
 
 Where a platform has no segmented control and makes the segments of radio

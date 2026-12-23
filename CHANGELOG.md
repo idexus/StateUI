@@ -1149,6 +1149,15 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   gives one of its own. A switch and a check box draw their own control and leave these out, which is said. In a
   `Toolbar` a toggle saying no form or style is as plain as the tools beside it: it shows its state by the picture of each state, `.icon(on:off:)`, or by a fill its
   style gives while on. [Controls](docs/interface/controls-and-input.md)
+- **A picker's values show by pictures.** `Picker(values, selection: $x) { … }` takes a `Label` for a value, its words
+  with their picture, or a `Text` for one with no picture, both in one list; `.shows(_:)` asks for the words or the
+  picture alone, words out of sight still naming the value to a screen reader. A picker in a menu or on a bar shows
+  them too. An iPhone's segment draws one of the two alone, and a browser's list words alone.
+  [Choices and ranges](docs/interface/controls-and-input.md#choices-and-ranges)
+- **A picker as a bar of tabs.** `.kind(.tabBar)` is the platform's bar of tabs standing by itself: floating glass at a
+  page's foot on an iPhone and a Mac. It selects a value and shows no pages. A `switch` over `PickerKind` of your own
+  takes the new case. [Choices and ranges](docs/interface/controls-and-input.md#choices-and-ranges)
+- **On Linux a tabbed view's tabs show their pictures** beside their titles.
 - **A picker on a bar.** `Picker(values, selection: $x)` written in `.toolbar { }`, in a bar's group or in a
   `Toolbar` is a button saying the value it holds - its placeholder while it holds none - whose menu offers the
   values as one group, the held one checked; a choice there writes the selection and the button says it, as it does

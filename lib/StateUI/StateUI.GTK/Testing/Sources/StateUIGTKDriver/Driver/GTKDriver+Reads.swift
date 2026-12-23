@@ -46,7 +46,10 @@ extension GTKDriver {
         if property == .tooltip {
             return .some(view.flatMap { gtk_widget_get_tooltip_text($0.widget) }.map { String(cString: $0) }?.memberValue)
         }
-        if property == PageElementContract.title.token, let tab = tabTitle(of: element) { return .some(tab.memberValue) }
+        if property == PageElementContract.title.token, let tab = tabFace(of: element) { return .some(tab.words.memberValue) }
+        if property == .icon, let tab = tabFace(of: element) {
+            return .some(ShownPictures.named([tab.picture], as: element.value(.icon).map { .values([$0]) }).values?.first)
+        }
         switch view {
         case let field as GTKTextFieldView: return fieldHolds(property, field)
         case let editor as GTKTextEditorView: return editorHolds(property, editor)
@@ -382,16 +385,13 @@ extension GTKDriver {
         }
     }
 
-    /// The title a tabbed view's tab shows for `element`'s page, as GTK's stack holds it; nil where no tab shows it.
-    private func tabTitle(of element: MountedElement) -> String? {
-        guard element.parent?.type == .tabView, var child = (element.native as? GTKElement)?.view?.widget else {
-            return nil
-        }
-        while let parent = gtk_widget_get_parent(child), !GTKTestHost.holds(parent, gtk_stack_get_type()) { child = parent }
-        guard let stack = gtk_widget_get_parent(child), let page = gtk_stack_get_page(stack.opaque, child),
-              let title = gtk_stack_page_get_title(page)
+    /// What a tabbed view's bar shows of the page `element`, its words and its picture's file; nil where no tab shows it.
+    private func tabFace(of element: MountedElement) -> (words: String, picture: String?)? {
+        guard let parent = element.parent, parent.type == .tabView, let tabs = (parent.native as? GTKElement)?.view as? GTKTabView,
+              let place = parent.arrangedChildren.firstIndex(where: { $0 === element })
         else { return nil }
-        return String(cString: title)
+        let faces = Self.faces(of: tabs.switcher)
+        return faces.indices.contains(place) ? faces[place] : nil
     }
 
     /// The tab GTK's stack shows, by its place among the tabs.

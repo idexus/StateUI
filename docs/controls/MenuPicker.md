@@ -34,13 +34,13 @@ Inherits: [AutomationElement](tiers/AutomationElement.md) · [EnabledElement](ti
 See [the dictionary](README.md) for how a mark is given.
 
 <table>
-<thead><tr><th>Host</th><th>Created</th><th>Members (6)</th><th>Realization</th></tr></thead>
-<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>5 ✅ · 1 –</td><td><code>NSMenuItem</code>s, the selected one's <code>state</code> on</td></tr></tbody>
-<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>5 ✅ · 1 –</td><td>an inline <code>UIMenu</code> of <code>.singleSelection</code>, its <code>UIAction</code>s' <code>state</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>5 ✅ · 1 –</td><td>a <code>MenuItem</code> group checkable as one, exclusive</td></tr></tbody>
-<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>5 ✅ · 1 –</td><td><code>RadioMenuFlyoutItem</code>s of one <code>GroupName</code></td></tr></tbody>
-<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>5 ✅ · 1 –</td><td><code>GMenu</code> items of one stateful action, each its target</td></tr></tbody>
-<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>6 ✅</td><td><code>role=menuitemradio</code> with <code>aria-checked</code> in a <code>role=group</code> of an ARIA <code>menu</code></td></tr></tbody>
+<thead><tr><th>Host</th><th>Created</th><th>Members (7)</th><th>Realization</th></tr></thead>
+<tbody><tr></tr><tr><td>AppKit</td><td align="center">✅</td><td>6 ✅ · 1 –</td><td><code>NSMenuItem</code>s, the selected one's <code>state</code> on</td></tr></tbody>
+<tbody><tr></tr><tr><td>UIKit</td><td align="center">✅</td><td>6 ✅ · 1 –</td><td>an inline <code>UIMenu</code> of <code>.singleSelection</code>, its <code>UIAction</code>s' <code>state</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>Android Views</td><td align="center">✅</td><td>5 ✅ · 2 –</td><td>a <code>MenuItem</code> group checkable as one, exclusive</td></tr></tbody>
+<tbody><tr></tr><tr><td>WinUI 3</td><td align="center">✅</td><td>6 ✅ · 1 –</td><td><code>RadioMenuFlyoutItem</code>s of one <code>GroupName</code></td></tr></tbody>
+<tbody><tr></tr><tr><td>GTK 4</td><td align="center">✅</td><td>5 ✅ · 2 –</td><td><code>GMenu</code> items of one stateful action, each its target</td></tr></tbody>
+<tbody><tr></tr><tr><td>Web</td><td align="center">✅</td><td>7 ✅</td><td><code>role=menuitemradio</code> with <code>aria-checked</code> in a <code>role=group</code> of an ARIA <code>menu</code></td></tr></tbody>
 </table>
 
 Declared in `lib/StateUI/Core/Sources/Contracts/Elements/Menus/MenuPickerContract.swift`.
@@ -77,6 +77,8 @@ What one value chosen out of a list holds and reports: a picker's, and a picker'
 
 <table>
 <thead><tr><th>Member</th><th>Kind</th><th>Value</th><th>Layer</th><th>AppKit</th><th>UIKit</th><th>Android Views</th><th>WinUI 3</th><th>GTK 4</th><th>Web</th></tr></thead>
+<tbody><tr></tr><tr><td rowspan="2"><code>icons</code></td><td>property</td><td><code>[ImageSource?]</code></td><td>adaptive</td><td align="center">✅</td><td align="center">✅</td><td align="center">–</td><td align="center">✅</td><td align="center">–</td><td align="center">✅</td></tr>
+<tr><td colspan="9">Android Views: Android's menus - a view's context menu, a bar's overflow and its submenus - draw their entries' words alone.<br>GTK 4: GNOME's menus show words alone, no picture beside them.</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>options</code></td><td>property</td><td><code>[String]</code></td><td>structure</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>selectedIndex</code></td><td>property</td><td><code>Int</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>
 <tbody><tr></tr><tr><td><code>onSelectionChanged</code> (<code>selectedIndexChanged</code>)</td><td>event</td><td><code>Int</code></td><td>native</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td><td align="center">✅</td></tr></tbody>

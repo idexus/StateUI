@@ -125,9 +125,11 @@ Picker
   fontFamily
   fontSize
   fontWeight
+  icons
   isFontAutoScalingEnabled
   options
   selectedIndex
+  shows
   textColor
   textRole
   selectedIndexChanged()

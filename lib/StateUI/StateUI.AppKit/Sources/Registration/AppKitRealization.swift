@@ -62,6 +62,7 @@ enum AppKitRealization {
         .complete(ToggleElementContract.toggled, on: MenuToggleContract.self),
         .complete(ClickElementContract.clicked, on: ActionElementContract.self),
         .complete(IconElementContract.icon, on: MenuItemContract.self),
+        .complete(ChoiceElementContract.icons, on: MenuPickerContract.self),
         .complete(IconElementContract.icon, on: MenuToggleContract.self),
         .complete(ToggleElementContract.offIcon, on: MenuToggleContract.self),
         .complete(IconElementContract.icon, on: ToolbarButtonContract.self),

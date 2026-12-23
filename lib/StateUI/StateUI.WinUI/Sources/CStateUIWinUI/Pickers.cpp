@@ -11,7 +11,9 @@
 #include <algorithm>
 #include <cstring>
 #include <string>
+#include <string_view>
 
+#include <winrt/Microsoft.UI.Xaml.Markup.h>
 #include <winrt/Windows.UI.Xaml.Interop.h>
 
 using namespace stateui;
@@ -29,13 +31,84 @@ namespace {
         uint32_t index = 0;
         return bar.SelectedItem() && bar.Items().IndexOf(bar.SelectedItem(), index) ? static_cast<int32_t>(index) : -1;
     }
+
+    /// A SelectorBar standing by itself over what it covers: on the theme's acrylic, edged and rounded as a flyout.
+    controls::SelectorBar floatingBar() {
+        return xaml::Markup::XamlReader::Load(
+            L"<SelectorBar xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\""
+            L" Background=\"{ThemeResource AcrylicInAppFillColorDefaultBrush}\""
+            L" BorderBrush=\"{ThemeResource SurfaceStrokeColorFlyoutBrush}\" BorderThickness=\"1\""
+            L" CornerRadius=\"{ThemeResource OverlayCornerRadius}\" Padding=\"4,0,4,0\"/>").as<controls::SelectorBar>();
+    }
+
+    /// The words of an option holding `content`, its picture and its words in a row; null for one of words alone.
+    controls::TextBlock wordsOf(controls::StackPanel const &content) {
+        return content.Children().GetAt(content.Children().Size() - 1).as<controls::TextBlock>();
+    }
+
+    /// An item of a list or a group of radio buttons showing `icon` before `words` - out of sight unless `says`, or
+    /// where there is no icon, naming it all the same. Its content stands in its tag too: a closed ComboBox takes the
+    /// selected item's content onto itself.
+    template <typename Item>
+    Item picturedItem(char const *words, bool says, char const *icon) {
+        controls::StackPanel content;
+        content.Orientation(controls::Orientation::Horizontal);
+        content.Spacing(8);
+        auto picture = choiceIcon(icon);
+        if (picture) content.Children().Append(picture);
+        controls::TextBlock label;
+        label.Text(text(words));
+        label.VerticalAlignment(xaml::VerticalAlignment::Center);
+        auto shown = says || !picture;
+        label.Visibility(shown ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
+        content.Children().Append(label);
+        content.Tag(winrt::box_value(shown));
+        Item item;
+        item.Content(content);
+        item.Tag(content);
+        xaml::Automation::AutomationProperties::SetName(item, text(words));
+        return item;
+    }
+
+    /// The content of `item`, one of `picturedItem`'s; null for one of words alone.
+    controls::StackPanel contentOf(IInspectable const &item) {
+        auto element = item.try_as<xaml::FrameworkElement>();
+        return element ? element.Tag().try_as<controls::StackPanel>() : nullptr;
+    }
+
+    /// Shows every row's words while the list is open, and what the field shows of each once it is closed: a list is read.
+    void readAsAList(controls::ComboBox const &box, bool open) {
+        for (auto const &item : box.Items()) {
+            auto content = contentOf(item);
+            if (!content) continue;
+            auto shown = open || winrt::unbox_value<bool>(content.Tag());
+            wordsOf(content).Visibility(shown ? xaml::Visibility::Visible : xaml::Visibility::Collapsed);
+        }
+    }
+}
+
+void stateui::showChoices(
+    controls::SelectorBar const &bar, char const *const *words, bool const *saysWords, char const *const *icons, int32_t count
+) {
+    auto items = bar.Items();
+    while (static_cast<int32_t>(items.Size()) > count) items.RemoveAtEnd();
+    for (int32_t index = 0; index < count; ++index) {
+        if (index >= static_cast<int32_t>(items.Size())) items.Append(controls::SelectorBarItem());
+        auto item = items.GetAt(index);
+        if (iconFile(item.Icon()) != pictureName(icons[index])) item.Icon(choiceIcon(icons[index]));
+        auto name = text(words[index]);
+        auto shown = saysWords[index] || !item.Icon() ? name : winrt::hstring();
+        if (item.Text() != shown) item.Text(shown);
+        if (shown == name) item.ClearValue(xaml::Automation::AutomationProperties::NameProperty());
+        else xaml::Automation::AutomationProperties::SetName(item, name);
+    }
 }
 
 extern "C" StateUIObjectRef stateui_winui_picker_make(int64_t view, int32_t kind) {
     try {
         auto presentation = static_cast<StateUIPickerKind>(kind);
-        if (presentation == StateUIPickerKindSegmented) {
-            controls::SelectorBar bar;
+        if (presentation == StateUIPickerKindSegmented || presentation == StateUIPickerKindTabBar) {
+            auto bar = presentation == StateUIPickerKindTabBar ? floatingBar() : controls::SelectorBar();
             bar.SelectionChanged(guarded("handling SelectionChanged",
                 [view](controls::SelectorBar const &sender, controls::SelectorBarSelectionChangedEventArgs const &) {
                 callbacks.chosen(view, selectedSegment(sender));
@@ -56,9 +129,15 @@ extern "C" StateUIObjectRef stateui_winui_picker_make(int64_t view, int32_t kind
             callbacks.chosen(view, sender.as<controls::ComboBox>().SelectedIndex());
         }));
         box.DropDownOpened(guarded("handling DropDownOpened",
-            [view](IInspectable const &, IInspectable const &) { callbacks.presented(view, true); }));
+            [view](IInspectable const &sender, IInspectable const &) {
+            readAsAList(sender.as<controls::ComboBox>(), true);
+            callbacks.presented(view, true);
+        }));
         box.DropDownClosed(guarded("handling DropDownClosed",
-            [view](IInspectable const &, IInspectable const &) { callbacks.presented(view, false); }));
+            [view](IInspectable const &sender, IInspectable const &) {
+            readAsAList(sender.as<controls::ComboBox>(), false);
+            callbacks.presented(view, false);
+        }));
         return detach(box);
     } catch (...) {
         report("making a picker");
@@ -66,23 +145,22 @@ extern "C" StateUIObjectRef stateui_winui_picker_make(int64_t view, int32_t kind
     }
 }
 
-extern "C" void stateui_winui_picker_set_options(StateUIObjectRef handle, char const *const *options, int32_t count) {
+extern "C" void stateui_winui_picker_set_options(
+    StateUIObjectRef handle, char const *const *options, bool const *saysWords, char const *const *icons, int32_t count
+) {
     try {
         auto object = choicesOf(handle);
-        if (auto bar = object.try_as<controls::SelectorBar>()) {
-            auto items = bar.Items();
-            items.Clear();
-            for (int32_t index = 0; index < count; ++index) {
-                controls::SelectorBarItem item;
-                item.Text(text(options[index]));
-                items.Append(item);
-            }
-            return;
-        }
-        auto items = object.try_as<controls::RadioButtons>() ? object.as<controls::RadioButtons>().Items()
-                                                             : object.as<controls::ComboBox>().Items();
+        if (auto bar = object.try_as<controls::SelectorBar>()) return showChoices(bar, options, saysWords, icons, count);
+        auto radios = object.try_as<controls::RadioButtons>();
+        auto items = radios ? radios.Items() : object.as<controls::ComboBox>().Items();
         items.Clear();
-        for (int32_t index = 0; index < count; ++index) items.Append(winrt::box_value(text(options[index])));
+        // Options of words alone are WinUI's own items, which a ComboBox finds by the letters the user types.
+        auto pictured = std::any_of(icons, icons + count, [](char const *icon) { return *icon != 0; });
+        for (int32_t index = 0; index < count; ++index) {
+            if (!pictured) items.Append(winrt::box_value(text(options[index])));
+            else if (radios) items.Append(picturedItem<controls::RadioButton>(options[index], saysWords[index], icons[index]));
+            else items.Append(picturedItem<controls::ComboBoxItem>(options[index], saysWords[index], icons[index]));
+        }
     } catch (...) {
         report("giving a picker its options");
     }
@@ -179,13 +257,31 @@ namespace {
         return object.as<controls::ComboBox>().Items().Size();
     }
 
-    /// The words of the option at `index`, one of the picker's, read where it stands.
-    winrt::hstring optionAt(StateUIObjectRef handle, uint32_t index) {
+    /// What the option at `index`, one of the picker's, holds of `what` (`stateui_winui_picker_option_at`), read where
+    /// it stands.
+    winrt::hstring optionAt(StateUIObjectRef handle, uint32_t index, std::string_view what) {
         auto object = choicesOf(handle);
-        if (auto bar = object.try_as<controls::SelectorBar>()) return bar.Items().GetAt(index).Text();
-        auto item = object.try_as<controls::RadioButtons>() ? object.as<controls::RadioButtons>().Items().GetAt(index)
-                                                            : object.as<controls::ComboBox>().Items().GetAt(index);
-        return winrt::unbox_value_or<winrt::hstring>(item, L"");
+        controls::IconElement icon{nullptr};
+        winrt::hstring words, name;
+        if (auto bar = object.try_as<controls::SelectorBar>()) {
+            auto item = bar.Items().GetAt(index);
+            icon = item.Icon();
+            words = item.Text();
+            name = xaml::Automation::AutomationProperties::GetName(item);
+        } else {
+            auto item = object.try_as<controls::RadioButtons>() ? object.as<controls::RadioButtons>().Items().GetAt(index)
+                                                                : object.as<controls::ComboBox>().Items().GetAt(index);
+            auto content = contentOf(item);
+            if (!content) {
+                words = winrt::unbox_value_or<winrt::hstring>(item, L"");
+            } else {
+                icon = content.Children().GetAt(0).try_as<controls::IconElement>();
+                name = wordsOf(content).Text();
+                if (wordsOf(content).Visibility() == xaml::Visibility::Visible) words = name;
+            }
+        }
+        if (what == "icon") return winrt::hstring(iconFile(icon));
+        return what == "name" && !name.empty() ? name : words;
     }
 }
 
@@ -198,10 +294,12 @@ extern "C" int32_t stateui_winui_picker_option_count(StateUIObjectRef handle) {
     }
 }
 
-extern "C" int32_t stateui_winui_picker_option_at(StateUIObjectRef handle, int32_t index, char *utf8, int32_t capacity) {
+extern "C" int32_t stateui_winui_picker_option_at(
+    StateUIObjectRef handle, int32_t index, char const *what, char *utf8, int32_t capacity
+) {
     try {
         if (index < 0 || static_cast<uint32_t>(index) >= optionCount(handle)) return 0;
-        auto words = winrt::to_string(optionAt(handle, static_cast<uint32_t>(index)));
+        auto words = winrt::to_string(optionAt(handle, static_cast<uint32_t>(index), what));
         if (utf8 && capacity > 0) {
             auto count = std::min<size_t>(words.size(), static_cast<size_t>(capacity - 1));
             std::memcpy(utf8, words.data(), count);

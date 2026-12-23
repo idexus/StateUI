@@ -121,12 +121,13 @@ typedef enum {
     StateUITextCaseUppercase = 3,
 } StateUITextCase;
 
-/// How a picker shows its choices: in a menu, as segments, as radio buttons.
+/// How a picker shows its choices: in a menu, as segments, as radio buttons, as a bar of tabs.
 // Swift: PickerKind
 typedef enum {
     StateUIPickerKindMenu,
     StateUIPickerKindSegmented,
     StateUIPickerKindRadio,
+    StateUIPickerKindTabBar,
 } StateUIPickerKind;
 
 /// When a scroller shows its bar: as the platform does, always, never.
@@ -1008,12 +1009,14 @@ int32_t stateui_winui_menu_shown(char *utf8, int32_t capacity);
 /// submenu's own picture shows, the submenus alone: what a test reads; the length it needs.
 int32_t stateui_winui_menus_items(StateUIObjectRef element, char const *what, char *utf8, int32_t capacity);
 
-/// A picker as its `StateUIPickerKind` says: WinUI's ComboBox, a SelectorBar of segments or RadioButtons - its
-/// choices, the one selected (-1 for none, written only where `writeSelected`) told through `chosen`; a ComboBox's
+/// A picker as its `StateUIPickerKind` says: WinUI's ComboBox, a SelectorBar of segments, RadioButtons or a SelectorBar
+/// floating on the theme's acrylic - its choices, each its words, whether they show and the files its picture may stand
+/// in, each ended by a line feed, empty for none; the one selected (-1 for none, written only where `writeSelected`) told through `chosen`; a ComboBox's
 /// placeholder while none is, its choices across it (a `StateUITextAlignment`), and its list opening and closing told through
 /// `presented`.
 StateUIObjectRef stateui_winui_picker_make(int64_t view, int32_t kind);
-void stateui_winui_picker_set_options(StateUIObjectRef picker, char const *const *options, int32_t count);
+void stateui_winui_picker_set_options(StateUIObjectRef picker, char const *const *options, bool const *saysWords,
+                                      char const *const *icons, int32_t count);
 void stateui_winui_picker_set(StateUIObjectRef picker, int32_t selected, bool writeSelected, char const *title);
 
 /// Takes every item off a row of segments or tabs - a SelectorBar - as its element leaves: assistive technology still
@@ -1027,9 +1030,11 @@ int32_t stateui_winui_picker_selected(StateUIObjectRef picker);
 /// What a test reads: how many options the picker holds.
 int32_t stateui_winui_picker_option_count(StateUIObjectRef picker);
 
-/// The option at `index`, written as UTF-8 as far as `capacity` goes - whole, an empty one or one with a line feed
-/// alike; the length it needs.
-int32_t stateui_winui_picker_option_at(StateUIObjectRef picker, int32_t index, char *utf8, int32_t capacity);
+/// What the option at `index` holds of `what` - "name" what assistive technology reads it by, "words" those it shows,
+/// "icon" the file its picture shows - written as UTF-8 as far as `capacity` goes, whole, an empty one or one with a
+/// line feed alike; the length it needs.
+int32_t stateui_winui_picker_option_at(
+    StateUIObjectRef picker, int32_t index, char const *what, char *utf8, int32_t capacity);
 
 /// Opens or closes the list as UI Automation does, and chooses as the user does, outside the program's write - what
 /// a test does.
@@ -1501,11 +1506,11 @@ void stateui_winui_split_set_pane_grounds(StateUIObjectRef split, StateUIGround 
 /// holds: what a test reads.
 bool stateui_winui_window_shows_keys(StateUIObjectRef window);
 
-/// A tabbed view's row of tabs: a SelectorBar, each tab with its title and the files its picture may stand in -
-/// each ended by a line feed, empty for none - the one at `selected` selected.
+/// A tabbed view's row of tabs: a SelectorBar, each tab with its title, whether it shows, and the files its picture may
+/// stand in - each ended by a line feed, empty for none - the one at `selected` selected.
 StateUIObjectRef stateui_winui_tabs_make(int64_t view);
-void stateui_winui_tabs_set(StateUIObjectRef tabs, char const *const *titles, char const *const *icons, int32_t count,
-                            int32_t selected);
+void stateui_winui_tabs_set(StateUIObjectRef tabs, char const *const *titles, bool const *saysWords,
+                            char const *const *icons, int32_t count, int32_t selected);
 /// Chooses the tab at `index` as the user's click does - what a test does.
 void stateui_winui_tabs_choose_as_user(StateUIObjectRef tabs, int32_t index);
 

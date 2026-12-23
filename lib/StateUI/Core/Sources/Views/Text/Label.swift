@@ -18,8 +18,8 @@ public struct Label: View {
     /// Its words, with their look.
     private var words: Text
 
-    /// Its picture.
-    private let icon: ImageSource
+    /// Its picture; nil for a `Text` standing where a label is asked for (`PickerLabelBuilder`).
+    private let icon: ImageSource?
 
     /// The side of the square its picture stands in; nil for the platform's own size.
     private var iconSize: Given<Double>?
@@ -51,6 +51,12 @@ public struct Label: View {
         self.icon = icon
     }
 
+    /// `text` where a label is asked for: words with no picture.
+    init(wordsAlone text: Text) {
+        words = text
+        icon = nil
+    }
+
     /// Its picture before its words, in a row, both in its middle.
     public var body: some View {
         // Built in page content alone: a bar makes its own of the words and never asks for it.
@@ -59,7 +65,7 @@ public struct Label: View {
                      code: .unsupportedContext)
         }
         let row = HStack {
-            picture
+            if let icon { picture(icon) }
             words.alignment(vertical: .center)
         }
         switch iconSpacing {
@@ -70,7 +76,7 @@ public struct Label: View {
     }
 
     /// Its picture, which a screen reader leaves to its words, in its square where one is written.
-    private var picture: Image {
+    private func picture(_ icon: ImageSource) -> Image {
         let picture = tinted(Image(icon).accessibilityPresence(.hidden).alignment(vertical: .center))
         switch iconSize {
         case nil: return picture
@@ -127,11 +133,21 @@ extension Label {
     var barLabel: ToolbarLabel {
         var text = words
         text.node = written.landed(on: words.node)
-        let unshown = (iconSize == nil ? [] : ["iconSize"]) + (iconSpacing == nil ? [] : ["iconSpacing"])
-        return ToolbarLabel(text, author: Label.nodeType, leaving: unshown).picture(icon)
+        let label = ToolbarLabel(text, author: Label.nodeType, leaving: unshown)
+        return icon.map(label.picture) ?? label
     }
 
+    /// What it is as an option of a picker: its words and its picture, which the picker shows its own way - whatever else is
+    /// written on it left out, by name.
+    /// Design: docs/design/views/controls.md#a-pickers-options
+    var option: PickerOptionWritten {
+        PickerOptionWritten(words, written: written.landed(on: words.node), icon: icon, leaving: unshown)
+    }
 
+    /// Its own members written on it, which only page content shows.
+    private var unshown: [String] {
+        (iconSize == nil ? [] : ["iconSize"]) + (iconSpacing == nil ? [] : ["iconSpacing"])
+    }
 }
 
 extension Label: PaddingElement, BorderElement {}

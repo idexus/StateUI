@@ -305,7 +305,9 @@ enum JavaAPI {
     static let segmentWidths = Java.method(choices, "segmentWidths", "()[I")
     static let standInARow = Java.method(choices, "standInARow", "(Z)V")
     static let choosing = Java.findClass("stateui/android/StateUIChoosing")
-    static let setOptions = Java.method(choosing, "setOptions", "([Ljava/lang/String;Ljava/lang/String;IZ)V")
+    static let setOptions = Java.method(
+        choosing, "setOptions",
+        "([Ljava/lang/String;[Ljava/lang/String;[Landroid/graphics/Bitmap;Ljava/lang/String;IZ)V")
     static let setPickerLook = Java.method(
         choosing, "setLook", "(FIILandroid/graphics/Typeface;Ljava/lang/String;I)V")
     static let openList = Java.method(picker, "openList", "()V")
@@ -616,9 +618,9 @@ enum JavaAPI {
     static let slideView = Java.staticMethod(views, "slide", "(Landroid/view/View;FFJI)V")
 
     static let tabs = Java.findClass("stateui/android/StateUITabs")
-    static let newTabs = Java.method(tabs, "<init>", "(Landroid/content/Context;J)V")
-    static let setTabs = Java.method(
-        tabs, "setTabs", "([Ljava/lang/String;[Landroid/graphics/Bitmap;IIII)V")
+    static let newTabs = Java.method(tabs, "<init>", "(Landroid/content/Context;JZ)V")
+    static let setTabColors = Java.method(tabs, "setColors", "(III)V")
+    static let setSelectedTabColor = Java.method(tabs, "setSelectedColor", "(I)V")
     static let setDrawingOrder = Java.method(viewGroupHost, "setDrawingOrder", "([I)V")
 
     static let shapeDrawable = Java.findClass("stateui/android/StateUIShapeDrawable")

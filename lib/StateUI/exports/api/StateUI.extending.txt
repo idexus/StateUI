@@ -705,6 +705,7 @@ swift.conformance Picker: StateUI.PopupElement
 swift.conformance Picker: StateUI.PropertyContainer
 swift.conformance Picker: StateUI.StyleTarget
 swift.conformance Picker: StateUI.TextAlignmentElement
+swift.conformance Picker: StateUI.TextAndIconElement
 swift.conformance Picker: StateUI.TextColorElement
 swift.conformance Picker: StateUI.TintElement
 swift.conformance Picker: StateUI.ViewProperties

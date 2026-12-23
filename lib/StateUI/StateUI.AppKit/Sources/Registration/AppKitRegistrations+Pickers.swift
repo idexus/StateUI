@@ -16,6 +16,8 @@ extension AppKitRegistrations {
             case .segmented:
                 { let segments = AppKitSegmentedPickerView(); return (segments, AppKitControlHolder(segments)) }()
             case .radio: { let radio = AppKitRadioPickerView(); return (radio, radio) }()
+            case .tabBar:
+                { let tabs = AppKitSegmentedPickerView(asTabs: true); return (tabs, AppKitControlHolder(tabs, onGlass: true)) }()
             }
             picker.onSelectionChanged = { index in
                 reports.report(ChoiceElementContract.selectedIndex, index, as: ChoiceElementContract.selectedIndexChanged)
@@ -25,13 +27,13 @@ extension AppKitRegistrations {
             return view
         }, members: { (picker: Registration<PickerContract, NSView>) in
             picker.applies(
-                ChoiceElementContract.options, ChoiceElementContract.selectedIndex, PlaceholderElementContract.placeholder, PopupElementContract.isOpen,
+                PickerOptions.members, PlaceholderElementContract.placeholder, PopupElementContract.isOpen,
                 FontElementContract.fontFamily, FontElementContract.fontSize, FontElementContract.fontAttributes,
                 FontElementContract.fontWeight, FontElementContract.textRole, TextColorElementContract.textColor,
                 TintElementContract.tint, TextAlignmentElementContract.horizontalTextAlignment,
                 EnabledElementContract.isEnabled) { view, values in
                 (view.standingControl as! any AppKitChoosing).apply(
-                    items: values[ChoiceElementContract.options] ?? [],
+                    items: PickerOptions.offered(by: values),
                     selectedIndex: values[ChoiceElementContract.selectedIndex] ?? -1,
                     writeSelection: values.changed(ChoiceElementContract.selectedIndex),
                     title: values[PlaceholderElementContract.placeholder],

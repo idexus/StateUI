@@ -215,8 +215,8 @@ extension UIKitElement {
         case .tabView:
             guard let tabs = controller as? UIKitTabBarController else { return }
             let shownInstead = tabs.show(
-                arranged.compactMap { tab in
-                    tab.standingController.map { (tab.element.id, $0, tab.value(PageElementContract.title.token)?.string ?? "", HostPicture(tab.value(.icon))) }
+                zip(arranged, element.shownTabs).compactMap { tab, shown in
+                    tab.standingController.map { (tab.element.id, $0, shown) }
                 },
                 requested: element.whole(.selectedTab))
             if let shownInstead { host?.runtime.tabShownInstead(element, shownInstead) }

@@ -80,6 +80,8 @@ another tab that exists, and says which tab showed before it. The tab shown
 among the tabs there are is one answer for the view and its row alike: the
 selected one while it is there, else the last there is (`shown(among:)`).
 
+What a tab shows is `ShownChoice` ([one bar of tabs](#one-bar-of-tabs)).
+
 The tree asks among its tabs by their elements, so a tab the user sees stays
 shown as the tabs move: before the tree's request is taken, the tab shown -
 chosen, or the first while none is - is selected at its new place where its
@@ -99,6 +101,24 @@ turn that showed the tab to end (`HostRuntime.tabShownInstead`): raised while
 a patch is applied it would be the program's write and go unheard. The tree
 takes it as the platform's (`WriteOrigin.measurement`), which no observer of
 the user's selection hears.
+
+## One bar of tabs
+
+A tabbed view's tab and a picker's option are one thing to show: words, a
+picture, and whether the words are in sight. `ShownChoice` is that one answer,
+made by the rule a button and a bar's item take
+([words beside a picture](#words-beside-a-picture)); `shownTabs` makes it of a
+tabbed view's pages and `PickerOptions.offered` of a picker's options. Words out
+of sight still name the choice (`words`), and a picture the host finds no file
+for gives way to them (`words(beside:)`), so no choice stands blank.
+
+So each host has one bar of tabs, which the tabbed view and the picker of the
+kind `.tabBar` both show - UIKit's tab bar item, AppKit's segmented control
+dressed as tabs, Android's `StateUITabs`, WinUI's `SelectorBar`, libadwaita's
+toggle group, the Web's tab. The tabbed view's stands along its edge; the
+picker's stands by itself over what the page holds, so where the platform
+draws the bar no ground of its own the host gives it the platform's ground of what
+floats.
 
 ## A sidebar on the first room
 

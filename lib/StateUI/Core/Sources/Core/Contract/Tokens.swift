@@ -207,6 +207,7 @@ extension NodeType {
     static let isVisible = VisualElementContract.isVisible.token
     static let isZoomEnabled = MapContract.isZoomEnabled.token
     static let options = ChoiceElementContract.options.token
+    static let icons = ChoiceElementContract.icons.token
     static let optionsVersion = MenuPickerContract.optionsVersion.token
     static let preferredWidth = SpacerContract.preferredWidth.token
     static let preferredHeight = SpacerContract.preferredHeight.token

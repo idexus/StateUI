@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 @_spi(Host) import StateUI
+@_spi(Host) import StateUIHost
 @testable import StateUIWeb
 import XCTest
 
@@ -16,14 +17,13 @@ final class WebTabViewTests: XCTestCase {
         tabs.onSelection = { told.append(($0, $1)) }
 
         tabs.setTabs([first, second])
-        tabs.show(["Example", "In Code"], icons: [], requested: 0, among: [.named("example"), .named("code")])
+        tabs.show(["Example", "In Code"].map { ShownChoice($0, picture: nil) }, requested: 0, among: [.named("example"), .named("code")])
         XCTAssertNil(WebPage.attribute(of: first.node, "data-covered"))
         XCTAssertEqual(WebPage.attribute(of: second.node, "data-covered"), "")
 
         let strip = WebPage.children(of: tabs.node)[0]
         let names = WebPage.children(of: strip)
-        // Each tab holds its picture, then its words.
-        XCTAssertEqual(names.map { WebPage.text(of: WebPage.children(of: $0)[1]) }, ["Example", "In Code"])
+        XCTAssertEqual(names.map { WebPage.text(of: WebPage.children(of: $0)[0]) }, ["Example", "In Code"])
         WebPage.tap(names[1])
 
         XCTAssertEqual(told.map(\.0), [0])

@@ -7,7 +7,7 @@ import CStateUIAndroid
 
 /// A Picker: the host's `StateUIPicker`, Android's dropdown spinner, whose closed field shows the title
 /// while nothing is selected - or, as its kind says, the host's `StateUIChoices`, a radio group in a column,
-/// or in a row for segments while the row fits.
+/// or in a row for segments while the row fits, or the bar of tabs a tabbed view has, `StateUITabs`, standing by itself.
 /// Design: docs/design/platforms/android/controls.md#a-picker
 @MainActor
 final class AndroidPickerView: AndroidView {
@@ -36,11 +36,15 @@ final class AndroidPickerView: AndroidView {
     init(kind: PickerKind = .menu) {
         self.kind = kind
         super.init { number in
-            kind == .menu
-                ? Java.new(JavaAPI.picker, JavaAPI.newPicker, .object(AndroidRuntime.context), .long(number))
-                : Java.new(
+            switch kind {
+            case .menu: Java.new(JavaAPI.picker, JavaAPI.newPicker, .object(AndroidRuntime.context), .long(number))
+            case .segmented, .radio:
+                Java.new(
                     JavaAPI.choices, JavaAPI.newChoices, .object(AndroidRuntime.context), .long(number),
                     .bool(kind == .segmented))
+            case .tabBar:
+                Java.new(JavaAPI.tabs, JavaAPI.newTabs, .object(AndroidRuntime.context), .long(number), .bool(true))
+            }
         }
     }
 
@@ -49,14 +53,9 @@ final class AndroidPickerView: AndroidView {
 
     /// The options, the selected index - written only where `writeSelection` or the options changed, so the
     /// user's selection is never argued with - and the title shown while nothing is selected.
-    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title: String) {
-        let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
-        Java.frame {
-            let array = write.options.flatMap { Java.strings($0) }
-            Java.call(
-                reference, JavaAPI.setOptions, .object(array), .object(Java.string(title)),
-                .int(Int32(write.selectedIndex ?? -1)), .bool(write.writesSelection))
-        }
+    func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool, title: String) {
+        let asked = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
+        write(asked.options, title: title, selected: asked.selectedIndex, writesSelection: asked.writesSelection)
     }
 
     /// How the words look (`TextMembers.look`) - each the theme's where it says nothing - and where they stand across
@@ -95,8 +94,11 @@ final class AndroidPickerView: AndroidView {
         Java.call(reference, JavaAPI.openList)
     }
 
-    /// The arrow's color; nil puts back the platform's.
+    /// The arrow's color, a bar's selected tab's; nil puts back the platform's.
     func setTint(_ color: MemberValue?) {
+        if kind == .tabBar {
+            return Java.call(reference, JavaAPI.setSelectedTabColor, .int(color.flatMap(Self.argb) ?? 0))
+        }
         guard kind == .menu else { return }
         if madeTint == nil {
             madeTint = .some(Java.callObject(reference, JavaAPI.getBackgroundTintList).map(JavaObject.init))

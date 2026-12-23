@@ -73,9 +73,9 @@ final class AndroidPickerViewTests: XCTestCase {
             host.layOut()
             let picker = try XCTUnwrap(host.views(AndroidPickerView.self).first)
             XCTAssertEqual(picker.kind, .radio)
-            XCTAssertEqual(Java.callStaticInt(AndroidDriver.testPicker, AndroidDriver.checkedRadio, .object(picker.reference)), 1)
+            XCTAssertEqual(Java.callStaticInt(AndroidDriver.testPicker, AndroidDriver.chosenPlace, .object(picker.reference)), 1)
 
-            Java.callStatic(AndroidDriver.testPicker, AndroidDriver.chooseRadio, .object(picker.reference), .int(2))
+            Java.callStatic(AndroidDriver.testPicker, AndroidDriver.tapChoice, .object(picker.reference), .int(2))
             XCTAssertEqual(selected.wrappedValue, "L")
         }
     }
@@ -148,7 +148,7 @@ final class AndroidPickerViewTests: XCTestCase {
                 XCTAssertEqual(looks(), platform, "\(kind): the platform's again")
 
                 picker.setLook(big, alignment: .start)
-                picker.setOptions(["S", "M", "L"], selectedIndex: 0, writeSelection: true, title: "")
+                picker.setOptions(["S", "M", "L"].map { ShownChoice($0, picture: nil) }, selectedIndex: 0, writeSelection: true, title: "")
                 XCTAssertEqual(looks(), [given[0], given[0], given[0]], "\(kind): new options take the look")
             }
         }

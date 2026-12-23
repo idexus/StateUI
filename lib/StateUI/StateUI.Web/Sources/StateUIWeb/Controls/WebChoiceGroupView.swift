@@ -4,30 +4,34 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A picker offering its values as segments or as radio buttons: a `radiogroup` - a row of buttons marked as radios,
-/// the one selected checked, or a column of the browser's radio buttons in their labels.
+/// A picker offering its values as segments, as a bar of tabs or as radio buttons: a `radiogroup` - a row of buttons marked
+/// as radios, the one selected checked, or a column of the browser's radio buttons in their labels.
 /// Design: docs/design/platforms/web/controls.md#a-pickers-segments-and-radio-buttons
 @MainActor
 final class WebChoiceGroupView: WebDOMView, WebChoosing {
     var onSelectionChanged: (Int) -> Void = { _ in }
 
-    /// Whether the values stand as segments rather than as radio buttons.
-    private let segmented: Bool
+    /// Whether the values stand as a row of buttons - segments, a bar's tabs - rather than as radio buttons, and the class
+    /// each wears.
+    private let inARow: Bool
+    private let choiceClass: String
 
     /// Each value's own element - a segment, or a radio button's label - and a radio button's input.
     private var options: [WebDOMView] = []
     private var inputs: [WebDOMView] = []
-    private var captions: [WebDOMView] = []
+    private var faces: [WebChoiceFace] = []
     private var written = PickerOptions()
 
     /// Whether the user may select: every value offered takes it, those offered later too.
     private var enabled = true
 
-    init(segmented: Bool) {
-        self.segmented = segmented
+    /// The group of a picker of `kind`, which is no menu.
+    init(_ kind: PickerKind) {
+        inARow = kind != .radio
+        choiceClass = kind == .tabBar ? "stateui-tab" : kind == .segmented ? "stateui-segment" : "stateui-radio"
         super.init(tag: "div")
         attribute("role", "radiogroup")
-        attribute("class", segmented ? "stateui-segments" : "stateui-radios")
+        attribute("class", kind == .tabBar ? "stateui-tab-bar" : kind == .segmented ? "stateui-segments" : "stateui-radios")
     }
 
     override var role: String? { nil }
@@ -36,39 +40,34 @@ final class WebChoiceGroupView: WebDOMView, WebChoosing {
 
     func setText(_ text: String) {}
 
-    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title words: String?) {
+    func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool, title words: String?) {
         let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
         if let shown = write.options { offer(shown) }
         if write.writesSelection { mark(write.selectedIndex) }
     }
 
     /// Stands an element for each of `shown`, in order, each selecting its value as the user clicks it.
-    private func offer(_ shown: [String]) {
+    private func offer(_ shown: [ShownChoice]) {
         releaseChoices()
-        for (place, words) in shown.enumerated() {
-            if segmented {
-                let segment = WebDOMView(tag: "button")
-                segment.attribute("type", "button")
-                segment.attribute("role", "radio")
-                segment.attribute("class", "stateui-segment")
-                WebRelay.setText(segment.node, words)
-                segment.listen("click") { [weak self] in self?.userSelected(place) }
-                options.append(segment)
+        for (place, choice) in shown.enumerated() {
+            let option = WebDOMView(tag: inARow ? "button" : "label")
+            option.attribute("class", choiceClass)
+            if inARow {
+                option.attribute("type", "button")
+                option.attribute("role", "radio")
+                option.listen("click") { [weak self] in self?.userSelected(place) }
+                faces.append(WebChoiceFace(on: option))
             } else {
-                let label = WebDOMView(tag: "label")
                 let input = WebDOMView(tag: "input")
-                let caption = WebDOMView(tag: "span")
-                label.attribute("class", "stateui-radio")
                 input.attribute("type", "radio")
-                WebRelay.setText(caption.node, words)
-                WebRelay.insert(input.node, into: label.node, at: 0)
-                WebRelay.insert(caption.node, into: label.node, at: 1)
+                WebRelay.insert(input.node, into: option.node, at: 0)
                 input.listen("change") { [weak self] in self?.userSelected(place) }
-                options.append(label)
                 inputs.append(input)
-                captions.append(caption)
+                faces.append(WebChoiceFace(on: option, naming: input, after: 1))
             }
-            WebRelay.insert(options[place].node, into: node, at: place)
+            faces[place].show(choice)
+            options.append(option)
+            WebRelay.insert(option.node, into: node, at: place)
         }
         showEnabled()
     }
@@ -82,7 +81,7 @@ final class WebChoiceGroupView: WebDOMView, WebChoosing {
     /// Checks the value at `selectedIndex`, none for nil, and no other.
     private func mark(_ selectedIndex: Int?) {
         for (place, choice) in options.enumerated() {
-            if segmented {
+            if inARow {
                 choice.attribute("aria-checked", place == selectedIndex ? "true" : "false")
             } else {
                 WebRelay.setFlag(inputs[place].node, "checked", place == selectedIndex)
@@ -96,13 +95,14 @@ final class WebChoiceGroupView: WebDOMView, WebChoosing {
     }
 
     private func showEnabled() {
-        for choice in segmented ? options : inputs { choice.attribute("disabled", enabled ? nil : "") }
-        for label in segmented ? [] : options { label.attribute("aria-disabled", enabled ? nil : "true") }
+        for choice in inARow ? options : inputs { choice.attribute("disabled", enabled ? nil : "") }
+        for label in inARow ? [] : options { label.attribute("aria-disabled", enabled ? nil : "true") }
     }
 
     private func releaseChoices() {
-        for view in inputs + captions + options { view.release() }
-        (options, inputs, captions) = ([], [], [])
+        for face in faces { face.release() }
+        for view in inputs + options { view.release() }
+        (options, inputs, faces) = ([], [], [])
     }
 
     override func release() {

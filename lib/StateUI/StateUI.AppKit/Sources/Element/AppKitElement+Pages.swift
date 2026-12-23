@@ -38,9 +38,9 @@ extension AppKitElement {
         tabs.tabsShownByWindow = element.tabsStandInWindow
         tabs.onSelection = { [weak self] previous, selected in self?.tabSelected(from: previous, to: selected) }
         let shownInstead = tabs.setItems(
-            element.arrangedChildren.map(\.appKit).compactMap { child in
+            zip(element.arrangedChildren.map(\.appKit), element.shownTabs).compactMap { child, tab in
                 child.layoutItem.map {
-                    AppKitTab(id: child.element.id, layout: $0, title: child.string(PageElementContract.title.token), image: child.image(.icon))
+                    AppKitTab(id: child.element.id, layout: $0, tab: tab, image: tab.picture.flatMap { host?.image($0) })
                 }
             },
             requestedIndex: element.whole(.selectedTab))
@@ -135,6 +135,7 @@ enum AppKitMenus {
 
         let item = element.optionItem(option)
         item.title = entry.title
+        item.image = entry.icon.flatMap { element.host?.image($0) }?.glyph(tinted: false)
         item.isEnabled = entry.isEnabled
         item.state = entry.isOn == true ? .on : .off
         item.representedObject = option

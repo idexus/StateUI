@@ -11,7 +11,8 @@ import AppKit
 struct AppKitTab {
     let id: ElementID
     let layout: AppKitLayoutChild
-    let title: String?
+    /// What its tab shows, and its picture as AppKit draws it.
+    let tab: ShownChoice
     let image: NSImage?
 }
 
@@ -94,7 +95,7 @@ final class AppKitTabView: AppKitPanelView, AppKitWidthConstrainedMeasuring,
     /// Whether two runs of tabs show the same pages the same way.
     private static func sameTabs(_ left: [AppKitTab], _ right: [AppKitTab]) -> Bool {
         left.count == right.count && zip(left, right).allSatisfy {
-            $0.layout.arranges(like: $1.layout) && $0.title == $1.title && $0.image === $1.image
+            $0.layout.arranges(like: $1.layout) && $0.tab == $1.tab && $0.image === $1.image
         }
     }
 
@@ -106,10 +107,8 @@ final class AppKitTabView: AppKitPanelView, AppKitWidthConstrainedMeasuring,
         onSelection?(previous, next)
     }
 
-    /// What each tab shows in a selector: its title and its picture.
-    var segments: [(title: String, image: NSImage?)] {
-        items.map { ($0.title ?? "", $0.image) }
-    }
+    /// What each tab shows in a selector.
+    var tabs: [ShownChoice] { items.map(\.tab) }
 
     func tabView(_ tabView: NSTabView, didSelect tabViewItem: NSTabViewItem?) {
         guard !selecting, let tabViewItem,
@@ -153,7 +152,7 @@ final class AppKitTabView: AppKitPanelView, AppKitWidthConstrainedMeasuring,
     }
 
     /// One native tab per page, each holding its page in a pane, labeled by
-    /// the segments.
+    /// what it shows.
     private func reconcileTabs() {
         selecting = true
         defer { selecting = false }
@@ -173,12 +172,12 @@ final class AppKitTabView: AppKitPanelView, AppKitWidthConstrainedMeasuring,
             }
         }
 
-        for (index, segment) in segments.enumerated() {
+        for (index, item) in items.enumerated() {
             let tab = tabView.tabViewItems[index]
             (tab.view as? AppKitTabPageView)?.direction = direction
-            (tab.view as? AppKitTabPageView)?.item = items[index].layout
-            tab.label = segment.title
-            tab.image = segment.image
+            (tab.view as? AppKitTabPageView)?.item = item.layout
+            tab.label = item.tab.words
+            tab.image = item.image
         }
     }
 

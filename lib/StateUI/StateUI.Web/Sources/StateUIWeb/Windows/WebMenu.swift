@@ -110,6 +110,20 @@ final class WebMenu {
         }
     }
 
+    /// Stands the picture of `entry` on its `button`, then its words.
+    private func show(_ entry: MenuEntry, on button: WebDOMView) {
+        if let icon = entry.icon {
+            let picture = WebImageView()
+            picture.apply(picture: icon, aspect: .fit)
+            WebRelay.insert(picture.node, into: button.node, at: 0)
+            owned.append(picture)
+        }
+        let words = WebDOMView(tag: "span")
+        WebRelay.setText(words.node, entry.title)
+        WebRelay.insert(words.node, into: button.node, at: entry.icon == nil ? 0 : 1)
+        owned.append(words)
+    }
+
     /// A row of a picker's group: the document's radio item, checked for the selected option, which tells the picker
     /// its row was chosen.
     private func row(_ entry: MenuEntry, _ option: MenuOption, in group: WebDOMView?) {
@@ -118,10 +132,7 @@ final class WebMenu {
         button.attribute("role", "menuitemradio")
         button.attribute("aria-checked", entry.isOn == true ? "true" : "false")
         button.attribute("disabled", entry.isEnabled ? nil : "")
-        let words = WebDOMView(tag: "span")
-        WebRelay.setText(words.node, entry.title)
-        WebRelay.insert(words.node, into: button.node, at: 0)
-        owned.append(words)
+        show(entry, on: button)
         if let group {
             WebRelay.insert(button.node, into: group.node, at: Int(Int32.max))
             owned.append(button)
@@ -145,16 +156,7 @@ final class WebMenu {
         button.attribute("data-identifier", entry.identifier)
         button.attribute("data-destructive", entry.isDestructive ? "" : nil)
         button.attribute("disabled", entry.isEnabled ? nil : "")
-        if let icon = entry.icon {
-            let picture = WebImageView()
-            picture.apply(picture: icon, aspect: .fit)
-            WebRelay.insert(picture.node, into: button.node, at: 0)
-            owned.append(picture)
-        }
-        let words = WebDOMView(tag: "span")
-        WebRelay.setText(words.node, entry.title)
-        WebRelay.insert(words.node, into: button.node, at: entry.icon == nil ? 0 : 1)
-        owned.append(words)
+        show(entry, on: button)
         if let shortcut = entry.keyboardShortcut {
             // Shown at the item's end; assistive technology hears it from `aria-keyshortcuts`.
             button.attribute("aria-keyshortcuts", WebShortcuts.spelled(shortcut, onApple: WebRelay.onApple))

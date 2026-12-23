@@ -52,9 +52,6 @@ final class StateUIHost {
 
     static native boolean dividerAdjusted(long view, double value);
 
-    /** A tab was selected, by its place among the tabs. */
-    static native void tabSelected(long view, int tab);
-
     /** One of a view's menu items was chosen - a bar's action, a context menu's item - by its place among them. */
     static native void menuChose(long view, int item);
 

@@ -16,7 +16,7 @@ final class AppKitPickerViewTests: XCTestCase {
         let picker = AppKitPickerView()
 
         picker.apply(
-            items: ["Small", "Medium", "Large"],
+            items: ["Small", "Medium", "Large"].map { ShownChoice($0, picture: nil) },
             selectedIndex: 1,
             writeSelection: true,
             title: "Size",
@@ -41,7 +41,7 @@ final class AppKitPickerViewTests: XCTestCase {
         let picker = AppKitPickerView()
 
         picker.apply(
-            items: ["One", "Two"],
+            items: ["One", "Two"].map { ShownChoice($0, picture: nil) },
             selectedIndex: -1,
             writeSelection: true,
             title: "Choose",
@@ -65,7 +65,7 @@ final class AppKitPickerViewTests: XCTestCase {
         picker.onSelectionChanged = { selections.append($0) }
 
         picker.apply(
-            items: ["One", "Two", "Three"],
+            items: ["One", "Two", "Three"].map { ShownChoice($0, picture: nil) },
             selectedIndex: 0,
             writeSelection: true,
             title: nil,
@@ -86,7 +86,7 @@ final class AppKitPickerViewTests: XCTestCase {
     func testReplacingItemsClampsAnInvalidSelectionToNone() {
         let picker = AppKitPickerView()
         picker.apply(
-            items: ["One", "Two", "Three"],
+            items: ["One", "Two", "Three"].map { ShownChoice($0, picture: nil) },
             selectedIndex: 2,
             writeSelection: true,
             title: nil,
@@ -99,7 +99,7 @@ final class AppKitPickerViewTests: XCTestCase {
             writeOpen: false)
 
         picker.apply(
-            items: ["Only"],
+            items: ["Only"].map { ShownChoice($0, picture: nil) },
             selectedIndex: 2,
             writeSelection: false,
             title: "Choose",

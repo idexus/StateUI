@@ -5,6 +5,7 @@ package stateui.android;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
 import android.graphics.Typeface;
 import android.util.TypedValue;
 import android.view.View;
@@ -44,7 +45,8 @@ final class StateUIChoices extends RadioGroup implements StateUIChoosing, RadioG
     }
 
     @Override
-    public void setOptions(String[] options, String title, int selectedIndex, boolean writesSelection) {
+    public void setOptions(
+            String[] options, String[] shown, Bitmap[] pictures, String title, int selectedIndex, boolean writesSelection) {
         if (options != null) {
             removeAllViews();
             ids = new int[options.length];
@@ -54,7 +56,7 @@ final class StateUIChoices extends RadioGroup implements StateUIChoosing, RadioG
                 button.setId(ids[index]);
                 // StateUI holds the selection: Android restores none of its own.
                 button.setSaveEnabled(false);
-                button.setText(options[index]);
+                StateUIViews.show(button, options[index], shown[index], pictures[index], false);
                 button.setEnabled(isEnabled());
                 style(button);
                 addView(button);

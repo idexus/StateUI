@@ -79,6 +79,7 @@ enum UIKitRealization {
         .complete(EnabledElementContract.isEnabled, on: MenuItemContract.self),
         .complete(EnabledElementContract.isEnabled, on: MenuToggleContract.self),
         .complete(ChoiceElementContract.options, on: MenuPickerContract.self),
+        .complete(ChoiceElementContract.icons, on: MenuPickerContract.self),
         .complete(ChoiceElementContract.selectedIndex, on: MenuPickerContract.self),
         .complete(ChoiceElementContract.selectedIndexChanged, on: MenuPickerContract.self),
         .complete(EnabledElementContract.isEnabled, on: MenuPickerContract.self),
@@ -185,6 +186,8 @@ enum UIKitRealization {
         .partial(PickerContract.kind,
             missing: "UIKit has no radio buttons: `.radio` is a column of its buttons, "
             + "each marked by a filled or an empty circle."),
+        .partial(TextAndIconElementContract.shows, on: PickerContract.self,
+            missing: "UIKit's segment draws words or a picture, never both: asked for both, `.segmented` shows the words."),
         .complete(SessionElementContract.activated, on: SceneContract.self),
         .complete(SessionElementContract.deactivated, on: SceneContract.self),
         .complete(SessionElementContract.stopped, on: SceneContract.self),

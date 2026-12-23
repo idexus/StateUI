@@ -134,7 +134,7 @@ final class StateUIViews {
         return themeColors(context, android.R.attr.textColorPrimary);
     }
 
-    private static ColorStateList themeColors(Context context, int attribute) {
+    static ColorStateList themeColors(Context context, int attribute) {
         TypedArray theme = context.obtainStyledAttributes(new int[] {attribute});
         ColorStateList colors = theme.getColorStateList(0);
         theme.recycle();
@@ -254,6 +254,19 @@ final class StateUIViews {
         float tall = 24 * context.getResources().getDisplayMetrics().density;
         glyph.setTargetDensity(Math.round(picture.getDensity() * tall / Math.max(1, picture.getHeight())));
         return glyph;
+    }
+
+    /**
+     * Shows a choice on `view`: the words of it that show, named by all of them where they are out of sight, and its
+     * picture, null for none, `over` them or before them.
+     */
+    static void show(TextView view, String words, String shown, Bitmap picture, boolean over) {
+        view.setText(shown);
+        view.setContentDescription(shown.isEmpty() ? words : null);
+        Drawable glyph = picture == null ? null : glyph(view.getContext(), picture);
+        float density = view.getResources().getDisplayMetrics().density;
+        view.setCompoundDrawablePadding(shown.isEmpty() ? 0 : Math.round((over ? 2 : 8) * density));
+        view.setCompoundDrawablesRelativeWithIntrinsicBounds(over ? null : glyph, over ? glyph : null, null, null);
     }
 
     /** A picture standing alone: an icon - a mask, `isMask` - in the theme's primary words color, as a label's. */

@@ -371,7 +371,12 @@ Its rows' words are sized in points the user's font scale applies to, as a
 label's are. Offered as radio buttons or segments, it is a radio group
 (`StateUIChoices`) - a column, or a row - whose buttons keep the words' look
 last given, the options that come after included, and take the size and
-colors a bare radio button has where the tree gives none.
+colors a bare radio button has where the tree gives none. Offered as a bar of
+tabs it is the row a tabbed view has (`StateUITabs`), standing by itself on the
+theme's ground of what floats, round at its ends. An option's picture stands
+before its words, over them on a tab; words out of sight are the view's content
+description, which TalkBack reads it by, and the open list's rows say their words
+whatever the field shows (`StateUIViews.show`).
 
 The list opens on the user's tap or on `isOpen`; the spinner tells every
 opening and closing, and the host layer's rule (`PickerOpening`) hears only

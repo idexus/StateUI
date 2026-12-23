@@ -127,7 +127,7 @@ final class UIKitValueControlsTests: XCTestCase {
         }
         defer { host.finish() }
 
-        XCTAssertEqual(host.views(UIKitPickerView.self).map(\.options), [["Small", "Medium", "Large"]])
+        XCTAssertEqual(host.views(UIKitPickerView.self).map { $0.options.map(\.words) }, [["Small", "Medium", "Large"]])
         let segments = try XCTUnwrap(host.views(UIKitSegmentedPickerView.self).first)
         XCTAssertEqual((0..<segments.numberOfSegments).map { segments.titleForSegment(at: $0) }, ["One", "Two"])
         let radio = try XCTUnwrap(host.views(UIKitRadioPickerView.self).first)

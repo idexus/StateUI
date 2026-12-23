@@ -12,7 +12,7 @@ final class WinUITabsView: WinUIView {
     var onSelectionChanged: ((Int) -> Void)?
 
     /// The tabs shown, and the one selected among them.
-    private(set) var tabs: [WinUITab] = []
+    private(set) var tabs: [ShownChoice] = []
     private(set) var selected = -1
 
     init() {
@@ -20,17 +20,13 @@ final class WinUITabsView: WinUIView {
     }
 
     /// Shows the tabs, the one at `selected` marked, as the program's write; written only where they differ.
-    func show(_ tabs: [WinUITab], selected: Int) {
+    func show(_ tabs: [ShownChoice], selected: Int) {
         guard tabs != self.tabs || selected != self.selected else { return }
 
         self.tabs = tabs
         self.selected = selected
         ProgramWrite.perform {
-            WinUIStrings.withCStrings(tabs.map(\.title)) { titles in
-                WinUIStrings.withCStrings(tabs.map { WinUIStrings.lines($0.icon) }) { icons in
-                    stateui_winui_tabs_set(handle, titles, icons, Int32(tabs.count), Int32(selected))
-                }
-            }
+            WinUIStrings.withChoices(tabs) { stateui_winui_tabs_set(handle, $0, $1, $2, $3, Int32(selected)) }
         }
     }
 

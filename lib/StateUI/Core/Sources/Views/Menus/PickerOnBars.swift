@@ -19,7 +19,7 @@ extension Picker {
     }
 
     /// What a picker on a bar is: a bar's button saying the selected value's words - its placeholder, else its name,
-    /// while nothing is selected - read as it is described, whose click opens the picker's options as one group, the
+    /// while nothing is selected - with its picture where it has one, read as it is described, whose click opens the picker's options as one group, the
     /// selected one checked; its form and what a bar's button does not wear are left out by name.
     /// Design: docs/design/views/builders.md#a-picker-in-a-menu
     @MainActor
@@ -30,7 +30,8 @@ extension Picker {
         var button = node
         button.events[ChoiceElementContract.selectedIndexChanged.token] = nil
         var made = button.projected(onto: Node(contract: ToolbarButtonContract.self), by: ProjectionRules(
-            own: [options, ChoiceElementContract.selectedIndex.token, PlaceholderElementContract.placeholder.token],
+            own: [options, .icons, ChoiceElementContract.selectedIndex.token,
+                  PlaceholderElementContract.placeholder.token],
             carried: ProjectionRules.worn(by: ToolbarButtonContract.self),
             readStates: [EnabledElementContract.isEnabled.token],
             carriedEvents: [], carriesStyle: true))
@@ -48,15 +49,21 @@ extension Picker {
         var part = group.made
         part.identity = nil
         made.made.children = [Node(contract: ButtonMenuContract.self, children: [part])]
-        let captions = node.properties[ChoiceElementContract.options.token]?.strings ?? []
+        let (captions, icons) = (captions, icons)
         let fallback = node.properties[PlaceholderElementContract.placeholder.token]?.string
             ?? node.properties[VisualElementContract.accessibilityLabel.token]?.string
         let place = selectedPlace
         made.made.readsWhenDescribed(writing: TextElementContract.text.token) { button in
-            let at = place()
+            let (at, captions) = (place(), captions())
             let words = captions.indices.contains(at) ? captions[at] : fallback ?? ""
             if words.isEmpty { complain(Self.namelessOnABar) }
             button.properties[TextElementContract.text.token] = .string(words)
+        }
+        if !icons.isEmpty {
+            made.made.readsWhenDescribed(writing: IconElementContract.icon.token) { button in
+                let at = place()
+                button.properties[IconElementContract.icon.token] = icons.indices.contains(at) ? icons[at]?.memberValue : nil
+            }
         }
         return made
     }

@@ -679,9 +679,9 @@ final class WinUIPagesTests: XCTestCase {
             host.settle { Self.words(window.titleBar, "title") == "Items and Cards" }
 
             path.wrappedValue = [1]
-            host.settle { host.views(WinUITabView.self).first?.tabs.map(\.title) == ["Example 1", "Example 2"] }
+            host.settle { host.views(WinUITabView.self).first?.tabs.map(\.words) == ["Example 1", "Example 2"] }
             XCTAssertEqual(
-                host.views(WinUITabView.self).first?.tabs.map(\.title), ["Example 1", "Example 2"], "pushed")
+                host.views(WinUITabView.self).first?.tabs.map(\.words), ["Example 1", "Example 2"], "pushed")
             XCTAssertEqual(Self.words(window.titleBar, "title"), "ItemsView", "the chrome's title")
             var bytes = [CChar](repeating: 0, count: 64)
             let length = stateui_winui_window_system_title(window.handle, &bytes, Int32(bytes.count))

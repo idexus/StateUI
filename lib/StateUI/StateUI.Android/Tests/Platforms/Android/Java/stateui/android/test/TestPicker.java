@@ -3,12 +3,17 @@
 
 package stateui.android.test;
 
+import android.graphics.Bitmap;
+import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.Drawable;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Adapter;
-import android.widget.RadioButton;
-import android.widget.RadioGroup;
+import android.widget.CompoundButton;
 import android.widget.Spinner;
+import android.widget.TextView;
 
-/** A picker's rows and its choice, read and made as a test asks: its title first, then its options. */
+/** A picker's options and its choice, read and made as a test asks - a spinner's, a radio group's, a bar of tabs' alike. */
 public final class TestPicker {
     private TestPicker() {}
 
@@ -25,23 +30,58 @@ public final class TestPicker {
         picker.setSelection(row);
     }
 
-    /** A radio group's buttons' words, in order. */
-    public static String[] radios(RadioGroup group) {
-        String[] words = new String[group.getChildCount()];
-        for (int index = 0; index < words.length; index++) words[index] = ((RadioButton) group.getChildAt(index)).getText().toString();
+    /** How the option at `place` shows: a spinner's as its closed field shows it once chosen, any other as it stands. */
+    private static TextView face(ViewGroup picker, int place) {
+        return picker instanceof Spinner
+                ? (TextView) ((Spinner) picker).getAdapter().getView(place + 1, null, picker)
+                : (TextView) picker.getChildAt(place);
+    }
+
+    private static int count(ViewGroup picker) {
+        return picker instanceof Spinner ? ((Spinner) picker).getAdapter().getCount() - 1 : picker.getChildCount();
+    }
+
+    /** The words each option shows, in order; empty for one showing none. */
+    public static String[] shown(ViewGroup picker) {
+        String[] words = new String[count(picker)];
+        for (int place = 0; place < words.length; place++) words[place] = face(picker, place).getText().toString();
         return words;
     }
 
-    /** The place of the radio button checked; -1 for none. */
-    public static int checked(RadioGroup group) {
-        for (int index = 0; index < group.getChildCount(); index++) {
-            if (((RadioButton) group.getChildAt(index)).isChecked()) return index;
+    /** The words TalkBack reads each option by, in order. */
+    public static String[] names(ViewGroup picker) {
+        String[] words = shown(picker);
+        for (int place = 0; place < words.length; place++) {
+            CharSequence said = face(picker, place).getContentDescription();
+            if (said != null) words[place] = said.toString();
+        }
+        return words;
+    }
+
+    /** Whether the option at `place` shows a picture - `picture`, the very pixels of it, or any where it is null. */
+    public static boolean shows(ViewGroup picker, int place, Bitmap picture) {
+        TextView face = face(picker, place);
+        // A row no window laid out yet knows its start and its end, and not which side each is.
+        for (Drawable[] sides : new Drawable[][] {face.getCompoundDrawablesRelative(), face.getCompoundDrawables()}) {
+            for (Drawable drawn : sides) {
+                if (drawn instanceof BitmapDrawable
+                        && (picture == null || ((BitmapDrawable) drawn).getBitmap().sameAs(picture))) return true;
+            }
+        }
+        return false;
+    }
+
+    /** The place of the radio button checked or the tab selected; -1 for none. */
+    public static int chosen(ViewGroup group) {
+        for (int place = 0; place < group.getChildCount(); place++) {
+            View option = group.getChildAt(place);
+            if (option instanceof CompoundButton ? ((CompoundButton) option).isChecked() : option.isSelected()) return place;
         }
         return -1;
     }
 
-    /** Checks the radio button at `index` as the user's tap does. */
-    public static void chooseRadio(RadioGroup group, int index) {
-        group.getChildAt(index).performClick();
+    /** Taps the option at `place` as the user does. */
+    public static void tap(ViewGroup group, int place) {
+        group.getChildAt(place).performClick();
     }
 }

@@ -98,7 +98,7 @@ extension AndroidDriver {
             let folder = filesFolder.hasPrefix("file://") ? String(filesFolder.dropFirst(7)) : filesFolder
             for name in names where chmod(folder + name, 0o444) != 0 { throw DriverCannot(act, on: element) }
         case (.choose(let place), let picker as AndroidPickerView) where picker.kind != .menu:
-            Java.callStatic(Self.testPicker, Self.chooseRadio, .object(picker.reference), .int(Int32(place)))
+            Java.callStatic(Self.testPicker, Self.tapChoice, .object(picker.reference), .int(Int32(place)))
         case (.choose(let place), let picker as AndroidPickerView):
             // The row after the title's, as the user's tap on it in the open list chooses it.
             Java.callStatic(Self.testPicker, Self.choosePicker, .object(picker.reference), .int(Int32(place + 1)))
@@ -286,9 +286,12 @@ extension AndroidDriver {
     static let testPicker = Java.findClass("stateui/android/test/TestPicker")
     static let choosePicker = Java.staticMethod(testPicker, "choose", "(Landroid/widget/Spinner;I)V")
     static let pickerRows = Java.staticMethod(testPicker, "rows", "(Landroid/widget/Spinner;)[Ljava/lang/String;")
-    static let radios = Java.staticMethod(testPicker, "radios", "(Landroid/widget/RadioGroup;)[Ljava/lang/String;")
-    static let checkedRadio = Java.staticMethod(testPicker, "checked", "(Landroid/widget/RadioGroup;)I")
-    static let chooseRadio = Java.staticMethod(testPicker, "chooseRadio", "(Landroid/widget/RadioGroup;I)V")
+    static let shownWords = Java.staticMethod(testPicker, "shown", "(Landroid/view/ViewGroup;)[Ljava/lang/String;")
+    static let choiceNames = Java.staticMethod(testPicker, "names", "(Landroid/view/ViewGroup;)[Ljava/lang/String;")
+    static let choiceShows = Java.staticMethod(
+        testPicker, "shows", "(Landroid/view/ViewGroup;ILandroid/graphics/Bitmap;)Z")
+    static let chosenPlace = Java.staticMethod(testPicker, "chosen", "(Landroid/view/ViewGroup;)I")
+    static let tapChoice = Java.staticMethod(testPicker, "tap", "(Landroid/view/ViewGroup;I)V")
     static let getSelectedItemPosition = Java.method(
         Java.findClass("android/widget/AdapterView"), "getSelectedItemPosition", "()I")
 

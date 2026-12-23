@@ -9,6 +9,10 @@ public enum ChoiceElementContract: Tier {
     /// The list to choose from, in the order it is offered.
     public static let options = ElementProperty<Self, [String]>("options", layer: .structure, cleared: false)
 
+    /// The picture each option shows with its words, in the options' order, nothing for one of words alone; none where
+    /// every one is.
+    public static let icons = ElementProperty<Self, [ImageSource?]>("icons", layer: .adaptive)
+
     /// Which item is selected, counted from zero; -1 for none.
     public static let selectedIndex = ElementProperty<Self, Int>(
         "selectedIndex", layer: .native, travels: false, cleared: false)
@@ -17,5 +21,5 @@ public enum ChoiceElementContract: Tier {
     public static let selectedIndexChanged = ElementEvent<Self, Int>("selectedIndexChanged", layer: .native)
 
     /// The tier's own members.
-    public static let members: [any ContractMember] = [options, selectedIndex, selectedIndexChanged]
+    public static let members: [any ContractMember] = [icons, options, selectedIndex, selectedIndexChanged]
 }

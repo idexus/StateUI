@@ -443,6 +443,16 @@ controls::IconElement stateui::pictureIcon(char const *names) {
     return icon;
 }
 
+controls::IconElement stateui::choiceIcon(char const *names) {
+    auto icon = pictureIcon(names);
+    if (!icon) return nullptr;
+    auto height = winrt::unbox_value<double>(
+        xaml::Application::Current().Resources().Lookup(winrt::box_value(L"TabViewItemHeaderIconSize")));
+    icon.Height(height);
+    if (auto glyph = icon.try_as<controls::FontIcon>()) glyph.FontSize(height);
+    return icon;
+}
+
 xaml::FrameworkElement stateui::pictureImage(char const *names) {
     auto picture = asked(names);
     if (picture.glyph) return fontIcon(picture.glyph);

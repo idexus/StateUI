@@ -16,7 +16,7 @@ final class AppKitControlHolderTests: XCTestCase {
         var specimens = Specimens.wearing(VisualElementContract.self).map { element in
             (element, { Specimens.view(element, []) })
         }
-        for kind in [PickerKind.menu, .segmented, .radio] {
+        for kind in PickerKind.allCases {
             specimens.append(("Picker(\(kind))", { Specimens.view("Picker", [Write(PickerContract.kind, kind)]) }))
         }
         return specimens.compactMap { name, specimen in
@@ -40,7 +40,9 @@ final class AppKitControlHolderTests: XCTestCase {
         XCTAssertEqual(bare, [
             "AppKitButtonView", "AppKitCheckBoxView", "AppKitColorPickerView", "AppKitToggleButtonView",
         ])
-        XCTAssertEqual(held, ["DatePicker", "Picker(segmented)", "SearchField", "Slider", "Stepper", "TimePicker"])
+        XCTAssertEqual(held, [
+            "DatePicker", "Picker(segmented)", "Picker(tabBar)", "SearchField", "Slider", "Stepper", "TimePicker",
+        ])
     }
 
     /// What the host gives an element's view - its direction, its tooltip, its context menu - the held control
@@ -63,21 +65,23 @@ final class AppKitControlHolderTests: XCTestCase {
         XCTAssertNil(slider.menu)
     }
 
-    /// A held control measures, stands on its words' line and fills its place as it would standing bare.
+    /// A held control measures, stands on its words' line and fills its place as it would standing bare - a bar of tabs with
+    /// its glass's rim around it.
     func testAHeldControlMeasuresAsItsControl() throws {
         let held = elementViews().compactMap { $0.view as? AppKitHoldingControl }
-        XCTAssertEqual(held.count, 6)
+        XCTAssertEqual(held.count, 7)
         for holder in held {
             let control = holder.presentedControl
-            let named = "\(type(of: control))"
-            XCTAssertEqual(
-                AppKitLayoutChild(view: holder).fittingSize(), AppKitLayoutChild(view: control).fittingSize(), named)
-            XCTAssertEqual(AppKitLayoutChild(view: holder).firstBaseline(offered: nil),
-                           AppKitLayoutChild(view: control).firstBaseline(offered: nil), named)
-            XCTAssertEqual(holder.lastBaselineOffsetFromBottom, control.lastBaselineOffsetFromBottom, named)
+            let onGlass = (control as? NSSegmentedControl)?.borderShape == .capsule
+            let (named, rim) = ("\(type(of: control)), on glass \(onGlass)", onGlass ? 4.0 : 0)
+            let (held, bare) = (AppKitLayoutChild(view: holder), AppKitLayoutChild(view: control))
+            XCTAssertEqual(held.fittingSize().width, bare.fittingSize().width + 2 * rim, named)
+            XCTAssertEqual(held.fittingSize().height, bare.fittingSize().height + 2 * rim, named)
+            XCTAssertEqual(held.firstBaseline(offered: nil), bare.firstBaseline(offered: nil).map { $0 + rim }, named)
+            XCTAssertEqual(holder.lastBaselineOffsetFromBottom, control.lastBaselineOffsetFromBottom + rim, named)
             holder.frame = NSRect(x: 10, y: 20, width: 230, height: 40)
             holder.layoutSubtreeIfNeeded()
-            XCTAssertEqual(control.frame, holder.bounds, named)
+            XCTAssertEqual(control.frame, holder.bounds.insetBy(dx: rim, dy: rim), named)
         }
     }
 }

@@ -127,7 +127,7 @@ extension GTKElement {
         case .tabView:
             guard let tabs = view as? GTKTabView else { return }
             if let shownInstead = tabs.show(
-                arranged.map { $0.value(PageElementContract.title.token)?.string ?? "" }, requested: element.whole(.selectedTab),
+                element.shownTabs, requested: element.whole(.selectedTab),
                 among: element.arrangedChildren.map(\.id)) {
                 host?.runtime.tabShownInstead(element, shownInstead)
             }

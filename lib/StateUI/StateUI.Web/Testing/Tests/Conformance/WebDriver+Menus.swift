@@ -101,6 +101,8 @@ extension WebDriver {
         switch property {
         // Each row's words as assistive technology meets them: the name the browser's accessibility tree gives it.
         case .options: return .strings(try rows.map(metName(of:)))
+        case .icons:
+            return .values(try rows.map { try picture("e.querySelector('img')", on: $0) ?? .nothing })
         case .selectedIndex:
             return (try rows.firstIndex { try WebBrowser.truth("e.getAttribute('aria-checked') === 'true'", on: $0) } ?? -1)
                 .memberValue

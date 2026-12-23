@@ -6,7 +6,8 @@
 import CStateUIWinUI
 
 /// A Picker: WinUI's `ComboBox`, its options, the one selected and its list, which the user opens and closes - or, as
-/// its kind says, a `SelectorBar` of segments or `RadioButtons`, the relay telling each apart.
+/// its kind says, a `SelectorBar` of segments, `RadioButtons` or a `SelectorBar` floating by itself, the relay telling each
+/// apart.
 /// Design: docs/design/platforms/winui/controls.md#a-picker
 @MainActor
 final class WinUIPickerView: WinUIView {
@@ -34,12 +35,10 @@ final class WinUIPickerView: WinUIView {
 
     /// The options, the one selected - written only where `writeSelection` or the options changed, so the user's
     /// selection is never argued with - and what the picker says while none is.
-    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title: String) {
+    func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool, title: String) {
         let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
         if let options = write.options {
-            WinUIStrings.withCStrings(options) { pointers in
-                stateui_winui_picker_set_options(handle, pointers, Int32(options.count))
-            }
+            WinUIStrings.withChoices(options) { stateui_winui_picker_set_options(handle, $0, $1, $2, $3) }
         }
         if write.writesSelection { standing = write.selectedIndex ?? -1 }
         stateui_winui_picker_set(handle, Int32(clamping: write.selectedIndex ?? -1), write.writesSelection, title)

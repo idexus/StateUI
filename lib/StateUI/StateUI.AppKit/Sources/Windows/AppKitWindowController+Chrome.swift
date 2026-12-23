@@ -120,11 +120,9 @@ extension AppKitWindowController {
               let tabs = tabbed.appKit.view as? AppKitTabView
         else { return nil }
 
-        let segments = tabs.segments
         return AppKitTabsPlacement(
             tabs: AppKitWindowTabs(
-                titles: segments.map(\.title),
-                images: segments.map(\.image),
+                tabs: tabs.tabs, picture: { [weak tabbed] in tabbed?.appKit.host?.image($0) },
                 selected: tabs.selectedIndex,
                 select: { [weak tabs] index in tabs?.selectByUser(index) }),
             split: tabbed.parent?.enclosing(type: .sidebarView)?.appKit.view as? AppKitSidebarView)

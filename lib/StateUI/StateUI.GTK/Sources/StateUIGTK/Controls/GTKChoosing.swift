@@ -4,8 +4,8 @@
 @_spi(Host) import StateUIHost
 import CStateUIGTK
 
-/// A picker as GTK shows it - a drop-down, a row of linked toggle buttons or a column of radio buttons - written
-/// and heard alike.
+/// A picker as GTK shows it - a drop-down, a row of linked toggle buttons, a column of radio buttons or a bar of tabs -
+/// written and heard alike.
 /// Design: docs/design/views/controls.md#a-pickers-kind
 @MainActor
 protocol GTKChoosing: GTKView {
@@ -15,11 +15,11 @@ protocol GTKChoosing: GTKView {
     /// The selected option's place; nil while none is.
     var selectedIndex: Int? { get }
 
-    /// The options offered, as GTK holds them.
+    /// The options offered, each by its words, as GTK holds them.
     var options: [String] { get }
 
-    /// The options, then the selected one - written only where the tree changed it or the options changed.
-    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool)
+    /// The options, each its words and its picture, then the selected one - written only where the tree changed it or the options changed.
+    func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool)
 
     /// The style sheet's class the words take their look from.
     func setWordsClass(_ name: String?)

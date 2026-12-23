@@ -501,7 +501,7 @@ Every control, and every part an application, its windows and its pages are made
 | [Line](controls/Line.md) | 92 | 49 ✅ · 3 ☑️ · 39 ✓ · 1 – | 49 ✅ · 3 ☑️ · 38 ✓ · 2 – | 72 ✅ · 5 ☑️ · 11 ✓ · 3 – | 51 ✅ · 2 ☑️ · 32 ✓ · 7 – | 59 ✅ · 3 ☑️ · 23 ✓ · 7 – | 65 ✅ · 2 ☑️ · 22 ✓ · 3 – |
 | [Map](controls/Map.md) | 91 | 46 ✅ · 3 ☑️ · 40 ✓ · 2 – | 46 ✅ · 3 ☑️ · 39 ✓ · 3 – | 91 🧩 | 91 🧩 | 91 🧩 | 91 🧩 |
 | [Path](controls/Path.md) | 94 | 51 ✅ · 3 ☑️ · 39 ✓ · 1 – | 50 ✅ · 4 ☑️ · 38 ✓ · 2 – | 73 ✅ · 6 ☑️ · 11 ✓ · 3 – | 52 ✅ · 3 ☑️ · 32 ✓ · 7 – | 60 ✅ · 4 ☑️ · 23 ✓ · 7 – | 66 ✅ · 3 ☑️ · 22 ✓ · 3 – |
-| [Picker](controls/Picker.md) | 103 | 54 ✅ · 3 ☑️ · 40 ✓ · 3 – | 48 ✅ · 4 ☑️ · 42 ✓ · 6 – | 75 ✅ · 6 ☑️ · 11 ✓ · 6 – | 64 ✅ · 3 ☑️ · 30 ✓ · 6 – | 64 ✅ · 3 ☑️ · 23 ✓ · 13 – | 55 ✅ · 1 ☑️ · 21 ✓ · 16 – |
+| [Picker](controls/Picker.md) | 105 | 55 ✅ · 3 ☑️ · 41 ✓ · 3 – | 48 ✅ · 5 ☑️ · 43 ✓ · 6 – | 77 ✅ · 6 ☑️ · 11 ✓ · 6 – | 66 ✅ · 3 ☑️ · 30 ✓ · 6 – | 66 ✅ · 3 ☑️ · 23 ✓ · 13 – | 55 ✅ · 3 ☑️ · 21 ✓ · 16 – |
 | [Polygon](controls/Polygon.md) | 95 | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – | 51 ✅ · 4 ☑️ · 38 ✓ · 2 – | 74 ✅ · 6 ☑️ · 11 ✓ · 3 – | 53 ✅ · 3 ☑️ · 32 ✓ · 7 – | 61 ✅ · 4 ☑️ · 23 ✓ · 7 – | 67 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [Polyline](controls/Polyline.md) | 95 | 52 ✅ · 3 ☑️ · 39 ✓ · 1 – | 51 ✅ · 4 ☑️ · 38 ✓ · 2 – | 74 ✅ · 6 ☑️ · 11 ✓ · 3 – | 53 ✅ · 3 ☑️ · 32 ✓ · 7 – | 61 ✅ · 4 ☑️ · 23 ✓ · 7 – | 67 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [ProgressBar](controls/ProgressBar.md) | 85 | 40 ✅ · 3 ☑️ · 39 ✓ · 3 – | 41 ✅ · 3 ☑️ · 38 ✓ · 3 – | 65 ✅ · 5 ☑️ · 11 ✓ · 3 – | 46 ✅ · 2 ☑️ · 30 ✓ · 7 – | 51 ✅ · 3 ☑️ · 24 ✓ · 7 – | 58 ✅ · 2 ☑️ · 22 ✓ · 3 – |
@@ -525,10 +525,10 @@ Every control, and every part an application, its windows and its pages are made
 | [Toolbar](controls/Toolbar.md) | 87 | 39 ✅ · 4 ☑️ · 39 ✓ · 5 – | 41 ✅ · 4 ☑️ · 38 ✓ · 4 – | 62 ✅ · 6 ☑️ · 11 ✓ · 7 – | 44 ✅ · 4 ☑️ · 30 ✓ · 8 – | 51 ✅ · 4 ☑️ · 23 ✓ · 9 – | 59 ✅ · 3 ☑️ · 22 ✓ · 3 – |
 | [WebView](controls/WebView.md) | 97 | 52 ✅ · 3 ☑️ · 40 ✓ · 2 – | 52 ✅ · 3 ☑️ · 39 ✓ · 3 – | 74 ✅ · 5 ☑️ · 11 ✓ · 6 – | 56 ✅ · 14 ✓ · 24 – | 64 ✅ · 3 ☑️ · 23 ✓ · 7 – | 64 ✅ · 2 ☑️ · 22 ✓ · 6 – |
 | [ZStack](controls/ZStack.md) | 95 | 49 ✅ · 2 ☑️ · 42 ✓ · 1 – | 48 ✅ · 3 ☑️ · 41 ✓ · 2 – | 73 ✅ · 5 ☑️ · 13 ✓ · 4 – | 55 ✅ · 3 ☑️ · 33 ✓ · 4 – | 60 ✅ · 2 ☑️ · 26 ✓ · 7 – | 65 ✅ · 2 ☑️ · 25 ✓ · 3 – |
-| ✅ |  | 1837 | 1824 | 2564 | 1966 | 2183 | 2405 |
-| ✓ |  | 1456 | 1429 | 402 | 1095 | 857 | 794 |
+| ✅ |  | 1838 | 1824 | 2566 | 1968 | 2185 | 2405 |
+| ✓ |  | 1457 | 1430 | 402 | 1095 | 857 | 794 |
 | – |  | 96 | 137 | 230 | 246 | 270 | 145 |
-| **Met** | 3537 | **3389** | **3390** | **3196** | **3307** | **3310** | **3344** |
+| **Met** | 3539 | **3391** | **3391** | **3198** | **3309** | **3312** | **3344** |
 | 🧩 |  | 0 | 0 | 91 | 91 | 91 | 91 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -546,19 +546,19 @@ Every control, and every part an application, its windows and its pages are made
 | [MenuBar](controls/MenuBar.md) | 1 | 1 ✓ | 1 ✓ | 1 ✅ | 1 ✅ | 1 ✅ | 1 ✅ |
 | [MenuHeading](controls/MenuHeading.md) | 1 | 1 ✅ | 1 ☑️ | 1 – | 1 – | 1 ✅ | 1 ✅ |
 | [MenuItem](controls/MenuItem.md) | 7 | 6 ✅ · 1 ☑️ | 6 ✅ · 1 ☑️ | 5 ✅ · 2 – | 7 ✅ | 4 ✅ · 3 – | 7 ✅ |
-| [MenuPicker](controls/MenuPicker.md) | 6 | 5 ✅ · 1 – | 5 ✅ · 1 – | 5 ✅ · 1 – | 5 ✅ · 1 – | 5 ✅ · 1 – | 6 ✅ |
+| [MenuPicker](controls/MenuPicker.md) | 7 | 6 ✅ · 1 – | 6 ✅ · 1 – | 5 ✅ · 2 – | 6 ✅ · 1 – | 5 ✅ · 2 – | 7 ✅ |
 | [MenuSeparator](controls/MenuSeparator.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [MenuToggle](controls/MenuToggle.md) | 8 | 7 ✅ · 1 ☑️ | 7 ✅ · 1 ☑️ | 5 ✅ · 3 – | 8 ✅ | 5 ✅ · 3 – | 8 ✅ |
-| [NavigationStack](controls/NavigationStack.md) | 11 | 4 ✅ · 2 ☑️ · 2 ✓ · 2 – | 8 ✅ · 1 ✓ · 2 – | 6 ✅ · 2 ☑️ · 1 ✓ · 2 – | 6 ✅ · 1 ☑️ · 2 ✓ · 2 – | 4 ✅ · 1 ☑️ · 1 ✓ · 4 – | 9 ✅ · 1 ☑️ · 1 ✓ |
+| [NavigationStack](controls/NavigationStack.md) | 11 | 4 ✅ · 2 ☑️ · 2 ✓ · 2 – | 8 ✅ · 1 ✓ · 2 – | 6 ✅ · 2 ☑️ · 1 ✓ · 2 – | 6 ✅ · 1 ☑️ · 2 ✓ · 2 – | 5 ✅ · 1 ☑️ · 1 ✓ · 3 – | 9 ✅ · 1 ☑️ · 1 ✓ |
 | [Overlay](controls/Overlay.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Page](controls/Page.md) | 15 | 11 ✅ · 1 ✓ | 14 ✅ · 1 ✓ | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ · 1 – | 12 ✅ · 1 ✓ · 2 – | 13 ✅ · 1 ✓ |
+| [Page](controls/Page.md) | 15 | 11 ✅ · 1 ✓ | 14 ✅ · 1 ✓ | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ · 1 – | 13 ✅ · 1 ✓ |
 | [Popover](controls/Popover.md) | 2 | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 1 ✅ · 1 ✓ | 2 ✅ |
 | [Scene](controls/Scene.md) | 4 | 4 ✅ | 3 ✅ | 3 ✅ | 4 ✅ | 4 ✅ | 3 ✅ · 1 – |
 | [ScrollEdge](controls/ScrollEdge.md) | 2 | 1 ✅ · 1 ☑️ | 2 ✅ | 2 ✅ | 2 ✅ | 1 ☑️ · 1 ✓ | 2 ✅ |
 | [Sheet](controls/Sheet.md) | 2 | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ | 2 ✅ |
 | [SidebarView](controls/SidebarView.md) | 14 | 8 ✅ · 2 ☑️ · 1 ✓ · 3 – | 9 ✅ · 3 ✓ · 2 – | 4 ✅ · 4 ☑️ · 4 ✓ · 2 – | 7 ✅ · 3 ☑️ · 2 ✓ · 2 – | 6 ✅ · 3 ☑️ · 1 ✓ · 3 – | 10 ✅ · 3 ☑️ · 1 ✓ |
 | [SplitDivider](controls/SplitDivider.md) | 7 | 6 ✅ · 1 ✓ | 4 ✅ · 3 ✓ | 5 ✅ · 2 ✓ | 6 ✅ · 1 ✓ | 5 ✅ · 2 ✓ | 7 ✅ |
-| [TabView](controls/TabView.md) | 13 | 6 ✅ · 2 ☑️ · 2 ✓ · 2 – | 10 ✅ · 1 ✓ · 2 – | 8 ✅ · 2 ☑️ · 1 ✓ · 2 – | 9 ✅ · 1 ☑️ · 1 ✓ · 2 – | 6 ✅ · 1 ☑️ · 1 ✓ · 4 – | 11 ✅ · 1 ☑️ · 1 ✓ |
+| [TabView](controls/TabView.md) | 13 | 6 ✅ · 2 ☑️ · 2 ✓ · 2 – | 10 ✅ · 1 ✓ · 2 – | 8 ✅ · 2 ☑️ · 1 ✓ · 2 – | 9 ✅ · 1 ☑️ · 1 ✓ · 2 – | 7 ✅ · 1 ☑️ · 1 ✓ · 3 – | 11 ✅ · 1 ☑️ · 1 ✓ |
 | [TextSpan](controls/TextSpan.md) | 12 | 11 ✅ · 1 – | 12 ✅ | 11 ✅ · 1 – | 11 ✅ · 1 – | 12 ✅ | 12 ✅ |
 | [TextSpans](controls/TextSpans.md) | 0 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [ToolbarButton](controls/ToolbarButton.md) | 27 | 5 ✅ · 1 ☑️ · 2 ✓ · 17 – | 6 ✅ · 1 ☑️ · 1 ✓ · 18 – | 6 ✅ · 2 ☑️ · 19 – | 8 ✅ · 2 ✓ · 17 – | 8 ✅ · 1 ✓ · 18 – | 27 ✅ |
@@ -568,10 +568,10 @@ Every control, and every part an application, its windows and its pages are made
 | [ToolbarSpacer](controls/ToolbarSpacer.md) | 1 | 1 ☑️ | 1 ☑️ | 1 – | 1 – | 1 – | 1 ☑️ |
 | [ToolbarToggle](controls/ToolbarToggle.md) | 26 | 7 ✅ · 1 ☑️ · 17 – | 8 ✅ · 1 ☑️ · 17 – | 6 ✅ · 2 ☑️ · 18 – | 7 ✅ · 2 ✓ · 17 – | 8 ✅ · 18 – | 26 ✅ |
 | [Window](controls/Window.md) | 24 | 15 ✅ · 2 ☑️ · 5 ✓ · 1 – | 4 ✅ · 1 ☑️ · 4 ✓ · 9 – | 3 ✅ · 2 ☑️ · 5 ✓ · 12 – | 17 ✅ · 1 ☑️ · 5 ✓ · 1 – | 9 ✅ · 3 ☑️ · 4 ✓ · 8 – | 4 ✅ · 1 ☑️ · 4 ✓ · 15 – |
-| ✅ |  | 134 | 136 | 112 | 151 | 124 | 208 |
+| ✅ |  | 135 | 137 | 112 | 152 | 127 | 209 |
 | ✓ |  | 28 | 29 | 27 | 22 | 20 | 14 |
-| – |  | 69 | 74 | 91 | 70 | 92 | 18 |
-| **Met** | 255 | **231** | **239** | **230** | **243** | **236** | **240** |
+| – |  | 69 | 74 | 92 | 70 | 90 | 18 |
+| **Met** | 256 | **232** | **240** | **231** | **244** | **237** | **241** |
 | 🧩 |  | 0 | 0 | 6 | 6 | 6 | 6 |
 | ❌ |  | 0 | 0 | 0 | 0 | 0 | 0 |
 <!-- dictionary:end -->
@@ -621,7 +621,7 @@ its layer are on the element's page in [the control dictionary](controls/README.
 | [PresentedElement](controls/tiers/PresentedElement.md) | `isPresented`, `isPresentedChanged` | 2 |
 | [PopupElement](controls/tiers/PopupElement.md) | `isOpen`, `onOpened` (`opened`), `onClosed` (`closed`) | 3 |
 | [ToggleElement](controls/tiers/ToggleElement.md) | `isOn`, `onToggled` (`toggled`), `offIcon` | 3 |
-| [ChoiceElement](controls/tiers/ChoiceElement.md) | `options`, `selectedIndex`, `onSelectionChanged` (`selectedIndexChanged`) | 3 |
+| [ChoiceElement](controls/tiers/ChoiceElement.md) | `icons`, `options`, `selectedIndex`, `onSelectionChanged` (`selectedIndexChanged`) | 4 |
 | [TextColorElement](controls/tiers/TextColorElement.md) | `textColor` | 1 |
 | [FontElement](controls/tiers/FontElement.md) | `fontAttributes`, `fontWeight`, `textRole`, `isFontAutoScalingEnabled`, `fontFamily`, `fontSize` | 6 |
 | [TextAlignmentElement](controls/tiers/TextAlignmentElement.md) | `horizontalTextAlignment` | 1 |
@@ -738,38 +738,39 @@ realizes the element and each of its members.
 `format`, `from`, `geometryTransform`, `gridColumn`, `gridColumnSpan`,
 `gridRow`, `gridRowSpan`, `growsWithText`, `height`, `hidesWhenInactive`,
 `hidesWithSidebar`, `horizontalAlignment`, `horizontalScrollIndicator`,
-`horizontalTextAlignment`, `icon`, `iconSide`, `iconSize`, `iconSpacing`,
-`ignoresInput`, `ignoresSafeArea`, `imagery`, `inputPurpose`, `isAnimating`,
-`isDraggable`, `isEnabled`, `isFontAutoScalingEnabled`, `isMaximizable`,
-`isMinimizable`, `isOn`, `isOpen`, `isPassword`, `isPresented`, `isReadOnly`,
-`isRefreshEnabled`, `isRefreshing`, `isScrollEnabled`, `isSelectable`,
-`isSpellCheckEnabled`, `isTextPredictionEnabled`, `isVisible`, `isZoomEnabled`,
-`items`, `itemsLayout`, `keyboardShortcut`, `keysTaken`, `kind`, `language`,
-`layoutBodies`, `layoutBody`, `layoutDirection`, `layoutFrame`,
-`letsInputThrough`, `letterSpacing`, `lineAlignment`, `lineBreak`, `lineCap`,
-`lineHeight`, `lineJoin`, `lineSpacing`, `lineWidth`, `localDragScope`,
-`localDropRefused`, `localDropScope`, `location`, `longPressDuration`, `margin`,
-`maximum`, `maximumHeight`, `maximumLength`, `maximumLines`, `maximumWidth`,
-`meaning`, `menuOpening`, `minimum`, `minimumHeight`, `minimumWidth`,
-`mirrorsRightToLeft`, `miterLimit`, `offIcon`, `opacity`, `options`,
-`optionsVersion`, `order`, `orientation`, `orientations`, `padding`, `pane`,
-`panTouchCount`, `parameters`, `pivotX`, `pivotY`, `placeholder`,
-`placeholderColor`, `points`, `position`, `preferredHeight`, `preferredWidth`,
-`presentationFrame`, `progress`, `region`, `role`, `rotation`, `rotationX`,
-`rotationY`, `rows`, `rowSpacing`, `scale`, `scaleX`, `scaleY`, `scrollOffset`,
-`selectedIndex`, `selectedItems`, `selectedTab`, `selection`, `selectionMode`,
-`shape`, `shows`, `showsBackButton`, `showsClearButton`, `showsCloseButton`,
-`showsContent`, `showsMenuArrow`, `showsNavigationBar`, `showsSidebar`,
-`showsSidebarToggle`, `showsTitle`, `showsTraffic`, `showsUserLocation`,
-`sidebarBackground`, `sidebarOverlayBackground`, `sidebarOverlays`, `source`,
-`spacing`, `splitLength`, `standsAlone`, `step`, `stroke`, `style`,
-`submitLabel`, `subtitle`, `swipeDirections`, `swipeThreshold`,
-`takesOneTapPerRun`, `tapCount`, `text`, `textCase`, `textColor`,
-`textDecorations`, `textRole`, `time`, `tint`, `title`, `titlePosition`, `to`,
-`tooltip`, `transition`, `transitionID`, `transitionScope`, `translationX`,
-`translationY`, `treatment`, `userAgent`, `value`, `verticalAlignment`,
-`verticalScrollIndicator`, `verticalTextAlignment`, `width`, `windowKind`,
-`windowValue`, `wraps`, `x`, `y`, `zIndex`.
+`horizontalTextAlignment`, `icon`, `icons`, `iconSide`, `iconSize`,
+`iconSpacing`, `ignoresInput`, `ignoresSafeArea`, `imagery`, `inputPurpose`,
+`isAnimating`, `isDraggable`, `isEnabled`, `isFontAutoScalingEnabled`,
+`isMaximizable`, `isMinimizable`, `isOn`, `isOpen`, `isPassword`, `isPresented`,
+`isReadOnly`, `isRefreshEnabled`, `isRefreshing`, `isScrollEnabled`,
+`isSelectable`, `isSpellCheckEnabled`, `isTextPredictionEnabled`, `isVisible`,
+`isZoomEnabled`, `items`, `itemsLayout`, `keyboardShortcut`, `keysTaken`,
+`kind`, `language`, `layoutBodies`, `layoutBody`, `layoutDirection`,
+`layoutFrame`, `letsInputThrough`, `letterSpacing`, `lineAlignment`,
+`lineBreak`, `lineCap`, `lineHeight`, `lineJoin`, `lineSpacing`, `lineWidth`,
+`localDragScope`, `localDropRefused`, `localDropScope`, `location`,
+`longPressDuration`, `margin`, `maximum`, `maximumHeight`, `maximumLength`,
+`maximumLines`, `maximumWidth`, `meaning`, `menuOpening`, `minimum`,
+`minimumHeight`, `minimumWidth`, `mirrorsRightToLeft`, `miterLimit`, `offIcon`,
+`opacity`, `options`, `optionsVersion`, `order`, `orientation`, `orientations`,
+`padding`, `pane`, `panTouchCount`, `parameters`, `pivotX`, `pivotY`,
+`placeholder`, `placeholderColor`, `points`, `position`, `preferredHeight`,
+`preferredWidth`, `presentationFrame`, `progress`, `region`, `role`, `rotation`,
+`rotationX`, `rotationY`, `rows`, `rowSpacing`, `scale`, `scaleX`, `scaleY`,
+`scrollOffset`, `selectedIndex`, `selectedItems`, `selectedTab`, `selection`,
+`selectionMode`, `shape`, `shows`, `showsBackButton`, `showsClearButton`,
+`showsCloseButton`, `showsContent`, `showsMenuArrow`, `showsNavigationBar`,
+`showsSidebar`, `showsSidebarToggle`, `showsTitle`, `showsTraffic`,
+`showsUserLocation`, `sidebarBackground`, `sidebarOverlayBackground`,
+`sidebarOverlays`, `source`, `spacing`, `splitLength`, `standsAlone`, `step`,
+`stroke`, `style`, `submitLabel`, `subtitle`, `swipeDirections`,
+`swipeThreshold`, `takesOneTapPerRun`, `tapCount`, `text`, `textCase`,
+`textColor`, `textDecorations`, `textRole`, `time`, `tint`, `title`,
+`titlePosition`, `to`, `tooltip`, `transition`, `transitionID`,
+`transitionScope`, `translationX`, `translationY`, `treatment`, `userAgent`,
+`value`, `verticalAlignment`, `verticalScrollIndicator`,
+`verticalTextAlignment`, `width`, `windowKind`, `windowValue`, `wraps`, `x`,
+`y`, `zIndex`.
 
 ### Events
 

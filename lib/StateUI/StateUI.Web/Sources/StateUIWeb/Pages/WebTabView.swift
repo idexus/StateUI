@@ -19,8 +19,7 @@ final class WebTabView: WebDOMView {
     let pages = WebLayoutView(arrangement: .layers)
     private var tabs: [WebDOMView] = []
     private var names: [WebDOMView] = []
-    private var pictures: [WebImageView] = []
-    private var words: [WebDOMView] = []
+    private var faces: [WebChoiceFace] = []
 
     init() {
         super.init(tag: "section")
@@ -49,22 +48,17 @@ final class WebTabView: WebDOMView {
         showSelected()
     }
 
-    /// Names the tabs and gives them their pictures - none for an empty name - and shows the one the tree asks for
-    /// among `elements` where the user has not selected another since; answers the tab shown instead of one the tree
-    /// named that went, to tell it.
+    /// Shows `shown` on the strip, each tab's name and picture, and the one the tree asks for among `elements` where the
+    /// user has not selected another since; answers the tab shown instead of one the tree named that went, to tell it.
     @discardableResult
-    func show(_ titles: [String], icons: [HostPicture?], requested: Int?, among elements: [ElementID]) -> Int? {
-        while names.count < titles.count { names.append(name(at: names.count)) }
-        while names.count > titles.count {
+    func show(_ shown: [ShownChoice], requested: Int?, among elements: [ElementID]) -> Int? {
+        while names.count < shown.count { names.append(name(at: names.count)) }
+        while names.count > shown.count {
+            faces.removeLast().release()
             names.removeLast().release()
-            pictures.removeLast().release()
-            words.removeLast().release()
         }
-        for (index, title) in titles.enumerated() {
-            let icon = index < icons.count ? icons[index] : nil
-            pictures[index].apply(picture: icon, aspect: .fit)
-            pictures[index].setShown(icon != nil)
-            WebRelay.setText(words[index].node, title)
+        for (index, tab) in shown.enumerated() {
+            faces[index].show(tab)
             WebRelay.insert(names[index].node, into: strip.node, at: index)
         }
         let asked = selection.ask(requested, among: elements)
@@ -77,11 +71,8 @@ final class WebTabView: WebDOMView {
         let button = WebDOMView(tag: "button")
         button.attribute("type", "button")
         button.attribute("role", "tab")
-        let (picture, said) = (WebImageView(), WebDOMView(tag: "span"))
-        WebRelay.insert(picture.node, into: button.node, at: 0)
-        WebRelay.insert(said.node, into: button.node, at: 1)
-        pictures.append(picture)
-        words.append(said)
+        button.attribute("class", "stateui-tab")
+        faces.append(WebChoiceFace(on: button))
         button.listen("click") { [weak self] in self?.userSelected(index) }
         return button
     }
@@ -104,8 +95,7 @@ final class WebTabView: WebDOMView {
     }
 
     override func release() {
-        for picture in pictures { picture.release() }
-        for said in words { said.release() }
+        for face in faces { face.release() }
         for name in names { name.release() }
         strip.release()
         pages.release()

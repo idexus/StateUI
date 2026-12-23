@@ -213,9 +213,9 @@ extension GTKSidebarView {
 }
 
 extension GTKTabView {
-    /// Shows the tab at `place` as its switcher does: the stack's visible child.
+    /// Chooses the tab at `place` on its bar, as the user does.
     func choose(_ place: Int, on element: MountedElement) throws {
         guard element.children.indices.contains(place) else { throw DriverCannot(.choose(place), on: element) }
-        selectByUser(place)
+        switcher.choose(place)
     }
 }

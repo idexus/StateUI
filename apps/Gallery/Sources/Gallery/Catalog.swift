@@ -194,6 +194,7 @@ final class Catalog {
                 Sample(SliderSample()),
                 Sample(StepperSample()),
                 Sample(PickerSample()),
+                Sample(PickerLabelSample()),
             ] + Self.pickingColors + [
                 Sample(ProgressBarSample()),
                 Sample(SpinnerSample()),

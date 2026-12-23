@@ -255,8 +255,8 @@ blurs nothing inside a window, so a blur stands as its color.
 A tabbed view is a `GtkStack` of its tabs, each named by its page's title,
 in the tree's order - the stack adds a page last alone, so from the first tab
 out of its place each is taken off and added again in turn - and its
-`GtkStackSwitcher` - the captions joined in one control - stands in
-the middle of a bar of its own beneath the header bar of the frame the
+bar of tabs (`GTKTabBarView`), libadwaita's toggle group with each tab's picture
+beside its caption, stands in the middle of a bar of its own beneath the header bar of the frame the
 tabbed view stands in, painted as the header bar is. The header bar keeps its room
 for the title - the host layer's: tabs on a stack name it by their own
 title, else by the page beneath - the selected tab's actions and the window's buttons,
@@ -276,8 +276,11 @@ another tab meanwhile, the switcher is taken back by the frame of the
 stack's page, which held it before - each frame asks where it stands, not
 only whether it was handed the same.
 
-A tab shows its caption alone. The switcher draws a page's icon in place of
-its caption, never beside it, so a tab's picture is not given to it.
+GTK's own `GtkStackSwitcher` draws a page's icon in place of its caption, never
+beside it, and libadwaita's switcher takes an icon of the theme alone, no picture
+of the application's: the toggle group takes either beside the words. The bar
+shows what the stack shows - written as the program's after the user's choice
+too, so the two never part.
 
 ## Menus
 

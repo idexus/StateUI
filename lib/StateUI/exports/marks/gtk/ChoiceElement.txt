@@ -1,7 +1,9 @@
-# revision 5.1
+# revision 7.1
+MenuPicker.icons: – GNOME's menus show words alone, no picture beside them.
 MenuPicker.options: ✅
 MenuPicker.selectedIndex: ✅
 MenuPicker.selectedIndexChanged: ✅
+Picker.icons: ✅
 Picker.options: ✅
 Picker.selectedIndex: ✅
 Picker.selectedIndexChanged: ✅

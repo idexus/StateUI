@@ -506,17 +506,10 @@ final class GTKPagesTests: XCTestCase {
         }
     }
 
-    /// The titles of the pages the tab view's stack holds, in the order its switcher shows them.
+    /// The words the tab view's bar shows, in its order.
     @MainActor
     private static func switcherTitles(_ view: GTKTabView) -> [String] {
-        guard let stack = gtk_stack_switcher_get_stack(view.switcher.widget.opaque) else { return [] }
-        let pages = gtk_stack_get_pages(stack)!
-        defer { g_object_unref(UnsafeMutableRawPointer(pages)) }
-        return (0..<g_list_model_get_n_items(pages)).compactMap { index in
-            guard let page = g_list_model_get_item(pages, index) else { return nil }
-            defer { g_object_unref(page) }
-            return gtk_stack_page_get_title(OpaquePointer(page)).map { String(cString: $0) }
-        }
+        GTKDriver.faces(of: view.switcher).map(\.words)
     }
 
     /// A tab that is a stack shows one bar, the stack's page's, the tabs beneath it: the tabs' frame shows none over

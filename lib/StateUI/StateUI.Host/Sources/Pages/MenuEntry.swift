@@ -147,8 +147,10 @@
         let version = picker.value(.optionsVersion)?.int ?? 0
         let selected = picker.value(.selectedIndex)?.int ?? -1
         let isEnabled = picker.isEffectivelyEnabled
+        let icons = picker.value(.icons).flatMap([ImageSource?].init(memberValue:)) ?? []
         return (picker.value(.options)?.strings ?? []).enumerated().map { index, caption in
             MenuEntry(row: MenuOption(index: index, version: version), of: picker, caption: caption,
+                      icon: PickerOptions.picture(at: index, of: icons),
                       isOn: index == selected, isEnabled: isEnabled)
         }
     }
@@ -195,12 +197,14 @@
         edit = command
     }
 
-    /// The row of `picker`'s group showing the option `row` stands at, in `caption`.
-    private init(row: MenuOption, of picker: MountedElement, caption: String, isOn: Bool, isEnabled: Bool) {
+    /// The row of `picker`'s group showing the option `row` stands at, in `caption` with its `icon`.
+    private init(
+        row: MenuOption, of picker: MountedElement, caption: String, icon: HostPicture?, isOn: Bool, isEnabled: Bool
+    ) {
         kind = .option(row)
         element = picker
         title = caption
-        icon = nil
+        self.icon = icon
         self.isEnabled = isEnabled
         isDestructive = false
         identifier = nil

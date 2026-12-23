@@ -219,6 +219,7 @@ extension AppKitDriver {
         let rows = shownRows(of: picker)
         switch property {
         case .options: return .strings(rows.map(\.title))
+        case .icons: return pictures(rows.map(\.image))
         case .selectedIndex: return (rows.firstIndex { $0.state == .on } ?? -1).memberValue
         case .isEnabled: return rows.allSatisfy(\.isEnabled).memberValue
         default: throw DriverCannot(reading: property, of: picker)

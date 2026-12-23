@@ -669,6 +669,7 @@ swift.conformance PickerKind: Swift.Equatable
 swift.conformance PickerKind: Swift.Hashable
 swift.conformance PickerKind: Swift.RawRepresentable
 swift.conformance PickerKind: Swift.Sendable
+swift.conformance PickerLabelBuilder: Swift.Sendable
 swift.conformance PinchUpdate: Swift.Equatable
 swift.conformance PinchUpdate: Swift.Sendable
 swift.conformance Placed: StateUI.ToolbarItem
@@ -1299,6 +1300,7 @@ swift.enum PageElementContract: enum PageElementContract
 swift.enum PathContract: enum PathContract
 swift.enum PickerContract: enum PickerContract
 swift.enum PickerKind: enum PickerKind
+swift.enum PickerLabelBuilder: @MainActor @resultBuilder enum PickerLabelBuilder
 swift.enum PlaceholderElementContract: enum PlaceholderElementContract
 swift.enum PointsShapeContract: enum PointsShapeContract
 swift.enum PolygonContract: enum PolygonContract
@@ -1614,6 +1616,7 @@ swift.enum.case Orientation.vertical: case vertical
 swift.enum.case PickerKind.menu: case menu
 swift.enum.case PickerKind.radio: case radio
 swift.enum.case PickerKind.segmented: case segmented
+swift.enum.case PickerKind.tabBar: case tabBar
 swift.enum.case PresentationResult.interrupted: case interrupted
 swift.enum.case PresentationResult.notPresented: case notPresented
 swift.enum.case PresentationResult.settled: case settled
@@ -1849,6 +1852,8 @@ swift.init Path.init(_:): @MainActor init(_ data: String)
 swift.init PersistentKey.init(_:): init(_ name: String)
 swift.init Picker.init(_:selection:caption:): @MainActor init<Item>(_ items: [Item], selection: Binding<Item>, caption: (Item) -> String = { "\($0)" }) where Item : Equatable
 swift.init Picker.init(_:selection:caption:): @MainActor init<Item>(_ items: [Item], selection: Binding<Item?>, caption: (Item) -> String = { "\($0)" }) where Item : Equatable
+swift.init Picker.init(_:selection:label:): @MainActor init<Item>(_ items: [Item], selection: Binding<Item>, @PickerLabelBuilder label: (Item) -> Label) where Item : Equatable
+swift.init Picker.init(_:selection:label:): @MainActor init<Item>(_ items: [Item], selection: Binding<Item?>, @PickerLabelBuilder label: (Item) -> Label) where Item : Equatable
 swift.init Placement.init(_:transform:opacity:shade:zIndex:): init(_ bounds: Rect, transform: ViewTransform = .identity, opacity: Double = 1, shade: Double = 0, zIndex: Int = 0)
 swift.init Point.init(x:y:): init(x: Double, y: Double)
 swift.init Polygon.init(_:): @MainActor init(_ points: [Point])
@@ -3326,6 +3331,11 @@ swift.type.method MenuBuilder.buildOptional(_:): @MainActor static func buildOpt
 swift.type.method MotionLaw.eased(_:curve:): static func eased(_ length: Duration, curve: Easing = .cubicOut) -> MotionLaw
 swift.type.method MotionLaw.glide(longest:): static func glide(longest: Duration) -> MotionLaw
 swift.type.method MotionLaw.spring(response:damping:): static func spring(response: Duration = .milliseconds(300), damping: Double = 1) -> MotionLaw
+swift.type.method PickerLabelBuilder.buildBlock(_:): @MainActor static func buildBlock(_ component: Label) -> Label
+swift.type.method PickerLabelBuilder.buildEither(first:): @MainActor static func buildEither(first component: Label) -> Label
+swift.type.method PickerLabelBuilder.buildEither(second:): @MainActor static func buildEither(second component: Label) -> Label
+swift.type.method PickerLabelBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Label) -> Label
+swift.type.method PickerLabelBuilder.buildExpression(_:): @MainActor static func buildExpression(_ expression: Text) -> Label
 swift.type.method SceneBuilder.buildEither(first:): @MainActor static func buildEither(first: SceneBuilder.Declared) -> SceneBuilder.Declared
 swift.type.method SceneBuilder.buildEither(second:): @MainActor static func buildEither(second: SceneBuilder.Declared) -> SceneBuilder.Declared
 swift.type.method SceneBuilder.buildExpression(_:): @MainActor static func buildExpression(_ group: WindowGroup) -> SceneBuilder.Declared
@@ -3417,6 +3427,7 @@ swift.type.property ButtonContract.role: static let role: ElementProperty<Button
 swift.type.property ButtonMenuElementContract.name: static let name: String
 swift.type.property ButtonMenuElementContract.showsMenuArrow: static let showsMenuArrow: ElementProperty<ButtonMenuElementContract, Bool>
 swift.type.property CanvasContract.drawing: static let drawing: ElementProperty<CanvasContract, [DrawCommand]>
+swift.type.property ChoiceElementContract.icons: static let icons: ElementProperty<ChoiceElementContract, [ImageSource?]>
 swift.type.property ChoiceElementContract.name: static let name: String
 swift.type.property ChoiceElementContract.options: static let options: ElementProperty<ChoiceElementContract, [String]>
 swift.type.property ChoiceElementContract.selectedIndex: static let selectedIndex: ElementProperty<ChoiceElementContract, Int>

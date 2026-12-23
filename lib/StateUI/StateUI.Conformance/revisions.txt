@@ -46,8 +46,8 @@ FontElement 9
 winui PageElement 2
 DatePicker 6
 TimePicker 6
-Picker 11
-ChoiceElement 5
+Picker 12
+ChoiceElement 7
 Image 10
 Page 12
 PageElement 8
@@ -123,7 +123,7 @@ WebView 6
 ZStack 6
 Popover 6
 TextualElement 8
-TextAndIconElement 9
+TextAndIconElement 11
 appkit Layout 3
 gtk Layout 2
 web Layout 3
@@ -249,3 +249,6 @@ winui ToolbarSearchField 2
 gtk ToolbarSearchField 2
 gtk ToolbarGroup 2
 web Stepper 2
+MenuPicker 3
+gtk PageElement 2
+gtk IconElement 2

@@ -889,7 +889,6 @@ button, a.stateui-button:where(:not(.stateui-link)), [data-taps] { -webkit-tap-h
   filter: none;
 }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-tab-strip > button { display: inline-flex; align-items: center; gap: 6px; }
-:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-tab-strip > button > img { width: 18px; height: 18px; contain: none; }
 @media (hover: hover) {
   :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-tab-strip > button:hover { color: var(--stateui-text); }
 }
@@ -1140,6 +1139,10 @@ input[type="search"][data-clears="none"]::-webkit-search-cancel-button { -webkit
 }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-segment {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   flex: 1 1 0;
   min-height: 32px;
   margin: 0;
@@ -1159,6 +1162,43 @@ input[type="search"][data-clears="none"]::-webkit-search-cancel-button { -webkit
   color: #ffffff;
 }
 :is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-segment:disabled { opacity: 0.45; cursor: default; }
+/* A choice's picture beside its words: a segment's, a radio button's, a tab's. */
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) :is(.stateui-segment, .stateui-radio, .stateui-tab) > img { width: 18px; height: 18px; contain: none; }
+/* A picker's bar of tabs stands by itself, over what scrolls under it: the window bar's material, round at its ends, its
+   tabs sharing its width, the selected one in the accent. */
+.stateui-tab-bar {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--stateui-surface) 82%, transparent);
+  backdrop-filter: saturate(180%) blur(18px);
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  box-shadow: 0 0 0 1px var(--stateui-line), 0 4px 16px rgb(0 0 0 / 0.14);
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-tab-bar > .stateui-tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-tab-bar > .stateui-tab[aria-checked="true"] {
+  background: color-mix(in srgb, var(--stateui-accent) 16%, transparent);
+  color: var(--stateui-accent);
+}
+:is(.stateui-room, .stateui-sheet-room, .stateui-overlays, .stateui-popover) .stateui-tab-bar > .stateui-tab:disabled { opacity: 0.45; cursor: default; }
 .stateui-radios { display: inline-flex; flex-direction: column; gap: 6px; }
 .stateui-radio { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; -webkit-user-select: none; }
 .stateui-radio[aria-disabled] { opacity: 0.45; cursor: default; }

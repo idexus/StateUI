@@ -202,16 +202,19 @@ extension AndroidDriver {
         case (.fontFamily, is AndroidPickerView):
             throw DriverCannot("read a family", because: "Android's typeface keeps no family's name")
         case (.options, let picker as AndroidPickerView) where picker.kind != .menu:
-            return Java.frame {
-                guard let words = Java.callStaticObject(Self.testPicker, Self.radios, .object(picker.reference)) else {
-                    return [String]()
-                }
-                return (0..<Java.jni.GetArrayLength(Java.env, words)).map { index in
-                    Java.jni.GetObjectArrayElement(Java.env, words, index).map { Java.text($0) } ?? ""
-                }
-            }.memberValue
+            return Self.words(Self.choiceNames, of: picker).memberValue
+        case (.icons, let picker as AndroidPickerView):
+            return .values(Self.words(Self.shownWords, of: picker).indices.map { place in
+                Self.pictures.first { name in
+                    AndroidPictures.bitmap(.file(name)).map { Self.shows($0, at: place, of: picker) } ?? false
+                }.map(MemberValue.string) ?? .nothing
+            })
+        case (.shows, let picker as AndroidPickerView):
+            let words = Self.words(Self.shownWords, of: picker)
+            return TextAndIconReading.said(
+                text: words.contains { !$0.isEmpty }, icon: words.indices.contains { Self.shows(nil, at: $0, of: picker) })
         case (.selectedIndex, let picker as AndroidPickerView) where picker.kind != .menu:
-            return Int(Java.callStaticInt(Self.testPicker, Self.checkedRadio, .object(picker.reference))).memberValue
+            return Int(Java.callStaticInt(Self.testPicker, Self.chosenPlace, .object(picker.reference))).memberValue
         case (.options, let picker as AndroidPickerView): return Array(Self.rows(of: picker).dropFirst()).memberValue
         case (.placeholder, let picker as AndroidPickerView): return Self.rows(of: picker).first?.memberValue
         case (.selectedIndex, let picker as AndroidPickerView):
@@ -394,6 +397,21 @@ extension AndroidDriver {
                 Java.jni.GetObjectArrayElement(Java.env, rows, index).map { Java.text($0) } ?? ""
             }
         }
+    }
+
+    /// The words `read` answers for each option of `picker`.
+    private static func words(_ read: jmethodID, of picker: AndroidPickerView) -> [String] {
+        Java.frame {
+            let words = Java.callStaticObject(testPicker, read, .object(picker.reference))
+            defer { Java.release(local: words) }
+            return Java.texts(words)
+        }
+    }
+
+    /// Whether the option at `place` of `picker` shows `picture`, or any where it is nil.
+    private static func shows(_ picture: JavaObject?, at place: Int, of picker: AndroidPickerView) -> Bool {
+        Java.callStaticBool(
+            testPicker, choiceShows, .object(picker.reference), .int(Int32(place)), .object(picture?.reference))
     }
 
     /// A color Android holds as 0xAARRGGBB.

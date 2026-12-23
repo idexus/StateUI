@@ -15,11 +15,13 @@
         // A bar's item is named by its title on every platform; a button standing for its picture by its words.
         let toggles = Specimens.forms[ToggleContract.name, default: []]
         let button = Specimens.name(ToggleContract.kind, ToggleKind.button)
-        return Specimens.wearing(TextAndIconElementContract.self).filter { !toggles.contains($0) || $0 == button }
+        return Specimens.wearing(TextAndIconElementContract.self)
+            .filter { $0 != PickerContract.name && (!toggles.contains($0) || $0 == button) }
             .flatMap { [besidePicture($0), wordsAlone($0)] }
             + [outOfSightNaming("Button"), outOfSightNaming(button), toggleButtonKeepsItsWords(button)]
             + ["Button", button].map(pictureNotFound)
             + toggles.filter { $0 != button }.flatMap { [toggleStandsAlone($0), toggleOutOfSightNaming($0)] }
+            + PickerFamily.written.proving(TextAndIconElementContract.self)
     }
 
     /// A toggle standing as `specimen`: its words beside it, then its control alone as it says, then its words again.

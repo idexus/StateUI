@@ -9,15 +9,9 @@ import CStateUIAndroid
 /// Design: docs/design/platforms/android/pages.md#tabs
 @MainActor
 final class AndroidTabView: AndroidLayoutView {
-    /// One tab as its row shows it.
-    struct Tab: Equatable {
-        var title: String
-        var picture: HostPicture?
-    }
-
     /// The row's tabs and colors, as the tree says them.
     struct Row: Equatable {
-        var tabs: [Tab] = []
+        var tabs: [ShownChoice] = []
         var background: MemberValue?
         var color: MemberValue?
         var selectedColor: MemberValue?

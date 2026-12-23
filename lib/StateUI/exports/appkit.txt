@@ -124,10 +124,12 @@ Picker
   fontSize
   fontWeight
   horizontalTextAlignment
+  icons
   isOpen
   options
   placeholder
   selectedIndex
+  shows
   textColor
   textRole
   tint

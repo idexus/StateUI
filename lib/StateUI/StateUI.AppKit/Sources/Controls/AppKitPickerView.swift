@@ -19,6 +19,7 @@ final class AppKitPickerView: NSView, AppKitHidingContents, NSMenuDelegate {
     var onSelectionChanged: ((Int) -> Void)?
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
+    var picture: ((HostPicture) -> NSImage?)?
 
     private let button = NSPopUpButton(frame: .zero, pullsDown: false)
     private let placeholder = AppKitPickerPlaceholder()
@@ -82,7 +83,7 @@ final class AppKitPickerView: NSView, AppKitHidingContents, NSMenuDelegate {
     }
 
     func apply(
-        items: [String],
+        items: [ShownChoice],
         selectedIndex: Int,
         writeSelection: Bool,
         title: String?,
@@ -99,7 +100,8 @@ final class AppKitPickerView: NSView, AppKitHidingContents, NSMenuDelegate {
             let write = written.write(items, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
             if let choices = write.options {
                 button.removeAllItems()
-                button.addItems(withTitles: choices)
+                button.addItems(withTitles: choices.map(\.words))
+                for (item, choice) in zip(button.itemArray, choices) { item.image = choice.glyph(picture, tinted: false) }
                 button.menu?.delegate = self
             }
 
@@ -126,7 +128,7 @@ final class AppKitPickerView: NSView, AppKitHidingContents, NSMenuDelegate {
     private func styleItems(font: NSFont, color: NSColor, alignment: NSTextAlignment) {
         for (index, item) in button.itemArray.enumerated() {
             item.attributedTitle = styled(
-                written.options[index],
+                written.words[index],
                 font: font,
                 color: color,
                 alignment: alignment)
@@ -150,8 +152,13 @@ final class AppKitPickerView: NSView, AppKitHidingContents, NSMenuDelegate {
             ])
     }
 
+    /// The placeholder while none is selected, and of the one that is its picture, its words or both, as it shows; the list's
+    /// rows are read, and say their words beside their pictures whatever the field shows.
     private func updatePlaceholder() {
-        placeholder.isHidden = button.indexOfSelectedItem >= 0
+        let selected = button.indexOfSelectedItem
+        placeholder.isHidden = selected >= 0
+        guard written.options.indices.contains(selected), button.selectedItem?.image != nil else { return button.imagePosition = .noImage }
+        button.imagePosition = written.options[selected].showsWords ? .imageLeading : .imageOnly
     }
 
     private func setOpen(_ open: Bool) {

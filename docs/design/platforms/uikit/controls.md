@@ -36,8 +36,8 @@ its words, the label beside it left out (`UIKitAccessibilityPresenting`).
 ## Pickers
 
 A Picker is UIKit's pop-up button: its menu holds the choices, the selected one
-ticked and its caption on the button, and the picker's title stands there
-while nothing is selected, which UIKit's own selection-changing button cannot
+ticked and its picture and caption on the button, and the picker's title stands
+there while nothing is selected, which UIKit's own selection-changing button cannot
 say, so the host keeps the tick itself. Its caption takes the font and color
 the tree gives it, as a button's title does, and its tint colors the arrow
 beside it alone. A menu cannot be opened from code, so a picker's `isOpen` is
@@ -47,6 +47,20 @@ A DatePicker and a TimePicker are UIKit's date picker, compact. A day of the
 calendar and a time of the clock belong to no zone, so the picker counts and
 shows them in the Gregorian calendar at UTC: the day the user picks is the day
 the tree reads. It draws its words in its own font and color.
+
+## A bar of tabs that picks
+
+A picker of the kind `.tabBar` is UIKit's `UITabBar` with no controller over it
+(`UIKitTabBarPickerView`): the bar measures, floats and draws itself as a tabbed
+view's does, an item for each option written by the one rule both take
+(`UITabBarItem.show`). It hears only the user's selection.
+
+A symbol is a template, and turned into pixels it loses the color of what holds
+it: a menu's row, a button and a radio button's words take the symbol itself,
+sized by their font, and a segment and a tab, which tint what they are given, a
+drawing of it at a tab's height. A segment draws words or a picture and never
+both; a picture alone carries the option's words as its own
+`accessibilityLabel`.
 
 ## A field and its words
 

@@ -179,7 +179,9 @@ final class ControlTests: XCTestCase {
 
 
             ControlCase("Picker", source: "Picker.swift",
-                Picker(["Small", "Medium", "Large"], selection: State(wrappedValue: "Medium").projectedValue)
+                Picker(["Small", "Medium", "Large"], selection: State(wrappedValue: "Medium").projectedValue) {
+                    Label($0, icon: .home)
+                }
                     .placeholder("Size")
                     .kind(.segmented)
                     .tint(.gray)

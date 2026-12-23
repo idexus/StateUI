@@ -110,6 +110,27 @@ final class APIAccessTests: XCTestCase {
         }
     }
 
+    /// A picker's value says exactly one view, its words with a picture or without: a value left without one, two of them and
+    /// another control do not compile.
+    func testAPickersValueSaysOneLabelOrText() throws {
+        try clients { check in
+            func picker(_ said: String) -> String {
+                Self.onActor("""
+                    let one = State(wrappedValue: 1)
+                    _ = Picker([1, 2], selection: one.projectedValue) { item in
+                    \(said)
+                    }
+                    """)
+            }
+            XCTAssertNil(try check(picker(#"if item == 1 { Label("One", icon: .home) } else { Text("Two") }"#)))
+            for refused in [
+                #"if item == 1 { Text("One") }"#, #"Text("One"); Text("Two")"#, #"Button("One") {}"#,
+            ] {
+                XCTAssertNotNil(try check(picker(refused)), "\(refused) compiles")
+            }
+        }
+    }
+
     /// A bar takes room and no line - its groups stand apart already - and a group of a bar takes neither: neither
     /// compiles there.
     func testABarTakesRoomAndNoLine() throws {

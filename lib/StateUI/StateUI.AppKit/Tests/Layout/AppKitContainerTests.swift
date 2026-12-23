@@ -65,7 +65,7 @@ final class AppKitContainerTests: XCTestCase {
         let tab = NSView()
         containers.append(("tabbed view", tabs, {
             tabs.setItems(
-                [AppKitTab(id: .named("one"), layout: item(tab), title: "One", image: nil)],
+                [AppKitTab(id: .named("one"), layout: item(tab), tab: ShownChoice("One", picture: nil), image: nil)],
                 requestedIndex: 0)
         }))
 

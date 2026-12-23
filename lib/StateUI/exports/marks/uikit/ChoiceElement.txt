@@ -1,7 +1,9 @@
-# revision 5.1
+# revision 7.1
+MenuPicker.icons: ✅
 MenuPicker.options: ✅
 MenuPicker.selectedIndex: ✅
 MenuPicker.selectedIndexChanged: ✅
+Picker.icons: ✓ choose on Picker: the host's choice called, not the menu's action
 Picker.options: ✓ read options of Picker: the options the host wrote, not the menu's
 Picker.selectedIndex: ✓ choose on Picker: the host's choice called, not the menu's action
 Picker.selectedIndexChanged: ✓ choose on Picker: the host's choice called, not the menu's action

@@ -20,11 +20,6 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
         leftScreen?()
     }
 
-    /// How tall a tab's picture stands - UIKit's icon size for a tab - and on a tab bar made low by a phone on its
-    /// side.
-    static let glyphHeight = 25.0
-    static let lowGlyphHeight = 18.0
-
     /// Which tab the controller shows.
     private(set) var selection = TabSelection()
 
@@ -53,23 +48,15 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
         onBarResized?()
     }
 
-    /// The tabs, each its controller, its title and its picture, and the tab the tree asks for, where the user has
+    /// The tabs, each its controller and what its bar shows of it, and the tab the tree asks for, where the user has
     /// not selected another since; answers the tab shown instead of one the tree named that went, to tell it.
     @discardableResult
-    func show(_ tabs: [(id: ElementID, controller: UIViewController, title: String, icon: HostPicture?)], requested: Int?) -> Int? {
+    func show(_ tabs: [(id: ElementID, controller: UIViewController, tab: ShownChoice)], requested: Int?) -> Int? {
         let controllers = tabs.map(\.controller)
         if !(viewControllers ?? []).elementsEqual(controllers, by: ===) {
             setViewControllers(controllers, animated: false)
         }
-        for tab in tabs {
-            let item = tab.controller.tabBarItem!
-            if item.title != tab.title { item.title = tab.title }
-            let icon = tab.icon
-            if item.image?.accessibilityIdentifier != icon?.identity {
-                item.image = icon.flatMap { UIKitRuntime.glyph($0, height: Self.glyphHeight) }
-                item.landscapeImagePhone = icon.flatMap { UIKitRuntime.glyph($0, height: Self.lowGlyphHeight) }
-            }
-        }
+        for tab in tabs { tab.controller.tabBarItem.show(tab.tab) }
         let asked = selection.ask(requested, among: tabs.map(\.id))
         if let shown = selection.shown(among: controllers.count), selectedIndex != shown { selectedIndex = shown }
         return asked.tell

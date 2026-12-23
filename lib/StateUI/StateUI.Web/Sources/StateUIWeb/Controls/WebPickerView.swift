@@ -5,7 +5,7 @@
 @_spi(Host) import StateUIHost
 
 /// A Picker: the browser's `<select>`, its title an `<option>` first - shown in the field while nothing is selected,
-/// left out of the open list - then an `<option>` for each option, saying the option the user selects.
+/// left out of the open list - then an `<option>` for each option, its words, saying the option the user selects.
 /// Design: docs/design/platforms/web/controls.md#a-picker
 @MainActor
 final class WebPickerView: WebDOMView, WebWordsView {
@@ -32,14 +32,14 @@ final class WebPickerView: WebDOMView, WebWordsView {
     override var isControl: Bool { true }
 
     /// The options and the tree's selection, each written only where the tree changed it, and the title.
-    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title words: String?) {
+    func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool, title words: String?) {
         WebRelay.setText(title.node, words ?? "")
         let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
         if let shown = write.options {
             for option in self.options { option.release() }
-            self.options = shown.enumerated().map { index, words in
+            self.options = shown.enumerated().map { index, choice in
                 let option = WebDOMView(tag: "option")
-                WebRelay.setText(option.node, words)
+                WebRelay.setText(option.node, choice.words)
                 WebRelay.insert(option.node, into: node, at: index + 1)
                 return option
             }

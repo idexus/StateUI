@@ -16,6 +16,7 @@ extension UIKitRegistrations {
             case .menu: UIKitPickerView()
             case .segmented: UIKitSegmentedPickerView()
             case .radio: UIKitRadioPickerView()
+            case .tabBar: UIKitTabBarPickerView()
             }
             picker.onSelectionChanged = { place in
                 reports.report(ChoiceElementContract.selectedIndex, place, as: ChoiceElementContract.selectedIndexChanged)
@@ -24,10 +25,10 @@ extension UIKitRegistrations {
             picker.onClosed = { reports.raise(PopupElementContract.closed) }
             return picker
         }, members: { (picker: Registration<PickerContract, UIView>) in
-            picker.applies(
-                ChoiceElementContract.options, ChoiceElementContract.selectedIndex, PlaceholderElementContract.placeholder) { view, values in
+            picker.applies(PickerOptions.members, PlaceholderElementContract.placeholder) { view, values in
                 (view as! any UIKitChoosing).setOptions(
-                    values[ChoiceElementContract.options] ?? [], selectedIndex: values[ChoiceElementContract.selectedIndex] ?? -1,
+                    PickerOptions.offered(by: values, oneOfTwo: view is UIKitSegmentedPickerView),
+                    selectedIndex: values[ChoiceElementContract.selectedIndex] ?? -1,
                     writeSelection: values.changed(ChoiceElementContract.selectedIndex), title: values[PlaceholderElementContract.placeholder])
             }
             picker.applies(

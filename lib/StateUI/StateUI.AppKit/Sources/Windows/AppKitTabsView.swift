@@ -8,18 +8,11 @@ import AppKit
 /// The tabs a window shows beneath its toolbar for the tabbed view it serves.
 @MainActor
 struct AppKitWindowTabs {
-    let titles: [String]
-    let images: [NSImage?]
+    let tabs: [ShownChoice]
+    /// The native image for a tab's picture.
+    let picture: (HostPicture) -> NSImage?
     let selected: Int
     let select: (Int) -> Void
-
-    /// Whether two show the same tabs. The selection is written on the
-    /// standing control.
-    func draws(like other: AppKitWindowTabs) -> Bool {
-        titles == other.titles
-            && images.count == other.images.count
-            && zip(images, other.images).allSatisfy { $0 === $1 }
-    }
 }
 
 /// Where a window's tabs stand, and what they are.
@@ -64,9 +57,7 @@ final class AppKitTabsView: NSView {
 
     override init(frame frameRect: NSRect) {
         super.init(frame: frameRect)
-        control.trackingMode = .selectOne
-        control.segmentDistribution = .fillEqually
-        control.borderShape = .capsule
+        control.dressAsTabs()
         control.target = self
         control.action = #selector(chose(_:))
         addSubview(control)
@@ -82,16 +73,9 @@ final class AppKitTabsView: NSView {
     /// Shows exactly these tabs. The segments are written when they draw
     /// differently; the selection is written on the standing control.
     func apply(_ next: AppKitWindowTabs) {
-        let drawsAlike = tabs.map { next.draws(like: $0) } ?? false
+        let drawsAlike = tabs?.tabs == next.tabs
         tabs = next
-
-        if !drawsAlike {
-            control.segmentCount = next.titles.count
-            for index in next.titles.indices {
-                control.setLabel(next.titles[index], forSegment: index)
-                control.setImage(next.images[index].map { $0.glyph(tinted: true) }, forSegment: index)
-            }
-        }
+        if !drawsAlike { control.show(next.tabs, picture: next.picture) }
 
         control.selectedSegment = next.selected
 

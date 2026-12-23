@@ -187,7 +187,7 @@ final class AppKitAccessibilityTests: XCTestCase {
         for element in Specimens.wearing(VisualElementContract.self) {
             check(element) { Specimens.view(element, $0) }
         }
-        for kind in [PickerKind.segmented, .radio] {
+        for kind in PickerKind.allCases where kind != .menu {
             check("Picker(\(kind))") { Specimens.view("Picker", $0 + [Write(PickerContract.kind, kind)]) }
         }
         for layout in ["Grid", "ScrollView", "SplitView", "Stack", "ZStack", "Layout"] {

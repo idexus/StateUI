@@ -39,6 +39,7 @@ extension UIKitDriver {
             let rows = menuRows(of: element)
             switch property {
             case .options: return .strings(rows.map(\.title))
+            case .icons: return Self.pictures(rows.map(\.image))
             case .selectedIndex: return (rows.firstIndex { $0.state == .on } ?? -1).memberValue
             case .isEnabled: return rows.allSatisfy { !$0.attributes.contains(.disabled) }.memberValue
             default: throw DriverCannot(reading: property, of: element)

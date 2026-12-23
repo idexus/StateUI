@@ -97,6 +97,7 @@ enum WinUIRealization {
         .complete(EnabledElementContract.isEnabled, on: MenuItemContract.self),
         .complete(EnabledElementContract.isEnabled, on: MenuToggleContract.self),
         .complete(ChoiceElementContract.options, on: MenuPickerContract.self),
+        .complete(ChoiceElementContract.icons, on: MenuPickerContract.self),
         .complete(ChoiceElementContract.selectedIndex, on: MenuPickerContract.self),
         .complete(ChoiceElementContract.selectedIndexChanged, on: MenuPickerContract.self),
         .complete(EnabledElementContract.isEnabled, on: MenuPickerContract.self),

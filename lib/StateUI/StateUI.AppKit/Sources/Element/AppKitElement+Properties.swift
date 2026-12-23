@@ -21,7 +21,8 @@ extension AppKitElement {
             // it. A registration is made once for the process and has no
             // runtime to ask, so a view that draws pictures is given the way
             // to resolve one here, where it is made.
-            if let drawing = registered as? any AppKitPictureResolving {
+            if let drawing = (registered as? any AppKitPictureResolving)
+                ?? (registered.standingControl as? any AppKitPictureResolving) {
                 drawing.picture = { [weak self] picture in self?.host?.image(picture) }
             }
 

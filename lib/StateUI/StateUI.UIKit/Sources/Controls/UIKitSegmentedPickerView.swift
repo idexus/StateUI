@@ -6,8 +6,9 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A picker offering its values as segments: UIKit's segmented control, which tells only the user's selection.
-/// Design: docs/design/views/controls.md#a-pickers-kind
+/// A picker offering its values as segments: UIKit's segmented control, which tells only the user's selection. A segment draws
+/// words or a picture, never both: its words name the picture it shows for them.
+/// Design: docs/design/views/controls.md#a-pickers-options
 @MainActor
 final class UIKitSegmentedPickerView: UISegmentedControl, UIKitChoosing {
     var onSelectionChanged: ((Int) -> Void)?
@@ -19,7 +20,7 @@ final class UIKitSegmentedPickerView: UISegmentedControl, UIKitChoosing {
 
     private(set) var title: String?
 
-    var options: [String] { written.options }
+    var options: [ShownChoice] { written.options }
     var selectedIndex: Int? { selectedSegmentIndex == UISegmentedControl.noSegment ? nil : selectedSegmentIndex }
 
     init() {
@@ -35,11 +36,17 @@ final class UIKitSegmentedPickerView: UISegmentedControl, UIKitChoosing {
         fatalError("UIKitSegmentedPickerView is made in code")
     }
 
-    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title: String?) {
+    func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool, title: String?) {
         let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
         if let shown = write.options {
             removeAllSegments()
-            for (place, caption) in shown.enumerated() { insertSegment(withTitle: caption, at: place, animated: false) }
+            for (place, option) in shown.enumerated() {
+                if let picture = option.image(height: UIKitPickerView.pictureHeight, onABar: true) {
+                    insertSegment(with: picture, at: place, animated: false)
+                } else {
+                    insertSegment(withTitle: option.words, at: place, animated: false)
+                }
+            }
         }
         if write.writesSelection { selectedSegmentIndex = write.selectedIndex ?? UISegmentedControl.noSegment }
         self.title = title

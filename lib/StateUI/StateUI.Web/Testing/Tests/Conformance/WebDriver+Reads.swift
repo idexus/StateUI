@@ -100,6 +100,13 @@ extension WebDriver {
             return .some(try WebBrowser.number("e.selectedIndex - 1", on: e).flatMap { $0 < 0 ? nil : Int($0).memberValue })
         case (.options, is WebPickerView): return try words("[...e.options].slice(1).map((o) => o.text)", on: e).memberValue
         case (.options, is WebChoiceGroupView): return try words("[...e.children].map((c) => c.textContent)", on: e).memberValue
+        case (.icons, is WebChoiceGroupView):
+            let count = Int(try WebBrowser.number("e.children.length", on: e) ?? 0)
+            return .values(try (0..<count).map { try picture("e.children[\($0)].querySelector('img')", on: e) ?? .nothing })
+        case (.shows, is WebChoiceGroupView):
+            return TextAndIconReading.said(
+                text: try WebBrowser.truth("[...e.querySelectorAll('span')].some((s) => !s.hidden)", on: e),
+                icon: try WebBrowser.truth("!!e.querySelector('img')", on: e))
         case (.selectedIndex, is WebChoiceGroupView):
             let checked = "[...e.children].findIndex((c) => c.getAttribute('aria-checked') === 'true' || !!c.querySelector('input:checked'))"
             return .some(try WebBrowser.number(checked, on: e).flatMap { $0 < 0 ? nil : Int($0).memberValue })
@@ -216,9 +223,7 @@ extension WebDriver {
         case (_, .icon) where tab(of: element) != nil:
             guard let (tabs, place) = tab(of: element), let view = (tabs.native as? WebElement)?.view else { return nil }
             let picture = ":scope > .stateui-tab-strip > [role=tab]"
-            return .some(try WebBrowser.evaluate(
-                "((t) => t && !t.querySelector('img').hidden ? t.querySelector('img').dataset.source : null)(e.querySelectorAll('\(picture)')[\(place)])",
-                on: view.node).map { .string($0) })
+            return .some(try self.picture("e.querySelectorAll('\(picture)')[\(place)]?.querySelector('img')", on: view.node))
         default: return nil
         }
     }

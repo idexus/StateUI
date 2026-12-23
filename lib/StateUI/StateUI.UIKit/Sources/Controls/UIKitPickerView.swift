@@ -6,8 +6,8 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// A Picker: UIKit's own pop-up button - its menu the options, the selected one ticked and its caption on the
-/// button, the picker's title there while none is selected. The user's selection is reported; the program's is
+/// A Picker: UIKit's own pop-up button - its menu the options, each its words after its picture, the selected one ticked and
+/// shown on the button, the picker's title there while none is selected. The user's selection is reported; the program's is
 /// only shown.
 @MainActor
 final class UIKitPickerView: UIButton {
@@ -18,6 +18,9 @@ final class UIKitPickerView: UIButton {
     var onOpened: (() -> Void)?
     var onClosed: (() -> Void)?
 
+    /// How tall the selected option's picture stands on the button.
+    static let pictureHeight = 20.0
+
     /// The options and the selection as the tree last wrote them (`PickerOptions`).
     private var written = PickerOptions()
 
@@ -27,7 +30,7 @@ final class UIKitPickerView: UIButton {
     /// What the button says while nothing is selected.
     private(set) var title: String?
 
-    var options: [String] { written.options }
+    var options: [ShownChoice] { written.options }
 
     init() {
         super.init(frame: .zero)
@@ -54,7 +57,7 @@ final class UIKitPickerView: UIButton {
     }
 
     /// The options, the tree's selection - written only where the tree changed it or the options - and the title.
-    func setOptions(_ options: [String], selectedIndex: Int, writeSelection: Bool, title: String?) {
+    func setOptions(_ options: [ShownChoice], selectedIndex: Int, writeSelection: Bool, title: String?) {
         let write = written.write(options, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
         if write.writesSelection { self.selectedIndex = write.selectedIndex }
         self.title = title
@@ -87,15 +90,21 @@ final class UIKitPickerView: UIButton {
     }
 
     private func showMenu() {
-        tapMenu.offer(UIMenu(children: written.options.enumerated().map { place, caption in
-            UIAction(title: caption, state: place == selectedIndex ? .on : .off) { [weak self] _ in
+        // A list is read: its rows say their words whatever the button shows.
+        tapMenu.offer(UIMenu(children: written.options.enumerated().map { place, option in
+            UIAction(
+                title: option.words, image: option.picture.flatMap(UIKitRuntime.image), state: place == selectedIndex ? .on : .off
+            ) { [weak self] _ in
                 self?.userSelected(place)
             }
         }), on: self, dragged: isDragged)
     }
 
     private func showCaption() {
-        configuration?.title = selectedIndex.map { written.options[$0] } ?? title ?? ""
+        let selected = selectedIndex.map { written.options[$0] }
+        configuration?.title = selected?.shownWords ?? title ?? ""
+        configuration?.image = selected?.image(height: Self.pictureHeight, onABar: false)
+        configuration?.imagePadding = 6
     }
 
     override func contextMenuInteraction(

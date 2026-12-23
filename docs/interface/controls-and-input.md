@@ -681,8 +681,8 @@ caption, its description unless the picker is given one. The list can change
 its order and the selection stays the value it was; a state that may hold
 nothing is optional, and the placeholder shows while it is nil. A picker
 offers its values as the platform's menu unless it says otherwise -
-`.segmented`, a row of segments for a few short values, or `.radio`, a radio
-button for each:
+`.segmented`, a row of segments for a few short values, `.radio`, a radio
+button for each, or `.tabBar`, the platform's bar of tabs:
 
 ```swift
 enum Span: String, CaseIterable { case day = "Day", week = "Week", month = "Month" }
@@ -699,6 +699,79 @@ VStack {
         .kind(.radio)
 }
 ```
+
+A value shows by a `Label` where it has a picture and by a `Text` where it has
+none, one list holding both. The picker takes the words and the picture and
+shows them its own way; `.shows(_:)` asks for one of the two, words out of
+sight still naming the value to assistive technology:
+
+```swift
+enum Place: CaseIterable { case home, search, anywhere }
+
+@State var place = Place.home
+
+VStack {
+    Picker(Place.allCases, selection: $place) { place in
+        switch place {
+        case .home: Label("Home", icon: .home)
+        case .search: Label("Search", icon: .search)
+        case .anywhere: Text("Anywhere")
+        }
+    }
+
+    Picker(Place.allCases, selection: $place) { Label("\($0)", icon: .star) }
+        .kind(.segmented)
+        .shows(.iconOnly)
+}
+```
+
+The closure is a `PickerLabelBuilder`: a `switch` or an `if/else` saying exactly
+one `Label` or `Text` for each value, or a function returning a `Label`; a value
+left without one does not compile. Whatever else is written on that label is
+left out, which is said. Where a
+platform draws one of the two alone - a segment on an iPhone holds words or a
+picture - `.shows(.iconOnly)` asks for the picture. A browser's own list holds
+words alone.
+
+`.kind(.tabBar)` stands the bar of tabs a tabbed view has by itself, wherever
+the picker does. Over a page's rows it floats at the foot, the rows running
+under it:
+
+```swift
+enum Shelf: CaseIterable { case books, films }
+
+struct Library: View {
+    @State private var shelf = Shelf.books
+
+    var body: some View {
+        ItemsView(1...60) { Text("\(shelf) \($0)") }
+            .ignoresSafeArea(.bottom)
+            .safeAreaInset(edge: .bottom) {
+                Picker(Shelf.allCases, selection: $shelf) { shelf in
+                    switch shelf {
+                    case .books: Label("Books", icon: .star)
+                    case .films: Label("Films", icon: .play)
+                    }
+                }
+                .kind(.tabBar)
+                .margin(horizontal: 16, vertical: 8)
+            }
+    }
+}
+```
+
+The bar looks like a tabbed view's and means something else:
+
+| | `Picker` as `.tabBar` | `TabView` |
+| --- | --- | --- |
+| Selects | a value of the application's | one of its pages |
+| Shows pages | none: the page around it reads the state | one for each tab, each kept as it was left |
+| Holds navigation | none | a stack and a path in a tab |
+| Stands | in any layout, at any size | as a page's or a window's arrangement |
+
+[Picker](../controls/Picker.md) says the whole of its use: its values, its forms, what
+hears it, its list, menus and bars. Filter or switch what one page shows with a picker; give the parts of an
+application a [`TabView`](navigation-and-presentation.md#tabs).
 
 The application owns the selected value: one choice of several is a picker,
 offered as radio buttons where `.radio` says so, and the one state holding its

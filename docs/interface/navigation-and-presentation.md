@@ -154,6 +154,9 @@ Tab identity is the tab value, not its position, so
 reordering distinct values retains their pages. Repeating a tab value would
 claim one identity twice and is invalid application data.
 
+A bar of tabs that selects a value and shows no pages of its own is a
+[`Picker` of the kind `.tabBar`](controls-and-input.md#choices-and-ranges).
+
 A tab can contain its own `NavigationStack` and path. That arrangement keeps a
 separate stack per tab because each path belongs to the application's state,
 not to the tab host.

@@ -483,8 +483,13 @@ A browser has no segmented control, so a picker offered as segments is the
 Web's own: a `radiogroup` of buttons, each a `radio` in ARIA, standing in one
 rounded frame with the one selected in the accent (`.stateui-segment`). One
 offered as radio buttons is a column of the browser's radio buttons in their
-labels (`.stateui-radio`). Both are `WebChoiceGroupView`, which checks the
-tree's selection without an event and tells the user's.
+labels (`.stateui-radio`). One offered as a bar of tabs is a `radiogroup` too -
+it picks a value and controls no panel, so its buttons are radios and not
+tabs - round at its ends, on the window bar's material (`.stateui-tab-bar`). All
+are `WebChoiceGroupView`, which checks the
+tree's selection without an event and tells the user's. A choice's picture and
+words stand on its button as on a tabbed view's tab (`WebChoiceFace`); a
+`<select>` holds words alone.
 
 ## Icons
 

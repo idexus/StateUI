@@ -127,11 +127,13 @@ Picker
   fontSize
   fontWeight
   horizontalTextAlignment
+  icons
   isFontAutoScalingEnabled
   isOpen
   options
   placeholder
   selectedIndex
+  shows
   textColor
   textRole
   tint

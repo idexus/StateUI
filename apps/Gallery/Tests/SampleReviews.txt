@@ -102,6 +102,7 @@ PageFootSample.swift 4e028b35a24dab1c
 PanSample.swift 2c9ca8c43bd035b6
 PanelHeaderSample.swift 43433e348ad720ac
 PersistentStateSample.swift 59ff836e4d9457bb
+PickerLabelSample.swift d3a1f7f17cccb6b7
 PickerSample.swift 03fb23dacf758769
 PinchSample.swift 4ae7d4e3d60fc980
 PlatformSupportSample.swift bb86f919e5a8d199

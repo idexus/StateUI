@@ -459,16 +459,17 @@ final class TextRulesTests: XCTestCase {
     /// options - a place no option stands at is none.
     func testAPickersSelectionIsWrittenOnlyWhereTheTreeChangedIt() {
         var picker = PickerOptions()
-        let first = picker.write(["S", "M"], selectedIndex: 1, selectedIndexChanged: false)
-        XCTAssertEqual(first.options, ["S", "M"])
+        let sizes = ["S", "M"].map { ShownChoice($0, picture: nil) }
+        let first = picker.write(sizes, selectedIndex: 1, selectedIndexChanged: false)
+        XCTAssertEqual(first.options, sizes)
         XCTAssertTrue(first.writesSelection, "new options bring their selection")
         XCTAssertEqual(first.selectedIndex, 1)
 
-        let again = picker.write(["S", "M"], selectedIndex: 0, selectedIndexChanged: false)
+        let again = picker.write(sizes, selectedIndex: 0, selectedIndexChanged: false)
         XCTAssertNil(again.options)
         XCTAssertFalse(again.writesSelection, "the user's selection is not argued with")
 
-        let program = picker.write(["S", "M"], selectedIndex: 5, selectedIndexChanged: true)
+        let program = picker.write(sizes, selectedIndex: 5, selectedIndexChanged: true)
         XCTAssertTrue(program.writesSelection)
         XCTAssertNil(program.selectedIndex, "a place no option stands at is none")
     }

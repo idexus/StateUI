@@ -44,7 +44,7 @@ final class WinUIPickerViewTests: XCTestCase {
     func testThePickersOptionsReadBackWhole() throws {
         try onUIThread {
             let options = ["", "a\nb", "c"]
-            for kind in [PickerKind.menu, .segmented, .radio] {
+            for kind in PickerKind.allCases {
                 let selected = State(wrappedValue: "c")
                 let host = WinUIRuntime.running { Picker(options, selection: selected.projectedValue).kind(kind) }
                 let picker = try XCTUnwrap(host.views(WinUIPickerView.self).first)

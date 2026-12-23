@@ -315,9 +315,12 @@ extension WinUIButtonView {
 
 extension WinUIPickerView {
     /// The options the picker holds, as WinUI has them, each whole.
-    var options: [String] {
+    var options: [String] { eachOption("name") }
+
+    /// What each option holds of `what` (`stateui_winui_picker_option_at`).
+    func eachOption(_ what: String) -> [String] {
         (0..<stateui_winui_picker_option_count(handle)).map { index in
-            WinUIStrings.read { stateui_winui_picker_option_at(handle, index, $0, $1) }
+            WinUIStrings.read { stateui_winui_picker_option_at(handle, index, what, $0, $1) }
         }
     }
 }
