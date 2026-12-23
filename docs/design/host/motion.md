@@ -180,8 +180,8 @@ host layer keeps one group for each (`PresentationChanges`, the tree's
   before the patch    each change finds its view by its place, as it stands now
                       none, or one that left: `applied` answered false, `settled` `.notPresented`
                       else a group opens on that view's mount
-                      and takes the runs born since the render before, of the states its writes
-                      sent that are shown under the view
+                      and takes the runs born since the render before, of the numbers its writes
+                      sent, of states shown under the view
   the patch applied   a property set moving on that mount or under it joins every open group
                       each element under it the patch says something of is remembered
   after the patch     `applied` is answered; a group whose patch reached nothing settles at once
@@ -202,8 +202,8 @@ host layer keeps one group for each (`PresentationChanges`, the tree's
 
 A member is a described motion - a property the patch moved under the
 view's motion, an entry's numbers and a kept exit's among them - or a place
-on its way (`TravelingLayouts`), a run of a state's channel, or the way of a layout's
-children to the places its program puts them. Each tells its birth and its end
+on its way (`TravelingLayouts`), a run of a state's channel, or the way of one child
+of a custom layout to the place its program puts it. Each tells its birth and its end
 (`born`, `ended`), which is all a group hears. A kept exit's numbers are born as the
 patch drops the view, so the view that left is waited for until its exit
 lands ([a view kept as it leaves](tree.md#a-view-kept-as-it-leaves)); how
@@ -230,23 +230,37 @@ born since the render before, and one born later - a channel the render
 itself attached - is taken within the group's window. A state shown by no
 view under the handle's is no part of the change, whoever wrote it.
 
+A state's change says which numbers of it the writes sent (`HostSentState.lanes`), and a
+run says which travel in it, so a group takes the runs of those numbers alone: another
+number of the same state goes its own way beside them, whoever sent it. A value the
+state had already sends nothing. The states converted from one a change writes are sent
+with it.
+
 A layout's program moves views no run tells of: each goes to its place on its own way
 ([bodies](layout.md#bodies)), and may set out with no parameter moving, or go on past
-their end. The group waits for those views, never for the parameters, which somebody else
-may keep moving:
+their end. The group waits for the ways its change started, each a member of its own by
+its number ([a way waited for](layout.md#a-way-waited-for)) - never for the layout whole,
+nor for its parameters, which somebody else may keep moving:
 
-- another description puts them elsewhere: the layout says it as it is asked
-  (`describedAnew`, `LayoutProgramChange.described`) - the changes whose patch described
-  it wait until its children stand, and one that waited for their way before is
-  interrupted, as by any movement sent elsewhere; the same description built again, its
-  motion having set out from another place, is no other, and neither is a room that moves
-  beside it: a description is measured in the room the last frame stood in;
-- a state of the change arrived - its run at its end, at once, by an engine, or as a hand
-  let go: the children of each layout it runs that are still on their way are waited for,
-  looked at once as the arrival is shown (`childrenStillMove`).
+- another description puts views elsewhere: as the program is asked, the layout says
+  which (`PresentationChanges.described`). The changes whose patch described it, until it
+  is asked once (`Group.descriptions`), wait for the way of each; one that waited for such
+  a view's way before is interrupted, as by any movement sent elsewhere. A view the
+  description leaves where it was going interrupts nobody. The same description built
+  again, its motion having set out from another place, is no other, and neither is a room
+  that moves beside it: a description is measured in the room the last frame stood in;
+- numbers the change sent arrived - their run at its end, at once, by an engine, or as a
+  hand let go: the views they carry along in each layout they run (`carriedChildren`) come
+  on behind, and are waited for, looked at once as the arrival is shown
+  (`childrenFollow`). The numbers sent on meanwhile send those views past where the change
+  sent them, and interrupt it as they would its run;
+- a view gone before it came to its place never comes: interrupted. A layout in a room of
+  nothing keeps its ways, which end in their own time.
 
-They stand with the first frame that shows them so (`stand(childrenOf:)`). A child that
-follows its place stands only once whatever moves that place does.
+A way ends as the part of its view's movement that was its own does, though the view's
+place goes on: a view following a place that somebody else keeps moving is never at rest,
+and a change that waited for it to stand would wait for ever.
+
 The layout's own `settled` event is
 told by its rest ([at rest](layout.md#at-rest)) and by nothing of a change: it is the
 layout's, heard whether or not anybody made a change, and once however many did.

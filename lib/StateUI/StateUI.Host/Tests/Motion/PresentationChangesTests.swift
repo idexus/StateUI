@@ -627,6 +627,35 @@ final class PresentationChangesTests: XCTestCase {
                        "stopped at its unfinished destination")
     }
 
+    /// A CHANGE WAITS FOR A STATE CONVERTED FROM THE ONE IT SENT, shown under its view in its place.
+    func testAChangeWaitsForAStateConvertedFromTheOneItSent() throws {
+        let part = State(wrappedValue: 0.0)
+        let panel = Control<Stack>()
+        let clock = WoundClock()
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                Text("panel").translationX(part.projectedValue.convert({ $0 * 100 }, back: { $0 / 100 }))
+            }
+            .control(panel)
+            .motionLaw(.eased(.milliseconds(200), curve: .linear), for: part.projectedValue)
+        })
+        let runtime = HostRuntime(clock: clock, reducesMotion: { false }, makeNative: { _ in NoView() }, log: { _ in })
+        runtime.connectWindow()
+        runtime.pump.turn()
+        func frame(_ time: Double) {
+            runtime.pump.turn()
+            clock.time = time
+            runtime.displayCycle.frame(now: time)
+        }
+
+        frame(0)
+        let change = try panel.presentationChange { part.wrappedValue = 1 }
+        for time in [16.0, 32, 48, 100] { frame(time) }
+        XCTAssertNil(change.answered.settled, "the line is on its way")
+        for time in [400.0, 416, 2_000, 2_016] { frame(time) }
+        XCTAssertEqual(change.answered.settled, .settled)
+    }
+
     /// A CHANGE THAT MOVED NOTHING TAKES NO LATER MOVEMENT of the state it wrote: that one is the change's that made it.
     func testAnAppliedEqualWriteTakesNoLaterRun() throws {
         let (runtime, frame) = sliding()

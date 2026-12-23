@@ -3,12 +3,11 @@
 
 @_spi(Host) import StateUI
 
-/// A change of a layout's description as the element running its program measured it: which change it was, whether
-/// another description made it - else the motion set out from another place - and where it puts each view it moves,
-/// asked where the last frame stood - by the view's key.
+/// A change of a layout's places as the element running its program measured it: which change it was - of another
+/// description, or of another place the motion set out from - and where it puts each view it moves, asked where the last
+/// frame stood - by the view's key.
 struct LayoutProgramChange: Equatable {
     var number: UInt64 = 0
-    var described = false
     var places: [Int: HostPlacement] = [:]
 }
 
@@ -31,8 +30,18 @@ struct LayoutProgramRequest: Equatable {
     /// Where the motion set out, the parameters' numbers as they stood then.
     var from: [Double]?
 
-    /// The last change of the description that moved a view.
+    /// The last change of the places that moved a view.
     private(set) var change = LayoutProgramChange()
+
+    /// The views another description put elsewhere, by key, in order, as the program was last asked; nil where that was no
+    /// other description.
+    private var described: [Int]?
+
+    /// Takes what the description asked since the last take put elsewhere; nil where none was.
+    mutating func takeDescribed() -> [Int]? {
+        defer { described = nil }
+        return described
+    }
 
     /// Asks `program` its places at `samples` in `room`, the motion having set out from `from`. Another
     /// description, or another place the motion set out from, is measured first: asked where the last frame
@@ -45,17 +54,18 @@ struct LayoutProgramRequest: Equatable {
         guard let place = program.place else { return nil }
 
         // Each layout numbers its builds from one: another build is another number, or another layout's.
-        let another = last.map { $0.slot != program.slot || $0.revision != program.revision } ?? false
+        let another = last.map { $0.slot != program.slot || $0.revision != program.revision } ?? true
+        if another { described = [] }
         if let last, another || last.from != from {
-            let before = place(last.samples, from, last.room.width, last.room.height)
-            var places: [Int: HostPlacement] = [:]
-            for view in before.children where last.targets[view.key] != view.target { places[view.key] = view.target }
+            func moved(settingOut from: [Double]) -> [Int: HostPlacement] {
+                let views = place(last.samples, from, last.room.width, last.room.height).children
+                return Dictionary(views.filter { last.targets[$0.key] != $0.target }.map { ($0.key, $0.target) }) { $1 }
+            }
+            let places = moved(settingOut: from)
             if !places.isEmpty {
                 // Built again to say the same, only the other place the motion set out from moved a view.
-                let described = another && (last.from == from
-                    || place(last.samples, last.from, last.room.width, last.room.height).children
-                        .contains { last.targets[$0.key] != $0.target })
-                change = LayoutProgramChange(number: change.number &+ 1, described: described, places: places)
+                if another { described = (last.from == from ? places : moved(settingOut: last.from)).keys.sorted() }
+                change = LayoutProgramChange(number: change.number &+ 1, places: places)
             }
         }
         let answer = place(samples, from, room.width, room.height)

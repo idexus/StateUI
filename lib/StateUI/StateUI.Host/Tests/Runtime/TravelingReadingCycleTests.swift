@@ -216,7 +216,7 @@ final class TravelingReadingCycleTests: XCTestCase {
         let change = Renderer.shared.change(at: [root.id])
         let changes = runtime.tree.changes
         changes.begin(Renderer.shared.takeChanges(), in: runtime.tree)
-        changes.reached(card)
+        changes.reached(card, describesLayout: false)
         changes.close()
         place(180)
 

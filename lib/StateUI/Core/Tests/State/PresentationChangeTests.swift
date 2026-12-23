@@ -66,15 +66,45 @@ final class PresentationChangeTests: XCTestCase {
             fade.wrappedValue = 0
             plain.wrappedValue = true
         }
-        XCTAssertEqual(Renderer.shared.takeChanges().first?.states, [numbers[0], numbers[1]].sorted())
+        XCTAssertEqual(Renderer.shared.takeChanges().first?.states.map(\.state), [numbers[0], numbers[1]].sorted())
 
         _ = try panel.presentationChange {
             fade.wrappedValue = 0.5
             _ = try? panel.presentationChange { shift.wrappedValue = 10 }
         }
         let nested = Renderer.shared.takeChanges()
-        XCTAssertEqual(nested.map(\.states), [[numbers[1]], [numbers[0], numbers[1]].sorted()], "the inner one first")
+        XCTAssertEqual(
+            nested.map { $0.states.map(\.state) }, [[numbers[1]], [numbers[0], numbers[1]].sorted()], "the inner one first")
         XCTAssertNil(Renderer.shared.board.recording, "no change being made, nothing is noted")
+        _ = renders
+    }
+
+    /// THE CHANGE NAMES THE LANES IT SENT, of a state of several numbers those it wrote alone; the states converted from what it
+    /// wrote with them, and none converted from a write before it. A value the state has already sends nothing.
+    func testTheChangeNamesTheLanesItsWritesSent() throws {
+        let place = State(wrappedValue: Point(x: 0, y: 0))
+        let part = State(wrappedValue: 0.0)
+        let earlier = State(wrappedValue: 0.0)
+        let shown = part.projectedValue.convert({ $0 * 100 }, back: { $0 / 100 })
+        let before = earlier.projectedValue.convert({ $0 * 100 }, back: { $0 / 100 })
+        let renders = Renders()
+        renders.render(VStack {
+            ScrollView { Text("words") }.scrollOffset(place.projectedValue)
+            Rectangle().translationX(shown).translationY(before)
+        }.node)
+        _ = Renderer.shared.takeChanges()
+        let panel = pinned(VStack {}, at: .named("panel"))
+        func sent(_ update: () -> Void) throws -> [HostSentState] {
+            _ = try panel.presentationChange(update)
+            return try XCTUnwrap(Renderer.shared.takeChanges().first).states
+        }
+
+        XCTAssertEqual(try sent { place.wrappedValue.y = 40 }, [HostSentState(state: place.number, lanes: 0b10)])
+        XCTAssertEqual(try sent { place.wrappedValue = Point(x: 0, y: 40) }, [], "where it is going already")
+
+        earlier.wrappedValue = 1
+        let converted = try sent { part.wrappedValue = 1 }
+        XCTAssertEqual(converted.map(\.lanes), [1], "the state shown, converted from the one written")
         _ = renders
     }
 

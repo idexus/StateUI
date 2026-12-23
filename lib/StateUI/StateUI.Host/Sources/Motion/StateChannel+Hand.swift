@@ -114,7 +114,9 @@ extension StateChannel {
                 write.lanes, at: write.lanes.map { _ in 0 }, under: write.law, completion: write.completion,
                 by: .animation, now: now, reducesMotion: reducesMotion, emit: emit)
             // Put there at once, it is over as the hand lets go.
-            for number in write.numbers { watch(number, numbered == before ? .ended(.reached) : .goesOn(as: numbered)) }
+            for (number, lane) in zip(write.numbers, write.lanes) {
+                watch(number, [lane], numbered == before ? .ended(.reached) : .goesOn(as: numbered))
+            }
         }
     }
 
@@ -123,7 +125,7 @@ extension StateChannel {
     func drop(_ lanes: [Int], as result: HostMotionResult = .superseded) {
         for lane in lanes {
             held[lane] = nil
-            if let sent = deferred.removeValue(forKey: lane) { watch(sent.number, .ended(result)) }
+            if let sent = deferred.removeValue(forKey: lane) { watch(sent.number, [lane], .ended(result)) }
         }
     }
 

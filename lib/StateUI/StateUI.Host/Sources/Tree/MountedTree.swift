@@ -343,9 +343,7 @@
         var rested: [(handler: Int32, parameters: [Double])] = []
         for mount in layouts.values.sorted() {
             guard let element = byMount[mount]?.object else { continue }
-            let samples = element.cameToRest()
-            if !element.programBodiesMove { changes.stand(childrenOf: mount) }
-            if let samples, let handler = element.handler(.settled) { rested.append((handler, samples)) }
+            if let samples = element.cameToRest(), let handler = element.handler(.settled) { rested.append((handler, samples)) }
         }
         return rested
     }
@@ -479,9 +477,11 @@
             changes.born(.placed(mount), on: element, inLayoutPass: patchTime == nil)
         }
         travelingLayouts.ended = { [weak self] mount, end in self?.changes.ended(.placed(mount), as: end) }
-        stateChannels.watching = { [weak self] state, run, news in self?.changes.heard(news, of: run, of: state) }
-        changes.layouts = { [weak self] state, root in self?.layouts(runBy: state, under: root) ?? [] }
-        changes.bodiesMove = { [weak self] mount in self?.byMount[mount]?.object?.programBodiesMove == true }
+        stateChannels.watching = { [weak self] state, run, lanes, news in
+            self?.changes.heard(news, of: run, lanes: lanes, of: state)
+        }
+        changes.layouts = { [weak self] state, lanes, root in self?.layouts(runBy: state, lanes: lanes, under: root) ?? [] }
+        changes.destination = { [weak self] state in self?.stateChannels.standing(state)?.destination ?? [] }
         shared.refused = { [weak self] element in self?.changes.refused(element) }
         // The first take starts the recording, so the log holds every pass from here on.
         if diagnostics.inspects { _ = core.takeInspectionLog() }
@@ -688,11 +688,11 @@
             .compactMap(\.placed)
     }
 
-    /// The layouts at `root` or under it whose program `state` runs, by mount, in order.
-    func layouts(runBy state: Int32, under root: UInt64) -> [UInt64] {
-        layouts.values.sorted().filter { mount in
-            guard let element = byMount[mount]?.object, element.layoutProgram?.place != nil,
-                  element.driven[.parameters]?.state == state
+    /// The layouts at `root` or under it whose program one of `lanes` of `state` runs, by mount, in order.
+    func layouts(runBy state: Int32, lanes: Lanes, under root: UInt64) -> [MountedElement] {
+        layouts.values.sorted().compactMap { byMount[$0]?.object }.filter { element in
+            guard element.layoutProgram?.place != nil, let worn = element.driven[.parameters], worn.state == state,
+                  worn.lane.map(lanes.holds) ?? true
             else { return false }
             var each: MountedElement? = element
             while let next = each {

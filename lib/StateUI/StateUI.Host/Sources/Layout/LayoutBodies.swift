@@ -9,17 +9,30 @@
 /// animates.
 /// Design: docs/design/host/layout.md#bodies
 struct LayoutBodies: Equatable, Sendable {
-    /// One body: its shift's lanes, how fast each goes, per second, the spring that pulls it onto its place, and
-    /// how long it has moved since it was last set or carried, in milliseconds.
+    /// One body: its shift's lanes, how fast each goes, per second, the spring that pulls it onto its place, how long
+    /// it has moved since it was last set or carried, in milliseconds, and whether its place carried it since it was set.
     struct Body: Equatable, Sendable {
         var lanes: [Double]
         var velocity: [Double]
         var spring: HostLayoutBody
         var moved = 0.0
+        var carried = false
+    }
+
+    /// The way of one view that somebody waits for: its body as it stood when the way was taken, which nobody carries on.
+    struct Way: Equatable, Sendable {
+        let view: Int
+        var body: Body
     }
 
     /// The bodies, by the identity of the view each is.
     private(set) var bodies: [Int: Body] = [:]
+
+    /// The ways waited for, by number, and the last number given. Springs add up, so a way comes to rest as the part of its
+    /// body's movement that was its own does, whoever carries the body on meanwhile.
+    /// Design: docs/design/host/layout.md#a-way-waited-for
+    private(set) var ways: [Int: Way] = [:]
+    private var numbered = 0
 
     /// When the world was last worked out to, and the time since that no step took yet, in milliseconds.
     private var stepped: Double?
@@ -30,8 +43,8 @@ struct LayoutBodies: Equatable, Sendable {
     static let step = 1_000.0 / 240
     static let mostSteps = 32
 
-    /// Whether no body is in the world.
-    var isEmpty: Bool { bodies.isEmpty }
+    /// Whether no body is in the world, and no way.
+    var isEmpty: Bool { bodies.isEmpty && ways.isEmpty }
 
     /// The body of the view `identity`; nil where it is at its place.
     subscript(identity: Int) -> Body? { bodies[identity] }
@@ -39,7 +52,7 @@ struct LayoutBodies: Equatable, Sendable {
     /// Puts the view `identity` in the world at `lanes` from its place, going `velocity`, on `spring`, at `now` - the
     /// world's clock starting there where it held no body.
     mutating func set(_ identity: Int, lanes: [Double], velocity: [Double], spring: HostLayoutBody, at now: Double) {
-        if bodies.isEmpty { (stepped, owed) = (now, 0) }
+        if isEmpty { (stepped, owed) = (now, 0) }
         bodies[identity] = Body(lanes: lanes, velocity: velocity, spring: spring)
     }
 
@@ -48,12 +61,30 @@ struct LayoutBodies: Equatable, Sendable {
     mutating func carry(_ identity: Int, by moved: [Double], spring: HostLayoutBody, at now: Double) {
         guard moved.contains(where: { $0 != 0 }) else { return }
 
-        guard var body = bodies[identity] else {
-            return set(identity, lanes: moved, velocity: Array(repeating: 0, count: moved.count), spring: spring, at: now)
+        if var body = bodies[identity] {
+            for lane in body.lanes.indices where lane < moved.count { body.lanes[lane] += moved[lane] }
+            body.moved = 0
+            bodies[identity] = body
+        } else {
+            set(identity, lanes: moved, velocity: Array(repeating: 0, count: moved.count), spring: spring, at: now)
         }
-        for lane in body.lanes.indices where lane < moved.count { body.lanes[lane] += moved[lane] }
-        body.moved = 0
-        bodies[identity] = body
+        bodies[identity]?.carried = true
+    }
+
+    /// Takes the way the view `identity` is on, by a number of its own; nil where it stands at its place.
+    mutating func way(of identity: Int) -> Int? {
+        guard let body = bodies[identity] else { return nil }
+
+        numbered += 1
+        ways[numbered] = Way(view: identity, body: body)
+        return numbered
+    }
+
+    /// Lets go of every way whose view `ends` says, and answers their numbers, in order.
+    mutating func dropWays(where ends: (_ view: Int) -> Bool) -> [Int] {
+        let gone = ways.keys.sorted().filter { ways[$0].map { ends($0.view) } == true }
+        for number in gone { ways[number] = nil }
+        return gone
     }
 
     /// Keeps the bodies of `identities` alone: a view leaving the run leaves the world.
@@ -62,21 +93,34 @@ struct LayoutBodies: Equatable, Sendable {
     }
 
     /// Works the world out to `now`: as many steps as the time since covers, no more than `mostSteps`; a body at
-    /// rest on its place leaves it.
-    mutating func step(to now: Double) {
-        guard let last = stepped else { return stepped = now }
+    /// rest on its place leaves it, and so does a way, whose number is answered.
+    @discardableResult
+    mutating func step(to now: Double) -> [Int] {
+        guard let last = stepped else {
+            stepped = now
+            return []
+        }
 
         owed += max(now - last, 0)
         stepped = now
         var steps = Int(owed / Self.step)
         owed -= Double(steps) * Self.step
         if steps > Self.mostSteps { (steps, owed) = (Self.mostSteps, 0) }
-        guard steps > 0 else { return }
+        guard steps > 0 else { return [] }
 
         for (identity, var body) in bodies {
             for _ in 0..<steps { body.advance(by: Self.step) }
             bodies[identity] = body.rests ? nil : body
         }
+        var arrived: [Int] = []
+        for number in ways.keys.sorted() {
+            for _ in 0..<steps { ways[number]?.body.advance(by: Self.step) }
+            if ways[number]?.body.rests == true {
+                ways[number] = nil
+                arrived.append(number)
+            }
+        }
+        return arrived
     }
 }
 

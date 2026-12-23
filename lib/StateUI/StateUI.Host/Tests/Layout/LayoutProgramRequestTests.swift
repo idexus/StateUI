@@ -85,7 +85,7 @@ final class LayoutProgramRequestTests: XCTestCase {
 
         _ = request.ask(program(1, slot: 2, gap: 50), at: [0], from: [0], in: room)
 
-        XCTAssertTrue(request.change.described)
+        XCTAssertEqual(request.takeDescribed(), [2, 3])
         XCTAssertEqual(request.change.places.mapValues(\.bounds.x), [2: 50, 3: 100])
     }
 
@@ -116,14 +116,18 @@ final class LayoutProgramRequestTests: XCTestCase {
     func testTheSameDescriptionBuiltAgainDescribesNothingAnew() {
         var request = LayoutProgramRequest()
         _ = request.ask(program(1, leap: 10), at: [0], from: [0], in: room)
+        XCTAssertEqual(request.takeDescribed(), [], "the first sends nothing anywhere")
 
         _ = request.ask(program(2, leap: 10), at: [0.5], from: [1], in: room)
         XCTAssertEqual(request.change.number, 1, "its views moved")
-        XCTAssertFalse(request.change.described, "by where the motion set out alone")
+        XCTAssertEqual(request.takeDescribed(), [], "by where the motion set out alone")
 
         _ = request.ask(program(3, gap: 50, leap: 10), at: [0.5], from: [2], in: room)
         XCTAssertEqual(request.change.number, 2)
-        XCTAssertTrue(request.change.described, "said otherwise")
+        XCTAssertEqual(request.takeDescribed(), [1, 2, 3], "said otherwise")
+
+        _ = request.ask(program(3, gap: 50, leap: 10), at: [0.5], from: [3], in: room)
+        XCTAssertNil(request.takeDescribed(), "no other description was asked")
     }
 
     /// EACH CHANGE HAS A NUMBER OF ITS OWN: one changed again sets its views out anew.

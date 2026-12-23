@@ -109,4 +109,32 @@ final class LayoutBodiesTests: XCTestCase {
         XCTAssertEqual(world[1]?.lanes, [-50])
         XCTAssertEqual(world[1]?.velocity, [0])
     }
+
+    /// A WAY ENDS WITH ITS BODY WHERE NOBODY CARRIES IT ON, in one step; and as it would have where somebody does - the body
+    /// goes on, the part of it that was the way's own is over.
+    func testAWayEndsInItsOwnTimeWhoeverCarriesItsBodyOn() throws {
+        for carried in [false, true] {
+            var world = world(HostLayoutBody(milliseconds: 300, damping: 1, follows: true))
+            world.step(to: 16)
+            let way = try XCTUnwrap(world.way(of: 1))
+            var alone = world
+            var (ended, bodyEnded): (Int?, Int?)
+            var aloneEnded: Int?
+            for frame in 2...200 {
+                let now = Double(frame) * 16
+                if carried { world.carry(1, by: [5], spring: HostLayoutBody(milliseconds: 300, damping: 1, follows: true), at: now) }
+                if world.step(to: now) == [way] { ended = frame }
+                if alone.step(to: now) == [way] { aloneEnded = frame }
+                if bodyEnded == nil, world[1] == nil { bodyEnded = frame }
+            }
+            XCTAssertNotNil(ended)
+            XCTAssertEqual(ended, aloneEnded, "carried: \(carried)")
+            XCTAssertEqual(bodyEnded, carried ? nil : ended, "carried: \(carried)")
+            XCTAssertTrue(world.ways.isEmpty)
+        }
+        var world = world(critical)
+        XCTAssertNil(world.way(of: 2), "a view at its place is on no way")
+        XCTAssertEqual([world.way(of: 1), world.way(of: 1)], [1, 2], "each way its own")
+        XCTAssertEqual(world.dropWays { $0 == 1 }, [1, 2])
+    }
 }

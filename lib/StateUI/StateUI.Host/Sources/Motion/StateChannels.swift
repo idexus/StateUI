@@ -71,8 +71,9 @@
     /// How many entries the channels' tables hold.
     var entries: Int { channels.count + consumers.count + letGo.count + outputs.count + completions.count }
 
-    /// Told what becomes of a state's run, or of a write a hand holds back: what watches the movements a change started.
-    var watching: ((Int32, Int, StateRunNews) -> Void)?
+    /// Told what becomes of a state's run, or of a write a hand holds back, and which lanes travel in it: what watches the
+    /// movements a change started.
+    var watching: ((_ state: Int32, _ run: Int, _ lanes: [Int], _ news: StateRunNews) -> Void)?
 
     /// The value a bound property draws, opening the state's channel for its first consumer.
     public func standingValue(
@@ -102,7 +103,7 @@
                 animator: animator,
                 now: now,
                 reducesMotion: reducesMotion,
-                watch: { [weak self] run, news in self?.watching?(state, run, news) },
+                watch: { [weak self] run, lanes, news in self?.watching?(state, run, lanes, news) },
                 emit: emit)
             channels[attachment.state] = channel
         }

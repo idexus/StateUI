@@ -315,7 +315,7 @@ final class ControlActsTests: XCTestCase {
 
         let carried = Renderer.shared.takeChanges()
         XCTAssertEqual(carried.map(\.place), [[.named("board"), .named("card")], [.named("board")]], "the inner one first")
-        XCTAssertEqual(carried.map(\.states), [[shift.number], [fade.number, shift.number].sorted()])
+        XCTAssertEqual(carried.map { $0.states.map(\.state) }, [[shift.number], [fade.number, shift.number].sorted()])
         XCTAssertNil(Renderer.shared.board.recording, "no change being made, nothing is noted")
     }
 

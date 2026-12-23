@@ -454,11 +454,14 @@ view reads asks for none, and one a host carries crosses as lanes and not
 as a patch, so the writes alone would leave the record waiting.
 
 A state a host carries moves by its channel, which belongs to no one view.
-So the change notes which such states its writes sent somewhere - the board
-records each as the write lands (`CycleBoard.recording`), a change made
+So the change notes which such states its writes sent somewhere, and which numbers of
+each - the board records them as the write lands (`CycleBoard.recording`), a change made
 inside another's writes noting for both - and the record names them
 (`HostPresentationChange.states`); the host knows which of them the handle's
-view shows.
+view shows. A value a state had already sends nothing, but to an engine that animates it,
+which is handed it anew. The states converted from those written are worked out before the
+record is closed, so they are sent with them, and what was written before is worked out
+before it is opened.
 
 ```text
   applied()   true                a host took the writes

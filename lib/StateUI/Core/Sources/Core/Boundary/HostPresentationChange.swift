@@ -8,13 +8,23 @@
     /// Where its view stands: the keys from the root down.
     public let place: [ElementID]
 
-    /// The states a host carries that the change's writes sent somewhere, by their numbers, in ascending order:
-    /// a movement of one shown under its view is the change's to wait for.
-    public let states: [Int32]
+    /// The states a host carries that the change's writes sent somewhere, in ascending order of their numbers: a movement of
+    /// the lanes sent, shown under its view, is the change's to wait for.
+    public let states: [HostSentState]
 
     /// The waiter of `PresentationChange.applied()`.
     public let applied: Int
 
     /// The waiter of `PresentationChange.settled()`.
     public let settled: Int
+}
+
+/// A state a host carries that a presentation change's writes sent somewhere: its number, and which lanes of its value.
+/// Design: docs/design/core/channels.md#a-change-and-what-it-started
+@_spi(Host) public struct HostSentState: Equatable, Sendable {
+    /// The state's number.
+    public let state: Int32
+
+    /// The lanes sent, the first the lowest bit; every bit where the core tells them not apart.
+    public let lanes: UInt64
 }

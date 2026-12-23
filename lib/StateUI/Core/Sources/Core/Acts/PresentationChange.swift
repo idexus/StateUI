@@ -91,11 +91,14 @@ extension Control where Target: ViewProperties {
         let place = try address.pinned.place
         // A change made inside another's writes is that one's too.
         let board = Renderer.shared.board
+        // The states converted from those it writes are sent with them; what was written before is no part of it.
+        board.conversions.settle()
         let outer = board.recording
-        board.recording = []
+        board.recording = [:]
         update()
-        let written = board.recording ?? []
-        board.recording = outer?.union(written)
+        board.conversions.settle()
+        let written = board.recording ?? [:]
+        board.recording = outer?.merging(written) { $0 | $1 }
         return Renderer.shared.change(at: place, writing: written)
     }
 }

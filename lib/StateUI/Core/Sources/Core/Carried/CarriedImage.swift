@@ -128,6 +128,14 @@ final class CarriedImage: AuthorNamed {
         return (channelWidth..<(channelWidth * 2)).reduce(into: UInt64(0)) { $0 |= Self.bit(of: $1) }
     }
 
+    /// The lanes of the value that a write of `lanes` sends somewhere, the first the lowest bit; every one where a bit is not
+    /// a lane's own. Design: docs/design/core/channels.md#a-change-and-what-it-started
+    func valueLanes(in lanes: UInt64) -> UInt64 {
+        let sent = lanes & targetMask
+        guard sent != 0, let width = channelWidth, width * 2 <= 63 else { return sent == 0 ? 0 : ~0 }
+        return sent >> UInt64(width)
+    }
+
     /// Takes the host's report of where the value stands; the same report again is no change.
     func took(_ sample: ChannelSample) {
         guard hasChannel, self.sample != sample else { return }

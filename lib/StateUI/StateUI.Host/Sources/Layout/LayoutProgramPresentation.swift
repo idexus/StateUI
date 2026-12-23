@@ -38,8 +38,26 @@ struct LayoutProgramPresentation {
     /// The room the last answer was taken in; nil before one said its room.
     private var lastRoom: Size?
 
+    /// The ways waited for that ended since they were last told: each its number, and whether its child came to its place.
+    private var endedWays: [(way: Int, arrived: Bool)] = []
+
     /// Whether a child is still on its way to its place.
     var moves: Bool { !bodies.isEmpty }
+
+    /// The children on their way because their places carried them, by key, in order.
+    var carried: [Int] { bodies.bodies.keys.sorted().filter { bodies[$0]?.carried == true } }
+
+    /// Takes the way the child `key` is on, by its number, for whoever waits for it; nil where it stands at its place.
+    mutating func way(of key: Int) -> Int? { bodies.way(of: key) }
+
+    /// Lets go of the ways of the children `keys`, sent elsewhere, and answers their numbers.
+    mutating func dropWays(of keys: [Int]) -> [Int] { bodies.dropWays { keys.contains($0) } }
+
+    /// Takes the ways that ended since the last take.
+    mutating func takeEndedWays() -> [(way: Int, arrived: Bool)] {
+        defer { endedWays.removeAll() }
+        return endedWays
+    }
 
     /// Takes `answer` at `now` and says where each child is shown, in the children's order. A child is the body it
     /// says itself, else `layoutBodies`, its layout's for every child. A `change` the element has not set out yet
@@ -89,8 +107,19 @@ struct LayoutProgramPresentation {
             }
         }
         bodies.keep(only: bodied)
+        endWays(of: answer, bodied: bodied, holdsChildren: !locals.isEmpty)
         self.answer = answer
         return step(to: now, locals: locals)
+    }
+
+    /// Ends the ways of the children `answer` leaves with no body: one at its place has come to it, one gone never does. An
+    /// answer of nothing for a layout that holds children is a room of nothing, and ends none.
+    private mutating func endWays(of answer: HostLayoutAnswer, bodied: Set<Int>, holdsChildren: Bool) {
+        guard !bodies.ways.isEmpty, !answer.children.isEmpty || !holdsChildren else { return }
+
+        let standing = Set(answer.children.map(\.key))
+        endedWays += bodies.dropWays { !standing.contains($0) }.map { ($0, false) }
+        endedWays += bodies.dropWays { !bodied.contains($0) }.map { ($0, true) }
     }
 
     /// Where the child at `index` of the answer is shown and where its layout puts it, while the two differ.
@@ -133,7 +162,7 @@ struct LayoutProgramPresentation {
             let from = LayoutShift(from: shown, to: local(at: index).pressed.applied(to: view.target))
             bodies.set(view.key, lanes: from.lanes, velocity: velocity, spring: body, at: now)
         }
-        bodies.step(to: now)
+        endedWays += bodies.step(to: now).map { ($0, true) }
 
         var standing: [Int: Stood] = [:]
         standing.reserveCapacity(answer.children.count)

@@ -126,9 +126,10 @@ final class CycleBoard {
         (image.awaited, image.writers) = (held.awaited, held.writers)
     }
 
-    /// The numbers of the host-carried states written while a presentation change runs its writes; nil while
-    /// none does. Design: docs/design/core/channels.md#a-change-and-what-it-started
-    var recording: Set<Int32>?
+    /// The host-carried states sent somewhere while a presentation change runs its writes, by their numbers, each with the
+    /// lanes of its value the writes sent; nil while none does.
+    /// Design: docs/design/core/channels.md#a-change-and-what-it-started
+    var recording: [Int32: UInt64]?
 
     /// Takes an image into this board's keeping.
     func hold(_ image: CarriedImage) {
@@ -151,8 +152,6 @@ final class CycleBoard {
     /// Design: docs/design/core/cycle.md#where-a-write-lands
     func write(_ bytes: [UInt8], to image: CarriedImage, forcing forced: UInt64 = 0, stamping: Bool = true) {
         if stamping { image.stamp &+= 1 }
-        // A presentation change being made notes the states a host carries that its writes send somewhere.
-        if recording != nil, stamping, let number = image.number { recording?.insert(number) }
 
         let engine = cycling ? FrameArithmetic.engine : nil
         let tracks = engine != nil || !image.writers.isEmpty
@@ -168,6 +167,11 @@ final class CycleBoard {
             image.pending = slot
         }
         if change.lanes & image.targetMask != 0 { image.targetRevision &+= 1 }
+        // A presentation change being made notes what its writes send somewhere: an equal value sends nothing.
+        if recording != nil, stamping, let number = image.number {
+            let sent = image.engineAnimates ? ~0 : image.valueLanes(in: change.lanes | forced)
+            if sent != 0 { recording?[number, default: 0] |= sent }
+        }
 
         if change.axes != 0 {
             for (writer, axes) in image.writers where axes & change.axes != 0 {

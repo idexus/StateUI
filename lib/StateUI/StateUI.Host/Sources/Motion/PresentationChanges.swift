@@ -17,13 +17,21 @@
     }
 
     /// A movement a change watches: a property on its way, an element's place, a run of a state's channel or its write a
-    /// hand holds back, or the way of a layout's children to the places its program puts them, whoever moves its
-    /// parameters.
+    /// hand holds back, or the way of one child of the layout `of` to the place its program puts it, by its number there.
     enum Member: Hashable {
         case described(DescribedMotionKey)
         case placed(UInt64)
         case run(state: Int32, number: Int)
-        case children(of: UInt64)
+        case way(of: UInt64, Int)
+    }
+
+    /// The children of layouts still following numbers of a state past where a change sent them: which numbers, where they
+    /// were sent, and the children's ways.
+    private struct Following {
+        let state: Int32
+        let lanes: Lanes
+        let sent: [Double]
+        let ways: Set<Member>
     }
 
     private final class Group {
@@ -38,20 +46,27 @@
         var touched: Set<UInt64> = []
         var framesLeft = 0
 
-        /// The states the change's writes sent somewhere that are shown under the view, until a run of each is
-        /// taken.
+        /// The layouts under the view the patch described, until the program of each is asked: what that description sends
+        /// is the change's.
+        var descriptions: Set<UInt64> = []
+
+        /// The states the change's writes sent somewhere that are shown under the view and have no channel yet, until a
+        /// run of each is taken.
         var states: Set<Int32> = []
 
         /// The states of those an engine of the application's animates, each by the destination it was handed: no run
         /// tells of them.
         var engines: [Int32: Int] = [:]
 
-        /// The states among them that arrived, until the layouts they run are looked at: a layout's children may follow it
-        /// on their own way.
-        var arrived: Set<Int32> = []
+        /// The numbers the change sent that arrived, by state, until the layouts they run are looked at: a layout's children
+        /// may follow them on their own way.
+        var arrived: [Int32: Lanes] = [:]
+
+        /// Those children, as long as one is on its way.
+        var following: [Following] = []
 
         /// Whether nothing is left for the group's window to wait for.
-        var awaitsNothing: Bool { touched.isEmpty && states.isEmpty }
+        var awaitsNothing: Bool { touched.isEmpty && states.isEmpty && descriptions.isEmpty }
 
         /// Whether everything the group waits for has ended.
         var isOver: Bool {
@@ -70,11 +85,11 @@
 
     private let core: CoreLink
 
-    /// The layouts under the element `mount` whose program the state runs, by mount: the tree's to say.
-    var layouts: (Int32, UInt64) -> [UInt64] = { _, _ in [] }
+    /// The layouts under the element `root` whose program one of the state's `lanes` runs, by mount: the tree's to say.
+    var layouts: (_ state: Int32, _ lanes: Lanes, _ root: UInt64) -> [MountedElement] = { _, _, _ in [] }
 
-    /// Whether a child of the layout `mount` is on its way to its place: the tree's to say.
-    var bodiesMove: (UInt64) -> Bool = { _ in false }
+    /// Where the lanes of a state's channel are going; nothing for a state of none: the tree's to say.
+    var destination: (_ state: Int32) -> [Double] = { _ in [] }
 
     /// Whether anything reads where a view stands: the runtime's to say.
     var framesAreRead: () -> Bool = { false }
@@ -95,9 +110,9 @@
     /// How the exit of an element being released ended, by its mount: what its movements end as.
     private var exits: [UInt64: End] = [:]
 
-    /// The runs born since the render before and still under way, by state, a write waiting for a hand among them: a
-    /// write's run is born in the core's cycle, before the render that carries its change.
-    private var recent: [Int32: Set<Int>] = [:]
+    /// The runs born since the render before and still under way, by state and number, each with its lanes, a write waiting
+    /// for a hand among them: a write's run is born in the core's cycle, before the render that carries its change.
+    private var recent: [Int32: [Int: Lanes]] = [:]
 
     /// Changes answered through `core`.
     public init(core: CoreLink) {
@@ -126,70 +141,84 @@
                 continue
             }
             let group = Group(change, root: element.mount)
-            for state in change.states where tree.shows(state, under: element.mount) {
+            for each in change.states where tree.shows(each.state, under: element.mount) {
+                let state = each.state
+                var landed = Lanes(rawValue: each.lanes)
                 if let movement = core.engineMovement(of: state) {
-                    if movement.ended == nil { group.engines[state] = movement.sent } else { group.arrived.insert(state) }
+                    if movement.ended == nil { group.engines[state] = movement.sent } else { group.arrived[state] = landed }
                     continue
                 }
-                let runs = recent[state] ?? []
-                if runs.isEmpty {
-                    // It stands where it was sent, or its channel comes with this very patch: only that one's run is to come.
-                    group.arrived.insert(state)
-                    if tree.stateChannels.standing(state) == nil { group.states.insert(state) }
+                for (number, lanes) in recent[state] ?? [:] where !lanes.isDisjoint(with: landed) {
+                    group.members.insert(.run(state: state, number: number))
+                    landed.subtract(lanes)
                 }
-                for number in runs { group.members.insert(.run(state: state, number: number)) }
+                let standing = tree.stateChannels.standing(state)
+                if let standing { landed.formIntersection(Lanes(Array(standing.destination.indices))) }
+                guard !landed.isEmpty else { continue }
+
+                // They stand where they were sent, or the channel comes with this very patch: only its run is to come.
+                group.arrived[state] = landed
+                if standing == nil { group.states.insert(state) }
             }
             opened.append(group)
         }
     }
 
-    /// What became of the run `number` of `state`, or of its write a hand holds back.
-    func heard(_ news: StateRunNews, of number: Int, of state: Int32) {
+    /// What became of the run `number` of `state`, or of its write a hand holds back, `lanes` traveling in it.
+    func heard(_ news: StateRunNews, of number: Int, lanes: [Int], of state: Int32) {
         let run = Member.run(state: state, number: number)
         switch news {
         case .born:
-            recent[state, default: []].insert(number)
+            recent[state, default: [:]][number] = Lanes(lanes)
             for group in opened + waiting where group.states.remove(state) != nil { group.members.insert(run) }
         case .goesOn(let next):
-            recent[state]?.remove(number)
+            recent[state]?[number] = nil
             for group in opened + waiting where group.members.remove(run) != nil {
                 group.members.insert(.run(state: state, number: next))
             }
         case .ended(let result):
-            recent[state]?.remove(number)
+            recent[state]?[number] = nil
             if recent[state]?.isEmpty == true { recent[state] = nil }
             if result == .reached {
-                for group in opened + waiting where group.members.contains(run) { group.arrived.insert(state) }
+                for group in opened + waiting where group.members.contains(run) {
+                    group.arrived[state, default: []].formUnion(Lanes(lanes))
+                }
             }
             ended(run, as: result == .reached ? .rested : .interrupted)
         }
     }
 
-    /// Another description of the layout `element` put its children elsewhere, on their way there where one `moves`: the
-    /// changes whose patch said it wait until they stand, and one that waited for the way before is interrupted, as by any
-    /// movement sent elsewhere.
-    func describedAnew(_ element: MountedElement, moves: Bool) {
-        let way = Member.children(of: element.mount)
-        for group in waiting where !group.touched.contains(element.mount) && group.members.remove(way) != nil {
-            group.interrupted = true
+    /// Another description of the layout `element` was asked, sending its children `keys` elsewhere off the ways `left`
+    /// numbers: the changes whose patch said it wait for each until it comes to its place, and one that waited for the way
+    /// before is interrupted, as by any movement sent elsewhere.
+    /// Design: docs/design/host/motion.md#a-change-and-what-it-started
+    func described(_ element: MountedElement, sending keys: [Int], offWays left: [Int]) {
+        let groups = opened + waiting
+        guard !groups.isEmpty else { return }
+
+        let owners = groups.filter { $0.descriptions.remove(element.mount) != nil }
+        for group in groups {
+            let before = left.filter { group.members.remove(.way(of: element.mount, $0)) != nil }
+            if !before.isEmpty, !owners.contains(where: { $0 === group }) { group.interrupted = true }
         }
-        if moves { born(way, on: element, inLayoutPass: true) }
+        if !owners.isEmpty {
+            for way in keys.compactMap(element.way(of:)) {
+                for group in owners { group.members.insert(way) }
+            }
+        }
         settle()
     }
 
-    /// Every child of the layout `mount` stands at its place.
-    func stand(childrenOf mount: UInt64) {
-        guard !waiting.isEmpty else { return }
-        ended(.children(of: mount), as: .rested)
-    }
-
     /// The patch being applied says something of `element`: every open change it stands under remembers it, for
-    /// the layout pass that places what the patch said.
-    func reached(_ element: MountedElement) {
+    /// the layout pass that places what the patch said - and for its program to be asked, where the patch `describesLayout`.
+    func reached(_ element: MountedElement, describesLayout: Bool) {
         guard !opened.isEmpty else { return }
 
         let above = Self.mounts(from: element)
-        for group in opened where above.contains(group.root) { group.touched.insert(element.mount) }
+        for group in opened where above.contains(group.root) {
+            group.touched.insert(element.mount)
+            if describesLayout { group.descriptions.insert(element.mount) }
+        }
     }
 
     /// The movement `member` was born on `element`. As a patch is applied it joins every change open on that
@@ -240,9 +269,15 @@
 
     /// The element `mount` is the tree's no more, or no layout: its children come nowhere that was waited for.
     func left(_ mount: UInt64) {
-        guard (opened + waiting).contains(where: { $0.members.contains(.children(of: mount)) }) else { return }
+        for group in opened + waiting {
+            group.descriptions.remove(mount)
+            let gone = group.members.filter { if case .way(of: mount, _) = $0 { true } else { false } }
+            guard !gone.isEmpty else { continue }
 
-        ended(.children(of: mount), as: .interrupted)
+            group.members.subtract(gone)
+            group.interrupted = true
+        }
+        settle()
     }
 
     /// A movement of `element` a patch asked for is not drawn: every change whose patch is being applied over it, or
@@ -274,7 +309,10 @@
         for group in waiting where group.framesLeft > 0 {
             group.touched.subtract(arranged)
             group.framesLeft = group.awaitsNothing ? 0 : group.framesLeft - 1
-            if group.framesLeft == 0 { group.touched.removeAll() }
+            guard group.framesLeft == 0 else { continue }
+
+            group.touched.removeAll()
+            group.descriptions.removeAll()
         }
         arranged.removeAll(keepingCapacity: true)
         answer()
@@ -300,21 +338,39 @@
             if let movement, movement.sent == sent, movement.ended == nil { continue }
             group.engines[state] = nil
             if movement?.sent == sent, movement?.ended == .reached {
-                group.arrived.insert(state)
+                group.arrived[state] = Lanes.all
             } else {
                 group.interrupted = true
             }
         }
     }
 
-    /// The children of a layout run by a state of `group` may go on past the state's arrival, each on its own way: the group
-    /// waits until they stand. Looked at once, as what the arrival moved is shown.
+    /// The children of a layout run by numbers `group` sent may follow them past their arrival, each on its own way: the
+    /// group waits until each has come to its place, interrupted where the numbers are sent on meanwhile. Looked at as what
+    /// the arrival moved is shown.
     /// Design: docs/design/host/motion.md#a-change-and-what-it-started
-    private func childrenStillMove(in group: Group) {
-        for state in group.arrived {
-            for layout in layouts(state, group.root) where bodiesMove(layout) { group.members.insert(.children(of: layout)) }
+    private func childrenFollow(in group: Group) {
+        for each in group.following where each.sent != sent(each.state, each.lanes) {
+            if !group.members.isDisjoint(with: each.ways) { group.interrupted = true }
+            group.members.subtract(each.ways)
+        }
+        group.following.removeAll { $0.ways.isDisjoint(with: group.members) }
+
+        for (state, lanes) in group.arrived {
+            let ways = Set(layouts(state, lanes, group.root).flatMap { $0.carriedChildren.compactMap($0.way(of:)) })
+            guard !ways.isEmpty else { continue }
+
+            group.members.formUnion(ways)
+            group.following.append(Following(state: state, lanes: lanes, sent: sent(state, lanes), ways: ways))
         }
         group.arrived.removeAll()
+    }
+
+    /// Where the numbers `lanes` of `state` were last sent: to an engine of the application's, which destination it was
+    /// handed; else where their channel is going.
+    private func sent(_ state: Int32, _ lanes: Lanes) -> [Double] {
+        if let movement = core.engineMovement(of: state) { return [Double(movement.sent)] }
+        return destination(state).enumerated().filter { lanes.holds($0.offset) }.map(\.element)
     }
 
     /// What is shown is shown: every change that is over is answered, as a movement is. What tells no run is looked at
@@ -323,7 +379,7 @@
     func answer() {
         for group in waiting {
             engineFrame(of: group)
-            childrenStillMove(in: group)
+            childrenFollow(in: group)
             if group.framesLeft == 0 { group.states.removeAll() }
         }
         settle()

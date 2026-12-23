@@ -1374,8 +1374,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   every movement they started under that view has ended - `.settled`, `.interrupted` where one did not come to rest
   where it was sent, or `.notPresented` where nothing shows the view. It watches the properties the writes
   move under a view's own `.motionLaw(_:)`, the places a layout carries its views to, the entry of a view the writes
-  bring, the exit of one they drop, and the states the writes send somewhere that the view shows - a custom layout
-  such a state runs, until it rests; a movement started later is no part of it, and it stops nothing. For a host:
+  bring, the exit of one they drop, the numbers of states the writes change that the view shows, and in a custom
+  layout each view they send to another place; a movement started later is no part of it, and it stops nothing. For a host:
   nothing to write - a render carries the change beside its patch (`HostRender.changes`) and the host layer answers
   it.
 - **A view's handle says how it stands now.** `Control.presentationSample()`, on the handle of any view, answers a

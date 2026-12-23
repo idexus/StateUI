@@ -781,6 +781,26 @@ after the cycle's stirred slots, presents the `area` of each whose children
 stand somewhere new, and holds its clock (`layoutBodiesMove`). No cycle of
 the core runs for such a frame.
 
+## A way waited for
+
+A presentation change waits for the views it moved, each by itself
+([a change and what it started](motion.md#a-change-and-what-it-started)). It takes the way a
+view is on by a number (`LayoutBodies.way(of:)`): the view's body as it stands then, stepped
+beside the bodies and carried by nobody.
+
+```text
+  the view's body   set by a change, a jump of the room, a hand; carried by its place's moves
+  its way           the body as it stood when the way was taken, pulled onto nought on the same spring
+```
+
+A spring is linear, so what several causes do to a body adds up, and the way is the part
+of it that was the change's own. Where nobody carries the view on, the two are one, step
+by step, and end in one frame. Where the parameters somebody else moves carry it, the body
+never rests, and the way does. A way ends at rest as it lands, as its view stands at its place
+with no body, or - its view gone from the answer - otherwise; one whose view is sent
+elsewhere is let go of by the change that sends it (`dropWays`). Nobody waiting, no way is
+kept.
+
 ## At rest
 
 A layout rests where nothing moves it, and the element running its

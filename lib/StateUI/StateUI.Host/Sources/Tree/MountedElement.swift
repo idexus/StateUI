@@ -340,17 +340,17 @@
         childrenMovedLocally = false
         programPlacedChildren = children.map(\.mount)
         programPlacedRoom = laidOutRoom.map { Size(width: $0.width, height: $0.height) }
-        let before = programRequest.change.number
         let answer = askProgram(program) ?? program.answered()
         for (index, child) in children.enumerated() {
             child.participation(answer.children.indices.contains(index) && answer.children[index].target.measuringOnly)
         }
+        let sent = programRequest.takeDescribed()
+        let left = sent.map { programPresentation.dropWays(of: $0) } ?? []
         let placed = programPresentation.take(
             answer, change: programRequest.change, layoutBodies: bodies, locals: children.map(\.placedLocal),
             room: laidOutRoom.map { Size(width: $0.width, height: $0.height) }, at: now, reducesMotion: reducesMotion)
-        if programRequest.change.number != before, programRequest.change.described {
-            tree?.changes.describedAnew(self, moves: programBodiesMove)
-        }
+        if let sent { tree?.changes.described(self, sending: sent, offWays: left) }
+        tellEndedWays()
         return presents(placed)
     }
 
@@ -360,7 +360,23 @@
 
         childrenMovedLocally = false
         let placed = programPresentation.step(to: now, locals: children.map(\.placedLocal))
+        tellEndedWays()
         return presents(placed)
+    }
+
+    /// Tells the changes that wait how each child's way they waited for ended.
+    private func tellEndedWays() {
+        for each in programPresentation.takeEndedWays() {
+            tree?.changes.ended(.way(of: mount, each.way), as: each.arrived ? .rested : .interrupted)
+        }
+    }
+
+    /// The children on their way because their places carried them, by their keys.
+    var carriedChildren: [Int] { programPresentation.carried }
+
+    /// Takes the way the child `key` is on for a change to wait for; nil where it stands at its place.
+    func way(of key: Int) -> PresentationChanges.Member? {
+        programPresentation.way(of: key).map { .way(of: mount, $0) }
     }
 
     /// Where `child`, one of the views the program places, is shown and where the program puts it, while the two
@@ -649,7 +665,9 @@
             properties[property] = value
         }
         // A patch that says something of the element or of its children is one a change's layout pass places.
-        if case .unchanged = patch.children, changed.isEmpty, patch.layout == nil {} else { tree.changes.reached(self) }
+        if case .unchanged = patch.children, changed.isEmpty, patch.layout == nil {} else {
+            tree.changes.reached(self, describesLayout: patch.layout != nil)
+        }
 
         if case .replace(let request) = patch.frames {
             let changedScope = frameRequest?.collects != request?.collects
