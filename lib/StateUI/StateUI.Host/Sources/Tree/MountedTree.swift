@@ -266,6 +266,9 @@
     /// Called when the space a room stands its content in turned, which a frame read from the safe area counts from.
     var spaceTurned: () -> Void = {}
 
+    /// Told as a frame moved what a view measures: where views stand is known once the toolkit laid them out again.
+    var awaitsLayout: () -> Void = {}
+
     /// What the runtime writes out for its log: the running tally and the inspected passes.
     public private(set) var diagnostics: Diagnostics
 

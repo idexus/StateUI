@@ -266,6 +266,68 @@ final class TravelingReadingCycleTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(times.count, 4)
         XCTAssertEqual(Set(times), [100.0], "one instant for the frame's layouts")
     }
+
+    /// A CHANGE IS ANSWERED ONCE THE LAST SIZE IT MOVED IS READ: a width lands on the frame and is laid out by the toolkit's
+    /// pass after it.
+    func testAChangeWaitsForThePassThatReadsItsLastWidth() throws {
+        Renderer.shared.clearInvalidation()
+        Renderer.shared.clearStates()
+        let width = State(wrappedValue: 100.0)
+        let panel = Control<Stack>()
+        let read = Read()
+
+        Renderer.shared.setApplication(OneWindowApplication {
+            VStack {
+                Rectangle()
+                    .width(width.projectedValue)
+                    .samples(\.presentationFrame) { read.drawn.append($0) }
+            }
+            .control(panel)
+            .motionLaw(.eased(.milliseconds(160), curve: .linear),
+                       for: width.projectedValue)
+        })
+
+        let home = Home()
+        let runtime = HostRuntime(
+            clock: clock, reducesMotion: { false },
+            makeNative: { PlacedHalf($0, in: home) }, log: { _ in })
+        home.runtime = runtime
+        toolkit.laysOutAfterFrame = true
+        runtime.toolkit = toolkit
+        runtime.connectWindow()
+        runtime.pump.turn()
+
+        let card = try XCTUnwrap(runtime.tree.root?.first(type: .rectangle))
+        let view = try XCTUnwrap(card.native as? PlacedHalf)
+
+        func pass() throws {
+            let w = try XCTUnwrap(card.number(VisualElementContract.width.token))
+            view.placedFrame = Rect(x: 0, y: 0, width: w, height: 40)
+            runtime.frames.laidOut()
+            runtime.frames.reportLaidOut()
+        }
+
+        try pass()
+        let change = try panel.presentationChange { width.wrappedValue = 200 }
+        runtime.pump.turn()
+
+        for t in [16.0, 80, 144] {
+            clock.time = t
+            runtime.displayFrame(now: t)
+            try pass()
+        }
+
+        clock.time = 176
+        runtime.displayFrame(now: clock.time)
+        XCTAssertEqual(card.number(VisualElementContract.width.token), 200)
+        XCTAssertNotEqual(read.drawn.last?.width, 200)
+        XCTAssertNil(change.answered.settled,
+                     "the final width has not been laid out")
+
+        try pass()
+        XCTAssertEqual(read.drawn.last?.width, 200)
+        XCTAssertEqual(change.answered.settled, .settled)
+    }
 }
 
 /// The runtime the native halves follow through.

@@ -135,6 +135,7 @@
         tree.changes.readingsOwed = { [weak self] in self?.frames.placesOwed == true }
         tree.onAnimation = { [weak self] in self?.displayCycle.hold() }
         tree.spaceTurned = { [weak self] in self?.frames.laidOut() }
+        tree.awaitsLayout = { [weak self] in self?.frames.awaitsLayout() }
     }
 
     /// One frame of the display. Where a view's frame is read and the toolkit has no pass of its own after it, what the

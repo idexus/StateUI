@@ -107,13 +107,22 @@
         runtime.displayCycle.hold()
     }
 
+    /// A frame moved what a view measures: where views stand is told once the toolkit laid them out again, in a pass after
+    /// the frame or in the frame's own - never as they stood before it.
+    /// Design: docs/design/host/runtime.md#where-a-view-stands
+    func awaitsLayout() {
+        guard !reporters.isEmpty else { return }
+        laidOut()
+        placesOwed = true
+    }
+
     /// A presentation placed views elsewhere, and is done: where their toolkit lays out after it, its pass says where they
     /// stand; where a view stands as it is set, they say so now, `inAFrame` that draws them. Between two frames they wait
     /// for the next: what a reading writes takes a turn, whose time has gone on and moves the views again.
     /// Design: docs/design/host/runtime.md#two-rectangles
     func placesPresented(inAFrame: Bool) {
         guard moved, !reporters.isEmpty else { return }
-        guard inAFrame, runtime.toolkit?.laysOutAfterFrame == false else { return placesOwed = true }
+        guard !placesOwed, inAFrame, runtime.toolkit?.laysOutAfterFrame == false else { return placesOwed = true }
         runtime.performUserTransaction { reportEveryViewFrame() }
     }
 

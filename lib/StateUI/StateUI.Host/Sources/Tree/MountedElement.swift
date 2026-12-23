@@ -1294,6 +1294,7 @@
         if type == ScrollEdgeContract.nodeType { parent?.scrollEdgeWordsTurned() }
         if changed.contains(.background) { pageGroundTurned() }
         let moved = changed.subtracting(ownPlacementProperties).subtracting([.parameters])
+        if !moved.isSubset(of: Self.unmeasuredProperties) { tree?.awaitsLayout() }
         return FrameImpact(
             arrangesChildren: !moved.subtracting(Self.drawnOverProperties).isEmpty,
             arrangesParent: !native.presentsView || !moved.isDisjoint(with: Self.arrangedProperties),
