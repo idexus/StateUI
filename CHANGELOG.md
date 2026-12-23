@@ -2008,6 +2008,14 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   [Scrolling](docs/interface/layout.md#scrolling)
 - **An item scrolled to stands again as the list's room turns.** On Android, on Windows and on the Web a bar growing
   over a list covered the item `scroll(to:alignment:)` had just brought there. [Scrolling](docs/interface/layout.md#scrolling)
+- **On Android a grid whose columns change shares its width anew.** A grid made wider or narrower at once - a panel
+  shown beside it, a window resized, less motion asked for - laid its items in the new columns with the old ones'
+  spacing, uneven until the list scrolled.
+- **On Linux a click opens the item clicked after others have left,** and a grid's items keep their columns' spacing.
+  A row that stood there before the change answered for the place it had been bound at.
+- **A list lays its items beside what covers its side.** On an iPhone and an iPad a list running under the screen's
+  sides laid its rows as wide as itself, past its other edge, and a row under the bars counted them twice; on Android
+  and Linux a grid counted columns in the room its side was covered in, each narrower than its items' least.
 - **On Android a page that hides its content keeps its bars.** While its content was hidden - a list not loaded yet -
   a page laid out neither its top bar nor the one at its foot. [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
 - **On Android an activity left by Back is let go.** Its window's views stayed in memory until the next activity

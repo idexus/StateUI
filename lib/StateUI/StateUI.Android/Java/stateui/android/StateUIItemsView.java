@@ -192,9 +192,9 @@ final class StateUIItemsView extends RecyclerView {
             LayoutManager manager = getLayoutManager();
             if (manager instanceof GridLayoutManager && ((GridLayoutManager) manager).getSpanCount() != columns) {
                 ((GridLayoutManager) manager).setSpanCount(columns);
-            } else {
-                invalidateItemDecorations();
             }
+            // The recycler keeps each laid cell's room until told otherwise, its columns turned or not.
+            invalidateItemDecorations();
         });
     }
 

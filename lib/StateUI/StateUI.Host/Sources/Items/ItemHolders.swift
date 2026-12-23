@@ -108,6 +108,13 @@
 
     /// The uncovered part of the list in its local coordinates.
     public var viewportInsets = Clearance.none
+
+    /// How wide a grid's columns share of a list `width` wide: what nothing covers of it.
+    /// Design: docs/design/host/items.md#between-the-sides
+    public func uncoveredWidth(_ width: Double) -> Double {
+        ScrollArithmetic.viewport(Size(width: width, height: 0), keeping: viewportInsets).width
+    }
+
     /// Positions an item by identity before its exact leading offset is measured.
     public var bringItem: ((String) -> Void)?
     /// Corrects the current content offset by this many logical units.

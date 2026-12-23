@@ -20,24 +20,27 @@ enum UIKitItemsLayout {
     private static let estimateDown = ItemHolders.estimatedExtent(across: false)
     private static let estimateAcross = ItemHolders.estimatedExtent(across: true)
 
-    /// The layout `layout` says, over the entries `entries` answers as UIKit asks; a list's item swipes to the actions
-    /// `swipe` answers for it.
+    /// The layout `layout` says, over the entries `entries` answers as UIKit asks, everything in it between `sides`, what the
+    /// list keeps clear across its way; a list's item swipes to the actions `swipe` answers for it.
     static func make(
-        _ layout: ItemsLayout, entries: @escaping () -> ItemsEntries,
+        _ layout: ItemsLayout, between sides: NSDirectionalEdgeInsets, entries: @escaping () -> ItemsEntries,
         swipe: @escaping (IndexPath) -> UISwipeActionsConfiguration?
     ) -> UICollectionViewCompositionalLayout {
         let across = layout.isAcross
         let configuration = UICollectionViewCompositionalLayoutConfiguration()
         configuration.scrollDirection = across ? .horizontal : .vertical
+        // What it keeps clear is the page's word: UIKit's own guess at the safe area would count it again.
+        configuration.contentInsetsReference = .none
         let shown = entries()
         configuration.boundarySupplementaryItems =
-            (shown.header == nil ? [] : [supplement(listHeader, across: across, before: true)])
-            + (shown.footer == nil ? [] : [supplement(listFooter, across: across, before: false)])
+            (shown.header == nil ? [] : [supplement(listHeader, across: across, before: true, between: sides)])
+            + (shown.footer == nil ? [] : [supplement(listFooter, across: across, before: false, between: sides)])
 
         return UICollectionViewCompositionalLayout(sectionProvider: { index, environment in
             let sections = entries().sections
             guard sections.indices.contains(index) else { return nil }
-            let section = Self.section(layout, in: environment, swipe: swipe)
+            let section = Self.section(layout, between: sides, in: environment, swipe: swipe)
+            section.contentInsets = sides
             section.boundarySupplementaryItems =
                 (sections[index].header == nil ? [] : [supplement(header, across: across, before: true)])
                 + (sections[index].footer == nil ? [] : [supplement(footer, across: across, before: false)])
@@ -48,10 +51,10 @@ enum UIKitItemsLayout {
     /// One group's items as the layout lays them - a list's as UIKit's own list, which swipes an item to its actions.
     /// Design: docs/design/platforms/uikit/items.md#an-items-actions
     private static func section(
-        _ layout: ItemsLayout, in environment: any NSCollectionLayoutEnvironment,
+        _ layout: ItemsLayout, between sides: NSDirectionalEdgeInsets, in environment: any NSCollectionLayoutEnvironment,
         swipe: @escaping (IndexPath) -> UISwipeActionsConfiguration?
     ) -> NSCollectionLayoutSection {
-        let width = environment.container.effectiveContentSize.width
+        let width = environment.container.effectiveContentSize.width - sides.leading - sides.trailing
         switch layout {
         case .list(let spacing):
             var list = UICollectionLayoutListConfiguration(appearance: .plain)
@@ -81,15 +84,19 @@ enum UIKitItemsLayout {
         }
     }
 
-    /// A header or a footer of kind `kind`, before the items or after them.
+    /// A header or a footer of kind `kind`, before the items or after them; the list's own stands `between` its sides, a
+    /// group's in what its section leaves.
     private static func supplement(
-        _ kind: String, across: Bool, before: Bool
+        _ kind: String, across: Bool, before: Bool, between sides: NSDirectionalEdgeInsets = .zero
     ) -> NSCollectionLayoutBoundarySupplementaryItem {
         let size = across
             ? NSCollectionLayoutSize(widthDimension: .estimated(estimateAcross), heightDimension: .fractionalHeight(1))
             : NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .estimated(estimateDown))
         let alignment: NSRectAlignment = across ? (before ? .leading : .trailing) : (before ? .top : .bottom)
-        return NSCollectionLayoutBoundarySupplementaryItem(layoutSize: size, elementKind: kind, alignment: alignment)
+        let supplement = NSCollectionLayoutBoundarySupplementaryItem(
+            layoutSize: size, elementKind: kind, alignment: alignment)
+        supplement.contentInsets = sides
+        return supplement
     }
 }
 #endif

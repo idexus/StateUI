@@ -44,6 +44,17 @@ stay, so the layout is invalidated then - and only then: an invalidation
 drops every size the layout measured, and the items a change moves would
 travel towards places estimated, then jump to the places measured.
 
+What the list keeps clear at its sides ([between the
+sides](../../host/items.md#between-the-sides)) is its sections' and its own
+header's and footer's content insets, the layout made again as it turns: the
+collection's content inset only moves its content, so a list under a rail
+would lay its rows as wide as itself and run out past its other edge. At its
+ends it is the collection's inset. The trap is the layout's own guess: a compositional
+layout insets its sections by the safe area unless told otherwise
+(`contentInsetsReference`), so a row under the bars counted them twice. A layout made
+again stands the collection by the sizes it has yet to measure, so its offset
+is written back.
+
 ## An item's actions
 
 A list lays its items out as UIKit's own list (`UICollectionLayoutListConfiguration`,

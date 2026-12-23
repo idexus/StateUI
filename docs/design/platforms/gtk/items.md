@@ -85,6 +85,13 @@ cell names its list item by what its entry says (`spokenWords`,
 `gtk_list_item_set_accessible_label`): the screen reader reads a row by its
 name alone.
 
+GTK moves a bound row to another place without a word as entries come and go
+before it, so a cell asks its list item where it stands each time
+(`GTKItemCell.place`). A place kept from the binding opened another item's
+entry than the one clicked, and left a grid's items the room of the columns
+they stood in before; the rooms are written again with every change of the
+entries (`keepRooms`).
+
 ## Changes wait for the list
 
 GTK binds its rows as it allocates the list, and a row bound makes the tree

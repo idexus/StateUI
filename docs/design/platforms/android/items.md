@@ -35,6 +35,12 @@ span lookup gives each entry its columns, and an item decoration its room.
 The columns are worked out from the width the list's layout gives it,
 before the recycler lays its cells out in that width.
 
+The trap is the room the recycler keeps for each cell it has laid out: another
+count of columns asks for a layout and leaves that room as it was, so the cells
+stand in the new columns with the old ones' room between them, until something
+binds them again. The room is let go of with every placement written
+(`invalidateItemDecorations`), the columns turned or not.
+
 ## Cut at its edges
 
 A StateUI layout draws its children past its edges (`StateUIViewGroup`

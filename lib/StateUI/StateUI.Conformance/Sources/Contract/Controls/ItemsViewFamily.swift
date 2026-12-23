@@ -67,29 +67,95 @@
             ConformanceCase("aGridWhoseWidthChangesLaysItsItemsInTheColumnsItNowHolds", proves: [
                 VerdictSubject(ItemsViewContract.itemsLayout),
             ]) { s in
-                let wide = State(wrappedValue: false)
-                s.start {
-                    VStack {
-                        numbers().layout(.grid(minimumItemWidth: 90, spacing: 10))
-                            .width(wide.wrappedValue ? 300 : 200).height(400).id("list")
+                // Its width on its way there, and put there at once: the columns turn in one layout.
+                for atOnce in [false, true] {
+                    let wide = State(wrappedValue: false)
+                    s.start(reducesMotion: atOnce) {
+                        VStack {
+                            numbers().layout(.grid(minimumItemWidth: 90, spacing: 10))
+                                .width(wide.wrappedValue ? 300 : 200).height(400).id("list")
+                        }
+                    }
+                    s.settle { (try? item(3, in: s)) != nil }
+                    wide.wrappedValue = true
+                    try expectThreeColumns(in: s, atOnce ? "at once" : "on its way")
+                }
+            },
+            ConformanceCase("aGridKeepsItsColumnsRoomAsItemsComeAndGo", proves: [
+                VerdictSubject(ItemsViewContract.itemsLayout),
+            ]) { s in
+                for atOnce in [false, true] {
+                    let shown = State(wrappedValue: Array(0..<9))
+                    s.start(reducesMotion: atOnce) {
+                        VStack {
+                            ItemsView(shown.wrappedValue) { Text("Item \($0)").padding(12) }
+                                .layout(.grid(minimumItemWidth: 90, spacing: 10)).width(300).height(400).id("list")
+                        }
+                    }
+                    try expectThreeColumns(in: s, "as it came")
+                    // Each item that stays moves to another column, with another column's room around it.
+                    for (items, said) in [(Array(1..<9), "the first gone"), ([1, 10] + Array(2..<9), "one comes after it")] {
+                        let second = try identity(1, in: s)
+                        shown.wrappedValue = items
+                        try s.settle { try identity(1, in: s) != second }
+                        try expectThreeColumns(in: s, said)
                     }
                 }
-                s.settle { (try? item(3, in: s)) != nil }
-                // A toolkit counting whole pixels shares what is left among its columns: a pixel each way.
-                let (width, pixel) = ((300.0 - 2 * 10) / 3, 1.0)
-                wide.wrappedValue = true
-                s.settle {
-                    guard let places = try? (0...3).map({ try s.place(of: item($0, in: s)) }) else { return false }
-                    return places[2].y == places[0].y && places.allSatisfy { abs($0.width - width) <= pixel }
-                        && abs(places[2].x - places[0].x - 2 * (width + 10)) <= pixel
+            },
+            ConformanceCase("itemsLieBetweenWhatCoversTheListsSides", proves: [
+                VerdictSubject(ItemsViewContract.itemsLayout),
+            ], needs: [VerdictSubject(SafeAreaInsetContract.self)]) { s in
+                // A list keeps clear of a rail beside it, a row of a head above it.
+                for across in [false, true] {
+                    s.start(reducesMotion: true) {
+                        VStack {
+                            numbers()
+                                .layout(across ? .row(spacing: 0) : .list(spacing: 0))
+                                .id("list")
+                                .ignoresSafeArea(across ? .top : .start)
+                                .safeAreaInset(edge: across ? .top : .start) {
+                                    Rectangle().fill(.blue).width(across ? 300 : 100).height(across ? 100 : 240)
+                                }
+                                .width(300).height(240)
+                        }
+                    }
+                    s.settle { (try? (0...1).map { try s.place(of: item($0, in: s)) }) != nil }
+                    let list = try s.place(of: s.element("list"))
+                    let (first, second) = (try s.place(of: item(0, in: s)), try s.place(of: item(1, in: s)))
+                    s.expect(across ? list.height : list.width, across ? 240 : 300, within: 1, "it runs under what covers it")
+                    for (said, place) in [("the first", first), ("the second", second)] {
+                        s.expect(across ? place.y - list.y : place.x - list.x, 100, within: 1, "\(said) begins past it")
+                        s.expect(across ? place.height : place.width, across ? 140 : 200, within: 1, "\(said) ends with the list")
+                    }
                 }
-                let places = try (0...3).map { try s.place(of: item($0, in: s)) }
+            },
+            ConformanceCase("aGridCountsColumnsInsideItsSideClearance", proves: [
+                VerdictSubject(ItemsViewContract.itemsLayout),
+            ], needs: [VerdictSubject(SafeAreaInsetContract.self)]) { s in
+                s.start(reducesMotion: true) {
+                    VStack {
+                        numbers()
+                            .layout(.grid(minimumItemWidth: 90, spacing: 10))
+                            .id("list")
+                            .ignoresSafeArea(.start)
+                            .safeAreaInset(edge: .start) {
+                                Rectangle().fill(.blue).width(100).id("rail")
+                            }
+                            .width(300).height(240)
+                    }
+                }
 
-                s.expect(places[2].y, places[0].y, within: 0.5, "three columns now")
-                s.expect(places[1].x, places[0].x + width + 10, within: pixel, "sharing the new width, ten apart")
-                s.expect(places[2].x, places[0].x + 2 * (width + 10), within: pixel)
-                s.expect(places[3].x, places[0].x, within: 0.5, "the fourth under the first")
-                for place in places { s.expect(place.width, width, within: pixel, "a column's width") }
+                s.settle { (try? (0...3).map { try s.place(of: item($0, in: s)) }) != nil }
+                let places = try (0...3).map { try s.place(of: item($0, in: s)) }
+                let list = try s.place(of: s.element("list"))
+                let rail = try s.place(of: s.element("rail"))
+
+                s.expect(list.width, 300, within: 1, "the list runs under the rail")
+                s.expect(rail.width, 100, within: 1, "the rail")
+                s.expect(places[2].y > places[0].y, true,
+                         "only two columns fit beside the rail")
+                s.expect(places[0].width, 95, within: 1,
+                         "the two columns share the uncovered width")
             },
             ConformanceCase("aLayoutChangedKeepsItsItemsAndTheUsersChoice", proves: [
                 VerdictSubject(ItemsViewContract.itemsLayout),
@@ -197,6 +263,25 @@
                 try s.perform(.tap(count: 1), on: item(2, in: s))
                 s.settle { !opened.values.isEmpty }
                 s.expect(opened.values, ["2, 2 selected"], "one click selects the item and opens it")
+            },
+            ConformanceCase("aClickAfterOthersLeftOpensTheItemClicked", proves: [VerdictSubject(ItemsViewContract.itemActivated)]) { s in
+                let shown = State(wrappedValue: Array(0..<20))
+                let opened = Received<Int>()
+                s.start(reducesMotion: true) {
+                    VStack {
+                        ItemsView(shown.wrappedValue) { Text("Item \($0)").padding(12) }
+                            .onItemActivated { opened.values.append($0) }.width(300).height(400).id("list")
+                    }
+                }
+                s.settle { (try? item(5, in: s)) != nil }
+                let second = try identity(1, in: s)
+                shown.wrappedValue = Array(2..<20)
+                try s.settle { try identity(1, in: s) != second }
+                s.turn()
+
+                try s.perform(.tap(count: 1), on: item(1, in: s))
+                s.settle { !opened.values.isEmpty }
+                s.expect(opened.values, [3], "the item standing there now, whatever stood there before")
             },
             ConformanceCase("aDoubleClickOpensTheItemOnce", proves: [VerdictSubject(ItemsViewContract.itemActivated)]) { s in
                 let opened = Received<Int>()
@@ -498,6 +583,26 @@
     @MainActor
     private static func item(_ position: Int, in harness: CaseHarness) throws -> MountedElement {
         try harness.item(identity(position, in: harness), of: harness.element("list"))
+    }
+
+    /// Expects the list's first four items in the three columns 300 points hold, ten apart.
+    @MainActor
+    private static func expectThreeColumns(in s: CaseHarness, _ said: String) throws {
+        // A toolkit counting whole pixels shares what is left among its columns: a pixel each way.
+        let (width, pixel) = ((300.0 - 2 * 10) / 3, 1.0)
+        let shown = { try (0...3).map { try s.place(of: item($0, in: s)) } }
+        s.settle {
+            guard let places = try? shown() else { return false }
+            return abs(places[2].y - places[0].y) <= 0.5 && abs(places[3].x - places[0].x) <= 0.5
+                && places[3].y > places[0].y && places.allSatisfy { abs($0.width - width) <= pixel }
+                && abs(places[2].x - places[0].x - 2 * (width + 10)) <= pixel
+        }
+        let places = try shown()
+        s.expect(places[2].y, places[0].y, within: 0.5, "three columns, \(said)")
+        s.expect(places[1].x, places[0].x + width + 10, within: pixel, "sharing the width, ten apart, \(said)")
+        s.expect(places[2].x, places[0].x + 2 * (width + 10), within: pixel, said)
+        s.expect(places[3].x, places[0].x, within: 0.5, "the fourth under the first, \(said)")
+        for place in places { s.expect(place.width, width, within: pixel, "a column's width, \(said)") }
     }
 
     /// Where the item at `position` stands in the list, read the moment a handler asks.

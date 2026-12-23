@@ -20,8 +20,13 @@ final class GTKItemCell: GTKSingleChildView, ItemHolder {
     /// Whether the cell is as tall as the list, and asks for its width - in a row.
     var across = false
 
-    /// The entry's place in the list, as its list item last said.
-    var place: Int?
+    /// The entry's place in the list as its list item says it now - entries come and go before it with the cell bound; nil
+    /// while it shows none.
+    var place: Int? {
+        guard identity != nil, let row else { return nil }
+        let place = gtk_list_item_get_position(row)
+        return place == GTK_INVALID_LIST_POSITION ? nil : Int(place)
+    }
 
     /// The list item the cell stands in, which the screen reader names the row by.
     var row: OpaquePointer?

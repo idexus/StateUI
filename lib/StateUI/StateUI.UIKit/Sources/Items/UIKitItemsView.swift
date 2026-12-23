@@ -87,16 +87,34 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     /// Keeps `clearance` clear: its first and last items scroll out from under the bars, its end kept as they grow.
     /// Design: docs/design/host/layout.md#a-scrollers-end
     func applyClearance(_ clearance: Clearance) {
+        guard clearance != holders.viewportInsets else { return }
+        let sides = sides(of: layout)
         holders.viewportInsets = clearance
-        guard clearance != kept.clearance else { return }
         // A new inset ends a glide under way, and UIKit tells that as the glide's end: the glide takes the inset alone,
         // is owed still, and sets out again to its item in the room the inset leaves.
         let glides = gliding || glideOwed
         keeping = true
-        if glides { kept.inset(clearance, on: collection) } else { kept.keep(clearance, on: collection) { $0() } }
+        if self.sides(of: layout) != sides {
+            // A layout made anew stands the list by the items it last measured: it stays where it stood.
+            let offset = collection.contentOffset
+            collection.setCollectionViewLayout(madeLayout(layout), animated: false)
+            collection.contentOffset = offset
+        }
+        let ends = layout.parts(of: clearance).ends
+        if glides { kept.inset(ends, on: collection) } else { kept.keep(ends, on: collection) { $0() } }
         keeping = false
         if glides { (gliding, glideOwed) = (false, true) }
         roomChanged()
+    }
+
+    /// What the list keeps clear at the sides of its way, between which its layout lays the items.
+    /// Design: docs/design/host/items.md#between-the-sides
+    private func sides(of layout: ItemsLayout) -> NSDirectionalEdgeInsets {
+        let kept = layout.parts(of: holders.viewportInsets).sides
+        let mirrored = collection.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        return NSDirectionalEdgeInsets(
+            top: kept.top, leading: mirrored ? kept.right : kept.left,
+            bottom: kept.bottom, trailing: mirrored ? kept.left : kept.right)
     }
 
     /// Whether the list is taking a new inset, which ends a glide with no end of the glide's own.
@@ -138,6 +156,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
             self.layout = layout
             self.framed = framed
             collection.setCollectionViewLayout(madeLayout(layout), animated: false)
+            kept.keep(layout.parts(of: holders.viewportInsets).ends, on: collection) { $0() }
         }
         if let changes {
             applyEntries(changes)
@@ -427,7 +446,7 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     /// The layout `layout` says, over the cells' entries, a list's item swiping to its actions.
     private func madeLayout(_ layout: ItemsLayout) -> UICollectionViewCompositionalLayout {
         UIKitItemsLayout.make(
-            layout, entries: { [holders] in holders.entries }, swipe: { [weak self] in self?.swipeActions(at: $0) })
+            layout, between: sides(of: layout), entries: { [holders] in holders.entries }, swipe: { [weak self] in self?.swipeActions(at: $0) })
     }
 
     /// The item's actions at `indexPath` as its swipe shows them: its context menu's (`ItemHolders.actions`); nil for

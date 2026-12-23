@@ -229,26 +229,34 @@ final class GTKItemsView: GTKLayoutView, InsetScroller {
     /// The identities, changed run by run, once the list is done binding its rows.
     private func writeEntries(_ changes: ItemsChanges) {
         let identities = holders.identities
-        change { [model] in
+        change { [weak self, model] in
             for run in changes.removedRuns {
                 gtk_string_list_splice(model, guint(run.lowerBound), guint(run.count), nil)
             }
             for run in changes.insertedRuns {
                 withCStrings(identities[run]) { gtk_string_list_splice(model, guint(run.lowerBound), 0, $0) }
             }
+            self?.keepRooms()
         }
     }
 
     /// Stands each entry as the host layer places it (`ItemsSpans`): a grid's columns from the width it is given,
     /// and each bound cell's room.
     private func place() {
-        let itemsSpans = ItemsSpans(holders.entries, layout: shape, width: width, spanning: false)
+        let itemsSpans = ItemsSpans(holders.entries, layout: shape, width: holders.uncoveredWidth(width), spanning: false)
         guard itemsSpans != self.itemsSpans else { return }
         self.itemsSpans = itemsSpans
         if case .grid = shape, let list {
             gtk_grid_view_set_min_columns(list.opaque, guint(itemsSpans.columns))
             gtk_grid_view_set_max_columns(list.opaque, guint(itemsSpans.columns))
         }
+        keepRooms()
+    }
+
+    /// Gives each bound cell the room of the place it stands at now: an entry come or gone before it moves it to another
+    /// column, and GTK binds nothing anew.
+    private func keepRooms() {
+        guard let itemsSpans else { return }
         for cell in made.values {
             guard let place = cell.place, itemsSpans.margins.indices.contains(place) else { continue }
             cell.keep(itemsSpans.margins[place])
@@ -379,7 +387,6 @@ final class GTKItemsView: GTKLayoutView, InsetScroller {
         let isItem = holders.isItem(identity)
         gtk_list_item_set_selectable(OpaquePointer(row), isItem ? 1 : 0)
         gtk_list_item_set_activatable(OpaquePointer(row), isItem ? 1 : 0)
-        cell.place = place
         cell.across = shape.isAcross
         if let itemsSpans, itemsSpans.margins.indices.contains(place) { cell.keep(itemsSpans.margins[place]) }
         binding += 1
@@ -390,7 +397,6 @@ final class GTKItemsView: GTKLayoutView, InsetScroller {
 
     private func unbind(_ row: UnsafeMutableRawPointer?) {
         guard let row, !released, let cell = made[OpaquePointer(row)] else { return }
-        cell.place = nil
         holders.endShowing(in: cell)
     }
 
@@ -637,6 +643,7 @@ final class GTKItemsView: GTKLayoutView, InsetScroller {
         room.keepClear(clearance, from: standing)
         self.clearance = clearance
         padList()
+        if case .grid = shape { place() }
     }
 
     /// Pads the list view by its clearance: its first row stands clear at rest, and scrolled rows go on under it.

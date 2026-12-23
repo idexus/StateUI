@@ -432,7 +432,7 @@ extension GTKDriver {
         while let parent = item.parent, parent !== items { item = parent }
         guard let identity = view.holders.identity(of: item),
               let place = view.holders.identities.firstIndex(of: identity),
-              let cell = view.made.values.first(where: { $0.place == place })
+              let cell = view.holders.holder(of: identity) as? GTKItemCell
         else { return false }
         runtime?.layOut()
         var middle = graphene_point_t(

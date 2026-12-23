@@ -137,7 +137,23 @@ narrowest width, `spacing` apart, and one at least; the columns share what
 is left of the width. A spacing or a width below nought, or not finite, is
 nought (`ItemsLayout.length`) - the layout crosses so, and every host reads
 it so - and any numbers count the columns, none narrower than a point, so no
-count traps.
+count traps. The width the columns share is what nothing covers of the list
+([between the sides](#between-the-sides)): a grid 300 wide under a rail of 100
+stands two columns of 95 where its items are 90 at least, and not three of 60.
+
+## Between the sides
+
+A list keeps clear of what stands over it two ways (`ItemsLayout.parts(of:)`).
+At its ends - above and below a list's items, before and after a row's - its
+items scroll under what covers it, the first and the last clear of it at rest.
+At its sides nothing scrolls: the items are laid between them, a list's as wide
+as what is left, a row's as tall, a grid's columns sharing it
+(`ItemHolders.uncoveredWidth`). A toolkit that lays out inside its own padding -
+AppKit's insets, Android's and GTK's padding, the browser's - does so by itself,
+but the count of columns is StateUI's; UIKit's insets move where its items are
+laid and not how wide ([its layout](../platforms/uikit/items.md#the-layout)). The
+columns are counted again as what the list keeps clear turns, its own size
+the same.
 
 ## A collection without sections
 

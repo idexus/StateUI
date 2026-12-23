@@ -101,11 +101,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, InsetScroller {
     override func layout(_ place: Rect) {
         if case .grid = layout, place.width != width {
             width = place.width
-            let placement = self.place()
-            if placement != self.placement {
-                self.placement = placement
-                writePlacement(placement)
-            }
+            placeColumns()
         }
         let before = standing
         super.layout(place)
@@ -127,7 +123,16 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, InsetScroller {
     private var width = 0.0
 
     private func place() -> AndroidItemsPlacement {
-        AndroidItemsPlacement(holders.entries, layout: layout, width: width, density: density)
+        AndroidItemsPlacement(holders.entries, layout: layout, width: holders.uncoveredWidth(width), density: density)
+    }
+
+    /// Writes how the entries stand, where the width their columns share, the list's own or what it keeps clear of it, has them
+    /// stand otherwise.
+    private func placeColumns() {
+        let placement = self.place()
+        guard placement != self.placement else { return }
+        self.placement = placement
+        writePlacement(placement)
     }
 
     /// The identities with their kinds, columns and room, and the changes as runs.
@@ -220,6 +225,7 @@ final class AndroidItemsView: AndroidView, AndroidRefreshing, InsetScroller {
         Java.call(
             reference, JavaAPI.itemsPad, .int(pixels(clearance.left)), .int(pixels(clearance.top)),
             .int(pixels(clearance.right)), .int(pixels(clearance.bottom)))
+        if case .grid = layout { placeColumns() }
     }
 
     var standing: (offset: Point, reach: Point) {
