@@ -908,6 +908,7 @@ A `LocalDateTime` is both at once. Each picker edits its own half and leaves
 the other as it stands:
 
 ```swift
+import StateUI
 import StateUIFoundation
 
 struct Visit: Codable, Equatable, Sendable {
@@ -935,6 +936,7 @@ field for the day and none for the hour, and knows nothing of StateUI:
 
 ```swift
 import Foundation
+import StateUI
 
 struct Appointment: Codable, Sendable {
     var startsAt: Date
@@ -966,7 +968,11 @@ time zone. Each writes the one `Date`:
   The other picker follows and says nothing, and so do both when the program
   writes the moment.
 - **The device's zone changed moves the pickers, not the moment.** They show it
-  in the new zone, and no event is called.
+  in the new zone, and no event is called. macOS, iOS and Android say so at
+  once; on Windows, on Linux and in a browser the pickers follow as the
+  application comes back to the front.
+- **The moment may live in a class.** `DatePicker($model.startsAt)` edits an
+  `@Observable` model's property, through its setter.
 
 Where clocks are turned, a time of day may not exist, or may come twice:
 

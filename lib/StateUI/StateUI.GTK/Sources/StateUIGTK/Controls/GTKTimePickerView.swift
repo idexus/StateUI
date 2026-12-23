@@ -91,7 +91,7 @@ final class GTKTimePickerView: GTKPopoverPickerView {
         if let half {
             gtk_button_set_label(half.of(GtkButton.self), Self.halves[afternoon ? 1 : 0])
         }
-        guard let day = g_date_time_new_local(2001, 1, 1, Int32(clock.hour), Int32(clock.minute), 0) else { return }
+        guard let day = g_date_time_new_utc(2001, 1, 1, Int32(clock.hour), Int32(clock.minute), 0) else { return }
         defer { g_date_time_unref(day) }
         guard let words = g_date_time_format(day, half == nil ? "%H:%M" : "%-l:%M %p") else { return }
         defer { g_free(words) }

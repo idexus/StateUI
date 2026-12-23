@@ -104,7 +104,7 @@ struct ReferenceIndex: Codable, Sendable {
 
     static func fingerprint(_ root: URL) throws -> String {
         var parts = Data()
-        let folders = ["lib/StateUI/Core/Sources", "lib/StateUI/StateUI.Testing/Sources",
+        let folders = ["lib/StateUI/Core/Sources", "lib/StateUI/Foundation/Sources", "lib/StateUI/StateUI.Testing/Sources",
                        "lib/StateUI/StateUI.Testing/Tests/Recipes", "lib/StateUI/exports/api", "lib/StateUI/exports/marks",
                        "docs", "apps/Gallery/Sources/Samples"]
         var files = ["README.md", "Package.swift", "stateui-tests.json", "lib/StateUI/StateUI.Testing/Package.swift",

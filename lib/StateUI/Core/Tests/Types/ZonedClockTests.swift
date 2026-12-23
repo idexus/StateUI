@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import Foundation
-@testable import StateUI
+@_spi(Host) @testable import StateUI
 import XCTest
 
 /// The arithmetic of a zone's clock, held to Foundation's own: what it shows at a moment, and the moments it shows a time at.
@@ -67,6 +67,78 @@ final class ZonedClockTests: XCTestCase {
         XCTAssertEqual(utc.moments(on: LocalDate(year: 0, month: 1, day: 1), second: 0), [])
         XCTAssertNil(ZonedClock { _ in nil }.shown(at: 0))
         XCTAssertNil(ZonedClock { _ in nil }.edited(0, second: 60))
+    }
+
+    /// The last instant of a day two decades away, moved where a `Date` is coarser: the day and the second picked stand.
+    func testThePartOfASecondNeverLeavesTheSecondPicked() throws {
+        DeviceMoment.clock = HostLocalClock { _ in 0 }
+        defer { DeviceMoment.clock = nil }
+        let days = [LocalDate(year: 2026, month: 6, day: 2), LocalDate(year: 9_999, month: 12, day: 31), LocalDate(year: 1, month: 1, day: 1)]
+        for source in [Double(86_400).nextDown, 0.0.nextDown, 0.0, 86_399.999_999_9] {
+            let moment = Date(timeIntervalSinceReferenceDate: source)
+            let time = try XCTUnwrap(DeviceMoment.time(at: moment))
+            for day in days {
+                let moved = try XCTUnwrap(DeviceMoment.moment(moment, on: day))
+                XCTAssertEqual(DeviceMoment.day(at: moved), day, "\(source)")
+                XCTAssertEqual(DeviceMoment.time(at: moved), time, "\(source)")
+            }
+        }
+        // Numbers no clock has make no moment, whatever a host says it picked.
+        XCTAssertNil(DeviceMoment.moment(Date(timeIntervalSinceReferenceDate: 0), at: LocalTime(hour: .max, minute: 0)))
+        XCTAssertNil(DeviceMoment.moment(Date(timeIntervalSinceReferenceDate: 0), at: LocalTime(hour: 1, minute: -1)))
+    }
+
+    /// Each of the model's four values by each road that keeps it: as text, as a dictionary's key, on a scene restored, and
+    /// as the value a window is for, whose text stands.
+    func testTheFourValuesSurviveTheRoadsThatKeepThem() throws {
+        func check<V: Codable & Hashable>(_ value: V, over other: V) throws {
+            let text = try JSONText.write(value)
+            XCTAssertEqual(JSONText.read(V.self, from: text), value)
+            XCTAssertEqual(JSONText.read([V: Int].self, from: try JSONText.write([value: 7])), [value: 7])
+
+            let scene = OpenScene(id: "saved", declaration: 0)
+            scene.restore(["v": .string(text)])
+            let held = State(wrappedValue: other, sceneKey: SceneKey<V>("v"))
+            held.claimScene(scene)
+            XCTAssertEqual(held.wrappedValue, value)
+
+            let opened = OpenWindow(kind: nil, serial: 1, value: AnyHashable(value), text: text)
+            let windows = OpenScene(id: "windows", declaration: 0, windows: [opened])
+            XCTAssertEqual(windows.windowValue(opened, as: V.self).wrappedValue, value)
+            XCTAssertEqual(windows.windows[0].text, text)
+        }
+        let (day, time) = (LocalDate(year: -5, month: 3, day: 1), LocalTime(hour: 7, minute: 30, second: 15, millisecond: 237))
+        try check(day, over: LocalDate(year: 2026, month: 1, day: 1))
+        try check(time, over: LocalTime(hour: 0, minute: 0))
+        try check(LocalDateTime(date: day, time: time), over: LocalDateTime(date: day, time: LocalTime(hour: 0, minute: 0)))
+        try check(TimeZoneName("Mars/Base"), over: "UTC")
+    }
+
+    /// A picker handed a time leaves it whole: a scene's and a window's keep the millisecond no field shows.
+    func testAPickerLeavesTheMillisecondOfItsTime() throws {
+        let value = LocalTime(hour: 14, minute: 30, second: 15, millisecond: 237)
+        let scene = OpenScene(id: "clock", declaration: 0)
+        scene.restore(["alarm": .string(try JSONText.write(value))])
+        let alarm = State(wrappedValue: LocalTime(hour: 0, minute: 0), sceneKey: SceneKey<LocalTime>("alarm"))
+        alarm.claimScene(scene)
+        let field = TimePicker(alarm.projectedValue)
+        XCTAssertEqual(alarm.wrappedValue, value)
+
+        let opened = OpenWindow(kind: nil, serial: 1, value: AnyHashable(value), text: try JSONText.write(value))
+        let windows = OpenScene(id: "time", declaration: 0, windows: [opened])
+        let state = windows.windowValue(opened, as: LocalTime.self)
+        let picker = TimePicker(state.projectedValue)
+        XCTAssertEqual(windows.windows[0].value, AnyHashable(state.wrappedValue), "the window and what it is for")
+        withExtendedLifetime((field, picker)) {}
+    }
+
+    /// A window made about a value that says nothing of itself stands, and says it will not come back.
+    func testAWindowOfAValueThatDoesNotEncodeSaysSo() throws {
+        let opened = OpenWindow(kind: nil, serial: 1, value: AnyHashable(LocalTime(hour: 8, minute: 0)), text: "\"08:00:00\"")
+        let scene = OpenScene(id: "odd", declaration: 0, windows: [opened])
+        scene.retarget(1, to: LocalTime(hour: -1, minute: 0))
+        XCTAssertNil(scene.windows[0].text)
+        XCTAssertTrue(hasComplained("a value that does not encode"))
     }
 
     /// The model's values keep their text where a window or a scene keeps them, the millisecond with it.

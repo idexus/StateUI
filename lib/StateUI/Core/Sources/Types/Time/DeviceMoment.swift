@@ -14,13 +14,20 @@ extension Date {
     /// The whole second since 1970 the moment stands in; nil for one no calendar holds.
     fileprivate var second: Int64? {
         let since2001 = timeIntervalSinceReferenceDate.rounded(.down)
-        return abs(since2001) < 1e12 ? Int64(since2001) + 978_307_200 : nil
+        return abs(since2001) < 1e12 ? Int64(since2001) + Self.year2001 : nil
     }
 
-    /// The moment `second` whole seconds since 1970 stand for, with this one's part of a second.
+    /// The moment `second` whole seconds since 1970 stand for, with this one's part of a second - as near to it as a
+    /// `Date` so far from 2001 tells, and never out of that second.
     fileprivate func moved(from: Int64, to second: Int64) -> Date {
-        second == from ? self : addingTimeInterval(Double(second - from))
+        guard second != from else { return self }
+        let start = Double(second - Self.year2001)
+        let moved = timeIntervalSinceReferenceDate + Double(second - from)
+        return Date(timeIntervalSinceReferenceDate: min(max(moved, start), (start + 1).nextDown))
     }
+
+    /// 1 January 2001 in seconds since 1970: what `Date` counts from.
+    fileprivate static let year2001: Int64 = 978_307_200
 }
 
 /// `Date` in the device's own zone, as its pickers read and write it.
@@ -53,7 +60,8 @@ enum DeviceMoment {
 
     /// `moment` at another time of its day: the hour and the minute picked, and the second where the field sets them.
     static func moment(_ moment: Date, at time: LocalTime) -> Date? {
-        guard let from = moment.second, let zoned, let shown = zoned.shown(at: from) else { return nil }
+        guard (0..<24).contains(time.hour), (0..<60).contains(time.minute), (0..<60).contains(time.second),
+              let from = moment.second, let zoned, let shown = zoned.shown(at: from) else { return nil }
         let second = time.hour * 3_600 + time.minute * 60 + (clock?.setsSeconds == true ? time.second : shown.second % 60)
         return zoned.edited(from, second: second).map { moment.moved(from: from, to: $0) }
     }

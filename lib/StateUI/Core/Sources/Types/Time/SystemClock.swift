@@ -43,7 +43,12 @@ public struct SystemClock {
     /// - Throws: `StateUIError` for a zone the platform does not know.
     public func utcOffset(of zone: TimeZoneName? = nil, on date: LocalDate? = nil) async throws -> Duration {
         let minutes = try await callAct(ApplicationContract.utcOffset, zone?.identifier, date)
-        return .seconds(minutes * 60)
+        let (seconds, overflow) = minutes.multipliedReportingOverflow(by: 60)
+        guard !overflow else {
+            throw StateUIError.unreadableAnswer(
+                act: ApplicationContract.utcOffset.token.name, answered: "\(minutes)", declared: "a zone's distance in minutes")
+        }
+        return .seconds(seconds)
     }
 
     /// One sample of the host's local clock, the day and the time of day read together: year, month, day, hour, minute,

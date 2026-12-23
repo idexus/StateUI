@@ -30,6 +30,27 @@ final class ReferenceBuilderTests: XCTestCase {
         XCTAssertEqual(ReferenceBuilder.members(calledOn: "TextEditor", in: code), ["height"])
     }
 
+    /// A MEMBER ADDED TO A TYPE OF THE MODELS' MODULE keeps what is written over it: the record names it under that module,
+    /// the compiler's graph by the type alone.
+    func testAMemberAddedToAModelsTypeKeepsItsDocumentation() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("reference-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let (graphs, api) = (root.appendingPathComponent("graphs"), root.appendingPathComponent("lib/StateUI/exports/api"))
+        for folder in [graphs, api] { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
+        let graph: [String: Any] = ["symbols": [[
+            "pathComponents": ["LocalDate", "memberValue"],
+            "declarationFragments": [["spelling": "var memberValue: MemberValue { get }"]],
+            "docComment": ["lines": [["text": "Year, month and day."]]],
+        ] as [String: Any]]]
+        try JSONSerialization.data(withJSONObject: graph)
+            .write(to: graphs.appendingPathComponent("StateUI@StateUIFoundation.symbols.json"))
+        let line = "swift.property @StateUIFoundationLocalDate.memberValue: var memberValue: MemberValue { get }\n"
+        for (name, text) in [("StateUI", ""), ("StateUI.extending", line), ("StateUIFoundation", ""), ("StateUITesting", "")] {
+            try Data(text.utf8).write(to: api.appendingPathComponent(name + ".txt"))
+        }
+        XCTAssertEqual(try ReferenceBuilder(root: root).symbols(graphs: graphs).map(\.documentation), ["Year, month and day."])
+    }
+
     /// A SAMPLE SHOWS A MEMBER CALLED ON ITS RECEIVER: `TextEditor.isEnabled` links the sample writing it on an
     /// editor, never one where a button wears it beside an editor.
     func testASampleShowsAMemberCalledOnItsReceiver() throws {

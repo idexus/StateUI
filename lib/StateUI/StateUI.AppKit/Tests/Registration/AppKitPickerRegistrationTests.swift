@@ -70,7 +70,7 @@ final class AppKitPickerRegistrationTests: XCTestCase {
         defer { host.finish() }
 
         var alarm = HostPatch(id: .named("alarm"), type: .timePicker)
-        alarm.properties[.time] = .numbers([9, 30, 0])
+        alarm.properties[.time] = .numbers([9, 30, 0, 0])
         alarm.events = .replace([.timeChanged: 33])
         host.applyForTesting(tree(alarm))
 

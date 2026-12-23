@@ -18,6 +18,20 @@ import XCTest
 final class HostActCallShapeTests: XCTestCase {
     private typealias Act<Value> = @MainActor () async throws -> Value
 
+    /// A zone's distance no clock could have is an answer unread, never a trap.
+    func testADistanceNoZoneHasIsAnAnswerUnread() async throws {
+        drain()
+        let task = Self.begin { try await StandardEnvironment.application.clock.utcOffset() }
+        HostBoundary.reply(try XCTUnwrap(drain().first?.completion), with: [.number(Double(1 << 60))])
+        await settle()
+        do {
+            _ = try await task.value
+            XCTFail("a distance that overflows was taken")
+        } catch {
+            XCTAssertTrue(error is StateUIError, "\(error)")
+        }
+    }
+
     /// Empties the shared queue, so a test starts from nothing.
     @discardableResult
     private func drain() -> [HostActCall] {

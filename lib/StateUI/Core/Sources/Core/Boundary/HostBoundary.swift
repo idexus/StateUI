@@ -306,8 +306,10 @@
         Renderer.shared.hostReported(value, through: attachment, origin: origin)
     }
 
-    /// How many of the user's values a state refused so far: a report that moved it is no event.
-    public static var refusedReports: Int { Renderer.shared.refusedReports }
+    /// How many of the user's values the state numbered `state` refused so far - its own word, or a conversion's with no
+    /// such way back: a report that moved it is no event.
+    /// Design: docs/design/core/channels.md#the-way-back
+    public static func refusals(of state: Int32) -> Int { Renderer.shared.storage(of: state)?.refusals ?? 0 }
 
     /// Reports the host-owned position of a moving property state.
     ///

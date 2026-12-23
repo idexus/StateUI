@@ -11,7 +11,7 @@
 ///
 /// It is encoded as one string, `"09:30:00"`, with its milliseconds where it has some: `"09:30:00.250"`.
 ///
-/// Design: docs/design/types/dates-and-time.md#three-integers-each-way
+/// Design: docs/design/types/dates-and-time.md#integers-each-way
 public struct LocalTime: Hashable, Comparable, Sendable {
     /// The hour, 0 to 23. Midnight is 0, and one in the afternoon is 13 - there
     /// is no am/pm here, that being a matter of `.format(…)`.

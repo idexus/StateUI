@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // A `LocalDate` on its way to a picker and back: three numbers each way.
-// Design: docs/design/types/dates-and-time.md#three-integers-each-way
+// Design: docs/design/types/dates-and-time.md#integers-each-way
 
 extension LocalDate: HostRepresentable {
     /// The day back from the three numbers a picker reports - year, month,

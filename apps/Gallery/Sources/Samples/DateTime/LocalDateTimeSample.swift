@@ -11,7 +11,7 @@ extension SceneKey where Value == Visit {
 }
 // listing: end
 
-/// A day and a time of day in one value, each half in its own picker, kept with the scene as one string.
+/// A day and a time of day in one value, each half in its own picker, kept with the scene.
 struct LocalDateTimeSample: SampleContent, ExampleContent {
     // listing: LocalDateTimeSample
     @State(sceneKey: .visit) private var visit = Self.christmasEve
@@ -59,8 +59,8 @@ struct LocalDateTimeSample: SampleContent, ExampleContent {
     // listing: end
 
     var notes: (any View)? {
-        Text("Change the device's time zone: the visit still says what it said. Pick a day, then open the Gallery again: "
-            + "it comes back to the millisecond.")
+        Text("Change the device's time zone: the visit still says what it said. Pick a day: where the platform brings "
+            + "a window back with the application, it comes back with it, to the millisecond.")
             .font(.size(12))
             .textColor(Palette.subtle)
     }

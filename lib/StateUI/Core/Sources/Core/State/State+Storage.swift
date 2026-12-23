@@ -596,13 +596,14 @@ extension State.Storage where Value: ChannelValue {
                     // kept state keeps where it is going. One the state refuses is put back where
                     // it stood, standing still, which the host hears as any write.
                     guard self?.admits(now.destination) ?? true else {
-                        Renderer.shared.refusedReports += 1
+                        made.refusals += 1
                         self?.hostSnap?(known.destination)
                         return
                     }
+                    let stood = known.destination
                     known.destination = now.destination
                     self?.themed = nil
-                    if self?.reportedToConversion(now.destination, by: origin) == true { return }
+                    if self?.reportedToConversion(now.destination, over: stood, by: origin, on: made) == true { return }
                     self?.askForRender()
                     self?.taken(now.destination, landing: true)
                 }
@@ -619,13 +620,14 @@ extension State.Storage where Value: ChannelValue {
                     let value = Self.lifted(from: beside)
                     guard !known.stands(at: value) else { return }
                     guard self?.admits(value) ?? true else {
-                        Renderer.shared.refusedReports += 1
+                        beside.refusals += 1
                         return known.followed?(known.destination) ?? ()
                     }
 
+                    let stood = known.destination
                     self?.hostSnap?(value)
                     self?.themed = nil
-                    if self?.reportedToConversion(value, by: origin) == true { return }
+                    if self?.reportedToConversion(value, over: stood, by: origin, on: beside) == true { return }
                     self?.askForRender()
                     self?.taken(value, landing: true)
                 }
@@ -786,24 +788,31 @@ extension State.Storage where Value: CarriedValue {
         if asking { askForRender() }
     }
 
-    /// The host wrote `value` into this state. A derived state hands the user's to its way back - the sources take
-    /// it whole or not at all - and stands again at what its sources make; no other report goes back. Answers
-    /// whether the state is a derived one.
+    /// The host wrote `value` into this state through `image`, over the one that `stood`. A derived state hands the
+    /// user's to its way back - the sources take it whole or not at all - and stands again at what its sources make,
+    /// or, where none of them says anything, at what stood; no other report goes back. Answers whether the state is a
+    /// derived one.
     /// Design: docs/design/core/channels.md#the-way-back
-    func reportedToConversion(_ value: Value, by origin: WriteOrigin) -> Bool {
+    func reportedToConversion(_ value: Value, over stood: Value, by origin: WriteOrigin, on image: CarriedImage) -> Bool {
         guard let conversion else { return false }
 
+        var landed = origin != .user
         if origin == .user {
             switch conversion.writeBack(value, origin: .user) {
-            case .landed: keep?(value)
+            case .landed:
+                keep?(value)
+                landed = true
             case .refused(let why):
-                Renderer.shared.refusedReports += 1
+                image.refusals += 1
                 complain(why)
             case .readOnly: break
             }
         }
         // What the sources make of it, the round trip's value where the way back is no exact inverse.
-        conversion.land()
+        if !conversion.land(), !landed {
+            snap(stood)
+            askForRender()
+        }
         return true
     }
 
@@ -854,13 +863,15 @@ extension State.Storage where Value: CarriedValue {
 
                 guard now != known.bytes else { return }
                 guard self?.admits(value) ?? true else {
-                    Renderer.shared.refusedReports += 1
+                    made.refusals += 1
                     return Renderer.shared.board.write(known.bytes, to: made)
                 }
 
+                let stood = ImageBytes.carried(of: known.bytes, lanes: Value.lanes)
                 known.bytes = now
                 self?.themed = nil
-                if self?.reportedToConversion(value, by: origin) == true { return }
+                if self?.reportedToConversion(
+                    value, over: Value(carried: stood) ?? value, by: origin, on: made) == true { return }
                 self?.askForRender()
                 self?.taken(value, landing: true)
             }

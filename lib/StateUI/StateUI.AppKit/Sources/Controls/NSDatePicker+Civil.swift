@@ -5,17 +5,17 @@
 import AppKit
 @_spi(Host) import StateUI
 
-/// A day and a time of day held by AppKit's field and stepper: an instant of the Gregorian calendar in the user's
-/// zone - a day at its noon, a time on 1 January 2001 - so no zone moves the user's value.
+/// A day and a time of day held by AppKit's field and stepper: they belong to no zone, so the picker counts in the
+/// Gregorian calendar at UTC and shows them there - a day at its noon, a time on 1 January 2001.
 extension NSDatePicker {
     /// Dresses the picker as a field and stepper showing `elements` in the user's Gregorian calendar.
     func dressCivil(_ elements: NSDatePicker.ElementFlags) {
         var civil = Calendar(identifier: .gregorian)
         civil.locale = .current
-        civil.timeZone = .current
+        civil.timeZone = TimeZone(identifier: "UTC")!
         calendar = civil
         locale = .current
-        timeZone = .current
+        timeZone = civil.timeZone
         datePickerStyle = .textFieldAndStepper
         datePickerElements = elements
     }

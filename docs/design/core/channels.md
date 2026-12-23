@@ -877,8 +877,11 @@ beside it and follow its commit. No part is asked on its own: its word is its
 owner's on the record with that part alone replaced, a record half written,
 which may be refused where the whole is taken - a span moved from `0...1` to
 `2...5` passes `2...1` (`PartRecordTests`). A part that is a property of an object has
-no record to be laid in: asking would write the object, so a way back into
-one is refused before anything is asked or written.
+no record to be laid in: asking would write the object. The user's value whose
+way back ends at that one property has nothing beside it to be asked with, so
+it goes through the property's setter as a control's own report does - a
+picker of a model's `Date` - and any other way back into an object is refused
+before anything is asked or written.
 
 A refusal leaves nothing written and wakes nobody: staging restores each
 state's value, what the host carries of it and what waited to be published,
@@ -889,7 +892,9 @@ anywhere but their storages reads what the same write proposes for them
 After the user's report the control stands at what its sources make of it
 (`Conversion.land`): the round trip's value where the way back is no exact
 inverse, the value before where the report was refused or the result is
-read-only. A program's write to a read-only result is refused and said, and
+read-only, whether or not the sources say anything now. Each state's image
+counts the values it refused (`CarriedImage.refusals`): the host layer raises
+the event of a report its own state took, and of no other. A program's write to a read-only result is refused and said, and
 `move` answers `.notStarted(.readOnlyConversion)`. A `move` of a result with a way
 back is the transaction first, then one movement of the result's own channel
 under the motion given.

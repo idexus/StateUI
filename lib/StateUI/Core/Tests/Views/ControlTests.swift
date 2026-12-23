@@ -1160,12 +1160,12 @@ final class ControlTests: XCTestCase {
         // A slider's and a stepper's report is the HOST's own write onto the
         // channel it walks, not an event.
         dragged(volume.number, to: 12.5)
-        // A chosen day and a chosen time are three lanes each, landed the same way.
+        // A chosen day is three lanes and a chosen time four, landed the same way.
         moved(due.number, to: [2026, 8, 2], mask: 0b111)
         moved(ticked.number, to: 1)
         dragged(servings.number, to: 4)
         typed(query.number, "al")
-        moved(alarm.number, to: [9, 30, 0], mask: 0b111)
+        moved(alarm.number, to: [9, 30, 0, 0], mask: 0b1111)
 
         XCTAssertEqual(text.wrappedValue, "Notes")
         XCTAssertTrue(toggled.wrappedValue)

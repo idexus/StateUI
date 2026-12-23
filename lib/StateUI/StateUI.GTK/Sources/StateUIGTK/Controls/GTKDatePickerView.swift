@@ -66,7 +66,7 @@ final class GTKDatePickerView: GTKPopoverPickerView {
     }
 
     private func select(_ day: LocalDate) {
-        guard day != date, let native = g_date_time_new_local(Int32(day.year), Int32(day.month), Int32(day.day), 12, 0, 0)
+        guard day != date, let native = g_date_time_new_utc(Int32(day.year), Int32(day.month), Int32(day.day), 12, 0, 0)
         else { return }
         defer { g_date_time_unref(native) }
         gtk_calendar_set_date(calendar.opaque, native)

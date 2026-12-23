@@ -20,9 +20,12 @@ final class HostActsTests: XCTestCase {
         let asked = HostActs.utcOffsetQuestion(HostActCall(
             act: .utcOffset, arguments: [.string("Europe/Warsaw"), LocalDate(year: 2026, month: 7, day: 1).memberValue],
             completion: 1))
-        XCTAssertEqual(asked.zone, "Europe/Warsaw")
-        XCTAssertEqual(asked.day, LocalDate(year: 2026, month: 7, day: 1))
-        XCTAssertNil(HostActs.utcOffsetQuestion(HostActCall(act: .utcOffset, arguments: [], completion: 1)).zone)
+        XCTAssertEqual(asked?.zone, "Europe/Warsaw")
+        XCTAssertEqual(asked?.day, LocalDate(year: 2026, month: 7, day: 1))
+        let bare = HostActs.utcOffsetQuestion(HostActCall(act: .utcOffset, arguments: [], completion: 1))
+        XCTAssertNotNil(bare)
+        XCTAssertNil(bare?.zone)
+        XCTAssertNil(bare?.day)
         XCTAssertEqual(HostActs.utcOffset(minutes: 120), [.number(120)])
         XCTAssertEqual(HostActs.unknownZone("Mars/Base").reason, "no time zone 'Mars/Base' is known")
     }

@@ -182,8 +182,8 @@ so one state both takes what the user chooses and paints whatever wears it -
 `ColorPicker($tint)` beside `Rectangle().fill($tint)`. A color given as a
 value is described, its user's choice coming as `onColorChanged`.
 
-The date and time pickers carry their value as three lanes: year, month and
-day, or hour, minute and second. A value the platform cannot show - a day
+The date and time pickers carry their value as its numbers, a lane each: year,
+month and day, or hour, minute, second and the millisecond no field shows. A value the platform cannot show - a day
 outside the picker's range, a time longer than a day - is shown as the host
 layer holds it - a day past an end of the range at that end, a time added up
 from midnight round the day (`CalendarArithmetic`) - while the state keeps what

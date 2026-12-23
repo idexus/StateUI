@@ -288,6 +288,38 @@ final class DocumentationTests: XCTestCase {
         XCTAssertEqual(crowded, [], "each closure of a view stands on lines of its own")
     }
 
+    /// An example that writes its imports writes every one it needs: `StateUI` where it describes an interface, and
+    /// `StateUIFoundation` where it calls the C library, imports written or none. An example that writes none is of a
+    /// file that imports `StateUI`, as the handbook's first page says, and shows no arithmetic.
+    func testAnExampleWritesTheImportsItNeeds() throws {
+        let interface = /\bView\b|\bScene\b|\bApplication\b|@State\b|@Binding\b|\b[HVZ]Stack\b/
+        let arithmetic = /(?:^|[^\w.])(?:atan2|cos|exp|exp2|hypot|log|log2|sin|sqrt|tan|pow)\(/
+        var missing: [String] = []
+        var read = 0
+        let docs = SourceTree.repository.appendingPathComponent("docs")
+        var files = try SourceTree.files(under: docs, entering: { $0 != "design" })
+            .filter { $0.hasSuffix(".md") }.map { docs.appendingPathComponent($0) }
+        files.append(SourceTree.repository.appendingPathComponent("README.md"))
+
+        for file in files {
+            for block in try String(contentsOf: file, encoding: .utf8).components(separatedBy: "```swift\n").dropFirst() {
+                let code = block.components(separatedBy: "```").first ?? ""
+                let imports = Set(code.split(separator: "\n").filter { $0.hasPrefix("import ") }.map { $0.dropFirst(7) })
+                let place = "\(file.lastPathComponent): \(code.prefix(60).replacingOccurrences(of: "\n", with: " "))"
+                read += imports.isEmpty ? 0 : 1
+                if !imports.isEmpty, !imports.contains("StateUI"), code.firstMatch(of: interface) != nil {
+                    missing.append("StateUI - \(place)")
+                }
+                if imports.isDisjoint(with: ["StateUIFoundation", "Foundation"]), code.firstMatch(of: arithmetic) != nil {
+                    missing.append("StateUIFoundation - \(place)")
+                }
+            }
+        }
+
+        XCTAssertGreaterThan(read, 20, "the scan read the examples writing their imports")
+        XCTAssertEqual(missing, [], "an example copied into a file compiles there")
+    }
+
     /// AN AWAITED MOVEMENT AWAITS ITS RESULT. `move(to:)` starts the movement and answers at once, so an example
     /// awaiting the call alone waits for nothing; its `.result()` is what waits. Code hears that as a warning, so
     /// what is read here is what no compiler reads: comments in every source and the handbook's text.

@@ -47,6 +47,17 @@ final class AppKitDatePickerViewTests: XCTestCase {
         XCTAssertEqual(picker.date, LocalDate(year: 2026, month: 2, day: 28))
     }
 
+    /// A day is of no zone: the field counts at UTC, never in the device's own, whose clock may never have shown it - Samoa
+    /// left out 30 December 2011, which the field there turned into the 31st.
+    @MainActor
+    func testADayStandsInNoZone() {
+        let picker = AppKitDatePickerView()
+        picker.setDate(LocalDate(year: 2011, month: 12, day: 30))
+        XCTAssertEqual(picker.date, LocalDate(year: 2011, month: 12, day: 30))
+        XCTAssertEqual(picker.timeZone?.secondsFromGMT(), 0)
+        XCTAssertEqual(picker.calendar?.timeZone.secondsFromGMT(), 0)
+    }
+
     /// The program's day is heard by nobody; the user's is told once.
     @MainActor
     func testTheProgramsDayIsSilentAndTheUsersToldOnce() {

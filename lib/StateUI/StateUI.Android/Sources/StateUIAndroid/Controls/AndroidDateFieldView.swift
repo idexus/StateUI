@@ -64,7 +64,8 @@ final class AndroidDateFieldView: AndroidTextualView {
     func setTime(_ time: LocalTime?) {
         guard let time else { return }
         let clock = CalendarArithmetic.clock(time)
-        Java.call(reference, JavaAPI.setFieldTime, .int(Int32(clock.hour)), .int(Int32(clock.minute)))
+        Java.call(
+            reference, JavaAPI.setFieldTime, .int(Int32(clock.hour)), .int(Int32(clock.minute)), .int(Int32(clock.second)))
     }
 
     /// The earliest and latest days the calendar offers, in order; nil for no bound. The day shown moves within them.

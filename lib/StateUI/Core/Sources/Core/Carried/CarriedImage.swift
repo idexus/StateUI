@@ -42,6 +42,11 @@ final class CarriedImage: AuthorNamed {
     /// How many host reports laid anything on it.
     var reports: Int = 0
 
+    /// How many of the user's values reported through it the state refused - its own word, or a conversion's with no such
+    /// way back: none of them is an event.
+    /// Design: docs/design/core/channels.md#the-way-back
+    var refusals: Int = 0
+
     /// How many times the value's bytes changed - a channel image's destination lanes - which a conversion compares.
     /// Design: docs/design/core/channels.md#conversions
     var targetRevision: Int = 0

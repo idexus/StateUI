@@ -267,6 +267,19 @@ final class HostActPerformerTests: XCTestCase {
         XCTAssertFalse(CalendarArithmetic.exists(LocalDate(year: 0, month: 1, day: 1)))
     }
 
+    /// An empty name is no zone and a day that does not read is no day: neither is taken for the device's own, or for now.
+    func testNeitherAnEmptyZoneNorAnUnreadDayMeansTheDevicesOwn() {
+        let (toolkit, answers) = (Toolkit(), Answers())
+        toolkit.zones[""] = 60
+        let acts = performer(toolkit, answers)
+        acts.perform(HostActCall(act: .utcOffset, arguments: [.string("")], completion: 1))
+        acts.perform(HostActCall(act: .utcOffset, arguments: [.string("Europe/Warsaw"), .numbers([1e300, 1, 1])], completion: 2))
+        acts.perform(HostActCall(act: .utcOffset, arguments: [.nothing, .nothing], completion: 3))
+        XCTAssertEqual(answers.failures[1], "no time zone '' is known")
+        XCTAssertEqual(answers.failures[2], "the act names no day it asks of")
+        XCTAssertEqual(answers.replies[3], [.number(120)], "nothing said is the zone's own, now")
+    }
+
     /// Questions show one at a time: answering the one showing answers its caller and shows the next; with no window
     /// to ask in, a question fails and the next still shows.
     func testQuestionsShowOneAtATime() throws {

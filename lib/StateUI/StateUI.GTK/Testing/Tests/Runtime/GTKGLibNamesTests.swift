@@ -9,7 +9,7 @@ import XCTest
 @MainActor
 final class GTKGLibNamesTests: XCTestCase {
     /// The GLib enumerations no flags are made of, whose constants Swift names as GLib does.
-    private static let plainEnumerations = ["G_PRIORITY_", "G_BUS_TYPE_", "G_NETWORK_CONNECTIVITY_", "G_IO_ERROR_"]
+    private static let plainEnumerations = ["G_PRIORITY_", "G_BUS_TYPE_", "G_NETWORK_CONNECTIVITY_", "G_IO_ERROR_", "G_TIME_TYPE_"]
 
     /// Every GLib constant Swift names is one of a plain enumeration: a flag stands in CStateUIGTK.h under a name of
     /// the host's, which C resolves on every GLib, and a set of flags made of a number is made by `rawValue:`.

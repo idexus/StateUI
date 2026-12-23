@@ -47,7 +47,8 @@ struct MomentPickersSample: SampleContent, ExampleContent {
             .wraps(true)
             .alignment(horizontal: .center)
 
-            Text("\(seconds) seconds since 1970")
+            // The moment itself, to the millisecond: what no picker shows stands as it stood.
+            Text("\((appointment.startsAt.timeIntervalSince1970 * 1_000).rounded() / 1_000) seconds since 1970")
                 .font(.size(17))
                 .textAlignment(horizontal: .center)
 
@@ -65,13 +66,6 @@ struct MomentPickersSample: SampleContent, ExampleContent {
             .alignment(horizontal: .center)
         }
         .spacing(12)
-    }
-
-    /// The moment itself, to the millisecond: what no picker shows stands as it stood.
-    private var seconds: String {
-        let milliseconds = Int64((appointment.startsAt.timeIntervalSince1970 * 1_000).rounded())
-        let part = String(1_000 + milliseconds % 1_000).dropFirst()
-        return "\(milliseconds / 1_000).\(part)"
     }
     // listing: end
 

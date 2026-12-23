@@ -329,9 +329,9 @@ and `HH:MM:SS.sss`) and return `nil` for another shape. Initializers do not
 validate whether the numbers form a real day or a normalized time. Validate
 authored or external data before handing it to a native picker.
 
-A `LocalTime` carried through a picker uses hour, minute and second. The
-millisecond is retained by direct values such as `application.clock.now()`,
-but a picker does not display or report it.
+A picker shows and sets no millisecond. A time handed to one stays whole, its
+millisecond with it, until the user picks another; one picked has a
+millisecond of 0.
 
 ### Kept and sent as text
 
@@ -408,9 +408,9 @@ Supplying a day makes daylight-saving differences explicit. Offset transport
 uses signed minutes, so half-hour and quarter-hour zones need no special
 representation.
 
-`now()` and `today()` are two readings. Around midnight they may fall on two
-days, so a view that shows both reads them in one handler and reads them again
-together.
+`now()` and `today()` are two readings, so around midnight they may fall on two
+days. A view that shows both asks for the day again after the hour, and starts
+over where the day has moved.
 
 These calls throw: for a zone the platform does not know, which a name kept in
 a model may be, and where the host does not implement the act. Say so rather
@@ -428,7 +428,7 @@ struct OfficeHours: View {
                 let offset = try await application.clock.utcOffset(of: zone)
                 said = "\(zone) is \(offset.components.seconds / 60) minutes from UTC"
             } catch {
-                said = "\(zone) is not a zone this device knows"
+                said = "No offset for \(zone): \(error)"
             }
         }
     }
@@ -485,7 +485,10 @@ is. Two places need care:
 
 - **A Windows application.** Swift 6.4 does not share a module between two
   products on Windows, and the link stops at a duplicate symbol. There the
-  package takes the types from `StateUI`, which carries them:
+  package takes the types from `StateUI`, which carries them - whenever it is
+  built on Windows, by itself as well, so a server there links the library
+  beside its models. A package no Windows application takes in keeps to
+  `StateUIFoundation` everywhere:
 
   ```swift quote
   dependencies: [
@@ -533,6 +536,17 @@ let office = Office(
     timeZone: "Europe/Warsaw")
 ```
 
+The client that saves it imports Foundation for the coder, and writes:
+
+```json
+{
+  "openedOn": "2020-05-01",
+  "opensAt": "08:00:00",
+  "closesAt": "16:30:15.237",
+  "timeZone": "Europe/Warsaw"
+}
+```
+
 ### Dates beside the interface
 
 An application may import Foundation for its models, its files and its calendar
@@ -549,8 +563,8 @@ arithmetic. At the interface keep to what the host answers alike everywhere:
 
 ### What it weighs on the Web
 
-A type that is `Codable` costs nothing until something encodes it, and the coder
-is the application's choice. What an application weighs is decided by every
+Declaring a type `Codable` asks for no coder: the coder is the application's
+choice, and its weight. What an application weighs is decided by every
 import it links, its packages' included: one `import Foundation` in a dependency
 counts for the whole module. `FoundationEssentials` is Foundation without the
 calendars' names, the languages and the zones, and holds `Date`, `JSONEncoder`
@@ -558,8 +572,8 @@ and `UUID`. Measure rather than guess: build the head in release and compress
 the module as a server would.
 
 ```sh
-stateui build --project apps/HelloWorld --host web --configuration release
-gzip -9 -n -c HelloWorldWeb.wasm | wc -c
+stateui package --project apps/HelloWorld --host web --output /tmp/hello
+gzip -9 -n -c /tmp/hello/HelloWorldWeb.wasm | wc -c
 ```
 
 ## Related contracts

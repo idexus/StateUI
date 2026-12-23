@@ -69,11 +69,6 @@ public final class Renderer {
     /// the tally's `refused`.
     private(set) var refusedWrites = 0
 
-    /// How many values the user set a state refused - its own word, or a conversion's with no such way back: none of them
-    /// is an event.
-    /// Design: docs/design/core/channels.md#the-way-back
-    var refusedReports = 0
-
     /// The renders' work - the tally's `built`, `walks`, `texts` and `visited`: bodies built, views walked for their
     /// state and inputs, identities named with a text - an author's identity described included - and kept elements
     /// a clean walk entered.

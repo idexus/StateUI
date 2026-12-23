@@ -125,7 +125,7 @@ final class ContractPayloadTests: XCTestCase {
         check(SubmitElementContract.submitted)
         check(PopupElementContract.closed)
         check(PopupElementContract.opened)
-        check(TimePickerContract.timeChanged, [.numbers([9, 30, 0])])
+        check(TimePickerContract.timeChanged, [.numbers([9, 30, 0, 0])])
         check(WebViewContract.canGoBackChanged, [.bool(true)])
         check(WebViewContract.canGoForwardChanged, [.bool(false)])
         check(WebViewContract.navigated, [.enumeration(1), .enumeration(3), address])

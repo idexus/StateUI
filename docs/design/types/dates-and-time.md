@@ -24,16 +24,16 @@ Turning a date into text for the user needs a formatter, a formatter needs ICU,
 and that is the host's: it writes a picker's day in the user's language. The
 types write one fixed shape by hand.
 
-## Three integers each way
+## Integers each way
 
 `LocalDate` is a year, a month and a day; `LocalTime` an hour, a minute,
 a second and a millisecond. Each crosses as its integers - year, month, day,
-or hour, minute, second - which is also how a picker reports them back, so
+or hour, minute, second, millisecond - which is also how a picker reports them
+back, so
 the two directions say the same thing and nothing has to agree about which
 number is the month. A value read back takes the whole number nearest each number
 and refuses any other shape, so a report that does not read leaves the
-handler alone. On a carried state each lies as three lanes in the same
-order.
+handler alone. On a carried state each lies as its lanes in the same order.
 
 ## A day and a time in one
 
@@ -71,11 +71,12 @@ reaches a picker as 02:39 rather than being refused.
 
 ## Whole seconds
 
-A `TimePicker` picks hours and minutes on every platform and keeps nothing
-finer than a second, so a host is handed whole seconds: a time that crosses,
-or rides a carried state, comes back with a millisecond of 0. The
-millisecond is there for `application.clock.now()`, and for the model that
-keeps it.
+A `TimePicker` picks hours and minutes on every platform and sets nothing
+finer than a second, so a time picked has a millisecond of 0. The time still
+crosses with its millisecond, a fourth number no field shows: a carried state
+is read back from its lanes, and one lane short would take the millisecond of
+a time the user never touched - out of a scene restored, or a window opened
+for that time - as its picker was made.
 
 ## One moment in two pickers
 
@@ -84,8 +85,13 @@ the same members, handed a state derived from the moment
 (`Binding.edited`, `DeviceMoment`). The derived state is a conversion with two
 sources, the moment and the locale's zone, so either changing works both
 pickers out again, no body is built and no event raised. It is kept on the
-moment's own storage under the part's name: every picker of one moment shares
-it.
+moment's own storage under the part's name, for each place a picker is made
+at; the moment is the one source of them all.
+
+The zone turns as the host says so: at once where the platform tells an
+application of it - macOS, iOS, Android - and as the application comes back to
+the front on Windows, Linux and the Web, which tell nobody
+([facts read again at the front](../host/runtime.md#facts-read-again-at-the-front)).
 
 Its way back reads the moment as it stands then, never one caught at a render,
 lays the picked part in and hands the source one new moment, through the
@@ -106,13 +112,15 @@ from UTC at a second, and decides the rest itself:
 - **A skipped time is refused.** Moving it an hour on would write a time nobody
   picked. The way back proposes nothing (`BackCandidate.impossible`), the
   picker stands at what the moment makes of it, and a report a state refused is
-  no event (`refusedReports`), so no handler hears a choice that was not made.
+  no event (`CarriedImage.refusals`), so no handler hears a choice that was not
+  made. A moment with nothing to show leaves the picker where it stood.
 - **A repeated time** keeps the distance the moment had, so an edit of the
   minutes never jumps an hour; where neither moment has it, the earlier.
 - **The same part picked again** gives back the very same moment.
 
 The new moment is the old one and a whole number of seconds: its fraction is
-never rebuilt from milliseconds. The seconds a field does not set are kept, and
+never rebuilt from milliseconds, and is the nearest a `Date` so far from 2001
+tells inside the second picked, never the next one. The seconds a field does not set are kept, and
 the host says which fields do (`HostLocalClock.setsSeconds`, the Web's), since
 a reported zero alone cannot be told from no seconds at all.
 
@@ -158,7 +166,8 @@ is: an act belongs to a session, never to a type's static namespace.
 
 ## Time zones come from the host
 
-Foundation's time zones do not answer the same way on every platform. Apple
+Foundation's time zones do not answer the same way on every platform the hosts'
+toolchains build for. Apple
 platforms answer everything themselves. Android detects no zone until `TZ`
 names one: its time zone database is packed in a format Foundation does not
 read, so `TimeZone.current` comes up GMT, while a named zone resolves from
@@ -179,9 +188,10 @@ ahead of any detection.
 `utcOffset` answers a `Duration` rather than a `LocalTime`: an offset can be
 negative, a `LocalTime` is a time of day, and `Duration` is the standard
 library's own, needing no Foundation. The day decides the answer wherever
-summer time does, so the host reads the day at noon, the one hour no zone
-has ever moved. With no day the answer is the offset in effect now - what a
+summer time does, so the host reads the day at noon, away from the night hours
+clocks are turned in. With no day the answer is the offset in effect now - what a
 clock showing that zone's time needs, also in the night hour a switch has
 not yet passed. The zone crosses as text, because an IANA identifier is
 text and names nothing the core knows, and a zone or a day left out crosses
-as `.nothing`, meaning the local zone and now.
+as `.nothing`, meaning the local zone and now; an empty name, or a day that does
+not read, fails the act rather than being taken for either.

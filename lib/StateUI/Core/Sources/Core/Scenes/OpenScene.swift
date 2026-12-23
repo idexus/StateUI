@@ -122,6 +122,10 @@ final class OpenScene {
 
         windows[index].value = AnyHashable(value)
         windows[index].text = try? JSONText.write(value)
+        if windows[index].text == nil {
+            complain("A window was made about a value that does not encode; the window stands, and is not restored with its "
+                + "scene.")
+        }
     }
 
     /// Why one of its windows may not be made about `value`: another window of its kind is open for it - one

@@ -11,7 +11,7 @@
 ///
 /// It is encoded as one string, `"2026-08-02"`.
 ///
-/// Design: docs/design/types/dates-and-time.md#three-integers-each-way
+/// Design: docs/design/types/dates-and-time.md#integers-each-way
 public struct LocalDate: Hashable, Comparable, Sendable {
     /// The year, in full: 2026, not 26.
     public var year: Int

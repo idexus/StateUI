@@ -8,6 +8,7 @@ import android.app.Dialog;
 import android.app.TimePickerDialog;
 import android.content.Context;
 import android.content.DialogInterface;
+import android.os.Bundle;
 import android.view.View;
 import android.widget.DatePicker;
 import android.widget.TextView;
@@ -15,6 +16,7 @@ import android.widget.TimePicker;
 import java.text.DateFormat;
 import java.util.Calendar;
 import java.util.Locale;
+import java.util.TimeZone;
 
 /**
  * A DatePicker or a TimePicker: a field showing the day or the time in the user's locale, which opens the
@@ -24,10 +26,12 @@ import java.util.Locale;
 final class StateUIDateField extends TextView
         implements View.OnClickListener, DatePickerDialog.OnDateSetListener, TimePickerDialog.OnTimeSetListener,
         DialogInterface.OnDismissListener {
+    private static final TimeZone UTC = TimeZone.getTimeZone("UTC");
+
     private final long view;
     private final boolean time;
 
-    private int year = 2000, month = 1, day = 1, hour, minute;
+    private int year = 2000, month = 1, day = 1, hour, minute, second;
     private int[] earliest = new int[0];
     private int[] latest = new int[0];
     private String format = "";
@@ -41,19 +45,32 @@ final class StateUIDateField extends TextView
         show();
     }
 
-    /** The day, its month counted from one. */
+    /** The day, its month counted from one: an open calendar goes to one that came meanwhile. */
     void setDate(int year, int month, int day) {
+        boolean another = this.year != year || this.month != month || this.day != day;
         this.year = year;
         this.month = month;
         this.day = day;
         show();
+        if (another && dialog instanceof DatePickerDialog) ((DatePickerDialog) dialog).updateDate(year, month - 1, day);
     }
 
-    /** The time of day. */
-    void setTime(int hour, int minute) {
+    /** The time of day, its second shown where the format writes one: an open clock goes to one that came meanwhile. */
+    void setTime(int hour, int minute, int second) {
+        boolean another = this.hour != hour || this.minute != minute;
         this.hour = hour;
         this.minute = minute;
+        this.second = second;
         show();
+        if (another && dialog instanceof TimePickerDialog) ((TimePickerDialog) dialog).updateTime(hour, minute);
+    }
+
+    /** What the open calendar or clock stands at - a year, a month from one and a day, or an hour and a minute - for a test. */
+    int[] offered() {
+        if (dialog == null) return new int[0];
+        Bundle kept = dialog.onSaveInstanceState();
+        return time ? new int[] {kept.getInt("hour"), kept.getInt("minute")}
+                : new int[] {kept.getInt("year"), kept.getInt("month") + 1, kept.getInt("day")};
     }
 
     /** The earliest and latest days the calendar offers, each a year, month and day - or none. */
@@ -90,7 +107,7 @@ final class StateUIDateField extends TextView
 
     @Override
     public void onTimeSet(TimePicker picker, int chosenHour, int chosenMinute) {
-        setTime(chosenHour, chosenMinute);
+        setTime(chosenHour, chosenMinute, 0);
         StateUIHost.fieldChose(view, hour, minute, 0);
     }
 
@@ -123,11 +140,14 @@ final class StateUIDateField extends TextView
         return calendar.getTimeInMillis();
     }
 
+    /** Writes the day and the time, which belong to no zone, as UTC shows them. */
     private void show() {
-        Calendar calendar = Calendar.getInstance();
+        Calendar calendar = Calendar.getInstance(UTC);
         calendar.clear();
-        calendar.set(year, month - 1, day, hour, minute, 0);
-        setText(formatter().format(calendar.getTime()));
+        calendar.set(year, month - 1, day, hour, minute, second);
+        DateFormat formatter = formatter();
+        formatter.setTimeZone(UTC);
+        setText(formatter.format(calendar.getTime()));
     }
 
     private DateFormat formatter() {

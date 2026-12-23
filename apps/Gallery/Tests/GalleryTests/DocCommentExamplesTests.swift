@@ -22,10 +22,10 @@ final class DocCommentExamplesTests: XCTestCase {
 
     /// The libraries whose examples this build compiles - every module it holds that an application imports - by
     /// their sources' folder.
-    static let compiled = ["lib/StateUI/Core/Sources", "lib/StateUI/StateUI.Testing/Sources"]
+    static let compiled = ["lib/StateUI/Core/Sources", "lib/StateUI/Foundation/Sources", "lib/StateUI/StateUI.Testing/Sources"]
 
     /// The surfaces those libraries record, which their fragments are held to.
-    static let compiledSurfaces = ["StateUI.txt", "StateUI.extending.txt", "StateUITesting.txt"]
+    static let compiledSurfaces = ["StateUI.txt", "StateUI.extending.txt", "StateUIFoundation.txt", "StateUITesting.txt"]
 
     /// The libraries this build does not hold - each host's facade, each backend - by their sources' folder, with
     /// the surface each records.
@@ -47,6 +47,15 @@ final class DocCommentExamplesTests: XCTestCase {
         "is inaccessible due to", "has no member", "missing argument", "extra argument", "incorrect argument label",
         "no exact matches in call", "argument passed to call that takes no arguments",
     ]
+
+    /// An example calling a model's type is an example of it: the compiler names each by the module it stands in.
+    func testAnExampleOfAModelsTypeIsConnectedToIt() {
+        for module in ReferenceCalls.modules {
+            let found = ReferenceCalls.symbols(in: "decl=\"\(module).(file).LocalDate.init(year:month:day:)@x\"")
+            XCTAssertTrue(found.split(separator: "\n").contains("LocalDate"), "\(module): \(found)")
+        }
+        XCTAssertTrue(ReferenceCalls.modules.contains("StateUIFoundation"))
+    }
 
     func testEveryExampleCompilesAgainstTheLibraryAsItStands() throws {
         let examples = try Self.compiled.flatMap { try Self.examples(under: $0) }.filter { !$0.isFragment }

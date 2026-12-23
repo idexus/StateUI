@@ -42,9 +42,12 @@
             .map(Double.init).memberValue]
     }
 
-    /// What `utcOffset` asks of: a zone by its name - nil for the local one - on a day - nil for now.
-    public static func utcOffsetQuestion(_ call: HostActCall) -> (zone: String?, day: LocalDate?) {
-        (call.arguments.value(0)?.string, call.arguments.value(1).flatMap { LocalDate(memberValue: $0) })
+    /// What `utcOffset` asks of: a zone by its name - nil for the local one - on a day - nil for now. Nil where a day is
+    /// given and reads as none: it is never taken for now.
+    public static func utcOffsetQuestion(_ call: HostActCall) -> (zone: String?, day: LocalDate?)? {
+        let zone = call.arguments.value(0)?.string
+        guard let given = call.arguments.value(1), given != .nothing else { return (zone, nil) }
+        return LocalDate(memberValue: given).map { (zone, $0) }
     }
 
     /// The answer to `utcOffset`: how far the zone is from UTC, in minutes.

@@ -93,24 +93,25 @@ extension MountedElement {
     /// One value onto the state that carries it - a channel the host carries, else a report - then the event with
     /// what it carries, where there is one; with no handler, a turn renders what the state changed. A value no state took is the
     /// control's own: where it is read by key, the readings are told, since no frame comes to say it, and a turn
-    /// works out what a reading wrote - a render, an engine following it. One the state refused is no event: the control
-    /// goes back to what the state holds.
+    /// works out what a reading wrote - a render, an engine following it. One the state refused, or never heard - a
+    /// control still tied to what the state held before - is no event: the control goes back to what the state holds.
     /// Design: docs/design/host/runtime.md#what-a-view-shows-read
     func carry(
         _ property: PropertyKey, _ value: MemberValue, then event: EventKey?, _ payload: [MemberValue], in runtime: HostRuntime
     ) {
         guard lifecycle == .active else { return }
-        var reported = false
-        let refusals = runtime.core.refusedReports
-        if let carried = CarriedForm(carrying: value), let attachment = driven[property] {
+        var (reported, refused) = (false, false)
+        if let carried = CarriedForm(carrying: value), let attachment = driven[property], attachment.direction != .out {
+            let refusals = runtime.core.refusals(of: attachment.state)
             if case .lanes(let lanes) = carried, attachment.door == .animated {
                 reported = runtime.take(lanes, through: attachment)
             } else {
                 reported = runtime.report(carried, through: attachment)
             }
+            refused = !reported || runtime.core.refusals(of: attachment.state) != refusals
         }
 
-        if let event, let handler = handler(event), runtime.core.refusedReports == refusals {
+        if let event, let handler = handler(event), !refused {
             runtime.dispatch(handler, payload: payload)
         } else if reported {
             runtime.pump.turn()

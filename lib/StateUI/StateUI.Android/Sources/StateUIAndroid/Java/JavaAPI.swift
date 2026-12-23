@@ -267,7 +267,7 @@ enum JavaAPI {
     static let dateField = Java.findClass("stateui/android/StateUIDateField")
     static let newDateField = Java.method(dateField, "<init>", "(Landroid/content/Context;JZ)V")
     static let setFieldDate = Java.method(dateField, "setDate", "(III)V")
-    static let setFieldTime = Java.method(dateField, "setTime", "(II)V")
+    static let setFieldTime = Java.method(dateField, "setTime", "(III)V")
     static let setFieldRange = Java.method(dateField, "setRange", "([I[I)V")
     static let setFieldFormat = Java.method(dateField, "setFormat", "(Ljava/lang/String;)V")
     static let setFieldOpen = Java.method(dateField, "setOpen", "(Z)V")

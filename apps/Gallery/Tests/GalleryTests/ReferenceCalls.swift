@@ -5,10 +5,14 @@ import Foundation
 
 /// Only a resolved reference from the compiler can connect a handbook example to a receiver.
 enum ReferenceCalls {
+    /// The modules whose declarations the index holds.
+    static let modules = ["StateUI", "StateUIFoundation", "StateUITesting"]
+
     static func symbols(in ast: String) -> String {
         var found: Set<String> = []
         for line in ast.split(separator: "\n") {
-            guard let start = line.range(of: "decl=\"StateUI.(file).") ?? line.range(of: "decl=\"StateUITesting.(file).") else { continue }
+            let start = modules.lazy.compactMap { line.range(of: "decl=\"\($0).(file).") }.first
+            guard let start else { continue }
             let path = line[start.upperBound...].prefix { $0 != "@" && $0 != "\"" }
                 .replacingOccurrences(of: " extension.", with: ".").components(separatedBy: "(")[0]
             guard let dot = path.lastIndex(of: ".") else { continue }

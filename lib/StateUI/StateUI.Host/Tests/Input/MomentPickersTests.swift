@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import Foundation
+import Observation
 @_spi(Host) @testable import StateUI
 @_spi(Host) @testable import StateUIHost
 import XCTest
@@ -124,6 +125,22 @@ final class MomentPickersTests: XCTestCase {
         XCTAssertEqual(model.visit.startsAt, try instant("2026-12-24T13:30:42Z"), "winter's offset on the day picked")
     }
 
+    /// The same in one transaction of the user's, no turn and no render between the two, whichever comes first.
+    func testTwoPicksInOneTransactionBothLand() throws {
+        for dayFirst in [true, false] {
+            try start(at: "2026-06-01T07:15:42Z")
+            runtime.performUserTransaction {
+                if dayFirst { try? pick(day(2026, 12, 24), thenTurn: false) }
+                try? pick(LocalTime(hour: 14, minute: 30), thenTurn: false)
+                if !dayFirst { try? pick(day(2026, 12, 24), thenTurn: false) }
+            }
+            turn()
+            XCTAssertEqual(model.visit.startsAt, try instant("2026-12-24T13:30:42Z"), "the day first: \(dayFirst)")
+            XCTAssertEqual([model.days.count, model.times.count], [1, 1])
+            (model.days, model.times) = ([], [])
+        }
+    }
+
     /// A field that sets seconds says what the user picked of them, zero included.
     func testAFieldSettingSecondsSetsThemToZero() throws {
         try start(at: "2026-06-01T07:15:42.250Z", setsSeconds: true)
@@ -139,6 +156,42 @@ final class MomentPickersTests: XCTestCase {
         try pick(LocalTime(hour: 2, minute: 30))
         try pick(day(2026, 10, 25))
         XCTAssertEqual(model.visit.startsAt, before)
+    }
+
+    /// A moment in a class: a pick goes through its property's setter, once, and the picker stands where that put it.
+    func testAMomentInAnObservableModelIsEdited() throws {
+        zone = "UTC"
+        report()
+        let owner = State(wrappedValue: ExternalAppointment())
+        let bench = LayoutBench()
+        bench.mounted {
+            VStack {
+                DatePicker(owner.projectedValue.startsAt)
+                TimePicker(owner.projectedValue.startsAt)
+            }.node
+        }
+        let host = try XCTUnwrap(bench.runtime)
+        report()
+        let writes = owner.wrappedValue.writes
+        try XCTUnwrap(bench.element(.timePicker)).reportUserChange(
+            TimePickerContract.time.token, TimePickerContract.timeChanged.token, LocalTime(hour: 1, minute: 0).memberValue, in: host)
+        XCTAssertEqual(owner.wrappedValue.startsAt.timeIntervalSince1970, 3_600)
+        XCTAssertEqual(owner.wrappedValue.writes, writes + 1, "one pick, one write")
+        try XCTUnwrap(bench.element(.datePicker)).reportUserChange(
+            DatePickerContract.date.token, DatePickerContract.dateChanged.token, day(1970, 1, 2).memberValue, in: host)
+        XCTAssertEqual(owner.wrappedValue.startsAt.timeIntervalSince1970, 90_000, "the hour picked before stands")
+        XCTAssertEqual(owner.wrappedValue.writes, writes + 2)
+    }
+
+    /// A pick through a state its picker is no longer tied to writes nothing and is nobody's choice.
+    func testAPickThroughAStateLeftBehindIsNoChoice() throws {
+        try start(at: "2026-06-01T07:15:42Z")
+        let before = model.visit.startsAt
+        let attachment = try XCTUnwrap(element(.datePicker).driven[DatePickerContract.date.token])
+        try XCTUnwrap(Renderer.shared.storage(of: attachment.state)).renew()
+        try pick(day(2026, 6, 3))
+        XCTAssertEqual(model.visit.startsAt, before)
+        XCTAssertEqual(model.days, [])
     }
 
     // MARK: - Clocks turned
@@ -215,6 +268,20 @@ final class MomentPickersTests: XCTestCase {
         XCTAssertEqual(try day(), day(2026, 7, 1), "and a moment one holds shows again")
     }
 
+    /// A pick with no moment to lay it in is refused, and the picker goes back to what it showed.
+    func testAPickOnAMomentPastEveryCalendarGoesBack() throws {
+        try start(at: "2026-06-01T07:15:42Z")
+        let (oldDay, oldTime) = (try day(), try time())
+        model.visit.startsAt = Date(timeIntervalSinceReferenceDate: .infinity)
+        turn()
+        try pick(day(2027, 1, 8))
+        try pick(LocalTime(hour: 11, minute: 20))
+        XCTAssertEqual(try day(), oldDay)
+        XCTAssertEqual(try time(), oldTime)
+        XCTAssertEqual(model.days + model.times, [])
+        XCTAssertEqual(model.visit.startsAt.timeIntervalSinceReferenceDate, .infinity)
+    }
+
     /// The moment laid out as a value: its day and its time, in the device's zone.
     func testAPickerOfAValueShowsIt() throws {
         report()
@@ -230,6 +297,13 @@ final class MomentPickersTests: XCTestCase {
 private struct Visit: Codable, Equatable {
     var startsAt: Date
     var room: String
+}
+
+/// A model of a class: its moment is a property written through its setter.
+@MainActor @Observable
+private final class ExternalAppointment {
+    var startsAt = Date(timeIntervalSince1970: 0) { didSet { writes += 1 } }
+    @ObservationIgnored var writes = 0
 }
 
 @MainActor

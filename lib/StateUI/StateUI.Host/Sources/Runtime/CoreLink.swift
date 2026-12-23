@@ -117,8 +117,8 @@
         HostBoundary.report(value, through: attachment, origin: origin)
     }
 
-    /// How many of the user's values a state refused so far: a report that moved it is no event.
-    public var refusedReports: Int { HostBoundary.refusedReports }
+    /// How many of the user's values the state numbered `state` refused so far: a report that moved it is no event.
+    public func refusals(of state: Int32) -> Int { HostBoundary.refusals(of: state) }
 
     /// Reports where a host-animated channel stands on the frame at `time`, and who moved it.
     @discardableResult

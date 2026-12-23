@@ -65,8 +65,10 @@
         case .currentTime:
             reply(call, HostActs.currentTime(toolkit.localDateTime()))
         case .utcOffset:
-            let (zone, day) = HostActs.utcOffsetQuestion(call)
+            guard let (zone, day) = HostActs.utcOffsetQuestion(call) else { return fail(call, "the act names no day it asks of") }
             if let day, !CalendarArithmetic.exists(day) { return fail(call, HostActs.noDay(day).reason) }
+            // An empty name is no zone, never the device's own.
+            if zone?.isEmpty == true { return fail(call, HostActs.unknownZone(zone).reason) }
             guard let minutes = toolkit.utcOffset(of: zone, on: day) else {
                 return fail(call, HostActs.unknownZone(zone).reason)
             }

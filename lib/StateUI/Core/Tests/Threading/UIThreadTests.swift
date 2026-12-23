@@ -479,9 +479,10 @@ final class UIThreadTests: XCTestCase {
     /// one of them breaks a platform silently and far from the cause, which is
     /// why they are rules rather than preferences, and why a test pins them.
     ///
-    /// - **The LIBRARY never imports Foundation.** A date in it is three
-    ///   integers, and nothing it does needs a formatter or ICU. An
-    ///   application may import it; nothing under `Sources/` may.
+    /// - **The LIBRARY takes `Date` alone of Foundation,** in the files of
+    ///   the two pickers that edit a moment. Any other date in it is integers,
+    ///   and nothing it does needs a formatter or ICU. An application may
+    ///   import it.
     /// - **`DispatchQueue.main` is banned**, but for the one drain
     ///   UIThread.swift posts there. Every native host off Apple drains that
     ///   queue on its UI thread for an application's own posts, but the

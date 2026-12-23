@@ -208,7 +208,7 @@ author's open vocabulary as a `Name`, and absence as `.nothing`.
 | `Color/` | `Color`, `GradientStop`, `Brush`, `Material`, `Blur`, `Glass` | [color and theme](../design/types/color-and-theme.md), [brushes](../design/types/brushes.md); [styles and drawing](../interface/styles-and-drawing.md) |
 | `Drawing/` | `ImageSource`, `BoxShape`, `ContentMode`, the strokes, `Draw`, `DrawCommand`, `DrawingBuilder` | [drawing on a canvas](../design/types/drawing.md) |
 | `Text/` | `Name`, `FontAttributes`, `LineBreak`, `TextAlignment`, `TextCase`, `TextDecorations`, `InputPurpose`, `SubmitLabel`, `AccessibilityHeadingLevel` | [text and names](../design/types/values.md#text-and-names), [closed vocabularies](../design/types/vocabularies.md) |
-| `Time/` | `LocalDate`, `LocalTime`, `SystemClock`, `Weekday` | [dates and time](../design/types/dates-and-time.md) |
+| `Time/` | `SystemClock`, `Weekday`, how a `LocalDate` and a `LocalTime` cross, a moment in two pickers (`DeviceMoment`, `ZonedClock`) | [dates and time](../design/types/dates-and-time.md) |
 | `Motion/` | `MotionLaw`, `Easing`, `MotionValues`, `MotionLanes`; a view's `MotionPlan`, internal | [motion](../design/types/motion.md); [motion and channels](../concepts/motion-and-channels.md) |
 | `Gestures/` | `GesturePhase`, `PanUpdate`, `PinchUpdate`, `RotationUpdate`, `ScreenDirection`, `ScreenDirections` | [gestures](../design/types/gestures.md) |
 | `Environment/` | what the host knows - `Device` (`DeviceInfo`, `DeviceDisplay`, `Battery`, `Connectivity`), `UserLocale`, `ApplicationInfo` - their vocabularies and `Theme`; `StandardEnvironment`, internal | [the standard environment](../design/types/environment.md); [environment](../concepts/environment.md) |
@@ -666,7 +666,7 @@ never against a stored copy
 | `Pages/` | scenes, windows, pages and their bars, the navigation stack, tabs, the sidebar view, sheets, the environment a host writes, a window's value as text (`JSONTextTests`) |
 | `Acts/` | act calls and their shape, handles, host events |
 | `Views/` | controls, styles and control states, colors and brushes, gestures, the frame reader, the carousel view, the position dots (`PositionDotsTests`), the items view (`ItemsViewTests`), context menus, drawing transforms |
-| `Threading/` | the UI thread's executor and the doorbell, the jobs kept for later (`TimetableTests`), posts, the gates a handler or a task passes through and what a superseded run changes, acts sent from child tasks, no promise the compiler cannot check, every async function on its caller's executor, and the library's four rules: no Foundation, no `DispatchQueue.main` but the one drain, no `Timer` or `RunLoop`, no `strdup` |
+| `Threading/` | the UI thread's executor and the doorbell, the jobs kept for later (`TimetableTests`), posts, the gates a handler or a task passes through and what a superseded run changes, acts sent from child tasks, no promise the compiler cannot check, every async function on its caller's executor, and the library's four rules: no Foundation but `Date`, no `DispatchQueue.main` but the one drain, no `Timer` or `RunLoop`, no `strdup` |
 | `Localization/` | language tags, messages and their plural forms, the formats each language writes, a localization's choices |
 | `Realization/` | what a host's registration reads of an element's values (`ControlValues`) |
 | `Types/` | a custom layout's curves between keyframes and the shift of a layout's run |

@@ -11,6 +11,8 @@ final class AndroidDateFieldViewTests: XCTestCase {
     static var allTests: [(String, (AndroidDateFieldViewTests) -> () throws -> Void)] {
         [
             ("testAFieldWritesItsDayAndTimeAsItsFormatSays", testAFieldWritesItsDayAndTimeAsItsFormatSays),
+            ("testAFieldWritesTheSecondsOfItsTime", testAFieldWritesTheSecondsOfItsTime),
+            ("testAnOpenDialogGoesToTheValueThatCame", testAnOpenDialogGoesToTheValueThatCame),
             ("testTheUsersDayReachesTheStateAndTheHandler", testTheUsersDayReachesTheStateAndTheHandler),
             ("testTheUsersTimeReachesTheStateAndTheHandler", testTheUsersTimeReachesTheStateAndTheHandler),
         ]
@@ -34,6 +36,43 @@ final class AndroidDateFieldViewTests: XCTestCase {
             XCTAssertTrue(fields[2].text.contains("2026"), fields[2].text)
             XCTAssertEqual(Set([fields[0].text, fields[2].text, fields[3].text]).count, 3, "three forms of one day")
             XCTAssertTrue(fields[4].text.contains(":05:00"), "the medium form writes seconds: \(fields[4].text)")
+        }
+    }
+
+    func testAFieldWritesTheSecondsOfItsTime() throws {
+        try onMainActor {
+            let host = AndroidRuntime.running { TimePicker(LocalTime(hour: 9, minute: 15, second: 42)).format(.medium) }
+            let field = try XCTUnwrap(host.views(AndroidDateFieldView.self).first)
+            XCTAssertTrue(field.text.contains(":15:42"), field.text)
+        }
+    }
+
+    /// The program puts another moment in while the calendar or the clock is open: it goes there, so what the user picks
+    /// is laid into the moment they see. A day or an hour come again as it was leaves the user's place alone.
+    func testAnOpenDialogGoesToTheValueThatCame() throws {
+        try onMainActor {
+            let (day, time) = (State(wrappedValue: LocalDate(year: 2026, month: 9, day: 24)), State(wrappedValue: LocalTime(hour: 7, minute: 5)))
+            let host = AndroidRuntime.running {
+                VStack {
+                    DatePicker(day.projectedValue)
+                    TimePicker(time.projectedValue)
+                }
+            }
+            @MainActor func offered(_ field: AndroidDateFieldView) -> [Int32] {
+                Java.frame { Java.intsOf(Java.callObject(field.reference, TestJava.offered)!) }
+            }
+            for field in host.views(AndroidDateFieldView.self) {
+                field.setOpen(true)
+                XCTAssertEqual(offered(field), field.kind == .date ? [2026, 9, 24] : [7, 5])
+                day.wrappedValue = LocalDate(year: 2027, month: 1, day: 15)
+                time.wrappedValue = LocalTime(hour: 18, minute: 45)
+                host.runtime.pump.turn()
+                XCTAssertEqual(offered(field), field.kind == .date ? [2027, 1, 15] : [18, 45], "where the state went")
+                field.setOpen(false)
+                day.wrappedValue = LocalDate(year: 2026, month: 9, day: 24)
+                time.wrappedValue = LocalTime(hour: 7, minute: 5)
+                host.runtime.pump.turn()
+            }
         }
     }
 

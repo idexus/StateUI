@@ -276,7 +276,7 @@ final class ToolkitlessDriver: HostDriver {
 /// reads is the tree's, and an act - a question, a file - is answered as a host answers one it cannot perform.
 extension ToolkitlessDriver: RuntimeToolkit {
     /// A test's device stands in UTC, wherever it runs.
-    var localClock: HostLocalClock { HostLocalClock { _ in 0 } }
+    var localClock: HostLocalClock { HostLocalClock(setsSeconds: true) { _ in 0 } }
 
     func presentRendered(touchedChrome: Bool) {
         guard let runtime else { return }

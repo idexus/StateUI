@@ -62,8 +62,8 @@ final class Conversion {
     var forward: (_ asking: Bool) -> Void = { _ in }
 
     /// Puts the derived state where its sources say, at once and standing still: what a control that reported
-    /// goes back to.
-    var land: () -> Void = {}
+    /// goes back to. False where no source says anything now, and the state stands as it was.
+    var land: () -> Bool = { false }
 
     /// What a derived value goes back to - a destination for each source - where the declaration writes a way back;
     /// the current declaration's alone (`declareAgain`, `declareBack`). Nil for a value of another type.
@@ -132,9 +132,16 @@ final class Conversion {
         // A value its way back has no source's destination for.
         if let why = candidates.lazy.compactMap(\.impossible).first { return .refused(why) }
 
-        // A property of an object has no record to be laid in beforehand: asking would write the object.
+        // A property of an object has no record to be laid in beforehand: asking would write the object. The user's
+        // value for that one property alone asks nothing: it goes through the property's setter, as a control's does.
         // Design: docs/design/core/channels.md#the-way-back
-        guard !candidates.contains(where: { $0.part?.pastAnObject == true }) else {
+        if candidates.contains(where: { $0.part?.pastAnObject == true }) {
+            let sources = candidates.filter { $0.storage.conversion == nil }
+            if origin == .user, sources.count == 1 {
+                sources[0].commit(origin)
+                chain.forEach { $0.refresh(asking: true) }
+                return .landed
+            }
             return .refused("a way back into a property of an object would write the object to ask about it; "
                 + "nothing was written. Edit the property through its own binding.")
         }
@@ -496,10 +503,11 @@ extension Conversion {
             derived.publish(value, asking: asking)
         }
         land = { [weak derived] in
-            guard let derived, let value = ConversionScope.run(read) else { return }
+            guard let derived, let value = ConversionScope.run(read) else { return false }
 
             derived.snap(value)
             derived.askForRender()
+            return true
         }
         self.derived = { [weak derived] in derived }
         derivedValue = { [weak derived] in derived?.value }
