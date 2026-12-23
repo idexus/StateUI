@@ -341,7 +341,6 @@ private final class WordsView: NativeElement {
     func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() { measuredAgain += 1 }
-    func configureLayoutMotion() {}
     func deactivate() {}
 }
 

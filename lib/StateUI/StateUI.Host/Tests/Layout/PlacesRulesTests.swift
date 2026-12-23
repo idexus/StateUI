@@ -251,6 +251,50 @@ final class PlacesRulesTests: XCTestCase {
             [])
     }
 
+    /// WHAT A SIZE MOVING BY ITSELF PUSHES GOES WITH IT, THOUGH A PATCH CAME: a hand sizes a panel whose words say its
+    /// width, and a place gliding after the finger is late on every frame. What moved further than the size did was sent
+    /// by the patch and travels, as does all of the other side, and this one once the size stands - or once the pass it
+    /// moved in is over.
+    func testWhatASizeMovingByItselfPushesGoesWithIt() {
+        let places = TravelingPlaces()
+        let layouts = TravelingLayouts(animator: Animator(), now: { 0 }, reducesMotion: { false })
+        places.travelingLayouts = layouts
+        places.layoutMotion = HostLayoutMotion(law: .eased(.milliseconds(200), curve: .linear), lanes: .all)
+        let (beside, answering, following) = (Placed(), Placed(), Placed())
+        func arrange(_ place: Rect) -> [Rect] {
+            places.patchArrived()
+            places.begin(width: 400, height: 100)
+            for (mount, (view, body)) in zip(UInt64(1)..., [
+                (beside, nil), (answering, LayoutBody.onChange(response: .milliseconds(200))),
+                (following, LayoutBody.followsLayout(response: .milliseconds(200))),
+            ] as [(Placed, LayoutBody?)]) {
+                var values = LayoutValues()
+                values.body = body
+                places.place(view, mount: mount, at: place, values: values, natural: { _ in .zero }, enter: nil)
+            }
+            return [beside, answering, following].map(\.placedFrame)
+        }
+        let first = Rect(x: 160, y: 0, width: 80, height: 20)
+        XCTAssertEqual(arrange(first), [first, first, first])
+
+        places.carry(Size(width: 10, height: 0), by: 9)
+        let carried = Rect(x: 170, y: 0, width: 70, height: 20)
+        XCTAssertEqual(arrange(Rect(x: 170, y: 30, width: 70, height: 20)), [carried, carried, first],
+                       "across with the size, down on its way; a body following its layout on its spring")
+
+        XCTAssertEqual(arrange(Rect(x: 200, y: 30, width: 70, height: 20))[0].x, 170, "the size stands: on its way")
+
+        // Moved again before the pass, it moved as far as it now stands from its last place, no further.
+        places.carry(Size(width: 45, height: 0), by: 9)
+        places.carry(Size(width: 50, height: 0), by: 9)
+        XCTAssertEqual(places.carried, Size(width: 50, height: 0))
+        XCTAssertEqual(arrange(Rect(x: 260, y: 30, width: 70, height: 20))[0].x, 170, "sent further than the size moved")
+
+        places.carry(Size(width: 10, height: 0), by: 9)
+        layouts.passEnded()
+        XCTAssertEqual(arrange(Rect(x: 265, y: 30, width: 70, height: 20))[0].x, 170, "the pass it moved in is over")
+    }
+
     /// A property is either read into a child's place or only drawn, never both.
     func testAPropertyArrangesOrIsOnlyDrawn() {
         XCTAssertEqual(MountedElement.arrangedProperties.intersection(MountedElement.unmeasuredProperties), [])

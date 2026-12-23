@@ -16,6 +16,8 @@ extension GTKElement {
         (view as? GTKSplitView)?.panes ?? view as? GTKTravelingLayout
     }
 
+    var travelingPlaces: TravelingPlaces? { travelingLayout?.places }
+
     func orderChildren() {
         travelingLayout?.orderChildren()
     }

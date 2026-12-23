@@ -383,7 +383,6 @@ private final class SayingView: NativeElement {
     func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
 
     func presentFrame(_ changed: Set<PropertyKey>) {
         guard let element, let model else { return }

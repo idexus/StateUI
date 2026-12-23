@@ -60,7 +60,6 @@ private final class DrawingView: NativeElement {
     func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
 
     private func draw(_ changed: Set<PropertyKey>) {
         for property in changed.intersection(MountedElement.transformProperties) {

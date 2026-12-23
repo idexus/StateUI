@@ -291,14 +291,14 @@ final class MountedTreeTests: XCTestCase {
         outer.children = .arranged([Self.stack("inner", ["a"])])
         tree.apply(outer, complete: true)
         tree.followTheLanguagesDirection()
-        log.traveling.removeAll()
+        log.arrange()
 
         var turned = HostPatch(id: .named("outer"), type: .zStack)
         turned.properties = [.layoutDirection: .enumeration(LayoutDirection.rightToLeft.rawValue)]
         tree.apply(turned, complete: false)
         XCTAssertEqual(log.traveling, ["inner"], "the turned one's own patch carries it")
 
-        log.traveling.removeAll()
+        log.arrange()
         locale.writingDirection = .rightToLeft
         tree.followTheLanguagesDirection()
         XCTAssertEqual(log.traveling, [], "the language's turn")
@@ -946,7 +946,7 @@ final class MountedTreeTests: XCTestCase {
         var stack = HostPatch(id: .named("stack"), type: .stack)
         stack.children = .arranged([bare])
         tree.apply(stack, complete: true)
-        log.traveling.removeAll()
+        log.arrange()
 
         tree.present(states: [711: .lanes([120])], properties: [:])
         XCTAssertEqual(log.traveling, [], "a size on its way: its layout follows it")
@@ -954,6 +954,47 @@ final class MountedTreeTests: XCTestCase {
         tree.present(states: [710: .lanes([2])], properties: [:])
         XCTAssertEqual(log.traveling, ["stack"], "the layout drawing it, past the one with no view")
         XCTAssertEqual(log.arranged.last, "stack")
+    }
+
+    /// A SIZE MOVING BY ITSELF CARRIES EVERY LAYOUT AROUND IT along its side, up to one that states that side itself: what
+    /// stands beside it there goes with it, whether or not something reads the size and says a patch.
+    @MainActor
+    func testASizeMovingByItselfCarriesTheLayoutsAroundIt() throws {
+        let (tree, log) = Self.tree(viewless: ["bare"])
+        var panel = HostPatch(id: .named("panel"), type: .text)
+        panel.driven = .replace([
+            VisualElementContract.width.token: HostStateAttachment(
+                state: 720, direction: .out, door: .plain, laneKind: .number),
+            VisualElementContract.height.token: HostStateAttachment(
+                state: 721, direction: .out, door: .plain, laneKind: .number),
+            .opacity: HostStateAttachment(state: 722, direction: .out, door: .animated, laneKind: .number),
+        ])
+        var held: HostPatch = panel
+        for name in ["bare", "inner", "stated", "outer"] {
+            var around = HostPatch(id: .named(name), type: .zStack)
+            around.children = .arranged([held])
+            if name == "stated" { around.properties = [VisualElementContract.width.token: .number(300)] }
+            held = around
+        }
+        tree.apply(held, complete: true)
+        let mount = try XCTUnwrap(tree.root?.first(id: .named("panel"))?.mount)
+        let view = PlacedPanel()
+        tree.travelingLayouts.place(
+            view, mount: mount, at: Rect(x: 0, y: 0, width: 100, height: 30), stated: [.width, .height], words: .none,
+            natural: { _ in .zero }, enter: nil, in: ArrangementMotion(), room: nil)
+        func carried() -> [String: Size] {
+            defer { log.arrange() }
+            return log.places.mapValues(\.carried).filter { $0.value != .zero }
+        }
+        log.arrange()
+
+        let (across, down) = (Size(width: 20, height: 0), Size(width: 0, height: 10))
+        tree.present(states: [720: .lanes([120])], properties: [:])
+        XCTAssertEqual(carried(), ["bare": across, "inner": across, "stated": across], "a width, up to the one stating its own")
+        tree.present(states: [721: .lanes([40])], properties: [:])
+        XCTAssertEqual(carried(), ["bare": down, "inner": down, "stated": down, "outer": down], "a height, to the top")
+        tree.present(states: [722: .lanes([0.5])], properties: [:])
+        XCTAssertEqual(carried(), [:], "what moves no place carries none")
     }
 
     /// Each element's `created` handler is taken once, in tree order; a window raises its own.
@@ -1491,8 +1532,10 @@ private final class NativeLog {
     var presented: [String: Set<PropertyKey>] = [:]
     var turned: [String] = []
     var interactions: [String: [Bool]] = [:]
-    /// The layouts the tree told their children travel, as a patch would.
-    var traveling: [String] = []
+    /// Where each element's children travel, and the layouts the tree told of a change since they were last arranged.
+    var places: [String: TravelingPlaces] = [:]
+    var traveling: [String] { places.filter(\.value.patched).keys.sorted() }
+    func arrange() { places.values.forEach { $0.begin(width: 100, height: 100) } }
 }
 
 /// A native half that records what the tree asks of it.
@@ -1533,7 +1576,10 @@ private final class RecordingNative: NativeElement {
     func layOutAgain() { log.laidOutAgain.append(name) }
     func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() { log.traveling.append(name) }
+    var travelingPlaces: TravelingPlaces? {
+        if log.places[name] == nil { log.places[name] = TravelingPlaces() }
+        return log.places[name]
+    }
     func directionChanged() { log.turned.append(name) }
     func deactivate() { log.left.append(name) }
 }
@@ -1557,7 +1603,6 @@ private final class ReadingNative: NativeElement {
     func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
     func directionChanged() {}
     func deactivate() {}
 }
@@ -1575,4 +1620,10 @@ private struct TwoScenes: Application {
 private final class HeldPlaces {
     var places: [HostPlacement]
     init(_ places: [HostPlacement]) { self.places = places }
+}
+
+/// A view a layout places, standing where it is put.
+@MainActor
+private final class PlacedPanel: PlacedView {
+    var placedFrame = Rect(x: 0, y: 0, width: 0, height: 0)
 }

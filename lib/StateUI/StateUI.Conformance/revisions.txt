@@ -109,7 +109,7 @@ TextElement 8
 web TextElement 2
 Ellipse 2
 Grid 6
-Stack 7
+Stack 8
 StackElement 2
 ItemsView 14
 uikit ItemsView 2

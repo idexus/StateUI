@@ -147,7 +147,6 @@ private final class PlainView: NativeElement {
     func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
     func directionChanged() {}
     func deactivate() {}
 }

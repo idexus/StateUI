@@ -963,7 +963,7 @@
         if !ownPlacementProperties.isEmpty { native.presentFrame(ownPlacementProperties) }
         // A turn a patch said carries every layout under it to its new places, as it carries the turned one.
         if arrangingItself, !children.isEmpty {
-            if carried { native.configureLayoutMotion() }
+            if carried { configureLayoutMotion() }
             native.arrangeChildren()
         }
         // Everything it holds: an arrangement's insets and declarations stand apart from its pages.
@@ -1234,13 +1234,16 @@
 
                 // A child's place a bound member chose anew is carried there under its layout's motion, as a patch's.
                 // Design: docs/design/host/motion.md#layout-motion
-                if !changed.isDisjoint(with: Self.placeChoiceProperties) { element.drawingLayout?.native.configureLayoutMotion() }
+                if !changed.isDisjoint(with: Self.placeChoiceProperties) { element.drawingLayout?.configureLayoutMotion() }
                 let own = changed.isEmpty ? FrameImpact.none : element.presentFrame(changed)
                 // A branch its bound state turns turns the views in it, as a branch described anew does.
                 // Design: docs/design/host/runtime.md#a-disabled-branch
                 if changed.contains(.isEnabled) { element.enablementTurned() }
                 // An element sized anew on a frame measures otherwise for the layout program placing it.
-                if own.arrangesParent { element.parent?.measuredAgainForItsLayout() }
+                if own.arrangesParent {
+                    element.parent?.measuredAgainForItsLayout()
+                    element.carryLayouts(changed)
+                }
                 if !changed.isDisjoint(with: MountedElement.knownHeightSources) { element.knownHeightMoved() }
                 // A child's place is its parent's business; an element with no view passes it up.
                 let restacked = entry.restacks && element.restack()

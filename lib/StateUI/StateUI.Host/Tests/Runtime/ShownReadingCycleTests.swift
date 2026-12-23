@@ -238,7 +238,6 @@ private final class ReachingView: NativeElement {
     func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
 }
 
 /// What the page shows, what was read of it, and how its panel's size travels.

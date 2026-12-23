@@ -205,7 +205,6 @@ private final class PlacedHalf: NativeElement, PlacedView, ViewFrameReporter {
     func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
 
     func frameNumbers() -> [Double]? {
         MountedElement.frameNumbers(

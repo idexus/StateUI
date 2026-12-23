@@ -120,7 +120,6 @@ private final class Drawing: NativeElement {
     func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
     func deactivate() {}
 }
 

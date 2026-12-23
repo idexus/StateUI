@@ -251,6 +251,13 @@ extension PlacedView {
         return ArrangementMotion(law: law, lanes: .all, joins: arrangement.joins)
     }
 
+    /// The layout pass places are given in, where a toolkit's pass may leave out a layout a size moved in: how far one
+    /// moved in a pass that is over carries nothing in the next.
+    private(set) var pass = 0
+
+    /// A pass is over: every layout it did not reach stands as it did.
+    public func passEnded() { pass += 1 }
+
     /// Told as a place is given, as one sets out on its way, and as that way ends: what watches the movements a
     /// change started.
     var placing: ((UInt64) -> Void)?
@@ -265,6 +272,21 @@ extension PlacedView {
     /// `law` where it moves and the user asked for no less motion; nil otherwise.
     public func allowed(_ law: MotionLaw) -> MotionLaw? {
         law.animates && !reducesMotion() ? law : nil
+    }
+
+    /// The lanes along which `target` stands no further from the child `mount`'s last place than `carried` - how far the
+    /// sizes around it moved by themselves - to half a point.
+    func lanes(of mount: UInt64, to target: Rect, within carried: Size) -> MotionLanes {
+        guard let placed = seats[mount]?.placed else { return [] }
+        var lanes: MotionLanes = []
+        func moved(_ lane: MotionLanes, _ side: KeyPath<Rect, Double>, within carried: Double) {
+            if carried > 0, abs(target[keyPath: side] - placed[keyPath: side]) <= carried + 0.5 { lanes.insert(lane) }
+        }
+        moved(.x, \.x, within: carried.width)
+        moved(.width, \.width, within: carried.width)
+        moved(.y, \.y, within: carried.height)
+        moved(.height, \.height, within: carried.height)
+        return lanes
     }
 
     /// Stands `view` at `target`, or on its way there; `stated` are the sides it sizes itself, and a view laying out

@@ -220,7 +220,6 @@ private final class TellingView: NativeElement {
     func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
     func deactivate() {}
 }
 

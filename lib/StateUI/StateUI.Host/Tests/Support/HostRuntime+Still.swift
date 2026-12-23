@@ -83,7 +83,7 @@ final class NoView: NativeElement {
     /// How many times the element's children were arranged, and the layouts around it asked to measure again.
     var arranged = 0
     var measuredAgain = 0
-    var travels = 0
+    let travelingPlaces: TravelingPlaces? = TravelingPlaces()
     func arrangeChildren() { arranged += 1 }
     /// How many times its layout was asked to lay its children out again as they stand.
     var laidOutAgain = 0
@@ -100,7 +100,6 @@ final class NoView: NativeElement {
     var ordered = 0
     func orderChildren() { ordered += 1 }
     func invalidateMeasurements() { measuredAgain += 1 }
-    func configureLayoutMotion() { travels += 1 }
 }
 
 extension HostRuntime {

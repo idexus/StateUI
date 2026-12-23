@@ -192,7 +192,6 @@ private final class ShowingView: NativeElement {
     func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
 
     private func draw(_ changed: Set<PropertyKey>) {
         for property in changed { drawn[property] = element?.value(property)?.number }

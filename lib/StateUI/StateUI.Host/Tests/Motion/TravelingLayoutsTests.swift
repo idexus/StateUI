@@ -959,7 +959,6 @@ private final class WordsNative: NativeElement, PlacedView {
     func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() { measuredAgain += 1 }
-    func configureLayoutMotion() {}
     func deactivate() {}
     func travels(to destination: Rect?) {}
 }

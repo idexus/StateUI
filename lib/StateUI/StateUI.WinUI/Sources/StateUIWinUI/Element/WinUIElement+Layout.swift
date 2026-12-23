@@ -15,6 +15,8 @@ extension WinUIElement {
         (view as? WinUISplitView)?.panes ?? view as? WinUITravelingLayout
     }
 
+    var travelingPlaces: TravelingPlaces? { travelingLayout?.places }
+
     func orderChildren() {
         travelingLayout?.orderChildren()
     }

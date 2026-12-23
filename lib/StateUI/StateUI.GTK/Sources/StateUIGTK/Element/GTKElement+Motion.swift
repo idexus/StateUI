@@ -8,15 +8,6 @@
 /// both by the host layer's rule.
 /// Design: docs/design/host/motion.md#layout-motion
 extension GTKElement {
-    /// Hands a traveling layout what its children travel under, and tells it a patch reached it.
-    func configureLayoutMotion() {
-        guard let layout = travelingLayout else { return }
-
-        layout.places.travelingLayouts = host?.runtime.travelingLayouts
-        layout.places.layoutMotion = element.layoutMotion
-        layout.places.patchArrived()
-    }
-
     /// Whether the element may come moving as it is given its first place, by the host layer's rule.
     var entersMoving: Bool {
         view != nil && element.entersMoving(presentsOpacity: GTKTravelingProperties.presents(.opacity, on: type))

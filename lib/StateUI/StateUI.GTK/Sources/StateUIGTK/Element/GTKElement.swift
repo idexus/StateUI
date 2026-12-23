@@ -94,7 +94,7 @@ final class GTKElement: NativeElement {
         view?.setFocusChanged(element.handler(.isFocusedChanged) == nil ? nil : { [weak self] focused in
             self?.send(.isFocusedChanged, [.bool(focused)])
         })
-        configureLayoutMotion()
+        element.configureLayoutMotion()
         arrangeChildren()
         arrangePages(changed: changed)
         offerContextMenu()

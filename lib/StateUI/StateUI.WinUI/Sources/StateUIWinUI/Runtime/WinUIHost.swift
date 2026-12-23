@@ -236,7 +236,11 @@ enum WinUICallbacks {
                 MainActor.assumeIsolated { WinUIRuntime.shared?.windowCloseRequested(number: window) ?? true }
             },
             windowLaidOut: { _ in
-                MainActor.assumeIsolated { WinUIRuntime.shared?.runtime.frames.reportLaidOut() == true }
+                MainActor.assumeIsolated {
+                    // WinUI's pass leaves out a layout whose children measure as they did: it stands as it did.
+                    WinUIRuntime.shared?.runtime.travelingLayouts.passEnded()
+                    return WinUIRuntime.shared?.runtime.frames.reportLaidOut() == true
+                }
             },
             itemCell: { view, kind, cell in
                 // The relay's own out-parameter, and the panel it takes a reference of.

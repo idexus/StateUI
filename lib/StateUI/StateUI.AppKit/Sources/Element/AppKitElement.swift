@@ -94,7 +94,6 @@ final class AppKitElement: NSObject, NativeElement {
     var children: [AppKitElement] { element.children.map(\.appKit) }
     var events: [EventKey: Int32] { element.events }
     var driven: [PropertyKey: HostStateAttachment] { element.driven }
-    var layoutMotion: HostLayoutMotion? { element.layoutMotion }
     func value(_ property: PropertyKey) -> MemberValue? { element.value(property) }
     func resolvedValue(_ property: PropertyKey) -> MemberValue? { element.resolvedValue(property) }
     func string(_ property: PropertyKey) -> String? { element.string(property) }
@@ -142,7 +141,7 @@ final class AppKitElement: NSObject, NativeElement {
         configureContextMenu()
         configureButtonMenu()
         configureGestures()
-        configureLayoutMotion()
+        element.configureLayoutMotion()
         arrangeChildren()
         configurePopover()
         viewFrameReadersChanged()
@@ -213,17 +212,7 @@ final class AppKitElement: NSObject, NativeElement {
     }
 
 
-    /// Hands a layout what its children travel under, and tells it a patch
-    /// reached it: its next arrangement places what the patch changed.
-    ///
-    /// Only a patch says so. A frame the display cycle presents arranges the
-    /// same children in a room that is moving, and they follow it.
-    func configureLayoutMotion() {
-        guard let layout = view as? AppKitTravelingLayout else { return }
-        layout.places.travelingLayouts = host?.runtime.travelingLayouts
-        layout.places.layoutMotion = layoutMotion
-        layout.places.patchArrived()
-    }
+    var travelingPlaces: TravelingPlaces? { (view as? AppKitTravelingLayout)?.places }
 
     /// Whether this element may come moving as it is given its first place, by the host layer's rule.
     var entersMoving: Bool {

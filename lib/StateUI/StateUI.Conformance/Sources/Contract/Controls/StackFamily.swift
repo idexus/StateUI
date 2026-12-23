@@ -9,7 +9,111 @@
     public static let name = "Stack"
 
     public static var cases: [ConformanceCase] {
-        [MemberCases.standsAlone("Stack"), changingOrientation] + horizontalCases + verticalCases
+        [MemberCases.standsAlone("Stack"), changingOrientation, sizedByAHand, pushedByAHand] + horizontalCases + verticalCases
+    }
+
+    /// A child sized by a hand stands where its stack puts it in every frame, though what reads its size writes its words
+    /// anew: no place glides after the finger.
+    @MainActor
+    private static var sizedByAHand: ConformanceCase {
+        ConformanceCase("aChildSizedByAHandStaysWhereItsStackPutsIt", proves: [
+            VerdictSubject(StackContract.self),
+        ], needs: [VerdictSubject(RangeElementContract.value, on: SliderContract.self)]) { s in
+            let clock = DriverClock()
+            let width = State(wrappedValue: 120.0)
+            s.start(clock: clock) {
+                VStack {
+                    VStack {
+                        GeometryReader { geometry in Text("\(Int(geometry.size.width))") }
+                            .width(width.projectedValue).height(40).alignment(horizontal: .center).id("panel")
+                    }
+                    .width(260).id("around")
+                    Slider(width.projectedValue).minimum(100).maximum(240).width(240).id("slider")
+                }
+                .motionLaw(.eased(.milliseconds(500)), for: width.projectedValue)
+            }
+            let (panel, around) = (try s.element("panel"), try s.element("around"))
+            s.settle { (try? s.place(of: panel).width).map { abs($0 - 120) < 1 } == true }
+            for _ in 0..<4 {
+                clock.now += 16
+                s.frame()
+            }
+            var farthest = 0.0
+            for step in 1...10 {
+                let wanted = 120.0 + Double(step) * 8
+                try s.perform(.slide(to: wanted), on: s.element("slider"))
+                for _ in 0..<4 {
+                    clock.now += 16
+                    s.frame()
+                    let (inner, outer) = (try s.place(of: panel), try s.place(of: around))
+                    farthest = max(farthest, abs(inner.x + inner.width / 2 - outer.x - outer.width / 2))
+                    if abs(inner.width - wanted) < 1 { break }
+                }
+                s.expect(try s.place(of: panel).width, wanted, within: 1, "as wide as the hand has it")
+            }
+            s.expect(farthest, 0, within: 1, "in the middle in every frame")
+        }
+    }
+
+    /// What a size under a hand pushes goes with it in every frame, though the body writes the size's words anew beside each
+    /// of its moves: the sized child in the middle of its stack, and what stands after a stack holding one.
+    @MainActor
+    private static var pushedByAHand: ConformanceCase {
+        ConformanceCase("whatASizeUnderAHandPushesGoesWithIt", proves: [
+            VerdictSubject(StackContract.self),
+        ], needs: [VerdictSubject(RangeElementContract.value, on: SliderContract.self)]) { s in
+            let clock = DriverClock()
+            let width = State(wrappedValue: 120.0)
+            s.start(clock: clock) {
+                VStack {
+                    VStack {
+                        Text("\(Int(width.wrappedValue))")
+                            .width(width.projectedValue).height(40).alignment(horizontal: .center).id("panel")
+                    }
+                    .width(260).id("around")
+                    HStack {
+                        VStack {
+                            Text("\(Int(width.wrappedValue))").width(width.projectedValue).height(40).id("first")
+                        }
+                        Rectangle().width(20).height(20).id("after")
+                    }
+                    .width(400)
+                    Slider(width.projectedValue).minimum(100).maximum(240).width(240).id("slider")
+                }
+                .motionLaw(.eased(.milliseconds(500)), for: width.projectedValue)
+            }
+            let (panel, around) = (try s.element("panel"), try s.element("around"))
+            let (first, after) = (try s.element("first"), try s.element("after"))
+            s.settle { (try? s.place(of: panel).width).map { abs($0 - 120) < 1 } == true }
+            for _ in 0..<4 {
+                clock.now += 16
+                s.frame()
+            }
+            @MainActor func off() throws -> Double {
+                let (inner, outer) = (try s.place(of: panel), try s.place(of: around))
+                return abs(inner.x + inner.width / 2 - outer.x - outer.width / 2)
+            }
+            @MainActor func gap() throws -> Double {
+                let (one, two) = (try s.place(of: first), try s.place(of: after))
+                return two.x - one.x - one.width
+            }
+            let standing = try gap()
+            var (farthest, late) = (0.0, 0.0)
+            for step in 1...10 {
+                let wanted = 120.0 + Double(step) * 8
+                try s.perform(.slide(to: wanted), on: s.element("slider"))
+                for _ in 0..<4 {
+                    clock.now += 16
+                    s.frame()
+                    farthest = max(farthest, try off())
+                    late = max(late, abs(try gap() - standing))
+                    if abs(try s.place(of: panel).width - wanted) < 1 { break }
+                }
+                s.expect(try s.place(of: panel).width, wanted, within: 1, "as wide as the hand has it")
+            }
+            s.expect(farthest, 0, within: 1, "in the middle in every frame")
+            s.expect(late, 0, within: 1, "right after it in every frame")
+        }
     }
 
     @MainActor

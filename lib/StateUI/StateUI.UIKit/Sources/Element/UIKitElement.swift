@@ -183,7 +183,7 @@ final class UIKitElement: NativeElement {
         speakLanguage(changed: changed)
         configureContextMenu()
         configureButtonMenu()
-        configureLayoutMotion()
+        element.configureLayoutMotion()
         arrangeChildren()
         arrangePages(changed: changed)
         configurePopover()

@@ -137,7 +137,8 @@ final class WebElement: NativeElement {
             }
             followPages(changed: changed, wasDescribed: wasDescribed)
         }
-        configureLayoutMotion()
+        followPlaces()
+        element.configureLayoutMotion()
         if !still { arrangeChildren() }
         // A page stands against its safe area again as it or its content says another way (`standInTheSafeArea`), and
         // as a view it seeks its scroller through changes: the scroller may be another.

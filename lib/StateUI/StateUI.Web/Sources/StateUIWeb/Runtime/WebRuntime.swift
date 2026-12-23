@@ -182,6 +182,8 @@ final class WebRuntime {
     func entryEnded() {
         runtime.pump.turn()
         placements.settle()
+        // A layout this call placed no child of stands as the browser has it.
+        runtime.travelingLayouts.passEnded()
         // What the call laid out says where it stands before the browser draws, so a size read from a frame is
         // drawn with the page it measures.
         if runtime.frames.reportLaidOut() {

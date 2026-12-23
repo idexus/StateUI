@@ -359,6 +359,7 @@ final class ToolkitlessView: NativeElement, PlacedView, ViewFrameReporter {
     private weak var runtime: HostRuntime?
     /// How its children travel to their places, where it is a layout whose children travel.
     let places = TravelingPlaces()
+    var travelingPlaces: TravelingPlaces? { places }
     /// Where it stands in the layout placing it, `holder`, or in the window with none; nil while nothing places it.
     var placed: Rect?
     weak var holder: ToolkitlessView?
@@ -398,7 +399,7 @@ final class ToolkitlessView: NativeElement, PlacedView, ViewFrameReporter {
     // The host layer walks every property it can, on the window's clock: a movement stands where it has got to.
     func animates(_ property: PropertyKey) -> Bool { true }
     func applied(changed: Set<PropertyKey>, wasDescribed: Bool) {
-        configureLayoutMotion()
+        element?.configureLayoutMotion()
         viewFrameReadersChanged()
     }
     func presentFrame(_ changed: Set<PropertyKey>) {}
@@ -406,11 +407,6 @@ final class ToolkitlessView: NativeElement, PlacedView, ViewFrameReporter {
     func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
-    /// A patch reached it: its next arrangement places what the patch changed, as a host's layout does.
-    func configureLayoutMotion() {
-        places.layoutMotion = element?.layoutMotion
-        places.patchArrived()
-    }
     func deactivate() {}
 
     /// Its frame read, it says where it stands on the display's frames as a host's view does: a place on its way

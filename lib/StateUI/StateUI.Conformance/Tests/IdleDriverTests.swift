@@ -290,8 +290,7 @@ import XCTest
         func layOutAgain() {}
         func orderChildren() {}
         func invalidateMeasurements() {}
-        func configureLayoutMotion() {}
-        func deactivate() {}
+            func deactivate() {}
     }
 
     /// A SEARCH STANDING ON NO BAR PROVES NO BAR: a host whose tree alone holds the search, showing it nowhere, passes no

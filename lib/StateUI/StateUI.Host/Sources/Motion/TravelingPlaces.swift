@@ -20,6 +20,17 @@
     /// Whether a patch reached the layout since its last arrangement.
     private(set) var patched = false
 
+    /// How far each size in the layout moved by itself since its last arrangement, by its element's mount, and the pass
+    /// they moved in.
+    private var moved: [UInt64: Size] = [:]
+    private var movedIn = 0
+
+    /// How far the sizes in the layout moved by themselves, together.
+    var carried: Size {
+        guard movedIn == travelingLayouts?.pass ?? 0 else { return .zero }
+        return moved.values.reduce(.zero) { Size(width: $0.width + $1.width, height: $0.height + $1.height) }
+    }
+
     /// The width of the last arrangement; nil before the first.
     private var arrangedWidth: Double?
 
@@ -27,6 +38,9 @@
     private var said = false
     private var resized = false
     private var underHand = false
+
+    /// How far sizes that moved by themselves carry what stands around them in this arrangement.
+    private var carrying = Size.zero
 
     private var arrangement = ArrangementMotion()
 
@@ -36,6 +50,16 @@
     /// Notes that a patch reached the layout: its next arrangement places what the patch changed.
     public func patchArrived() {
         patched = true
+    }
+
+    /// Notes that the size of the element `mount`, in the layout or in one it holds, moved by itself by `distance` since
+    /// it was placed: a child the next arrangement places no further than such sizes moved goes with them at once, though
+    /// a patch came too.
+    func carry(_ distance: Size, by mount: UInt64) {
+        let pass = travelingLayouts?.pass ?? 0
+        if movedIn != pass { moved = [:] }
+        moved[mount] = distance
+        movedIn = pass
     }
 
     /// The room the arrangement under way lays out in.
@@ -50,6 +74,8 @@
         resized = arrangedWidth.map { abs($0 - width) > 0.5 } ?? false
         patched = false
         arrangedWidth = width
+        carrying = carried
+        moved = [:]
 
         arrangement = underHand ? ArrangementMotion() : travelingLayouts?.arrangement(
             said: said, resized: resized, layoutMotion: layoutMotion) ?? ArrangementMotion()
@@ -71,9 +97,13 @@
         if values.width != nil { stated.insert(.width) }
         if values.height != nil { stated.insert(.height) }
         // A child that is a body - its own, or its layout's for every child - comes onto its place as its body says.
-        let arrangement = underHand ? arrangement : values.body.map {
+        var arrangement = underHand ? arrangement : values.body.map {
             travelingLayouts.arrangement(of: $0, said: said, resized: resized, among: arrangement)
         } ?? arrangement
+        // What a size moving by itself pushes goes with it, but for a body following its layout wherever it goes.
+        if carrying != .zero, values.body?.host?.follows != true {
+            arrangement.lanes.subtract(travelingLayouts.lanes(of: mount, to: place, within: carrying))
+        }
         travelingLayouts.place(
             view, mount: mount, at: place, stated: stated, words: values.words, anchor: values.wordsAnchor,
             cutsWords: values.cutsWords, natural: natural,

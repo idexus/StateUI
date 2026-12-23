@@ -430,6 +430,5 @@ private final class HeldNative: NativeElement {
     func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
     func deactivate() {}
 }

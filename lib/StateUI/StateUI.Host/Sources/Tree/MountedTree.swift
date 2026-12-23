@@ -102,9 +102,9 @@
     /// Design: docs/design/host/layout.md#a-layout-program
     func measured(width: Double?, height: Double?) -> HostChildSize
 
-    /// Hands the element's layout what its children travel under, and tells it a change reached it: its next
-    /// arrangement moves them as a patch's does.
-    func configureLayoutMotion()
+    /// Where the element's layout has its children travel to their places; nil for one laying out none, or by its toolkit.
+    /// Design: docs/design/host/motion.md#layout-motion
+    var travelingPlaces: TravelingPlaces? { get }
 
     /// The direction the element lays out in, `MountedElement.layoutDirection`, was given or turned: the toolkit's
     /// view takes it.
@@ -167,6 +167,9 @@
 
     /// The sidebar as the tree says.
     public var showsSidebar: Bool? { nil }
+
+    /// A view laying out no children sends none anywhere.
+    public var travelingPlaces: TravelingPlaces? { nil }
 
     /// A view that lays nothing out by direction takes none.
     public func directionChanged() {}

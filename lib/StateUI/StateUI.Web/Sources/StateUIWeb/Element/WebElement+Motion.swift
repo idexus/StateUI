@@ -8,16 +8,18 @@
 /// change of visibility crossed - each by the host layer's rule.
 /// Design: docs/design/host/motion.md#layout-motion
 extension WebElement {
-    /// Hands a layout the runtime's layout motion - which child a shared entry draws in front - and a traveling one
-    /// what its children travel under and who reads their places, and tells it a patch reached it.
-    func configureLayoutMotion() {
+    var travelingPlaces: TravelingPlaces? {
+        (view as? WebLayoutView).flatMap { $0.travels ? $0.places : nil }
+    }
+
+    /// Hands a layout the runtime's layout motion - which child a shared entry draws in front - and a traveling one who
+    /// reads its children's places.
+    func followPlaces() {
         guard let layout = view as? WebLayoutView, let host else { return }
         layout.places.travelingLayouts = host.runtime.travelingLayouts
         guard layout.travels else { return }
         layout.placing = host.placements
         host.placements.follow(layout)
-        layout.places.layoutMotion = element.layoutMotion
-        layout.places.patchArrived()
     }
 
     /// Whether the element may come moving as it is given its first place, by the host layer's rule.

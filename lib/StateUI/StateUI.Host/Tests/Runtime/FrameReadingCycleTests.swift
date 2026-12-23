@@ -297,7 +297,6 @@ private final class StandingView: NativeElement, ViewFrameReporter {
     func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
     func frameNumbers() -> [Double]? { room.numbers }
 
     func viewFrameReadersChanged() {

@@ -132,7 +132,7 @@ extension MountedElement {
         // Closing over it is the change hiding it at once would be: every layout around it travels to its new
         // places and measures again. Design: docs/design/host/motion.md#showing-and-hiding
         guard let parent = layoutParent else { return }
-        for layout in parent.measuredUpward().layouts { layout.native.configureLayoutMotion() }
+        for layout in parent.measuredUpward().layouts { layout.configureLayoutMotion() }
         parent.native.invalidateMeasurements()
         parent.native.arrangeChildren()
     }

@@ -1608,7 +1608,6 @@ private final class TabsReading: NativeElement {
     func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
     func deactivate() {}
 }
 

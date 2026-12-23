@@ -60,7 +60,6 @@ final class CountedView: NativeElement, ViewFrameReporter {
 
     func invalidateMeasurements() {}
 
-    func configureLayoutMotion() {}
 
     func directionChanged() {}
 

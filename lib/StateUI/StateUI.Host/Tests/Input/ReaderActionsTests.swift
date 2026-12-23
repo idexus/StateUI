@@ -71,7 +71,6 @@ private final class ReaderView: NativeElement {
     func layOutAgain() {}
     func orderChildren() {}
     func invalidateMeasurements() {}
-    func configureLayoutMotion() {}
     func deactivate() {}
 }
 

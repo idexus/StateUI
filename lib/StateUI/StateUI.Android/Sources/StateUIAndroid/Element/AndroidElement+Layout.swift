@@ -18,6 +18,8 @@ extension AndroidElement {
         (view as? AndroidSplitView)?.panes ?? view as? AndroidTravelingLayout
     }
 
+    var travelingPlaces: TravelingPlaces? { travelingLayout?.places }
+
     func orderChildren() {
         travelingLayout?.orderChildren()
     }
