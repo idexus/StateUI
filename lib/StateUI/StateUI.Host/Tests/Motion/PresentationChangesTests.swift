@@ -626,6 +626,31 @@ final class PresentationChangesTests: XCTestCase {
         XCTAssertEqual(change.answered.settled, .interrupted,
                        "stopped at its unfinished destination")
     }
+
+    /// A CHANGE THAT MOVED NOTHING TAKES NO LATER MOVEMENT of the state it wrote: that one is the change's that made it.
+    func testAnAppliedEqualWriteTakesNoLaterRun() throws {
+        let (runtime, frame) = sliding()
+
+        let first = try slidingPanel.presentationChange {
+            panelShift.wrappedValue = 0
+        }
+        runtime.pump.turn()
+        XCTAssertEqual(first.answered.applied, true)
+
+        let second = try slidingPanel.presentationChange {
+            panelShift.wrappedValue = 100
+        }
+        frame(16)
+        frame(32)
+        frame(48)
+
+        XCTAssertNil(second.answered.settled)
+        XCTAssertEqual(first.answered.settled, .settled,
+                       "the later movement belongs to the later change")
+
+        frame(300)
+        XCTAssertEqual(second.answered.settled, .settled)
+    }
 }
 
 /// A state of two numbers: one places a layout, one scales a line beside it.

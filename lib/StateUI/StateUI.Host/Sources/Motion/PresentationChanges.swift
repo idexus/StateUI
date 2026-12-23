@@ -45,13 +45,19 @@
         /// tells of them.
         var engines: [Int32: Int] = [:]
 
+        /// The states among them that arrived, until the layouts they run are looked at: a layout's children may follow it
+        /// on their own way.
+        var arrived: Set<Int32> = []
+
         /// Whether nothing is left for the group's window to wait for.
         var awaitsNothing: Bool { touched.isEmpty && states.isEmpty }
 
         /// Whether everything the group waits for has ended.
-        var isOver: Bool { members.isEmpty && framesLeft == 0 && states.isEmpty && engines.isEmpty }
+        var isOver: Bool {
+            members.isEmpty && framesLeft == 0 && states.isEmpty && engines.isEmpty && arrived.isEmpty
+        }
 
-        /// The layouts whose rest the group waits for, each with the state running its program.
+        /// The layouts whose rest the group waits for that a state sent, each with that state.
         var rests: [UInt64: Int32] = [:]
 
         init(_ change: HostPresentationChange, root: UInt64) {
@@ -68,6 +74,9 @@
 
     /// The layouts under the element `mount` whose program the state runs, by mount: the tree's to say.
     var layouts: (Int32, UInt64) -> [UInt64] = { _, _ in [] }
+
+    /// Whether a child of the layout `mount` is on its way to its place: the tree's to say.
+    var bodiesMove: (UInt64) -> Bool = { _ in false }
 
     /// Whether a place still waits for the toolkit's pass to say where it stands: the runtime's to say.
     var readingsOwed: () -> Bool = { false }
@@ -103,7 +112,7 @@
     var entries: Int { opened.count + waiting.count + over.count + arranged.count + exits.count + recent.count }
 
     /// Whether a change waits for a layout pass, or for the frame that answers it: the frames go on for it.
-    public var wantsFrames: Bool { !over.isEmpty || waitsForLayout }
+    public var wantsFrames: Bool { !over.isEmpty || waitsForLayout || waiting.contains { !$0.arrived.isEmpty } }
 
     /// Whether a change's window for a layout pass is open.
     private var waitsForLayout: Bool { waiting.contains { $0.framesLeft > 0 } }
@@ -120,11 +129,15 @@
             let group = Group(change, root: element.mount)
             for state in change.states where tree.shows(state, under: element.mount) {
                 if let movement = core.engineMovement(of: state) {
-                    if movement.ended == nil { group.engines[state] = movement.sent }
+                    if movement.ended == nil { group.engines[state] = movement.sent } else { group.arrived.insert(state) }
                     continue
                 }
                 let runs = recent[state] ?? [:]
-                if runs.isEmpty { group.states.insert(state) }
+                if runs.isEmpty {
+                    // It stands where it was sent, or its channel comes with this very patch: only that one's run is to come.
+                    group.arrived.insert(state)
+                    if tree.stateChannels.standing(state) == nil { group.states.insert(state) }
+                }
                 for number in runs.keys.sorted() { take(number, of: state, into: group, travels: runs[number] == true) }
             }
             opened.append(group)
@@ -163,6 +176,18 @@
         }
     }
 
+    /// Another description of the layout `element` put its children elsewhere, on their way there where one `moves`: the
+    /// changes whose patch said it wait until the layout rests, and one that waited for the way of an earlier description
+    /// is interrupted, as by any movement sent elsewhere.
+    func describedAnew(_ element: MountedElement, moves: Bool) {
+        let rest = Member.rest(element.mount)
+        for group in waiting where group.rests[element.mount] == nil && !group.touched.contains(element.mount) {
+            if group.members.remove(rest) != nil { group.interrupted = true }
+        }
+        if moves { born(rest, on: element, inLayoutPass: true) }
+        settle()
+    }
+
     /// The layout `mount` rests: come to it, or never moved.
     func rested(_ mount: UInt64) {
         guard !waiting.isEmpty else { return }
@@ -174,6 +199,11 @@
         recent[state]?[number] = nil
         if recent[state]?.isEmpty == true { recent[state] = nil }
         let end: End = result == .reached ? .rested : .interrupted
+        if end == .rested {
+            for group in opened + waiting where group.members.contains(.run(state: state, number: number)) {
+                group.arrived.insert(state)
+            }
+        }
         // A run that did not arrive takes the rest it would have led to with it, from the changes it is a part of alone.
         if end != .rested {
             for group in opened + waiting where group.members.contains(.run(state: state, number: number)) {
@@ -299,8 +329,25 @@
             let movement = core.engineMovement(of: state)
             if let movement, movement.sent == sent, movement.ended == nil { continue }
             group.engines[state] = nil
-            if movement?.sent != sent || movement?.ended != .reached { group.interrupted = true }
+            if movement?.sent == sent, movement?.ended == .reached {
+                group.arrived.insert(state)
+            } else {
+                group.interrupted = true
+            }
         }
+    }
+
+    /// The layouts run by a state of `group` that has arrived rest later where a child follows it on its own way: the group
+    /// waits for each of those. Looked at once, as what the state's arrival moved is shown.
+    /// Design: docs/design/host/motion.md#a-change-and-what-it-started
+    private func restsToCome(for group: Group) {
+        for state in group.arrived.sorted() {
+            for layout in layouts(state, group.root) where bodiesMove(layout) {
+                group.members.insert(.rest(layout))
+                group.rests[layout] = state
+            }
+        }
+        group.arrived.removeAll()
     }
 
     /// What is shown is shown: every change that is over is answered, as a movement is. What tells no run is looked at
@@ -309,6 +356,7 @@
     func answer() {
         for group in waiting {
             engineFrame(of: group)
+            restsToCome(for: group)
             if group.framesLeft == 0 { group.states.removeAll() }
         }
         settle()

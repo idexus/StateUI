@@ -3,10 +3,12 @@
 
 @_spi(Host) import StateUI
 
-/// A change of a layout's description as the element running its program measured it: which change it was, and
-/// where it puts each view it moves, asked where the last frame stood - by the view's key.
+/// A change of a layout's description as the element running its program measured it: which change it was, whether
+/// another description made it - else the motion set out from another place - and where it puts each view it moves,
+/// asked where the last frame stood - by the view's key.
 struct LayoutProgramChange: Equatable {
     var number: UInt64 = 0
+    var described = false
     var places: [Int: HostPlacement] = [:]
 }
 
@@ -45,7 +47,10 @@ struct LayoutProgramRequest: Equatable {
             let before = place(last.samples, from, last.room.width, last.room.height)
             var places: [Int: HostPlacement] = [:]
             for view in before.children where last.targets[view.key] != view.target { places[view.key] = view.target }
-            if !places.isEmpty { change = LayoutProgramChange(number: change.number &+ 1, places: places) }
+            if !places.isEmpty {
+                change = LayoutProgramChange(
+                    number: change.number &+ 1, described: last.revision != program.revision, places: places)
+            }
         }
         let answer = place(samples, from, room.width, room.height)
         last = Asked(

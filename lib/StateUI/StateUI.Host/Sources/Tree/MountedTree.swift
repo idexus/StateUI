@@ -348,7 +348,7 @@
             guard let element = byMount[mount]?.object else { continue }
             let samples = element.cameToRest()
             // A change may wait for a layout its state never moved, placed by another number of it: it rests already.
-            if element.programRested { changes.rested(mount) }
+            if element.programRested, !element.programBodiesMove { changes.rested(mount) }
             if let samples, let handler = element.handler(.settled) { rested.append((handler, samples)) }
         }
         return rested
@@ -485,6 +485,7 @@
         travelingLayouts.ended = { [weak self] mount, end in self?.changes.ended(.placed(mount), as: end) }
         stateChannels.watching = { [weak self] state, run, news in self?.changes.heard(news, of: run, of: state) }
         changes.layouts = { [weak self] state, root in self?.layouts(runBy: state, under: root) ?? [] }
+        changes.bodiesMove = { [weak self] mount in self?.byMount[mount]?.object?.programBodiesMove == true }
         shared.refused = { [weak self] element in self?.changes.refused(element) }
         // The first take starts the recording, so the log holds every pass from here on.
         if diagnostics.inspects { _ = core.takeInspectionLog() }

@@ -235,7 +235,13 @@ program places may travel on after the state arrived
 takes the rest of every such layout under its view too, and that member ends
 with the first frame that shows the layout at rest ([at rest](layout.md#at-rest)) -
 at once for one placed by another number of the state, which never moved - or
-with the run, where the run did not arrive. The layout's own `settled` event is
+with the run, where the run did not arrive. The children may set out with no run at all,
+or go on past its end: put elsewhere by another description, or following parameters
+that landed at once, were written by an engine, or were put there as a hand let go. So a
+layout described anew says it as it is asked (`describedAnew`) - the changes whose patch
+described it wait for its rest, one that waited for the way before is interrupted - and
+as a state of a change arrives, each layout it runs whose children are still on their
+way is waited for (`PresentationChanges.restsToCome`). The layout's own `settled` event is
 told by the same rest and by nothing of a change: it is the layout's, heard
 whether or not anybody made a change, and once however many did.
 

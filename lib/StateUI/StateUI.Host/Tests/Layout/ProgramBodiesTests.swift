@@ -306,4 +306,88 @@ final class ProgramBodiesTests: XCTestCase {
         }
         XCTAssertEqual(settled.count, before + 1, "told once they stand")
     }
+
+    /// CHILDREN SENT ELSEWHERE AGAIN END THE CHANGE THAT WAITED FOR THEIR FIRST WAY, interrupted as by any movement sent
+    /// elsewhere; the change that sent them waits until they rest - with no parameters running at all.
+    func testAnotherDescriptionInterruptsTheChangeOfTheOneBefore() throws {
+        let scene = Scene()
+        let panel = Control<Stack>()
+        let row = Row(
+            items: scene.items.projectedValue, gap: scene.gap.projectedValue, phase: scene.phase.projectedValue,
+            bodies: .onChange(response: .milliseconds(900)))
+        let bench = try Bench(reducesMotion: false) { VStack { row }.control(panel) }
+
+        let first = try panel.presentationChange { scene.items.wrappedValue = [2, 1, 0] }
+        bench.frames(6)
+        XCTAssertNil(first.answered.settled, "on their way")
+        let second = try panel.presentationChange { scene.items.wrappedValue = [0, 1, 2] }
+        bench.frames(6)
+        XCTAssertEqual(first.answered.settled, .interrupted, "sent elsewhere")
+        XCTAssertNil(second.answered.settled, "on their way back")
+        bench.frames(240)
+        XCTAssertFalse(bench.runtime.tree.layoutBodiesMove)
+        XCTAssertEqual(second.answered.settled, .settled)
+    }
+
+    /// A CHANGE WAITS FOR A LAYOUT'S CHILDREN THOUGH NO RUN OF ITS PARAMETERS CARRIES THEM: put elsewhere by another
+    /// description, by parameters that land at once, or by a write that lands as the hand lets go.
+    func testAChangeWaitsForBodiesWithNoTravelingParameterRun() throws {
+        enum Write: CaseIterable {
+            case reorder
+            case immediate
+            case deferred
+        }
+
+        for write in Write.allCases {
+            let scene = Scene()
+            let panel = Control<Stack>()
+            let row = Row(
+                items: scene.items.projectedValue,
+                gap: scene.gap.projectedValue,
+                phase: scene.phase.projectedValue,
+                bodies: write == .reorder
+                    ? .onChange(response: .milliseconds(900))
+                    : .followsLayout(response: .milliseconds(900)))
+            let bench = try Bench(reducesMotion: false) {
+                VStack { row }.control(panel)
+            }
+            let channels = bench.runtime.stateChannels
+            let state = try XCTUnwrap(bench.layout.driven[.parameters]?.state)
+
+            if write == .deferred {
+                XCTAssertTrue(channels.hold(
+                    state,
+                    [HeldLane(lane: 0, value: 0, destination: 0)],
+                    defers: true))
+            }
+
+            let change = try panel.presentationChange {
+                if write == .reorder {
+                    scene.items.wrappedValue = [2, 1, 0]
+                } else {
+                    scene.phase.wrappedValue = 1
+                }
+            }
+            bench.frames(4)
+
+            if write == .deferred {
+                XCTAssertNil(change.answered.settled)
+                XCTAssertTrue(channels.release(
+                    state,
+                    [ReleasedLane(lane: 0, from: 0,
+                                  destination: 0, velocity: 0)],
+                    now: bench.clock.time, reducesMotion: false))
+                bench.frames(4)
+            }
+
+            XCTAssertTrue(bench.runtime.tree.layoutBodiesMove,
+                          "\(write): the children still travel")
+            XCTAssertNil(change.answered.settled,
+                         "\(write): the layout has not rested")
+
+            bench.frames(240)
+            XCTAssertFalse(bench.runtime.tree.layoutBodiesMove)
+            XCTAssertEqual(change.answered.settled, .settled)
+        }
+    }
 }

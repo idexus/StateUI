@@ -340,6 +340,7 @@
         childrenMovedLocally = false
         programPlacedChildren = children.map(\.mount)
         programPlacedRoom = laidOutRoom.map { Size(width: $0.width, height: $0.height) }
+        let before = programRequest.change.number
         let answer = askProgram(program) ?? program.answered()
         for (index, child) in children.enumerated() {
             child.participation(answer.children.indices.contains(index) && answer.children[index].target.measuringOnly)
@@ -347,6 +348,9 @@
         let placed = programPresentation.take(
             answer, change: programRequest.change, layoutBodies: bodies, locals: children.map(\.placedLocal),
             room: laidOutRoom.map { Size(width: $0.width, height: $0.height) }, at: now, reducesMotion: reducesMotion)
+        if programRequest.change.number != before, programRequest.change.described {
+            tree?.changes.describedAnew(self, moves: programBodiesMove)
+        }
         return presents(placed)
     }
 
@@ -645,7 +649,7 @@
             properties[property] = value
         }
         // A patch that says something of the element or of its children is one a change's layout pass places.
-        if case .unchanged = patch.children, changed.isEmpty {} else { tree.changes.reached(self) }
+        if case .unchanged = patch.children, changed.isEmpty, patch.layout == nil {} else { tree.changes.reached(self) }
 
         if case .replace(let request) = patch.frames {
             let changedScope = frameRequest?.collects != request?.collects
@@ -691,6 +695,8 @@
             measuredAgainWhereItsSizeMoved()
         case .clear?:
             if let before = layoutProgram { tree.layoutLeft(before.slot) }
+            // It rests no more: a change that waits for it hears so.
+            tree.changes.left(mount)
             layoutProgram = nil
             programPlaces = []
             for child in children { child.participation(false) }
