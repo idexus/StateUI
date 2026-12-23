@@ -174,9 +174,9 @@
         recent[state]?[number] = nil
         if recent[state]?.isEmpty == true { recent[state] = nil }
         let end: End = result == .reached ? .rested : .interrupted
-        // A run that did not arrive takes the rest it would have led to with it.
+        // A run that did not arrive takes the rest it would have led to with it, from the changes it is a part of alone.
         if end != .rested {
-            for group in opened + waiting {
+            for group in opened + waiting where group.members.contains(.run(state: state, number: number)) {
                 for layout in group.rests.keys.sorted() where group.rests[layout] == state {
                     group.rests[layout] = nil
                     if group.members.remove(.rest(layout)) != nil { group.members.insert(.run(state: state, number: number)) }
