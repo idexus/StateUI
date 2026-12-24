@@ -56,12 +56,18 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
     @discardableResult
     func show(_ tabs: [(id: ElementID, controller: UIViewController, tab: ShownChoice)], requested: Int?) -> Int? {
         let controllers = tabs.map(\.controller)
-        if !(viewControllers ?? []).elementsEqual(controllers, by: ===) {
+        let stood = viewControllers ?? []
+        if !stood.elementsEqual(controllers, by: ===) {
             setViewControllers(controllers, animated: false)
         }
         for tab in tabs { tab.controller.tabBarItem.show(tab.tab) }
         let asked = selection.ask(requested, among: tabs.map(\.id))
         if let shown = selection.shown(among: controllers.count), selectedIndex != shown { selectedIndex = shown }
+        // UIKit leaves this controller the parent of a tab taken off its More list, past its own end.
+        for gone in stood where gone.parent === self && !controllers.contains(where: { $0 === gone }) {
+            gone.willMove(toParent: nil)
+            gone.removeFromParent()
+        }
         return asked.tell
     }
 

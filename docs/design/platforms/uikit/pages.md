@@ -278,6 +278,14 @@ selected, the user's selection standing where it is a tab there is. The
 user's selection is told as the tab before and the tab now; one the program
 makes is not.
 
+Past the fifth tab a phone's UIKit lists the rest under More, whose own stack
+takes a tab's page off the navigation controller it stands on and gives it
+back (`isLent`). A tab taken away while it stands on that list keeps the tab
+bar controller as its parent, by a reference that owns nothing: let go after
+the tab bar controller, it would write to what is gone. So the host ends the
+parenthood itself, once the tab shown has settled - moving off the taken tab's
+page is what hands it back.
+
 ## A sidebar view
 
 A SidebarView is UIKit's sidebar view controller: its sidebar the first column,

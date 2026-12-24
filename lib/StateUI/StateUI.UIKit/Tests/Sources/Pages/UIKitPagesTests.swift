@@ -1178,6 +1178,31 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertFalse(seventh.isNavigationBarHidden)
     }
 
+    /// A TAB TAKEN AWAY LEAVES ITS TAB BAR CONTROLLER, the one open from the More list too: UIKit keeps the parent of a
+    /// tab taken off the list, and one that outlived it would be let go into nothing.
+    @MainActor
+    func testATabTakenOffTheMoreListHasNoParentLeft() throws {
+        let numbers = State(wrappedValue: Array(0..<7))
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            TabView(numbers.wrappedValue) { number in Text("Tab \(number)").pageTitle("Tab \(number)") }
+        }
+        defer { host.finish() }
+        let element = host.runtime.tree.root.flatMap { Self.first(.tabView, in: $0) }
+        let tabs = try XCTUnwrap((element?.native as? UIKitElement)?.controller as? UIKitTabBarController)
+        guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+        let stood = try XCTUnwrap(tabs.viewControllers)
+        tabs.selectedViewController = tabs.moreNavigationController
+        tabs.moreNavigationController.pushViewController(stood[6], animated: false)
+        host.settle { tabs.selection.selected == 6 }
+
+        for left in [6, 4] {
+            numbers.wrappedValue = Array(0..<left)
+            host.settle { tabs.viewControllers?.count == left }
+
+            XCTAssertEqual(stood.map { $0.parent != nil }, (0..<7).map { $0 < left }, "\(left) tabs left")
+        }
+    }
+
     /// An action at the top of a sheet's page in no stack stands nowhere, so its key does nothing; the foot's key acts.
     func testAHiddenSheetsActionTakesNoShortcut() throws {
         var heard: [String] = []
