@@ -49,8 +49,8 @@ final class AndroidDateFieldViewTests: XCTestCase {
 
     /// The program puts another moment in while the calendar or the clock is open: it goes there, so what the user picks
     /// is laid into the moment they see. A day or an hour come again as it was leaves the user's place alone.
-    func testAnOpenDialogGoesToTheValueThatCame() throws {
-        try onMainActor {
+    func testAnOpenDialogGoesToTheValueThatCame() {
+        onMainActor {
             let (day, time) = (State(wrappedValue: LocalDate(year: 2026, month: 9, day: 24)), State(wrappedValue: LocalTime(hour: 7, minute: 5)))
             let host = AndroidRuntime.running {
                 VStack {

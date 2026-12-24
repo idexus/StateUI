@@ -160,8 +160,8 @@ final class AndroidPickerViewTests: XCTestCase {
 
     /// A tab's icon - on a picker's bar and on a tabbed view's row - is drawn as a radio button's is, in the theme's color for a
     /// control's icon, in the color the words are given, and in the theme's again once they are given none.
-    func testATabsIconIsDrawnInTheThemesColorUnlessItIsGivenOne() throws {
-        try onMainActor {
+    func testATabsIconIsDrawnInTheThemesColorUnlessItIsGivenOne() {
+        onMainActor {
             let pictures = ["S", "M"].map { ShownChoice($0, picture: .icon(.home)) }
             let ink = { (view: AndroidView) in
                 (0..<2).map { UInt32(bitPattern: Java.callStaticInt(TestJava.testPictures, TestJava.choiceInk, .object(view.reference), .int(Int32($0)))) }

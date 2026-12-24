@@ -239,8 +239,8 @@ final class GTKZStackViewTests: XCTestCase {
 
     /// A VARIANT ONLY MEASURED KEEPS ITS SIZE, SO THE CHOICE STANDS: the program asked again in the room it was asked in
     /// answers as it did and rests - while the variant left out is drawn nowhere, takes no focus and is read by nobody.
-    func testAVariantOnlyMeasuredKeepsItsSize() throws {
-        try onUIThread {
+    func testAVariantOnlyMeasuredKeepsItsSize() {
+        onUIThread {
             let chosen = Received<Int>()
             let host = GTKRuntime.running {
                 Layout([0, 1]) { index in

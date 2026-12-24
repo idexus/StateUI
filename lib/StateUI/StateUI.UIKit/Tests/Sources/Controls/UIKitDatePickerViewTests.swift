@@ -31,7 +31,7 @@ final class UIKitDatePickerViewTests: XCTestCase {
             let frames = pickers.map { $0.convert($0.bounds, to: nil) }
             for frame in frames {
                 XCTAssertTrue((40...250).contains(frame.width), "its own width: \(frame), wraps \(wraps)")
-                XCTAssertTrue(UIScreen.main.bounds.contains(frame), "on the page: \(frame), wraps \(wraps)")
+                XCTAssertTrue(try XCTUnwrap(pickers[0].window).bounds.contains(frame), "on the page: \(frame), wraps \(wraps)")
             }
             XCTAssertEqual(frames[0].midY, frames[1].midY, accuracy: 2, "in one row, wraps \(wraps)")
             XCTAssertGreaterThanOrEqual(frames[1].minX, frames[0].maxX, "one after the other, wraps \(wraps)")
