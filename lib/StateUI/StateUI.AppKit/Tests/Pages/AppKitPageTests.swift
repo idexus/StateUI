@@ -1830,6 +1830,37 @@ final class AppKitPageTests: XCTestCase {
                           "the overlay first: \(overlayFirst), the press reaches \(String(describing: hit))")
         }
     }
+
+    /// An item of the overflow menu left open runs what it showed, though the bar's items changed under it.
+    func testAnOldOverflowItemKeepsTheActionItShowed() throws {
+        let insert = State(wrappedValue: false)
+        var heard: [String] = []
+        let host = AppKitRuntime.running {
+            Text("Draft").toolbar {
+                if insert.wrappedValue {
+                    Button("Delete") { heard.append("delete") }
+                        .id("delete").placement(at: .overflow)
+                }
+                Button("Save") { heard.append("save") }
+                    .id("save").placement(at: .overflow)
+            }
+        }
+        defer { host.finish() }
+        let toolbar = try XCTUnwrap(host.windowsForTesting.first).toolbarForTesting
+        let more = try XCTUnwrap(
+            toolbar.itemForTesting(AppKitWindowToolbar.overflow)
+                as? NSMenuToolbarItem)
+        let opened = more.menu
+        let save = try XCTUnwrap(opened.items.first { $0.title == "Save" })
+
+        insert.wrappedValue = true
+        host.runtime.pump.turn()
+        XCTAssertEqual(more.menu.items.first?.title, "Delete")
+
+        opened.performActionForItem(at: opened.index(of: save))
+        host.runtime.pump.turn()
+        XCTAssertEqual(heard, ["save"], "the open Save ran another command")
+    }
 }
 
 /// What a pushed page asks of the navigation furniture above it.

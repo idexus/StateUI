@@ -522,8 +522,7 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate, SearchHolding {
             menuItem.label = words?.more ?? ""
             menuItem.showsIndicator = false
             menuItem.menu = identifier == Self.overflow
-                ? overflowMenu(overflowGroups, numberedFrom: sidebarOverflowActions.count)
-                : overflowMenu(sidebarOverflowGroups, numberedFrom: 0)
+                ? overflowMenu(overflowGroups) : overflowMenu(sidebarOverflowGroups)
             return
         }
 
@@ -588,9 +587,9 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate, SearchHolding {
         }
     }
 
-    /// An overflow's menu of `groups`: each action an item - numbered on from `first` among every overflow's - an
-    /// action opening a menu a submenu under its words.
-    private func overflowMenu(_ groups: [[AppKitToolbarAction]], numberedFrom first: Int) -> NSMenu {
+    /// An overflow's menu of `groups`: each action an item holding its identifier - a menu open as the bar changes still
+    /// runs what it shows - an action opening a menu a submenu under its words.
+    private func overflowMenu(_ groups: [[AppKitToolbarAction]]) -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
         // A line between two groups: before the first action of each group after the first.
@@ -607,7 +606,7 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate, SearchHolding {
                 action: #selector(performOverflow(_:)),
                 keyEquivalent: "")
             item.target = self
-            item.tag = first + index
+            item.representedObject = action.identifier
             item.image = action.image
             item.isEnabled = action.isEnabled && !action.isLabel
             item.state = action.isOn == true ? .on : .off
@@ -630,9 +629,8 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate, SearchHolding {
     }
 
     @objc private func performOverflow(_ sender: NSMenuItem) {
-        let every = sidebarOverflowActions + overflowActions
-        guard every.indices.contains(sender.tag) else { return }
-        every[sender.tag].perform()
+        guard let chosen = sender.representedObject as? NSToolbarItem.Identifier else { return }
+        (actions[chosen] ?? (sidebarOverflowActions + overflowActions).first { $0.identifier == chosen })?.perform()
     }
 
     var identifiersForTesting: [NSToolbarItem.Identifier] { identifiers }
@@ -660,10 +658,8 @@ final class AppKitWindowToolbar: NSObject, NSToolbarDelegate, SearchHolding {
 
     /// The overflow's menu item standing for the action `identifier`; nil where no overflow lists it.
     func overflowItemForTesting(_ identifier: NSToolbarItem.Identifier) -> NSMenuItem? {
-        guard let place = (sidebarOverflowActions + overflowActions).firstIndex(where: { $0.identifier == identifier })
-        else { return nil }
         let menus = [Self.overflow, Self.sidebarOverflow].compactMap { (itemForTesting($0) as? NSMenuToolbarItem)?.menu }
-        return menus.lazy.flatMap(\.items).first { $0.tag == place && !$0.isSeparatorItem }
+        return menus.lazy.flatMap(\.items).first { $0.representedObject as? NSToolbarItem.Identifier == identifier }
     }
 
     func itemForTesting(titled title: String) -> NSToolbarItem? {

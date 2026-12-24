@@ -226,7 +226,9 @@ opened by a press longer than half a second, the same long press a button
 among views follows (`AppKitMenuPress`) - each menu opened too by assistive
 technology asking for it; behind the overflow a More button pops a menu of
 the rest, an action holding a menu a submenu of the entries it shows there,
-as on the window's toolbar (`AppKitToolbarMenu.overflowSubmenu`). Words
+as on the window's toolbar (`AppKitToolbarMenu.overflowSubmenu`). An item of
+the toolbar's overflow holds its action's identifier: a menu open while the
+bar changes runs what it shows, or nothing where that action has gone. Words
 (`ToolbarLabel`) are a small label in the secondary color of words, its
 picture before it as a glyph - the same view a word item on the window's
 toolbar holds, its picture no element of its own to assistive technology.
