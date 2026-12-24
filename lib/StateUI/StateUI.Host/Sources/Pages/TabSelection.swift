@@ -55,13 +55,13 @@
         return (followed, shown)
     }
 
-    /// The tabs stand as `tabs` now: the tab shown is selected at its new place where it is still there; where it
-    /// went, its place stays shown.
+    /// The tabs stand as `tabs` now: the tab shown is selected at its new place where it is still there; where it went, the
+    /// one shown in its place is, and stays so as others come.
     private mutating func follow(_ tabs: [ElementID]) -> Bool {
         defer { self.tabs = tabs }
-        guard let shown = shown(among: self.tabs.count), let place = tabs.firstIndex(of: self.tabs[shown]),
-              place != shown
-        else { return false }
+        guard let before = shown(among: self.tabs.count), let instead = shown(among: tabs.count) else { return false }
+        let place = tabs.firstIndex(of: self.tabs[before]) ?? instead
+        guard place != shown else { return false }
 
         selected = place
         return true

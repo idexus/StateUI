@@ -87,8 +87,10 @@ shown as the tabs move: before the tree's request is taken, the tab shown -
 chosen, or the first while none is - is selected at its new place where its
 element still stands (`follow`). The order is the type's: one call takes the
 tabs and the request, so no host follows a move after the tree's request has
-already moved the selection. Where the tab shown went, its place stays shown,
-as above; a tab the tree asks for anew is shown however the tabs moved.
+already moved the selection. Where the tab shown went, the one shown in its
+place is selected at once: the place that went is remembered by nothing, so a
+tab come later opens for nobody. A tab the tree asks for anew is shown however
+the tabs moved.
 
 Where the tree's selection names a tab that went - the tree says -1 - while
 tabs stand, the host shows one of them by that rule and tells the tree which
@@ -173,7 +175,12 @@ sidebar stands beside the detail alone, so it says beside.
 A window's way back (`ShownWindow.backNavigation`) takes the top sheet first:
 its own stack's top page where it can go back, else the sheet itself; with no
 sheet, the arrangement's stack. A stack can go back where it holds more than
-one page and its top page shows its bar and its way back. Going back tells the
+one page and what it shows keeps its bar and its way back - each arrangement
+from its top page to the page the user sees. Of stacks in stacks - tabs a stack
+pushed, each tab a stack of its own - the innermost with a page to pop goes
+back first (`backStack`), so the page the user sees goes before the tabs around
+it. A system's own Back, which is on no bar, goes back from under a hidden one
+too. Going back tells the
 stack it is one page shorter, or writes false onto the top sheet's state
 (`HostRuntime.goBack`). Sheets the user took away together have their states
 written in one transaction, rendered once: a render between would ask again

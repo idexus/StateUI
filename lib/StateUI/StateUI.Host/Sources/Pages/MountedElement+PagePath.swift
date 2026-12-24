@@ -53,10 +53,10 @@ extension MountedElement {
         }
     }
 
-    /// The stack around the visible page, where the path has one.
+    /// The stack around the visible page, the innermost of those on the path - tabs a stack pushed hold stacks of their own.
     public var visibleNavigationStack: MountedElement? {
         switch type {
-        case .navigationStack: self
+        case .navigationStack: arrangedChildren.last?.visibleNavigationStack ?? self
         case .tabView: selectedTab?.visibleNavigationStack
         case .sidebarView: arrangedChildren.dropFirst().first?.visibleNavigationStack
         default: nil
@@ -67,7 +67,17 @@ extension MountedElement {
     /// path brings one, where its top page keeps it.
     /// Design: docs/design/host/pages.md#sheets
     public var bringsABar: Bool {
-        visibleNavigationStack.map { $0.arrangedChildren.last?.value(.showsNavigationBar)?.bool != false } ?? false
+        visibleNavigationStack.map { $0.arrangedChildren.last?.keeps(.showsNavigationBar) != false } ?? false
+    }
+
+    /// Whether nothing from the page this arrangement shows up to the arrangement itself says false to `property`.
+    private func keeps(_ property: PropertyKey) -> Bool {
+        var each = visiblePage
+        while let element = each {
+            if element.value(property)?.bool == false { return false }
+            each = element === self ? nil : element.placingParent
+        }
+        return true
     }
 
     /// Whether the bar a sheet showing this arrangement shows offers a button closing the sheet: the bar a stack in it
@@ -135,12 +145,25 @@ extension MountedElement {
     }
 
     /// The visible stack whose top page can go back: more than one page, and a top showing its bar and its way back.
-    public var visibleBackStack: MountedElement? {
-        guard let stack = visibleNavigationStack, stack.children.count > 1, let top = stack.arrangedChildren.last,
-              top.value(.showsNavigationBar)?.bool != false, top.value(.showsBackButton)?.bool != false
-        else { return nil }
+    public var visibleBackStack: MountedElement? { backStack(underABar: true) }
 
+    /// The innermost stack on the visible path with a page to pop, where what it shows keeps its way back and, `underABar`, its
+    /// bar: the page pushed in the tab shown goes before the tabs themselves, which another stack pushed.
+    /// Design: docs/design/host/pages.md#the-way-back
+    public func backStack(underABar: Bool) -> MountedElement? {
+        guard let stack = pushedStack, let top = stack.arrangedChildren.last, top.keeps(.showsBackButton),
+              !underABar || top.keeps(.showsNavigationBar)
+        else { return nil }
         return stack
+    }
+
+    private var pushedStack: MountedElement? {
+        switch type {
+        case .navigationStack: arrangedChildren.last?.pushedStack ?? (children.count > 1 ? self : nil)
+        case .tabView: selectedTab?.pushedStack
+        case .sidebarView: arrangedChildren.dropFirst().first?.pushedStack
+        default: nil
+        }
     }
 
     /// Whether a tabbed view's tabs stand in its window's row: the first tabbed view down the window's stacks and split

@@ -1723,6 +1723,77 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(detail.chromeBottomActions.search?.id, .named("find"),
                        "the sidebar stack's search moved too")
     }
+
+    /// Back takes the page pushed in the tab shown before the tabs a stack pushed; that tab at its root, the tabs go.
+    func testBackTakesTheSelectedTabsPushedPageFirst() throws {
+        let inner = node("inner", .navigationStack, children: [
+            node("inbox", .page), node("letter", .page),
+        ])
+        let tabs = node("tabs", .tabView, children: [
+            inner, node("other", .page),
+        ])
+        let runtime = runtime(node("window", .window, children: [
+            node("outer", .navigationStack, children: [
+                node("home", .page), tabs,
+            ]),
+        ])) { _ in }
+        let window = try XCTUnwrap(runtime.tree.root)
+        let shown = ShownWindow()
+        _ = shown.show(window, in: runtime.sessionPhases)
+
+        XCTAssertEqual(shown.frontPage?.id, .named("letter"))
+        guard case .pop(let stack) = shown.backNavigation else {
+            return XCTFail("the selected tab has a page to pop")
+        }
+        XCTAssertEqual(stack.id, .named("inner"),
+                       "Back removed the whole tabbed destination")
+        XCTAssertEqual(
+            WindowChrome(window: window, arrangement: shown.arrangement)
+                .back?.stack.id,
+            .named("inner"))
+    }
+
+    /// The tab shown at its stack's root, the way back is the outer stack's, unless something on the path to the page shown
+    /// refuses it: the tabs or the page - and a hidden bar refuses the one on the bar alone, not a system's Back.
+    func testBackFromATabsRootTakesTheTabsUnlessThePathRefuses() throws {
+        for (tabsSay, pageSays, onTheBar, bySystem) in [
+            ([:], [:], "outer", "outer"),
+            ([.showsBackButton: .bool(false)], [:], nil, nil),
+            ([:], [.showsBackButton: .bool(false)], nil, nil),
+            ([.showsNavigationBar: .bool(false)], [:], nil, "outer"),
+            ([:], [.showsNavigationBar: .bool(false)], nil, "outer"),
+        ] as [([PropertyKey: MemberValue], [PropertyKey: MemberValue], String?, String?)] {
+            let tabs = node("tabs", .tabView, tabsSay, children: [
+                node("inner", .navigationStack, children: [node("inbox", .page, pageSays)]), node("other", .page),
+            ])
+            let runtime = runtime(node("window", .window, children: [
+                node("outer", .navigationStack, children: [node("home", .page), tabs]),
+            ])) { _ in }
+            let outer = try XCTUnwrap(runtime.tree.root?.first(id: .named("outer")))
+            XCTAssertEqual(outer.visibleBackStack?.id, onTheBar.map(ElementID.named), "\(tabsSay) \(pageSays)")
+            XCTAssertEqual(outer.backStack(underABar: false)?.id, bySystem.map(ElementID.named), "\(tabsSay) \(pageSays)")
+            // The bar is the inner stack's, which its own page alone hides.
+            XCTAssertEqual(outer.bringsABar, pageSays[.showsNavigationBar] == nil, "\(tabsSay) \(pageSays)")
+        }
+    }
+
+    /// The tab shown as the selected one went stays the tab selected: a tab come later never takes the place that went.
+    func testAnUnboundTabKeepsTheFallbackWhenTheTabsGrowAgain() {
+        let a = ElementID.named("a")
+        let b = ElementID.named("b")
+        let c = ElementID.named("c")
+        let d = ElementID.named("d")
+        var selection = TabSelection()
+
+        _ = selection.ask(nil, among: [a, b, c])
+        XCTAssertEqual(selection.select(2, of: 3), 0)
+        _ = selection.ask(nil, among: [a, b])
+        XCTAssertEqual(selection.shown(among: 2), 1)
+
+        _ = selection.ask(nil, among: [a, b, d])
+        XCTAssertEqual(selection.shown(among: 3), 1,
+                       "the new tab took the removed tab's selection")
+    }
 }
 
 /// A native half that says, as each tabbed view is applied, whether its tabs stand in the window.
