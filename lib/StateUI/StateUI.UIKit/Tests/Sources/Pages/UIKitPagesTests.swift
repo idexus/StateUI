@@ -1246,6 +1246,77 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertEqual(shown.wrappedValue, 6, "the state follows the tab the user opened")
     }
 
+    /// A TAB THE MORE LIST SHOWS AND THAT STAYS IS SHOWN WHERE IT STANDS NOW: a page alone or a stack in its frame, the user on
+    /// it or gone to another since, the list staying or going.
+    @MainActor
+    func testATabTheMoreListShowsIsShownWhereItStays() throws {
+        for stacked in [false, true] {
+            for leftIt in [false, true] {
+                for left in [[0, 1, 2, 6], [0, 1, 2, 3, 4, 6]] {
+                    let (numbers, path) = (State(wrappedValue: Array(0..<7)), State(wrappedValue: [Int]()))
+                    let host = UIKitRuntime.running(reducesMotion: true) {
+                        TabView(numbers.wrappedValue) { number in
+                            if stacked {
+                                NavigationStack(path.projectedValue) {
+                                    Text("Tab \(number)").pageTitle("Tab \(number)")
+                                } destination: { (route: Int) in
+                                    Text("Page \(route)")
+                                }
+                            } else {
+                                Text("Tab \(number)").pageTitle("Tab \(number)")
+                            }
+                        }
+                    }
+                    defer { host.finish() }
+                    let element = host.runtime.tree.root.flatMap { Self.first(.tabView, in: $0) }
+                    let tabs = try XCTUnwrap((element?.native as? UIKitElement)?.controller as? UIKitTabBarController)
+                    guard tabs.traitCollection.horizontalSizeClass == .compact else { throw XCTSkip("an iPad shows every tab") }
+                    let stood = try XCTUnwrap(tabs.viewControllers)
+                    tabs.selectedViewController = tabs.moreNavigationController
+                    tabs.moreNavigationController.pushViewController(stood[6], animated: false)
+                    host.settle { tabs.selection.selected == 6 }
+                    let content = try XCTUnwrap(tabs.moreNavigationController.topViewController)
+                    if leftIt {
+                        tabs.selectedIndex = 0
+                        tabs.tabBarController(tabs, didSelect: stood[0])
+                        host.settle { tabs.selection.selected == 0 }
+                    }
+
+                    numbers.wrappedValue = left
+                    host.settle { tabs.viewControllers?.count == left.count }
+                    let place = left.count - 1
+                    if leftIt {
+                        tabs.selectedIndex = place
+                        tabs.tabBarController(tabs, didSelect: stood[6])
+                    }
+                    host.settle { content.viewIfLoaded?.window != nil }
+
+                    let said = "\(left.count) tabs, \(stacked ? "stacks" : "pages alone")\(leftIt ? ", left and come back to" : "")"
+                    XCTAssertEqual(tabs.selection.selected, place, said)
+                    XCTAssertNotNil(content.viewIfLoaded?.window, "\(said): the tab is empty")
+                }
+            }
+        }
+    }
+
+    /// The More list is heard after the window was wide a while, with no tab come or gone.
+    @MainActor
+    func testAMoreListIsHeardAfterTheWindowWasWide() throws {
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            TabView(0..<7) { number in Text("Tab \(number)").pageTitle("Tab \(number)") }
+        }
+        defer { host.finish() }
+        let element = host.runtime.tree.root.flatMap { Self.first(.tabView, in: $0) }
+        let tabs = try XCTUnwrap((element?.native as? UIKitElement)?.controller as? UIKitTabBarController)
+        for room in [UIUserInterfaceSizeClass.compact, .regular, .compact] {
+            tabs.traitOverrides.horizontalSizeClass = room
+            tabs.view.setNeedsLayout()
+            tabs.view.layoutIfNeeded()
+            host.runtime.pump.turn()
+        }
+        XCTAssertIdentical(tabs.moreNavigationController.delegate, tabs)
+    }
+
     /// An action at the top of a sheet's page in no stack stands nowhere, so its key does nothing; the foot's key acts.
     func testAHiddenSheetsActionTakesNoShortcut() throws {
         var heard: [String] = []

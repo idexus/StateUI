@@ -32,7 +32,12 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
     init() {
         super.init(nibName: nil, bundle: nil)
         delegate = self
-        moreNavigationController.delegate = self
+        hearMoreList()
+    }
+
+    /// Hears the More list, which UIKit makes anew as the tabs outgrow the bar again - more tabs, or a narrower window.
+    private func hearMoreList() {
+        if moreNavigationController.delegate !== self { moreNavigationController.delegate = self }
     }
 
     @available(*, unavailable)
@@ -46,6 +51,7 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        hearMoreList()
         guard tabBar.bounds.width != barWidth else { return }
         barWidth = tabBar.bounds.width
         onBarResized?()
@@ -65,8 +71,7 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
                 more.popToRootViewController(animated: false)
             }
             setViewControllers(controllers, animated: false)
-            // The list is another once the tabs outgrow the bar again.
-            moreNavigationController.delegate = self
+            hearMoreList()
         }
         for tab in tabs { tab.controller.tabBarItem.show(tab.tab) }
         let asked = selection.ask(requested, among: tabs.map(\.id))
