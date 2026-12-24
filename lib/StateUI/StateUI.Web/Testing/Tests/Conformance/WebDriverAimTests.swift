@@ -42,6 +42,30 @@ final class WebDriverAimTests: XCTestCase {
         XCTAssertEqual([measured.x, measured.y], Array(stands.prefix(2)), "measured where the sheet brings it")
     }
 
+    /// The window's bar slides its columns with the sidebar by lengths of the style sheet's own, `--stateui-bar-first`:
+    /// the toggle, standing in one, moves as the sidebar does, and is measured where it comes to stand.
+    func testTheBarsToggleIsMeasuredWhereTheSidebarsSlideBringsIt() throws {
+        let open = State(wrappedValue: true)
+        let driver = WebDriver()
+        let tree = driver.start(clock: nil, reducesMotion: false) {
+            SidebarView { Text("Sidebar") } detail: { Text("Detail") }.showsSidebar(open.projectedValue)
+        }
+        defer { driver.runtime?.finish() }
+        for _ in 0..<5 { driver.step() }
+        let split = try XCTUnwrap(tree.root?.first(type: SidebarViewContract.nodeType))
+        let (bar, toggle) = (try driver.bar(over: split), "button:has(> [data-glyph=sidebar])")
+        let shown = try driver.box(of: bar, part: toggle)
+
+        try driver.perform(.toggle, on: split)
+        for _ in 0..<10 where open.wrappedValue { driver.step() }
+        let measured = try driver.box(of: bar, part: toggle)
+
+        try WebBrowser.run("document.getAnimations().forEach((animation) => animation.finish())")
+        let stands = try driver.numbers("stateui.box(e.querySelector('\(toggle)'))", on: bar)
+        XCTAssertGreaterThan(abs(stands[0] - shown.x), 10, "the toggle moves with the sidebar")
+        XCTAssertEqual([measured.x, measured.y], Array(stands.prefix(2)), "measured where the slide brings it")
+    }
+
     /// A CLICK WHOSE AIM NEVER LANDS IS REFUSED: the mouse clicks a button where it stands; one standing outside the
     /// window, or with something else at its middle, is clicked by no user - the driver says so, naming where the
     /// button stands and what stands there, and clicks nothing.
