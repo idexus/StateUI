@@ -483,6 +483,11 @@ enum WebRelay {
         stateui_web_is_laid_out(element) != 0
     }
 
+    /// Whether the popover `element` stands in the page closed.
+    static func isClosedPopover(_ element: Int32) -> Bool {
+        stateui_web_is_closed_popover(element) != 0
+    }
+
     /// Whether the style sheet stands `element` over its siblings, out of its parent's flow.
     static func standsOver(_ element: Int32) -> Bool {
         stateui_web_stands_over(element) != 0

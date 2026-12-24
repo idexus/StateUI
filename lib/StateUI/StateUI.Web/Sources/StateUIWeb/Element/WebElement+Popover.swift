@@ -16,7 +16,7 @@ extension WebElement {
         // or the popover around it open. One already shown goes till it is again.
         guard presenter.standsInSight, WebRelay.isLaidOut(anchor.node) else {
             // One the browser has closed already went by the user's press, still on its way to be heard.
-            if WebRelay.isLaidOut(popover.node) { popover.close() }
+            if !WebRelay.isClosedPopover(popover.node) { popover.close() }
             return element.waitForItsWindow()
         }
         host?.popoverShows(self)

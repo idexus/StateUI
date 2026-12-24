@@ -2325,6 +2325,31 @@ final class WebLookTests: XCTestCase {
         XCTAssertFalse(try WebBrowser.truth(open, on: 0), "the popover the user dismissed came back")
     }
 
+    /// A press beside an open popover dismisses it though the same press turns what it says.
+    func testAPressThatTurnsThePopoversWordsDismissesItToo() throws {
+        let (hint, count) = (State(wrappedValue: true), State(wrappedValue: 0))
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                Button("Add") { count.wrappedValue += 1 }
+                Text("Inbox").popover(isPresented: hint.projectedValue) { Text("\(count.wrappedValue) new") }
+            }
+        }
+        defer { host.finish() }
+        let open = "!!document.querySelector('.stateui-popover:popover-open')"
+        host.settle { (try? WebBrowser.truth(open, on: 0)) == true }
+        let button = try XCTUnwrap(host.views(WebButtonView.self).first)
+        let point = try XCTUnwrap(WebBrowser.evaluate(
+            "((r) => [r.left + r.width / 2, r.top + r.height / 2].join(','))(e.getBoundingClientRect())", on: button.node))
+            .split(separator: ",").compactMap { Double($0) }
+        for kind in ["mousePressed", "mouseReleased"] {
+            WebBrowser.ask([("mouse", .words(kind)), ("x", .number(point[0])), ("y", .number(point[1]))])
+        }
+        host.settle { !hint.wrappedValue }
+        XCTAssertEqual(count.wrappedValue, 1)
+        XCTAssertFalse(hint.wrappedValue, "the press beside it dismissed nothing")
+        XCTAssertFalse(try WebBrowser.truth(open, on: 0))
+    }
+
     /// One coming with a sheet that rises stands by its anchor where the sheet comes to rest.
     func testAPopoverStandsByItsAnchorAsItsSheetRises() throws {
         let shown = State(wrappedValue: false)

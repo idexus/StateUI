@@ -26,6 +26,8 @@ final class WebPopoverView: WebLayoutView {
 
     /// Shows the popover under `anchor`'s view.
     func show(by anchor: WebDOMView) {
+        // Wanted, yet closed in the page: it went by the user's press, still on its way to be heard.
+        guard !wanted || !WebRelay.isClosedPopover(node) else { return }
         wanted = true
         if !standing {
             WebRelay.insert(node, into: WebRelay.body, at: 0)
