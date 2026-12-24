@@ -571,8 +571,8 @@ final class UIKitDriver: HostDriver {
 
     /// The window `view` shows in: none in a cell UIKit made ahead of a list's sight, which stands hidden until it shows.
     private static func window(showing view: UIView) -> UIWindow? {
-        let cell = sequence(first: view, next: \.superview).first { $0 is UICollectionReusableView }
-        return cell?.isHidden == true ? nil : view.window
+        let isAhead = sequence(first: view, next: \.superview).contains { $0 is UICollectionReusableView && $0.isHidden }
+        return isAhead ? nil : view.window
     }
 
     func drawnRect(of element: MountedElement) throws -> Rect {

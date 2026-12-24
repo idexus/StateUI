@@ -55,7 +55,10 @@ final class UIKitDriverTests: XCTestCase {
             element.type == .text ? element : element.children.lazy.compactMap { text(in: $0) }.first
         }
         var words: MountedElement? { tree.root.flatMap { text(in: $0) } }
-        for _ in 0..<50 where words == nil || (try? driver.place(of: words!)) == nil { driver.step() }
+        for _ in 0..<50 {
+            guard words.flatMap({ try? driver.place(of: $0) }) == nil else { break }
+            driver.step()
+        }
         let element = try XCTUnwrap(words)
         let view = try XCTUnwrap((element.native as? UIKitElement)?.view)
         let cell = try XCTUnwrap(sequence(first: view, next: \.superview).first { $0 is UICollectionViewCell })
