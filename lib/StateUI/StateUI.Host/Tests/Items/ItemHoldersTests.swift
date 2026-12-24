@@ -746,7 +746,7 @@ final class ItemHoldersTests: XCTestCase {
     }
 
     /// THE END A LIST HAD STANDS WHILE NO ENTRY COMES AFTER IT: one come past it is the user's to scroll to, though the list has
-    /// told nothing since; and it stands though the scroll that reached it is told only later.
+    /// told nothing since; and it stands though the scroll that reached it, or anything at all, is told only later.
     func testTheEndAListHadStandsUntilAnEntryComesAfterIt() throws {
         Shrinking.count = 10
         ShrinkingApplication.register()
@@ -755,7 +755,7 @@ final class ItemHoldersTests: XCTestCase {
         runtime.pump.turn()
         let holders = ItemHolders(try XCTUnwrap(runtime.tree.root?.first(type: .itemsView)), in: runtime)
         holders.takeEntries()
-        XCTAssertFalse(holders.endStands, "nothing told yet")
+        XCTAssertTrue(holders.endStands, "nothing told yet, the list as it began")
         holders.showing([token(0, in: holders)])
         XCTAssertTrue(holders.endStands, "scrolled there since, or not")
 

@@ -16,6 +16,7 @@ final class AndroidItemsViewTests: XCTestCase {
     static var allTests: [(String, (AndroidItemsViewTests) -> () throws -> Void)] {
         [
             ("testAGridKeepsItsLastItemWhenARailTakesAColumn", testAGridKeepsItsLastItemWhenARailTakesAColumn),
+            ("testAGridLeftAtItsEndThisMomentStaysThere", testAGridLeftAtItsEndThisMomentStaysThere),
             ("testAListCutsItsRowsAtItsEdges", testAListCutsItsRowsAtItsEdges),
             ("testAScrollToAnItemJustComeGlidesThere", testAScrollToAnItemJustComeGlidesThere),
             ("testAListLeavingInAGlideStandsStill", testAListLeavingInAGlideStandsStill),
@@ -181,6 +182,39 @@ final class AndroidItemsViewTests: XCTestCase {
         for _ in 0..<30 {
             TestWindow.run(for: 10)
             host.runtime.pump.turn()
+        }
+    }
+
+    /// The user brings a grid to its end and a rail takes a column before the UI thread's next message, on a thread so busy
+    /// that the recycler has yet to say what it shows at all: the grid knows what it ends by from the entries it was given.
+    func testAGridLeftAtItsEndThisMomentStaysThere() throws {
+        try onMainActor {
+            let rail = State(wrappedValue: 0.0)
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    ItemsView(0..<60) { Text("Row \($0)").height(44) }
+                        .layout(.grid(minimumItemWidth: 90, spacing: 0))
+                        .ignoresSafeArea(.start)
+                        .safeAreaInset(edge: .start) { Rectangle().fill(.blue).width(rail.wrappedValue) }
+                        .width(300).height(220)
+                }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            host.layOut()
+            let list = try XCTUnwrap(host.views(AndroidItemsView.self).first)
+            let last = try XCTUnwrap(list.holders.entries.sections.first?.items.last)
+
+            list.scrollForTesting(to: Point(x: 0, y: 100_000))
+            XCTAssertEqual(list.standing.offset.y, list.standing.reach.y, accuracy: 1, "at its end")
+            rail.wrappedValue = 100
+            host.runtime.pump.turn()
+            host.layOut()
+            Self.settleInTheWindow(host)
+
+            XCTAssertNotNil(list.cellForTesting(last)?.shown, "the last item left as the grid lost a column")
+            XCTAssertEqual(list.standing.offset.y, list.standing.reach.y, accuracy: 1)
         }
     }
 

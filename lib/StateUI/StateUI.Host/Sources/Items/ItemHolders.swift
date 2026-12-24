@@ -255,6 +255,8 @@
         let items = Set(itemPositions.keys)
         entries = now
         identities = now.identities
+        // Its first entries end it from the start: a host busy enough tells what shows only after the room has turned.
+        if endTold == nil { endTold = identities.last }
         positions = Dictionary(identities.enumerated().map { ($1, $0) }, uniquingKeysWith: { first, _ in first })
         itemPositions = [:]
         for (position, identity) in now.sections.flatMap(\.items).enumerated() {
@@ -333,7 +335,8 @@
         return true
     }
 
-    /// The entry the list ended by as the host last told the entries in view; nil before it told any.
+    /// The entry the list ended by as the host last told the entries in view, before that the last it began with; nil for a
+    /// list with none yet.
     private var endTold: String?
 
     /// Whether the list ends by the entry it ended by as its host last told what shows, none come after it: a list at its end
