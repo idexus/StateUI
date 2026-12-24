@@ -190,6 +190,17 @@ final class AppsTests: XCTestCase {
         }
     }
 
+    /// A native control's or an activity's own Java stands in the head's `Java/`, as the Android page says: every head's build
+    /// takes the folder, whether or not it stands yet.
+    func testEveryAndroidHeadCompilesItsOwnJava() throws {
+        for application in ["Gallery", "HelloWorld", "Studio"] {
+            let build = try String(
+                contentsOf: SourceTree.repository.appendingPathComponent("apps/\(application)/Platforms/Android/build.gradle.kts"),
+                encoding: .utf8)
+            XCTAssertTrue(build.contains("java.srcDir(\"Java\")"), "\(application)'s Android head leaves its own Java out")
+        }
+    }
+
     // MARK: - Helpers
 
     /// Every path a manifest names, and whether it names a package - a

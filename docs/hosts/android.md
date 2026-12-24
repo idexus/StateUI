@@ -88,14 +88,9 @@ Three files stand beside it:
 | `settings.gradle.kts` | where Gradle finds its plugins |
 
 An SDK that asks for an activity of its own gets one: subclass
-`StateUIActivity` in the head's `Java/`, call `super` where you override, and
-name it in the manifest. The head's `build.gradle.kts` then takes the folder in
-its `sourceSets`, beside the line that takes the host's:
-
-```kotlin
-java.srcDir(stated("stateui.java"))
-java.srcDir("Java")
-```
+`StateUIActivity` in a folder `Java/` beside these files, call `super` where you
+override, and name it in the manifest. The head's build compiles the folder as
+soon as it stands there.
 
 ## Running
 
