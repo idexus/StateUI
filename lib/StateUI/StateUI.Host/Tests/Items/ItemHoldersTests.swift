@@ -853,6 +853,36 @@ final class ItemHoldersTests: XCTestCase {
         row.frame = [0, 0, 100, 80, 0, 0, 0, 0]
         _ = runtime.frames.reportLaidOut()
         XCTAssertEqual(ends, 1, "nothing more to come to")
+
+        // One hidden after it was shown keeps the box its view had, and is seen by none.
+        try XCTUnwrap(cells[1].shown?.placed?.native as? NoView).frame = [0, 0, 100, 20, 0, 80, 0, 80]
+        XCTAssertFalse(items.isVisible(try XCTUnwrap(items.identities.last)))
+    }
+
+    /// Hidden items may fill the whole view, the last that showed long out of it: the user is at the end where only hidden ones
+    /// follow, whether their cells are asked for or not, and short of it where one that shows is still to come.
+    func testTheEndIsToldAmongHiddenItemsAlone() throws {
+        for (last, told) in [(9, 1), (8, 0)] {
+            var ends = 0
+            Renderer.shared.setApplication(OneWindowApplication {
+                ItemsView([6, 7, 8, 9]) { Text("\($0)").isVisible($0 == 6 || $0 > last) }.onEndReached { ends += 1 }
+            })
+            let runtime = HostRuntime.still(), toolkit = QuietToolkit()
+            runtime.toolkit = toolkit
+            runtime.connectWindow()
+            runtime.pump.turn()
+            let list = try XCTUnwrap(runtime.tree.root?.first(type: .itemsView))
+            let items = ItemHolders(list, in: runtime)
+            items.takeEntries()
+            try XCTUnwrap(list.native as? NoView).frame = [0, 0, 100, 100, 0, 0, 0, 0]
+
+            // The first is scrolled away, its cell let go; the second fills the view, hidden.
+            let cell = Cell()
+            items.hold(items.identities[1], in: cell)
+            items.showing([items.identities[1]])
+            _ = runtime.frames.reportLaidOut()
+            XCTAssertEqual(ends, told, "hidden up to \(last) of 9")
+        }
     }
 
     /// A toolkit laying out names fewer items for a moment: that is no scrolling away, and the end is told no second time.

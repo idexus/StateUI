@@ -143,15 +143,32 @@
 
     /// Where the item of `id` begins in the list standing at `frame`; nil for one out of the list's view.
     private func origin(of id: String, in frame: [Double]) -> Point? {
+        guard let box = box(of: id, in: frame), let view = uncovered(of: frame),
+              box.x < view.x + view.width, box.x + box.width > view.x,
+              box.y < view.y + view.height, box.y + box.height > view.y else { return nil }
+        return Point(x: box.x, y: box.y)
+    }
+
+    /// The box of the item of `id` in the list standing at `frame`; nil for one that takes no room there.
+    private func box(of id: String, in frame: [Double]) -> Rect? {
+        guard let holder = holders[id], holder.standsInItsList, let view = holder.shown?.placed, view.standsShown,
+              let box = view.native.frameNumbers(), box.count >= 6, box[2] > 0, box[3] > 0 else { return nil }
+        return Rect(x: box[4] - frame[4], y: box[5] - frame[5], width: box[2], height: box[3])
+    }
+
+    /// The list's view between what covers its edges, the list standing at `frame`; nil where they cover all of it.
+    private func uncovered(of frame: [Double]) -> Rect? {
         let edges = viewportInsets
-        guard frame[2] > edges.left + edges.right, frame[3] > edges.top + edges.bottom,
-              let holder = holders[id], holder.standsInItsList, let view = holder.shown?.placed, view.standsShown,
-              let box = view.native.frameNumbers(),
-              box.count >= 6, box[2] > 0, box[3] > 0 else { return nil }
-        let x = box[4] - frame[4], y = box[5] - frame[5]
-        guard x < frame[2] - edges.right, x + box[2] > edges.left,
-              y < frame[3] - edges.bottom, y + box[3] > edges.top else { return nil }
-        return Point(x: x, y: y)
+        let view = Rect(
+            x: edges.left, y: edges.top, width: frame[2] - edges.left - edges.right, height: frame[3] - edges.top - edges.bottom)
+        return view.width > 0 && view.height > 0 ? view : nil
+    }
+
+    /// Whether the item of `id` stands past the end of the list's view, where the user has not come yet.
+    private func isAhead(_ id: String, in frame: [Double]) -> Bool {
+        guard let box = box(of: id, in: frame), let view = uncovered(of: frame) else { return false }
+        guard layout.isAcross else { return box.y >= view.y + view.height }
+        return element?.layoutDirection == .rightToLeft ? box.x + box.width <= view.x : box.x >= view.x + view.width
     }
 
     func reportVisible() {
@@ -577,25 +594,32 @@
         guard endAsked, element?.lifecycle == .active else { return false }
         guard let frame = element?.native.frameNumbers(), frame.count >= 6 else { return true }
         let nearEnd = nearEnd
-        var (last, near) = (-1, false)
+        var (last, ahead, hidden, near) = (-1, Int.max, [Int](), false)
         for id in held {
             guard let position = itemPositions[id], let holder = holders[id], holder.standsInItsList else { continue }
-            guard holder.shown != nil, !holder.needsItemLayout else { return true }
+            guard let shown = holder.shown, !holder.needsItemLayout else { return true }
             near = near || position >= nearEnd
-            if position > last, origin(of: id, in: frame) != nil { last = position }
+            if shown.placed?.standsShown == false {
+                hidden.append(position)
+            } else if origin(of: id, in: frame) != nil {
+                last = max(last, position)
+            } else if isAhead(id, in: frame) {
+                ahead = min(ahead, position)
+            }
         }
-        last = seen(with: last)
+        // Among hidden ones alone, the user is as far as the list holds them, short of the next that shows.
+        last = seen(with: last < 0 ? hidden.filter { $0 < ahead }.max() ?? -1 : last)
         let isThere = last >= max(nearEnd, 0)
         endAsked = near && !isThere
         tellEnd(last: isThere ? last : nearEnd - 1)
         return endAsked
     }
 
-    /// The last item the user sees with the one at `position` in view: the hidden ones after it take no room, and a toolkit
-    /// may not name them.
+    /// The last item the user sees with the one at `position` in view: the hidden ones after it take no room, and a toolkit may
+    /// neither name them nor ask a cell for them, though their entries are built.
     private func seen(with position: Int) -> Int {
         var last = position
-        while last + 1 < itemsInOrder.count, holders[itemsInOrder[last + 1]]?.shown?.placed?.standsShown == false { last += 1 }
+        while last + 1 < itemsInOrder.count, item(itemsInOrder[last + 1])?.placed?.standsShown == false { last += 1 }
         return last
     }
 

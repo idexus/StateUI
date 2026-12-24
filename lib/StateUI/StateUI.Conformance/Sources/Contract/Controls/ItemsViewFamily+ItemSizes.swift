@@ -306,7 +306,7 @@ extension ItemsViewFamily {
     @MainActor private static var endIsHeardWithTheLastItemsHidden: ConformanceCase {
         ConformanceCase("theEndIsHeardWithTheLastItemsHidden", proves: [
             VerdictSubject(ItemsViewContract.endReached),
-        ]) { s in
+        ], needs: [VerdictSubject(ItemsViewContract.scrollTo), VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in
             for layout in [ItemsLayout.list(), .grid(minimumItemWidth: 140)] {
                 let reached = State(wrappedValue: 0), seen = State<[Int]>(wrappedValue: [])
                 s.start(reducesMotion: true) {
@@ -331,6 +331,23 @@ extension ItemsViewFamily {
                 for _ in 0..<5 { s.turn() }
                 s.expect(reached.wrappedValue, 1, "\(layout): the last shown in view, \(seen.wrappedValue)")
             }
+
+            // Brought by the program to its last shown item, no further: nothing is left to scroll to, so it is the end.
+            let handle = Control<ItemsView<Int>>(), reached = State(wrappedValue: 0)
+            s.start(reducesMotion: true) {
+                VStack {
+                    ItemsView(0..<30) { Text("Item \($0)").height(60).isVisible($0 < 28) }
+                        .onEndReached { reached.wrappedValue += 1 }
+                        .control(handle).id("list").width(300).height(400)
+                    Button("To the last shown", policy: .ignoreWhileRunning) { try await handle.scroll(to: 27, alignment: .end) }
+                        .id("go")
+                }
+            }
+            s.settle { (try? item(0, in: s)) != nil }
+            try s.perform(.activate, on: s.element("go"))
+            s.settle { reached.wrappedValue > 0 }
+            for _ in 0..<5 { s.turn() }
+            s.expect(reached.wrappedValue, 1, "brought to the last shown")
         }
     }
 }
