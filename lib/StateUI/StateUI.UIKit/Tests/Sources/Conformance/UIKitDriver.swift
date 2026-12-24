@@ -828,7 +828,7 @@ final class UIKitDriver: HostDriver {
         case (.isEnabled, let label as UILabel): return label.isEnabled.memberValue
         case (.isEnabled, let editor as UITextView): return (editor.isEditable || editor.isSelectable).memberValue
         // A view that is no control holds whether it answers as VoiceOver meets it.
-        case (.isEnabled, let view?): return (!view.accessibilityTraits.contains(.notEnabled)).memberValue
+        case (.isEnabled, let view?): return (!Self.met(view).accessibilityTraits.contains(.notEnabled)).memberValue
         case (.padding, let button as UIButton):
             guard let insets = button.configuration?.contentInsets else { return nil }
             return Insets(start: insets.leading, top: insets.top, end: insets.trailing, bottom: insets.bottom).memberValue

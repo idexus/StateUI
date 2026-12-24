@@ -235,13 +235,61 @@ final class UIKitAccessibilityTests: XCTestCase {
         XCTAssertEqual(spinner.accessibilityLabel, "Loading")
     }
 
-    /// WHAT A HOST READS OF A CONTROL EARLY IS NOT KEPT AS ITS OWN: its kind stands as a fresh control's once UIKit's bundles
-    /// are loaded, said and unsaid.
+    /// A PROGRESS BAR THAT ANSWERS NOTHING IS SAID DIMMED: whether it answers stands on what VoiceOver meets, not on the view
+    /// around it.
     @MainActor
-    func testAControlsKindIsAFreshOnesOnceUIKitAnswers() throws {
+    func testADisabledProgressBarIsSaidDimmed() throws {
+        let enabled = State(wrappedValue: false)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack { ProgressBar(0.4).accessibilityLabel("Upload").isEnabled(enabled.wrappedValue) }
+        }
+        defer { host.finish() }
+        let met = UIKitDriver.met(try XCTUnwrap(host.views(UIKitProgressBarView.self).first))
+        XCTAssertTrue(met.accessibilityTraits.contains(.notEnabled), "disabled, and VoiceOver hears nothing of it")
+        enabled.wrappedValue = true
+        host.settle { !met.accessibilityTraits.contains(.notEnabled) }
+        XCTAssertFalse(met.accessibilityTraits.contains(.notEnabled))
+    }
+
+    /// EVERY ROW OF PARTS IS A GROUP WHILE IT IS NAMED, and as UIKit has it while it is not.
+    @MainActor
+    func testEveryRowOfPartsIsAGroupOnlyWhileNamed() throws {
+        let day = State(wrappedValue: LocalDate(year: 2026, month: 12, day: 24))
+        let one = State(wrappedValue: "One")
         let host = UIKitRuntime.running(reducesMotion: true) {
             VStack {
-                Slider(State(wrappedValue: 1.0).projectedValue)
+                DatePicker(day.projectedValue).id("date")
+                DatePicker(day.projectedValue).accessibilityLabel("Due").id("named date")
+                Picker(["One", "Two"], selection: one.projectedValue).kind(.tabBar).id("tabs")
+                Picker(["One", "Two"], selection: one.projectedValue).kind(.tabBar).accessibilityLabel("Size").id("named tabs")
+            }
+        }
+        defer { host.finish() }
+        host.settle { UISlider().isAccessibilityElement }
+        let type = { (name: String) throws -> UIAccessibilityContainerType in
+            let element = try XCTUnwrap(host.runtime.tree.root?.first(id: .named(name)), name)
+            return try XCTUnwrap((element.native as? UIKitElement)?.view, name).accessibilityContainerType
+        }
+        let date = UIDatePicker()
+        date.preferredDatePickerStyle = .compact
+        XCTAssertEqual(try type("date"), date.accessibilityContainerType)
+        XCTAssertEqual(try type("tabs"), UITabBar().accessibilityContainerType)
+        XCTAssertEqual(try type("named date"), .semanticGroup)
+        XCTAssertEqual(try type("named tabs"), .semanticGroup)
+    }
+
+    /// WHAT A HOST READS OF A CONTROL EARLY IS NOT KEPT AS ITS OWN: its kind stands as a fresh control's once UIKit's bundles
+    /// are loaded, and again after the tree said another and took it back.
+    @MainActor
+    func testAControlsKindIsAFreshOnesOnceUIKitAnswers() throws {
+        let role = State<AccessibilityRole?>(wrappedValue: nil)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                if let role = role.wrappedValue {
+                    Slider(State(wrappedValue: 1.0).projectedValue).accessibilityRole(role).id("slider")
+                } else {
+                    Slider(State(wrappedValue: 1.0).projectedValue).id("slider")
+                }
                 Button("Save") {}
                 TextField(State(wrappedValue: "Words").projectedValue)
             }
@@ -250,12 +298,20 @@ final class UIKitAccessibilityTests: XCTestCase {
         host.settle { UISlider().isAccessibilityElement }
         let button = UIButton(configuration: .plain())
         button.setTitle("Save", for: .normal)
+        let slider = host.views(UIKitSliderView.self)[0]
         for (own, fresh) in [
-            (host.views(UIKitSliderView.self)[0], UISlider()), (host.views(UIKitButtonView.self)[0], button),
-            (host.views(UIKitTextFieldView.self)[0], UITextField()),
+            (slider, UISlider()), (host.views(UIKitButtonView.self)[0], button), (host.views(UIKitTextFieldView.self)[0], UITextField()),
         ] as [(UIView, UIView)] {
             XCTAssertEqual(own.accessibilityTraits, fresh.accessibilityTraits, "\(type(of: own))")
         }
+
+        role.wrappedValue = .button
+        host.settle { slider.accessibilityTraits.contains(.button) }
+        XCTAssertTrue(slider.accessibilityTraits.contains(.button))
+        role.wrappedValue = nil
+        host.settle { !slider.accessibilityTraits.contains(.button) }
+        XCTAssertTrue(host.views(UIKitSliderView.self)[0] === slider, "the same view")
+        XCTAssertEqual(slider.accessibilityTraits, UISlider().accessibilityTraits, "its own kind again")
     }
 
     /// A view whose presence the tree stops saying stands as UIKit has its kind again: a control met, a view not.

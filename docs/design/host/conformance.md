@@ -238,8 +238,8 @@ the whole bound; `WaitTests` refuses the spelling.
 What another process does is waited for by the clock: a web view's page
 loads in its engine's own process, as fast as the machine lets it, and on a
 loaded machine or a CI simulator one page takes seconds. The web view's
-cases step the host until their effect holds or 20 seconds pass
-(`settle(for:until:)`); a step count would make their verdict the machine's
+cases step the host until their effect holds or a bound of seconds passes
+(`settle(for:until:)`, `WebViewFamily.pageSeconds`); a step count would make their verdict the machine's
 speed.
 
 ## A color drawn

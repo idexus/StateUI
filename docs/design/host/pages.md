@@ -263,7 +263,8 @@ page's items; where the sheet has one bar, it shows them only as a stack brings
 it, both columns' on the Web, the visible page's on AppKit and WinUI. The host
 says which (`showsInASheetTheTopItems`), and an item shown on no bar takes no
 shortcut. Items a sheet leaves out are said once, as the window shows its sheets
-(`losesItsItemsInASheet`). The bar at the page's foot is the page's, and shows
+(`losesItsItemsInASheet`) - but not where a stack stands in it already, its page
+hiding the bar as it might in a window. The bar at the page's foot is the page's, and shows
 in a sheet too.
 
 ## A sheet's size

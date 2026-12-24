@@ -60,8 +60,9 @@ extension UIKitElement {
                 case .isVisible: view.isHidden = !element.standsShown
                 // A view that is no control tells VoiceOver whether it answers; its hand is the host layer's.
                 case .isEnabled:
-                    let traits = view.accessibilityTraits
-                    view.accessibilityTraits = element.presented(.isEnabled)?.bool == false
+                    let target = (view as? UIKitAccessibilityPresenting)?.presentedControl ?? view
+                    let traits = target.accessibilityTraits
+                    target.accessibilityTraits = element.presented(.isEnabled)?.bool == false
                         ? traits.union(.notEnabled) : traits.subtracting(.notEnabled)
                 // Ignored, the view and all in it are passed over: a touch goes to what is under it.
                 case .ignoresInput: view.isUserInteractionEnabled = !element.ignoresInput
@@ -125,8 +126,8 @@ extension UIKitElement {
         (view as? UIKitSwitchView)?.authoredLabel = words.label
         // A kind said stands in place of the view's own kind, and a value said over its own: unsaid again, the view's
         // own come back.
-        if accessibilityOwnKind == nil { accessibilityOwnKind = target.accessibilityTraits.intersection(Self.kinds) }
         if let role = words.role {
+            if !accessibilityKindSaid { accessibilityOwnKind = target.accessibilityTraits.intersection(Self.kinds) }
             target.accessibilityTraits = target.accessibilityTraits.subtracting(Self.kinds)
                 .union(Self.accessibilityTrait(role))
         } else if accessibilityKindSaid {
