@@ -108,6 +108,25 @@ import XCTest
         try await window.close()
     }
 
+    /// A sheet stands over the window, whichever view presents it, and its overlays over the sheet.
+    func testASheetPresentedByASmallViewHasTheWindowsRoom() async throws {
+        let window = try await TestWindow(
+            configuration: .init(layout: TestLayout(size: Size(width: 320, height: 200))), motionLaw: .none
+        ) {
+            VStack {
+                Rectangle().width(40).height(20)
+                    .sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                        Rectangle().accessibilityIdentifier("form")
+                            .overlays { Rectangle().accessibilityIdentifier("cover") }
+                    }
+            }
+        }
+        let whole = Rect(x: 0, y: 0, width: 320, height: 200)
+        XCTAssertEqual(try window.element("form").frame(), whole, "the sheet filled the view presenting it")
+        XCTAssertEqual(try window.element("cover").frame(), whole)
+        try await window.close()
+    }
+
     /// One declared on a list stands too.
     func testAnOverlayDeclaredOnAListHasAFrame() async throws {
         let window = try await TestWindow(

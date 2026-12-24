@@ -11,14 +11,16 @@ extension ToolkitlessDriver {
         let room = size.map { Rect(x: 0, y: 0, width: $0.width, height: $0.height) }
         let measurements = InsetMeasurements()
         TestPlacement(element: root, layout: layout, measurements: measurements).stand(at: room, holder: nil, in: runtime)
-        // The overlays stand over the window, or over their sheet, whichever view declares them.
+        // The sheets stand over the window, and the overlays over it or over their sheet, whichever view declares them.
         for window in root.windows {
             guard let shown = presentations[window.mount] else { continue }
-            for (owner, overlays) in [(window, shown.overlays)] + shown.sheetOverlays.map({ ($0.sheet, $0.overlays) }) {
+            let layers = [(window, shown.overlays), (window, shown.sheets)]
+                + shown.sheetOverlays.map { ($0.sheet, $0.overlays) }
+            for (owner, laid) in layers {
                 guard let view = owner.native as? ToolkitlessView else { continue }
                 let bounds = view.placed.map { Rect(x: 0, y: 0, width: $0.width, height: $0.height) }
-                for overlay in overlays {
-                    TestPlacement(element: overlay, layout: layout, measurements: measurements)
+                for layer in laid {
+                    TestPlacement(element: layer, layout: layout, measurements: measurements)
                         .stand(at: bounds, holder: view, in: runtime)
                 }
             }
@@ -225,8 +227,8 @@ extension ToolkitlessDriver {
             child.layOut(in: Size(width: place.width, height: place.height), in: runtime)
         }
         for slot in declared {
-            // An overlay of a page out of sight stands nowhere; those in sight are stood after the pass (`arrange`).
-            let place = slot.type == .overlay ? nil : around?.insets.first { $0.inset === slot }?.frame ?? bounds
+            // An overlay or a sheet out of sight stands nowhere; those in sight are stood after the pass (`arrange`).
+            let place = [.overlay, .sheet].contains(slot.type) ? nil : around?.insets.first { $0.inset === slot }?.frame ?? bounds
             standing(slot).stand(at: place, holder: view, in: runtime)
         }
     }
