@@ -27,9 +27,23 @@ extension ToolkitlessDriver {
     var values: LayoutValues { element.layoutValues }
     var isShown: Bool { element.standsShown }
 
-    /// The children it arranges, an anchor's among them: a declaration - a word of the scroll edge, a toolbar's group -
-    /// takes no place and no gap.
-    var children: [Self] { element.children.filter { !NodeType.slotTypes.contains($0.type) }.map(standing) }
+    /// The children it arranges, what an anchor holds in the anchor's place as on every host: a declaration - a word of
+    /// the scroll edge, a toolbar's group - takes no place and no gap. On an inset chain's path, each view on it.
+    var children: [Self] { (placesWhatAnchorsHold ? element.arrangedChildren : heldInLayout).map(standing) }
+
+    private var placesWhatAnchorsHold: Bool { !element.wrapsContent && chain == nil }
+    private var heldInLayout: [MountedElement] { element.children.filter { !NodeType.slotTypes.contains($0.type) } }
+
+    /// What is declared on the element, and on an anchor whose content it places.
+    private var declared: [MountedElement] {
+        func slots(of holder: MountedElement) -> [MountedElement] {
+            holder.slots + holder.children.flatMap { child in
+                NodeType.slotTypes.contains(child.type) ? [child]
+                    : placesWhatAnchorsHold && child.type == .anchor ? slots(of: child) : []
+            }
+        }
+        return slots(of: element)
+    }
 
     /// `element`, placed by the same pass.
     private func standing(_ element: MountedElement) -> Self {
@@ -197,7 +211,7 @@ extension ToolkitlessDriver {
                               natural: { child.size(offered: $0) }, enter: nil)
             child.layOut(in: Size(width: place.width, height: place.height), in: runtime)
         }
-        for slot in element.slots + element.children.filter({ NodeType.slotTypes.contains($0.type) }) {
+        for slot in declared {
             standing(slot).stand(at: around?.insets.first { $0.inset === slot }?.frame ?? bounds, holder: view, in: runtime)
         }
     }

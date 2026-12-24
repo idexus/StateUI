@@ -51,4 +51,35 @@ import XCTest
         XCTAssertEqual(try window.element("under").frame().y, 40)
         try await window.close()
     }
+
+    /// A cell in a scope of its own stands in the column it says.
+    func testAnAnchoredCellKeepsItsGridColumn() async throws {
+        let alternate = State(wrappedValue: false)
+        let window = try await TestWindow(
+            configuration: .init(
+                layout: TestLayout(size: Size(width: 320, height: 200))),
+            motionLaw: .none
+        ) {
+            Grid {
+                Rectangle().accessibilityIdentifier("first")
+                ViewScope {
+                    if alternate.wrappedValue {
+                        Text("Other")
+                    } else {
+                        Rectangle().gridColumn(1)
+                            .accessibilityIdentifier("second")
+                    }
+                }
+                .onCreated {}
+            }
+            .rows(.fill)
+            .columns(.fixed(100), .fill)
+            .columnSpacing(20)
+        }
+
+        let second = try window.element("second").frame()
+        XCTAssertEqual(second.x, 120, "the grid placed the anchor in column zero")
+        XCTAssertEqual(second.width, 200)
+        try await window.close()
+    }
 }
