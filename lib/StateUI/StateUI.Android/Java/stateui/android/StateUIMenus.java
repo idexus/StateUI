@@ -24,8 +24,8 @@ import java.util.ArrayDeque;
 /**
  * A menu's entries - a bar's actions, a view's context menu - written into Android's own menu in one call
  * from the Swift host's description. Each entry is an int - its kind and its flags - and each item and
- * submenu takes the next text and picture; an item chosen is reported by its place among the items, and
- * its id is that place plus one - a submenu's is none, unless it stands for an item: a bar's button opening it,
+ * submenu takes the next text and picture; an item chosen is reported by its place among the items, a bar's by
+ * its number, and its id is that place plus one - a submenu's is none, unless it stands for an item: a bar's button opening it,
  * counted among the items, its id its place plus one, standing on the bar or behind the overflow as an item does.
  */
 final class StateUIMenus {

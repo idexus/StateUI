@@ -60,10 +60,10 @@ final class AndroidRuntime {
     /// Design: docs/design/platforms/android/pages.md#the-bar
     private(set) var statusWords = AndroidBarView.Words.platform
 
-    /// Gives the status bar the words of the bar under it - the window's visible stack's, a page's own, a detail's - as
-    /// the window shows and as a bar is shown again.
+    /// Gives the status bar the words of the bar under it - the visible stack's, a page's own, a detail's, of the sheet
+    /// filling the window or the arrangement - as the window shows, as a bar is shown again and as the window turns.
     func showStatusWords() {
-        let arrangement = shownWindow.arrangement
+        let arrangement = sheets.fillingTheWindow ?? shownWindow.arrangement
         // As a stack's below: past a top inset the bar stands below it.
         let alone = arrangement?.visiblePage.flatMap {
             $0.showsItsOwnBar && !$0.standsPastAnArrangementsInset(at: .top) ? $0 : nil
@@ -304,6 +304,7 @@ final class AndroidRuntime {
         }
         sheets.standAtTheirSizes()
         standUnderTheWindowsInsets()
+        showStatusWords()
     }
 
     /// The safe area's top left in the window, in points: where the page's root stands.
@@ -515,14 +516,11 @@ final class AndroidRuntime {
         Java.call(context.reference, JavaAPI.finish)
     }
 
-    /// The way back the system's back takes: the host layer's, and a stack's top page going where the page hides its
-    /// bar but keeps its way back - Android's back is the system's, not the bar's.
+    /// The way back the system's back takes: the page on top of what stands in front, where it keeps its way back, its bar
+    /// hidden or not - Android's back is the system's, not the bar's - and then the host layer's.
     private var systemBackNavigation: BackNavigation? {
-        if let way = shownWindow.backNavigation { return way }
-        guard let stack = (shownWindow.sheets.last ?? shownWindow.arrangement)?.visibleNavigationStack,
-              stack.children.count > 1, stack.arrangedChildren.last?.value(.showsBackButton)?.bool != false
-        else { return nil }
-        return .pop(stack)
+        let front = shownWindow.sheets.last ?? shownWindow.arrangement
+        return front?.backStack(underABar: false).map(BackNavigation.pop) ?? shownWindow.backNavigation
     }
 
     /// A key going down or up before any view has it: down, sent to a view taking it (`KeyPresses`) - the view

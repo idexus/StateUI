@@ -234,7 +234,7 @@ extension AndroidElement {
     private static func offer(_ items: [AndroidMenus.Choice], on bar: AndroidBarView) {
         bar.items = items.map(\.element)
         let offered = Dictionary(items.map { ($0.target, $0) }) { first, _ in first }
-        bar.onMenuChose = { [weak bar] number in bar?.target(numbered: number).flatMap { offered[$0] }?.choose() }
+        bar.onBarChose = { [weak bar] number in bar?.target(numbered: number).flatMap { offered[$0] }?.choose() }
     }
 
     /// The user pressed a stack's bar's button doing `what`: going back, closing the sheet, or showing the sidebar.

@@ -100,7 +100,9 @@ own words do (`BandTextColor.light`): light over a dark bar, dark over a light
 one, the theme's where the window's visible stack paints none or shows no
 bar. A page alone under its own bar and tabs in a sidebar's detail under the detail's
 bar are read the same (`AndroidRuntime.showStatusWords`, as the window shows and as a bar is
-shown again).
+shown again). A sheet
+filling the window is what stands under it then, and its bar the one read; a
+sheet on a card leaves it to the page.
 
 ## The bar's search
 

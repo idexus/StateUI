@@ -459,7 +459,7 @@ class AndroidView {
         Java.call(context, JavaAPI.closeContextMenu)
     }
 
-    /// One of the view's menu items was chosen, by its place among them.
+    /// One of the view's menu items was chosen, by its place among them; a bar's own by its number (`AndroidBarView`).
     func menuChose(_ item: Int) {
         onMenuChose?(item)
     }

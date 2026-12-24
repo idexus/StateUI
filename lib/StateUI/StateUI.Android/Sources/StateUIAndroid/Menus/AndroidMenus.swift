@@ -6,7 +6,7 @@
 import CStateUIAndroid
 
 /// A menu's entries - a bar's actions, a view's context menu - written into Android's own menu in one call,
-/// `StateUIMenus.fill`; an item chosen comes back by its place among the items.
+/// `StateUIMenus.fill`; an item chosen comes back by its place, a bar's by its number.
 /// Design: docs/design/platforms/android/menus.md
 enum AndroidMenus {
     /// One entry: an item, a submenu and its entries, or a line between groups.

@@ -11,6 +11,8 @@ import XCTest
 final class AndroidPagesTests: XCTestCase {
     static var allTests: [(String, (AndroidPagesTests) -> () throws -> Void)] {
         [
+            ("testAFullScreenSheetsBarDeterminesTheStatusWords", testAFullScreenSheetsBarDeterminesTheStatusWords),
+            ("testSystemBackPopsAHiddenBarPageBeforeItsSheet", testSystemBackPopsAHiddenBarPageBeforeItsSheet),
             ("testTheStatusWordsFollowTheDetailColumnsTabBar", testTheStatusWordsFollowTheDetailColumnsTabBar),
             ("testAnOpenToolbarPickerChoosesTheDocumentItShowed", testAnOpenToolbarPickerChoosesTheDocumentItShowed),
             ("testAFootBarsActionsStandClearOfTheSystemsSides", testAFootBarsActionsStandClearOfTheSystemsSides),
@@ -1447,6 +1449,59 @@ final class AndroidPagesTests: XCTestCase {
             try driver.perform(.activate, on: save)
             driver.turn()
             XCTAssertEqual(heard.values, [1])
+        }
+    }
+
+    /// The system's Back takes a sheet's page hiding its bar before it takes the sheet.
+    func testSystemBackPopsAHiddenBarPageBeforeItsSheet() throws {
+        onMainActor {
+            let open = State(wrappedValue: true)
+            let path = State(wrappedValue: [1])
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                Text("Under").sheet(isPresented: open.projectedValue) {
+                    NavigationStack(path.projectedValue) {
+                        Text("Draft")
+                    } destination: { _ in
+                        Text("Preview").showsNavigationBar(false)
+                    }
+                }
+            }
+            defer { host.finish() }
+            host.layOut()
+
+            XCTAssertTrue(host.goBack())
+            XCTAssertTrue(open.wrappedValue, "Back discarded the draft sheet")
+            XCTAssertEqual(path.wrappedValue, [], "the preview should go first")
+            XCTAssertTrue(host.goBack())
+            XCTAssertFalse(open.wrappedValue)
+        }
+    }
+
+    /// A sheet filling the window has its own bar under the status bar, whose words it says; gone, the page's again.
+    func testAFullScreenSheetsBarDeterminesTheStatusWords() throws {
+        onMainActor {
+            let showing = State(wrappedValue: false)
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                Text("Under").sheet(isPresented: showing.projectedValue) {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Draft").pageTitle("Draft")
+                    } destination: { _ in Text("Next") }
+                    .barBackground(Color(red: 0, green: 0, blue: 128))
+                }
+            }
+            defer { host.finish() }
+            let width = Java.callStaticInt(
+                JavaAPI.views, JavaAPI.windowDp,
+                .object(AndroidRuntime.context), .bool(true))
+            showing.wrappedValue = true
+            host.runtime.pump.turn()
+            host.layOut()
+
+            XCTAssertEqual(host.statusWords, width < 600 ? .light : .platform,
+                           "the status bar read the page behind the sheet")
+            showing.wrappedValue = false
+            host.runtime.pump.turn()
+            XCTAssertEqual(host.statusWords, .platform)
         }
     }
 }

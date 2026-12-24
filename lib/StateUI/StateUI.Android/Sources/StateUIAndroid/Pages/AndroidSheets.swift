@@ -124,6 +124,11 @@ final class AndroidSheets {
         }
     }
 
+    /// The sheet in front where it fills the window, under the status bar too; nil where it stands on a card.
+    var fillingTheWindow: MountedElement? {
+        shown.last.flatMap { Self.card(for: $0.element, in: window).width == 0 ? $0.element : nil }
+    }
+
     /// The window's size in points.
     private var window: Size {
         let context = AndroidRuntime.context

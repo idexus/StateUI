@@ -44,7 +44,8 @@ final class AndroidBarView: AndroidView, SearchHolding {
     }
 
     /// The number each thing the bar offers is chosen by, its own while the bar offers it: a menu left open chooses what its
-    /// row was shown for, though the bar's items are written anew under it.
+    /// row was shown for, though the bar's items are written anew under it. Below zero, where no place in the context menu a
+    /// toolbar in content opens can be taken for one.
     /// Design: docs/design/platforms/android/pages.md#the-bar
     private var numbers: [AndroidMenus.Target: Int32] = [:]
     private var lastNumber: Int32 = 0
@@ -52,6 +53,13 @@ final class AndroidBarView: AndroidView, SearchHolding {
     /// What the bar offers under `number`; nil for nothing it offers now.
     func target(numbered number: Int) -> AndroidMenus.Target? {
         numbers.first { $0.value == number }?.key
+    }
+
+    /// What choosing one of the bar's own items does, handed its number.
+    var onBarChose: ((Int) -> Void)?
+
+    override func menuChose(_ item: Int) {
+        item < 0 ? onBarChose?(item) : super.menuChose(item)
     }
 
     /// What the navigation button does when the user presses it.
@@ -177,7 +185,7 @@ final class AndroidBarView: AndroidView, SearchHolding {
             let before = numbers
             numbers = [:]
             for target in content.targets where numbers[target] == nil {
-                if before[target] == nil { lastNumber += 1 }
+                if before[target] == nil { lastNumber -= 1 }
                 numbers[target] = before[target] ?? lastNumber
             }
             showActions(content.actions, menus: content.menus, numbers: content.targets.map { numbers[$0]! })
@@ -220,7 +228,7 @@ final class AndroidBarView: AndroidView, SearchHolding {
 
     /// The actions as the bar's menu, each of the bar's groups a group of Android's menu, then the menus as its
     /// submenus behind the overflow, after a line where actions stand there too; an item chosen reaches
-    /// `onMenuChose` by its own of `numbers`.
+    /// `onBarChose` by its own of `numbers`.
     private func showActions(_ actions: [AndroidMenus.Item], menus: [AndroidMenus.Entry], numbers: [Int32]) {
         let parted = !menus.isEmpty && actions.contains { !$0.onBar }
         let grouped = actions.enumerated().flatMap { place, action -> [AndroidMenus.Entry] in
@@ -282,6 +290,7 @@ final class AndroidBarView: AndroidView, SearchHolding {
 
     override func detach() {
         super.detach()
+        onBarChose = nil
         onNavigation = nil
         onAfterNavigation = nil
         onEndButton = nil

@@ -17,9 +17,12 @@ An item that cannot be undone has its words, and its picture, in the theme's
 error color. One that cannot be chosen runs nothing and keeps the platform's
 disabled color, which a color of its own would hide, and its picture is
 dimmed as the theme dims what is disabled: Android dims no menu's picture
-itself. An item
-chosen comes back by its place among the items, which its Android id is too,
-plus one: a submenu has none. A picker's group is a group of its own, made
+itself. An item's Android id is its place among the items plus one; a submenu
+has none unless it stands for a bar's item. A menu written as it opens - a view's
+context menu, a button's - tells a choice by its place; a bar, whose items are
+written anew under an open menu, by the number it keeps for what the item
+offers ([the bar](pages.md#the-bar)), below zero, so a toolbar in content takes
+no choice of its context menu for its own. A picker's group is a group of its own, made
 checkable as one (`setGroupCheckable(group, true, true)`), a radio button each
 row, and the row chosen comes back with its option (`AndroidMenus.Choice`). An
 exclusive item checks itself whatever `setChecked` says, so only the selected

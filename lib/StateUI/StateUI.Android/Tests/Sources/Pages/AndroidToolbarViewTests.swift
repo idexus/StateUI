@@ -50,6 +50,7 @@ private struct GroundPage: View {
 final class AndroidToolbarViewTests: XCTestCase {
     static var allTests: [(String, (AndroidToolbarViewTests) -> () throws -> Void)] {
         [
+            ("testTheToolbarAndItsContextMenuKeepTheirOwnActions", testTheToolbarAndItsContextMenuKeepTheirOwnActions),
             ("testItStandsInItsLayoutAsWideAsItsRoom", testItStandsInItsLayoutAsWideAsItsRoom),
             ("testHoldingNothingItTakesNoRoomAndItsItemsComeBack", testHoldingNothingItTakesNoRoomAndItsItemsComeBack),
             ("testABarsGroundStandsOverItsViewsBackground", testABarsGroundStandsOverItsViewsBackground),
@@ -134,6 +135,36 @@ final class AndroidToolbarViewTests: XCTestCase {
             host.runtime.pump.turn()
             host.layOut()
             XCTAssertEqual(ground(), [0xFFFF_0000], "the background again")
+        }
+    }
+
+    /// A toolbar in content and its context menu each run their own actions, whichever opened last.
+    func testTheToolbarAndItsContextMenuKeepTheirOwnActions() throws {
+        try onMainActor {
+            let heard = Received<String>()
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                Toolbar {
+                    Button("Save") { heard.values.append("save") }
+                }
+                .contextMenu {
+                    Button("Copy") { heard.values.append("copy") }
+                    Button("Delete") { heard.values.append("delete") }
+                }
+            }
+            defer { host.finish() }
+            host.layOut()
+            let bar = try XCTUnwrap(
+                host.views(AndroidBarView.self).first { $0.standsInContent })
+            let actions = JavaObject(try XCTUnwrap(
+                Java.callObject(bar.reference, TestMenus.getMenu)))
+            let context = TestMenus.empty()
+            bar.opensMenu(context.reference)
+            XCTAssertEqual(TestMenus.describe(context), "Copy, Delete")
+
+            XCTAssertTrue(TestMenus.choose(actions, "Save"))
+            host.runtime.pump.turn()
+            XCTAssertEqual(heard.values, ["save"],
+                           "the bar ran a context-menu command")
         }
     }
 }
