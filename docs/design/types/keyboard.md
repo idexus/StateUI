@@ -166,9 +166,13 @@ from the element holding the keyboard to a holder they share, so two panels
 may each state ⌘S and save the panel being worked in, with no module knowing
 the other. Of those as near, the first in reading order takes it; the nearest
 disabled stops it short of a farther one; with nothing holding the keyboard,
-the first in reading order stating it, enabled. A bar or a menu written on an arrangement
+the first in reading order stating it, enabled. A menu written on an arrangement
 stands in its slots, apart from its pages, and in sight with the arrangement
-whichever page it shows - the chrome shows its items, so their shortcuts act;
+whichever page it shows. A bar's item is in sight where its group is on a bar the
+user meets (`groupsOnShownBars`, from the same `ChromeActions` the hosts draw),
+whichever page declared it: one hidden with the sidebar, on a hidden bar or on the
+top bar of a sheet with no stack takes no key, and one the hidden sidebar's page
+hands to the detail's bar keeps its own;
 a panel beside the keyboard stands nearer than a bar around them all. Two as
 near the keyboard are said once, at the press that meets them, since which
 acts is then not the application's choice. A pressed shortcut clicks a button and

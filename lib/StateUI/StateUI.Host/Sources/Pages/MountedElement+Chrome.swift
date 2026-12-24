@@ -29,13 +29,13 @@ extension MountedElement {
         standsAlone && enclosing(type: .sheet) != nil && !actions(on: .top).holdsNothing
     }
 
-    /// Whether this is a group of items for the top bar of a sheet's page in no stack, which has none (`losesItsItems`).
-    var standsOnNoBar: Bool {
-        guard type == .toolbarGroup, !standsInAToolbar,
-              value(.barEdge).flatMap(ToolbarEdge.init(memberValue:)) != .bottom,
-              let page = enclosing(type: .sheet)?.children.first?.placed?.visiblePage
-        else { return false }
-        return page.standsAlone
+    /// The groups of items on the bars the user meets in this window: those of its front arrangement's page - the top sheet's,
+    /// else the window's - and of its sidebar's page while the sidebar shows.
+    var groupsOnShownBars: Set<ObjectIdentifier> {
+        let front = tree?.presentedSheets(in: self).last
+            ?? arrangedChildren.first { NodeType.pageTypes.contains($0.type) }
+        let pages = [front?.visiblePage, front?.sidebarIsVisible == true ? front?.sidebarPage : nil].compactMap { $0 }
+        return Set(pages.flatMap { $0.chromeActions.groups + $0.chromeBottomActions.groups }.map(ObjectIdentifier.init))
     }
 
     /// This page's actions for its chrome: its own groups, and under a sidebar view its part of the sidebar view's one

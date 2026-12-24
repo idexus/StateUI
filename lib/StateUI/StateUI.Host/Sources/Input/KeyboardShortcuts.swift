@@ -166,11 +166,18 @@
             if shown[ObjectIdentifier(window)] == nil { shown[ObjectIdentifier(window)] = window.inShownMenus }
             return shown[ObjectIdentifier(window)]?.contains(ObjectIdentifier(element)) == true
         }
+        // A bar's item is in sight where its group is on a bar the user meets, whichever page declared it.
+        var bars: [ObjectIdentifier: Set<ObjectIdentifier>] = [:]
+        func isInSight(_ element: MountedElement) -> Bool {
+            guard let group = element.enclosing(type: .toolbarGroup), !group.standsInAToolbar,
+                  let window = element.enclosing(type: .window) else { return element.standsInSight }
+            if bars[ObjectIdentifier(window)] == nil { bars[ObjectIdentifier(window)] = window.groupsOnShownBars }
+            return element.standsShown && bars[ObjectIdentifier(window)]?.contains(ObjectIdentifier(group)) == true
+        }
         func walk(_ element: MountedElement) {
             // A view that left states no shortcut, nor does anything under it.
-            // An item that stands on no bar presses on no key.
-            guard element.lifecycle == .active, !element.standsOnNoBar else { return }
-            if acts(element), element.keyboardShortcut != nil, element.standsInSight, stands(element) {
+            guard element.lifecycle == .active else { return }
+            if acts(element), element.keyboardShortcut != nil, isInSight(element), stands(element) {
                 found.append(element)
             }
             // An arrangement's slots too - its bars and menus, which its chrome shows.

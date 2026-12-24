@@ -45,7 +45,8 @@ a bare `.space` writes its space there too, and Return ends what was typed.
 platforms, Control on Windows, Linux and Android, so one `keyboardShortcut("s")`
 is ⌘S on the Mac and Ctrl+S elsewhere; `.shift` and `.alt` add Shift and
 Option or Alt. A disabled button's shortcut presses nothing, and a button on
-a page out of sight - beneath a stack's top, behind another tab - takes none.
+a page out of sight - beneath a stack's top, behind another tab - takes none, nor
+does an item no bar shows now, such as one hidden with the sidebar.
 
 Two controls in one window may state the same shortcut: the one nearest the
 keyboard takes it. Two panels each saving their own words with ⌘S save the

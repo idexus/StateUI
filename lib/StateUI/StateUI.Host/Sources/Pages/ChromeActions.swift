@@ -35,6 +35,9 @@
     public static let sheetWithNoBarWords = "A sheet has no bar of its own: the toolbar of a page in it stands nowhere until the "
         + "sheet holds a NavigationStack"
 
+    /// The declared groups the bar takes, on it and behind its overflow.
+    private(set) var groups: [MountedElement] = []
+
     /// Whether the bar holds no action, on it or behind its overflow - its room alone holds none.
     public var isEmpty: Bool {
         BarPart.groups(of: start).isEmpty && BarPart.groups(of: end).isEmpty && overflowSections.isEmpty
@@ -75,6 +78,7 @@
             }
             placed.append(each)
         }
+        groups = placed.map(\.group.element)
         let searches = placed.filter { Self.holdsSearch($0.group.element) }.sorted { $0.searchRank < $1.searchRank }
         search = searches.first?.group.element.children.first { $0.type == .toolbarSearchField }
         // A bar holds one: a second is left out, said once.

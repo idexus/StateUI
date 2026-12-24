@@ -31,6 +31,30 @@ final class PagesTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(runtime.tree.root).pages.map(\.id), [.named("root"), .named("pushed")])
     }
 
+    /// A shortcut is the bar's item's: one hidden with the sidebar takes no key, and one the hidden sidebar's page hands to the
+    /// detail's bar keeps its own.
+    func testAShortcutFollowsTheBarGroupWhenTheSidebarHides() throws {
+        let save = KeyboardShortcut("s")
+        let open = KeyboardShortcut("o")
+        let hidden = node("hidden", .toolbarButton, [
+            .text: .string("Save"), .keyboardShortcut: save.memberValue,
+        ])
+        let moved = node("moved", .toolbarButton, [
+            .text: .string("Open"), .keyboardShortcut: open.memberValue,
+        ])
+        let runtime = runtime(pageWindow(
+            sidebar: [toolbarGroup("move", [moved])],
+            split: [toolbarGroup("hide", [hidden], pane: .sidebar,
+                                 hidesWithSidebar: true)],
+            sidebarShown: false)) { _ in }
+        let window = try XCTUnwrap(runtime.tree.root)
+
+        XCTAssertNil(KeyboardShortcuts.target(of: save, under: window),
+                     "the hidden sidebar action took its key")
+        XCTAssertEqual(KeyboardShortcuts.target(of: open, under: window)?.id,
+                       .named("moved"), "the action on the detail lost its key")
+    }
+
     /// A sheet has no bar of its own: a stack on its visible path brings one, where its top page keeps it.
     func testASheetShowsABarOnlyWhereAStackBringsOne() throws {
         let runtime = HostRuntime.still()
