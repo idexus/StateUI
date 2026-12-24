@@ -217,10 +217,11 @@ edits a value or a model.
   once, and nothing the old model says afterwards reaches them. A movement
   under way ends `.detached`, and a hand that held the old model's value
   lets go.
-- **A conversion of a model's property is read-only.** `$player.progress
-  .convert { $0 * 100 }` follows the property; a way back into it is refused,
-  because asking about a write beforehand would have to write the object.
-  Edit the property through its own binding.
+- **A conversion of a model's property is the user's to edit, never the
+  program's.** `$player.progress.convert { $0 * 100 }` follows the property,
+  and a control over one with a `back:` into it writes what the user chose. The
+  application's write to the result is refused, because asking about a write
+  beforehand would have to write the object: write the property itself.
 
 The model's reads and writes are the UI thread's, as `@MainActor @Observable`
 says. A property marked `@ObservationIgnored`, or a getter that reads nothing

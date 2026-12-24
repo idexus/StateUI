@@ -228,10 +228,21 @@ modifier.
 
 A control's report lands on a carried state before its event handlers run,
 wherever the binding is written in the chain, so a handler reads the value
-already in the state. A picker's selection, translated to a place in its list, is
-written back by a handler of its own, and handlers run in writing order: one
-written after the picker's state sees it updated, one written before still sees
-the old value. The payload carries the new value either way.
+already in the state. What a control's side works out itself - a picker's
+selection translated to a place in its list, a tab, a list's selected items, a
+setting in a menu - is written as the event is admitted ([an event that changes
+nothing](../core/runs.md#an-event-that-changes-nothing)), so every handler sees
+it too, and none runs where the state took it nowhere.
+
+## A value chosen
+
+A hand that moves a value has it stand under it: a slider's report lands, value
+and destination at once. A value chosen among others - a picker's, a tab, an item
+of a list, a setting in a menu - was never moved there, so it is a destination
+as the application's write is (`Binding.choose`), and what the state drives
+travels to it under its law: `Picker([100, 200], selection: $width)` beside
+`.width($width)` glides. A value worked out from others goes back to them as the
+user's ([the way back](../core/channels.md#the-way-back)).
 
 ## Feeds
 

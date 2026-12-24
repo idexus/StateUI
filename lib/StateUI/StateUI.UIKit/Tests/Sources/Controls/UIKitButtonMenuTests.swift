@@ -256,4 +256,26 @@ final class UIKitButtonMenuTests: XCTestCase {
         XCTAssertEqual(choice.wrappedValue, "A", "disabled while open")
         XCTAssertEqual(heard, [])
     }
+
+    /// A row of an open menu chooses the option it says, though another's caption changed since.
+    func testARowIsChosenThoughAnothersCaptionChanged() throws {
+        let inbox = State(wrappedValue: "Inbox (3)")
+        let choice = State(wrappedValue: 0)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                Picker([0, 1], selection: choice.projectedValue) {
+                    $0 == 0 ? Label(inbox.projectedValue, icon: nil) : Label("Sent", icon: .mail)
+                }
+            }
+        }
+        defer { host.finish() }
+        let picker = try XCTUnwrap(host.views(UIKitPickerView.self).first)
+        let sent = try XCTUnwrap(picker.menu?.children[1] as? UIAction)
+
+        inbox.wrappedValue = "Inbox (4)"
+        host.runtime.pump.turn()
+        XCTAssertEqual(picker.options.first?.words, "Inbox (4)")
+        UIButton().sendAction(sent)
+        XCTAssertEqual(choice.wrappedValue, 1, "the user chose Sent, which never changed")
+    }
 }

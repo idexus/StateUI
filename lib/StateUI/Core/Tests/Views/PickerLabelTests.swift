@@ -264,4 +264,21 @@ final class PickerLabelTests: XCTestCase {
         XCTAssertEqual(values.wrappedValue, [])
         XCTAssertEqual(heard, 0, "a choice written nowhere was announced")
     }
+
+    /// A value chosen in a picker is a destination as one the application writes: what the state drives travels there.
+    func testAChosenValueTravelsAsAWrittenOne() throws {
+        let width = State(wrappedValue: 100.0)
+        let renders = Renders()
+        let patch = renders.render(VStack {
+            Picker([100.0, 300], selection: width.projectedValue) { "\(Int($0))" }.id("choice")
+            Rectangle().width(width.projectedValue)
+        }.motionLaw(.spring(), for: width.projectedValue).node)
+        let picker = try XCTUnwrap(patch.subtree.first { $0.id == .named("choice") })
+
+        XCTAssertTrue(renders.fire(try XCTUnwrap(picker.events?[.selectedIndexChanged]), with: [.number(1)]))
+
+        let lanes = try XCTUnwrap(width.storage.channelLanes)
+        XCTAssertEqual(lanes.destination, 300)
+        XCTAssertEqual(lanes.value, 100, "the width jumped, its law passed over")
+    }
 }

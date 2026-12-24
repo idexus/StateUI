@@ -619,6 +619,21 @@ final class ItemsViewTests: XCTestCase {
             XCTAssertEqual(ItemsLayout(memberValue: layout.memberValue), layout)
         }
     }
+
+    /// A selection its state cannot take is heard by nobody.
+    func testASelectionItsStateCannotTakeIsHeardByNone() throws {
+        let values = State<[Int?]>(wrappedValue: [5])
+        let heard = Received<Int>()
+        let renders = Renders()
+        let list = try list(in: renders.render(ItemsView(0..<10) { Text("\($0)") }
+            .selection(values.projectedValue[0])
+            .onSelectionChanged { heard.values.append(1) }.node))
+        let ids = try itemIdentities(in: list)
+
+        values.wrappedValue = []
+        renders.fire(try XCTUnwrap(list.events?[.selectedItemsChanged]), with: [.strings([ids[7]])])
+        XCTAssertEqual(heard.values, [], "a selection written nowhere was announced")
+    }
 }
 
 /// A value whose words are the same for every value - told apart by itself alone.

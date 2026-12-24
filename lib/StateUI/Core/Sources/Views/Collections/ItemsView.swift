@@ -111,32 +111,25 @@ public struct ItemsView<ID: Hashable>: View, FocusElement, SafeAreaElement {
 
         if let selectionBinding {
             element.node.write(ItemsViewContract.selectionMode, selectionBinding.mode)
+            let changed = ItemsViewContract.selectedItemsChanged
             // Read as the list is described: the list is the reader, never the body that wrote it.
-            element.node.readsWhenDescribed(writing: ItemsViewContract.selectedItems.token) {
+            element.node.readsWhenDescribed(writing: ItemsViewContract.selectedItems.token, reportedBy: changed.token) {
                 $0.write(ItemsViewContract.selectedItems, source.identities(of: selectionBinding.selected()))
             }
-            element.node.addHandler(ItemsViewContract.selectedItemsChanged.token) {
-                guard let identities = MemberValues.carried(
-                    EventBuffer.current, by: ItemsViewContract.selectedItemsChanged.name, as: [String].self)
-                else { return }
+            // The write comes before the handlers, and a selection the state takes nowhere is heard by none of them.
+            element.node.addAdmission(changed.token) { payload in
+                guard let payload, let identities = MemberValues.carried(payload, by: changed.name, as: [String].self) else {
+                    return false
+                }
 
                 var ids: [ID] = []
                 var seen = Set<ID>()
                 for id in identities.compactMap({ source.id(for: $0) }) where seen.insert(id).inserted {
                     ids.append(id)
                 }
-                selectionBinding.write(ids)
+                return selectionBinding.write(ids)
             }
-
-            for selected in selected {
-                element.node.addHandler(ItemsViewContract.selectedItemsChanged.token, policy: selected.policy) {
-                    guard MemberValues.carried(
-                        EventBuffer.current, by: ItemsViewContract.selectedItemsChanged.name, as: [String].self) != nil
-                    else { return }
-
-                    try await selected.run()
-                }
-            }
+            element.node.addHandlers(changed.token, selected)
         }
 
         for activated in activated {
@@ -199,7 +192,8 @@ extension ItemsView {
     struct SelectionBinding {
         let mode: SelectionMode
         let selected: @MainActor () -> [ID]
-        let write: ([ID]) -> Void
+        /// Takes what the user selected, and answers whether it landed.
+        let write: @MainActor ([ID]) -> Bool
     }
 
     /// Down, across, or in columns; a list with nothing between its items
@@ -219,7 +213,7 @@ extension ItemsView {
         copy.selectionBinding = SelectionBinding(
             mode: .single,
             selected: { state.wrappedValue.map { [$0] } ?? [] },
-            write: { ids in if ids.first != state.wrappedValue { state.wrappedValue = ids.first } })
+            write: { ids in ids.first == state.wrappedValue || state.choose(ids.first) })
         return copy
     }
 
@@ -229,7 +223,7 @@ extension ItemsView {
         copy.selectionBinding = SelectionBinding(
             mode: .multiple,
             selected: { Array(state.wrappedValue) },
-            write: { ids in if Set(ids) != state.wrappedValue { state.wrappedValue = Set(ids) } })
+            write: { ids in Set(ids) == state.wrappedValue || state.choose(Set(ids)) })
         return copy
     }
 

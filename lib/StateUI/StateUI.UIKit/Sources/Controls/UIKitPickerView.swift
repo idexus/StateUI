@@ -90,14 +90,13 @@ final class UIKitPickerView: UIButton {
     }
 
     private func showMenu() {
-        let options = options
         // A list is read: its rows say their words whatever the button shows.
         tapMenu.offer(UIMenu(children: options.enumerated().map { place, option in
             UIAction(
                 title: option.words, image: option.picture.flatMap(UIKitRuntime.image), state: place == selectedIndex ? .on : .off
             ) { [weak self] _ in
-                // UIKit keeps an open menu as it was opened: a row of options changed since stands for none.
-                if let self, self.options == options { userSelected(place) }
+                // UIKit keeps an open menu as it was opened: a row whose option changed since stands for none.
+                if let self, options.indices.contains(place), options[place] == option { userSelected(place) }
             }
         }), on: self, dragged: isDragged)
     }

@@ -677,9 +677,10 @@ what says it changed (`ObservedRoadTests`).
 
 A write through the binding, and a control's report, run the property's setter
 once (`ObjectRoad.put`); the source is then sent to what the model kept, which
-is what a setter that rounds is heard by. A way back into a model's property
-is refused before the setter runs: an object has no record to lay the value in
-beforehand ([the way back](channels.md#the-way-back)).
+is what a setter that rounds is heard by. A program's way back into a model's
+property is refused before the setter runs: an object has no record to lay the
+value in beforehand. The user's, into that one property, is taken ([the way
+back](channels.md#the-way-back)).
 
 The state coming to hold another object is the owner's write: the source reads
 the objects its road passes now (`PartRoad.passed`). Where one on the way is

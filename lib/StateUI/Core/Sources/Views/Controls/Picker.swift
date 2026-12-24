@@ -106,11 +106,11 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
     }
 
     private init<Item: Equatable>(_ items: [Item], selection: Binding<Item>, options: [PickerOptionWritten]) {
-        self.init(items, read: { selection.wrappedValue }, write: { selection.put($0, origin: .user) }, options: options)
+        self.init(items, read: { selection.wrappedValue }, write: { selection.choose($0) }, options: options)
     }
 
     private init<Item: Equatable>(_ items: [Item], selection: Binding<Item?>, options: [PickerOptionWritten]) {
-        self.init(items, read: { selection.wrappedValue }, write: { selection.put(.some($0), origin: .user) }, options: options)
+        self.init(items, read: { selection.wrappedValue }, write: { selection.choose(.some($0)) }, options: options)
     }
 
     /// The selection crosses as the selected value's place in the list, worked
