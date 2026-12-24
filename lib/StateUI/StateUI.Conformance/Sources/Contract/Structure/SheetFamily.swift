@@ -32,6 +32,22 @@
                 s.expect(try s.held(VisualElementContract.isVisible, on: s.element("inner")), true, "the one in it shown")
                 s.expect(try s.held(VisualElementContract.isVisible, on: s.element("outer")), true, "over the first")
             },
+            ConformanceCase("aSheetAtItsPagesSizeHoldsTheBarAtItsFootToo", proves: [
+                VerdictSubject(SheetContract.self),
+            ], needs: [VerdictSubject(ToolbarGroupContract.barEdge), VerdictSubject(ViewContract.layoutFrame, on: "Text")]) { s in
+                let frames = Received<[Double]>()
+                s.start(reducesMotion: true) {
+                    Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                        VStack { Rectangle().width(300).height(200) }
+                            .hearsLayoutFrame { frames.values.append($0) }
+                            .toolbar(.bottom) { ToolbarButton("Keep").id("keep") }
+                    }
+                }
+                // The room its page has, as far as it asked for it: the bar stands beside that, never in it.
+                let room = { min(frames.values.last?[3] ?? 0, 200) }
+                s.settle { room() == 200 }
+                s.expect(room(), 200, "the page's room is what it asked")
+            },
             ConformanceCase("aSheetStandsOverAPageArrangedBeneathIt", proves: [
                 VerdictSubject(SheetContract.self),
             ], needs: [VerdictSubject(SidebarViewContract.self), VerdictSubject(NavigationStackContract.self)]) { s in

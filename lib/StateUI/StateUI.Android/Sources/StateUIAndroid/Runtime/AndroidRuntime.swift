@@ -367,10 +367,9 @@ final class AndroidRuntime {
         }
         if let sheets = changes.sheets { self.sheets.present(sheets) }
         if let sheetOverlays = changes.sheetOverlays { sheets.lay(sheetOverlays) }
-        sheets.standAtTheirSizes()
+        showPageBars(of: window)
         standUnderTheWindowsInsets()
         showStatusWords()
-        showPageBars(of: window)
 
         // The window's overlays lie over its arrangement and under its sheets, the first lowest; they take no touch
         // beside what they hold, which goes on to the page under them.
@@ -467,12 +466,14 @@ final class AndroidRuntime {
         showPageBars(of: window)
     }
 
-    /// Each page's bars, its own at the top where it stands alone and the one at its foot, as they stand.
+    /// Each page's bars, its own at the top where it stands alone and the one at its foot, as they stand, and each sheet as
+    /// large as its page and the bar at its foot ask.
     private func showPageBars(of window: MountedElement) {
         for page in window.pages.compactMap({ $0.native as? AndroidElement }) {
             page.refreshItsOwnBar()
             page.showFootBar()
         }
+        sheets.standAtTheirSizes()
     }
 
     /// Goes the way back the window offers the user - a sidebar sliding over the page closing first, then the host

@@ -64,7 +64,6 @@ final class GTKWindowController {
         }
         if let pages = changes.sheets { showSheets(pages, in: runtime) }
         if changes.sheets != nil || changes.sheetOverlays != nil { laySheetOverlays() }
-        fitSheets()
         if let overlays = changes.overlays { window.showOverlays(overlays.compactMap(\.gtk.view)) }
     }
 
@@ -73,7 +72,8 @@ final class GTKWindowController {
     /// Design: docs/design/platforms/gtk/pages.md#sheets
     func fitSheets() {
         for (page, sheet) in sheets {
-            sheet.stand(at: SheetSizeArithmetic.size(of: page, in: GTKSheet.room(in: window)) { width in
+            let room = GTKSheet.room(in: window)
+            sheet.stand(at: SheetSizeArithmetic.size(of: page, in: room, foot: sheet.frame?.footHeight ?? 0) { width in
                 page.gtk.layoutItem?.size(offered: width) ?? Size(width: 0, height: 0)
             })
         }
@@ -88,8 +88,7 @@ final class GTKWindowController {
         sheets.removeLast(sheets.count - change.kept)
         for page in change.coming {
             guard let view = page.gtk.standingView else { continue }
-            // A page stands on the dialog alone - a sheet has no bar of its own; a tabbed view in the frame its
-            // switcher stands in.
+            // A page and a tabbed view in the frame the bar at the foot and the switcher stand in.
             let sheet = GTKSheet(page: view, framed: GTKElement.framedTypes.contains(page.type))
             sheet.onClosedByUser = { [weak self] in self?.dismissTopSheet(in: runtime) }
             sheet.stand(on: page.overlaidGround)
@@ -131,6 +130,8 @@ final class GTKWindowController {
             sheet.setTitle(page.visiblePage?.value(PageElementContract.title.token)?.string ?? chrome.title)
             page.gtk.composeChrome()
         }
+        // The bar at a page's foot is a part of its sheet's size.
+        fitSheets()
         window.setTitle(WindowChrome(window: element, arrangement: shownWindow.arrangement).title)
         shortcuts.hold(KeyboardShortcuts.stated(under: element))
     }

@@ -263,9 +263,11 @@ the most scrolls inside it. A stack, tabs and a sidebar view ask nothing, as
 their pages come and go and a sheet resizing with each would jump; nor does a
 page holding a view that takes the room it is given - a list, a custom layout,
 a map, a web view (`NodeType.roomTakingTypes`). Those stand at the room's
-standard size, no larger than its most. Each host gives only its room - the
-platform's dialog bounds and the window around the sheet - and its measure of
-the page; on a narrow screen a sheet rises from the bottom as the platform's
+standard size, no larger than its most. The bar at the page's foot is no part of
+what the page asks: the sheet stands taller by it, as the page would otherwise
+lose that height. Each host gives only its room - the
+platform's dialog bounds and the window around the sheet -, how tall that bar
+stands (`foot`) and its measure of the page; on a narrow screen a sheet rises from the bottom as the platform's
 own does, and the rule is not asked.
 
 ## An anchor stands as what it holds
@@ -709,7 +711,7 @@ tabs of stacks never stand under two bars.
 ## A page that stands alone
 
 A page stands alone (`standsAlone`) where no arrangement around it has a bar
-for it: in its window, in a sheet, and in a tab of tabs that stand alone
+for it (`standsUnderABar`): in its window, in a sheet, and in a tab of tabs that stand alone
 there, however deep the tabs. Alone in its window or a tab it has a top bar of
 its own (`showsItsOwnBar`) while it has an action or a search to show there -
 its own, or one the tabs declare for every page - and none in [a

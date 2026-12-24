@@ -150,6 +150,9 @@ final class UIKitWindowController {
         // Each sheet's own while the sheet stays.
         if let sheets = changes.sheets {
             sheetPages = Dictionary(uniqueKeysWithValues: sheets.map { ($0.mount, sheetPages[$0.mount] ?? UIKitLonePage()) })
+            for sheet in sheets {
+                sheetPages[sheet.mount]?.onCornersTakeMore = { [weak self, weak sheet] in sheet.map { self?.askSize(of: $0) } }
+            }
         }
         if let sheetOverlays = changes.sheetOverlays { laySheetOverlays(sheetOverlays) }
         if let sheets = changes.sheets {
@@ -186,8 +189,9 @@ final class UIKitWindowController {
             least: Self.leastSheet, standard: Size(width: 0, height: 0),
             most: Size(width: Double(bounds.width) - 64, height: Double(bounds.height) - 64))
         let size = SheetSizeArithmetic.asks(sheet)
-            ? SheetSizeArithmetic.size(of: sheet, in: room) { sheet.uiKit.layoutItem?.size(offered: $0) ?? room.least }
-            : room.standard
+            ? SheetSizeArithmetic.size(of: sheet, in: room, foot: sheetPages[sheet.mount]?.footHeight ?? 0) {
+                sheet.uiKit.layoutItem?.size(offered: $0) ?? room.least
+            } : room.standard
         let asked = CGSize(width: size.width, height: size.height)
         if controller.preferredContentSize != asked { controller.preferredContentSize = asked }
     }

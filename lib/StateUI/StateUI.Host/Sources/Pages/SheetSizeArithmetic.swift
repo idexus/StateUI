@@ -35,13 +35,14 @@
     }
 
     /// The size a sheet presenting `page` stands at in `room`: the page's natural size for the room's most width
-    /// (`natural`), held within the room; the standard size, no larger than the most, where it asks none. A window
-    /// smaller than the least - one not laid out yet - holds a sheet at the least.
-    public static func size(of page: MountedElement, in room: SheetRoom, natural: (Double) -> Size) -> Size {
+    /// (`natural`) and under it the bar at its foot, `foot` tall, held within the room; the standard size, no larger than
+    /// the most, where it asks none. A window smaller than the least - one not laid out yet - holds a sheet at the least.
+    public static func size(of page: MountedElement, in room: SheetRoom, foot: Double, natural: (Double) -> Size) -> Size {
         let most = Size(
             width: max(room.most.width, room.least.width), height: max(room.most.height, room.least.height))
         let asking = asks(page)
-        let asked = asking ? natural(most.width) : room.standard
+        var asked = asking ? natural(most.width) : room.standard
+        if asking { asked.height += foot }
         let least = asking ? room.least : Size(width: 0, height: 0)
         return Size(
             width: min(max(asked.width, least.width), most.width),

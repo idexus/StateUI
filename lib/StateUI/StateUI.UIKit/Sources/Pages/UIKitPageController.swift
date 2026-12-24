@@ -247,6 +247,7 @@ final class UIKitPageController: UIViewController, UIKitSheetStanding {
         // UIKit alone narrowed - a sidebar sliding - places its layout in the frame that measured it.
         // Design: docs/design/host/runtime.md#where-a-view-stands
         if page?.host?.runtime.frames.reportLaidOut() == true { page?.view?.layoutIfNeeded() }
+        (navigationController as? UIKitNavigationController)?.onPageLaidOut?()
     }
 }
 

@@ -347,7 +347,12 @@ would stand over nearly the whole of an iPad's screen. A sheet asks UIKit for
 its page's size ([a sheet's size](../../host/pages.md#a-sheets-size)) by its
 `preferredContentSize` - at least 320 x 180, within the window less 32 points
 a side - which a wide screen keeps and a narrow one passes over; a page asking
-none asks nothing, and stands at UIKit's own size. A sheet's page stands on
+none asks nothing, and stands at UIKit's own size. UIKit stands a sheet 20 points
+taller than it was asked, which its round corners take a part of; a bar at the page's
+foot takes that room, so the size asked for holds the bar and what the corners take at the
+top (`UIKitLonePage.footHeight`). UIKit says the corners' inset once the sheet stands,
+so the size is asked again then, once: the room they take is kept as it grows, as each new
+size lays the page out for a moment without them. A sheet's page stands on
 its window's background as every page does ([a page's
 ground](../../host/pages.md#a-pages-ground)). Each is presented over the one
 before once that one stands - UIKit presents over a controller only then -

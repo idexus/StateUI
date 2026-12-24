@@ -288,4 +288,21 @@ final class UIKitSheetsTests: XCTestCase {
         XCTAssertNotNil(root.presentedViewController, "the first stays")
         XCTAssertNil(root.presentedViewController?.presentedViewController)
     }
+
+    /// A sheet standing at its page's size has room for the bar at the page's foot as well.
+    @MainActor
+    func testASheetsSizeHoldsTheBarAtItsPagesFoot() throws {
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                VStack { Text("Draft").width(300).height(300) }.toolbar(.bottom) { Button("Keep") {} }
+            }
+        }
+        defer { host.finish() }
+        let root = try XCTUnwrap(host.roster.windows.first?.1.window?.rootViewController)
+        host.settle { root.presentedViewController?.viewIfLoaded?.window != nil }
+        let navigation = try XCTUnwrap(root.presentedViewController as? UINavigationController)
+
+        XCTAssertFalse(navigation.isToolbarHidden)
+        XCTAssertGreaterThan(navigation.preferredContentSize.height, 300, "the bar takes its height beside the page's")
+    }
 }

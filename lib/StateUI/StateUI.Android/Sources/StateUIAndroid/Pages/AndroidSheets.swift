@@ -141,8 +141,10 @@ final class AndroidSheets {
         let room = SheetRoom(
             least: Size(width: 280, height: 180), standard: Size(width: 560, height: 640),
             most: Size(width: min(560, window.width - 48), height: window.height - 48))
-        let size = SheetSizeArithmetic.size(of: element,
-            in: room) { element.android.layoutItem?.size(offered: $0) ?? room.least }
+        let foot = (element.android.view as? AndroidPageView)?.toolbar?.height(width: room.most.width) ?? 0
+        let size = SheetSizeArithmetic.size(of: element, in: room, foot: foot) {
+            element.android.layoutItem?.size(offered: $0) ?? room.least
+        }
         let density = AndroidRuntime.density
         return (AndroidPixels.size(size.width, density: density), AndroidPixels.size(size.height, density: density))
     }

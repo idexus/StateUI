@@ -211,6 +211,14 @@ final class GTKPageBars: SearchHolding {
     /// The page's bar at its foot; nil until the page shows one.
     private(set) var bottomToolbar: GTKBottomToolbar?
 
+    /// How tall the bar at the page's foot asks to stand; nothing while it shows none.
+    var footHeight: Double {
+        guard let foot = bottomToolbar, gtk_widget_get_visible(foot.widget) != 0 else { return 0 }
+        var (least, natural): (Int32, Int32) = (0, 0)
+        gtk_widget_measure(foot.widget, GTK_ORIENTATION_VERTICAL, -1, &least, &natural, nil, nil)
+        return Double(natural)
+    }
+
     /// Shows `actions` on the bar at the page's foot; none hides it.
     /// Design: docs/design/platforms/gtk/pages.md#the-bar-at-the-foot
     private func showFoot(_ actions: GTKBottomToolbarActions) {

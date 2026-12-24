@@ -106,7 +106,9 @@ final class AppKitSheetWindowController: NSWindowController, NSWindowDelegate {
         let room = SheetRoom(
             least: Size(width: 320, height: 180), standard: Size(width: 560, height: 480),
             most: Size(width: Double(around.width) - 48, height: Double(around.height) - 48))
-        let size = SheetSizeArithmetic.size(of: element, in: room) { node.layoutItem?.size(offered: $0) ?? room.least }
+        let size = SheetSizeArithmetic.size(of: element, in: room, foot: content.footHeight) {
+            node.layoutItem?.size(offered: $0) ?? room.least
+        }
         // The content runs under the title bar and the toolbar: the page's room is what they leave of it.
         let over = content.frame.height - window.contentLayoutRect.height
         let standing = Size(width: size.width, height: size.height + Double(over))

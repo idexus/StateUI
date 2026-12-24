@@ -60,6 +60,7 @@ final class AndroidPagesTests: XCTestCase {
             ("testATabsAndAnActionsPicturesStandAtTheIconSize", testATabsAndAnActionsPicturesStandAtTheIconSize),
             ("testASheetPresentsOverThePageAndBackTakesItDown", testASheetPresentsOverThePageAndBackTakesItDown),
             ("testASheetStandsOnACardAsLargeAsItsPageInAWideWindow", testASheetStandsOnACardAsLargeAsItsPageInAWideWindow),
+            ("testASheetsCardHoldsTheBarAtItsPagesFoot", testASheetsCardHoldsTheBarAtItsPagesFoot),
             ("testASheetCrossesFromCardToWindowAsTheWindowDoes", testASheetCrossesFromCardToWindowAsTheWindowDoes),
             ("testAPageStandsClearOfTheSystemsBarsUnlessItSaysSo", testAPageStandsClearOfTheSystemsBarsUnlessItSaysSo),
             ("testARootDrawnEdgeToEdgeHearsTheStatusBar", testARootDrawnEdgeToEdgeHearsTheStatusBar),
@@ -1515,6 +1516,32 @@ extension AndroidPagesTests {
             XCTAssertFalse(first.wrappedValue)
             XCTAssertEqual(Java.callInt(host.root.reference, TestJava.getChildCount), 1)
             XCTAssertEqual(log.values.filter { $0.hasSuffix("appearing") }, ["Sheet 1 disappearing", "Page appearing"])
+        }
+    }
+
+    /// The card of a page with a bar at its foot holds the bar under what the page asks, never in its place.
+    func testASheetsCardHoldsTheBarAtItsPagesFoot() throws {
+        try onMainActor {
+            let bar = State(wrappedValue: false)
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                Text("Beneath").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                    VStack { Rectangle().width(300).height(300) }
+                        .toolbar(.bottom) { if bar.wrappedValue { ToolbarButton("Keep") } }
+                }
+            }
+            defer { host.finish() }
+            host.runtime.pump.turn()
+            let window = try XCTUnwrap(host.runtime.tree.root?.first(type: .window))
+            let sheet = try XCTUnwrap(host.runtime.tree.presentedSheets(in: window).first)
+            let size = Size(width: 1000, height: 800)
+            let bare = AndroidSheets.card(for: sheet, in: size).height
+            XCTAssertEqual(bare, 600, "what the page asks, two pixels a point")
+
+            bar.wrappedValue = true
+            host.runtime.pump.turn()
+            let foot = try XCTUnwrap(((sheet.native as? AndroidElement)?.view as? AndroidPageView)?.toolbar).height(width: 560)
+            XCTAssertGreaterThan(foot, 0)
+            XCTAssertEqual(AndroidSheets.card(for: sheet, in: size).height, bare + Int32((foot * 2).rounded()))
         }
     }
 

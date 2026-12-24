@@ -35,6 +35,9 @@ final class UIKitNavigationController: UINavigationController, UINavigationContr
     /// Whether each page shows the bar, as it says.
     var showsBar: (UIViewController) -> Bool = { _ in true }
 
+    /// What runs as a page on the stack was laid out, its insets those UIKit gives it where it stands.
+    var onPageLaidOut: (() -> Void)?
+
     /// What runs as the bar takes another width - laid out the first time, the device turned, the window resized.
     var onBarResized: (() -> Void)?
     private var barWidth: CGFloat = 0

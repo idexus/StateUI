@@ -1524,7 +1524,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   while something shows the property, a reader of one property is built again for that property alone, a control's
   report runs the setter once and stands at what the model kept, and after `player = ExternalPlayer()` the same
   bindings edit the new model - a movement under way ends `.detached`, and a hand holding the old model's value
-  lets go. A conversion of a model's property is read-only. An adapter of `@State` properties copying an
+  lets go. A conversion of a model's property takes the user's choice through its `back:`, never a program's write. An adapter of `@State` properties copying an
   `@Observable` model is no longer needed; one following a delegate or a stream is.
 - **For a host: a state may come to be another model's.** `HostStateChange` gains `renewed`: the common host layer
   ends the state's animation unanswered and takes every lane a hand holds of it. A host that goes through
@@ -1543,12 +1543,15 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   a click on that day there told nobody: 15 January could not be picked after 15 July.
 - **A value a state refuses is no event.** A control's handler heard a value its state had refused and the control had
   gone back from, one reported through a state the control was no longer tied to, and one for a model, or a place in its
-  list, that has gone; so did a picker's, a tab's and a menu's setting's.
+  list, that has gone; so did a picker's, a tab's, a list's and a menu's setting's. A control over a conversion with no
+  `back:` shows its value and takes no choice: where its handler wrote the source, `Toggle(isOn: $mode.convert { … })
+  .onToggled { mode = … }`, say the way back, `convert { … } back: { … }`.
 - **A page of a tab shows its toolbar without a stack.** On an iPhone, an iPad and Android the `.toolbar { }` of a page
   standing in a tab with no `NavigationStack` showed nowhere, and on an iPhone and an iPad its `.toolbar(.bottom) { }`
   neither. Each page now has a bar of its own, as a window's page has.
 - **A sheet's page shows the bar at its foot everywhere.** On an iPhone, an iPad and Linux `.toolbar(.bottom) { }` showed
-  nowhere in a sheet with no stack. A sheet takes its top bar from a `NavigationStack` in it on every platform - on Linux
+  nowhere in a sheet with no stack; on a Mac, an iPad, Linux and a wide Android screen a sheet as large as its page has
+  room for the bar too, where the bar took it from the page. A sheet takes its top bar from a `NavigationStack` in it on every platform - on Linux
   tabs in a sheet stood under a header bar without one - and the library says once that a page's actions for it stand
   nowhere.
   [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
