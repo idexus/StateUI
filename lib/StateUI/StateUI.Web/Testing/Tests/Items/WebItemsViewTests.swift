@@ -226,4 +226,36 @@ final class WebItemsViewTests: XCTestCase {
         let foot = try XCTUnwrap(WebBrowser.number("e.getBoundingClientRect().bottom", on: cell.node))
         XCTAssertLessThanOrEqual(foot, try XCTUnwrap(WebBrowser.number(top, on: 0)) + 1, "clear of the bar")
     }
+
+    /// The end is told each time the user comes back to it, also where the scroll brings no cell and takes none away.
+    func testReturningToTheEndWithTheSameCellsAsksAgain() throws {
+        let ends = State(wrappedValue: 0)
+        let visible = State<[Int]>(wrappedValue: [])
+        let host = WebRuntime.running(reducesMotion: true) {
+            VStack {
+                ItemsView(0..<3) { Text("Row \($0)").height(50) }
+                    .onEndReached { ends.wrappedValue += 1 }
+                    .onVisibleItemsChanged { visible.wrappedValue = $0 }
+                    .width(300).height(100)
+            }
+        }
+        defer { host.finish() }
+        let list = try XCTUnwrap(host.views(WebItemsView.self).first)
+        host.settle { visible.wrappedValue == [0, 1] }
+        XCTAssertEqual(visible.wrappedValue, [0, 1])
+
+        func scroll(_ y: Int, seeing rows: [Int]) throws {
+            try WebBrowser.run("e.scrollTop = \(y)", on: list.node)
+            host.settle { visible.wrappedValue == rows }
+            XCTAssertEqual(visible.wrappedValue, rows)
+            for _ in 0..<4 { host.step() }
+        }
+
+        try scroll(50, seeing: [1, 2])
+        XCTAssertEqual(ends.wrappedValue, 1)
+        try scroll(0, seeing: [0, 1])
+        try scroll(50, seeing: [1, 2])
+        XCTAssertEqual(ends.wrappedValue, 2,
+                       "the same nearby cells hid the second arrival")
+    }
 }

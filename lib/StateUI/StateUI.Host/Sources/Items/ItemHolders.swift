@@ -560,6 +560,8 @@
     /// Asks the next display frame to check visibility after scrolling.
     public func viewportMoved() {
         runtime?.frames.laidOut()
+        // An end told may be left by a scroll that brings no cell and takes none away.
+        endAsked = endAsked || endWatch.isTold
         if endAsked { runtime?.frames.asksForItsEnd(self) }
     }
 
@@ -592,8 +594,8 @@
     /// the question stands: it is asked again with the next layout, or as a cell takes its entry.
     func findEnd() -> Bool {
         guard endAsked, element?.lifecycle == .active else { return false }
-        // A list that stands nowhere, or is covered whole, shows the user nothing yet.
-        guard let frame = element?.native.frameNumbers(), frame.count >= 6, uncovered(of: frame) != nil else { return true }
+        // A list out of sight, standing nowhere or covered whole shows the user nothing yet.
+        guard element?.standsInSight == true, let frame = element?.native.frameNumbers(), frame.count >= 6, uncovered(of: frame) != nil else { return true }
         let nearEnd = nearEnd
         var (last, ahead, hidden, near) = (-1, Int.max, [Int](), false)
         for id in held {
@@ -610,6 +612,8 @@
         }
         // Among hidden ones alone, the user is as far as the list holds them, short of the next that shows.
         last = seen(with: last < 0 ? hidden.filter { $0 < ahead }.max() ?? -1 : last)
+        // With no item in view and none seen ahead, nothing says where the user is: the end is neither reached nor left.
+        guard last >= 0 || ahead < Int.max else { return true }
         let isThere = last >= max(nearEnd, 0)
         endAsked = near && !isThere
         tellEnd(last: isThere ? last : nearEnd - 1)

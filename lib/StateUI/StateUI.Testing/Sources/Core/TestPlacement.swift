@@ -108,10 +108,12 @@ extension ToolkitlessDriver {
                 Self(element: item, layout: layout, measurements: measurements).size(offered: across ? nil : cross, height: across ? cross : nil)
             }
             if let bounds {
-                for row in list.places(in: bounds) {
+                let rows = list.places(in: bounds)
+                for row in rows {
                     (row.item.native as? ToolkitlessView)?.estimatedRow = row.estimated
                     Self(element: row.item, layout: layout, measurements: measurements).stand(at: row.place, holder: view, in: runtime)
                 }
+                list.items.showing(rows.compactMap { list.items.identity(of: $0.item) })
             }
             return
         }

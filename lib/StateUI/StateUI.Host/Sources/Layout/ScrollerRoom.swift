@@ -50,9 +50,12 @@
             room = size
             return nil
         }
-        // What it reached in the room it had, its content the same.
+        // What it reached in the room it had, its content the same - nothing on an axis it scrolls no way, whose content
+        // fits its room with who knows how much to spare.
+        let before = { (offset: Double, reach: Double, grown: Double) in offset > 0 || reach > 0 ? max(0, reach + grown) : 0 }
         let reach = Point(
-            x: max(0, standing.reach.x - was.width + size.width), y: max(0, standing.reach.y - was.height + size.height))
+            x: before(standing.offset.x, standing.reach.x, size.width - was.width),
+            y: before(standing.offset.y, standing.reach.y, size.height - was.height))
         let at = { (offset: Double, end: Double) in end - offset <= slack ? max(offset, end) : offset }
         return laidOut(in: size, from: (Point(x: at(standing.offset.x, reach.x), y: at(standing.offset.y, reach.y)), reach))
     }

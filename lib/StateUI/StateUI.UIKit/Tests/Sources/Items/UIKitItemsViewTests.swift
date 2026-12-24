@@ -853,4 +853,28 @@ final class UIKitItemsViewTests: XCTestCase {
         host.settle { list.bounds.width == 200 && list.contentSize.height > 1200 }
         XCTAssertEqual(list.contentOffset.y, end(), accuracy: 1, "its last row left as it grew narrower")
     }
+
+    /// A list grown a point across its rows stays at the row the user reads: an axis it scrolls no way says nothing of its end.
+    func testGrowingAListOnePointDoesNotTakeItToTheLastRow() throws {
+        let width = State(wrappedValue: 300.0)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack {
+                ItemsView(0..<100) { Text("Row \($0)").height(44) }
+                    .width(width.wrappedValue).height(220)
+            }
+        }
+        defer { host.finish() }
+        let list = try XCTUnwrap(host.views(UIKitItemsView.self).first).collection
+        host.settle { list.bounds.width == 300 && !list.visibleCells.isEmpty }
+        XCTAssertEqual(list.contentOffset.y, 0, accuracy: 1)
+
+        width.wrappedValue = 301
+        host.settle { list.bounds.width == 301 }
+        for _ in 0..<5 {
+            host.layOut()
+            host.frame()
+        }
+        XCTAssertEqual(list.contentOffset.y, 0, accuracy: 1,
+                       "the user was reading the first row")
+    }
 }

@@ -91,7 +91,10 @@ there the same; the recycler's smooth scroller, made to fly to a far
 position, crosses a row in a frame. Only an item farther than that flies,
 the smooth scroller asking the rule where it stands as it comes. Without, an item laid out
 is moved there at once; one far off is brought to the start first and
-stood where it was asked once the recycler has laid it out. A list the
+stood where it was asked once the recycler has laid it out, found by its
+identity then: entries changed meanwhile may stand it elsewhere, and it is
+brought there anew, in a layout of its own - the recycler drops one asked for
+while it lays out. A list the
 recycler has not laid out yet - a scroll asked as it is made - has nowhere
 to glide from: it stands the item as one far off is, motion or not.
 

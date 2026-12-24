@@ -787,6 +787,29 @@ import XCTest
             try await window.close()
         }
     }
+
+    /// A test window tells a list's end as a host does: the rows it stands in the list are the rows the user sees.
+    func testAWindowReportsTheEndOfTheRowsItShows() async throws {
+        let reached = State(wrappedValue: 0)
+        let layout = TestLayout(size: Size(width: 320, height: 240))
+        let window = try await TestWindow(configuration: .init(layout: layout)) {
+            VStack {
+                ItemsView(0..<2) { row in
+                    Text("Row \(row)").height(44)
+                        .accessibilityIdentifier("row.\(row)")
+                }
+                .height(150)
+                .onEndReached { reached.wrappedValue += 1 }
+            }
+        }
+        try await window.flush()
+        XCTAssertEqual(try window.count("row.1"), 1)
+        XCTAssertEqual(reached.wrappedValue, 1,
+                       "the test window showed the last row without telling its end")
+        try await window.flush()
+        XCTAssertEqual(reached.wrappedValue, 1)
+        try await window.close()
+    }
 }
 
 /// What a handler saw, as a test reads it.

@@ -143,11 +143,15 @@ cell of the list has its entry, laid out at its own size (`findEnd`). Until then
 the question stands, asked again with each layout and as a cell takes its entry,
 and no frame is spent on it meanwhile. An end told is left the same way: a
 toolkit laying out names fewer items for a moment, and that is no scrolling
-away. A hidden item stands nowhere, and a toolkit may neither name it nor ask a
+away. While an end stands told every scroll asks again (`viewportMoved`): one of
+less than a row may leave the end and come back with the same cells. A list out
+of sight, or one where no item is found in view or ahead, says nothing either
+way: the question stands. A hidden item stands nowhere, and a toolkit may neither name it nor ask a
 cell for it, so the user sees it with the item before it, by its built entry: a
 list whose last ones are filtered out ends by the last that shows, and among
 hidden ones alone the user is as far as the next that shows. A toolkit that keeps a cell aside with
-its view at the place it last had says so (`ItemHolder.standsInItsList`).
+its view at the place it last had says so (`ItemHolder.standsInItsList`). A test's
+window asks the same way of the rows it stands (`TestPlacement`).
 
 ## The view moving
 

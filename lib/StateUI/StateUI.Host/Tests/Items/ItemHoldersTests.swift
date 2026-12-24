@@ -1043,6 +1043,41 @@ final class ItemHoldersTests: XCTestCase {
         holders.showing([token(11, in: holders)])
         XCTAssertTrue(holders.endStands, "told with them")
     }
+
+    /// A list out of sight tells no end though its cells stand in it, and a layout that finds no item in view neither tells the
+    /// end nor forgets that it was told.
+    func testAnInvisibleListAndAnEmptyPassDoNotChangeItsEnd() throws {
+        let toolkit = QuietToolkit()
+        runtime.toolkit = toolkit
+        defer { withExtendedLifetime(toolkit) {} }
+
+        let list = try XCTUnwrap(holders.element)
+        let last = token(99, in: holders)
+        let cell = Cell()
+        holders.hold(last, in: cell)
+        let frame: [Double] = [0, 0, 100, 100, 0, 0, 0, 0]
+        try XCTUnwrap(list.native as? NoView).frame = frame
+        try XCTUnwrap(cell.shown?.placed?.native as? NoView).frame = frame
+
+        holders.showing([last])
+        list.measuringOnly = true
+        _ = runtime.frames.reportLaidOut()
+        XCTAssertFalse(holders.isVisible(last))
+        XCTAssertEqual(Heard.ends, 0, "an invisible list asked for more")
+
+        list.measuringOnly = false
+        holders.showing([last])
+        _ = runtime.frames.reportLaidOut()
+        XCTAssertEqual(Heard.ends, 1)
+
+        cell.standsInItsList = false
+        holders.showing([last])
+        _ = runtime.frames.reportLaidOut()
+        cell.standsInItsList = true
+        holders.showing([last])
+        _ = runtime.frames.reportLaidOut()
+        XCTAssertEqual(Heard.ends, 1, "an empty pass rearmed the end")
+    }
 }
 
 private struct PlainListApplication: Application {

@@ -95,4 +95,19 @@ final class ScrollerRoomTests: XCTestCase {
         XCTAssertNil(told.turned(to: short, standing: standing, within: 1))
         XCTAssertNotNil(room.turned(to: short, standing: standing, within: 1)?.end, "read as standing at its end")
     }
+
+    /// An axis a scroller scrolls no way - neither moved nor able to - puts it at no end as the room grows along it.
+    func testAStationaryAxisCannotPutAListAtItsEnd() throws {
+        for growth in [0.25, 0.5, 1.0] {
+            var room = laidOut()
+            let turn = try XCTUnwrap(room.turned(
+                to: Size(width: 300 + growth, height: 400),
+                standing: (Point(x: 0, y: 0), Point(x: 0, y: 2_000)),
+                within: 1))
+
+            XCTAssertFalse(turn.wasAtEnd,
+                           "a wider stationary axis claimed the list's end")
+            XCTAssertNil(turn.end)
+        }
+    }
 }

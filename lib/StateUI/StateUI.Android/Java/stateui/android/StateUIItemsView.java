@@ -267,7 +267,9 @@ final class StateUIItemsView extends RecyclerView {
             reaching = true;
             settling = () -> {
                 reaching = false;
-                glide(position, alignment);
+                // Its item may stand at another position by now: the entries changed meanwhile.
+                Integer now = positions.get(identity);
+                if (now != null) glide(now, alignment);
             };
             requestLayout();
             return;
@@ -279,8 +281,23 @@ final class StateUIItemsView extends RecyclerView {
         // Far off, the item is brought to the start first, and stood where it was asked once it is laid out.
         int first = manager.findFirstVisibleItemPosition();
         int standing = alignment == NEAREST ? (position < first ? START : END) : alignment;
-        manager.scrollToPositionWithOffset(position, 0);
-        settling = () -> settle(position, standing);
+        jump(identity, position, standing);
+    }
+
+    /** Brings `position`, far off, where the item of `identity` stands, and stands it where asked once it is laid out. */
+    private void jump(String identity, int position, int standing) {
+        ((LinearLayoutManager) getLayoutManager()).scrollToPositionWithOffset(position, 0);
+        settling = () -> {
+            Integer now = positions.get(identity);
+            if (now == null) return;
+            if (now == position) {
+                settle(now, standing);
+                return;
+            }
+            // The entries changed meanwhile and it stands elsewhere: it is brought anew, in a layout after this one.
+            jump(identity, now, standing);
+            post(this::requestLayout);
+        };
     }
 
     /**

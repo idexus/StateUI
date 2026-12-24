@@ -9,6 +9,7 @@ import XCTest
 final class AndroidScrollSupersededTests: XCTestCase {
     static var allTests: [(String, (AndroidScrollSupersededTests) -> () throws -> Void)] {
         [("testNewPaddingDoesNotCancelAPendingFarJump", testNewPaddingDoesNotCancelAPendingFarJump),
+            ("testAPendingJumpFollowsItsRecordThroughASort", testAPendingJumpFollowsItsRecordThroughASort),
             ("testAVisibleTargetSupersedesAPendingFarJump", testAVisibleTargetSupersedesAPendingFarJump)]
     }
 
@@ -87,6 +88,42 @@ final class AndroidScrollSupersededTests: XCTestCase {
                            "the padding must not replace the pending jump")
             XCTAssertNotNil(list.cellForTesting(ids[250])?.shown)
             XCTAssertNil(list.holders.scrollTarget)
+        }
+    }
+
+    /// A scroll to an item far off follows the item as a sort moves it before the list is laid out: it arrives where the item
+    /// stands now, and answers.
+    func testAPendingJumpFollowsItsRecordThroughASort() throws {
+        try onMainActor {
+            let rows = State(wrappedValue: Array(0..<300))
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                VStack {
+                    ItemsView(rows.wrappedValue) { Text("Row \($0)").height(48) }
+                        .width(300).height(240)
+                }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            let list = try XCTUnwrap(host.views(AndroidItemsView.self).first)
+            let ids = try XCTUnwrap(list.holders.entries.sections.first?.items)
+            for _ in 0..<100 {
+                if list.cellForTesting(ids[0])?.shown != nil { break }
+                driver.step()
+            }
+
+            list.scroll(to: ids[250], alignment: .start, answering: nil)
+            XCTAssertEqual(list.holders.scrollTarget?.identity, ids[250])
+            rows.wrappedValue.swapAt(90, 250)
+            driver.turn()
+            XCTAssertEqual(list.holders.identities[90], ids[250])
+
+            for _ in 0..<100 {
+                if list.holders.scrollTarget == nil { break }
+                driver.step()
+            }
+            XCTAssertNil(list.holders.scrollTarget, "the jump waited at the old index")
+            XCTAssertNotNil(list.cellForTesting(ids[250])?.shown)
         }
     }
 }
