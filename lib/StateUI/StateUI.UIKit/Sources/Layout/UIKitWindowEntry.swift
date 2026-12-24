@@ -56,6 +56,14 @@ final class UIKitEnteringScroller: UIScrollView {
 /// UIKit's collection, its edges standing from the first frame of the window it comes into.
 @MainActor
 final class UIKitEnteringCollection: UICollectionView {
+    /// Runs once the collection laid out what it shows.
+    var laidOut: (() -> Void)?
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        laidOut?()
+    }
+
     private let entry = UIKitWindowEntry()
 
     override func didMoveToWindow() {

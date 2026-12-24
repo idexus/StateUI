@@ -132,6 +132,11 @@ Scrolled back, UIKit shows again a cell that ended showing its item a moment
 before without asking the data source for it; its `willDisplay` is what
 gives it its entry back.
 
+While it has time UIKit makes cells ahead of the list's sight, some fifty of them,
+each asked for and holding its entry, hidden until it shows, at the place and size
+it was made with. Such a cell stands nowhere in its list (`standsInItsList`): the
+end reached waits for no measure of it, and no place is read of it.
+
 ## Scrolling to an item
 
 `scrollTo` stands the item where its alignment says, by the host layer's rule
@@ -147,9 +152,12 @@ collection lays out what that brought into view, and the item stands again
 from the cells measured - and once more after every pass that brings cells
 their entries, while the host layer holds it ([scrolling to an
 item](../../host/items.md#scrolling-to-an-item)). A scroll that glides
-stands its item again as its animation ends; the user's drag lets it go.
-
-
+stands its item again as its animation ends; the user's drag lets it go. In its own
+time UIKit measures cells it makes ahead of the list's sight ([one cell an
+entry](#one-cell-an-entry)), above the item too, and what shows shifts by what they
+turn out to be. So the item stands again within each pass that lays the collection
+out (`standAgain`) - where the list stands as it was last stood: one anything else
+moved, the status bar's tap or the keyboard's focus, is left where it went.
 
 The list a page scrolls by - its content, or the one its content holds alone
 - keeps the bars over it clear as a ScrollView does

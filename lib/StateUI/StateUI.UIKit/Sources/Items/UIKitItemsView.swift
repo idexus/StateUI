@@ -14,6 +14,9 @@ import UIKit
 final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, UIKitPageScroller {
     let holders: ItemHolders
     private(set) var collection: UICollectionView
+
+    /// Where the list stood as the program's item was last stood, while the list has moved nowhere since.
+    private var stoodAt: CGPoint?
     private(set) lazy var refresh = UIKitRefresh(collection)
     private var source: UICollectionViewDiffableDataSource<String, String>!
     private var layout = ItemsLayout.list()
@@ -31,8 +34,10 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
     init(holders: ItemHolders, reducesMotion: @escaping () -> Bool) {
         self.holders = holders
         self.reducesMotion = reducesMotion
-        collection = UIKitEnteringCollection(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
+        let entering = UIKitEnteringCollection(frame: .zero, collectionViewLayout: UICollectionViewFlowLayout())
+        collection = entering
         super.init(frame: .zero)
+        entering.laidOut = { [weak self] in self?.standAgain() }
         collection.backgroundColor = .clear
         // What it keeps clear of the bars over it is the page's word (`keepClear`), never UIKit's own guess.
         collection.contentInsetAdjustmentBehavior = .never
@@ -509,9 +514,20 @@ final class UIKitItemsView: UIView, UICollectionViewDelegate, UIKitRefreshing, U
         settle()
     }
 
+    /// The program's item stands where it was put though the rows before it take another room now: UIKit measures cells it
+    /// makes ahead of the list's sight in its own time, and shifts what shows by what they turn out to be. A list anything
+    /// else moved since is left where it is.
+    /// Design: docs/design/platforms/uikit/items.md#scrolling-to-an-item
+    private func standAgain() {
+        guard let stoodAt, stoodAt == collection.contentOffset, !gliding, !glideOwed, let target = holders.roomChanged()
+        else { return }
+        stand(target, animated: false)
+    }
+
     /// Stands `target` where its alignment says from the frames the layout holds now; whether the collection moved.
     @discardableResult
     private func stand(_ target: ItemsScrollTarget, animated: Bool) -> Bool {
+        defer { stoodAt = animated ? nil : collection.contentOffset }
         let alignment = target.alignment
         guard let indexPath = source.indexPath(for: target.identity),
               let item = collection.layoutAttributesForItem(at: indexPath)?.frame

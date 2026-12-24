@@ -25,6 +25,9 @@ final class UIKitItemHolder: ItemHolder {
 
     var needsItemLayout: Bool { itemView.window != nil && (itemView.layer.needsLayout() || asksAnotherSize) }
 
+    /// A cell UIKit makes ahead of the list's sight stands hidden, at whatever place and size it was made with, until it shows.
+    var standsInItsList: Bool { cell?.isHidden == false }
+
     /// The cell, which UIKit measures again when told its size may have changed.
     private weak var cell: UIView?
 

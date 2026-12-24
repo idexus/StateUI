@@ -496,6 +496,45 @@ final class UIKitItemsViewTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(measuredRow(50)).minY, offset, accuracy: 1)
     }
 
+    /// A CELL UIKIT MAKES AHEAD IS NO ROW IN SIGHT: hidden, at the place and size it was made with, it stands nowhere in its
+    /// list, so the end waits for no measure of it and no place is read of it.
+    func testACellMadeAheadStandsNowhereInItsList() throws {
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            ItemsView(0..<30) { Text("Item \($0)").padding(12) }.width(300).height(300)
+        }
+        defer { host.finish() }
+        let collection = try XCTUnwrap(host.views(UIKitItemsView.self).first).collection
+        host.settle { !collection.visibleCells.isEmpty }
+        let cell = try XCTUnwrap(collection.visibleCells.first as? UIKitItemCell)
+        XCTAssertTrue(cell.holder.standsInItsList)
+
+        cell.isHidden = true
+        XCTAssertFalse(cell.holder.standsInItsList)
+    }
+
+    /// THE PROGRAM'S ITEM STAYS WHERE IT WAS PUT as the list lays itself out again, and a list moved since - a tap on the status
+    /// bar, the keyboard's focus - is left where it went.
+    func testTheProgramsItemStandsAgainOnlyWhereNothingMovedTheList() throws {
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            ItemsView(0..<100) { Text("Item \($0)").height(40) }.width(300).height(300)
+        }
+        defer { host.finish() }
+        let items = try XCTUnwrap(host.views(UIKitItemsView.self).first)
+        host.settle { !items.collection.visibleCells.isEmpty }
+        items.scroll(to: try XCTUnwrap(items.holders.entries.sections.first?.items[50]), alignment: .start, answering: nil)
+        host.settle { items.collection.contentOffset.y > 0 && items.holders.scrollTarget == nil }
+        let stood = items.collection.contentOffset.y
+
+        items.collection.setNeedsLayout()
+        items.collection.layoutIfNeeded()
+        XCTAssertEqual(items.collection.contentOffset.y, stood)
+
+        items.collection.contentOffset.y = 0
+        items.collection.setNeedsLayout()
+        items.collection.layoutIfNeeded()
+        XCTAssertEqual(items.collection.contentOffset.y, 0, "another moved it")
+    }
+
     /// A tap extends a selection of many - UIKit performs no primary action there, which would select the item alone -
     /// and opens an item of a list selecting one, as every host's tap does (`ItemsTap`).
     @MainActor

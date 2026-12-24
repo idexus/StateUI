@@ -1535,6 +1535,8 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
 - **VoiceOver meets a button as a button on iPhone and iPad.** A `Button`, a `Link`, a checkbox, a `Picker`, a `Slider` and a
   `TextEditor` with no `.accessibilityLabel` of their own were read as bare words or not at all, and a `Stepper` or a row of
   choices given a label lost its parts.
+- **A long list on iPhone and iPad tells its end and keeps its place** as iOS prepares rows ahead of the ones in sight: the end was
+  sometimes never told, and an item scrolled to stood a few points off.
 - **Back goes to the page before the one shown** where tabs stand on a stack, each tab with a stack of its own: it took the
   tabs away whole. Android's Back does so from a page hiding its bar in a sheet, too, instead of closing the sheet.
 - **A tab that comes later no longer opens by itself** in a `TabView` with no `.selection(_:)` whose selected tab went.
