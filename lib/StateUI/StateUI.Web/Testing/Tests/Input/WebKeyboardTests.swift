@@ -276,33 +276,29 @@ final class WebKeyboardTests: XCTestCase {
         XCTAssertEqual(cancelled, 1, "with no menu open, Escape is the page's")
     }
 
-    /// A question's Escape answers the question; the page's cancel stays unpressed.
+    /// A question's Escape answers the question, wherever the focus stands; the page's cancel stays unpressed.
     func testEscapeInAQuestionDoesNotCancelThePage() throws {
-        var cancelled = 0
-        var answered = false
-        let host = WebRuntime.running {
-            Button("Discard") { cancelled += 1 }.role(.cancel)
-        }
-        defer { host.finish() }
-        let call = HostActCall(
-            act: .confirm,
-            arguments: [
-                .string(""), .string(""), .string("Continue?"),
-                .string(""), .string("Yes"), .string("No"),
-            ],
-            completion: nil)
-        let question = WebQuestion(try XCTUnwrap(HostQuestion(call))) {
-            _ in answered = true
-        }
-        question.show()
-        defer { if !answered { question.withdraw() } }
-        try WebBrowser.run(
-            "document.querySelector('.stateui-question button').focus()")
+        for focus in ["document.querySelector('.stateui-question button').focus()", "document.activeElement.blur()"] {
+            var cancelled = 0
+            var answered = false
+            let host = WebRuntime.running {
+                Button("Discard") { cancelled += 1 }.role(.cancel)
+            }
+            defer { host.finish() }
+            let call = HostActCall(
+                act: .confirm,
+                arguments: [.string(""), .string(""), .string("Continue?"), .string(""), .string("Yes"), .string("No")],
+                completion: nil)
+            let question = WebQuestion(try XCTUnwrap(HostQuestion(call))) { _ in answered = true }
+            question.show()
+            defer { if !answered { question.withdraw() } }
+            try WebBrowser.run(focus)
 
-        press("Escape", host)
+            press("Escape", host)
 
-        XCTAssertEqual(cancelled, 0, "the page took the question's Escape")
-        XCTAssertTrue(answered)
+            XCTAssertEqual(cancelled, 0, "the page took the question's Escape: \(focus)")
+            XCTAssertTrue(answered, focus)
+        }
     }
 
     /// A sheet of columns in no stack shows no top bar, so an action there takes no shortcut.
@@ -330,5 +326,23 @@ final class WebKeyboardTests: XCTestCase {
         XCTAssertNil(KeyboardShortcuts.target(
             of: KeyboardShortcut("s"), under: window),
             "the sheet's invisible Save took its shortcut")
+    }
+
+    /// A stack in a sheet whose page hides its bar leaves its items out as it does in a window: no word tells the author to add a stack.
+    func testAStackHidingItsBarInASheetIsNotToldToAddAStack() throws {
+        let host = WebRuntime.running(reducesMotion: true) {
+            Text("Under").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Draft").toolbar { Button("Save") {} }.showsNavigationBar(false)
+                } destination: { _ in
+                    Text("Next")
+                }
+            }
+        }
+        defer { host.finish() }
+        host.step()
+        let window = try XCTUnwrap(host.runtime.tree.root?.first(type: .window))
+        let sheet = try XCTUnwrap(host.runtime.tree.presentedSheets(in: window).first)
+        XCTAssertFalse(sheet.losesItsItemsInASheet, "the sheet holds a stack already")
     }
 }

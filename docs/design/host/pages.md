@@ -88,9 +88,9 @@ chosen, or the first while none is - is selected at its new place where its
 element still stands (`follow`). The order is the type's: one call takes the
 tabs and the request, so no host follows a move after the tree's request has
 already moved the selection. Where the tab shown went, the one shown in its
-place is selected at once: the place that went is remembered by nothing, so a
-tab come later opens for nobody. A tab the tree asks for anew is shown however
-the tabs moved.
+place is selected at once, so a tab come later opens for nobody. Tabs all taken
+away and brought back open at the place they were left at. A tab the tree asks for
+anew is shown however the tabs moved.
 
 Where the tree's selection names a tab that went - the tree says -1 - while
 tabs stand, the host shows one of them by that rule and tells the tree which

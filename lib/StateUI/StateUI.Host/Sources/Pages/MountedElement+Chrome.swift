@@ -27,7 +27,8 @@ extension MountedElement {
     /// whose columns stand under bars of their own shows theirs.
     /// Design: docs/design/host/pages.md#sheets
     var losesItsItemsInASheet: Bool {
-        guard !bringsABar else { return false }
+        // A stack there hiding its bar leaves its items out as it does in a window.
+        guard visibleNavigationStack == nil else { return false }
         return [visiblePage, sidebarPage].compactMap { $0 }.contains { page in
             (page.standsAlone || !native.showsInASheetTheTopItems(of: page)) && !page.actions(on: .top).holdsNothing
         }
