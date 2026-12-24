@@ -21,6 +21,9 @@ extension AppKitElement {
         (view as? AppKitSidebarView)?.isEffectivelyPresented
     }
 
+    /// The sheet's toolbar shows the visible page's, and stands where a stack brings it.
+    func showsInASheetTheTopItems(of page: MountedElement) -> Bool { element.bringsABar && element.visiblePage === page }
+
     /// The window's arrangement of pages among its children.
     var pageNode: AppKitElement? {
         element.arrangedChildren.first { NodeType.pageTypes.contains($0.type) }?.appKit

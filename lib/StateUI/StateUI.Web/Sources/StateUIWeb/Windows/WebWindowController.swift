@@ -38,7 +38,7 @@ final class WebWindowController {
         self.element = element
         self.runtime = runtime
         window.bar.onBack = { [weak self] in self?.goBack(in: runtime) }
-        window.bar.onToggle = { [weak self] in self?.toggleSidebar() }
+        window.bar.onToggle = { [weak self] in self?.toggleSidebar(in: self?.shownWindow.arrangement) }
         historyListener = WebRelay.listener { [weak self] in self?.historyMoved() }
         WebRelay.listenToHistory(historyListener)
     }
@@ -152,11 +152,15 @@ final class WebWindowController {
                 guard let self else { return }
                 goBack(in: runtime)
             }
+            sheet.bar.onToggle = { [weak self, weak page] in self?.toggleSidebar(in: page) }
             sheet.stand(on: page.overlaidGround)
             sheet.present()
             sheets.append((page, sheet))
         }
     }
+
+    /// Whether a sheet of `page` stands over the window.
+    func presents(_ page: MountedElement) -> Bool { sheets.contains { $0.element === page } }
 
     /// Closes the window, the sheets over it first, the top one first - a sheet is a modal dialog of the page's, which
     /// would hold every page after it still - and stops hearing the page's history.
@@ -191,8 +195,9 @@ final class WebWindowController {
             for tabs in page.tabViewsShown { tabs.web.showBarColors() }
             let own = WindowChrome(window: element, arrangement: page)
             let named = own.title ?? ""
-            sheet.bar.show(own, title: named, sidebar: nil)
-            sheet.bar.follow(page: page.visiblePage, sidebar: nil)
+            let columns = own.sidebarView?.web.view as? WebSidebarView
+            sheet.bar.show(own, title: named, sidebar: columns?.isPresented, split: columns)
+            sheet.bar.follow(page: page.visiblePage, sidebar: page.sidebarPage)
             // A sheet has no bar of its own: a stack in it brings one, offering the close unless its page says not.
             sheet.bar.setShown(page.bringsABar)
             sheet.offersClose(page.offersClose)
@@ -220,8 +225,8 @@ final class WebWindowController {
     }
 
     /// Shows or hides the sidebar of the sidebar view the window shows, as the user does.
-    private func toggleSidebar() {
-        guard let split = WindowChrome(window: element!, arrangement: shownWindow.arrangement).sidebarView,
+    private func toggleSidebar(in arrangement: MountedElement?) {
+        guard let element, let split = WindowChrome(window: element, arrangement: arrangement).sidebarView,
               let view = split.web.view as? WebSidebarView
         else { return }
         view.userPresents(!view.isPresented)

@@ -23,19 +23,27 @@ extension MountedElement {
     /// Whether this page stands alone with content for a top bar of its own.
     public var showsItsOwnBar: Bool { standsAlone && !chromeActions.holdsNothing }
 
-    /// Whether this page, alone in a sheet, declares items for a top bar: only a stack brings a sheet one.
+    /// Whether this arrangement, in a sheet, stands items for a top bar nowhere: only a stack brings a sheet one, and a host
+    /// whose columns stand under bars of their own shows theirs.
     /// Design: docs/design/host/pages.md#sheets
-    var losesItsItems: Bool {
-        standsAlone && enclosing(type: .sheet) != nil && !actions(on: .top).holdsNothing
+    var losesItsItemsInASheet: Bool {
+        guard !bringsABar else { return false }
+        return [visiblePage, sidebarPage].compactMap { $0 }.contains { page in
+            (page.standsAlone || !native.showsInASheetTheTopItems(of: page)) && !page.actions(on: .top).holdsNothing
+        }
     }
 
     /// The groups of items on the bars the user meets in this window: those of its front arrangement's page - the top sheet's,
     /// else the window's - and of its sidebar's page while the sidebar shows.
     var groupsOnShownBars: Set<ObjectIdentifier> {
-        let front = tree?.presentedSheets(in: self).last
-            ?? arrangedChildren.first { NodeType.pageTypes.contains($0.type) }
+        let sheet = tree?.presentedSheets(in: self).last
+        let front = sheet ?? arrangedChildren.first { NodeType.pageTypes.contains($0.type) }
         let pages = [front?.visiblePage, front?.sidebarIsVisible == true ? front?.sidebarPage : nil].compactMap { $0 }
-        return Set(pages.flatMap { $0.chromeActions.groups + $0.chromeBottomActions.groups }.map(ObjectIdentifier.init))
+        let groups = pages.flatMap { page in
+            (sheet?.native.showsInASheetTheTopItems(of: page) == false ? [] : page.chromeActions.groups)
+                + page.chromeBottomActions.groups
+        }
+        return Set(groups.map(ObjectIdentifier.init))
     }
 
     /// This page's actions for its chrome: its own groups, and under a sidebar view its part of the sidebar view's one

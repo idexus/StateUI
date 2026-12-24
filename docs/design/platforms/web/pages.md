@@ -456,7 +456,11 @@ sheet unless the page says it offers none. The bar stands over the top of
 the sheet's room as the window's stands over its room, the room running
 under it, the bar's depth the top of the room's safe area. Escape is the user's dismissal as that button is: the browser does not
 close the dialog itself, false is written onto the top sheet's state, and a
-sheet closes as the tree lets its page go. The last sheet's
+sheet closes as the tree lets its page go. A modal dialog leaves everything
+outside it inert, in the top layer too, so a menu or a popover opened from a sheet
+is moved into the sheet's dialog as it shows (`show_popover`), and a popover its
+sheet comes with waits for the dialog. The bar's sidebar button shows and hides the
+sheet's own columns. The last sheet's
 title names the browser's tab.
 
 A sheet over a sheet shades nothing more: the shade is the first sheet's

@@ -197,6 +197,14 @@ turns on Apple's keyboards - the letter or digit of the key's own place
 letter's place, `/`, is what it writes. The relay hands both, and Swift
 weighs them (`WebShortcuts.character`).
 
+A key taken before any shortcut never reaches one (`takenInFront`): the page's
+listener stands on `body`, where every key ends up. A question standing open
+takes every key, an open menu every key with no modifier held, and an open
+popover Escape, which closes it. Return and Space press the button, the link or
+the box holding the focus - the browser's own answer to the key going down, which
+taking the key would stop - so Return on Cancel is Cancel's, though the page's
+main action states Return.
+
 ## What takes no input
 
 An element that ignores input - as the tree says, or while it fades out -

@@ -18,6 +18,9 @@ extension WinUIElement {
         (view as? WinUISidebarView)?.isPresented
     }
 
+    /// The sheet's head shows the visible page's, and stands where a stack brings it.
+    func showsInASheetTheTopItems(of page: MountedElement) -> Bool { element.bringsABar && element.visiblePage === page }
+
     /// Keeps an arrangement's own parts with the tree: a tabbed view's row, a sidebar view's sidebar.
     func arrangePages(changed: Set<PropertyKey>) {
         switch type {

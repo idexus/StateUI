@@ -179,4 +179,35 @@ final class WinUISheetTests: XCTestCase {
             XCTAssertGreaterThan(search.laidOutFrame.width, 100)
         }
     }
+
+    /// Columns in a sheet with no stack show no top bar, so an action there takes no shortcut; a stack brings it both.
+    func testColumnsInASheetWithNoStackOfferNoShortcut() throws {
+        try onUIThread {
+            let bare = State(wrappedValue: true)
+            let host = WinUIRuntime.running {
+                Text("Under").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                    SidebarView {
+                        Text("Folders")
+                    } detail: {
+                        if bare.wrappedValue {
+                            Text("Draft").toolbar { Button("Save") {}.keyboardShortcut("s") }
+                        } else {
+                            NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                                Text("Draft").toolbar { Button("Save") {}.keyboardShortcut("s") }
+                            } destination: { _ in
+                                Text("Next")
+                            }
+                        }
+                    }
+                }
+            }
+            let window = try XCTUnwrap(host.runtime.tree.root?.first(type: .window))
+            host.settle { host.runtime.tree.presentedSheets(in: window).count == 1 }
+            XCTAssertNil(KeyboardShortcuts.target(of: KeyboardShortcut("s"), under: window), "no bar shows it")
+
+            bare.wrappedValue = false
+            host.settle { KeyboardShortcuts.target(of: KeyboardShortcut("s"), under: window) != nil }
+            XCTAssertNotNil(KeyboardShortcuts.target(of: KeyboardShortcut("s"), under: window), "a stack brings the bar it stands on")
+        }
+    }
 }

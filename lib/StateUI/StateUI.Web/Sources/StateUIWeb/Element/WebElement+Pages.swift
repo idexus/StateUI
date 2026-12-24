@@ -13,6 +13,9 @@ extension WebElement {
         (view as? WebSidebarView)?.isPresented
     }
 
+    /// The sheet's one bar shows both columns', and stands where a stack brings it.
+    func showsInASheetTheTopItems(of page: MountedElement) -> Bool { element.bringsABar }
+
     /// The tab the user selected on a tabbed view, which the tree may not say yet.
     var selectedTabIndex: Int? {
         (view as? WebTabView)?.selection.selected

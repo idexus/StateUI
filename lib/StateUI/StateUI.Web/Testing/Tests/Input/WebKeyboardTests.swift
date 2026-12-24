@@ -211,4 +211,124 @@ final class WebKeyboardTests: XCTestCase {
         XCTAssertEqual(taken, [], "the page took the menu's keys")
         host.finish()
     }
+
+    /// Return presses the button holding the focus, never the page's main action over it.
+    func testReturnPressesTheFocusedButtonBeforeTheMainAction() throws {
+        var heard: [String] = []
+        let host = WebRuntime.running {
+            VStack {
+                Button("Cancel") { heard.append("cancel") }.role(.cancel)
+                Button("Save") { heard.append("save") }.role(.primary)
+            }
+        }
+        defer { host.finish() }
+        let cancel = try XCTUnwrap(host.views(WebButtonView.self).first)
+        try WebBrowser.run("e.focus()", on: cancel.node)
+        XCTAssertTrue(try WebBrowser.truth(
+            "document.activeElement === e", on: cancel.node))
+
+        press("Enter", host)
+
+        XCTAssertEqual(heard, ["cancel"], "Return pressed the wrong button")
+    }
+
+    /// An open menu's Return chooses its entry; the page behind hears nothing of it.
+    func testReturnChoosesTheMenuEntryBeforeThePagesMainAction() throws {
+        var heard: [String] = []
+        let host = WebRuntime.running {
+            VStack {
+                Menu("Export") {
+                    Button("PDF") { heard.append("pdf") }
+                }
+                Button("Save") { heard.append("save") }.role(.primary)
+            }
+        }
+        defer { host.finish() }
+        let menu = try XCTUnwrap(host.views(WebButtonView.self).first)
+        try WebBrowser.run("e.click()", on: menu.node)
+        press("ArrowDown", host)
+        XCTAssertEqual(try focused(), "PDF")
+
+        press("Enter", host)
+
+        XCTAssertEqual(heard, ["pdf"], "the page took the menu's Return")
+    }
+
+    /// Escape closes the menu standing open; the page's cancel, pressed by it too, waits for the next.
+    func testEscapeClosesTheMenuBeforeItCancelsThePage() throws {
+        var cancelled = 0
+        let host = WebRuntime.running {
+            VStack {
+                Menu("Export") { Button("PDF") {} }
+                Button("Discard") { cancelled += 1 }.role(.cancel)
+            }
+        }
+        defer { host.finish() }
+        let menu = try XCTUnwrap(host.views(WebButtonView.self).first)
+        try WebBrowser.run("e.click()", on: menu.node)
+        host.settle { (try? WebBrowser.truth("!!document.querySelector('.stateui-menu:popover-open')", on: 0)) == true }
+
+        press("Escape", host)
+        XCTAssertEqual(cancelled, 0, "the page took the menu's Escape")
+        host.settle { (try? WebBrowser.truth("!document.querySelector('.stateui-menu:popover-open')", on: 0)) == true }
+
+        press("Escape", host)
+        XCTAssertEqual(cancelled, 1, "with no menu open, Escape is the page's")
+    }
+
+    /// A question's Escape answers the question; the page's cancel stays unpressed.
+    func testEscapeInAQuestionDoesNotCancelThePage() throws {
+        var cancelled = 0
+        var answered = false
+        let host = WebRuntime.running {
+            Button("Discard") { cancelled += 1 }.role(.cancel)
+        }
+        defer { host.finish() }
+        let call = HostActCall(
+            act: .confirm,
+            arguments: [
+                .string(""), .string(""), .string("Continue?"),
+                .string(""), .string("Yes"), .string("No"),
+            ],
+            completion: nil)
+        let question = WebQuestion(try XCTUnwrap(HostQuestion(call))) {
+            _ in answered = true
+        }
+        question.show()
+        defer { if !answered { question.withdraw() } }
+        try WebBrowser.run(
+            "document.querySelector('.stateui-question button').focus()")
+
+        press("Escape", host)
+
+        XCTAssertEqual(cancelled, 0, "the page took the question's Escape")
+        XCTAssertTrue(answered)
+    }
+
+    /// A sheet of columns in no stack shows no top bar, so an action there takes no shortcut.
+    func testAStacklessSheetWithColumnsOffersNoHiddenTopAction() throws {
+        var heard = 0
+        let host = WebRuntime.running(reducesMotion: true) {
+            Text("Under").sheet(
+                isPresented: State(wrappedValue: true).projectedValue
+            ) {
+                SidebarView {
+                    Text("Folders")
+                } detail: {
+                    Text("Draft").toolbar {
+                        Button("Save") { heard += 1 }.keyboardShortcut("s")
+                    }
+                }
+            }
+        }
+        defer { host.finish() }
+        host.step()
+        let window = try XCTUnwrap(host.runtime.tree.root?.first(type: .window))
+        XCTAssertTrue(try WebBrowser.truth(
+            "document.querySelector('dialog.stateui-sheet[open] > header').hidden",
+            on: 0))
+        XCTAssertNil(KeyboardShortcuts.target(
+            of: KeyboardShortcut("s"), under: window),
+            "the sheet's invisible Save took its shortcut")
+    }
 }

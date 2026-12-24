@@ -150,6 +150,10 @@
 
     /// Whether a sidebar view shows its sidebar on screen; nil where the tree's word stands.
     var showsSidebar: Bool? { get }
+
+    /// Whether this arrangement, in a sheet, shows `page`'s items on a bar at its top.
+    /// Design: docs/design/host/pages.md#sheets
+    func showsInASheetTheTopItems(of page: MountedElement) -> Bool
 }
 
 @_spi(Host) extension NativeElement {
@@ -167,6 +171,9 @@
 
     /// The sidebar as the tree says.
     public var showsSidebar: Bool? { nil }
+
+    /// Each column shows its own page's, under a bar of its own.
+    public func showsInASheetTheTopItems(of page: MountedElement) -> Bool { true }
 
     /// A view laying out no children sends none anywhere.
     public var travelingPlaces: TravelingPlaces? { nil }

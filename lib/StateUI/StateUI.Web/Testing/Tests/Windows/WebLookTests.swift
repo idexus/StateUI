@@ -1970,6 +1970,107 @@ final class WebLookTests: XCTestCase {
                           "\(kind) lets the last choice escape without a way to reach it")
         }
     }
+
+    /// A menu opened in a sheet stands in the sheet's dialog, where the user's click reaches it.
+    func testAMenuOnASheetReceivesTheUsersClick() throws {
+        var chosen = 0
+        let host = WebRuntime.running(reducesMotion: true) {
+            Text("Under").sheet(
+                isPresented: State(wrappedValue: true).projectedValue
+            ) {
+                Menu("Export") {
+                    Button("PDF") { chosen += 1 }
+                }
+            }
+        }
+        defer { host.finish() }
+        let button = try XCTUnwrap(host.views(WebButtonView.self).first)
+        host.settle {
+            (try? WebBrowser.truth(
+                "!!e.closest('dialog[open]')", on: button.node)) == true
+        }
+        try WebBrowser.run("e.click()", on: button.node)
+        let row = "document.querySelector('.stateui-menu:popover-open [role=menuitem]')"
+        host.settle {
+            (try? WebBrowser.truth("!!\(row)", on: 0)) == true
+        }
+
+        let point = try XCTUnwrap(WebBrowser.evaluate("""
+            (() => {
+              const b = \(row), r = b.getBoundingClientRect();
+              return [r.left + r.width / 2, r.top + r.height / 2].join(',');
+            })()
+            """, on: 0)).split(separator: ",").compactMap { Double($0) }
+        XCTAssertEqual(point.count, 2)
+        guard point.count == 2 else { return }
+
+        XCTAssertTrue(try WebBrowser.truth("""
+            \(row).contains(document.elementFromPoint(\(point[0]), \(point[1])))
+            """, on: 0), "the menu is visible but its row is inert")
+
+        for kind in ["mousePressed", "mouseReleased"] {
+            WebBrowser.ask([
+                ("mouse", .words(kind)), ("x", .number(point[0])),
+                ("y", .number(point[1])),
+            ])
+        }
+        host.settle { chosen != 0 }
+        XCTAssertEqual(chosen, 1, "the sheet's menu took no click")
+    }
+
+    /// A popover its sheet comes with stands in the sheet's dialog too, where the user's click reaches it.
+    func testAPopoverItsSheetComesWithReceivesTheUsersClick() throws {
+        var chosen = 0
+        let host = WebRuntime.running(reducesMotion: true) {
+            Text("Under").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                Text("Draft").popover(isPresented: State(wrappedValue: true).projectedValue) {
+                    Button("Inside") { chosen += 1 }
+                }
+            }
+        }
+        defer { host.finish() }
+        let button = "[...document.querySelectorAll('button')].find((b) => b.innerText.trim() === 'Inside')"
+        host.settle { (try? WebBrowser.truth("!!\(button)?.closest(':popover-open')", on: 0)) == true }
+
+        XCTAssertTrue(try WebBrowser.truth("!!\(button)?.closest('dialog[open]')", on: 0), "it stands outside its sheet")
+        let point = try XCTUnwrap(WebBrowser.evaluate(
+            "(() => { const r = \(button).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2].join(','); })()",
+            on: 0)).split(separator: ",").compactMap { Double($0) }
+        for kind in ["mousePressed", "mouseReleased"] {
+            WebBrowser.ask([("mouse", .words(kind)), ("x", .number(point[0])), ("y", .number(point[1]))])
+        }
+        host.settle { chosen != 0 }
+        XCTAssertEqual(chosen, 1, "the sheet's popover took no click")
+    }
+
+    /// The sidebar button of a sheet's bar shows and hides the sheet's own sidebar.
+    func testASheetsSidebarToggleOpensItsOwnSidebar() throws {
+        let open = State(wrappedValue: false)
+        let host = WebRuntime.running(reducesMotion: true) {
+            Text("Under").sheet(
+                isPresented: State(wrappedValue: true).projectedValue
+            ) {
+                SidebarView {
+                    Text("Folders")
+                } detail: {
+                    NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                        Text("Draft")
+                    } destination: { _ in Text("Next") }
+                }
+                .showsSidebar(open.projectedValue)
+            }
+        }
+        defer { host.finish() }
+        let toggle = """
+            document.querySelector(
+              'dialog.stateui-sheet[open] header button:has(> [data-glyph=sidebar])')
+            """
+        host.settle { (try? WebBrowser.truth("!!\(toggle)", on: 0)) == true }
+        XCTAssertFalse(open.wrappedValue)
+        try WebBrowser.run("\(toggle).click()")
+        host.settle { open.wrappedValue }
+        XCTAssertTrue(open.wrappedValue, "the sheet's sidebar button did nothing")
+    }
 }
 
 /// A page with an action behind More on its window's bar and on the bar at its foot, its application giving the

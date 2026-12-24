@@ -114,7 +114,7 @@
             self.hidden = hidden
         }
 
-        if sheets.contains(where: { $0.visiblePage?.losesItsItems == true }) { Complaints.say(ChromeActions.sheetWithNoBarWords) }
+        if sheets.contains(where: \.losesItsItemsInASheet) { Complaints.say(ChromeActions.sheetWithNoBarWords) }
 
         let visible = sheets.last ?? arrangement
         if visible !== previousVisible {

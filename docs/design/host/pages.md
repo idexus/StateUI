@@ -257,8 +257,13 @@ the same native page - and presents and dismisses as its toolkit does.
 
 A sheet has no top bar of its own: a stack on its visible path brings one
 (`bringsABar`). A page alone in a sheet has no actions for one
-(`chromeActions`), whatever it declares, which is said once, as the window shows
-its sheets (`losesItsItems`). The bar at the page's foot is the page's, and shows
+(`chromeActions`), whatever it declares. Columns in a sheet differ by host: where
+each stands under a bar of its own - GTK, UIKit, Android - that bar shows its
+page's items; where the sheet has one bar, it shows them only as a stack brings
+it, both columns' on the Web, the visible page's on AppKit and WinUI. The host
+says which (`showsInASheetTheTopItems`), and an item shown on no bar takes no
+shortcut. Items a sheet leaves out are said once, as the window shows its sheets
+(`losesItsItemsInASheet`). The bar at the page's foot is the page's, and shows
 in a sheet too.
 
 ## A sheet's size
