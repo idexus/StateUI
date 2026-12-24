@@ -39,6 +39,19 @@ final class AndroidBarView: AndroidView, SearchHolding {
         var endButton = Navigation.none
         var actions: [AndroidMenus.Item] = []
         var menus: [AndroidMenus.Entry] = []
+        /// What each item is chosen for, in the order the menu numbers them.
+        var targets: [AndroidMenus.Target] = []
+    }
+
+    /// The number each thing the bar offers is chosen by, its own while the bar offers it: a menu left open chooses what its
+    /// row was shown for, though the bar's items are written anew under it.
+    /// Design: docs/design/platforms/android/pages.md#the-bar
+    private var numbers: [AndroidMenus.Target: Int32] = [:]
+    private var lastNumber: Int32 = 0
+
+    /// What the bar offers under `number`; nil for nothing it offers now.
+    func target(numbered number: Int) -> AndroidMenus.Target? {
+        numbers.first { $0.value == number }?.key
     }
 
     /// What the navigation button does when the user presses it.
@@ -160,8 +173,14 @@ final class AndroidBarView: AndroidView, SearchHolding {
             let bitmap = content.mark.flatMap(AndroidPictures.bitmap)
             withExtendedLifetime(bitmap) { Java.call(reference, JavaAPI.setBarMark, .object(bitmap?.reference)) }
         }
-        if changed(\.actions) || changed(\.menus) || changed(\.foreground) {
-            showActions(content.actions, menus: content.menus)
+        if changed(\.actions) || changed(\.menus) || changed(\.foreground) || changed(\.targets) {
+            let before = numbers
+            numbers = [:]
+            for target in content.targets where numbers[target] == nil {
+                if before[target] == nil { lastNumber += 1 }
+                numbers[target] = before[target] ?? lastNumber
+            }
+            showActions(content.actions, menus: content.menus, numbers: content.targets.map { numbers[$0]! })
         }
     }
 
@@ -201,15 +220,16 @@ final class AndroidBarView: AndroidView, SearchHolding {
 
     /// The actions as the bar's menu, each of the bar's groups a group of Android's menu, then the menus as its
     /// submenus behind the overflow, after a line where actions stand there too; an item chosen reaches
-    /// `onMenuChose` by its place among the items.
-    private func showActions(_ actions: [AndroidMenus.Item], menus: [AndroidMenus.Entry]) {
+    /// `onMenuChose` by its own of `numbers`.
+    private func showActions(_ actions: [AndroidMenus.Item], menus: [AndroidMenus.Entry], numbers: [Int32]) {
         let parted = !menus.isEmpty && actions.contains { !$0.onBar }
         let grouped = actions.enumerated().flatMap { place, action -> [AndroidMenus.Entry] in
             place > 0 && action.group != actions[place - 1].group ? [.separator, .item(action)] : [.item(action)]
         }
         let entries = grouped + (parted ? [.separator] : []) + menus
         AndroidMenus.encoded(entries) { kinds, texts, pictures in
-            Java.call(reference, JavaAPI.setBarActions, .object(kinds), .object(texts), .object(pictures))
+            Java.call(reference, JavaAPI.setBarActions, .object(kinds), .object(texts), .object(pictures),
+                      .object(Java.ints(numbers)))
         }
     }
 

@@ -11,6 +11,8 @@ import XCTest
 final class AndroidPagesTests: XCTestCase {
     static var allTests: [(String, (AndroidPagesTests) -> () throws -> Void)] {
         [
+            ("testTheStatusWordsFollowTheDetailColumnsTabBar", testTheStatusWordsFollowTheDetailColumnsTabBar),
+            ("testAnOpenToolbarPickerChoosesTheDocumentItShowed", testAnOpenToolbarPickerChoosesTheDocumentItShowed),
             ("testAFootBarsActionsStandClearOfTheSystemsSides", testAFootBarsActionsStandClearOfTheSystemsSides),
             ("testAScrollerKeepsClearAcrossItsStationaryAxis", testAScrollerKeepsClearAcrossItsStationaryAxis),
             ("testAPageWhoseContentIsHiddenStandsItsBars", testAPageWhoseContentIsHiddenStandsItsBars),
@@ -109,6 +111,69 @@ final class AndroidPagesTests: XCTestCase {
             showsTop.wrappedValue = true
             host.settle { attached() == 1 }
             XCTAssertEqual(attached(), 1, "the same page's action bar comes back")
+        }
+    }
+
+    /// The bar of tabs in a sidebar's detail stands under the system's status bar, whose words are read on it.
+    func testTheStatusWordsFollowTheDetailColumnsTabBar() throws {
+        try onMainActor {
+            let driver = AndroidDriver()
+            _ = driver.start(clock: nil, reducesMotion: true) {
+                SidebarView {
+                    Text("Folders")
+                } detail: {
+                    TabView([0, 1]) { index in
+                        Text("Page \(index)").pageTitle("Tab \(index)")
+                    }
+                    .barBackground(Color(red: 0, green: 0, blue: 128))
+                }
+            }
+            defer { driver.close() }
+            let host = try XCTUnwrap(driver.runtime)
+            driver.standUnderSystemBars(top: 24, bottom: 0)
+            driver.step()
+            let split = try XCTUnwrap(host.views(AndroidSidebarView.self).first)
+            XCTAssertTrue(split.detailColumn.showsBar)
+            XCTAssertEqual(split.detailColumn.bar.words, .light)
+            XCTAssertEqual(host.statusWords, .light,
+                           "the system drew dark words on the dark detail bar")
+        }
+    }
+
+    /// A bar's menu left open as its picker's options move chooses the value its row was shown for: Android keeps the native
+    /// items, and two documents of one name read alike.
+    func testAnOpenToolbarPickerChoosesTheDocumentItShowed() throws {
+        try onMainActor {
+            let documents = State(wrappedValue: ["Document#1", "Document#2"])
+            let chosen = State<String?>(wrappedValue: nil)
+            let host = AndroidRuntime.running(reducesMotion: true) {
+                NavigationStack(State(wrappedValue: [Int]()).projectedValue) {
+                    Text("Draft").toolbar {
+                        Picker(documents.wrappedValue, selection: chosen.projectedValue) {
+                            _ in "Document"
+                        }
+                        .placeholder("Choose")
+                    }
+                } destination: { _ in Text("Next") }
+            }
+            let stack = try XCTUnwrap(host.views(AndroidNavigationStackView.self).first)
+            let menu = try XCTUnwrap(Java.callObject(stack.bar.reference, TestMenus.getMenu))
+            let menus = Java.findClass("android/view/Menu")
+            let find = Java.method(menus, "findItem", "(I)Landroid/view/MenuItem;")
+            let submenu = Java.method(
+                Java.findClass("android/view/MenuItem"),
+                "getSubMenu", "()Landroid/view/SubMenu;")
+            let head = try XCTUnwrap(Java.callObject(menu, find, .int(1)))
+            let opened = JavaObject(try XCTUnwrap(Java.callObject(head, submenu)))
+            let choose = Java.method(menus, "performIdentifierAction", "(II)Z")
+
+            documents.wrappedValue.reverse()
+            host.runtime.pump.turn()
+
+            XCTAssertTrue(Java.callBool(opened.reference, choose, .int(3), .int(0)))
+            host.runtime.pump.turn()
+            XCTAssertEqual(chosen.wrappedValue, "Document#2",
+                           "the open toolbar menu chose the other document")
         }
     }
 

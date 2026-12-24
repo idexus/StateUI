@@ -87,11 +87,19 @@ hold of its own. Android numbers the items in the order the menu is written,
 so each item's place is given in that order: an action, the entries of a menu
 it opens there, and the overflow's menus after every action.
 
+A choice is told by a number of its own (`AndroidBarView.target(numbered:)`), kept
+while the bar offers the same thing: an element, and of a picker's row the number of
+its value. A menu left open keeps its native items while the bar's are written anew,
+and two documents of one name read alike, so a place would choose what another row
+has become. A menu that is written as it opens - a view's, a button's - keeps its own
+choices with it and tells the place.
+
 The window draws edge to edge, so the status bar stands over the band the
 window's bar paints under it, and its words follow that band as the bar's
 own words do (`BandTextColor.light`): light over a dark bar, dark over a light
 one, the theme's where the window's visible stack paints none or shows no
-bar (`AndroidRuntime.showStatusWords`, as the window shows and as a bar is
+bar. A page alone under its own bar and tabs in a sidebar's detail under the detail's
+bar are read the same (`AndroidRuntime.showStatusWords`, as the window shows and as a bar is
 shown again).
 
 ## The bar's search

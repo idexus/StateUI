@@ -60,9 +60,12 @@ final class StateUIMenus {
      * Adds the entries to `menu`: a submenu's entries follow it up to its END, and a separator starts a new
      * group, a line drawn between groups. `pictures` may be null; the picture of an item that cannot be chosen
      * is dimmed as the theme dims what is disabled, which Android does not do for a menu's picture. A bar's
-     * actions standing on it take `bar`, the bar's words' color, for their pictures; 0 leaves them as drawn.
+     * actions standing on it take `bar`, the bar's words' color, for their pictures; 0 leaves them as drawn. An item
+     * chosen is told by its number of `numbers`, by its place where there are none: Android keeps a menu open as it was
+     * opened, though the bar's items are written anew under it.
      */
-    static void fill(Context context, Menu menu, long view, int[] entries, String[] texts, Bitmap[] pictures, int bar) {
+    static void fill(
+            Context context, Menu menu, long view, int[] entries, String[] texts, Bitmap[] pictures, int bar, int[] numbers) {
         int error = errorColor(context);
         int dimmed = Math.round(255 * StateUIViews.disabledAlpha(context));
         ArrayDeque<Menu> outerMenus = new ArrayDeque<>();
@@ -100,7 +103,8 @@ final class StateUIMenus {
                             (entry & ON_BAR) != 0 ? MenuItem.SHOW_AS_ACTION_IF_ROOM | withText : MenuItem.SHOW_AS_ACTION_NEVER);
                     // Words on the bar stand as a label of their own, which nobody chooses.
                     if ((entry & LABEL) != 0 && (entry & ON_BAR) != 0) added.setActionView(label(context, added));
-                    int chosen = item++;
+                    int chosen = numbers == null ? item : numbers[item];
+                    item++;
                     added.setOnMenuItemClickListener(clicked -> {
                         StateUIHost.menuChose(view, chosen);
                         return true;

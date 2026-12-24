@@ -60,7 +60,7 @@ final class AndroidRuntime {
     /// Design: docs/design/platforms/android/pages.md#the-bar
     private(set) var statusWords = AndroidBarView.Words.platform
 
-    /// Gives the status bar the words of the bar under it - the window's visible stack's, where it shows one - as
+    /// Gives the status bar the words of the bar under it - the window's visible stack's, a page's own, a detail's - as
     /// the window shows and as a bar is shown again.
     func showStatusWords() {
         let arrangement = shownWindow.arrangement
@@ -68,7 +68,8 @@ final class AndroidRuntime {
         let alone = arrangement?.visiblePage.flatMap {
             $0.showsItsOwnBar && !$0.standsPastAnArrangementsInset(at: .top) ? $0 : nil
         }
-        let standalone = alone.map { AndroidBarView.Words(on: $0.barColors.background) } ?? .platform
+        let standalone = alone.map { AndroidBarView.Words(on: $0.barColors.background) }
+            ?? arrangement?.android.detailBarsWords ?? .platform
         let words = arrangement?.visibleNavigationStack.map { stack -> AndroidBarView.Words in
             // Past a top inset the bar stands below it, the window's own color under the status bar.
             guard stack.arrangedChildren.last?.showsTheStacksBar ?? true,

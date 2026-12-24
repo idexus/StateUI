@@ -226,16 +226,15 @@ extension AndroidElement {
                 Self.menuEntries(ButtonMenu.entries(of: item), items: &items))
         }
         content.menus = splitMenus + Self.menuEntries(menus, items: &items)
+        content.targets = items.map(\.target)
         return items
     }
 
-    /// Lets the user choose `items` on `bar`, each by its place.
+    /// Lets the user choose `items` on `bar`, each by the number the bar gave it.
     private static func offer(_ items: [AndroidMenus.Choice], on bar: AndroidBarView) {
         bar.items = items.map(\.element)
-        bar.onMenuChose = { index in
-            guard items.indices.contains(index) else { return }
-            items[index].choose()
-        }
+        let offered = Dictionary(items.map { ($0.target, $0) }) { first, _ in first }
+        bar.onMenuChose = { [weak bar] number in bar?.target(numbered: number).flatMap { offered[$0] }?.choose() }
     }
 
     /// The user pressed a stack's bar's button doing `what`: going back, closing the sheet, or showing the sidebar.
@@ -305,6 +304,14 @@ extension AndroidElement {
             guard let self, let split = view as? AndroidSidebarView else { return }
             changeSidebarVisibility(to: !split.isPresented)
         }
+    }
+
+    /// The words of the bar this sidebar view's detail stands under at the window's top; nil where it shows none there - an
+    /// inset around the sidebar view stands above it.
+    var detailBarsWords: AndroidBarView.Words? {
+        guard let split = view as? AndroidSidebarView, split.framesDetail, split.detailColumn.showsBar,
+              !element.arrangementSides.contains(where: { $0.shows && $0.side == .top }) else { return nil }
+        return split.detailColumn.bar.words
     }
 
     /// Whether this sidebar view's sidebar shows beside its detail, its toggle on its own bar.

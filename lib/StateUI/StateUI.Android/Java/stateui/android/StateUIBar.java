@@ -308,13 +308,13 @@ final class StateUIBar extends Toolbar implements View.OnClickListener {
      * The visible page's actions, in the order they show, as `StateUIMenus` writes a menu's entries; the search action
      * stays, so a search the user opened stays open.
      */
-    void setActions(int[] entries, String[] texts, Bitmap[] pictures) {
+    void setActions(int[] entries, String[] texts, Bitmap[] pictures, int[] numbers) {
         Menu menu = getMenu();
         for (int at = menu.size() - 1; at >= 0; at--) {
             int id = menu.getItem(at).getItemId();
             if (id != SEARCH_ITEM) menu.removeItem(id);
         }
-        StateUIMenus.fill(getContext(), menu, view, entries, texts, pictures, foreground);
+        StateUIMenus.fill(getContext(), menu, view, entries, texts, pictures, foreground, numbers);
     }
 
     /**

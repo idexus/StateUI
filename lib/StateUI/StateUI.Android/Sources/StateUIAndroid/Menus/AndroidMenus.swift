@@ -43,10 +43,19 @@ enum AndroidMenus {
         let element: MountedElement
         var row: MenuOption?
 
+        /// Whose choice it is, however the menu is written since.
+        @MainActor var target: Target { Target(mount: element.mount, option: row?.number) }
+
         /// Tells the element the user chose its item (`MountedElement.chosen`), or its row.
         @MainActor func choose() {
             if let row { element.android.choose(row) } else { element.android.choose() }
         }
+    }
+
+    /// What an item of a bar's menu is chosen for: its element, and of a picker's row the number of its value.
+    struct Target: Hashable {
+        let mount: UInt64
+        let option: Int?
     }
 
     /// Writes `entries` into `menu`, an item chosen reported to `view` by its place among the items.
@@ -55,7 +64,7 @@ enum AndroidMenus {
         encoded(entries) { kinds, texts, pictures in
             Java.callStatic(
                 JavaAPI.menus, JavaAPI.fillMenu, .object(AndroidRuntime.context), .object(menu),
-                .long(view.number), .object(kinds), .object(texts), .object(pictures), .int(0))
+                .long(view.number), .object(kinds), .object(texts), .object(pictures), .int(0), .object(nil))
         }
     }
 
