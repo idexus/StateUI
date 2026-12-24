@@ -8,9 +8,9 @@
   ],
   "files" : {
     "evidence.json" : "6214446a35fcc57799cc4bfa990b8c1173db8a7785c45fafb084c2b0ec7502ab",
-    "symbols.jsonl" : "9260ff086fc453a750a50589c42cb7e4800509274b92d072cac699c7650d613e"
+    "symbols.jsonl" : "ad74583a87bf203894ead972b261fa04f55e73e2e4b9f4fbb17e511a5836a8a4"
   },
-  "fingerprint" : "cc7552359de17e6fddcbc507c887da9f57951e4d9d6674830882e1e4211743c4",
+  "fingerprint" : "6cffc225ffb5956a1a62bf79cb19ee82f7d6f284a8271ccf8133f3185d749462",
   "schema" : 1,
   "swift" : "Apple Swift version 6.4.2 (swift-6.4.2-RELEASE)",
   "target" : "arm64-apple-macosx26.6",
