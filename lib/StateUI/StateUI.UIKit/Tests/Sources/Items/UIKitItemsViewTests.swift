@@ -253,6 +253,59 @@ final class UIKitItemsViewTests: XCTestCase {
         }
     }
 
+    /// The end is not reached by a layout guessing at it as the program turns a grid into a list, by many rows short of it or by
+    /// one, though its items are taken for lower ones until they are measured.
+    func testNoEndIsReachedAsAGridTurnsIntoAList() throws {
+        for (tall, row) in [(200.0, 12), (400, 17)] {
+            let isGrid = State(wrappedValue: true), reached = State(wrappedValue: 0)
+            let host = UIKitRuntime.running(reducesMotion: true) {
+                let grid = isGrid.wrappedValue
+                return ItemsView(Array(0..<60)) { Text("Item \($0)").height(tall) }
+                    .layout(grid ? .grid(minimumItemWidth: 90, spacing: 0) : .list())
+                    .onEndReached { reached.wrappedValue += 1 }
+                    .width(300).height(400)
+            }
+            defer { host.finish() }
+            let list = try XCTUnwrap(host.views(UIKitItemsView.self).first).collection
+            host.settle { !list.visibleCells.isEmpty }
+            for step in 1...row {
+                list.contentOffset.y = Double(step) * tall + 50
+                list.layoutIfNeeded()
+            }
+            for _ in 0..<3 { host.frame() }
+            XCTAssertEqual(reached.wrappedValue, 0, "at row \(row) of twenty, the last out of sight")
+
+            isGrid.wrappedValue = false
+            host.runtime.pump.turn()
+            for _ in 0..<5 { host.frame() }
+            XCTAssertEqual(reached.wrappedValue, 0, "at row \(row), its end only guessed at")
+        }
+    }
+
+    /// The same as the list grows narrower alone, no side of it turning.
+    func testNoEndIsReachedAsAListGrowsNarrower() throws {
+        let width = State(wrappedValue: 300.0), reached = State(wrappedValue: 0)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            let wide = width.wrappedValue
+            return Self.rows(60, footed: false).onEndReached { reached.wrappedValue += 1 }.width(wide).height(400)
+        }
+        defer { host.finish() }
+        let list = try XCTUnwrap(host.views(UIKitItemsView.self).first).collection
+        host.settle { !list.visibleCells.isEmpty }
+        // Two rows and a half short of its end: 60 rows of 80, 400 of them in sight.
+        for offset in stride(from: 80.0, to: 4_200, by: 80) + [4_200] {
+            list.contentOffset.y = offset
+            list.layoutIfNeeded()
+        }
+        for _ in 0..<3 { host.frame() }
+        XCTAssertEqual(reached.wrappedValue, 0, "short of its end")
+        width.wrappedValue = 200
+        host.runtime.pump.turn()
+        for _ in 0..<5 { host.frame() }
+        XCTAssertEqual(reached.wrappedValue, 0, "its end only guessed at")
+        XCTAssertEqual(list.contentOffset.y, 4_200, accuracy: 1, "where it stood")
+    }
+
     /// A LIST STANDS WHERE THE PROGRAM PUT IT, UIKIT'S OWN SETTLING UNDER WAY OR NOT: rows lower than their estimate shorten the
     /// list, and UIKit takes it back by as much over some frames - from wherever it stands then. A bar growing meanwhile found
     /// the last row under it.

@@ -54,15 +54,17 @@ layout insets its sections by the safe area unless told otherwise
 (`contentInsetsReference`), so a row under the bars counted them twice.
 
 A layout made anew takes every row for the estimate until it measures it, so
-rows below the list's sight stand in it for a moment. What the user sees is
-told once the list stands in its new layout (`tellShown`), or a list two rows
-short of its end would say its end was reached.
+rows below the list's sight stand in it for a moment. As the list's sides turn,
+what the user sees is told once the list stands in its new layout
+(`tellShown`), or a list two rows short of its end would say its end was
+reached.
 
 Rows measured lower than the estimate shorten the list, and UIKit takes a list
 standing at its end back by as much, over some frames. It takes it back from
 wherever it stands by then: a bar growing in those frames moved the list to
 its new end, and UIKit moved it off again, the last rows under the bar. So a
-new clearance ends that motion first - never the user's own.
+new clearance ends that motion first where the list stands at its end - never
+the user's own.
 
 A layout made again guesses every size it had measured, so the offset the list
 stood at is another item's: a list scrolled to its thirtieth row stood at its
