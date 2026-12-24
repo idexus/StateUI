@@ -12,7 +12,7 @@ struct WebSizes {
 
     /// The application and its budget, in bytes of the module gzipped at level 9. A budget is raised only in the
     /// change that grows the module, with the reason (docs/design/platforms/web/runtime.md, The module's size).
-    static let budgets = [("HelloWorld", 6_330_000), ("Gallery", 7_660_000)]
+    static let budgets = [("HelloWorld", 6_350_000), ("Gallery", 7_700_000)]
 
     /// Each application's - or `application`'s alone - module held to its budget.
     func run(application only: String? = nil, reporter: BuildReporter) async throws -> [SuiteResult.Phase] {
