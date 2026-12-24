@@ -84,7 +84,8 @@ A bar of tabs that only switches what one page shows is a [Picker](Picker.md) of
 ## Where platforms differ
 
 - A Mac shows the tabs in a row under the window's toolbar, an iPad at the top, a phone at the foot.
-- An iPhone shows five tabs; from the sixth on they are in the system's More list.
+- An iPhone shows up to five tabs. With six or more the first four stand beside the system's More, which lists the
+  others.
 
 ## On each host
 
