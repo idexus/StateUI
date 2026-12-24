@@ -564,9 +564,15 @@ final class UIKitDriver: HostDriver {
         guard let view = (element.native as? UIKitElement)?.view else {
             throw DriverCannot("read where \(element.type.name) stands")
         }
-        guard view.window != nil else { throw NotPlaced(element) }
+        guard Self.window(showing: view) != nil else { throw NotPlaced(element) }
         let frame = view.convert(view.bounds, to: nil)
         return Rect(x: frame.minX, y: frame.minY, width: frame.width, height: frame.height)
+    }
+
+    /// The window `view` shows in: none in a cell UIKit made ahead of a list's sight, which stands hidden until it shows.
+    private static func window(showing view: UIView) -> UIWindow? {
+        let cell = sequence(first: view, next: \.superview).first { $0 is UICollectionReusableView }
+        return cell?.isHidden == true ? nil : view.window
     }
 
     func drawnRect(of element: MountedElement) throws -> Rect {
@@ -574,7 +580,7 @@ final class UIKitDriver: HostDriver {
         guard let view = (element.native as? UIKitElement)?.view else {
             throw DriverCannot("read where \(element.type.name) is drawn")
         }
-        guard let window = view.window else { throw NotPlaced(element) }
+        guard let window = Self.window(showing: view) else { throw NotPlaced(element) }
         let drawn = view.convert(view.bounds, to: window)
         return Rect(x: drawn.minX, y: drawn.minY, width: drawn.width, height: drawn.height)
     }

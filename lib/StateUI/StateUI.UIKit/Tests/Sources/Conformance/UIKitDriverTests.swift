@@ -4,6 +4,8 @@
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIConformance
 @_spi(Host) import StateUIHost
+@testable import StateUIUIKit
+import UIKit
 import XCTest
 
 /// What the conformance driver reads of a page is what the display's next pass shows.
@@ -40,5 +42,27 @@ final class UIKitDriverTests: XCTestCase {
             driver.frame()
         }
         XCTAssertEqual(try driver.place(of: after).x - start, 60, accuracy: 0.5)
+    }
+
+    /// A cell UIKit makes ahead of the list's sight stands hidden until it shows: what it holds has no place yet.
+    func testWhatAHiddenCellHoldsHasNoPlaceYet() throws {
+        let driver = UIKitDriver()
+        defer { driver.close() }
+        let tree = driver.start(clock: nil, reducesMotion: true) {
+            ItemsView(0..<3) { Text("Item \($0)") }.width(200).height(200)
+        }
+        func text(in element: MountedElement) -> MountedElement? {
+            element.type == .text ? element : element.children.lazy.compactMap { text(in: $0) }.first
+        }
+        var words: MountedElement? { tree.root.flatMap { text(in: $0) } }
+        for _ in 0..<50 where words == nil || (try? driver.place(of: words!)) == nil { driver.step() }
+        let element = try XCTUnwrap(words)
+        let view = try XCTUnwrap((element.native as? UIKitElement)?.view)
+        let cell = try XCTUnwrap(sequence(first: view, next: \.superview).first { $0 is UICollectionViewCell })
+        XCTAssertNoThrow(try driver.place(of: element))
+
+        cell.isHidden = true
+        XCTAssertThrowsError(try driver.place(of: element)) { XCTAssertTrue($0 is NotPlaced) }
+        XCTAssertThrowsError(try driver.drawnRect(of: element)) { XCTAssertTrue($0 is NotPlaced) }
     }
 }
