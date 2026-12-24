@@ -13,7 +13,7 @@ extension VisualElement {
         modified {
             // Read as the element is described: the element is the reader, never the body that wrote it.
             $0.readsWhenDescribed(writing: property, reportedBy: event) { $0.properties[property] = .bool(read()) }
-            $0.addHandler(event) {
+            $0.addHandler(event, binding: property) {
                 if let moved = EventBuffer.current.value()?.bool {
                     write(moved)
                 }

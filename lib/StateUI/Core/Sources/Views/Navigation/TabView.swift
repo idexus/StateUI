@@ -81,17 +81,15 @@ public struct TabView<Tab: Hashable>: ElementView, BuiltInArrangement, BarElemen
             // The current page as its index among the children, and none where the state names no tab.
             // Design: docs/design/views/pages.md#tabs-report-an-index
             let changed = TabViewContract.selectedTabChanged.token
-            // A selection written before gives up its writes with its reading: the later wins, the observers stay.
-            node.events[changed]?.removeAll { $0.admits != nil }
-            node.events[TabViewContract.tabShownInstead.token] = nil
-            node.readsWhenDescribed(writing: TabViewContract.selectedTab.token, reportedBy: changed) { node in
+            let selected = TabViewContract.selectedTab.token
+            node.readsWhenDescribed(writing: selected, reportedBy: changed) { node in
                 node.admitsChoices(changed, of: DrivingState(state))
                 node.write(TabViewContract.selectedTab, ordered.firstIndex(of: state.wrappedValue) ?? -1)
             }
 
             // The tab the host shows where the state named one that went: the state follows it as the platform's,
             // which no observer hears; a state that cannot take it, or names a tab since, keeps its own.
-            node.addHandler(TabViewContract.tabShownInstead.token) {
+            node.addHandler(TabViewContract.tabShownInstead.token, binding: selected) {
                 guard let index = EventBuffer.current.value()?.int, ordered.indices.contains(index),
                       !ordered.contains(state.wrappedValue)
                 else { return }
@@ -101,7 +99,7 @@ public struct TabView<Tab: Hashable>: ElementView, BuiltInArrangement, BarElemen
             // The user's selection, as that index: the tab the state holds, chosen again, and one it takes nowhere are
             // heard by none; another is written before any handler runs, whichever was written first - as the user's: a
             // converted state's way back takes it as a gesture's, never as a program's write.
-            node.addAdmission(changed) { payload in
+            node.addAdmission(changed, binding: selected) { payload in
                 guard let index = payload?.first?.int, ordered.indices.contains(index), ordered[index] != state.wrappedValue
                 else { return false }
                 return state.put(ordered[index], origin: .choice)

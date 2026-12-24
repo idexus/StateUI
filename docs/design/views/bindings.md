@@ -116,7 +116,10 @@ road calls. A value stated later gives up every earlier road
 (`Node.givesUp`): `.width($w).width(100)` stands at 100, no channel follows
 `$w` and a write of it describes nothing again. A state later takes over the
 states an earlier modifier carried or read the member from (`Node.takesOver`):
-`.splitLength($a).splitLength($b)` reads `$b` alone. What a parent writes on a
+`.splitLength($a).splitLength($b)` reads `$b` alone. A handler that writes the
+binding back says whose member it writes (`GatedHandler.binding`) and goes
+with it, so the user's move lands on the later state alone; what the author
+hears and a report `into:` a state say none and stay. What a parent writes on a
 composed view comes after the view's own body, member by member. A style's
 value stands under the control's own, so it never takes a member a state
 carries; a read the library makes for itself - a page's language, a split's

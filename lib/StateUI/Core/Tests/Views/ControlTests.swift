@@ -679,6 +679,50 @@ final class ControlTests: XCTestCase {
         XCTAssertEqual(text.children.filter { $0.type == ContextMenuContract.nodeType }.count, 1)
     }
 
+    /// The later `isOpen` wins whole, a state's or a value's: the state before it is no longer written, and what hears
+    /// the control open hears it wherever it was written.
+    func testOnlyTheLastIsOpenIsWritten() throws {
+        let first = State(wrappedValue: false)
+        let last = State(wrappedValue: false)
+        var heard = 0
+        let picker = Picker(["Small", "Large"], selection: State(wrappedValue: "Small").projectedValue)
+            .onOpened { heard += 1 }
+            .isOpen(first.projectedValue)
+
+        for (node, wins) in [(picker.isOpen(last.projectedValue).node, true), (picker.isOpen(false).node, false)] {
+            last.wrappedValue = false
+            let renders = Renders()
+            let patch = renders.settled(node)
+            XCTAssertTrue(renders.fire(try XCTUnwrap(patch.events?["opened"])))
+
+            XCTAssertFalse(first.wrappedValue, "the superseded state was written")
+            XCTAssertEqual(last.wrappedValue, wins)
+        }
+        XCTAssertEqual(heard, 2)
+    }
+
+    /// A picker of a moment given a day or a time of its own later no longer asks the moment: one that takes no choice
+    /// refuses none of the later state's.
+    func testAMomentWrittenOverRefusesNoChoice() throws {
+        let beyond = State(wrappedValue: Date(timeIntervalSince1970: 1e18))
+        let day = State(wrappedValue: LocalDate(year: 2026, month: 10, day: 18))
+        let time = State(wrappedValue: LocalTime(hour: 9, minute: 30))
+        var heard: [String] = []
+
+        let date = DatePicker(beyond.projectedValue).date(day.projectedValue).onDateChanged { _ in heard.append("date") }
+        let clock = TimePicker(beyond.projectedValue).time(time.projectedValue).onTimeChanged { _ in heard.append("time") }
+        for (node, event, chosen) in [
+            (date.node, EventKey.dateChanged, LocalDate(year: 2026, month: 10, day: 19).memberValue),
+            (clock.node, .timeChanged, LocalTime(hour: 10, minute: 0).memberValue),
+        ] {
+            let renders = Renders()
+            let patch = renders.settled(node)
+            XCTAssertTrue(renders.fire(try XCTUnwrap(patch.events?[event]), with: [chosen]))
+        }
+
+        XCTAssertEqual(heard, ["date", "time"])
+    }
+
     /// A picker opened by a state is closed by the user into that state: `isOpen($x)` goes both ways.
     func testAPickerClosedByTheUserWritesItsState() {
         let showing = State(wrappedValue: true)

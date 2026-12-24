@@ -286,8 +286,8 @@ extension ElementView {
         opened: ElementEvent<Owner, Void>, closed: ElementEvent<Owner, Void>
     ) -> Self {
         twin(property, carrying: state).modified {
-            $0.addHandler(opened.token) { if !state.wrappedValue { state.wrappedValue = true } }
-            $0.addHandler(closed.token) { if state.wrappedValue { state.wrappedValue = false } }
+            $0.addHandler(opened.token, binding: property.token) { if !state.wrappedValue { state.wrappedValue = true } }
+            $0.addHandler(closed.token, binding: property.token) { if state.wrappedValue { state.wrappedValue = false } }
         }
     }
 }

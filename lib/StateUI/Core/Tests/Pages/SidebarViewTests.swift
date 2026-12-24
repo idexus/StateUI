@@ -209,6 +209,22 @@ final class SidebarViewTests: XCTestCase {
         XCTAssertTrue(menu.wrappedValue)
     }
 
+    /// The later `.showsSidebar` wins whole: the user's way in and out is written to its state alone.
+    func testOnlyTheLastSidebarBindingIsWritten() throws {
+        let first = State(wrappedValue: true)
+        let last = State(wrappedValue: true)
+        let renders = Renders()
+        let patch = renders.settled(
+            SidebarView { Text("Sidebar") } detail: { Text("Detail") }
+                .showsSidebar(first.projectedValue)
+                .showsSidebar(last.projectedValue)
+                .node)
+
+        XCTAssertTrue(renders.fire(patch.events?["showsSidebarChanged"] ?? -1, with: [.bool(false)]))
+        XCTAssertFalse(last.wrappedValue)
+        XCTAssertTrue(first.wrappedValue, "the superseded binding was written")
+    }
+
     /// And a report saying what the binding already holds writes nothing -
     /// the rule that keeps a flyout the AUTHOR opened to one render.
     func testAReportOfWhatIsAlreadyTrueWritesNothing() {

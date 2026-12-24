@@ -33,6 +33,8 @@ extension TimePicker {
         self = TimePicker().time(state.edited(
             "time", unshown: LocalTime(hour: 0, minute: 0), read: DeviceMoment.time, lay: DeviceMoment.moment(_:at:)))
         // A moment gone, or one the calendar cannot show, takes no choice, not even of what the picker showed before.
-        node.addAdmission(.timeChanged) { _ in state.reaches() && DeviceMoment.time(at: state.standing) != nil }
+        node.addAdmission(.timeChanged, binding: TimePickerContract.time.token) { _ in
+            state.reaches() && DeviceMoment.time(at: state.standing) != nil
+        }
     }
 }

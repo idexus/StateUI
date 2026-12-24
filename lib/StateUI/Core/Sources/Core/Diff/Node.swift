@@ -340,12 +340,16 @@ public struct Node {
         takesOver(property)
     }
 
-    /// Gives up the states an earlier modifier carried or read `property` from, for a state a later one does; a value
-    /// stated earlier stays beneath it, shown where the state has none.
+    /// Gives up the states an earlier modifier carried, read or wrote `property` by, for a state a later one does; a
+    /// value stated earlier stays beneath it, shown where the state has none.
     /// Design: docs/design/views/bindings.md#a-later-modifier-wins
     mutating func takesOver(_ property: PropertyKey) {
         driven[property] = nil
         describedReads.removeAll { $0.property == property }
+        for (event, handlers) in events where handlers.contains(where: { $0.binding == property }) {
+            let staying = handlers.filter { $0.binding != property }
+            events[event] = staying.isEmpty ? nil : staying
+        }
     }
 
     /// Takes the values and channels `later` sets over its own, `taken` of them, as a later modifier's are taken: a
@@ -450,10 +454,14 @@ public struct Node {
     }
 
     /// Says, beside the event's handlers, whether an event carrying a payload runs them: none runs for one `admits`
-    /// refuses, and no gate is taken.
+    /// refuses, and no gate is taken. `binding` is the member whose binding it writes, where it writes one.
     /// Design: docs/design/core/runs.md#an-event-that-changes-nothing
-    mutating func addAdmission(_ event: EventKey, _ admits: @escaping @MainActor ([MemberValue]?) -> Bool) {
-        events[event, default: []].append(GatedHandler(admitting: admits))
+    mutating func addAdmission(
+        _ event: EventKey, binding: PropertyKey? = nil, _ admits: @escaping @MainActor ([MemberValue]?) -> Bool
+    ) {
+        var handler = GatedHandler(admitting: admits)
+        handler.binding = binding
+        events[event, default: []].append(handler)
     }
 
     /// Admits the choices `event` reports while `state` lends the fields this description shows: the user chose from what
@@ -465,9 +473,14 @@ public struct Node {
         events[event, default: []].insert(GatedHandler(admitting: { _ in state.choiceFields == shown }), at: 0)
     }
 
-    /// The same, for a step - a handler that does not await, which passes no gate.
-    mutating func addHandler(_ event: EventKey, _ handler: @escaping @MainActor () throws -> Void) {
-        events[event, default: []].append(GatedHandler(step: handler))
+    /// The same, for a step - a handler that does not await, which passes no gate; `binding` is the member whose binding
+    /// it writes, where it writes one.
+    mutating func addHandler(
+        _ event: EventKey, binding: PropertyKey? = nil, _ step: @escaping @MainActor () throws -> Void
+    ) {
+        var handler = GatedHandler(step: step)
+        handler.binding = binding
+        events[event, default: []].append(handler)
     }
 
     /// Takes `handlers` for `event` after any it already has - what is written on a composed view, moved onto

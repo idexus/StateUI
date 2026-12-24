@@ -12,6 +12,11 @@ struct GatedHandler {
     /// Design: docs/design/core/runs.md#an-event-that-changes-nothing
     let admits: (@MainActor ([MemberValue]?) -> Bool)?
 
+    /// The member whose binding it writes, given up with it as a later modifier sets the member; nil for what an author
+    /// hears and for a report.
+    /// Design: docs/design/views/bindings.md#a-later-modifier-wins
+    var binding: PropertyKey?
+
     init(run: @escaping EventHandler, policy: GatePolicy) {
         self.run = run
         self.policy = policy

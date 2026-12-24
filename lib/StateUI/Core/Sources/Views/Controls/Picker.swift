@@ -139,7 +139,7 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
         }
         // The event says another value was selected: a choice of the value it holds, of a place no value stands at, or one its
         // state takes nowhere - a row gone, a value refused - wakes no handler. The write comes first, so each reads it there.
-        node.addAdmission(.selectedIndexChanged) { payload in
+        node.addAdmission(.selectedIndexChanged, binding: .selectedIndex) { payload in
             guard let place = payload?.first?.int, items.indices.contains(place), read() != items[place] else { return false }
             return write(items[place])
         }
