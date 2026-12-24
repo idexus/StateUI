@@ -287,6 +287,31 @@ final class TestClockTests: XCTestCase {
         XCTAssertEqual(try window.element("c").frame().y, 40)
         try await window.close()
     }
+
+    /// A child moved in a sheet travels as one on the page does.
+    func testAChildMovedInASheetTravelsAsTheClockAdvances() async throws {
+        let order = State(wrappedValue: ["a", "b", "c"])
+        let clock = TestClock()
+        let layout = TestLayout(size: Size(width: 200, height: 200))
+        let window = try await TestWindow(configuration: .init(layout: layout), clock: clock) {
+            Text("Under").sheet(isPresented: State(wrappedValue: true).projectedValue) {
+                VStack {
+                    ForEach(order.wrappedValue, id: \.self) { name in
+                        Text(name).width(200).height(40).accessibilityIdentifier(name)
+                    }
+                }
+            }
+        }
+        let moved = try window.element("c")
+        let stood = try moved.frame().y
+        order.wrappedValue = ["c", "a", "b"]
+        try await window.flush()
+        XCTAssertEqual(try moved.frame().y, stood, "a flush moves no time")
+        try await clock.advance(by: .milliseconds(50))
+        let between = try moved.frame().y
+        XCTAssertTrue(between < stood && between > stood - 80, "\(between)")
+        try await window.close()
+    }
 }
 
 /// Rows 200 points wide in `order`, each its name's words 40 points wide in its middle.

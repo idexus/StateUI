@@ -10,7 +10,12 @@ extension ToolkitlessDriver {
         let size = layout?.size
         let room = size.map { Rect(x: 0, y: 0, width: $0.width, height: $0.height) }
         let measurements = InsetMeasurements()
-        TestPlacement(element: root, layout: layout, measurements: measurements).stand(at: room, holder: nil, in: runtime)
+        // What stands over the windows is stood after the pass and keeps its places through it: a movement sets out from them.
+        let over = Set(root.windows.compactMap { presentations[$0.mount] }.flatMap { shown in
+            shown.overlays + shown.sheets.compactMap { $0.enclosing(type: .sheet) } + shown.sheetOverlays.flatMap(\.overlays)
+        }.map(\.mount))
+        TestPlacement(element: root, layout: layout, measurements: measurements, over: over)
+            .stand(at: room, holder: nil, in: runtime)
         // The sheets stand over the window, and the overlays over it or over their sheet, whichever view declares them.
         for window in root.windows {
             guard let shown = presentations[window.mount] else { continue }
@@ -20,7 +25,7 @@ extension ToolkitlessDriver {
                 guard let view = owner.native as? ToolkitlessView else { continue }
                 let bounds = view.placed.map { Rect(x: 0, y: 0, width: $0.width, height: $0.height) }
                 for layer in laid {
-                    TestPlacement(element: layer, layout: layout, measurements: measurements)
+                    TestPlacement(element: layer, layout: layout, measurements: measurements, over: over)
                         .stand(at: bounds, holder: view, in: runtime)
                 }
             }
@@ -37,6 +42,8 @@ extension ToolkitlessDriver {
     let layout: TestLayout?
     /// What this pass measured of an inset chain's views.
     let measurements: InsetMeasurements
+    /// The sheets and the overlays in sight, by their mounts, which the pass passes over: `arrange` stands them.
+    let over: Set<UInt64>
     /// The places of the inset chain this view stands on the path of; nil off any.
     var chain: InsetChainPlaces? = nil
     var values: LayoutValues { element.layoutValues }
@@ -62,13 +69,13 @@ extension ToolkitlessDriver {
 
     /// `element`, placed by the same pass.
     private func standing(_ element: MountedElement) -> Self {
-        Self(element: element, layout: layout, measurements: measurements)
+        Self(element: element, layout: layout, measurements: measurements, over: over)
     }
 
     /// Measures `view` once for each proposal this pass.
     private func measured(_ view: MountedElement, _ width: Double?, _ height: Double?) -> Size {
         measurements.size(of: view, width: width, height: height) {
-            Self(element: view, layout: layout, measurements: measurements).size(offered: width, height: height)
+            Self(element: view, layout: layout, measurements: measurements, over: over).size(offered: width, height: height)
         }
     }
     var padding: Insets { element.value(.padding).flatMap(Insets.init(memberValue:)) ?? Insets(0) }
@@ -146,13 +153,13 @@ extension ToolkitlessDriver {
             let across = list.items.layout.isAcross
             let viewport = layout == nil ? nil : (room ?? .zero)
             list.display(width: viewport?.width ?? values.width, height: viewport?.height ?? values.height) { item, cross in
-                Self(element: item, layout: layout, measurements: measurements).size(offered: across ? nil : cross, height: across ? cross : nil)
+                Self(element: item, layout: layout, measurements: measurements, over: over).size(offered: across ? nil : cross, height: across ? cross : nil)
             }
             if let bounds {
                 let rows = list.places(in: bounds)
                 for row in rows {
                     (row.item.native as? ToolkitlessView)?.estimatedRow = row.estimated
-                    Self(element: row.item, layout: layout, measurements: measurements).stand(at: row.place, holder: view, in: runtime)
+                    Self(element: row.item, layout: layout, measurements: measurements, over: over).stand(at: row.place, holder: view, in: runtime)
                 }
                 list.items.showing(rows.compactMap { list.items.identity(of: $0.item) })
             }
@@ -226,8 +233,8 @@ extension ToolkitlessDriver {
                               natural: { child.size(offered: $0) }, enter: nil)
             child.layOut(in: Size(width: place.width, height: place.height), in: runtime)
         }
-        for slot in declared {
-            // An overlay or a sheet out of sight stands nowhere; those in sight are stood after the pass (`arrange`).
+        for slot in declared where !over.contains(slot.mount) {
+            // An overlay or a sheet out of sight stands nowhere.
             let place = [.overlay, .sheet].contains(slot.type) ? nil : around?.insets.first { $0.inset === slot }?.frame ?? bounds
             standing(slot).stand(at: place, holder: view, in: runtime)
         }
