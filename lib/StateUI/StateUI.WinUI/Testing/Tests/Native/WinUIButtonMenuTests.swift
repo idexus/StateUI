@@ -46,6 +46,35 @@ final class WinUIButtonMenuTests: XCTestCase {
         }
     }
 
+    /// WinUI turns a checked item over as it is chosen: a setting of the menu bar whose turn the program takes back is shown
+    /// as the tree says.
+    func testASettingOfTheMenuBarTakenBackIsShownUnchecked() throws {
+        try onUIThread {
+            let ruler = State(wrappedValue: false)
+            var heard: [Bool] = []
+            let host = WinUIRuntime.running {
+                Text("Page").menuBar {
+                    Menu("View") {
+                        Toggle("Ruler", isOn: ruler.projectedValue)
+                            .onToggled { heard.append($0); ruler.wrappedValue = false }
+                    }
+                }
+            }
+            let window = try XCTUnwrap(host.window)
+            host.settle { window.menuBarStands }
+            let checked = { WinUIStrings.read { stateui_winui_menus_items(window.menuBar.handle, "checked", $0, $1) } }
+            XCTAssertEqual(checked(), "0")
+
+            for turn in 1...2 {
+                stateui_winui_menus_choose(window.menuBar.handle, 0)
+                host.settle { heard.count == turn }
+                for _ in 0..<4 { host.step() }
+                XCTAssertEqual(checked(), "0", "checked, though its state is off")
+            }
+            XCTAssertEqual(heard, [true, true])
+        }
+    }
+
     /// A bar's button is WinUI's control for how it opens its menu: a split one a SplitButton - its click its own,
     /// its arrow the menu's - one whose click opens it with its arrow a DropDownButton, beside WinUI's bar buttons
     /// for a click with none and for a held one.

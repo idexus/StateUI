@@ -383,13 +383,12 @@ namespace {
     }
 
     /// Dresses the button behind "more" of the action at `index` - an action's or a setting's: its place in the list,
-    /// which a press tells and a reader names it by, its words, whether it can be chosen, its identifier, its picture
+    /// which a reader names it by, its words, whether it can be chosen, its identifier, its picture
     /// with its words beside it only where it says so - else they name it to Narrator and in its tip - and its keys.
     template <typename Button>
     void dressAction(
-        Button const &button, xaml::FrameworkElement const &owner, int64_t view, int32_t index, char const *words,
-        char const *identifier, char const *icon, bool showsWords, bool enabled, int32_t key, int32_t modifiers,
-        bool givesWay
+        Button const &button, xaml::FrameworkElement const &owner, int32_t index, char const *words, char const *identifier,
+        char const *icon, bool showsWords, bool enabled, int32_t key, int32_t modifiers, bool givesWay
     ) {
         button.Tag(winrt::box_value(index));
         button.Label(text(words));
@@ -588,7 +587,7 @@ void stateui::setActions(
             if (states[index] >= 0) {
                 controls::AppBarToggleButton toggle;
                 hearSetting(toggle, states[index] == 1, view, index);
-                dressAction(toggle, owner, view, index, texts[index], identifiers[index], icons[index], words[index],
+                dressAction(toggle, owner, index, texts[index], identifiers[index], icons[index], words[index],
                             enabled[index], keys[index], modifiers[index], givesWay[index]);
                 button = toggle;
             } else {
@@ -596,7 +595,7 @@ void stateui::setActions(
                 action.Click(guarded("handling Click", [view, index](IInspectable const &, xaml::RoutedEventArgs const &) {
                     callbacks.chosen(view, index);
                 }));
-                dressAction(action, owner, view, index, texts[index], identifiers[index], icons[index], words[index],
+                dressAction(action, owner, index, texts[index], identifiers[index], icons[index], words[index],
                             enabled[index], keys[index], modifiers[index], givesWay[index]);
                 if (destructive[index])
                     markDestructive(action, {L"AppBarButtonForeground", L"AppBarButtonForegroundPointerOver",

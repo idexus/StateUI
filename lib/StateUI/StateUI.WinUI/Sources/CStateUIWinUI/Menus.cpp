@@ -113,8 +113,12 @@ namespace {
                     item.KeyboardAccelerators().Append(held);
                 }
                 item.Click(guarded("handling Click",
-                    [view = view, snapshot = snapshot, place = chosen++, group = rows](
-                        IInspectable const &, xaml::RoutedEventArgs const &) {
+                    [view = view, snapshot = snapshot, place = chosen++, group = rows, kind](
+                        IInspectable const &sender, xaml::RoutedEventArgs const &) {
+                    // WinUI turned a setting over by itself: it stands as the tree says, which writes the menu again as that
+                    // moves.
+                    if (!group && kind != StateUIMenuEntryItem)
+                        sender.as<controls::ToggleMenuFlyoutItem>().IsChecked(kind == StateUIMenuEntryItemOn);
                     callbacks.menuChosen(view, snapshot.get(), place);
                     // A row checks itself as it is chosen: its group stands as written until the menu is written again,
                     // which a choice the tree took has done by now.

@@ -1570,7 +1570,7 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   its bars changing: on a Mac, an iPad, Linux and a wide Android screen it stands as large as the page asks now, a row that
   faded out included.
 - **A setting on a bar shows what its state holds.** On a Mac at a page's foot, and on Linux and Windows, a `Toggle` on a
-  bar stood turned over after `.onToggled` took the turn back, or its state refused it.
+  bar stood turned over after `.onToggled` took the turn back, or its state refused it; on Windows one in the menu bar too.
 - **A list leaving in the middle of a glide stays where it is seen on Windows.** While the application was busy it jumped
   back.
 - **In a browser a day typed past the limit chooses nothing** where the field stands at the limit already: the day its

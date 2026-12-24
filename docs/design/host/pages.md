@@ -475,7 +475,9 @@ choice is told. The state may then stand where it was: a handler took the turn b
 the binding is one way, the choice was refused. Nothing of the item moved, so no bar
 is drawn again, and the button would show the opposite of its state. So each of the
 three puts the button back as the tree says before it tells the choice, and a state
-that took the turn makes another button. UIKit leaves a bar's item where it stands
+that took the turn makes another button. WinUI turns a menu's checked item over the
+same way, and the same is done there; the other hosts' menus take their marks from the
+tree. UIKit leaves a bar's item where it stands
 (measured on iOS 27 with the pointer), Android and the Web draw theirs from the tree.
 
 ## A bar with no room

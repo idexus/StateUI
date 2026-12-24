@@ -190,7 +190,13 @@ final class WinUIItemsViewTests: XCTestCase {
 
             shown.wrappedValue = false
             host.runtime.pump.turn()
-            for _ in 0..<20 { host.step() }
+            var seen = [list.standing.offset.y]
+            for _ in 0..<20 {
+                Thread.sleep(forTimeInterval: 0.02)
+                host.step()
+                seen.append(list.standing.offset.y)
+            }
+            XCTAssertEqual(seen, seen.sorted(), "it never goes back")
             XCTAssertGreaterThan(list.standing.offset.y, heard + 5, "where the glide brought it")
             XCTAssertLessThan(list.standing.offset.y, 559, "on its way still")
         }
