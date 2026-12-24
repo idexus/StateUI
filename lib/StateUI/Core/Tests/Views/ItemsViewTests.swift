@@ -4,6 +4,7 @@
 // The items of an ItemsView as the core sends them: every identity in order,
 // and only the entries a host holds in its cells built - each on its own.
 
+import Observation
 import XCTest
 
 @_spi(Host) @testable import StateUI
@@ -634,6 +635,29 @@ final class ItemsViewTests: XCTestCase {
         renders.fire(try XCTUnwrap(list.events?[.selectedItemsChanged]), with: [.strings([ids[7]])])
         XCTAssertEqual(heard.values, [], "a selection written nowhere was announced")
     }
+
+    /// Rows selected on the model shown before the owner took another edit neither.
+    func testRowsSelectedBeforeTheReplacementModelIsShownEditNeither() throws {
+        let (first, second) = (Shelf(), Shelf())
+        let owner = State(wrappedValue: first)
+        var heard = 0
+        let renders = Renders()
+        let patch = renders.render(
+            ItemsView(1...3) { Text("\($0)") }.selection(owner.projectedValue.chosen).onSelectionChanged { heard += 1 }.node)
+        let event = try XCTUnwrap(patch.events?[.selectedItemsChanged])
+        let ids = try itemIdentities(in: patch)
+
+        Renderer.shared.clearInvalidation()
+        owner.wrappedValue = second
+        XCTAssertTrue(renders.fire(event, with: [.strings([ids[1]])]))
+        XCTAssertEqual([first.chosen, second.chosen], [nil, nil], "a choice made on the first shelf edited its replacement")
+        XCTAssertEqual(heard, 0)
+
+        renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertTrue(renders.fire(event, with: [.strings([ids[1]])]))
+        XCTAssertEqual([first.chosen, second.chosen], [nil, 2])
+        XCTAssertEqual(heard, 1)
+    }
 }
 
 /// A value whose words are the same for every value - told apart by itself alone.
@@ -733,3 +757,8 @@ private struct Counted: Hashable {
     func hash(into hasher: inout Hasher) { hasher.combine(value) }
 }
 
+/// A model of somebody else's, holding what the user chooses.
+@MainActor @Observable
+private final class Shelf {
+    var chosen: Int?
+}

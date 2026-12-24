@@ -90,6 +90,10 @@ extension State {
         /// What makes this storage the source of one part of another state; nil for a state of its own.
         var partOf: PartTie<Value>?
 
+        var fieldLent: FieldIdentity? {
+            partOf.flatMap { tie in tie.owner.map(tie.road.field(in:)) }
+        }
+
         /// The part's source this storage is the picture of, which lives while the storage does.
         var ofSource: AnyObject?
 

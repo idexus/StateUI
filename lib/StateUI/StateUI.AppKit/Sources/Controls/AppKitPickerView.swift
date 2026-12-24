@@ -101,8 +101,12 @@ final class AppKitPickerView: NSView, AppKitHidingContents, NSMenuDelegate {
             let write = written.write(items, selectedIndex: selectedIndex, selectedIndexChanged: writeSelection)
             if let choices = write.options {
                 button.removeAllItems()
-                button.addItems(withTitles: choices.map(\.words))
-                for (item, choice) in zip(button.itemArray, choices) { item.image = choice.glyph(picture, tinted: false) }
+                // Into its menu: the button's own way takes away the item that had the same words, and two values may.
+                for choice in choices {
+                    let item = NSMenuItem(title: choice.words, action: nil, keyEquivalent: "")
+                    item.image = choice.glyph(picture, tinted: false)
+                    button.menu?.addItem(item)
+                }
                 button.menu?.delegate = self
             }
 

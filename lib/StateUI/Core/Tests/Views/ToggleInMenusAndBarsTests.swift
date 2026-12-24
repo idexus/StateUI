@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 Paweł Krzywdziński and Contributors
 // SPDX-License-Identifier: Apache-2.0
 
+import Observation
 import XCTest
 @_spi(Host) @testable import StateUI
 
@@ -310,10 +311,60 @@ final class ToggleInMenusAndBarsTests: XCTestCase {
                                    with: [.bool(true)]))
         XCTAssertEqual(heard, 0, "the missing setting sent a turn")
     }
+
+    /// A setting written for a menu or a bar itself refuses what a toggle projected there does.
+    func testTheHostsOwnSettingConstructorsRefuseTheSameChoices() throws {
+        let source = State(wrappedValue: false)
+        let readOnly = source.projectedValue.convert { $0 }
+        var heard = 0
+        let nodes = [
+            MenuToggle("Lock", isOn: readOnly)
+                .onToggled { _ in heard += 1 }.node,
+            ToolbarToggle("Lock", isOn: readOnly)
+                .onToggled { _ in heard += 1 }.node,
+        ]
+        for node in nodes {
+            let renders = Renders()
+            let patch = renders.render(node)
+            XCTAssertTrue(renders.fire(
+                try XCTUnwrap(patch.events?[.toggled]), with: [.bool(true)]))
+        }
+        XCTAssertFalse(source.wrappedValue)
+        XCTAssertEqual(heard, 0, "the host's setting announced a refused turn")
+    }
+
+    /// A setting turned in a menu on the model shown before the owner took another edits neither.
+    func testASettingTurnedBeforeTheReplacementModelIsShownEditsNeither() throws {
+        let (first, second) = (Shelf(), Shelf())
+        let owner = State(wrappedValue: first)
+        var heard = 0
+        let renders = Renders()
+        let patch = renders.render(Text("Row").contextMenu {
+            Toggle("Lock", isOn: owner.projectedValue.locked).onToggled { _ in heard += 1 }.id("lock")
+        }.node)
+        let event = try XCTUnwrap(patch.subtree.first { $0.id == .named("lock") }?.events?[.toggled])
+
+        Renderer.shared.clearInvalidation()
+        owner.wrappedValue = second
+        XCTAssertTrue(renders.fire(event, with: [.bool(true)]))
+        XCTAssertEqual([first.locked, second.locked], [false, false], "a choice made on the first shelf edited its replacement")
+        XCTAssertEqual(heard, 0)
+
+        renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertTrue(renders.fire(event, with: [.bool(true)]))
+        XCTAssertEqual([first.locked, second.locked], [false, true])
+        XCTAssertEqual(heard, 1)
+    }
 }
 
 /// Two settings of a view, held as one state.
 private struct ViewSettings: Equatable {
     var ruler = false
     var grid = true
+}
+
+/// A model of somebody else's, holding what the user chooses.
+@MainActor @Observable
+private final class Shelf {
+    var locked = false
 }

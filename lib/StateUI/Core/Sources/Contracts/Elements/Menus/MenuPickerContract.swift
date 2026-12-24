@@ -14,11 +14,6 @@ public enum MenuPickerContract: ElementContract {
         AutomationElementContract.self, EnabledElementContract.self, ChoiceElementContract.self,
     ]
 
-    /// A number raised each time the values behind the options move, whatever their captions say: a row chosen from
-    /// the menu made under another number stands for nothing.
-    @_spi(Host) public static let optionsVersion = ElementProperty<Self, Int>(
-        "optionsVersion", layer: .structure, travels: false, cleared: false)
-
-    /// The element's own members.
-    public static let members: [any ContractMember] = [optionsVersion]
+    /// It declares no member of its own.
+    public static let members: [any ContractMember] = []
 }

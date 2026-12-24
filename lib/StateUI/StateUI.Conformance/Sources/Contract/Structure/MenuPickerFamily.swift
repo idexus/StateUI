@@ -227,7 +227,7 @@
                 s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), 1, "the row the tree says checked")
             },
             ConformanceCase("aRowShownBeforeItsOptionsMovedChoosesNothing", proves: [
-                VerdictSubject(MenuPickerContract.optionsVersion),
+                VerdictSubject(ChoiceElementContract.optionsVersion, on: MenuPickerContract.self),
             ], needs: [VerdictSubject(ChoiceElementContract.selectedIndexChanged, on: MenuPickerContract.self)]) { s in
                 // Two documents of one caption: their swap leaves every word of the menu as it was.
                 let documents = State(wrappedValue: ["Document#1", "Document#2"])

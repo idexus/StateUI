@@ -37,7 +37,7 @@ extension PickerOptions {
     /// The members the options are made of, and the one selected among them.
     public static let members = PropertyList(
         ChoiceElementContract.options, ChoiceElementContract.icons, PickerContract.iconSides, TextAndIconElementContract.shows,
-        ChoiceElementContract.selectedIndex)
+        ChoiceElementContract.optionsVersion, ChoiceElementContract.selectedIndex)
 
     /// The options `values` say, each its words and its picture; a control that draws one of the two alone (`oneOfTwo`) shows
     /// the words where both are asked for.
@@ -46,16 +46,18 @@ extension PickerOptions {
     public static func offered<Realized>(by values: ElementValues<Realized>, oneOfTwo: Bool = false) -> [ShownChoice] {
         offered(
             values[ChoiceElementContract.options] ?? [], icons: values[ChoiceElementContract.icons] ?? [],
-            sides: values[PickerContract.iconSides] ?? [], shows: values[TextAndIconElementContract.shows], oneOfTwo: oneOfTwo)
+            sides: values[PickerContract.iconSides] ?? [], shows: values[TextAndIconElementContract.shows], oneOfTwo: oneOfTwo,
+            version: values[ChoiceElementContract.optionsVersion] ?? 0)
     }
 
     static func offered(
-        _ words: [String], icons: [ImageSource?], sides: [IconSide] = [], shows: TextAndIconShown?, oneOfTwo: Bool = false
+        _ words: [String], icons: [ImageSource?], sides: [IconSide] = [], shows: TextAndIconShown?, oneOfTwo: Bool = false,
+        version: Int = 0
     ) -> [ShownChoice] {
         words.enumerated().map { place, words in
             ShownChoice(
                 words, picture: picture(at: place, of: icons), side: sides.indices.contains(place) ? sides[place] : .automatic,
-                shows: shows, oneOfTwo: oneOfTwo)
+                shows: shows, oneOfTwo: oneOfTwo, version: version)
         }
     }
 

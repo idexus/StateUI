@@ -42,7 +42,10 @@ extension Toggle {
                 return made
             }
             made.made.write(ToggleElementContract.isOn, false)
-            made.made.readsWhenDescribed(writing: isOn) { $0.write(ToggleElementContract.isOn, Bool(carried: current()) ?? false) }
+            made.made.readsWhenDescribed(writing: isOn) {
+                $0.admitsChoices(toggled, of: tie.driving)
+                $0.write(ToggleElementContract.isOn, Bool(carried: current()) ?? false)
+            }
             // The choice lands on the state first; the toggle's own handlers hear it after, where the state took it.
             let handlers = made.made.events[toggled] ?? []
             made.made.events[toggled] = nil

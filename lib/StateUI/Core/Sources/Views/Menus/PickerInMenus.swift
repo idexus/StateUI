@@ -9,19 +9,18 @@ extension Picker {
     /// Design: docs/design/views/builders.md#a-picker-in-a-menu
     @MainActor
     func menuGroup(saying: Bool = true) -> Projection {
-        Self.menuGroup(of: node, version: optionsValues, saying: saying)
+        Self.menuGroup(of: node, saying: saying)
     }
 
-    /// The group a picker's `node` is in a menu - its version, where its values raise one, handed the hosts; said
+    /// The group a picker's `node` is in a menu - with the version its values raise, handed the hosts; said
     /// where `saying`.
     @MainActor
-    static func menuGroup(of node: Node, version: RaisedNumber?, saying: Bool = true) -> Projection {
+    static func menuGroup(of node: Node, saying: Bool = true) -> Projection {
         let options = ChoiceElementContract.options.token
         var made = node.projected(onto: Node(contract: MenuPickerContract.self), by: ProjectionRules(
             carried: ProjectionRules.worn(by: MenuPickerContract.self),
             readStates: [options, ChoiceElementContract.selectedIndex.token, EnabledElementContract.isEnabled.token],
             carriedEvents: [ChoiceElementContract.selectedIndexChanged.token]))
-        made.made.raises = version.map { [$0] } ?? []
 
         made.leftOut = Array(Set(made.leftOut)).sorted()
         made.refusing = Array(Set(made.refusing)).sorted()

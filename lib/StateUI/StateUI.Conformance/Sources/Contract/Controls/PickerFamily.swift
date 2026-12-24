@@ -86,6 +86,7 @@
             + PickerKind.allCases.map(showsItsWordsWhereNoPictureIsFound(as:))
             + PickerKind.allCases.flatMap { [standsItsPictures(.beside, as: $0), standsItsPictures(.overAndUnder, as: $0)] } + PickerKind.allCases.map(keepsItsValue(as:)) + PickerKind.allCases.map(saysNothingOfNothingNew(as:))
             + PickerKind.allCases.map(showsTheFinalSelection(as:))
+            + PickerKind.allCases.map(tellsValuesOfOneNameApart(as:))
     }
 
     /// A picker of `kind` whose values show by labels shows each one's picture, and those the tree changes them to; its words
@@ -314,6 +315,39 @@
             s.expect(size.wrappedValue, "S", "the state holds it still")
             s.turn()
             s.expect(heard.values, [], "and nobody heard a choice")
+        }
+    }
+
+    /// A picker of `kind` whose two values of one name change places tells them apart: the one selected stands where it went,
+    /// and a choice is the value standing there now.
+    @MainActor static func tellsValuesOfOneNameApart(as kind: PickerKind) -> ConformanceCase {
+        ConformanceCase("\(kind)TellsTwoValuesOfOneNameApart", proves: [
+            VerdictSubject(PickerContract.kind), VerdictSubject(ChoiceElementContract.optionsVersion, on: PickerContract.self),
+        ]) { s in
+            let documents = State(wrappedValue: ["Document#1", "Document#2"])
+            let picked = State<String?>(wrappedValue: nil)
+            let heard = Received<String?>()
+            s.start {
+                VStack {
+                    Picker(documents.wrappedValue, selection: picked.projectedValue) { _ in "Document" }
+                        .onSelectionChanged { heard.values.append(picked.wrappedValue) }
+                        .kind(kind)
+                        .id("picker")
+                }
+            }
+            let picker = try s.element("picker")
+            try s.perform(.choose(1), on: picker)
+            s.settle { heard.values.count == 1 }
+            s.expect(picked.wrappedValue, "Document#2")
+
+            documents.wrappedValue.reverse()
+            try s.settle { try s.held(ChoiceElementContract.selectedIndex, on: picker) == 0 }
+            s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), 0, "the document chosen, where it stands now")
+
+            try s.perform(.choose(1), on: picker)
+            s.settle { heard.values.count == 2 }
+            s.expect(picked.wrappedValue, "Document#1", "the document standing there now")
+            s.expect(heard.values, ["Document#2", "Document#1"])
         }
     }
 

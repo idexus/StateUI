@@ -28,9 +28,6 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
     /// The node this control describes.
     public var node: Node
 
-    /// The version its values raise as they move, which its group in a menu hands the hosts.
-    var optionsValues: RaisedNumber?
-
     /// The selected value's place in the list, read as the picker is described; -1 for none.
     var selectedPlace: @MainActor () -> Int = { -1 }
 
@@ -106,11 +103,13 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
     }
 
     private init<Item: Equatable>(_ items: [Item], selection: Binding<Item>, options: [PickerOptionWritten]) {
-        self.init(items, read: { selection.wrappedValue }, write: { selection.put($0, origin: .choice) }, options: options)
+        self.init(items, read: { selection.wrappedValue }, write: { selection.put($0, origin: .choice) },
+                  held: DrivingState(selection), options: options)
     }
 
     private init<Item: Equatable>(_ items: [Item], selection: Binding<Item?>, options: [PickerOptionWritten]) {
-        self.init(items, read: { selection.wrappedValue }, write: { selection.put(.some($0), origin: .choice) }, options: options)
+        self.init(items, read: { selection.wrappedValue }, write: { selection.put(.some($0), origin: .choice) },
+                  held: DrivingState(selection), options: options)
     }
 
     /// The selection crosses as the selected value's place in the list, worked
@@ -118,7 +117,7 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
     /// Design: docs/design/views/bindings.md#two-way-controls
     private init<Item: Equatable>(
         _ items: [Item], read: @escaping @MainActor () -> Item?, write: @escaping @MainActor (Item) -> Bool,
-        options: [PickerOptionWritten]
+        held selection: DrivingState, options: [PickerOptionWritten]
     ) {
         node = Node(contract: PickerContract.self)
         // What a state says is read as the picker is described, which is its reader; the body writing it is none.
@@ -131,10 +130,11 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
             describe(PickerContract.iconSides, sides, fromState: moving)
         }
         captions = words
-        optionsValues = RaisedNumber(MenuPickerContract.optionsVersion.token, by: items)
+        node.raises = [RaisedNumber(.optionsVersion, by: items)]
         let place: @MainActor () -> Int = { read().flatMap { items.firstIndex(of: $0) } ?? -1 }
         selectedPlace = place
         node.readsWhenDescribed(writing: .selectedIndex, reportedBy: .selectedIndexChanged) {
+            $0.admitsChoices(.selectedIndexChanged, of: selection)
             $0.properties[.selectedIndex] = .number(Double(place()))
         }
         // The event says another value was selected: a choice of the value it holds, of a place no value stands at, or one its

@@ -8,6 +8,7 @@
 // That is the whole protocol going out. Coming back there is one report - which
 // page became current - and it writes the bound selection.
 
+import Observation
 import XCTest
 @_spi(Host) @testable import StateUI
 
@@ -498,4 +499,45 @@ final class TabViewTests: XCTestCase {
         }
         XCTAssertEqual(held.wrappedValue, [])
     }
+
+    /// The tab the host shows in place of one that went is told late: a state naming a tab since keeps it.
+    func testALateFallbackDoesNotReplaceANewerValidSelection() throws {
+        let selection = State<Tab>(.settings)
+        let renders = Renders()
+        let patch = renders.settled(
+            tabs(selection.projectedValue, [.home, .browse]).node)
+        let event = try XCTUnwrap(patch.events?["tabShownInstead"])
+
+        selection.wrappedValue = .browse
+        XCTAssertTrue(renders.fire(event, with: [.number(0)]))
+        XCTAssertEqual(selection.wrappedValue, .browse,
+                       "the late fallback overwrote a valid selection")
+    }
+
+    /// A tab chosen on the model shown before the owner took another edits neither.
+    func testATabChosenBeforeTheReplacementModelIsShownEditsNeither() throws {
+        let (first, second) = (Shelf(), Shelf())
+        let owner = State(wrappedValue: first)
+        var heard = 0
+        let renders = Renders()
+        let patch = renders.settled(tabs(owner.projectedValue.tab).onSelectionChanged { heard += 1 }.node)
+        let event = try XCTUnwrap(patch.events?[.selectedTabChanged])
+
+        Renderer.shared.clearInvalidation()
+        owner.wrappedValue = second
+        XCTAssertTrue(renders.fire(event, with: [.number(1)]))
+        XCTAssertEqual([first.tab, second.tab], [.home, .home], "a choice made on the first shelf edited its replacement")
+        XCTAssertEqual(heard, 0)
+
+        renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertTrue(renders.fire(event, with: [.number(1)]))
+        XCTAssertEqual([first.tab, second.tab], [.home, .browse])
+        XCTAssertEqual(heard, 1)
+    }
+}
+
+/// A model of somebody else's, holding what the user chooses.
+@MainActor @Observable
+private final class Shelf {
+    var tab = Tab.home
 }

@@ -322,6 +322,59 @@ final class PickerLabelTests: XCTestCase {
         XCTAssertEqual(track.wrappedValue.speed, 3, "through the model's setter")
         XCTAssertEqual(held.wrappedValue, 2, "at what the way back makes of it")
     }
+
+    /// A choice made on the player shown before the owner took another edits neither: the picker still shows the first one's
+    /// speed. Once the new player is shown, a choice is its.
+    func testAChoiceBeforeTheReplacementPlayerIsShownEditsNeither() throws {
+        let first = Track()
+        let second = Track()
+        let owner = State(wrappedValue: first)
+        var heard = 0
+        let renders = Renders()
+        let patch = renders.render(VStack {
+            Picker([1.0, 2.0], selection: owner.projectedValue.speed)
+                .onSelectionChanged { heard += 1 }
+                .id("speed")
+        }.node)
+        let picker = try XCTUnwrap(patch.subtree.first {
+            $0.id == .named("speed")
+        })
+        let event = try XCTUnwrap(picker.events?[.selectedIndexChanged])
+
+        Renderer.shared.clearInvalidation()
+        owner.wrappedValue = second
+        XCTAssertTrue(renders.fire(event, with: [.number(1)]))
+
+        XCTAssertEqual(first.speed, 1)
+        XCTAssertEqual(second.speed, 1,
+                       "the choice made on the first player edited its replacement")
+        XCTAssertEqual(heard, 0)
+
+        renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertTrue(renders.fire(event, with: [.number(1)]))
+        XCTAssertEqual(second.speed, 2)
+        XCTAssertEqual(heard, 1)
+    }
+
+    /// The same through a conversion, whose way back leads into the player.
+    func testAConvertedChoiceBeforeTheReplacementPlayerIsShownEditsNeither() throws {
+        let (first, second) = (Track(), Track())
+        let owner = State(wrappedValue: first)
+        let renders = Renders()
+        let patch = renders.render(VStack {
+            Picker([1, 2], selection: owner.projectedValue.speed.convert { Int($0) } back: { Double($0) }).id("speed")
+        }.node)
+        let event = try XCTUnwrap(patch.subtree.first { $0.id == .named("speed") }?.events?[.selectedIndexChanged])
+
+        Renderer.shared.clearInvalidation()
+        owner.wrappedValue = second
+        XCTAssertTrue(renders.fire(event, with: [.number(1)]))
+        XCTAssertEqual([first.speed, second.speed], [1, 1], "the choice made on the first player edited its replacement")
+
+        renders.revisit(changed: Renderer.shared.pendingChanges)
+        XCTAssertTrue(renders.fire(event, with: [.number(1)]))
+        XCTAssertEqual([first.speed, second.speed], [1, 2])
+    }
 }
 
 /// A model of somebody else's.

@@ -114,6 +114,7 @@ public struct ItemsView<ID: Hashable>: View, FocusElement, SafeAreaElement {
             let changed = ItemsViewContract.selectedItemsChanged
             // Read as the list is described: the list is the reader, never the body that wrote it.
             element.node.readsWhenDescribed(writing: ItemsViewContract.selectedItems.token, reportedBy: changed.token) {
+                $0.admitsChoices(changed.token, of: selectionBinding.held)
                 $0.write(ItemsViewContract.selectedItems, source.identities(of: selectionBinding.selected()))
             }
             // The write comes before the handlers, and a selection the state takes nowhere is heard by none of them.
@@ -191,6 +192,8 @@ extension ItemsView {
     /// holds now, and how the user's selection is written back.
     struct SelectionBinding {
         let mode: SelectionMode
+        /// The state the selection stands in.
+        let held: DrivingState
         let selected: @MainActor () -> [ID]
         /// Takes what the user selected, and answers whether it landed.
         let write: @MainActor ([ID]) -> Bool
@@ -211,7 +214,7 @@ extension ItemsView {
     public func selection(_ state: Binding<ID?>) -> Self {
         var copy = self
         copy.selectionBinding = SelectionBinding(
-            mode: .single,
+            mode: .single, held: DrivingState(state),
             selected: { state.wrappedValue.map { [$0] } ?? [] },
             write: { ids in ids.first == state.wrappedValue || state.put(ids.first, origin: .choice) })
         return copy
@@ -221,7 +224,7 @@ extension ItemsView {
     public func selection(_ state: Binding<Set<ID>>) -> Self {
         var copy = self
         copy.selectionBinding = SelectionBinding(
-            mode: .multiple,
+            mode: .multiple, held: DrivingState(state),
             selected: { Array(state.wrappedValue) },
             write: { ids in Set(ids) == state.wrappedValue || state.put(Set(ids), origin: .choice) })
         return copy

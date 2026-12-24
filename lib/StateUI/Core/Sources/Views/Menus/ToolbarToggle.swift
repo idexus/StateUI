@@ -45,11 +45,7 @@
     /// An item captioned `text`, standing on as the state holds; choosing it
     /// turns the state over.
     public init(_ text: String, isOn: Binding<Bool>) {
-        self.init(text, isOn: false)
-        node.readsWhenDescribed(writing: ToggleElementContract.isOn.token) { $0.write(ToggleElementContract.isOn, isOn.wrappedValue) }
-        node.addHandler(ToggleElementContract.toggled.token) {
-            if let turned = EventBuffer.current.value()?.bool { isOn.wrappedValue = turned }
-        }
+        self.init(projecting: Toggle(text, isOn: isOn))
     }
 
     /// The item as its bar holds it.

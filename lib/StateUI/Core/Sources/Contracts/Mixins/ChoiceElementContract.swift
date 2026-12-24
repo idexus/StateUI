@@ -13,6 +13,11 @@ public enum ChoiceElementContract: Tier {
     /// every one is.
     public static let icons = ElementProperty<Self, [ImageSource?]>("icons", layer: .adaptive)
 
+    /// A number raised each time the values behind the options move, whatever their captions say: a row made under another
+    /// number stands for nothing.
+    @_spi(Host) public static let optionsVersion = ElementProperty<Self, Int>(
+        "optionsVersion", layer: .structure, travels: false, cleared: false)
+
     /// Which item is selected, counted from zero; -1 for none.
     public static let selectedIndex = ElementProperty<Self, Int>(
         "selectedIndex", layer: .native, travels: false, cleared: false)
@@ -21,5 +26,5 @@ public enum ChoiceElementContract: Tier {
     public static let selectedIndexChanged = ElementEvent<Self, Int>("selectedIndexChanged", layer: .native)
 
     /// The tier's own members.
-    public static let members: [any ContractMember] = [icons, options, selectedIndex, selectedIndexChanged]
+    public static let members: [any ContractMember] = [icons, options, optionsVersion, selectedIndex, selectedIndexChanged]
 }

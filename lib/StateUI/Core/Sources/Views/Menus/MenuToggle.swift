@@ -40,11 +40,7 @@
     /// entry alone again: a menu is walked from the tree, never a channel of its own.
     /// Design: docs/design/host/pages.md#a-checked-entry
     @_spi(Host) public init(_ text: String, isOn: Binding<Bool>) {
-        self.init(text, isOn: false)
-        node.readsWhenDescribed(writing: ToggleElementContract.isOn.token) { $0.write(ToggleElementContract.isOn, isOn.wrappedValue) }
-        node.addHandler(ToggleElementContract.toggled.token) {
-            if let turned = EventBuffer.current.value()?.bool { isOn.wrappedValue = turned }
-        }
+        self.init(projecting: Toggle(text, isOn: isOn))
     }
 
     /// Who this entry is among the menu's others, so it stays matched to itself

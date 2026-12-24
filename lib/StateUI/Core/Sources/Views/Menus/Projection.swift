@@ -85,6 +85,8 @@ extension Node {
             }
             made.made.controlStates.append(kept)
         }
+        // A number raised by the values behind a member goes where the made node has it; it is nobody's writing to leave out.
+        made.made.raises = node.raises.filter { rules.carried.contains($0.key.key) }
         for (key, handlers) in node.events {
             if rules.carriedEvents.contains(key) {
                 made.made.events[key, default: []] += handlers
@@ -131,7 +133,7 @@ extension Node {
             ("composed", node.composed != nil), ("page", node.pageValues != nil || node.wrapsPageContent),
             ("producer", node.producer != nil),
             ("identityScope", node.identityKeys != nil || node.parksScopedViews),
-            ("split", node.split != nil), ("items", node.itemIdentities != nil), ("raised", !node.raises.isEmpty),
+            ("split", node.split != nil), ("items", node.itemIdentities != nil),
         ] where written { made.leftOut.append(field) }
         return made
     }

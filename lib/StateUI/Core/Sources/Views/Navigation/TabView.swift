@@ -82,13 +82,16 @@ public struct TabView<Tab: Hashable>: ElementView, BuiltInArrangement, BarElemen
             // Design: docs/design/views/pages.md#tabs-report-an-index
             let changed = TabViewContract.selectedTabChanged.token
             node.readsWhenDescribed(writing: TabViewContract.selectedTab.token, reportedBy: changed) { node in
+                node.admitsChoices(changed, of: DrivingState(state))
                 node.write(TabViewContract.selectedTab, ordered.firstIndex(of: state.wrappedValue) ?? -1)
             }
 
             // The tab the host shows where the state named one that went: the state follows it as the platform's,
-            // which no observer hears; a state that cannot take it keeps its own.
+            // which no observer hears; a state that cannot take it, or names a tab since, keeps its own.
             node.addHandler(TabViewContract.tabShownInstead.token) {
-                guard let index = EventBuffer.current.value()?.int, ordered.indices.contains(index) else { return }
+                guard let index = EventBuffer.current.value()?.int, ordered.indices.contains(index),
+                      !ordered.contains(state.wrappedValue)
+                else { return }
                 _ = state.put(ordered[index], origin: .measurement)
             }
 

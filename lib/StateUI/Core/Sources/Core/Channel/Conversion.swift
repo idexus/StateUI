@@ -399,6 +399,9 @@ protocol AnyStateStorage: EngineWatch, AuthorNamed {
     /// The conversion this state is the derived side of, if it is one.
     var conversion: Conversion? { get }
 
+    /// The field of another state this one is the source of, as it stands now; nil for a state of its own.
+    var fieldLent: FieldIdentity? { get }
+
     /// The value is another model's from here on: the host lets go of what it held or moved of it.
     func renewImages()
 

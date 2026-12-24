@@ -93,6 +93,11 @@ struct DrivingState {
     /// The states the state is worked out of, where it is a conversion's result.
     let sources: () -> [AnyObject]
 
+    /// Every field a choice made on the state writes into, as they stand now: another where a model was replaced.
+    var choiceFields: [FieldIdentity] {
+        [field()] + sources().compactMap { ($0 as? any AnyStateStorage)?.fieldLent }
+    }
+
     init<Value>(_ state: Binding<Value>) {
         field = { state.field }
         sources = { state.storage.conversion?.chain.flatMap(\.sources) ?? [] }

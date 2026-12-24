@@ -82,7 +82,7 @@ enum AndroidRealization {
         .complete(ChoiceElementContract.selectedIndex, on: MenuPickerContract.self),
         .complete(ChoiceElementContract.selectedIndexChanged, on: MenuPickerContract.self),
         .complete(EnabledElementContract.isEnabled, on: MenuPickerContract.self),
-        .complete(MenuPickerContract.optionsVersion),
+        .complete(ChoiceElementContract.optionsVersion, on: MenuPickerContract.self),
         .notPlanned(TextElementContract.text, on: MenuHeadingContract.self,
             reason: "Its toolkit's menus head no section: a heading stands as the line parting its section, its words left out."),
         .notPlanned(AutomationElementContract.accessibilityIdentifier, on: MenuPickerContract.self,

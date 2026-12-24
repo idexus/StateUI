@@ -456,6 +456,15 @@ public struct Node {
         events[event, default: []].append(GatedHandler(admitting: admits))
     }
 
+    /// Admits the choices `event` reports while `state` lends the fields this description shows: the user chose from what
+    /// stood there, and a model replaced since is not theirs to edit yet. Called as the element is described.
+    /// Design: docs/design/core/runs.md#an-event-that-changes-nothing
+    @MainActor
+    mutating func admitsChoices(_ event: EventKey, of state: DrivingState) {
+        let shown = state.choiceFields
+        events[event, default: []].insert(GatedHandler(admitting: { _ in state.choiceFields == shown }), at: 0)
+    }
+
     /// The same, for a step - a handler that does not await, which passes no gate.
     mutating func addHandler(_ event: EventKey, _ handler: @escaping @MainActor () throws -> Void) {
         events[event, default: []].append(GatedHandler(step: handler))
