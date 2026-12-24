@@ -46,8 +46,10 @@ final class WebChoiceGroupView: WebDOMView, WebChoosing {
         if write.writesSelection { mark(write.selectedIndex) }
     }
 
-    /// Stands an element for each of `shown`, in order, each selecting its value as the user clicks it.
+    /// Stands an element for each of `shown`, in order, each selecting its value as the user clicks it. As many as before keep
+    /// their elements, written anew: one the keyboard stands on keeps it.
     private func offer(_ shown: [ShownChoice]) {
+        guard shown.count != faces.count else { return zip(faces, shown).forEach { $0.show($1) } }
         releaseChoices()
         for (place, choice) in shown.enumerated() {
             let option = WebDOMView(tag: inARow ? "button" : "label")

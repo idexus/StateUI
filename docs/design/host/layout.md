@@ -102,8 +102,8 @@ measures nothing. Which change is which is one list on every
 native host (`MountedElement.arrangedProperties`,
 `unmeasuredProperties`): a property a parent reads into its child's place
 arranges the parent again, and one that is only drawn - an opacity, a color,
-a toggle's state, a transform, what assistive technology meets - measures
-nothing.
+a transform, what assistive technology meets - measures
+nothing. A toggle's state measures: its label may have another picture for off.
 
 ## The user's text size
 
@@ -1295,7 +1295,8 @@ pass, so an item added there is left to the scroll the program asks for.
 
 AppKit's, UIKit's and the browser's scrollers move by what they keep clear at once,
 and move nothing as their own room turns: they are asked once they stand in it
-(`ScrollerRoom.turned`), the reach they had worked out from the room they had. A
+(`ScrollerRoom.turned`), the reach they had worked out from the room they had - none along
+an axis they neither moved nor could move, whose content may fit with room to spare. A
 browser rounds an offset to a pixel, UIKit to a part of one, so within a point of the
 end is at it. A list that guesses the heights of items out of sight has its last item
 brought to the end again, as one scrolled to is (`ItemHolders.keepsItsEnd`): the end

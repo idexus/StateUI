@@ -189,4 +189,37 @@ final class UIKitToggleContentTests: XCTestCase {
             }
         }
     }
+
+    /// A toggle of two pictures of different widths stands in its row in the room of the one it shows, turned or not.
+    func testTurningARowMeasuresItsOtherPicture() throws {
+        let on = State(wrappedValue: false)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            HStack {
+                Toggle(isOn: on.projectedValue) {
+                    Label("Play", icon: "test_wide.png")
+                }
+                .kind(.button)
+                .offIcon("test_dot.png")
+                Text("Next")
+            }
+        }
+        defer { host.finish() }
+        host.layOut()
+        let button = try XCTUnwrap(host.views(UIKitToggleButtonView.self).first)
+        let row = try XCTUnwrap(host.views(UIKitStackView.self).first {
+            $0.items.first?.view === button
+        })
+        let before = row.measuredSize(width: nil)
+
+        on.wrappedValue = true
+        host.runtime.pump.turn()
+        host.layOut()
+
+        XCTAssertTrue(button.isOn)
+        let actual = row.contentSize(width: nil)
+        XCTAssertGreaterThan(actual.width, before.width,
+                             "the second picture must need more room")
+        XCTAssertEqual(row.measuredSize(width: nil), actual,
+                       "the row kept the off picture's measurement")
+    }
 }

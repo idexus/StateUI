@@ -65,6 +65,36 @@ final class WebChoiceTests: XCTestCase {
         XCTAssertEqual(try WebBrowser.number(enabled, on: 0), 0, "a value the user can select")
         host.finish()
     }
+
+    /// A caption that changes is written into the choice that stands: the keyboard stays on it.
+    func testChangingACaptionKeepsTheFocusedChoice() throws {
+        let title = State(wrappedValue: "Inbox (3)")
+        let selected = State(wrappedValue: 0)
+        let host = WebRuntime.running {
+            VStack {
+                Picker([0, 1], selection: selected.projectedValue) {
+                    $0 == 0
+                        ? Label(title.projectedValue, icon: nil)
+                        : Label("Sent", icon: .mail)
+                }
+                .kind(.segmented)
+            }
+        }
+        defer { host.finish() }
+        let group = try XCTUnwrap(host.views(WebChoiceGroupView.self).first)
+        let focused = "document.activeElement === e.querySelector('button')"
+        try WebBrowser.run("e.querySelector('button').focus()", on: group.node)
+        XCTAssertTrue(try WebBrowser.truth(focused, on: group.node))
+
+        title.wrappedValue = "Inbox (4)"
+        host.settle {
+            (try? WebBrowser.truth("e.textContent.includes('Inbox (4)')",
+                                   on: group.node)) == true
+        }
+        XCTAssertTrue(try WebBrowser.truth(focused, on: group.node),
+                      "renaming a value removed its keyboard owner")
+        XCTAssertEqual(selected.wrappedValue, 0)
+    }
 }
 
 /// A filter a summary chooses.
