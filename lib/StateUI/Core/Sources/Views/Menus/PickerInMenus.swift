@@ -4,7 +4,7 @@
 extension Picker {
     /// What the picker is in a menu: one group of its options standing there, made on a `MenuPickerContract` node -
     /// its options and their pictures, its selection read as the group is described, a choice landing on it before the picker's own
-    /// handlers, who it is, what the made node wears and the version its values raise; its look, its placeholder and
+    /// handlers, who it is, what the made node wears and its values' numbers; its look, its placeholder and
     /// its form are left out by name, and what a menu cannot honor keeps it off.
     /// Design: docs/design/views/builders.md#a-picker-in-a-menu
     @MainActor
@@ -12,7 +12,7 @@ extension Picker {
         Self.menuGroup(of: node, saying: saying)
     }
 
-    /// The group a picker's `node` is in a menu - with the version its values raise, handed the hosts; said
+    /// The group a picker's `node` is in a menu - with its values' numbers, handed the hosts; said
     /// where `saying`.
     @MainActor
     static func menuGroup(of node: Node, saying: Bool = true) -> Projection {

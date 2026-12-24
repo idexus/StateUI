@@ -195,7 +195,7 @@ final class ContractTests: XCTestCase {
             Material.blur(.thin.tint(.indigo)), Material.glass(.clear.tint(.indigo).isInteractive(true)),
             Material(light: nil, dark: .blur(.thick)), Blur.Thickness.ultraThick, Glass.Clarity.clear,
             Insets(start: 1, top: 2, end: 3, bottom: 4), Rect(x: 1, y: 2, width: 3, height: 4), Point(x: 5, y: 6),
-            [Point(x: 1, y: 2), Point(x: 3, y: 4)] as [Point], [1, 2.5] as [Double], ["a", "b"] as [String],
+            [Point(x: 1, y: 2), Point(x: 3, y: 4)] as [Point], [1, 2.5] as [Double], [3, 0] as [Int], ["a", "b"] as [String],
             "logo.png" as ImageSource,
             ViewTransform.rotate(15).scaleX(1.2),
             SafeAreaEdges.all, SafeAreaEdges([.start, .bottom]),

@@ -39,31 +39,35 @@ final class PickerInAMenuTests: XCTestCase {
         XCTAssertEqual(picker.children.count, 0, "its options are no children: the hosts make its rows")
     }
 
-    /// UI-06: the values behind equal captions move - `[A, B]` to `[B, A]` - and the version rises though every caption
-    /// and the selection stand as they stood; values that stand keep it.
-    func testTheVersionRisesAsTheValuesMoveWhateverTheirCaptions() throws {
-        let a = Document(number: 1, title: "Document")
-        let b = Document(number: 2, title: "Document")
+    /// UI-06: each value has a number of its own while it is offered, wherever it stands and whatever its caption says - `[A, B]`
+    /// to `[B, A]` swaps two numbers under one name - and one that came takes a number none had, one that went before included.
+    func testAValueKeepsItsNumberWhereverItStands() throws {
+        let (a, b, c) = (Document(number: 1, title: "Document"), Document(number: 2, title: "Document"),
+                         Document(number: 3, title: "Document"))
         let order = State(wrappedValue: [a, b])
         let chosen = State<Document?>(wrappedValue: nil)
         let renders = Renders()
-        func tree() -> Node {
-            Text("Row").contextMenu {
+        func numbers() throws -> [Int]? {
+            let patch = renders.render(Text("Row").contextMenu {
                 Picker(order.wrappedValue, selection: chosen.projectedValue) { $0.title }.id("docs")
-            }.node
+            }.node)
+            return patch.subtree.first { $0.type == MenuPickerContract.nodeType }?.properties[.optionNumbers]
+                .flatMap([Int].init(memberValue:))
         }
-        let first = try group(renders.render(tree())).properties[.optionsVersion]
-        XCTAssertNotNil(first)
+        func offers(_ documents: [Document]) throws -> [Int]? {
+            order.wrappedValue = documents
+            return try numbers()
+        }
+        XCTAssertEqual(try numbers(), [0, 1])
+        XCTAssertNil(try numbers(), "values that stand say nothing again")
 
-        let same = renders.render(tree())
-        XCTAssertNil(same.subtree.first { $0.type == MenuPickerContract.nodeType }?.properties[.optionsVersion],
-                     "values that stand say nothing again")
-
-        order.wrappedValue = [b, a]
-        let moved = try group(renders.render(tree()))
-        XCTAssertNotNil(moved.properties[.optionsVersion], "the values moved")
-        XCTAssertNotEqual(moved.properties[.optionsVersion], first)
-        XCTAssertNil(moved.properties[ChoiceElementContract.options.token], "the captions stand")
+        XCTAssertEqual(try offers([b, a]), [1, 0])
+        XCTAssertEqual(try offers([c, b, a]), [2, 1, 0], "one came before them")
+        XCTAssertEqual(try offers([b, a]), [1, 0])
+        XCTAssertEqual(try offers([b, c, a]), [1, 3, 0], "the number of the one that went is nobody's")
+        XCTAssertEqual(try offers([a, a]), [4, 0], "a value offered twice is two rows")
+        XCTAssertEqual(try offers([]), [])
+        XCTAssertEqual(try offers([a]), [5])
     }
 
     /// A choice lands on the selection first, then its handler reads it there - once.

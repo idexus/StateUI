@@ -95,8 +95,8 @@ final class RenderedNode {
     /// The `.onChanged` values of its last build, in written order; the closures belong to their render.
     var watched: [Any]
 
-    /// The values behind the numbers it raised at its last build, with each number, by the member it stands in.
-    var raised: [PropertyKey: (value: Any, number: Int)] = [:]
+    /// The numbers its last build gave the values it offers.
+    var valueNumbers: ValueNumbers.Given?
 
     var localDrop: LocalDropOwner?
 

@@ -87,7 +87,7 @@ enum UIKitRealization {
         .complete(ChoiceElementContract.selectedIndex, on: MenuPickerContract.self),
         .complete(ChoiceElementContract.selectedIndexChanged, on: MenuPickerContract.self),
         .complete(EnabledElementContract.isEnabled, on: MenuPickerContract.self),
-        .complete(ChoiceElementContract.optionsVersion, on: MenuPickerContract.self),
+        .complete(ChoiceElementContract.optionNumbers, on: MenuPickerContract.self),
         .partial(ToolbarSpacerContract.width, missing:
             "A navigation bar keeps its own room between its items: room stands on the bar at a page's foot."),
         .partial(TextElementContract.text, on: MenuHeadingContract.self,

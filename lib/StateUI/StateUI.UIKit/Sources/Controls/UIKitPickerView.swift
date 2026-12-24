@@ -95,8 +95,8 @@ final class UIKitPickerView: UIButton {
             UIAction(
                 title: option.words, image: option.picture.flatMap(UIKitRuntime.image), state: place == selectedIndex ? .on : .off
             ) { [weak self] _ in
-                // UIKit keeps an open menu as it was opened: a row whose option changed since stands for none.
-                if let self, options.indices.contains(place), options[place] == option { userSelected(place) }
+                // UIKit keeps an open menu as it was opened: a row chooses the value it was made for, where that stands now.
+                if let self, let place = options.firstIndex(where: { $0.number == option.number }) { userSelected(place) }
             }
         }), on: self, dragged: isDragged)
     }

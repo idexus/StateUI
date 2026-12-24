@@ -20,12 +20,16 @@ extension AppKitElement {
         element.chosen(option, in: host.runtime)
     }
 
-    /// The item showing `option`'s row: the one standing at its place while the version of the options stands, new
-    /// ones once it moves, so a row held from before keeps the version it was shown from.
+    /// The item showing `option`'s row: its value's own, while the value is among the options.
     func optionItem(_ option: MenuOption) -> NSMenuItem {
-        if platformOptionItems.version != option.version { platformOptionItems = (option.version, []) }
-        while platformOptionItems.items.count <= option.index { platformOptionItems.items.append(NSMenuItem()) }
-        return platformOptionItems.items[option.index]
+        if option.index == 0 {
+            let standing = Set(element.optionNumbers)
+            platformOptionItems = platformOptionItems.filter { standing.contains($0.key) }
+        }
+        if let item = platformOptionItems[option.number] { return item }
+        let item = NSMenuItem()
+        platformOptionItems[option.number] = item
+        return item
     }
 
     /// A value the user changed in the view.

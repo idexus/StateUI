@@ -84,6 +84,9 @@ final class ElementWork {
     var pressEffect: HostPressEffect?
 
     var conversions: [Conversion] = []
+
+    /// The numbers this build gave the values the element offers.
+    var valueNumbers: ValueNumbers.Given?
     var patch: HostPatch
     var menuKey: MenuKeys.Key?
 

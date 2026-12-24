@@ -203,7 +203,8 @@ extension AppKitDriver {
 
     /// The rows of a picker's group as its menu shows them now, in order.
     func shownRows(of picker: MountedElement) -> [NSMenuItem] {
-        ((picker.native as? AppKitElement)?.platformOptionItems.items ?? []).filter { $0.menu != nil }
+        let items = (picker.native as? AppKitElement)?.platformOptionItems.values.map { $0 } ?? []
+        return items.filter { $0.menu != nil }.sorted { $0.menu!.index(of: $0) < $1.menu!.index(of: $1) }
     }
 
     /// The row at `place` of a picker's group as its menu shows it now.
@@ -257,6 +258,12 @@ extension AppKitDriver {
                 default: break
                 }
             }
+        }
+        // A setting on the strip at a page's foot: its two-state button, or its item behind More.
+        if element.type == .toolbarToggle, property == .isOn,
+           let foot = strip(holding: element)?.controlForTesting("StateUI.action.\(element.mount)") {
+            if let button = foot as? NSButton { return (button.state == .on).memberValue }
+            if let item = foot as? NSMenuItem { return (item.state == .on).memberValue }
         }
         if [.toolbarButton, .toolbarToggle].contains(element.type),
            let item = try controller(of: element).toolbarForTesting

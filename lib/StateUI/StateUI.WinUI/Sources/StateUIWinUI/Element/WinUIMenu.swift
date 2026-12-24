@@ -25,7 +25,7 @@ struct WinUIMenu {
     private var actions: [() -> Void] = []
     private var targets: [UInt64?] = []
 
-    /// Each picker's row it holds, by its option's place and the version of the options it shows, in order.
+    /// Each picker's row it holds, by its option's place and its value's number, in order.
     private(set) var rows: [MenuOption] = []
 
     /// The entries `container` holds, as the host layer walks them; none for no container.

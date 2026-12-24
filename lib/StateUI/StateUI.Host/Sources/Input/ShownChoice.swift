@@ -19,9 +19,9 @@
     /// The side of its words its picture is asked to stand on.
     private let side: IconSide
 
-    /// The version of the values it stands for one of (`ChoiceElementContract.optionsVersion`): two values of one name are two
-    /// choices as they change places.
-    private let version: Int
+    /// The number of the value it stands for (`ChoiceElementContract.optionNumbers`): two values of one name are two choices as
+    /// they change places, and a row made for a value finds it by this.
+    public let number: Int
 
     /// The side its picture stands on: the one asked for, or `natural`, where the platform's control puts one.
     public func side(natural: IconSide = .start) -> IconSide { .standing(side, natural: natural) }
@@ -36,12 +36,12 @@
     /// that draws one of them alone (`oneOfTwo`) shows the words where both are asked for.
     public init(
         _ words: String, picture: HostPicture?, side: IconSide = .automatic, shows: TextAndIconShown? = nil,
-        oneOfTwo: Bool = false, version: Int = 0
+        oneOfTwo: Bool = false, number: Int = 0
     ) {
         var shown = TextAndIconArithmetic.shown(shows, hasText: !words.isEmpty, hasPicture: picture != nil, onABar: false)
         if oneOfTwo, shown.text, shown.icon { shown.icon = false }
         (self.words, self.picture, showsWords, self.side) = (words, shown.icon ? picture : nil, shown.text, side)
-        self.version = version
+        self.number = number
     }
 }
 

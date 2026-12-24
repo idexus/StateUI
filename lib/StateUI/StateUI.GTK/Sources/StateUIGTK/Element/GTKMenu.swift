@@ -185,7 +185,7 @@ final class GTKMenu {
     }
 
     /// Adds a picker's group: its rows items of one action whose state is the selected row's target, each row targeting
-    /// its option - the version of the options and its place - which GTK draws as a choice of one. GTK leaves the
+    /// its option - its value's number and its place - which GTK draws as a choice of one. GTK leaves the
     /// state to the action's handler, so the check stands where the tree says.
     private func addChoices(_ entry: MenuEntry, to menu: OpaquePointer) {
         guard let picker = entry.element else { return }
@@ -193,19 +193,18 @@ final class GTKMenu {
             guard case .option(let option) = row.kind else { return nil }
             return (row, option)
         }
-        let version = rows.first?.1.version ?? 0
-        let selected = rows.first { $0.0.isOn == true }?.1.index ?? -1
+        let selected = rows.first { $0.0.isOn == true }.map { Self.target($0.1) } ?? ""
         let name = "c\(groups)"
         groups += 1
         let type = g_variant_type_new("s")
         let action = g_simple_action_new_stateful(
-            name, type, g_variant_new_string(Self.target(MenuOption(index: selected, version: version))))!
+            name, type, g_variant_new_string(selected))!
         g_variant_type_free(type)
         g_simple_action_set_enabled(action, entry.isEnabled ? 1 : 0)
         items[name] = { [weak picker] in picker }
-        drawn.append("{v\(version)")
+        drawn.append("{")
         for (row, option) in rows {
-            drawn.append((row.isEnabled ? "" : "!") + row.title)
+            drawn.append("\(option.number)" + (row.isEnabled ? "" : "!") + row.title)
             runs.append(ObjectIdentifier(picker))
             checks.append(row.isOn)
             let item = g_menu_item_new(row.title, nil)!
@@ -232,16 +231,16 @@ final class GTKMenu {
         g_object_unref(UnsafeMutableRawPointer(action))
     }
 
-    /// The target a row of a picker's group carries: the version of the options it was shown from, and its place.
+    /// The target a row of a picker's group carries: the number of the value it was shown for, and its place.
     static func target(_ option: MenuOption) -> String {
-        "\(option.version):\(option.index)"
+        "\(option.number):\(option.index)"
     }
 
     /// The row a target names; nil for one naming none.
     static func option(_ target: String) -> MenuOption? {
         let parts = target.split(separator: ":")
-        guard parts.count == 2, let version = Int(parts[0]), let index = Int(parts[1]) else { return nil }
-        return MenuOption(index: index, version: version)
+        guard parts.count == 2, let number = Int(parts[0]), let index = Int(parts[1]) else { return nil }
+        return MenuOption(index: index, number: number)
     }
 
     /// What choosing a row of each picker's group runs, by the number its action's signal carries.

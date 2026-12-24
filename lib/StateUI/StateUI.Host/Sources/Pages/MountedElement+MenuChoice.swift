@@ -46,15 +46,17 @@
         return held
     }
 
-    /// The user chose a row of this picker's group in a menu: its option is told - onto its state, then its
-    /// `selectedIndexChanged` - unless the row was shown from options that have since moved, the picker cannot be
-    /// chosen from, or no menu its window shows holds it. What selects nothing new - the value it holds, a place no
-    /// option stands at - the picker itself refuses.
+    /// The numbers of this picker's options' values, one each in their order.
+    public var optionNumbers: [Int] { value(.optionNumbers).flatMap([Int].init(memberValue:)) ?? [] }
+
+    /// The user chose a row of this picker's group in a menu: the value it was shown for is told, where it stands now - onto
+    /// its state, then its `selectedIndexChanged` - unless that value is gone, the picker cannot be chosen from, or no menu
+    /// its window shows holds it. What selects nothing new - the value it holds - the picker itself refuses.
     /// Design: docs/design/host/pages.md#a-picker-in-a-menu
     public func chosen(_ row: MenuOption, in runtime: HostRuntime) {
-        guard standsInAShownMenu, isEffectivelyEnabled, row.version == value(.optionsVersion)?.int ?? 0 else { return }
+        guard standsInAShownMenu, isEffectivelyEnabled, let place = optionNumbers.firstIndex(of: row.number) else { return }
         runtime.performUserTransaction {
-            reportUserChange(.selectedIndex, .selectedIndexChanged, row.index.memberValue, in: runtime)
+            reportUserChange(.selectedIndex, .selectedIndexChanged, place.memberValue, in: runtime)
         }
     }
 

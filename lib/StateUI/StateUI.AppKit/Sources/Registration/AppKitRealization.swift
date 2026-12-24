@@ -179,7 +179,7 @@ enum AppKitRealization {
         .complete(ChoiceElementContract.selectedIndex, on: MenuPickerContract.self),
         .complete(ChoiceElementContract.selectedIndexChanged, on: MenuPickerContract.self),
         .complete(EnabledElementContract.isEnabled, on: MenuPickerContract.self),
-        .complete(ChoiceElementContract.optionsVersion, on: MenuPickerContract.self),
+        .complete(ChoiceElementContract.optionNumbers, on: MenuPickerContract.self),
         .complete(TextElementContract.text, on: MenuHeadingContract.self),
         .partial(ToolbarSpacerContract.width, missing:
             "A window's toolbar keeps its fixed space at its own width; the strip at a page's foot stands it as wide as it says."),

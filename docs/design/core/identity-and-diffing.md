@@ -695,18 +695,27 @@ A handler that moves the very value it watches is fired again by the walk of
 its own write; one that moves it every time is a loop, merged into the message
 a few times and then a render per step.
 
-## A number raised as a value moves
+## A number for each value
 
-Some values an element works from never reach the hosts as themselves: a
-picker hands them its options' captions, and two values may share a caption.
-Where a host must tell one list of values from another all the same - a row of
-a menu made under the last one stands for nothing - the element hands a number
-the core raises (`RaisedNumber`): the differ keeps the value of the element's
-last build beside the number (`RenderedNode.raised`) and compares the new one
-by `==`, the same number where it stands, one more where it moved, nought for
-an element that was not built. The values cross as nothing but that number,
-so a list of equal captions whose values swapped places still changes the
-patch.
+A picker offers values the hosts never see: they are handed captions, and two
+values may share one. A host that keeps a menu open as it was opened needs to know
+all the same which value a row was shown for. So each value crosses as a number
+(`ValueNumbers`, `Node.valueNumbers`). The differ keeps the values of the element's
+last build with their numbers (`RenderedNode.valueNumbers`) and compares by `==`:
+
+- a value that is still offered keeps its number, wherever it stands now;
+- a value that came takes a number none had, one that went before included;
+- a value offered twice has two numbers, so each row is one.
+
+What stands where it stood at either end is not looked for, so a value put in or
+taken out costs a walk of the list and not a search for each. The numbers alone
+change where captions stand the same, so two documents of one name that swapped
+places still change the patch.
+
+A row is told by the number and the host finds its place among the numbers it holds
+now: the user's choice is the value they saw, though others came before it, and none
+once it is gone. One number for the whole list refused every row of an open menu as
+soon as one printer more was found.
 
 ## Created and destroying
 

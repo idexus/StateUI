@@ -6,42 +6,41 @@
 import XCTest
 
 /// How every host walks a picker in a menu and takes one of its rows chosen: one group of its options, each row
-/// knowing its place and the options it was shown from.
+/// knowing its place and its value's number.
 @MainActor
 final class MenuOptionTests: XCTestCase {
     /// A picker stands in its menu as one group of its options among the other entries, the selected one checked,
-    /// every row knowing its place and the version of the options it was shown from.
+    /// every row knowing its place and its value's number.
     func testAPickerStandsInItsMenuAsOneGroupOfItsOptions() throws {
-        let menu = try Self.menu(options: ["S", "M", "L"], selectedIndex: 1, version: 4)
+        let menu = try Self.menu(options: ["S", "M", "L"], selectedIndex: 1, numbers: [4, 0, 7])
         let entries = MenuEntry.entries(of: menu)
 
         XCTAssertEqual(entries.map(\.kind), [.item, .choices, .item])
         let rows = entries[1].entries
         XCTAssertEqual(rows.map(\.title), ["S", "M", "L"])
-        XCTAssertEqual(rows.map(\.kind), (0..<3).map { .option(MenuOption(index: $0, version: 4)) })
+        XCTAssertEqual(rows.map(\.kind), [4, 0, 7].enumerated().map { .option(MenuOption(index: $0, number: $1)) })
         XCTAssertEqual(rows.map(\.isOn), [false, true, false])
         XCTAssertEqual(rows.map { $0.element?.type }, [.menuPicker, .menuPicker, .menuPicker])
     }
 
     /// A picker of no options stands in its menu as nothing - no group a host would part with lines.
     func testAPickerOfNoOptionsStandsAsNothing() throws {
-        let entries = MenuEntry.entries(of: try Self.menu(options: [], selectedIndex: -1, version: 0))
+        let entries = MenuEntry.entries(of: try Self.menu(options: [], selectedIndex: -1, numbers: []))
 
         XCTAssertEqual(entries.map(\.kind), [.item, .item])
     }
 
     /// A picker selecting none checks no row.
     func testAPickerSelectingNoneChecksNoRow() throws {
-        let rows = MenuEntry.entries(of: try Self.menu(options: ["S", "M"], selectedIndex: -1, version: 0))[1].entries
+        let rows = MenuEntry.entries(of: try Self.menu(options: ["S", "M"], selectedIndex: -1, numbers: [0, 1]))[1].entries
 
         XCTAssertEqual(rows.map(\.isOn), [false, false])
     }
 
-    /// What a group says moves with the version of its options, so a host builds its rows again even where their
-    /// words stand the same.
-    func testWhatAGroupSaysMovesWithItsOptionsVersion() throws {
-        let before = MenuEntry.entries(of: try Self.menu(options: ["A", "A"], selectedIndex: -1, version: 0)).map(\.said)
-        let after = MenuEntry.entries(of: try Self.menu(options: ["A", "A"], selectedIndex: -1, version: 1)).map(\.said)
+    /// What a group says moves with its values' numbers, so a host builds its rows again even where their words stand the same.
+    func testWhatAGroupSaysMovesWithItsValuesNumbers() throws {
+        let before = MenuEntry.entries(of: try Self.menu(options: ["A", "A"], selectedIndex: -1, numbers: [0, 1])).map(\.said)
+        let after = MenuEntry.entries(of: try Self.menu(options: ["A", "A"], selectedIndex: -1, numbers: [1, 0])).map(\.said)
 
         XCTAssertNotEqual(before, after)
     }
@@ -68,9 +67,9 @@ final class MenuOptionTests: XCTestCase {
         XCTAssertEqual(model.heard, ["L"], "the selected row chosen again says nothing")
     }
 
-    /// A ROW SHOWN BEFORE ITS OPTIONS MOVED CHANGES NOTHING: two options of one caption swapped make the same words,
-    /// and the row held from before chooses neither; a row of the menu as it stands now chooses what it shows.
-    func testARowShownBeforeItsOptionsMovedChangesNothing() throws {
+    /// A ROW CHOOSES THE VALUE IT WAS SHOWN FOR: two options of one caption swapped make the same words, and the row held from
+    /// before chooses its own, where that stands now; once that is gone, it chooses nothing.
+    func testARowChoosesTheValueItWasShownFor() throws {
         let (model, runtime) = Self.session(["Document", "Document"], tagged: true)
         guard case .option(let stale) = try Self.rows(in: runtime)[1].kind else { return XCTFail("a row of options") }
         let picker = try XCTUnwrap(try Self.rows(in: runtime)[1].element)
@@ -80,17 +79,17 @@ final class MenuOptionTests: XCTestCase {
         picker.chosen(stale, in: runtime)
         runtime.pump.turn()
 
-        XCTAssertNil(model.picked, "a row of the options before they moved chooses nothing")
-        XCTAssertEqual(model.heard, [])
-        XCTAssertEqual(try Self.rows(in: runtime).map(\.isOn), [false, false], "and checks no row")
-
-        guard case .option(let fresh) = try Self.rows(in: runtime)[0].kind else { return XCTFail("a row of options") }
-        picker.chosen(fresh, in: runtime)
-        runtime.pump.turn()
-
-        XCTAssertEqual(model.picked, model.items[0], "the row as it stands now chooses what it shows")
+        XCTAssertEqual(model.picked, "Document#1", "the value the row was shown for")
         XCTAssertEqual(model.heard.count, 1)
-        XCTAssertEqual(try Self.rows(in: runtime).map(\.isOn), [true, false])
+        XCTAssertEqual(try Self.rows(in: runtime).map(\.isOn), [true, false], "where it stands now")
+
+        guard case .option(let other) = try Self.rows(in: runtime)[1].kind else { return XCTFail("a row of options") }
+        model.items = ["Document#1", "Document#2"]
+        runtime.pump.turn()
+        picker.chosen(other, in: runtime)
+        runtime.pump.turn()
+        XCTAssertEqual(model.picked, "Document#1", "its value is gone, though another stands at its place")
+        XCTAssertEqual(model.heard.count, 1)
     }
 
     /// A row no option stands at, a row of a picker the user cannot choose from, and a row of one that left, choose
@@ -100,8 +99,8 @@ final class MenuOptionTests: XCTestCase {
         let picker = try XCTUnwrap(try Self.rows(in: runtime)[0].element)
         guard case .option(let first) = try Self.rows(in: runtime)[0].kind else { return XCTFail("a row of options") }
 
-        picker.chosen(MenuOption(index: 2, version: first.version), in: runtime)
-        picker.chosen(MenuOption(index: -1, version: first.version), in: runtime)
+        picker.chosen(MenuOption(index: 2, number: 2), in: runtime)
+        picker.chosen(MenuOption(index: -1, number: -1), in: runtime)
         runtime.pump.turn()
         XCTAssertEqual(model.heard, [], "no option stands at the row")
 
@@ -123,11 +122,11 @@ final class MenuOptionTests: XCTestCase {
     // MARK: - A menu and a session
 
     /// A context menu holding an item, a picker of `options` and another item, as a host mounts it.
-    private static func menu(options: [String], selectedIndex: Int, version: Int) throws -> MountedElement {
+    private static func menu(options: [String], selectedIndex: Int, numbers: [Int]) throws -> MountedElement {
         let runtime = HostRuntime.still()
         var picker = HostPatch(id: .named("size"), type: .menuPicker)
         picker.properties = [
-            .options: .strings(options), .selectedIndex: selectedIndex.memberValue, .optionsVersion: version.memberValue,
+            .options: .strings(options), .selectedIndex: selectedIndex.memberValue, .optionNumbers: numbers.memberValue,
         ]
         var menu = HostPatch(id: .named("menu"), type: .contextMenu)
         menu.children = .arranged([

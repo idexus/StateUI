@@ -130,7 +130,7 @@ public struct Picker: ElementView, TextColorElement, FontElement, TextAlignmentE
             describe(PickerContract.iconSides, sides, fromState: moving)
         }
         captions = words
-        node.raises = [RaisedNumber(.optionsVersion, by: items)]
+        node.valueNumbers = ValueNumbers(.optionNumbers, of: items)
         let place: @MainActor () -> Int = { read().flatMap { items.firstIndex(of: $0) } ?? -1 }
         selectedPlace = place
         node.readsWhenDescribed(writing: .selectedIndex, reportedBy: .selectedIndexChanged) {

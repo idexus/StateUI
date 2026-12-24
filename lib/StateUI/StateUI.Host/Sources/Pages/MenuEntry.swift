@@ -144,12 +144,12 @@
 
     /// The rows of `picker`'s group: an option each, the selected one checked.
     private static func rows(of picker: MountedElement) -> [MenuEntry] {
-        let version = picker.value(.optionsVersion)?.int ?? 0
+        let numbers = picker.optionNumbers
         let selected = picker.value(.selectedIndex)?.int ?? -1
         let isEnabled = picker.isEffectivelyEnabled
         let icons = picker.value(.icons).flatMap([ImageSource?].init(memberValue:)) ?? []
         return (picker.value(.options)?.strings ?? []).enumerated().map { index, caption in
-            MenuEntry(row: MenuOption(index: index, version: version), of: picker, caption: caption,
+            MenuEntry(row: MenuOption(index: index, number: numbers.indices.contains(index) ? numbers[index] : 0), of: picker, caption: caption,
                       icon: PickerOptions.picture(at: index, of: icons),
                       isOn: index == selected, isEnabled: isEnabled)
         }

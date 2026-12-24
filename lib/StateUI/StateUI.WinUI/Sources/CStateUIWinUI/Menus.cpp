@@ -14,7 +14,6 @@
 
 #include <algorithm>
 #include <functional>
-#include <map>
 #include <memory>
 #include <cstring>
 #include <string>
@@ -32,21 +31,6 @@ namespace {
         }
     }
 
-    /// Where a menu stands, a menu written there standing until another is: a view's context menu, a button's own, a
-    /// bar's action's, a menu bar.
-    enum class Slot : int32_t { context, button, action, bar };
-
-    /// A new writing of the menu at `slot` of `owner`, which ends the one before: a picker's row of a writing standing
-    /// no more - its click queued as the menu was written again, or one held since - answers nothing, as its place
-    /// may hold another option now.
-    std::shared_ptr<bool> writing(void *owner, Slot slot) {
-        static std::map<std::pair<void *, Slot>, std::shared_ptr<bool>> latest;
-        auto &standing = latest[{owner, slot}];
-        if (standing) *standing = false;
-        standing = std::make_shared<bool>(true);
-        return standing;
-    }
-
     std::shared_ptr<void> menuActions(void *snapshot) {
         callbacks.menuRetain(snapshot);
         return std::shared_ptr<void>(snapshot, callbacks.menuRelease);
@@ -61,8 +45,6 @@ namespace {
         std::vector<Entries> levels;
         std::shared_ptr<void> snapshot;
         int32_t chosen = 0;
-        /// Whether this writing still stands (`writing`).
-        std::shared_ptr<bool> standing = std::make_shared<bool>(true);
         /// Whether a context menu is written, whose items only show their shortcuts.
         bool showsShortcutsOnly = false;
         /// The rows of the picker's group being written - each held weakly with the mark it was written with - and
@@ -131,9 +113,8 @@ namespace {
                     item.KeyboardAccelerators().Append(held);
                 }
                 item.Click(guarded("handling Click",
-                    [view = view, snapshot = snapshot, place = chosen++, group = rows, standing = standing](
+                    [view = view, snapshot = snapshot, place = chosen++, group = rows](
                         IInspectable const &, xaml::RoutedEventArgs const &) {
-                    if (group && !*standing) return;
                     callbacks.menuChosen(view, snapshot.get(), place);
                     // A row checks itself as it is chosen: its group stands as written until the menu is written again,
                     // which a choice the tree took has done by now.
@@ -247,12 +228,10 @@ extern "C" void stateui_winui_set_context_menu(
     try {
         auto element = as<xaml::UIElement>(handle);
         if (count == 0) {
-            writing(winrt::get_abi(element), Slot::context);
             element.ContextFlyout(nullptr);
         } else {
             controls::MenuFlyout flyout;
             Writer writer{view, nullptr, {flyout.Items()}, menuActions(snapshot)};
-            writer.standing = writing(winrt::get_abi(element), Slot::context);
             writer.showsShortcutsOnly = true;
             for (int32_t index = 0; index < count; ++index) {
                 writer.write(kinds[index], titles[index], enabled[index], identifiers[index], icons[index],
@@ -275,7 +254,6 @@ extern "C" void stateui_winui_button_set_menu(
         controls::MenuFlyout flyout;
         auto element = as<IInspectable>(handle);
         Writer writer{view, nullptr, {flyout.Items()}, menuActions(snapshot)};
-        writer.standing = writing(winrt::get_abi(element), Slot::button);
         for (int32_t index = 0; index < count; ++index) {
             writer.write(kinds[index], titles[index], enabled[index], identifiers[index], icons[index],
                          destructive[index], keys[index], modifiers[index], givesWay[index]);
@@ -310,7 +288,6 @@ void stateui::setActionMenu(
     if (!button) return;
     controls::MenuFlyout flyout;
     Writer writer{view, nullptr, {flyout.Items()}, menuActions(snapshot)};
-    writer.standing = writing(winrt::get_abi(button), Slot::action);
     for (int32_t index = 0; index < count; ++index) {
         writer.write(kinds[index], titles[index], enabled[index], identifiers[index], icons[index],
                      destructive[index], keys[index], modifiers[index], givesWay[index]);
@@ -382,6 +359,35 @@ extern "C" void stateui_winui_bottom_toolbar_action_menu_choose(StateUIObjectRef
     }
 }
 
+extern "C" bool stateui_winui_bar_action_press(StateUIObjectRef handle, int32_t place) {
+    try {
+        auto object = as<IInspectable>(handle);
+        auto bar = object.try_as<controls::TitleBar>();
+        auto button = actionButton(bar ? actionEdges(bar) : footActionEdges(object.as<controls::Grid>()), place);
+        if (!button) return false;
+        if (auto invoke = pattern<provider::IInvokeProvider>(button, PatternInterface::Invoke)) invoke.Invoke();
+        else pattern<provider::IToggleProvider>(button, PatternInterface::Toggle).Toggle();
+        return true;
+    } catch (...) {
+        report("pressing a bar's action");
+        return false;
+    }
+}
+
+extern "C" int32_t stateui_winui_bar_action_checked(StateUIObjectRef handle, int32_t place) {
+    try {
+        auto object = as<IInspectable>(handle);
+        auto bar = object.try_as<controls::TitleBar>();
+        auto button = actionButton(bar ? actionEdges(bar) : footActionEdges(object.as<controls::Grid>()), place);
+        auto toggle = button ? button.try_as<controls::Primitives::ToggleButton>() : nullptr;
+        if (!toggle) return -1;
+        return toggle.IsChecked() && toggle.IsChecked().Value() ? 1 : 0;
+    } catch (...) {
+        report("reading a bar's setting");
+        return -1;
+    }
+}
+
 extern "C" StateUIObjectRef stateui_winui_menu_bar_make(int64_t) {
     try {
         return detach(controls::MenuBar());
@@ -400,7 +406,6 @@ extern "C" void stateui_winui_menu_bar_set(
         auto bar = borrow<controls::MenuBar>(handle);
         bar.Items().Clear();
         Writer writer{view, bar, {}, menuActions(snapshot)};
-        writer.standing = writing(winrt::get_abi(bar), Slot::bar);
         for (int32_t index = 0; index < count; ++index) {
             writer.write(kinds[index], titles[index], enabled[index], identifiers[index], icons[index],
                          destructive[index], keys[index], modifiers[index], givesWay[index]);

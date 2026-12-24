@@ -27,9 +27,7 @@ extension Differ {
             derived: work.derived,
             children: children
         )
-        result.raised = Dictionary(uniqueKeysWithValues: node.raises.map { raise in
-            (raise.key, (value: raise.value, number: node.properties[raise.key]?.int ?? 0))
-        })
+        result.valueNumbers = work.valueNumbers
         result.consumed = work.consumed
         result.layout = work.layout
         result.interaction = work.interaction

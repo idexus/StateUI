@@ -41,6 +41,6 @@ extension Node {
             && created.isEmpty && destroying.isEmpty && hostEvents.isEmpty && engines.isEmpty
             && programs.isEmpty && control == nil && itemIdentities == nil && shownReadings.isEmpty
             && environments.isEmpty && describedReads.isEmpty && controlStates.isEmpty
-            && controlStateListeners.isEmpty && composed == nil && pageValues == nil && raises.isEmpty
+            && controlStateListeners.isEmpty && composed == nil && pageValues == nil && valueNumbers == nil
     }
 }

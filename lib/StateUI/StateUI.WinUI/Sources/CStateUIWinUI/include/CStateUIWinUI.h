@@ -1501,6 +1501,11 @@ void stateui_winui_bottom_toolbar_set_action_menu(StateUIObjectRef bar, int32_t 
 int32_t stateui_winui_bottom_toolbar_action_menu(StateUIObjectRef bar, int32_t place, char *utf8, int32_t capacity);
 void stateui_winui_bottom_toolbar_action_menu_choose(StateUIObjectRef bar, int32_t place, int32_t index);
 
+/// What a test does: the action at `place` of a title bar or a bottom toolbar pressed, as assistive technology presses it;
+/// whether one stands there. And what it reads: whether the setting there stands checked (1, 0), -1 for no setting.
+bool stateui_winui_bar_action_press(StateUIObjectRef bar, int32_t place);
+int32_t stateui_winui_bar_action_checked(StateUIObjectRef bar, int32_t place);
+
 /// Asks WinUI to measure a sidebar view's pane and everything in it again, as its height changes: WinUI applies an
 /// arrange inside the pane only to what it measured in that pass.
 void stateui_winui_split_measure_pane_again(StateUIObjectRef split);

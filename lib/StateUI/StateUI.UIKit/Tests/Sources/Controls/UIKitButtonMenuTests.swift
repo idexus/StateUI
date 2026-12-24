@@ -218,8 +218,8 @@ final class UIKitButtonMenuTests: XCTestCase {
     }
 
 
-    /// UIKit keeps an open menu as it was opened: a row of options that changed since chooses nothing, nor does one of a picker
-    /// disabled since.
+    /// UIKit keeps an open menu as it was opened: a row chooses the value it says though another took its place since, and one of
+    /// a picker disabled since chooses nothing.
     func testAnOldPickerActionCannotChooseANewValue() throws {
         let choices = State(wrappedValue: ["A", "B", "C"])
         let choice = State(wrappedValue: "A")
@@ -244,17 +244,16 @@ final class UIKitButtonMenuTests: XCTestCase {
         XCTAssertEqual(picker.menu?.children[1].title, "C")
         UIButton().sendAction(old)
         host.runtime.pump.turn()
-        XCTAssertEqual(choice.wrappedValue, "A",
-                       "the action for B selected C")
-        XCTAssertEqual(heard, [])
+        XCTAssertEqual(choice.wrappedValue, "B", "the action for B")
+        XCTAssertEqual(heard, ["B"])
 
-        let current = try XCTUnwrap(picker.menu?.children[2] as? UIAction)
+        let current = try XCTUnwrap(picker.menu?.children[1] as? UIAction)
         enabled.wrappedValue = false
         host.runtime.pump.turn()
         UIButton().sendAction(current)
         host.runtime.pump.turn()
-        XCTAssertEqual(choice.wrappedValue, "A", "disabled while open")
-        XCTAssertEqual(heard, [])
+        XCTAssertEqual(choice.wrappedValue, "B", "disabled while open")
+        XCTAssertEqual(heard, ["B"])
     }
 
     /// A row of an open menu chooses the option it says, though another's caption changed since.
@@ -279,8 +278,36 @@ final class UIKitButtonMenuTests: XCTestCase {
         XCTAssertEqual(choice.wrappedValue, 1, "the user chose Sent, which never changed")
     }
 
+    /// A row of an open menu chooses the value it was made for wherever that stands now, though others came before it and
+    /// after it since; one whose value is gone chooses nothing, though a new value took its place.
+    func testARowIsChosenWhereverItsValueStandsNow() throws {
+        let printers = State(wrappedValue: ["Office", "Studio"])
+        let choice = State<String?>(wrappedValue: nil)
+        let host = UIKitRuntime.running(reducesMotion: true) {
+            VStack { Picker(printers.wrappedValue, selection: choice.projectedValue) { $0 } }
+        }
+        defer { host.finish() }
+        let picker = try XCTUnwrap(host.views(UIKitPickerView.self).first)
+        let studio = try XCTUnwrap(picker.menu?.children[1] as? UIAction)
+        let office = try XCTUnwrap(picker.menu?.children[0] as? UIAction)
+
+        printers.wrappedValue.append("Workshop")
+        host.runtime.pump.turn()
+        XCTAssertEqual(picker.menu?.children.count, 3)
+        UIButton().sendAction(studio)
+        XCTAssertEqual(choice.wrappedValue, "Studio", "another came after it")
+
+        choice.wrappedValue = nil
+        printers.wrappedValue = ["Attic", "Lobby", "Studio", "Workshop"]
+        host.runtime.pump.turn()
+        UIButton().sendAction(office)
+        XCTAssertNil(choice.wrappedValue, "its value is gone")
+        UIButton().sendAction(studio)
+        XCTAssertEqual(choice.wrappedValue, "Studio", "others stand before it")
+    }
+
     /// A row of an open menu chooses the value it was made for: two documents of one name that change places leave the rows alike,
-    /// and the row of the second never chooses the first.
+    /// and the row of the second chooses the second.
     func testAnOldPickerRowCannotChooseAnotherDocumentOfTheSameName() throws {
         let documents = State(wrappedValue: ["Document#1", "Document#2"])
         let choice = State<String?>(wrappedValue: nil)
@@ -304,14 +331,13 @@ final class UIKitButtonMenuTests: XCTestCase {
         UIButton().sendAction(old)
         driver.turn()
 
-        XCTAssertNil(choice.wrappedValue,
-                     "the row of Document#2 chose Document#1")
-        XCTAssertEqual(heard, [])
+        XCTAssertEqual(choice.wrappedValue, "Document#2", "the row of Document#2 chose Document#1")
+        XCTAssertEqual(heard, ["Document#2"])
 
-        let current = try XCTUnwrap(picker.menu?.children[0] as? UIAction)
+        let current = try XCTUnwrap(picker.menu?.children[1] as? UIAction)
         UIButton().sendAction(current)
         driver.turn()
-        XCTAssertEqual(choice.wrappedValue, "Document#2")
-        XCTAssertEqual(heard, ["Document#2"])
+        XCTAssertEqual(choice.wrappedValue, "Document#1")
+        XCTAssertEqual(heard, ["Document#2", "Document#1"])
     }
 }

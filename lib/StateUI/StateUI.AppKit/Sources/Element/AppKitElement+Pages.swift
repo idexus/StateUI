@@ -129,7 +129,7 @@ enum AppKitMenus {
         return item
     }
 
-    /// A row of a picker's group: an item of its own for each option, while the options' version stands.
+    /// A row of a picker's group: an item of its own for each option's value.
     private static func row(_ entry: MenuEntry, _ option: MenuOption) -> NSMenuItem {
         guard let element = entry.element?.appKit else { return .separator() }
 

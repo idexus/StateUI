@@ -322,7 +322,7 @@
     /// and a choice is the value standing there now.
     @MainActor static func tellsValuesOfOneNameApart(as kind: PickerKind) -> ConformanceCase {
         ConformanceCase("\(kind)TellsTwoValuesOfOneNameApart", proves: [
-            VerdictSubject(PickerContract.kind), VerdictSubject(ChoiceElementContract.optionsVersion, on: PickerContract.self),
+            VerdictSubject(PickerContract.kind), VerdictSubject(ChoiceElementContract.optionNumbers, on: PickerContract.self),
         ]) { s in
             let documents = State(wrappedValue: ["Document#1", "Document#2"])
             let picked = State<String?>(wrappedValue: nil)

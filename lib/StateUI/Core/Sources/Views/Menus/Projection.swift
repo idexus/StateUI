@@ -85,8 +85,8 @@ extension Node {
             }
             made.made.controlStates.append(kept)
         }
-        // A number raised by the values behind a member goes where the made node has it; it is nobody's writing to leave out.
-        made.made.raises = node.raises.filter { rules.carried.contains($0.key.key) }
+        // The numbers of the values offered go where the made node has them; they are nobody's writing to leave out.
+        if let offered = node.valueNumbers, rules.carried.contains(offered.key.key) { made.made.valueNumbers = offered }
         for (key, handlers) in node.events {
             if rules.carriedEvents.contains(key) {
                 made.made.events[key, default: []] += handlers

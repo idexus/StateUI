@@ -171,10 +171,12 @@ extension Differ {
             complain(Renderer.shared.transitionNumbers.scopeAlone(scope))
         }
 
-        // A number raised as the value behind it moves.
-        // Design: docs/design/core/identity-and-diffing.md#a-number-raised-as-a-value-moves
-        for raise in node.raises {
-            node.properties[raise.key] = raise.number(after: rendered?.raised[raise.key]).memberValue
+        // The values it offers, a number each.
+        // Design: docs/design/core/identity-and-diffing.md#a-number-for-each-value
+        if let offered = node.valueNumbers {
+            let given = offered.given(rendered?.valueNumbers)
+            node.properties[offered.key] = given.numbers.memberValue
+            work.valueNumbers = given
         }
 
         // Properties described last render and not now are named for the host to clear.

@@ -473,11 +473,11 @@ final class TextRulesTests: XCTestCase {
         XCTAssertTrue(program.writesSelection)
         XCTAssertNil(program.selectedIndex, "a place no option stands at is none")
 
-        // Two values of one name that changed places: nothing a host shows tells them apart but the version.
-        let alike = { (version: Int) in ["Document", "Document"].map { ShownChoice($0, picture: nil, version: version) } }
-        _ = picker.write(alike(1), selectedIndex: 0, selectedIndexChanged: true)
-        XCTAssertNotNil(picker.write(alike(2), selectedIndex: 0, selectedIndexChanged: false).options)
-        XCTAssertNil(picker.write(alike(2), selectedIndex: 0, selectedIndexChanged: false).options)
+        // Two values of one name that changed places: nothing a host shows tells them apart but their numbers.
+        let alike = { (numbers: [Int]) in numbers.map { ShownChoice("Document", picture: nil, number: $0) } }
+        _ = picker.write(alike([0, 1]), selectedIndex: 0, selectedIndexChanged: true)
+        XCTAssertNotNil(picker.write(alike([1, 0]), selectedIndex: 0, selectedIndexChanged: false).options)
+        XCTAssertNil(picker.write(alike([1, 0]), selectedIndex: 0, selectedIndexChanged: false).options)
     }
 
     /// Words stand at the edge their alignment names as the layout reads: a line's start on the left left to right

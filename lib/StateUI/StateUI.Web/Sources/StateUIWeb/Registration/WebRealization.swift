@@ -73,7 +73,7 @@ enum WebRealization {
         .complete(ChoiceElementContract.selectedIndex, on: MenuPickerContract.self),
         .complete(ChoiceElementContract.selectedIndexChanged, on: MenuPickerContract.self),
         .complete(EnabledElementContract.isEnabled, on: MenuPickerContract.self),
-        .complete(ChoiceElementContract.optionsVersion, on: MenuPickerContract.self),
+        .complete(ChoiceElementContract.optionNumbers, on: MenuPickerContract.self),
         .complete(TextElementContract.text, on: MenuHeadingContract.self),
         .complete(AutomationElementContract.accessibilityIdentifier, on: MenuPickerContract.self),
         .complete(EnabledElementContract.isEnabled, on: ToolbarButtonContract.self),

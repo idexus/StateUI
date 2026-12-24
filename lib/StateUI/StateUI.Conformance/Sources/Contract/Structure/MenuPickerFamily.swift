@@ -226,8 +226,8 @@
                 s.expect(size.wrappedValue, "M", "the program took the choice back")
                 s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), 1, "the row the tree says checked")
             },
-            ConformanceCase("aRowShownBeforeItsOptionsMovedChoosesNothing", proves: [
-                VerdictSubject(ChoiceElementContract.optionsVersion, on: MenuPickerContract.self),
+            ConformanceCase("aRowChoosesTheValueItWasShownFor", proves: [
+                VerdictSubject(ChoiceElementContract.optionNumbers, on: MenuPickerContract.self),
             ], needs: [VerdictSubject(ChoiceElementContract.selectedIndexChanged, on: MenuPickerContract.self)]) { s in
                 // Two documents of one caption: their swap leaves every word of the menu as it was.
                 let documents = State(wrappedValue: ["Document#1", "Document#2"])
@@ -248,15 +248,18 @@
                 s.turn()
                 try s.choose(stale)
                 s.turn()
-                s.expect(picked.wrappedValue, nil, "a row of the options before they moved chooses neither")
-                s.expect(heard.values, [], "and nobody hears it")
-                try s.settle { try s.held(ChoiceElementContract.selectedIndex, on: picker) == -1 }
-                s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), -1, "no row checked")
-
-                try s.perform(.choose(0), on: picker)
-                s.settle { heard.values.count == 1 }
-                s.expect(picked.wrappedValue, "Document#2", "the row as the menu stands now chooses what it shows")
+                s.expect(picked.wrappedValue, "Document#2", "the document the row was shown for, not the one at its place now")
                 s.expect(heard.values, ["Document#2"])
+                try s.settle { try s.held(ChoiceElementContract.selectedIndex, on: picker) == 0 }
+                s.expect(try s.held(ChoiceElementContract.selectedIndex, on: picker), 0, "checked where it stands now")
+
+                let other = try s.heldRow(1, of: picker)
+                documents.wrappedValue = ["Document#2", "Document#3"]
+                s.turn()
+                try s.choose(other)
+                s.turn()
+                s.expect(picked.wrappedValue, "Document#2", "a row whose document is gone chooses nothing")
+                s.expect(heard.values, ["Document#2"], "and nobody hears it")
             },
             ConformanceCase("aDisabledPickersRowsCannotBeChosen", proves: [
                 VerdictSubject(EnabledElementContract.isEnabled, on: MenuPickerContract.self),
