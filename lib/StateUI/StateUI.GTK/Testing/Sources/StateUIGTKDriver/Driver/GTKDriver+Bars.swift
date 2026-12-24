@@ -16,6 +16,7 @@ extension GTKDriver {
     func bar(of page: MountedElement, at edge: ToolbarEdge) throws -> String {
         let bars = try bars(of: page)
         guard edge == .top else { return said(bars.bottomToolbar) }
+        guard bars.chrome.showsBar else { return BarTranscript.said(leading: [], trailing: [], overflow: []) }
         let word = { (button: GTKWidget) -> String? in
             guard let item = bars.action(on: button)?.item else { return nil }
             return BarTranscript.word(item, enabled: gtk_widget_get_sensitive(button) != 0)

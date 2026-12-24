@@ -6,9 +6,9 @@ import UIKit
 @_spi(Host) import StateUI
 @_spi(Host) import StateUIHost
 
-/// Where a window or a sidebar view's column stands a page that stands in no stack, and a column its tabs: on a navigation
-/// controller, which shows their top bar and their toolbar as a stack's does. What it stands keeps its controller as
-/// either bar comes or goes.
+/// Where a window, a sheet, a tab or a sidebar view's column stands a page that stands in no stack, and a column its tabs: on a
+/// navigation controller, which shows their top bar and their toolbar as a stack's does. What it stands keeps its controller
+/// as either bar comes or goes.
 /// Design: docs/design/platforms/uikit/pages.md#the-bar
 @MainActor
 final class UIKitLonePage {
@@ -30,7 +30,7 @@ final class UIKitLonePage {
         self.navigation = navigation
         navigation.showsBar = { [weak page] _ in page.map(showsBar) ?? false }
         navigation.onBarResized = { [weak page] in page?.uiKit.paintBarsGradientAgain() }
-        navigation.setPages([controller], reducingMotion: true)
+        if !(navigation.isLent && navigation.holds(controller)) { navigation.setPages([controller], reducingMotion: true) }
         return navigation
     }
 

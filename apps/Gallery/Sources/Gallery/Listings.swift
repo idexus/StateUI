@@ -11920,6 +11920,45 @@ enum Listings {
             .alignment(horizontal: message.mine ? .end : .start)
         }
         """#,
+        "PageInASheet": #"""
+        // Sources/Samples/Navigation/SheetsSample.swift
+        @State private var presented = false
+        @State private var said = "Nothing done yet."
+
+        var body: some View {
+            VStack {
+                Text("Present the page and answer at its foot.")
+                    .font(.size(12))
+                    .textColor(Palette.subtle)
+
+                Button("Present the page") { presented = true }
+                    .accessibilityIdentifier("sheets.page")
+                    .alignment(horizontal: .center)
+                    .sheet(isPresented: $presented) {
+                        Text("Keep this draft?")
+                            .padding(24)
+                            .galleryPage("Draft")
+                            .toolbar(.bottom) {
+                                Button("Discard") { answer("Discarded.") }
+                                    .id("page.discard")
+                                    .placement(at: .start)
+                                Button("Keep") { answer("Kept.") }
+                                    .id("page.keep")
+                            }
+                    }
+
+                Text(said)
+                    .font(.monospaced.size(13))
+                    .textColor(Palette.accent)
+            }
+            .spacing(12)
+        }
+
+        private func answer(_ words: String) {
+            said = words
+            presented = false
+        }
+        """#,
         "Palette.sample": #"""
         // Sources/Styles/Palette.swift
         static let accent = Color(light: AppColors.violet, dark: AppColors.violetLight)

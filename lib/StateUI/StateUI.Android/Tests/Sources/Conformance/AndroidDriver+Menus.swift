@@ -71,7 +71,7 @@ extension AndroidDriver {
         let foot = ((page.native as? AndroidElement)?.view as? AndroidPageView)?.toolbar
         if edge == .bottom, foot == nil { return BarTranscript.said(leading: [], trailing: [], overflow: []) }
         guard let bar = edge == .bottom ? foot : Self.bar(over: page) else {
-            throw DriverCannot("read the bar of \(page.type.name)")
+            return BarTranscript.said(leading: [], trailing: [], overflow: [])
         }
         return Self.said(bar)
     }
@@ -254,6 +254,7 @@ extension AndroidDriver {
     /// The bar over `page`: its stack's, else its sidebar view's column's - the sidebar's, or the detail's own; nil for
     /// none.
     static func bar(over page: MountedElement) -> AndroidBarView? {
+        if let own = ((page.native as? AndroidElement)?.view as? AndroidPageView)?.actionBar { return own }
         var (child, each) = (page, page.parent)
         while let found = each {
             let view = (found.native as? AndroidElement)?.view

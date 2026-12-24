@@ -1,4 +1,4 @@
-# revision 17.2
+# revision 18.2
 ToolbarGroup: ✅
 ToolbarGroup.barEdge: ✅
 ToolbarGroup.hidesWithSidebar: ✅

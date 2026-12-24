@@ -1,13 +1,14 @@
 import StateUI
 
 /// Pages presented in a sheet: a stack whose pages put their actions on the sheet's bar - at its start and its end,
-/// in a group, with a menu, a setting and the overflow - and tabs, each a stack with actions of its own.
+/// in a group, with a menu, a setting and the overflow - tabs, each a stack with actions of its own, and a page with no
+/// stack, its actions at its foot.
 struct SheetsSample: SampleContent {
     static let id = "sheets"
     static let title = "Sheets"
-    static let summary = "A stack in a sheet with its bar's actions, and tabs in a sheet."
+    static let summary = "A stack in a sheet with its bar's actions, tabs in a sheet, and a page with a bar at its foot."
 
-    var examples: [Example] { [Example(StackInASheet()), Example(TabsInASheet())] }
+    var examples: [Example] { [Example(StackInASheet()), Example(TabsInASheet()), Example(PageInASheet())] }
 }
 
 /// A stack presented in a sheet, its pages' actions on the sheet's bar.
@@ -243,3 +244,52 @@ private struct MailSheet: View {
     }
 }
 // listing: end
+
+/// A page presented in a sheet with no stack: its actions on the bar at its foot.
+private struct PageInASheet: ExampleContent {
+    // listing: PageInASheet
+    @State private var presented = false
+    @State private var said = "Nothing done yet."
+
+    var body: some View {
+        VStack {
+            Text("Present the page and answer at its foot.")
+                .font(.size(12))
+                .textColor(Palette.subtle)
+
+            Button("Present the page") { presented = true }
+                .accessibilityIdentifier("sheets.page")
+                .alignment(horizontal: .center)
+                .sheet(isPresented: $presented) {
+                    Text("Keep this draft?")
+                        .padding(24)
+                        .galleryPage("Draft")
+                        .toolbar(.bottom) {
+                            Button("Discard") { answer("Discarded.") }
+                                .id("page.discard")
+                                .placement(at: .start)
+                            Button("Keep") { answer("Kept.") }
+                                .id("page.keep")
+                        }
+                }
+
+            Text(said)
+                .font(.monospaced.size(13))
+                .textColor(Palette.accent)
+        }
+        .spacing(12)
+    }
+
+    private func answer(_ words: String) {
+        said = words
+        presented = false
+    }
+    // listing: end
+
+    var notes: (any View)? {
+        Text("A page needs no stack for the bar at its foot. The bar at a sheet's top comes with a stack alone, "
+            + "as in the examples above.")
+            .font(.size(12))
+            .textColor(Palette.subtle)
+    }
+}

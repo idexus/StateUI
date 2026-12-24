@@ -50,6 +50,25 @@
                 s.expect(tab.wrappedValue, 1)
                 s.expect(try s.held(TabViewContract.selectedTab, on: tabs), 1)
             },
+            ConformanceCase("aChoiceItsStateCannotTakeGoesBack", proves: [
+                VerdictSubject(TabViewContract.selectedTab), VerdictSubject(TabViewContract.selectedTabChanged),
+            ]) { s in
+                let tab = State(wrappedValue: 0)
+                let heard = Received<Int>()
+                s.start {
+                    TabView([0, 1]) { tab in Text("Tab \(tab)") }
+                        // One way: the tabs show the state, which no tab chosen reaches.
+                        .selection(tab.projectedValue.convert { $0 })
+                        .onSelectionChanged { heard.values.append(tab.wrappedValue) }
+                }
+                let tabs = try s.element(ofType: TabViewContract.nodeType)
+
+                try s.perform(.choose(1), on: tabs)
+                s.turn()
+                try s.settle { try s.held(TabViewContract.selectedTab, on: tabs) == 0 }
+                s.expect(try s.held(TabViewContract.selectedTab, on: tabs), 0, "the tab the state holds")
+                s.expect(heard.values, [], "and nobody hears of another")
+            },
             ConformanceCase("theProgramsChoiceIsShown", proves: [
                 VerdictSubject(TabViewContract.selectedTab),
             ], needs: [VerdictSubject(ClickElementContract.clicked, on: ButtonContract.self)]) { s in

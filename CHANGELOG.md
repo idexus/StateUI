@@ -1543,7 +1543,20 @@ The test window answers a control’s `focus()` and `unfocus()` requests. Read t
   a click on that day there told nobody: 15 January could not be picked after 15 July.
 - **A value a state refuses is no event.** A control's handler heard a value its state had refused and the control had
   gone back from, one reported through a state the control was no longer tied to, and one for a model, or a place in its
-  list, that has gone.
+  list, that has gone; so did a picker's, a tab's and a menu's setting's.
+- **A page of a tab shows its toolbar without a stack.** On an iPhone, an iPad and Android the `.toolbar { }` of a page
+  standing in a tab with no `NavigationStack` showed nowhere, and on an iPhone and an iPad its `.toolbar(.bottom) { }`
+  neither. Each page now has a bar of its own, as a window's page has.
+- **A sheet's page shows the bar at its foot everywhere.** On an iPhone, an iPad and Linux `.toolbar(.bottom) { }` showed
+  nowhere in a sheet with no stack. A sheet takes its top bar from a `NavigationStack` in it on every platform - on Linux
+  tabs in a sheet stood under a header bar without one - and the library says once that a page's actions for it stand
+  nowhere.
+  [Toolbars](docs/interface/navigation-and-presentation.md#toolbars)
+- **A choice made for one value never lands on another.** On Android a calendar or a clock left open as its picker came to
+  show another state's day, or another model's, closes; on an iPhone and an iPad a row of a picker's menu opened before its
+  options changed, or before it was disabled, chooses nothing.
+- **On Android a scroll to an item follows it through a sort.** An item asked for far off and moved by the application
+  before the list was laid out was never reached, and the call waited.
 - **A `TimePicker` keeps the millisecond of the time it is given.** A `LocalTime` of a scene or a window lost it as its
   picker was made. A time the user picks has a millisecond of 0.
 - **A picker's `.medium` time shows its seconds on Android,** where it wrote `:00` for any; and an open calendar or clock

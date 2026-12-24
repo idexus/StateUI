@@ -25,6 +25,13 @@ final class UIKitNavigationController: UINavigationController, UINavigationContr
     /// The pages as the tree last gave them.
     private var pages: [UIViewController] = []
 
+    /// Whether `page` is one the tree gave the stack, wherever UIKit stands it now.
+    func holds(_ page: UIViewController) -> Bool { pages.contains { $0 === page } }
+
+    /// Whether UIKit's More list shows this controller's page on its own stack, whose bars this one's would speak for.
+    /// Design: docs/design/platforms/uikit/pages.md#tabs
+    var isLent: Bool { viewControllers.isEmpty && !pages.isEmpty }
+
     /// Whether each page shows the bar, as it says.
     var showsBar: (UIViewController) -> Bool = { _ in true }
 
@@ -82,6 +89,7 @@ final class UIKitNavigationController: UINavigationController, UINavigationContr
 
     /// Shows the bar or hides it, as the page on top says, and the toolbar while the page holds items for it.
     func showTopsBar() {
+        guard !isLent else { return }
         let hidden = !(viewControllers.last.map(showsBar) ?? true)
         if hidden != isNavigationBarHidden { setNavigationBarHidden(hidden, animated: false) }
         let bare = Self.holdsNoToolbarItems(viewControllers.last)

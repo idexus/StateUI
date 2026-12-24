@@ -384,7 +384,9 @@ struct Folders: View {
 A sheet has no bar of its own. A `NavigationStack` in it brings one - the
 stack's titles, its way back and its actions, nothing of them from around the
 sheet - in the look of the bar over the view presenting the sheet, unless the
-stack declares its own:
+stack declares its own. Without one the actions a sheet's page declares for its
+top bar stand nowhere, which the library says once; the bar at its foot
+(`.toolbar(.bottom)`) shows either way:
 
 ```swift
 struct SettingsButton: View {
@@ -682,7 +684,9 @@ hand. They stand on the bar while their page is shown, and when the page goes
 its actions go with it: a page pushed onto a stack shows its own and none of
 the page under it. Written on a `NavigationStack` or a `TabView`, `.toolbar`
 declares items for every page it shows, standing further out than each page's
-own.
+own. A page in no stack - a window's own, or a tab's - has a bar of its own
+while it has an action or a search to show on it; a sheet's needs a
+[stack](#sheets).
 
 Each item says where it stands with `.placement` - at the bar's `.start`, its
 `.end`, unsaid, or behind its `.overflow` menu - and an `order` among the
@@ -836,9 +840,8 @@ being enabled - is left out; what no bar honors - a handler, a handle - keeps
 the words off the bar, and the library names each. Words
 from a state, `Text($status)`, are read from it as the bar is described, so a
 write changes the bar's words without building the page again. An [inset at the page's foot](#a-view-at-the-foot) stands
-above it, both in the safe area. On iOS the bar is its navigation
-controller's toolbar, so a page shows it inside a `NavigationStack`, as it
-shows its top bar.
+above it, both in the safe area. On iOS the bar is a navigation controller's
+toolbar, which a page has in a `NavigationStack` and without one.
 
 ```swift
 @State private var unread = 3

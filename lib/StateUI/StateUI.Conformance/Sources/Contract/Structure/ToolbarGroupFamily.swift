@@ -269,6 +269,51 @@
                 s.expect(try sidebar(), "new", "at the sidebar's foot")
                 s.expect(try detail(), "reply", "at the detail's")
             },
+            ConformanceCase("aPageInNoStackShowsItsItems", proves: [
+                VerdictSubject(ToolbarGroupContract.barEdge),
+            ]) { s in
+                // A window's page, then the pages of a window's tabs, each in no stack.
+                for inTabs in [false, true] {
+                    let tab = State(wrappedValue: 0)
+                    s.start(reducesMotion: true) {
+                        if inTabs {
+                            TabView([0, 1]) { LonePage(number: $0) }.selection(tab.projectedValue)
+                        } else {
+                            LonePage(number: 0)
+                        }
+                    }
+                    let place = inTabs ? "in a tab" : "in the window"
+                    for number in inTabs ? [0, 1, 0] : [0] {
+                        tab.wrappedValue = number
+                        let shown = { () throws -> MountedElement in
+                            let page = inTabs ? try s.element(ofType: .tabView).visiblePage : try s.element(ofType: .page)
+                            guard let page else { throw NoShownPage() }
+                            return page
+                        }
+                        let bars = { try (everyItem(s.bar(of: shown(), at: .top)), everyItem(s.bar(of: shown(), at: .bottom))) }
+                        try s.settle { try bars() == ("edit\(number)", "share\(number)") }
+                        s.expect(try bars().0, "edit\(number)", "\(place), page \(number): at its top")
+                        s.expect(try bars().1, "share\(number)", "\(place), page \(number): at its foot")
+                    }
+                }
+            },
+            ConformanceCase("aSheetsPageInNoStackShowsItsFootAlone", proves: [
+                VerdictSubject(ToolbarGroupContract.barEdge),
+            ]) { s in
+                let shown = State(wrappedValue: false)
+                s.start(reducesMotion: true) {
+                    VStack { Text("Under") }.sheet(isPresented: shown.projectedValue) { LonePage(number: 1).id("sheet") }
+                }
+                shown.wrappedValue = true
+                s.turn()
+                let page = { () throws -> MountedElement in
+                    guard let page = try s.element(ofType: .sheet).first(type: .page) else { throw NoShownPage() }
+                    return page
+                }
+                try s.settle { try everyItem(s.bar(of: page(), at: .bottom)) == "share1" }
+                s.expect(try everyItem(s.bar(of: page(), at: .bottom)), "share1", "at its foot")
+                s.expect(try everyItem(s.bar(of: page(), at: .top)), "", "a stack alone brings a sheet its top bar")
+            },
             ConformanceCase("aSidebarViewsDetailItemsStandBesideTheDetailsOwn", proves: [
                 VerdictSubject(ToolbarGroupContract.pane),
             ]) { s in
@@ -409,6 +454,18 @@ func everyItem(_ bar: String) -> String {
 @MainActor func sidebarPage(_ s: CaseHarness) throws -> MountedElement {
     guard let page = try s.element(ofType: .sidebarView).arrangedChildren.first?.visiblePage else { throw NoShownPage() }
     return page
+}
+
+/// A page of `number` with an action on each of its bars, in no stack of its own.
+private struct LonePage: View {
+    let number: Int
+
+    var body: some View {
+        VStack { Text("Page \(number)") }
+            .pageTitle("Page \(number)")
+            .toolbar { ToolbarButton("Edit").id("edit\(number)") }
+            .toolbar(.bottom) { ToolbarButton("Share").id("share\(number)") }
+    }
 }
 
 /// The page a case's sidebar view shows in its detail.

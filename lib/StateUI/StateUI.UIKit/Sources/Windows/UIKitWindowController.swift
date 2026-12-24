@@ -41,7 +41,9 @@ final class UIKitWindowController {
     private var textSizeWatch: UITraitChangeRegistration?
 
     private let root = UIKitRootViewController()
+    /// Where the window's page stands, and each sheet's by its mount, where it is in no stack.
     private let lonePage = UIKitLonePage()
+    private var sheetPages: [UInt64: UIKitLonePage] = [:]
     let shownWindow = ShownWindow()
 
     init(_ element: MountedElement, scene: UIWindowScene?) {
@@ -140,10 +142,14 @@ final class UIKitWindowController {
             window?.backgroundColor = background
         }
         if let (_, arrangement) = changes.arrangement {
-            root.show(lonePage.standing(arrangement) { $0.showsWindowPageBar })
+            root.show(lonePage.standing(arrangement) { $0.showsItsOwnBar })
         }
         if let overlays = changes.overlays {
             root.lay(overlays.compactMap(\.uiKit.view))
+        }
+        // Each sheet's own while the sheet stays.
+        if let sheets = changes.sheets {
+            sheetPages = Dictionary(uniqueKeysWithValues: sheets.map { ($0.mount, sheetPages[$0.mount] ?? UIKitLonePage()) })
         }
         if let sheetOverlays = changes.sheetOverlays { laySheetOverlays(sheetOverlays) }
         if let sheets = changes.sheets {
@@ -152,15 +158,22 @@ final class UIKitWindowController {
                 guard let self, let runtime, let element else { return }
                 runtime.goBack(.dismissSheets(shownWindow.sheets.dropFirst(remaining).reversed()), in: element)
             }
-            root.present(sheets.compactMap(\.uiKit.standingController), animated: !runtime.reducesMotion())
+            root.present(sheets.compactMap(controller(of:)), animated: !runtime.reducesMotion())
         }
         shownWindow.arrangement?.uiKit.composeChrome()
         lonePage.showBars()
         shownWindow.sheets.forEach { $0.uiKit.composeChrome() }
+        sheetPages.values.forEach { $0.showBars() }
         shownWindow.sheets.forEach(askSize)
         window?.windowScene?.title = WindowChrome.title(of: shownWindow.arrangement?.titledPage, in: element)
         // Every page shows the window's background where it paints none of its own, the arrangement in place.
         if changes.traits != nil { window?.rootViewController?.showPageBackgrounds() }
+    }
+
+    /// The controller `sheet` stands as: a page in no stack on a navigation controller, which shows the bar at its foot and
+    /// no top bar.
+    private func controller(of sheet: MountedElement) -> UIViewController? {
+        sheetPages[sheet.mount]?.standing(sheet) { $0.showsItsOwnBar }
     }
 
     /// Asks UIKit to stand `sheet` as large as its page asks, within a form sheet's room on the window - which a wide
@@ -168,7 +181,7 @@ final class UIKitWindowController {
     /// (`SheetSizeArithmetic`).
     /// Design: docs/design/platforms/uikit/pages.md#sheets
     private func askSize(of sheet: MountedElement) {
-        guard let controller = sheet.uiKit.standingController, let bounds = window?.bounds.size else { return }
+        guard let controller = controller(of: sheet), let bounds = window?.bounds.size else { return }
         let room = SheetRoom(
             least: Self.leastSheet, standard: Size(width: 0, height: 0),
             most: Size(width: Double(bounds.width) - 64, height: Double(bounds.height) - 64))
@@ -225,7 +238,7 @@ final class UIKitWindowController {
             sheetOverlayViews[key] = nil
         }
         for (sheet, overlays) in sheets {
-            guard let controller = sheet.uiKit.standingController else { continue }
+            guard let controller = controller(of: sheet) else { continue }
             let overlayView = sheetOverlayViews[ObjectIdentifier(sheet)] ?? UIKitOverlayView()
             sheetOverlayViews[ObjectIdentifier(sheet)] = overlayView
             overlayView.stand(over: controller)

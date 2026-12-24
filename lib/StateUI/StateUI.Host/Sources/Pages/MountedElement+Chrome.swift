@@ -7,18 +7,33 @@
 /// its own: its actions, its menus, and its bar's colors and title area.
 /// Design: docs/design/host/pages.md#the-windows-chrome
 extension MountedElement {
-    /// Whether a window showing this page on its own has content for a top bar.
-    public var showsWindowPageBar: Bool {
-        guard type == PageContract.nodeType, value(.showsNavigationBar)?.bool != false else { return false }
-        let actions = chromeActions
-        return !actions.holdsNothing
+    /// Whether this page stands on no bar but one of its own: alone in its window or its sheet, or in a tab of tabs that stand
+    /// alone there. A stack's page stands on its stack's bar, and a sidebar view's on its column's.
+    /// Design: docs/design/host/pages.md#a-page-that-stands-alone
+    public var standsAlone: Bool {
+        guard type == PageContract.nodeType else { return false }
+        var holder = holdingArrangement
+        while let tabs = holder, tabs.type == .tabView { holder = tabs.holdingArrangement }
+        return holder == nil
+    }
+
+    /// Whether this page stands alone with content for a top bar of its own.
+    public var showsItsOwnBar: Bool { standsAlone && !chromeActions.holdsNothing }
+
+    /// Whether this page, alone in a sheet, declares items for a top bar: only a stack brings a sheet one.
+    /// Design: docs/design/host/pages.md#sheets
+    var losesItsItems: Bool {
+        standsAlone && enclosing(type: .sheet) != nil && !actions(on: .top).holdsNothing
     }
 
     /// This page's actions for its chrome: its own groups, and under a sidebar view its part of the sidebar view's one
-    /// bar - the sidebar view's groups and the other column's page's standing there; none where the page hides its bar.
+    /// bar - the sidebar view's groups and the other column's page's standing there; none where the page hides its bar, or
+    /// stands alone in a sheet.
     /// Design: docs/design/host/pages.md#a-pages-actions
     public var chromeActions: ChromeActions {
-        guard value(.showsNavigationBar)?.bool != false else { return ChromeActions() }
+        guard value(.showsNavigationBar)?.bool != false, !standsAlone || enclosing(type: .sheet) == nil else {
+            return ChromeActions()
+        }
         return actions(on: .top)
     }
 

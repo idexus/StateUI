@@ -19,8 +19,8 @@ final class AndroidPageView: AndroidSingleChildView {
     /// The page's bar at its foot, Android's toolbar holding its actions; nil while it holds none.
     private(set) var toolbar: AndroidBarView?
 
-    /// The top toolbar of a window showing this page directly.
-    private var actionBar: AndroidBarView?
+    /// The top toolbar of a page that stands alone (`MountedElement.showsItsOwnBar`).
+    private(set) var actionBar: AndroidBarView?
 
     func actionBar(taking words: AndroidBarView.Words?) -> AndroidBarView? {
         guard actionBar?.words != words else { return actionBar }

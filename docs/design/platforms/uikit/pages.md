@@ -76,10 +76,11 @@ and it keeps the keyboard. A field fading out keeps it until it lands hidden.
 
 ## The bar
 
-A page that stands in no stack - a window's, a sidebar view's column's - and a column's
-tabs are hosted in a navigation controller of the host's (`UIKitLonePage`), which shows its bars as
-a stack's: the one UIKit makes for a column itself never shows the toolbar at the
-page's foot. In a window the top bar appears for toolbar actions or search; in a
+A page that stands in no stack - a window's, a sheet's, a tab's, a sidebar view's column's -
+and a column's tabs are hosted in a navigation controller of the host's (`UIKitLonePage`), which
+shows its bars as a stack's: the one UIKit makes for a column itself never shows the toolbar at the
+page's foot. In a window or a tab the top bar appears for toolbar actions or search ([a page that
+stands alone](../../host/pages.md#a-page-that-stands-alone)), in a sheet never; in a
 column it stands as a stack's does, unless the page hides it. The bottom toolbar
 appears when it holds items. Both can change while the page keeps its controller. A
 navigation stack, tabs or a sidebar continues to present its own arrangement.
@@ -171,8 +172,8 @@ page on top holds any - set as the move to a page starts, so the toolbar
 comes and goes with its page. Tabs on a stack or in a column show their page's bars on the
 controller they stand on, the page composing none of its own; a tab holding a stack
 leaves them to that stack, and the tabs' controller shows none. Tabs in neither stand on
-no bar, and each of their pages composes its own: UIKit's More list, where a phone
-opens the tabs past the fifth, shows it. The groups stand apart by a fixed space of no
+no bar, and each of their pages composes its own, on the navigation controller it stands on
+in its tab or, past the fifth tab of a phone, in UIKit's More list. The groups stand apart by a fixed space of no
 width, which UIKit draws as separate shared backgrounds; a flexible space
 stands between the leading groups and the rest, and the overflow is a More
 button at the end. The flexible space and the More button carry the same

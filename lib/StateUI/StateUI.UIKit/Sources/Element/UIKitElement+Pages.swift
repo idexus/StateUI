@@ -155,6 +155,7 @@ extension UIKitElement {
             // Design: docs/design/host/pages.md#the-bar-a-path-declares
             tabs?.showColors(material: element.barMaterial, foreground: element.barColors.foreground)
             arranged.forEach { $0.composeChrome() }
+            tabs?.showBars()
         case .navigationStack:
             (controller as? UIKitNavigationController)?.showTopsBar()
             arranged.forEach { $0.composeChrome() }
@@ -169,8 +170,7 @@ extension UIKitElement {
     }
 
     /// Whether this element's bars are its own to compose. Tabs on a stack or in a column show their page's there, the page
-    /// composing none; tabs in neither stand on no bar, and each page of theirs keeps its own, which UIKit's More list
-    /// shows as it opens the page.
+    /// composing none; tabs in neither stand on no bar, and each page of theirs keeps its own.
     /// Design: docs/design/platforms/uikit/pages.md#the-bar-at-the-foot
     private var composesItsBars: Bool {
         switch type {
@@ -214,9 +214,13 @@ extension UIKitElement {
             navigation.setPages(arranged.compactMap(\.standingController), reducingMotion: host?.reducesMotion() ?? true)
         case .tabView:
             guard let tabs = controller as? UIKitTabBarController else { return }
+            // A tab's page keeps its navigation controller while it stands alone there.
+            let alone = arranged.map(\.element).filter(\.standsAlone).map { ($0.id, tabs.lonePages[$0.id] ?? UIKitLonePage()) }
+            tabs.lonePages = Dictionary(uniqueKeysWithValues: alone)
             let shownInstead = tabs.show(
                 zip(arranged, element.shownTabs).compactMap { tab, shown in
-                    tab.standingController.map { (tab.element.id, $0, shown) }
+                    let lone = tabs.lonePages[tab.element.id]?.standing(tab.element) { $0.showsItsOwnBar }
+                    return (lone ?? tab.standingController).map { (tab.element.id, $0, shown) }
                 },
                 requested: element.whole(.selectedTab))
             if let shownInstead { host?.runtime.tabShownInstead(element, shownInstead) }

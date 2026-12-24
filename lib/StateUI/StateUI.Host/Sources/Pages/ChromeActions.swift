@@ -30,6 +30,11 @@
     public static let bothBarsSearchWords = "A page holds one search on its bars: the SearchField in .toolbar(.bottom) was "
         + "left out beside the top bar's"
 
+    /// What is said, once, of a sheet's page declaring items for a top bar no stack brings.
+    /// Design: docs/design/host/pages.md#sheets
+    public static let sheetWithNoBarWords = "A sheet has no bar of its own: the toolbar of a page in it stands nowhere until the "
+        + "sheet holds a NavigationStack"
+
     /// Whether the bar holds no action, on it or behind its overflow - its room alone holds none.
     public var isEmpty: Bool {
         BarPart.groups(of: start).isEmpty && BarPart.groups(of: end).isEmpty && overflowSections.isEmpty

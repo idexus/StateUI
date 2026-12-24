@@ -90,7 +90,7 @@ final class GTKWindowController {
             guard let view = page.gtk.standingView else { continue }
             // A page stands on the dialog alone - a sheet has no bar of its own; a tabbed view in the frame its
             // switcher stands in.
-            let sheet = GTKSheet(page: view, framed: page.type == .tabView)
+            let sheet = GTKSheet(page: view, framed: GTKElement.framedTypes.contains(page.type))
             sheet.onClosedByUser = { [weak self] in self?.dismissTopSheet(in: runtime) }
             sheet.stand(on: page.overlaidGround)
             sheet.present(over: window)
@@ -124,7 +124,9 @@ final class GTKWindowController {
         }
         arrangement?.composeChrome()
         for (page, sheet) in sheets {
-            let chrome = page.gtk.chrome
+            var chrome = page.gtk.chrome
+            // A sheet has no header bar of its own: its tabs' switcher and the bar at its page's foot show without one.
+            if chrome.showsBar, !page.bringsABar { (chrome.showsBar, chrome.barStandsElsewhere) = (false, true) }
             sheet.frame?.show(chrome)
             sheet.setTitle(page.visiblePage?.value(PageElementContract.title.token)?.string ?? chrome.title)
             page.gtk.composeChrome()

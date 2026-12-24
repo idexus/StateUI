@@ -141,10 +141,11 @@ extension AndroidElement {
         showBar(bar, page: page)
     }
 
-    /// The activity's single page owns its top toolbar when it has actions to show.
-    func refreshWindowPageBar() {
+    /// A page that stands alone, in its window or a tab, has a top toolbar of its own while it has actions to show.
+    /// Design: docs/design/host/pages.md#a-page-that-stands-alone
+    func refreshItsOwnBar() {
         guard let page = view as? AndroidPageView else { return }
-        let words = element.showsWindowPageBar ? AndroidBarView.Words(on: element.barColors.background) : nil
+        let words = element.showsItsOwnBar ? AndroidBarView.Words(on: element.barColors.background) : nil
         if let bar = page.actionBar(taking: words) { showBar(bar, page: element) }
     }
 

@@ -24,8 +24,9 @@ would not mix.
 
 ## The bar
 
-A window showing one page places its native top toolbar above that page's
-content when the page declares toolbar actions or a search field. Its status toolbar occupies the foot. Each bar can appear and disappear
+A page that stands alone, in its window or a tab, places a native toolbar above its
+content while it has toolbar actions or a search to show ([a page that stands
+alone](../../host/pages.md#a-page-that-stands-alone)). Its status toolbar occupies the foot. Each bar can appear and disappear
 while the content stays attached to the same page.
 
 A stack's bar is Android's own toolbar - a setting among its actions a

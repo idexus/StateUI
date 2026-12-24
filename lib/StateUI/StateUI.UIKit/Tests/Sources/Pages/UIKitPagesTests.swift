@@ -1029,12 +1029,16 @@ final class UIKitPagesTests: XCTestCase {
         XCTAssertEqual(frame.backgroundColor, wanted, "the sheet's band follows its pages")
     }
 
-    /// A PAGE OPENED FROM THE MORE LIST SHOWS ITS OWN BAR: its tabs stand on none, and UIKit's list stands it on a stack.
+    /// A PAGE OPENED FROM THE MORE LIST SHOWS ITS OWN BARS: its tabs stand on none, and UIKit's list stands it on its own
+    /// stack, where it stays as the tabs are described again.
     @MainActor
     func testAPageOpenedFromTheMoreListShowsItsBar() throws {
+        let name = State(wrappedValue: "Tab")
         let host = UIKitRuntime.running(reducesMotion: true) {
             TabView(0..<7) { number in
-                Text("Tab \(number)").pageTitle("Tab \(number)").toolbar { Button("Share") {} }
+                Text("Tab \(number)").pageTitle("\(name.wrappedValue) \(number)")
+                    .toolbar { Button("Share") {} }
+                    .toolbar(.bottom) { Button("Reply") {} }
             }
         }
         defer { host.finish() }
@@ -1045,9 +1049,21 @@ final class UIKitPagesTests: XCTestCase {
 
         tabs.selectedViewController = tabs.moreNavigationController
         tabs.moreNavigationController.pushViewController(seventh, animated: false)
-        host.settle { seventh.navigationItem.title == "Tab 6" }
-        XCTAssertEqual(seventh.navigationItem.title, "Tab 6", "its title on the More list's bar")
-        XCTAssertFalse(seventh.navigationItem.trailingItemGroups.isEmpty, "and its action")
+        host.settle { tabs.selection.selected == 6 }
+        let more = tabs.moreNavigationController
+        for title in ["Tab", "Page"] {
+            name.wrappedValue = title
+            host.settle { more.topViewController?.navigationItem.title == "\(title) 6" }
+            let page = try XCTUnwrap(more.topViewController)
+            XCTAssertEqual(page.navigationItem.title, "\(title) 6", "its title on the More list's bar")
+            XCTAssertFalse(page.navigationItem.trailingItemGroups.isEmpty, "and its action")
+            XCTAssertFalse(more.isNavigationBarHidden)
+            XCTAssertFalse(more.isToolbarHidden, "and the bar at its foot")
+        }
+
+        more.popToRootViewController(animated: false)
+        host.settle { more.isToolbarHidden }
+        XCTAssertTrue(more.isToolbarHidden, "the list itself has none")
     }
 
     /// THE GROUND UNDER AN INSET FOLLOWS THE STACK AROUND IT WITH NO PAGE BETWEEN: tabs that hold none yet.

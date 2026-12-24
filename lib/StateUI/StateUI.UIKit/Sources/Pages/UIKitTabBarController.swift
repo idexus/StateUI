@@ -20,6 +20,9 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
         leftScreen?()
     }
 
+    /// Where the tabs' pages that stand alone stand, by the page's identity.
+    var lonePages: [ElementID: UIKitLonePage] = [:]
+
     /// Which tab the controller shows.
     private(set) var selection = TabSelection()
 
@@ -85,15 +88,36 @@ final class UIKitTabBarController: UITabBarController, UITabBarControllerDelegat
         (tabBar.standardAppearance, tabBar.scrollEdgeAppearance) = (appearance, appearance)
     }
 
+    /// Shows the bars of the tabs' pages that stand alone, or hides them, by what each says now.
+    func showBars() {
+        lonePages.values.forEach { $0.showBars() }
+        showMoresToolbar(of: moreNavigationController.topViewController, animated: false)
+    }
+
+    /// The More list stands a page on its own stack, whose toolbar shows while the page holds items for it.
+    private func showMoresToolbar(of page: UIViewController?, animated: Bool) {
+        let bare = page?.toolbarItems?.isEmpty ?? true
+        if bare != moreNavigationController.isToolbarHidden { moreNavigationController.setToolbarHidden(bare, animated: animated) }
+    }
+
+    func navigationController(_ navigation: UINavigationController, willShow shown: UIViewController, animated: Bool) {
+        guard navigation === moreNavigationController else { return }
+        showMoresToolbar(of: shown, animated: animated)
+    }
+
     /// A tab the user selected from the More list - a phone offers six and more so - which the list shows on its own
     /// stack, never through the tab bar's selection.
     func navigationController(_ navigation: UINavigationController, didShow shown: UIViewController, animated: Bool) {
         guard navigation === moreNavigationController else { return }
+        showMoresToolbar(of: shown, animated: false)
         tabBarController(self, didSelect: shown)
     }
 
     func tabBarController(_ controller: UITabBarController, didSelect selected: UIViewController) {
-        guard let tabs = viewControllers, let index = tabs.firstIndex(where: { $0 === selected }),
+        // The More list takes a page off the navigation controller it stands alone on.
+        guard let tabs = viewControllers, let index = tabs.firstIndex(where: {
+            $0 === selected || ($0 as? UIKitNavigationController)?.holds(selected) == true
+        }),
               let previous = selection.select(index, of: tabs.count)
         else { return }
         onSelection?(previous, index)

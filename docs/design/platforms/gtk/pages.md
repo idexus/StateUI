@@ -329,11 +329,11 @@ and hands the focus back to it before the action runs.
 ## Sheets
 
 A page a view presents is a sheet: libadwaita's `AdwDialog`
-over the window, each over those before it, the last on top - a page alone,
-as a sheet has no bar of its own, or an arrangement whose pages carry theirs,
-a stack's header bar holding the dialog's close button, hidden where its page
-says it offers none (`show-end-title-buttons`); a tabbed view stands in a frame
-holding its switcher. A sheet asks the dialog for its page's size ([a
+over the window, each over those before it, the last on top - a page or a
+tabbed view in a frame with no header bar, as a sheet has none of its own,
+holding the bar at the page's foot and the tabs' switcher, or an arrangement whose
+pages carry theirs, a stack's header bar holding the dialog's close button,
+hidden where its page says it offers none (`show-end-title-buttons`). A sheet asks the dialog for its page's size ([a
 sheet's size](../../host/pages.md#a-sheets-size)) - at least 320 by 180, 560
 by 480 for a page asking none, at most the window less 24 pixels a side, the
 size the window asks for while it is not laid out yet, asked again as the

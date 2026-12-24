@@ -70,9 +70,13 @@ extension UIKitDriver {
     /// overflow's entries - at its foot from its toolbar items.
     func bar(of page: MountedElement, at edge: ToolbarEdge) throws -> String {
         guard edge == .top else { return try toolbar(of: page) }
-        guard let item = (page.native as? UIKitElement)?.controller?.navigationItem else {
+        guard let controller = (page.native as? UIKitElement)?.controller else {
             throw DriverCannot("read the bar of \(page.type.name)")
         }
+        guard let (navigation, top) = Self.standing(controller), !navigation.isNavigationBarHidden else {
+            return BarTranscript.said(leading: [], trailing: [], overflow: [])
+        }
+        let item = top.navigationItem
         let word = Self.word(on: page)
         let groups = { (groups: [UIBarButtonItemGroup]) -> [[String]] in
             groups.map { $0.barButtonItems.compactMap(word) }.filter { !$0.isEmpty }
@@ -126,10 +130,19 @@ extension UIKitDriver {
         guard let controller = (page.native as? UIKitElement)?.controller else {
             throw DriverCannot("read the bar at the foot of \(page.type.name)")
         }
-        guard controller.navigationController?.isToolbarHidden == false else {
+        guard let (navigation, top) = Self.standing(controller), !navigation.isToolbarHidden else {
             return BarTranscript.said(leading: [], trailing: [], overflow: [])
         }
-        return Self.said(controller.toolbarItems ?? [], on: page)
+        return Self.said(top.toolbarItems ?? [], on: page)
+    }
+
+    /// The navigation controller whose bars stand over `controller`, and the controller on its top they are said by - the
+    /// page's own, or the tabs' it is shown in; nil where none shows it, whatever its own items say.
+    private static func standing(_ controller: UIViewController) -> (UINavigationController, UIViewController)? {
+        guard let navigation = controller.navigationController, let top = navigation.topViewController else { return nil }
+        var each: UIViewController? = controller
+        while let one = each, one !== top { each = one.parent }
+        return each.map { _ in (navigation, top) }
     }
 
     /// The bar a toolbar standing in content shows: its own items, read as a page's foot's are.

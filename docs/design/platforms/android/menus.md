@@ -39,8 +39,8 @@ Android keeps no menu bar: the menus the visible page's path composes
 (`chromeMenus`) stand in its stack's bar, behind the overflow after its
 actions, each a submenu of the toolbar's menu with its entries inside, after
 a line where actions stand in the overflow too. A `StandardMenu` is an
-ordinary menu there. A page on no stack has no bar, and its menus stand
-nowhere.
+ordinary menu there. A page that stands alone shows them on its own bar while
+actions or a search bring one, and nowhere without: menus alone bring none.
 
 ## A context menu
 

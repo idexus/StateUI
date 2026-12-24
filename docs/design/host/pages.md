@@ -248,6 +248,12 @@ along, so the stack's last page is always the one on top. A host says only
 whether a sheet shown stands as asked - the same page, and on GTK and the Web
 the same native page - and presents and dismisses as its toolkit does.
 
+A sheet has no top bar of its own: a stack on its visible path brings one
+(`bringsABar`). A page alone in a sheet has no actions for one
+(`chromeActions`), whatever it declares, which is said once, as the window shows
+its sheets (`losesItsItems`). The bar at the page's foot is the page's, and shows
+in a sheet too.
+
 ## A sheet's size
 
 On a wide screen a sheet stands as large as its page asks (`SheetSizeArithmetic`): the
@@ -693,13 +699,23 @@ the way back from the page above it; the chrome shows none for it. A host whose 
 own takes the same parts page by page: a page's actions (`chromeActions`),
 its search field and its bar's colors.
 
-A single page offers a top bar for actions or search (`showsWindowPageBar`). A page can hide it.
-Its bottom toolbar is independent.
+A bar can be the page's own: [a page that stands alone](#a-page-that-stands-alone).
 
 A stack shows its bar over what stands on it once (`showsTheStacksBar`): over
 a page that keeps its bar, and over tabs or a sidebar view only where the page
 they show stands in no stack of their own - that stack's bar is the one, so
 tabs of stacks never stand under two bars.
+
+## A page that stands alone
+
+A page stands alone (`standsAlone`) where no arrangement around it has a bar
+for it: in its window, in a sheet, and in a tab of tabs that stand alone
+there, however deep the tabs. Alone in its window or a tab it has a top bar of
+its own (`showsItsOwnBar`) while it has an action or a search to show there -
+its own, or one the tabs declare for every page - and none in [a
+sheet](#sheets). The rule reads the page and not the window: a desktop composes
+one chrome from the visible page, and a phone has no chrome over its tabs. A
+page's content keeps its place in the tree as either bar comes or goes.
 
 ## A render that touches the chrome
 

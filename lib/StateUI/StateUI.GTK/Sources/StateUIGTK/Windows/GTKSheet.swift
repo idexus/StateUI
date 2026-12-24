@@ -5,9 +5,10 @@ import StateUI
 @_spi(Host) import StateUIHost
 import CStateUIGTK
 
-/// A page a view presents, shown as libadwaita's `AdwDialog` over the window: a page alone - a sheet has no bar of
-/// its own - or an arrangement whose pages carry theirs, a stack's header bars holding the dialog's close button; a
-/// tabbed view in a frame holding its switcher. The user's close tells `onClosedByUser`; the program's tells nothing.
+/// A page a view presents, shown as libadwaita's `AdwDialog` over the window: a page or a tabbed view in a frame holding
+/// the bar at the page's foot and the tabs' switcher, and no header bar, which a sheet has none of its own; or an
+/// arrangement whose pages carry theirs, a stack's holding the dialog's close button. The user's close tells
+/// `onClosedByUser`; the program's tells nothing.
 /// Design: docs/design/platforms/gtk/pages.md#sheets
 @MainActor
 final class GTKSheet {
@@ -17,7 +18,7 @@ final class GTKSheet {
     /// The view the sheet shows.
     let page: GTKView
 
-    /// The frame a tabbed view stands in on the sheet; nil for a page or another arrangement.
+    /// The frame a page or a tabbed view stands in on the sheet; nil for another arrangement.
     let frame: GTKPageBars?
 
     /// The layers the page and its overlays stand in on the dialog.

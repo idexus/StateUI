@@ -440,13 +440,59 @@ final class PagesTests: XCTestCase {
         let search = toolbarGroup("tools", [node("query", .toolbarSearchField)])
         func shows(_ slots: [HostPatch], _ properties: [PropertyKey: MemberValue] = [:]) throws -> Bool {
             let host = runtime(node("page", .page, properties, children: slots)) { _ in }
-            return try XCTUnwrap(host.tree.root).showsWindowPageBar
+            return try XCTUnwrap(host.tree.root).showsItsOwnBar
         }
         XCTAssertFalse(try shows([]))
         XCTAssertFalse(try shows([bottom]))
         XCTAssertTrue(try shows([top]))
         XCTAssertTrue(try shows([search]))
         XCTAssertFalse(try shows([top], [.showsNavigationBar: .bool(false)]))
+    }
+
+    /// A page stands alone in its window, its sheet and a tab of tabs alone there, however deep the tabs; in a stack or a column
+    /// it does not. Alone it has a bar of its own for its actions, but in a sheet.
+    func testAPageStandsAloneInItsWindowAndItsTabs() throws {
+        let page = node("page", .page, children: [
+            node("top", .toolbarGroup, children: [node("keep", .toolbarButton, [.text: .string("Keep")])])
+        ])
+        func alone(_ holders: NodeType...) throws -> Bool {
+            let tree = holders.reversed().reduce(page) { held, type in node("\(type.name) around \(held.id)", type, children: [held]) }
+            let host = runtime(tree) { _ in }
+            let found = try XCTUnwrap(host.tree.root?.pages.first)
+            XCTAssertEqual(found.showsItsOwnBar, found.standsAlone && !holders.contains(.sheet), "\(holders)")
+            return found.standsAlone
+        }
+        XCTAssertTrue(try alone())
+        XCTAssertTrue(try alone(.window))
+        XCTAssertTrue(try alone(.window, .tabView))
+        XCTAssertTrue(try alone(.window, .tabView, .tabView))
+        XCTAssertFalse(try alone(.window, .navigationStack))
+        XCTAssertFalse(try alone(.window, .tabView, .navigationStack))
+        XCTAssertFalse(try alone(.window, .navigationStack, .tabView))
+        XCTAssertFalse(try alone(.window, .sidebarView))
+        XCTAssertTrue(try alone(.window, .sheet))
+        XCTAssertTrue(try alone(.window, .sheet, .tabView))
+        XCTAssertFalse(try alone(.window, .sheet, .navigationStack))
+    }
+
+    /// A page's actions in a sheet no stack stands in show nowhere, which is said; at its foot, or on a stack's bar, they show.
+    func testASheetSaysThatItsPagesActionsStandNowhere() throws {
+        let words = "the toolbar of a page in it stands nowhere"
+        func shows(_ sheet: HostPatch) -> Bool {
+            let runtime = runtime(node("window", .window, children: [
+                node("under", .page, children: [node("presented", .sheet, children: [sheet])])
+            ])) { _ in }
+            let shown = ShownWindow()
+            _ = shown.show(runtime.tree.root!, in: runtime.sessionPhases)
+            XCTAssertEqual(shown.sheets.count, 1)
+            return hasComplained(words)
+        }
+        let action = [node("keep", .toolbarButton, [.text: .string("Keep")])]
+        let foot = node("foot", .toolbarGroup, [.barEdge: ToolbarEdge.bottom.memberValue], children: action)
+        let top = node("top", .toolbarGroup, children: action)
+        XCTAssertFalse(shows(node("page", .page, children: [foot])))
+        XCTAssertFalse(shows(node("stack", .navigationStack, children: [node("page", .page, children: [top])])))
+        XCTAssertTrue(shows(node("page", .page, children: [top])))
     }
 
     /// An action's words stand on the bar beside its picture only where it says so, and always where it has none.
@@ -1040,12 +1086,15 @@ final class PagesTests: XCTestCase {
         XCTAssertTrue(hasComplained(ChromeActions.secondSearchWords), "the sidebar's left out, said")
     }
 
-    /// A page hiding its bar shows no actions; a sheet's page shows its own, and the page it stands over its own.
+    /// A page hiding its bar shows no actions; the page of a stack in a sheet shows its own, and the page it stands over its
+    /// own.
     func testAHiddenBarAndASheetShowTheirOwn() throws {
         let runtime = runtime(node("window", .window, children: [
             node("stack", .navigationStack, children: [
                 node("home", .page, children: [
-                    presenting(node("sheet", .page, children: [toolbarGroup("mine", [toolbarAction("done")])])),
+                    presenting(node("inner", .navigationStack, children: [
+                        node("sheet", .page, children: [toolbarGroup("mine", [toolbarAction("done")])]),
+                    ])),
                     toolbarGroup("home.group", [toolbarAction("inspector")]),
                 ]),
             ]),

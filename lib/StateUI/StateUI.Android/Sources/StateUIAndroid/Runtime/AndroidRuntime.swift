@@ -64,7 +64,8 @@ final class AndroidRuntime {
     /// the window shows and as a bar is shown again.
     func showStatusWords() {
         let arrangement = shownWindow.arrangement
-        let standalone = arrangement?.showsWindowPageBar == true ? AndroidBarView.Words(on: arrangement?.barColors.background) : .platform
+        let alone = arrangement?.visiblePage.flatMap { $0.showsItsOwnBar ? $0 : nil }
+        let standalone = alone.map { AndroidBarView.Words(on: $0.barColors.background) } ?? .platform
         let words = arrangement?.visibleNavigationStack.map { stack -> AndroidBarView.Words in
             // Past a top inset the bar stands below it, the window's own color under the status bar.
             guard stack.arrangedChildren.last?.showsTheStacksBar ?? true,
@@ -466,10 +467,12 @@ final class AndroidRuntime {
         showPageBars(of: window)
     }
 
-    /// The window's own bar, and each page's at its foot, as they stand.
+    /// Each page's bars, its own at the top where it stands alone and the one at its foot, as they stand.
     private func showPageBars(of window: MountedElement) {
-        shownWindow.arrangement?.android.refreshWindowPageBar()
-        for page in window.pages { (page.native as? AndroidElement)?.showFootBar() }
+        for page in window.pages.compactMap({ $0.native as? AndroidElement }) {
+            page.refreshItsOwnBar()
+            page.showFootBar()
+        }
     }
 
     /// Goes the way back the window offers the user - a sidebar sliding over the page closing first, then the host
